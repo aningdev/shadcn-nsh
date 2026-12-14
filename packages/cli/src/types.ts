@@ -78,6 +78,9 @@ export type NshUiConfig = {
  */
 export const DEFAULT_REGISTRY = `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v${packageJson.version}/public/r/{name}.json`;
 
+/** The registry type of an app template: files at the app's root, which `create` starts an app from. */
+export const TEMPLATE_TYPE = "registry:template";
+
 /** The theme item every component depends on, and the one an app gets when it names none. */
 export const DEFAULT_THEME = "theme";
 

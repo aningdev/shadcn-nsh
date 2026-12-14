@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Command } from "commander";
 
-import { DEFAULT_CONFIG } from "../types";
+import { DEFAULT_CONFIG, TEMPLATE_TYPE } from "../types";
 import { readApp } from "../utils/app";
 import { writeConfig } from "../utils/config";
 import { installDependencies, installNshDependencies } from "../utils/deps";
@@ -73,6 +73,13 @@ export async function runAdd(components: string[], opts: AddOptions): Promise<nu
   }
 
   const items = await resolveTree(config, names, opts.registry);
+  // A template is a whole app: its files land at the root, over `App.tsx`. `create` makes one.
+  const template = items.find((item) => item.type === TEMPLATE_TYPE);
+  if (template) {
+    throw new Error(
+      `${template.name} is an app template, not a component: start a new app with \`shadcn-nsh create <dir> --template ${template.name.replace(/^template-/, "")}\`.`,
+    );
+  }
 
   await installItems(ws.uiRoot, config, items, {
     overwrite: opts.overwrite,

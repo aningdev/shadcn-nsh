@@ -2101,6 +2101,156 @@
           "alias": "lib/ui/nsh-system-controls.tsx"
         }
       ]
+    },
+    {
+      "name": "template-app",
+      "type": "registry:template",
+      "title": "App template",
+      "description": "A whole app to start from: a sidebar on desktops, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
+      "registryDependencies": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "empty",
+        "field",
+        "i18n",
+        "icons",
+        "item",
+        "motion",
+        "nav-stack",
+        "select",
+        "split-view",
+        "theme",
+        "theme-apple",
+        "theme-material",
+        "theme-native",
+        "theme-nsh-gallery",
+        "theme-winui",
+        "title-bar"
+      ],
+      "files": [
+        {
+          "path": "templates/app/App.tsx",
+          "type": "registry:file",
+          "target": "App.tsx"
+        },
+        {
+          "path": "templates/app/README.md",
+          "type": "registry:file",
+          "target": "README.md"
+        },
+        {
+          "path": "templates/app/components/layout/app-shell.tsx",
+          "type": "registry:file",
+          "target": "components/layout/app-shell.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/app-sidebar.tsx",
+          "type": "registry:file",
+          "target": "components/layout/app-sidebar.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/column-header.tsx",
+          "type": "registry:file",
+          "target": "components/layout/column-header.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/page.tsx",
+          "type": "registry:file",
+          "target": "components/layout/page.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/sidebar-shell.tsx",
+          "type": "registry:file",
+          "target": "components/layout/sidebar-shell.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/tab-bar.tsx",
+          "type": "registry:file",
+          "target": "components/layout/tab-bar.tsx"
+        },
+        {
+          "path": "templates/app/components/layout/tabs-shell.tsx",
+          "type": "registry:file",
+          "target": "components/layout/tabs-shell.tsx"
+        },
+        {
+          "path": "templates/app/features/inbox/data.ts",
+          "type": "registry:file",
+          "target": "features/inbox/data.ts"
+        },
+        {
+          "path": "templates/app/features/inbox/message-row.tsx",
+          "type": "registry:file",
+          "target": "features/inbox/message-row.tsx"
+        },
+        {
+          "path": "templates/app/features/inbox/store.ts",
+          "type": "registry:file",
+          "target": "features/inbox/store.ts"
+        },
+        {
+          "path": "templates/app/lib/icons.ts",
+          "type": "registry:file",
+          "target": "lib/icons.ts"
+        },
+        {
+          "path": "templates/app/lib/layout.ts",
+          "type": "registry:file",
+          "target": "lib/layout.ts"
+        },
+        {
+          "path": "templates/app/lib/preferences.ts",
+          "type": "registry:file",
+          "target": "lib/preferences.ts"
+        },
+        {
+          "path": "templates/app/locales/app.yml",
+          "type": "registry:file",
+          "target": "locales/app.yml"
+        },
+        {
+          "path": "templates/app/nsh.json",
+          "type": "registry:file",
+          "target": "nsh.json"
+        },
+        {
+          "path": "templates/app/routes/home.tsx",
+          "type": "registry:file",
+          "target": "routes/home.tsx"
+        },
+        {
+          "path": "templates/app/routes/inbox/inbox.tsx",
+          "type": "registry:file",
+          "target": "routes/inbox/inbox.tsx"
+        },
+        {
+          "path": "templates/app/routes/inbox/message.tsx",
+          "type": "registry:file",
+          "target": "routes/inbox/message.tsx"
+        },
+        {
+          "path": "templates/app/routes/index.ts",
+          "type": "registry:file",
+          "target": "routes/index.ts"
+        },
+        {
+          "path": "templates/app/routes/page.tsx",
+          "type": "registry:file",
+          "target": "routes/page.tsx"
+        },
+        {
+          "path": "templates/app/routes/settings.tsx",
+          "type": "registry:file",
+          "target": "routes/settings.tsx"
+        },
+        {
+          "path": "templates/app/tests/app.test.tsx",
+          "type": "registry:file",
+          "target": "tests/app.test.tsx"
+        }
+      ]
     }
   ]
 }

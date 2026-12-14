@@ -7,6 +7,27 @@ description: Every shadcn-nsh@latest command, with its flags and defaults.
 
 `-c, --cwd <cwd>` is the app or monorepo directory (default: the current directory). `--registry <url>` is a template containing `{name}`; `add`, `list`, `view` and `diff` use the `registry` in `nsh-ui.json` when it is omitted, or the public registry at `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json` — the one published with the release your CLI came from, so the files match the CLI you are running. `init` uses that public registry. Every command takes `-h, --help`; `shadcn-nsh --version` prints the version.
 
+## create
+
+Makes a new app from a template: it runs `nsh init`, then `init --theme native`, copies the template's files into the app's root with the components they use, and gives `nsh.json` the template's window settings.
+
+```sh
+shadcn-nsh@latest create [options] <dir>
+```
+
+| Flag                    | What it does                                                        | Default               |
+| ----------------------- | ------------------------------------------------------------------- | --------------------- |
+| `-c, --cwd <cwd>`       | Directory `<dir>` is resolved against.                              | The current directory |
+| `--name <name>`         | The app's display name: `nsh.json`'s `name` and the window's title. | The directory's name  |
+| `-t, --template <name>` | The template to start from: the registry item `template-<name>`.    | `app`                 |
+| `--registry <url>`      | Registry URL template containing `{name}`.                          | The public registry   |
+
+```npm
+npx shadcn-nsh@latest create my-app
+```
+
+`<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
+
 ## init
 
 Writes `nsh-ui.json`, installs the theme, points every `nsh.json` at it, and sets up the `@/` import alias in an app. Run it once in an app that already has `nsh.json`.

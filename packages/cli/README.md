@@ -3,15 +3,16 @@
 CLI for adding styled NSH components (copy-into-app) from the shadcn-nsh registry.
 
 ```sh
-bunx shadcn-nsh@latest init -c apps/web
+bunx shadcn-nsh@latest create my-app      # a new app from the app template
+bunx shadcn-nsh@latest init -c apps/web   # or bring the components to an app you have
 bunx shadcn-nsh@latest add button
 ```
 
 Default registry: `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json`, where `<version>` is this package's version. A CLI reads the files its own release published.
 
-`init` writes `nsh-ui.json`, installs a theme (`theme.json`, `DESIGN.md`, the readers under `lib/ui/`), points each `nsh.json` at it, and sets up the `@/` alias in an app. `add [items…]` copies the items and their `registryDependencies` into the app, dependencies first. `list`, `view` and `diff` mark what the app has, print what `add` would write, and show where the copies drifted; `build` and `serve` maintain a registry.
+`create <dir>` makes a new app: `nsh init`, then `init --theme native`, then the template's files and the components they use (`--template`, default `app`). `init` writes `nsh-ui.json`, installs a theme (`theme.json`, `DESIGN.md`, the readers under `lib/ui/`), points each `nsh.json` at it, and sets up the `@/` alias in an app. `add [items…]` copies the items and their `registryDependencies` into the app, dependencies first. `list`, `view` and `diff` mark what the app has, print what `add` would write, and show where the copies drifted; `build` and `serve` maintain a registry.
 
-Every command takes `-c, --cwd <cwd>`, and `init`, `add`, `list`, `view` and `diff` take `--registry <url>`, a template with `{name}` in it. [Every command, flag and default](https://shadcn-nsh.aning.dev/docs/cli) is in the docs.
+Every command takes `-c, --cwd <cwd>`, and `create`, `init`, `add`, `list`, `view` and `diff` take `--registry <url>`, a template with `{name}` in it. [Every command, flag and default](https://shadcn-nsh.aning.dev/docs/cli) is in the docs.
 
 ## add
 
