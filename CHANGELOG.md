@@ -14,6 +14,12 @@
   still wears the look's fade. An app that put `disabled` on the trigger moves it to the item.
 - **A choice owns its value, and a group owns its radios.** `Checkbox`, `RadioGroup` and `Switch` follow `nsh/base`: a control with no `checked` keeps its own value, starting from `defaultChecked`, and a group reports the one value it holds through `onValueChange(value, details)`. A `RadioGroupItem` now carries its `value` and no longer takes `onCheckedChange`; its `checked` is read from the group around it (a lone radio, with no group, still takes `checked`). What a part reports is the value rather than the change: `Checkbox`'s `checked` is a `boolean` with no `null`, `onCheckedChange` and the groups' `onValueChange` hand back the new value, and `details.reason` reads `"itemPress"` for a press on the row or its label and `"none"` when only `nsh/base` reported the change — the camelCase spelling `RadioGroupItem` already used. Select-all stops being written by hand: a `CheckboxGroup`'s `parent` box stands for `allValues`, checked when all of them are chosen, a dash while some are, and a press chooses all of them or none (#925).
 
+- **`Popover` no longer opens on hover; a hover card is a `HoverCard`.** `openOnHover`, `openDelay`
+  and `closeDelay` are gone from `Popover` — a type error now, not a silent mode — and the hover
+  branch it swapped in is deleted: `closeOnEscape`, `closeOnPressOutside`, `onCancel` and the
+  trigger's press back were dropped there, so the same panel behaved two ways. A panel the pointer
+  opens is `HoverCard` (below), with the same look and its own delays; a press-opened panel stays
+  `Popover`. No alias is kept.
 - **`ToolbarButton` is `ToolbarItem`.** The part was never a button: it wraps any tool — a `Button`, a `Toggle`, a `Link`, a menu or popover trigger — so a bar can measure it and fold it into `ToolbarOverflow`. `ToolbarItem` says that, and the name no longer reads as a button that joins a toolbar, which is what UI SDK's `ToolbarButton` is. `ToolbarButtonProps` is `ToolbarItemProps`. No alias is kept: write `ToolbarItem` and `ToolbarItemProps`.
 
 - **An `Input` reports through `onValueChange`, and its clear is a part.** `Input`, `InputGroupInput` and `InputGroupTextarea` take `value` / `defaultValue` with `onValueChange(value, details)` and no longer take `onChange` (a type error now, not a silent no-op): typing reports `reason: "none"`, since `nsh/base` commits it. `InputClear` is the clear button, in an `InputGroupAddon`: it shows while the group's control has text, and a press empties it with `reason: "clearPress"` and puts the keys back in the control. While a group holds one, Escape in a filled control clears it once with `reason: "escapeKey"`; a group without one leaves Escape to the app. The app no longer draws the clear button or writes its `"Clear"` label itself.
@@ -51,6 +57,15 @@
 - **`CheckboxGroup` owns the chosen values.** Its `value`, `defaultValue` and `onValueChange` are one array that a box with a `value` is checked by, `allValues` is what a `parent` box stands for, and its `disabled` takes every box under it, so a filter, a checklist or a consent page sets one array instead of each box (#925).
 
 - **`shadcn-nsh create` starts an app from the template.** `npx shadcn-nsh@latest create my-app` runs `nsh init`, installs the native theme, copies the app template (`template-app`, a new `registry:template` item) with the components it uses, and gives the app the template's window settings while keeping the name and id `nsh init` chose. `--name` sets the display name, `--template` picks another template the registry lists, and the directory must be new or empty. `add template-app` refuses and points at `create`, and `add --all` leaves templates out. A registry item can now import another item's file through `@/` (the app's root), and `registry:build` checks that import like a relative one.
+- **A `HoverCard` previews what its trigger points at.** `nsh/base` has a `HoverCard` control of its
+  own — the pointer rests on the trigger for `openDelay`, moves into the card, and it closes
+  `closeDelay` after the pointer left both, with Escape, a press outside and (on a touch screen) a
+  press on the trigger — and it is a component now, not a mode: `HoverCard` (the open flag and the
+  delays), `HoverCardTrigger` (a `Button`, or any single element as the trigger itself) and
+  `HoverCardContent` (the shared popover panel, `side` / `align` / `sideOffset` /
+  `collisionPadding`). The card keeps what `Popover`'s hover mode dropped: `Infinity` waits for the
+  app, a `disabled` trigger keeps it shut, `onOpenChange` reports why, and the open state lands on
+  the trigger for `expandedStyle` and `expanded:` classes.
 
 - **`SelectTrigger` takes a `filled` variant.** `filled` is the secondary fill alone — no edge,
   no shadow — for a trigger among quiet controls, such as a sort order in a list's header. The

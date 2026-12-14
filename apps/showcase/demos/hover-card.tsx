@@ -10,9 +10,9 @@ import {
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
-// Mentions, link previews, live quotes, delays, and a card the app pins open. The card's surface is
-// the popup surface on a `PopIn`. The trigger is one of the scene's own views, handed to
-// `PopoverTrigger` as its element: `nsh/base` puts the hover, focus and open state on it, so a
+// Mentions, link previews, live quotes, delays, and a card the app pins open. The card and its panel
+// are the library's `HoverCardContent`; the trigger is one of the scene's own views, handed to
+// `HoverCardTrigger` as its element: `nsh/base` puts the hover, focus and open state on it, so a
 // mention stays a link with its own `onPress`, `hoverStyle` and `testID`.
 import {
   Check,
@@ -34,11 +34,11 @@ import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  type PopoverOpenChangeReason,
-} from "@/packages/ui/popover";
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+  type HoverCardOpenChangeReason,
+} from "@/packages/ui/hover-card";
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
 
@@ -221,7 +221,7 @@ export function HoverCardDemo() {
     hint("Tap a mention, a link or a ticker", "Rest the pointer on a mention, a link or a ticker"),
   );
   const changed =
-    (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
+    (name: string) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) =>
       log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);
 
   return (
@@ -242,15 +242,15 @@ function Mention(props: {
   log: (line: string) => void;
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const following = signal(false);
   const side = () => props.side ?? "bottom";
   const person = props.person;
   return (
-    <Popover openOnHover onOpenChange={changed(`@${person.handle}`)}>
-      <PopoverTrigger>
+    <HoverCard onOpenChange={changed(`@${person.handle}`)}>
+      <HoverCardTrigger>
         <View
           testID={`mention-${person.handle}`}
           role="link"
@@ -270,8 +270,8 @@ function Mention(props: {
             @{person.name}
           </Text>
         </View>
-      </PopoverTrigger>
-      <PopoverContent
+      </HoverCardTrigger>
+      <HoverCardContent
         {...exit}
         side={side()}
         align="start"
@@ -352,8 +352,8 @@ function Mention(props: {
             Message
           </Button>
         </View>
-      </PopoverContent>
-    </Popover>
+      </HoverCardContent>
+    </HoverCard>
   );
 }
 
@@ -388,7 +388,7 @@ function Thread(props: {
   log: (line: string) => void;
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -434,13 +434,13 @@ function Preview(props: {
   log: (line: string) => void;
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const site = props.site;
   return (
-    <Popover openOnHover openDelay={400} onOpenChange={changed(site.domain)}>
-      <PopoverTrigger>
+    <HoverCard openDelay={400} onOpenChange={changed(site.domain)}>
+      <HoverCardTrigger>
         <View
           role="link"
           accessibilityLabel={props.label}
@@ -451,8 +451,8 @@ function Preview(props: {
         >
           <Text style={{ fontSize: body, color: colors.primary }}>{props.label}</Text>
         </View>
-      </PopoverTrigger>
-      <PopoverContent
+      </HoverCardTrigger>
+      <HoverCardContent
         {...exit}
         side="top"
         sideOffset={8}
@@ -496,8 +496,8 @@ function Preview(props: {
             {site.summary}
           </Text>
         </View>
-      </PopoverContent>
-    </Popover>
+      </HoverCardContent>
+    </HoverCard>
   );
 }
 
@@ -505,7 +505,7 @@ function Links(props: {
   log: (line: string) => void;
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -541,7 +541,7 @@ function Ticker(props: {
   quote: Quote;
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const quote = props.quote;
@@ -563,8 +563,7 @@ function Ticker(props: {
   const lo = () => Math.min(...closes());
   const hi = () => Math.max(...closes());
   return (
-    <Popover
-      openOnHover
+    <HoverCard
       onOpenChange={changed(`$${quote.symbol}`)}
       onOpen={() => {
         timer.set(setInterval(tick, 900));
@@ -575,7 +574,7 @@ function Ticker(props: {
         flash.set(null);
       }}
     >
-      <PopoverTrigger>
+      <HoverCardTrigger>
         <View
           testID={`ticker-${quote.symbol}`}
           focusable
@@ -610,8 +609,8 @@ function Ticker(props: {
             {`${change() >= 0 ? "▲" : "▼"} ${Math.abs((change() / quote.open) * 100).toFixed(2)}%`}
           </Text>
         </View>
-      </PopoverTrigger>
-      <PopoverContent {...exit} sideOffset={6} collisionPadding={8} width={pointer ? 260 : 290}>
+      </HoverCardTrigger>
+      <HoverCardContent {...exit} sideOffset={6} collisionPadding={8} width={pointer ? 260 : 290}>
         <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text
@@ -670,15 +669,15 @@ function Ticker(props: {
           <Stat label="Volume" value={quote.volume} style={{ width: "33%" }} />
           <Stat label="Mkt cap" value={quote.cap} style={{ width: "33%" }} />
         </View>
-      </PopoverContent>
-    </Popover>
+      </HoverCardContent>
+    </HoverCard>
   );
 }
 
 function Tickers(props: {
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   return (
@@ -701,7 +700,7 @@ function Tickers(props: {
 function Delays(props: {
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const open = signal("600");
@@ -747,13 +746,12 @@ function Delays(props: {
         </View>
       </View>
       <View style={{ alignItems: "center", paddingVertical: pointer ? 36 : 24 }}>
-        <Popover
-          openOnHover
+        <HoverCard
           openDelay={Number(open())}
           closeDelay={Number(close())}
           onOpenChange={changed("delays")}
         >
-          <PopoverTrigger>
+          <HoverCardTrigger>
             <View
               focusable
               accessibilityLabel={pointer ? "Rest here" : "Tap here"}
@@ -776,8 +774,8 @@ function Delays(props: {
                 {pointer ? "Rest here" : "Tap here"}
               </Text>
             </View>
-          </PopoverTrigger>
-          <PopoverContent
+          </HoverCardTrigger>
+          <HoverCardContent
             {...exit}
             side={side()}
             sideOffset={8}
@@ -791,8 +789,8 @@ function Delays(props: {
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
               {`Placed ${side()}; it flips where there is no room.`}
             </Text>
-          </PopoverContent>
-        </Popover>
+          </HoverCardContent>
+        </HoverCard>
       </View>
     </DemoCard>
   );
@@ -801,7 +799,7 @@ function Delays(props: {
 function Pinned(props: {
   changed: (
     name: string,
-  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
+  ) => (open: boolean, details: { reason: HoverCardOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const open = signal(false);
@@ -809,15 +807,14 @@ function Pinned(props: {
   return (
     <DemoCard title="Controlled" subtitle="The app owns open: pinned, it stays">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <Popover
-          openOnHover
+        <HoverCard
           open={open() || pinned()}
           onOpenChange={(next, details) => {
             changed("pinned")(next, details);
             if (!pinned()) open.set(next);
           }}
         >
-          <PopoverTrigger>
+          <HoverCardTrigger>
             <View
               focusable
               accessibilityLabel={BUILD}
@@ -830,8 +827,8 @@ function Pinned(props: {
               />
               <Text style={{ fontSize: body, color: colors.foreground }}>{BUILD}</Text>
             </View>
-          </PopoverTrigger>
-          <PopoverContent
+          </HoverCardTrigger>
+          <HoverCardContent
             {...exit}
             side="right"
             sideOffset={8}
@@ -850,8 +847,8 @@ function Pinned(props: {
             <If when={pinned()}>
               <Badge tone="primary">Pinned</Badge>
             </If>
-          </PopoverContent>
-        </Popover>
+          </HoverCardContent>
+        </HoverCard>
         <View style={{ flex: 1 }} />
         <Text style={{ fontSize: small, color: colors.foreground }}>Pin open</Text>
         <Switch

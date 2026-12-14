@@ -506,12 +506,6 @@ type _popoverContent = Assert<
     | "trigger"
   >
 >;
-/** `PopoverProps` — the root also holds the hover mode and its two delays. */
-type _popoverHover = Assert<
-  [Exclude<"openOnHover" | "openDelay" | "closeDelay", keyof PopoverProps>] extends [never]
-    ? true
-    : false
->;
 /** `PressableProps` — a pressable has no chosen state of its own. */
 type _pressable = Assert<KeepsBase<BaseButtonProps, PressableProps, "selected" | "selectedStyle">>;
 /** `ProgressProps`. */
@@ -886,7 +880,6 @@ export type {
   _otpInput,
   _pagination,
   _popoverContent,
-  _popoverHover,
   _pressable,
   _progress,
   _radioGroup,

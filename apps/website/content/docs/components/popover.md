@@ -109,24 +109,13 @@ Popover
 </PopoverTrigger>
 ```
 
-### Open on hover
-
-```tsx
-<Popover openOnHover openDelay={200} closeDelay={500}>
-  <PopoverTrigger variant="ghost">@nsh</PopoverTrigger>
-  <PopoverContent side="top" sideOffset={8}>
-    …
-  </PopoverContent>
-</Popover>
-```
-
 ## API
 
-The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), or its hover control in `openOnHover` mode, and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it.
+The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it. A panel the pointer opens on its own is a [`HoverCard`](/docs/components/hover-card).
 
 | Part                 | Props                                                                                                                           | Description                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Popover`            | `open`, `defaultOpen`, `openOnHover`, `openDelay`, `closeDelay`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                | The root owns the open flag and the hover mode                                         |
+| `Popover`            | `open`, `defaultOpen`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                                                          | The root owns the open flag                                                            |
 | `PopoverTrigger`     | every `Button` prop but `children`; `size` adds `"icon"`                                                                        | A string child's `Button`, `size="icon"` a square one; an element child is the trigger |
 | `PopoverContent`     | `compact`, `width`, `class`, `style`, `side`, `align`, `sideOffset`, `collisionPadding`, `closeOnEscape`, `closeOnPressOutside` | The panel; `side` through `closeOnPressOutside` are base's                             |
 | `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A `View` around a title and its description                                            |
@@ -143,19 +132,13 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `defaultOpen`  | `boolean`                                                                  |         |
 | `children`     | `JSX.Element`                                                              |         |
 | `onOpenChange` | `(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void` |         |
-| `openOnHover`  | `boolean`                                                                  | `false` |
-| `openDelay`    | `number`                                                                   | `600`   |
-| `closeDelay`   | `number`                                                                   | `300`   |
 | `onOpen`       | `() => void`                                                               |         |
 | `onClose`      | `() => void`                                                               |         |
 | `onCancel`     | `() => void`                                                               |         |
 
 <!-- /api -->
 
-`openOnHover` opens on the pointer resting on the trigger or on keyboard focus, closes when it
-leaves, and a touch press opens it; `Infinity` in either delay waits for the app. The delays are read
-from the root, a `disabled` trigger keeps it shut even when the app owns `open`, and `closeOnEscape`,
-`closeOnPressOutside` and `onCancel` are press-mode only — the hover control does not take them.
+`open` and `defaultOpen` are the flag, `onOpenChange` follows it, and a `disabled` trigger keeps the panel shut even when the app owns `open`. Escape, a press outside and a press on the trigger close it; `closeOnEscape` and `closeOnPressOutside` turn the first two off, and `onCancel` hears the press outside.
 
 ### PopoverContent
 

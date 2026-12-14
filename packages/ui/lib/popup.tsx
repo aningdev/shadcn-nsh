@@ -141,7 +141,7 @@ export interface PopoverSurfaceOptions {
 }
 
 /**
- * A popover's surface (`PopoverContent`'s panel, in press and hover modes, and a color picker's):
+ * A popover's surface (`PopoverContent`'s and `HoverCardContent`'s panel, and a color picker's):
  * the popup surface every menu shares (`popupSurface`: `surface("overlay")`'s fill, edge and soft
  * shadow, 10-point corners), 14 points of padding with a pointer and 16 on a touch screen, its
  * rows 12 apart; `compact` narrows it to 12 and 4.

@@ -19,6 +19,9 @@ import {
   DialogTitle,
   DialogTrigger,
   Grid,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   InputClear,
   InputGroup,
@@ -234,14 +237,14 @@ function App() {
                 <TooltipTrigger>Tooltip host</TooltipTrigger>
                 <TooltipContent>Shortcut hint</TooltipContent>
               </Tooltip>
-              <Popover openOnHover>
-                <PopoverTrigger variant="ghost">Hover popover</PopoverTrigger>
-                <PopoverContent side="bottom" width={200}>
+              <HoverCard>
+                <HoverCardTrigger variant="ghost">Hover card</HoverCardTrigger>
+                <HoverCardContent side="bottom" width={200}>
                   <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
                     Opens on hover or focus.
                   </Text>
-                </PopoverContent>
-              </Popover>
+                </HoverCardContent>
+              </HoverCard>
             </View>
             <View style={{ width: 200 }}>
               <Menu>
