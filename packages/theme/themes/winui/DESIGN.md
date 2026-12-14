@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "WinUI 3"
-description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, hint, modal) with backdrop blur, specular rim and acrylic noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
+description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/*` surface materials with WinUI's own acrylic noise grain, sheen and NSH blur fallback, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
 colors:
   scrim: "#0000004d"
   light:
@@ -172,19 +172,19 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.control.padding}"
   menu-popover:
-    backgroundColor: "#f9f9f9d9"
+    backgroundColor: "#f9f9f98c"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "#f3f3f3f0"
+    backgroundColor: "#f3f3f3ad"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "#f9f9f9e0"
+    backgroundColor: "#f9f9f999"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -194,7 +194,7 @@ components:
 
 ## Overview
 
-Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, hint, modal) with backdrop blur, specular rim and acrylic noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
+Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/*` surface materials with WinUI's own acrylic noise grain, sheen and NSH blur fallback, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
 
 ## Colors
 
@@ -243,7 +243,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 
 ## Elevation & Depth
 
-WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. `fluent-acrylic` layers: `overlay` regular blur 30 saturate 1.25 fallbackOpacity 0.85 (noise 0.04), `glass` thin blur 32 saturate 1.3 fallbackOpacity 0.78 (noise 0.045), `hint` regular blur 24 saturate 1.2 fallbackOpacity 0.85 (noise 0.03), `modal` regular blur 24 saturate 1.15 fallbackOpacity 0.9 (noise 0.025). Each fallback opacity keeps reading text legible without the GPU. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
+WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Surface roles use `system/*` presets (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`) with `native: false` and WinUI's own grain and sheen layered over the fallback (noise 0.04 / 0.025 / 0.03 / 0.045; highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark). The fallback is opaque without blur; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
 
 ## Shapes
 

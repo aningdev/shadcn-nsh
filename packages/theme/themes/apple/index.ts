@@ -2,7 +2,8 @@
  * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v7
  * override over `base` (`docs/theme.md`).
  */
-import { defineTheme, type MaterialSpec } from "../../schema";
+import { GLASS_EDGE } from "../../materials";
+import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
 /**
@@ -12,40 +13,20 @@ import { base } from "../nsh-gallery";
 const APPLE_ACCENT_INK =
   "Apple systemBlue (#007AFF) links and accents: the platform's colour stays as drawn at 4.02:1 on the light page (3.82:1 on the dark popover), below the 4.5 text floor";
 
-const sheen = (mode: "light" | "dark") =>
-  [
-    { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.55)" : "oklch(1 0 0 / 0.16)" },
-  ] as const;
-
 /**
- * Apple's reading panels (menus, popovers, dialogs, sheets): `vibrancy`, the system backdrop
- * material, with no refraction. Where the backdrop blur is missing the fill still reads on its own.
+ * A `system/*` preset for the role, with the light hairline. The role's background is drawn under
+ * the platform material, so its alpha shows the platform glass.
  */
-function appleVibrancy(
-  variant: "thin" | "regular" | "thick",
-  mode: "light" | "dark",
-): MaterialSpec {
-  return { preset: `vibrancy/${variant}`, sheen: sheen(mode) };
-}
-
-/**
- * The decorative `glass` layer: Liquid Glass `clear`. Native `glassEffect` where the system has it
- * (macOS 26+, iOS 26+), the refraction shader elsewhere. Omits `macos.backdrop` so macOS draws
- * `NSGlassEffectView`.
- */
-function appleGlass(mode: "light" | "dark"): MaterialSpec {
-  return {
-    preset: "liquid-glass/clear",
-    native: true,
-    backdrop: { blur: 26, saturate: 2 },
-    fallbackOpacity: 0.78,
-    sheen: sheen(mode),
-    optics: {
-      convexity: 1,
-      dispersion: 0.12,
-      rim: { width: 1.22, shine: { light: 0.3, dark: 0.13 } },
-    },
-  };
+function appleSystem(
+  preset:
+    | "system/sidebar"
+    | "system/header"
+    | "system/menu"
+    | "system/sheet"
+    | "system/tooltip"
+    | "system/glass",
+) {
+  return { preset, edge: GLASS_EDGE } as const;
 }
 
 export const apple = defineTheme({
@@ -129,8 +110,16 @@ export const apple = defineTheme({
   surfaces: {
     card: { shadow: null },
     chrome: {
-      light: { background: "oklch(0.96257 0.00665 286.274)", border: "line" },
-      dark: { background: "oklch(0.22728 0.00382 286.092)", border: "line" },
+      light: {
+        material: appleSystem("system/sidebar"),
+        background: "oklch(0.96257 0.00665 286.274 / 0.72)",
+        border: "line",
+      },
+      dark: {
+        material: appleSystem("system/sidebar"),
+        background: "oklch(0.22728 0.00382 286.092 / 0.68)",
+        border: "line",
+      },
     },
     inset: {
       border: "input",
@@ -139,63 +128,66 @@ export const apple = defineTheme({
       dark: { background: "oklch(0.29471 0.00718 285.951)" },
     },
     raised: {
-      background: { color: "secondary", alpha: 0.72 },
       light: {
+        material: appleSystem("system/header"),
+        background: { color: "secondary", alpha: 0.72 },
         border: "transparent",
-        material: appleVibrancy("thin", "light"),
       },
       dark: {
+        material: appleSystem("system/header"),
+        background: { color: "secondary", alpha: 0.72 },
         border: "transparent",
-        material: appleVibrancy("thin", "dark"),
       },
     },
-    // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction and keep a
-    // fill that reads on its own: where the backdrop blur is missing (Safari on the web), the content
-    // behind must not show through the text, and the refraction pass drew a light, inverted panel
-    // there (#507). Only the decorative `glass` layer refracts.
+    // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction: their
+    // tinted fills sit under the system material, and where the backdrop blur is missing (Safari on
+    // the web) the content behind must not show through the text (#507).
     overlay: {
-      border: "transparent",
       light: {
-        background: { color: "popover", alpha: 0.88 },
-        material: appleVibrancy("regular", "light"),
+        material: appleSystem("system/menu"),
+        background: { color: "popover", alpha: 0.55 },
+        border: "transparent",
       },
       dark: {
-        background: { color: "popover", alpha: 0.88 },
-        material: appleVibrancy("regular", "dark"),
+        material: appleSystem("system/menu"),
+        background: { color: "popover", alpha: 0.6 },
+        border: "transparent",
       },
     },
     modal: {
-      border: "transparent",
       light: {
-        background: { color: "card", alpha: 0.9 },
-        material: appleVibrancy("thick", "light"),
+        material: appleSystem("system/sheet"),
+        background: { color: "card", alpha: 0.68 },
+        border: "transparent",
       },
       dark: {
-        background: { color: "popover", alpha: 0.9 },
-        material: appleVibrancy("thick", "dark"),
+        material: appleSystem("system/sheet"),
+        background: { color: "popover", alpha: 0.7 },
+        border: "transparent",
       },
     },
     hint: {
-      background: { color: "popover", alpha: 0.88 },
-      border: "transparent",
       light: {
-        material: appleVibrancy("regular", "light"),
+        material: appleSystem("system/tooltip"),
+        background: { color: "popover", alpha: 0.6 },
+        border: "transparent",
       },
       dark: {
-        material: appleVibrancy("regular", "dark"),
+        material: appleSystem("system/tooltip"),
+        background: { color: "popover", alpha: 0.6 },
+        border: "transparent",
       },
     },
     glass: {
-      background: { color: "popover", alpha: 0.6 },
-      // Clears the base `blur(20px)` so this layer's material writes `blur(26px) saturate(200%)`.
+      // Clears the base `blur(20px)` so this layer's material writes `blur(26px) saturate(160%)`.
       backdropFilter: null,
       light: {
-        background: { color: "popover", alpha: 0.6 },
-        material: appleGlass("light"),
+        material: appleSystem("system/glass"),
+        background: { color: "popover", alpha: 0.2 },
       },
       dark: {
-        background: { color: "popover", alpha: 0.6 },
-        material: appleGlass("dark"),
+        material: appleSystem("system/glass"),
+        background: { color: "popover", alpha: 0.16 },
       },
     },
     primary: {
@@ -350,9 +342,9 @@ export const apple = defineTheme({
   },
   meta: {
     overview:
-      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.",
+      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the platform's own `system/*` materials: iOS backdrop materials and macOS visual effect views on every surface role, with native system glass on iOS 26+ and macOS 26+ and a CSS blur fallback elsewhere.",
     elevationNote:
-      "Apple Liquid Glass depth: `raised` (vibrancy thin), `overlay` (vibrancy regular, fill 0.88), `modal` (vibrancy thick, fill 0.90), `hint` (vibrancy regular, fill 0.88), and `glass` (liquid-glass clear, native `glassEffect` where available, convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
+      "Apple system materials: `chrome` `system/sidebar` (iOS `chrome`, macOS `sidebar`), `raised` `system/header` (iOS `thin`, macOS `headerView`), `overlay` `system/menu` (iOS `regular`, macOS `menu`), `modal` `system/sheet` (iOS `thick`, macOS `sheet`), `hint` `system/tooltip` (iOS `regular`, macOS `toolTip`), and `glass` `system/glass` (iOS `regular`, macOS `popover` below 26, system glass `regular` on macOS 26+ and iOS 26+). Low-alpha role fills sit under the material; the CSS blur fallback is opaque when blur is unavailable. Reading panels carry no refraction. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
       "Spread `platformProps` on native glass views (`surface().platformProps`).",

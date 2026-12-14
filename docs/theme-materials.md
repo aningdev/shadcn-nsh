@@ -10,33 +10,33 @@
 
 ## 1 表面角色
 
-| 角色             | NSH Gallery | shadcn/ui | Solid Glass        | Apple                       | Material | WinUI 3                |
-| ---------------- | ----------- | --------- | ------------------ | --------------------------- | -------- | ---------------------- |
-| `card`           | —           | —         | —                  | —                           | —        | —                      |
-| `chrome`         | —           | —         | vibrancy/chrome    | —                           | —        | fluent-mica/base       |
-| `inset`          | —           | —         | —                  | —                           | —        | —                      |
-| `raised`         | —           | —         | —                  | vibrancy/thin               | —        | —                      |
-| `overlay`        | —           | —         | custom             | vibrancy/regular            | —        | fluent-acrylic/regular |
-| `modal`          | —           | —         | custom             | vibrancy/thick              | —        | fluent-acrylic/regular |
-| `hint`           | —           | —         | custom             | vibrancy/regular            | —        | fluent-acrylic/regular |
-| `glass`          | —           | —         | liquid-glass/clear | liquid-glass/clear · native | —        | fluent-acrylic/thin    |
-| `primary`        | —           | —         | —                  | —                           | —        | —                      |
-| `tabs.indicator` | —           | —         | —                  | —                           | —        | —                      |
+| 角色             | NSH Gallery | shadcn/ui | Solid Glass        | Apple          | Material                | WinUI 3        |
+| ---------------- | ----------- | --------- | ------------------ | -------------- | ----------------------- | -------------- |
+| `card`           | —           | —         | —                  | —              | —                       | —              |
+| `chrome`         | —           | —         | vibrancy/chrome    | system/sidebar | system/sidebar · native | system/sidebar |
+| `inset`          | —           | —         | —                  | —              | —                       | —              |
+| `raised`         | —           | —         | —                  | system/header  | system/header · native  | system/header  |
+| `overlay`        | —           | —         | custom             | system/menu    | system/menu · native    | system/menu    |
+| `modal`          | —           | —         | custom             | system/sheet   | system/sheet · native   | system/sheet   |
+| `hint`           | —           | —         | custom             | system/tooltip | system/tooltip · native | system/tooltip |
+| `glass`          | —           | —         | liquid-glass/clear | system/glass   | system/glass · native   | system/glass   |
+| `primary`        | —           | —         | —                  | —              | —                       | —              |
+| `tabs.indicator` | —           | —         | —                  | —              | —                       | —              |
 
 ## 2 控件透镜
 
-| 槽                          | NSH Gallery   | shadcn/ui     | Solid Glass                  | Apple           | Material    | WinUI 3      |
-| --------------------------- | ------------- | ------------- | ---------------------------- | --------------- | ----------- | ------------ |
-| `button.secondary.face`     | `raised` → —  | `raised` → —  | —                            | —               | —           | —            |
-| `choice.checked.face`       | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —           | —            |
-| `choice.radio.checked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —           | —            |
-| `switch.trackOffFace`       | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —           | `inset` → —  |
-| `toolbar.track.face`        | `inset` → —   | —             | `inset` → —                  | `inset` → —     | `inset` → — | `inset` → —  |
-| `slider.thumb.face`         | —             | —             | `glass` → liquid-glass/clear | —               | —           | —            |
-| `tabs.track.face`           | —             | —             | `inset` → —                  | —               | —           | `inset` → —  |
-| `button.secondary.edge`     | —             | —             | —                            | —               | —           | `raised` → — |
-| `button.outline.edge`       | —             | —             | —                            | —               | —           | `raised` → — |
-| `choice.face`               | —             | —             | —                            | —               | —           | `inset` → —  |
+| 槽                          | NSH Gallery   | shadcn/ui     | Solid Glass                  | Apple           | Material    | WinUI 3                  |
+| --------------------------- | ------------- | ------------- | ---------------------------- | --------------- | ----------- | ------------------------ |
+| `button.secondary.face`     | `raised` → —  | `raised` → —  | —                            | —               | —           | —                        |
+| `choice.checked.face`       | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —           | —                        |
+| `choice.radio.checked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —           | —                        |
+| `switch.trackOffFace`       | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —           | `inset` → —              |
+| `toolbar.track.face`        | `inset` → —   | —             | `inset` → —                  | `inset` → —     | `inset` → — | `inset` → —              |
+| `slider.thumb.face`         | —             | —             | `glass` → liquid-glass/clear | —               | —           | —                        |
+| `tabs.track.face`           | —             | —             | `inset` → —                  | —               | —           | `inset` → —              |
+| `button.secondary.edge`     | —             | —             | —                            | —               | —           | `raised` → system/header |
+| `button.outline.edge`       | —             | —             | —                            | —               | —           | `raised` → system/header |
+| `choice.face`               | —             | —             | —                            | —               | —           | `inset` → —              |
 
 ## 3 系统材质
 

@@ -457,12 +457,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surfaceShadow("raised")).toBe("none");
     expect(surfaceShadow("raised")).toBe("none");
 
-    // Tier 4: apple's glass is native `glassEffect` on macOS, so no shader runs.
+    // Tier 4: apple's glass is the system glass on macOS, so no shader runs.
     selectTheme(apple);
     expect(surfaceIsTranslucent("glass")).toBe(true);
     expect(surfaceIsTranslucent("card")).toBe(false);
     expect(surface("glass").effect).toBeNull();
-    expect(surface("glass").style.glassEffect).toBe("clear");
+    expect(surface("glass").style.glassEffect).toBe("regular");
 
     // Tier 1: winui's acrylic runs the grain shader alongside the host `backdropFilter`.
     selectTheme(winui);

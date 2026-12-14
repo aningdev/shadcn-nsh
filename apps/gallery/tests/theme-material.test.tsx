@@ -140,20 +140,23 @@ test("built-in themes expose their materials, textures and theme-switch shader",
   expect(find(app, "sw=")).toBe("fade:none");
   expect(app.texts()).toContain("live");
 
-  // Apple's decorative glass is the system's on macOS, so no shader runs over it.
+  // Apple's roles wear the system presets; on macOS 26+ the system draws regular Liquid Glass.
   await app.press("text:Apple");
   expect(role(app, "glass")).toMatchObject({
-    material: "liquid-glass",
-    glass: "clear",
+    material: "system",
+    glass: "regular",
     effect: null,
   });
-  expect(role(app, "overlay").material).toBe("vibrancy");
+  expect(role(app, "overlay").material).toBe("system");
+  expect(role(app, "chrome").material).toBe("system");
   expect(find(app, "sw=")).toBe("dissolve:shader");
   expect(app.texts()).toContain("live");
 
+  // WinUI 3 wears the system presets with its own noise and sheen, Windows backdrop opted out.
   await app.press("text:WinUI");
-  expect(role(app, "glass").material).toBe("fluent-acrylic");
+  expect(role(app, "glass").material).toBe("system");
   expect(role(app, "glass").effect!.uniforms.amount).toBe(0.045);
+  expect(role(app, "overlay").props).toEqual({});
   expect(find(app, "sw=")).toBe("fade:none");
 
   // Solid Glass drives `glass` directly with the cross-platform `liquid-glass` shader.
@@ -164,8 +167,10 @@ test("built-in themes expose their materials, textures and theme-switch shader",
   });
   expect(find(app, "sw=")).toBe("dissolve:shader");
 
+  // Material 3 wears the system presets at Android elevation with no blur anywhere.
   await app.press("text:Material");
-  expect(role(app, "glass")).toMatchObject({ material: null, effect: null });
+  expect(role(app, "glass")).toMatchObject({ material: "system", effect: null, filter: null });
+  expect(role(app, "overlay").props).toEqual({ android: { elevation: 3 } });
   expect(find(app, "sw=")).toBe("radial-wipe:shader");
   expect(app.texts()).toContain("live");
 });

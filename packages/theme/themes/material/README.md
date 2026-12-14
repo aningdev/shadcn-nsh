@@ -6,7 +6,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 
 **色彩。** 亮色 `background` `#FEF7FF`（`oklch(0.98379 0.01284 321.894)`），`primary` `#6750A4`（`oklch(0.49552 0.13046 293.709)`），`secondary` `#E8DEF8`（`oklch(0.91633 0.03651 303.106)`）。暗色 `primary` 为 `oklch(0.83493 0.09457 298.018)`。`scrim` 为 `oklch(0 0 0 / 0.32)`。`tints` 是实色 Tonal Container（`primary` / `info` / `success` / `warning` / `destructive` 各有亮暗），不是 `tintAlpha` 叠出来的。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface 与阴影。** 用色调表面台阶加 Material Web 双层阴影，不用 backdrop blur。`sm` 与 `md` 同级；`inset` 与边光为空。
+**Surface 与阴影。** 六个角色引用系统预设（`chrome` `system/sidebar`、`raised` `system/header`、`overlay` `system/menu`、`modal` `system/sheet`、`hint` `system/tooltip`、`glass` `system/glass`），但清空 `backdrop`、`tintAlpha: 1` 并把原生材质关掉，保持 M3 的不透明色调面：Android 用 elevation，其他平台同一不透明填充。没有 backdrop blur，`sm` 与 `md` 同级；`inset` 与边光为空。
 
 | 角色             | 做法                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
@@ -17,7 +17,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 | `overlay`        | `elevation` 3                                                                                     |
 | `modal`          | `elevation` 6；自有表面色，亮 `oklch(0.93251 0.01479 312.24)`、暗 `oklch(0.2859 0.01293 298.633)` |
 | `hint`           | 反色，`elevation` 6，`shadow: "xl"`                                                               |
-| `glass`          | 无 `backdropFilter`，`elevation` 3，底 `popover`                                                  |
+| `glass`          | 无 `backdropFilter`，`system/glass`，`elevation` 3，底 `popover`                                  |
 | `primary`        | 无阴影，底 `primary`                                                                              |
 
 **圆角与曲线。** `control` / `container` / `modal` 为 4 / 12 / 28（Corner Extra Small / Medium / Extra Large），`curve: "circular"`。按钮与 `badge` 全档 `"full"`。字段内徽章（`badge.field`）是 M3 input chip：圆角 8（Corner Small）、`border` 描边、空底，因为字段底就是 `muted`。

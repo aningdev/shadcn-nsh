@@ -409,7 +409,7 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
     ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
     ...(resolved?.props.macos ? { macos: resolved.props.macos } : {}),
-    ...(resolved?.props.android ? { android: resolved.props.android } : {}),
+    ...(elevation && resolved?.props.android ? { android: resolved.props.android } : {}),
     ...(elevation && typeof layer.elevation === "number"
       ? { android: { elevation: layer.elevation } }
       : {}),

@@ -244,18 +244,19 @@ test("a divided field names its side and bottom colors; a single line names its 
   });
 });
 
-test("Apple's surfaces keep the system's glass and its springs", () => {
+test("Apple's surfaces wear the system's materials and its springs", () => {
   withTheme(apple, () => {
-    expect(surface("glass").style.glassEffect).toBe("clear");
-    // Reading panels are vibrancy, not Liquid Glass: iOS draws their blur as its own material.
+    expect(surface("glass").style.glassEffect).toBe("regular");
+    // Reading panels are system materials, not Liquid Glass: iOS draws their blur as its own material.
     expect(surface("overlay").style.glassEffect).toBeUndefined();
     expect(surface("modal").style.glassEffect).toBeUndefined();
     expect(surface("overlay").platformProps.ios).toEqual({ backdropMaterial: "regular" });
     expect(surface("modal").platformProps.ios).toEqual({ backdropMaterial: "thick" });
+    expect(surface("glass").platformProps.ios).toEqual({ backdropMaterial: "regular" });
     const filters: Record<string, string> = {
-      glass: "blur(26px) saturate(200%)",
-      overlay: "blur(24px) saturate(180%)",
-      modal: "blur(32px) saturate(180%)",
+      glass: "blur(26px) saturate(160%)",
+      overlay: "blur(20px) saturate(150%)",
+      modal: "blur(30px) saturate(150%)",
     };
     for (const [name, layer] of [
       ["glass", surface("glass")],
@@ -264,13 +265,13 @@ test("Apple's surfaces keep the system's glass and its springs", () => {
     ] as const) {
       // An exact blur is its own layer, so its mask does not clip the surface's shadow.
       expect(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter).toBe(filters[name]);
-      expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
       // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
       expect(layer.style.backgroundColor).toBeDefined();
       expect(layer.style.glassTintColor).toBeUndefined();
-      expect(layer.platformProps.macos).toBeUndefined();
     }
-    expect(surface("glass").platformProps.ios).toBeUndefined();
+    expect(surface("glass").platformProps.macos).toBeUndefined();
+    expect(surface("overlay").platformProps.macos).toBeDefined();
+    expect(surface("modal").platformProps.macos).toBeDefined();
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1 })).toBe("spring(360, 30)");
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1.2 })).toBe(
       "spring(360, 30, 1.2)",

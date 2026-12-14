@@ -6,15 +6,16 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 **色彩。** 亮色 `background` / `card` / `popover` 为白 `#FFFFFF`，`foreground` 为黑；`primary` / `ring` / `info` 为 systemBlue `#007AFF`（`oklch(0.60276 0.21771 257.424)`）。暗色背景为黑，`primary` 为 `oklch(0.62425 0.20558 255.486)`。`inset` 亮色 `#F2F2F7`（`oklch(0.96257 0.00665 286.274)`），暗色 `oklch(0.29471 0.00718 285.951)`。调色板覆写自带 `primary`，不再有单独的强调色键。`tintAlpha` 为 `0.12`。`scrim` 为 `oklch(0 0 0 / 0.4)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface 与材质。** `appleGlass()` 故意省略 `macos.backdrop`：macOS 26+ 走原生 `NSGlassEffectView`（`glassEffect`，填充画在玻璃下面），更早的 macOS 与 web 回退 `backdropFilter`。玻璃保留系统的 tint：填充只经 `backgroundColor` 叠一次，不写 `glassTintColor`（iOS 会把两者各叠一次，#632）。高光亮色 `oklch(1 0 0 / 0.55)`、暗色 `/ 0.16`，铺在全部材质层上。折射只属装饰用的 `glass`：预设 `liquid-glass/clear`，该层另写 `backdrop`（模糊 26、饱和 2，把预设的 exact 模糊从 2 改成 26），`optics` 为凸面（`convexity: 1`）、色散 0.12、rim 宽 1.22pt（亮色 shine 0.3、暗色 0.13），取自 glisse；边带再按短边 35% 的上限收窄。阅读面板（`overlay` / `modal` / `hint`：菜单、弹出层、对话框、提示）不加折射，只取 `vibrancy` 与一层填充 α 0.88–0.9：web 上背景模糊缺席时（Safari），背后的内容不透过文字；Safari 上折射还会把面板画成反色的浅色（#507）。iPhone 16（iOS 27.2.1）真机实测（#634）确认 `regular` 具有真实背景模糊（裸玻璃 `σ ≈ 12.7 pt`，带填充 `14.3–15.1 pt`，与 macOS 同量级），而 `clear` 在 iOS 上几乎无高斯模糊（`σ ≈ 1.1–1.2 pt`、系统 veil ~`0.11–0.16`）；`glass` 角色仅用于照片/媒体上方的悬浮控件（如 `Carousel`）与主题展示卡，因此 `glass` 用 `clear`、文字阅读面板用 `vibrancy`（#641）。
+**Surface 与材质。** 六个角色直接引用系统预设：`chrome` → `system/sidebar`、`raised` → `system/header`、`overlay` → `system/menu`、`modal` → `system/sheet`、`hint` → `system/tooltip`、`glass` → `system/glass`。每个角色的底色带低透明度（亮/暗：`chrome` 0.72/0.68、`raised` 0.72/0.72、`overlay` 0.55/0.6、`modal` 0.68/0.7、`hint` 0.6/0.6、`glass` 0.2/0.16），画在系统材质之下，保证文字可读；边统一为 `GLASS_EDGE` 亮发丝。iOS / macOS 解析为平台材质（`chrome`：iOS `chrome`、macOS `sidebar`；`raised`：`thin` / `headerView`；`overlay`：`regular` / `menu`；`modal`：`thick` / `sheet`；`hint`：`regular` / `toolTip`；`glass`：`regular` / 26 以下 `popover`，macOS 26+ 与 iOS 26+ 写系统玻璃 `glass: "regular"`），其余平台用预设半径与饱和度的 CSS 模糊加底色回退，模糊不可用时回退为不透明底。阅读面板不带折射着色器（#507）。
 
-| 角色      | 预设                                   | 模糊 / 饱和 / 回退不透明度                                          | 该层的底                           | 额外                     |
-| --------- | -------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- | ------------------------ |
-| `raised`  | `vibrancy/thin`                        | 16 / 1.7 / 0.84                                                     | `surface` α 0.72                   | sheen                    |
-| `overlay` | `vibrancy/regular`                     | 24 / 1.8 / 0.88                                                     | `popover` α 0.88                   | sheen                    |
-| `modal`   | `vibrancy/thick`                       | 32 / 1.8 / 0.92                                                     | `card` α 0.9；暗色 `popover` α 0.9 | sheen                    |
-| `hint`    | `vibrancy/regular`                     | 24 / 1.8 / 0.88                                                     | `popover` α 0.88                   | sheen                    |
-| `glass`   | `liquid-glass/clear`（`native: true`） | 26 / 2 / 0.78（该层写 `backdrop`，把预设的 exact 模糊从 2 改成 26） | `popover` α 0.6                    | `optics`：凸面、rim 1.22 |
+| 角色      | 预设             | 模糊 / 饱和 / 回退不透明度 | 该层的底（亮/暗 α） | 平台原生                                                |
+| --------- | ---------------- | -------------------------- | ------------------- | ------------------------------------------------------- |
+| `chrome`  | `system/sidebar` | 20 / 1.5 / 1               | 0.72 / 0.68         | iOS `chrome`、macOS `sidebar`                           |
+| `raised`  | `system/header`  | 20 / 1.5 / 1               | 0.72 / 0.72         | iOS `thin`、macOS `headerView`                          |
+| `overlay` | `system/menu`    | 20 / 1.5 / 1               | 0.55 / 0.6          | iOS `regular`、macOS `menu`                             |
+| `modal`   | `system/sheet`   | 30 / 1.5 / 1               | 0.68 / 0.7          | iOS `thick`、macOS `sheet`                              |
+| `hint`    | `system/tooltip` | 24 / 1.5 / 1               | 0.6 / 0.6           | iOS `regular`、macOS `toolTip`                          |
+| `glass`   | `system/glass`   | 26 / 1.6 / 1               | 0.2 / 0.16          | iOS `regular`、macOS `popover` → 26+ 系统玻璃 `regular` |
 
 阴影是 0.5px 发丝描边加投影（`lg` / `xl`）。`card` 无投影。
 

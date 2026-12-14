@@ -333,6 +333,15 @@
 
 ### Changed
 
+- **The platform themes wear the system material presets.** `apple`, `material` and `winui` now
+  put `system/sidebar`, `system/header`, `system/menu`, `system/sheet`, `system/tooltip` and
+  `system/glass` on `chrome`, `raised`, `overlay`, `modal`, `hint` and `glass`, so `nativeTheme()`
+  inherits each platform's own material: Apple gets the system Liquid Glass (`glass: "regular"`)
+  on iOS 26+ and macOS 26+ with low-alpha role fills under it, Material gets Android elevation on
+  an opaque fill with `backdrop` cleared, and WinUI 3 keeps its acrylic noise grain and top sheen
+  over the fallback with Windows native backdrop opted out. Solid Glass, NSH Gallery and shadcn
+  keep their own materials.
+
 - **Hosted materials carry their native parts and paint no second fill.** Tooltips, toasts,
   dialogs, sheets, carousel arrows, editor bars, select triggers, popups and indicators read one
   `hostMaterial(look)` source for the host style and platform props. Hosts that take view props now
