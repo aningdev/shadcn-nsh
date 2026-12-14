@@ -62,9 +62,10 @@ const image = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`ImageViewer` is a [`Dialog`](/docs/components/dialog) drawn as a page (`dialogPage("transparent")` with
-`scroll={false}`), so every prop of `DialogContent` passes through but `width`, `scroll` and
-`children`; `style` goes over the page's, and `animation` defaults to `"fade"`.
+`ImageViewer` is a [`Dialog`](/docs/components/dialog) drawn as a page of its own on every platform —
+the shell's page look, filled transparent over the image's ground, with `scroll={false}` — so every
+prop of `DialogContent` passes through but `width`, `scroll` and `children`; `style` goes over the
+page's, and `animation` defaults to `"fade"`.
 
 | Part          | Props                                                                     | Description                                                                        |
 | ------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |

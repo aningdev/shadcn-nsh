@@ -202,7 +202,7 @@ export function StorageDemo() {
           if (action === "clear") void clearAll();
         }}
       >
-        <AlertDialogContent closeOnEscape closeOnBackdropPress>
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Clear the storage?</AlertDialogTitle>
             <AlertDialogDescription>

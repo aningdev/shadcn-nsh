@@ -1,3 +1,4 @@
+import { colors } from "@shadcn-nsh/theme";
 import { expect, open, test } from "nsh/test";
 
 test("string trigger opens the dialog and reports one change", async () => {
@@ -67,7 +68,7 @@ test("a footer that goes away takes its slot with it, and one that comes back is
   expect(app.shows("text:Attach a file")).toBe(true);
 });
 
-test("a desktop ignores presentation: card and presented dialog share the card's look", async () => {
+test("a desktop ignores systemPresentation: card and system dialog share the card's look", async () => {
   const app = await open("./dialog.fixture.tsx", { platform: "macos" });
   await app.press("text:Open Card");
   await app.waitFor("text:Card body");
@@ -80,7 +81,7 @@ test("a desktop ignores presentation: card and presented dialog share the card's
 test("a phone presents the dialog itself, and its body is the page's", async () => {
   const app = await open("./dialog.fixture.tsx", { platform: "ios" });
   await app.press("text:Open Presented");
-  // `presentation` reaches `nsh/base`, whose system box draws the surface; the body is ours.
+  // `systemPresentation` reaches `nsh/base`, whose system box draws the surface; the body is ours.
   await app.waitFor("text:Presented body");
   expect(app.texts()).toContain("Presented body");
   // The page look the shell gives a system-presented dialog spans the window: no card's width or
@@ -88,6 +89,9 @@ test("a phone presents the dialog itself, and its body is the page's", async () 
   const popup = app.layout("id:presented-popup");
   expect(popup?.width).toBe(390);
   expect(popup?.height).toBe(844);
+  // And it is the shell's, not the app's to pass: the page wears the page's fill and none of the
+  // card's corners, though the app passed neither.
+  expect(app.viewStyle("id:presented-popup-page")?.backgroundColor).toBe(colors.background);
 });
 
 test("a dialog's title is a heading, at level 2", async () => {
@@ -99,4 +103,40 @@ test("a dialog's title is a heading, at level 2", async () => {
     expect(title?.role).toBe("header");
     expect(title?.level).toBe(2);
   }
+});
+
+test("a header is drawn above the scrolling body, at the card's top, with its action at the end", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open Header");
+  await app.waitFor("text:Line 1");
+  const title = app.layout("text:Filters");
+  const body = app.layout("text:Line 1");
+  const card = app.layout("id:header-card");
+  // `DialogHeader` registers with `DialogContent`, which draws it above the body, inside the card.
+  expect(title!.y).toBeGreaterThan(card!.y);
+  expect(title!.y).toBeLessThan(body!.y);
+  // Its action sits at the heading's trailing edge, on the heading's row rather than under the body.
+  const action = app.layout("text:Dismiss");
+  expect(action!.x).toBeGreaterThan(title!.x + title!.width);
+  expect(action!.y).toBeLessThan(body!.y);
+});
+
+test("the header stays put while the body scrolls under it", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open Header");
+  await app.waitFor("text:Line 1");
+  const header = app.layout("text:Filters");
+  const line = app.layout("text:Line 1");
+  await app.scroll("text:Line 1", 400);
+  await app.waitUntil(() => (app.layout("text:Line 1")?.y ?? 0) !== line!.y);
+  // The header is the card's own row, so it does not move with the body.
+  expect(app.layout("text:Filters")!.y).toBe(header!.y);
+});
+
+test("role alertdialog is read as one, not as a plain dialog", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open Alert");
+  await app.waitFor("text:Alert body");
+  // The root takes `nsh/base`'s `role`, so a confirmation the app draws in the card reads as one.
+  expect(app.count("role:alertdialog")).toBeGreaterThan(0);
 });

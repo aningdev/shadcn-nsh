@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "../../../packages/ui/dialog";
@@ -63,6 +64,21 @@ function App() {
         </DialogContent>
       </Dialog>
       <Dialog>
+        <DialogTrigger>Open Header</DialogTrigger>
+        <DialogContent animation="none" testID="header-card">
+          <DialogHeader action={<DialogClose>Dismiss</DialogClose>}>
+            <DialogTitle>Filters</DialogTitle>
+            <DialogDescription>Sort and price.</DialogDescription>
+          </DialogHeader>
+          <View style={{ gap: 8 }}>
+            <Each of={LINES}>{(line) => <Text>{line()}</Text>}</Each>
+          </View>
+          <DialogFooter>
+            <DialogClose>Done</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog>
         <DialogTrigger>Open Card</DialogTrigger>
         <DialogContent animation="none" testID="card-popup">
           <Text>Card body</Text>
@@ -83,8 +99,20 @@ function App() {
         </DialogContent>
       </Dialog>
       <Dialog>
+        <DialogTrigger>Open Alert</DialogTrigger>
+        <DialogContent role="alertdialog" animation="none" accessibilityLabel="Delete the note?">
+          <DialogHeader>
+            <DialogTitle>Delete the note?</DialogTitle>
+          </DialogHeader>
+          <Text>Alert body</Text>
+          <DialogFooter>
+            <DialogClose>Cancel</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog>
         <DialogTrigger>Open Presented</DialogTrigger>
-        <DialogContent animation="none" presentation="fullScreen" testID="presented-popup">
+        <DialogContent animation="none" systemPresentation="fullScreen" testID="presented-popup">
           <Text>Presented body</Text>
         </DialogContent>
       </Dialog>

@@ -1,6 +1,6 @@
 ---
 title: Dialog
-description: A card dialog with a trigger, content, title, description, footer and close.
+description: A dialog card with a trigger, a header, a body and a footer — or a page the system presents.
 component: true
 demo: dialog
 demoHeight: 480
@@ -31,6 +31,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -40,8 +41,11 @@ import {
 <Dialog>
   <DialogTrigger variant="default">Delete item…</DialogTrigger>
   <DialogContent>
-    <DialogTitle>Delete this item?</DialogTitle>
-    <DialogDescription>A press on the dimmed backdrop closes it.</DialogDescription>
+    <DialogHeader>
+      <DialogTitle>Delete this item?</DialogTitle>
+      <DialogDescription>A press on the dimmed backdrop closes it.</DialogDescription>
+    </DialogHeader>
+    <Text style={{ fontSize: 15, lineHeight: 21 }}>{note}</Text>
     <DialogFooter>
       <DialogClose>Keep</DialogClose>
       <DialogClose variant="destructive" onPress={remove}>
@@ -63,8 +67,9 @@ Use the following composition to build a `Dialog`:
 Dialog
 ├── DialogTrigger
 └── DialogContent
-    ├── DialogTitle
-    ├── DialogDescription
+    ├── DialogHeader
+    │   ├── DialogTitle
+    │   └── DialogDescription
     └── DialogFooter
         └── DialogClose
 ```
@@ -86,8 +91,14 @@ Dialog
 ### Presentation
 
 ```tsx
-<DialogContent presentation="fullScreen">…</DialogContent>
+<DialogContent systemPresentation="fullScreen">…</DialogContent>
 ```
+
+`systemPresentation="fullScreen"` hands the dialog to the system on iOS and Android, which draws it
+itself as a page; desktops and the web draw the card. The page's look is the shell's: it fills the
+window, with no edge, no corners and the page's fill, and the app passes `class`, `style` or
+`boxStyle` only to change it — there is nothing to dress. A sheet that rests at heights of its own
+is [Sheet](/docs/components/sheet), not a dialog.
 
 ### Scrolling
 
@@ -106,31 +117,23 @@ Dialog
 <DialogContent scroll={false}>…</DialogContent>
 ```
 
-### A page of its own
-
-```tsx
-import { DialogContent, dialogPage } from "@/components/ui/dialog";
-
-const page = dialogPage();
-
-<DialogContent class={page.class} style={page.style} scroll={false} animation="fade">
-  {image}
-</DialogContent>;
-```
-
 ### Closing
 
 ```tsx
-<DialogContent closeOnEscape={false} closeOnBackdropPress={false} closeOnSwipe={false}>
+<DialogContent closeOnEscape={false} closeOnBackdropPress={false}>
   …
 </DialogContent>
 ```
+
+A dialog does not follow a swipe: it is a card in the middle of the window, or a page the system
+presents. A panel that a drag closes is [Sheet](/docs/components/sheet).
 
 ### Card and backdrop
 
 ```tsx
 <DialogContent
-  style={{ padding: 32, maxWidth: 480 }}
+  boxStyle={{ maxWidth: 480 }}
+  style={{ padding: 32 }}
   backdropStyle={{ backgroundColor: alpha(colors.foreground, 0.4) }}
 >
   …
@@ -148,19 +151,21 @@ const page = dialogPage();
 ## API
 
 `Dialog` owns the open state. `DialogContent` mounts [`nsh/base` Dialog](https://nsh.dev/elements/dialog);
-every base prop passes through it, and base owns the backdrop, the popup host and Escape, back and
-swipe. `width` is 360 points with a pointer and 320 on a touch screen, never past 90% of the
-window.
+every base prop passes through it but the ones a card has no use for — the heights a sheet rests at
+(`detents`, `detent`, `defaultDetent`, `onDetentChange`, `largestUndimmedDetent`), its `grabber` and
+its `closeOnSwipe` are `Sheet`'s — and base owns the backdrop, the popup host and Escape and back.
+`width` is 360 points with a pointer and 320 on a touch screen, never past 90% of the window.
 
-| Part                | Props                                                                                                                                                                                                      | Description                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `Dialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                                                      | Open state                                                     |
-| `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                         | What opens the dialog                                          |
-| `DialogContent`     | `width`, `scroll`, every `nsh/base` Dialog prop (`presentation`); `class` and `style` over the card (or over `dialogPage` when the system presents it), `backdropClass` and `backdropStyle` over the scrim | The card                                                       |
-| `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                          | The card's title, a heading at level 2                         |
-| `DialogDescription` | `children`; a string takes `dialogText`, and every `Text` prop                                                                                                                                             | The muted line under the title                                 |
-| `DialogFooter`      | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                          | The row of actions at the card's end, under the scrolling body |
-| `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                                                                        | What closes the dialog                                         |
+| Part                | Props                                                                                                                                                    | Description                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `Dialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                    | Open state                                                       |
+| `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)       | What opens the dialog                                            |
+| `DialogContent`     | `width`, `scroll`, `systemPresentation`, `animation`, `class`, `style` and `boxStyle`, `backdropClass` and `backdropStyle`, every `nsh/base` Dialog prop | The card, or the system's page                                   |
+| `DialogHeader`      | `children`, `action`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                              | The heading block above the body, an action at its trailing edge |
+| `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                        | The card's title, a heading at level 2                           |
+| `DialogDescription` | `children`; a string takes `dialogText`, and every `Text` prop                                                                                           | The muted line under the title                                   |
+| `DialogFooter`      | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | The row of actions at the card's end, under the scrolling body   |
+| `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                      | What closes the dialog                                           |
 
 ### Dialog
 
@@ -181,38 +186,43 @@ window.
 A card is never taller than the window holds inside the safe areas, 24 points clear of either edge,
 and while the software keyboard is up the cap is what the keyboard leaves; its body scrolls under
 that cap with the title and the description in it, and a drag on the body puts the keyboard away.
-`DialogFooter` is drawn under the scrolling body, so the actions stay put; `scroll={false}` draws
-the children as given, with no scroll of the shell's.
+The header and the footer register with `DialogContent`, which draws them above and below the
+scrolling body, so both stay put while it scrolls; `scroll={false}` draws the children as given,
+with no scroll of the shell's.
 
 ### DialogContent
 
 <!-- api:DialogContent -->
 
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| `width`  | `number`  | `360`   |
-| `scroll` | `boolean` |         |
+| Prop                 | Type                   | Default |
+| -------------------- | ---------------------- | ------- |
+| `systemPresentation` | `"fullScreen"`         |         |
+| `width`              | `number`               | `360`   |
+| `scroll`             | `boolean`              |         |
+| `class`              | `string`               |         |
+| `style`              | `StyleProp<ViewStyle>` |         |
+| `boxStyle`           | `StyleProp<ViewStyle>` |         |
+| `children`           | `JSX.Element`          |         |
 
 <!-- /api -->
 
-`presentation` hands the dialog to the system — `fullScreen` over the window, `pageSheet` and
-`formSheet` as the system's sheet with what is behind still in sight (iOS) — and the system draws
-the card, so the content wears none and `class` and `style` start from a page (`dialogPage`);
-desktops and the web ignore it. `dialogPage(fill)` takes the card's edge, radius, shadow, padding,
-width and height cap off and fills what the dialog gives it, the fill defaulting to the theme's
-background, and an app's own `class` and `style` come after it. `animation` is `fade`, `slide` or
-`none`, and `closeOnEscape`, `closeOnBackdropPress` and `closeOnSwipe` each turn off one way out.
-`style` goes over the card's
-chrome, its placement keys (`width`, `maxWidth`, `margin`, `flex`) over the dialog's box, and
-`backdropStyle` over the scrim.
+`systemPresentation="fullScreen"` hands the dialog to the system on iOS and Android, which draws it
+itself as a page, in the page's look (the shell's: it fills the window, no card's edge or corners);
+`class`, `style` and `boxStyle` go over that look, and desktops and the web draw the card. `animation` is `fade`, `slide` or `none`, and `closeOnEscape` and
+`closeOnBackdropPress` each turn off one way out.
+
+`boxStyle` places and sizes the box the card sits in (`width`, `maxWidth`, `margin`, `flex`), and
+`style` and `class` go on the card itself, over its look: its padding, its ink, and a
+`backgroundColor` replaces the theme's modal material. `backdropStyle` goes over the scrim.
 
 ### DialogTrigger
 
 <!-- api:DialogTrigger -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
+| Prop       | Type                                  | Default     |
+| ---------- | ------------------------------------- | ----------- |
+| `size`     | `"sm" \| "default" \| "lg" \| "icon"` | `"default"` |
+| `children` | `string \| JSX.Element`               |             |
 
 <!-- /api -->
 
@@ -226,15 +236,42 @@ chrome, its placement keys (`width`, `maxWidth`, `margin`, `flex`) over the dial
 
 <!-- /api -->
 
-### DialogText
+### DialogHeader
 
-<!-- api:DialogText -->
+<!-- api:DialogHeader -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `action`   | `JSX.Element` |         |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### DialogTitle
+
+<!-- api:DialogTitle -->
 
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+A string child takes `dialogTitle`'s type, a heading at level 2, and names the dialog for screen
+readers unless `accessibilityLabel` says otherwise.
+
+### DialogDescription
+
+<!-- api:DialogDescription -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+A string child takes `dialogText`'s type, and also names the dialog's description for screen
+readers.
 
 ### DialogFooter
 

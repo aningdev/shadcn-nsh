@@ -72,7 +72,7 @@ import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
-import type { SheetDetent } from "@/packages/ui/sheet";
+import { Sheet, SheetContent, type SheetDetent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
 
 import { PAGE_WIDTH } from "../kit";
@@ -1002,22 +1002,22 @@ function Deep(props: {
   );
 }
 
-type Sheet =
+type Modal =
   | "fullScreen"
-  | "pageSheet"
+  | "tallSheet"
   | "stacked"
-  | "formSheet"
+  | "halfSheet"
   | "fade"
   | "dialog"
   | "kept"
   | null;
 
-const modals: { key: Exclude<Sheet, null>; title: string; note: string; icon: IconNode }[] = [
+const modals: { key: Exclude<Modal, null>; title: string; note: string; icon: IconNode }[] = [
   { key: "fullScreen", title: "Full screen", note: "Slides up", icon: Smartphone },
   {
-    key: "pageSheet",
-    title: "Page sheet",
-    note: hint("iOS sheet", "A tall centered card"),
+    key: "tallSheet",
+    title: "Tall sheet",
+    note: hint("iOS detents", "A tall bottom sheet"),
     icon: Component,
   },
   {
@@ -1027,9 +1027,9 @@ const modals: { key: Exclude<Sheet, null>; title: string; note: string; icon: Ic
     icon: List,
   },
   {
-    key: "formSheet",
-    title: "Form sheet",
-    note: hint("iOS, centered", "A smaller centered card"),
+    key: "halfSheet",
+    title: "Half sheet",
+    note: hint("iOS detents", "A sheet at its middle height"),
     icon: TextCursorInput,
   },
   { key: "fade", title: "Fade", note: "Fades in", icon: Sparkles },
@@ -1106,9 +1106,9 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
     props.onClose();
   };
   return (
-    <Dialog open={props.open} onOpenChange={(open) => !open && done()}>
-      <DialogContent
-        presentation="pageSheet"
+    <Sheet open={props.open} onOpenChange={(open) => !open && done()}>
+      <SheetContent
+        side="bottom"
         detents={["medium", "large"]}
         detent={detent()}
         onDetentChange={({ detent: next }) => detent.set(next)}
@@ -1204,8 +1204,8 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
             </NavPage>
           )}
         </NavStack>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -1307,7 +1307,7 @@ type Route = { name: "index" } | { name: "page"; page: () => JSX.Element };
  */
 export function NavStackDemo() {
   const nav = createNavStack<Route>([{ name: "index" }]);
-  const sheet = signal<Sheet>(null);
+  const sheet = signal<Modal>(null);
   const intercept = signal(false);
   const backs = signal(0);
   const cancels = signal(0);
@@ -1333,11 +1333,8 @@ export function NavStackDemo() {
     void animate(popIn, 1, motion.slow);
   });
   const current = () => modals.find((m) => m.key === sheet());
-  const shown = () =>
-    sheet() === "fullScreen" ||
-    sheet() === "pageSheet" ||
-    sheet() === "formSheet" ||
-    sheet() === "fade";
+  const presented = () => sheet() === "fullScreen" || sheet() === "fade";
+  const resting = () => sheet() === "tallSheet" || sheet() === "halfSheet";
 
   /** The index: the scene's cards. */
   function Index() {
@@ -1524,15 +1521,9 @@ export function NavStackDemo() {
       <NavStack state={nav} style={{ flex: 1 }}>
         {(route) => (route.name === "index" ? <Index /> : route.page())}
       </NavStack>
-      <Dialog open={shown()} onOpenChange={(open) => !open && close()}>
+      <Dialog open={presented() && sheet() !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent
-          presentation={
-            sheet() === "pageSheet"
-              ? "pageSheet"
-              : sheet() === "formSheet"
-                ? "formSheet"
-                : "fullScreen"
-          }
+          systemPresentation={sheet() === "fullScreen" ? "fullScreen" : undefined}
           animation={sheet() === "fade" ? "fade" : "slide"}
           accessibilityLabel={current()?.title ?? ""}
         >
@@ -1540,23 +1531,38 @@ export function NavStackDemo() {
             title={current()?.title ?? ""}
             note={String(sheet())}
             body={hint(
-              "Close with the button, the back button (Android) or a swipe down (iOS sheets): it closes natively, then tells the app (onOpenChange).",
-              sheet() === "pageSheet" || sheet() === "formSheet"
-                ? "Close with the button, Escape or a click outside the card."
-                : "Close with the button or Escape.",
+              "Close with the button or the back button (Android), which tell the app (onOpenChange): on iOS and Android the system draws the page itself.",
+              "Close with the button or Escape.",
             )}
             onClose={close}
           />
         </DialogContent>
       </Dialog>
+      <Sheet open={resting()} onOpenChange={(open) => !open && close()}>
+        <SheetContent
+          side="bottom"
+          detents={sheet() === "tallSheet" ? ["large"] : ["medium"]}
+          accessibilityLabel={current()?.title ?? ""}
+        >
+          <ModalBody
+            title={current()?.title ?? ""}
+            note={String(sheet())}
+            body={hint(
+              "Close with the button, a swipe down or the back button: it closes, then tells the app (onOpenChange).",
+              "Close with the button, Escape or a click outside the sheet.",
+            )}
+            onClose={close}
+          />
+        </SheetContent>
+      </Sheet>
       <StackedSheet open={sheet() === "stacked"} onClose={close} />
-      <Dialog
+      <Sheet
         open={sheet() === "kept"}
         onCancel={() => cancels.set(cancels() + 1)}
         onOpenChange={(open) => !open && close()}
       >
-        <DialogContent
-          presentation="pageSheet"
+        <SheetContent
+          side="bottom"
           accessibilityLabel="Kept open"
           closeOnEscape={false}
           closeOnBackdropPress={false}
@@ -1571,8 +1577,8 @@ export function NavStackDemo() {
             )} only call onCancel (${cancels()} so far): the button closes it.`}
             onClose={close}
           />
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
       {/* A card in the middle of the window over the scrim: the backdrop, Escape and back close
           it. */}
       <Dialog open={sheet() === "dialog"} onOpenChange={(open) => !open && close()}>

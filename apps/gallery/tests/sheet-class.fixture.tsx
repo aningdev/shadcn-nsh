@@ -1,5 +1,5 @@
-// A sheet's body takes an app's class: `bodyClass` restyles the scrolling body and the text in it,
-// and a text class on `popupClass` is the panel's ink.
+// A sheet's panel takes an app's class: a text class on `SheetContent`'s `class` is the panel's ink
+// and reaches the text the body holds.
 import { mount, Text, View } from "nsh";
 
 import { Sheet, SheetContent } from "../../../packages/ui/sheet";
@@ -12,13 +12,8 @@ function App() {
       <Text class="text-destructive">Reference ink</Text>
 
       <Sheet defaultOpen>
-        <SheetContent bodyClass="text-destructive">
-          <Text>Body class text</Text>
-        </SheetContent>
-      </Sheet>
-      <Sheet defaultOpen>
-        <SheetContent popupClass="text-destructive">
-          <Text>Popup class text</Text>
+        <SheetContent class="text-destructive">
+          <Text>Panel class text</Text>
         </SheetContent>
       </Sheet>
       <Sheet defaultOpen>

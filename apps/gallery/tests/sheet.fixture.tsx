@@ -1,7 +1,14 @@
 import { mount, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../../packages/ui";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetTitle,
+  SheetTrigger,
+} from "../../../packages/ui";
 
 function App() {
   const changes = signal(0);
@@ -41,6 +48,15 @@ function App() {
           }
         >
           <Text testID="detent">{() => `detent ${detentNow()}`}</Text>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger>Open Footer</SheetTrigger>
+        <SheetContent detents={["medium", "large"]} accessibilityLabel="Comments">
+          <Text>Comments body</Text>
+          <SheetFooter>
+            <SheetClose>Send</SheetClose>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
       <Sheet>

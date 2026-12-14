@@ -116,8 +116,9 @@ import type {
   ContextMenuTriggerProps,
   DatePickerTriggerProps,
   DialogCloseProps,
+  DialogDescriptionProps,
   DialogFooterProps,
-  DialogTextProps,
+  DialogTitleProps,
   DialogTriggerProps,
   HoverCardContentProps,
   HoverCardProps,
@@ -305,9 +306,16 @@ type _accordionTrigger = Assert<KeepsBase<BaseAccordionTriggerProps, AccordionTr
 /** `AccordionPanelProps`. */
 type _accordionPanel = Assert<KeepsBase<BaseAccordionPanelProps, AccordionPanelProps, never>>;
 /** `AlertDialogContentProps` — the root holds the open state, and the parts fill what the box
- * shows: the title, the message and the buttons. */
+ * shows: the title, the message and the buttons. An alert is a card in the middle of the window,
+ * or the system's own alert, and it waits for one of its buttons: a dismissal closes it nowhere,
+ * so the base's dismissal options have nothing to configure. A sheet that a dismissal closes is a
+ * `Sheet role="alertdialog"`. */
 type _alertDialogContent = Assert<
-  KeepsBase<BaseAlertDialogOptions, AlertDialogContentProps, "title" | "description" | "actions">
+  KeepsBase<
+    BaseAlertDialogOptions,
+    AlertDialogContentProps,
+    "title" | "description" | "actions" | "presentation" | "closeOnEscape" | "closeOnBackdropPress"
+  >
 >;
 /** `AvatarProps`. */
 type _avatar = Assert<KeepsBase<BaseAvatarProps, AvatarProps, never>>;
@@ -457,12 +465,25 @@ type _datePickerContent = Assert<
 type _dataTable = Assert<
   KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, "onSelectionChange">
 >;
-/** `DialogContentProps` — the root holds the open state. */
+/** `DialogContentProps` — the root holds the open state, and a card has no use for the heights a
+ * sheet rests at, its grabber or a dismissal by swipe: those are `Sheet`'s. */
 type _dialogContent = Assert<
   KeepsBase<
     BaseDialogProps,
     DialogContentProps,
-    "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "presentation"
+    | "detents"
+    | "detent"
+    | "defaultDetent"
+    | "onDetentChange"
+    | "largestUndimmedDetent"
+    | "grabber"
+    | "closeOnSwipe"
   >
 >;
 /** `DiffViewProps`. */
@@ -663,12 +684,26 @@ type _selectContent = Assert<
     | "value"
   >
 >;
-/** `SheetContentProps` — the root holds the open state. */
+/** `SheetContentProps` — the root holds the open state, and the footer is `SheetFooter`'s: a
+ * part registers with the sheet rather than a prop carrying it. */
 type _sheetContent = Assert<
   KeepsBase<
     BaseSheetProps,
     SheetContentProps,
-    "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "side"
+    | "popupClass"
+    | "popupStyle"
+    | "footer"
+    | "footerClass"
+    | "footerStyle"
+    | "grabberClass"
+    | "grabberStyle"
+    | "grabberContent"
   >
 >;
 /** `SliderProps`. */
@@ -769,7 +804,8 @@ type _tree = Assert<
 type _viewPropParts = [
   Assert<TakesViewProps<DialogTriggerProps>>,
   Assert<TakesViewProps<DialogCloseProps>>,
-  Assert<TakesViewProps<DialogTextProps>>,
+  Assert<TakesViewProps<DialogTitleProps>>,
+  Assert<TakesViewProps<DialogDescriptionProps>>,
   Assert<TakesViewProps<DialogFooterProps>>,
   Assert<TakesViewProps<AlertDialogTriggerProps>>,
   Assert<TakesViewProps<SheetTriggerProps>>,

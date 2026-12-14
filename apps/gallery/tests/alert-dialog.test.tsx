@@ -30,12 +30,13 @@ test("an alert's text field reports its text with the chosen action", async () =
   expect(app.texts()).toContain("value Untitled");
 });
 
-test("closing without a button reports null and closes a controlled alert", async () => {
+test("an alert the app opens closes with the action chosen, not by a dismissal", async () => {
   const app = await open("./alert-dialog.fixture.tsx");
-  app.onDialog(() => null);
+  app.onDialog((dialog) => (dialog.buttons.includes("Save") ? "Save" : null));
   await app.press("text:Show B");
-  await app.waitFor("text:action null");
-  expect(app.texts()).toContain("open false");
+  await app.waitFor("text:action save");
+  // The action settles it, and the root reports the close to the app that opened it.
+  await app.waitFor("text:open false");
 });
 
 test("a disabled AlertDialog trigger shows no alert", async () => {

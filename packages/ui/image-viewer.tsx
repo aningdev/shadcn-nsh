@@ -17,11 +17,12 @@ import { t } from "nsh/i18n";
 
 import { alpha, animate, font, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
 import { IconButton } from "./button";
-import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
+import { Dialog, DialogContent, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createMeasure } from "./lib/measure";
 import { backdrop } from "./lib/popup";
+import { dialogPage } from "./lib/surface";
 import { partTestID } from "./lib/utils";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
@@ -178,8 +179,9 @@ export function ImageViewer(props: ImageViewerProps) {
         {...rest}
         animation={props.animation ?? "fade"}
         scroll={false}
+        boxStyle={look.page().style}
         class={joinClass(look.page().class, props.class)}
-        style={[look.page().rest, props.style ?? null]}
+        style={props.style ?? null}
       >
         <View
           testID={partTestID(props.testID, "ground")}
@@ -259,7 +261,7 @@ export function ImageViewer(props: ImageViewerProps) {
 /** An image viewer's parts as the classes they wear and the style that is left: spread each one. */
 interface ImageViewerLook {
   /** The dialog itself: a page with no ground of its own (the ground is `ground()`). */
-  page(): { class: string; rest: ViewStyle | undefined };
+  page(): { class: string; style: ViewStyle };
   /** The ground the image sits on: the fixed `MEDIA_GROUND`, filling the window. */
   ground(): { class: string; rest: ViewStyle | undefined };
   /** The caption's strip along the bottom, under the safe area, over a scrim of its own. */
@@ -282,10 +284,7 @@ interface ImageViewerLook {
  * type's size and the wash under the pointer stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
-  page: () => {
-    const page = dialogPage("transparent");
-    return { class: page.class, rest: page.style };
-  },
+  page: () => dialogPage("transparent"),
   ground: () =>
     lookClasses({
       flex: 1,
