@@ -172,6 +172,14 @@
   score without taking one — its stars are drawn and none is a control, and the score itself is
   announced ("4 of 5") — and `disabled` takes no press. There are no half stars: the score is a
   whole number.
+- **A `DateInput` types a date one segment at a time.** The segments follow the locale's order and
+  literals — `12/14/2026` in `en-US`, `14/12/2026` in `es-ES` — and take its digits, with the arrows
+  stepping a segment, Home and End its bounds, and the separators moving on. `granularity="minute"`
+  adds the hour and minute; a 12-hour locale shows `AM`/`PM` and a letter picks one. The value is
+  `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with the time, and `null` while a shown segment is empty;
+  `min` and `max` mark a value outside them invalid, and inside a `Field` the field takes its label
+  and state. The look is the date picker's well and segments, so the two sit together, and each
+  segment is a spinbutton named after its part.
 - **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
   segmented control's shape in this library's look: the theme's track (`control` at
   `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides

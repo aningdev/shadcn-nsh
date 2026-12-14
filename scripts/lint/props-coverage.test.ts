@@ -19,6 +19,8 @@ const propsTest = readFileSync(join(root, "apps/website/demos/props.test-d.ts"),
  * no type to assert, never to get the check to pass.
  */
 const NOT_APPLICABLE: Record<string, string> = {
+  "date-input":
+    "it composes `nsh/base`'s Input as a hidden per-segment editor; the field takes its own value, bounds and segment props, not the Input's",
   "code-block":
     "`CodeBlockContent` takes `nsh`'s `Scroll` props and draws `nsh/base`'s read-only Editor with its own fixed props; no part claims the Editor's props",
   "color-picker":
