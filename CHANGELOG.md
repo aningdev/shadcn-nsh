@@ -87,6 +87,9 @@
 
 ### Added
 
+- **`Toaster` takes `position`.** `position="top"` shows the toasts at the top of the window,
+  below the safe area, so they stay clear of a tab bar at its foot. The default stays `"bottom"`.
+
 - **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
   segmented control's shape in this library's look: the theme's track (`control` at
   `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides

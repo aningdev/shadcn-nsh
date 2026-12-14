@@ -237,9 +237,19 @@ toast.dismiss = (id?: string) => {
   run();
 };
 
-/** Where the toasts show: the foot of the window, bottom-right when it is at least 700 points wide. */
-export function Toaster() {
+/** What `Toaster` takes: the edge of the window the toasts show at (default `"bottom"`). */
+export type ToasterProps = {
+  /** `"top"` keeps them clear of a bar at the foot of the window, such as a phone's tab bar. */
+  position?: "top" | "bottom";
+};
+
+/**
+ * Where the toasts show: the foot of the window (or its top with `position: "top"`), at the
+ * right edge when it is at least 700 points wide and centered when narrower.
+ */
+export function Toaster(props: ToasterProps = {}) {
   const wide = () => windowSize().width >= 700;
+  const top = () => props.position === "top";
   const newest = () =>
     shown()
       .filter((entry) => entry.status !== "ending")
@@ -264,18 +274,25 @@ export function Toaster() {
         pointerEvents: "box-none",
         left: 0,
         right: 0,
-        bottom: 0,
         padding: 16,
-        paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
-        // Above the software keyboard: a toast that arrives while a field has it would otherwise
-        // sit behind the keyboard. `marginBottom` rather than padding, so the space below the
-        // stack stays the keyboard's own (a padding would paint the overlay's fill over it).
-        marginBottom: "env(keyboard-inset-height)",
         alignItems: wide() ? "flex-end" : "center",
+        ...(top()
+          ? { top: 0, paddingTop: "calc(env(safe-area-inset-top) + 16px)" }
+          : {
+              bottom: 0,
+              paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
+              // Above the software keyboard: a toast that arrives while a field has it would
+              // otherwise sit behind the keyboard. `marginBottom` rather than padding, so the
+              // space below the stack stays the keyboard's own (a padding would paint the
+              // overlay's fill over it).
+              marginBottom: "env(keyboard-inset-height)",
+            }),
       }}
     >
       <ToastStack
-        placement={wide() ? "bottomRight" : "bottomCenter"}
+        placement={
+          top() ? (wide() ? "topRight" : "topCenter") : wide() ? "bottomRight" : "bottomCenter"
+        }
         style={{ width: 340, maxWidth: "100%" }}
         onExpandedChange={({ expanded: open }) => {
           expanded.set(open);

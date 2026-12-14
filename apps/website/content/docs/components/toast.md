@@ -87,7 +87,7 @@ toast.dismiss(id);
 
 Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through. `style` goes over
 the banner's own look. `Toaster` sits at the foot of the window, above the home indicator and the
-software keyboard. A toast's text is read when it appears; `toast.update` announces the new text
+software keyboard; `position="top"` puts it at the top, below the safe area, clear of a tab bar. A toast's text is read when it appears; `toast.update` announces the new text
 when it changes. The same `id` replaces the toast that held it, while `toast.update` changes one
 where it is, so a loading note becomes its result without a second entrance; a finite `duration` in
 an update starts a new wait.
@@ -100,7 +100,7 @@ an update starts a new wait.
 | `options`       | `id`, `description`, `duration`, `type`, `action`, `closeButton`, `progress`, `onDismiss` | `duration` defaults to 4000; `Infinity` stays. `progress` runs 0 to 1. `closeButton: true` is labelled "Close" |
 | `toast.update`  | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`                                  |
 | `toast.dismiss` | `(id?)`                                                                                   | Closes one toast, or every toast when `id` is omitted                                                          |
-| `Toaster`       |                                                                                           | The stack at the foot of the window. Mount it once                                                             |
+| `Toaster`       | `position`                                                                                | The stack at the foot of the window, or at its top with `position="top"`. Mount it once                        |
 | `onToastEvent`  | `(listener: (event: ToastEvent) => void) => () => void`                                   | Hears every push, present, end, removal and expand; returns the unsubscribe                                    |
 
 ### Toast
