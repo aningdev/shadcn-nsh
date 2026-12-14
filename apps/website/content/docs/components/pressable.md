@@ -76,11 +76,10 @@ import { Pressable } from "@/components/ui/pressable";
 
 ```tsx
 {
-  /* Not this: a region that reads as a selected button, not as a switch. */
+  /* Not this: a region asked to read as an on/off control. A pressable has no chosen state —
+     a mode that stays on is a Toggle, and a setting is a Switch. */
 }
-<Pressable selected={on()} onPress={toggle}>
-  Extract text from images
-</Pressable>;
+<Pressable accessibilityLabel="Extract text from images">Extract text from images</Pressable>;
 
 {
   /* This: the control that is on or off, and its name. */
@@ -103,7 +102,7 @@ import { Pressable } from "@/components/ui/pressable";
 
 ## API
 
-Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes through (`onPress`, `disabled`, `selected`, `role`, `hitSlop`, `accessibilityLabel`, `accessibilityHint`, …). `style`, `hoverStyle`, `activeStyle` and `focusVisibleStyle` go over the look's. `scale` is the sink of a press.
+Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes through (`onPress`, `disabled`, `role`, `hitSlop`, `accessibilityLabel`, `accessibilityHint`, …). `style`, `hoverStyle`, `activeStyle` and `focusVisibleStyle` go over the look's. `scale` is the sink of a press.
 
 | Part        | Props                                | Description                                                                       |
 | ----------- | ------------------------------------ | --------------------------------------------------------------------------------- |
@@ -123,9 +122,9 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 A string child is the region's text and, unless `accessibilityLabel` says otherwise, its name for
 screen readers; children drawn as given give it no name, so one that draws no text needs
 `accessibilityLabel`. `role` says what it is — `"button"` unless it says otherwise, `"link"`,
-`"tab"` — and React Native's `accessibilityRole` is not it; a pressable's state is `selected` and
-`disabled`, which screen readers read, not `accessibilityState`; `accessibilityHint` says what a
-press does, after the name. An icon with no text is an [`IconButton`](/docs/components/icon-button),
+`"tab"` — and React Native's `accessibilityRole` is not it; a pressable's state is `disabled`,
+which screen readers read, not `accessibilityState`, and it has no chosen state of its own;
+`accessibilityHint` says what a press does, after the name. An icon with no text is an [`IconButton`](/docs/components/icon-button),
 where the label is required. A pressable is not an on/off control — `role="switch"` does not make
 one a switch and it has no `checked` — so a setting is a [`Switch`](/docs/components/switch), whose
 children are its label, so a tap anywhere on the row toggles it, or a `Field` with the switch at the

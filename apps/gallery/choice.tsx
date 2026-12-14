@@ -64,10 +64,10 @@ mount(() => (
         </Flow>
       </Row>
       <Row label="group">
-        <ToggleGroup>
-          <Toggle pressed>Left</Toggle>
-          <Toggle pressed={false}>Center</Toggle>
-          <Toggle pressed={false}>Right</Toggle>
+        <ToggleGroup defaultValue={["left"]}>
+          <Toggle value="left">Left</Toggle>
+          <Toggle value="center">Center</Toggle>
+          <Toggle value="right">Right</Toggle>
         </ToggleGroup>
       </Row>
     </Panel>

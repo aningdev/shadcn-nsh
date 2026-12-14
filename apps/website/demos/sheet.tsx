@@ -386,14 +386,16 @@ function App() {
           />
           <View style={{ gap: 6 }}>
             <Text style={{ fontSize: 12, fontWeight: "600", color: ui().muted }}>Price</Text>
-            <ToggleGroup style={{ flexWrap: "wrap" }}>
+            <ToggleGroup
+              style={{ flexWrap: "wrap" }}
+              value={[draft().price]}
+              onValueChange={(next) => {
+                const price = PRICES.find((item) => item.value === next[0]);
+                if (price) update({ price: price.value });
+              }}
+            >
               {PRICES.map((price) => (
-                <Toggle
-                  variant="outline"
-                  size="sm"
-                  pressed={draft().price === price.value}
-                  onPressedChange={() => update({ price: price.value })}
-                >
+                <Toggle variant="outline" size="sm" value={price.value}>
                   {price.label}
                 </Toggle>
               ))}

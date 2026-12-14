@@ -4,7 +4,7 @@
 // that fills its accent wash, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle
 // owns the pressed state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of
 // them and the arrow keys move within it. Which toggles are on is the app's.
-import { colors, stroke, terminal } from "@shadcn-nsh/theme";
+import { colors, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import {
   Bell,
@@ -41,6 +41,7 @@ import {
   type ToggleLookOptions,
   type ToggleSize,
 } from "@/packages/ui/toggle";
+import { Toolbar, ToolbarSeparator } from "@/packages/ui/toolbar";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage } from "../kit";
@@ -48,14 +49,6 @@ import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
-
-/** A hairline between runs of a toolbar's items: as tall as the row's controls, the theme's line. */
-const rule = (): ViewStyle => ({
-  width: stroke.hairline,
-  height: 18,
-  marginHorizontal: 4,
-  backgroundColor: colors.line,
-});
 
 /**
  * What a toggle shows: a Lucide icon, and a label after it. A terminal draws no icons: an
@@ -75,8 +68,12 @@ type Content = {
 function Tool(
   props: Content & {
     label: string;
-    pressed: boolean;
-    onChange: (pressed: boolean) => void;
+    /** Its value in the group around it; a toggle of its own has none. */
+    value?: string;
+    /** A toggle of its own is pressed by this; in a group the group's value says so. */
+    pressed?: boolean;
+    /** What a toggle of its own reports; a toggle in a group reports through the group. */
+    onChange?: (pressed: boolean) => void;
     disabled?: boolean;
     size?: ToggleSize;
     variant?: "default" | "outline";
@@ -92,11 +89,12 @@ function Tool(
   });
   return (
     <Toggle
+      value={props.value}
       pressed={props.pressed}
       disabled={props.disabled}
       accessibilityLabel={props.label}
       tooltip={props.text ? undefined : tooltipBubble(props.label)}
-      onPressedChange={(on) => props.onChange(on)}
+      onPressedChange={(on) => props.onChange?.(on)}
       text={!!props.text}
       size={props.size}
       variant={props.variant}
@@ -162,38 +160,40 @@ function Formatting() {
           : "none";
   return (
     <Card title="Text formatting" subtitle="Marks any number at once; the alignment exactly one">
-      <ToggleGroup style={track()}>
-        <Each of={MARKS}>
-          {(m) => (
-            <Tool
-              icon={m().icon}
-              label={m().label}
-              short={m().short}
-              pressed={has(m().value)}
-              onChange={(on) => {
-                marks.set(on ? [...marks(), m().value] : marks().filter((v) => v !== m().value));
-                last.set(`${m().label}: ${on ? "on" : "off"}`);
-              }}
-            />
-          )}
-        </Each>
-        <View style={rule()} />
-        <Each of={ALIGNS}>
-          {(a) => (
-            <Tool
-              icon={a().icon}
-              label={a().label}
-              short={a().short}
-              pressed={align() === a().value}
-              onChange={(on) => {
-                // Exactly one: the pressed one stays pressed.
-                if (on) align.set(a().value);
-                last.set(on ? `Align: ${a().value}` : `Align: ${a().value} (stays)`);
-              }}
-            />
-          )}
-        </Each>
-      </ToggleGroup>
+      <Toolbar style={{ alignSelf: "flex-start" }} accessibilityLabel="Text formatting">
+        <ToggleGroup
+          inset={false}
+          multiple
+          value={marks()}
+          onValueChange={(next) => {
+            const changed = MARKS.find((m) => next.includes(m.value) !== has(m.value));
+            marks.set(next);
+            if (changed)
+              last.set(`${changed.label}: ${next.includes(changed.value) ? "on" : "off"}`);
+          }}
+        >
+          <Each of={MARKS}>
+            {(m) => <Tool value={m().value} icon={m().icon} label={m().label} short={m().short} />}
+          </Each>
+        </ToggleGroup>
+        <ToolbarSeparator />
+        <ToggleGroup
+          inset={false}
+          deselectable={false}
+          value={[align()]}
+          onValueChange={(next) => {
+            // Exactly one: the pressed one stays pressed.
+            const chosen = ALIGNS.find((a) => a.value === next[0]);
+            if (!chosen) return;
+            align.set(chosen.value);
+            last.set(`Align: ${chosen.value}`);
+          }}
+        >
+          <Each of={ALIGNS}>
+            {(a) => <Tool value={a().value} icon={a().icon} label={a().label} short={a().short} />}
+          </Each>
+        </ToggleGroup>
+      </Toolbar>
       <View
         style={{
           padding: 12,
@@ -480,19 +480,20 @@ function Disabled() {
       }
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: terminal ? 24 : 12 }}>
-        <ToggleGroup disabled={locked()} style={track()}>
+        <ToggleGroup
+          disabled={locked()}
+          style={track()}
+          multiple
+          value={on()}
+          onValueChange={(next) => {
+            const changed = tools.find((t) => next.includes(t.value) !== on().includes(t.value));
+            on.set(next);
+            if (changed)
+              last.set(`${changed.label}: ${next.includes(changed.value) ? "on" : "off"}`);
+          }}
+        >
           <Each of={tools}>
-            {(t) => (
-              <Tool
-                icon={t().icon}
-                label={t().label}
-                pressed={on().includes(t().value)}
-                onChange={(next) => {
-                  on.set(next ? [...on(), t().value] : on().filter((v) => v !== t().value));
-                  last.set(`${t().label}: ${next ? "on" : "off"}`);
-                }}
-              />
-            )}
+            {(t) => <Tool value={t().value} icon={t().icon} label={t().label} />}
           </Each>
         </ToggleGroup>
         <Tool

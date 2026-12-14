@@ -42,9 +42,9 @@ function App() {
           <TabsTrigger value="b">B</TabsTrigger>
         </TabsList>
       </Tabs>
-      <ToggleGroup testID="group" accessibilityLabel="Group">
-        <Toggle pressed>X</Toggle>
-        <Toggle>Y</Toggle>
+      <ToggleGroup testID="group" accessibilityLabel="Group" defaultValue={["x"]}>
+        <Toggle value="x">X</Toggle>
+        <Toggle value="y">Y</Toggle>
       </ToggleGroup>
       <Toolbar testID="toolbar" accessibilityLabel="Tools">
         <Toggle>T</Toggle>

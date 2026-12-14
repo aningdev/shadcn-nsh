@@ -196,34 +196,48 @@ export function StatusBadge(props: {
 
 /**
  * One capsule of a single-select row: the library's `Toggle` with the capsule recipe (`toggle`'s
- * page, "Chips"). A press on the chosen chip keeps it chosen.
+ * page, "Chips"). Its value is the row's; the row keeps one chosen.
  */
-export function Chip(props: { label: string; active?: boolean; onPress: () => void }) {
+export function Chip(props: { label: string; value: string }) {
   return (
-    <Toggle
-      variant="outline"
-      size="lg"
-      pressed={props.active}
-      style={{ borderRadius: 999 }}
-      onPressedChange={props.onPress}
-    >
+    <Toggle variant="outline" size="lg" value={props.value} style={{ borderRadius: 999 }}>
       {props.label}
     </Toggle>
   );
 }
 
 /** A row of chips: scrolled sideways, or wrapped in a terminal, whose columns would cut the last off. */
-export function ChipRow(props: { children: JSX.Element }) {
+export function ChipRow(props: {
+  children: JSX.Element;
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
   if (terminal) {
     return (
-      <ToggleGroup inset={false} style={{ flexWrap: "wrap", columnGap: TERMINAL_GAP }}>
+      <ToggleGroup
+        inset={false}
+        deselectable={false}
+        value={[props.value]}
+        onValueChange={(next) => {
+          if (next[0] != null) props.onValueChange(next[0]);
+        }}
+        style={{ flexWrap: "wrap", columnGap: TERMINAL_GAP }}
+      >
         {props.children}
       </ToggleGroup>
     );
   }
   return (
     <Scroll horizontal scrollbar={false} style={{ height: 40, flexGrow: 0 }}>
-      <ToggleGroup inset={false} style={{ gap: 8 }}>
+      <ToggleGroup
+        inset={false}
+        deselectable={false}
+        value={[props.value]}
+        onValueChange={(next) => {
+          if (next[0] != null) props.onValueChange(next[0]);
+        }}
+        style={{ gap: 8 }}
+      >
         {props.children}
       </ToggleGroup>
     </Scroll>

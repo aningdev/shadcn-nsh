@@ -132,10 +132,9 @@ function App() {
     if (copyTick !== undefined) clearTimeout(copyTick);
     copyTick = setTimeout(() => copied.set(false), 1600);
   };
-  const rate = (next: "up" | "down") => {
-    const value = rating() === next ? null : next;
-    rating.set(value);
-    log(value === "up" ? "Rated up" : value === "down" ? "Rated down" : "Rating cleared");
+  const rate = (next: "up" | "down" | null) => {
+    rating.set(next);
+    log(next === "up" ? "Rated up" : next === "down" ? "Rated down" : "Rating cleared");
   };
 
   return (
@@ -330,27 +329,27 @@ function App() {
                     onPress={copyReply}
                     icon={copied() ? Check : Copy}
                   />
-                  <ToggleGroup inset={false} style={{ gap: 6 }}>
+                  <ToggleGroup
+                    inset={false}
+                    style={{ gap: 6 }}
+                    value={rating() ? [rating()!] : []}
+                    onValueChange={(next) => {
+                      const chosen = next[0];
+                      rate(chosen === "up" || chosen === "down" ? chosen : null);
+                    }}
+                  >
                     <Toggle
                       variant="outline"
                       size="sm"
-                      pressed={rating() === "up"}
+                      value="up"
                       accessibilityLabel="Good reply"
-                      onPressedChange={(pressed) => {
-                        if (pressed) rate("up");
-                        else rating.set(null);
-                      }}
                       icon={ThumbsUp}
                     />
                     <Toggle
                       variant="outline"
                       size="sm"
-                      pressed={rating() === "down"}
+                      value="down"
                       accessibilityLabel="Bad reply"
-                      onPressedChange={(pressed) => {
-                        if (pressed) rate("down");
-                        else rating.set(null);
-                      }}
                       icon={ThumbsDown}
                     />
                   </ToggleGroup>

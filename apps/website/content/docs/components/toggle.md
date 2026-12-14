@@ -37,6 +37,16 @@ A toggle is a button that stays pressed while a mode is on; a [Button](/docs/com
 acts once. A user change plays the platform's selection feedback where haptics are available; a
 value the app sets does not.
 
+A group turns toggles into a choice: it says which of them are pressed, whether several can be at
+once, and whether a press can clear the one that is.
+
+```tsx
+<ToggleGroup multiple value={marks()} onValueChange={(next) => marks.set(next)}>
+  <Toggle value="bold">Bold</Toggle>
+  <Toggle value="italic">Italic</Toggle>
+</ToggleGroup>
+```
+
 ## Composition
 
 Use the following composition to build a `Toggle`:
@@ -75,27 +85,39 @@ while on. An app may restyle either with its own `class`.
 
 ```tsx
 <Toggle disabled>Bold</Toggle>
-<ToggleGroup disabled>
-  <Toggle pressed={bold()}>B</Toggle>
-  <Toggle pressed={italic()}>I</Toggle>
+<ToggleGroup disabled multiple value={marks()} onValueChange={(next) => marks.set(next)}>
+  <Toggle value="bold">B</Toggle>
+  <Toggle value="italic">I</Toggle>
 </ToggleGroup>
 ```
 
 ### Group
 
 ```tsx
-<ToggleGroup>
-  <Toggle pressed={bold()} onPressedChange={(pressed) => bold.set(pressed)}>
-    Bold
-  </Toggle>
+<ToggleGroup
+  deselectable={false}
+  value={[align()]}
+  onValueChange={(next) => next[0] && align.set(next[0])}
+>
+  <Toggle value="left">Left</Toggle>
+  <Toggle value="center">Center</Toggle>
+  <Toggle value="right">Right</Toggle>
 </ToggleGroup>
 ```
+
+Inside a group a toggle is pressed when the group's `value` names it, so it carries only its
+`value`; `pressed` is the toggle's own and the group does not read it.
 
 ### Vertical
 
 ```tsx
-<ToggleGroup orientation="vertical">
-  <Toggle pressed={bold()}>Bold</Toggle>
+<ToggleGroup
+  orientation="vertical"
+  value={[tool()]}
+  onValueChange={(next) => next[0] && tool.set(next[0])}
+>
+  <Toggle value="pen">Pen</Toggle>
+  <Toggle value="hand">Hand</Toggle>
 </ToggleGroup>
 ```
 
@@ -105,8 +127,8 @@ while on. An app may restyle either with its own `class`.
 import { Toolbar } from "@/components/ui/toolbar";
 
 <Toolbar>
-  <ToggleGroup inset={false}>
-    <Toggle pressed={bold()}>B</Toggle>
+  <ToggleGroup inset={false} multiple value={marks()} onValueChange={(next) => marks.set(next)}>
+    <Toggle value="bold">B</Toggle>
   </ToggleGroup>
 </Toolbar>;
 ```
@@ -114,14 +136,14 @@ import { Toolbar } from "@/components/ui/toolbar";
 ### Chips
 
 ```tsx
-<ToggleGroup inset={false} style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
-  <Toggle
-    variant="tint"
-    size="lg"
-    pressed={chip() === "Orbit"}
-    style={{ borderRadius: 999 }}
-    onPressedChange={(pressed) => pressed && chip.set("Orbit")}
-  >
+<ToggleGroup
+  inset={false}
+  deselectable={false}
+  value={[chip()]}
+  onValueChange={(next) => next[0] && chip.set(next[0])}
+  style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}
+>
+  <Toggle value="Orbit" variant="tint" size="lg" style={{ borderRadius: 999 }}>
     Orbit
   </Toggle>
 </ToggleGroup>
@@ -166,15 +188,17 @@ outlined until it is on — rather than two icons.
 ## API
 
 Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every
-prop of ToggleGroup, passes through. Both are controlled only: there is no `defaultPressed`, so the
-app owns `pressed` and passes back what `onPressedChange(pressed, details)` reports. `details.reason`
-is `"none"`, and `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and
-`disabledStyle` go over the look's.
+prop of ToggleGroup besides `axis`, passes through. Both are controlled and uncontrolled: a `Toggle`
+takes `pressed` and passes back what `onPressedChange(pressed, details)` reports, while a
+`ToggleGroup` takes `value` (or `defaultValue`) and reports the whole `value` through
+`onValueChange`, so the app never assembles it. `details.reason` is `"none"`, and `style`,
+`hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the
+look's.
 
-| Part          | Props                                                                                                                                            | Description                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers        |
-| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                                                                    | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
+| Part          | Props                                                                                                                                                     | Description                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `value`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers      |
+| `ToggleGroup` | `value`, `defaultValue`, `multiple`, `deselectable`, `orientation`, `inset`, `onValueChange`, and every `nsh/base` ToggleGroup prop                       | The inset track of `toolbarTrack` holding a row (or column) of toggles |
 
 ### Toggle
 
@@ -189,6 +213,7 @@ is `"none"`, and `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pre
 | `iconFill`        | `boolean`                                            | `false`     |
 | `children`        | `string \| JSX.Element`                              |             |
 | `onPressedChange` | `(pressed: boolean, details: ChangeDetails) => void` |             |
+| `value`           | `string`                                             |             |
 
 <!-- /api -->
 
@@ -214,16 +239,24 @@ screen readers say it is dimmed.
 
 <!-- api:ToggleGroup -->
 
-| Prop          | Type                         | Default        |
-| ------------- | ---------------------------- | -------------- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
-| `inset`       | `boolean`                    | `true`         |
+| Prop            | Type                                                                         | Default        |
+| --------------- | ---------------------------------------------------------------------------- | -------------- |
+| `value`         | `string[]`                                                                   |                |
+| `defaultValue`  | `string[]`                                                                   | `[]`           |
+| `onValueChange` | `(value: string[], details: ChangeDetails<ToggleGroupChangeReason>) => void` |                |
+| `multiple`      | `boolean`                                                                    | `false`        |
+| `deselectable`  | `boolean`                                                                    | `true`         |
+| `orientation`   | `"horizontal" \| "vertical"`                                                 | `"horizontal"` |
+| `inset`         | `boolean`                                                                    | `true`         |
 
 <!-- /api -->
 
-A group is one keyboard stop, with the arrow keys between its toggles, and it holds no value: the
-app keeps the pressed one. `inset={false}` drops the track inside a `Toolbar` that already has one.
-`disabled` on the group disables every toggle in it, and a `Field`'s `disabled` does the same. A row
-of single-select capsules is a call site, not a part: `inset={false}`, a `gap` and
-`borderRadius: 999` in each item's `style`, in a horizontal `Scroll` where the row does not fit; the
-track's classes are the group's, so an app's `class` recolours it.
+A group is one keyboard stop, with the arrow keys between its toggles, and it holds the choice: a
+toggle is pressed when `value` names it, one press of a `multiple` group adds or drops that value
+and of the other kind replaces `value`; `deselectable` says whether a press can leave it empty.
+`value` is controlled or `defaultValue` is not, and `onValueChange` reports the whole next value.
+`inset={false}` drops the track inside a `Toolbar` that already has one. `disabled` on the group
+disables every toggle in it, and a `Field`'s `disabled` does the same. A row of single-select
+capsules is a call site, not a part: `inset={false}`, a `gap` and `borderRadius: 999` in each item's
+`style`, in a horizontal `Scroll` where the row does not fit; the track's classes are the group's,
+so an app's `class` recolours it.

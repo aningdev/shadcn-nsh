@@ -399,14 +399,22 @@ function Toolbar(props: {
       <ToolIcon icon={Undo2} label="Undo" disabled={!can(undo())} onPress={() => run(undo())} />
       <ToolIcon icon={Redo2} label="Redo" disabled={!can(redo())} onPress={() => run(redo())} />
       <ToolbarSeparator />
-      <ToggleGroup inset={false}>
+      <ToggleGroup
+        inset={false}
+        value={block()}
+        onValueChange={(next) => {
+          // The block the group now names: a press asks for that block, and pressing the pressed
+          // one takes it out, which sets a paragraph. A paragraph is what no block names.
+          const chosen = (next as Block[])[0] ?? "paragraph";
+          if (chosen !== block()[0]) run(blockCommand(chosen, true));
+        }}
+      >
         <Each of={BLOCKS}>
           {(item) => (
             <Toggle
-              pressed={block().includes(item().value)}
+              value={item().value}
               disabled={!can(blockCommand(item().value, true))}
               accessibilityLabel={item().label}
-              onPressedChange={(pressed) => run(blockCommand(item().value, pressed))}
             >
               <Icon
                 icon={item().icon}
@@ -421,44 +429,67 @@ function Toolbar(props: {
         </Each>
       </ToggleGroup>
       <ToolbarSeparator />
-      <ToggleGroup inset={false}>
+      <ToggleGroup
+        inset={false}
+        multiple
+        value={marks().filter((mark) => mark !== "link")}
+        onValueChange={(next) => {
+          // The mark whose press changed the selection: the group reports the set, not the press.
+          const changed = MARKS.find(
+            (item) =>
+              item.value !== "link" && next.includes(item.value) !== marks().includes(item.value),
+          );
+          if (changed) run(command(MARK_COMMANDS[changed.value as Exclude<Mark, "link">]));
+        }}
+      >
         <Each of={MARKS}>
           {(item) => (
-            <Toggle
-              pressed={marks().includes(item().value)}
-              disabled={
-                item().value !== "link" &&
-                !can(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))
-              }
-              accessibilityLabel={item().label}
-              onPressedChange={() =>
-                item().value === "link"
-                  ? props.link.edit()
-                  : run(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))
-              }
-            >
-              <Icon
-                icon={item().icon}
-                size={16}
-                tint={glyphInk(
-                  marks().includes(item().value),
-                  item().value !== "link" &&
+            <If when={item().value !== "link"}>
+              <Toggle
+                value={item().value}
+                disabled={!can(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))}
+                accessibilityLabel={item().label}
+              >
+                <Icon
+                  icon={item().icon}
+                  size={16}
+                  tint={glyphInk(
+                    marks().includes(item().value),
                     !can(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">])),
-                )}
-              />
-            </Toggle>
+                  )}
+                />
+              </Toggle>
+            </If>
           )}
         </Each>
       </ToggleGroup>
+      {/* A link is not a mark the group holds: its press opens the editor, and the mark shows
+       * whether the cursor is in one. */}
+      <Toggle
+        pressed={on("link")}
+        accessibilityLabel="Link"
+        onPressedChange={() => props.link.edit()}
+      >
+        <Icon icon={Link2} size={16} tint={glyphInk(on("link"), false)} />
+      </Toggle>
       <ToolbarSeparator />
-      <ToggleGroup inset={false}>
+      <ToggleGroup
+        inset={false}
+        multiple
+        value={wraps()}
+        onValueChange={(next) => {
+          const changed = WRAPS.find(
+            (item) => next.includes(item.value) !== wraps().includes(item.value),
+          );
+          if (changed) run(command(WRAP_COMMANDS[changed.value]));
+        }}
+      >
         <Each of={WRAPS}>
           {(item) => (
             <Toggle
-              pressed={wraps().includes(item().value)}
+              value={item().value}
               disabled={!can(command(WRAP_COMMANDS[item().value]))}
               accessibilityLabel={item().label}
-              onPressedChange={() => run(command(WRAP_COMMANDS[item().value]))}
             >
               <Icon
                 icon={item().icon}

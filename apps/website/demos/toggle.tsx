@@ -6,9 +6,10 @@ import { Star, TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import { Toggle, ToggleGroup, toggleLabel, type ToggleVariant } from "@/packages/ui/toggle";
+import { Toolbar, ToolbarSeparator } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { sectionSurface, toolbarRule } from "./look";
+import { sectionSurface } from "./look";
 import { desktop, Log, Split, ui } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -60,44 +61,48 @@ function App() {
         }
       >
         {/* One toolbar: the marks any number at once, the alignment exactly one. */}
-        <ToggleGroup style={{ alignSelf: "flex-start" }}>
-          {marks.map((m) => (
-            <Toggle
-              pressed={has(m.id)}
-              accessibilityLabel={m.label}
-              onPressedChange={(pressed) => {
-                on.set(pressed ? [...on(), m.id] : on().filter((x) => x !== m.id));
-                log(`${m.label}: ${pressed}`);
-              }}
-            >
-              <Text
-                style={{
-                  ...toggleLabel(),
-                  fontWeight: m.id === "bold" ? "800" : "500",
-                  fontStyle: m.id === "italic" ? "italic" : "normal",
-                  textDecorationLine: m.id === "underline" ? "underline" : "none",
-                }}
-              >
-                {m.glyph}
-              </Text>
-            </Toggle>
-          ))}
-          {/* A rule inside a toggle group, as the official scene draws it: `ToolbarSeparator`
-              needs a `Toolbar` above it, so the mark is a view wearing the same rule. */}
-          <View style={toolbarRule()} />
-          {aligns.map((a) => (
-            <Toggle
-              pressed={align() === a.id}
-              accessibilityLabel={a.label}
-              onPressedChange={(pressed) => {
-                // Exactly one: the pressed alignment stays pressed.
-                if (pressed) align.set(a.id);
-                log(`${a.label}: ${pressed}`);
-              }}
-              icon={a.icon}
-            />
-          ))}
-        </ToggleGroup>
+        <Toolbar style={{ alignSelf: "flex-start" }} accessibilityLabel="Formatting">
+          <ToggleGroup
+            inset={false}
+            multiple
+            value={on()}
+            onValueChange={(next) => {
+              on.set(marks.filter((m) => next.includes(m.id)).map((m) => m.id));
+              log(`Marks: ${next.length ? next.join(", ") : "none"}`);
+            }}
+          >
+            {marks.map((m) => (
+              <Toggle value={m.id} accessibilityLabel={m.label}>
+                <Text
+                  style={{
+                    ...toggleLabel(),
+                    fontWeight: m.id === "bold" ? "800" : "500",
+                    fontStyle: m.id === "italic" ? "italic" : "normal",
+                    textDecorationLine: m.id === "underline" ? "underline" : "none",
+                  }}
+                >
+                  {m.glyph}
+                </Text>
+              </Toggle>
+            ))}
+          </ToggleGroup>
+          <ToolbarSeparator />
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            value={[align()]}
+            onValueChange={(next) => {
+              // Exactly one: the pressed alignment stays pressed.
+              const chosen = aligns.find((a) => a.id === next[0]);
+              if (chosen) align.set(chosen.id);
+              log(`Align: ${chosen?.id ?? align()}`);
+            }}
+          >
+            {aligns.map((a) => (
+              <Toggle value={a.id} accessibilityLabel={a.label} icon={a.icon} />
+            ))}
+          </ToggleGroup>
+        </Toolbar>
 
         {/* The text the toolbar formats: the app reads its own values. */}
         <View style={{ ...sectionSurface({ padded: true }) }}>
@@ -112,7 +117,7 @@ function App() {
               textAlign: align(),
             }}
           >
-            Every toggle reports the value it asks for; the app passes it back.
+            The group reports the next value; the app sets it.
           </Text>
         </View>
 
@@ -137,83 +142,64 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Variant">
-          <Toggle
-            variant="default"
-            pressed={variant() === "default"}
-            onPressedChange={() => {
-              variant.set("default");
-              log("Variant: default");
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            style={{ gap: 8 }}
+            value={[variant()]}
+            onValueChange={(next) => {
+              const chosen = next[0] as ToggleVariant | undefined;
+              if (chosen) variant.set(chosen);
+              log(`Variant: ${chosen ?? variant()}`);
             }}
           >
-            Ghost
-          </Toggle>
-          <Toggle
-            variant="outline"
-            pressed={variant() === "outline"}
-            onPressedChange={() => {
-              variant.set("outline");
-              log("Variant: outline");
-            }}
-          >
-            Outline
-          </Toggle>
-          <Toggle
-            variant="tint"
-            pressed={variant() === "tint"}
-            onPressedChange={() => {
-              variant.set("tint");
-              log("Variant: tint");
-            }}
-          >
-            Tint
-          </Toggle>
+            <Toggle value="default">Ghost</Toggle>
+            <Toggle variant="outline" value="outline">
+              Outline
+            </Toggle>
+            <Toggle variant="tint" value="tint">
+              Tint
+            </Toggle>
+          </ToggleGroup>
         </DemoSection>
         <DemoSection title="Size">
-          <Toggle
-            size="sm"
-            pressed={size() === "sm"}
-            onPressedChange={() => {
-              size.set("sm");
-              log("Size: sm");
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            style={{ gap: 8 }}
+            value={[size()]}
+            onValueChange={(next) => {
+              const chosen = next[0] as "sm" | "default" | "lg" | undefined;
+              if (chosen) size.set(chosen);
+              log(`Size: ${chosen ?? size()}`);
             }}
           >
-            Small
-          </Toggle>
-          <Toggle
-            size="default"
-            pressed={size() === "default"}
-            onPressedChange={() => {
-              size.set("default");
-              log("Size: default");
-            }}
-          >
-            Regular
-          </Toggle>
-          <Toggle
-            size="lg"
-            pressed={size() === "lg"}
-            onPressedChange={() => {
-              size.set("lg");
-              log("Size: lg");
-            }}
-          >
-            Large
-          </Toggle>
+            <Toggle size="sm" value="sm">
+              Small
+            </Toggle>
+            <Toggle size="default" value="default">
+              Regular
+            </Toggle>
+            <Toggle size="lg" value="lg">
+              Large
+            </Toggle>
+          </ToggleGroup>
         </DemoSection>
         <DemoSection title="Chips">
-          <ToggleGroup inset={false} style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}
+            value={[chip()]}
+            onValueChange={(next) => {
+              // Exactly one: the chosen chip stays chosen.
+              if (!next[0]) return;
+              chip.set(next[0]);
+              log(`Chip: ${next[0]}`);
+            }}
+          >
             {CHIPS.map((name) => (
-              <Toggle
-                variant="tint"
-                size="lg"
-                pressed={chip() === name}
-                style={{ borderRadius: 999 }}
-                onPressedChange={(pressed) => {
-                  // Exactly one: the chosen chip stays chosen.
-                  if (pressed) chip.set(name);
-                  log(`Chip: ${name}`);
-                }}
-              >
+              <Toggle variant="tint" size="lg" value={name} style={{ borderRadius: 999 }}>
                 {name}
               </Toggle>
             ))}

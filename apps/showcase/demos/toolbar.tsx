@@ -80,7 +80,7 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
-import { Toggle, toggleSizes } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -164,24 +164,27 @@ function Command(props: {
 /**
  * An on / off tool of a toolbar: a `Toggle`, the on fill while pressed; an icon, and a label after
  * it when `text` is set. Its label is what screen readers say and, with a pointer, its tooltip.
+ * In a `ToggleGroup` it is given its `value` and the group holds whether it is pressed.
  */
 function Mark(props: {
   icon: IconNode;
   label: string;
   text?: string;
   shortcut?: string;
-  pressed: boolean;
+  value?: string;
+  pressed?: boolean;
   disabled?: boolean;
-  onChange: (pressed: boolean) => void;
+  onChange?: (pressed: boolean) => void;
 }) {
   return (
     <Toggle
       icon={props.icon}
+      value={props.value}
       pressed={props.pressed}
       disabled={props.disabled}
       accessibilityLabel={props.label}
       tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
-      onPressedChange={(on) => props.onChange(on)}
+      onPressedChange={(on) => props.onChange?.(on)}
       text={!!props.text}
     >
       <If when={props.text}>
@@ -404,56 +407,75 @@ function Formatting() {
           </Menu>
         </ToolbarItem>
         <ToolbarGroup accessibilityLabel="Marks" fold="none" style={{ gap: GAP }}>
-          <Each of={MARKS}>
-            {(m) => (
-              <ToolbarItem
-                foldable={m().value !== "bold"}
-                priority={m().value === "italic" ? 5 : m().value === "underline" ? 1 : 0}
-                menu={
-                  <Item
-                    label={m().label}
+          <ToggleGroup
+            inset={false}
+            multiple
+            value={state().marks}
+            onValueChange={(next) => {
+              // The mark whose press changed the set: the group reports the set, not the press.
+              const changed = MARKS.find((m) => next.includes(m.value) !== has(m.value));
+              if (changed) toggleMark(changed, next.includes(changed.value));
+            }}
+            style={{ gap: GAP }}
+          >
+            <Each of={MARKS}>
+              {(m) => (
+                <ToolbarItem
+                  foldable={m().value !== "bold"}
+                  priority={m().value === "italic" ? 5 : m().value === "underline" ? 1 : 0}
+                  menu={
+                    <Item
+                      label={m().label}
+                      icon={m().icon}
+                      check
+                      checked={has(m().value)}
+                      onSelect={() => toggleMark(m(), !has(m().value))}
+                    />
+                  }
+                >
+                  <Mark
                     icon={m().icon}
-                    check
-                    checked={has(m().value)}
-                    onSelect={() => toggleMark(m(), !has(m().value))}
+                    label={m().label}
+                    shortcut={m().shortcut}
+                    value={m().value}
                   />
-                }
-              >
-                <Mark
-                  icon={m().icon}
-                  label={m().label}
-                  shortcut={m().shortcut}
-                  pressed={has(m().value)}
-                  onChange={(on) => toggleMark(m(), on)}
-                />
-              </ToolbarItem>
-            )}
-          </Each>
+                </ToolbarItem>
+              )}
+            </Each>
+          </ToggleGroup>
         </ToolbarGroup>
         <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit" style={{ gap: GAP }}>
-          <Each of={ALIGNS}>
-            {(a) => (
-              <ToolbarItem
-                menu={
-                  <Item
-                    label={a().label}
-                    checked={state().align === a().value}
-                    onSelect={() => commit({ align: a().value }, `Align: ${a().value}`)}
-                  />
-                }
-              >
-                <Toggle
-                  icon={a().icon}
-                  pressed={state().align === a().value}
-                  accessibilityLabel={a().label}
-                  tooltip={<Tip label={a().label} />}
-                  onPressedChange={(pressed) =>
-                    pressed && commit({ align: a().value }, `Align: ${a().value}`)
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            value={[state().align]}
+            onValueChange={(next) => {
+              const align = ALIGNS.find((a) => a.value === next[0]);
+              if (align) commit({ align: align.value }, `Align: ${align.value}`);
+            }}
+            style={{ gap: GAP }}
+          >
+            <Each of={ALIGNS}>
+              {(a) => (
+                <ToolbarItem
+                  menu={
+                    <Item
+                      label={a().label}
+                      checked={state().align === a().value}
+                      onSelect={() => commit({ align: a().value }, `Align: ${a().value}`)}
+                    />
                   }
-                />
-              </ToolbarItem>
-            )}
-          </Each>
+                >
+                  <Toggle
+                    icon={a().icon}
+                    value={a().value}
+                    accessibilityLabel={a().label}
+                    tooltip={<Tip label={a().label} />}
+                  />
+                </ToolbarItem>
+              )}
+            </Each>
+          </ToggleGroup>
         </ToolbarGroup>
         <ToolbarItem foldable={false}>
           <Popover
@@ -857,22 +879,31 @@ function Palette() {
           accessibilityLabel="Tools"
           style={{ alignSelf: "flex-start", gap: 2 }}
         >
-          <Each of={TOOLS}>
-            {(t) => (
-              <Mark
-                icon={t().icon}
-                label={t().label}
-                shortcut={t().key}
-                pressed={tool() === t().value}
-                disabled={t().value === "eraser"}
-                onChange={(on) => {
-                  if (!on) return;
-                  tool.set(t().value);
-                  last.set(`Tool: ${t().label}`);
-                }}
-              />
-            )}
-          </Each>
+          <ToggleGroup
+            orientation="vertical"
+            inset={false}
+            deselectable={false}
+            value={[tool()]}
+            onValueChange={(next) => {
+              const chosen = TOOLS.find((t) => t.value === next[0]);
+              if (!chosen) return;
+              tool.set(chosen.value);
+              last.set(`Tool: ${chosen.label}`);
+            }}
+            style={{ gap: 2 }}
+          >
+            <Each of={TOOLS}>
+              {(t) => (
+                <Mark
+                  icon={t().icon}
+                  label={t().label}
+                  shortcut={t().key}
+                  value={t().value}
+                  disabled={t().value === "eraser"}
+                />
+              )}
+            </Each>
+          </ToggleGroup>
           <Rule vertical />
           <Command
             icon={ZoomIn}
