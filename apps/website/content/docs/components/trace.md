@@ -116,15 +116,17 @@ Trace
 
 ```tsx
 <Trace>
-  <TraceLine onPress={() => openUrl(source.url)}>
+  <TraceLink href={source.url} accessibilityLabel={`Open ${source.site}`}>
     <TraceIcon>
       <Icon icon={FileText} size={16} tint={colors.mutedForeground} />
     </TraceIcon>
     <TraceTitle>{source.title}</TraceTitle>
     <TraceDescription>{source.site}</TraceDescription>
-  </TraceLine>
+  </TraceLink>
 </Trace>
 ```
+
+A step that runs something instead is a `TraceButton` with an `onPress`.
 
 ### A failed step
 
@@ -151,27 +153,62 @@ Trace
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part but `TraceTitle` and `TraceDescription` (a [`nsh` Text](https://nsh.dev/elements/text)), `TraceCollapsible` (the props below) and `TraceCollapsibleContent` (`nsh/base`'s Collapsible); `style` goes over the look's.
 
-| Part                      | Props                                                                                              | Description                                                                                                     |
-| ------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Trace`                   | —                                                                                                  | The column of steps.                                                                                            |
-| `TraceLine`               | `status`: `"running" \| "pending" \| "error"` (default none: done); `onPress`: `() => void`        | One step. With `onPress` it is a pressable. `running` pulses the title, `pending` dims, `error` is destructive. |
-| `TraceIcon`               | —                                                                                                  | The icon slot, the theme's middle icon square; a `Spinner` while the line is `running`.                         |
-| `TraceTitle`              | —                                                                                                  | What the step is doing or did: one line, cut with an ellipsis.                                                  |
-| `TraceDescription`        | —                                                                                                  | A quieter note: a duration, a count; digits do not jump.                                                        |
-| `TraceCollapsible`        | `open`: `boolean`; `defaultOpen`: `boolean`; `onOpenChange`: `(event: { open, reason }) => void`   | A line and what it opens onto; owns whether it is open.                                                         |
-| `TraceCollapsibleTrigger` | `disabled`: `boolean`; `accessibilityLabel`; `style`, `hoverStyle`, `focusVisibleStyle`            | The pressable row: a `TraceLine` and a chevron that turns a quarter as it opens.                                |
-| `TraceCollapsibleContent` | `children`: `string \| JSX.Element` (a string is muted text); `reveal`: `boolean` (default `true`) | The panel under the line.                                                                                       |
+| Part                      | Props                                                                                              | Description                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `Trace`                   | —                                                                                                  | The column of steps.                                                                    |
+| `TraceLine`               | `status`: `"running" \| "pending" \| "error"` (default none: done)                                 | One step. `running` pulses the title, `pending` dims, `error` is destructive.           |
+| `TraceButton`             | `status`; `accessibilityLabel`; `onPress`                                                          | The step, a button.                                                                     |
+| `TraceLink`               | `status`; `accessibilityLabel`; `href`                                                             | The step, a link.                                                                       |
+| `TraceIcon`               | —                                                                                                  | The icon slot, the theme's middle icon square; a `Spinner` while the line is `running`. |
+| `TraceTitle`              | —                                                                                                  | What the step is doing or did: one line, cut with an ellipsis.                          |
+| `TraceDescription`        | —                                                                                                  | A quieter note: a duration, a count; digits do not jump.                                |
+| `TraceCollapsible`        | `open`: `boolean`; `defaultOpen`: `boolean`; `onOpenChange`: `(event: { open, reason }) => void`   | A line and what it opens onto; owns whether it is open.                                 |
+| `TraceCollapsibleTrigger` | `disabled`: `boolean`; `accessibilityLabel`; `style`, `hoverStyle`, `focusVisibleStyle`            | The pressable row: a `TraceLine` and a chevron that turns a quarter as it opens.        |
+| `TraceCollapsibleContent` | `children`: `string \| JSX.Element` (a string is muted text); `reveal`: `boolean` (default `true`) | The panel under the line.                                                               |
+
+### TraceIcon
+
+<!-- api:TraceIcon -->
+
+| Prop   | Type         | Default |
+| ------ | ------------ | ------- |
+| `icon` | `IconSource` |         |
+
+<!-- /api -->
+
+### TraceCollapsible
+
+<!-- api:TraceCollapsible -->
+
+| Prop           | Type                                           | Default |
+| -------------- | ---------------------------------------------- | ------- |
+| `reveal`       | `boolean`                                      | `true`  |
+| `revealSpring` | `BaseCollapsibleProps["revealSpring"]`         |         |
+| `class`        | `string`                                       |         |
+| `classList`    | `Record<string, boolean \| null \| undefined>` |         |
+| `style`        | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### TraceAct
+
+<!-- api:TraceAct -->
+
+| Prop                 | Type                                | Default |
+| -------------------- | ----------------------------------- | ------- |
+| `status`             | `"running" \| "pending" \| "error"` |         |
+| `accessibilityLabel` | `string`                            |         |
+| `children`           | `JSX.Element`                       |         |
+
+<!-- /api -->
 
 ### TraceLine
 
 <!-- api:TraceLine -->
 
-| Prop                 | Type                                | Default  |
-| -------------------- | ----------------------------------- | -------- |
-| `status`             | `"running" \| "pending" \| "error"` | `"none"` |
-| `onPress`            | `() => void`                        |          |
-| `hoverStyle`         | `StyleProp<ViewStyle>`              |          |
-| `accessibilityLabel` | `string \| null`                    |          |
+| Prop     | Type                                | Default  |
+| -------- | ----------------------------------- | -------- |
+| `status` | `"running" \| "pending" \| "error"` | `"none"` |
 
 <!-- /api -->
 
@@ -180,6 +217,14 @@ under the pointer. `error` colours the title and the chevron, not the icon: tint
 `colors.destructive` yourself. `running` pulses the title and puts a `Spinner` in the icon slot, and
 the pulse stops under reduced motion. `pending` dims the line to 60%, and a step that is done
 carries no status.
+
+### TraceButton
+
+### TraceLink
+
+A step that acts is a `TraceButton` and one that goes somewhere a `TraceLink`, each taking the
+line's looks and its `status`, and an `accessibilityLabel` saying what the press does — the line's
+text is the step, not the action. The line itself takes no press.
 
 ### TraceCollapsibleTrigger
 

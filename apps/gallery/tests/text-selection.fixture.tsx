@@ -64,7 +64,7 @@ function App() {
         >
           A turn that came in.
         </BubbleContent>
-        <BubbleReactions>👍 2</BubbleReactions>
+        <BubbleReactions accessibilityLabel="Two reactions">👍 2</BubbleReactions>
       </Bubble>
       <Button testID="select-turn" onPress={() => bubble()?.selectAll()}>
         Select the turn

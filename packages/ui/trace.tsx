@@ -4,8 +4,12 @@
 import type { JSX, StyleProp, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, reduceMotion, signal, split, Text, View } from "nsh";
 import {
+  Button as BaseButton,
+  type ButtonProps as BaseButtonProps,
   Collapsible as BaseCollapsible,
   type CollapsibleProps as BaseCollapsibleProps,
+  Link as BaseLink,
+  type LinkProps as BaseLinkProps,
 } from "nsh/base";
 
 import {
@@ -20,11 +24,11 @@ import {
   terminal,
 } from "../theme";
 import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
-import { disabledStyle } from "./lib/feedback";
-import { ChevronRight, Icon } from "./lib/icons";
+import { disabledStyle, pressedClass } from "./lib/feedback";
+import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { createOpenState, createReactiveSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -34,20 +38,19 @@ export type TraceStatus = "running" | "pending" | "error";
 /** The column the steps stand in. */
 export type TraceProps = ViewProps;
 
-/** One step of a trace. */
+/** One step of a trace: a row of a `TraceIcon`, a `TraceTitle` and a `TraceDescription`. */
 export type TraceLineProps = ViewProps & {
-  /** `running` spins the icon and pulses the title, `pending` dims the line, `error` takes the destructive role. Default none: a step that is done.
+  /** `running` spins the icon and pulses the title, `pending` dims the line, `error` takes the destructive role and says the step failed. Default none: a step that is done.
    * @default "none"
    */
   status?: TraceStatus;
-  /** A line that is not a `TraceCollapsibleTrigger` becomes a pressable with this. */
-  onPress?: () => void;
-  hoverStyle?: StyleProp<ViewStyle>;
-  accessibilityLabel?: string | null;
 };
 
-/** The icon slot of a line. */
-export type TraceIconProps = ViewProps;
+/** The step's icon: `icon`, or a glyph of the app's given as children. */
+export type TraceIconProps = ViewProps & {
+  /** The step's icon (a lucide `IconNode`, such as `Search`, or an image source): sized by the line, tinted by its status, hidden from screen readers (the title says what the step is). */
+  icon?: IconSource;
+};
 
 /** What a line says it is doing or did. */
 export type TraceTitleProps = TextProps;
@@ -55,8 +58,41 @@ export type TraceTitleProps = TextProps;
 /** A quieter note after the title: a duration, a count. */
 export type TraceDescriptionProps = TextProps;
 
-/** The column of a line that opens onto its content. */
-export type TraceCollapsibleProps = DisclosureProps;
+/** The column of a line and the panel it opens onto (`TraceCollapsible`): it owns whether the
+ * panel is open, and reveals it. */
+export type TraceCollapsibleProps = DisclosureProps & {
+  /** The panel opens and closes with a clipped height that springs, as a `Collapsible`'s (`reveal`),
+   * so what follows the line moves with it. Default `true`, and off with reduced motion.
+   * @default true
+   */
+  reveal?: boolean;
+  /** The spring the reveal moves on; the theme's by default. Read when it opens. */
+  revealSpring?: BaseCollapsibleProps["revealSpring"];
+  /** Tailwind classes on the column, after the look. */
+  class?: string;
+  /** Tailwind classes toggled on the column. */
+  classList?: Record<string, boolean | null | undefined>;
+  /** Style over the column, after the look's. */
+  style?: StyleProp<ViewStyle>;
+};
+
+/** What a pressable line adds to a line: the status it shows, the name its press has, and its
+ * content. */
+export type TraceActProps = {
+  /** As on a `TraceLine`: what the step is doing, and what its icon says. */
+  status?: TraceStatus;
+  /** What pressing it does, for screen readers: the line's text is the step, not the action. */
+  accessibilityLabel: string;
+  /** The step: a `TraceIcon`, a `TraceTitle`, a `TraceDescription`. */
+  children?: JSX.Element;
+};
+
+/** A line that runs something when pressed. Every `nsh/base` button prop passes through. */
+export type TraceButtonProps = Omit<BaseButtonProps, "children" | "role" | "accessibilityLabel"> &
+  TraceActProps;
+
+/** A line that goes somewhere when pressed. Every `nsh/base` link prop passes through. */
+export type TraceLinkProps = Omit<BaseLinkProps, "children" | "accessibilityLabel"> & TraceActProps;
 
 /** The row that opens a collapsible line. */
 export type TraceCollapsibleTriggerProps = {
@@ -75,11 +111,8 @@ export type TraceCollapsibleTriggerProps = {
   accessibilityLabel?: string | null;
 };
 
-/** What a line opened onto. */
-export type TraceCollapsibleContentProps = Omit<
-  BaseCollapsibleProps,
-  "open" | "content" | "children"
-> & {
+/** What a line opened onto (`TraceCollapsibleContent`). */
+export type TraceCollapsibleContentProps = ViewProps & {
   /** A string is drawn as muted text; anything else as given. */
   children?: string | JSX.Element;
 };
@@ -103,48 +136,29 @@ export function Trace(props: TraceProps) {
 }
 
 /**
- * One step: a `TraceIcon`, a `TraceTitle` and a `TraceDescription`, in a row. Inside a
- * `TraceCollapsibleTrigger` the trigger presses; with `onPress` the line itself does, and takes
- * the text color under the pointer.
+ * One step: a `TraceIcon`, a `TraceTitle` and a `TraceDescription`, in a row. The row itself is
+ * not pressable: a step that acts is a `TraceButton`, one that goes somewhere a `TraceLink`, and
+ * one that opens onto what it did sits in a `TraceCollapsibleTrigger`.
  */
 export function TraceLine(props: TraceLineProps) {
-  const [, rest] = split(props, [
-    "status",
-    "onPress",
-    "class",
-    "classList",
-    "style",
-    "focusVisibleStyle",
-    "accessibilityLabel",
-  ]);
+  const [, rest] = split(props, ["status", "class", "classList", "style"]);
   const collapsible = TraceCollapsibleContext();
   // The trigger's chevron follows the line's state, wherever it changes.
   effect(() => collapsible?.status.set(props.status));
-  const state: TraceLineState = {
-    get status() {
-      return props.status;
-    },
-  };
-  const press = () => props.onPress;
   return (
-    <TraceLineContext.Provider value={state}>
+    <TraceLineContext.Provider
+      value={{
+        get status() {
+          return props.status;
+        },
+      }}
+    >
       <View
         {...rest}
-        accessible={props.onPress ? true : undefined}
-        role={props.onPress ? "button" : undefined}
-        accessibilityLabel={props.accessibilityLabel ?? undefined}
-        {...stateProps(() => (props.status === "running" ? { busy: true } : {}))}
-        class={joinClass(
-          joinClass(traceLook.lineClass, traceLook.pendingClass(props.status)),
-          props.class,
-        )}
+        {...lineState(props.status)}
+        class={lineClass(props.status, props.class)}
         classList={props.classList}
-        onPress={press()}
         style={[traceLook.line, props.style ?? null]}
-        focusVisibleStyle={[
-          props.onPress ? traceLook.focusVisible : null,
-          props.focusVisibleStyle ?? null,
-        ]}
       >
         {props.children}
       </View>
@@ -153,22 +167,108 @@ export function TraceLine(props: TraceLineProps) {
 }
 
 /**
- * The icon slot of a line: its children, the theme's middle icon square — an `Icon` tinted in the
- * muted ink (`destructive` for an `error` line). While the line is `running` it shows a `Spinner`
- * instead.
+ * A step that runs something when pressed: a line whose row is a button (the hand over it, the
+ * keyboard's ring on it, Return and Space). Its name for screen readers is `accessibilityLabel`:
+ * the step's text says what it is, not what pressing it does.
+ */
+export function TraceButton(props: TraceButtonProps) {
+  const [, rest] = split(props, [
+    "status",
+    "accessibilityLabel",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "hoverStyle",
+    "activeStyle",
+    "focusVisibleStyle",
+    "disabledStyle",
+  ]);
+  return (
+    <TraceLineContext.Provider
+      value={{
+        get status() {
+          return props.status;
+        },
+      }}
+    >
+      <BaseButton
+        {...rest}
+        accessibilityLabel={props.accessibilityLabel}
+        class={joinClass(traceLook.actClass(props.status), props.class)}
+        classList={props.classList}
+        style={[traceLook.line, props.style ?? null]}
+        hoverStyle={props.hoverStyle}
+        activeStyle={props.activeStyle}
+        focusVisibleStyle={[traceLook.focusVisible, props.focusVisibleStyle ?? null]}
+        disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+      >
+        {props.children}
+      </BaseButton>
+    </TraceLineContext.Provider>
+  );
+}
+
+/** A step that goes somewhere when pressed: a `TraceButton` whose `href` opens a page of the app or
+ * a site, with the hand over it while it is enabled. */
+export function TraceLink(props: TraceLinkProps) {
+  const [, rest] = split(props, [
+    "status",
+    "accessibilityLabel",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "hoverStyle",
+    "activeStyle",
+    "focusVisibleStyle",
+    "disabledStyle",
+  ]);
+  return (
+    <TraceLineContext.Provider
+      value={{
+        get status() {
+          return props.status;
+        },
+      }}
+    >
+      <BaseLink
+        {...rest}
+        accessibilityLabel={props.accessibilityLabel}
+        class={joinClass(traceLook.actClass(props.status), props.class)}
+        classList={props.classList}
+        style={[traceLook.line, props.style ?? null]}
+        hoverStyle={props.hoverStyle}
+        activeStyle={props.activeStyle}
+        focusVisibleStyle={[traceLook.focusVisible, props.focusVisibleStyle ?? null]}
+        disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+      >
+        {props.children}
+      </BaseLink>
+    </TraceLineContext.Provider>
+  );
+}
+
+/**
+ * The icon slot of a line: `icon` at the theme's middle icon size, tinted by the line's status
+ * (`destructive` for `error`), or a glyph of the app's given as children. A decorative slot: what
+ * it draws says nothing to screen readers, which the title already says.
  */
 export function TraceIcon(props: TraceIconProps) {
-  const [, rest] = split(props, ["class", "classList", "style"]);
+  const [, rest] = split(props, ["icon", "children", "class", "classList", "style"]);
   const line = TraceLineContext();
   return (
     <View
       {...rest}
+      {...stateProps({}, { decorative: true })}
       class={props.class}
       classList={props.classList}
       style={[traceLook.icon, props.style ?? null]}
     >
       {line.status === "running" ? (
         <Spinner diameter={spinnerSide()} tint={colors.mutedForeground} />
+      ) : props.icon ? (
+        <Icon icon={props.icon} size={iconSide()} tint={traceLook.iconInk(line.status)} />
       ) : (
         props.children
       )}
@@ -208,12 +308,23 @@ export function TraceDescription(props: TraceDescriptionProps) {
 }
 
 /**
- * A line and the content it opens onto: owns whether it is open (`open` with `onOpenChange`, or
- * `defaultOpen`). Put a `TraceCollapsibleTrigger` with the `TraceLine` first and a
- * `TraceCollapsibleContent` after it. The same contract as [`Collapsible`](./collapsible), on a
- * trigger of a line's look.
+ * A line and the panel it opens onto: it owns whether the panel is open (`open` with
+ * `onOpenChange`, or `defaultOpen`) and reveals it. Put a `TraceCollapsibleTrigger` holding the
+ * line first, and a `TraceCollapsibleContent` after it. The same contract as
+ * [`Collapsible`](./collapsible), on a trigger of a line's look.
  */
 export function TraceCollapsible(props: TraceCollapsibleProps) {
+  const [, rest] = split(props, [
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "reveal",
+    "revealSpring",
+    "class",
+    "classList",
+    "style",
+    "children",
+  ]);
   const state = createOpenState<DisclosureOpenChangeReason>({
     get open() {
       return props.open;
@@ -224,19 +335,54 @@ export function TraceCollapsible(props: TraceCollapsibleProps) {
   const status = signal<TraceStatus | undefined>(undefined);
   const value: TraceCollapsibleState = {
     ...state,
-    trigger: createSlot<JSX.Element>(),
+    panel: createReactiveSlot<JSX.Element>(),
     status: Object.assign(() => status(), {
       set: (next: TraceStatus | undefined) => status.set(next),
     }),
   };
   return (
     <TraceCollapsibleContext.Provider value={value}>
-      <View style={traceLook.collapsible}>{props.children}</View>
+      <TraceCollapsibleFrame
+        {...rest}
+        reveal={props.reveal}
+        revealSpring={props.revealSpring}
+        class={props.class}
+        classList={props.classList}
+        style={props.style}
+      >
+        {props.children}
+      </TraceCollapsibleFrame>
     </TraceCollapsibleContext.Provider>
   );
 }
 
-/** Opens and closes the content: a pressable row of its line and a trailing chevron that turns as it opens. */
+/**
+ * The region the row and the panel sit in: `nsh/base`'s Collapsible, opened and closed by the root,
+ * with the panel `TraceCollapsibleContent` registers placed after the children.
+ */
+function TraceCollapsibleFrame(
+  props: Pick<TraceCollapsibleProps, "class" | "classList" | "style" | "reveal" | "revealSpring"> &
+    ViewProps,
+) {
+  const ctx = useTraceCollapsible();
+  const [, rest] = split(props, ["class", "classList", "style", "reveal", "revealSpring"]);
+  return (
+    <BaseCollapsible
+      {...rest}
+      open={ctx.open()}
+      reveal={props.reveal ?? true}
+      revealSpring={props.revealSpring ?? motion.revealSpring}
+      class={props.class}
+      classList={props.classList}
+      style={[traceLook.collapsible, props.style ?? null]}
+      content={ctx.panel.get() ?? <View />}
+    >
+      {props.children}
+    </BaseCollapsible>
+  );
+}
+
+/** The row that opens the panel: a pressable line, with a chevron that turns as it opens. */
 export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
   const [, rest] = split(props, [
     "children",
@@ -249,12 +395,10 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
     "focusVisibleStyle",
     "accessibilityLabel",
   ]);
-  const ctx = TraceCollapsibleContext();
-  if (!ctx) throw new Error("TraceCollapsibleTrigger must be used within <TraceCollapsible>");
+  const ctx = useTraceCollapsible();
   // The marker takes the line's status, in a terminal as on a canvas: a failed step's is destructive.
   const chevronInk = () => (ctx.status() === "error" ? colors.destructive : colors.mutedForeground);
-  // Built once and handed to the content, which places it (as `CollapsibleTrigger` does).
-  ctx.trigger.set(
+  return (
     <View
       {...rest}
       accessible
@@ -281,35 +425,28 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
           <Icon icon={ChevronRight} size={iconSide()} tint={chevronInk()} />
         )}
       </View>
-    </View>,
+    </View>
   );
-  return null;
 }
 
-/** The panel under the line: it grows open and shut with the line. A string child is muted text. */
+/** The panel under the line: the root reveals it as it opens and hides it as it closes. A string
+ * child is muted text. */
 export function TraceCollapsibleContent(props: TraceCollapsibleContentProps) {
-  const ctx = TraceCollapsibleContext();
-  if (!ctx) throw new Error("TraceCollapsibleContent must be used within <TraceCollapsible>");
-  const [, rest] = split(props, ["class", "classList", "style", "children", "reveal"]);
-  return (
-    <BaseCollapsible
+  const ctx = useTraceCollapsible();
+  const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  ctx.panel.set(
+    <View
       {...rest}
       class={props.class}
       classList={props.classList}
-      open={ctx.open()}
-      reveal={props.reveal ?? true}
-      style={[{ alignItems: "stretch" }, props.style ?? null]}
-      content={
-        <View style={traceLook.content}>
-          <AsText class={traceLook.contentTextClass} style={traceLook.contentText}>
-            {props.children}
-          </AsText>
-        </View>
-      }
+      style={[traceLook.content, props.style ?? null]}
     >
-      {ctx.trigger.get() ?? <View />}
-    </BaseCollapsible>
+      <AsText class={traceLook.contentTextClass} style={traceLook.contentText}>
+        {props.children}
+      </AsText>
+    </View>,
   );
+  return null;
 }
 
 // Private helpers & looks
@@ -338,6 +475,11 @@ interface TraceLook {
   readonly title: TextStyle;
   /** A title's color classes: muted, the text color under the pointer, destructive when it failed, pulsing while it runs. */
   titleClass(status: TraceStatus | undefined): string;
+  /** An acting line's classes (`TraceButton`, `TraceLink`): the line's own, the hand over it, and
+   * the dip of a press. */
+  actClass(status: TraceStatus | undefined): string;
+  /** The icon slot's ink by the line's status (`TraceIcon`): the failed step's is destructive. */
+  iconInk(status: TraceStatus | undefined): string;
   /** A description's type (`TraceDescription`): numbers do not jump as they count. */
   readonly description: TextStyle;
   /** A description's ink. */
@@ -415,6 +557,8 @@ const traceLook: TraceLook = {
     ]
       .filter(Boolean)
       .join(" "),
+  actClass: (status) => [lineClass(status), pressedClass()].filter(Boolean).join(" "),
+  iconInk: (status) => (status === "error" ? colors.destructive : colors.mutedForeground),
   get description(): TextStyle {
     return {
       flexShrink: 0,
@@ -471,10 +615,30 @@ interface TraceLineState {
 
 const TraceLineContext = context<TraceLineState>({ status: undefined });
 
-/** What a collapsible line's parts share: the open state, the trigger's slot, and the status its line reports. */
+/** What a collapsible line's parts share: the open state, the panel its content registers, and the
+ * status its line reports. */
 type TraceCollapsibleState = OpenState<DisclosureOpenChangeReason> & {
-  trigger: Slot<JSX.Element>;
+  panel: Slot<JSX.Element>;
   status: { (): TraceStatus | undefined; set(next: TraceStatus | undefined): void };
 };
 
 const TraceCollapsibleContext = context<TraceCollapsibleState | null>(null);
+
+function useTraceCollapsible() {
+  const ctx = TraceCollapsibleContext();
+  if (!ctx) throw new Error("TraceCollapsible parts must be used within <TraceCollapsible>");
+  return ctx;
+}
+
+/** What a line's status says to screen readers: a running step is busy, a failed one invalid. */
+function lineState(status: TraceStatus | undefined) {
+  return stateProps(() =>
+    status === "running" ? { busy: true } : status === "error" ? { invalid: true } : {},
+  );
+}
+
+/** A line's classes: the `group` its text follows, the colors' ease, and the dimming of a queued
+ * step. */
+function lineClass(status: TraceStatus | undefined, extra?: string | null) {
+  return joinClass(joinClass(traceLook.lineClass, traceLook.pendingClass(status)), extra);
+}

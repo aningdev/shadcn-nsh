@@ -18,9 +18,10 @@ test("a running line shows a spinner in its icon slot, and its icon once it is d
   await app.waitFor("text:★");
 });
 
-test("a line with onPress is pressable", async () => {
+test("a line that is a button is pressable", async () => {
   const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.shows("text:pressed 0")).toBe(true);
+  expect(app.accessibility("label:Queued call")?.role).toBe("button");
   await app.press("text:Queued call");
   await app.waitFor("text:pressed 1");
 });

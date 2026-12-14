@@ -341,6 +341,7 @@ const LAYERS: Record<string, number> = {
   "table-look": 2,
   "progress-look": 2,
   "press-stretch": 2,
+  message: 2,
 };
 
 /** A module's name without its directory or extension: `packages/ui/lib/field-look.ts` → `field-look`. */

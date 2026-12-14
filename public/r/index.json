@@ -1463,6 +1463,19 @@
       ]
     },
     {
+      "name": "message-seam",
+      "type": "registry:lib",
+      "title": "Message seam",
+      "description": "What a message and the bubble inside it share: the side of the conversation, the fill the turn has, and the room the footer takes.",
+      "files": [
+        {
+          "path": "packages/ui/lib/message.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/message.ts"
+        }
+      ]
+    },
+    {
       "name": "terminal",
       "type": "registry:ui",
       "title": "Terminal",

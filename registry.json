@@ -1873,7 +1873,7 @@
       "type": "registry:ui",
       "title": "Bubble",
       "description": "The framed surface of one turn of a conversation, and the reactions that hang off it.",
-      "registryDependencies": ["sizes", "theme", "utils", "look"],
+      "registryDependencies": ["feedback", "look", "message-seam", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/bubble.tsx",
@@ -1887,7 +1887,15 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "One row of a conversation: the sender's avatar, who they are, the turn, and what is under it.",
-      "registryDependencies": ["avatar", "sizes", "theme", "utils", "look"],
+      "registryDependencies": [
+        "avatar",
+        "bubble",
+        "look",
+        "message-seam",
+        "sizes",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/message.tsx",
@@ -1915,12 +1923,27 @@
       "type": "registry:ui",
       "title": "MessageScroller",
       "description": "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
-      "registryDependencies": ["button", "icons", "theme", "look"],
+      "registryDependencies": ["button", "i18n", "icons", "look", "theme"],
       "files": [
         {
           "path": "packages/ui/message-scroller.tsx",
           "type": "registry:ui",
           "target": "components/ui/message-scroller.tsx"
+        }
+      ]
+    },
+    {
+      "name": "message-seam",
+      "type": "registry:lib",
+      "title": "Message seam",
+      "description": "What a message and the bubble inside it share: the side of the conversation, the fill the turn has, and the room the footer takes.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/lib/message.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/message.ts"
         }
       ]
     },

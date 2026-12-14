@@ -12,6 +12,7 @@ import { Bubble, BubbleContent, BubbleReactions } from "@/packages/ui/bubble";
 import { Button, IconButton } from "@/packages/ui/button";
 import {
   Message,
+  MessageActions,
   MessageAvatar,
   MessageContent,
   MessageFooter,
@@ -234,20 +235,22 @@ function App() {
                   </View>
                 </If>
                 <MessageFooter>
-                  <If when={phase() === "waiting" || phase() === "streaming"}>
-                    <Button variant="secondary" size="sm" onPress={stopReply}>
-                      Stop
-                    </Button>
-                  </If>
-                  <If when={phase() === "done" || phase() === "stopped"}>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onPress={phase() === "done" ? play : resume}
-                    >
-                      {phase() === "done" ? "Stream it again" : "Resume"}
-                    </Button>
-                  </If>
+                  <MessageActions>
+                    <If when={phase() === "waiting" || phase() === "streaming"}>
+                      <Button variant="secondary" size="sm" onPress={stopReply}>
+                        Stop
+                      </Button>
+                    </If>
+                    <If when={phase() === "done" || phase() === "stopped"}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onPress={phase() === "done" ? play : resume}
+                      >
+                        {phase() === "done" ? "Stream it again" : "Resume"}
+                      </Button>
+                    </If>
+                  </MessageActions>
                 </MessageFooter>
               </MessageContent>
             </Message>

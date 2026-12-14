@@ -57,6 +57,7 @@ import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
 import { Button, RoundButton } from "@/packages/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@/packages/ui/input-group";
 import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
+import { MessageActions } from "@/packages/ui/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -646,9 +647,7 @@ export function ChatDemo() {
                 <TraceLine
                   status={live() && liveThinking()?.seconds === null ? "running" : undefined}
                 >
-                  <TraceIcon>
-                    <Icon icon={Brain} size={16} tint={colors.mutedForeground} />
-                  </TraceIcon>
+                  <TraceIcon icon={Brain} />
                   <TraceTitle>{thinkingLabel()}</TraceTitle>
                 </TraceLine>
               </TraceCollapsibleTrigger>
@@ -679,9 +678,7 @@ export function ChatDemo() {
           </Marker>
         </If>
         <If when={!live() && m().status !== "error"}>
-          <View
-            style={{ flexDirection: "row", alignItems: "center", marginLeft: -8, marginTop: -6 }}
-          >
+          <MessageActions>
             <ActionButton
               glyph={copied() === m().id ? "check" : "copy"}
               label="Copy"
@@ -707,7 +704,7 @@ export function ChatDemo() {
                 update(m().id, (x) => ({ ...x, rating: x.rating === "down" ? undefined : "down" }))
               }
             />
-          </View>
+          </MessageActions>
         </If>
       </View>
     );
@@ -863,7 +860,7 @@ export function ChatDemo() {
       <View style={{ flex: 1, paddingBottom: "env(keyboard-inset-height)" }}>
         <View style={{ flex: 1 }}>
           <If when={messages().length} else={empty}>
-            <MessageScroller initialScroll="end" style={{ flex: 1 }}>
+            <MessageScroller defaultScrollPosition="end" style={{ flex: 1 }}>
               <MessageScrollerViewport
                 each={messages()}
                 keyExtractor={(m) => m.id}

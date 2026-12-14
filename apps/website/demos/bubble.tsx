@@ -1,11 +1,11 @@
 // shadcn/ui's bubble page has no example in this repo, so this page is the library's own: a short
 // conversation, every fill a bubble can wear, reactions hanging off either edge, and a quick reply
 // that acts. Pressing the quick reply writes to the log beside it.
-import { shape } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import {
   Bubble,
+  BubbleButton,
   BubbleContent,
   BubbleGroup,
   BubbleReactions,
@@ -37,9 +37,7 @@ function App() {
                 <BubbleContent>
                   I can group messages, switch sides, and keep the whole thread easy to scan.
                 </BubbleContent>
-                <BubbleReactions role="image" accessibilityLabel="Reaction: thumbs up">
-                  👍
-                </BubbleReactions>
+                <BubbleReactions accessibilityLabel="Reaction: thumbs up">👍</BubbleReactions>
               </Bubble>
             </BubbleGroup>
             <Bubble variant="default" align="end">
@@ -107,11 +105,7 @@ function App() {
             <View style={{ gap: 48, paddingBottom: 24 }}>
               <Bubble variant="muted" align="end">
                 <BubbleContent>I don't need tests, I know my code works.</BubbleContent>
-                <BubbleReactions
-                  align="start"
-                  role="image"
-                  accessibilityLabel="Reactions: thumbs up, surprised"
-                >
+                <BubbleReactions align="start" accessibilityLabel="Reactions: thumbs up, surprised">
                   👍 😮
                 </BubbleReactions>
               </Bubble>
@@ -120,7 +114,6 @@ function App() {
                 <BubbleReactions
                   side="top"
                   align="start"
-                  role="image"
                   accessibilityLabel="Reactions: party popper, clapping hands"
                 >
                   🎉 👏
@@ -128,10 +121,7 @@ function App() {
               </Bubble>
               <Bubble variant="muted">
                 <BubbleContent>Bold. Fine, I'll add some tests.</BubbleContent>
-                <BubbleReactions
-                  role="image"
-                  accessibilityLabel="Reactions: eyes, rocket, and 2 more"
-                >
+                <BubbleReactions accessibilityLabel="Reactions: eyes, rocket, and 2 more">
                   👀 🚀 +2
                 </BubbleReactions>
               </Bubble>
@@ -140,21 +130,22 @@ function App() {
 
           <DemoSection title="A quick reply" axis="block">
             <Bubble variant="muted" align="end">
-              <BubbleContent onPress={() => log("Replied: I forgot my password")}>
+              <BubbleButton
+                accessibilityLabel="Reply: I forgot my password"
+                onPress={() => log("Replied: I forgot my password")}
+              >
                 I forgot my password
-              </BubbleContent>
+              </BubbleButton>
             </Bubble>
           </DemoSection>
 
           <DemoSection title="A tail" axis="block">
             {/* The sender's bottom corner is squarer than the rest: the end for what you send, the start for what came in. */}
             <Bubble variant="muted">
-              <BubbleContent style={{ borderBottomStartRadius: shape.control / 2 }}>
-                Where does the tail go?
-              </BubbleContent>
+              <BubbleContent tail>Where does the tail go?</BubbleContent>
             </Bubble>
             <Bubble variant="default" align="end">
-              <BubbleContent style={{ borderBottomEndRadius: shape.control / 2 }}>
+              <BubbleContent tail>
                 On the sender's side, the corner that points at them.
               </BubbleContent>
             </Bubble>
@@ -169,9 +160,7 @@ function App() {
                 </Bubble>
                 <Bubble variant="muted">
                   <BubbleContent>A second incoming turn.</BubbleContent>
-                  <BubbleReactions role="image" accessibilityLabel="Reaction: thumbs up">
-                    👍
-                  </BubbleReactions>
+                  <BubbleReactions accessibilityLabel="Reaction: thumbs up">👍</BubbleReactions>
                 </Bubble>
               </BubbleGroup>
               <Bubble variant="default" align="end">
