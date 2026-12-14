@@ -1,6 +1,6 @@
 ---
 title: Apple
-description: "Apple's system colors and Liquid Glass: capsule controls, 20-point cards, hairline edges, and vibrancy on the overlays that float."
+description: "Apple's system colors and system surface materials: capsule controls, 20-point cards, hairline edges, and native platform materials on the overlays that float."
 ---
 
 import {
@@ -35,7 +35,7 @@ import {
 
 ## Materials
 
-Apple uses vibrancy for reading and Liquid Glass for decoration. `raised` takes `vibrancy/thin`, `overlay` and `hint` take `vibrancy/regular`, `modal` takes `vibrancy/thick`, and `glass` takes `liquid-glass/clear` with `native: true`, so iOS and macOS 26 and later draw the system's own Liquid Glass and older systems fall back to NSH's refraction and blur. Vibrancy is the material the platform's sheets and menus use, so the panels match them.
+Apple uses the platform's system materials on every surface role: `chrome` takes `system/sidebar` (iOS `chrome`, macOS `sidebar`), `raised` takes `system/header` (iOS `thin`, macOS `headerView`), `overlay` takes `system/menu` (iOS `regular`, macOS `menu`), `modal` takes `system/sheet` (iOS `thick`, macOS `sheet`), `hint` takes `system/tooltip` (iOS `regular`, macOS `toolTip`), and `glass` takes `system/glass` (iOS `regular`, macOS `popover` below macOS 26, and the system's Liquid Glass with `glass: "regular"` on iOS 26+ and macOS 26+). Each role draws a low-alpha background under the material so text stays legible where the material is unavailable, with a light `GLASS_EDGE` hairline. The fallback is a CSS blur at the preset's radius and saturation tinted with that background, and is opaque when the OS cannot blur.
 
 ## Design notes and trade-offs
 
@@ -43,7 +43,7 @@ This theme maps Apple's system colors and Liquid Glass onto the shared control s
 
 **Color.** Light `background`, `card`, and `popover` are white (`#FFFFFF`); `foreground` is black. `primary`, `ring`, and `info` are systemBlue `#007AFF` (`oklch(0.60276 0.21771 257.424)`). Dark `primary` is `oklch(0.62425 0.20558 255.486)`. Light `inset` is `#F2F2F7`. The palette does not inherit a separate `primary`, so `theme.json` compiles `primary` to `var(--primary)`. `tintAlpha` is `0.12`. `scrim` is `oklch(0 0 0 / 0.4)`. The five chart colors are the fixed ramp, `primary`, `info`, `success`, `warning` and `destructive`, as in every theme.
 
-**Material.** Reading panels and raised surfaces use `vibrancy` (`raised` thin, `overlay` and `hint` regular, `modal` thick), with a fill that reads without the blur and no refraction. `liquid-glass` (`clear`, `native: true`) is only on the decorative `glass` layer. It states no `macos.backdrop`, so macOS 26 and later draw it with `NSGlassEffectView` (`glassEffect` and `glassTintColor`); where there is no system glass, the refraction shader or a `backdropFilter` draws it. The specular highlight is `oklch(1 0 0 / 0.55)` in light and `oklch(1 0 0 / 0.16)` in dark. Its optics are glisse's: a convex bezel, dispersion of 12% of the bend, and a 1.22-point rim light at `0.3` in light and `0.13` in dark. Cards have no shadow. Shadows elsewhere are a 0.5px hairline plus a shadow.
+**Material.** The six surface roles use the `system/*` presets (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`), each with a low-alpha role background drawn underneath and a `GLASS_EDGE` hairline. On iOS and macOS the material resolves to the platform's own backdrop (`sidebar`, `headerView`, `menu`, `sheet`, `toolTip`; macOS 26+ and iOS 26+ use the system glass via `glass: "regular"`, while older macOS uses `popover` and older iOS uses `backdropMaterial: regular`). Elsewhere a CSS blur at the preset's radius and saturation fills the surface, and an opaque fallback when blur is unavailable. There is no `liquid-glass/clear` refraction or optics, and reading panels carry no refraction shader. Cards have no shadow. Shadows elsewhere are a 0.5px hairline plus a shadow.
 
 **Radii and density.** `control` / `container` / `modal` are 8 / 12 / 16, with `curve: "continuous"`. Pointer button corners are 5 / 6 for `sm` / `md`, and `lg` and touch buttons are `"full"`, as a macOS large push button is a capsule; control labels are regular (400); badges and the chips in a field are capsules. Hairline stroke is 0.5; control strokes are 1. Pointer heights are 24 / 28 / 32. Touch heights are 32 / 44 / 56. Keep the 0.5px continuous corners. Do not replace them with a thick border or `curve: "circular"`.
 

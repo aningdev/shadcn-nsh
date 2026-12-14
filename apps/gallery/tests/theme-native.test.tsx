@@ -4,9 +4,9 @@ const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
 /**
- * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts `vibrancy` on the finishes that
- * float (`overlay`, `raised`) and the system's Liquid Glass on `glass`, leaves a card flat, and
- * `selectTheme(null)` takes it back.
+ * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts `system/*` materials on the
+ * finishes that float (`overlay`, `raised`) and the system's Liquid Glass on `glass`, leaves a card
+ * flat, and `selectTheme(null)` takes it back.
  */
 test("nativeTheme() is apple on macOS, and its material reaches a popover's finish", async () => {
   const app = await open("./theme-native.fixture.tsx", {
@@ -18,12 +18,12 @@ test("nativeTheme() is apple on macOS, and its material reaches a popover's fini
   expect(find(app.texts(), "menu=")).toBe("none");
 
   await app.press("text:Native");
-  // A reading panel is `vibrancy`, with no refraction; only the decorative `glass` layer asks for
-  // the system's glass (`docs/theme.md`).
-  expect(find(app.texts(), "menu=")).toBe("vibrancy");
+  // A reading panel wears the system menu material, with no refraction; only the decorative `glass`
+  // layer asks for the system's glass (`docs/theme.md`).
+  expect(find(app.texts(), "menu=")).toBe("system");
   expect(find(app.texts(), "menuEffect=")).toBe("none");
-  expect(find(app.texts(), "glassEffect=")).toBe("clear");
-  expect(find(app.texts(), "raised=")).toBe("vibrancy");
+  expect(find(app.texts(), "glassEffect=")).toBe("regular");
+  expect(find(app.texts(), "raised=")).toBe("system");
   // A card stays flat: no glass keys, no platform props.
   expect(find(app.texts(), "card=")).toBe("|{}");
 

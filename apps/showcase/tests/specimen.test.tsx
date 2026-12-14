@@ -29,9 +29,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor(
-    "text:glass: material fluent-acrylic/thin, texture none, blur 32, fallback 0.78",
-  );
+  await app.waitFor("text:glass: material system/glass, texture none, blur 26, fallback 1");
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");

@@ -196,7 +196,7 @@ flowchart TB
 - **Android、Linux 与没有原生材质的平台。** Android 与 Linux/GPUI 不画 CSS 模糊来冒充材质：即使 API 31+ 能模糊，系统预设也只画 elevation 与 `fallbackOpacity` 的不透明底色。Web 画 CSS 替身：`blur` 加预设自己的 `tintAlpha` 底色（`system/glass` 保留模糊）；模糊不可用（Android 12 以下、headless、未知 OS）时填充抬到 `fallbackOpacity`。Web / Windows 上的 `system/sidebar`、`system/header` 保持不透明。
 - **底色只写一次。** 原生路径保留层自己的 `backgroundColor`（画在系统玻璃之下），不再写 `glassTintColor`；iOS 会按 tint 的 α 再染一次。
 - **按平台关掉。** `native` 可以写 `{ macos: false, ios: false, windows: false, glass: false }` 的任意子集：只关掉写 `false` 的平台，其余平台照旧原生；`native: false` 则一个平台都不交。关掉 iOS 的 `glass` 不会影响 macOS 的背板。
-- **放哪。** 组件不默认套系统预设：`chrome` 仍是主题的 `vibrancy` / `fluent-mica`，浮层仍是主题的阅读材质。应用要贴近系统外观时，在 `surfaces` 里写 `{ material: "system/sidebar" }`，或在组件上 `surface(role, { material: "system/menu" })`。
+- **放哪。** 平台主题（`apple` / `material` / `winui`）的 `chrome`、`raised`、`overlay`、`modal`、`hint`、`glass` 六个角色直接引用 `system/sidebar`、`system/header`、`system/menu`、`system/sheet`、`system/tooltip`、`system/glass`，`nativeTheme()` 因此继承各平台的系统材质。`solid-glass`、`nsh-gallery`、`shadcn` 不套系统预设，保留各自的 `vibrancy` / `fluent-mica` 等材质。要在别的主题贴近系统外观，在 `surfaces` 里写 `{ material: "system/sidebar" }`，或在组件上 `surface(role, { material: "system/menu" })`。
 
 每套主题用了哪些材质（表面角色与控件透镜的全表）由 `bun run docs:materials` 生成到 [`theme-materials.md`](theme-materials.md)，`bun run check:theme` 校验它不过期。
 
@@ -206,17 +206,17 @@ flowchart TB
 
 ### 9 个表面角色
 
-| 角色      | 语义                                           | 材质                                 |
-| --------- | ---------------------------------------------- | ------------------------------------ |
-| `card`    | 承载内容的面：卡片、分区                       | 通常不透                             |
-| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | 漫射 `vibrancy` 或 `fluent-mica`     |
-| `raised`  | 高出页面的小面：静止的按钮、chip、pill         | 可透                                 |
-| `inset`   | 沉入宿主的面：字段、轨道、井                   | 不带材质                             |
-| `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | 阅读面                               |
-| `modal`   | 页面等它的面：对话框、sheet                    | 阅读面                               |
-| `hint`    | 反色面：tooltip                                | 阅读面                               |
-| `glass`   | 照片或媒体上的控件与装饰层                     | 唯一允许 `liquid-glass/clear` 的角色 |
-| `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | 实色，可带渐变                       |
+| 角色      | 语义                                           | 材质                                                           |
+| --------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| `card`    | 承载内容的面：卡片、分区                       | 通常不透                                                       |
+| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | 平台主题用 `system/sidebar`；其他用 `vibrancy` / `fluent-mica` |
+| `raised`  | 高出页面的小面：静止的按钮、chip、pill         | 可透                                                           |
+| `inset`   | 沉入宿主的面：字段、轨道、井                   | 不带材质                                                       |
+| `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | 阅读面                                                         |
+| `modal`   | 页面等它的面：对话框、sheet                    | 阅读面                                                         |
+| `hint`    | 反色面：tooltip                                | 阅读面                                                         |
+| `glass`   | 照片或媒体上的控件与装饰层                     | 平台主题用 `system/glass`；其他可用 `liquid-glass/clear`       |
+| `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | 实色，可带渐变                                                 |
 
 浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`hint`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
 

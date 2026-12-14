@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Material
-description: "Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`)."
+description: "Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, `system/*` surface materials, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`)."
 colors:
   scrim: "#00000052"
   light:
@@ -194,7 +194,7 @@ components:
 
 ## Overview
 
-Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`).
+Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, `system/*` surface materials, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`).
 
 ## Colors
 
@@ -243,7 +243,7 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 
 ## Elevation & Depth
 
-Tonal surface stepping plus Material Web Level 1–3 shadows and Android native elevation (`elevation: 1/3/6`), no backdrop blur.
+Tonal surface stepping plus Material Web Level 1–3 shadows and Android elevation through the `system/*` presets with opaque fills; no backdrop blur.
 
 ## Shapes
 

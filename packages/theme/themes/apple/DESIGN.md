@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Apple
-description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light."
+description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the platform's own `system/*` materials: iOS backdrop materials and macOS visual effect views on every surface role, with native system glass on iOS 26+ and macOS 26+ and a CSS blur fallback elsewhere."
 colors:
   scrim: "#00000066"
   light:
@@ -172,19 +172,19 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.control.padding}"
   menu-popover:
-    backgroundColor: "#ffffffe0"
+    backgroundColor: "#ffffff8c"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "#ffffffe6"
+    backgroundColor: "#ffffffad"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "#ffffffe0"
+    backgroundColor: "#ffffff99"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -194,7 +194,7 @@ components:
 
 ## Overview
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the platform's own `system/*` materials: iOS backdrop materials and macOS visual effect views on every surface role, with native system glass on iOS 26+ and macOS 26+ and a CSS blur fallback elsewhere.
 
 ## Colors
 
@@ -243,7 +243,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple Liquid Glass depth: `raised` (vibrancy thin), `overlay` (vibrancy regular, fill 0.88), `modal` (vibrancy thick, fill 0.90), `hint` (vibrancy regular, fill 0.88), and `glass` (liquid-glass clear, native `glassEffect` where available, convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.
+Apple system materials: `chrome` `system/sidebar` (iOS `chrome`, macOS `sidebar`), `raised` `system/header` (iOS `thin`, macOS `headerView`), `overlay` `system/menu` (iOS `regular`, macOS `menu`), `modal` `system/sheet` (iOS `thick`, macOS `sheet`), `hint` `system/tooltip` (iOS `regular`, macOS `toolTip`), and `glass` `system/glass` (iOS `regular`, macOS `popover` below 26, system glass `regular` on macOS 26+ and iOS 26+). Low-alpha role fills sit under the material; the CSS blur fallback is opaque when blur is unavailable. Reading panels carry no refraction. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

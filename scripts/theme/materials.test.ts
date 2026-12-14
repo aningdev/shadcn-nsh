@@ -23,22 +23,44 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("NSH Gallery and Material use no material", () => {
+  test("NSH Gallery and shadcn/ui use no material", () => {
     for (const row of matrix.surfaces) {
       expect(row.cells[column("nsh-gallery")]).toBe(NONE);
-      expect(row.cells[column("material")]).toBe(NONE);
+      expect(row.cells[column("shadcn")]).toBe(NONE);
     }
   });
 
-  test("Apple puts vibrancy on the reading roles and marks Liquid Glass native", () => {
-    expect(cell("overlay", "apple")).toBe("vibrancy/regular");
-    expect(cell("modal", "apple")).toBe("vibrancy/thick");
-    expect(cell("glass", "apple")).toBe("liquid-glass/clear · native");
+  test("Apple wears the system presets on its roles", () => {
+    expect(cell("chrome", "apple")).toBe("system/sidebar");
+    expect(cell("raised", "apple")).toBe("system/header");
+    expect(cell("overlay", "apple")).toBe("system/menu");
+    expect(cell("modal", "apple")).toBe("system/sheet");
+    expect(cell("hint", "apple")).toBe("system/tooltip");
+    expect(cell("glass", "apple")).toBe("system/glass");
+  });
+
+  test("Material wears the system presets and marks them native", () => {
+    expect(cell("chrome", "material")).toBe("system/sidebar · native");
+    expect(cell("raised", "material")).toBe("system/header · native");
+    expect(cell("overlay", "material")).toBe("system/menu · native");
+    expect(cell("modal", "material")).toBe("system/sheet · native");
+    expect(cell("hint", "material")).toBe("system/tooltip · native");
+    expect(cell("glass", "material")).toBe("system/glass · native");
+  });
+
+  test("WinUI 3 wears the system presets without the native mark", () => {
+    expect(cell("chrome", "winui")).toBe("system/sidebar");
+    expect(cell("raised", "winui")).toBe("system/header");
+    expect(cell("overlay", "winui")).toBe("system/menu");
+    expect(cell("modal", "winui")).toBe("system/sheet");
+    expect(cell("hint", "winui")).toBe("system/tooltip");
+    expect(cell("glass", "winui")).toBe("system/glass");
   });
 
   test("Solid Glass draws its glass with liquid-glass and no native mark", () => {
     expect(cell("glass", "solid-glass")).toBe("liquid-glass/clear");
     expect(cell("chrome", "solid-glass")).toBe("vibrancy/chrome");
+    expect(cell("overlay", "solid-glass")).toBe("custom");
   });
 
   test("a control lens shows the borrowed role and its material", () => {
@@ -59,7 +81,7 @@ describe("materialMatrix", () => {
     expect(page).toContain("## 2 控件透镜");
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `glass` | — | — | liquid-glass/clear | liquid-glass/clear · native |",
+      "| `glass` | — | — | liquid-glass/clear | system/glass | system/glass · native | system/glass |",
     );
   });
 });
