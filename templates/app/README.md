@@ -13,11 +13,11 @@ bun run dev:template    # install the components into templates/app, then `nsh r
 bun run test:template   # the same, then `nsh test` it
 ```
 
-In an app of your own, copy this folder and install the components it imports:
+To start an app of your own from it:
 
 ```sh
-bunx shadcn-nsh init --theme native
-bunx shadcn-nsh add avatar badge button card empty field item nav-stack select split-view title-bar
+npx shadcn-nsh@latest create my-app
+cd my-app
 nsh run
 ```
 

@@ -1,7 +1,15 @@
 ---
 title: Getting started
-description: Add shadcn-nsh to an existing NSH app.
+description: Start a new app from a template, or add shadcn-nsh to an existing NSH app.
 ---
+
+## Start a new app
+
+```npm
+npx shadcn-nsh@latest create my-app
+```
+
+`create` makes a whole app from the app template: a sidebar on desktops, a tab bar on phones, the components it uses and the platform's own theme. [Templates](./templates) shows what is in it. The rest of this page brings shadcn-nsh to an app you already have.
 
 ## Two ways to install
 

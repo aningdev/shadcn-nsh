@@ -45,6 +45,8 @@
 
 - **`shadcn-nsh create` starts an app from the template.** `npx shadcn-nsh@latest create my-app` runs `nsh init`, installs the native theme, copies the app template (`template-app`, a new `registry:template` item) with the components it uses, and gives the app the template's window settings while keeping the name and id `nsh init` chose. `--name` sets the display name, `--template` picks another template the registry lists, and the directory must be new or empty. `add template-app` refuses and points at `create`, and `add --all` leaves templates out. A registry item can now import another item's file through `@/` (the app's root), and `registry:build` checks that import like a relative one.
 
+- **`shadcn-nsh create` starts an app from the template.** `npx shadcn-nsh@latest create my-app` runs `nsh init`, installs the native theme, copies the app template (`template-app`, a new `registry:template` item) with the components it uses, and gives the app the template's window settings while keeping the name and id `nsh init` chose. `--name` sets the display name, `--template` picks another template the registry lists, and the directory must be new or empty. `add template-app` refuses and points at `create`, and `add --all` leaves templates out. A registry item can now import another item's file through `@/` (the app's root), and `registry:build` checks that import like a relative one.
+
 - **`SelectTrigger` takes a `filled` variant.** `filled` is the secondary fill alone — no edge,
   no shadow — for a trigger among quiet controls, such as a sort order in a list's header. The
   pointer's hover fill or wash lays over it and so does the open list; pressed it takes the
