@@ -54,6 +54,7 @@ import type {
   DiffViewProps as BaseDiffViewProps,
   DockAreaProps as BaseDockAreaProps,
   EditorProps as BaseEditorProps,
+  HoverCardProps as BaseHoverCardProps,
   InputProps as BaseInputProps,
   LinkProps as BaseLinkProps,
   MenuButtonProps as BaseMenuButtonProps,
@@ -118,6 +119,9 @@ import type {
   DialogFooterProps,
   DialogTextProps,
   DialogTriggerProps,
+  HoverCardContentProps,
+  HoverCardProps,
+  HoverCardTriggerProps,
   IconProps,
   PopoverDescriptionProps,
   PopoverHeaderProps,
@@ -489,6 +493,26 @@ type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, "re
 type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length">>;
 /** `PaginationProps` — the page comes back as a value, in the standard's form. */
 type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, "onChange">>;
+/** `HoverCardContentProps` — the root holds the trigger, the open state and the delays. */
+type _hoverCardContent = Assert<
+  KeepsBase<
+    BaseHoverCardProps,
+    HoverCardContentProps,
+    | "defaultOpen"
+    | "margin"
+    | "offset"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "placement"
+    | "trigger"
+  >
+>;
+/** `HoverCardProps` — the root holds the delays the base control takes on its content. */
+type _hoverCard = Assert<
+  [Exclude<"openDelay" | "closeDelay", keyof HoverCardProps>] extends [never] ? true : false
+>;
 /** `PopoverContentProps` — the root holds the trigger and the open state. */
 type _popoverContent = Assert<
   KeepsBase<
@@ -644,6 +668,7 @@ type _viewPropParts = [
   Assert<TakesViewProps<PopoverHeaderProps>>,
   Assert<TakesViewProps<PopoverTitleProps>>,
   Assert<TakesViewProps<PopoverDescriptionProps>>,
+  Assert<TakesViewProps<HoverCardTriggerProps>>,
   Assert<TakesViewProps<TooltipTriggerProps>>,
   Assert<TakesViewProps<TooltipRowProps>>,
   Assert<TakesViewProps<MenuTriggerProps>>,
@@ -869,6 +894,8 @@ export type {
   _dockArea,
   _editor,
   _richEditor,
+  _hoverCard,
+  _hoverCardContent,
   _input,
   _link,
   _menuButton,
