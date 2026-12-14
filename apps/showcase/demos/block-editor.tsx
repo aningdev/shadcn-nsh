@@ -94,7 +94,7 @@ import {
   type RichEditorSession,
 } from "nsh/base";
 
-import { Button, IconButton } from "@/packages/ui/button";
+import { Button, IconButton, iconButtonGlyph, iconButtonLook } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { RichEditor } from "@/packages/ui/rich-editor";
 
@@ -1051,22 +1051,13 @@ function BarButton(props: {
   onPress: () => void;
 }) {
   return (
-    <Button
+    <IconButton
       variant="ghost"
+      selected={props.active}
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      {...rowFeedback()}
-      style={{
-        width: 30,
-        height: 30,
-        borderRadius: 6,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: props.active ? alpha(colors.foreground, 0.1) : undefined,
-      }}
-    >
-      <LucideIcon name={props.icon} size={16} tint={colors.foreground} />
-    </Button>
+      icon={ICONS[props.icon]}
+    />
   );
 }
 
@@ -1780,20 +1771,11 @@ export function BlockEditorDemo() {
     <>
       <Each of={toggles()}>
         {(t) => (
-          <Button
+          <IconButton
+            size="sm"
             accessibilityLabel={t().open ? "Collapse" : "Expand"}
             onPress={() => flip(t())}
-            {...rowFeedback()}
-            style={{
-              position: "absolute",
-              left: t().x,
-              top: t().y + 2,
-              width: 22,
-              height: 22,
-              borderRadius: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            style={{ position: "absolute", left: t().x, top: t().y + 2 }}
           >
             <View
               style={{
@@ -1802,9 +1784,9 @@ export function BlockEditorDemo() {
                 transitionDuration: 150,
               }}
             >
-              <LucideIcon name="chevron-right" size={14} tint={colors.mutedForeground} />
+              <Icon icon={ICONS["chevron-right"]} {...iconButtonGlyph({ size: "sm" })} />
             </View>
-          </Button>
+          </IconButton>
         )}
       </Each>
       {handleLayer()}
@@ -1813,6 +1795,8 @@ export function BlockEditorDemo() {
   const handleLayer = () => {
     const h = handle();
     if (!pointer || !h || open() || selected()) return undefined;
+    // A square of the theme's `sm` icon button, drawn on a view of the handle's own: it drags.
+    const gripLook = iconButtonLook({ size: "sm" });
     return (
       <View style={{ position: "absolute", left: h.x - 58, top: h.y }}>
         <PopIn side="right">
@@ -1820,36 +1804,21 @@ export function BlockEditorDemo() {
             testID="block-handle"
             style={{ flexDirection: "row", alignItems: "center", gap: 2, height: 28 }}
           >
-            <Button
+            <IconButton
+              size="sm"
               accessibilityLabel="Add a block below"
               onPress={() => addBelow(h)}
-              {...rowFeedback()}
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 6,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <LucideIcon name="plus" size={16} tint={colors.mutedForeground} />
-            </Button>
+              icon={ICONS.plus}
+            />
             <View
               role="button"
               accessibilityLabel="Drag to move, press for the menu"
               onPress={() => openMenu(h)}
-              {...rowFeedback()}
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 6,
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "grab",
-              }}
+              {...gripLook}
               {...grip(h)}
+              style={[{ cursor: "grab" }, gripLook.style]}
             >
-              <LucideIcon name="grip-vertical" size={16} tint={colors.mutedForeground} />
+              <Icon icon={ICONS["grip-vertical"]} {...iconButtonGlyph({ size: "sm" })} />
             </View>
           </View>
         </PopIn>
@@ -2070,21 +2039,12 @@ export function BlockEditorDemo() {
               >
                 <Each of={TOUCH_ACTIONS}>
                   {(action) => (
-                    <Button
+                    <IconButton
                       variant="ghost"
                       accessibilityLabel={action().label}
                       onPress={action().run}
-                      {...rowFeedback()}
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 8,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <LucideIcon name={action().icon} size={20} tint={colors.foreground} />
-                    </Button>
+                      icon={ICONS[action().icon]}
+                    />
                   )}
                 </Each>
               </View>

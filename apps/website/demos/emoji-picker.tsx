@@ -147,13 +147,13 @@ function App() {
                   }}
                 >
                   <PopoverTrigger>
-                    <InputGroupButton size="icon-sm" variant="ghost" accessibilityLabel="Emoji">
-                      <Icon
-                        icon={Smile}
-                        size={16}
-                        tint={picking() === "draft" ? ui().text : ui().muted}
-                      />
-                    </InputGroupButton>
+                    <InputGroupButton
+                      size="icon-sm"
+                      variant="ghost"
+                      selected={picking() === "draft"}
+                      accessibilityLabel="Emoji"
+                      icon={Smile}
+                    />
                   </PopoverTrigger>
                   <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ emoji, base }) => put(emoji, base))}

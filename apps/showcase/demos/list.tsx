@@ -37,17 +37,11 @@ function Action(props: { label: string; icon?: "down"; onPress: () => void }) {
   return (
     <Button
       variant="secondary"
+      icon={props.icon === "down" ? ArrowDown : undefined}
       onPress={props.onPress}
       style={{ height: 36, borderRadius: 18, paddingHorizontal: 14 }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <If when={props.icon === "down"}>
-          <Icon icon={ArrowDown} size={14} tint={colors.foreground} />
-        </If>
-        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
-          {props.label}
-        </Text>
-      </View>
+      {props.label}
     </Button>
   );
 }
@@ -857,6 +851,7 @@ function More() {
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ flex: 1 }}>
                 <Button
+                  icon={Plus}
                   onPress={() =>
                     edit(() =>
                       items.set([
@@ -866,14 +861,7 @@ function More() {
                     )
                   }
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Icon icon={Plus} size={14} tint={colors.primaryForeground} />
-                    <Text
-                      style={{ fontSize: 13, fontWeight: "600", color: colors.primaryForeground }}
-                    >
-                      Add
-                    </Text>
-                  </View>
+                  Add
                 </Button>
               </View>
               <View style={{ flex: 1 }}>
