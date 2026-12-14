@@ -87,6 +87,33 @@ test("a multiple list toggles the row in its values", async () => {
   await app.waitFor("manySaid=[b]");
 });
 
+test("Shift walks a range from the anchor row, reporting listNavigation", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  await app.press("id:many-a");
+  await app.waitFor("manySaid=[a]");
+  await app.keyboard.press("shift+down");
+  await app.waitFor("manySaid=[a,b]");
+  expect(app.texts()).toContain("why=[a,b] listNavigation");
+  await app.keyboard.press("shift+down");
+  await app.waitFor("manySaid=[a,b,c]");
+  // The range replaces itself from the anchor, so Shift+Home shrinks it back to the anchor.
+  await app.keyboard.press("shift+home");
+  await app.waitFor("manySaid=[a]");
+  await app.keyboard.press("shift+end");
+  await app.waitFor("manySaid=[a,b,c]");
+});
+
+test("Ctrl/Cmd+A selects every enabled row and toggles them off again", async () => {
+  const app = await open("./listbox.fixture.tsx", { platform: "macos" });
+  await app.press("id:many-a");
+  await app.waitFor("manySaid=[a]");
+  await app.keyboard.press("mod+a");
+  await app.waitFor("manySaid=[a,b,c]");
+  expect(app.texts()).toContain("why=[a,b,c] listNavigation");
+  await app.keyboard.press("mod+a");
+  await app.waitFor("manySaid=[]");
+});
+
 test("a sideways list lays its rows across, and walks them with the left and right arrows", async () => {
   const app = await open("./listbox.fixture.tsx", { platform: "macos" });
   const left = app.layout("id:left")!;

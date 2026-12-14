@@ -320,6 +320,8 @@ const LAYERS: Record<string, number> = {
   utils: 0,
   look: 0,
   state: 0,
+  collection: 0,
+  selection: 0,
   measure: 0,
   haptics: 0,
   "menu-action": 0,
