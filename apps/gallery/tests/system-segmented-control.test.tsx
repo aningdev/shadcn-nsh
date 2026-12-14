@@ -35,5 +35,7 @@ test("a filled list shares its row between its items", async () => {
   const photos = app.layout("role:tab[Photos]");
   expect(all).not.toBeNull();
   expect(photos).not.toBeNull();
-  expect(Math.abs(all!.width - photos!.width)).toBeLessThan(1);
+  // A filled row divides as evenly as whole device pixels allow (380 / 3 here), so a segment may
+  // be one pixel wider than its neighbour.
+  expect(Math.abs(all!.width - photos!.width)).toBeLessThanOrEqual(1);
 });

@@ -325,7 +325,8 @@ export const apple = defineTheme({
           light: "oklch(0.56919 0.01523 285.906 / 0.12)",
           dark: "oklch(0.56919 0.01523 285.906 / 0.24)",
         },
-        edge: { color: "none" },
+        // Apple's strip keeps the base well's inset shade: only the gallery's strip is flat.
+        shade: "inset",
       },
       // UISegmentedControl's selected title is semibold; NSSegmentedControl keeps it regular.
       selectedWeight: { pointer: 400, touch: 600 },

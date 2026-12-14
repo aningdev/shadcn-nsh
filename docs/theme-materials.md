@@ -32,9 +32,9 @@
 | `choice.checked.face`       | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —             | —             |
 | `choice.radio.checked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —             | —             |
 | `switch.trackOffFace`       | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —             | `inset` → —   |
-| `tabs.track.face`           | `inset` → —   | —             | `inset` → —                  | —               | —             | `inset` → —   |
 | `toolbar.track.face`        | `inset` → —   | —             | `inset` → —                  | `inset` → —     | `inset` → —   | `inset` → —   |
 | `slider.thumb.face`         | —             | —             | `glass` → liquid-glass/clear | —               | —             | —             |
+| `tabs.track.face`           | —             | —             | `inset` → —                  | —               | —             | `inset` → —   |
 | `button.secondary.edge`     | —             | —             | —                            | —               | —             | `raised` → —  |
 | `button.outline.edge`       | —             | —             | —                            | —               | —             | `raised` → —  |
 | `choice.face`               | —             | —             | —                            | —               | —             | `inset` → —   |

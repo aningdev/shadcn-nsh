@@ -395,23 +395,28 @@ export const baseSpec: ThemeSpec = {
         edge: { color: "primary", alpha: 0.3 },
       },
     },
+    // The official gallery's flat strip: a bare capsule track and a borderless pill on it. The
+    // track takes the closest role to its `#e9eaed` / `#33363c` (a hair lighter and a hair darker).
     tabs: {
       track: {
-        face: { surface: "inset" },
-        edge: { color: "border", width: 1 },
+        face: { light: "accent", dark: "secondary" },
+        edge: { color: "none", width: 1 },
         corner: "full",
-        shade: "inset",
+        shade: "none",
       },
+      // The pill is the page's white (light) and the page's own ground (dark). Its edge is the
+      // face's own colour, so the pill keeps its size and reads as no edge at all; the smallest
+      // drop separates it from the track.
       indicator: {
         foreground: "foreground",
-        shadow: ["edgeSurface", "sm"],
+        shadow: "sm",
         light: {
           background: "card",
-          border: "border",
+          border: "card",
         },
         dark: {
-          background: "secondary",
-          border: "oklch(0 0 0 / 0.5)",
+          background: "background",
+          border: "background",
         },
       },
     },
@@ -436,7 +441,7 @@ export const baseSpec: ThemeSpec = {
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
     ],
     donts: [
-      "Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `tabs.indicator` surfaces.",
+      "Do not flatten shadows or remove inner highlights on `card`, `raised`, or `inset` surfaces, or the `tabs.indicator` pill's soft drop.",
     ],
     contrastWaivers: [
       { fg: "primary", bg: "background", source: LIME_ACCENT_INK },

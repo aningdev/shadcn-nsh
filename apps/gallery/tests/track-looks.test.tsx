@@ -6,7 +6,7 @@ import { expect, open, test } from "nsh/test";
 // change of look: update the table only for one meant.
 const EXPECTED: Record<string, Record<string, string>> = {
   "nsh-gallery light": {
-    tabs: "#f1f2f5ff",
+    tabs: "#e8eaecff",
     group: "#f1f2f5ff",
     toolbar: "#f1f2f5ff",
   },
@@ -36,7 +36,7 @@ const EXPECTED: Record<string, Record<string, string>> = {
     toolbar: "#edededff",
   },
   "nsh-gallery dark": {
-    tabs: "#1a1d23ff",
+    tabs: "#33353bff",
     group: "#1a1d23ff",
     toolbar: "#1a1d23ff",
   },
