@@ -28,6 +28,18 @@
   `accessibilityDescribedBy`. A switch draws no label of its own: the words are a `FieldLabel` beside
   it, on every platform (#949).
 
+- **An `AttachmentMedia` takes the file's `icon`, and the attachment draws it.** `variant` is gone
+  (`"icon"` and `"image"` painted the same square) — a type error now, not a silent no-op: a media
+  is the file's glyph, `icon={FileText}`, drawn at the frame's size in the muted ink — 16 points in
+  a `default` or an `sm` frame, 14 in an `xs` one, 24 in a standing one — as a spinner while the
+  file uploads, or the picture itself as its children. `attachmentGlyph` leaves the module with it:
+  an app passes the icon and the frame says how large it is. An app that drew the glyph itself —
+  `<AttachmentMedia><Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} …/></AttachmentMedia>`
+  — writes `<AttachmentMedia icon={FileText} />`, and one whose media showed a `Spinner` drops it
+  for `icon` and `state="uploading"`.
+- **An `AttachmentTrigger` is named and acts.** `accessibilityLabel` and `onPress` are required — a
+  type error now, not a nameless button: it is a pressable over the whole frame, so one with
+  neither a name nor a press was announced as a button that did nothing.
 - **A `SplitViewTrigger` takes no columns.** `columnVisibility`, `onColumnVisibilityChange` and
   `onPress` are gone — a type error now, not a silent no-op: the button reads and writes the split
   around it, and the change comes back through the split's `onColumnVisibilityChange`. The locale
@@ -98,6 +110,20 @@
   `"sm"` or `"default"`, `fill` makes the segments share the track's inside, and `disabled` reaches
   the whole control or one segment. It is a `radiogroup`, so screen readers announce a choice
   rather than a tab list, and inside a `Field` it takes the field's label and invalid state.
+- **A `FileInput` takes the files an app wants and holds the ones it has.** It is a form's
+  attachment, a message's, a cover picture: a `FileInputTrigger` opens the system's picker
+  (`Picker.pickFiles`, filtered by `accept`), a `FileInputDropzone` takes the files dragged onto it
+  — a `File` where the platform hands one over, a `file:` URL named by its address otherwise, its
+  name read from the address — and a `FileInputList` lists what it holds, each row a
+  `FileInputItem`: an `Attachment` with the file's glyph, its name, its size and a
+  `FileInputItemRemove` named after it (`Remove report.pdf`). `accept` takes extensions, types and
+  families (`.pdf,image/*`), `maxSize` the largest file it reads, `maxFiles` how many it takes (1
+  without `multiple`, where a pick replaces the one it holds); what they leave out is refused
+  rather than held — a filter a system's picker stretches is checked again here — and reported to
+  `onReject` as `fileType`, `fileTooLarge` or `tooManyFiles`, the files it holds left as they were.
+  `value` / `defaultValue` with `onValueChange(files, details)` say what it holds, `details.reason`
+  being `pick`, `drop` or `remove`, and `details.cancel()` keeps the files it had. `formatFileSize`
+  writes a size as its rows do.
 
 - **An app template to start from.** `templates/app` is a whole app laid out the way a TSX and shadcn/ui developer expects — `routes/` with a typed route table, `features/`, `components/ui` (the copied components), `components/layout`, `lib/` and `locales/` — that runs on macOS, Windows, Linux, iOS, Android and the web from one source. A desktop window or a wide screen shows a sidebar beside the page, each column's header being the window's title bar; a phone shows the system tab bar (`nsh/mobile`) with a stack per tab, and a phone-sized browser a tab bar the app draws. It starts in the platform's own theme (`init --theme native`), keeps the theme, appearance and language the user picks, and ships three screens (home, an inbox list with its detail, settings) and their tests. In this repository `bun run dev:template` installs the components into it and runs it, and `bun run test:template` runs its tests.
 - **A `FieldSet` is named by its `FieldLegend`.** The set takes the legend's text as its accessible name — `role="group"` with that label — so a screen reader says what the fields are for; an app's own `accessibilityLabel` stands instead, as a control's own label does in a `Field`.

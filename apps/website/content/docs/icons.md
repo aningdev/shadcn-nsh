@@ -59,15 +59,15 @@ import { Icon } from "@/lib/ui/icons";
 </IconButton>
 ```
 
-| Component    | Helper                                               |
-| ------------ | ---------------------------------------------------- |
-| `button`     | `buttonGlyph`, `iconButtonGlyph`, `roundButtonGlyph` |
-| `toggle`     | `toggleGlyph`                                        |
-| `menu`       | `menuItemGlyph`                                      |
-| `attachment` | `attachmentGlyph`                                    |
+| Component | Helper                                               |
+| --------- | ---------------------------------------------------- |
+| `button`  | `buttonGlyph`, `iconButtonGlyph`, `roundButtonGlyph` |
+| `toggle`  | `toggleGlyph`                                        |
+| `menu`    | `menuItemGlyph`                                      |
 
-A part that takes an icon as a prop, such as `SelectTrigger`'s `icon`, `Alert`'s, `EmptyMedia`'s
-or `MarkerIcon`'s, takes the icon itself (`icon={Calendar}`) and draws it in its own size and color.
+A part that takes an icon as a prop, such as `SelectTrigger`'s `icon`, `Alert`'s, `EmptyMedia`'s,
+`AttachmentMedia`'s or `MarkerIcon`'s, takes the icon itself (`icon={Calendar}`) and draws it in its
+own size and color.
 
 ## Icons from other sets
 

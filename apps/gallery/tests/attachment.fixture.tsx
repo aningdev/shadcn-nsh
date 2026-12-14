@@ -1,3 +1,4 @@
+import { FileImage } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -35,10 +36,14 @@ function App() {
           onPress={() => opened.set(true)}
         />
       </Attachment>
-      <Attachment testID="uploading" state="uploading" size="sm" orientation="vertical">
-        <AttachmentMedia>
-          <Text>IMG</Text>
-        </AttachmentMedia>
+      <Attachment
+        testID="uploading"
+        state="uploading"
+        size="sm"
+        orientation="vertical"
+        progress={0.5}
+      >
+        <AttachmentMedia icon={FileImage} />
         <AttachmentContent>
           <AttachmentTitle>Sunset.jpg</AttachmentTitle>
           <AttachmentDescription>Uploading…</AttachmentDescription>

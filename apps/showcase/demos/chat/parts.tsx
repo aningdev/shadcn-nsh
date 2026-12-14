@@ -16,7 +16,7 @@ import {
   press,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
-import { Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
+import { File, Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
 import { type JSX, Image, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
 import {
@@ -141,11 +141,9 @@ export function FileChip(props: { file: FileRef; onRemove?: () => void }) {
       }}
     >
       <AttachmentMedia
-        variant="icon"
+        icon={File}
         style={{ backgroundColor: toneTint("destructive"), borderColor: "transparent" }}
-      >
-        <Glyph name="file" size={16} tint={colors.destructive} />
-      </AttachmentMedia>
+      />
       <AttachmentContent>
         <AttachmentTitle>{props.file.name}</AttachmentTitle>
         <AttachmentDescription>{`${kind()} · ${props.file.size}`}</AttachmentDescription>
