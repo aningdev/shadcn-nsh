@@ -3,6 +3,7 @@ import { Command } from "commander";
 import packageJson from "../package.json" with { type: "json" };
 import { add } from "./commands/add";
 import { build } from "./commands/build";
+import { create } from "./commands/create";
 import { diff } from "./commands/diff";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
@@ -15,6 +16,7 @@ const program = new Command()
   .version(packageJson.version);
 
 program.addCommand(build);
+program.addCommand(create);
 program.addCommand(init);
 program.addCommand(add);
 program.addCommand(list);

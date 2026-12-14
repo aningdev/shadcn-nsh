@@ -286,6 +286,16 @@ export async function checkRegistryDependencies(
     ),
   );
 
+  /** Who ships each target, by its path in the app: what an `@/…` import (the app's root) names. */
+  const targetOwners = new Map<string, Set<string>>();
+  for (const [name, own] of targets) {
+    for (const target of own) {
+      const set = targetOwners.get(target) ?? new Set<string>();
+      set.add(name);
+      targetOwners.set(target, set);
+    }
+  }
+
   const problems: string[] = [];
   for (const item of registry.items) {
     const usedSets: Set<string>[] = [];
@@ -329,6 +339,15 @@ export async function checkRegistryDependencies(
             (x) => path.resolve(path.dirname(abs), spec) + x,
           ).find((candidate) => owners.has(candidate));
           if (target) usedSets.push(owners.get(target)!);
+          else problems.push(`${item.name}: imports "${spec}", which no registry item ships`);
+        }
+        // `@/…` is the app's root (`nsh.json`'s alias): a template's own file, or another
+        // item's at the target it lands on with the default aliases.
+        else if (spec.startsWith("@/")) {
+          const at = RESOLVE_SUFFIXES.map((suffix) => `${spec.slice(2)}${suffix}`);
+          if (at.some((candidate) => own.has(candidate))) continue;
+          const owner = at.map((candidate) => targetOwners.get(candidate)).find(Boolean);
+          if (owner) usedSets.push(owner);
           else problems.push(`${item.name}: imports "${spec}", which no registry item ships`);
         }
         // An `nshm` the item declares: `add` runs `nsh add` for it, as for a package.

@@ -128,7 +128,59 @@ const plain = {
   files: [{ path: "plain.tsx", type: "registry:ui" as const }],
 };
 
+// A template: files at the app's root importing each other, and an item, through `@/`.
+fs.mkdirSync(path.join(dir, "template/routes"), { recursive: true });
+fs.writeFileSync(
+  path.join(dir, "template/App.tsx"),
+  'import { Home } from "@/routes";\nimport { Button } from "@/components/ui/button";\n',
+);
+fs.writeFileSync(path.join(dir, "template/routes/index.ts"), "export const Home = 1;\n");
+fs.writeFileSync(path.join(dir, "button.tsx"), "export const Button = 1;\n");
+fs.writeFileSync(path.join(dir, "template/Missing.tsx"), 'import { Gone } from "@/lib/gone";\n');
+const template = {
+  name: "template-app",
+  type: "registry:template",
+  files: [
+    { path: "template/App.tsx", type: "registry:file", target: "App.tsx" },
+    { path: "template/routes/index.ts", type: "registry:file", target: "routes/index.ts" },
+  ],
+};
+const button = {
+  name: "button",
+  type: "registry:ui",
+  files: [{ path: "button.tsx", type: "registry:ui", target: "components/ui/button.tsx" }],
+};
+
 describe("checkRegistryDependencies", () => {
+  test("resolves @/ against the template's own files and the items' targets", async () => {
+    const undeclared: Registry = { name: "t", homepage: "", items: [button, template] };
+    expect(await checkRegistryDependencies(undeclared, dir)).toEqual([
+      'template-app: imports "button" but does not declare it',
+    ]);
+    const declared: Registry = {
+      name: "t",
+      homepage: "",
+      items: [button, { ...template, registryDependencies: ["button"] }],
+    };
+    expect(await checkRegistryDependencies(declared, dir)).toEqual([]);
+  });
+
+  test("reports an @/ import that no item ships", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          ...template,
+          files: [{ path: "template/Missing.tsx", type: "registry:file", target: "Missing.tsx" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'template-app: imports "@/lib/gone", which no registry item ships',
+    ]);
+  });
+
   test("reports a relative import that no item ships", async () => {
     const registry: Registry = { name: "t", homepage: "", items: [picker] };
     expect(await checkRegistryDependencies(registry, dir)).toEqual([
