@@ -21,7 +21,7 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
-import { joinClass, selectionClass, stateClass, stateProps } from "./lib/look";
+import { joinClass, selectionClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { dataTableClasses, tableFooterClass, tableFrame, tableRowClass } from "./lib/table-look";
 import { typeClass } from "./lib/typography";
@@ -39,13 +39,9 @@ export type TableBodyProps = BaseTableBodyProps;
 /** The footer band. */
 export type TableFooterProps = BaseTableFooterProps;
 
-/** A row. `selected` is this wrapper's (base has no selected flag): it reports the state and
- * wears the look's `rowSelected` fill. */
-export type TableRowProps = BaseTableRowProps & {
-  /** Marks the row selected: it is heard as selected, and the look's fill applies as its
-   * `selected:` class (so the app's `selected:` class restyles it). */
-  selected?: boolean;
-};
+/** A row. Selection belongs to `DataTable`: a static row has no chosen state, so a row the app
+ * calls out is its own `class`. */
+export type TableRowProps = BaseTableRowProps;
 
 /** A column header. A string is drawn in the quiet header text. */
 export type TableHeadProps = Omit<BaseTableHeadProps, "children"> & {
@@ -120,24 +116,14 @@ export function TableFooter(props: TableFooterProps) {
   );
 }
 
-/** A row: a hairline and an optional selected fill. `selected` is this wrapper's (base has no
- * selected flag): it states the row's `accessibilityState` so the look's fill and the app's
- * `selected:` classes apply, and the app's own `accessibilityState` still merges over it. */
+/** A row: a hairline above it. A static table has no selection (`DataTable` owns that), so a row
+ * the app wants to call out takes its own `class`. */
 export function TableRow(props: TableRowProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "selected", "accessibilityState"]);
+  const [, rest] = split(props, ["class", "classList", "style"]);
   return (
     <BaseTableRow
       {...rest}
-      {...stateProps(() => ({ selected: !!props.selected }), {
-        accessibilityState: () => props.accessibilityState,
-      })}
-      class={joinClass(
-        joinClass(
-          `${motionClass("colors")} ${tableRowClass}`,
-          stateClass(dataTableClasses.rowSelected, "selected"),
-        ),
-        props.class,
-      )}
+      class={joinClass(`${motionClass("colors")} ${tableRowClass}`, props.class)}
       classList={props.classList}
       style={props.style}
     />

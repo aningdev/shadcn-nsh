@@ -28,6 +28,9 @@ test("an app's state class wins over the look's state, and only in that state", 
   expect(fill("col-rule-on")).toBe(fill("col-over"));
   expect(fill("item-on")).toBe(fill("acc-over"));
   expect(fill("item-off")).not.toBe(fill("acc-over"));
+  // A dot keeps no index: it hides on the slide shown through its item's `group-selected:` state.
+  expect(opacity("dot-on")).toBe(0);
+  expect(opacity("dot-off")).not.toBe(0);
   // A disabled item's trigger keeps the row's fade, a style of the look's, and the app's class
   // still restyles its fill.
   expect(opacity("acc-disabled")).toBeLessThan(1);

@@ -47,13 +47,9 @@ test("an Avatar follows a name set after mount, and a group counts the rest", as
   expect(has(app.texts(), "GH")).toBe(true);
 });
 
-test("a Table shows its cells, and a row's selected flag follows a signal", async () => {
+test("a Table shows its cells", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(has(app.texts(), "Paid")).toBe(true);
-  expect(has(app.texts(), "picked=")).toBe(true);
-  await app.press("text:Select");
-  await app.waitUntil(() => has(app.texts(), "picked=INV1"));
-  expect(has(app.texts(), "picked=INV1")).toBe(true);
 });
 
 test("the thumb and avatar grow on a touch screen", async () => {

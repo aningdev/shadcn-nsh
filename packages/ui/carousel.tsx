@@ -215,10 +215,10 @@ export function CarouselPagination(props: CarouselPaginationProps) {
 }
 
 /**
- * One dot of the row: its `index`, and whatever you draw in it — give it a `CarouselDot`,
- * `selected` from the slide shown. `nsh/base` keeps the current slide to itself (it only reports
- * it through the carousel's `onChange`), so the item cannot draw a dot that stays right: given no
- * child it draws nothing, rather than a dot that never lights.
+ * One dot of the row: its `index`, and whatever you draw in it — a `CarouselDot`. `nsh/base` marks
+ * the item selected while its slide shows, so `selected:` styles apply to it, and `group-selected:`
+ * classes under `group` in its `class` apply to the dot: the dot follows the state, no prop does.
+ * Given no child it draws nothing.
  */
 export function CarouselPaginationItem(props: CarouselPaginationItemProps) {
   const [, rest] = split(props, [
@@ -246,10 +246,9 @@ export function CarouselPaginationItem(props: CarouselPaginationItemProps) {
 
 /** The dot of a pagination item: a quiet circle that brightens under the
  * pointer and hides under the pill on the slide shown; a glyph, filled on
- * the slide shown, in a terminal. */
+ * the slide shown, in a terminal. Its item's selected state is what hides or
+ * fills it, so a dot keeps no index of its own. */
 export function CarouselDot(props: {
-  /** The slide this dot stands for is the one shown. */
-  selected: boolean;
   /** Tailwind classes on the dot, after its own. */
   class?: string | null;
   /** Tailwind classes toggled on the dot. */
@@ -259,7 +258,7 @@ export function CarouselDot(props: {
   /** Its test id, in the app's tests. */
   testID?: string;
 }) {
-  const [, rest] = split(props, ["selected", "class", "classList", "style"]);
+  const [, rest] = split(props, ["class", "classList", "style"]);
   if (terminal) return terminalDot(props);
   // Its fill and its corner are classes, so the app's restyle them; its size and its fade stay
   // style.
@@ -452,26 +451,24 @@ function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | unde
   );
 }
 
-/** A pagination dot where a terminal draws no circles: `●` on the slide shown, `○` on the rest. */
+/** A pagination dot where a terminal draws no circles: `●` on the slide shown, `○` on the rest.
+ * A glyph is not a style, so both are drawn and the item's `group-selected:` classes show one. */
 function terminalDot(props: {
-  selected: boolean;
   class?: string | null;
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const [, rest] = split(props, ["selected", "class", "classList", "style"]);
+  const [, rest] = split(props, ["class", "classList", "style"]);
   return (
-    <Text
+    <View
       {...rest}
-      class={joinClass(
-        inkClass(props.selected ? colors.primary : colors.mutedForeground),
-        props.class,
-      )}
+      class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={props.style ?? null}
     >
-      {props.selected ? "●" : "○"}
-    </Text>
+      <Text class={joinClass(inkClass(colors.mutedForeground), "group-selected:hidden")}>○</Text>
+      <Text class={joinClass(inkClass(colors.primary), "hidden group-selected:flex")}>●</Text>
+    </View>
   );
 }

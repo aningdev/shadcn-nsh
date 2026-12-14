@@ -20,7 +20,6 @@ function App() {
   const level = signal(10);
   const locked = signal(false);
   const who = signal("Ada Lovelace");
-  const picked = signal("");
   const step = signal(0);
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
   const pointer = platform.desktop;
@@ -93,16 +92,12 @@ function App() {
 
       <Table accessibilityLabel="Invoices">
         <TableBody>
-          <TableRow selected={picked() === "INV1"}>
+          <TableRow>
             <TableCell>INV1</TableCell>
             <TableCell>Paid</TableCell>
           </TableRow>
         </TableBody>
       </Table>
-      <Text>{`picked=${picked()}`}</Text>
-      <BaseButton onPress={() => picked.set("INV1")}>
-        <Text>Select</Text>
-      </BaseButton>
 
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Text>{`motion=${reduceMotion()}`}</Text>

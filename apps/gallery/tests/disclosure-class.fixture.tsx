@@ -140,8 +140,8 @@ function App() {
       <Arrows id="over" class="bg-destructive" />
 
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <CarouselDot testID="dot-plain" selected />
-        <CarouselDot testID="dot-over" selected class="bg-destructive" />
+        <CarouselDot testID="dot-plain" />
+        <CarouselDot testID="dot-over" class="bg-destructive" />
       </View>
 
       <Carousel index={0} accessibilityLabel="Chosen">
@@ -157,7 +157,7 @@ function App() {
             accessibilityLabel="On"
             class="selected:bg-destructive"
           >
-            <CarouselDot selected />
+            <CarouselDot testID="dot-on" />
           </CarouselPaginationItem>
           <CarouselPaginationItem
             testID="item-off"
@@ -165,7 +165,7 @@ function App() {
             accessibilityLabel="Off"
             class="selected:bg-destructive"
           >
-            <CarouselDot selected={false} />
+            <CarouselDot testID="dot-off" />
           </CarouselPaginationItem>
         </CarouselPagination>
       </Carousel>

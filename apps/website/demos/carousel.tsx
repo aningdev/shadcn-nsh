@@ -208,7 +208,7 @@ function App() {
             >
               {shots.map((shot, i) => (
                 <CarouselPaginationItem index={i} accessibilityLabel={shot.name}>
-                  <CarouselDot selected={i === shown()} />
+                  <CarouselDot />
                 </CarouselPaginationItem>
               ))}
             </CarouselPagination>
@@ -292,7 +292,7 @@ function App() {
                 >
                   {NEWS.map((news, i) => (
                     <CarouselPaginationItem index={i} accessibilityLabel={news.title}>
-                      <CarouselDot selected={i === roll.index()} />
+                      <CarouselDot />
                     </CarouselPaginationItem>
                   ))}
                 </CarouselPagination>

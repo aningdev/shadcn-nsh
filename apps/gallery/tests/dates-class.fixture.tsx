@@ -52,9 +52,7 @@ function App() {
         <Calendar testID="cal-state" defaultValue={at(7, 17)} itemClass="selected:bg-destructive" />
       </View>
 
-      {/* A row's fill and a cell's ink: the look's, the app's class over it, `style` over both. A
-          chosen row states its selection, so the look's fill is a `selected:` class and the app's
-          `selected:` class is what paints it. */}
+      {/* A row's fill and a cell's ink: the look's, the app's class over it, `style` over both. */}
       <Table testID="table">
         <TableBody>
           <TableRow testID="row">
@@ -65,11 +63,8 @@ function App() {
               Over
             </TableCell>
           </TableRow>
-          <TableRow testID="row-chosen" selected class="selected:bg-destructive">
+          <TableRow testID="row-chosen" class="bg-muted">
             <TableCell>Chosen</TableCell>
-          </TableRow>
-          <TableRow testID="row-chosen-look" selected>
-            <TableCell>Chosen plain</TableCell>
           </TableRow>
           <TableRow
             testID="row-styled"

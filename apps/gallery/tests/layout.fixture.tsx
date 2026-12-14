@@ -34,11 +34,11 @@ function slide(which: string, name: string, index: number) {
   );
 }
 
-function dot(which: string, index: number, current: () => number) {
+function dot(which: string, index: number) {
   return (
     <CarouselPaginationItem index={index} accessibilityLabel={`${which} slide ${index + 1}`}>
       <View testID={`dot-${which}-${index}`}>
-        <CarouselDot selected={index === current()} />
+        <CarouselDot />
       </View>
     </CarouselPaginationItem>
   );
@@ -62,9 +62,7 @@ function Photos(props: {
       </CarouselContent>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <CarouselPrevious accessibilityLabel={`Previous ${props.which}`} />
-        <CarouselPagination>
-          {NAMES.map((_, i) => dot(props.which, i, props.index))}
-        </CarouselPagination>
+        <CarouselPagination>{NAMES.map((_, i) => dot(props.which, i))}</CarouselPagination>
         <CarouselNext accessibilityLabel={`Next ${props.which}`} />
       </View>
     </Carousel>
