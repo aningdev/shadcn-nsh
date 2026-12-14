@@ -1,6 +1,6 @@
-// SystemSegmentedControl: the system's segmented control on iOS, this library's `Tabs` as a
-// segmented list everywhere else, behind one set of props. The demos run on the web, where the
-// list is drawn, so this page shows the fallback and the same items the system's control would get.
+// SystemSegmentedControl: the system's segmented control on iOS, this library's `SegmentedControl`
+// everywhere else, behind one set of props. The demos run on the web, where that control is drawn,
+// so this page shows the fallback and the same items the system's control would get.
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -34,7 +34,7 @@ function App() {
   return (
     <DemoPage title="SystemSegmentedControl">
       <Text style={{ color: ui().muted }}>
-        {`${desktop ? "This machine has no system segmented control" : "This platform has no system segmented control"}: the library's list is drawn. On iOS the same code draws UISegmentedControl.`}
+        {`${desktop ? "This machine has no system segmented control" : "This platform has no system segmented control"}: the library's SegmentedControl is drawn. On iOS the same code draws UISegmentedControl.`}
       </Text>
 
       <Split

@@ -1,5 +1,5 @@
 // SystemSegmentedControl: the system's segmented control on iOS (`nsh-system-controls`), this
-// library's `Tabs` as a segmented list everywhere else, behind one set of props.
+// library's `SegmentedControl` everywhere else, behind one set of props.
 import type { StyleProp, ViewStyle } from "nsh";
 import { platform } from "nsh";
 import {
@@ -8,8 +8,13 @@ import {
   type SegmentedControlProps as SystemSegmentedControlControlProps,
 } from "nsh-system-controls";
 
-import { baseChange, type ChangeDetails } from "./lib/state";
-import { Tabs, TabsList, TabsTrigger, type TabsSize } from "./tabs";
+import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import {
+  SegmentedControl,
+  SegmentedControlItem as SegmentedControlPart,
+  type SegmentedControlChangeReason,
+  type SegmentedControlSize,
+} from "./segmented-control";
 
 /** One segment: the value it stands for and the words it shows. */
 export type SystemSegmentedItem = {
@@ -25,28 +30,31 @@ export type SystemSegmentedItem = {
  * The props of a `SystemSegmentedControl`: one value on every platform, so an app swaps the import
  * and keeps its code.
  *
- * `items`, `value`, `onValueChange`, `disabled`, `accessibilityLabel`, `class`, `classList`,
- * `style` and `testID` mean the same thing wherever the control comes from. The props only the
- * drawn list has — `size` and `fill` — are honored where the list is drawn and ignored on the
+ * `items`, `value`, `defaultValue`, `onValueChange`, `disabled`, `accessibilityLabel`, `class`,
+ * `classList`, `style` and `testID` mean the same thing wherever the control comes from. The props
+ * only the drawn control has — `size` and `fill` — are honored where it is drawn and ignored on the
  * system's, which is sized by the system and shares its width among the segments itself.
  */
 export type SystemSegmentedControlProps = {
   /** The segments, in order. */
   items: readonly SystemSegmentedItem[];
-  /** The chosen segment's `value` (controlled). */
-  value: string;
-  /** The user chose a segment: its `value`, and why (`details.reason` is `"none"`, as this
-   * control has reasons of its own and reports none yet). */
-  onValueChange?: (value: string, details: ChangeDetails) => void;
+  /** The chosen segment's `value` (controlled). Leave it out and the control keeps the value, from
+   * `defaultValue`. */
+  value?: string;
+  /** The segment chosen at first, while `value` is not set. */
+  defaultValue?: string;
+  /** The user chose a segment: its `value`, and why. `details.reason` is `"itemPress"` when the
+   * drawn control saw the press, and `"none"` on the system's, which reports no reason. */
+  onValueChange?: (value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void;
   /** No segment can be chosen (default false). */
   disabled?: boolean;
-  /** The theme's small control height (`sm`), or its control height; where the list is drawn.
+  /** The segment's height and label on the drawn control: `default`, or `sm` (its small height).
    * @default "default"
    */
-  size?: TabsSize;
-  /** The segments share the room they are given, where the list is drawn. */
+  size?: SegmentedControlSize;
+  /** The segments share the room they are given, where the control is drawn. */
   fill?: boolean;
-  /** What screen readers call the control ("Sections"), where the list is drawn. */
+  /** What screen readers call the control ("Sections"). */
   accessibilityLabel?: string | null;
   /** Tailwind classes on the control. */
   class?: string;
@@ -61,16 +69,51 @@ export type SystemSegmentedControlProps = {
 /** The platforms whose segmented control `nsh-system-controls` draws, decided once for the module. */
 const system = platform.os === "ios";
 
-/** A segmented control: the system's on iOS, this library's list everywhere else. */
+/** A segmented control: the system's on iOS, this library's everywhere else. */
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
-  return system ? <SystemBranch props={props} /> : <ListBranch props={props} />;
+  const state = createControllable<string | null, SegmentedControlChangeReason>({
+    get value() {
+      return props.value;
+    },
+    defaultValue: props.defaultValue ?? null,
+    // Every change of the control's chooses a segment; `null` is only ever the app's value.
+    get onValueChange() {
+      return (next: string | null, details: ChangeDetails<SegmentedControlChangeReason>) => {
+        if (next !== null) props.onValueChange?.(next, details);
+      };
+    },
+  });
+  const change: SegmentChange = (value, details) => state.setValue(value, details);
+  return system ? (
+    <SystemBranch props={props} value={state.value()} onChange={change} />
+  ) : (
+    <ListBranch props={props} value={state.value()} onChange={change} />
+  );
+}
+
+/** Asks for a segment: the value, and why a press asked for it. */
+type SegmentChange = (value: string, details: ChangeReport<SegmentedControlChangeReason>) => void;
+
+/** What a branch is handed: the value in effect (the app's, or the control's own) and the way to
+ * ask for another one — the reason included, so a press's reason survives to the app. */
+interface BranchProps {
+  props: SystemSegmentedControlProps;
+  value: string | null;
+  onChange: SegmentChange;
+}
+
+/** The value a branch is given, as `nsh-system-controls` takes it: a value no segment has is one
+ * past the end, a control with no choice. */
+function selectedIndex(props: SystemSegmentedControlProps, value: string | null): number {
+  const index = props.items.findIndex((item) => item.value === value);
+  return index >= 0 ? index : props.items.length;
 }
 
 /**
  * The system's segmented control, given this library's props: the value becomes a segment's
  * index here, and the index the user picks becomes a value there.
  */
-function SystemBranch(props: { props: SystemSegmentedControlProps }) {
+function SystemBranch(props: BranchProps) {
   const own = props.props;
   const items: SegmentedControlItem[] = own.items.map((item) => ({
     title: item.label,
@@ -83,41 +126,43 @@ function SystemBranch(props: { props: SystemSegmentedControlProps }) {
     testID: own.testID,
     accessibilityLabel: own.accessibilityLabel ?? undefined,
     items: items,
-    // One past the end selects nothing: a value no item has is a control with no choice.
-    selectedIndex: own.items.findIndex((item) => item.value === own.value),
+    selectedIndex: selectedIndex(own, props.value),
     disabled: own.disabled,
     onChange: (event) => {
       const item = own.items[event.index];
-      if (item) own.onValueChange?.(item.value, baseChange());
+      if (item) props.onChange(item.value, baseChange());
     },
   };
   return <SystemSegmentedControlControl {...systemProps} />;
 }
 
 /**
- * The library's list, given this library's props: a `Tabs` root holding one trigger per segment,
- * in a `TabsList` of the `default` (pill) variant. The list is the control; it has no panels.
+ * This library's segmented control, given this library's props: the same parts, one segment per
+ * item, and a `radiogroup` where a `Tabs` with no panels behind it would be announced as a tab
+ * list.
  */
-function ListBranch(props: { props: SystemSegmentedControlProps }) {
+function ListBranch(props: BranchProps) {
   const own = props.props;
   return (
-    <Tabs value={own.value} onValueChange={own.onValueChange} style={own.style}>
-      <TabsList
-        size={own.size ?? "default"}
-        fill={own.fill}
-        class={own.class}
-        classList={own.classList}
-        testID={own.testID}
-        accessibilityLabel={own.accessibilityLabel}
-      >
-        <Each of={own.items} key={(item) => item.value}>
-          {(item) => (
-            <TabsTrigger value={item().value} disabled={item().disabled || own.disabled}>
-              {item().label}
-            </TabsTrigger>
-          )}
-        </Each>
-      </TabsList>
-    </Tabs>
+    <SegmentedControl
+      value={props.value}
+      onValueChange={(next, details) => props.onChange(next, details)}
+      size={own.size ?? "default"}
+      fill={own.fill}
+      disabled={own.disabled}
+      accessibilityLabel={own.accessibilityLabel}
+      class={own.class}
+      classList={own.classList}
+      style={own.style}
+      testID={own.testID}
+    >
+      <Each of={own.items} key={(item) => item.value}>
+        {(item) => (
+          <SegmentedControlPart value={item().value} disabled={item().disabled}>
+            {item().label}
+          </SegmentedControlPart>
+        )}
+      </Each>
+    </SegmentedControl>
   );
 }

@@ -76,7 +76,28 @@
 
 - **A tab's reason is `itemPress`.** `Tabs`' `onValueChange` said `"item-press"`; reasons are camelCase across the library, as `nsh/base`'s own are.
 
+- **`SystemSegmentedControl` draws a `SegmentedControl` off iOS.** The fallback was a `Tabs` with no
+  panels, so an app that swapped the import got a tab list on Android, the desktop and the web; it
+  is this library's `SegmentedControl` now — one `radiogroup`, one value, a plate sliding to the
+  chosen segment, and a track that keeps its width where a `TabsList` stretched. `onValueChange`
+  reports `details.reason` `"itemPress"` for a press and `"none"` when only `nsh/base` reported the
+  change, and `details.cancel()` keeps the old segment where the library drew it; the platform's
+  control reports `"none"` and cannot take a change back. `value` is optional: with no value the
+  control keeps its own, starting from the new `defaultValue`.
+
 ### Added
+
+- **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
+  segmented control's shape in this library's look: the theme's track (`control` at
+  `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides
+  under the chosen segment on `motion.indicatorGlide`, off under a reduced-motion setting. Each
+  `SegmentedControlItem` carries its `value`, takes a `label`, an `icon` (a lucide `IconNode` or an
+  image source), or an icon alone in a square segment, and its ink follows the selection; the
+  control owns the value (`value` / `defaultValue`, `onValueChange(value, details)`), a user change
+  plays the platform's selection feedback, and `details.cancel()` keeps the old segment. `size` is
+  `"sm"` or `"default"`, `fill` makes the segments share the track's inside, and `disabled` reaches
+  the whole control or one segment. It is a `radiogroup`, so screen readers announce a choice
+  rather than a tab list, and inside a `Field` it takes the field's label and invalid state.
 
 - **An app template to start from.** `templates/app` is a whole app laid out the way a TSX and shadcn/ui developer expects — `routes/` with a typed route table, `features/`, `components/ui` (the copied components), `components/layout`, `lib/` and `locales/` — that runs on macOS, Windows, Linux, iOS, Android and the web from one source. A desktop window or a wide screen shows a sidebar beside the page, each column's header being the window's title bar; a phone shows the system tab bar (`nsh/mobile`) with a stack per tab, and a phone-sized browser a tab bar the app draws. It starts in the platform's own theme (`init --theme native`), keeps the theme, appearance and language the user picks, and ships three screens (home, an inbox list with its detail, settings) and their tests. In this repository `bun run dev:template` installs the components into it and runs it, and `bun run test:template` runs its tests.
 - **A `FieldSet` is named by its `FieldLegend`.** The set takes the legend's text as its accessible name — `role="group"` with that label — so a screen reader says what the fields are for; an app's own `accessibilityLabel` stands instead, as a control's own label does in a `Field`.

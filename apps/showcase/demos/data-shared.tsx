@@ -9,7 +9,7 @@ import { Text, View, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
 import { plotAxisText } from "@/packages/ui/plot";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { density, sectionSurface } from "../look";
@@ -107,13 +107,18 @@ export function Choice<T extends string>(props: {
 }) {
   return (
     <View style={{ alignSelf: "flex-start", width: props.width }}>
-      <Tabs value={props.value} onValueChange={(next) => props.onChange(next as T)}>
-        <TabsList size={props.size === "small" ? "sm" : "default"}>
-          <Each of={props.options}>
-            {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
-          </Each>
-        </TabsList>
-      </Tabs>
+      <SegmentedControl
+        value={props.value}
+        onValueChange={(next) => props.onChange(next as T)}
+        size={props.size === "small" ? "sm" : "default"}
+        accessibilityLabel="Choice"
+      >
+        <Each of={props.options}>
+          {(option) => (
+            <SegmentedControlItem value={option().value}>{option().label}</SegmentedControlItem>
+          )}
+        </Each>
+      </SegmentedControl>
     </View>
   );
 }

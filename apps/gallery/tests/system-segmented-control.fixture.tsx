@@ -1,7 +1,7 @@
 // Gallery fixture for system-segmented-control: `apps/gallery/tests/nsh.json` maps
 // `nsh-system-controls` to the repository's stub, so the system's control is out of this build and
-// the library `Tabs` list is drawn on every platform. It takes items and a value the way the
-// system's control does, and reports `onChange({ value })`.
+// the library `SegmentedControl` is drawn on every platform. It takes items and a value the way the
+// system's control does, and reports the chosen value.
 import { mount, signal, Text, View } from "nsh";
 
 import {

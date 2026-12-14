@@ -19,7 +19,7 @@ import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
 import { platform as __platform, token, windowSize as __windowSize } from "nsh";
 
-import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Toggle } from "@/packages/ui/toggle";
 
 import {
@@ -389,27 +389,28 @@ export function Chips<T extends string | number>(props: {
 }
 
 /**
- * The gallery's `Segmented` (one object of options and a value) over this library's parts:
- * `Tabs` holds the value, `TabsList` is the track, `TabsTrigger` each option.
+ * The gallery's `Segmented` (one object of options and a value) over this library's part:
+ * `SegmentedControl` holds the value and draws the track, `SegmentedControlItem` each option.
  */
 function GallerySegmented(props: {
-  options: readonly { value: string; label: string; count?: number }[];
+  options: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
   size?: "sm" | "default";
   fill?: boolean;
 }) {
   return (
-    <TabsRoot value={props.value} onValueChange={(value) => props.onChange(value)}>
-      <TabsList size={props.size} fill={props.fill}>
-        <Each of={props.options} key={(option) => option.value}>
-          {(option) => (
-            <TabsTrigger value={option().value} count={option().count}>
-              {option().label}
-            </TabsTrigger>
-          )}
-        </Each>
-      </TabsList>
-    </TabsRoot>
+    <SegmentedControl
+      value={props.value}
+      onValueChange={(value) => props.onChange(value)}
+      size={props.size}
+      fill={props.fill}
+    >
+      <Each of={props.options} key={(option) => option.value}>
+        {(option) => (
+          <SegmentedControlItem value={option().value}>{option().label}</SegmentedControlItem>
+        )}
+      </Each>
+    </SegmentedControl>
   );
 }
