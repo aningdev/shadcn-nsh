@@ -82,4 +82,5 @@ export const componentIds = [
   "system-switch",
   "system-segmented-control",
   "system-date-time-picker",
+  "hover-card",
 ] as const;

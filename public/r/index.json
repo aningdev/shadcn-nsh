@@ -1608,6 +1608,19 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "HoverCard",
+      "description": "A preview panel that opens while the pointer rests on its trigger.",
+      "files": [
+        {
+          "path": "packages/ui/hover-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/hover-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "template-app",
       "type": "registry:template",
       "title": "App template",

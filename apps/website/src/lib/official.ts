@@ -72,7 +72,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "dropdown-menu", ours: ["menu"] },
   { id: "empty", ours: ["empty"] },
   { id: "field", ours: ["field"] },
-  { id: "hover-card", ours: ["popover"] },
+  { id: "hover-card", ours: ["hover-card"] },
   { id: "input-group", ours: ["input-group"] },
   { id: "input-otp", ours: ["otp-input"] },
   { id: "input", ours: ["input"] },
@@ -136,8 +136,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
  * primitives have no wrapper — an app uses `nsh` directly — so their rows only say so.
  *
  * An element with several `ours` is one `nsh/base` control the library gives more than one look;
- * a page several elements list is built on each (`popover` mounts Popover, or HoverCard with
- * `openOnHover`), and its header links the element of its own name.
+ * a page several elements list is built on each, and its header links the element of its own name.
  */
 export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "accordion", group: "base", ours: ["accordion"] },
@@ -158,7 +157,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "dock", group: "base", ours: ["dock-area"] },
   { id: "editor", group: "base", ours: ["editor"] },
   { id: "emoji-picker", group: "base", ours: ["emoji-picker"] },
-  { id: "hover-card", group: "base", ours: ["popover"] },
+  { id: "hover-card", group: "base", ours: ["hover-card"] },
   { id: "input", group: "base", ours: ["input"] },
   { id: "link", group: "base", ours: ["link"] },
   { id: "menu", group: "base", ours: ["menu", "context-menu"] },
