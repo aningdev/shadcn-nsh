@@ -38,7 +38,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
-import { dialogPage, SurfaceFrame } from "./lib/surface";
+import { dialogPage, hostMaterial, SurfaceFrame } from "./lib/surface";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -499,10 +499,8 @@ function dialogBox(width: number): ViewStyle {
  * the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
-  const modal = surface("modal").style;
-  const glass: ViewStyle = {};
-  if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
-  if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
+  const modal = terminal ? null : hostMaterial(surface("modal")).style;
+  const edge = modal?.borderColor;
   return {
     flexGrow: 1,
     flexShrink: 1,
@@ -510,17 +508,11 @@ function dialogCard(): ViewStyle {
     ...rounded(shape.modal),
     borderWidth: terminal
       ? stroke.hairline
-      : surfaceBorderWidth(modal.borderColor as string | undefined),
+      : surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
     padding: 20,
     gap: 12,
-    ...(terminal
-      ? { borderColor: colors.border }
-      : {
-          backgroundColor: modal.backgroundColor,
-          boxShadow: modal.boxShadow,
-          borderColor: modal.borderColor,
-          ...glass,
-        }),
+    ...(modal ?? {}),
+    ...(terminal ? { borderColor: colors.border } : null),
   };
 }
 

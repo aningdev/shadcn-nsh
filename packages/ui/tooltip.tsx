@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, split, View } from "nsh";
+import { computed, context, split, View } from "nsh";
 import {
   Tooltip as BaseTooltip,
   type OpenChangeReason,
@@ -21,7 +21,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { MaterialLayer } from "./lib/surface";
+import { hostMaterial, MaterialLayer } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -271,41 +271,31 @@ interface TooltipLookOptions {
  *
  * The layout and the corner token are fixed classes; the ground, edge and ink are `bubbleColors()`,
  * classes read where the bubble is drawn, so a theme switch recolours a bubble that is shown and an
- * app's `class` (after them) restyles it. The shadow, backdrop blur and glass stay in the style,
- * as getters: they have no class.
+ * app's `class` (after them) restyles it. The shadow, backdrop blur and glass stay in the style:
+ * they have no class.
  */
-function tooltipLook(o?: TooltipLookOptions) {
-  return {
-    class: o?.rich
-      ? "gap-2 rounded-(--radius-lg) p-2.5"
-      : "flex-row items-center gap-2 rounded-(--radius-md) px-2 py-1",
-    style: {
-      get boxShadow() {
-        return surface("hint").style.boxShadow ?? "none";
-      },
-      get backdropFilter() {
-        return (surface("hint").style as { backdropFilter?: string }).backdropFilter;
-      },
-      get glassEffect() {
-        return surface("hint").style.glassEffect;
-      },
-    } satisfies ViewStyle,
-  };
-}
-
-/**
- * The bubble's ground, edge and ink, as classes: the hint surface's face and edge, and its ink,
- * which the bubble's text inherits. Read it where the bubble is drawn, so it follows the theme.
- */
-function bubbleColors(): string {
-  const look = surface("hint");
-  const edge = look.style.borderColor;
-  return lookClasses({
-    backgroundColor: look.style.backgroundColor,
+function tooltipLook(o: TooltipLookOptions | undefined, material: ViewStyle) {
+  const { backgroundColor, borderColor: edge, borderWidth: _borderWidth, ...rest } = material;
+  const face = lookClasses({
+    backgroundColor,
     borderColor: edge,
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
-    color: look.ink,
-  }).class;
+    color: surface("hint").ink,
+  });
+  return {
+    class: joinClass(
+      o?.rich
+        ? "gap-2 rounded-(--radius-lg) p-2.5"
+        : "flex-row items-center gap-2 rounded-(--radius-md) px-2 py-1",
+      face.class,
+    ),
+    // Shadows, the material's backdrop and its native glass stay in style.
+    style: {
+      ...rest,
+      ...(face.rest ?? {}),
+      boxShadow: material.boxShadow ?? "none",
+    } as ViewStyle,
+  };
 }
 
 /**
@@ -380,17 +370,19 @@ function Bubble(props: BubbleProps) {
     "sideOffset",
     "collisionPadding",
   ]);
-  const look = tooltipLook({ rich: props.rich });
+  const material = computed(() => hostMaterial(surface("hint")));
+  const look = computed(() => tooltipLook({ rich: props.rich }, material().style));
   return (
     <BaseTooltip
+      {...material().props}
       {...rest}
       // The same props mean the same thing here and in the parts: the parts' names, or the base's.
       placement={props.placement ?? props.side ?? "top"}
       align={props.align ?? "center"}
       offset={props.offset ?? props.sideOffset}
       margin={props.margin ?? props.collisionPadding}
-      class={joinClass(`${look.class} ${bubbleColors()}`, props.class)}
-      style={[look.style, props.style ?? null]}
+      class={joinClass(look().class, props.class)}
+      style={[look().style, props.style ?? null]}
     >
       <MaterialLayer
         look={() => surface("hint")}

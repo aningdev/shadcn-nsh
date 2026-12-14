@@ -24,7 +24,7 @@ import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { hostSurfaceStyle } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
 /** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
@@ -173,9 +173,11 @@ export function DockDragPreview(props: {
   style?: StyleProp<ViewStyle>;
 }) {
   const [, rest] = split(props, ["title", "class", "classList", "style"]);
-  const chip = computed(() => lookClasses(hostSurfaceStyle(surface("raised"))));
+  const material = computed(() => hostMaterial(surface("raised")));
+  const chip = computed(() => lookClasses(material().style));
   return (
     <View
+      {...material().props}
       {...rest}
       class={joinClass(
         `${strokeWidthClass("all", stroke.control)} border-border rounded-(--radius-md) px-3 py-1.5`,

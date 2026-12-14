@@ -89,7 +89,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { hostSurfaceStyle } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -594,6 +594,7 @@ export function Picker(props: PickerProps) {
   });
   return (
     <View
+      {...look.hostProps}
       // Off is the trigger's own state (the `disabled:` class, no presses and no hover); `nsh/base`'s
       // Select and DatePicker set the same `disabled` on the trigger they are given.
       disabled={props.disabled}
@@ -687,7 +688,7 @@ interface PickerLookOptions {
  * a glass or a blur instead of an edge) keeps its face.
  */
 function outlineFace(): ViewStyle {
-  const face = hostSurfaceStyle(surface("raised"));
+  const face = hostMaterial(surface("raised")).style;
   const edge = face.borderColor;
   const drawsEdge = edge !== undefined && edge !== "transparent";
   if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;
@@ -793,6 +794,10 @@ function pickerLook(o?: PickerLookOptions) {
       ]
         .filter(Boolean)
         .join(" ");
+    },
+    get hostProps() {
+      if (terminal || triggerIsButton() || read(o?.variant) !== "outline") return {};
+      return hostMaterial(surface("raised")).props;
     },
     get style(): ViewStyle {
       return {

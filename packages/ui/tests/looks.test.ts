@@ -119,7 +119,7 @@ const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
 const { focusRingClass } = await import("../lib/feedback");
 const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
-const { buttonMaterial, classCornerStyle } = await import("../lib/surface");
+const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
 const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
@@ -410,8 +410,49 @@ test("a field keeps its transition, and drops it under less motion", () => {
 });
 
 test("a floating popup casts a shadow, and its inline body casts none", () => {
-  expect(popupSurface().boxShadow).toBeTruthy();
-  expect(popupSurface({ elevation: false }).boxShadow).toBeUndefined();
+  expect(popupSurface().style.boxShadow).toBeTruthy();
+  expect(popupSurface({ elevation: false }).style.boxShadow).toBeUndefined();
+});
+
+test("a material popup carries its platform parts, and keeps its fill under the platform material", () => {
+  withTheme(material, () => {
+    const popup = popupSurface();
+    expect(popup.style.boxShadow).toBeTruthy();
+    expect(popup.props.android?.elevation).toBeGreaterThan(0);
+    const inline = popupSurface({ elevation: false });
+    expect(inline.style.boxShadow).toBeUndefined();
+    expect(inline.props.android).toBeUndefined();
+  });
+  withTheme(apple, () => {
+    expect(popupSurface().props.ios).toEqual({ backdropMaterial: "regular" });
+    expect(hostMaterial(surface("modal")).props.ios).toEqual({ backdropMaterial: "thick" });
+  });
+
+  // On iOS Apple's overlay, hint and modal are system materials: the host carries the material and
+  // keeps the theme's fill as its base.
+  const desktop = { ...nsh.platform };
+  Object.assign(nsh.platform, {
+    desktop: false,
+    os: "ios",
+    idiom: "phone",
+    ios: true,
+    android: false,
+    macos: false,
+    windows: false,
+    linux: false,
+  });
+  try {
+    withTheme(apple, () => {
+      for (const role of ["overlay", "hint", "modal"] as const) {
+        const raw = surface(role);
+        const drawn = hostMaterial(raw);
+        expect(drawn.props.ios).toBeDefined();
+        expect(drawn.style.backgroundColor).toBe(raw.style.backgroundColor);
+      }
+    });
+  } finally {
+    Object.assign(nsh.platform, desktop);
+  }
 });
 
 test("a list's rows name the popover's ink, and the accent's own on the keys' fill", () => {

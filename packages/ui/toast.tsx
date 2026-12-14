@@ -28,7 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
-import { MaterialLayer } from "./lib/surface";
+import { hostMaterial, MaterialLayer } from "./lib/surface";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -145,18 +145,23 @@ export type ToastProps = BaseToastProps & {
 export function Toast(props: ToastProps) {
   const [, rest] = split(props, ["type", "children", "class", "classList", "style"]);
   const hasIcon = () => props.type !== undefined;
+  const material = computed(() => hostMaterial(surface("overlay")));
   // Each look is split once per read, and its class and rest both come from that one split.
-  const frame = computed(() => lookClasses(toastLook(hasIcon())));
+  const frame = computed(() => lookClasses(toastLook(hasIcon(), material().style)));
   const ink = computed(() => lookClasses({ color: surface("overlay").ink }));
   return (
     <ToastContext.Provider value={{ type: () => props.type, hasIcon, testID: () => props.testID }}>
       <BaseToast
         {...rest}
+        {...material().props}
         class={joinClass(joinClass(frame().class, ink().class), props.class)}
         classList={props.classList}
         style={[frame().rest, props.style ?? null]}
       >
-        <MaterialLayer look={() => surface("overlay")} corner={() => toastLook(hasIcon())} />
+        <MaterialLayer
+          look={() => surface("overlay")}
+          corner={() => toastLook(hasIcon(), material().style)}
+        />
         {props.children}
       </BaseToast>
     </ToastContext.Provider>
@@ -871,8 +876,7 @@ const toastDescriptionInset: ViewStyle = { marginTop: 2 };
  * `toastText`. The fill, edge, corner and ink become classes (`lookClasses`), so an app's `class`
  * reaches them.
  */
-function toastLook(hasIcon: boolean): ViewStyle {
-  const face = surface("overlay").style;
+function toastLook(hasIcon: boolean, face: ViewStyle): ViewStyle {
   const edge = face.borderColor;
   return {
     display: "grid",

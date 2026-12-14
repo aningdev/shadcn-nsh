@@ -104,10 +104,15 @@ import { surface } from "@shadcn-nsh/theme";
 surface("primary").ink; // the ink that reads on it
 ```
 
-`style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `windows` and `android` props, not style keys — for the view that draws the surface:
+`style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the low-alpha base under a platform material and as the surface itself where the platform draws none:
 
 ```tsx
-<View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }} />
+import { hostMaterial } from "@/lib/ui/surface";
+
+import { surface } from "@/lib/ui/theme";
+
+const material = hostMaterial(surface("overlay"));
+<View {...material.props} style={material.style} />;
 ```
 
 The `material` is what a translucent surface is made of: `null`, a foundation preset id (`"vibrancy/thick"`), or a channel spec (`{ preset, backdrop, tintAlpha, sheen, grain, optics, fallbackOpacity, native }`) whose fields override the preset channel by channel. The runtime branches on channels, never on a preset's name.
