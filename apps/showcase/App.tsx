@@ -50,7 +50,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
-import { Item, ItemTitle } from "@/packages/ui/item";
+import { Item, ItemContent, ItemTitle } from "@/packages/ui/item";
 import {
   Menu,
   MenuContent,
@@ -293,17 +293,17 @@ function SidebarRow(props: {
         size={15}
         tint={active() ? colors.foreground : colors.mutedForeground}
       />
-      <ItemTitle
-        style={{
-          flex: 1,
-          minWidth: 0,
-          numberOfLines: 1,
-          fontSize: 13,
-          fontWeight: active() ? "500" : "400",
-        }}
-      >
-        {props.demo.name}
-      </ItemTitle>
+      <ItemContent style={{ minWidth: 0 }}>
+        <ItemTitle
+          style={{
+            numberOfLines: 1,
+            fontSize: 13,
+            fontWeight: active() ? "500" : "400",
+          }}
+        >
+          {props.demo.name}
+        </ItemTitle>
+      </ItemContent>
     </Item>
   );
 }
