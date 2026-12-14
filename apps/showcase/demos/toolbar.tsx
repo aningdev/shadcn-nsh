@@ -23,34 +23,48 @@ import {
   Check,
   Copy,
   Download,
+  Eraser,
   Hand,
   Heading2,
   Italic,
   Link as LinkIcon,
   MessageCircle,
+  MousePointer,
   Pause,
   Pencil,
   Pilcrow,
   Play,
+  Repeat,
+  Repeat1,
   Share2,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Square,
   Strikethrough,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
   TextQuote,
   Type,
   Underline,
   Undo2,
   Redo2,
+  Volume2,
+  VolumeX,
   X,
+  ZoomIn,
+  ZoomOut,
   type IconNode,
 } from "lucide";
 import {
-  Canvas,
   cleanup,
   createAnimatedValue,
   Easing,
   effect,
   Image,
   keymap,
-  Path2D,
   platform,
   reduceMotion,
   signal,
@@ -60,13 +74,13 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton, iconButtonGlyph, RoundButton } from "@/packages/ui/button";
+import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
-import { Toggle, toggleGlyph, toggleSizes } from "@/packages/ui/toggle";
+import { Toggle, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -87,9 +101,6 @@ const below = (n: number) => Math.floor(Math.random() * n);
 /** A tool's icon size and label type, from the toggle's sizes (its square is the theme's). */
 const toolIcon = () => toggleSizes.default.icon;
 const toolText = () => toggleSizes.default.text;
-
-/** A tool's ink where a canvas draws it: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
-const toolInk = (pressed: boolean, disabled?: boolean) => toggleGlyph(pressed, { disabled }).tint;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -117,127 +128,28 @@ function Rule(props: { vertical?: boolean }) {
   return <ToolbarSeparator style={rule(props.vertical)} />;
 }
 
-// Glyphs the gallery's Lucide subset lacks, drawn on Lucide's 24-point grid and pen.
-const GLYPHS = {
-  "skip-back": [
-    "M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z",
-    "M3 20V4",
-  ],
-  "skip-forward": [
-    "M21 4v16",
-    "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
-  ],
-  shuffle: [
-    "m18 14 4 4-4 4",
-    "m18 2 4 4-4 4",
-    "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22",
-    "M2 6h1.972a4 4 0 0 1 3.6 2.2",
-    "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45",
-  ],
-  repeat: [
-    "m17 2 4 4-4 4",
-    "M3 11v-1a4 4 0 0 1 4-4h14",
-    "m7 22-4-4 4-4",
-    "M21 13v1a4 4 0 0 1-4 4H3",
-  ],
-  "repeat-1": [
-    "m17 2 4 4-4 4",
-    "M3 11v-1a4 4 0 0 1 4-4h14",
-    "m7 22-4-4 4-4",
-    "M21 13v1a4 4 0 0 1-4 4H3",
-    "M11 10h1v4",
-  ],
-  "volume-2": [
-    "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
-    "M16 9a5 5 0 0 1 0 6",
-    "M19.364 18.364a9 9 0 0 0 0-12.728",
-  ],
-  "volume-x": [
-    "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
-    "m22 9-6 6",
-    "m16 9 6 6",
-  ],
-  pointer: [
-    "M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z",
-  ],
-  square: ["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"],
-  eraser: [
-    "m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21",
-    "M22 21H7",
-    "m5 11 9 9",
-  ],
-  "zoom-in": ["M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z", "m21 21-4.3-4.3", "M11 8v6", "M8 11h6"],
-  "zoom-out": ["M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z", "m21 21-4.3-4.3", "M8 11h6"],
-} as const;
-type GlyphName = keyof typeof GLYPHS;
-const PATHS = Object.fromEntries(
-  Object.entries(GLYPHS).map(([name, ds]) => [name, ds.map((d) => new Path2D(d))]),
-) as Record<GlyphName, Path2D[]>;
-
-/** A drawn glyph. */
-function Glyph(props: { name: GlyphName; size?: number; tint: string }) {
-  const side = () => props.size ?? toolIcon();
-  return (
-    <Canvas
-      style={{ pointerEvents: "none", width: side(), height: side() }}
-      draw={(cx, { width }) => {
-        cx.scale(width / 24, width / 24);
-        cx.strokeStyle = props.tint;
-        cx.lineWidth = 2;
-        cx.lineCap = "round";
-        cx.lineJoin = "round";
-        for (const p of PATHS[props.name]) cx.stroke(p);
-      }}
-    />
-  );
-}
-
-type IconPart = { icon?: IconNode; glyph?: GlyphName };
-
 /**
- * A tool's icon, or its glyph. A terminal draws no icons: there it is the tool's `short` label
- * (its `label` when unset), as text.
+ * A tool's icon. A terminal draws no icons: there it is the tool's `label`, as text.
  */
-function ToolIcon(
-  props: IconPart & { tint: string; size?: number; label: string; short?: string },
-) {
+function ToolIcon(props: { icon: IconNode; tint: string; size?: number; label: string }) {
   if (terminal) {
-    return (
-      <Text style={{ fontSize: toolText(), color: props.tint }}>{props.short ?? props.label}</Text>
-    );
+    return <Text style={{ fontSize: toolText(), color: props.tint }}>{props.label}</Text>;
   }
-  return (
-    <>
-      <If when={props.icon}>
-        <Icon icon={props.icon!} size={props.size ?? toolIcon()} tint={props.tint} />
-      </If>
-      <If when={props.glyph}>
-        <Glyph name={props.glyph!} size={props.size} tint={props.tint} />
-      </If>
-    </>
-  );
+  return <Icon icon={props.icon} size={props.size ?? toolIcon()} tint={props.tint} />;
 }
 
 /**
  * A command of a toolbar: an `IconButton`, its label what screen readers say, and a tooltip that
- * carries the shortcut a glyph cannot. `on` shows it as a running mode does. A lucide icon is the
- * button's own `icon`; a drawn glyph takes the button's ink (`iconButtonGlyph`).
+ * carries its shortcut. `on` shows it as a running mode does.
  */
-function Command(
-  props: IconPart & {
-    label: string;
-    short?: string;
-    shortcut?: string;
-    disabled?: boolean;
-    on?: boolean;
-    onPress: () => void;
-  },
-) {
-  const glyph = iconButtonGlyph({
-    variant: "ghost",
-    selected: () => props.on,
-    disabled: () => props.disabled,
-  });
+function Command(props: {
+  icon: IconNode;
+  label: string;
+  shortcut?: string;
+  disabled?: boolean;
+  on?: boolean;
+  onPress: () => void;
+}) {
   return (
     <IconButton
       variant="ghost"
@@ -247,11 +159,7 @@ function Command(
       disabled={props.disabled}
       tooltip={props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined}
       onPress={props.onPress}
-    >
-      <If when={!props.icon}>
-        <ToolIcon glyph={props.glyph} label={props.label} short={props.short} tint={glyph.tint} />
-      </If>
-    </IconButton>
+    />
   );
 }
 
@@ -259,20 +167,18 @@ function Command(
  * An on / off tool of a toolbar: a `Toggle`, the on fill while pressed; an icon, and a label after
  * it when `text` is set. Its label is what screen readers say and, with a pointer, its tooltip.
  */
-function Mark(
-  props: IconPart & {
-    label: string;
-    short?: string;
-    text?: string;
-    shortcut?: string;
-    pressed: boolean;
-    disabled?: boolean;
-    onChange: (pressed: boolean) => void;
-  },
-) {
-  const pressed = () => props.pressed;
+function Mark(props: {
+  icon: IconNode;
+  label: string;
+  text?: string;
+  shortcut?: string;
+  pressed: boolean;
+  disabled?: boolean;
+  onChange: (pressed: boolean) => void;
+}) {
   return (
     <Toggle
+      icon={props.icon}
       pressed={props.pressed}
       disabled={props.disabled}
       accessibilityLabel={props.label}
@@ -280,15 +186,6 @@ function Mark(
       onPressedChange={(on) => props.onChange(on)}
       text={!!props.text}
     >
-      <If when={!(terminal && props.text)}>
-        <ToolIcon
-          icon={props.icon}
-          glyph={props.glyph}
-          label={props.label}
-          short={props.short}
-          tint={toolInk(pressed(), props.disabled)}
-        />
-      </If>
       <If when={props.text}>
         <Text
           style={{
@@ -314,48 +211,22 @@ const ALIGNED: Record<Align, string> = {
 };
 type Block = "Paragraph" | "Heading" | "Quote";
 
-/** Four lines of a paragraph, set as `align` sets them, on Lucide's grid and pen. */
-function AlignGlyph(props: { align: Align; tint: string }) {
-  return (
-    <Canvas
-      style={{ pointerEvents: "none", width: toolIcon(), height: toolIcon() }}
-      draw={(cx, { width }) => {
-        cx.scale(width / 24, width / 24);
-        cx.strokeStyle = props.tint;
-        cx.lineWidth = 2;
-        cx.lineCap = "round";
-        [16, 10, 14, 8].forEach((w, i) => {
-          const len = props.align === "justify" ? 16 : w;
-          const x =
-            props.align === "center" ? 12 - len / 2 : props.align === "right" ? 20 - len : 4;
-          cx.beginPath();
-          cx.moveTo(x, 6 + i * 4);
-          cx.lineTo(x + len, 6 + i * 4);
-          cx.stroke();
-        });
-      }}
-    />
-  );
-}
-
-const MARKS: { value: string; icon: IconNode; label: string; short?: string; shortcut: string }[] =
-  [
-    { value: "bold", icon: Bold, label: "Bold", shortcut: keymap.label("mod+b") },
-    { value: "italic", icon: Italic, label: "Italic", shortcut: keymap.label("mod+i") },
-    { value: "underline", icon: Underline, label: "Underline", shortcut: keymap.label("mod+u") },
-    {
-      value: "strike",
-      icon: Strikethrough,
-      label: "Strikethrough",
-      short: "Strike",
-      shortcut: keymap.label("mod+shift+x"),
-    },
-  ];
-const ALIGNS: { value: Align; label: string; short?: string }[] = [
-  { value: "left", label: "Align left", short: "Left" },
-  { value: "center", label: "Align center", short: "Center" },
-  { value: "right", label: "Align right", short: "Right" },
-  { value: "justify", label: "Justify" },
+const MARKS: { value: string; icon: IconNode; label: string; shortcut: string }[] = [
+  { value: "bold", icon: Bold, label: "Bold", shortcut: keymap.label("mod+b") },
+  { value: "italic", icon: Italic, label: "Italic", shortcut: keymap.label("mod+i") },
+  { value: "underline", icon: Underline, label: "Underline", shortcut: keymap.label("mod+u") },
+  {
+    value: "strike",
+    icon: Strikethrough,
+    label: "Strikethrough",
+    shortcut: keymap.label("mod+shift+x"),
+  },
+];
+const ALIGNS: { value: Align; label: string; icon: IconNode }[] = [
+  { value: "left", label: "Align left", icon: TextAlignStart },
+  { value: "center", label: "Align center", icon: TextAlignCenter },
+  { value: "right", label: "Align right", icon: TextAlignEnd },
+  { value: "justify", label: "Justify", icon: TextAlignJustify },
 ];
 const BLOCKS: { value: Block; icon: IconNode }[] = [
   { value: "Paragraph", icon: Pilcrow },
@@ -554,7 +425,6 @@ function Formatting() {
                 <Mark
                   icon={m().icon}
                   label={m().label}
-                  short={m().short}
                   shortcut={m().shortcut}
                   pressed={has(m().value)}
                   onChange={(on) => toggleMark(m(), on)}
@@ -576,22 +446,14 @@ function Formatting() {
                 }
               >
                 <Toggle
+                  icon={a().icon}
                   pressed={state().align === a().value}
                   accessibilityLabel={a().label}
                   tooltip={<Tip label={a().label} />}
                   onPressedChange={(pressed) =>
                     pressed && commit({ align: a().value }, `Align: ${a().value}`)
                   }
-                >
-                  <If
-                    when={terminal}
-                    else={
-                      <AlignGlyph align={a().value} tint={toolInk(state().align === a().value)} />
-                    }
-                  >
-                    <Text style={{ fontSize: toolText() }}>{a().short ?? a().label}</Text>
-                  </If>
-                </Toggle>
+                />
               </ToolbarButton>
             )}
           </Each>
@@ -866,7 +728,7 @@ function Player() {
         }}
       >
         <Mark
-          glyph="shuffle"
+          icon={Shuffle}
           label="Shuffle"
           pressed={shuffle()}
           onChange={(on) => {
@@ -878,7 +740,7 @@ function Player() {
           accessibilityLabel="Transport"
           style={{ alignItems: "center", gap: terminal ? TERMINAL_GAP : pointer ? 4 : 8 }}
         >
-          <Command glyph="skip-back" label="Previous" onPress={previous} />
+          <Command icon={SkipBack} label="Previous" onPress={previous} />
           <RoundButton
             accessibilityLabel={playing() ? "Pause" : "Play"}
             tooltip={<Tip label={playing() ? "Pause" : "Play"} shortcut="Space" />}
@@ -907,12 +769,11 @@ function Player() {
               </If>
             </View>
           </RoundButton>
-          <Command glyph="skip-forward" label="Next" onPress={() => next()} />
+          <Command icon={SkipForward} label="Next" onPress={() => next()} />
         </ToolbarGroup>
         <Command
-          glyph={repeat() === "one" ? "repeat-1" : "repeat"}
+          icon={repeat() === "one" ? Repeat1 : Repeat}
           label={`Repeat: ${repeat()}`}
-          short="Repeat"
           on={repeat() !== "off"}
           onPress={cycle}
         />
@@ -922,7 +783,7 @@ function Player() {
           style={{ alignItems: "center", gap: terminal ? TERMINAL_GAP : 6 }}
         >
           <Mark
-            glyph={muted() || volume() === 0 ? "volume-x" : "volume-2"}
+            icon={muted() || volume() === 0 ? VolumeX : Volume2}
             label="Mute"
             pressed={muted()}
             onChange={(on) => {
@@ -951,15 +812,14 @@ function Palette() {
     value: string;
     label: string;
     key: string;
-    icon?: IconNode;
-    glyph?: GlyphName;
+    icon: IconNode;
     hint: string;
   }[] = [
     {
       value: "select",
       label: "Select",
       key: "V",
-      glyph: "pointer",
+      icon: MousePointer,
       hint: "Click a shape to select it; drag to move it",
     },
     {
@@ -974,7 +834,7 @@ function Palette() {
       value: "shape",
       label: "Rectangle",
       key: "R",
-      glyph: "square",
+      icon: Square,
       hint: "Drag out a rectangle",
     },
     { value: "text", label: "Text", key: "T", icon: Type, hint: "Click to place a text box" },
@@ -982,7 +842,7 @@ function Palette() {
       value: "eraser",
       label: "Eraser",
       key: "E",
-      glyph: "eraser",
+      icon: Eraser,
       hint: "Locked: the document is read-only for erasing",
     },
   ];
@@ -1004,7 +864,6 @@ function Palette() {
             {(t) => (
               <Mark
                 icon={t().icon}
-                glyph={t().glyph}
                 label={t().label}
                 shortcut={t().key}
                 pressed={tool() === t().value}
@@ -1019,7 +878,7 @@ function Palette() {
           </Each>
           <Rule vertical />
           <Command
-            glyph="zoom-in"
+            icon={ZoomIn}
             label="Zoom in"
             disabled={zoom() >= 200}
             onPress={() => {
@@ -1028,7 +887,7 @@ function Palette() {
             }}
           />
           <Command
-            glyph="zoom-out"
+            icon={ZoomOut}
             label="Zoom out"
             disabled={zoom() <= 50}
             onPress={() => {
@@ -1146,7 +1005,6 @@ function Disabled() {
         <Mark
           icon={MessageCircle}
           label="Show comments"
-          short="Comments"
           pressed={comments()}
           onChange={(on) => {
             comments.set(on);
@@ -1155,18 +1013,8 @@ function Disabled() {
         />
         <Rule />
         <ToolbarGroup accessibilityLabel="Share" disabled style={{ gap: GAP }}>
-          <Command
-            icon={Share2}
-            label="Share (needs edit access)"
-            short="Share"
-            onPress={() => {}}
-          />
-          <Command
-            icon={Download}
-            label="Download (needs edit access)"
-            short="Download"
-            onPress={() => {}}
-          />
+          <Command icon={Share2} label="Share (needs edit access)" onPress={() => {}} />
+          <Command icon={Download} label="Download (needs edit access)" onPress={() => {}} />
         </ToolbarGroup>
         <View style={{ flex: 1 }} />
         <Link

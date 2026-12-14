@@ -23,6 +23,10 @@ import {
   Star,
   Strikethrough,
   Table,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
   Underline,
   type IconNode,
 } from "lucide";
@@ -30,7 +34,6 @@ import {
   Canvas,
   createAnimatedValue,
   Easing,
-  type JSX,
   Path2D,
   platform,
   reduceMotion,
@@ -67,12 +70,11 @@ const rule = (): ViewStyle => ({
 });
 
 /**
- * What a toggle shows: a Lucide icon, a glyph drawn here, and a label after it. A terminal draws
- * no icons: an icon-only toggle shows `short` there (its label when unset), as text.
+ * What a toggle shows: a Lucide icon, and a label after it. A terminal draws no icons: an
+ * icon-only toggle shows `short` there (its label when unset), as text.
  */
 type Content = {
   icon?: IconNode;
-  glyph?: (tint: string, size: number) => JSX.Element;
   text?: string;
   short?: string;
 };
@@ -93,7 +95,6 @@ function Tool(
   },
 ) {
   const text = () => props.text ?? (terminal ? (props.short ?? props.label) : undefined);
-  const pressed = () => props.pressed;
   const o = (): ToggleLookOptions => ({
     size: props.size,
     variant: props.variant,
@@ -101,7 +102,6 @@ function Tool(
     on: () => props.pressed,
     disabled: () => props.disabled,
   });
-  const glyph = () => toggleGlyph(pressed, o());
   return (
     <Toggle
       pressed={props.pressed}
@@ -114,7 +114,6 @@ function Tool(
       variant={props.variant}
       icon={props.icon}
     >
-      <If when={!terminal && props.glyph}>{props.glyph!(glyph().tint, glyph().size)}</If>
       <If when={text()}>
         <Text style={toggleLabel(o())}>{text()}</Text>
       </If>
@@ -131,30 +130,6 @@ const ALIGNED: Record<Align, string> = {
   right: "right aligned",
   justify: "justified",
 };
-
-/** Four lines of a paragraph, set as `align` sets them, on Lucide's grid and pen. */
-function AlignGlyph(props: { align: Align; tint: string; size: number }) {
-  return (
-    <Canvas
-      style={{ pointerEvents: "none", width: props.size, height: props.size }}
-      draw={(cx, { width }) => {
-        cx.scale(width / 24, width / 24);
-        cx.strokeStyle = props.tint;
-        cx.lineWidth = 2;
-        cx.lineCap = "round";
-        [16, 10, 14, 8].forEach((w, i) => {
-          const len = props.align === "justify" ? 16 : w;
-          const x =
-            props.align === "center" ? 12 - len / 2 : props.align === "right" ? 20 - len : 4;
-          cx.beginPath();
-          cx.moveTo(x, 6 + i * 4);
-          cx.lineTo(x + len, 6 + i * 4);
-          cx.stroke();
-        });
-      }}
-    />
-  );
-}
 
 const STAR = new Path2D(
   "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
@@ -186,11 +161,11 @@ const MARKS: { value: string; icon: IconNode; label: string; short?: string }[] 
   { value: "underline", icon: Underline, label: "Underline" },
   { value: "strike", icon: Strikethrough, label: "Strikethrough", short: "Strike" },
 ];
-const ALIGNS: { value: Align; label: string; short?: string }[] = [
-  { value: "left", label: "Align left", short: "Left" },
-  { value: "center", label: "Align center", short: "Center" },
-  { value: "right", label: "Align right", short: "Right" },
-  { value: "justify", label: "Justify" },
+const ALIGNS: { value: Align; label: string; icon: IconNode; short?: string }[] = [
+  { value: "left", label: "Align left", icon: TextAlignStart, short: "Left" },
+  { value: "center", label: "Align center", icon: TextAlignCenter, short: "Center" },
+  { value: "right", label: "Align right", icon: TextAlignEnd, short: "Right" },
+  { value: "justify", label: "Justify", icon: TextAlignJustify },
 ];
 
 /** The files the view switcher shows, each with the icon of its kind. */
@@ -242,7 +217,7 @@ function Formatting() {
         <Each of={ALIGNS}>
           {(a) => (
             <Tool
-              glyph={(tint, size) => <AlignGlyph align={a().value} tint={tint} size={size} />}
+              icon={a().icon}
               label={a().label}
               short={a().short}
               pressed={align() === a().value}
