@@ -14,6 +14,8 @@
 
 ### Added
 
+- **An app template to start from.** `templates/app` is a whole app laid out the way a TSX and shadcn/ui developer expects — `routes/` with a typed route table, `features/`, `components/ui` (the copied components), `components/layout`, `lib/` and `locales/` — that runs on macOS, Windows, Linux, iOS, Android and the web from one source. A desktop window or a wide screen shows a sidebar beside the page, each column's header being the window's title bar; a phone shows the system tab bar (`nsh/mobile`) with a stack per tab, and a phone-sized browser a tab bar the app draws. It starts in the platform's own theme (`init --theme native`), keeps the theme, appearance and language the user picks, and ships three screens (home, an inbox list with its detail, settings) and their tests. In this repository `bun run dev:template` installs the components into it and runs it, and `bun run test:template` runs its tests.
+
 - **`SelectTrigger` takes a `filled` variant.** `filled` is the secondary fill alone — no edge,
   no shadow — for a trigger among quiet controls, such as a sort order in a list's header. The
   pointer's hover fill or wash lays over it and so does the open list; pressed it takes the

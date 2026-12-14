@@ -7,9 +7,10 @@
     "packages/*"
   ],
   "scripts": {
-    "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase",
+    "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase && bun run template:prepare && nsh check templates/app",
     "dev:gallery": "nsh run apps/gallery",
     "dev:showcase": "nsh run apps/showcase",
+    "dev:template": "bun run template:prepare && nsh run templates/app",
     "check:gallery": "nsh check apps/gallery",
     "dev:docs": "bun --filter @shadcn-nsh/website dev",
     "build:docs": "nsh check apps/website/demos && bun run docs:demos && bun --filter @shadcn-nsh/website build && bun run check:size",
@@ -40,6 +41,8 @@
     "check:fix": "vp check --fix --deny-warnings",
     "test:gallery": "nsh test apps/gallery",
     "test:install": "bun scripts/registry/install-test.ts",
+    "template:prepare": "bun scripts/template/prepare.ts",
+    "test:template": "bun run template:prepare && nsh test templates/app",
     "test:unit": "bun test ./packages/cli ./packages/theme ./scripts ./apps/website/scripts && bun test --isolate ./packages/ui",
     "theme:build": "bun scripts/theme/build.ts",
     "theme:diff": "bun scripts/theme/diff.ts",

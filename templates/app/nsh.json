@@ -1,0 +1,20 @@
+{
+  "name": "My App",
+  "id": "dev.example.my-app",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "window": {
+    "title": "My App",
+    "titleBar": {
+      "style": "hidden",
+      "height": 44
+    }
+  },
+  "theme": "./theme.json",
+  "resolve": {
+    "alias": {
+      "@": "./"
+    }
+  }
+}

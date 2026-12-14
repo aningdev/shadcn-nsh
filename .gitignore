@@ -183,3 +183,12 @@ bun.lockb
 # Rex agent worktrees
 .worktree/
 
+
+# The app template's installed components (bun run template:prepare writes them from public/r)
+templates/app/components/ui/
+templates/app/lib/ui/
+templates/app/themes/
+templates/app/theme.json
+templates/app/DESIGN.md
+templates/app/locales/ui.yml
+templates/app/nsh-ui.json

@@ -1,0 +1,265 @@
+# The app's own words, beside `ui.yml` (the components' words, which `shadcn-nsh add` installs).
+# Keys are `app.<screen>.<what it says>`, at most three parts; `%{name}` fills an argument.
+# Every language `ui.yml` carries, the app carries too: `nsh check` warns about a key one of them
+# lacks. Drop a language from both files to stop offering it.
+_version: 2
+
+app.name:
+  en: Acme
+  zh: Acme
+  zh-Hant: Acme
+  ja: Acme
+  ko: Acme
+  de: Acme
+  fr: Acme
+  es: Acme
+
+app.tab.home:
+  en: Home
+  zh: 首页
+  zh-Hant: 首頁
+  ja: ホーム
+  ko: 홈
+  de: Start
+  fr: Accueil
+  es: Inicio
+app.tab.inbox:
+  en: Inbox
+  zh: 收件箱
+  zh-Hant: 收件匣
+  ja: 受信トレイ
+  ko: 받은편지함
+  de: Posteingang
+  fr: Boîte de réception
+  es: Bandeja de entrada
+app.tab.settings:
+  en: Settings
+  zh: 设置
+  zh-Hant: 設定
+  ja: 設定
+  ko: 설정
+  de: Einstellungen
+  fr: Réglages
+  es: Ajustes
+
+app.home.greeting:
+  en: Welcome back
+  zh: 欢迎回来
+  zh-Hant: 歡迎回來
+  ja: おかえりなさい
+  ko: 다시 오신 것을 환영합니다
+  de: Willkommen zurück
+  fr: Bon retour
+  es: Hola de nuevo
+app.home.lead:
+  en: This is your app. Edit routes/home.tsx and the page changes as you save.
+  zh: 这是你的应用。编辑 routes/home.tsx，保存后页面就会更新。
+  zh-Hant: 這是你的應用程式。編輯 routes/home.tsx，儲存後頁面就會更新。
+  ja: これはあなたのアプリです。routes/home.tsx を編集して保存すると、ページが更新されます。
+  ko: 당신의 앱입니다. routes/home.tsx를 편집하고 저장하면 페이지가 바뀝니다.
+  de: Das ist deine App. Bearbeite routes/home.tsx, und die Seite ändert sich beim Speichern.
+  fr: Voici votre app. Modifiez routes/home.tsx et la page change à l’enregistrement.
+  es: Esta es tu app. Edita routes/home.tsx y la página cambia al guardar.
+app.home.unread:
+  en: "Unread: %{count}"
+  zh: "未读：%{count}"
+  zh-Hant: "未讀：%{count}"
+  ja: "未読：%{count}"
+  ko: "읽지 않음: %{count}"
+  de: "Ungelesen: %{count}"
+  fr: "Non lus : %{count}"
+  es: "Sin leer: %{count}"
+app.home.openInbox:
+  en: Open the inbox
+  zh: 打开收件箱
+  zh-Hant: 打開收件匣
+  ja: 受信トレイを開く
+  ko: 받은편지함 열기
+  de: Posteingang öffnen
+  fr: Ouvrir la boîte de réception
+  es: Abrir la bandeja de entrada
+app.home.starred:
+  en: Starred
+  zh: 星标
+  zh-Hant: 星號
+  ja: スター付き
+  ko: 별표
+  de: Markiert
+  fr: Suivis
+  es: Destacados
+app.home.nothingStarred:
+  en: Star a message and it shows here.
+  zh: 给邮件加星标后会显示在这里。
+  zh-Hant: 為郵件加上星號後會顯示在這裡。
+  ja: メッセージにスターを付けるとここに表示されます。
+  ko: 메시지에 별표를 하면 여기에 표시됩니다.
+  de: Markiere eine Nachricht, und sie erscheint hier.
+  fr: Suivez un message et il apparaît ici.
+  es: Destaca un mensaje y aparecerá aquí.
+
+app.inbox.empty:
+  en: No messages
+  zh: 没有邮件
+  zh-Hant: 沒有郵件
+  ja: メッセージはありません
+  ko: 메시지 없음
+  de: Keine Nachrichten
+  fr: Aucun message
+  es: No hay mensajes
+app.inbox.emptyHint:
+  en: Archived messages leave the inbox.
+  zh: 归档的邮件会离开收件箱。
+  zh-Hant: 封存的郵件會離開收件匣。
+  ja: アーカイブしたメッセージは受信トレイから消えます。
+  ko: 보관한 메시지는 받은편지함에서 사라집니다.
+  de: Archivierte Nachrichten verlassen den Posteingang.
+  fr: Les messages archivés quittent la boîte de réception.
+  es: Los mensajes archivados salen de la bandeja de entrada.
+app.inbox.restore:
+  en: Bring them back
+  zh: 恢复全部
+  zh-Hant: 全部復原
+  ja: すべて戻す
+  ko: 모두 되돌리기
+  de: Alle zurückholen
+  fr: Tout restaurer
+  es: Recuperarlos
+
+app.message.star:
+  en: Star
+  zh: 加星标
+  zh-Hant: 加上星號
+  ja: スターを付ける
+  ko: 별표하기
+  de: Markieren
+  fr: Suivre
+  es: Destacar
+app.message.unstar:
+  en: Remove the star
+  zh: 取消星标
+  zh-Hant: 移除星號
+  ja: スターを外す
+  ko: 별표 해제
+  de: Markierung entfernen
+  fr: Ne plus suivre
+  es: Quitar destacado
+app.message.archive:
+  en: Archive
+  zh: 归档
+  zh-Hant: 封存
+  ja: アーカイブ
+  ko: 보관
+  de: Archivieren
+  fr: Archiver
+  es: Archivar
+app.message.from:
+  en: "From %{name}"
+  zh: "来自 %{name}"
+  zh-Hant: "來自 %{name}"
+  ja: "差出人：%{name}"
+  ko: "보낸 사람: %{name}"
+  de: "Von %{name}"
+  fr: "De %{name}"
+  es: "De %{name}"
+
+app.settings.look:
+  en: Look
+  zh: 外观
+  zh-Hant: 外觀
+  ja: 外観
+  ko: 모양
+  de: Darstellung
+  fr: Apparence
+  es: Aspecto
+app.settings.theme:
+  en: Theme
+  zh: 主题
+  zh-Hant: 主題
+  ja: テーマ
+  ko: 테마
+  de: Design
+  fr: Thème
+  es: Tema
+app.settings.themeHint:
+  en: The platform's own look, or one theme everywhere.
+  zh: 跟随平台的原生外观，或在所有平台使用同一个主题。
+  zh-Hant: 跟隨平台的原生外觀，或在所有平台使用同一個主題。
+  ja: プラットフォーム本来の見た目か、どこでも同じテーマ。
+  ko: 플랫폼 고유의 모양 또는 어디서나 같은 테마.
+  de: Das Aussehen der Plattform oder überall ein Design.
+  fr: L’apparence de la plateforme, ou un même thème partout.
+  es: El aspecto de la plataforma, o un mismo tema en todas.
+app.settings.appearance:
+  en: Appearance
+  zh: 明暗
+  zh-Hant: 明暗
+  ja: 明暗
+  ko: 밝기
+  de: Hell oder dunkel
+  fr: Clair ou sombre
+  es: Claro u oscuro
+app.settings.language:
+  en: Language
+  zh: 语言
+  zh-Hant: 語言
+  ja: 言語
+  ko: 언어
+  de: Sprache
+  fr: Langue
+  es: Idioma
+
+app.choice.native:
+  en: The platform's
+  zh: 跟随平台
+  zh-Hant: 跟隨平台
+  ja: プラットフォーム
+  ko: 플랫폼 기본
+  de: Wie die Plattform
+  fr: Celle de la plateforme
+  es: El de la plataforma
+app.choice.system:
+  en: System
+  zh: 跟随系统
+  zh-Hant: 跟隨系統
+  ja: システム
+  ko: 시스템
+  de: System
+  fr: Système
+  es: Sistema
+app.choice.light:
+  en: Light
+  zh: 浅色
+  zh-Hant: 淺色
+  ja: ライト
+  ko: 라이트
+  de: Hell
+  fr: Clair
+  es: Claro
+app.choice.dark:
+  en: Dark
+  zh: 深色
+  zh-Hant: 深色
+  ja: ダーク
+  ko: 다크
+  de: Dunkel
+  fr: Sombre
+  es: Oscuro
+app.choice.device:
+  en: The device's
+  zh: 跟随设备
+  zh-Hant: 跟隨裝置
+  ja: デバイス
+  ko: 기기 기본
+  de: Wie das Gerät
+  fr: Celle de l’appareil
+  es: El del dispositivo
+
+app.sidebar.label:
+  en: Sections
+  zh: 栏目
+  zh-Hant: 欄目
+  ja: セクション
+  ko: 섹션
+  de: Bereiche
+  fr: Sections
+  es: Secciones

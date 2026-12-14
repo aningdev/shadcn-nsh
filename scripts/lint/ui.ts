@@ -45,16 +45,28 @@ function themeSources(): string[] {
 }
 
 /**
- * The demos of both apps: the pages a user copies a snippet from, so the class rules hold there too
- * — a demo that writes `duration-150` or `active:scale-95` by hand teaches the look the library
- * already states. `apps/showcase` is an app like any other (`docs/ARCHITECTURE.md`). A demo's data
+ * What `bun run template:prepare` installs into the app template: the library's own files, which
+ * the library's checks already read at their source.
+ */
+const TEMPLATE_INSTALLED = [
+  "templates/app/components/ui/",
+  "templates/app/lib/ui/",
+  "templates/app/themes/",
+];
+
+/**
+ * The demos of both apps and the app template: the pages a user copies a snippet from, or starts
+ * an app from, so the class rules hold there too — a demo that writes `duration-150` or
+ * `active:scale-95` by hand teaches the look the library already states. `apps/showcase` is an
+ * app like any other (`docs/ARCHITECTURE.md`). A demo's data
  * module (`.ts`) is held to the colour rule too: a `#ff8800` in it is a colour the app would draw.
  */
 export function demoSources(): string[] {
-  return ["apps/website/demos", "apps/showcase"].flatMap((dir) =>
+  return ["apps/website/demos", "apps/showcase", "templates/app"].flatMap((dir) =>
     walkUiFiles(path.join(repo, dir), false)
       .filter((file) => /\.tsx?$/.test(file))
-      .map((file) => path.relative(repo, file)),
+      .map((file) => path.relative(repo, file))
+      .filter((file) => !TEMPLATE_INSTALLED.some((dir) => file.startsWith(dir))),
   );
 }
 
