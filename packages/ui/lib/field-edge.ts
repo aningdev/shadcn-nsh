@@ -136,7 +136,7 @@ export function fieldRing(tone: string): ViewStyle {
     outlineWidth: width,
     outlineOffset: offset,
     // Keep a non-zero alpha so the renderer retains `outlineStyle: solid` and interpolates from the
-    // ring hue rather than flashing from 100% `currentcolor` on focus.
+    // ring hue rather than flashing from 100% `currentcolor` on focus; it is a near-zero, not a tint.
     outlineColor: alpha(tone, 0.004),
   };
 }

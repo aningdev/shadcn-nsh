@@ -621,6 +621,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
         const look = control("button").destructive;
         return {
           boxShadow: look.style.boxShadow,
+          // The theme states this wash as a share of the danger tone: `feedback.selectedDestructiveTint`.
           backgroundColor: alpha(colors.destructive, feedback.selectedDestructiveTint),
           backgroundImage: "none",
           borderColor: look.edge ?? "transparent",
@@ -1133,6 +1134,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
   }
   if (filled(variant)) return { opacity: feedback.hoverFaceOpacity };
   if (variant === "destructive") {
+    // The theme states this wash as a share of the danger tone: `feedback.hoverDestructiveTint`.
     return { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
   }
   return variant === "ghost" || (variant === "outline" && !control("button").outline.face)

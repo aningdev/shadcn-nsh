@@ -104,6 +104,8 @@ flowchart TB
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
 
+**组件不自己调透明度。** 颜色分量只在主题里有一个来源：状态底用 `tints.<tone>`，中性叠层用 `accent` / `border` / `line` / `feedback`（悬停、按下、选中、禁用）。已由 `feedback` 给出的不透明度（按钮的悬停与选中洗色、滑块的被动墨色、开关的禁用边、spinner 的轨道）照旧读它；例外还有照片上的 `MEDIA_INK` 常量、渐隐到 0 的渐变、图表里数据系列自己的颜色，以及 `field-edge` 那个只为保持 `outlineStyle: solid` 才非零的 `0.004`。`code-block` 的高亮行仍是 8% 的 `foreground`：shadcn 的 `accent` 与 `muted` 同值，而 `inset` 的底就是 `muted`，读 `colors.accent` 在那里看不见（#889）。
+
 **键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键。强调色只有一个键 `primary`：主操作的填充、当字用的强调（链接、当前页、选中标记、指示）和 `Tone` 的 `"primary"` 都取它，没有另一个 `brand` 或 `accent` 色调。安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。`theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
 
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。

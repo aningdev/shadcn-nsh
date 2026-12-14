@@ -171,6 +171,9 @@ function LinkText(props: LinkState & { label: string; size?: number; icon?: bool
           {props.label}
         </Text>
         <If when={!props.quiet && !props.disabled}>
+          {
+            // The underline is a share of the link's own ink, not a colour of its own.
+          }
           <View
             class={`${underlineBase} ${colorTransition()} ${lookClasses({ backgroundColor: alpha(ink(), 0.35) }).class}`}
           />

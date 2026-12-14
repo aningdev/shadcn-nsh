@@ -6,7 +6,17 @@ import { Clipboard, context, Scroll, split, Text, View } from "nsh";
 import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, font, rounded, shape, stroke, surface, type TypeRole } from "../theme";
+import {
+  alpha,
+  colors,
+  font,
+  rounded,
+  shape,
+  stroke,
+  surface,
+  tints,
+  type TypeRole,
+} from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
@@ -461,12 +471,10 @@ const codeBlockLook: CodeBlockLook = {
     minWidth: 0,
     overflow: "hidden",
     borderWidth: stroke.hairline,
-    borderColor: variant === "destructive" ? alpha(colors.destructive, 0.4) : colors.border,
+    borderColor: variant === "destructive" ? colors.destructive : colors.border,
     ...rounded(shape.control),
     backgroundColor:
-      variant === "destructive"
-        ? alpha(colors.destructive, 0.06)
-        : surface("inset").style.backgroundColor,
+      variant === "destructive" ? tints.destructive : surface("inset").style.backgroundColor,
   }),
   header: (variant, size) => ({
     flexDirection: "row",
@@ -513,11 +521,13 @@ const codeBlockLook: CodeBlockLook = {
     paddingHorizontal: size === "sm" ? 10 : 12,
     backgroundColor:
       variant === "highlighted"
-        ? alpha(colors.foreground, 0.08)
+        ? // Kept: shadcn states `accent` equal to `muted`, which is the inset fill, so `colors.accent`
+          // would vanish here (#889 STOP).
+          alpha(colors.foreground, 0.08)
         : variant === "added"
-          ? alpha(colors.success, 0.14)
+          ? tints.success
           : variant === "removed"
-            ? alpha(colors.destructive, 0.14)
+            ? tints.destructive
             : "transparent",
   }),
   gutter: (variant, size, digits) => ({
@@ -528,7 +538,7 @@ const codeBlockLook: CodeBlockLook = {
     width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
     marginEnd: GUTTER_GAP,
     textAlign: "right",
-    color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.mutedForeground,
+    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
     fontVariant: ["tabular-nums"],
   }),
   marker: (variant, size) => ({
@@ -637,9 +647,9 @@ const GUTTER_GAP = 12;
 /** The theme's type role for code: `detail`, and `caption` a step smaller for `sm`. */
 const codeRole = (size: CodeBlockSize): TypeRole => (size === "sm" ? "caption" : "detail");
 
-/** The hairline inside a block: `line`, and the danger tone's thin tint in `destructive`. */
+/** The hairline inside a block: `line`, and the danger tone's ink in `destructive`. */
 const rule = (variant: CodeBlockVariant) =>
-  variant === "destructive" ? alpha(colors.destructive, 0.2) : colors.line;
+  variant === "destructive" ? colors.destructive : colors.line;
 
 /** What a part under a `CodeBlock` reads from it: shadcn hands these down as data attributes. */
 interface CodeBlockState {

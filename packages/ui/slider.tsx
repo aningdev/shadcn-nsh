@@ -444,7 +444,7 @@ export function sliderFill(from: number, to: number, vertical = false): ViewStyl
 const sliderValueClass = () =>
   `w-[42px] text-right font-mono text-[${font.size("caption")}px] leading-none`;
 
-/** The value label's ink: the soft text color, at `feedback.passive.valueOpacity`. */
+/** The value label's ink: the soft text color, at the theme's `feedback.passive.valueOpacity`. */
 const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));
 
 /**

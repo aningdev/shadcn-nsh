@@ -24,7 +24,6 @@ import { t } from "nsh/i18n";
 export type { SheetDetent } from "nsh/base";
 
 import {
-  alpha,
   colors,
   cornerCurve,
   shape,
@@ -432,17 +431,16 @@ const GRABBER_WIDTH = 36;
 const GRABBER_HEIGHT = 5;
 
 /** The grabber at the top of a bottom sheet (its `grabberStyle`): a pill centered at the top
- * edge in the muted ink the theme already dims with (`colors.mutedForeground` at 40%), so it
- * reads on the card and on whatever a sheet is dragged over. It is the sheet's own handle — the
- * one `nsh/base` lets a press and a screen reader drag between detents — not a picture of one, so
- * a sheet never shows two. */
+ * edge in the theme's border color, so it reads on the card and on whatever a sheet is dragged
+ * over. It is the sheet's own handle — the one `nsh/base` lets a press and a screen reader drag
+ * between detents — not a picture of one, so a sheet never shows two. */
 function sheetGrabber(): ViewStyle {
   return {
     width: GRABBER_WIDTH,
     height: GRABBER_HEIGHT,
     borderRadius: Math.ceil(GRABBER_HEIGHT / 2),
     alignSelf: "center",
-    backgroundColor: alpha(colors.mutedForeground, 0.4),
+    backgroundColor: colors.border,
   };
 }
 

@@ -4,7 +4,7 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Scroll, split, Text, token, View } from "nsh";
 
-import { alpha, colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
+import { colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
@@ -375,7 +375,7 @@ const attachmentLook: AttachmentLook = {
     ...rounded(corners(size)),
     borderWidth: stroke.hairline,
     borderStyle: state === "idle" ? "dashed" : "solid",
-    borderColor: state === "error" ? alpha(colors.destructive, 0.3) : colors.border,
+    borderColor: state === "error" ? colors.destructive : colors.border,
     backgroundColor: colors.card,
     ...(orientation === "horizontal"
       ? { paddingHorizontal: sizes[size].padX, paddingVertical: sizes[size].padY }

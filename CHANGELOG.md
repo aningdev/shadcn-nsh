@@ -15,6 +15,16 @@
 
 - **Geometry a theme should own is a `controls` slot.** Five parts drew numbers no theme could reach, so they are theme values now: `controls.progress.thinHeight` (`Toast`'s bar) and `controls.progress.markerWidth` (a `Progress` value's marker), `controls.scrollbar.thickness` (pointer and touch), `controls.splitter.handleWidth`, and `controls.chart.mark.size` / `mark.ring` and `controls.chart.legend.size` / `legend.corner` (a `Plot`'s hover dot and legend swatch). `toast`, `progress`, `scrollbar`, `resizable` and `plot` read them instead of 4, 2, 6/3, 3, 10/2 and 9/2.5. What is geometry of the part itself stays fixed with a `// fixed:` reason: a bar's and a marker's radius (half the height or width), a scrollbar's inset, a splitter's length, and a ColorPicker swatch's 4-point corner on its 16-point side.
 
+### Changed
+
+- **A diff's changed words take the theme's tone tint.** `DiffView`'s `wordAdded` / `wordDeleted` now lay the row's own tint twice (`solidTint(tone, solidTint(tone))`) instead of a fixed 28% of the tone, so the word still reads stronger than its row and a theme can tune both; most themes now draw the word a step quieter (#889).
+
+- **`CodeBlock`'s own lines follow the theme's tints.** An `added` or `removed` line wears `tints.success` / `tints.destructive` rather than a fixed 14%, and a `highlighted` line keeps its 8% foreground wash until another theme value can carry it: shadcn states `accent` equal to `muted`, which is the inset fill, so `colors.accent` would vanish there (#889).
+
+- **Every error block shares `Alert`'s destructive ink.** `CodeBlock`'s `destructive` frame, gutter and inner rule, `Attachment`'s error border and `Alert`'s destructive note are all `colors.destructive` (the note was at 90%), and a `destructive` `CodeBlock` is filled with `tints.destructive` (#889).
+
+- **Neutral chrome and overlays come from the theme's own values.** A `TitleBar`'s idle traffic light is `colors.border` and its cell hover is `feedback.hoverStyle()`; a `SplitView`'s sidebar trigger presses with `feedback.press` (it now sinks like the rows); a `Carousel`'s idle dot and a `Sheet`'s grabber are `colors.border`; a `Terminal`'s cursor is `colors.mutedForeground`; a `Plot`'s cross line is `colors.line` and its `band` is `colors.accent` (#889).
+
 ### Fixed
 
 - **`EmojiPicker` tabs jump to their group instead of animating the scroll.** A group can be thousands of rows away, and the animated scroll built every row between the tab's group and the one it left, so switching to Flags stuttered. The tabs now use `scrollToGroup(id, false)`, as Slack's do.

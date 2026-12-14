@@ -159,11 +159,13 @@ function diffViewClasses(): DiffViewClasses {
     get lineDeleted() {
       return lookClasses({ backgroundColor: solidTint("destructive") }).class;
     },
+    // The word's fill is the row's tint laid twice, so it reads stronger than its row.
     get wordAdded() {
-      return lookClasses({ backgroundColor: alpha(colors.success, 0.28) }).class;
+      return lookClasses({ backgroundColor: solidTint("success", solidTint("success")) }).class;
     },
     get wordDeleted() {
-      return lookClasses({ backgroundColor: alpha(colors.destructive, 0.28) }).class;
+      return lookClasses({ backgroundColor: solidTint("destructive", solidTint("destructive")) })
+        .class;
     },
     get indicatorAdded() {
       return inkClass(colors.success);
@@ -290,6 +292,7 @@ function hunkActionsStyle(backing: () => string): ViewStyle {
     paddingLeft: 16,
     paddingRight: 4 + diffPad,
     marginRight: -diffPad,
+    // A fade to nothing: the row's own colour, at zero, never a tint of its own.
     backgroundImage: `linear-gradient(90deg, ${alpha(backing(), 0)} 0%, ${backing()} 12px)`,
   };
 }

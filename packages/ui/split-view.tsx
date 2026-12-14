@@ -12,7 +12,6 @@ import {
 } from "nsh/base";
 
 import {
-  alpha,
   colors,
   feedback,
   header,
@@ -334,7 +333,8 @@ const splitViewTriggerLook = {
     ...rounded(shape.control),
   }),
   hoverStyle: () => feedback.hoverStyle(),
-  activeStyle: (): ViewStyle => ({ backgroundColor: alpha(colors.foreground, 0.09) }),
+  activeStyle: (): ViewStyle =>
+    feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle,
   focusVisibleStyle: () => feedback.focusRing(),
   glyph: () => ({ size: 17, tint: colors.mutedForeground }),
 };

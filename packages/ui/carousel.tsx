@@ -22,7 +22,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, feedback, rounded, stroke, surface, terminal } from "../theme";
+import { colors, feedback, rounded, stroke, surface, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -267,7 +267,7 @@ export function CarouselDot(props: {
     width: carouselSizes.dot,
     height: carouselSizes.dot,
     borderRadius: carouselSizes.dot / 2,
-    backgroundColor: alpha(colors.foreground, 0.24),
+    backgroundColor: colors.border,
     ...fade(),
   });
   return (

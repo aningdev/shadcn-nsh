@@ -337,6 +337,7 @@ function collapsingHeaderLook(): CollapsingHeaderLook {
     descriptionText: (): TextStyle => ({
       fontSize: font.size("detail"),
       fontWeight: font.weight("label"),
+      // A share of the bar's own ink, a step quieter: not a colour of its own.
       color: alpha(ink(), 0.62),
       numberOfLines: 1,
     }),

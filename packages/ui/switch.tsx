@@ -394,6 +394,7 @@ function switchLook(
             {
               backgroundColor: off.style.backgroundColor ?? colors.muted,
               borderWidth: g.border,
+              // The theme states this opacity: `feedback.disabled.contentOpacity`.
               borderColor: alpha(
                 (typeof disabledEdge === "string" ? disabledEdge : undefined) ??
                   look.edge.color ??
