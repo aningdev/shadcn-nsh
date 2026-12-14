@@ -37,11 +37,6 @@ test("an app's state class wins only in that state", async () => {
   // `selected:` paints the chosen day of the calendar that asked for it, and no other day.
   expect(fill("role:button[2026-07-17]")).toBe(destructive);
   expect(fill("role:button[2026-07-18]")).toBe(fill("role:button[2026-12-18]"));
-  // A chosen row keeps the look's fill while the app gives it none, and the app's `selected:`
-  // class paints it when it does.
-  expect(fill("id:row-chosen-look")).not.toBe(destructive);
-  expect(fill("id:row-chosen-look")).not.toBe(fill("id:row"));
-  expect(fill("id:row-chosen")).toBe(destructive);
 });
 
 test("style still wins over an app's class", async () => {

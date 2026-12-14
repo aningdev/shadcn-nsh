@@ -108,7 +108,7 @@ Carousel
 <CarouselPagination accessibilityLabel="Choose a slide">
   {SLIDES.map((_, i) => (
     <CarouselPaginationItem index={i} accessibilityLabel={`Slide ${i + 1}`}>
-      <CarouselDot selected={index() === i} />
+      <CarouselDot />
     </CarouselPaginationItem>
   ))}
 </CarouselPagination>
@@ -197,7 +197,7 @@ the appearance and leaves the caption unreadable in one of them.
 | `CarouselNext`           | `glass`, `diameter`                               | The arrow forward, as the previous one.                                                      |
 | `CarouselPagination`     | —                                                 | The dot row, with the pill that travels to the slide shown.                                  |
 | `CarouselPaginationItem` | `children` (a `CarouselDot`; nothing without one) | One slide's dot, named `Slide 1`, `Slide 2`, …                                               |
-| `CarouselDot`            | `selected`                                        | A quiet circle that brightens under the pointer and hides under the pill on the slide shown. |
+| `CarouselDot`            | —                                                 | A quiet circle that brightens under the pointer and hides under the pill on the slide shown. |
 
 ### Carousel
 
@@ -212,5 +212,6 @@ the appearance and leaves the caption unreadable in one of them.
 `index` names the slide shown, and the app owns it: a swipe, a control or a key reports the next one
 through `onChange`, and the carousel scrolls to the `index` passed back; without it the carousel
 keeps its own, from `defaultIndex`. `CarouselPaginationItem` draws nothing without a child, so pass
-the `CarouselDot` and tell it which slide it is on. The carousel holds no timer: a slide that moves
-on by itself is the app's.
+the `CarouselDot`. The item is selected while its slide shows (`nsh/base` keeps that state), and the
+dot follows it through `group-selected:`: no index travels down to a dot, so a row the app redraws
+stays right on its own. The carousel holds no timer: a slide that moves on by itself is the app's.

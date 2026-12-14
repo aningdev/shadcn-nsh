@@ -382,7 +382,7 @@ function Onboarding(props: { log: (text: string) => void }) {
                       index={i()}
                       accessibilityLabel={`Step ${i() + 1}: ${s().title}`}
                     >
-                      <CarouselDot selected={i() === step()} />
+                      <CarouselDot />
                     </CarouselPaginationItem>
                   )}
                 </Each>

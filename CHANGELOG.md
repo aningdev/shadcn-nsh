@@ -4,6 +4,14 @@
 
 ### Breaking
 
+- **`TableRow` and `CarouselDot` keep no chosen state.** `TableRow`'s `selected` is gone — a type
+  error now, not a silent no-op: selection belongs to `DataTable`, whose `selection` is heard as
+  selected and painted by the look's `rowSelected` fill, so a static row the app calls out takes its
+  own `class` (`<TableRow class="bg-muted/60">`). `CarouselDot`'s `selected` is gone too: `nsh/base`
+  marks a `CarouselPaginationItem` selected while its slide shows, and the dot follows it through
+  `group-selected:`, so no index travels down to a dot. The look of both is otherwise unchanged, and
+  the table and carousel examples and gallery fixtures no longer pass either prop.
+
 - **A `SplitViewTrigger` takes no columns.** `columnVisibility`, `onColumnVisibilityChange` and
   `onPress` are gone — a type error now, not a silent no-op: the button reads and writes the split
   around it, and the change comes back through the split's `onColumnVisibilityChange`. The locale
