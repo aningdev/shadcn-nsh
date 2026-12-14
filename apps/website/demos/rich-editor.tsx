@@ -2,11 +2,10 @@
 // library's RichEditor: its toolbar, its markdown and its events. The editor is
 // `editor.tsx`.
 
-import { control, font, iconSize, rounded, surface } from "@shadcn-nsh/theme";
-import { Check, ExternalLink, Pencil, Undo2, Unlink, X } from "lucide";
+import { control, font, rounded, surface } from "@shadcn-nsh/theme";
+import { Check, ExternalLink, Pencil, Redo2, Undo2, Unlink, X } from "lucide";
 import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
@@ -157,17 +156,14 @@ function App() {
   );
   /** An action (undo, redo): an icon button, named for screen readers, enabled while it can run. */
   const action = (label: string, cmd: () => RichCommand, mirrored?: boolean) => (
-    <Button
+    <IconButton
       variant="ghost"
       size="sm"
       accessibilityLabel={label}
       disabled={!can(cmd())}
       onPress={() => run(cmd())}
-    >
-      <View style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon icon={Undo2} size={iconSize.sm} tint={ui().muted} />
-      </View>
-    </Button>
+      icon={mirrored ? Redo2 : Undo2}
+    />
   );
 
   // The bar's document: a session of its own, the controls reading the caret's place in it.

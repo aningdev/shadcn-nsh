@@ -2,11 +2,10 @@
 // with this library's parts — `PickerFrom` opens `EmojiPanel` in a `Popover` anchored on the smile button
 // with a pointer (or a bottom `Sheet` on touch), a composer field with the smile button inside it, and a
 // message with toggleable reaction chips and a quick-reactions bar.
-import { alpha, colors, motion, press, shape } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+import { colors } from "@shadcn-nsh/theme";
 import { Smile } from "lucide";
 import type { JSX } from "nsh";
-import { platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import { IconButton } from "@/packages/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
@@ -20,32 +19,6 @@ import { DemoCard, DemoPage } from "../kit";
 
 /** A pointer and a keyboard: the picker pops over its button; a phone opens it in a sheet. */
 const pointer = platform.desktop;
-
-/**
- * Press feedback for the demo's bare buttons, as deep as the theme's press: none under reduced
- * motion, or on a theme that draws none.
- */
-const sink = {
-  get activeStyle(): ViewStyle {
-    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: press.scale }] };
-  },
-  get transition(): ViewStyle {
-    const spring = reduceMotion() ? undefined : motion.pressSpring;
-    if (spring)
-      return {
-        transitionProperty: "transform",
-        transitionTimingFunction: motion.springCss(spring),
-      };
-    const curve = motion.state.timingFunction;
-    return {
-      transitionProperty: "transform",
-      transitionDuration: motion.state.duration,
-      transitionTimingFunction: Array.isArray(curve)
-        ? `cubic-bezier(${curve.join(", ")})`
-        : "ease-out",
-    };
-  },
-};
 
 /** The most recent first, each once, at most `max`. */
 const remember = (list: string[], emoji: string, max = 18) =>
@@ -102,29 +75,15 @@ function PickerFrom(props: {
   );
 }
 
-/** The icon button the picker opens from: a rounded square at the controls' radius, as icon buttons are. */
+/** The icon button the picker opens from: the theme's own square, chosen while it is open. */
 function SmileButton(props: { open: boolean; onPress?: () => void; label: string }) {
   return (
-    <View
-      role="button"
+    <IconButton
       accessibilityLabel={props.label}
+      selected={props.open}
       onPress={props.onPress}
-      class="hover:bg-accent items-center justify-center"
-      activeStyle={sink.activeStyle}
-      style={{
-        ...sink.transition,
-        width: pointer ? 32 : 40,
-        height: pointer ? 32 : 40,
-        borderRadius: shape.control,
-        backgroundColor: props.open ? alpha(colors.foreground, 0.08) : undefined,
-      }}
-    >
-      <Icon
-        icon={Smile}
-        size={pointer ? 18 : 22}
-        tint={props.open ? colors.foreground : colors.mutedForeground}
-      />
-    </View>
+      icon={Smile}
+    />
   );
 }
 

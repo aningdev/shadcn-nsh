@@ -1,11 +1,7 @@
 import {
   alpha,
   colors,
-  feedback,
-  motion,
-  press,
   stroke,
-  surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
@@ -24,16 +20,15 @@ import {
   Easing,
   effect,
   LayoutAnimation,
-  reduceMotion,
   Scroll,
   signal,
   Text,
   token,
   untracked,
   View,
-  type ViewStyle,
 } from "nsh";
 
+import { RoundButton } from "@/packages/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { desktop, paneWidth } from "../layout";
@@ -53,19 +48,6 @@ import {
   toneOf,
 } from "./stocks/market";
 import { calm, SpringBar } from "./stocks/parts";
-
-/**
- * The theme's press at the depth this control sinks: none under reduced motion, and none for a
- * theme whose presses don't sink (`press.scale` of 1), as the library's parts do.
- */
-const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
-  get activeStyle(): ViewStyle {
-    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
-  },
-  get transition(): ViewStyle {
-    return motion.transition("transform", "state", motion.pressSpring);
-  },
-});
 
 type Filter = "all" | "gainers" | "losers" | "active";
 
@@ -305,31 +287,13 @@ function MarketStrip(props: { market: Market }) {
             </View>
           }
         >
-          <View
-            onPress={pause}
-            role="button"
-            hitSlop={6}
+          <RoundButton
+            variant={running() ? "secondary" : "default"}
+            diameter={32}
             accessibilityLabel={pauseLabel()}
-            hoverStyle={running() ? feedback.hoverSurface() : { opacity: 0.94 }}
-            activeStyle={sink(0.97).activeStyle}
-            focusVisibleStyle={feedback.focusRing()}
-            style={{
-              width: 32,
-              height: 32,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 1,
-              borderRadius: 16,
-              ...(running() ? surface("raised").style : surface("primary").style),
-              ...sink(0.97).transition,
-            }}
-          >
-            <Icon
-              icon={running() ? Pause : Play}
-              size={13}
-              tint={running() ? colors.mutedForeground : colors.primaryForeground}
-            />
-          </View>
+            onPress={pause}
+            icon={running() ? Pause : Play}
+          />
         </If>
       </View>
       <If when={opened()}>

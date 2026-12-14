@@ -8,7 +8,7 @@ import { Pause, Play } from "lucide";
 import { signal, Text, Video, type VideoRef, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, RoundButton } from "@/packages/ui/button";
+import { Button, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choice, Meter } from "./primitives-shared";
@@ -70,8 +70,7 @@ export function VideoDemo() {
             >
               <Icon
                 icon={paused() ? Play : Pause}
-                size={16}
-                tint={colors.primaryForeground}
+                {...roundButtonGlyph("default")}
                 fill={paused()}
               />
             </RoundButton>

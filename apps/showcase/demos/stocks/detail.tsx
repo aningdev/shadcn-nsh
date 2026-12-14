@@ -1,8 +1,5 @@
 import {
   colors,
-  feedback,
-  motion,
-  press,
   surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
@@ -19,7 +16,6 @@ import {
   computed,
   createAnimatedValue,
   effect,
-  reduceMotion,
   safeAreaInsets,
   Scroll,
   signal,
@@ -27,10 +23,9 @@ import {
   type TextStyle,
   untracked,
   View,
-  type ViewStyle,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button, RoundButton } from "@/packages/ui/button";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
@@ -52,19 +47,6 @@ import {
 import { Block, Head, LiveDot } from "./parts";
 import { Flow, Tape } from "./tape";
 import { createBanner, type Side, Ticket } from "./ticket";
-
-/**
- * The theme's press at the depth this control sinks: none under reduced motion, and none for a
- * theme whose presses don't sink (`press.scale` of 1), as the library's parts do.
- */
-const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
-  get activeStyle(): ViewStyle {
-    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
-  },
-  get transition(): ViewStyle {
-    return motion.transition("transform", "state", motion.pressSpring);
-  },
-});
 
 /**
  * Where the last price sits in the day, in one line: the low–high span filled, the previous close
@@ -412,31 +394,13 @@ function PauseButton(props: { market: Market }) {
     );
   }
   return (
-    <View
-      onPress={pause}
-      role="button"
-      hitSlop={6}
+    <RoundButton
+      variant={props.market.running() ? "secondary" : "default"}
+      diameter={32}
       accessibilityLabel={label()}
-      hoverStyle={props.market.running() ? feedback.hoverSurface() : { opacity: 0.94 }}
-      activeStyle={sink(0.97).activeStyle}
-      focusVisibleStyle={feedback.focusRing()}
-      style={{
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: 1,
-        ...(props.market.running() ? surface("raised").style : surface("primary").style),
-        ...sink(0.97).transition,
-      }}
-    >
-      <Icon
-        icon={props.market.running() ? Pause : Play}
-        size={13}
-        tint={props.market.running() ? colors.mutedForeground : colors.primaryForeground}
-      />
-    </View>
+      onPress={pause}
+      icon={props.market.running() ? Pause : Play}
+    />
   );
 }
 

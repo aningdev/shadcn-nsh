@@ -284,9 +284,8 @@ function App() {
                   accessibilityLabel={roll.playing() ? "Pause announcements" : "Play announcements"}
                   size="sm"
                   onPress={() => roll.playing.set(!roll.playing())}
-                >
-                  <Icon icon={roll.playing() ? Pause : Play} size={14} tint={ui().text} />
-                </IconButton>
+                  icon={roll.playing() ? Pause : Play}
+                />
                 <CarouselPagination
                   accessibilityLabel="Choose an announcement"
                   style={{ flex: 1, justifyContent: "center" }}

@@ -8,7 +8,7 @@ import { Archive, ArrowUp } from "lucide";
 import { LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
-import { Button, buttonLabel } from "@/packages/ui/button";
+import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";
@@ -256,15 +256,12 @@ function Undo(props: { log: Log; toast: ShowToast }) {
                     {message().subject}
                   </Text>
                 </View>
-                <Button
+                <IconButton
                   variant="ghost"
-                  size="sm"
                   accessibilityLabel={`Archive ${message().subject}`}
                   onPress={() => void archive(message())}
-                  style={{ width: pointer ? 28 : 40, paddingHorizontal: 0 }}
-                >
-                  <Icon icon={Archive} size={pointer ? 15 : 18} tint={colors.mutedForeground} />
-                </Button>
+                  icon={Archive}
+                />
               </View>
             )}
           </Each>

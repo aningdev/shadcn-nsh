@@ -16,7 +16,6 @@ import {
   feedback,
   follow,
   motion,
-  press,
   rounded,
   terminal,
   tints,
@@ -43,7 +42,6 @@ import {
   LayoutAnimation,
   Picker,
   platform,
-  reduceMotion,
   Scroll,
   signal,
   Text,
@@ -125,10 +123,7 @@ const featured: { id: string; icon: IconNode; note: string }[] = [
 /** Thrown into a run that was stopped. */
 class Stopped extends Error {}
 
-/** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
-const sink = (scale: number): ViewStyle =>
-  reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale }] };
-
+/** A pause between two beats of a scripted run. */
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function ChatDemo() {
@@ -1205,25 +1200,7 @@ export function ChatDemo() {
                   </View>
                 }
               >
-                <View
-                  onPress={stop}
-                  role="button"
-                  accessibilityLabel="Stop generating"
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: colors.primary,
-                    ...surface("primary").style,
-                  }}
-                  hoverStyle={{ opacity: 0.86 }}
-                  activeStyle={sink(0.9)}
-                  focusVisibleStyle={feedback.focusRing()}
-                >
-                  <Icon icon={Square} size={16} tint={colors.primaryForeground} />
-                </View>
+                <RoundButton accessibilityLabel="Stop generating" icon={Square} onPress={stop} />
               </If>
             </InputGroupAddon>
           </InputGroup>

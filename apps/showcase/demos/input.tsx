@@ -430,13 +430,8 @@ export function InputDemo() {
                       size="icon-xs"
                       accessibilityLabel={reveal() ? "Hide the password" : "Show the password"}
                       onPress={() => reveal.set(!reveal())}
-                    >
-                      <Icon
-                        icon={reveal() ? EyeOff : Eye}
-                        size={14}
-                        tint={colors.mutedForeground}
-                      />
-                    </InputGroupButton>
+                      icon={reveal() ? EyeOff : Eye}
+                    />
                   </InputGroupAddon>
                 </InputGroup>
               </View>

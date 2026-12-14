@@ -1,5 +1,4 @@
 import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
 // Tooltip: the official gallery's scene (`references/nsh/examples/gallery/demos/Tooltips.tsx`)
 // with this library's parts. A toolbar, delays, sides, a rich card of reviewers, and one the app
 // pins open. Touch screens show a tooltip only when the app opens it.
@@ -22,7 +21,7 @@ import { keymap, signal, View } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
-import { Separator } from "@/packages/ui/separator";
+import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
@@ -53,7 +52,7 @@ export function TooltipDemo() {
 
   return (
     <DemoPage title="Tooltip">
-      <Toolbar log={log} />
+      <ToolPalette log={log} />
       <Delays log={log} />
       <Sides log={log} />
       <Rich />
@@ -87,7 +86,7 @@ function ToolButton(props: {
   );
 }
 
-function Toolbar(props: { log: (line: string) => void }) {
+function ToolPalette(props: { log: (line: string) => void }) {
   const { log } = props;
   const tool = signal("move");
   const history = signal<string[]>([]);
@@ -129,50 +128,44 @@ function Toolbar(props: { log: (line: string) => void }) {
           : "Touch screens show none: names are labels"
       }
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 2,
-          alignSelf: "flex-start",
-          padding: 3,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: colors.border,
-          backgroundColor: colors.muted,
-          flexWrap: "wrap",
-        }}
-      >
-        <Each of={tools}>
-          {(item) => (
+      <Toolbar accessibilityLabel="Tools and history" style={{ alignSelf: "flex-start" }}>
+        <ToolbarGroup accessibilityLabel="Tools">
+          <Each of={tools}>
+            {(item) => (
+              <ToolbarButton>
+                <ToolButton
+                  label={item().label}
+                  icon={item().icon}
+                  selected={tool() === item().id}
+                  shortcut={key(item().key)}
+                  onPress={() => pick(item().id)}
+                />
+              </ToolbarButton>
+            )}
+          </Each>
+        </ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup accessibilityLabel="History">
+          <ToolbarButton>
             <ToolButton
-              label={item().label}
-              icon={item().icon}
-              selected={tool() === item().id}
-              shortcut={key(item().key)}
-              onPress={() => pick(item().id)}
+              label="Undo"
+              icon={Undo2}
+              disabled={history().length === 0}
+              shortcut={key("mod+z")}
+              onPress={undo}
             />
-          )}
-        </Each>
-        <Separator
-          orientation="vertical"
-          style={{ height: pointer ? 16 : 22, marginHorizontal: 4 }}
-        />
-        <ToolButton
-          label="Undo"
-          icon={Undo2}
-          disabled={history().length === 0}
-          shortcut={key("mod+z")}
-          onPress={undo}
-        />
-        <ToolButton
-          label="Redo"
-          icon={Redo2}
-          disabled={undone().length === 0}
-          shortcut={key("mod+shift+z")}
-          onPress={redo}
-        />
-      </View>
+          </ToolbarButton>
+          <ToolbarButton>
+            <ToolButton
+              label="Redo"
+              icon={Redo2}
+              disabled={undone().length === 0}
+              shortcut={key("mod+shift+z")}
+              onPress={redo}
+            />
+          </ToolbarButton>
+        </ToolbarGroup>
+      </Toolbar>
       <Caption>{`${current().label}: ${current().hint}`}</Caption>
     </DemoCard>
   );
@@ -208,14 +201,12 @@ function Sides(props: { log: (line: string) => void }) {
     <View style={{ alignSelf: "center" }}>
       <Tooltip side={placement} delay={200} disabled={!pointer}>
         <TooltipTrigger>
-          <Button
+          <IconButton
             variant="secondary"
             accessibilityLabel={`Tooltip ${placement}`}
             onPress={() => log(`pressed ${placement}`)}
-            style={{ width: pointer ? 28 : 40, height: pointer ? 28 : 40, paddingHorizontal: 0 }}
-          >
-            <Icon icon={icon} size={pointer ? 15 : 18} tint={colors.foreground} />
-          </Button>
+            icon={icon}
+          />
         </TooltipTrigger>
         <TooltipContent>{`On the ${placement}`}</TooltipContent>
       </Tooltip>

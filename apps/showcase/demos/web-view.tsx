@@ -1,5 +1,4 @@
 import { surface, colors, isDark, shape } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
 import { ChevronLeft, ChevronRight } from "lucide";
 // Web view: the official gallery's Media scene
 // (`references/nsh/examples/gallery/demos/Media.tsx`) — inline HTML that messages the app both
@@ -139,19 +138,17 @@ function Site() {
           accessibilityLabel="Back"
           disabled={!state()?.canGoBack}
           onPress={() => site()?.goBack()}
+          icon={ChevronLeft}
           style={{ width: 44, height: 44, borderRadius: 22 }}
-        >
-          <Icon icon={ChevronLeft} size={18} tint={colors.foreground} />
-        </IconButton>
+        />
         <IconButton
           variant="secondary"
           accessibilityLabel="Forward"
           disabled={!state()?.canGoForward}
           onPress={() => site()?.goForward()}
+          icon={ChevronRight}
           style={{ width: 44, height: 44, borderRadius: 22 }}
-        >
-          <Icon icon={ChevronRight} size={18} tint={colors.foreground} />
-        </IconButton>
+        />
         <View style={{ flex: 1 }} />
         <Button variant="secondary" onPress={() => site()?.reload()}>
           Reload
