@@ -30,6 +30,9 @@ export type CollectionOptions = {
   textField?: () => boolean;
   /** The selected keys, used to start the highlight on a chosen row when none is highlighted. */
   selected?: () => readonly string[];
+  /** Whether a key that moves the highlight also chooses the row it lands on (an automatic
+   * single-select list); default `"manual"`, where moving only moves the highlight. */
+  activation?: () => "automatic" | "manual";
   /** Space or Enter on the current row. `extend` is true for Shift in a multiple collection. */
   onActivate?: (value: string, details: CollectionKeyDetails) => void;
   /** A Shift arrow or Home/End moved to `value` to extend a range from `from`. */
@@ -75,6 +78,7 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
   const orientation = options.orientation ?? (() => "vertical");
   const multiple = options.multiple ?? (() => false);
   const selected = options.selected ?? (() => []);
+  const activation = options.activation ?? (() => "manual");
 
   /** The enabled rows the keys walk, in the order the app wrote them. */
   const rows = () => items.items().filter((entry) => !entry.disabled);
@@ -96,6 +100,9 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
     if (next === undefined) return;
     highlightValue.set(next);
     if (extend) options.onExtend?.(next, { from, extend: true });
+    else if (!multiple() && activation() === "automatic") {
+      options.onActivate?.(next, { from, extend: false });
+    }
   };
   const jump = (edge: "first" | "last", extend: boolean) => {
     const list = rows();
@@ -104,6 +111,9 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
     const next = list[edge === "first" ? 0 : list.length - 1]!.value;
     highlightValue.set(next);
     if (extend) options.onExtend?.(next, { from, extend: true });
+    else if (!multiple() && activation() === "automatic") {
+      options.onActivate?.(next, { from, extend: false });
+    }
   };
   const activate = (shift: boolean) => {
     const value = current();

@@ -45,6 +45,10 @@ import { Icon } from "@/lib/ui/icons";
 import { colors } from "@/lib/ui/theme";
 ```
 
+`Item` is layout only: media, content, actions, header and footer, with `variant` and `size`. It has
+no chosen state, no role and no press. For a chosen row use a [`Listbox`](../listbox) with
+`ListboxItem`; for a pressable row wrap an `Item` in [`Pressable`](../pressable).
+
 ```tsx
 <ItemGroup>
   <Item>
@@ -65,9 +69,9 @@ import { colors } from "@/lib/ui/theme";
 </ItemGroup>
 ```
 
-An `Item` draws a row and takes no presses; a row that is a control puts the same content on
-`listRow` (`lib/ui/rows`), or on a view with `onPress` and `role="button"`. Icons come from
-[`Icon`](../icons).
+An `Item` draws a row; it has no chosen state and takes no presses. A row that picks a value is
+a `ListboxItem` in a [`Listbox`](../listbox); a row that runs an action is a
+[`Pressable`](../pressable) holding the row's parts. Icons come from [`Icon`](../icons).
 
 ## Composition
 
@@ -148,39 +152,48 @@ ItemGroup
 
 ### Selected
 
+Chosen rows belong to a [`Listbox`](../listbox): the list owns the value and gives each
+`ListboxItem` its highlight fill and ink.
+
 ```tsx
-<ItemGroup>
-  <Item selected>
+<Listbox accessibilityLabel="Folders" defaultValue="inbox">
+  <ListboxItem value="inbox" textValue="Inbox">
     <ItemContent>
       <ItemTitle>Inbox</ItemTitle>
       <ItemDescription>Three unread</ItemDescription>
     </ItemContent>
-  </Item>
-  <Item>
+    <ListboxItemIndicator />
+  </ListboxItem>
+  <ListboxItem value="drafts" textValue="Drafts">
     <ItemContent>
       <ItemTitle>Drafts</ItemTitle>
       <ItemDescription>Nothing waiting</ItemDescription>
     </ItemContent>
-  </Item>
-</ItemGroup>
+    <ListboxItemIndicator />
+  </ListboxItem>
+</Listbox>
 ```
 
-A selected row takes the list's highlight fill and its title that fill's ink, the same state a
-table row's `selected` or a tree row's choice wears; mix it with `onPress` and `role="button"` for
-a row that also changes what is shown.
+`Listbox` handles the value, the keyboard and the `option` role; `Item` stays the row's
+composition and never carries a chosen state.
 
 ### A row that takes presses
 
+Wrap an `Item` in a [`Pressable`](../pressable). The pressable adds the hover, the sink and the
+keyboard's ring; the item draws the row's parts.
+
 ```tsx
-<View role="button" onPress={() => open(item)} accessibilityLabel={item.title} {...listRow()}>
-  <ItemMedia variant="icon">
-    <Icon icon={Bell} tint={colors.mutedForeground} />
-  </ItemMedia>
-  <ItemContent>
-    <ItemTitle>{item.title}</ItemTitle>
-    <ItemDescription>{item.note}</ItemDescription>
-  </ItemContent>
-</View>
+<Pressable accessibilityLabel={item.title} onPress={() => open(item)}>
+  <Item>
+    <ItemMedia variant="icon">
+      <Icon icon={Bell} tint={colors.mutedForeground} />
+    </ItemMedia>
+    <ItemContent>
+      <ItemTitle>{item.title}</ItemTitle>
+      <ItemDescription>{item.note}</ItemDescription>
+    </ItemContent>
+  </Item>
+</Pressable>
 ```
 
 ### A long list
@@ -195,18 +208,18 @@ a row that also changes what is shown.
 
 ## API
 
-| Part              | Props                                                                                                     | Description                                                                                                      |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop                                                                                           | `role="list"`, a column `density.gap` apart; a `ul` on the web                                                   |
-| `ItemSeparator`   | every view prop                                                                                           | A hairline, 4 points above and below; a `li` with `role="none"` on the web                                       |
-| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"`; `selectable`; `selected` | The row — no surface, a hairline edge, the muted fill, or the list's highlight while selected; a `li` on the web |
-| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                             | What sits before the content                                                                                     |
-| `ItemContent`     | every view prop                                                                                           | A column that takes the room the row leaves                                                                      |
-| `ItemTitle`       | every text prop                                                                                           | The label's size, medium, in the text colour                                                                     |
-| `ItemDescription` | every text prop                                                                                           | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows                          |
-| `ItemActions`     | every view prop                                                                                           | A row, 8 points apart                                                                                            |
-| `ItemHeader`      | every view prop                                                                                           | A line across the row, above the content                                                                         |
-| `ItemFooter`      | every view prop                                                                                           | A line across the row, under the content                                                                         |
+| Part              | Props                                                                                         | Description                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ItemGroup`       | every view prop                                                                               | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
+| `ItemSeparator`   | every view prop                                                                               | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
+| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
+| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                 | What sits before the content                                                            |
+| `ItemContent`     | every view prop                                                                               | A column that takes the room the row leaves                                             |
+| `ItemTitle`       | every text prop                                                                               | The label's size, medium, in the text colour                                            |
+| `ItemDescription` | every text prop                                                                               | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
+| `ItemActions`     | every view prop                                                                               | A row, 8 points apart                                                                   |
+| `ItemHeader`      | every view prop                                                                               | A line across the row, above the content                                                |
+| `ItemFooter`      | every view prop                                                                               | A line across the row, under the content                                                |
 
 ### Item
 
@@ -217,7 +230,6 @@ a row that also changes what is shown.
 | `variant`    | `"default" \| "outline" \| "muted"` | `"default"` |
 | `size`       | `"default" \| "sm"`                 | `"default"` |
 | `selectable` | `boolean`                           | `true`      |
-| `selected`   | `boolean`                           | `false`     |
 
 <!-- /api -->
 

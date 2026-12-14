@@ -16,6 +16,12 @@
   marks a `CarouselPaginationItem` selected while its slide shows, and the dot follows it through
   `group-selected:`, so no index travels down to a dot. The look of both is otherwise unchanged, and
   the table and carousel examples and gallery fixtures no longer pass either prop.
+- **`Item` is layout only — `selected` is gone.** A type error now, not a silent no-op: `Item` no
+  longer paints a list highlight or reports `selected`; a chosen row is a `ListboxItem` in a
+  `Listbox` (which now carries the chosen fill itself), and a pressable row wraps its parts in
+  `Pressable` or uses `listRow`. `ItemTitle` still takes the chosen ink from the owning
+  `ListboxItem`. `Listbox` gains `activation="automatic"` for a single-select source list whose
+  arrow keys, Home and End choose the row they move to; the default `"manual"` is unchanged.
 - **A `ColorPicker` holds its color and format, and its parts read them.** `ColorPicker` is the root
   now: `value` / `defaultValue` for the color, `format` / `defaultFormat` for how it is written,
   `disabled`, and `onValueChange` / `onValueCommit` / `onFormatChange` reporting `{ value, formatted }`

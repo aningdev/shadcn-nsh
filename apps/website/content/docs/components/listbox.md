@@ -54,16 +54,19 @@ import { Listbox, ListboxItem, ListboxItemIndicator } from "@/components/ui/list
 A listbox is a list of options, all of them visible, of which one is chosen — or, with
 `multiple`, several. Press a row to choose it, or take the list's focus and walk the rows with the
 arrow keys, choosing with Space or Enter: the list is a single stop for the Tab key, as a
-passenger of `nsh/base`'s list is. A list of actions is a [DropdownMenu](/docs/components/dropdown-menu),
-a few options side by side a [SegmentedControl](/docs/components/segmented-control), and an option
-set too long to show a [Select](/docs/components/select).
+passenger of `nsh/base`'s list is. With `activation="automatic"` on a single-select list (a source
+list or sidebar), the arrow keys, Home and End choose the row they move to; the default `"manual"`
+moves only the highlight and Space or Enter chooses. A list of actions is a
+[DropdownMenu](/docs/components/dropdown-menu), a few options side by side a
+[SegmentedControl](/docs/components/segmented-control), and an option set too long to show a
+[Select](/docs/components/select).
 
 The list owns which row is chosen: each row carries its `value`, and the list reports the chosen
 one through `onValueChange(value, details)`. Leave `value` out and the list keeps it, starting
 from `defaultValue`. `details.reason` is `"itemPress"` for a press (Shift included),
-`"keyboard"` for Space or Return choosing a row (Shift included), and `"listNavigation"` for a Shift
-range walked with the keys or Ctrl/Cmd+A selecting all; `details.cancel()` in `onValueChange` keeps
-the old value.
+`"keyboard"` for Space or Return choosing a row (Shift included), or a row chosen as an
+`automatic` list's keys move to it, and `"listNavigation"` for a Shift range walked with the keys
+or Ctrl/Cmd+A selecting all; `details.cancel()` in `onValueChange` keeps the old value.
 
 While the list has the focus its keys are the list's: the row under them wears the theme's fill
 and edge, and every row a screen reader reads is an `option` with its `selected` and `disabled`
@@ -188,8 +191,8 @@ reports what the user picked and keeps the value the app sets, so the app can re
 ## API
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both the list and its
-rows (`accessibilityLabel`, `testID`, …), except `role`, `selected` and `onPress`; style props go
-over the look's. Give the
+rows (`accessibilityLabel`, `testID`, …), except `role` and `onPress`; style props go over the
+look's. Give the
 list an `accessibilityLabel`: a column of rows has no visible name to take one from, while a
 `textValue` gives a row its name where its text does not say it.
 
@@ -213,6 +216,7 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 | `onValueChange` | `(value: string \| string[] \| null, details: ChangeDetails<ListboxChangeReason>) => void` |              |
 | `multiple`      | `boolean`                                                                                  | `false`      |
 | `orientation`   | `"vertical" \| "horizontal"`                                                               | `"vertical"` |
+| `activation`    | `"automatic" \| "manual"`                                                                  | `"manual"`   |
 | `children`      | `JSX.Element`                                                                              |              |
 
 <!-- /api -->

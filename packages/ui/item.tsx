@@ -15,7 +15,7 @@ import {
   terminal,
 } from "../theme";
 import { fillInkClass } from "./lib/feedback";
-import { joinClass, lookClasses, selectionClass, stateProps } from "./lib/look";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { controlSize, density } from "./lib/sizes";
 
 /**
@@ -46,7 +46,11 @@ export type ItemGroupProps = ViewProps;
 /** A hairline between items. */
 export type ItemSeparatorProps = ViewProps;
 
-/** One row: what sits before its content, the content, and the controls after it. */
+/**
+ * One row: what sits before its content, the content, and the controls after it. Layout only:
+ * no chosen state, role or press. Any `accessibilityState` or other view prop passes through
+ * untouched; a chosen row is a `ListboxItem`, a pressable row wraps its parts in `Pressable`.
+ */
 export type ItemProps = ViewProps & {
   /** Default `default`: no surface. `outline` edges the row, `muted` puts it on the muted fill.
    * @default "default"
@@ -62,11 +66,6 @@ export type ItemProps = ViewProps & {
    * @default true
    */
   selectable?: boolean;
-  /** Chosen in its list: the highlight fill under it (`control("list")`), its title in that fill's
-   * ink. A row that is `onPress` itself says so with this and its `accessibilityState`.
-   * @default false
-   */
-  selected?: boolean;
 };
 
 /** What sits before an item's content: an avatar, an icon's tile, a clipping frame. */
@@ -134,39 +133,31 @@ export function ItemSeparator(props: ItemSeparatorProps) {
   );
 }
 
-/** One row, `variant="default"` and `size="default"` unless told otherwise; a `li` on the web. */
+/**
+ * One row, `variant="default"` and `size="default"` unless told otherwise; a `li` on the web.
+ * It is layout only: no chosen state, role or press. A chosen row is a `ListboxItem` in a
+ * `Listbox`; a pressable row wraps its parts in `Pressable`.
+ */
 export function Item(props: ItemProps) {
   const [own, rest] = split(props, [
     "variant",
     "size",
     "selectable",
-    "selected",
-    "accessibilityState",
     "web",
     "class",
     "classList",
     "style",
     "children",
   ]);
-  // The row's surface, edge and corners are classes, so an app's `class` restyles them; the
-  // selection's fill goes after them, under the row's state, so it wins while the row is chosen.
+  // The row's surface, edge and corners are classes, so an app's `class` restyles them.
   const look = () =>
     lookClasses(itemLook.item(props.variant ?? "default", props.size ?? "default"));
   return (
     <View
       {...rest}
-      {...stateProps(() => ({ selected: !!props.selected }), {
-        accessibilityState: () => props.accessibilityState,
-      })}
       selectable={props.selectable ?? true}
       web={{ element: "li", ...own.web }}
-      class={joinClass(
-        joinClass(
-          joinClass("group", joinClass(selectionClass, look().class)),
-          control("list").selectedClass,
-        ),
-        props.class,
-      )}
+      class={joinClass(joinClass("group", joinClass(selectionClass, look().class)), props.class)}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}
     >

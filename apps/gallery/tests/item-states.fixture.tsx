@@ -1,5 +1,5 @@
-// A selected item takes a highlighted list option's fill in every palette, and an unselected row
-// stays clear.
+// A chosen listbox row takes a highlighted combobox option's fill in every palette, while an
+// unchosen row and a plain Item stay clear.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
@@ -16,6 +16,8 @@ import {
   ItemContent,
   ItemGroup,
   ItemTitle,
+  Listbox,
+  ListboxItem,
 } from "../../../packages/ui";
 
 function App() {
@@ -24,22 +26,29 @@ function App() {
       <Button onPress={() => selectTheme(nshGallery)}>Gallery palette</Button>
       <Button onPress={() => selectTheme(apple)}>Apple palette</Button>
       <ItemGroup accessibilityLabel="Inbox">
-        <Item testID="item-selected" selected>
-          <ItemContent>
-            <ItemTitle>Selected</ItemTitle>
-          </ItemContent>
-        </Item>
         <Item testID="item-plain">
           <ItemContent>
             <ItemTitle>Plain</ItemTitle>
           </ItemContent>
         </Item>
       </ItemGroup>
+      <Listbox accessibilityLabel="Frameworks" defaultValue="react">
+        <ListboxItem value="react" testID="list-selected">
+          <ItemContent>
+            <ItemTitle>React</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+        <ListboxItem value="vue" testID="list-plain">
+          <ItemContent>
+            <ItemTitle>Vue</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+      </Listbox>
       <Combobox multiple defaultValue={["react"]}>
         <ComboboxTrigger testID="combo" />
         <ComboboxContent accessibilityLabel="Framework">
-          <ComboboxItem value="react">React</ComboboxItem>
-          <ComboboxItem value="vue">Vue</ComboboxItem>
+          <ComboboxItem value="react">Combo React</ComboboxItem>
+          <ComboboxItem value="vue">Combo Vue</ComboboxItem>
         </ComboboxContent>
       </Combobox>
     </View>

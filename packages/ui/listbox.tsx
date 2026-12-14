@@ -26,15 +26,19 @@ import { read } from "./lib/utils";
 
 /**
  * Why the list's value changed: `"itemPress"` for a press on a row (Shift+press included),
- * `"keyboard"` for Space or Return choosing a row (Shift included), and `"listNavigation"` for a Shift range
- * extended with the keys or Ctrl/Cmd+A selecting all (`vercel-labs/ui`'s `"item-press"` and
- * `"list-navigation"`).
+ * `"keyboard"` for Space or Return choosing a row (Shift included), or a row chosen as an
+ * automatic list's keys move to it, and `"listNavigation"` for a Shift range extended with the
+ * keys or Ctrl/Cmd+A selecting all (`vercel-labs/ui`'s `"item-press"` and `"list-navigation"`).
  */
 export type ListboxChangeReason = "itemPress" | "keyboard" | "listNavigation";
 
 /** The way a list's rows run, and the arrows that walk them: a column (up and down) or a row (left
  * and right). */
 export type ListboxOrientation = "vertical" | "horizontal";
+
+/** Whether moving the keys' highlight with the arrows, Home or End only moves it (`"manual"`,
+ * the default) or chooses the row it lands on (`"automatic`, a source list). */
+export type ListboxActivation = "automatic" | "manual";
 
 /** A row as the list records it: its `value`, and whether it takes presses. */
 type ListboxEntry = RegisteredItem;
@@ -61,7 +65,8 @@ const ListboxContext = context<ListboxValue | null>(null);
 /**
  * A list of rows to choose from. It is one tab stop — the list itself takes the keys, and the row
  * under them is the highlight (`control("list")`'s fill) rather than the focus — and the arrows walk
- * its rows, Home and End the ends, Space and Return the row under them. A press on a row hands the
+ * its rows, Home and End the ends, Space and Return the row under them. With `activation="automatic"`
+ * a single-select list also chooses the row its keys move to. A press on a row hands the
  * list back the focus, so the keys keep working. In a `multiple` list, Shift extends a range from
  * the anchor row and Ctrl/Cmd+A selects every enabled row.
  *
@@ -91,6 +96,12 @@ export type ListboxProps = Omit<ViewProps, "children" | "role"> & {
    * @default "vertical"
    */
   orientation?: ListboxOrientation;
+  /** Whether moving the keys' highlight with the arrows, Home or End chooses the row it lands on
+   * (`"automatic"`, a single-select source list) or only moves it (`"manual"`, Space or Return
+   * chooses). A `multiple` list is always manual.
+   * @default "manual"
+   */
+  activation?: ListboxActivation;
   children?: JSX.Element;
 };
 
@@ -102,6 +113,7 @@ export function Listbox(props: ListboxProps) {
     "onValueChange",
     "multiple",
     "orientation",
+    "activation",
     "disabled",
     "children",
     "ref",
@@ -130,6 +142,7 @@ export function Listbox(props: ListboxProps) {
     disabled,
     multiple,
     orientation: () => own.orientation ?? "vertical",
+    activation: () => own.activation ?? "manual",
     selected: () => selection.keys(),
     onActivate: (value, { extend }) => {
       if (!multiple()) {
@@ -216,7 +229,7 @@ export function Listbox(props: ListboxProps) {
 
 /** One row of a listbox: an `Item` that says its `value`, and whether it is chosen. The presses, the
  * wash under a pointer and the keys' highlight are the list's. */
-export type ListboxItemProps = Omit<ItemProps, "selected"> & {
+export type ListboxItemProps = ItemProps & {
   /** The row's value: what the list's `value` holds while the row is chosen. */
   value: string;
   /** The row's words, when it draws none a reader would say: its name to a screen reader, and the
@@ -252,6 +265,8 @@ export function ListboxItem(props: ListboxItemProps) {
     <Item
       {...rest}
       disabled={disabled()}
+      // The list is the Tab stop; its rows are walked by its keys.
+      focusable={false}
       role="option"
       accessibilityLabel={props.accessibilityLabel ?? props.textValue}
       // A `div[role="option"]` rather than the `Item`'s `li`: the list is a `div` too, and an `li`
@@ -391,7 +406,7 @@ function groupLook() {
  */
 function rowClass(highlighted: boolean): string {
   const edge = control("list").edgeClass;
-  return `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ${disabledClass()}${
+  return `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ${disabledClass()} ${control("list").selectedClass}${
     highlighted ? ` ${control("list").fillClass}${edge ? ` ${edge}` : ""}` : ""
   }`;
 }

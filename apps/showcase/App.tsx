@@ -10,7 +10,6 @@
 import {
   activeTheme,
   colors,
-  feedback,
   rounded,
   shape,
   stroke,
@@ -28,7 +27,6 @@ import {
   Easing,
   effect,
   Image,
-  inputModality,
   keymap,
   mount,
   platform,
@@ -52,7 +50,8 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
-import { Item, ItemContent, ItemTitle } from "@/packages/ui/item";
+import { ItemContent, ItemTitle } from "@/packages/ui/item";
+import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/packages/ui/listbox";
 import {
   Menu,
   MenuContent,
@@ -273,27 +272,14 @@ function Search() {
   );
 }
 
-/** A demo in the sidebar: 28 pt, a list's fill under the pointer, the list's highlight fill and
- * ink when selected (`Item selected`), the focus ring too while the list has the keyboard focus
- * (`focused`) and the last input was a key (`inputModality`): the list keeps the focus a click
- * leaves it, and a click shows no ring, as `focus-visible:` does. No stop of Tab: the list is. */
-function SidebarRow(props: {
-  demo: DemoEntry;
-  focused: boolean;
-  onLayout: (bounds: Bounds) => void;
-}) {
-  const active = () => selected().name === props.demo.name;
+/** A demo in the sidebar: 28 pt, a `ListboxItem` so the list owns its role, chosen fill, title
+ * ink, pointer wash and keys' highlight. No stop of Tab: the list is. */
+function SidebarRow(props: { demo: DemoEntry; onLayout: (bounds: Bounds) => void }) {
   return (
-    <Item
-      onPress={() => select(props.demo)}
-      focusable={false}
-      onLayout={({ bounds }) => props.onLayout(bounds)}
-      role="button"
+    <ListboxItem
+      value={props.demo.name}
       accessibilityLabel={props.demo.name}
-      accessibilityState={{ current: active() ? "page" : undefined }}
-      selected={active()}
-      selectable={false}
-      hoverStyle={active() ? undefined : feedback.hoverStyle()}
+      onLayout={({ bounds }) => props.onLayout(bounds)}
       style={{
         height: 28,
         marginHorizontal: 8,
@@ -301,42 +287,26 @@ function SidebarRow(props: {
         gap: 9,
         paddingHorizontal: 8,
         paddingVertical: 0,
-        ...(active() && props.focused && inputModality() === "keyboard"
-          ? feedback.focusRing()
-          : {}),
       }}
     >
-      <Icon
-        icon={props.demo.icon}
-        size={15}
-        tint={active() ? colors.foreground : colors.mutedForeground}
-      />
+      <Icon icon={props.demo.icon} size={15} tint={colors.mutedForeground} />
       <ItemContent style={{ minWidth: 0 }}>
-        <ItemTitle
-          style={{
-            numberOfLines: 1,
-            fontSize: 13,
-            fontWeight: active() ? "500" : "400",
-          }}
-        >
-          {props.demo.name}
-        </ItemTitle>
+        <ItemTitle style={{ numberOfLines: 1, fontSize: 13 }}>{props.demo.name}</ItemTitle>
       </ItemContent>
-    </Item>
+    </ListboxItem>
   );
 }
 
 /**
  * The sidebar's demos by group (those the search finds): one stop of Tab, as a macOS source list
- * is. While the list has the keyboard focus, Up and Down select the demo before and after, Home and
- * End the first and the last, scrolled into view. Tab moves on past all of them, so the demo's page
- * is a few stops away rather than one per demo.
+ * is. Up and Down choose the demo before and after, Home and End the first and the last, scrolled
+ * into view (`activation="automatic"`). Tab moves on past all of them, so the demo's page is a few
+ * stops away rather than one per demo.
  */
 function DemoList() {
-  const focused = signal(false);
   let scroller: ScrollRef | undefined;
   // The offset and the height the list shows, and where each group and each demo in its group is:
-  // what scrolls the selected demo into view.
+  // what scrolls the chosen demo into view.
   let offset = 0;
   let height = 0;
   const groupTops = new Map<string, number>();
@@ -349,31 +319,6 @@ function DemoList() {
     if (top < offset) scroller.scrollTo({ y: top, animated: true });
     else if (bottom > offset + height) scroller.scrollTo({ y: bottom - height, animated: true });
   };
-  /** Selects the demo at `to(at, last)` of those shown: `at` the selected one's place (-1 when the
-   * search hides it). */
-  const move = (to: (at: number, last: number) => number) => {
-    const demos = found().flatMap((group) => group.demos);
-    if (demos.length === 0) return;
-    const at = demos.findIndex((demo) => demo.name === selected().name);
-    const demo = demos[Math.min(Math.max(to(at, demos.length - 1), 0), demos.length - 1)];
-    if (demo.name === selected().name) return;
-    select(demo);
-    reveal(demo.name);
-  };
-  // Bound only while the list has the focus: elsewhere the arrows are the page's (a plot's, a
-  // scroll view's).
-  effect(() => {
-    if (!focused()) return;
-    keymap.bind(
-      {
-        up: () => move((at) => at - 1),
-        down: () => move((at) => at + 1),
-        home: () => move(() => 0),
-        end: () => move((_, last) => last),
-      },
-      { repeat: true },
-    );
-  });
   return (
     <Scroll
       ref={(node) => (scroller = node)}
@@ -381,41 +326,46 @@ function DemoList() {
       onScroll={(event) => (offset = event.offset.y)}
       style={{ flex: 1 }}
     >
-      <View
-        focusable={true}
-        onFocus={() => focused.set(true)}
-        onBlur={() => focused.set(false)}
-        style={{ paddingBottom: 12 }}
+      <Listbox
+        activation="automatic"
+        accessibilityLabel="Demos"
+        value={selected().name}
+        onValueChange={(next) => {
+          if (typeof next !== "string") return;
+          const demo = groups.flatMap((group) => group.demos).find((entry) => entry.name === next);
+          if (!demo) return;
+          select(demo);
+          reveal(demo.name);
+        }}
+        style={{ gap: 0, paddingBottom: 12 }}
       >
         <Each of={found()}>
           {(group) => (
-            <View
+            <ListboxGroup
               onLayout={({ bounds }) => groupTops.set(group().title, bounds.origin.y)}
               style={{ gap: 1 }}
             >
-              <Text
+              <ListboxGroupLabel
                 style={{
                   paddingHorizontal: 20,
                   paddingTop: 14,
                   paddingBottom: 4,
                   fontSize: 11,
                   fontWeight: "600",
-                  color: colors.mutedForeground,
                   letterSpacing: 0.4,
                 }}
               >
                 {group().title.toUpperCase()}
-              </Text>
+              </ListboxGroupLabel>
               <Each of={group().demos}>
                 {(demo) => (
                   <SidebarRow
                     demo={demo()}
-                    focused={focused()}
                     onLayout={(bounds) => rows.set(demo().name, { group: group().title, bounds })}
                   />
                 )}
               </Each>
-            </View>
+            </ListboxGroup>
           )}
         </Each>
         <If when={found().length === 0}>
@@ -430,7 +380,7 @@ function DemoList() {
             {`No demo matches “${query().trim()}”`}
           </Text>
         </If>
-      </View>
+      </Listbox>
     </Scroll>
   );
 }
