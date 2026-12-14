@@ -600,7 +600,7 @@
       "title": "Surface",
       "description": "The flat section surface, the one surface-effect renderer, the backdrop blur band and the toolbar track.",
       "dependencies": [],
-      "registryDependencies": ["sizes", "theme"],
+      "registryDependencies": ["look", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/surface.tsx",
@@ -2032,6 +2032,7 @@
         "i18n",
         "icons",
         "popup",
+        "surface",
         "theme",
         "utils",
         "look",

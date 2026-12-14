@@ -1,5 +1,6 @@
+import { X } from "lucide";
 // The official dialog scene (`references/nsh/website/demos/el-dialog.tsx`) with this library's
-// parts: a card opened from a button and a page sheet opened from another, a switch for whether
+// parts: a card opened from a button and a page the system shows opened from another, a switch for whether
 // the backdrop closes the card, and an inspector holding both open flags, the cancel count and
 // the last lifecycle line.
 import { mount, Scroll, signal, Text, View } from "nsh";
@@ -28,7 +29,7 @@ function App() {
   const log = signal("–");
   const hint = desktop
     ? "Close with Escape or a click on the backdrop; a body taller than the window scrolls."
-    : "Close with a tap on the backdrop, a swipe down or the back button. On iOS the sheet is a system pageSheet.";
+    : "Close with a tap on the backdrop or the back button; a page is the system's own on iOS and Android.";
   const state = () =>
     `open: card ${String(card())} · sheet ${String(sheet())} · onCancel ${cancels()}×`;
   // The app's own close: the base reports it as the user's, so the app's line stays.
@@ -147,17 +148,17 @@ function App() {
             onCancel={() => cancels.update((n) => n + 1)}
           >
             <DialogTrigger style={wide() ? undefined : { flex: 1, alignSelf: "stretch" }}>
-              Open as a page sheet
+              Open as a page
             </DialogTrigger>
-            <DialogContent presentation="pageSheet">
-              <DialogTitle>A sheet</DialogTitle>
+            <DialogContent systemPresentation="fullScreen">
+              <DialogTitle>A page</DialogTitle>
               <DialogDescription>
-                presentation="pageSheet": a system sheet on iOS that follows the finger when swiped
-                down, drawn by the system (no card of the library's). Elsewhere the dialog is a
-                layer over the window, and the card stands.
+                {
+                  'systemPresentation="fullScreen": on iOS and Android the system draws it itself as a page, in the page’s own look; elsewhere the card stands.'
+                }
               </DialogDescription>
               <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-                <DialogClose variant="default">Close</DialogClose>
+                <DialogClose size="icon" icon={X} accessibilityLabel="Close" />
               </View>
             </DialogContent>
           </Dialog>

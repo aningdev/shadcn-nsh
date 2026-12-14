@@ -94,13 +94,11 @@ AlertDialog
 </AlertDialogFooter>
 ```
 
-### An action sheet
+### A panel instead
 
-```tsx
-<AlertDialogContent presentation="actionSheet" closeOnBackdropPress>
-  …
-</AlertDialogContent>
-```
+An alert waits for one of its actions: neither Escape nor a press outside dismisses it. A
+confirmation that can be dismissed is a [Dialog](/docs/components/dialog) with
+`role="alertdialog"`, or a [Sheet](/docs/components/sheet) for a panel at an edge.
 
 ### Trigger
 
@@ -140,15 +138,21 @@ const open = signal(false);
 ## API
 
 `AlertDialog` owns the open state and the text its parts registered; `AlertDialogContent` calls
-`nsh/base`'s `AlertDialog.show` when it opens, and an app that wants to await the answer calls
-`AlertDialog.show` from `nsh/base` directly. The box stays one while it is up: a part that renders
-again with the alert still open stacks nothing.
+`nsh/base`'s `AlertDialog.show` when it opens, and reports what it resolved with. This component is
+the declarative form: a flow that needs the answer as a value (a guard before a navigation, say)
+calls `AlertDialog.show` from `nsh/base` directly. The box stays one while it is up: a part that
+renders again with the alert still open stacks nothing.
+
+The platform draws the box and lays it out: `AlertDialogHeader` and `AlertDialogFooter` are the
+composition's groups, they draw nothing, and the buttons keep the order they are written in. An
+action cannot hold the box open while it saves (the platform answers at once): show the work on the
+page behind the box, or reopen one with the outcome.
 
 | Part                     | Props                                                                                                                                                                | Description                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `AlertDialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onAction({ action, value })`                                                                                  | The root: owns the open state and the text its parts registered.                                            |
 | `AlertDialogTrigger`     | a `Button`'s props without `onPress` (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones) | The press that opens it; a string child is a `Button`, `variant` picking its look (`secondary` by default). |
-| `AlertDialogContent`     | `presentation`, `closeOnEscape`, `closeOnBackdropPress`, `input` — the rest of `AlertDialogOptions`                                                                  | The parts the box shows, and the `AlertDialog.show` call when the root opens.                               |
+| `AlertDialogContent`     | `input`                                                                                                                                                              | The parts the box shows, and the `AlertDialog.show` call when the root opens.                               |
 | `AlertDialogTitle`       | `children` (a string)                                                                                                                                                | The heading.                                                                                                |
 | `AlertDialogDescription` | `children` (a string)                                                                                                                                                | The message.                                                                                                |
 | `AlertDialogAction`      | `id`, `role`, `children` (a string; the `id` when left out)                                                                                                          | A choice; `role` is what it means and `onAction` reports its `id`.                                          |
@@ -171,26 +175,23 @@ again with the alert still open stacks nothing.
 <!-- /api -->
 
 `onAction` reports the `id` of the button pressed, or `null` when the box closed without one, with
-the field's text as `value`. `onOpenChange`'s `reason` is `"triggerPress"`, `"select"` or
-`"cancel"`.
+the field's text as `value`. `onOpenChange`'s `reason` is `"triggerPress"`, `"select"` (a button
+answered) or `"dismiss"` (it closed without one: the root's `open` was set to false, or the box
+went away with no button pressed).
 
 ### AlertDialogContent
 
 <!-- api:AlertDialogContent -->
 
-| Prop                   | Type                       | Default |
-| ---------------------- | -------------------------- | ------- |
-| `presentation`         | `AlertDialogPresentation`  |         |
-| `closeOnEscape`        | `boolean \| null`          |         |
-| `closeOnBackdropPress` | `boolean \| null`          |         |
-| `input`                | `AlertDialogInput \| null` |         |
-| `children`             | `JSX.Element`              |         |
+| Prop       | Type                       | Default |
+| ---------- | -------------------------- | ------- |
+| `input`    | `AlertDialogInput \| null` |         |
+| `children` | `JSX.Element`              |         |
 
 <!-- /api -->
 
-`presentation="actionSheet"` slides the box up from the bottom, a list on Android; Escape and a
-press outside close it by default, where an alert (`"alert"`) waits for a button. `input` adds one
-text field to an alert, not an action sheet — it takes `defaultValue`, `placeholder` and
+It is always an alert: it waits for one of its actions, and neither Escape nor a press outside
+dismisses it. `input` adds one text field — it takes `defaultValue`, `placeholder` and
 `selectTextOnFocus`, which selects the starting text so typing replaces it, and `required` refuses an
 empty one; Windows, Linux and the terminal show no field, so `value` is `null` there. An Android
 alert takes at most three buttons, a fourth is dropped; for more, use a `Dialog`.
@@ -199,9 +200,10 @@ alert takes at most three buttons, a fourth is dropped; for more, use a `Dialog`
 
 <!-- api:AlertDialogTrigger -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
+| Prop       | Type                                  | Default |
+| ---------- | ------------------------------------- | ------- |
+| `size`     | `"sm" \| "default" \| "lg" \| "icon"` |         |
+| `children` | `string \| JSX.Element`               |         |
 
 <!-- /api -->
 

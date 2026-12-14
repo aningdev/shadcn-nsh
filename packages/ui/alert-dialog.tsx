@@ -4,22 +4,22 @@
 
 import type { JSX } from "nsh";
 import { cleanup, context, effect, signal, untracked } from "nsh";
+import type { Signal } from "nsh";
 import {
   AlertDialog as BaseAlertDialog,
   type AlertDialogInput,
   type AlertDialogOptions,
-  type AlertDialogPresentation,
   type AlertDialogRole,
 } from "nsh/base";
 
-import { Action, type ButtonProps } from "./button";
+import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 
 /**
  * Why an alert's open state changed: pressed open by its trigger, closed with an action chosen
- * (`onAction` has its `id`), or closed without one.
+ * (`onAction` has its `id`), or dismissed without one.
  */
-export type AlertDialogOpenChangeReason = "triggerPress" | "select" | "cancel";
+export type AlertDialogOpenChangeReason = "triggerPress" | "select" | "dismiss";
 
 /**
  * The root: it owns whether the alert is open, what was chosen, and the text its parts registered.
@@ -41,35 +41,34 @@ export type AlertDialogProps = {
 
 /**
  * The alert to show: what `nsh/base`'s `AlertDialogOptions` takes besides the content, which the
- * parts register. `presentation` picks the box (`"actionSheet"` slides it up from the bottom, a
- * list on Android); Escape and a press outside close it by default as an action sheet, and not as
- * an alert — an alert waits for an action.
+ * parts register. It is always an alert: it waits for one of its actions, and neither Escape nor a
+ * press outside dismisses it.
  *
  * The box is the platform's (UIAlertController on iOS, NSAlert on macOS, this library's drawing of
  * the same box on the web, the platform dialog on Android). It shows plain text — a title, a message
  * and button labels — and at most one text field (`input`, where the platform's alert has one:
  * not on Windows, Linux or the terminal); never views or icons, and an Android alert takes at most three buttons
  * (a fourth is dropped there). Reach for `Dialog` when the box has to hold the app's own content or
- * wear the app's look.
+ * wear the app's look, and for `Sheet` with `role="alertdialog"` when the confirmation is a panel of
+ * the app's own.
  */
 export type AlertDialogContentProps = {
-  presentation?: AlertDialogPresentation;
-  closeOnEscape?: boolean | null;
-  closeOnBackdropPress?: boolean | null;
-  /** A text field in an alert (not an action sheet), its text reported as `onAction`'s `value`. */
+  /** A text field in an alert, its text reported as `onAction`'s `value`. */
   input?: AlertDialogInput | null;
   /** The parts that register what it shows: `AlertDialogTitle`, `AlertDialogAction`, … */
   children?: JSX.Element;
 };
 
 /**
- * Opens the alert: `Action`'s props without its press (the trigger's own press opens the alert).
- * A string child wears a `Button`, any other element presses where it lies. An element child
- * keeps its own look and press, so the button props (`size`, `icon`, `pending`, `expanded`,
- * `variant`) do not reach it; `class`, `classList`, `style`, `testID` and the accessibility props
- * land on whichever node the child is.
+ * Opens the alert: `Button`'s props without its press (the trigger's own press opens the alert).
+ * A string child wears a `Button`; `size="icon"` draws the square a heading holds, named by a
+ * string child. Any other element presses where it lies, and keeps its own look and press, so the
+ * button props do not reach it; `class`, `classList`, `style`, `testID` and the accessibility
+ * props land on whichever node the child is.
  */
-export type AlertDialogTriggerProps = Omit<ButtonProps, "children" | "onPress"> & {
+export type AlertDialogTriggerProps = Omit<ButtonProps, "children" | "onPress" | "size"> & {
+  /** A `Button`'s size; `icon` is a square, named by a string child. */
+  size?: ButtonSize | "icon";
   children?: string | JSX.Element;
 };
 
@@ -126,10 +125,15 @@ export function AlertDialog(props: AlertDialogProps) {
   const title = signal<(() => string | null) | null>(null);
   const description = signal<(() => string | null) | null>(null);
   const actions = signal<AlertAction[]>([]);
+  // The box this root has on screen, if one is: the platform shows one at a time, so a page that
+  // renders these parts again while it is open does not stack a second box on the first — while two
+  // roots opened together each ask for their own.
+  const showing = signal<string | null>(null);
   return (
     <AlertDialogContext.Provider
       value={{
         ...state,
+        showing,
         title: () => title()?.() ?? null,
         description: () => description()?.() ?? null,
         actions: () => actions(),
@@ -157,7 +161,8 @@ export function AlertDialog(props: AlertDialogProps) {
           });
         },
         settle: (action, value) => {
-          if (state.open()) state.setOpen(false, { reason: action === null ? "cancel" : "select" });
+          if (state.open())
+            state.setOpen(false, { reason: action === null ? "dismiss" : "select" });
           props.onAction?.({ action, value });
         },
       }}
@@ -167,10 +172,10 @@ export function AlertDialog(props: AlertDialogProps) {
   );
 }
 
-/** Opens the alert: a `Button` for a string child, else a pressable view (the shared `Action`). */
+/** Opens the alert. */
 export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
   const ctx = useAlertDialog();
-  return <Action {...props} onPress={() => ctx.setOpen(true, { reason: "triggerPress" })} />;
+  return triggerAction(props, () => ctx.setOpen(true, { reason: "triggerPress" }), ctx.open);
 }
 
 /**
@@ -192,31 +197,28 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
         label: action.label(),
         role: action.role,
       })),
-      presentation: props.presentation,
-      closeOnEscape: props.closeOnEscape,
-      closeOnBackdropPress: props.closeOnBackdropPress,
       input: props.input,
     };
     // A page can render these parts again with the alert already open — a stage that rebuilds its
     // children on every change does — and that part must not stack a second box on the first.
     const key = boxKey(options);
-    if (untracked(onScreen) === key) return;
+    if (untracked(ctx.showing) === key) return;
     const clear = () => {
       showing.set(false);
-      if (untracked(onScreen) === key) onScreen.set(null);
+      if (untracked(ctx.showing) === key) ctx.showing.set(null);
     };
-    onScreen.set(key);
+    ctx.showing.set(key);
     showing.set(true);
     BaseAlertDialog.show(options)
       .then(({ action, value }) => {
         clear();
         ctx.settle(action ?? null, value ?? null);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         clear();
-        // `nsh/base` rejects an alert without actions only — the app's bug. Close it as a
-        // dismissal rather than leave the app open on a box that never showed.
-        ctx.settle(null, null);
+        // `nsh/base` rejects a box it cannot show (no actions, or an `input` where the box has no
+        // field): the app's own bug, thrown rather than reported as a dismissal it never made.
+        throw error;
       });
   });
   // The parts draw nothing; rendering them is what registers the title, the message and the
@@ -247,11 +249,13 @@ export function AlertDialogCancel(props: AlertDialogCancelProps) {
 
 /** The header block of shadcn's composition: it draws nothing, and its parts keep their place. */
 export function AlertDialogHeader(props: AlertDialogHeaderProps) {
+  useAlertDialog();
   return props.children ?? null;
 }
 
 /** The footer block of shadcn's composition: it draws nothing, and the buttons keep their order. */
 export function AlertDialogFooter(props: AlertDialogFooterProps) {
+  useAlertDialog();
   return props.children ?? null;
 }
 
@@ -278,6 +282,8 @@ export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
 type AlertAction = { id: string; label: () => string; role?: AlertDialogRole };
 
 type AlertDialogContextValue = OpenState<AlertDialogOpenChangeReason> & {
+  /** The box this root has on screen (`boxKey`), if one is. */
+  showing: Signal<string | null>;
   title: () => string | null;
   description: () => string | null;
   actions: () => AlertAction[];
@@ -297,21 +303,11 @@ function useAlertDialog() {
   return ctx;
 }
 
-/**
- * The box the platform is showing, if one is: one per process, because the platform shows one at a
- * time — two roots opened together share this key, so the second is not stacked on the first. The
- * answer it resolves with belongs to the app, not to the part that asked for it.
- */
-const onScreen = signal<string | null>(null);
-
-/** What makes a box "the same alert": everything it shows and how it closes. */
+/** What makes a box "the same alert": everything it shows. */
 const boxKey = (options: AlertDialogOptions) =>
   JSON.stringify([
     options.title,
     options.description,
-    options.presentation,
-    options.closeOnEscape,
-    options.closeOnBackdropPress,
     options.input,
     (options.actions ?? []).map((action) => [action.id, action.label, action.role]),
   ]);

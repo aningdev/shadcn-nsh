@@ -43,6 +43,30 @@
 - **A `MessageScroller` is its own root.** `MessageScrollerProvider` and `useMessageScroller` are gone: one `MessageScroller` wraps the frame and the `MessageScrollerViewport` it scrolls, and what the hook gave is a part or a prop, never a hook the app calls — `MessageScrollerButton` (the control back to an end, `direction` naming which, an `indicator` for what arrives while the reader is away), `scrollToEnd` / `scrollToStart` / `scrollToMessage` on the root's new `ref`, and the root's `scrollPosition`, `onScrollPositionChange`, `defaultScrollPosition` and `autoScroll`. A `MessageScrollerButton` fades away while there is nowhere to go that way — no press point and no Tab stop — and names itself ("Scroll to end") for screen readers; the root's state is the only source, so nothing has to be passed down by hand.
 
 - **A turn that acts is a part, not `onPress`.** `BubbleContent` and `TraceLine` no longer take `onPress` (a type error now, not a silent no-op). A quick reply is a `BubbleButton` with an `accessibilityLabel`, a turn that goes somewhere a `BubbleLink`; a step that runs something is a `TraceButton`, one that opens a source a `TraceLink`. Both wear the frame and the ink of the part they replace, and `BubbleContent`'s tail is a `tail` prop on all three rather than a `style` per app. `BubbleReactions` is a group and no longer takes a `role`; its `accessibilityLabel` is now required.
+- **A dialog is a card or a page the system shows; a panel that rests is a `Sheet`.** `DialogContent`
+  loses `presentation`, and with it the heights a sheet rests at and the drag that closed it —
+  `detents`, `detent`, `defaultDetent`, `onDetentChange`, `largestUndimmedDetent`, `grabber` and
+  `closeOnSwipe` are a type error now, not a silent no-op, and `Sheet` is where they live. A page is
+  `systemPresentation="fullScreen"` and needs none of them.
+  `dialogPage()` is gone: a page's look — it fills the window, no edge, no corners, the page's fill
+  — is the shell's, worn by the page frame `DialogContent` draws when the system presents it, so an
+  app passes nothing to dress it. `class` and `style` on `DialogContent` stay on the card, and the
+  new `boxStyle` places and sizes the box around it, so `maxWidth`, `margin` and `flex` move there
+  from `style`; on a page they go over the page's look. `DialogHeader` and `DialogFooter` register
+  with `DialogContent`, which draws them above and below the scrolling body, and a `DialogHeader`
+  takes an `action` at its trailing edge.
+
+- **A `Sheet`'s footer is a part.** `footer`, `footerClass` and `footerStyle` leave `SheetContent`:
+  a `SheetFooter` given as a child stays at the visible panel's bottom at every detent, as a
+  `SheetHeader` already stayed at its top. `bodyClass` goes with them — `class` and `style` on
+  `SheetContent` are the panel's own, over the look's, and `popupClass` and `popupStyle` are gone.
+
+- **An alert dialog is an alert.** `AlertDialogContent` loses `presentation`, `closeOnEscape` and
+  `closeOnBackdropPress`: every alert waits for one of its actions, and neither Escape nor a press
+  outside dismisses it. A confirmation that can be dismissed is a `Dialog` with `role="alertdialog"`
+  — a card of the app's own — and an action sheet is a `Sheet` with `side="bottom"`.
+  `AlertDialogContent` keeps `input` and its parts, which register the title, the message and the
+  buttons.
 
 - **A `SplitViewTrigger` takes no columns.** `columnVisibility`, `onColumnVisibilityChange` and
   `onPress` are gone — a type error now, not a silent no-op: the button reads and writes the split
@@ -143,6 +167,14 @@
 - **A `MenuGroup` labels rows for the menu.** Its `label` prints the group's heading and names the group for screen readers, so a menu of rows no longer writes a `MenuLabel` by hand for the name nothing carried.
 - **`tooltipBubble` is a tooltip from a host's `tooltip` prop.** `TooltipContent` is a part and throws outside its `Tooltip`, which left `Tooltip`'s `tooltip` prop with nothing to take but an element written outside the control it annotates. `tooltipBubble(text, { shortcut, side, sideOffset, collisionPadding })` is the theme's bubble around that text — mapping to the popup's `placement`, `offset` and `margin` — and `Tooltip` takes either: a `tooltipBubble` gets a hover `Tooltip` on a desktop and no bubble on a touch screen, an element is the app's own popup.
 - **What a turn can do is a part: `MessageActions`.** A reply's actions — copy, a rating, a retry — are a row inside `MessageFooter`, which now stacks: one note (a string, or a line of the app's) with the actions two points under it. `MessageActions` pulls back by a button's own room (8 points), so its glyphs rather than their boxes stand where the turn's text starts, and a rating is two `Toggle`s in a `ToggleGroup`. A header and a footer no longer inset a `ghost` turn — a turn with no frame has no edge to stand off — and a `MessageAvatar` is lifted by the footer's own height, so it hangs level with the turn instead of the bottom of its actions.
+- **A dialog names itself, and its heading is a part.** `DialogTitle` names the dialog for screen
+  readers when its child is a string (unless `DialogContent` has an `accessibilityLabel`), and
+  `DialogDescription` its description, as `Sheet` already did; both read as a heading at level 2.
+  `DialogHeader` is the heading block above the scrolling body — the title and its description, and
+  an `action` at the trailing edge (a `DialogClose` given `size="icon"`, a switch) — so neither end
+  scrolls away; `SheetHeader` is the same block for a sheet, and `DialogContent` takes
+  `role="alertdialog"` for a confirmation the app draws itself. `DialogTrigger` and `DialogClose`
+  take `size="icon"`: a square button drawn from `icon` or a single element child.
 
 - **An app template to start from.** `templates/app` is a whole app laid out the way a TSX and shadcn/ui developer expects — `routes/` with a typed route table, `features/`, `components/ui` (the copied components), `components/layout`, `lib/` and `locales/` — that runs on macOS, Windows, Linux, iOS, Android and the web from one source. A desktop window or a wide screen shows a sidebar beside the page, each column's header being the window's title bar; a phone shows the system tab bar (`nsh/mobile`) with a stack per tab, and a phone-sized browser a tab bar the app draws. It starts in the platform's own theme (`init --theme native`), keeps the theme, appearance and language the user picks, and ships three screens (home, an inbox list with its detail, settings) and their tests. In this repository `bun run dev:template` installs the components into it and runs it, and `bun run test:template` runs its tests.
 - **A `FieldSet` is named by its `FieldLegend`.** The set takes the legend's text as its accessible name — `role="group"` with that label — so a screen reader says what the fields are for; an app's own `accessibilityLabel` stands instead, as a control's own label does in a `Field`.

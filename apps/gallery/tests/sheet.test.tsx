@@ -62,3 +62,15 @@ test("an app sets a sheet title's level", async () => {
   await app.waitFor("text:Filters");
   expect(app.accessibility("role:header[Filters]")?.level).toBe(3);
 });
+
+test("a footer part is drawn at the visible panel's bottom, under the body", async () => {
+  const app = await open("./sheet.fixture.tsx");
+  await app.press("text:Open Footer");
+  await app.waitFor("text:Comments body");
+  const body = app.layout("text:Comments body");
+  const footer = app.layout("text:Send");
+  // `SheetFooter` is a child, and it registers with `SheetContent`, which draws it under the body.
+  expect(footer!.y).toBeGreaterThan(body!.y);
+  await app.press("text:Send");
+  await app.waitUntil(() => !app.shows("text:Comments body"));
+});

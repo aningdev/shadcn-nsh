@@ -48,13 +48,13 @@ function App() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* B: opened by the app, not by a trigger, and closable with Escape. */}
+      {/* B: opened by the app, not by a trigger: only an action closes it. */}
       <AlertDialog
         open={open()}
         onOpenChange={(next) => open.set(next)}
         onAction={(event) => action.set(event.action ?? "null")}
       >
-        <AlertDialogContent closeOnEscape>
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Save changes?</AlertDialogTitle>
             <AlertDialogDescription>Your edits are not saved yet.</AlertDialogDescription>

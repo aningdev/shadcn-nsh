@@ -68,12 +68,8 @@ function App() {
         <DialogTrigger>Open palette dialog</DialogTrigger>
         <DialogContent
           testID="palette-dialog"
-          style={{
-            padding: 0,
-            gap: 0,
-            marginHorizontal: 12,
-            marginTop: 12,
-          }}
+          boxStyle={{ marginHorizontal: 12, marginTop: 12 }}
+          style={{ padding: 0, gap: 0 }}
         >
           <View testID="dialog-probe" style={{ height: 2, alignSelf: "stretch" }} />
           <Text>Dialog body</Text>

@@ -1,8 +1,9 @@
+import { Ellipsis, Trash } from "lucide";
 // The official alert dialog scene (`references/nsh/website/demos/el-alert-dialog.tsx`) with this
-// library's parts: three alerts — a warning, one with Escape, one as an action sheet — each listed
-// with what it is about and opened by its own card (a phone) or button, and an inspector holding
-// what the last one resolved with. The parts register the text; `AlertDialogContent` shows the
-// system's alert.
+// library's parts: three alerts — a warning, one saving, and one sharing — each listed with what it
+// is about and opened by its own card (a phone) or button, and an inspector holding what the last
+// one resolved with. The parts register the text; `AlertDialogContent` shows the system's alert,
+// which waits for one of its actions: a sheet that a dismissal closes is a `Sheet role="alertdialog"`.
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -20,7 +21,7 @@ import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "./kit";
 import { controlSize, sectionSurface } from "./look";
-import { desktop, Panel, Split, ui, wide } from "./stage";
+import { Panel, Split, ui, wide } from "./stage";
 
 type Role = "cancel" | "destructive" | undefined;
 
@@ -32,8 +33,6 @@ type Alert = {
   title: string;
   description: string;
   danger?: boolean;
-  dismissable?: boolean;
-  presentation?: "alert" | "actionSheet";
   actions: { id: string; label: string; role?: Role }[];
 };
 
@@ -53,10 +52,9 @@ const alerts: Alert[] = [
   {
     id: "save",
     label: "Save changes…",
-    detail: "three actions, closeOnEscape",
+    detail: "three actions",
     title: "Save changes?",
     description: "Your edits to “Trip notes” are not saved yet.",
-    dismissable: true,
     actions: [
       { id: "discard", label: "Don't save", role: "destructive" },
       { id: "cancel", label: "Cancel", role: "cancel" },
@@ -66,11 +64,9 @@ const alerts: Alert[] = [
   {
     id: "share",
     label: "Share…",
-    detail: 'presentation "actionSheet"',
+    detail: "four actions, one destructive",
     title: "Share the photo",
     description: "Every label comes from the app.",
-    dismissable: true,
-    presentation: "actionSheet",
     actions: [
       { id: "copy", label: "Copy link" },
       { id: "save", label: "Save" },
@@ -89,9 +85,9 @@ function App() {
     shown.update((n) => n + 1);
     open.set(id);
   };
-  const hint = desktop
-    ? "Escape or a click outside the action sheet closes it with { action: null }."
-    : "A tap outside the action sheet closes it with { action: null }.";
+  // An alert waits for an action: there is no dismissal to report, and a press outside it does
+  // nothing. `onAction` is the only way out (`Sheet role="alertdialog"` is the dismissable one).
+  const hint = "Choose an action: it is the only way the alert closes.";
   const chose = (action: string | null) =>
     answer.set(
       action === null
@@ -135,7 +131,18 @@ function App() {
                     paddingHorizontal: 12,
                   }}
                 >
-                  <Text style={{ flex: 1, fontSize: 13, color: ui().muted }}>{alert.detail}</Text>
+                  <View style={{ flex: 1, gap: 1 }}>
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontWeight: "600",
+                        color: alert.danger ? ui().danger : ui().text,
+                      }}
+                    >
+                      {alert.label}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: ui().muted }}>{alert.detail}</Text>
+                  </View>
                   <AlertDialog
                     open={open() === alert.id}
                     onOpenChange={(next) => {
@@ -144,9 +151,12 @@ function App() {
                     }}
                     onAction={({ action }) => chose(action)}
                   >
-                    <AlertDialogTrigger variant={alert.danger ? "destructive" : "secondary"}>
-                      {alert.label}
-                    </AlertDialogTrigger>
+                    <AlertDialogTrigger
+                      variant={alert.danger ? "destructive" : "secondary"}
+                      size="icon"
+                      icon={alert.danger ? Trash : Ellipsis}
+                      accessibilityLabel={alert.label}
+                    />
                     <TheAlert alert={alert} />
                   </AlertDialog>
                 </View>
@@ -197,11 +207,7 @@ function App() {
 /** One alert's box, from its parts: the title and message the system draws, and its buttons. */
 function TheAlert(props: { alert: Alert }) {
   return (
-    <AlertDialogContent
-      presentation={props.alert.presentation}
-      closeOnEscape={props.alert.dismissable}
-      closeOnBackdropPress={props.alert.dismissable}
-    >
+    <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{props.alert.title}</AlertDialogTitle>
         <AlertDialogDescription>{props.alert.description}</AlertDialogDescription>

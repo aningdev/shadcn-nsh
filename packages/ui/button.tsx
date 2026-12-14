@@ -336,6 +336,20 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
 }
 
 /**
+ * The element an overlay's trigger or close part draws: the square `size="icon"` builds (named by
+ * its string child), and otherwise `Action` — a string child's `Button`, or the child itself, pressed
+ * where it lies. `nsh/base` hands its own popovers' trigger element their press; the overlays of this
+ * library own their open state, so the part passes the press here.
+ */
+export function triggerAction(props: PopupTrigger, press: () => void, open: () => boolean) {
+  return (
+    <If when={props.size === "icon"} else={<Action {...(props as ActionProps)} onPress={press} />}>
+      {popupTriggerButton({ ...props, onPress: press }, open)}
+    </If>
+  );
+}
+
+/**
  * What a trigger's action takes: a string child wears the button, anything else presses where it
  * is. Every other view prop (`testID`, `class`, state styles, …) lands on the node it draws.
  */

@@ -44,6 +44,7 @@ import {
 
 /** A lens key light: x, y in the frame's points, how lit, and a spare lane. */
 type Vec4 = readonly [number, number, number, number];
+import { lookClasses } from "./look";
 import { density } from "./sizes";
 
 /** Options of `sectionSurface`. */
@@ -723,5 +724,45 @@ export function toolbarTrack(o?: ToolbarTrackOptions): ViewStyle {
     padding: 3,
     ...rounded(control("toolbar").track.corner),
     ...control("toolbar").track.style,
+  };
+}
+
+/**
+ * A dialog that is a page rather than a card in the middle of the window: it fills what the
+ * `nsh/base` dialog gives it, over the page's fill, and takes the card's edge, radius, shadow,
+ * padding, width and height cap off (it fills the window) — the content is laid out as a page.
+ *
+ * `DialogContent` wears it by itself for `systemPresentation`, which draws no card at all; the app
+ * does not pass it. A dialog of the library's own that owns its whole surface on every platform — a
+ * lightbox, a full-screen editor — wears the two halves itself, `boxStyle` and `class`. `fill` is
+ * the page's own ground: the window's fill unless the page paints one (`"transparent"` over an
+ * image viewer's ground).
+ */
+export function dialogPage(fill: ViewStyle["backgroundColor"] = colors.background): {
+  /** The page's fill, no edge, no corners: the card's classes, over its look's. */
+  class: string;
+  /** Where the page fills the window: the box's style (`boxStyle`). */
+  style: ViewStyle;
+} {
+  const page = lookClasses({
+    borderWidth: 0,
+    borderColor: "transparent",
+    borderRadius: 0,
+    boxShadow: "none",
+    ...(terminal ? {} : { backgroundColor: fill }),
+  });
+  return {
+    class: page.class,
+    style: {
+      flex: 1,
+      margin: 0,
+      // Over a card's width and height cap.
+      width: "100%",
+      maxWidth: "100%",
+      maxHeight: "100%",
+      padding: 0,
+      gap: 0,
+      ...page.rest,
+    },
   };
 }

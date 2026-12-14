@@ -237,7 +237,7 @@ function PressableSheet() {
       </Pressable>
       <CaptionRow label="Scales while pressed" note="<Pressable>" />
       <Sheet open={open()} onOpenChange={(next) => open.set(next)}>
-        <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
+        <SheetContent side="bottom" style={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: "row" }}>
               <Badge tone="primary">Sheet</Badge>

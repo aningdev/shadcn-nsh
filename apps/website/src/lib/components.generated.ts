@@ -122,7 +122,8 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "dialog",
     nshElement: "dialog",
-    description: "A card dialog with a trigger, content, title, description, footer and close.",
+    description:
+      "A dialog card with a trigger, a header, a body and a footer — or a page the system presents.",
   },
   {
     slug: "diff-view",

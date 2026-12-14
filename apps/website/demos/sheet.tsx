@@ -1,3 +1,4 @@
+import { X } from "lucide";
 // The official sheet scene (`references/nsh/website/demos/el-sheet.tsx`) with this library's
 // parts: one sheet opened from the four edges (a cross of buttons in a wide window, a column of
 // them on a phone), a comments sheet resting at its medium detent, and a filter sheet whose footer
@@ -311,29 +312,10 @@ function App() {
             detent.set(value);
             commentLog(`detent → ${value}`);
           }}
-          footer={
-            <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
-              <Input
-                value={comment()}
-                onValueChange={(value) => comment.set(value)}
-                placeholder="Add a comment"
-                returnKeyType="send"
-                onSubmit={send}
-                accessibilityLabel="Add a comment"
-                style={{ flex: 1 }}
-              />
-              <Button variant="default" disabled={comment().trim().length === 0} onPress={send}>
-                Send
-              </Button>
-            </SheetFooter>
-          }
-          footerStyle={{ borderTopWidth: 1, borderColor: ui().line, paddingTop: 10 }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <SheetTitle style={{ flex: 1 }}>Comments</SheetTitle>
-            <SheetClose variant="ghost" onPress={() => commentLog("Done pressed")}>
-              Done
-            </SheetClose>
+            <SheetClose size="icon" icon={X} variant="ghost" accessibilityLabel="Close" />
           </View>
           <Scroll
             style={{ flexShrink: 1 }}
@@ -359,6 +341,28 @@ function App() {
               )}
             </Each>
           </Scroll>
+          <SheetFooter
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              borderTopWidth: 1,
+              borderColor: ui().line,
+              paddingTop: 10,
+            }}
+          >
+            <Input
+              value={comment()}
+              onValueChange={(value) => comment.set(value)}
+              placeholder="Add a comment"
+              returnKeyType="send"
+              onSubmit={send}
+              accessibilityLabel="Add a comment"
+              style={{ flex: 1 }}
+            />
+            <Button variant="default" disabled={comment().trim().length === 0} onPress={send}>
+              Send
+            </Button>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
 

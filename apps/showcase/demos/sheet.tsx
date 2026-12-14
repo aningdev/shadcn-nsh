@@ -26,6 +26,7 @@ import { Button, IconButton } from "@/packages/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetFooter,
   SheetTitle,
   type SheetOpenChangeReason,
   type SheetSide,
@@ -521,39 +522,6 @@ function CommentsSheet(props: {
               log(`comments at ${named(next)}`);
             }}
             grabberAccessibilityLabel="Resize comments"
-            footer={
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Avatar
-                  name="You"
-                  style={{ width: pointer ? 28 : 34, height: pointer ? 28 : 34 }}
-                />
-                <Field
-                  value={draft()}
-                  onValueChange={(value) => draft.set(value)}
-                  placeholder="Add a comment"
-                  accessibilityLabel="Comment"
-                  returnKeyType="send"
-                  onSubmit={send}
-                />
-                <Trigger
-                  icon={ArrowUp}
-                  variant="default"
-                  accessibilityLabel="Send"
-                  disabled={!draft().trim()}
-                  onPress={send}
-                />
-              </View>
-            }
-            footerStyle={{
-              marginHorizontal: -16,
-              marginBottom: -(safeArea().bottom + 16),
-              paddingHorizontal: 16,
-              paddingTop: 10,
-              paddingBottom: safeArea().bottom + 10,
-              borderTopWidth: 1,
-              borderColor: colors.border,
-              backgroundColor: colors.card,
-            }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text
@@ -625,6 +593,38 @@ function CommentsSheet(props: {
                 )}
               </Each>
             </Scroll>
+            <SheetFooter
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+                marginHorizontal: -16,
+                marginBottom: -(safeArea().bottom + 16),
+                paddingHorizontal: 16,
+                paddingTop: 10,
+                paddingBottom: safeArea().bottom + 10,
+                borderTopWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: colors.card,
+              }}
+            >
+              <Avatar name="You" style={{ width: pointer ? 28 : 34, height: pointer ? 28 : 34 }} />
+              <Field
+                value={draft()}
+                onValueChange={(value) => draft.set(value)}
+                placeholder="Add a comment"
+                accessibilityLabel="Comment"
+                returnKeyType="send"
+                onSubmit={send}
+              />
+              <Trigger
+                icon={ArrowUp}
+                variant="default"
+                accessibilityLabel="Send"
+                disabled={!draft().trim()}
+                onPress={send}
+              />
+            </SheetFooter>
           </SheetContent>
         </Sheet>
       </View>
@@ -661,7 +661,7 @@ function Drawer(props: {
           <SheetContent
             side="left"
             accessibilityLabel="Mailboxes"
-            popupStyle={{
+            style={{
               width: Math.min(280, windowSize().width - 64),
               paddingHorizontal: 10,
               gap: 2,
