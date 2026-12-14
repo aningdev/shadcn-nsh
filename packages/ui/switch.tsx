@@ -25,7 +25,7 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { baseChange, changeDetails, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { AsText, read, type Live } from "./lib/utils";
 
 /**
@@ -88,10 +88,16 @@ export function Switch(props: SwitchProps) {
   // The shell owns the value as well, so an uncontrolled `<Switch />` flips like a controlled one.
   const own = signal(false);
   const checked = () => props.checked ?? own();
-  const report = (next: boolean, details: ChangeDetails) => {
+  const report = (next: boolean, details: ChangeReport) => {
+    let cancelled = false;
     if (!field.disabled() && checked() !== next) selectionHaptic();
-    if (props.checked == null) own.set(next);
-    props.onCheckedChange?.(next, details);
+    props.onCheckedChange?.(
+      next,
+      changeDetails(details, () => {
+        cancelled = true;
+      }),
+    );
+    if (props.checked == null && !cancelled) own.set(next);
   };
   const change: NonNullable<BaseSwitchProps["onChange"]> = (event) => {
     report(event.checked, baseChange());

@@ -25,7 +25,7 @@ await mock.module("nsh", () => ({
   cleanup: () => {},
 }));
 
-const { createControllable, createOpenState } = await import("../lib/state");
+const { baseChange, createControllable, createOpenState } = await import("../lib/state");
 
 test("an uncontrolled value starts at its default and changes on its own", () => {
   const changes: Array<[string, unknown]> = [];
@@ -35,10 +35,13 @@ test("an uncontrolled value starts at its default and changes on its own", () =>
   });
 
   expect(state.value()).toBe("a");
-  state.setValue("b", { reason: "itemPress" });
+  const applied = state.setValue("b", { reason: "itemPress" });
 
+  expect(applied).toBe(true);
   expect(state.value()).toBe("b");
-  expect(changes).toEqual([["b", { reason: "itemPress", source: "programmatic" }]]);
+  expect(changes).toEqual([
+    ["b", expect.objectContaining({ reason: "itemPress", source: "programmatic" })],
+  ]);
 });
 
 test("a controlled value stays the app's, and every change is reported", () => {
@@ -49,7 +52,8 @@ test("a controlled value stays the app's, and every change is reported", () => {
     onValueChange: (value) => changes.push(value),
   });
 
-  state.setValue("b");
+  const applied = state.setValue("b");
+  expect(applied).toBe(false);
   expect(state.value()).toBe("a");
   expect(changes).toEqual(["b"]);
 });
@@ -62,7 +66,9 @@ test("a change without details reports a programmatic one", () => {
   });
 
   state.setValue(2);
-  expect(seen).toEqual([{ reason: "programmatic", source: "programmatic" }]);
+  expect(seen).toEqual([
+    expect.objectContaining({ reason: "programmatic", source: "programmatic" }),
+  ]);
 });
 
 test("details keep the source and the event they were given", () => {
@@ -74,7 +80,43 @@ test("details keep the source and the event they were given", () => {
   });
 
   state.setValue(3, { reason: "hover", source: "mouse", event });
-  expect(seen).toEqual([{ reason: "hover", source: "mouse", event }]);
+  expect(seen).toEqual([expect.objectContaining({ reason: "hover", source: "mouse", event })]);
+});
+
+test("a base change has no reason, no source, and a cancel that stops nothing", () => {
+  const details = baseChange();
+  expect(details.reason).toBe("none");
+  expect("source" in details).toBe(false);
+  expect(() => details.cancel()).not.toThrow();
+});
+
+test("cancel stops an uncontrolled write", () => {
+  const state = createControllable<string>({
+    defaultValue: "a",
+    onValueChange: (_value, details) => details.cancel(),
+  });
+
+  const applied = state.setValue("b", { reason: "itemPress" });
+
+  expect(applied).toBe(false);
+  expect(state.value()).toBe("a");
+});
+
+test("cancel in controlled mode still reports the requested value", () => {
+  const changes: string[] = [];
+  const state = createControllable<string>({
+    value: "a",
+    onValueChange: (value, details) => {
+      changes.push(value);
+      details.cancel();
+    },
+  });
+
+  const applied = state.setValue("b", { reason: "itemPress" });
+
+  expect(applied).toBe(false);
+  expect(state.value()).toBe("a");
+  expect(changes).toEqual(["b"]);
 });
 
 test("open state is a boolean controllable with open/setOpen", () => {
@@ -84,10 +126,22 @@ test("open state is a boolean controllable with open/setOpen", () => {
   });
 
   expect(state.open()).toBe(false);
-  state.setOpen(true, { reason: "triggerPress", source: "virtual" });
+  const applied = state.setOpen(true, { reason: "triggerPress", source: "virtual" });
 
+  expect(applied).toBe(true);
   expect(state.open()).toBe(true);
-  expect(changes).toEqual([[true, { reason: "triggerPress", source: "virtual" }]]);
+  expect(changes).toEqual([
+    [true, expect.objectContaining({ reason: "triggerPress", source: "virtual" })],
+  ]);
+});
+
+test("cancel keeps an open state closed", () => {
+  const state = createOpenState({
+    onOpenChange: (_open, details) => details.cancel(),
+  });
+
+  expect(state.setOpen(true, { reason: "triggerPress" })).toBe(false);
+  expect(state.open()).toBe(false);
 });
 
 test("a controlled open state stays open until the app says otherwise", () => {
@@ -97,7 +151,8 @@ test("a controlled open state stays open until the app says otherwise", () => {
     onOpenChange: (open) => changes.push(open),
   });
 
-  state.setOpen(false, { reason: "escapeKey" });
+  const applied = state.setOpen(false, { reason: "escapeKey" });
+  expect(applied).toBe(false);
   expect(state.open()).toBe(true);
   expect(changes).toEqual([false]);
 });

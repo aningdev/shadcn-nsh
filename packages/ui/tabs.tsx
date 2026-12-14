@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { computed, context, signal, split, Text, View } from "nsh";
+import { computed, context, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
@@ -32,7 +32,7 @@ import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import type { ChangeDetails } from "./lib/state";
+import { createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { hostBackdrop } from "./lib/surface";
 import { type Live, partTestID, pointer, read } from "./lib/utils";
 
@@ -52,7 +52,7 @@ export type TabsProps = {
   /** The tab selected at first, while `value` is not set. */
   defaultValue?: string;
   /** The user selected a tab: its `value`. The root sets it when `value` is not set.
-   * `details.reason` is `"item-press"` when a tab was pressed. */
+   * `details.reason` is `"itemPress"` when a tab was pressed. */
   onValueChange?: (value: string, details: ChangeDetails) => void;
   /** The direction the list runs: `horizontal` or `vertical`.
    * @default "horizontal"
@@ -118,8 +118,15 @@ export function Tabs(props: TabsProps) {
     "classList",
     "style",
   ]);
-  const uncontrolled = signal(props.value ?? props.defaultValue ?? "");
-  const value = () => (props.value != null ? props.value : uncontrolled());
+  const state = createControllable<string>({
+    // Read the app's `value` where the value is read: a root follows it on every render.
+    get value() {
+      return props.value ?? undefined;
+    },
+    defaultValue: props.defaultValue ?? "",
+    onValueChange: (next, details) => props.onValueChange?.(next, details),
+  });
+  const value = state.value;
   const orientation = () => props.orientation ?? "horizontal";
 
   return (
@@ -127,10 +134,7 @@ export function Tabs(props: TabsProps) {
       value={{
         value,
         orientation,
-        change: (next, details) => {
-          if (props.value == null) uncontrolled.set(next);
-          props.onValueChange?.(next, details);
-        },
+        change: state.setValue,
       }}
     >
       <View
@@ -262,7 +266,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
         onPress={() => {
           // A press on the already selected tab is not a change: it does not tick.
           if (!props.disabled && !selected()) selectionHaptic();
-          ctx?.change(props.value, { reason: "item-press" });
+          ctx?.change(props.value, { reason: "itemPress" });
           props.onPress?.();
         }}
         class={joinClass(tab().class, props.class)}
@@ -780,7 +784,7 @@ function listLook(
 
 type TabsContextValue = {
   value: () => string;
-  change: (value: string, details: ChangeDetails) => void;
+  change: (value: string, details?: ChangeReport) => boolean;
   orientation: () => "horizontal" | "vertical";
 };
 

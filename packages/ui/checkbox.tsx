@@ -27,7 +27,7 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { baseChange, changeDetails, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { AsText, partTestID, read } from "./lib/utils";
 
 /**
@@ -98,9 +98,10 @@ export function Checkbox(props: CheckboxProps) {
   });
   /** The dash over `checked` while the app says `"indeterminate"`. */
   const indeterminate = () => props.checked === "indeterminate";
-  const report = (checked: boolean, details: ChangeDetails) => {
+  const report = (checked: boolean, details: ChangeReport) => {
     if (!field.disabled()) selectionHaptic();
-    props.onCheckedChange?.(checked, details);
+    // The value is `nsh/base`'s: it has committed, so `details.cancel()` has nothing to stop here.
+    props.onCheckedChange?.(checked, changeDetails(details));
   };
   const change: NonNullable<BaseCheckboxProps["onChange"]> = (event) => {
     report(event.checked, baseChange());

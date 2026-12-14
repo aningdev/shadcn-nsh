@@ -28,7 +28,7 @@ import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-sta
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses, lookStateClass, stateProps } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { baseChange, changeDetails, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { AsText, partTestID, read, type Live } from "./lib/utils";
 
 /**
@@ -125,9 +125,10 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     disabled: () => !!props.disabled,
   });
   const invalid = field.invalid;
-  const report = (checked: boolean, details: ChangeDetails) => {
+  const report = (checked: boolean, details: ChangeReport) => {
     if (!field.disabled() && !props.checked) selectionHaptic();
-    props.onCheckedChange?.(checked, details);
+    // The value is `nsh/base`'s: it has committed, so `details.cancel()` has nothing to stop here.
+    props.onCheckedChange?.(checked, changeDetails(details));
   };
   const change: NonNullable<BaseRadioGroupItemProps["onChange"]> = (event) => {
     report(event.checked, baseChange());
