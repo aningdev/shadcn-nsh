@@ -10,8 +10,15 @@ function App() {
   const open = signal(false);
   return (
     <View>
+      {/* Written the other way round: the content learns of the trigger that follows it. */}
       <Collapsible>
-        <CollapsibleTrigger first chevron="down">
+        <CollapsibleContent>
+          <Text>Reversed body</Text>
+        </CollapsibleContent>
+        <CollapsibleTrigger first>Reversed</CollapsibleTrigger>
+      </Collapsible>
+      <Collapsible>
+        <CollapsibleTrigger chevron="down">
           <Text>★</Text>
           <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
             <Text>Trash</Text>

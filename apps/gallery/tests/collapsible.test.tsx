@@ -21,3 +21,10 @@ test("a disabled trigger takes no press and opens nothing", async () => {
   await app.wait(50);
   expect(app.shows("text:Locked body")).toBe(false);
 });
+
+test("a content written before its trigger still reveals with it", async () => {
+  const app = await open("./collapsible.fixture.tsx", { platform: "macos", reducedMotion: true });
+  expect(app.shows("text:Reversed body")).toBe(false);
+  await app.press("text:Reversed");
+  await app.waitFor("text:Reversed body");
+});
