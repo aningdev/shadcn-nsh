@@ -375,7 +375,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "toggle",
     nshElement: "toggle",
-    description: "A two-state button, in two variants and three sizes, and a group of them.",
+    description: "A two-state button, in three variants and three sizes, and a group of them.",
   },
   {
     slug: "toolbar",

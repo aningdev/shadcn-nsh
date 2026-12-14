@@ -25,6 +25,8 @@
 
 - **Geometry a theme should own is a `controls` slot.** Five parts drew numbers no theme could reach, so they are theme values now: `controls.progress.thinHeight` (`Toast`'s bar) and `controls.progress.markerWidth` (a `Progress` value's marker), `controls.scrollbar.thickness` (pointer and touch), `controls.splitter.handleWidth`, and `controls.chart.mark.size` / `mark.ring` and `controls.chart.legend.size` / `legend.corner` (a `Plot`'s hover dot and legend swatch). `toast`, `progress`, `scrollbar`, `resizable` and `plot` read them instead of 4, 2, 6/3, 3, 10/2 and 9/2.5. What is geometry of the part itself stays fixed with a `// fixed:` reason: a bar's and a marker's radius (half the height or width), a scrollbar's inset, a splitter's length, and a ColorPicker swatch's 4-point corner on its 16-point side.
 
+- **A `Toggle` takes a `tint`, and an icon that fills while pressed.** `variant="tint"` is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the theme's tint — `controls.button.tint.{face,edge}`, a colour and its alpha share, so the page shows through both — and its label keeps the text's ink in both states (a text colour that changes with the state is painted as a `SourceIn`, which turns a colour emoji in the label into a silhouette); its icon takes `colors.primary` while on. NSH Gallery's tint is its lime at 12 % and 45 %. `iconFill` fills an icon in its own ink while pressed, so a pin or a star is one `Icon` in two states rather than two icons or a `Canvas` of its own. Both are additive: `variant="default"` and `variant="outline"` keep their looks.
+
 ### Changed
 
 - **NSH Gallery's tabs draw the official gallery's flat strip.** The track is a flat capsule with no edge and no inset shade, and the selected pill has no visible edge: white on the light page, the page's own ground in dark, with the smallest soft drop.
@@ -36,6 +38,8 @@
 - **Every error block shares `Alert`'s destructive ink.** `CodeBlock`'s `destructive` frame, gutter and inner rule, `Attachment`'s error border and `Alert`'s destructive note are all `colors.destructive` (the note was at 90%), and a `destructive` `CodeBlock` is filled with `tints.destructive` (#889).
 
 - **Neutral chrome and overlays come from the theme's own values.** A `TitleBar`'s idle traffic light is `colors.border` and its cell hover is `feedback.hoverStyle()`; a `SplitView`'s sidebar trigger presses with `feedback.press` (it now sinks like the rows); a `Carousel`'s idle dot and a `Sheet`'s grabber are `colors.border`; a `Terminal`'s cursor is `colors.mutedForeground`; a `Plot`'s cross line is `colors.line` and its `band` is `colors.accent` (#889).
+
+- **A toggle's chosen ground is the theme's neutral `on`, not the accent.** `control("button").pressed.face` now takes a `ModeOrFlat<FaceExpr>` (`controls.button.pressed.face`), and NSH Gallery states the official gallery's neutral chosen face in each appearance — `oklch(0.89487 0.00554 274.959)` light, `oklch(0.42689 0.01421 264.414)` dark — with `foreground` as its ink (`pressed.ink`), so the accent stays the filled button's and the warning's. A chosen ground that is a surface no longer lays the material under a `Button` (the fill alone does, with the face's shadow); the `Toggle` still reads its depth as the `aria-pressed:` classes. A theme that wrote one flat colour for `pressed.face` keeps it: the type widened, it did not change.
 
 ### Fixed
 

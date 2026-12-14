@@ -701,7 +701,12 @@ export interface ControlsSpec {
       readonly lg: TieredOrFlat<SlotCorner>;
     };
     /** The chosen control's face and ink (a segmented-control segment, a shown sidebar). */
-    readonly pressed: { readonly face: FaceExpr; readonly ink: ColorExpr };
+    readonly pressed: { readonly face: ModeOrFlat<FaceExpr>; readonly ink: ColorExpr };
+    /**
+     * A `tint` toggle's wash while on: the fill and the edge it takes, as a colour and its alpha
+     * share (`{ color, alpha }`), so the page shows through both.
+     */
+    readonly tint: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
     /** A `{ surface }` edge takes that surface's whole stroke: `border`, `borderTop`, `borderBottom`. */
     readonly secondary: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr | "none" };
     /** `face: "none"` is bare until hovered; a face makes it a raised control in every state. */

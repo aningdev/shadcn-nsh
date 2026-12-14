@@ -223,6 +223,8 @@ export const material = defineTheme({
   controls: {
     button: {
       corner: { sm: "full", md: "full", lg: "full" },
+      // A selected filter chip or segment is the secondary container (`secondary`) with its on-ink.
+      pressed: { face: "secondary" },
       secondary: { face: "secondary", edge: "none" },
       outline: { edge: "input" },
       destructive: { edge: "none" },

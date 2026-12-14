@@ -298,7 +298,7 @@ flowchart LR
 
 | 槽          | 主题通常在这里分叉                                                                                                                                                                                                                                                             |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `button`    | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                                                |
+| `button`    | 分档圆角、选中底与墨、着色开关的洗与边、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                              |
 | `badge`     | 圆角（`"full"` 或层圆角）；字段内徽章（`field`，组合框的已选值）的圆角、底与边                                                                                                                                                                                                 |
 | `field`     | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                                 |
 | `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `dot`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                                                                                            |
@@ -318,6 +318,8 @@ flowchart LR
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                                                                                            |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面是这一边自己的描边色（`borderTopColor` / `borderBottomColor`），与 `border` 不同的边才写，圆角照常画全；与 `border` 相同或 `transparent` 的边不写。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
+
+`button.pressed.{face,ink}` 是所有选中态的底与墨（`Toggle` 与 `ToggleGroup` 里选中的部件、`Button` 的选中）。`face` 是 `ModeOrFlat<FaceExpr>`，内建主题每个外观写一个颜色——官方画廊的中性 `on`（浅色 `oklch(0.89487 0.00554 274.959)`、深色 `oklch(0.42689 0.01421 264.414)`），墨取 `foreground`，强调色因此仍只属于 filled 按钮与 `warning`。底是颜色而不是 `{ surface }` 时控件不铺材质层，影子仍取这个面的影子。`button.tint.{face,edge}` 是 `Toggle` 的 `variant="tint"` 打开时的洗与边：两者各是一个颜色加 alpha 份额（`{ color, alpha }`），页面从这两层里透出来；着色开关两种状态都用同样的文字墨（彩色 emoji 因此不会被单色化），它的图标在打开时取 `primary`；壳的左侧按 `aria-pressed:` 取 `button.tint.face`。
 
 `field.trigger` 管 select、combobox、日期、颜色与时间这些选择器静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边直接读 `button.outline.{face,edge}`（不另写一份），悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。终端不受影响。
 

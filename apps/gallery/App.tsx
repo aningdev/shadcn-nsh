@@ -137,6 +137,13 @@ function App() {
             >
               Chosen
             </Toggle>
+            <Toggle
+              variant="tint"
+              pressed={bold()}
+              onPressedChange={(pressed) => bold.set(pressed)}
+            >
+              Tinted
+            </Toggle>
           </View>
         </Section>
 

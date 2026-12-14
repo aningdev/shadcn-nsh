@@ -268,8 +268,10 @@
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
-| `controls.button.pressed.face` | 选中按钮的底面 | `surface(primary)` | `accent` | `primary` | `surface(primary)` | `surface(primary)` |
-| `controls.button.pressed.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
+| `controls.button.pressed.face` | 选中按钮的底面 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `primary` | `secondary` | `primary` |
+| `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
+| `controls.button.tint.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
+| `controls.button.tint.edge` | 着色开关选中时的描边 | `primary/45` | `primary/45` | `primary/45` | `primary/45` | `primary/45` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `secondary` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `surface(raised)` |
 | `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
