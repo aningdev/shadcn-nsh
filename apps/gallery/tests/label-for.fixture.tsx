@@ -176,8 +176,8 @@ function App() {
         value={qty()}
         min={0}
         max={9}
-        onChange={(event) => {
-          if (event.value != null) qty.set(event.value);
+        onValueChange={(value) => {
+          if (value != null) qty.set(value);
         }}
       />
       <Label testID="qty-label" htmlFor="qty">
@@ -190,7 +190,7 @@ function App() {
         maxLength={4}
         accessibilityLabel="Code"
         value={code()}
-        onChange={(event) => code.set(event.value)}
+        onValueChange={(value) => code.set(value)}
       />
       <Label testID="code-label" htmlFor="code">
         Code label

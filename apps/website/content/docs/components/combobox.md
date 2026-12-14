@@ -163,12 +163,12 @@ look's alone.
 
 <!-- api:ComboboxSingle -->
 
-| Prop            | Type                                                      | Default |
-| --------------- | --------------------------------------------------------- | ------- |
-| `multiple`      | `false`                                                   |         |
-| `value`         | `string \| null`                                          |         |
-| `defaultValue`  | `string \| null`                                          |         |
-| `onValueChange` | `(value: string \| null, details: ChangeDetails) => void` |         |
+| Prop            | Type                                                                            | Default |
+| --------------- | ------------------------------------------------------------------------------- | ------- |
+| `multiple`      | `false`                                                                         |         |
+| `value`         | `string \| null`                                                                |         |
+| `defaultValue`  | `string \| null`                                                                |         |
+| `onValueChange` | `(value: string \| null, details: ChangeDetails<ComboboxChangeReason>) => void` |         |
 
 <!-- /api -->
 
@@ -176,12 +176,12 @@ look's alone.
 
 <!-- api:ComboboxMultiple -->
 
-| Prop            | Type                                                | Default |
-| --------------- | --------------------------------------------------- | ------- |
-| `multiple`      | `true`                                              |         |
-| `value`         | `string[] \| null`                                  |         |
-| `defaultValue`  | `string[]`                                          |         |
-| `onValueChange` | `(value: string[], details: ChangeDetails) => void` |         |
+| Prop            | Type                                                                      | Default |
+| --------------- | ------------------------------------------------------------------------- | ------- |
+| `multiple`      | `true`                                                                    |         |
+| `value`         | `string[] \| null`                                                        |         |
+| `defaultValue`  | `string[]`                                                                |         |
+| `onValueChange` | `(value: string[], details: ChangeDetails<ComboboxChangeReason>) => void` |         |
 
 <!-- /api -->
 
@@ -248,7 +248,8 @@ through the combobox's input, and the field grows down as they wrap.
 `ComboboxChip` and `ComboboxChips` render only under `<Combobox>`, as its field's prefix or anywhere
 else beneath the root, and throw outside it: `Combobox parts must be used within <Combobox>`. A chip
 drawn somewhere else — a summary beside the field — is the app's own: read `value` and update it
-from the chip's press. A chip's label is its item's title and its remove button drops that value,
+from the chip's press. A chip's label is its item's title and its remove button drops that value (`ui.combobox.remove`,
+translated, names it for screen readers),
 `lead` puts a mark at its start, `showRemove={false}` keeps the value against a stray press, and a
 function child draws each chip instead of the default one. A chip is a flat badge inside the field —
 20 points high with a pointer, 28 on touch, its ground, edge and corner the badge's, its label in the

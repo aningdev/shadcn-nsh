@@ -141,7 +141,7 @@ export function NumberInputDemo() {
                 disabled={locked()}
                 accessibilityLabel="Seats"
                 inputStyle={{ textAlign: "center", paddingHorizontal: 4 }}
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   seats.set(value);
                   last.set(`Seats: ${show(value)}`);
                 }}
@@ -168,7 +168,7 @@ export function NumberInputDemo() {
                     $
                   </Text>
                 }
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   price.set(value);
                   last.set(`Price: ${show(value)}`);
                 }}
@@ -236,7 +236,7 @@ export function NumberInputDemo() {
                       max={item().stock}
                       accessibilityLabel={`Quantity of ${item().name}`}
                       inputStyle={{ textAlign: "center", paddingHorizontal: 4 }}
-                      onChange={({ value }) => {
+                      onValueChange={(value) => {
                         const next = qty().slice();
                         next[i()] = value;
                         qty.set(next);
@@ -317,7 +317,7 @@ export function NumberInputDemo() {
                     %
                   </Text>
                 }
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   tip.set(value);
                   last.set(`Tip: ${value === null ? "none" : `${value}%`}`);
                 }}
@@ -364,7 +364,7 @@ export function NumberInputDemo() {
                     USD
                   </Text>
                 }
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   transfer.set(value);
                   last.set(`Transfer: ${show(value)}`);
                 }}
@@ -409,7 +409,7 @@ export function NumberInputDemo() {
                       °C
                     </Text>
                   }
-                  onChange={({ value }) => {
+                  onValueChange={(value) => {
                     temperature.set(value);
                     last.set(`Thermostat: ${value === null ? "none" : `${value}°C`}`);
                   }}

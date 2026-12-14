@@ -122,13 +122,13 @@ order in a list's header.
 <View style={{ flexDirection: "row", gap: 8 }}>
   <Select placeholder="MM">
     <SelectTrigger style={{ flex: 1, minWidth: 0 }} />
-    <SelectContent accessibilityLabel="Month">
+    <SelectContent listAccessibilityLabel="Month">
       <SelectItem value="01">01</SelectItem>
     </SelectContent>
   </Select>
   <Select placeholder="YYYY">
     <SelectTrigger style={{ flex: 1, minWidth: 0 }} />
-    <SelectContent accessibilityLabel="Year">
+    <SelectContent listAccessibilityLabel="Year">
       <SelectItem value="2026">2026</SelectItem>
     </SelectContent>
   </Select>
@@ -178,21 +178,21 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:Select -->
 
-| Prop            | Type                                                                | Default |
-| --------------- | ------------------------------------------------------------------- | ------- |
-| `value`         | `string \| null`                                                    |         |
-| `defaultValue`  | `string \| null`                                                    |         |
-| `open`          | `boolean \| null`                                                   |         |
-| `defaultOpen`   | `boolean`                                                           |         |
-| `disabled`      | `boolean`                                                           |         |
-| `cleanable`     | `boolean`                                                           |         |
-| `placeholder`   | `string`                                                            |         |
-| `children`      | `JSX.Element`                                                       |         |
-| `onValueChange` | `(value: string \| null, details: ChangeDetails) => void`           |         |
-| `onOpenChange`  | `(open: boolean, details: ChangeDetails<OpenChangeReason>) => void` |         |
-| `onOpen`        | `() => void`                                                        |         |
-| `onClose`       | `() => void`                                                        |         |
-| `onCancel`      | `() => void`                                                        |         |
+| Prop            | Type                                                                          | Default |
+| --------------- | ----------------------------------------------------------------------------- | ------- |
+| `value`         | `string \| null`                                                              |         |
+| `defaultValue`  | `string \| null`                                                              |         |
+| `open`          | `boolean \| null`                                                             |         |
+| `defaultOpen`   | `boolean`                                                                     |         |
+| `disabled`      | `boolean`                                                                     |         |
+| `cleanable`     | `boolean`                                                                     |         |
+| `placeholder`   | `string`                                                                      |         |
+| `children`      | `JSX.Element`                                                                 |         |
+| `onValueChange` | `(value: string \| null, details: ChangeDetails<SelectChangeReason>) => void` |         |
+| `onOpenChange`  | `(open: boolean, details: ChangeDetails<OpenChangeReason>) => void`           |         |
+| `onOpen`        | `() => void`                                                                  |         |
+| `onClose`       | `() => void`                                                                  |         |
+| `onCancel`      | `() => void`                                                                  |         |
 
 <!-- /api -->
 
@@ -200,11 +200,12 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:SelectContent -->
 
-| Prop       | Type               | Default |
-| ---------- | ------------------ | ------- |
-| `items`    | `SelectItemData[]` |         |
-| `minWidth` | `number`           |         |
-| `children` | `JSX.Element`      |         |
+| Prop                     | Type               | Default |
+| ------------------------ | ------------------ | ------- |
+| `items`                  | `SelectItemData[]` |         |
+| `minWidth`               | `number`           |         |
+| `listAccessibilityLabel` | `string`           |         |
+| `children`               | `JSX.Element`      |         |
 
 <!-- /api -->
 

@@ -1,12 +1,12 @@
 import { colors } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
-import { Slider, SliderValue, type SliderValue as SliderNumber } from "../../../packages/ui/slider";
+import { Slider, SliderValue, type SliderNumbers } from "../../../packages/ui/slider";
 
 /** The value column's forms: the number, a formatter, a restyled column, and a child in its place. */
 function App() {
   const value = signal(40);
-  const change = (next: SliderNumber) => value.set(next as number);
+  const change = (next: SliderNumbers) => value.set(next as number);
   return (
     <View style={{ padding: 24, gap: 16, alignItems: "flex-start" }}>
       <Slider

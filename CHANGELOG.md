@@ -36,7 +36,22 @@
 
 - **An `Input` reports through `onValueChange`, and its clear is a part.** `Input`, `InputGroupInput` and `InputGroupTextarea` take `value` / `defaultValue` with `onValueChange(value, details)` and no longer take `onChange` (a type error now, not a silent no-op): typing reports `reason: "none"`, since `nsh/base` commits it. `InputClear` is the clear button, in an `InputGroupAddon`: it shows while the group's control has text, and a press empties it with `reason: "clearPress"` and puts the keys back in the control. While a group holds one, Escape in a filled control clears it once with `reason: "escapeKey"`; a group without one leaves Escape to the app. The app no longer draws the clear button or writes its `"Clear"` label itself.
 
-- **A `Button` acts once; a button that stays chosen is a `Toggle`.** `Button`, `IconButton` and `RoundButton` no longer take `selected` or `selectedStyle` (a type error now, not a silent no-op), and the look lost everything that followed it: the filled face, the `selected:` ink classes, the chosen glyph tint, `buttonStyles.selectedStyle` / `iconButtonStyles.selectedStyle`, and `buttonMaterial`'s `selected` argument. A press that keeps a mode on — pin, star, bold, link, a panel shown — is a `Toggle` with `pressed` and `onPressedChange`: `icon` for an icon-only one, `variant="outline"` where it sat on a secondary face, and `ToggleGroup` (`inset={false}` inside a `Toolbar`) for one of many, as a sheet's side or a price is. A button that opens a popup keeps telling screen readers with `expanded`; one that reports transient feedback ("Copied") swaps its icon or label. The theme loses `feedback.selected` too — `selectedFaceOpacity` and `selectedDestructiveTint` with it, and the two `feedback.selected.*` rows of `docs/theme-values.md` — since no look is chosen any more: a toggle's on fill is `control("button").pressed`.
+- **The value controls report through `onValueChange`, and say why.** `Select`, `Combobox`,
+  `Slider`, `Calendar`, `DatePicker`, `TimeField`, `NumberInput` and `OtpInput` take `value` (or
+  `defaultValue`, which they keep themselves) and `onValueChange(value, details)`; `onChange` is
+  gone, and so is `Slider`'s `onChangeEnd` — a type error now, not a silent no-op. `Slider` reports
+  the end of a gesture through `onValueCommit`, and hands back the shape the app gave (`number` or
+  `[number, number]`), as `onValueChange` does. `details.reason` names how a change came about where
+  this layer commits it: `itemPress` and `clearPress` on `Select`; `itemPress`, `clearPress` and
+  `removePress` on `Combobox` (a chip's remove taking a value); `itemPress`, `clearPress` and
+  `rangeDiscarded` on `DatePicker` (a half range going back to the last complete value as the popup
+  closes). Where `nsh/base` commits the change itself it reports no reason, so `Slider`, `Calendar`,
+  `TimeField`, `NumberInput` and `OtpInput` say `"none"` — pending an upstream reason, not a
+  placeholder for one this layer could invent. `SelectContent`'s list is named by
+  `listAccessibilityLabel` (`accessibilityLabel` there was the list's name, which read as the
+  field's). `SliderValue` stays the value part; the value type it reads, and `Slider`'s generic, is
+  `SliderNumbers`.
+
 - **A `Button` acts once; a button that stays chosen is a `Toggle`.** `Button`, `IconButton`, `RoundButton` and `Pressable` no longer take `selected` or `selectedStyle` (a type error now, not a silent no-op), and the look lost everything that followed it: the filled face, the `selected:` ink classes, the chosen glyph tint, `buttonStyles.selectedStyle` / `iconButtonStyles.selectedStyle`, and `buttonMaterial`'s `selected` argument. A press that keeps a mode on — pin, star, bold, link, a panel shown — is a `Toggle` with `pressed` and `onPressedChange`: `icon` for an icon-only one, `variant="outline"` where it sat on a secondary face, and `ToggleGroup` (`inset={false}` inside a `Toolbar`) for one of many, as a sheet's side or a price is. A button that opens a popup keeps telling screen readers with `expanded`; one that reports transient feedback ("Copied") swaps its icon or label. The theme loses `feedback.selected` too — `selectedFaceOpacity` and `selectedDestructiveTint` with it, and the two `feedback.selected.*` rows of `docs/theme-values.md` — since no look is chosen any more: a toggle's on fill is `control("button").pressed`.
 - **`media` and `on-media` are constants, not theme tokens.** `MEDIA_GROUND` (`oklch(0.1869 0.0151 266.766)`) and `MEDIA_INK` (`oklch(1 0 0)`) replace the theme's `media` / `on-media` values. `theme.json` no longer carries either key, and neither has a Tailwind class: `colors.media` / `colors.onMedia` are gone, and components and apps read `MEDIA_GROUND` / `MEDIA_INK` from `@shadcn-nsh/theme`. `Plot`'s labels over a dark cell now take the page's own ink — `data-dark:text-background` in light, `dark:data-dark:text-foreground` in dark — instead of `text-on-media`. A theme that still states `media` or `on-media` in `tokens.fixed` ignores the line; delete it.
 - **The four status `-foreground` keys are gone.** `destructive-foreground`, `info-foreground`, `success-foreground` and `warning-foreground` were emitted for a solid status fill that no component paints: `Badge`, `Button`, `Alert`, `Toast` and the rest draw a status as a tint of the tone with the tone's own ink. shadcn/ui and NSH's `theme()` do not have these keys either. `theme.json` now carries 27 colors per appearance instead of 31 (18 core, 4 paired inks, 5 chart series), and the compiler no longer picks an ink for a status fill. `colors.infoForeground` / `successForeground` / `warningForeground` / `destructiveForeground` are gone, `pairedInk()` accepts only `secondary` and `accent`, and the `text-*-foreground` classes are gone. A status face stays `toneTint` + `toneColor`; a theme that states one of these keys ignores the line, so delete it. If a solid status face is added later, it brings `toneForeground()` and the four keys back together.
@@ -98,6 +113,11 @@
 
 ### Changed
 
+- **A calendar's week starts on the system's first day.** `Calendar` and `DatePicker` leave
+  `firstDayOfWeek` out and take the locale's week start (`localeSettings().firstDayOfWeek`, as a
+  calendar counts from 0 for Sunday) instead of assuming Sunday, so a grid beside a system calendar
+  reads alike; stating the prop still overrides it, per calendar.
+
 - **`ToolbarOverflow`'s trigger is an `IconButton`.** The folded bar's "⋯" is a ghost icon button drawing `Ellipsis` (text on the terminal) that reports `expanded` while its menu is open, rather than a toggle pressed while open, and it takes the `IconButton` props — `icon` and `variant` restyle it, and `accessibilityLabel` still names it (`"More"`). The folding budget is unchanged: it reserves the `default` control's side, as before.
 
 - **NSH Gallery's tabs draw the official gallery's flat strip.** The track is a flat capsule with no edge and no inset shade, and the selected pill has no visible edge: white on the light page, the page's own ground in dark, with the smallest soft drop.
@@ -114,6 +134,9 @@
 
 ### Fixed
 
+- **A combobox chip's remove button has translated words.** Its accessible name was the English
+  `Remove <title>`, whatever the app's language; it is `ui.combobox.remove` now (`Remove %{title}` in
+  every shipped language).
 - **`FieldLabel` follows its text.** It read its children once, so a label whose words come from `t()` kept the old language on screen and as its control's accessible name after the app switched languages. It now reads them live.
 - **`EmojiPicker` tabs jump to their group instead of animating the scroll.** A group can be thousands of rows away, and the animated scroll built every row between the tab's group and the one it left, so switching to Flags stuttered. The tabs now use `scrollToGroup(id, false)`, as Slack's do.
 

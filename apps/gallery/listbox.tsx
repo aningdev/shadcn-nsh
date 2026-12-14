@@ -38,7 +38,7 @@ mount(() => {
             <SelectTrigger>
               <SelectValue placeholder="Fruit" />
             </SelectTrigger>
-            <SelectContent accessibilityLabel="Fruit">
+            <SelectContent listAccessibilityLabel="Fruit">
               <SelectItem value="apple">Apple</SelectItem>
               <SelectItem value="banana" disabled>
                 Banana
@@ -52,7 +52,7 @@ mount(() => {
             <SelectTrigger>
               <SelectValue placeholder="Fruit" />
             </SelectTrigger>
-            <SelectContent accessibilityLabel="Fruit">
+            <SelectContent listAccessibilityLabel="Fruit">
               <SelectItem value="apple">Apple</SelectItem>
               <SelectItem value="banana" disabled>
                 Banana

@@ -164,7 +164,7 @@ function App() {
             >
               <SelectTrigger variant="default" style={trigger} />
               <SelectContent
-                accessibilityLabel="Language"
+                listAccessibilityLabel="Language"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (
@@ -187,7 +187,7 @@ function App() {
             >
               <SelectTrigger variant="default" style={trigger} />
               <SelectContent
-                accessibilityLabel="Region"
+                listAccessibilityLabel="Region"
                 searchable
                 searchPlaceholder="Search regions"
                 searchAccessibilityLabel="Search regions"
@@ -234,7 +234,7 @@ function App() {
             >
               <SelectTrigger variant="outline" style={trigger} />
               <SelectContent
-                accessibilityLabel="Language, outline"
+                listAccessibilityLabel="Language, outline"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (
@@ -257,7 +257,7 @@ function App() {
             >
               <SelectTrigger variant="filled" style={trigger} />
               <SelectContent
-                accessibilityLabel="Language, filled"
+                listAccessibilityLabel="Language, filled"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (

@@ -344,7 +344,7 @@ export function SelectDemo() {
               onOpenChange={(open) => sortOpen.set(open)}
             >
               <SelectTrigger variant="filled" style={{ width: controlWidth() }} />
-              <SelectContent accessibilityLabel="Sort by">
+              <SelectContent listAccessibilityLabel="Sort by">
                 <Each of={SORTS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
                 </Each>
@@ -363,7 +363,7 @@ export function SelectDemo() {
             >
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent
-                accessibilityLabel="Font"
+                listAccessibilityLabel="Font"
                 searchable
                 searchPlaceholder="Search fonts"
                 searchAccessibilityLabel="Search fonts"
@@ -394,7 +394,7 @@ export function SelectDemo() {
           <Row label="Language" detail="Set by your organization">
             <Select value="en" disabled>
               <SelectTrigger style={{ width: controlWidth() }} />
-              <SelectContent accessibilityLabel="Language">
+              <SelectContent listAccessibilityLabel="Language">
                 <Each of={LANGUAGES}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
                 </Each>
@@ -451,7 +451,7 @@ export function SelectDemo() {
               onOpenChange={(open) => sortDownloadsOpen.set(open)}
             >
               <SelectTrigger variant="outline" style={{ width: 180 }} />
-              <SelectContent accessibilityLabel="Sort downloads" minWidth={180}>
+              <SelectContent listAccessibilityLabel="Sort downloads" minWidth={180}>
                 <Each of={DOWNLOAD_SORTS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
                 </Each>
@@ -527,7 +527,7 @@ export function SelectDemo() {
           >
             <SelectTrigger style={{ width: controlWidth() }} lead={<Flag country={chosen()} />} />
             <SelectContent
-              accessibilityLabel="Country"
+              listAccessibilityLabel="Country"
               searchable
               searchPlaceholder="Search countries"
               searchAccessibilityLabel="Search countries"
@@ -624,7 +624,7 @@ export function SelectDemo() {
                 lead={<Dot color={statusColor(status())} />}
               />
               <SelectContent
-                accessibilityLabel="Status"
+                listAccessibilityLabel="Status"
                 minWidth={180}
                 renderItem={(item) => (
                   <SelectOption item={item} lead={<Dot color={statusColor(item.value)} />} />
@@ -667,7 +667,7 @@ export function SelectDemo() {
               onOpenChange={(open) => teamOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} invalid={missing()} />
-              <SelectContent accessibilityLabel="Team" minWidth={180}>
+              <SelectContent listAccessibilityLabel="Team" minWidth={180}>
                 <Each of={TEAMS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
                 </Each>
@@ -677,7 +677,7 @@ export function SelectDemo() {
           <Row label="Priority" detail="Set by the triage bot">
             <Select value="high" disabled>
               <SelectTrigger style={{ width: controlWidth() }} />
-              <SelectContent accessibilityLabel="Priority">
+              <SelectContent listAccessibilityLabel="Priority">
                 <SelectItem value="urgent">Urgent</SelectItem>
                 <SelectItem value="high">High</SelectItem>
                 <SelectItem value="low">Low</SelectItem>

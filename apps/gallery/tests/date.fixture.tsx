@@ -68,7 +68,7 @@ function App() {
         testID="time"
         accessibilityLabel="Alarm"
         value={time()}
-        onChange={({ value }) => time.set(value)}
+        onValueChange={(value) => time.set(value)}
       />
       <Text>time={time()}</Text>
       <Button accessibilityLabel="Set time" onPress={() => time.set("11:11")}>

@@ -91,7 +91,7 @@ there, and one that ignores the start goes on. Both carry `details`, whose `reas
 | ---------------- | --------------- | ------- |
 | `item`           | `CalendarEntry` |         |
 | `months`         | `number`        |         |
-| `firstDayOfWeek` | `number`        | `0`     |
+| `firstDayOfWeek` | `number`        |         |
 
 <!-- /api -->
 

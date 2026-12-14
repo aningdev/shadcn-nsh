@@ -52,8 +52,8 @@ function App() {
         value={qty()}
         min={0}
         max={9}
-        onChange={(e) => {
-          if (e.value != null) qty.set(e.value);
+        onValueChange={(value) => {
+          if (value != null) qty.set(value);
         }}
       />
       <OtpInput
@@ -61,7 +61,7 @@ function App() {
         maxLength={4}
         accessibilityLabel="Code"
         value={code()}
-        onChange={(e) => code.set(e.value)}
+        onValueChange={(value) => code.set(value)}
         onComplete={(e) => done.set(e.value)}
       />
       <Text onPress={() => bad.set(!bad())}>Bad</Text>
@@ -108,7 +108,7 @@ function App() {
       </Field>
       <Field invalid={bad()} disabled={off()}>
         <FieldLabel testID="starts-label">Starts at</FieldLabel>
-        <TimeField testID="time" value={start()} onChange={(e) => start.set(e.value)} />
+        <TimeField testID="time" value={start()} onValueChange={(value) => start.set(value)} />
       </Field>
       <Field invalid={(errs()?.length ?? 0) > 0}>
         <FieldLabel>Live error</FieldLabel>

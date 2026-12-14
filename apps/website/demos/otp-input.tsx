@@ -100,7 +100,7 @@ function App() {
               />
             </Panel>
             <Log
-              title="onChange · onComplete · onFocus · onBlur"
+              title="onValueChange · onComplete · onFocus · onBlur"
               lines={events()}
               minHeight={120}
             />
@@ -129,10 +129,10 @@ function App() {
             value={code()}
             masked={masked()}
             disabled={disabled()}
-            onChange={({ value: next }) => {
+            onValueChange={(next) => {
               code.set(next);
               status.set("typing");
-              log(`onChange “${next}”`);
+              log(`onValueChange “${next}”`);
             }}
             onComplete={({ value }) => {
               log(`onComplete “${value}”`);

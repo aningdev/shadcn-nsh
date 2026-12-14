@@ -10,21 +10,25 @@ function App() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Select
           value={pick()}
-          onValueChange={(next) => {
+          cleanable
+          onValueChange={(next, details) => {
             pick.set(next);
-            last.set(`pick ${next}`);
+            last.set(`pick ${next ?? "none"} ${details.reason}`);
           }}
           placeholder="Fruit"
         >
           <SelectTrigger testID="filled" variant="filled" />
-          <SelectContent accessibilityLabel="Fruit">
+          <SelectContent
+            listAccessibilityLabel="Fruit"
+            clearButtonAccessibilityLabel="Clear the fruit"
+          >
             <SelectItem value="apple">Apple</SelectItem>
             <SelectItem value="banana">Banana</SelectItem>
           </SelectContent>
         </Select>
         <Select placeholder="Fruit">
           <SelectTrigger testID="default" />
-          <SelectContent accessibilityLabel="Fruit, field">
+          <SelectContent listAccessibilityLabel="Fruit, field">
             <SelectItem value="apple">Apple</SelectItem>
           </SelectContent>
         </Select>

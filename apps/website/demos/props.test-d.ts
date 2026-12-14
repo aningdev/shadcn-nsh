@@ -487,10 +487,12 @@ type _menuSubContent = Assert<
 type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, "onChange">>;
 /** `NavPageProps` — the stack's header is this page's own. */
 type _navPage = Assert<KeepsBase<BaseNavPageProps, NavPageProps, "header">>;
-/** `NumberInputProps` — the base's `readonly` is this library's `readOnly`. */
-type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, "readonly">>;
-/** `OtpInputProps` — the base's `length` is this library's `maxLength`. */
-type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length">>;
+/** `NumberInputProps` — the base's `readonly` is this library's `readOnly`; `onChange` is `onValueChange`. */
+type _numberInput = Assert<
+  KeepsBase<BaseNumberInputProps, NumberInputProps, "readonly" | "onChange">
+>;
+/** `OtpInputProps` — the base's `length` is this library's `maxLength`; `onChange` is `onValueChange`. */
+type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length" | "onChange">>;
 /** `PaginationProps` — the page comes back as a value, in the standard's form. */
 type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, "onChange">>;
 /** `HoverCardContentProps` — the root holds the trigger, the open state and the delays. */
@@ -553,6 +555,7 @@ type _selectContent = Assert<
   KeepsBase<
     BaseSelectProps,
     SelectContentProps,
+    | "accessibilityLabel"
     | "cleanable"
     | "defaultOpen"
     | "defaultValue"
@@ -614,8 +617,8 @@ type _tabsCount = Assert<[Exclude<"count", keyof TabsTriggerProps>] extends [nev
 type _terminal = Assert<KeepsBase<BaseTerminalProps, TerminalProps, never>>;
 /** `TextViewProps` — `streamingCaret` also takes `true`, the library's caret. */
 type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, "streamingCaret">>;
-/** `TimeFieldProps`. */
-type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, never>>;
+/** `TimeFieldProps` — `onChange` is `onValueChange`. */
+type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, "onChange">>;
 /** `TitleBarProps` — every base prop; `contentStyle` is the part's own. */
 type _titleBar = Assert<KeepsBase<BaseTitleBarProps, TitleBarProps, never>>;
 /** `ToastProps`. */

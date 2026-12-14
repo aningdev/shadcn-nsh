@@ -106,11 +106,13 @@ const at = (db + 12) / 24;
 
 <!-- api:Slider -->
 
-| Prop            | Type                                                   | Default |
-| --------------- | ------------------------------------------------------ | ------- |
-| `id`            | `string`                                               |         |
-| `onValueChange` | `(value: SliderValue, details: ChangeDetails) => void` |         |
-| `onValueCommit` | `(value: SliderValue, details: ChangeDetails) => void` |         |
+| Prop            | Type                                             | Default |
+| --------------- | ------------------------------------------------ | ------- |
+| `id`            | `string`                                         |         |
+| `value`         | `Value \| null`                                  |         |
+| `defaultValue`  | `Value`                                          |         |
+| `onValueChange` | `(value: Value, details: ChangeDetails) => void` |         |
+| `onValueCommit` | `(value: Value, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
 

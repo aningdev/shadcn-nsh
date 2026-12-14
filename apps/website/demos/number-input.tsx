@@ -30,12 +30,10 @@ function App() {
   const temperature = signal<number | null>(null);
   const disabled = signal(false);
   const events = signal<string[]>([]);
-  const change =
-    (name: string, set: (next: number | null) => void) =>
-    ({ value }: { value: number | null }) => {
-      set(value);
-      events.set([`${name} → ${show(value)}`, ...events()].slice(0, 5));
-    };
+  const change = (name: string, set: (next: number | null) => void) => (value: number | null) => {
+    set(value);
+    events.set([`${name} → ${show(value)}`, ...events()].slice(0, 5));
+  };
 
   return (
     <DemoPage title="Number Input">
@@ -62,7 +60,7 @@ function App() {
                 <RowLabel label="Disabled" />
               </Switch>
             </Panel>
-            <Log title="onChange({ value })" lines={events()} minHeight={92} />
+            <Log title="onValueChange(value)" lines={events()} minHeight={92} />
           </>
         }
       >
@@ -71,7 +69,7 @@ function App() {
             <NumberInput
               steps="split"
               value={tickets()}
-              onChange={change("tickets", (next) => tickets.set(next))}
+              onValueChange={change("tickets", (next) => tickets.set(next))}
               min={1}
               max={10}
               accessibilityLabel="Tickets"
@@ -82,7 +80,7 @@ function App() {
           <Row label="Price" detail="Steps of 0.05">
             <NumberInput
               value={price()}
-              onChange={change("price", (next) => price.set(next))}
+              onValueChange={change("price", (next) => price.set(next))}
               min={0}
               step={0.05}
               accessibilityLabel="Price"
@@ -105,7 +103,7 @@ function App() {
             <NumberInput
               steps="split"
               value={temperature()}
-              onChange={change("temperature", (next) => temperature.set(next))}
+              onValueChange={change("temperature", (next) => temperature.set(next))}
               min={-20}
               max={40}
               step={0.5}

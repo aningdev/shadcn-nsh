@@ -80,7 +80,7 @@ import { cssMotion } from "./lib/motion";
 import { itemSpacing, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
-  baseChange,
+  createControllable,
   createItemRegistry,
   createOpenState,
   createSlot,
@@ -92,6 +92,9 @@ import {
 import { hostSurfaceStyle } from "./lib/surface";
 import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
+
+/** Why a select's value changed: a press on a row, or the trigger's clear button. */
+export type SelectChangeReason = "itemPress" | "clearPress";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {
@@ -108,9 +111,11 @@ export type SelectProps = {
   /** What the trigger says when nothing is chosen; `SelectValue`'s `placeholder` wins. */
   placeholder?: string;
   children?: JSX.Element;
-  /** The user chose another item: its value, `null` when the clear button cleared it; `details`
-   * says how (`reason: "none"`: `nsh/base` carries no reason for a choice). */
-  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+  /** The user chose another item, or cleared it: its value, `null` when it was cleared; `details.reason`
+   * says how (`itemPress` for a choice, `clearPress` for the clear button). `nsh/base` carries no
+   * reason, so a clear is read from the value it reports (`null`), not from the event.
+   */
+  onValueChange?: (value: string | null, details: ChangeDetails<SelectChangeReason>) => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<OpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
@@ -144,12 +149,16 @@ export type SelectContentProps = Omit<
   | "placement"
   | "offset"
   | "margin"
+  | "accessibilityLabel"
 > &
   PopupPositioning & {
     /** The rows, when they are not `SelectItem` children (a list the app already holds). */
     items?: SelectItemData[];
     /** Least popup width with a pointer (forwarded to `listboxProps`). */
     minWidth?: number;
+    /** What screen readers call the list; the trigger's own name is `SelectTrigger`'s
+     * `accessibilityLabel`. */
+    listAccessibilityLabel?: string;
     children?: JSX.Element;
   };
 
@@ -235,20 +244,17 @@ export function Select(props: SelectProps) {
   const trigger = createSlot<JSX.Element>();
   const triggerLayout = createSlot<() => ViewStyle>();
   const prompt = signal<string | undefined>(undefined);
-  const picked = signal(false);
-  const chosen = signal<string | null>(null);
-  const value = () => {
-    if (props.value !== undefined) return props.value ?? null;
-    if (picked()) return chosen();
-    return props.defaultValue ?? null;
-  };
-  const change = (event: { value: string | null }) => {
-    if (props.value === undefined) {
-      picked.set(true);
-      chosen.set(event.value);
-    }
-    props.onValueChange?.(event.value, baseChange());
-  };
+  const selectValue = createControllable<string | null, SelectChangeReason>({
+    get value() {
+      return props.value;
+    },
+    defaultValue: props.defaultValue ?? null,
+    onValueChange: (value, details) => props.onValueChange?.(value, details),
+  });
+  // `nsh/base` reports the value it landed on, not why: a clear is the one change that lands on
+  // `null` (an item's value is always a string).
+  const change = (value: string | null) =>
+    selectValue.setValue(value, { reason: value === null ? "clearPress" : "itemPress" });
   return (
     <SelectContext.Provider
       value={{
@@ -256,7 +262,7 @@ export function Select(props: SelectProps) {
         items,
         trigger,
         triggerLayout,
-        value,
+        value: selectValue.value,
         change,
         prompt: () => prompt() ?? props.placeholder ?? t("ui.select.placeholder"),
         setPrompt: (next) => prompt.set(next),
@@ -360,6 +366,7 @@ export function SelectContent(props: SelectContentProps) {
     "clearButtonClass",
     "clearButtonStyle",
     "clearButton",
+    "listAccessibilityLabel",
   ]);
   const chrome = listboxProps({
     get minWidth() {
@@ -395,6 +402,7 @@ export function SelectContent(props: SelectContentProps) {
         popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}
         backdropClass={joinClass(chrome.backdropClass, props.backdropClass)}
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
+        accessibilityLabel={props.listAccessibilityLabel}
         itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         searchClass={joinClass(search.class, props.searchClass)}
@@ -402,7 +410,7 @@ export function SelectContent(props: SelectContentProps) {
         renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
         empty={props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
-        onChange={ctx.change}
+        onChange={(event) => ctx.change(event.value)}
         onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
         onOpen={ctx.root.onOpen}
         onClose={ctx.root.onClose}
@@ -1013,7 +1021,7 @@ type SelectContextValue = OpenState<OpenChangeReason> & {
    * a function, so a style that reads the appearance follows it (P5). */
   triggerLayout: Slot<() => ViewStyle>;
   value: () => string | null;
-  change: (event: { value: string | null }) => void;
+  change: (value: string | null) => void;
   /** The placeholder: `SelectValue`'s, else the root's, else `ui.select.placeholder`. */
   prompt: () => string;
   setPrompt: (next: string | undefined) => void;

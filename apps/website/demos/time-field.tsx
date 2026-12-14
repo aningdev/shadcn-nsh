@@ -56,7 +56,7 @@ function App() {
                 }}
               />
             </Panel>
-            <Log title="onChange({ value })" lines={events()} minHeight={62} />
+            <Log title="onValueChange(value)" lines={events()} minHeight={62} />
           </>
         }
       >
@@ -67,7 +67,7 @@ function App() {
               precision={precision()}
               hourCycle={cycle()}
               accessibilityLabel="Starts at"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 start.set(value);
                 log(`start → ${value}`);
               }}
@@ -79,7 +79,7 @@ function App() {
               precision={precision()}
               hourCycle={cycle()}
               accessibilityLabel="Ends at"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 end.set(value);
                 log(`end → ${value}`);
               }}

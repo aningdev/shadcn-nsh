@@ -111,7 +111,7 @@ function TimeBranch(props: { props: SystemDateTimePickerProps }) {
       class={own.class}
       style={own.style}
       testID={own.testID}
-      onChange={(event) => own.onValueChange?.(event.value, baseChange())}
+      onValueChange={(value) => own.onValueChange?.(value ?? "", baseChange())}
     />
   );
 }

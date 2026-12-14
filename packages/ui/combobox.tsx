@@ -75,7 +75,7 @@ import { cssMotion } from "./lib/motion";
 import { itemSpacing, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
-  baseChange,
+  createControllable,
   createItemRegistry,
   createOpenState,
   createSlot,
@@ -123,9 +123,9 @@ export type ComboboxSingleProps = ComboboxSharedProps & {
   /** The chosen item (controlled); leave it out and the root keeps it (`defaultValue`). */
   value?: string | null;
   defaultValue?: string | null;
-  /** The user chose an item, or cleared it: the value, or `null`; `details` says how
-   * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
-  onValueChange?: (value: string | null, details: ChangeDetails) => void;
+  /** The user chose an item, or cleared it: the value, or `null`; `details.reason` says how
+   * (`itemPress`, `clearPress`, or `removePress` when a chip took the last value). */
+  onValueChange?: (value: string | null, details: ChangeDetails<ComboboxChangeReason>) => void;
 };
 
 /**
@@ -137,10 +137,13 @@ export type ComboboxMultipleProps = ComboboxSharedProps & {
   /** The chosen items (controlled); leave it out and the root keeps them (`defaultValue`). */
   value?: string[] | null;
   defaultValue?: string[];
-  /** The user chose or toggled items: their values; `details` says how (`reason: "none"`:
-   * `nsh/base` carries no reason for a choice). */
-  onValueChange?: (value: string[], details: ChangeDetails) => void;
+  /** The user chose, toggled or removed items: their values; `details.reason` says how
+   * (`itemPress`, `clearPress`, `removePress`). */
+  onValueChange?: (value: string[], details: ChangeDetails<ComboboxChangeReason>) => void;
 };
+
+/** Why a combobox's value changed: a press on a row, its clear button, or a chip's remove button. */
+export type ComboboxChangeReason = "itemPress" | "clearPress" | "removePress";
 
 /** The root: it owns the open flag, the chosen values and the items its parts register. */
 export type ComboboxProps = ComboboxSingleProps | ComboboxMultipleProps;
@@ -292,35 +295,35 @@ export function Combobox(props: ComboboxProps) {
   const trigger = createSlot<JSX.Element>();
   const chips = createSlot<() => JSX.Element>();
   const empty = createSlot<() => JSX.Element>();
-  const picked = signal(false);
-  const chosen = signal<string[]>([]);
   // `nsh/base` always stores a list. Without `multiple` the root's value is one string or null,
   // and the list holds that one item.
-  const value = (): string[] => {
-    if (props.multiple === true) {
-      if (props.value !== undefined) return props.value ?? [];
-      if (picked()) return chosen();
-      return props.defaultValue ?? [];
-    }
-    if (props.value !== undefined) return listed(props.value);
-    if (picked()) return chosen();
-    return listed(props.defaultValue);
-  };
-  const change = (event: { value: string[] }) => {
-    if (props.multiple === true) {
-      if (props.value === undefined) {
-        picked.set(true);
-        chosen.set(event.value);
+  const values = createControllable<string[], ComboboxChangeReason>({
+    get value() {
+      if (props.multiple === true) {
+        return props.value === undefined ? undefined : (props.value ?? []);
       }
-      props.onValueChange?.(event.value, baseChange());
-      return;
-    }
-    const next = event.value.find((item) => item !== "") ?? null;
-    if (props.value === undefined) {
-      picked.set(true);
-      chosen.set(next == null ? [] : [next]);
-    }
-    props.onValueChange?.(next, baseChange());
+      return props.value === undefined ? undefined : listed(props.value);
+    },
+    defaultValue: props.multiple === true ? (props.defaultValue ?? []) : listed(props.defaultValue),
+    onValueChange: (next, details) => {
+      if (props.multiple === true) props.onValueChange?.(next, details);
+      else props.onValueChange?.(next.find((item) => item !== "") ?? null, details);
+    },
+  });
+  const value = values.value;
+  // `nsh/base` reports the list it landed on, not why: an empty list after a filled one is the
+  // clear button, a shorter list a chip or a toggled row, anything else a choice.
+  const change = (next: string[], reason?: ComboboxChangeReason) => {
+    const before = value();
+    values.setValue(next, {
+      reason:
+        reason ??
+        (next.length === 0 && before.length > 0
+          ? "clearPress"
+          : next.length < before.length
+            ? "removePress"
+            : "itemPress"),
+    });
   };
   const filled = () => value().length > 0;
   const field = joinFieldState({ disabled: () => !!props.disabled });
@@ -424,7 +427,11 @@ export function ComboboxChip(props: ComboboxChipProps) {
   });
   const pop = chipPop();
   cleanup(() => pop?.stop());
-  const remove = () => ctx.change({ value: ctx.value().filter((value) => value !== props.value) });
+  const remove = () =>
+    ctx.change(
+      ctx.value().filter((value) => value !== props.value),
+      "removePress",
+    );
   return (
     <View
       {...rest}
@@ -438,7 +445,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
       </Text>
       <If when={showRemove()}>
         <BaseButton
-          accessibilityLabel={`Remove ${title()}`}
+          accessibilityLabel={t("ui.combobox.remove", { title: title() })}
           disabled={ctx.field.disabled()}
           class={look.removeClass}
           style={look.removeStyle}
@@ -569,7 +576,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
         empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
-        onChange={ctx.change}
+        onChange={(event) => ctx.change(event.value)}
         onQueryChange={(event) => {
           moved.set(true);
           props.onQueryChange?.(event);
@@ -701,7 +708,7 @@ type ComboboxContextValue = OpenState<OpenChangeReason> & {
   chips: Slot<() => JSX.Element>;
   empty: Slot<() => JSX.Element>;
   value: () => string[];
-  change: (event: { value: string[] }) => void;
+  change: (next: string[], reason?: ComboboxChangeReason) => void;
   /** The input's text: the chosen titles, or the root's placeholder. */
   prompt: () => string;
   filled: () => boolean;

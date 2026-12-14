@@ -45,7 +45,7 @@ function App() {
         <SelectTrigger style={{ height: metrics.height.lg }}>
           <SelectValue placeholder="Theme" />
         </SelectTrigger>
-        <SelectContent accessibilityLabel="Theme picker">
+        <SelectContent listAccessibilityLabel="Theme picker">
           <Each of={PALETTES}>
             {(entry) => <SelectItem value={entry().value}>{entry().label}</SelectItem>}
           </Each>
@@ -74,7 +74,7 @@ function App() {
         >
           <SelectValue placeholder="Pick fruit" />
         </SelectTrigger>
-        <SelectContent accessibilityLabel="Fruit">
+        <SelectContent listAccessibilityLabel="Fruit">
           <SelectItem value="newest">Newest</SelectItem>
           <SelectItem value="oldest">Oldest</SelectItem>
         </SelectContent>
