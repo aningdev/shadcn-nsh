@@ -117,8 +117,6 @@ export function FieldSet(props: FieldSetProps) {
 export function FieldLegend(props: FieldLegendProps) {
   const [, rest] = split(props, ["variant", "class", "classList", "style", "children"]);
   const set = FieldSetContext();
-  const text = props.children;
-  set?.setLegend(typeof text === "string" ? text : null);
   cleanup(() => set?.setLegend(null));
   return (
     <Text
@@ -127,7 +125,13 @@ export function FieldLegend(props: FieldLegendProps) {
       classList={props.classList}
       style={[fieldFamilyLook().legend(props.variant ?? "legend"), props.style ?? null]}
     >
-      {text}
+      {(() => {
+        // Read once, where it is drawn: a legend that is `t("…")` is read again when the locale
+        // changes, and the set's name follows it.
+        const text = props.children;
+        set?.setLegend(typeof text === "string" ? text : null);
+        return text;
+      })()}
     </Text>
   );
 }

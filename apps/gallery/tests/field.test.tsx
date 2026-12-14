@@ -105,6 +105,13 @@ test("a FieldSet is named by its legend, and an app's accessibilityLabel wins", 
   expect(app.accessibility("id:labelled")?.label).toBe("Shipping");
 });
 
+test("a FieldLegend follows its text, and the set's name with it", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  await app.press("text:Rename section");
+  await app.waitFor("text:Profile");
+  expect(app.accessibility("id:account")?.label).toBe("Profile");
+});
+
 test("a mounted FieldError appears when errors are set and disappears when cleared", async () => {
   const app = await open("./field.fixture.tsx", tall);
   expect(app.shows("id:live-error")).toBe(false);
