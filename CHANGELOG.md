@@ -78,6 +78,7 @@
 
 ### Fixed
 
+- **`FieldLabel` follows its text.** It read its children once, so a label whose words come from `t()` kept the old language on screen and as its control's accessible name after the app switched languages. It now reads them live.
 - **`EmojiPicker` tabs jump to their group instead of animating the scroll.** A group can be thousands of rows away, and the animated scroll built every row between the tab's group and the one it left, so switching to Flags stuttered. The tabs now use `scrollToGroup(id, false)`, as Slack's do.
 
 ## v0.19.0 — 2026-12-11

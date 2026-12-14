@@ -28,6 +28,7 @@ function App() {
   const bad = signal(false);
   const off = signal(false);
   const start = signal("09:30");
+  const renamed = signal(false);
   const errs = signal<{ message?: string }[] | undefined>(undefined);
   const section = signal("Account");
   return (
@@ -128,6 +129,11 @@ function App() {
           <Input testID="street" defaultValue="1 Main" />
         </Field>
       </FieldSet>
+      <Field>
+        <FieldLabel>{renamed() ? "昵称" : "Handle"}</FieldLabel>
+        <Input testID="handle" defaultValue="ada" />
+      </Field>
+      <Text onPress={() => renamed.set(true)}>Rename label</Text>
       <Text onPress={() => errs.set([{ message: "Must be valid" }])}>Set error</Text>
       <Text onPress={() => errs.set([])}>Clear error</Text>
       <Text onPress={() => section.set("Profile")}>Rename section</Text>

@@ -112,6 +112,14 @@ test("a FieldLegend follows its text, and the set's name with it", async () => {
   expect(app.accessibility("id:account")?.label).toBe("Profile");
 });
 
+test("a FieldLabel follows its text, and its control's name with it", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("id:handle")?.label).toBe("Handle");
+  await app.press("text:Rename label");
+  await app.waitFor("text:昵称");
+  expect(app.accessibility("id:handle")?.label).toBe("昵称");
+});
+
 test("a mounted FieldError appears when errors are set and disappears when cleared", async () => {
   const app = await open("./field.fixture.tsx", tall);
   expect(app.shows("id:live-error")).toBe(false);

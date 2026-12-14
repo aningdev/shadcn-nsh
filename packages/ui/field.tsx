@@ -225,8 +225,12 @@ export function FieldLabel(props: FieldLabelProps) {
   };
   // Its text is the control's name, published live: a control mounted after the label, or one
   // that takes its `id` later, is named all the same.
-  const kids = props.children;
-  useLabelPublish(target, () => (typeof kids === "string" ? kids : undefined));
+  // children-lint: drawn below and the control's name; re-read when the text changes (a new language).
+  const text = () => props.children;
+  useLabelPublish(target, () => {
+    const now = text();
+    return typeof now === "string" ? now : undefined;
+  });
   return (
     <Text
       {...rest}
@@ -242,7 +246,7 @@ export function FieldLabel(props: FieldLabelProps) {
         props.style ?? null,
       ]}
     >
-      {kids}
+      {text()}
     </Text>
   );
 }
