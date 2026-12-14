@@ -62,6 +62,7 @@
     "shadcn-nsh/number-input": "packages/ui/number-input.tsx",
     "shadcn-nsh/otp-input": "packages/ui/otp-input.tsx",
     "shadcn-nsh/pagination": "packages/ui/pagination.tsx",
+    "shadcn-nsh/password-input": "packages/ui/password-input.tsx",
     "shadcn-nsh/plot": "packages/ui/plot.tsx",
     "shadcn-nsh/popover": "packages/ui/popover.tsx",
     "shadcn-nsh/pressable": "packages/ui/pressable.tsx",

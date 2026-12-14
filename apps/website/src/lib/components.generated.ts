@@ -232,6 +232,15 @@ export const components: ComponentDoc[] = [
     description: "Page numbers and chevrons with the current page outlined.",
   },
   {
+    slug: "password-input",
+    title: "PasswordInput",
+    kind: "official",
+    shadcn: null,
+    nshElement: "input",
+    description:
+      "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
+  },
+  {
     slug: "plot",
     title: "Plot",
     kind: "official",

@@ -72,7 +72,14 @@ type Ast = {
 };
 
 const textOf = (node: Node, file: SourceFile): string =>
-  node.getText(file).replace(/\s+/g, " ").trim();
+  node
+    .getText(file)
+    .replace(/\s+/g, " ")
+    .trim()
+    // A signature the source wrapped reads as one line: the break prettier put after `(` and its
+    // trailing comma would otherwise leave `( visible: … , ) => void` in the table.
+    .replace(/\( /g, "(")
+    .replace(/, \)/g, ")");
 
 const nameOf = (node: Node | undefined): string => {
   const value = node as Ast | undefined;
