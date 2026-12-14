@@ -1,5 +1,5 @@
 // A select: the trigger's look (`pickerLook`, `Picker`) and the parts of the list (`Select`,
-// `SelectTrigger`, `SelectContent`), which wear the shared listbox look.
+// `SelectTrigger`, `SelectContent`), which wear the shared popup list look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
@@ -69,12 +69,12 @@ import {
   Chevron,
   clearButtonLook,
   clearInset,
-  listboxProps,
-  ListboxEmpty,
-  ListboxHeader,
+  listPopupProps,
+  ListPopupEmpty,
+  ListPopupHeader,
   OptionRow,
   triggerPadding,
-} from "./lib/listbox";
+} from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { itemSpacing, type PopupPositioning } from "./lib/popup";
@@ -125,7 +125,7 @@ export type SelectProps = {
 /**
  * The field and its list: every prop of `nsh/base`'s Select passes through but the ones the root owns;
  * `popupStyle`, `backdropStyle`, `itemClass`, `renderItem`, `renderGroup`, `empty`, `side`,
- * `align`, `sideOffset` and `collisionPadding` go over `listboxProps`' and `OptionRow`'s, and
+ * `align`, `sideOffset` and `collisionPadding` go over `listPopupProps`' and `OptionRow`'s, and
  * `clearButtonClass`, `clearButtonStyle` and `clearButton` over the clear button's. Its items are
  * the `SelectItem` children unless `items` is given.
  */
@@ -154,7 +154,7 @@ export type SelectContentProps = Omit<
   PopupPositioning & {
     /** The rows, when they are not `SelectItem` children (a list the app already holds). */
     items?: SelectItemData[];
-    /** Least popup width with a pointer (forwarded to `listboxProps`). */
+    /** Least popup width with a pointer (forwarded to `listPopupProps`). */
     minWidth?: number;
     /** What screen readers call the list; the trigger's own name is `SelectTrigger`'s
      * `accessibilityLabel`. */
@@ -341,7 +341,7 @@ export function SelectValue(props: SelectValueProps) {
 }
 
 /**
- * The list: `nsh/base`'s Select with `listboxProps` and `OptionRow` by default, opened by the
+ * The list: `nsh/base`'s Select with `listPopupProps` and `OptionRow` by default, opened by the
  * `SelectTrigger` above it. Its children are the `SelectGroup`s and `SelectItem`s.
  */
 export function SelectContent(props: SelectContentProps) {
@@ -368,7 +368,7 @@ export function SelectContent(props: SelectContentProps) {
     "clearButton",
     "listAccessibilityLabel",
   ]);
-  const chrome = listboxProps({
+  const chrome = listPopupProps({
     get minWidth() {
       return props.minWidth;
     },
@@ -408,8 +408,8 @@ export function SelectContent(props: SelectContentProps) {
         searchClass={joinClass(search.class, props.searchClass)}
         searchStyle={[search.style, props.searchStyle ?? null]}
         renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
-        renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-        empty={props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
+        renderGroup={props.renderGroup ?? ((group) => <ListPopupHeader group={group} />)}
+        empty={props.empty ?? <ListPopupEmpty label={t("ui.noResults")} />}
         onChange={(event) => ctx.change(event.value)}
         onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
         onOpen={ctx.root.onOpen}
@@ -513,7 +513,7 @@ export type SelectGroupLabelProps = {
 
 /** A group's header, as `renderGroup` draws it by default. */
 export function SelectGroupLabel(props: SelectGroupLabelProps) {
-  return <ListboxHeader group={props.group} />;
+  return <ListPopupHeader group={props.group} />;
 }
 
 /** The props of `SelectEmpty`. */
@@ -524,11 +524,11 @@ export type SelectEmptyProps = {
 
 /** The note an empty list or a search with no matches shows, as `empty` draws it by default. */
 export function SelectEmpty(props: SelectEmptyProps) {
-  return <ListboxEmpty label={props.label} />;
+  return <ListPopupEmpty label={props.label} />;
 }
 
 // Shared picker primitives
-// `date-picker`, `color-picker` and `listbox` wear `Picker`.
+// `date-picker`, `color-picker` and `combobox` wear `Picker`.
 
 /**
  * A trigger's variants: `default` shadcn's field, `outline` an outline button of shadcn's on the

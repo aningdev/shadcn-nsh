@@ -1,40 +1,32 @@
 // A message in a list: who sent it, its subject, the start of its text, when it came and whether
-// it is unread. Built from the `Item` parts, the way a shadcn/ui app builds a row.
+// it is unread. A row of a `Listbox`, built from the `Item` parts, the way a shadcn/ui app
+// builds a row.
 import { Text, View } from "nsh";
 
 import { Avatar } from "@/components/ui/avatar";
 import {
-  Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { colors, feedback, font } from "@/lib/ui/theme";
+import { ListboxItem } from "@/components/ui/listbox";
+import { colors, font } from "@/lib/ui/theme";
 
 import type { Message } from "./data";
 
-/** A message row's props: the message, whether it is the one shown beside the list, the press. */
+/** A message row's props: the message. */
 export type MessageRowProps = {
   message: Message;
-  /** The message open beside the list, where the window has room for both. */
-  selected?: boolean;
-  onPress: () => void;
 };
 
-/** A message in a list, pressed to open it. */
+/** A message in a list, chosen to open it; the list reports the choice. */
 export function MessageRow(props: MessageRowProps) {
   return (
-    <Item
-      role="button"
-      accessibilityLabel={`${props.message.from}, ${props.message.subject}`}
-      accessibilityState={{ selected: !!props.selected }}
-      selected={props.selected}
-      selectable={false}
-      onPress={props.onPress}
-      hoverStyle={feedback.hoverStyle()}
-      focusVisibleStyle={feedback.focusRing()}
+    <ListboxItem
+      value={String(props.message.id)}
+      textValue={`${props.message.from}, ${props.message.subject}`}
       testID={`message-${props.message.id}`}
     >
       <ItemMedia>
@@ -62,6 +54,6 @@ export function MessageRow(props: MessageRowProps) {
           </If>
         </View>
       </ItemActions>
-    </Item>
+    </ListboxItem>
   );
 }

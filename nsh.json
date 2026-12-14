@@ -52,6 +52,7 @@
     "shadcn-nsh/kbd": "packages/ui/kbd.tsx",
     "shadcn-nsh/label": "packages/ui/label.tsx",
     "shadcn-nsh/link": "packages/ui/link.tsx",
+    "shadcn-nsh/listbox": "packages/ui/listbox.tsx",
     "shadcn-nsh/marker": "packages/ui/marker.tsx",
     "shadcn-nsh/menu": "packages/ui/menu.tsx",
     "shadcn-nsh/message": "packages/ui/message.tsx",

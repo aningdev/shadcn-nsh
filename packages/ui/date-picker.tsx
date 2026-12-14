@@ -27,7 +27,7 @@ import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
 import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
-import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
+import { clearButtonLook, listPopup, listPopupStarting } from "./lib/list-popup";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
@@ -467,10 +467,10 @@ function datePickerLook(o?: DatePickerLookOptions) {
   // width, which `nsh/base` gives it as its least: a wide trigger left an empty strip beside the days.
   const popup = () =>
     lookClasses({
-      ...listboxPopup({ padding: calendarRoom }),
+      ...listPopup({ padding: calendarRoom }),
       ...(platform.desktop ? { minWidth: 0 } : {}),
     });
-  const popupStarting = () => lookClasses(listboxPopupStarting());
+  const popupStarting = () => lookClasses(listPopupStarting());
   const backdropLook = () => lookClasses(backdrop());
   const presets = () => lookClasses(calendarLook.presets);
   const preset = () => lookClasses(calendarLook.preset);

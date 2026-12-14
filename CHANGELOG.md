@@ -124,10 +124,30 @@
   change, and `details.cancel()` keeps the old segment where the library drew it; the platform's
   control reports `"none"` and cannot take a change back. `value` is optional: with no value the
   control keeps its own, starting from the new `defaultValue`.
+- **The popup list's look is `list-popup`, and the registry id `listbox` names the listbox.**
+  `Select`, `Combobox` and `DatePicker` share one look module, and it held the registry id every
+  listbox wanted: the item `listbox` is `list-popup` now, a `registry:lib` file at
+  `lib/ui/list-popup.tsx`, so `listbox` can name the component of that name. Nothing of the look
+  changed. An app that imported `lib/ui/listbox` has a type error and writes `lib/ui/list-popup`;
+  an app that installed `select`, `combobox` or `date-picker` again gets the new path (the old file
+  stays behind, unreferenced) — the installed components are the same.
 
 ### Added
 
-- **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
+- **A `Listbox` holds one row of a list, or several.** `Listbox` is a column of `ListboxItem` rows,
+  each carrying its `value` and holding the `Item` parts the app writes inside it: a press chooses
+  the row, and the list reports it — `value` / `defaultValue`, `onValueChange(value, details)`,
+  where `details.reason` is `"itemPress"` or `"keyboard"` and `details.cancel()` keeps the row it
+  had — while a `multiple` list holds a list of values and toggles a row in it. The list is a
+  single tab stop and its keys are the list's: the arrow keys walk its enabled rows, Space and
+  Enter choose, and the row under the keys wears the theme's fill and edge — drawn directly, since
+  that row is not the focused one — while the chosen row wears the list's fill with its title and
+  description in the ink that fill takes, a `ListboxItemIndicator` the check beside it.
+  `ListboxGroup` with a `ListboxGroupLabel` sections the rows, `ListboxSeparator` divides the
+  sections, `orientation="horizontal"` walks them with the left and right arrows, `disabled`
+  reaches the list or one row, and a `textValue` names a row whose text does not say it. The app
+  template's inbox and starred lists and the showcase's mail split view are lists of this kind now.
+  `SegmentedControl` is the iOS
   segmented control's shape in this library's look: the theme's track (`control` at
   `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides
   under the chosen segment on `motion.indicatorGlide`, off under a reduced-motion setting. Each
