@@ -38,7 +38,7 @@ function App() {
         60,
         <Select placeholder="MM">
           <SelectTrigger style={{ flex: 1 }} />
-          <SelectContent accessibilityLabel="Stretched" onLayout={watch(stretched)}>
+          <SelectContent listAccessibilityLabel="Stretched" onLayout={watch(stretched)}>
             {months()}
           </SelectContent>
         </Select>,
@@ -48,7 +48,7 @@ function App() {
         60,
         <Select placeholder="MM">
           <SelectTrigger />
-          <SelectContent accessibilityLabel="Natural" onLayout={watch(natural)}>
+          <SelectContent listAccessibilityLabel="Natural" onLayout={watch(natural)}>
             {months()}
           </SelectContent>
         </Select>,
@@ -59,7 +59,7 @@ function App() {
         200,
         <Select placeholder="MM">
           <SelectTrigger style={{ flex: 1, minWidth: 0 }} />
-          <SelectContent accessibilityLabel="Squeezed" onLayout={watch(squeezed)}>
+          <SelectContent listAccessibilityLabel="Squeezed" onLayout={watch(squeezed)}>
             {months()}
           </SelectContent>
         </Select>,

@@ -23,7 +23,7 @@ export type { HourCycle } from "nsh/base";
 
 import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
-import { calendarLook, TimeSegment } from "./lib/calendar-look";
+import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
 import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
@@ -32,6 +32,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
   baseChange,
+  changeDetails,
   createOpenState,
   createSlot,
   type OpenState,
@@ -50,6 +51,13 @@ export type { DatePickerValue };
 /** Why the date picker's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type DatePickerOpenChangeReason = OpenChangeReason;
 
+/**
+ * Why a date picker's value changed: a press on a day (`itemPress`), its clear button
+ * (`clearPress`), or a half range left behind when the popup closed (`rangeDiscarded`: the last
+ * complete value comes back).
+ */
+export type DatePickerChangeReason = "itemPress" | "clearPress" | "rangeDiscarded";
+
 /** The root: it owns the open flag and the value its parts show. */
 export type DatePickerProps = {
   /** The value (controlled); leave it out and the root keeps it (`defaultValue`). */
@@ -67,11 +75,12 @@ export type DatePickerProps = {
    */
   placeholder?: string;
   children?: JSX.Element;
-  /** The user picked a day, or ended a range: it; `details` says how (`reason: "none"`:
-   * `nsh/base` carries no reason for a choice). */
-  onValueChange?: (value: DatePickerValue, details: ChangeDetails) => void;
+  /** The user picked a day, or ended a range: it; `details.reason` says how (`itemPress` for a
+   * day, `clearPress` for the clear button, `rangeDiscarded` when a half range went back to the
+   * last complete value as the popup closed). */
+  onValueChange?: (value: DatePickerValue, details: ChangeDetails<DatePickerChangeReason>) => void;
   /** With `range`, the user started one (`[start, null]`); `onValueChange` reports its end. The
-   * popup stays open for it. `details` says how (`reason: "none"`). */
+   * popup stays open for it. `details.reason` is `"none"` (`nsh/base` carries no reason). */
   onValueChangeStart?: (value: DatePickerValue, details: ChangeDetails) => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void;
   onOpen?: () => void;
@@ -168,7 +177,12 @@ export function DatePicker(props: DatePickerProps) {
       picked.set(true);
       chosen.set(event.value);
     }
-    props.onValueChange?.(event.value, baseChange());
+    props.onValueChange?.(
+      event.value,
+      changeDetails<DatePickerChangeReason>({
+        reason: event.value === null ? "clearPress" : "itemPress",
+      }),
+    );
   };
   const start = (event: { value: DatePickerValue }) => {
     pending.set(true);
@@ -193,7 +207,10 @@ export function DatePicker(props: DatePickerProps) {
       } else {
         const current = props.value ?? null;
         if (Array.isArray(current) && current[1] == null) {
-          props.onValueChange?.(applied(), baseChange());
+          props.onValueChange?.(
+            applied(),
+            changeDetails<DatePickerChangeReason>({ reason: "rangeDiscarded" }),
+          );
         }
       }
     }
@@ -294,7 +311,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
       {() => {
         const look = datePickerLook({
           months: () => props.numberOfMonths ?? 1,
-          firstDayOfWeek: () => props.firstDayOfWeek ?? 0,
+          firstDayOfWeek: () => props.firstDayOfWeek ?? weekStart(),
         });
         // The clear button of a cleanable trigger: over its end, where the chevron would be.
         const clear = clearButtonLook({ over: true });
@@ -311,7 +328,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             clearButton={props.clearButton ?? clear.clearButton}
             trigger={triggerOf(ctx)}
             numberOfMonths={props.numberOfMonths}
-            firstDayOfWeek={props.firstDayOfWeek}
+            firstDayOfWeek={props.firstDayOfWeek ?? weekStart()}
             placement={props.side}
             align={props.align}
             offset={props.sideOffset ?? look.offset}

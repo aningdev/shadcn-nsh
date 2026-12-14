@@ -15,9 +15,10 @@ import {
   timeFieldClass,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { joinFieldState, controlAccessibilityState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
+import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**
@@ -33,9 +34,19 @@ import { type Live, pointer, read } from "./lib/utils";
  * Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
  * names it for screen readers.
  */
-export type TimeFieldProps = BaseTimeFieldProps & {
+export type TimeFieldProps = Omit<BaseTimeFieldProps, "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to reach this field. */
   id?: string;
+  /**
+   * The time changed: the time now as `"HH:mm"`, and why — `reason: "none"` for the typing
+   * `nsh/base` reports without a reason. The app's `value` makes it controlled; without one the
+   * field keeps the time itself, from `defaultValue` (`"00:00"`).
+   */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
+  /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
+   * @default false
+   */
+  invalid?: boolean;
 };
 
 /** A time of day, one segment at a time. */
@@ -51,10 +62,25 @@ export function TimeField(props: TimeFieldProps) {
     "separatorStyle",
     "renderSegment",
     "disabled",
+    "invalid",
+    "value",
+    "defaultValue",
+    "onValueChange",
     "accessibilityLabel",
+    "accessibilityState",
     "ref",
   ]);
-  const field = joinFieldState({ disabled: () => !!props.disabled });
+  const time = createControllable<string>({
+    get value() {
+      return props.value ?? undefined;
+    },
+    defaultValue: props.defaultValue ?? "00:00",
+    onValueChange: (value, details) => props.onValueChange?.(value, details),
+  });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const fieldRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is its name, and a press on the label asks for the
   // keys through the field's own view (the segments keep their own focus inside it).
@@ -75,8 +101,11 @@ export function TimeField(props: TimeFieldProps) {
         if (typeof props.ref === "function") props.ref(view);
       }}
       disabled={field.disabled()}
+      value={time.value()}
+      onChange={(event) => time.setValue(event.value, baseChange())}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={controlAccessibilityState(field, props)}
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}

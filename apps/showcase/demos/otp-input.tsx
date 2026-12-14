@@ -156,7 +156,7 @@ export function OtpInputDemo() {
             maxLength={6}
             groups={2}
             value={code()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               code.set(value);
               verdict.set("typing");
             }}
@@ -202,7 +202,7 @@ export function OtpInputDemo() {
             groups={2}
             value={signInCode()}
             disabled={phase() === idle || phase() === done || phase() === locked}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               signInCode.set(value);
               if (phase() === wrongSignIn) phase.set(sent);
             }}
@@ -302,7 +302,7 @@ export function OtpInputDemo() {
             maxLength={4}
             value={pin()}
             masked={!shown()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               pin.set(value);
               mismatch.set(false);
             }}

@@ -33,7 +33,7 @@ function App() {
         <SelectTrigger testID="fruit" accessibilityLabel="Fruit">
           <SelectValue placeholder="Fruit" />
         </SelectTrigger>
-        <SelectContent accessibilityLabel="Fruit">
+        <SelectContent listAccessibilityLabel="Fruit">
           <SelectItem value="apple">Apple pie</SelectItem>
           <SelectItem value="banana" disabled>
             Banana
@@ -105,7 +105,7 @@ function App() {
           <SelectTrigger style={{ width: 96 }}>
             <SelectValue placeholder="Fruit" />
           </SelectTrigger>
-          <SelectContent accessibilityLabel="Narrow fruit">
+          <SelectContent listAccessibilityLabel="Narrow fruit">
             <SelectItem value="apple">Narrow apple</SelectItem>
           </SelectContent>
         </Select>

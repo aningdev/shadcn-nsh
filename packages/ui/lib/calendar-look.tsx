@@ -2,7 +2,7 @@ import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 // The calendar's look: a day's cell, the time row's well, its segments and the presets column,
 // shared by the calendar, the date picker and the time field.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { Text } from "nsh";
+import { localeSettings, Text } from "nsh";
 
 import {
   buttonCorner,
@@ -59,6 +59,14 @@ export const calendarQuietHover = (): string => listHoverClass("group-hover");
 
 /** A step further than the quiet fill, while pressed. */
 const calendarPressedActive = "enabled:active:bg-foreground/14";
+
+/**
+ * The day a week starts on, `0` for Sunday: the system's, as a calendar's
+ * `firstDayOfWeek` counts it (`localeSettings` counts weeks from 1 for Monday, 7 for Sunday).
+ */
+export function weekStart(): number {
+  return localeSettings().firstDayOfWeek % 7;
+}
 
 /**
  * The calendar's parts, besides its popup: `itemClass` its items (pressed

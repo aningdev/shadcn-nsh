@@ -15,15 +15,22 @@ import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
+import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell
  * and caret props go over the look's.
  */
-export type OtpInputProps = Omit<BaseOtpInputProps, "length"> & {
+export type OtpInputProps = Omit<BaseOtpInputProps, "length" | "onChange"> & {
   /** How many cells the code has: one per digit (`nsh/base`'s `length`, which is required there). */
   maxLength: number;
+  /**
+   * The code changed: the code now, and why — `reason: "none"` for the typing, deleting or pasting
+   * `nsh/base` reports without a reason. The app's `value` makes it controlled; without one the
+   * field keeps the code itself, from `defaultValue`.
+   */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this code field. */
   id?: string;
   /** A cell's size classes (`otpCells` by default).
@@ -49,6 +56,9 @@ export function OtpInput(props: OtpInputProps) {
     "id",
     "maxLength",
     "ref",
+    "value",
+    "defaultValue",
+    "onValueChange",
     "class",
     "groupClass",
     "cells",
@@ -66,6 +76,13 @@ export function OtpInput(props: OtpInputProps) {
   const field = joinFieldState({
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
+  });
+  const code = createControllable<string>({
+    get value() {
+      return props.value === undefined ? undefined : (props.value ?? "");
+    },
+    defaultValue: props.defaultValue ?? "",
+    onValueChange: (value, details) => props.onValueChange?.(value, details),
   });
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
@@ -95,6 +112,8 @@ export function OtpInput(props: OtpInputProps) {
       }}
       disabled={field.disabled()}
       length={props.maxLength}
+      value={code.value()}
+      onChange={(event) => code.setValue(event.value, baseChange())}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}

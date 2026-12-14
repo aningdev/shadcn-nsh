@@ -31,7 +31,7 @@ import { NumberInput } from "@/components/ui/number-input";
 ```
 
 ```tsx
-<NumberInput value={n()} onChange={({ value }) => n.set(value)} min={0} max={10} />
+<NumberInput value={n()} onValueChange={(value) => n.set(value)} min={0} max={10} />
 ```
 
 Give the number field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
@@ -42,14 +42,14 @@ can focus it on press.
 ### Variant
 
 ```tsx
-<NumberInput steps="split" value={n()} onChange={({ value }) => n.set(value)} />
-<NumberInput steps="pair" value={n()} onChange={({ value }) => n.set(value)} />
+<NumberInput steps="split" value={n()} onValueChange={(value) => n.set(value)} />
+<NumberInput steps="pair" value={n()} onValueChange={(value) => n.set(value)} />
 ```
 
 ### Disabled
 
 ```tsx
-<NumberInput value={n()} onChange={({ value }) => n.set(value)} disabled />
+<NumberInput value={n()} onValueChange={(value) => n.set(value)} disabled />
 ```
 
 ## API
@@ -64,12 +64,13 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 
 <!-- api:NumberInput -->
 
-| Prop       | Type                | Default  |
-| ---------- | ------------------- | -------- |
-| `readOnly` | `boolean`           |          |
-| `id`       | `string`            |          |
-| `steps`    | `"split" \| "pair"` | `"pair"` |
-| `invalid`  | `boolean`           | `false`  |
+| Prop            | Type                                                      | Default  |
+| --------------- | --------------------------------------------------------- | -------- |
+| `onValueChange` | `(value: number \| null, details: ChangeDetails) => void` |          |
+| `readOnly`      | `boolean`                                                 |          |
+| `id`            | `string`                                                  |          |
+| `steps`         | `"split" \| "pair"`                                       | `"pair"` |
+| `invalid`       | `boolean`                                                 | `false`  |
 
 <!-- /api -->
 

@@ -31,7 +31,7 @@ import { OtpInput } from "@/components/ui/otp-input";
 ```
 
 ```tsx
-<OtpInput maxLength={6} value={code()} onChange={({ value }) => code.set(value)} />
+<OtpInput maxLength={6} value={code()} onValueChange={(value) => code.set(value)} />
 ```
 
 Give the code field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
@@ -71,7 +71,7 @@ can focus it on press.
   maxLength={6}
   validationType="alphanumeric"
   value={code()}
-  onChange={({ value }) => code.set(value)}
+  onValueChange={(value) => code.set(value)}
 />
 ```
 
@@ -90,14 +90,15 @@ full-width character typed through an East Asian input method lands as its ASCII
 
 <!-- api:OtpInput -->
 
-| Prop        | Type                      | Default    |
-| ----------- | ------------------------- | ---------- |
-| `maxLength` | `number`                  |            |
-| `id`        | `string`                  |            |
-| `cells`     | `string`                  | `otpCells` |
-| `invalid`   | `boolean`                 | `false`    |
-| `tone`      | `Live<Tone \| undefined>` |            |
-| `reject`    | `number`                  |            |
+| Prop            | Type                                              | Default    |
+| --------------- | ------------------------------------------------- | ---------- |
+| `maxLength`     | `number`                                          |            |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |            |
+| `id`            | `string`                                          |            |
+| `cells`         | `string`                                          | `otpCells` |
+| `invalid`       | `boolean`                                         | `false`    |
+| `tone`          | `Live<Tone \| undefined>`                         |            |
+| `reject`        | `number`                                          |            |
 
 <!-- /api -->
 

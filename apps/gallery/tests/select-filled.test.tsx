@@ -15,4 +15,9 @@ test("a SelectTrigger's filled variant rests on the secondary fill alone, and st
   await app.waitFor("text:Banana");
   await app.press("text:Banana");
   expect(app.texts()).toContain("pick=banana");
+  // A press on a row is a choice; the clear button is its own reason.
+  expect(app.texts()).toContain("pick banana itemPress");
+  await app.press("role:button[Clear the fruit]");
+  await app.waitUntil(() => app.texts().includes("pick none clearPress"));
+  expect(app.texts()).toContain("pick=null");
 });

@@ -5,13 +5,13 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { Slider, SliderValue, type SliderValue as SliderNumber } from "@/packages/ui/slider";
+import { Slider, SliderValue, type SliderNumbers } from "@/packages/ui/slider";
 
 import { DemoPage, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
-const show = (v: SliderValue) => (typeof v === "number" ? `${v}` : `${v[0]}–${v[1]}`);
+const show = (v: SliderNumbers) => (typeof v === "number" ? `${v}` : `${v[0]}–${v[1]}`);
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
@@ -52,7 +52,7 @@ function App() {
   const price = signal<[number, number]>([200, 800]);
   const bands = [signal(0), signal(3), signal(-2)];
   const events = signal<string[]>([]);
-  const log = (name: string) => (next: SliderNumber) =>
+  const log = (name: string) => (next: SliderNumbers) =>
     events.set([`${name} → ${show(next)}`, ...events()].slice(0, 5));
   return (
     <DemoPage title="Slider">

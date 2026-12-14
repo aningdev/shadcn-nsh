@@ -69,7 +69,7 @@ function App() {
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   <Select placeholder="MM">
                     <SelectTrigger style={{ flex: 1, minWidth: 0 }} />
-                    <SelectContent accessibilityLabel="Month">
+                    <SelectContent listAccessibilityLabel="Month">
                       {MONTHS.map((month) => (
                         <SelectItem value={month}>{month}</SelectItem>
                       ))}
@@ -77,7 +77,7 @@ function App() {
                   </Select>
                   <Select placeholder="YYYY">
                     <SelectTrigger style={{ flex: 1, minWidth: 0 }} />
-                    <SelectContent accessibilityLabel="Year">
+                    <SelectContent listAccessibilityLabel="Year">
                       {YEARS.map((year) => (
                         <SelectItem value={year}>{year}</SelectItem>
                       ))}

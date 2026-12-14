@@ -28,7 +28,7 @@ import { TimeField } from "@/components/ui/time-field";
 ```
 
 ```tsx
-<TimeField value={time()} onChange={({ value }) => value && time.set(value)} />
+<TimeField value={time()} onValueChange={(value) => value && time.set(value)} />
 ```
 
 A time of day in the input's well, one segment at a time. For the platform's own picker on iOS and
@@ -45,25 +45,27 @@ Android, use [`SystemDateTimePicker`](/docs/components/system-date-time-picker) 
 ### Precision
 
 ```tsx
-<TimeField value={start()} precision="minute" onChange={({ value }) => start.set(value)} />
-<TimeField value={end()} precision="second" onChange={({ value }) => end.set(value)} />
+<TimeField value={start()} precision="minute" onValueChange={(value) => start.set(value)} />
+<TimeField value={end()} precision="second" onValueChange={(value) => end.set(value)} />
 ```
 
 ## API
 
 Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes through; `class`, `segmentClass`, `separatorStyle` and `renderSegment` go over the look's.
 
-| Part        | Props                                                          | Description                                                                           |
-| ----------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `TimeField` | `id`, `value`, `onChange`, and every `nsh/base` TimeField prop | A time of day, one segment at a time, in the input's well and the calendar's segments |
+| Part        | Props                                                               | Description                                                                           |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `TimeField` | `id`, `value`, `onValueChange`, and every `nsh/base` TimeField prop | A time of day, one segment at a time, in the input's well and the calendar's segments |
 
 ### TimeField
 
 <!-- api:TimeField -->
 
-| Prop | Type     | Default |
-| ---- | -------- | ------- |
-| `id` | `string` |         |
+| Prop            | Type                                              | Default |
+| --------------- | ------------------------------------------------- | ------- |
+| `id`            | `string`                                          |         |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
+| `invalid`       | `boolean`                                         | `false` |
 
 <!-- /api -->
 

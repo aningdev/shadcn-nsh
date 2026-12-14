@@ -11,13 +11,13 @@ function App() {
     <View style={{ gap: 8, padding: 12, width: 320 }}>
       <Select>
         <SelectTrigger testID="filled" variant="filled" accessibilityLabel="Fruit" />
-        <SelectContent accessibilityLabel="Fruit">
+        <SelectContent listAccessibilityLabel="Fruit">
           <SelectItem value="apple">Apple</SelectItem>
         </SelectContent>
       </Select>
       <Select>
         <SelectTrigger testID="button" accessibilityLabel="Sort" />
-        <SelectContent accessibilityLabel="Sort">
+        <SelectContent listAccessibilityLabel="Sort">
           <SelectItem value="name">Name</SelectItem>
         </SelectContent>
       </Select>

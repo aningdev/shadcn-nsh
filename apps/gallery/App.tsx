@@ -280,7 +280,7 @@ function App() {
               <SelectTrigger>
                 <SelectValue placeholder="Choose language" />
               </SelectTrigger>
-              <SelectContent accessibilityLabel="Language">
+              <SelectContent listAccessibilityLabel="Language">
                 <SelectItem value="en">English</SelectItem>
                 <SelectItem value="de">Deutsch</SelectItem>
               </SelectContent>

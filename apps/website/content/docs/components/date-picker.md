@@ -148,22 +148,22 @@ const open = signal(false);
 
 <!-- api:DatePicker -->
 
-| Prop                 | Type                                                                          | Default |
-| -------------------- | ----------------------------------------------------------------------------- | ------- |
-| `value`              | `DatePickerValue`                                                             |         |
-| `defaultValue`       | `DatePickerValue`                                                             |         |
-| `open`               | `boolean \| null`                                                             |         |
-| `defaultOpen`        | `boolean`                                                                     |         |
-| `disabled`           | `boolean`                                                                     |         |
-| `cleanable`          | `boolean`                                                                     |         |
-| `placeholder`        | `string`                                                                      |         |
-| `children`           | `JSX.Element`                                                                 |         |
-| `onValueChange`      | `(value: DatePickerValue, details: ChangeDetails) => void`                    |         |
-| `onValueChangeStart` | `(value: DatePickerValue, details: ChangeDetails) => void`                    |         |
-| `onOpenChange`       | `(open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void` |         |
-| `onOpen`             | `() => void`                                                                  |         |
-| `onClose`            | `() => void`                                                                  |         |
-| `onCancel`           | `() => void`                                                                  |         |
+| Prop                 | Type                                                                               | Default |
+| -------------------- | ---------------------------------------------------------------------------------- | ------- |
+| `value`              | `DatePickerValue`                                                                  |         |
+| `defaultValue`       | `DatePickerValue`                                                                  |         |
+| `open`               | `boolean \| null`                                                                  |         |
+| `defaultOpen`        | `boolean`                                                                          |         |
+| `disabled`           | `boolean`                                                                          |         |
+| `cleanable`          | `boolean`                                                                          |         |
+| `placeholder`        | `string`                                                                           |         |
+| `children`           | `JSX.Element`                                                                      |         |
+| `onValueChange`      | `(value: DatePickerValue, details: ChangeDetails<DatePickerChangeReason>) => void` |         |
+| `onValueChangeStart` | `(value: DatePickerValue, details: ChangeDetails) => void`                         |         |
+| `onOpenChange`       | `(open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void`      |         |
+| `onOpen`             | `() => void`                                                                       |         |
+| `onClose`            | `() => void`                                                                       |         |
+| `onCancel`           | `() => void`                                                                       |         |
 
 <!-- /api -->
 

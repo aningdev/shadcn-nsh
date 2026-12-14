@@ -28,6 +28,7 @@ import {
   calendarQuietHover,
   listHighlightEdge,
   listHighlightFill,
+  weekStart,
 } from "./lib/calendar-look";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
@@ -43,22 +44,21 @@ export interface CalendarItemProps {
   /** Months side by side (`numberOfMonths`): each month's title over its month. */
   months?: number;
   /**
-   * The calendar's `firstDayOfWeek` (`0` Sunday, the default): a range's band
-   * rounds at its weeks' ends. The week's first day is the app's call, from its
-   * locale (`1` Monday in much of Europe), as in shadcn; a calendar left alone
-   * starts on Sunday.
-   * @default 0
+   * The calendar's `firstDayOfWeek` (`0` Sunday): a range's band rounds at its
+   * weeks' ends. Left out, the system's week start, from the locale (`1`
+   * Monday in much of Europe, `0` in the US), so a calendar laid out beside a
+   * system one reads alike; the app states this only to override it.
    */
   firstDayOfWeek?: number;
 }
 
 /** `nsh/base`'s Calendar with `calendarLook` defaults. Every base prop passes through over the look's. */
 export type CalendarProps = Omit<BaseCalendarProps, "onChange" | "onChangeStart"> & {
-  /** The value changed: a day, or a range once it is complete; `details` says how
-   * (`reason: "none"`: `nsh/base` carries no reason for a pick). */
+  /** The value changed: a day, or a range once it is complete; `details.reason` is `"none"`
+   * (`nsh/base` carries no reason for a pick). */
   onValueChange?: (value: CalendarValue, details: ChangeDetails) => void;
   /** A range started (`[start, null]`): the first press, or a press that starts it again;
-   * `details` says how (`reason: "none"`). */
+   * `details.reason` is `"none"`. */
   onValueChangeStart?: (value: CalendarValue, details: ChangeDetails) => void;
 };
 
@@ -78,13 +78,15 @@ export function Calendar(props: CalendarProps) {
     "onValueChange",
     "onValueChangeStart",
   ]);
+  // The system's week start unless the app states one, for the grid and for each item's range band.
+  const firstDay = () => props.firstDayOfWeek ?? weekStart();
   return (
     <BaseCalendar
       {...rest}
       onChange={(event) => props.onValueChange?.(event.value, baseChange())}
       onChangeStart={(event) => props.onValueChangeStart?.(event.value, baseChange())}
       numberOfMonths={props.numberOfMonths}
-      firstDayOfWeek={props.firstDayOfWeek}
+      firstDayOfWeek={firstDay()}
       style={[calendarLook.calendar, props.style ?? null]}
       headerStyle={[calendarLook.header, props.headerStyle ?? null]}
       bodyStyle={[terminal ? null : { gap: calendarMonthGap }, props.bodyStyle ?? null]}
@@ -92,11 +94,7 @@ export function Calendar(props: CalendarProps) {
       renderItem={
         props.renderItem ??
         ((item: CalendarEntry) => (
-          <CalendarItem
-            item={item}
-            months={props.numberOfMonths}
-            firstDayOfWeek={props.firstDayOfWeek}
-          />
+          <CalendarItem item={item} months={props.numberOfMonths} firstDayOfWeek={firstDay()} />
         ))
       }
     />

@@ -14,7 +14,7 @@ function App() {
         maxLength={4}
         accessibilityLabel="Digits"
         value={digits()}
-        onChange={({ value }) => digits.set(value)}
+        onValueChange={(value) => digits.set(value)}
       />
       <OtpInput
         testID="letters"
@@ -22,7 +22,7 @@ function App() {
         accessibilityLabel="Letters"
         validationType="alphanumeric"
         value={letters()}
-        onChange={({ value }) => letters.set(value)}
+        onValueChange={(value) => letters.set(value)}
       />
       <Text>{`digits=${digits()}`}</Text>
       <Text>{`letters=${letters()}`}</Text>

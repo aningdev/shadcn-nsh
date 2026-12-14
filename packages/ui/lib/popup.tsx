@@ -74,7 +74,7 @@ export type PopupAlign = "start" | "center" | "end";
 export interface PopupPositioning {
   /** The edge of the trigger that faces it (default `bottom`). */
   side?: PopupSide;
-  /** How it lines up with the trigger along that edge (default `center`). */
+  /** How it lines up with the trigger along that edge (default `start`). */
   align?: PopupAlign;
   /** The gap between the trigger and the popup. */
   sideOffset?: number;
