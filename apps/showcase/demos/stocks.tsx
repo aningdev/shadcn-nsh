@@ -469,6 +469,10 @@ function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; ac
     lit: () => Boolean(props.active),
     style: () => ({
       height: 64,
+      // Full-bleed: the fill runs edge to edge, the text keeps the list's 16 inset.
+      marginHorizontal: 0,
+      borderRadius: 0,
+      paddingHorizontal: 16,
       cursor: props.wide ? "pointer" : undefined,
       ...(props.active ? { backgroundColor: token("accent") } : {}),
     }),
@@ -677,7 +681,7 @@ export function StocksDemo() {
         </Tabs>
       </View>
       <Scroll style={{ flex: 1 }}>
-        <View style={terminal ? undefined : { paddingHorizontal: 16 }}>
+        <View>
           <RowGroup>
             <Each of={rows()}>
               {(stock) =>
