@@ -468,8 +468,6 @@ function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; ac
     lit: () => Boolean(props.active),
     style: () => ({
       height: 64,
-      marginHorizontal: 0,
-      paddingHorizontal: 16,
       cursor: props.wide ? "pointer" : undefined,
       ...(props.active ? { backgroundColor: token("accent") } : {}),
     }),
@@ -483,19 +481,6 @@ function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; ac
       accessibilityState={props.wide ? { selected: !!props.active } : undefined}
     >
       <RowDivider row={row} />
-      <If when={props.active}>
-        <View
-          style={{
-            position: "absolute",
-            top: 14,
-            bottom: 14,
-            left: 0,
-            width: 3,
-            backgroundColor: colors.primaryInk,
-            borderRadius: 1.5,
-          }}
-        />
-      </If>
       <View style={{ flex: 1, gap: 3 }}>
         <Text
           style={{ numberOfLines: 1, fontSize: 16, fontWeight: "600", color: colors.foreground }}
@@ -688,7 +673,7 @@ export function StocksDemo() {
         </Tabs>
       </View>
       <Scroll style={{ flex: 1 }}>
-        <View>
+        <View style={terminal ? undefined : { paddingHorizontal: 16 }}>
           <RowGroup>
             <Each of={rows()}>
               {(stock) =>

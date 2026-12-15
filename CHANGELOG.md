@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **Tab counts are plain numbers.** A `TabsTrigger`'s `count` is drawn as muted tabular digits after
+  the label, without the capsule fill, edge or padding; `countClass` still restyles it.
 - **A menu's check and radio rows close the menu when chosen**, as every other row does and as the
   platforms' menus do. `MenuCheckboxItem` and `MenuRadioItem` (and their `ContextMenu`, `Menubar`
   and `DropdownMenu` forms) used to stay open; `closeOnSelect={false}` still keeps a row's menu up.

@@ -51,7 +51,7 @@ test("an app's selected: class restyles the selected tab's ink, and only that on
   expect(ink(app, "Label off")).toBe(ink(app, "Label plain"));
 });
 
-test("an app's countClass restyles a count capsule's ink", async () => {
+test("an app's countClass restyles a count's ink", async () => {
   const app = await open("./tabs-class.fixture.tsx", {
     platform: "macos",
     reducedMotion: true,

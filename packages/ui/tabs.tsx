@@ -23,7 +23,6 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   terminal,
 } from "../theme";
 import { disabledStyle } from "./lib/feedback";
@@ -85,9 +84,9 @@ export type TabsListProps = BaseTabsProps & {
 /** A tab in the list. String children become the label; an icon alone makes a square segment. */
 export type TabsTriggerProps = Omit<BaseTabProps, "selected" | "children"> & {
   value: string;
-  /** A count drawn in a capsule after the label. */
+  /** A count after the label, drawn as plain muted tabular digits. */
   count?: number;
-  /** Tailwind classes on the count capsule, after its look's (a string label's). */
+  /** Tailwind classes on the count, after its look's (a string label's). */
   countClass?: string | null;
   /** The icon before the label: a lucide node, or an image source. With no children it is the whole
    * segment — a square the height of the plate, no label — so give the tab an
@@ -364,11 +363,11 @@ const TAB_ICON = 14;
 export const TAB_ICON_ROOM = TAB_ICON + 6;
 
 /**
- * A tab's label (and icon, and a count in a capsule): the icon's two tints
+ * A tab's label (and icon, and a plain muted count): the icon's two tints
  * crossing over as the indicator arrives (`motion.default`). Its ink and weight are the
  * tab's (`TabsTrigger` puts the resting and `selected:` ink and weight on the tab as
  * classes), inherited here, so an app's `class` on the tab restyles the label; a label
- * paired with a strip of the app's own states its weight here instead. The count capsule
+ * paired with a strip of the app's own states its weight here instead. The count
  * keeps the quieter ink as its own class. It keeps its
  * natural width (never truncated) and reports it without the icon (`onWidth`):
  * the same whether the icon shows or not, so a row deciding on its icons by it
@@ -391,7 +390,7 @@ export function TabTitle(props: {
   class?: string;
   /** Tailwind classes toggled on the label row. */
   classList?: Record<string, boolean | null | undefined>;
-  /** Tailwind classes on the count capsule, after its look's. */
+  /** Tailwind classes on the count, after its look's. */
   countClass?: string | null;
   /** Over the label row. */
   style?: StyleProp<ViewStyle>;
@@ -412,34 +411,6 @@ export function TabTitle(props: {
   const chosenInk = () =>
     listVariant() === "line" || props.underline ? colors.primaryInk : colors.foreground;
   const away = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-  // The count's capsule: its fill, edge, corner and ink as classes (an app restyles them with
-  // `countClass`), its size and the row's layout as style. Read here, where it is drawn.
-  const countLook = () => {
-    const face: ViewStyle = {
-      ...rounded(shape.control),
-      backgroundColor: surface("inset").style.backgroundColor,
-      borderWidth: stroke.control,
-      borderColor: colors.line,
-    };
-    return {
-      get class(): string {
-        return joinClass(
-          [lookClasses(face).class, inkClass(colors.mutedForeground)].filter(Boolean).join(" "),
-          props.countClass,
-        );
-      },
-      get style(): ViewStyle {
-        return {
-          minWidth: 18,
-          height: 16,
-          paddingHorizontal: 5,
-          alignItems: "center",
-          justifyContent: "center",
-          ...lookClasses(face).rest,
-        };
-      },
-    };
-  };
   return (
     <View
       class={joinClass(
@@ -501,18 +472,17 @@ export function TabTitle(props: {
         </Text>
       </If>
       <If when={props.count !== undefined}>
-        <View class={countLook().class} style={countLook().style}>
-          <Text
-            maxFontSizeMultiplier={1.2}
-            style={{
-              fontSize: font.size("micro"),
-              fontWeight: font.weight("title"),
-              fontVariant: ["tabular-nums"],
-            }}
-          >
-            {props.count}
-          </Text>
-        </View>
+        <Text
+          class={joinClass(inkClass(colors.mutedForeground), props.countClass)}
+          maxFontSizeMultiplier={1.2}
+          style={{
+            fontSize: font.size("micro"),
+            fontWeight: font.weight("title"),
+            fontVariant: ["tabular-nums"],
+          }}
+        >
+          {props.count}
+        </Text>
       </If>
     </View>
   );
