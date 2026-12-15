@@ -7,7 +7,6 @@ import {
   colors,
   control,
   motion,
-  pairedInk,
   terminal,
   TERMINAL_ROW,
   toneColor,
@@ -51,7 +50,7 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
 /**
  * A small label in a capsule (a word on its row in the terminal), after
  * shadcn/ui's secondary badge: 20 points tall, flat, no shadow; a neutral
- * badge on the theme's `muted` fill in the text color, a toned one on its
+ * badge on a wash of grey in the text color, a toned one on its
  * tone's tint in the tone's color, and as `variant="outline"` an edge in
  * the tone's color. `size` is the bar's height: 20, or 18 at `sm`. The
  * children are the label; `tone` is read where it is drawn, so a function
@@ -71,27 +70,17 @@ export function Badge(props: BadgeProps) {
       height: terminal ? TERMINAL_ROW : capsuleHeight(size().height, CAPSULE_TEXT_CAP),
       ...rounded(control("badge").corner),
       justifyContent: "center",
-      backgroundColor: outline()
-        ? "transparent"
-        : tone() === "neutral"
-          ? colors.muted
-          : toneTint(tone()),
+      backgroundColor: outline() ? "transparent" : toneTint(tone()),
       borderWidth: outline() ? stroke.control : 0,
       borderColor: outline() ? toneColor(tone()) : "transparent",
       // A change of tone (a window turning active) crosses over.
       transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
       ...cssMotion(motion.state),
     });
-  // The word's ink rides the host, so an app's `text-*` wins over the look's. A neutral badge's fill
-  // is the theme's `muted` block: the `secondary` pair where the theme paints that block in the
-  // secondary colour, the text's otherwise.
+  // The word's ink rides the host, so an app's `text-*` wins over the look's. A neutral badge's
+  // word is the text's, over a wash of grey that reads on a card and in a well alike.
   const ink = () =>
-    lookClasses({
-      color:
-        tone() === "neutral"
-          ? (pairedInk(colors.muted, "secondary") ?? colors.foreground)
-          : toneColor(tone()),
-    });
+    lookClasses({ color: tone() === "neutral" ? colors.foreground : toneColor(tone()) });
   return (
     <View
       {...rest}
