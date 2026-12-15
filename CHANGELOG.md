@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- **A page header's back button draws its chevron in the button's own ink.** `NavPage`'s back
+  button on the desktops and the web is an `IconButton icon={ChevronLeft}`, so the glyph takes the
+  ghost button's ink, as every other icon button does, instead of the header's accent tint.
 - **nsh-gallery: popup options, slider/progress fills and field hover edges match the official gallery.** Select, Combobox and Command rows take the brand-tint option wash and `primary-ink` 30% edge (persistent lists keep their neutral highlight, menus stay grey); slider ranges and progress bars use the official accent fill gradient, edge and inner highlight; hovered fields draw the official faint edge. Themes keep their previous looks through the new `list.option`, `fill` and `field.hover.edge` slots.
 - **A breadcrumb's steps are regular weight.** `BreadcrumbLink` labels take the body weight instead of medium, as shadcn/ui and the NSH gallery draw them.
 - **nsh-gallery: a primary button's edge is the official one.** `surfaces.primary` takes the
