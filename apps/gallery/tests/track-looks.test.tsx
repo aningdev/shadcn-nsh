@@ -15,11 +15,6 @@ const EXPECTED: Record<string, Record<string, string>> = {
     group: "none",
     toolbar: "none",
   },
-  "solid-glass light": {
-    tabs: "#f2f4f7ff",
-    group: "#f2f4f7ff",
-    toolbar: "#f2f4f7ff",
-  },
   "apple light": {
     tabs: "#7676801f",
     group: "#f2f2f7ff",
@@ -44,11 +39,6 @@ const EXPECTED: Record<string, Record<string, string>> = {
     tabs: "#262626ff",
     group: "none",
     toolbar: "none",
-  },
-  "solid-glass dark": {
-    tabs: "#272727ff",
-    group: "#272727ff",
-    toolbar: "#272727ff",
   },
   "apple dark": {
     tabs: "#7676803d",
@@ -76,7 +66,7 @@ test("each theme's tracks keep their fill", async () => {
   const actual: Record<string, Record<string, string>> = {};
   for (const mode of ["light", "dark"] as const) {
     await app.setColorScheme(mode);
-    for (const name of ["nsh-gallery", "shadcn", "solid-glass", "apple", "material", "winui"]) {
+    for (const name of ["nsh-gallery", "shadcn", "apple", "material", "winui"]) {
       await app.press(`text:Theme ${name}`);
       const row: Record<string, string> = {};
       for (const id of ["tabs", "group", "toolbar"])

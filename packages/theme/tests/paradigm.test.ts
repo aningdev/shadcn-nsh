@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
-import {
-  expandParadigm,
-  FOUNDATIONS,
-  MATERIAL_SETS,
-  type ParadigmPhysics,
-  type ThemeParadigm,
-} from "../paradigm";
+import { expandParadigm, type ParadigmPhysics, type ThemeParadigm } from "../paradigm";
 import { defineTheme } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -22,11 +16,6 @@ const themed = (id: string, paradigm: ThemeParadigm) =>
   });
 
 const ELEVATIONS = ["flat", "hairline", "soft-shadow"] as const;
-const MATERIALS: ThemeParadigm["material"][] = [
-  "none",
-  ...Object.values(MATERIAL_SETS),
-  { glass: "clear", indicator: "liquid" },
-];
 const PHYSICS: ParadigmPhysics[] = ["plain", "droplet", "smooth", "settled"];
 const SHAPES = ["sharp", "rounded", "soft", "pill"] as const;
 const STROKES = ["crisp", "hairline", "translucent"] as const;
@@ -38,7 +27,6 @@ describe("expandParadigm", () => {
   test("every single axis value passes the theme invariants", () => {
     const cases: ThemeParadigm[] = [
       ...ELEVATIONS.map((elevation) => ({ elevation })),
-      ...MATERIALS.map((material) => ({ material })),
       ...PHYSICS.map((physics) => ({ physics })),
       ...SHAPES.map((shape) => ({ shape })),
       ...STROKES.map((stroke) => ({ stroke })),
@@ -57,7 +45,7 @@ describe("expandParadigm", () => {
     const mixes: ThemeParadigm[] = [
       {
         elevation: "soft-shadow",
-        ...FOUNDATIONS["liquid-glass"],
+        physics: "droplet",
         shape: "pill",
         stroke: "translucent",
         motion: "springy",
@@ -66,7 +54,6 @@ describe("expandParadigm", () => {
       },
       {
         elevation: "flat",
-        material: "none",
         shape: "sharp",
         stroke: "crisp",
         motion: "instant",
@@ -75,7 +62,7 @@ describe("expandParadigm", () => {
       },
       {
         elevation: "hairline",
-        ...FOUNDATIONS["fluent-acrylic"],
+        physics: "settled",
         shape: "rounded",
         stroke: "hairline",
         motion: "fluid",
@@ -89,54 +76,23 @@ describe("expandParadigm", () => {
     }
   });
 
-  test("material lays a preset on its roles and physics lays the feel, under the explicit axes", () => {
-    const glass = themed("m-glass", FOUNDATIONS["liquid-glass"]);
-    expect(glass.spec.surfaces.glass.material).toBe("liquid-glass/clear");
-    // A reading surface never refracts: it keeps the glass family's blur and tint only.
-    expect(glass.spec.surfaces.overlay.material).toEqual({
-      preset: "liquid-glass/regular",
-      optics: null,
-    });
-    expect(glass.spec.surfaces.chrome.material).toBe("vibrancy/chrome");
-    expect(glass.spec.feedback.press).toMatchObject({ scale: 0.98, light: 0.35 });
-    expect(glass.spec.motion.presets.popoverEnter).toMatchObject({
+  test("the physics axis sets the feel under the explicit axes", () => {
+    const droplet = themed("p-droplet", { physics: "droplet" });
+    expect(droplet.spec.feedback.press.scale).toBe(0.98);
+    expect(droplet.spec.motion.presets.popoverEnter).toMatchObject({
       fromBlur: 4,
       exitTiming: "fast",
     });
 
-    const acrylic = themed("m-acrylic", FOUNDATIONS["fluent-acrylic"]);
-    expect(acrylic.spec.surfaces.overlay.material).toBe("fluent-acrylic/regular");
-    expect(acrylic.spec.surfaces.chrome.material).toBe("fluent-mica/base");
-    expect(acrylic.spec.feedback.press).toMatchObject({ scale: 1, light: 0 });
+    const settled = themed("p-settled", { physics: "settled" });
+    expect(settled.spec.feedback.press.scale).toBe(1);
 
     // An explicit feedback axis wins over the physics.
-    const lift = themed("m-lift", { ...FOUNDATIONS["liquid-glass"], feedback: "lift" });
+    const lift = themed("p-lift", { physics: "droplet", feedback: "lift" });
     expect(lift.spec.feedback.press.scale).toBe(0.94);
-    expect(lift.spec.feedback.press.light).toBe(0.35);
 
-    // A material is paint only, and physics is motion only: neither touches the other.
-    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).motion).toBeUndefined();
-    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).feedback).toBeUndefined();
+    // Physics is motion and feedback only.
     expect(expandParadigm({ physics: "droplet" }).surfaces).toBeUndefined();
-
-    // A partial map lays only the roles it names; the others keep the base theme's surface.
-    const some = themed("m-some", { material: { glass: "frosted" } });
-    expect(some.spec.surfaces.glass.material).toBe("frosted");
-    expect(some.spec.surfaces.overlay.material).toBe(base.surfaces.overlay.material);
-    // The feel is its own axis.
-    expect(themed("p-droplet", { physics: "droplet" }).spec.feedback.press.light).toBe(0.35);
-  });
-
-  test("elevation never touches a material, and the order is elevation, material, then the rest", () => {
-    expect(
-      expandParadigm({ elevation: "soft-shadow" }).surfaces?.overlay?.material,
-    ).toBeUndefined();
-    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).surfaces?.card).toBeUndefined();
-    const both = themed("both", { elevation: "flat", material: MATERIAL_SETS.vibrancy });
-    expect(both.spec.surfaces.overlay.material).toBe("vibrancy/regular");
-    expect(both.spec.surfaces.overlay.shadow).toBe(
-      themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow,
-    );
   });
 
   test("maps the other axes onto the L2 fields they own", () => {
@@ -209,33 +165,5 @@ describe("expandParadigm", () => {
     expect(empty.spec.surfaces).toEqual(base.surfaces);
     expect(empty.spec.motion).toEqual(base.motion);
     expect(expandParadigm({})).toEqual({});
-  });
-
-  test("Editorial Paper keeps paper grain on top of the hairline paradigm", () => {
-    const editorial = defineTheme({
-      id: "editorial-paper",
-      label: "Editorial Paper",
-      extends: base,
-      paradigm: {
-        elevation: "hairline",
-        shape: "sharp",
-        stroke: "crisp",
-        motion: "fluid",
-        feedback: "underline",
-        density: "airy",
-      },
-      surfaces: {
-        card: { texture: { kind: "paper-grain" } },
-      },
-      controls: { tabs: { indicator: { texture: { kind: "paper-grain" } } } },
-    });
-    expect(validateThemeInvariants(editorial)).toEqual([]);
-    expect(editorial.spec.surfaces.card.texture).toEqual({ kind: "paper-grain" });
-    expect(editorial.spec.controls.tabs.indicator.texture).toEqual({ kind: "paper-grain" });
-    expect(editorial.spec.tokens.radius.control).toBe(4);
-    expect(editorial.spec.motion.presets.themeSwitch).toEqual({ kind: "dissolve", duration: 280 });
-    expect(editorial.spec.metrics.height.touch.md).toBe(52);
-    expect(editorial.spec.controls.field.focus.line).toBe(true);
-    expect("paradigm" in editorial.spec).toBe(false);
   });
 });

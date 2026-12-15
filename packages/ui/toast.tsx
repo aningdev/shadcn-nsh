@@ -28,7 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
-import { hostMaterial, MaterialLayer, titleBarInset } from "./lib/surface";
+import { hostMaterial, titleBarInset } from "./lib/surface";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -158,10 +158,6 @@ export function Toast(props: ToastProps) {
         classList={props.classList}
         style={[frame().rest, props.style ?? null]}
       >
-        <MaterialLayer
-          look={() => surface("overlay")}
-          corner={() => toastLook(hasIcon(), material().style)}
-        />
         {props.children}
       </BaseToast>
     </ToastContext.Provider>

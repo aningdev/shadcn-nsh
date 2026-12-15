@@ -1,14 +1,12 @@
 /**
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
-import { isLens, resolveMaterial } from "../../packages/theme/materials";
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
 import {
   SHARED_TYPE_SCALE,
   inheritedSpec,
   themePatch,
   type AppTheme,
-  type ModeOrFlat,
   type MotionSpringSpec,
   type SurfaceLayer,
   type SurfaceMaterial,
@@ -17,13 +15,7 @@ import {
   type TypeRole,
 } from "../../packages/theme/schema";
 import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
-import {
-  DIVIDER_BAND,
-  READABLE_BLUR,
-  dividerContrasts,
-  glassEdges,
-  materialReadability,
-} from "./contrast";
+import { DIVIDER_BAND, dividerContrasts, glassEdges } from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 
@@ -90,7 +82,6 @@ function asBox(
 }
 
 /** Surfaces whose text must stay legible with no GPU. */
-const READING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "hint"]);
 
 function materialLabel(material: SurfaceMaterial): string {
   return typeof material === "string" ? material : (material.preset ?? "custom");
@@ -127,21 +118,6 @@ const PALETTE_PATHS = new Set(["tokens.light", "tokens.dark"]);
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** One appearance of a value stated flat or per appearance. */
-function atMode<T>(value: ModeOrFlat<T>, mode: "light" | "dark"): T {
-  if (isObject(value) && "light" in value && "dark" in value) {
-    return (value as Record<string, T>)[mode];
-  }
-  return value as T;
-}
-
-/** The surface role a face names (`{ surface: "glass" }`), or `null` for a colour face. */
-function faceRole(face: unknown): SurfaceRole | null {
-  if (!isObject(face)) return null;
-  const role = face.surface;
-  return typeof role === "string" ? (role as SurfaceRole) : null;
-}
 
 /**
  * The value a sparse override inherits at `path`. Only a surface layer merges its `light` / `dark`
@@ -387,12 +363,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       fail(`feedback.press.${key}=${value} must be in [0.85, 1.10]`);
     }
   }
-  if (
-    spec.feedback.press.light !== undefined &&
-    !(spec.feedback.press.light >= 0 && spec.feedback.press.light <= 1)
-  ) {
-    fail(`feedback.press.light=${spec.feedback.press.light} must be in [0, 1]`);
-  }
   if (Math.abs(spec.feedback.press.translateY) > 4) {
     fail(`feedback.press.translateY=${spec.feedback.press.translateY} magnitude exceeds 4px`);
   }
@@ -462,18 +432,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     fail('motion.presets.themeSwitch.duration must be 0 when kind is "none"');
   }
 
-  // 7a. Readability, computed: a reading panel must read on the no-GPU path and, unless it blurs
-  // enough to hide the backdrop, on its live path too (worst of pure black and pure white behind).
-  for (const mode of ["light", "dark"] as const) {
-    for (const m of materialReadability(entry, mode)) {
-      if (READING_ROLES.has(m.role) && !m.readable) {
-        fail(
-          `surfaces.${m.role}.${mode} material is not readable: fallback contrast ${m.fallback.toFixed(2)} (needs 4.5), live ${m.live.toFixed(2)} at blur ${m.blur} (needs 4.5 or blur >= ${READABLE_BLUR})`,
-        );
-      }
-    }
-  }
-
   // 7b. A glass edge is a light hairline: composited over the glass face (worst of black and white
   // behind) it is never darker than the face.
   for (const mode of ["light", "dark"] as const) {
@@ -498,7 +456,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     }
   }
 
-  // 7. Materials: bounds, the no-GPU opacity floor of reading panels, and texture strength
+  // 7. Materials: bounds and the no-GPU fallback floor
   for (const role of SURFACE_ROLES) {
     const s = spec.surfaces[role];
     for (const mode of ["light", "dark"] as const) {
@@ -506,7 +464,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       if (merged.material) {
         const label = materialLabel(merged.material);
         const at = `surfaces.${role}.${mode} material ${label}`;
-        const resolved = resolveMaterial(merged.material, mode);
         if (typeof merged.material === "object") {
           const { backdrop, fallbackOpacity } = merged.material;
           const blur = backdrop?.blur;
@@ -525,58 +482,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
             }
           }
         }
-        if (READING_ROLES.has(role)) {
-          if (resolved.preset === "liquid-glass/clear") {
-            fail(
-              `${at} is liquid-glass clear; a reading panel needs the regular variant or another material`,
-            );
-          }
-          if (resolved.fallbackOpacity < 0.75) {
-            fail(
-              `${at} fallbackOpacity=${resolved.fallbackOpacity} below 0.75; a reading panel must read without the GPU`,
-            );
-          }
-        }
-        if (resolved.grain && !(resolved.grain.amount > 0 && resolved.grain.amount <= 0.3)) {
-          fail(`${at} grain.amount=${resolved.grain.amount} outside (0, 0.3]`);
-        }
-        if (resolved.backdrop === null && typeof merged.backdropFilter === "string") {
-          fail(`${at} cannot carry a backdropFilter; a material without a backdrop does not blur`);
-        }
-        if (resolved.optics) {
-          const optics = resolved.optics;
-          // Optics refracts the backdrop around a translucent solid fill: a gradient or a material
-          // that does not blur has nothing for it to sit on.
-          if (Array.isArray(resolved.fill)) {
-            fail(
-              `${at} has optics and a gradient fill; optics runs only over a solid translucent fill`,
-            );
-          }
-          if (resolved.backdrop === null) {
-            fail(
-              `${at} has optics and no backdrop; optics runs only over a blurred, translucent fill`,
-            );
-          }
-          if (!(optics.bevel > 0)) fail(`${at} optics.bevel=${optics.bevel} must be positive`);
-          if (!(optics.bend >= 0)) fail(`${at} optics.bend=${optics.bend} must not be negative`);
-          if (!(optics.dispersion >= 0 && optics.dispersion <= 1)) {
-            fail(`${at} optics.dispersion=${optics.dispersion} outside [0, 1]`);
-          }
-          if (!(optics.rim.width >= 0)) {
-            fail(`${at} optics.rim.width=${optics.rim.width} must not be negative`);
-          }
-          for (const shine of [optics.rim.shine.light, optics.rim.shine.dark]) {
-            if (!(shine >= 0 && shine <= 1)) fail(`${at} optics.rim.shine=${shine} outside [0, 1]`);
-          }
-        }
-      }
-      if (merged.texture) {
-        const intensity = merged.texture.intensity;
-        if (!(intensity === undefined || (intensity > 0 && intensity <= 1))) {
-          fail(
-            `surfaces.${role}.${mode} texture ${merged.texture.kind} intensity=${String(intensity)} outside (0, 1]`,
-          );
-        }
       }
     }
   }
@@ -592,61 +497,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     } else if (sameColour(fill, page)) {
       fail(
         `surfaces.chrome.${mode} background matches background; the frame must sit off the page`,
-      );
-    }
-  }
-
-  // 9. Lenses: refraction belongs to one layer over the page: the `glass` surface and a switch's or
-  // slider's thumb. A lens anywhere else is a second layer inside a material, so it draws a tint
-  // there; the theme states blur and tint instead (`docs/theme.md`).
-  const controls = spec.controls;
-  const lensAt = (role: SurfaceRole, mode: "light" | "dark"): boolean => {
-    const layer = spec.surfaces[role];
-    const merged = { ...layer, ...layer[mode] };
-    return merged.material != null && isLens(resolveMaterial(merged.material, mode));
-  };
-  const faceSlots: readonly [string, unknown][] = [
-    ["controls.button.pressed.face", controls.button.pressed.face],
-    ["controls.button.secondary.face", controls.button.secondary.face],
-    ["controls.button.outline.face", controls.button.outline.face],
-    ["controls.choice.face", controls.choice.face],
-    ["controls.choice.checked.face", controls.choice.checked.face],
-    ["controls.choice.radio.checked.face", controls.choice.radio.checked.face],
-    ["controls.switch.trackOffFace", controls.switch.trackOffFace],
-    ["controls.switch.thumb.face", controls.switch.thumb.face],
-    ["controls.switch.thumb.checked.face", controls.switch.thumb.checked?.face],
-    ["controls.track.face", controls.track.face],
-    ["controls.slider.thumb.face", controls.slider.thumb.face],
-    ["controls.slider.thumb.draggingFace", controls.slider.thumb.draggingFace],
-    ["controls.tabs.track.face", controls.tabs.track.face],
-    ["controls.toolbar.track.face", controls.toolbar.track.face],
-  ];
-  const thumbSlots = new Set([
-    "controls.switch.thumb.face",
-    "controls.switch.thumb.checked.face",
-    "controls.slider.thumb.face",
-    "controls.slider.thumb.draggingFace",
-  ]);
-  for (const mode of ["light", "dark"] as const) {
-    for (const role of SURFACE_ROLES) {
-      if (role !== "glass" && lensAt(role, mode)) {
-        fail(
-          `surfaces.${role}.${mode} wears a lens; only surfaces.glass may refract (a second layer inside a material degrades to a tint)`,
-        );
-      }
-    }
-    for (const [path, expr] of faceSlots) {
-      const role = faceRole(atMode(expr as ModeOrFlat<unknown>, mode));
-      if (role && lensAt(role, mode) && !thumbSlots.has(path)) {
-        fail(
-          `${path}.${mode} wears the lens of surfaces.${role}; a lens is only for surfaces.glass and the switch and slider thumbs`,
-        );
-      }
-    }
-    const indicator = { ...controls.tabs.indicator, ...controls.tabs.indicator[mode] };
-    if (indicator.material != null && isLens(resolveMaterial(indicator.material, mode))) {
-      fail(
-        `controls.tabs.indicator.${mode} wears a lens; the selected tab's indicator is not a thumb, so it blurs and tints only`,
       );
     }
   }

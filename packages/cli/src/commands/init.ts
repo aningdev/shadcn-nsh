@@ -19,7 +19,7 @@ export async function runInit(opts: {
   cwd: string;
   overwrite?: boolean;
   registry?: string;
-  /** The theme to install: `nsh-gallery` (the official look), `shadcn`, `solid-glass`, `apple`, `material`, `winui` or `native`; an unknown name throws. */
+  /** The theme to install: `nsh-gallery` (the official look), `shadcn`, `apple`, `material`, `winui` or `native`; an unknown name throws. */
   theme?: string;
 }): Promise<NshUiConfig> {
   const cwd = path.resolve(opts.cwd);
@@ -130,7 +130,7 @@ export const init = new Command()
   .option("--overwrite", "overwrite existing files", false)
   .option(
     "--theme <name>",
-    "theme to install: nsh-gallery (the official look), shadcn, solid-glass, apple, material, winui, or native (Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, NSH Gallery elsewhere)",
+    "theme to install: nsh-gallery (the official look), shadcn, apple, material, winui, or native (Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, NSH Gallery elsewhere)",
   )
   .option("--registry <url>", "registry URL template containing {name}")
   .action(async (opts: { cwd: string; overwrite: boolean; theme?: string; registry?: string }) => {

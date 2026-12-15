@@ -28,7 +28,7 @@ for (const scheme of ["light", "dark"] as const) {
 
   test(`themes without side strokes name none, ${scheme}`, async () => {
     const app = await open("./surface-edge.fixture.tsx", { colorScheme: scheme });
-    for (const theme of ["Gallery", "Glass", "Apple", "Material", "Shadcn"]) {
+    for (const theme of ["Gallery", "Apple", "Material", "Shadcn"]) {
       await app.press(`text:${theme}`);
       expect(read(app.texts(), "split") ?? "").toBe("");
       expect([sides(app.texts(), "raised").top, sides(app.texts(), "raised").bottom]).toEqual([

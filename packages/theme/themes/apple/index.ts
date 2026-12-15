@@ -139,7 +139,7 @@ export const apple = defineTheme({
         border: "transparent",
       },
     },
-    // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction: their
+    // Reading panels (menus, popovers, dialogs, tooltips) are translucent fill and blur only: their
     // tinted fills sit under the system material, and where the backdrop blur is missing (Safari on
     // the web) the content behind must not show through the text (#507).
     overlay: {

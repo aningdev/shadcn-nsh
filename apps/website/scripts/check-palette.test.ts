@@ -74,8 +74,8 @@ describe("themeColors", () => {
   });
 
   test("an alias is reported, not silently dropped", () => {
-    const { skipped } = themeColors("solid-glass");
-    expect(skipped.has("var(--border)")).toBe(true);
+    const { skipped } = themeColors("shadcn");
+    expect(skipped.has("var(--primary)")).toBe(true);
   });
 
   test("an unknown palette throws rather than comparing against nothing", () => {

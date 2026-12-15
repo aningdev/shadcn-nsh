@@ -8,8 +8,6 @@ test("a pressable's string child is its name, and it takes the press", async () 
 
 test("a surface with no lens does not take the press from the pressable around it", async () => {
   const app = await open("./pressable.fixture.tsx");
-  // The frame under the press paints no optics and reads no pointer: no press handlers at all.
-  await app.waitFor("text:well-lens none");
   await app.press("label:Well");
   await app.waitFor("text:pressed 1");
 });

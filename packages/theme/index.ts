@@ -17,7 +17,6 @@ export type {
   ControlsSpec,
   CoreColorKey,
   CorePalette,
-  DecorativeMaterialId,
   DeepPartial,
   EasingName,
   EdgeSpec,
@@ -25,18 +24,15 @@ export type {
   FaceExpr,
   FeedbackSpec,
   FixedColorKey,
-  FoundationMaterialKind,
   GradientSpec,
   GradientStop,
   IosBackdropMaterial,
-  LiquidGlassOpticsSpec,
   MacOsBackdropBlending,
   MacOsBackdropMaterial,
   MacOsBackdropSpec,
   MacOsBackdropState,
   MaterialBackdrop,
   MaterialFill,
-  MaterialGrain,
   MaterialNative,
   MaterialPresetId,
   MaterialSpec,
@@ -56,12 +52,8 @@ export type {
   Steps,
   SurfaceLayer,
   SurfaceMaterial,
-  SurfaceRimSpec,
   SurfaceRole,
-  SurfaceSample,
   SurfaceSpec,
-  SurfaceTextureKind,
-  SurfaceTextureSpec,
   ThemeMeta,
   ThemePatch,
   ThemeSpec,
@@ -81,7 +73,6 @@ export type {
   ParadigmDensity,
   ParadigmElevation,
   ParadigmFeedback,
-  ParadigmMaterial,
   ParadigmMotion,
   ParadigmPatch,
   ParadigmPhysics,
@@ -92,34 +83,27 @@ export type {
 
 /* Resolved shapes handed back by the runtime reader, and the values it exposes. */
 export type {
-  DynamicSurfaceUniforms,
   FocusRingValues,
-  FrameCorners,
   PlatformMaterialProps,
   ResolvedControlMap,
   ResolvedMaterial,
   ResolvedSurface,
-  ResolvedSurfaceEffect,
   SurfaceOptions,
-  SurfaceUniforms,
   Timing,
   Tone,
 } from "./theme";
 
-export type { MaterialProps, NativeOs, PresetReadability, ResolvedGlassOptics } from "./materials";
-export type { SurfaceShaderKind, Vec4 } from "./effects";
+export type { MaterialProps, NativeOs } from "./materials";
+export type { Vec4 } from "./effects";
 
 export { defineTheme } from "./schema";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
-export { DECORATIVE_MATERIALS, GLASS_EDGE, presetReadability } from "./materials";
+export { GLASS_EDGE } from "./materials";
 
 export {
-  CAPSULE_CORNER,
   CAPSULE_RADIUS,
   EDGE_WIDTH,
-  FOUNDATIONS,
   HALO_ALPHA,
-  MATERIAL_SETS,
   RING_SEPARATOR,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
@@ -140,7 +124,6 @@ export {
   fillStyle,
   follow,
   font,
-  frameUniforms,
   header,
   hitTarget,
   iconSize,
@@ -154,7 +137,6 @@ export {
   pairedInk,
   press,
   resolveColor,
-  resolveFrameCorners,
   resolveMaterial,
   rounded,
   selectTheme,

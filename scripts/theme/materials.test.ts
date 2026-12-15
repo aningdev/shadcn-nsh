@@ -17,8 +17,8 @@ describe("materialMatrix", () => {
   };
 
   test("one row per surface role and one cell per theme", () => {
-    expect(matrix.surfaces.length).toBe(10);
-    for (const row of [...matrix.surfaces, ...matrix.lenses]) {
+    expect(matrix.surfaces.length).toBe(9);
+    for (const row of matrix.surfaces) {
       expect(row.cells.length).toBe(MATRIX_THEMES.length);
     }
   });
@@ -57,31 +57,18 @@ describe("materialMatrix", () => {
     expect(cell("glass", "winui")).toBe("system/glass");
   });
 
-  test("Solid Glass draws its glass with liquid-glass and no native mark", () => {
-    expect(cell("glass", "solid-glass")).toBe("liquid-glass/clear");
-    expect(cell("chrome", "solid-glass")).toBe("vibrancy/chrome");
-    expect(cell("overlay", "solid-glass")).toBe("custom");
-  });
-
-  test("a control lens shows the borrowed role and its material", () => {
-    const lens = matrix.lenses.find((r) => r.name === "slider.thumb.face");
-    expect(lens?.cells[column("solid-glass")]).toBe("`glass` → liquid-glass/clear");
-    expect(lens?.cells[column("material")]).toBe("—");
-  });
-
   test("materialLabel names a spec without a preset as custom", () => {
     expect(materialLabel({ fallbackOpacity: 0.8 })).toBe("custom");
-    expect(materialLabel("vibrancy/thin")).toBe("vibrancy/thin");
+    expect(materialLabel("system/glass")).toBe("system/glass");
     expect(materialLabel(undefined)).toBe(NONE);
   });
 
-  test("the page renders both tables", () => {
+  test("the page renders the surface table", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
-    expect(page).toContain("## 2 控件透镜");
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `glass` | — | — | liquid-glass/clear | system/glass | system/glass · native | system/glass |",
+      "| `glass` | — | — | system/glass | system/glass · native | system/glass |",
     );
   });
 });

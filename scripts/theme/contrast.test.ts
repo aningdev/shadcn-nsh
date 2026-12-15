@@ -223,7 +223,7 @@ describe("materialReadability", () => {
       surfaces: {
         overlay: {
           material: {
-            preset: "vibrancy/regular",
+            preset: "system/menu",
             backdrop: { blur: 6 },
             tintAlpha: 0.05,
             fallbackOpacity: 0.8,
@@ -238,7 +238,7 @@ describe("materialReadability", () => {
     expect(lightTintOverlay.readable).toBe(false);
 
     const thick = patchTheme({
-      surfaces: { overlay: { material: "vibrancy/thick" } },
+      surfaces: { overlay: { material: "system/sheet" } },
     });
     const thickOverlay = materialReadability(thick, "dark").find((m) => m.role === "overlay")!;
     expect(thickOverlay.fallback).toBeGreaterThanOrEqual(4.5);
@@ -259,7 +259,7 @@ describe("materialReadability", () => {
 });
 
 describe("shipped themes", () => {
-  test("all non-waived pairs and all fill checks pass across all 6 shipped themes", () => {
+  test("all non-waived pairs and all fill checks pass across all 5 shipped themes", () => {
     const unwaivedFails = readResults().filter((r) => !r.pass && !exception(r));
     expect(unwaivedFails).toEqual([]);
     const fillFails = readFills().filter((r) => !r.pass);

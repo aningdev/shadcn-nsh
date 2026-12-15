@@ -7,7 +7,6 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import {
   Button,
@@ -31,7 +30,6 @@ function App() {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
         <Button onPress={() => selectTheme(nshGallery)}>Theme nsh-gallery</Button>
         <Button onPress={() => selectTheme(shadcn)}>Theme shadcn</Button>
-        <Button onPress={() => selectTheme(solidGlass)}>Theme solid-glass</Button>
         <Button onPress={() => selectTheme(apple)}>Theme apple</Button>
         <Button onPress={() => selectTheme(material)}>Theme material</Button>
         <Button onPress={() => selectTheme(winui)}>Theme winui</Button>

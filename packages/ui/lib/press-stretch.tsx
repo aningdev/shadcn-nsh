@@ -44,11 +44,6 @@ export interface PressStretch {
   readonly pointerProps: Pick<ViewProps, "onMouseMove" | "onMouseUp">;
   /** The base control's `ref`: its own box, measured once per press. */
   readonly attach: (view: ViewRef | null) => void;
-  /**
-   * The light a press adds to a material (`feedback.press.light`, `0` at rest): hand it to the
-   * material's `SurfaceFrame` as the `pressLight` uniform. Made on first read.
-   */
-  readonly light: AnimatedValue;
 }
 
 /**
@@ -91,9 +86,6 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
   type Values = ReturnType<typeof makeValues>;
   let values: Values | null = null;
   const ensure = (): Values => (values ??= makeValues());
-  let glow: AnimatedValue | null = null;
-  const light = (): AnimatedValue => (glow ??= createAnimatedValue(0));
-
   let view: ViewRef | null = null;
   let pressed = false;
   // A measure is async: a press that ends (or a newer press) makes its answer stale, and a
@@ -178,9 +170,6 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
 
   const down = () => {
     if (pressed) return;
-    // The light is the material's, not the transform's: a theme with no stretch still lights up.
-    const lit = terminal ? 0 : press.light;
-    if (lit > 0) animateTo(light(), lit);
     if (!on()) return;
     pressed = true;
     measured = false;
@@ -202,7 +191,6 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
   const up = () => {
     // A mouse that never pressed must not leave a point for the next press to use.
     pointer = null;
-    if (glow) animateTo(glow, 0);
     if (!pressed) return;
     pressed = false;
     measured = false;
@@ -254,9 +242,6 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     },
     attach(next) {
       view = next;
-    },
-    get light() {
-      return light();
     },
   };
 }

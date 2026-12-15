@@ -4,13 +4,12 @@
  *
  *   bun scripts/theme/surface-snapshot.ts --out /tmp/surfaces.json
  *
- * For every built-in theme (plus one theme per paradigm material and a few synthetic materials),
- * in both appearances, across platforms (macos / ios / windows / android), with and without GPU
- * shaders and with reduced motion, it records the compiled `surface()`, `surfaceBody()` and
- * `surfaceShadow()` of each of the 9 roles and every resolved control (which carries each control
- * face that names a surface): the style object, ink, platform props, and the GPU effect (kind,
- * shader source hash, sample, uniforms). Run it before and after a refactor and diff the two files;
- * they must be byte-identical when the refactor is meant to change nothing.
+ * For every built-in theme (plus a few synthetic material sets), in both appearances and across
+ * platforms (macos / ios / windows / android), it records the compiled `surface()`, `surfaceBody()`
+ * and `surfaceShadow()` of each of the 9 roles and every resolved control (which carries each
+ * control face that names a surface): the style object, ink and platform props. Run it before and
+ * after a refactor and diff the two files; they must be byte-identical when the refactor is meant
+ * to change nothing.
  *
  * The runtime reads NSH, so this script installs the same minimal reactive NSH mock the runtime
  * tests use before importing it.
@@ -19,7 +18,6 @@ import { mock } from "bun:test";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
-import { FOUNDATIONS } from "../../packages/theme/paradigm";
 import {
   defineTheme,
   type AppTheme,
@@ -85,18 +83,16 @@ function runEffect(fn: () => void | (() => void)): void {
 }
 
 const colorSchemeSig = makeSignal<"light" | "dark">("light");
-const reduceMotionSig = makeSignal(false);
+
 const pixelRatioSig = makeSignal(2);
-const shadersSig = makeSignal(true);
+
 const platform = { os: "macos", desktop: true, idiom: "desktop" };
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 
 await mock.module("nsh", () => ({
   platform,
   colorScheme: () => colorSchemeSig(),
-  reduceMotion: () => reduceMotionSig(),
   pixelRatio: () => pixelRatioSig(),
-  shadersAvailable: () => shadersSig(),
   signal: <T>(initial: T) => makeSignal(initial),
   computed: <T>(fn: () => T) => makeComputed(fn),
   effect: (fn: () => void | (() => void)) => runEffect(fn),
@@ -150,19 +146,14 @@ function plain(value: unknown): unknown {
   for (const k of Object.keys(value).sort()) {
     const v = (value as Record<string, unknown>)[k];
     if (v === undefined) continue;
-    if (k === "source" && typeof v === "string") {
-      out[k] = "sha1:" + createHash("sha1").update(v).digest("hex");
-    } else if (k === "wgsl" && typeof v === "string") {
-      out[k] = "sha1:" + createHash("sha1").update(v).digest("hex");
-    } else if (SKIPPED.has(k)) {
-      continue; // a material spec / resolved material is the thing under refactor; its effects are dumped
-    } else out[k] = plain(v);
+    if (SKIPPED.has(k)) continue;
+    out[k] = plain(v);
   }
   return out;
 }
 
 function dumpSurface(s: ReturnType<typeof surfaces.surface>) {
-  return plain({ style: s.style, ink: s.ink, platformProps: s.platformProps, effect: s.effect });
+  return plain({ style: s.style, ink: s.ink, platformProps: s.platformProps });
 }
 
 function dumpTheme(): Record<string, unknown> {
@@ -187,16 +178,6 @@ function dumpTheme(): Record<string, unknown> {
 }
 
 const themes: AppTheme[] = [...ALL_THEMES];
-for (const material of ["vibrancy", "liquid-glass", "fluent-acrylic", "fluent-mica"] as const) {
-  themes.push(
-    defineTheme({
-      extends: nshGallery.spec,
-      id: "paradigm-" + material,
-      label: material,
-      paradigm: { ...FOUNDATIONS[material] },
-    }),
-  );
-}
 SYNTHETIC_SETS.forEach((set, index) => {
   themes.push(
     defineTheme({
@@ -210,22 +191,14 @@ SYNTHETIC_SETS.forEach((set, index) => {
 
 const result: Record<string, unknown> = {};
 for (const os of ["macos", "ios", "windows", "android"]) {
-  for (const gpu of [true, false]) {
-    for (const calm of [false, true]) {
-      for (const mode of ["light", "dark"] as const) {
-        platform.os = os;
-        colorSchemeSig.set(mode);
-        shadersSig.set(gpu);
-        reduceMotionSig.set(calm);
-        for (const theme of themes) {
-          selectTheme(null);
-          selectTheme(theme);
-          const key = [theme.id, os, gpu ? "gpu" : "nogpu", calm ? "calm" : "motion", mode].join(
-            " | ",
-          );
-          result[key] = dumpTheme();
-        }
-      }
+  for (const mode of ["light", "dark"] as const) {
+    platform.os = os;
+    colorSchemeSig.set(mode);
+    for (const theme of themes) {
+      selectTheme(null);
+      selectTheme(theme);
+      const key = [theme.id, os, mode].join(" | ");
+      result[key] = dumpTheme();
     }
   }
 }

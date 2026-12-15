@@ -29,10 +29,7 @@ export const PAGE = "docs/theme-values.md";
 /** A field no theme states, and the placeholder a table writes for it. */
 export const MISSING = "—";
 
-/**
- * The five platform themes in column order. `solid-glass` stays out on purpose: it is the glass
- * example theme, not one of the baseline platforms.
- */
+/** The five themes, in column order. */
 export const COLUMNS = [
   { id: "nsh-gallery", label: "NSH Gallery" },
   { id: "shadcn", label: "shadcn/ui" },
@@ -83,13 +80,6 @@ export function format(value: unknown): string {
           ? `tint(${value.tint},${Math.round(Number(value.alpha) * 100)}%)`
           : `tint(${value.tint})`,
       );
-    }
-    if (
-      "surface" in value &&
-      typeof value.surface === "string" &&
-      Object.keys(value).length === 1
-    ) {
-      return code(`surface(${value.surface})`);
     }
   }
   return code(JSON.stringify(value));
@@ -167,7 +157,6 @@ const isSurfaceSpec = (value: unknown): value is SurfaceSpec =>
     "shadow" in value ||
     "backdropFilter" in value ||
     "material" in value ||
-    "texture" in value ||
     "elevation" in value ||
     ("light" in value && isObject(value.light)) ||
     ("dark" in value && isObject(value.dark)));
@@ -569,7 +558,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.indicator.shadow": "标签栏选中滑块投影",
   "controls.tabs.indicator.backdropFilter": "标签栏选中滑块背景模糊",
   "controls.tabs.indicator.material": "标签栏选中滑块材质",
-  "controls.tabs.indicator.texture": "标签栏选中滑块表面纹理",
   "controls.tabs.indicator.elevation": "标签栏选中滑块的平台阴影高度（dp）",
   "controls.toolbar.track.face": "工具栏与 ToggleGroup 轨道底色（`none` 为无底色）",
   "controls.toolbar.track.edge.color": "工具栏与 ToggleGroup 轨道边色（`none` 为无边）",
@@ -616,7 +604,6 @@ const FIELD_NOUNS: Record<string, Record<string, string>> = {
     shadow: "投影",
     backdropFilter: "背景模糊",
     material: "材质",
-    texture: "表面纹理",
     elevation: "平台阴影高度（dp）",
   },
 };

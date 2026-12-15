@@ -4,21 +4,10 @@
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsBackdropMaterial } from "nsh";
-import { platform, reduceMotion, shadersAvailable } from "nsh";
+import { platform } from "nsh";
 
-import {
-  parseCssColorToRgba,
-  resolveGrainEffect,
-  resolveMaterialEffect,
-  resolveSurfaceEffect,
-  type ResolvedSurfaceEffect,
-} from "../effects";
-import {
-  type MaterialEnvironment,
-  resolveMaterial,
-  textureChannels,
-  type ResolvedMaterial,
-} from "../materials";
+import { parseCssColorToRgba } from "../effects";
+import { type MaterialEnvironment, resolveMaterial, type ResolvedMaterial } from "../materials";
 import type {
   AnyColorKey,
   ColorExpr,
@@ -98,23 +87,8 @@ export interface ResolvedSurface {
    * a layer resolved from a spec alone (`control("tabs").indicator`).
    */
   readonly role?: SurfaceRole;
-  /**
-   * GPU surface shader: the layer's texture when it states one, else the material's. `null` in the terminal, where the
-   * platform draws the material natively, without shaders, or when the layer asks for none.
-   */
-  readonly effect: ResolvedSurfaceEffect | null;
   /** The material the layer asked for, resolved for the active appearance. */
   readonly material: ResolvedMaterial | null;
-  /**
-   * The backdrop blur of a material with an exact blur (`backdrop.exact`), as a layer of its own:
-   * absolutely positioned over the whole surface, `pointerEvents: "none"`, with the
-   * `backdropFilter` and the opaque `maskImage` that make the blur exact. It is not in `style`
-   * because a mask clips everything the view itself draws, its outer `boxShadow` too, to a rectangle.
-   * A renderer draws it as the first child of the surface's view, under the shader layer and the
-   * content, and adds the frame's corner radii so the blur is clipped to the shape (`SurfaceFrame`,
-   * `MaterialLayer`). Absent for a native or system backdrop, whose `backdropFilter` stays in `style`.
-   */
-  readonly backdrop?: ViewStyle;
 }
 
 /** The floating layers: they open over a material, not in it, so they start a layer of their own. */
@@ -122,23 +96,18 @@ export const LAYER_ROLES: readonly SurfaceRole[] = ["overlay", "modal", "hint"];
 
 type BackdropStyle = ViewStyle & { backdropFilter?: string; glassEffect?: string };
 
-/** Whether `look` draws a material of its own: a blur, an exact backdrop layer or a GPU effect. */
+/** Whether `look` draws a material of its own: a backdrop blur or a platform glass. */
 export function isMaterialSurface(look: ResolvedSurface): boolean {
   const style = look.style as BackdropStyle;
-  return Boolean(
-    look.effect ||
-    look.backdrop ||
-    style.backdropFilter !== undefined ||
-    style.glassEffect !== undefined,
-  );
+  return style.backdropFilter !== undefined || style.glassEffect !== undefined;
 }
 
 /**
- * The look a material frame actually draws. A material's blur and optics are drawn once: a frame
- * inside another material keeps its fill, gradient, edge, corner and shadow, and drops its blur,
- * its `backdropFilter`/`glassEffect`, its effect and its platform material, so glass inside glass
- * is a tint and not a second sheet. The floating layers (`overlay`, `modal`, `hint`) start a layer
- * of their own wherever they open, so a menu or a dialog inside a material keeps its material.
+ * The look a material frame actually draws. A material's blur is drawn once: a frame inside another
+ * material keeps its fill, gradient, edge, corner and shadow, and drops its blur, its
+ * `backdropFilter`/`glassEffect` and its platform material, so glass inside glass is a tint and not
+ * a second sheet. The floating layers (`overlay`, `modal`, `hint`) start a layer of their own
+ * wherever they open, so a menu or a dialog inside a material keeps its material.
  */
 export function nestedSurface(look: ResolvedSurface, insideMaterial: boolean): ResolvedSurface {
   if (!insideMaterial || !isMaterialSurface(look)) return look;
@@ -146,13 +115,7 @@ export function nestedSurface(look: ResolvedSurface, insideMaterial: boolean): R
   const style = { ...(look.style as BackdropStyle) };
   delete style.backdropFilter;
   delete style.glassEffect;
-  return {
-    ...look,
-    style: style as ViewStyle,
-    platformProps: {},
-    effect: null,
-    backdrop: undefined,
-  };
+  return { ...look, style: style as ViewStyle, platformProps: {} };
 }
 
 /**
@@ -282,7 +245,6 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
           ...(platform.os === "ios" ? { iosVersion: platform.version } : {}),
         })
       : undefined;
-  const gpu = !terminal && shadersAvailable();
   // Android has no material of its own for these, and Linux/GPUI has no blurred material: they draw
   // the elevation or the opaque fallback, never a CSS blur standing in for one. The opaque system
   // roles (sidebar, header) stay opaque on Web and Windows too; glass keeps its CSS blur there.
@@ -293,14 +255,10 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
       platform.os === "linux" ||
       ((platform.os === "web" || platform.os === "windows") && (resolved?.tintAlpha ?? 0) >= 1));
   const blurs = backdropAvailable(platform.os) && !opaqueSystem;
-  // Tier 4: the platform draws the material, so no shader runs for it.
+  // Tier 4: the platform draws the material.
   const native = resolved !== undefined && drawnNatively(resolved);
-  // A texture with its own WGSL takes the layer's one shader slot; a built-in one is channels.
-  const customShader = layer.texture?.wgsl !== undefined;
-  const texture = layer.texture && !customShader ? textureChannels(layer.texture) : null;
 
-  // The host view always carries the CSS channels, GPU or not: backdrop blur, fill, edge, sheen.
-  // The GPU draws only over them. Where the OS cannot blur, the fill is raised to fallbackOpacity.
+  // Where the OS cannot blur, the fill is raised to fallbackOpacity.
   const fillSpec = resolved?.fill;
   const explicitFill =
     fillSpec !== undefined && fillSpec !== null && !Array.isArray(fillSpec)
@@ -318,41 +276,12 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
           ? Math.min(fillOwn, resolved.tintAlpha)
           : resolved.tintAlpha;
 
-  // Optics refracts the backdrop around a translucent solid fill: not an opaque material, not a
-  // gradient. The host's own blur shows in the flat middle, so the shader no longer blurs.
-  const drawsOptics =
-    gpu &&
-    !native &&
-    !customShader &&
-    resolved?.optics != null &&
-    resolved.backdrop !== null &&
-    !Array.isArray(fillSpec);
-  const grain = (!native ? resolved?.grain : null) ?? texture?.grain ?? null;
-  const drawsGrain = gpu && !customShader && !drawsOptics && grain !== null;
-
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
-  let backdrop: ViewStyle | undefined;
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
   } else if (resolved?.backdrop && blurs) {
-    if (resolved.backdrop.exact) {
-      // A masked backdrop blur is a plain blur of its radius (nsh `PlainBlur`); an opaque mask keeps
-      // all of it. A mask clips everything the view draws, its outer shadow too, so the blur and the
-      // mask live on a layer of their own that fills the surface; the surface keeps its shadow.
-      backdrop = {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        pointerEvents: "none",
-        backdropFilter: backdropFilterFor(resolved.backdrop),
-        maskImage: "linear-gradient(black, black)", // color: mask coverage (opaque), not a paint
-      };
-    } else {
-      style.backdropFilter = backdropFilterFor(resolved.backdrop);
-    }
+    style.backdropFilter = backdropFilterFor(resolved.backdrop);
   }
   if (resolved && !native) {
     if (fillSpec === null) {
@@ -381,8 +310,8 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
   // applies it twice on iOS, which honours the tint's alpha.
   if (native && resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
-  // Inner light. The optics' rim light replaces the material's sheen while it runs.
-  const sheens = [...(resolved && !drawsOptics ? resolved.sheen : []), ...(texture?.sheen ?? [])];
+  // Inner light.
+  const sheens = resolved?.sheen ?? [];
   const lights = sheens.flatMap((s) => {
     const color = resolveColor(s.color);
     return color ? [{ s, color }] : [];
@@ -415,33 +344,11 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
       ? { android: { elevation: layer.elevation } }
       : {}),
   };
-  let effect: ResolvedSurfaceEffect | null = null;
-  if (customShader) {
-    if (gpu) effect = resolveSurfaceEffect(layer.texture);
-  } else if (drawsOptics) {
-    // Reduced motion keeps the glass still, with no bend, dispersion or zoom.
-    effect = resolveMaterialEffect(
-      resolved,
-      mode,
-      { tint: [fillR, fillG, fillB, liveAlpha] },
-      reduceMotion(),
-    );
-  } else if (drawsGrain) {
-    const tone = grain.tone ? resolveColor(grain.tone) : null;
-    effect = resolveGrainEffect(
-      grain.amount,
-      mode,
-      tone === null ? undefined : parseCssColorToRgba(tone, 1),
-    );
-  }
-
   return {
     style,
     ink,
     platformProps,
-    effect,
     material: resolved ?? null,
-    ...(backdrop ? { backdrop } : {}),
   };
 }
 
@@ -457,8 +364,8 @@ export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
 
 /**
  * Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...).
- * With `options.material` the role's own backdrop filter and texture are dropped, so the material's
- * blur is the one drawn.
+ * With `options.material` the role's own backdrop filter is dropped, so the material's blur is the
+ * one drawn.
  */
 export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
   const m = cache();
@@ -469,10 +376,7 @@ export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSu
     if (hit !== undefined) return hit;
     const base = mergeSurfaceSpec(activeSpec().surfaces[role]);
     const made = {
-      ...compileSurfaceLayer0(
-        { ...base, material, backdropFilter: null, texture: undefined },
-        { ink: ROLE_INK[role] },
-      ),
+      ...compileSurfaceLayer0({ ...base, material, backdropFilter: null }, { ink: ROLE_INK[role] }),
       role,
     };
     m.materialSurfaces.set(key, made);
@@ -491,9 +395,8 @@ export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSu
 /** Options of `surface(role, options)`. */
 export interface SurfaceOptions {
   /**
-   * A built-in preset laid over the role: its fill, edge, sheen, ink and blur replace the role's
-   * material, while the role keeps its corner, shadow and elevation. Any preset id; apps pick a
-   * decorative one (`DecorativeMaterialId`).
+   * A built-in system preset laid over the role: its fill, edge, sheen, ink and blur replace the
+   * role's material, while the role keeps its corner, shadow and elevation.
    */
   readonly material?: MaterialPresetId;
 }
@@ -660,8 +563,6 @@ export interface ResolvedFace {
   readonly ink?: string;
   /** Native material props, `{}` for a plain color. */
   readonly platformProps: PlatformMaterialProps;
-  /** GPU shader of a `{ surface }` face, else `null`. */
-  readonly effect: ResolvedSurfaceEffect | null;
   /** The resolved surface a `{ surface }` face names, else `null`. */
   readonly surface: ResolvedSurface | null;
 }
@@ -677,7 +578,6 @@ export function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): Res
       borderColor: s.style.borderColor as string | undefined,
       ink: s.ink,
       platformProps: s.platformProps,
-      effect: s.effect,
       surface: s,
     };
   }
@@ -688,7 +588,6 @@ export function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): Res
     style: { backgroundColor: color },
     color,
     platformProps: {},
-    effect: null,
     surface: null,
   };
 }

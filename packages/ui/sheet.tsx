@@ -37,7 +37,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
-import { classCornerStyle, hostMaterial, MaterialLayer, titleBarInset } from "./lib/surface";
+import { hostMaterial, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
@@ -275,13 +275,6 @@ export function SheetContent(props: SheetContentProps) {
       popupStyle={[panel().rest, props.style ?? null]}
       footer={ctx.footer()}
     >
-      <MaterialLayer
-        look={() => surface("modal")}
-        corner={() => ({
-          ...cornerCurve,
-          ...classCornerStyle(joinClass(panel().class, props.class)),
-        })}
-      />
       {ctx.header()}
       {/* One position draws the body, scrolling or not, so the children are made inside it and
           the panel's ink reaches their text. */}

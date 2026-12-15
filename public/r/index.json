@@ -139,29 +139,6 @@
       ]
     },
     {
-      "name": "theme-solid-glass",
-      "type": "registry:theme",
-      "title": "Theme: Solid Glass",
-      "description": "Solid Glass palette and smoky translucent surfaces (`themes/solid-glass.ts`) for runtime switching (`selectTheme`), with root `theme.json` and `DESIGN.md` when initialized.",
-      "files": [
-        {
-          "path": "packages/theme/themes/solid-glass/theme.json",
-          "type": "registry:file",
-          "target": "themes/solid-glass/theme.json"
-        },
-        {
-          "path": "packages/theme/themes/solid-glass/DESIGN.md",
-          "type": "registry:file",
-          "target": "themes/solid-glass/DESIGN.md"
-        },
-        {
-          "path": "packages/theme/themes/solid-glass/index.ts",
-          "type": "registry:lib",
-          "target": "themes/solid-glass.ts"
-        }
-      ]
-    },
-    {
       "name": "theme-nsh-gallery",
       "type": "registry:theme",
       "title": "Theme: NSH Gallery",

@@ -6,7 +6,7 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **色彩。** 亮色 `background` `#F3F3F3`（`oklch(0.96415 0 0)`）。`primary` 与 `info` 同为 `#005FB8`（`oklch(0.49147 0.15959 254.594)`）。暗色 `primary` / `info` 为 `#60CDFF`（`oklch(0.80403 0.12199 230.822)`）。`tints.info` 是浅蓝实色：亮 `#E5F1FB`（`oklch(0.9521 0.01859 242.967)`）、暗 `#1E3246`（`oklch(0.30996 0.04454 249.438)`）。`scrim` 为 `oklch(0 0 0 / 0.302)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface、Mica、Acrylic 与阴影。** 六个角色引用系统预设：`chrome` → `system/sidebar`、`raised` → `system/header`、`overlay` → `system/menu`、`modal` → `system/sheet`、`hint` → `system/tooltip`、`glass` → `system/glass`。浮层在回退之上保留 WinUI 自己的 Acrylic 噪点与顶部高光（`winuiSystem`：`grain.amount` 0.04 / 0.025 / 0.03 / 0.045，sheen 亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），`native: false` 让噪声与高光在每个平台都由 NSH 绘制，外观一致。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。回退在模糊不可用时不透明；`raised` 用半透明上下边做斜面，无投影。
+**Surface、Mica、Acrylic 与阴影。** 六个角色引用系统预设：`chrome` → `system/sidebar`、`raised` → `system/header`、`overlay` → `system/menu`、`modal` → `system/sheet`、`hint` → `system/tooltip`、`glass` → `system/glass`。浮层在回退之上保留 WinUI 自己的顶部高光（`winuiSystem`：sheen 亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），`native: false` 让高光与模糊在每个平台都由 NSH 绘制，外观一致。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。回退在模糊不可用时不透明；`raised` 用半透明上下边做斜面，无投影。
 
 | 角色      | 预设             | 模糊 / 饱和 / 回退不透明度 | 噪声  | 填充（亮/暗 α）           |
 | --------- | ---------------- | -------------------------- | ----- | ------------------------- |

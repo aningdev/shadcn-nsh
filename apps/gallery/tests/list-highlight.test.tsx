@@ -89,14 +89,6 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-
-  // A palette whose card is not white proves the frame repainted with it, not just once.
-  await app.press("text:Glass palette");
-  await app.waitUntil(() => fill(app, "First command") !== gallery);
-  await frameFollowsCard(app);
-  expect(frameFill(app)).not.toBe(gallery);
-  await sameFill(app, () => listFill(app));
-  expect(treeFill(app)).toBe(listFill(app));
 });
 
 test("a touch Combobox does not paint its initial highlight", async () => {

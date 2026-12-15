@@ -5,7 +5,6 @@ import { Button as BaseButton } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import { Icon, ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
@@ -52,9 +51,6 @@ function App() {
       </BaseButton>
       <BaseButton onPress={() => selectTheme(apple)}>
         <Text>Apple</Text>
-      </BaseButton>
-      <BaseButton onPress={() => selectTheme(solidGlass)}>
-        <Text>Glass</Text>
       </BaseButton>
       <BaseButton onPress={() => selectTheme(shadcn)}>
         <Text>Shadcn</Text>

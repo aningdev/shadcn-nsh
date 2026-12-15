@@ -5,7 +5,6 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button } from "../../../packages/ui";
 
@@ -54,7 +53,6 @@ function App() {
       <Text testID="ink">{`ink:${colors.foreground}`}</Text>
       <Button onPress={() => selectTheme(winui)}>WinUI</Button>
       <Button onPress={() => selectTheme(nshGallery)}>Gallery</Button>
-      <Button onPress={() => selectTheme(solidGlass)}>Glass</Button>
       <Button onPress={() => selectTheme(apple)}>Apple</Button>
       <Button onPress={() => selectTheme(material)}>Material</Button>
       <Button onPress={() => selectTheme(shadcn)}>Shadcn</Button>

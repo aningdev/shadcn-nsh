@@ -7,7 +7,6 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button } from "../../../packages/ui";
 
@@ -46,7 +45,6 @@ function App() {
         <ThemeButton name="build-time" theme={null} />
         <ThemeButton name="nsh gallery" theme={nshGallery} />
         <ThemeButton name="shadcn" theme={shadcn} />
-        <ThemeButton name="solid glass" theme={solidGlass} />
         <ThemeButton name="apple" theme={apple} />
         <ThemeButton name="material" theme={material} />
         <ThemeButton name="winui" theme={winui} />

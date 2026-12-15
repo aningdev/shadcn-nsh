@@ -32,7 +32,6 @@ import {
   terminal,
   TERMINAL_COLUMN,
   tints,
-  type ResolvedSurface,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
@@ -47,7 +46,6 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
 import { AsText, type Live, pointer, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -153,11 +151,6 @@ export function Button(props: ButtonProps) {
       // Busy, it keeps its focus and its look and takes no second press.
       onPress={() => !props.pending && props.onPress?.()}
     >
-      <MaterialLayer
-        look={() => buttonMaterial(variant(), false, !!props.disabled)}
-        corner={() => ({ ...look.corner, ...classCornerStyle(props.class) })}
-        uniforms={{ pressLight: stretch.light }}
-      />
       <PressStretchContent
         stretch={stretch}
         layout={BUTTON_CONTENT}
@@ -223,8 +216,7 @@ export function IconButton(props: IconButtonProps) {
   };
   const look = iconButtonLook(options);
   const glyph = iconButtonGlyph(options);
-  const material = () => buttonMaterial(props.variant ?? "ghost", false, !!props.disabled);
-  return stretchButton(props, rest, look, glyph, material);
+  return stretchButton(props, rest, look, glyph);
 }
 
 /**
@@ -283,8 +275,7 @@ export function RoundButton(props: RoundButtonProps) {
   };
   const look = roundButtonLook(variant, options);
   const glyph = roundButtonGlyph(variant, options);
-  const material = () => buttonMaterial(variant(), false, !!props.disabled);
-  return stretchButton(props, rest, look, glyph, material);
+  return stretchButton(props, rest, look, glyph);
 }
 
 /**
@@ -1008,7 +999,6 @@ function stretchButton(
   rest: BaseButtonProps,
   look: StretchButtonLook,
   glyph: StretchButtonGlyph,
-  material: () => ResolvedSurface | null,
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
   const content = (
@@ -1031,11 +1021,6 @@ function stretchButton(
       {...pressStretchControl(stretch, props, look)}
       class={joinClass(look.class, props.class)}
     >
-      <MaterialLayer
-        look={() => material()}
-        corner={() => ({ ...look.corner, ...classCornerStyle(props.class) })}
-        uniforms={{ pressLight: stretch.light }}
-      />
       <PressStretchContent
         stretch={stretch}
         layout={ICON_CONTENT}

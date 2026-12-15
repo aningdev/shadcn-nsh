@@ -517,7 +517,7 @@ interface TabsLookOptions {
  * with a smaller label. The track is as wide as its tabs with a pointer (`fill` spans the row, as
  * a touch screen always does). A `vertical` strip lays the tabs in a column and the plate across
  * the selected tab. The track's and the plate's paint are classes (the app's `class` and
- * `indicatorClass` come after them); where the plate sits and its exact blur stay style.
+ * `indicatorClass` come after them); where the plate sits and its backdrop blur stay style.
  * `tab(state)`: a tab's props (its paint as classes, hover on the others, the focus ring, dimmed
  * while disabled). Pair each tab with a `TabTitle`.
  */
@@ -546,8 +546,7 @@ function tabsLook(o?: TabsLookOptions) {
   };
   // The track's paint: the theme's corner, face and edge, as the class an app's `class` restyles.
   const trackFace = (): ViewStyle => ({ ...corners(), ...control("tabs").track.style });
-  // The plate's paint, as the class an app's `indicatorClass` restyles. The indicator is the base's
-  // own view, with no room for the exact blur's layer, so its blur is a style.
+  // The plate's paint, as the class an app's `indicatorClass` restyles.
   const plateFace = (): ViewStyle => ({
     ...corners(inset()),
     borderWidth: plateBorderWidth(),
@@ -576,9 +575,7 @@ function tabsLook(o?: TabsLookOptions) {
     get indicatorStyle(): ViewStyle {
       // Across the list the plate fills the track: the top and bottom in a row, the start and end
       // in a column, a step in either way. A base-owned view takes the fallback filter only.
-      const backdropFilter = hostMaterial(indicator(), {
-        backdrop: true,
-      }).style.backdropFilter;
+      const backdropFilter = hostMaterial(indicator()).style.backdropFilter;
       return {
         ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
         ...lookClasses(plateFace()).rest,

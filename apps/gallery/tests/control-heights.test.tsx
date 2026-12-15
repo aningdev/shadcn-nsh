@@ -5,7 +5,7 @@ import { expect, open, test } from "nsh/test";
  * theme's `controlHeight`, so a row of them lines up whatever theme is selected.
  */
 const sizes = ["sm", "default", "lg"] as const;
-const themes = ["build-time", "shadcn", "solid glass", "apple", "material", "winui"] as const;
+const themes = ["build-time", "shadcn", "apple", "material", "winui"] as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
