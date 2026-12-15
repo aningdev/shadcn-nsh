@@ -86,6 +86,10 @@ export interface PopupPositioning {
 /** How far a popup slides out of its trigger's edge as it comes in when the theme preset specifies no offset. */
 const ENTER_DISTANCE = 4;
 
+/** How far a popup slides in: the preset's offset, else `ENTER_DISTANCE`. */
+const popInDistance = (fromY: number, distance?: number): number =>
+  distance ?? (fromY !== 0 ? Math.abs(fromY) : ENTER_DISTANCE);
+
 /** The dot of a choice in a menu, and the corners that make it round: 6 points across. */
 const DOT = 6;
 
@@ -201,9 +205,8 @@ export function listPadding(): ViewStyle {
   };
 }
 
-/** The grabber's geometry: one 36×5 pill in every theme, the platforms' common size (M3's drag
+/** The grabber's width: one 36×5 pill in every theme, the platforms' common size (M3's drag
  * handle is 32×4; theme contract v2 keeps one grabber rather than a per-theme table). */
-/** The grabber pill's width in points. */
 export const SHEET_GRABBER_WIDTH = 36;
 /** The grabber pill's height in points: one 5-point pill in every theme. */
 export const SHEET_GRABBER_HEIGHT = 5;
@@ -248,11 +251,6 @@ const origins: Record<PopupSide, string> = {
   right: "left",
 };
 
-/**
- * How a popup comes in, driven by the active theme's `popoverEnter` preset (duration, easing,
- * optional spring, and scale) while sliding `distance` points out of its trigger's edge. Reduced
- * motion lands it at once.
- */
 /** A popup's initial scale, or none on Windows: the Windows host sizes a popup's window to its
  * drawn area every frame (12 points of motion room); a tall popup's scale changes that area past
  * the room, so the card resizes once. Fade and slide stay inside it. */
@@ -260,9 +258,14 @@ function popupFromScale(fromScale: number): number {
   return platform.os === "windows" ? 1 : fromScale;
 }
 
+/**
+ * How a popup comes in, driven by the active theme's `popoverEnter` preset (duration, easing,
+ * optional spring, and scale) while sliding `distance` points out of its trigger's edge. Reduced
+ * motion lands it at once.
+ */
 function popIn(side: PopupSide = "bottom", distance?: number): MotionSpec {
   const preset = motion.preset("popoverEnter");
-  const resolved = distance ?? (preset.fromY !== 0 ? Math.abs(preset.fromY) : ENTER_DISTANCE);
+  const resolved = popInDistance(preset.fromY, distance);
   return motion.enterSpec("popoverEnter", {
     side,
     distance: resolved,
@@ -283,7 +286,7 @@ export function popInStyles(
 ): { style: ViewStyle; starting?: ViewStyle } {
   if (terminal || reduceMotion()) return { style: {} };
   const preset = motion.preset("popoverEnter");
-  const resolved = distance ?? (preset.fromY !== 0 ? Math.abs(preset.fromY) : ENTER_DISTANCE);
+  const resolved = popInDistance(preset.fromY, distance);
   const away = side === "top" || side === "left" ? resolved : -resolved;
   const slide = side === "top" || side === "bottom" ? { translateY: away } : { translateX: away };
   const blurred = preset.fromBlur > 0;

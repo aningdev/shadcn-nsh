@@ -569,11 +569,10 @@ export type IconProps = {
 /**
  * An icon, drawn in `tint` at `size`: a lucide node stroked in its 24-unit box, or an image (an
  * icon set's SVG) tinted through its alpha. In the terminal, which draws no icons, a check is a
- * mark (`✓`); any other icon, node or image, shows nothing there.
+ * mark (`✓`) for the states it stands for (a chosen option, the command in effect, a step done);
+ * any other icon, node or image, shows nothing there.
  */
 export function Icon(props: IconProps) {
-  // The terminal draws no icons; a check is a mark there too (a chosen
-  // option, the command in effect, a step done), so it keeps its glyph.
   return (
     <If
       when={terminal && props.icon === Check}

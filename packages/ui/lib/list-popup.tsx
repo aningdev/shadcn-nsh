@@ -33,8 +33,7 @@ import {
   sheetTopBand,
 } from "./popup";
 import { controlSize } from "./sizes";
-import type { Live } from "./utils";
-import { pointer, read } from "./utils";
+import { type Live, pointer, read } from "./utils";
 
 /** Options of `listPopup` and `listPopupProps`. */
 export interface ListboxPopupOptions {

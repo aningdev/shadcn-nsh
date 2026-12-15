@@ -4,7 +4,7 @@
 import type { AnimatedValue, ViewStyle } from "nsh";
 
 import { control, type Tone, toneColor } from "../../theme";
-import { lookClasses } from "./look";
+import { joinClass, lookClasses } from "./look";
 import { motionClass } from "./motion";
 import { type Live, read } from "./utils";
 
@@ -91,7 +91,7 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
       return track().rest ?? {};
     },
     get indicatorClass(): string {
-      return join(indeterminate() ? "w-1/3" : glide(), fill().class);
+      return joinClass(indeterminate() ? "w-1/3" : glide(), fill().class) ?? "";
     },
     get indicatorStyle(): ViewStyle {
       const body = fill().rest ?? {};
@@ -115,7 +115,3 @@ const remaining = (value: number): string => `${clamp(value) - 100}% 0`;
 
 /** A percentage held between 0 and 100. */
 const clamp = (value: number): number => Math.max(0, Math.min(100, value));
-
-/** Classes joined, skipping what a look leaves out. */
-const join = (...classes: (string | null | undefined)[]): string =>
-  classes.filter((entry): entry is string => Boolean(entry)).join(" ");

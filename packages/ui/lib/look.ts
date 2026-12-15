@@ -6,6 +6,8 @@
 
 import type { AccessibilityState, ImageStyle, TextStyle, ViewProps, ViewStyle } from "nsh";
 
+import { type Live, read } from "./utils";
+
 /**
  * A selection's highlight as a class on the view around the text (`selection:bg-*`): the primary at
  * 25%, the tint `editorClasses.selection` gives a chosen passage and the one every field hands its
@@ -303,10 +305,7 @@ export function hairlineSize(width: number, axis: "height" | "width" = "height")
 }
 
 /** A value, or a function read where it is used (so a spread keeps following a signal). */
-type OrGetter<T> = T | undefined | (() => T | undefined);
-
-const read = <T>(value: OrGetter<T>): T | undefined =>
-  typeof value === "function" ? (value as () => T | undefined)() : value;
+type OrGetter<T> = Live<T | undefined>;
 
 /**
  * What a self-drawn part tells assistive technology: its `accessibilityState`, plus — for a layer

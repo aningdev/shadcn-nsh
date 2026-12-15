@@ -1,5 +1,7 @@
-import type { AnimatedValue, ViewStyle } from "nsh";
+// What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
+
+import type { AnimatedValue, ViewStyle } from "nsh";
 import { reduceMotion, View } from "nsh";
 
 import {
@@ -19,7 +21,6 @@ import {
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
-// What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
 import { disabledStyle } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
 import { lookClasses } from "./look";

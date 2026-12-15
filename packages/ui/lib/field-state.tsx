@@ -6,8 +6,7 @@
 import type { AccessibilityState, JSX, ViewRef } from "nsh";
 import { cleanup, context, effect, signal, untracked } from "nsh";
 
-import type { Live } from "./utils";
-import { read } from "./utils";
+import { type Live, read } from "./utils";
 
 /** The state a wrapping `Field` contributes to its parts and controls. */
 export interface FieldState {
@@ -116,8 +115,10 @@ export function useFieldState(): JoinedFieldState {
   };
 }
 
-/** Joins a control's own state with the field's: either one marks it. */
-/** The control's own flags are accessors: a value read here would keep the one it had at mount. */
+/**
+ * Joins a control's own state with the field's: either one marks it. The control's own flags are
+ * accessors: a value read here would keep the one it had at mount.
+ */
 export function joinFieldState(own: { invalid?: () => boolean; disabled?: () => boolean }) {
   const field = useFieldState();
   return {
