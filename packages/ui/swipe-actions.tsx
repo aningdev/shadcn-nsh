@@ -15,7 +15,7 @@ import {
   type Signal,
 } from "nsh";
 
-import { colors, font, motion, type Tone } from "../theme";
+import { colors, font, motion, rounded, shape, toneColor, type Tone } from "../theme";
 import { disabledFace, disabledStyle, focusRingClass } from "./lib/feedback";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, stateProps } from "./lib/look";
@@ -330,6 +330,15 @@ export function SwipeActions(props: SwipeActionsProps) {
     onPanResponderTerminationRequest: () => false,
   });
 
+  // The side the row shows: the open side, or the one a drag is revealing before the open state settles.
+  const revealedSide = (): SwipeActionsSide | null => {
+    if (dragging()) {
+      const x = dragPosition();
+      return x > 0 ? "leading" : x < 0 ? "trailing" : null;
+    }
+    return state.value();
+  };
+
   const rail = (side: SwipeActionsSide) => {
     const sideValue: SwipeSideValue = {
       side,
@@ -346,29 +355,18 @@ export function SwipeActions(props: SwipeActionsProps) {
     };
     const entries = side === "leading" ? leadingActions : trailingActions;
     const setWidth = side === "leading" ? leadingWidth : trailingWidth;
-    const frame: ViewStyle =
-      side === "leading"
-        ? {
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            start: 0,
-            flexDirection: "row",
-            zIndex: 1,
-            pointerEvents: state.value() === side ? "auto" : "none",
-          }
-        : {
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            end: 0,
-            flexDirection: "row",
-            zIndex: 1,
-            pointerEvents: state.value() === side ? "auto" : "none",
-          };
+    const frame: ViewStyle = {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      ...(side === "leading" ? { start: 0 } : { end: 0 }),
+      flexDirection: "row",
+      opacity: revealedSide() === side ? 1 : 0,
+      pointerEvents: state.value() === side ? "auto" : "none",
+    };
     return (
       <View
-        {...stateProps({}, { decorative: () => state.value() !== side })}
+        {...stateProps({}, { decorative: () => revealedSide() !== side })}
         testID={partTestID(read(own.testID), side)}
         style={frame}
         onLayout={({ bounds }) => setWidth.set(bounds.size.width)}
@@ -413,14 +411,12 @@ export function SwipeActions(props: SwipeActionsProps) {
     revealed: (side) => state.value() === side,
     close: () => openSide(null, { reason: "action", source: "virtual" }),
   };
-  const contentStyle: ViewStyle = {
-    backgroundColor: colors.background,
-    translate: [dragX, 0],
-  };
+  // The row's face: an opaque card that covers the rails when closed and moves with the content.
   const rootStyle: ViewStyle = {
     position: "relative",
     overflow: "hidden",
     width: "100%",
+    ...rounded(shape.control),
   };
 
   return (
@@ -502,11 +498,21 @@ export function SwipeActions(props: SwipeActionsProps) {
         classList={props.classList}
         style={[rootStyle, props.style ?? null]}
       >
-        <View testID={partTestID(read(own.testID), "content")} style={contentStyle}>
-          {props.children}
-        </View>
         {() => rail("leading")}
         {() => rail("trailing")}
+        <View
+          testID={partTestID(read(own.testID), "content")}
+          style={{
+            backgroundColor: colors.card,
+            // physical: the drag translation is horizontal x, so the face's layout shift follows it.
+            // Layout shifts with the open side while the transform carries the drag, so the hit
+            // box covers exactly the visible face in every renderer.
+            left: offsetFor(state.value()),
+            translate: [dragX.sub(offsetFor(state.value())), 0],
+          }}
+        >
+          {props.children}
+        </View>
       </View>
     </SwipeRootContext.Provider>
   );
@@ -536,14 +542,8 @@ export function SwipeAction(props: SwipeActionProps) {
     return typeof children === "string" ? children : "";
   };
   const tone = () => read(own.tone) ?? "neutral";
-  const fill = () => {
-    const value = tone();
-    if (value === "neutral") return colors.secondary;
-    if (value === "primary") return colors.primary;
-    return colors[value];
-  };
+  const fill = () => toneColor(tone());
   const ink = () => {
-    if (tone() === "neutral") return colors.secondaryForeground;
     if (tone() === "primary") return colors.primaryForeground;
     return colors.background;
   };
