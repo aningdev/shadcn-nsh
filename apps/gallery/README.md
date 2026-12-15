@@ -4,7 +4,7 @@
 
 ```sh
 bun run dev:gallery
-bun run check:gallery
+nsh check apps/gallery
 bun run test:gallery
 ```
 
