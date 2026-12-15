@@ -747,8 +747,11 @@ export interface ControlsSpec {
     readonly trigger: "field" | "button";
     /** The field's face at rest. */
     readonly face: ModeOrFlat<ColorExpr>;
-    /** The face under the pointer; `"none"` keeps the resting one. */
-    readonly hover: { readonly face: ModeOrFlat<ColorExpr | "none"> };
+    /** The face and edge under the pointer; `"none"` keeps the resting one. */
+    readonly hover: {
+      readonly face: ModeOrFlat<ColorExpr | "none">;
+      readonly edge: ModeOrFlat<ColorExpr | "none">;
+    };
     /** The surface whose shadow a resting field takes; its fill is `face`, never the surface's. */
     readonly shade: SurfaceRole | "none";
     /** Width is `metrics.stroke.control`; the sides and the bottom line state their colours. */
@@ -850,6 +853,16 @@ export interface ControlsSpec {
     readonly shade: SurfaceRole | "none";
     readonly edge: EdgeSpec;
   };
+  /**
+   * The run a slider's range and a progress bar's fill draw, shared by both: the fill's gradient,
+   * its edge and its inner highlight. `gradient: null` keeps the primary surface's fill; `"none"`
+   * on the edge or highlight draws none.
+   */
+  readonly fill: {
+    readonly gradient: ModeOrFlat<string | null>;
+    readonly edge: ModeOrFlat<ColorExpr | "none">;
+    readonly highlight: ModeOrFlat<ShadowExpr | "none">;
+  };
   readonly slider: {
     /** The groove's thickness. */
     readonly height: TieredOrFlat<number>;
@@ -906,6 +919,11 @@ export interface ControlsSpec {
       readonly selected: ModeOrFlat<ColorExpr>;
       /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
       readonly hover: ModeOrFlat<ColorExpr>;
+      readonly edge: ColorExpr | "none";
+    };
+    /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
+    readonly option: {
+      readonly highlight: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
     };
   };

@@ -260,6 +260,7 @@ export const apple = defineTheme({
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },
       },
+      hover: { edge: "muted-foreground" },
       focus: { color: "ring" },
     },
     choice: {
@@ -293,6 +294,7 @@ export const apple = defineTheme({
       shade: "none",
       edge: { color: "none" },
     },
+    fill: { gradient: null, edge: "none", highlight: "none" },
     slider: {
       height: { pointer: 4, touch: 6 },
       band: { pointer: 24 },
@@ -310,7 +312,10 @@ export const apple = defineTheme({
     // AppKit source-list selection is the emphasized accent selection when the list has focus; the
     // inherited `selected` primary tint takes that choice rather than
     // unemphasizedSelectedContentBackgroundColor.
-    list: { item: { edge: "none" } },
+    list: {
+      item: { edge: "none" },
+      option: { highlight: "accent", edge: "none" },
+    },
     // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at
     // 12% light, 24% dark) with no edge, so it reads on any ground; the selected segment is white in
     // light and `systemGray` (#636366) in dark, a step above the track rather than a well below it.

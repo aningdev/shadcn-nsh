@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- **nsh-gallery: popup options, slider/progress fills and field hover edges match the official gallery.** Select, Combobox and Command rows take the brand-tint option wash and `primary-ink` 30% edge (persistent lists keep their neutral highlight, menus stay grey); slider ranges and progress bars use the official accent fill gradient, edge and inner highlight; hovered fields draw the official faint edge. Themes keep their previous looks through the new `list.option`, `fill` and `field.hover.edge` slots.
 - **A breadcrumb's steps are regular weight.** `BreadcrumbLink` labels take the body weight instead of medium, as shadcn/ui and the NSH gallery draw them.
 - **nsh-gallery: a primary button's edge is the official one.** `surfaces.primary` takes the
   gallery's accent-finish border (light `#8cba22`, dark `#b0d956`) instead of the ink accent, so

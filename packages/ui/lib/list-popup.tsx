@@ -110,10 +110,11 @@ export function listPopupProps(o?: ListboxPopupOptions) {
       return lookClasses(backdrop()).rest ?? {};
     },
     get itemClass(): string {
+      const option = control("list").option;
       const row =
         read(o?.highlight) === false
           ? optionBase()
-          : `${optionBase()} ${control("list").highlightClass(true)} ${fillInkClass(control("list").highlightInk, "focus")}`;
+          : `${optionBase()} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
       return `${row} ${lookClasses(rounded(itemRadius())).class}`;
     },
     get itemStyle(): ViewStyle {

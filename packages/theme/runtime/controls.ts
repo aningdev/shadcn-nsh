@@ -17,6 +17,7 @@ import {
   optionalEdgeShadow,
   resolveEdge,
   resolveFaceExpr,
+  resolveFill,
   resolveShadow,
   type ResolvedFace,
   type ResolvedSurface,
@@ -215,6 +216,7 @@ const RESOLVERS: ResolverMap = {
       bottomClass: edgeClass(bottomColor, "bottom"),
       face: resolveColor(f.face) ?? colors.card,
       hoverFace: resolveColor(f.hover.face),
+      hoverEdge: resolveColor(f.hover.edge),
       focusFace: resolveColor(f.focus.face),
       shadow: f.shade === "none" ? "none" : (surfaceShadow(f.shade) ?? "none"),
       focusLine: f.focus.line,
@@ -346,6 +348,9 @@ const RESOLVERS: ResolverMap = {
       hasShade: r.shade !== "none",
     };
   },
+  fill(c) {
+    return resolveFill(c.fill);
+  },
   slider(c) {
     const sl = c.slider;
     const thumb = resolveBoxSize(sl.thumb.size);
@@ -411,6 +416,11 @@ const RESOLVERS: ResolverMap = {
     const edgeFill = edge === "none" ? null : paintClass(edge, "border");
     const edgeCls = edgeFill === null ? null : `focus:${edgeFill}`;
     const hover = resolveColor(c.list.item.hover) ?? colors.accent;
+    const optionHighlight = c.list.option.highlight;
+    const optionBgCls = paintClass(optionHighlight, "bg", "focus");
+    const optionEdge = c.list.option.edge;
+    const optionEdgeFill = optionEdge === "none" ? null : paintClass(optionEdge, "border");
+    const optionEdgeCls = optionEdgeFill === null ? null : `focus:${optionEdgeFill}`;
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
       selectedClass: paintClass(selected, "bg", "selected"),
@@ -425,6 +435,13 @@ const RESOLVERS: ResolverMap = {
       hover,
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
       selectedInk: colors.foreground,
+      option: {
+        highlightClass: (withEdge = true) =>
+          (withEdge && optionEdgeCls ? `${optionEdgeCls} ` : "") + optionBgCls,
+        fillClass: paintClass(optionHighlight, "bg"),
+        edgeClass: optionEdgeFill,
+        highlightInk: pairedInk(resolveColor(optionHighlight), "accent") ?? colors.foreground,
+      },
     };
   },
   tabs(c) {
@@ -500,6 +517,8 @@ export interface ResolvedControlMap {
     readonly face: string;
     /** The face under the pointer and with the keys; `null` keeps `face`. */
     readonly hoverFace: string | null;
+    /** The edge under the pointer; `null` draws none. */
+    readonly hoverEdge: string | null;
     readonly focusFace: string | null;
     /** The inner shadow of the surface `field.shade` names (`"none"` without one). */
     readonly shadow: ViewStyle["boxShadow"];
@@ -573,6 +592,16 @@ export interface ResolvedControlMap {
     /** Whether the groove rests in a surface (`track.shade` is not `"none"`). */
     readonly hasShade: boolean;
   };
+  fill: {
+    /** The resolved background gradient; `null` when the theme states no fill. */
+    readonly gradient: string | null;
+    /** The resolved edge colour; `null` when the theme draws no edge. */
+    readonly edge: string | null;
+    /** The resolved inner highlight shadow; `null` when the theme draws none. */
+    readonly highlight: string | null;
+    /** The gradient, edge and inner highlight as one style. */
+    readonly style: ViewStyle;
+  };
   slider: {
     /** The groove's thickness (`slider.height`). */
     readonly height: number;
@@ -640,6 +669,13 @@ export interface ResolvedControlMap {
      * itself, else the text's own ink (a tint or a wash of another colour names no pair).
      */
     readonly selectedInk: string;
+    /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
+    readonly option: {
+      readonly highlightClass: (withEdge?: boolean) => string;
+      readonly fillClass: string;
+      readonly edgeClass: string | null;
+      readonly highlightInk: string;
+    };
   };
   tabs: {
     readonly track: ResolvedTrack;

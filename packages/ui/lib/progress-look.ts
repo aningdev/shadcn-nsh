@@ -3,7 +3,7 @@
 
 import type { AnimatedValue, ViewStyle } from "nsh";
 
-import { control, fillStyle, type Tone, toneColor } from "../../theme";
+import { control, type Tone, toneColor } from "../../theme";
 import { lookClasses } from "./look";
 import { motionClass } from "./motion";
 import { type Live, read } from "./utils";
@@ -64,7 +64,13 @@ function barTrack(height?: number): ViewStyle {
  * read as one kind of bar. */
 function barFill(height?: number, tone?: Tone): ViewStyle {
   const h = barHeight(height);
-  const fill = tone && tone !== "primary" ? { backgroundColor: toneColor(tone) } : fillStyle();
+  const gradient = control("fill").gradient;
+  const fill =
+    tone && tone !== "primary"
+      ? { backgroundColor: toneColor(tone) }
+      : gradient === null
+        ? {}
+        : { backgroundImage: gradient };
   return { height: h, borderRadius: h / 2, ...fill };
 }
 

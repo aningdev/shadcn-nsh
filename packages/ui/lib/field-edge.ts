@@ -39,6 +39,7 @@ export function fieldDrawn(field: FieldLook): FieldLook {
     sideColor: colors.input,
     bottomColor: colors.input,
     hoverFace: null,
+    hoverEdge: colors.mutedForeground,
     focusFace: null,
   };
 }
@@ -231,7 +232,7 @@ export function fieldFocusFace(field: FieldLook): ViewStyle {
 interface EdgeOptions {
   /** The edge at rest: a border color class (`border-input`). */
   rest: string;
-  /** Draw the edge under the pointer (`border-muted-foreground`); none for a field that takes no hover. */
+  /** Draw the edge under the pointer (`field.hover.edge`); none for a field that takes no hover. */
   hover?: boolean;
   /** The variant the hover takes (`hover`, `enabled:hover`). */
   hoverVariant?: string;
@@ -312,10 +313,13 @@ const FOCUS_CLASSES = {
   },
 } as const;
 
-const HOVER_EDGE_CLASS = {
-  hover: "hover:border-muted-foreground",
-  "enabled:hover": "enabled:hover:border-muted-foreground",
-} as const;
+/** The field's hover edge as a static Tailwind class; `""` where the theme draws none. */
+export function fieldHoverEdgeClass(variant: "hover" | "enabled:hover" | "" = "hover"): string {
+  const color = control("field").hoverEdge;
+  if (color === null) return "";
+  const prefix = variant === "" ? "" : `${variant}:`;
+  return `${prefix}border-[color:${color.replace(/\s+/g, "_")}]`;
+}
 
 /**
  * A well's edge as static Tailwind classes: used by terminal fields and class-based wells
@@ -351,9 +355,10 @@ export function wellEdgeClasses(o: EdgeOptions): string {
           values: usesRing ? undefined : accentFocus(),
           rest: true,
         });
+  const hoverClass = fieldHoverEdgeClass(hover);
   return [
     restClass,
-    hoverEdge ? `${HOVER_EDGE_CLASS[hover]} ${borderless ? "" : hoverFocusEdge}`.trim() : "",
+    hoverEdge && hoverClass ? `${hoverClass} ${borderless ? "" : hoverFocusEdge}`.trim() : "",
     borderless ? "" : focusEdge,
     line ? fieldFocusLine(focus) : "",
     ring,

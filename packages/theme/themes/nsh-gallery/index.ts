@@ -295,7 +295,13 @@ export const baseSpec: ThemeSpec = {
     field: {
       trigger: "field",
       face: { light: "card", dark: "background" },
-      hover: { face: "none" },
+      hover: {
+        face: "none",
+        edge: {
+          light: "oklch(0.69542 0.00939 264.505)",
+          dark: "oklch(0.54061 0.01194 261.771)",
+        },
+      },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
       focus: { line: false, width: 3, color: "primary-ink", face: "none" },
@@ -363,6 +369,19 @@ export const baseSpec: ThemeSpec = {
       shade: "inset",
       edge: { color: "border", width: 1 },
     },
+    // The official gallery's finish.fill: the citrus run's gradient, its edge and its inner highlight.
+    fill: {
+      gradient: {
+        light:
+          "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+        dark: "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+      },
+      edge: {
+        light: "oklch(0.72972 0.17559 126.067)",
+        dark: "oklch(0.71963 0.15821 125.456)",
+      },
+      highlight: "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+    },
     slider: {
       height: { pointer: 6, touch: 8 },
       band: { pointer: 20, touch: 32 },
@@ -401,6 +420,12 @@ export const baseSpec: ThemeSpec = {
         highlight: "accent",
         selected: { tint: "primary" },
         hover: "accent",
+        edge: { color: "primary-ink", alpha: 0.3 },
+      },
+      // Popup option rows paint the official brand tint and its edge; persistent lists keep the
+      // neutral highlight above.
+      option: {
+        highlight: { tint: "primary" },
         edge: { color: "primary-ink", alpha: 0.3 },
       },
     },

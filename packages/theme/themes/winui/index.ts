@@ -348,7 +348,10 @@ export const winui = defineTheme({
       face: controlFill,
       // TextBox draws no inner shadow.
       shade: "none",
-      hover: { face: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" } },
+      hover: {
+        face: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" },
+        edge: "muted-foreground",
+      },
       edge: { color: "line" },
       focus: {
         line: true,
@@ -406,6 +409,7 @@ export const winui = defineTheme({
       shade: "none",
       edge: { color: "none" },
     },
+    fill: { gradient: null, edge: "none", highlight: "none" },
     slider: {
       height: { pointer: 4, touch: 6 },
       band: { pointer: 32, touch: 36 },
@@ -440,6 +444,7 @@ export const winui = defineTheme({
         hover: subtleFill,
         edge: "none",
       },
+      option: { highlight: { color: "foreground", alpha: 0.08 }, edge: "none" },
     },
     tabs: {
       // WinUI's strip keeps the base's well face and its inset shade: only the gallery's strip

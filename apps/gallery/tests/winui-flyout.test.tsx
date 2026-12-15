@@ -73,7 +73,7 @@ test("WinUI flyouts share one popup face, with focus and pointer fills apart", a
   }
 });
 
-test("other themes draw the command palette on the overlay face, and the accent menu wash", async () => {
+test("other themes draw the command palette on the overlay face, with the brand tint option wash", async () => {
   const app = await open("./winui-flyout.fixture.tsx", desktop);
   await app.setColorScheme("light");
   await app.press("text:Gallery palette");
@@ -94,5 +94,7 @@ test("other themes draw the command palette on the overlay face, and the accent 
 
   const commandRow = background(app, "role:option[Alpha command]");
   expect(commandRow).not.toBe("");
-  expect(commandRow).toBe(background(app, "id:accent-swatch"));
+  // nsh-gallery paints popup options with its brand tint, apart from the neutral menu wash.
+  expect(commandRow).toBe(background(app, "id:brand-tint-swatch"));
+  expect(commandRow).not.toBe(background(app, "id:accent-swatch"));
 });

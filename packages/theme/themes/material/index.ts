@@ -293,6 +293,7 @@ export const material = defineTheme({
     field: {
       face: "muted",
       edge: { sides: false, bottom: "muted-foreground" },
+      hover: { edge: "muted-foreground" },
       focus: { line: true, width: 2 },
     },
     choice: {
@@ -330,6 +331,7 @@ export const material = defineTheme({
       shade: "none",
       edge: { color: "none" },
     },
+    fill: { gradient: null, edge: "none", highlight: "none" },
     slider: {
       height: { pointer: 4, touch: 6 },
       thumb: {
@@ -354,6 +356,7 @@ export const material = defineTheme({
         selected: "secondary",
         edge: "none",
       },
+      option: { highlight: { color: "foreground", alpha: 0.08 }, edge: "none" },
     },
     tabs: {
       // Material's strip keeps the base's edge and inset shade (its face is bare), and the selected
