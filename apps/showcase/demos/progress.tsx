@@ -1,7 +1,7 @@
-import { colors, follow, motion, toneColor } from "@shadcn-nsh/theme";
+import { colors, follow, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Progress: the official gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
-// files, steps, and meters). The bar is this library's `Progress`. The step dots and the check
+// files, steps, and readings). The bar is this library's `Progress`. The step dots and the check
 // that pops in are the library's `ProgressSteps`.
 import { Check, FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
 import {
@@ -17,7 +17,6 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Meter, MeterLabel, MeterValue } from "@/packages/ui/meter";
 import { Progress, ProgressStep, ProgressSteps, type ProgressSweep } from "@/packages/ui/progress";
 
 import { DemoCard, DemoPage } from "../kit";
@@ -58,7 +57,18 @@ function createSweep(): ProgressSweep {
   };
 }
 
-const METERS: {
+/** The tone a reading takes from where it sits in the range's regions. */
+function readingTone(value: number, low = 0, high = 100, optimum = 50): Tone {
+  if (optimum < low) {
+    return value <= low ? "success" : value <= high ? "warning" : "destructive";
+  }
+  if (optimum > high) {
+    return value >= high ? "success" : value >= low ? "warning" : "destructive";
+  }
+  return value < low || value > high ? "warning" : "success";
+}
+
+const READINGS: {
   name: string;
   height: number;
   low?: number;
@@ -93,7 +103,7 @@ export function ProgressDemo() {
       <Transfers report={(line) => last.set(line)} />
       <Uploads report={(line) => last.set(line)} />
       <Steps report={(line) => last.set(line)} />
-      <Meters report={(line) => last.set(line)} />
+      <Readings report={(line) => last.set(line)} />
     </DemoPage>
   );
 }
@@ -409,29 +419,55 @@ function Steps(props: { report: (line: string) => void }) {
   );
 }
 
-function Meters(props: { report: (line: string) => void }) {
+function Readings(props: { report: (line: string) => void }) {
   const { report } = props;
   const values = signal([14, 92, 60]);
   return (
     <DemoCard
-      title="Meters"
+      title="Readings"
       subtitle="Thin, regular and thick; the tone follows where the reading stands"
     >
       <View style={{ gap: 14 }}>
-        <Each of={METERS}>
-          {(meter, index) => (
-            <Meter
-              value={values()[index()] ?? 0}
-              height={meter().height}
-              low={meter().low}
-              high={meter().high}
-              optimum={meter().optimum}
-              accessibilityLabel={meter().name}
-            >
-              <MeterLabel>{meter().name}</MeterLabel>
-              <MeterValue>{meter().note(values()[index()] ?? 0)}</MeterValue>
-            </Meter>
-          )}
+        <Each of={READINGS}>
+          {(reading, index) => {
+            const value = () => values()[index()] ?? 0;
+            const tone = () =>
+              readingTone(value(), reading().low, reading().high, reading().optimum);
+            return (
+              <View style={{ flexDirection: "column", gap: 6, minWidth: 0 }}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+                  <Text
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      fontSize: controlSize.label,
+                      color: colors.foreground,
+                      numberOfLines: 1,
+                    }}
+                  >
+                    {reading().name}
+                  </Text>
+                  <Text
+                    style={{
+                      flexShrink: 0,
+                      fontSize: controlSize.detail,
+                      fontVariant: ["tabular-nums"],
+                      textAlign: "end",
+                      color: tone() === "success" ? colors.mutedForeground : toneColor(tone()),
+                    }}
+                  >
+                    {reading().note(value())}
+                  </Text>
+                </View>
+                <Progress
+                  value={value()}
+                  height={reading().height}
+                  tone={tone()}
+                  accessibilityLabel={reading().name}
+                />
+              </View>
+            );
+          }}
         </Each>
       </View>
       <View style={{ flexDirection: "row", alignSelf: pointer ? "flex-start" : "stretch" }}>
@@ -441,7 +477,7 @@ function Meters(props: { report: (line: string) => void }) {
           style={pointer ? undefined : { flex: 1 }}
           onPress={() => {
             values.set(values().map(() => Math.round(5 + Math.random() * 93)));
-            report(`Meters: ${values().join(", ")}`);
+            report(`Readings: ${values().join(", ")}`);
           }}
         >
           Shuffle

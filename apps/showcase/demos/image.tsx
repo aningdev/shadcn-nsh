@@ -2,7 +2,7 @@ import { alpha, colors, rounded, toneColor, type Tone, shape, font } from "@shad
 // Image: the official gallery's Images scene (`references/nsh/examples/gallery/demos/Images.tsx`):
 // resize modes, corners, assets and tint, SVG, animated GIF/WebP, placeholders and fade, blur,
 // size and prefetch, and load events. `Image` is `nsh`'s primitive, kept as one; the cards,
-// buttons, badges and meter are this library's.
+// buttons, badges and progress are this library's.
 import { Image, type JSX, signal, Text, View } from "nsh";
 
 import { photoUrl, type PhotoName, type PhotoSize } from "@/apps/website/demos/photos";

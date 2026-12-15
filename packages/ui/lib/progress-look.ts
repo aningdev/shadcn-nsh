@@ -1,5 +1,5 @@
-// The bar a `Progress` fills as work goes and a `Meter` fills as a reading changes: the shared
-// track, the fill's glide and the tone that colors it.
+// The bar a `Progress` fills as work goes or a reading changes: the shared track, the fill's
+// glide and the tone that colors it.
 
 import type { AnimatedValue, ViewStyle } from "nsh";
 
@@ -18,7 +18,7 @@ export interface BarSweep {
 export interface BarLookOptions {
   /** The track's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
   height?: number;
-  /** The fill's tone: the citrus run by default, a status ink for a meter off its optimum. */
+  /** The fill's tone: the citrus run by default, or the app's own. */
   tone?: Live<Tone | undefined>;
   /** The bar has no value yet (pass the same to the `Progress`'s `indeterminate`). */
   indeterminate?: Live<boolean | undefined>;

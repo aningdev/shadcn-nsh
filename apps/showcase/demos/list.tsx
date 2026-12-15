@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Plus } from "lucide";
 // Lists: the official gallery's Lists scene (`references/nsh/examples/gallery/demos/Lists.tsx`)
 // in five tabs — a grid of columns with viewability, sticky contact sections, a chat, two lists
 // in one page, and horizontal lists with pull to refresh and an empty state. `List` is `nsh`'s;
-// the buttons, badge, meter and input are this library's.
+// the buttons, badge, progress and input are this library's.
 import {
   createAnimatedValue,
   LayoutAnimation,

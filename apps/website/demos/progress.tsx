@@ -16,7 +16,6 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Meter, MeterLabel, MeterValue } from "@/packages/ui/meter";
 import {
   Progress,
   ProgressStep,
@@ -220,10 +219,20 @@ function App() {
               gap: controlSize.padding,
             }}
           >
-            <Meter value={212} max={256} accessibilityLabel="Library">
-              <MeterLabel>Library</MeterLabel>
-              <MeterValue>212 GB of 256 GB</MeterValue>
-            </Meter>
+            <View class="flex-row items-center gap-3">
+              <RowLabel label="Library" detail="212 GB of 256 GB" />
+              <Text
+                style={{
+                  fontSize: controlSize.label,
+                  color: ui().muted,
+                  fontVariant: ["tabular-nums"],
+                  textAlign: "right",
+                }}
+              >
+                83%
+              </Text>
+            </View>
+            <Progress value={(212 / 256) * 100} tone="success" accessibilityLabel="Library" />
           </View>
         </View>
       </Split>

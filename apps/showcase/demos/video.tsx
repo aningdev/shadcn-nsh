@@ -4,7 +4,7 @@ import { Pause, Play } from "lucide";
 // Video: the official gallery's player scene
 // (`references/nsh/examples/gallery/demos/Media.tsx`) — a paused, muted, looping clip with the
 // app's own controls or the system's, and what it reports. `Video` is `nsh`'s; the round button,
-// meter, badge and segmented control are this library's.
+// progress, badge and segmented control are this library's.
 import { signal, Text, Video, type VideoRef, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";

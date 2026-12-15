@@ -191,14 +191,6 @@ export const components: ComponentDoc[] = [
     description: "A menu of items, separators and submenus on the shared menu look.",
   },
   {
-    slug: "meter",
-    title: "Meter",
-    kind: "official",
-    shadcn: null,
-    nshElement: "progress",
-    description: "A reading on a scale of its own, its tone saying where it stands.",
-  },
-  {
     slug: "nav-stack",
     title: "NavStack",
     kind: "official",
