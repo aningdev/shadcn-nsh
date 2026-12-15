@@ -67,6 +67,10 @@
 - **Pagination's current page is lit as a primary button again**, as in the NSH gallery: the
   current page is where the reader is, not a value picked from a list, so it no longer takes the
   list's selected tint.
+- **A side sheet on the window-controls side sits below a hidden title bar.** On macOS a left
+  sheet's frame (on Windows the right sheet's) starts below the bar with its outer top corner
+  rounded and content padding back to normal; the other side and top/bottom sheets keep their
+  placement, and sheet content pads by the safe-area insets on every edge it touches.
 
 ### Breaking
 

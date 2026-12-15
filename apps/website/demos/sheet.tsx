@@ -1,8 +1,8 @@
-import { X } from "lucide";
 // The official sheet scene (`references/nsh/website/demos/el-sheet.tsx`) with this library's
 // parts: one sheet opened from the four edges (a cross of buttons in a wide window, a column of
 // them on a phone), a comments sheet resting at its medium detent, and a filter sheet whose footer
 // applies a draft. Each keeps an inspector holding what the app read back and the last six lines.
+import { Check } from "lucide";
 import { mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -286,9 +286,13 @@ function App() {
             </SheetDescription>
           </SheetHeader>
           <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-            <SheetClose variant="default" onPress={() => log("Done pressed")}>
-              Done
-            </SheetClose>
+            <SheetClose
+              variant="default"
+              size="icon"
+              icon={Check}
+              accessibilityLabel="Done"
+              onPress={() => log("Done pressed")}
+            />
           </View>
         </SheetContent>
       </Sheet>
@@ -313,10 +317,7 @@ function App() {
             commentLog(`detent → ${value}`);
           }}
         >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <SheetTitle style={{ flex: 1 }}>Comments</SheetTitle>
-            <SheetClose size="icon" icon={X} variant="ghost" accessibilityLabel="Close" />
-          </View>
+          <SheetTitle>Comments</SheetTitle>
           <Scroll
             style={{ flexShrink: 1 }}
             contentStyle={{ gap: 12 }}
