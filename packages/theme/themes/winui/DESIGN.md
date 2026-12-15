@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "WinUI 3"
-description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/*` surface materials with WinUI's own sheen and NSH blur fallback, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
+description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on the chrome, reading panels and glass layer with WinUI's own sheen, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
 colors:
   scrim: "#0000004d"
   light:
@@ -154,7 +154,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "#ffffffb3"
+    backgroundColor: "#ffffff"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -167,26 +167,26 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.density.pad}"
   input-field:
-    backgroundColor: "#ffffffb3"
+    backgroundColor: "#ffffff"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     height: "{spacing.height.md}"
     padding: "{spacing.control.padding}"
   menu-popover:
-    backgroundColor: "#f9f9f98c"
+    backgroundColor: "{colors.light.popover}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "#f3f3f3ad"
+    backgroundColor: "{colors.light.background}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "#f9f9f999"
+    backgroundColor: "{colors.light.popover}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -196,7 +196,7 @@ components:
 
 ## Overview
 
-Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/*` surface materials with WinUI's own sheen and NSH blur fallback, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
+Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on the chrome, reading panels and glass layer with WinUI's own sheen, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
 
 ## Colors
 
@@ -246,7 +246,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/
 
 ## Elevation & Depth
 
-WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Surface roles use `system/*` presets (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`) with `native: false` and WinUI's own sheen layered over the fallback (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark). The fallback is opaque without blur; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
+WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills and carry WinUI's own sheen (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
 
 ## Shapes
 

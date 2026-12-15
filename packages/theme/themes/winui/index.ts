@@ -2,30 +2,17 @@ import { GLASS_EDGE } from "../../materials";
 /**
  * Windows 11 WinUI 3 as a sparse Theme v7 override over `base` (`docs/theme.md`).
  */
-import { defineTheme, type MaterialSpec } from "../../schema";
+import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
-/**
- * A system material with WinUI's top sheen. Windows backdrops only draw in a transparent window, so
- * the native Windows material is opted out and the CSS blur stays over the fallback. Specular is the
- * top highlight, so each appearance carries its own recipe.
- */
-function winuiSystem(
-  preset: "system/menu" | "system/sheet" | "system/tooltip" | "system/glass",
-  mode: "light" | "dark",
-): MaterialSpec {
-  return {
-    preset,
-    native: false,
-    edge: GLASS_EDGE,
-    sheen: [
-      { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.6)" : "oklch(1 0 0 / 0.09)" },
-    ],
-  };
-}
+/** WinUI's top specular sheen, per appearance. */
+const sheen = {
+  light: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.6)" }],
+  dark: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.09)" }],
+} as const;
 
-/** WinUI's `ControlFillColorDefault`: the translucent face a standard control rests on. */
-const controlFill = { light: "oklch(1 0 0 / 0.702)", dark: "oklch(1 0 0 / 0.059)" } as const;
+/** WinUI's `ControlFillColorDefault`, as an opaque face over the page. */
+const controlFill = { light: "oklch(1 0 0)", dark: "oklch(0.301 0 0)" } as const;
 /**
  * SubtleFillColorSecondary (`Common_themeresources_any.xaml`): light `#09000000`
  * (9/255 ≈ 0.035), dark `#0FFFFFFF` (15/255, the same 0.059 rounding as the flyout stroke).
@@ -145,15 +132,16 @@ export const winui = defineTheme({
       dark: { border: "oklch(0 0 0 / 0.102)" },
     },
     chrome: {
+      glass: { level: "regular" },
       light: {
-        material: { preset: "system/sidebar", edge: GLASS_EDGE, native: false },
         background: "oklch(0.93911 0 0)",
-        border: "line",
+        border: GLASS_EDGE.light,
+        sheen: sheen.light,
       },
       dark: {
-        material: { preset: "system/sidebar", edge: GLASS_EDGE, native: false },
         background: "oklch(0.2178 0 0)",
-        border: "line",
+        border: GLASS_EDGE.dark,
+        sheen: sheen.dark,
       },
     },
     inset: {
@@ -172,64 +160,42 @@ export const winui = defineTheme({
     raised: {
       shadow: null,
       light: {
-        material: { preset: "system/header", edge: GLASS_EDGE, native: false },
         border: "oklch(0 0 0 / 0.059)",
         borderBottom: "oklch(0 0 0 / 0.161)",
       },
       dark: {
-        material: { preset: "system/header", edge: GLASS_EDGE, native: false },
         border: "oklch(1 0 0 / 0.071)",
         borderTop: "oklch(1 0 0 / 0.094)",
       },
     },
     overlay: {
+      glass: { level: "regular" },
       light: {
-        background: { color: "popover", alpha: 0.55 },
-        material: winuiSystem("system/menu", "light"),
-        border: "oklch(0 0 0 / 0.059)",
+        background: "popover",
+        border: GLASS_EDGE.light,
+        sheen: sheen.light,
       },
       dark: {
-        background: { color: "popover", alpha: 0.6 },
-        material: winuiSystem("system/menu", "dark"),
-        border: "oklch(0 0 0 / 0.2)",
+        background: "popover",
+        border: GLASS_EDGE.dark,
+        sheen: sheen.dark,
       },
     },
     modal: {
-      border: "oklch(0.5624 0 0 / 0.4)",
-      light: {
-        background: { color: "background", alpha: 0.68 },
-        material: winuiSystem("system/sheet", "light"),
-      },
-      dark: {
-        background: { color: "background", alpha: 0.7 },
-        material: winuiSystem("system/sheet", "dark"),
-      },
+      glass: { level: "thick" },
+      light: { background: "background", border: GLASS_EDGE.light, sheen: sheen.light },
+      dark: { background: "background", border: GLASS_EDGE.dark, sheen: sheen.dark },
     },
     hint: {
-      border: "line",
+      glass: { level: "regular" },
       shadow: "md",
-      light: {
-        background: { color: "popover", alpha: 0.6 },
-        material: winuiSystem("system/tooltip", "light"),
-      },
-      dark: {
-        background: { color: "popover", alpha: 0.62 },
-        material: winuiSystem("system/tooltip", "dark"),
-      },
+      light: { background: "popover", border: GLASS_EDGE.light, sheen: sheen.light },
+      dark: { background: "popover", border: GLASS_EDGE.dark, sheen: sheen.dark },
     },
     glass: {
-      border: "line",
       shadow: null,
-      // Clears the base `blur(20px)` so this layer's material writes its own backdrop blur.
-      backdropFilter: null,
-      light: {
-        background: { color: "popover", alpha: 0.2 },
-        material: winuiSystem("system/glass", "light"),
-      },
-      dark: {
-        background: { color: "popover", alpha: 0.16 },
-        material: winuiSystem("system/glass", "dark"),
-      },
+      light: { background: "popover", border: GLASS_EDGE.light, sheen: sheen.light },
+      dark: { background: "popover", border: GLASS_EDGE.dark, sheen: sheen.dark },
     },
     primary: {
       shadow: null,
@@ -354,7 +320,7 @@ export const winui = defineTheme({
       focus: {
         line: true,
         width: 2,
-        face: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0 / 0.702)" },
+        face: { light: "oklch(1 0 0)", dark: "oklch(0.285 0 0)" },
       },
     },
     choice: {
@@ -462,9 +428,9 @@ export const winui = defineTheme({
   },
   meta: {
     overview:
-      "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, `system/*` surface materials with WinUI's own sheen and NSH blur fallback, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).",
+      "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on the chrome, reading panels and glass layer with WinUI's own sheen, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).",
     elevationNote:
-      "WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Surface roles use `system/*` presets (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`) with `native: false` and WinUI's own sheen layered over the fallback (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark). The fallback is opaque without blur; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.",
+      "WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills and carry WinUI's own sheen (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.",
     dos: [
       'Use `focus.style: "double"` (2px outer ring + 1px inner separator) and WinUI decelerate motion.',
     ],

@@ -251,29 +251,28 @@ test("a divided field names its side and bottom colors; a single line names its 
   });
 });
 
-test("Apple's surfaces wear the system's materials and its springs", () => {
+test("Apple's surfaces wear glass and the system's backdrops, and its springs", () => {
   withTheme(apple, () => {
     expect(surface("glass").style.glassEffect).toBe("regular");
-    // Reading panels are system materials, not Liquid Glass: iOS draws their blur as its own material.
+    // Reading panels are platform backdrops, not Liquid Glass.
     expect(surface("overlay").style.glassEffect).toBeUndefined();
     expect(surface("modal").style.glassEffect).toBeUndefined();
-    expect(surface("overlay").platformProps.ios).toEqual({ backdropMaterial: "regular" });
-    expect(surface("modal").platformProps.ios).toEqual({ backdropMaterial: "thick" });
-    expect(surface("glass").platformProps.ios).toEqual({ backdropMaterial: "regular" });
-    const filters: Record<string, string> = {
-      glass: "blur(26px) saturate(160%)",
-      overlay: "blur(20px) saturate(150%)",
-      modal: "blur(30px) saturate(150%)",
-    };
-    for (const [name, layer] of [
-      ["glass", surface("glass")],
-      ["overlay", surface("overlay")],
-      ["modal", surface("modal")],
+    expect(surface("overlay").platformProps.macos?.backdrop).toEqual({
+      material: "popover",
+      blending: "withinWindow",
+    });
+    expect(surface("modal").platformProps.macos?.backdrop.material).toBe("sheet");
+    expect(surface("hint").platformProps.macos?.backdrop.material).toBe("toolTip");
+    expect(surface("chrome").platformProps.macos?.backdrop.material).toBe("sidebar");
+    for (const [name, role] of [
+      ["glass", "glass"],
+      ["overlay", "overlay"],
+      ["modal", "modal"],
     ] as const) {
-      expect(layer.style.backdropFilter).toBe(filters[name]);
-      // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
-      expect(layer.style.backgroundColor).toBeDefined();
-      expect(layer.style.glassTintColor).toBeUndefined();
+      const layer = surface(role as "glass" | "overlay" | "modal");
+      // The fill is the role's opaque colour tinted at the glass level's alpha for the platform.
+      expect(layer.style.backgroundColor, name).toMatch(/^rgba\(/);
+      expect(layer.style.backdropFilter).toBeUndefined();
     }
     expect(surface("glass").platformProps.macos).toBeUndefined();
     expect(surface("overlay").platformProps.macos).toBeDefined();
@@ -287,15 +286,32 @@ test("Apple's surfaces wear the system's materials and its springs", () => {
   });
 });
 
-test("WinUI's acrylic blurs and saturates, and asks Windows for no backdrop of its own", () => {
+test("WinUI's acrylic blurs and saturates on the web, and asks Windows for no backdrop of its own", () => {
   withTheme(winui, () => {
+    for (const role of ["overlay", "hint", "modal", "chrome"] as const) {
+      const layer = surface(role);
+      expect(layer.platformProps.macos).toBeDefined();
+      expect(layer.platformProps.windows).toBeUndefined();
+    }
     for (const role of ["overlay", "glass", "hint", "modal"] as const) {
       const layer = surface(role);
-      const filter = String(layer.style.backdropFilter ?? "");
-      expect(filter).toContain("blur(");
-      expect(filter).toContain("saturate(");
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
-      expect(layer.platformProps.windows).toBeUndefined();
+    }
+    expect(surface("glass").style.glassEffect).toBe("regular");
+    expect(surface("glass").platformProps.macos).toBeUndefined();
+    const desktop = { ...nsh.platform };
+    Object.assign(nsh.platform, { os: "web", desktop: true });
+    selectTheme(null);
+    selectTheme(winui);
+    try {
+      for (const role of ["overlay", "glass", "hint", "modal"] as const) {
+        const layer = surface(role);
+        const filter = String(layer.style.backdropFilter ?? "");
+        expect(filter).toContain("blur(");
+        expect(filter).toContain("saturate(");
+      }
+    } finally {
+      Object.assign(nsh.platform, desktop);
     }
     for (const role of ["snappy", "smooth", "bouncy"] as const) {
       const spring = motion.springOf(role)!;
@@ -418,17 +434,24 @@ test("a material popup carries its platform parts, and keeps its fill under the 
     expect(inline.props.android).toBeUndefined();
   });
   withTheme(apple, () => {
-    expect(popupSurface().props.ios).toEqual({ backdropMaterial: "regular" });
-    expect(hostMaterial(surface("modal")).props.ios).toEqual({ backdropMaterial: "thick" });
+    expect(popupSurface().props.macos?.backdrop).toEqual({
+      material: "popover",
+      blending: "withinWindow",
+    });
+    expect(hostMaterial(surface("modal")).props.macos?.backdrop).toEqual({
+      material: "sheet",
+      blending: "withinWindow",
+    });
   });
 
-  // On iOS Apple's overlay, hint and modal are system materials: the host carries the material and
-  // keeps the theme's fill as its base.
+  // On iOS Apple's overlay, hint and modal are native backdrops: the host carries the material and
+  // keeps the glass's tinted fill as its base.
   const desktop = { ...nsh.platform };
   Object.assign(nsh.platform, {
     desktop: false,
     os: "ios",
     idiom: "phone",
+    version: "18.6",
     ios: true,
     android: false,
     macos: false,

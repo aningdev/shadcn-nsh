@@ -182,9 +182,9 @@ export const baseSpec: ThemeSpec = {
       foreground: "foreground",
       border: "border",
       shadow: ["edgeSurface", "sm"],
-      backdropFilter: "blur(20px)",
-      light: { background: { color: "popover", alpha: 0.8 }, border: GLASS_EDGE.light },
-      dark: { background: { color: "card", alpha: 0.78 }, border: GLASS_EDGE.dark },
+      glass: { level: "regular" },
+      light: { background: "popover", border: GLASS_EDGE.light },
+      dark: { background: "card", border: GLASS_EDGE.dark },
     },
     primary: {
       background: "primary",

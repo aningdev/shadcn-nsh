@@ -83,7 +83,7 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no shadow).
+A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `sheen`, `elevation` and an optional `glass` — either for both appearances or split into `light` and `dark`. Every role's `background` is an opaque fill; a field a surface leaves out takes a neutral (no gradient, no glass, no shadow).
 
 | Role      | Use                                                                               |
 | --------- | --------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ A surface is light and depth: what a layer is filled with, and how it sits above
 | `glass`   | A control over a photo                                                            |
 | `primary` | The primary fill's own surface: a filled button, a switch that is on, a highlight |
 
-`surface(role)` returns the three things a view needs:
+`surface(role, { host, nested })` returns the three things a view needs:
 
 ```tsx
 import { surface } from "@shadcn-nsh/theme";
@@ -106,7 +106,7 @@ import { surface } from "@shadcn-nsh/theme";
 surface("primary").ink; // the ink that reads on it
 ```
 
-`style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the low-alpha base under a platform material and as the surface itself where the platform draws none:
+`style` is the layer's fill, gradient, shadow, edges, blur or `glassEffect`; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the tint under a platform material and as the surface itself where the platform draws none:
 
 ```tsx
 import { hostMaterial } from "@/lib/ui/surface";
@@ -117,51 +117,68 @@ const material = hostMaterial(surface("overlay"));
 <View {...material.props} style={material.style} />;
 ```
 
-The `material` is what a translucent surface is made of: `null`, a `system/*` preset id (`"system/menu"`), or a channel spec (`{ preset, backdrop, tintAlpha, sheen, ink, fallbackOpacity, native }`) whose fields override the preset channel by channel. The runtime branches on channels, never on a preset's name. A surface without a material writes its own fill and, when it needs to blur what is behind it, a plain `backdropFilter` on its `style`.
+### Glass
 
-### System materials
+A translucent surface is one channel, `glass`: a depth level and an optional tint colour. There are no material presets, no vendor kinds, no hand-written `backdropFilter` and no fallback opacity.
 
-A `system/*` preset is a fixed recipe from a surface role to the platform's own material. The runtime still branches on channels only; the platform split lives in the preset's data. `bun run docs:materials` prints the full table.
+```ts
+glass?: { level: "thin" | "regular" | "thick" | "clear"; tint?: ColorExpr } | null
+```
 
-| Preset           | Role      | iOS       | macOS                          | Windows | Android elevation |
-| ---------------- | --------- | --------- | ------------------------------ | ------- | ----------------- |
-| `system/sidebar` | `chrome`  | `chrome`  | `sidebar`                      | —       | —                 |
-| `system/header`  | `raised`  | `thin`    | `headerView`                   | —       | 1                 |
-| `system/menu`    | `overlay` | `regular` | `menu`                         | blur    | 3                 |
-| `system/sheet`   | `modal`   | `thick`   | `sheet`                        | blur    | 6                 |
-| `system/tooltip` | `hint`    | `regular` | `toolTip`                      | blur    | 6                 |
-| `system/glass`   | `glass`   | `regular` | `popover`, system glass at 26+ | blur    | 6                 |
+`glass` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `clear` is allowed only on `glass`. `tint` defaults to the role's own opaque `background`. A theme's fill stays opaque; the runtime derives the painted tint per channel.
 
-- **Liquid Glass on 26.** `system/glass` writes `glassEffect: "regular"` on macOS 26 and iOS 26 and later, so the system draws Liquid Glass; earlier versions get the `popover` `NSVisualEffectView` on macOS and `backdropMaterial: regular` on iOS.
-- **No native material.** Android and Linux draw the elevation and an opaque fill at `fallbackOpacity`, never a CSS blur posing as the material. The web draws a CSS stand-in: the preset's blur over its own `tintAlpha` fill. `system/sidebar` and `system/header` stay opaque on the web and Windows.
-- **The fill stays.** The layer's `backgroundColor` is drawn under the platform glass, as the theme's low-alpha base; no `glassTintColor` is written, because iOS would tint twice.
-- **Opt out per platform.** `native` takes any of `{ macos: false, ios: false, windows: false, glass: false }`: only the platforms set to `false` stop handing over. `native: false` turns them all off.
-- **Where.** Apple, Material and WinUI 3 use them on their six surface roles, so `nativeTheme()` inherits each platform's materials; NSH Gallery and shadcn keep their own surfaces. To draw a system look in another theme, write `{ material: "system/sidebar" }` in `surfaces`, or `surface(role, { material: "system/menu" })` at a component.
+| Level     | CSS blur | Tint alpha | Allowed on   |
+| --------- | -------- | ---------- | ------------ |
+| `thin`    | 12px     | 0.62       | glass roles  |
+| `regular` | 20px     | 0.75       | glass roles  |
+| `thick`   | 30px     | 0.85       | glass roles  |
+| `clear`   | 8px      | 0.68       | `glass` only |
 
-**What a material costs.** The blur is the CSS `backdropFilter` on the surface's own `style`: one live blur per translucent surface. Surfaces paint only CSS channels; there is no per-surface shader for glass. Shadows are always CSS `boxShadow`. The theme-switch transition shaders remain.
+### Where glass draws: `glassMode`
 
-**A material inside a material is a tint.** A material frame drawn inside another one (`<SurfaceFrame>`, a `ThemedSurface`, a glass card in a glass panel) keeps its fill, gradient, edge, corner and shadow, and drops its blur and platform material: a second blur washes the page out twice. The floating roles (`overlay`, `modal`, `hint`) are the exception: a menu, a dialog or a tooltip opens over the frame, not in it, so it keeps its own material wherever it opens. The theme package exports the rule as `nestedSurface(look, insideMaterial)` and `isMaterialSurface(look)`.
+`glassMode(platformOs, host, nested)` is the one table deciding between `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another glass surface. Host wiring for popups and slots lands in the next milestone; components keep calling `surface(role)` in M1b.
+
+| Platform      | `view` | `popup` | `slot` | Nested in glass |
+| ------------- | ------ | ------- | ------ | --------------- |
+| iOS           | native | native  | native | opaque          |
+| macOS         | native | native  | opaque | opaque          |
+| Windows       | css    | native  | opaque | opaque          |
+| Android       | opaque | opaque  | opaque | opaque          |
+| Linux / other | opaque | opaque  | opaque | opaque          |
+| Web           | css    | css     | css    | opaque          |
+
+- **Native (iOS):** `thin` / `regular` / `thick` map to the same `backdropMaterial`; the decorative `glass` role writes `glassEffect: "regular"` on iOS 26+ (`"clear"` for `clear`), falling back to `backdropMaterial` before 26.
+- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `menu` in a popup / `popover` in a view, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; blending is `withinWindow` in a view and `behindWindow` in a popup. The `glass` role uses `glassEffect` on macOS 26+.
+- **Native (Windows popup):** `windows={{ backdrop: { material: "blur" } }}`. Windows views use CSS blur; slots are opaque.
+- **Native fill:** the platform material sits over the role's tint (`glass.tint ?? background`) at `level alpha`, with no `glassTintColor` and no fallback opacity.
+- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android, Linux and every nested glass use this path.
+- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill.
+
+**Glass is drawn once.** A glass surface inside another glass surface is resolved with `nested: true` and takes the `opaque` path: it keeps fill, gradient, edge, corner and shadow and drops blur and platform material. `<SurfaceFrame>` tracks the outer glass state in context and calls `surface(role, { nested: true })` through its `drawnSurface`; the old `nestedSurface` / `isMaterialSurface` exports are gone.
 
 **When the platform cannot give the look.** The compiler picks one of fixed tiers, and components never branch:
 
-- **No blur** (Android, or an unknown OS): there is no `backdropFilter`, and the fill rises to `fallbackOpacity`, which is set so the text still reads.
-- **Reduced motion:** the static material stays, so the surface keeps its blur and highlight; springs, stretch and `fromBlur` go to zero and transitions become instant.
-- **Native:** where the platform draws the material itself (above), NSH hands it over and does not paint the channels the platform owns.
+- **Opaque** (Android, Linux, any nested glass): no `backdropFilter`, no platform props; the role's opaque fill is the surface.
+- **CSS** (Web, Windows view): one live CSS blur per glass surface.
+- **Native** (iOS, macOS view/popup, Windows popup): the platform draws the backdrop or Liquid Glass; the runtime hands over platform props and keeps the tinted fill underneath.
+- **Reduced motion:** the static glass stays, so the surface keeps its blur and highlight; springs, stretch and `fromBlur` go to zero and transitions become instant.
+- **Terminal:** no glass, no blur, sharp corners, a one-cell border and terminal colours.
 
-**Which role may wear which material.** The reading roles (`overlay`, `modal`, `hint`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes `system/sidebar` in the platform themes; elsewhere themes write their own surface because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. A control face can borrow a role with `{ surface: <role> }`. The matrix below shows what each theme chose.
+**Readability is computed.** For every role with `glass`, `bun run theme:contrast` composites the tint at its level alpha over pure black and pure white, drops the blur, and requires the role's ink to reach 4.5:1 on both. There is no blur exemption. Glass edges use `GLASS_EDGE` (white 0.6 in light, 0.18 in dark) and must never be darker than the glass face.
 
-### Customising a material
+### Customising glass
 
-For one surface, write the preset id, or a channel spec that starts from the preset and overrides the channels it names. A surface may split `material` into `light` and `dark`:
+Write the level (and optional tint) on any allowed surface, either at the top level or per appearance:
 
 ```ts
 surfaces: {
-  overlay: { material: { preset: "system/menu", tintAlpha: 0.9, fallbackOpacity: 0.92 } },
-  glass: { material: { light: "system/glass", dark: "system/glass" } },
+  overlay: { glass: { level: "regular" } },
+  modal: { glass: { level: "thick", tint: "card" } },
+  glass: { glass: { level: "clear" } },
 },
 ```
 
-A control face can borrow a surface's whole face, material included, by naming the role. The slot then follows that role, so one change to the surface changes every control that borrows it:
+A control face can borrow a surface's whole face, glass included, by naming the role. The slot then follows that role, so one change to the surface changes every control that borrows it:
 
 ```ts
 controls: {
@@ -170,19 +187,15 @@ controls: {
 },
 ```
 
-**The glass edge is a light hairline, never a dark one.** A translucent surface (a material with a blur, a `backdropFilter`, or a reading role whose fill alpha is below 1) draws no dark border. Its edge is a line of light, `GLASS_EDGE`: white at 0.6 in light and 0.18 in dark. A material's edge beats the role's border, so glass written with a material needs no `border`. A glass role without a material takes it as its `border`. `bun run check:theme` fails any theme whose glass edge is darker than the glass over pure black or pure white.
+### Which theme uses which glass
 
-### Which theme uses which material
-
-The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the preset a role draws in that theme, `—` for no material, and `· native` where the platform draws it. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
+The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the glass level a role draws in that theme or `—` for an opaque surface. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
 
 <ThemeMaterialMatrix />
 
-NSH Gallery and shadcn/ui draw no material presets on their surfaces: NSH Gallery's `glass` is a translucent fill with a plain `backdropFilter` blur, and its other roles are fills and edges; shadcn/ui is flat. Apple, Material and WinUI 3 use the `system/*` presets on their six surface roles: Apple resolves to iOS/macOS backdrop materials and system glass, Material uses Android elevation with opaque tonal fills and no blur, and WinUI 3 uses WinUI fills, strokes and the `system/*` presets with its blur fallback.
+NSH Gallery wears glass on its `glass` role only; shadcn/ui and Material are flat and opaque everywhere; Apple wears `regular` on `chrome`, `overlay`, `hint` and `glass` and `thick` on `modal`; WinUI 3 wears glass on its `chrome`, `overlay`, `modal`, `hint` and `glass` roles while keeping its `raised` and `inset` opaque.
 
-The reading roles (`overlay`, `modal`, `hint`) keep a `fallbackOpacity` of at least 0.75; `check:theme` enforces it.
-
-The `apple` theme uses the system presets on its surface roles: `chrome` takes `system/sidebar`, `raised` takes `system/header`, `overlay` takes `system/menu`, `modal` takes `system/sheet`, `hint` takes `system/tooltip`, and `glass` takes `system/glass` (the system's own on iOS 26+ and macOS 26+); the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, and the `system/*` presets with Android elevation and no blur; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings, and the `system/*` presets with their CSS blur fallback. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
+The `apple` theme uses glass on its chrome, reading panels and glass layer over its opaque fills; `material` is Material 3 Expressive with opaque surfaces and Android elevation; `winui` uses WinUI 3 (Windows 11) fills, strokes, 4/8-point corners, Segoe UI Variable, double focus rings and glass on its allowed roles. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
 
 ```npm
 npx shadcn-nsh@latest init --theme native
@@ -195,7 +208,7 @@ import { nativeTheme } from "./themes/native";
 selectTheme(nativeTheme());
 ```
 
-The window's Mica is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json` and shown through surfaces whose fill is translucent:
+The window's Mica is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json`; a glass surface over it resolves through `glassMode` on its host:
 
 ```json
 { "window": { "backdrop": "window" } }

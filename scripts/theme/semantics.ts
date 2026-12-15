@@ -155,8 +155,7 @@ const isSurfaceSpec = (value: unknown): value is SurfaceSpec =>
     "borderTop" in value ||
     "borderBottom" in value ||
     "shadow" in value ||
-    "backdropFilter" in value ||
-    "material" in value ||
+    "glass" in value ||
     "elevation" in value ||
     ("light" in value && isObject(value.light)) ||
     ("dark" in value && isObject(value.dark)));
@@ -556,8 +555,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.indicator.borderTop": "标签栏选中滑块上边",
   "controls.tabs.indicator.borderBottom": "标签栏选中滑块下边",
   "controls.tabs.indicator.shadow": "标签栏选中滑块投影",
-  "controls.tabs.indicator.backdropFilter": "标签栏选中滑块背景模糊",
-  "controls.tabs.indicator.material": "标签栏选中滑块材质",
   "controls.tabs.indicator.elevation": "标签栏选中滑块的平台阴影高度（dp）",
   "controls.toolbar.track.face": "工具栏与 ToggleGroup 轨道底色（`none` 为无底色）",
   "controls.toolbar.track.edge.color": "工具栏与 ToggleGroup 轨道边色（`none` 为无边）",
@@ -602,8 +599,8 @@ const FIELD_NOUNS: Record<string, Record<string, string>> = {
     borderTop: "上边",
     borderBottom: "下边",
     shadow: "投影",
-    backdropFilter: "背景模糊",
-    material: "材质",
+    glass: "玻璃档位",
+    sheen: "内高光",
     elevation: "平台阴影高度（dp）",
   },
 };

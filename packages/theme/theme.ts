@@ -13,11 +13,10 @@ export type {
   EdgeSpec,
   ElevationScale,
   FaceExpr,
-  MaterialBackdrop,
-  MaterialFill,
-  MaterialNative,
-  MaterialPresetId,
-  MaterialSpec,
+  GlassLevel,
+  GlassRole,
+  GlassSpec,
+  RoleSurfaceSpec,
   SheenSpec,
   GradientSpec,
   GradientStop,
@@ -27,7 +26,6 @@ export type {
   SpringRole,
   SlotCorner,
   SlotSize,
-  SurfaceMaterial,
   SurfaceRole,
   SurfaceSpec,
   ThemeSpec,
@@ -40,7 +38,6 @@ export type {
 
 export { TRANSITION_SHADERS, parseCssColorToRgba, resolveTransitionShader } from "./effects";
 export { CAPSULE_RADIUS } from "./corners";
-export { resolveMaterial, type ResolvedMaterial } from "./materials";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
 export type {
@@ -62,7 +59,6 @@ export {
   activeTheme,
   currentTheme,
   isDark,
-  backdropAvailable,
   selectTheme,
   terminal,
   TERMINAL_COLUMN,
@@ -104,8 +100,9 @@ export {
   faceColor,
   fillStyle,
   insetEdge,
-  isMaterialSurface,
-  nestedSurface,
+  glassMode,
+  type GlassHost,
+  type GlassMode,
   outerEdge,
   type PlatformMaterialProps,
   type ResolvedFace,

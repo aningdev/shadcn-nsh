@@ -1,6 +1,6 @@
 /**
- * The material matrix: which system material each theme's surface roles use, read from the compiled
- * theme specs. Pure data, no file system, so the docs site can render it too.
+ * The glass matrix: which glass level each theme's surface roles use, read from the compiled theme
+ * specs. Pure data, no file system, so the docs site can render it too.
  *
  * `scripts/theme/materials.ts` writes it as `docs/theme-materials.md` (`bun run docs:materials`);
  * `check:theme` fails when that page is stale. The site's `ThemeMaterialMatrix` reads this module.
@@ -29,7 +29,7 @@ export const MATRIX_ROLES = [
   "primary",
 ] as const;
 
-/** Shown where a theme has no material for a row. */
+/** Shown where a theme has no glass on a role (an opaque surface). */
 export const NONE = "—";
 
 type Json = Record<string, unknown>;
@@ -48,13 +48,12 @@ export interface MaterialMatrix {
   readonly surfaces: readonly MatrixRow[];
 }
 
-/** A material as a cell: its preset id, `custom` for a spec with no preset, `native` when it hands off. */
-export function materialLabel(material: unknown): string {
-  if (material === undefined || material === null) return NONE;
-  if (typeof material === "string") return material;
-  if (!isObject(material)) return NONE;
-  const base = typeof material.preset === "string" ? material.preset : "custom";
-  return material.native ? `${base} · native` : base;
+/** A glass spec as a cell: its level, or `—` for an opaque surface. */
+export function materialLabel(glass: unknown): string {
+  if (glass === undefined || glass === null) return NONE;
+  if (typeof glass === "string") return glass;
+  if (!isObject(glass)) return NONE;
+  return typeof glass.level === "string" ? glass.level : NONE;
 }
 
 /** Fold two appearance values into one cell: `a` if equal, `a / b` if not. */
@@ -67,8 +66,8 @@ function layersOf(surface: unknown): { light: Json; dark: Json } {
   if (!isObject(surface)) return { light: {}, dark: {} };
   if ("light" in surface || "dark" in surface) {
     return {
-      light: isObject(surface.light) ? surface.light : {},
-      dark: isObject(surface.dark) ? surface.dark : {},
+      light: { ...surface, ...(isObject(surface.light) ? surface.light : {}) },
+      dark: { ...surface, ...(isObject(surface.dark) ? surface.dark : {}) },
     };
   }
   return { light: surface, dark: surface };
@@ -87,7 +86,7 @@ export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): Material
     name: role,
     cells: specs.map(({ surfaces }) => {
       const layers = layersOf(surfaces[role]);
-      return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
+      return foldModes(materialLabel(layers.light.glass), materialLabel(layers.dark.glass));
     }),
   }));
 

@@ -215,19 +215,26 @@ describe("validateThemeInvariants", () => {
     expect(fbOut.some((m) => m.includes("feedback.disabled.contentOpacity=0.1"))).toBe(true);
   });
 
-  test("rejects material blur and fallbackOpacity outside their bounds", () => {
-    const wideBlur = patch({
-      surfaces: { glass: { material: { preset: "system/menu", backdrop: { blur: 80 } } } },
+  test("rejects translucent fills, glass on unsupported roles, and clear off glass", () => {
+    const translucent = patch({
+      surfaces: { card: { background: { color: "card", alpha: 0.6 } } },
     });
-    expect(validateThemeInvariants(wideBlur)).toContainEqual(
-      expect.stringContaining("blur=80 outside [4, 60]"),
+    expect(validateThemeInvariants(translucent)).toContainEqual(
+      expect.stringContaining("surfaces.card.light background fill has alpha"),
     );
 
-    const thin = patch({
-      surfaces: { glass: { material: { preset: "system/menu", fallbackOpacity: 0.4 } } },
-    });
-    expect(validateThemeInvariants(thin)).toContainEqual(
-      expect.stringContaining("fallbackOpacity=0.4 outside [0.55, 1]"),
+    const onCard = patch({
+      surfaces: { card: { glass: { level: "regular" } } },
+    } as never);
+    expect(validateThemeInvariants(onCard)).toContainEqual(
+      expect.stringContaining("glass is only allowed on chrome, overlay, modal, hint and glass"),
+    );
+
+    const clearOnOverlay = patch({
+      surfaces: { overlay: { glass: { level: "clear" } } },
+    } as never);
+    expect(validateThemeInvariants(clearOnOverlay)).toContainEqual(
+      expect.stringContaining("glass level clear is only allowed on glass"),
     );
   });
 });

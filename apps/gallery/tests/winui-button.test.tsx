@@ -6,8 +6,8 @@ import { expect, open, test } from "nsh/test";
  * shadow) and the pressed fill (the test harness cancels a press when it drags or lifts) are
  * drawn but not exposed. */
 const WINUI = {
-  light: { rest: "#ffffffb3", hover: "#f9f9f980" },
-  dark: { rest: "#ffffff0f", hover: "#ffffff15" },
+  light: { rest: "#ffffffff", hover: "#f9f9f980" },
+  dark: { rest: "#2e2e2eff", hover: "#ffffff15" },
 };
 
 for (const scheme of ["light", "dark"] as const) {

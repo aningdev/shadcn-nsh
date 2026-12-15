@@ -1,4 +1,4 @@
-import { resolveMaterial } from "../../../../packages/theme/materials";
+import { GLASS_LEVEL } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -254,11 +254,7 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
 function isTranslucentSurface(surface: SurfaceSpec): boolean {
   for (const scheme of ["light", "dark"] as const) {
     const layer = layerOf(surface, scheme);
-    if (typeof layer.backdropFilter === "string") return true;
-    // Mica tints the wallpaper under the window; it never samples the page behind it.
-    if (layer.material && resolveMaterial(layer.material, scheme).backdrop !== null) {
-      return true;
-    }
+    if (layer.glass) return true;
   }
   return false;
 }
@@ -368,11 +364,18 @@ export function surfaceSampleCss(): string {
             declarations.push(`${name}:${value};`);
           }
         };
-        const resolved = layer.material ? resolveMaterial(layer.material, scheme) : undefined;
-        push("background-color", layer.background && colorCss(theme, scheme, layer.background));
+        const glass = layer.glass;
+        const level = glass ? GLASS_LEVEL[glass.level] : null;
+        const fill = glass ? (glass.tint ?? layer.background) : layer.background;
+        const fillCss = fill && colorCss(theme, scheme, fill);
+        const tinted =
+          fillCss && level
+            ? `color-mix(in srgb, ${fillCss} ${Math.round(level.alpha * 100)}%, transparent)`
+            : fillCss;
+        push("background-color", tinted);
         push("background-image", layer.gradient);
         const baseShadow = layer.shadow ? shadowCss(theme, scheme, layer.shadow) : null;
-        const sheenShadows = (resolved?.sheen ?? []).map((s) => {
+        const sheenShadows = (layer.sheen ?? []).map((s) => {
           const color = colorCss(theme, scheme, s.color);
           return color ? `inset ${s.x ?? 0}px ${s.y}px ${s.blur}px ${color}` : null;
         });
@@ -380,12 +383,7 @@ export function surfaceSampleCss(): string {
           .filter((value): value is string => value !== null)
           .join(", ");
         push("box-shadow", combinedShadow === "" ? null : combinedShadow);
-        const filter =
-          typeof layer.backdropFilter === "string"
-            ? layer.backdropFilter
-            : resolved && resolved.blur > 0
-              ? `blur(${resolved.blur}px)${resolved.saturate === undefined ? "" : ` saturate(${Math.round(resolved.saturate * 100)}%)`}`
-              : null;
+        const filter = level ? `blur(${level.blur}px) saturate(150%)` : null;
         push("backdrop-filter", filter);
         push("-webkit-backdrop-filter", filter);
         const border = layer.border && colorCss(theme, scheme, layer.border);

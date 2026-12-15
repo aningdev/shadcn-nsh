@@ -26,7 +26,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor("text:glass · system/glass");
+  await app.waitFor("text:glass · regular");
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");
@@ -46,9 +46,9 @@ test("Theme Specimen shows the active theme's surface materials", async () => {
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Theme: NSH Gallery");
-  await app.waitFor("text:glass · none");
+  await app.waitFor("text:glass · regular");
 
   await app.press("label:Theme WinUI 3");
-  await app.waitFor("text:glass · system/glass");
-  await app.waitFor("text:overlay · system/menu");
+  await app.waitFor("text:glass · regular");
+  await app.waitFor("text:overlay · regular");
 });

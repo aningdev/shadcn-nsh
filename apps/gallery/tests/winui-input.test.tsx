@@ -26,9 +26,9 @@ for (const scheme of ["light", "dark"] as const) {
     await app.press("text:WinUI");
 
     const light = scheme === "light";
-    const rest = light ? "#ffffffb3" : "#ffffff0f";
+    const rest = light ? "#ffffffff" : "#2e2e2eff";
     const hover = light ? "#f9f9f980" : "#ffffff15";
-    const active = light ? "#ffffffff" : "#1e1e1eb3";
+    const active = light ? "#ffffffff" : "#2a2a2aff";
     for (const { frame } of fields) expect(ground(app, frame)).toBe(rest);
     const locked = ground(app, "id:disabled");
     expect(locked).not.toBe(rest);

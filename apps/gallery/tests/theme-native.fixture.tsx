@@ -13,10 +13,11 @@ function App() {
   return (
     <View>
       <Text>{`native=${nativeTheme().id}`}</Text>
-      <Text>{`menu=${surface("overlay").material?.preset?.split("/")[0] ?? "none"}`}</Text>
+      <Text>{`menu=${surface("overlay").glass?.level ?? "none"}`}</Text>
+      <Text>{`menuMode=${surface("overlay").glassMode}`}</Text>
       <Text>{`menuEffect=${surface("overlay").style.glassEffect ?? "none"}`}</Text>
       <Text>{`glassEffect=${surface("glass").style.glassEffect ?? "none"}`}</Text>
-      <Text>{`raised=${surface("raised").material?.preset?.split("/")[0] ?? "none"}`}</Text>
+      <Text>{`raised=${surface("raised").glass?.level ?? "none"}`}</Text>
       <Text>{`card=${glassKeys(surface("card").style)}|${JSON.stringify(surface("card").platformProps)}`}</Text>
       <Popover>
         <PopoverTrigger>Popover</PopoverTrigger>

@@ -7,33 +7,58 @@ import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsBackdropMateria
 import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
-import { type MaterialEnvironment, resolveMaterial, type ResolvedMaterial } from "../materials";
+import { GLASS_LEVEL } from "../materials";
 import type {
   AnyColorKey,
-  ColorExpr,
   ControlsSpec,
   ElevationScale,
   FaceExpr,
-  GradientSpec,
-  MaterialBackdrop,
-  MaterialPresetId,
-  SheenSpec,
-  Mode,
+  GlassLevel,
+  GlassSpec,
   ModeOrFlat,
   ShadowExpr,
   ShadowPart,
+  SheenSpec,
   SurfaceLayer,
   SurfaceRole,
   SurfaceSpec,
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { snapStroke, stroke } from "./metrics";
-import { activeSpec, backdropAvailable, cache, isDark, readMode, terminal } from "./state";
+import { activeSpec, cache, isDark, readMode, terminal } from "./state";
 
 /** Default edge width in points for the track/thumb edge shadow helpers: one point, on whole device pixels. */
 export const EDGE_WIDTH = 1;
 
 export type ElevationLevel = "sm" | "md" | "lg" | "xl";
+
+/** Where a glass surface is drawn: in a view, a popup, or an inline slot. */
+export type GlassHost = "view" | "popup" | "slot";
+
+/** How a glass surface draws on a platform/host: native material, CSS blur, or its opaque fill. */
+export type GlassMode = "native" | "css" | "opaque";
+
+/**
+ * The one table deciding how glass draws. Every platform × host × nested cell is a branch here,
+ * so changing one cell is one line.
+ */
+export function glassMode(platformOs: string, host: GlassHost = "view", nested = false): GlassMode {
+  if (nested) return "opaque";
+  switch (platformOs) {
+    case "ios":
+      return "native";
+    case "macos":
+      return host === "slot" ? "opaque" : "native";
+    case "windows":
+      return host === "view" ? "css" : host === "popup" ? "native" : "opaque";
+    case "web":
+      return "css";
+    default:
+      return "opaque";
+  }
+}
+
+const CSS_SATURATE = 1.5;
 
 /** Active appearance shadow scale. */
 function elevationScale(): ElevationScale {
@@ -72,10 +97,10 @@ export function resolveShadow(shadow: ShadowExpr | undefined): string | undefine
 }
 
 export interface PlatformMaterialProps {
-  readonly ios?: { backdropMaterial: BackdropMaterial };
-  readonly windows?: { backdrop: { material: WindowsBackdropMaterial } };
-  readonly macos?: { readonly backdrop: MacOsBackdrop };
-  readonly android?: { elevation?: number };
+  ios?: { backdropMaterial: BackdropMaterial };
+  windows?: { backdrop: { material: WindowsBackdropMaterial } };
+  macos?: { backdrop: MacOsBackdrop };
+  android?: { elevation?: number };
 }
 
 export interface ResolvedSurface {
@@ -87,51 +112,46 @@ export interface ResolvedSurface {
    * a layer resolved from a spec alone (`control("tabs").indicator`).
    */
   readonly role?: SurfaceRole;
-  /** The material the layer asked for, resolved for the active appearance. */
-  readonly material: ResolvedMaterial | null;
+  /** The glass this layer declares, resolved for the active appearance; `null` for opaque layers. */
+  readonly glass: GlassSpec | null;
+  /** How the glass draws in this host, or `"opaque"` when there is no glass. */
+  readonly glassMode: GlassMode;
 }
 
-/** The floating layers: they open over a material, not in it, so they start a layer of their own. */
-export const LAYER_ROLES: readonly SurfaceRole[] = ["overlay", "modal", "hint"];
-
-type BackdropStyle = ViewStyle & { backdropFilter?: string; glassEffect?: string };
-
-/** Whether `look` draws a material of its own: a backdrop blur or a platform glass. */
-export function isMaterialSurface(look: ResolvedSurface): boolean {
-  const style = look.style as BackdropStyle;
-  return style.backdropFilter !== undefined || style.glassEffect !== undefined;
+/** Whether the running version is iOS/macOS 26 or later; an absent/zero version counts as current. */
+function atLeast26(version: string): boolean {
+  const major = Number.parseInt(version, 10);
+  return !Number.isFinite(major) || major <= 0 || major >= 26;
 }
 
-/**
- * The look a material frame actually draws. A material's blur is drawn once: a frame inside another
- * material keeps its fill, gradient, edge, corner and shadow, and drops its blur, its
- * `backdropFilter`/`glassEffect` and its platform material, so glass inside glass is a tint and not
- * a second sheet. The floating layers (`overlay`, `modal`, `hint`) start a layer of their own
- * wherever they open, so a menu or a dialog inside a material keeps its material.
- */
-export function nestedSurface(look: ResolvedSurface, insideMaterial: boolean): ResolvedSurface {
-  if (!insideMaterial || !isMaterialSurface(look)) return look;
-  if (look.role !== undefined && LAYER_ROLES.includes(look.role)) return look;
-  const style = { ...(look.style as BackdropStyle) };
-  delete style.backdropFilter;
-  delete style.glassEffect;
-  return { ...look, style: style as ViewStyle, platformProps: {} };
+function iosMaterial(level: GlassLevel): BackdropMaterial {
+  switch (level) {
+    case "thin":
+      return "thin";
+    case "thick":
+      return "thick";
+    case "clear":
+    case "regular":
+      return "regular";
+  }
 }
 
-/**
- * Whether the platform draws this material itself (tier 4): the system glass on iOS and macOS, the
- * system backdrop on macOS, the Windows backdrop, or iOS's backdrop blur for a material that names a
- * UIKit blur material. Only a material whose recipe the platform reads is drawn that way; anywhere
- * else the GPU or CSS path draws it.
- */
-function drawnNatively(resolved: ResolvedMaterial): boolean {
-  return (resolved.nativeOn as readonly string[]).includes(platform.os);
-}
-
-function backdropFilterFor(backdrop: MaterialBackdrop): string {
-  const blur = `blur(${backdrop.blur}px)`;
-  if (backdrop.saturate === undefined) return blur;
-  return `${blur} saturate(${Math.round(backdrop.saturate * 100)}%)`;
+function macosMaterial(role: SurfaceRole | undefined, host: GlassHost): MacOsBackdrop {
+  const material =
+    role === "chrome"
+      ? "sidebar"
+      : role === "overlay"
+        ? host === "popup"
+          ? "menu"
+          : "popover"
+        : role === "modal"
+          ? "sheet"
+          : role === "hint"
+            ? "toolTip"
+            : role === "glass"
+              ? "hudWindow"
+              : "popover";
+  return { material, blending: host === "popup" ? "behindWindow" : "withinWindow" };
 }
 
 const px = (n: number): string => (n === 0 ? "0" : `${n}px`);
@@ -144,42 +164,21 @@ function sheenShadow(sheen: SheenSpec): string | null {
   return `inset ${px(sheen.x ?? 0)} ${px(sheen.y)} ${px(sheen.blur)}${spread} ${color}`;
 }
 
-const percent = (fraction: number): string => `${Number((fraction * 100).toFixed(2))}%`;
-
-/**
- * Gradient layers (top-first, like CSS) as a `backgroundImage` string. Every stop colour is
- * resolved through the theme, so a stop can name a token and follow the mode.
- */
-function gradientCss(layers: readonly GradientSpec[]): string {
-  return layers
-    .map((layer) => {
-      const stops = layer.stops
-        .map((stop) => {
-          const color = resolveColor(stop.color) ?? "transparent";
-          const at = stop.at;
-          if (at === undefined) return color;
-          return typeof at === "number"
-            ? `${color} ${percent(at)}`
-            : `${color} ${px(at[0])} ${px(at[1])}`;
-        })
-        .join(", ");
-      const prefix = layer.repeating ? "repeating-" : "";
-      if (layer.type === "linear") {
-        const angle = layer.angle === undefined ? "" : `${layer.angle}deg, `;
-        return `${prefix}linear-gradient(${angle}${stops})`;
-      }
-      const head = [layer.shape, layer.position].filter(Boolean).join(" ");
-      return `${prefix}radial-gradient(${head ? `${head}, ` : ""}${stops})`;
-    })
-    .join(", ");
-}
-
-export function compileSurfaceLayer(layer: SurfaceLayer): ResolvedSurface {
+export function compileSurfaceLayer(
+  layer: SurfaceLayer,
+  options: CompileOptions = {},
+): ResolvedSurface {
   const m = cache();
-  const cached = m.layers.get(layer);
+  const key = `${options.host ?? "view"}|${options.nested ? "1" : "0"}`;
+  let variants = m.layers.get(layer);
+  if (variants === undefined) {
+    variants = new Map();
+    m.layers.set(layer, variants);
+  }
+  const cached = variants.get(key);
   if (cached !== undefined) return cached;
-  const out = compileSurfaceLayer0(layer);
-  m.layers.set(layer, out);
+  const out = compileSurfaceLayer0(layer, options);
+  variants.set(key, out);
   return out;
 }
 
@@ -209,10 +208,16 @@ export function edgeSides(layer: SurfaceLayer): EdgeSides {
 interface CompileOptions {
   /** Draw the bevel: a top or bottom side in a color other than the border. Default `true`. */
   readonly sides?: boolean;
-  /** Draw the elevation: the layer's shadow and Android elevation. Default `true`. */
+  /** Draw the elevation (shadow). Default `true`. */
   readonly elevation?: boolean;
   /** The role's own ink, read where the layer states none. Default `foreground`. */
   readonly ink?: AnyColorKey;
+  /** The semantic role being compiled, when compiled for one. */
+  readonly role?: SurfaceRole;
+  /** Host the glass draws in. Default `view`. */
+  readonly host?: GlassHost;
+  /** Whether this layer sits inside another glass surface. Default `false`. */
+  readonly nested?: boolean;
 }
 
 /**
@@ -225,10 +230,24 @@ const ROLE_INK: Partial<Record<SurfaceRole, AnyColorKey>> = {
 };
 
 function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {}): ResolvedSurface {
-  const { sides = true, elevation = true } = options;
+  const { sides = true, elevation = true, role, host = "view", nested = false } = options;
   const style: ViewStyle = {};
-  const bg = resolveColor(layer.background);
-  if (bg !== null) style.backgroundColor = bg;
+  const glass = layer.glass ?? null;
+  const mode: GlassMode =
+    glass === null || terminal ? "opaque" : glassMode(platform.os, host, nested);
+
+  if (glass !== null && mode !== "opaque") {
+    const level = GLASS_LEVEL[glass.level];
+    const tintColor = resolveColor(glass.tint ?? layer.background);
+    if (tintColor !== null) {
+      const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
+      const alpha = Math.min(1, own * level.alpha);
+      style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+    }
+  } else {
+    const bg = resolveColor(layer.background);
+    if (bg !== null) style.backgroundColor = bg;
+  }
   if (layer.gradient) style.backgroundImage = resolveTokenAliases(layer.gradient);
   const boxShadow = elevation ? resolveShadow(layer.shadow) : undefined;
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
@@ -236,82 +255,34 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   if (border !== null) style.borderColor = border;
   if (sides) Object.assign(style, edgeSides(layer));
 
-  const mode: Mode = isDark() ? "dark" : "light";
-  const resolved =
-    layer.material && !terminal
-      ? resolveMaterial(layer.material, mode, {
-          platform: platform.os as MaterialEnvironment["platform"],
-          ...(platform.os === "macos" ? { macosVersion: platform.version } : {}),
-          ...(platform.os === "ios" ? { iosVersion: platform.version } : {}),
-        })
-      : undefined;
-  // Android has no material of its own for these, and Linux/GPUI has no blurred material: they draw
-  // the elevation or the opaque fallback, never a CSS blur standing in for one. The opaque system
-  // roles (sidebar, header) stay opaque on Web and Windows too; glass keeps its CSS blur there.
-  const preset = resolved?.preset;
-  const opaqueSystem =
-    preset?.startsWith("system/") === true &&
-    (platform.os === "android" ||
-      platform.os === "linux" ||
-      ((platform.os === "web" || platform.os === "windows") && (resolved?.tintAlpha ?? 0) >= 1));
-  const blurs = backdropAvailable(platform.os) && !opaqueSystem;
-  // Tier 4: the platform draws the material.
-  const native = resolved !== undefined && drawnNatively(resolved);
-
-  // Where the OS cannot blur, the fill is raised to fallbackOpacity.
-  const fillSpec = resolved?.fill;
-  const explicitFill =
-    fillSpec !== undefined && fillSpec !== null && !Array.isArray(fillSpec)
-      ? resolveColor(fillSpec as ColorExpr)
-      : null;
-  const fillColor = explicitFill ?? resolveColor(layer.background);
-  const [fillR, fillG, fillB, fillOwn] = parseCssColorToRgba(fillColor ?? "transparent", 1);
-  // The fill's own alpha caps the material's tint when the fill is already translucent.
-  const liveAlpha =
-    resolved === undefined || fillColor === null
-      ? 0
-      : explicitFill !== null
-        ? fillOwn
-        : fillOwn < 0.999
-          ? Math.min(fillOwn, resolved.tintAlpha)
-          : resolved.tintAlpha;
-
-  // A string is a hand-written filter. `null` clears an inherited one and still lets a material
-  // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
-  if (typeof layer.backdropFilter === "string") {
-    style.backdropFilter = layer.backdropFilter;
-  } else if (resolved?.backdrop && blurs) {
-    style.backdropFilter = backdropFilterFor(resolved.backdrop);
+  const platformProps: PlatformMaterialProps = {};
+  if (elevation && typeof layer.elevation === "number") {
+    platformProps.android = { elevation: layer.elevation };
   }
-  if (resolved && !native) {
-    if (fillSpec === null) {
-      delete style.backgroundColor;
-    } else if (fillColor !== null) {
-      const a = blurs ? liveAlpha : Math.max(fillOwn, resolved.fallbackOpacity);
-      style.backgroundColor = `rgba(${Math.round(fillR * 255)}, ${Math.round(fillG * 255)}, ${Math.round(fillB * 255)}, ${a})`;
+  if (glass !== null && mode === "css") {
+    const level = GLASS_LEVEL[glass.level];
+    style.backdropFilter = `blur(${level.blur}px) saturate(${Math.round(CSS_SATURATE * 100)}%)`;
+  } else if (glass !== null && mode === "native") {
+    const os = platform.os;
+    if (os === "ios") {
+      if (role === "glass" && atLeast26(platform.version)) {
+        style.glassEffect = glass.level === "clear" ? "clear" : "regular";
+      } else {
+        platformProps.ios = { backdropMaterial: iosMaterial(glass.level) };
+      }
+    } else if (os === "macos") {
+      if (role === "glass" && atLeast26(platform.version)) {
+        style.glassEffect = glass.level === "clear" ? "clear" : "regular";
+      } else {
+        platformProps.macos = { backdrop: macosMaterial(role, host) };
+      }
+    } else if (os === "windows" && host === "popup") {
+      platformProps.windows = { backdrop: { material: "blur" } };
     }
   }
-  if (Array.isArray(fillSpec) && fillSpec.length > 0) {
-    // Gradient layers paint over the fill, above the layer's own gradient.
-    const layers = gradientCss(fillSpec);
-    style.backgroundImage = layer.gradient
-      ? `${layers}, ${resolveTokenAliases(layer.gradient)}`
-      : layers;
-  }
-  if (resolved?.edge) {
-    const edge = resolveColor(resolved.edge);
-    if (edge !== null) {
-      style.borderColor = edge;
-      // The material's edge is one hairline of its own colour, drawn even where the layer has none.
-      if (style.borderWidth === undefined) style.borderWidth = stroke.hairline;
-    }
-  }
-  // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
-  // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
-  // applies it twice on iOS, which honours the tint's alpha.
-  if (native && resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
+
   // Inner light.
-  const sheens = resolved?.sheen ?? [];
+  const sheens = layer.sheen ?? [];
   const lights = sheens.flatMap((s) => {
     const color = resolveColor(s.color);
     return color ? [{ s, color }] : [];
@@ -331,24 +302,13 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     }
   }
 
-  // A material that carries its own ink (a fixed-colour preset) sets the foreground.
-  const materialInk = resolved?.ink !== undefined ? resolveColor(resolved.ink) : null;
-  const ink =
-    materialInk ?? resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
-  const platformProps: PlatformMaterialProps = {
-    ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
-    ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
-    ...(resolved?.props.macos ? { macos: resolved.props.macos } : {}),
-    ...(elevation && resolved?.props.android ? { android: resolved.props.android } : {}),
-    ...(elevation && typeof layer.elevation === "number"
-      ? { android: { elevation: layer.elevation } }
-      : {}),
-  };
+  const ink = resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
   return {
     style,
     ink,
     platformProps,
-    material: resolved ?? null,
+    glass,
+    glassMode: mode,
   };
 }
 
@@ -356,69 +316,64 @@ export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
   const m = cache();
   const cached = m.merged.get(spec);
   if (cached !== undefined) return cached;
-  const mode: Mode = isDark() ? "dark" : "light";
+  const mode = isDark() ? "dark" : "light";
   const merged = { ...spec, ...spec[mode] };
   m.merged.set(spec, merged);
   return merged;
 }
 
-/**
- * Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...).
- * With `options.material` the role's own backdrop filter is dropped, so the material's blur is the
- * one drawn.
- */
-export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
-  const m = cache();
-  const material = options?.material;
-  if (material !== undefined) {
-    const key = `${role}|${material}`;
-    const hit = m.materialSurfaces.get(key);
-    if (hit !== undefined) return hit;
-    const base = mergeSurfaceSpec(activeSpec().surfaces[role]);
-    const made = {
-      ...compileSurfaceLayer0({ ...base, material, backdropFilter: null }, { ink: ROLE_INK[role] }),
-      role,
-    };
-    m.materialSurfaces.set(key, made);
-    return made;
-  }
-  const cached = m.surfaces.get(role);
-  if (cached !== undefined) return cached;
-  const out = {
-    ...compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), { ink: ROLE_INK[role] }),
-    role,
-  };
-  m.surfaces.set(role, out);
-  return out;
-}
-
 /** Options of `surface(role, options)`. */
 export interface SurfaceOptions {
-  /**
-   * A built-in system preset laid over the role: its fill, edge, sheen, ink and blur replace the
-   * role's material, while the role keeps its corner, shadow and elevation.
-   */
-  readonly material?: MaterialPresetId;
+  /** Where the surface is drawn. Default `view`. */
+  readonly host?: GlassHost;
+  /** Whether the surface sits inside another glass surface. Default `false`. */
+  readonly nested?: boolean;
 }
 
-/**
- * A surface's body: its fill, edge, corner and material without the elevation that lifts it (its
- * shadow and Android elevation; a material's own highlight stays). What a palette laid inline on a
- * page wears (`Command`), while the dialog or popover that floats it wears `surface(role)` whole,
- * so the shadow is drawn once.
- */
-export function surfaceBody(role: SurfaceRole): ResolvedSurface {
+function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
+  return `${role}|${options?.host ?? "view"}|${options?.nested ? "1" : "0"}`;
+}
+
+/** Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...). */
+export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
   const m = cache();
-  const cached = m.bodies.get(role);
+  const key = surfaceKey(role, options);
+  const cached = m.surfaces.get(key);
   if (cached !== undefined) return cached;
-  const out = {
+  const out: ResolvedSurface = {
     ...compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
-      elevation: false,
       ink: ROLE_INK[role],
+      role,
+      host: options?.host ?? "view",
+      nested: options?.nested ?? false,
     }),
     role,
   };
-  m.bodies.set(role, out);
+  m.surfaces.set(key, out);
+  return out;
+}
+
+/**
+ * A surface's body: its fill, edge, corner and glass without the elevation that lifts it (its
+ * shadow; a glass sheen stays). What a palette laid inline on a page wears (`Command`), while the
+ * dialog or popover that floats it wears `surface(role)` whole, so the shadow is drawn once.
+ */
+export function surfaceBody(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
+  const m = cache();
+  const key = surfaceKey(role, options);
+  const cached = m.bodies.get(key);
+  if (cached !== undefined) return cached;
+  const out: ResolvedSurface = {
+    ...compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
+      elevation: false,
+      ink: ROLE_INK[role],
+      role,
+      host: options?.host ?? "view",
+      nested: options?.nested ?? false,
+    }),
+    role,
+  };
+  m.bodies.set(key, out);
   return out;
 }
 
@@ -447,15 +402,20 @@ export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
 }
 
 /**
- * Whether a surface asks for a material: its fill shows what is behind it through a glass or a blur.
- * The terminal draws no material, so no surface is translucent there.
+ * Whether a surface draws a translucent glass: its decided mode is not `opaque`. The terminal draws
+ * no glass, so no surface is translucent there.
  */
-export function surfaceIsTranslucent(role: SurfaceRole): boolean {
+export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions): boolean {
   const m = cache();
-  const cached = m.translucentFlags.get(role);
+  const key = surfaceKey(role, options);
+  const cached = m.translucentFlags.get(key);
   if (cached !== undefined) return cached;
-  const out = !terminal && mergeSurfaceSpec(activeSpec().surfaces[role]).material != null;
-  m.translucentFlags.set(role, out);
+  const layer = mergeSurfaceSpec(activeSpec().surfaces[role]);
+  const out =
+    !terminal &&
+    layer.glass != null &&
+    glassMode(platform.os, options?.host ?? "view", options?.nested ?? false) !== "opaque";
+  m.translucentFlags.set(key, out);
   return out;
 }
 

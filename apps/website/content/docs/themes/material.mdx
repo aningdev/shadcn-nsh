@@ -35,7 +35,7 @@ import {
 
 ## Materials
 
-Material 3 uses no blur. It separates surfaces with tonal elevation (a tint of the primary over the page colour, stepped by level), shadow, and the `system/*` presets for Android elevation (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`). Each role is an opaque fill: the presets clear `backdrop` and keep `tintAlpha: 1`, so a live blur would cost more than the tonal step buys and is not how Material draws its surfaces.
+Material 3 uses no glass and no blur. It separates surfaces with tonal elevation (a tint of the primary over the page colour, stepped by level), shadow, and Android elevation. Every role has an opaque fill; `glass` is not set anywhere, so Material draws opaque surfaces on every platform.
 
 ## Design notes and trade-offs
 
@@ -43,7 +43,7 @@ This theme maps Material 3 Expressive onto the shared control slots: tonal surfa
 
 **Color.** Light `background` is `#FEF7FF` (`oklch(0.98379 0.01284 321.894)`). Light `primary` is `#6750A4` (`oklch(0.49552 0.13046 293.709)`). Light `secondary` is `#E8DEF8`. Dark `primary` is `oklch(0.83493 0.09457 298.018)`. `scrim` is `oklch(0 0 0 / 0.32)`. Tints are solid tonal containers for `primary`, `info`, `success`, `warning`, and `destructive`, not a `tintAlpha` wash. After the palette override, `primary` in `theme.json` is `var(--primary)`.
 
-**Surfaces.** Elevation is tonal steps plus the Material Web double shadow. Each surface role carries its `system/*` preset (`chrome` `system/sidebar`, `raised` `system/header`, `overlay` `system/menu`, `modal` `system/sheet`, `hint` `system/tooltip`, `glass` `system/glass`) with Android elevation and an opaque fill; there is no backdrop blur and `glass` has no `backdropFilter`. `meta.donts`: do not add blur or a border to a tonal container.
+**Surfaces.** Elevation is tonal steps plus the Material Web double shadow. Each surface role carries an opaque fill with Android elevation; no role declares `glass`, there is no backdrop blur, and `glass` has no `backdropFilter`. `meta.donts`: do not add blur or a border to a tonal container.
 
 **Radii and density.** `control` / `container` / `modal` are 4 / 12 / 28 (Corner Extra Small / Medium / Extra Large), with `curve: "circular"`. Buttons and badges are `"full"` at every size. A chip in a field is an M3 input chip: an 8-point corner and a `border` edge on no ground, since the field's ground is `muted`. Material 3 has no official desktop density. Pointer heights 24 / 32 / 40 are this library's tier. Touch heights are 32 / 40 / 56. `hit.touch` is 48.
 
