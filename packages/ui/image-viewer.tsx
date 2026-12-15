@@ -22,7 +22,7 @@ import { Icon, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createMeasure } from "./lib/measure";
 import { backdrop } from "./lib/popup";
-import { dialogPage } from "./lib/surface";
+import { dialogPage, titleBarInset } from "./lib/surface";
 import { partTestID } from "./lib/utils";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
@@ -268,7 +268,7 @@ interface ImageViewerLook {
   caption(): { class: string; rest: ViewStyle | undefined };
   /** The caption's type: the fixed `MEDIA_INK`, centered, in the theme's `body` role. */
   captionText(): { class: string; rest: TextStyle | undefined };
-  /** The close button's place: the top end, under the safe area. */
+  /** The close button's place: the top end, under the safe area and the hidden title bar's area. */
   closeCorner(): ViewStyle;
   /** The close button's chip: a soft `MEDIA_INK` wash. */
   close(): { class: string; rest: ViewStyle | undefined };
@@ -313,7 +313,7 @@ const imageViewerLook: ImageViewerLook = {
     }),
   closeCorner: () => ({
     position: "absolute",
-    top: safeArea().top + 12,
+    top: safeArea().top + titleBarInset("top") + 12,
     end: safeArea().right + 12,
   }),
   // MEDIA_INK is one constant over any photo (since #899): not a theme colour.

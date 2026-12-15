@@ -17,6 +17,7 @@ import {
   untracked,
   View,
 } from "nsh";
+import { titleBar } from "nsh/desktop";
 
 import {
   CAPSULE_CORNER,
@@ -46,6 +47,21 @@ import {
 type Vec4 = readonly [number, number, number, number];
 import { lookClasses } from "./look";
 import { density } from "./sizes";
+
+/**
+ * How many points content pinned to a window edge clears the hidden title bar's area: the bar's
+ * height on `top` and `bottom` whenever it has one, and on `left` or `right` only when the
+ * window's controls sit at that end. All 0 off the desktops, with a system title bar, in full
+ * screen or in the terminal.
+ */
+export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number {
+  const bar = titleBar();
+  const height = bar.height > 0 ? bar.height : 0;
+  if (height === 0) return 0;
+  if (edge === "left") return bar.left > 0 ? height : 0;
+  if (edge === "right") return bar.right > 0 ? height : 0;
+  return height;
+}
 
 /** Options of `sectionSurface`. */
 export interface SectionSurfaceOptions {

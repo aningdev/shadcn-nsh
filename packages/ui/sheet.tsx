@@ -37,7 +37,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
-import { classCornerStyle, hostMaterial, MaterialLayer } from "./lib/surface";
+import { classCornerStyle, hostMaterial, MaterialLayer, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
@@ -402,13 +402,19 @@ export function SheetDescription(props: SheetDescriptionProps) {
  * the screen, never along the screen edge). At the bottom (or the top) it spans
  * the width, its two inner corners on `shape.modal`, 16 points of padding at
  * its sides and its rows 14 apart, kept above the home indicator (the sheet
- * itself stands above the keyboard), and never taller than the screen
- * below the status bar; a bottom one leads with the grabber. At the
- * left or the right it is the full height, at most 360 points wide (48
- * short of a narrow window), its inner corners on `shape.modal`, 20
- * points of padding inside the safe area.
+ * itself stands above the keyboard), never taller than the screen below the
+ * status bar, its cap on a bottom sheet also keeping clear of the hidden
+ * title bar's area; a bottom one leads with the grabber. At the top it pads
+ * below the hidden title bar's area, and at the left or the right it is the
+ * full height, at most 360 points wide (48 short of a narrow window), its
+ * inner corners on `shape.modal`, 20 points of padding inside the safe area,
+ * its top clear of the hidden title bar's area when the window controls sit
+ * on that side.
  */
 export function sheetPanel(side: SheetSide): ViewStyle {
+  // A panel that spans the top, or stands on a side whose window controls it would cover, clears the
+  // hidden title bar's area; off the desktops, with a system title bar, or under full screen, it is 0.
+  const barInset = titleBarInset(side);
   // `nsh/base` takes only `popupStyle`, not the view props native glass needs: keep the fallback fill.
   const modal = terminal ? null : hostMaterial(surface("modal")).style;
   const edge = modal?.borderColor;
@@ -431,7 +437,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
             borderBottomWidth: edgeWidth,
             borderBottomLeftRadius: shape.modal,
             borderBottomRightRadius: shape.modal,
-            paddingTop: "calc(env(safe-area-inset-top) + 16px)",
+            paddingTop: `calc(env(safe-area-inset-top) + ${16 + barInset}px)`,
             paddingBottom: 20,
           }),
       ...cornerCurve,
@@ -440,7 +446,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
       maxHeight:
         windowSize().height -
         (bottom
-          ? safeArea().top + Math.max(0, keyboardFrame().height - safeArea().bottom)
+          ? safeArea().top + Math.max(0, keyboardFrame().height - safeArea().bottom) + barInset
           : safeArea().bottom) -
         24,
       paddingHorizontal: 16,
@@ -453,7 +459,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
     ...face,
     width: Math.min(360, windowSize().width - 48),
     paddingHorizontal: 20,
-    paddingTop: "calc(env(safe-area-inset-top) + 16px)",
+    paddingTop: `calc(env(safe-area-inset-top) + ${16 + barInset}px)`,
     paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
     gap: 16,
     ...cornerCurve,

@@ -109,6 +109,14 @@ await mock.module("nsh/base", () => ({
   Toggle: () => null,
   ToggleGroup: () => null,
 }));
+await mock.module("nsh/desktop", () => ({
+  titleBar: () => ({
+    height: 0,
+    // physical: the title bar's left and right controls are the window's own physical ends.
+    left: 0,
+    right: 0,
+  }),
+}));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
 const { colors, control, defineTheme, feedback, FOUNDATIONS, motion, press, selectTheme, surface } =

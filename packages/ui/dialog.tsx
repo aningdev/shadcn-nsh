@@ -38,7 +38,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
-import { dialogPage, hostMaterial, SurfaceFrame } from "./lib/surface";
+import { dialogPage, hostMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -469,10 +469,11 @@ const cardWidth = pointer ? 360 : 320;
  *
  * It is never taller than the window holds inside the safe areas, 24 points
  * clear of either edge (`DialogContent` scrolls its body under that cap): a
- * card that outgrows the window scrolls instead of running off it. While the
- * software keyboard is up the cap is what it leaves, whichever of the home
- * indicator and the keyboard is taller, so a dialog with a field keeps its
- * title and its footer in sight.
+ * card that outgrows the window scrolls instead of running off it. A hidden
+ * title bar's area also stays clear at the top, so a tall card does not land
+ * under the window controls. While the software keyboard is up the cap is what
+ * it leaves, whichever of the home indicator and the keyboard is taller, so a
+ * dialog with a field keeps its title and its footer in sight.
  */
 function dialogBox(width: number): ViewStyle {
   return {
@@ -486,6 +487,7 @@ function dialogBox(width: number): ViewStyle {
     maxHeight:
       windowSize().height -
       safeArea().top -
+      titleBarInset("top") -
       Math.max(safeArea().bottom, keyboardFrame().height) -
       48,
   };

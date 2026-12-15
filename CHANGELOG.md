@@ -406,6 +406,7 @@
 
 ### Fixed
 
+- **A sheet, top toast, dialog and image viewer clear the hidden title bar's controls.** On a desktop window with a hidden title bar, a top sheet and a left or right sheet beside the window's own controls pad below `titleBar().height` (side sheets only where the controls are on their side), a bottom sheet's height cap stays below it, a top toast and a tall dialog card reserve it, and an image viewer's close button sits below it. Off the desktops, under a system title bar or in full screen it is 0 and nothing moves; the safe-area inset stays as it was (#1012).
 - **The default `Toaster` centres in a narrow window again.** With no `align` set, the stack is
   centred below 700 points wide and at the end at 700 or more; an explicit `align` always wins.
 - **A combobox chip's remove button has translated words.** Its accessible name was the English
