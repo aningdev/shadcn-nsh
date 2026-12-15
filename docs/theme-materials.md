@@ -37,5 +37,5 @@
 | 平台    | iOS    | macOS  | Windows | Android | Linux  | Web |
 | ------- | ------ | ------ | ------- | ------- | ------ | --- |
 | `view`  | native | native | css     | opaque  | opaque | css |
-| `popup` | native | native | native  | opaque  | opaque | css |
+| `popup` | css    | css    | css     | opaque  | opaque | css |
 | `slot`  | native | opaque | opaque  | opaque  | opaque | css |

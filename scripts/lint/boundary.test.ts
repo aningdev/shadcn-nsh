@@ -240,17 +240,18 @@ describe("the apps", () => {
     return found;
   };
 
-  test("an app reaches the library through its public parts, never its lib", () => {
+  test("an app reaches the library through its public parts, never an internal lib module", () => {
+    // `rows` is a public `registry:lib` primitive: apps lay out their own lists with it.
+    const publicLib = /(?:^|\/)packages\/ui\/lib\/rows$/;
     const apps = ["apps/website/demos", "apps/showcase", "apps/gallery"].map((dir) =>
       join(root, dir),
     );
-    const reaching = apps
-      .flatMap(sources)
-      .flatMap((path) =>
-        [...readFileSync(path, "utf8").matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)].map(
-          (match) => `${relative(root, path)}: ${match[1]}`,
-        ),
-      );
+    const reaching = apps.flatMap(sources).flatMap((path) =>
+      [...readFileSync(path, "utf8").matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)]
+        .map((match) => match[1])
+        .filter((spec) => !publicLib.test(spec))
+        .map((spec) => `${relative(root, path)}: ${spec}`),
+    );
     expect(reaching).toEqual([]);
   });
 });

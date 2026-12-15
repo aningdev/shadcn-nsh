@@ -29,6 +29,7 @@ import {
 } from "nsh";
 
 import { RoundButton } from "@/packages/ui/button";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { desktop, paneWidth } from "../layout";
@@ -460,33 +461,28 @@ function Sparkline(props: { stock: Stock }) {
  * row. In the desktop layout the row shown beside the list is `active`, and the others light up
  * under the pointer.
  */
-function StockRow(props: {
-  stock: Stock;
-  first: boolean;
-  onPress: () => void;
-  wide?: boolean;
-  active?: boolean;
-}) {
+function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; active?: boolean }) {
   const q = () => props.stock.quote();
   const change = () => percent(q());
+  const row = listRow({
+    lit: () => Boolean(props.active),
+    style: () => ({
+      height: 64,
+      marginHorizontal: 0,
+      paddingHorizontal: 16,
+      cursor: props.wide ? "pointer" : undefined,
+      ...(props.active ? { backgroundColor: token("accent") } : {}),
+    }),
+  });
   return (
     <View
+      {...row}
       onPress={props.onPress}
       role="button"
-      activeStyle={{ backgroundColor: colors.card }}
-      hoverStyle={props.wide && !props.active ? { backgroundColor: colors.card } : undefined}
       accessibilityLabel={props.stock.name}
       accessibilityState={props.wide ? { selected: !!props.active } : undefined}
-      style={{
-        height: 64,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        paddingHorizontal: 16,
-        cursor: props.wide ? "pointer" : undefined,
-        backgroundColor: props.active ? token("accent") : undefined,
-      }}
     >
+      <RowDivider row={row} />
       <If when={props.active}>
         <View
           style={{
@@ -497,18 +493,6 @@ function StockRow(props: {
             width: 3,
             backgroundColor: colors.primaryInk,
             borderRadius: 1.5,
-          }}
-        />
-      </If>
-      <If when={!props.first}>
-        <View
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 16,
-            right: 0,
-            height: stroke.hairline,
-            backgroundColor: colors.line,
           }}
         />
       </If>
@@ -705,26 +689,27 @@ export function StocksDemo() {
       </View>
       <Scroll style={{ flex: 1 }}>
         <View>
-          <Each of={rows()}>
-            {(stock, i) =>
-              terminal ? (
-                <TerminalStockRow
-                  stock={stock()}
-                  onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
-                  wide={wide()}
-                  active={wide() && shown() === stock()}
-                />
-              ) : (
-                <StockRow
-                  stock={stock()}
-                  first={i() === 0}
-                  onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
-                  wide={wide()}
-                  active={wide() && shown() === stock()}
-                />
-              )
-            }
-          </Each>
+          <RowGroup>
+            <Each of={rows()}>
+              {(stock) =>
+                terminal ? (
+                  <TerminalStockRow
+                    stock={stock()}
+                    onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
+                    wide={wide()}
+                    active={wide() && shown() === stock()}
+                  />
+                ) : (
+                  <StockRow
+                    stock={stock()}
+                    onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
+                    wide={wide()}
+                    active={wide() && shown() === stock()}
+                  />
+                )
+              }
+            </Each>
+          </RowGroup>
           <If when={!rows().length}>
             <Text
               style={{

@@ -15,7 +15,7 @@ function App() {
         <CollapsibleContent>
           <Text>Reversed body</Text>
         </CollapsibleContent>
-        <CollapsibleTrigger first>Reversed</CollapsibleTrigger>
+        <CollapsibleTrigger>Reversed</CollapsibleTrigger>
       </Collapsible>
       <Collapsible>
         <CollapsibleTrigger chevron="down">

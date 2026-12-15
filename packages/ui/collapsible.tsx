@@ -87,9 +87,6 @@ export type CollapsibleTriggerProps = {
   accessibilityLabel?: string | null;
   /** Its test id, in the app's tests. */
   testID?: string;
-  /** The first row of its surface: no divider above it. Every other trigger draws one, inside the
-   * row, so its hover fill meets the line. */
-  first?: boolean;
   /** More room before the title (a child row under a section's title). */
   start?: number;
 };
@@ -127,7 +124,6 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
     "focusVisibleStyle",
     "disabledStyle",
     "accessibilityLabel",
-    "first",
     "start",
   ]);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
@@ -135,12 +131,12 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   // on every layout. Its children are read where they are drawn, below, so a child that reads a
   // signal stays live.
   const look = disclosureTriggerLook({
-    first: props.first,
     start: props.start,
     disabled: () => Boolean(props.disabled),
   });
   ctx.trigger.set(
     <View
+      {...look.row}
       {...rest}
       accessible
       role="button"
@@ -158,7 +154,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      <RowDivider show={!props.first} />
+      <RowDivider row={look.row} />
       <View style={{ flexDirection: "row", alignItems: "center", flexGrow: 1 }}>
         {(() => {
           // Read once, here where the row is drawn (`marker.tsx` reads in the same shape): a

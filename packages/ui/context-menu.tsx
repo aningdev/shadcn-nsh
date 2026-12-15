@@ -8,10 +8,11 @@ import {
   type ContextMenuProps as BaseContextMenuProps,
   type OpenChangeReason,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { joinClass } from "./lib/look";
 import { MenuActionContext } from "./lib/menu-action";
-import { type PopupPositioning } from "./lib/popup";
+import { type PopupPositioning, sheetGrabber } from "./lib/popup";
 import {
   createOpenState,
   baseChange,
@@ -20,7 +21,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { menuPopup } from "./menu";
+import { menuIsPopup, menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
@@ -169,6 +170,9 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
+      grabber={!menuIsPopup()}
+      grabberStyle={sheetGrabber()}
+      grabberAccessibilityLabel={t("ui.sheet.grabber")}
     >
       <MenuActionContext.Provider
         // Read where a row is pressed, not where the menu was written.

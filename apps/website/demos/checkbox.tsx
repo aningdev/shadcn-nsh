@@ -7,15 +7,36 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 
-import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
-import { controlSize, listRow, sectionSurface } from "./look";
+import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 const items = [
   { id: "photos", label: "Photos", detail: "2,418 items · 6.1 GB" },
   { id: "documents", label: "Documents", detail: "312 files · 840 MB" },
   { id: "messages", label: "Messages", detail: "Attachments included · 1.2 GB" },
 ];
+
+function ParentRow(props: { detail: () => string }) {
+  const row = listRow();
+  return (
+    <Checkbox parent {...row}>
+      <RowDivider row={row} />
+      <RowLabel label="Back up everything" detail={props.detail()} strong />
+    </Checkbox>
+  );
+}
+
+function ItemRow(props: { item: (typeof items)[number] }) {
+  const row = listRow({ start: controlSize.control + controlSize.gap });
+  return (
+    <Checkbox value={props.item.id} {...row}>
+      <RowDivider row={row} />
+      <RowLabel label={props.item.label} detail={props.item.detail} />
+    </Checkbox>
+  );
+}
 /** A checkbox on a row of its own, its label beside the box. */
 function Row(props: { label: string; detail?: string; first?: boolean; children: JSX.Element }) {
   return (
@@ -59,33 +80,22 @@ function App() {
       >
         <View style={sectionSurface({ padded: true })}>
           {/* The group owns the chosen items: the parent box is the whole set, each box one item. */}
-          <CheckboxGroup
-            accessibilityLabel="Back up"
-            value={selected()}
-            onValueChange={(value) => {
-              selected.set(value);
-              log(`Back up everything → [${value.join(", ")}]`);
-            }}
-            allValues={allIds}
-          >
-            <Checkbox parent {...listRow({ first: true })}>
-              <RowLabel
-                label="Back up everything"
-                detail={`${selected().length} of ${items.length} selected`}
-                strong
-              />
-            </Checkbox>
-            {items.map((item) => (
-              <Checkbox
-                value={item.id}
-                // One level under "Back up everything": the boxes line up with its label.
-                {...listRow({ start: controlSize.control + controlSize.gap })}
-              >
-                <RowDivider show />
-                <RowLabel label={item.label} detail={item.detail} />
-              </Checkbox>
-            ))}
-          </CheckboxGroup>
+          <RowGroup>
+            <CheckboxGroup
+              accessibilityLabel="Back up"
+              value={selected()}
+              onValueChange={(value) => {
+                selected.set(value);
+                log(`Back up everything → [${value.join(", ")}]`);
+              }}
+              allValues={allIds}
+            >
+              <ParentRow detail={() => `${selected().length} of ${items.length} selected`} />
+              {items.map((item) => (
+                <ItemRow item={item} />
+              ))}
+            </CheckboxGroup>
+          </RowGroup>
         </View>
         <View style={sectionSurface({ padded: true })}>
           <Checkbox checked disabled {...listRow({ first: true, disabled: true })}>

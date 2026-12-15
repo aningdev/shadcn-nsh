@@ -20,7 +20,7 @@ import {
 import { motion } from "../theme";
 import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib/disclosure";
 import { joinClass } from "./lib/look";
-import { RowLabel } from "./lib/rows";
+import { RowDivider, RowGroup, RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
 import { createControllable, type ChangeDetails } from "./lib/state";
 
@@ -43,7 +43,7 @@ export type AccordionHeaderProps = BaseAccordionHeaderProps;
 /**
  * Expands the item. String children are the title; a trailing chevron is always drawn, and
  * children of the app's own (an icon, a title and a summary, a badge) sit before it in one row.
- * Row options (`first`, `start`) feed the disclosure row.
+ * Row options (`start`) feed the disclosure row.
  */
 export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> & {
   /**
@@ -52,8 +52,6 @@ export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> 
    * leading icon, the title and a badge share the row.
    */
   children?: string | JSX.Element | (string | JSX.Element)[];
-  /** The first row of its surface: no divider above it. */
-  first?: boolean;
   /** More room before the title (a child row under a section's title). */
   start?: number;
 };
@@ -80,11 +78,13 @@ export function Accordion(props: AccordionProps) {
     onValueChange: (value, details) => props.onValueChange?.(value, details),
   });
   return (
-    <BaseAccordion
-      {...rest}
-      value={state.value()}
-      onChange={(event) => state.setValue(event.value, { reason: "none" })}
-    />
+    <RowGroup>
+      <BaseAccordion
+        {...rest}
+        value={state.value()}
+        onChange={(event) => state.setValue(event.value, { reason: "none" })}
+      />
+    </RowGroup>
   );
 }
 
@@ -107,7 +107,6 @@ export function AccordionHeader(props: AccordionHeaderProps) {
 export function AccordionTrigger(props: AccordionTriggerProps) {
   const [, rest] = split(props, [
     "children",
-    "first",
     "start",
     "class",
     "classList",
@@ -118,7 +117,6 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     "disabledStyle",
   ]);
   const look = disclosureTriggerLook({
-    first: props.first,
     start: props.start,
   });
   // Read once, here in the body: a string is a `RowLabel` (it takes the room left), anything else
@@ -147,6 +145,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   // is expanded, and is disabled (and dimmed) while the item or the accordion is.
   return (
     <BaseAccordionTrigger
+      {...look.row}
       {...rest}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
@@ -156,6 +155,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
     >
+      <RowDivider row={look.row} />
       {row()}
     </BaseAccordionTrigger>
   );

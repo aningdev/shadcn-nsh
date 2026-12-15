@@ -5,11 +5,12 @@
 import { Clipboard, cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { listRow } from "@/packages/ui/lib/rows";
 import { OtpInput } from "@/packages/ui/otp-input";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
-import { listRow, sectionSurface } from "./look";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const CODE = "246810";

@@ -1,4 +1,4 @@
-import { colors, feedback, font, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
+import { colors, font } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Checkbox: the official gallery's five scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Filter`, `Checklist`, `Consent`, `Channels`, `BoxStates`) with this library's parts — a filter whose
@@ -6,80 +6,16 @@ import { Icon } from "@shadcn-nsh/ui";
 // the necessary one stays on, choice cards whose whole surface is the box, and the sizes and states.
 import { Bell, FileText, MessageSquare } from "lucide";
 import type { JSX } from "nsh";
-import { computed, platform, signal, Text, View, type ViewStyle } from "nsh";
+import { computed, platform, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { controlSize, narrowWindow } from "../look";
-
-/** How far a row's hover fill reaches past its content on each side (none in the terminal). */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/**
- * A row that is a control (a `Switch`, a `Checkbox`, a `RadioGroupItem`): at least
- * `controlSize.row` tall, its items on one line, `controlSize.padding` off its edges, its fill
- * reaching `ROW_BLEED` past the content so the content stays where the section's padding puts it.
- * Hovered it takes the accent wash, pressed it dims, focused it keeps the ring, disabled it fades.
- */
-function listRow(o?: {
-  first?: boolean;
-  start?: number;
-  /** No wash while the row is disabled; pass the same value to the control's `disabled`. */
-  disabled?: () => boolean;
-  style?: ViewStyle;
-}) {
-  return {
-    get style(): ViewStyle {
-      return {
-        minHeight: controlSize.row,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: controlSize.gap,
-        paddingVertical: controlSize.padding,
-        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
-        marginHorizontal: -ROW_BLEED,
-        paddingStart: ROW_BLEED + (o?.start ?? 0),
-        paddingEnd: ROW_BLEED,
-        ...rounded(shape.control),
-        ...o?.style,
-      };
-    },
-    get hoverStyle(): ViewStyle | undefined {
-      return o?.disabled?.() ? undefined : { backgroundColor: colors.accent };
-    },
-    get activeStyle(): ViewStyle {
-      return { opacity: feedback.passive.pressedOpacity };
-    },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
-    },
-    get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
-    },
-  };
-}
-
-/** The hairline above a row that is not the first, inset `ROW_BLEED` from its fill's edge. */
-function RowDivider(props: { show: boolean }) {
-  if (!props.show || terminal) return null;
-  return (
-    <View
-      style={{
-        pointerEvents: "none",
-        position: "absolute",
-        top: 0,
-        left: ROW_BLEED,
-        right: ROW_BLEED,
-        height: stroke.hairline,
-        backgroundColor: colors.line,
-      }}
-    />
-  );
-}
 
 /** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
 function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
@@ -178,6 +114,81 @@ function Tile(props: {
   );
 }
 
+function FilterParent() {
+  const row = listRow();
+  return (
+    <Checkbox parent {...row}>
+      <RowDivider row={row} />
+      <RowLabel label="Select all" strong />
+    </Checkbox>
+  );
+}
+
+function FilterRow(props: { kind: (typeof KINDS)[number] }) {
+  const row = listRow({ start: controlSize.control + controlSize.gap });
+  return (
+    <Checkbox value={props.kind.name} {...row}>
+      <RowDivider row={row} />
+      <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
+        {props.kind.name}
+      </Text>
+      <Text
+        style={{
+          fontSize: controlSize.detail,
+          color: colors.mutedForeground,
+          fontVariant: ["tabular-nums"],
+        }}
+      >
+        {count(props.kind.count)}
+      </Text>
+    </Checkbox>
+  );
+}
+
+function TaskRow(props: { task: string; done: boolean; onChange: (checked: boolean) => void }) {
+  const row = listRow();
+  return (
+    <Checkbox round checked={props.done} onCheckedChange={props.onChange} {...row}>
+      <RowDivider row={row} />
+      <Text
+        style={{
+          flex: 1,
+          fontSize: controlSize.label,
+          color: props.done ? colors.mutedForeground : colors.foreground,
+          textDecorationLine: props.done ? "line-through" : "none",
+        }}
+      >
+        {props.task}
+      </Text>
+    </Checkbox>
+  );
+}
+
+function ConsentRow(props: {
+  cookie: (typeof COOKIES)[number];
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const row = listRow({
+    disabled: () => props.cookie.required,
+    style: { alignItems: "flex-start" },
+  });
+  return (
+    <Checkbox
+      checked={props.checked}
+      disabled={props.cookie.required}
+      onCheckedChange={props.onChange}
+      {...row}
+    >
+      <RowDivider row={row} />
+      <RowLabel
+        label={props.cookie.required ? `${props.cookie.name} (always on)` : props.cookie.name}
+        detail={props.cookie.detail}
+      />
+    </Checkbox>
+  );
+}
+
 /** A checkbox of the sizes card: its label beside the box, no row of its own. */
 function Inline(props: {
   label: string;
@@ -236,43 +247,21 @@ export function CheckboxDemo() {
           <Badge>{`${shown().length} of ${KINDS.length}`}</Badge>
         </View>
         <View>
-          {/* One group owns the filter: its `parent` row stands for every kind at once. */}
-          <CheckboxGroup
-            accessibilityLabel="Kinds of item"
-            value={shown()}
-            onValueChange={(value) => {
-              shown.set(value);
-              last.set(`${value.length} of ${KINDS.length} shown`);
-            }}
-            allValues={KINDS.map((k) => k.name)}
-          >
-            <Checkbox parent {...listRow({ first: true })}>
-              <RowLabel label="Select all" strong />
-            </Checkbox>
-            <Each of={KINDS}>
-              {(kind) => (
-                <Checkbox
-                  value={kind().name}
-                  // One level under "Select all": the boxes line up with its label.
-                  {...listRow({ start: controlSize.control + controlSize.gap })}
-                >
-                  <RowDivider show />
-                  <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
-                    {kind().name}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: controlSize.detail,
-                      color: colors.mutedForeground,
-                      fontVariant: ["tabular-nums"],
-                    }}
-                  >
-                    {count(kind().count)}
-                  </Text>
-                </Checkbox>
-              )}
-            </Each>
-          </CheckboxGroup>
+          <RowGroup>
+            {/* One group owns the filter: its `parent` row stands for every kind at once. */}
+            <CheckboxGroup
+              accessibilityLabel="Kinds of item"
+              value={shown()}
+              onValueChange={(value) => {
+                shown.set(value);
+                last.set(`${value.length} of ${KINDS.length} shown`);
+              }}
+              allValues={KINDS.map((k) => k.name)}
+            >
+              <FilterParent />
+              <Each of={KINDS}>{(kind) => <FilterRow kind={kind()} />}</Each>
+            </CheckboxGroup>
+          </RowGroup>
         </View>
         <Caption>{shown().length ? `Showing ${count(total())} items` : "Nothing to show"}</Caption>
       </DemoCard>
@@ -287,31 +276,20 @@ export function CheckboxDemo() {
           >{`${done().length} of ${TASKS.length}`}</Badge>
         </View>
         <View>
-          <Each of={TASKS} key="index">
-            {(task, i) => (
-              <Checkbox
-                round
-                checked={hasTask(task())}
-                onCheckedChange={(checked) => {
-                  done.set(checked ? [...done(), task()] : done().filter((t) => t !== task()));
-                  last.set(`${task()}: ${checked ? "done" : "to do"}`);
-                }}
-                {...listRow({ first: i() === 0 })}
-              >
-                <RowDivider show={i() !== 0} />
-                <Text
-                  style={{
-                    flex: 1,
-                    fontSize: controlSize.label,
-                    color: hasTask(task()) ? colors.mutedForeground : colors.foreground,
-                    textDecorationLine: hasTask(task()) ? "line-through" : "none",
+          <RowGroup>
+            <Each of={TASKS} key="index">
+              {(task) => (
+                <TaskRow
+                  task={task()}
+                  done={hasTask(task())}
+                  onChange={(checked) => {
+                    done.set(checked ? [...done(), task()] : done().filter((t) => t !== task()));
+                    last.set(`${task()}: ${checked ? "done" : "to do"}`);
                   }}
-                >
-                  {task()}
-                </Text>
-              </Checkbox>
-            )}
-          </Each>
+                />
+              )}
+            </Each>
+          </RowGroup>
         </View>
         <Progress
           value={(done().length / TASKS.length) * 100}
@@ -323,34 +301,24 @@ export function CheckboxDemo() {
 
       <DemoCard title="Consent" subtitle="A description each; the necessary one stays on">
         <View>
-          <Each of={COOKIES} key="index">
-            {(cookie, i) => (
-              <Checkbox
-                checked={cookie().required || hasCookie(cookie().name)}
-                disabled={cookie().required}
-                onCheckedChange={(checked) => {
-                  setAllowed(
-                    checked
-                      ? [...allowed(), cookie().name]
-                      : allowed().filter((n) => n !== cookie().name),
-                  );
-                  last.set(`${cookie().name}: ${checked}`);
-                }}
-                // The box at the first line of the label, not its middle.
-                {...listRow({
-                  first: i() === 0,
-                  disabled: () => !!cookie().required,
-                  style: { alignItems: "flex-start" },
-                })}
-              >
-                <RowDivider show={i() !== 0} />
-                <RowLabel
-                  label={cookie().required ? `${cookie().name} (always on)` : cookie().name}
-                  detail={cookie().detail}
+          <RowGroup>
+            <Each of={COOKIES} key="index">
+              {(cookie) => (
+                <ConsentRow
+                  cookie={cookie()}
+                  checked={cookie().required || hasCookie(cookie().name)}
+                  onChange={(checked) => {
+                    setAllowed(
+                      checked
+                        ? [...allowed(), cookie().name]
+                        : allowed().filter((n) => n !== cookie().name),
+                    );
+                    last.set(`${cookie().name}: ${checked}`);
+                  }}
                 />
-              </Checkbox>
-            )}
-          </Each>
+              )}
+            </Each>
+          </RowGroup>
         </View>
         <View style={{ flexDirection: "row", gap: controlSize.gap }}>
           <Button

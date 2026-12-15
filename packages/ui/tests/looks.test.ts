@@ -119,8 +119,9 @@ await mock.module("nsh/desktop", () => ({
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { colors, control, defineTheme, feedback, motion, press, selectTheme, surface } =
+const { colors, control, defineTheme, feedback, motion, press, selectTheme, shape, surface } =
   await import("@shadcn-nsh/theme");
+const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
@@ -128,12 +129,12 @@ const { focusRingClass } = await import("../lib/feedback");
 const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
-const { listRow } = await import("../lib/rows");
+const { dividerShown, listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
 const { listPopup, listPopupProps } = await import("../lib/list-popup");
 const { typeClass } = await import("../lib/typography");
-const { popInStyles, popupSurface } = await import("../lib/popup");
+const { popInStyles, popupSurface, sheetGrabber, sheetTopBand } = await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
 const { scrollbarTheme } = await import("../scrollbar");
@@ -203,6 +204,21 @@ test("a list row's hover is the accent wash in its class, and a disabled row has
   expect(listRow().hoverStyle).toBeUndefined();
   expect(listRow().style.boxShadow).toBeUndefined();
   expect(listRow().style.backgroundColor).toBeUndefined();
+});
+
+test("a row's divider hides while it or the row above it is lit", () => {
+  expect(dividerShown(0, [false, false, false])).toBe(false);
+  expect(dividerShown(1, [false, false, false])).toBe(true);
+  expect(dividerShown(2, [false, false, false])).toBe(true);
+  // The lit row's own line and the line under it both give way.
+  expect(dividerShown(1, [false, true, false])).toBe(false);
+  expect(dividerShown(2, [false, true, false])).toBe(false);
+  // A lit row above hides only the line between them.
+  expect(dividerShown(1, [true, false, false])).toBe(false);
+  expect(dividerShown(2, [true, false, false])).toBe(true);
+  // The last row's line and its neighbour above it both hide.
+  expect(dividerShown(1, [false, false, true])).toBe(true);
+  expect(dividerShown(2, [false, false, true])).toBe(false);
 });
 
 test("a field has no black outline flash, and focuses through its theme's line", () => {
@@ -291,7 +307,7 @@ test("WinUI's acrylic blurs and saturates on the web, and asks Windows for no ba
     for (const role of ["overlay", "hint", "modal", "chrome"] as const) {
       const layer = surface(role);
       expect(layer.platformProps.macos).toBeDefined();
-      expect(layer.platformProps.windows).toBeUndefined();
+      expect("windows" in layer.platformProps).toBe(false);
     }
     for (const role of ["overlay", "glass", "hint", "modal"] as const) {
       const layer = surface(role);
@@ -366,6 +382,20 @@ test("a list's popup pads its rows, and its sheet clears the home indicator", ()
   expect(popup.maxHeight).toBeUndefined();
 });
 
+test("a bottom sheet's top band clears the modal corners and centers one grabber pill", () => {
+  withTheme(apple, () => {
+    const band = sheetTopBand();
+    expect(band.paddingTop).toBeGreaterThanOrEqual(Number(shapeModal()) || 0);
+    expect(band.paddingTop).toBeGreaterThanOrEqual(8);
+    expect(band.gap).toBe(14);
+    const grabber = sheetGrabber();
+    expect(grabber.width).toBe(36);
+    expect(grabber.height).toBe(5);
+    expect(grabber.alignSelf).toBe("center");
+    expect(grabber.borderRadius).toBe(3);
+  });
+});
+
 test("a WinUI field is a side color all round with its own bottom, and a 2-point accent with the keys", () => {
   withTheme(winui, () => {
     // The box is classes: the width and each side's colour are `border-…` classes.
@@ -434,10 +464,11 @@ test("a material popup carries its platform parts, and keeps its fill under the 
     expect(inline.props.android).toBeUndefined();
   });
   withTheme(apple, () => {
-    expect(popupSurface().props.macos?.backdrop).toEqual({
-      material: "popover",
-      blending: "withinWindow",
-    });
+    // A popup is a style-only host: CSS blur, no native macOS backdrop props.
+    const popup = popupSurface();
+    expect(popup.props.macos).toBeUndefined();
+    expect(String(popup.style.backdropFilter)).toContain("blur(");
+    // The modal panel read as a view still wears the platform's sheet backdrop.
     expect(hostMaterial(surface("modal")).props.macos?.backdrop).toEqual({
       material: "sheet",
       blending: "withinWindow",

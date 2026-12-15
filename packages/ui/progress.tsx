@@ -1,7 +1,7 @@
 // A progress: the look and the `Progress` that wears it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { AnimatedValue, JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type { AnimatedValue, JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -16,13 +16,13 @@ import {
 } from "nsh";
 import { Progress as BaseProgress, type ProgressProps as BaseProgressProps } from "nsh/base";
 
-import { animate, colors, control, follow, motion, stroke, type Tone } from "../theme";
+import { animate, colors, control, follow, font, motion, stroke, type Tone } from "../theme";
 import { CheckboxMark } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { barHeight, barLook } from "./lib/progress-look";
 import { controlSize } from "./lib/sizes";
-import { type Live, read } from "./lib/utils";
+import { AsText, type Live, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {
@@ -82,7 +82,22 @@ export type ProgressStepProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
 };
 
-/** A progress bar on the shared `track`: the groove and a fill. */
+/** The heading parts of a `Progress`: the label at the start and the value at the end, one row
+ * above the rail. Other children, such as `ProgressSteps`, stay on the bar. */
+export type ProgressLabelProps = Omit<TextProps, "children"> & {
+  /** The bar's label; a string child also names the bar for screen readers when the `Progress`
+   * has no `accessibilityLabel` of its own. An element child is drawn as given. */
+  children?: string | JSX.Element;
+};
+
+/** The readout at the trailing end of a `Progress`'s heading row. */
+export type ProgressValueProps = Omit<TextProps, "children"> & {
+  /** How the value reads, over the default `${Math.round(value)}%`. */
+  format?: (value: number) => string;
+};
+
+/** A progress bar on the shared `track`: the groove and a fill. Its `class` and `style` dress the
+ * whole component, including a `ProgressLabel` / `ProgressValue` heading row above the rail. */
 export function Progress(props: ProgressProps) {
   const [, rest] = split(props, [
     "height",
@@ -90,8 +105,10 @@ export function Progress(props: ProgressProps) {
     "sweep",
     "value",
     "indeterminate",
+    "accessibilityLabel",
     "class",
     "classList",
+    "style",
     "trackClass",
     "trackStyle",
     "indicatorClass",
@@ -99,6 +116,12 @@ export function Progress(props: ProgressProps) {
     "onLayout",
     "children",
   ]);
+  const labelNode = signal<JSX.Element | null>(null);
+  const valueNode = signal<JSX.Element | null>(null);
+  const labelString = signal<string | null>(null);
+  // With a heading row the app's class and style dress the whole component; without one they
+  // stay on the bar, as before. Never both, so a margin or padding is not applied twice.
+  const heading = () => labelNode() != null || valueNode() != null;
   const look = barLook(() => props.value ?? 0, {
     height: props.height,
     tone: () => read(props.tone),
@@ -106,23 +129,112 @@ export function Progress(props: ProgressProps) {
     sweep: props.sweep,
   });
   return (
-    <ProgressContext.Provider value={{ height: () => barHeight(props.height) }}>
-      <BaseProgress
-        {...rest}
-        class={props.class}
-        classList={props.classList}
-        value={props.value}
-        indeterminate={props.indeterminate}
-        onLayout={props.onLayout ?? props.sweep?.onLayout}
-        trackClass={joinClass(look.trackClass, props.trackClass)}
-        trackStyle={[look.trackStyle, props.trackStyle ?? null]}
-        indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
-        indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
+    <ProgressContext.Provider
+      value={{
+        height: () => barHeight(props.height),
+        value: () => props.value ?? 0,
+        indeterminate: () => !!props.indeterminate,
+        labelText: () => labelString(),
+        setLabelText: (text) => labelString.set(text),
+        setLabel: (node) => labelNode.set(node),
+        setValue: (node) => valueNode.set(node),
+      }}
+    >
+      <View
+        class={heading() ? props.class : undefined}
+        classList={heading() ? props.classList : undefined}
+        style={[
+          { flexDirection: "column", alignItems: "stretch", gap: controlSize.padding },
+          heading() ? (props.style ?? null) : null,
+        ]}
       >
-        {props.children}
-      </BaseProgress>
+        <If when={heading()}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: controlSize.padding,
+            }}
+          >
+            <View style={{ flexGrow: 1, flexShrink: 1 }}>{labelNode()}</View>
+            {valueNode()}
+          </View>
+        </If>
+        <BaseProgress
+          {...rest}
+          class={heading() ? undefined : props.class}
+          classList={heading() ? undefined : props.classList}
+          style={heading() ? undefined : props.style}
+          value={props.value}
+          indeterminate={props.indeterminate}
+          accessibilityLabel={props.accessibilityLabel ?? labelString() ?? undefined}
+          onLayout={props.onLayout ?? props.sweep?.onLayout}
+          trackClass={joinClass(look.trackClass, props.trackClass)}
+          trackStyle={[look.trackStyle, props.trackStyle ?? null]}
+          indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
+          indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
+        >
+          {props.children}
+        </BaseProgress>
+      </View>
     </ProgressContext.Provider>
   );
+}
+
+/**
+ * The label at the start of a `Progress`'s heading row, above the rail: foreground ink, the
+ * control label's size in regular weight. A string also names the bar for screen readers when
+ * `Progress` has no `accessibilityLabel`; an element child is drawn as given.
+ */
+export function ProgressLabel(props: ProgressLabelProps) {
+  const ctx = useProgress();
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const kids = props.children;
+  const text = typeof kids === "string" ? kids : null;
+  if (ctx.labelText() !== text) ctx.setLabelText(text);
+  cleanup(() => {
+    ctx.setLabel(null);
+    ctx.setLabelText(null);
+  });
+  const look = progressLabelLook();
+  ctx.setLabel(
+    <AsText
+      {...rest}
+      class={joinClass(look.class, props.class)}
+      classList={props.classList}
+      style={[look.rest, progressLabelStyle(), props.style ?? null]}
+    >
+      {kids}
+    </AsText>,
+  );
+  return null;
+}
+
+/**
+ * The value at the end of a `Progress`'s heading row, above the rail: muted, tabular figures,
+ * right-aligned. It follows the bar's `value` and `indeterminate` from the `Progress`, reading
+ * `"—"` while the extent is unknown; `format` prints each determinate value.
+ */
+export function ProgressValue(props: ProgressValueProps) {
+  const ctx = useProgress();
+  const [, rest] = split(props, ["format", "class", "classList", "style"]);
+  cleanup(() => ctx.setValue(null));
+  const look = progressValueLook();
+  ctx.setValue(
+    <Text
+      {...rest}
+      class={joinClass(look.class, props.class)}
+      classList={props.classList}
+      style={[look.rest, progressValueStyle(), props.style ?? null]}
+    >
+      {() => {
+        if (ctx.indeterminate()) return "—";
+        const value = ctx.value();
+        return props.format ? props.format(value) : `${Math.round(value)}%`;
+      }}
+    </Text>,
+  );
+  return null;
 }
 
 /**
@@ -279,7 +391,50 @@ export const progressStepSize = (): number => controlSize.control;
 
 /** What the steps under a `Progress` read: the bar's height, to centre the marks on it. */
 const ProgressStepsContext = context<{ join: () => number; count: () => number } | null>(null);
-const ProgressContext = context<{ height: () => number } | null>(null);
+
+/** What a `Progress` and its parts read and leave: the bar's height and value, and the heading
+ * row's label and value slots. */
+type ProgressContextValue = {
+  height: () => number;
+  value: () => number;
+  indeterminate: () => boolean;
+  labelText: () => string | null;
+  setLabelText: (text: string | null) => void;
+  setLabel: (node: JSX.Element | null) => void;
+  setValue: (node: JSX.Element | null) => void;
+};
+
+const ProgressContext = context<ProgressContextValue | null>(null);
+
+function useProgress() {
+  const ctx = ProgressContext();
+  if (!ctx) throw new Error("Progress parts must be used within <Progress>");
+  return ctx;
+}
+
+/** The heading label's ink and weight as classes; a caller's `class` follows them. */
+function progressLabelLook() {
+  return lookClasses({ color: colors.foreground, fontWeight: font.weight("body") });
+}
+
+/** The heading label's type, as a style over the caller's. */
+function progressLabelStyle(): TextStyle {
+  return { fontSize: controlSize.label };
+}
+
+/** The heading value's ink and weight as classes; a caller's `class` follows them. */
+function progressValueLook() {
+  return lookClasses({ color: colors.mutedForeground, fontWeight: font.weight("body") });
+}
+
+/** The heading value's type and alignment, as a style over the caller's. */
+function progressValueStyle(): TextStyle {
+  return {
+    fontSize: controlSize.label,
+    fontVariant: ["tabular-nums"],
+    textAlign: "right",
+  };
+}
 
 /** The room a step's label takes under its mark: one line of the label's size and the gap above. */
 const stepLabelRoom = 22;

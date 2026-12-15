@@ -13,6 +13,12 @@
 
 ### Added
 
+- **List rows share one group and one divider.** `lib/rows`' `RowGroup`, `listRow` and
+  `RowDivider` now light a row on hover, press or keyboard focus and hide the hairlines directly
+  above and below it, so the row's fill takes their place; an app's own `lit` state (selected,
+  active) does the same. The examples, showcase and gallery use that group instead of each
+  keeping a local row and divider copy.
+- **`Progress` takes a heading row with `ProgressLabel` and `ProgressValue`.** The label sits at the start and the value at the end above the rail; `ProgressValue` reads the bar's value, prints `—` while indeterminate, and takes `format` for a custom readout.
 - **`Rating` takes a `tone`.** The filled stars are in the page's ink by default; `tone="primary"`
   draws them in the accent as ink, and a status tone (`warning` for a review's gold stars,
   `success`, `info`, `destructive`) in its ink.
@@ -20,6 +26,8 @@
 ### Fixed
 
 - **Tab labels update when their text changes**, including when an app switches language.
+- **A popup on Apple or Windows blurs in CSS instead of expecting a native panel material.** `nsh/base` popup panels take only `popupStyle`, so `surface(role, { host: "popup" })` now resolves `glassMode` to CSS blur on iOS, macOS, Windows and the web (opaque on Android, Linux and nested glass); the dead native popup material path is gone. Menus, popovers, context menus, select lists, plot tooltips and sheets pass the popup host.
+- **A touch menu sheet and a bottom sheet share one top band.** The menu sheet grows a grabber pill centered in a band that clears the modal corners, with the same space above the first row; a sheet's top band pads the same way above its own grabber.
 - **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
   the word is white over a light page, as on the other tones, instead of `primary-foreground`, which
   was dark on the NSH Gallery theme's dark green.
@@ -42,6 +50,10 @@
 
 ### Breaking
 
+- **`AccordionTrigger` and `CollapsibleTrigger` no longer take `first`.** The row's `RowGroup` now
+  decides where a divider shows: an accordion joins its items in one group, and a collapsible
+  trigger draws one only when it sits in a group after another row (a type error now). Wrap
+  standalone triggers that share a surface in `RowGroup`.
 - **Removed `meter`: use `progress` and pass `tone` from the value's range.**
 - **Self-drawn glass, refraction, grain and textures are removed; surfaces are CSS, opaque fills and optional `glass`.** The theme library no longer ships the `vibrancy/*`, `liquid-glass/*`, `fluent-acrylic/*`, `fluent-mica/*` or decorative (`clear`, `frosted`, `liquid`, `satin`, `smoked`, `amber`, `pearl`, `obsidian`, `chrome-metal`, `aluminium`) presets, the `optics`, `grain`, `texture` and `backdrop.exact` channels, or any per-surface shader. The `MaterialLayer`, `BackdropLayer`/`backdropLayerStyle`, `ThemedSurface`'s `material` prop, `paradigm.material`/`FOUNDATIONS`, `LENS_BUDGET`/`useLensSlot` and the surface shader uniforms are gone (type errors now). `feedback.press.light` is gone too. The `solid-glass` theme is deleted. The theme-switch transition shaders and `press-stretch` remain.
 

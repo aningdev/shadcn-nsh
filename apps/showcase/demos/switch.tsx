@@ -1,55 +1,17 @@
-import { colors, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
+import { colors, terminal } from "@shadcn-nsh/theme";
 // Switch: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`)
 // with this library's parts — settings that take effect at once, two of them needing another on,
 // the settings row shadcn composes (a Field in a row with the control), and the two sizes.
 import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "lucide";
-import { platform, signal, Text, View, type ViewStyle } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoSection } from "../kit";
 import { controlSize } from "../look";
 import { IconTile } from "./apps-shared";
-
-/** How far a row's hover fill reaches past its content on each side: 8 points, none in a terminal. */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/**
- * A settings row: the row is the switch — at least a row tall, its hover fill bleeding past the
- * content, the track at the trailing edge.
- */
-const settingRow = (o: { first?: boolean; disabled?: boolean }): ViewStyle => ({
-  minHeight: controlSize.row,
-  flexDirection: "row-reverse",
-  alignItems: "center",
-  gap: controlSize.gap,
-  paddingVertical: controlSize.padding,
-  paddingTop: controlSize.padding + (o.first || terminal ? 0 : 1),
-  marginHorizontal: -ROW_BLEED,
-  paddingStart: ROW_BLEED,
-  paddingEnd: ROW_BLEED,
-  ...rounded(shape.control),
-});
-
-/** The hairline above a row that is not the first, inset where the hover fill starts. */
-function RowDivider(props: { show: boolean }) {
-  return (
-    <If when={props.show && !terminal}>
-      <View
-        style={{
-          pointerEvents: "none",
-          position: "absolute",
-          top: 0,
-          left: ROW_BLEED,
-          right: ROW_BLEED,
-          height: stroke.hairline,
-          backgroundColor: colors.line,
-        }}
-      />
-    </If>
-  );
-}
 
 /** A row's label, in the label size and the text colour, with a quieter line under it. */
 function RowLabel(props: { label: string; detail?: string }) {
@@ -118,53 +80,55 @@ export function SwitchDemo() {
         {/* Each row is the switch itself, straight in the card's padding, which the
             hover fill reaches into: its icon leads, its track at the trailing edge. */}
         <View>
-          <Group first title="Alerts" />
-          <Setting
-            first
-            label="Notifications"
-            icon={Bell}
-            detail={notifications() ? "Banners, sounds and badges" : "Off"}
-            on={notifications()}
-            onCheckedChange={change("Notifications", (next) => notifications.set(next))}
-          />
-          <Setting
-            label="Badges"
-            icon={Sparkles}
-            detail={notifications() ? "The unread count on the icon" : off}
-            on={badges()}
-            disabled={!notifications()}
-            onCheckedChange={change("Badges", (next) => badges.set(next))}
-          />
-          <Setting
-            label="Previews"
-            icon={MessageCircle}
-            detail={
-              notifications()
-                ? previews()
-                  ? "The message's text in banners"
-                  : "Only who wrote"
-                : off
-            }
-            on={previews()}
-            disabled={!notifications()}
-            onCheckedChange={change("Previews", (next) => previews.set(next))}
-          />
-          <Group title="Device" />
-          <Setting
-            first
-            label="Haptics"
-            icon={Hand}
-            detail="A tap under the finger as values change"
-            on={haptics()}
-            onCheckedChange={change("Haptics", (next) => haptics.set(next))}
-          />
-          <Setting
-            label="Low data mode"
-            icon={HardDrive}
-            detail={usage() ? "Images load at a lower quality" : "Images load in full"}
-            on={usage()}
-            onCheckedChange={change("Low data mode", (next) => usage.set(next))}
-          />
+          <RowGroup>
+            <Group first title="Alerts" />
+            <Setting
+              label="Notifications"
+              icon={Bell}
+              detail={notifications() ? "Banners, sounds and badges" : "Off"}
+              on={notifications()}
+              onCheckedChange={change("Notifications", (next) => notifications.set(next))}
+            />
+            <Setting
+              label="Badges"
+              icon={Sparkles}
+              detail={notifications() ? "The unread count on the icon" : off}
+              on={badges()}
+              disabled={!notifications()}
+              onCheckedChange={change("Badges", (next) => badges.set(next))}
+            />
+            <Setting
+              label="Previews"
+              icon={MessageCircle}
+              detail={
+                notifications()
+                  ? previews()
+                    ? "The message's text in banners"
+                    : "Only who wrote"
+                  : off
+              }
+              on={previews()}
+              disabled={!notifications()}
+              onCheckedChange={change("Previews", (next) => previews.set(next))}
+            />
+          </RowGroup>
+          <RowGroup>
+            <Group title="Device" />
+            <Setting
+              label="Haptics"
+              icon={Hand}
+              detail="A tap under the finger as values change"
+              on={haptics()}
+              onCheckedChange={change("Haptics", (next) => haptics.set(next))}
+            />
+            <Setting
+              label="Low data mode"
+              icon={HardDrive}
+              detail={usage() ? "Images load at a lower quality" : "Images load in full"}
+              on={usage()}
+              onCheckedChange={change("Low data mode", (next) => usage.set(next))}
+            />
+          </RowGroup>
         </View>
         <Caption>
           The settings take effect at once; Badges and Previews need Notifications on
@@ -231,18 +195,20 @@ function Setting(props: {
   icon: IconNode;
   on: boolean;
   disabled?: boolean;
-  first?: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
+  const row = listRow({
+    disabled: () => props.disabled,
+    style: { flexDirection: "row-reverse" },
+  });
   return (
     <Switch
       checked={props.on}
       disabled={props.disabled}
       onCheckedChange={props.onCheckedChange}
-      style={settingRow({ first: props.first, disabled: props.disabled })}
-      hoverStyle={props.disabled ? undefined : { backgroundColor: colors.accent }}
+      {...row}
     >
-      <RowDivider show={!props.first} />
+      <RowDivider row={row} />
       <RowLabel label={props.label} detail={props.detail} />
       <IconTile
         icon={props.icon}

@@ -12,6 +12,7 @@ import {
   metrics,
   motion,
   rounded,
+  shape,
   stroke,
   surface,
   surfaceBody,
@@ -99,7 +100,10 @@ export interface PopupSurfaceOptions {
 
 /** The material of the anchored popup surface: its style and the host's platform props. */
 function popupSurfaceMaterial(o: PopupSurfaceOptions | undefined): HostMaterial {
-  const overlay = o?.elevation === false ? surfaceBody("overlay") : surface("overlay");
+  const overlay =
+    o?.elevation === false
+      ? surfaceBody("overlay", { host: "popup" })
+      : surface("overlay", { host: "popup" });
   // A terminal draws a popup as its line alone, over no fill of its own.
   if (terminal) {
     return {
@@ -207,6 +211,32 @@ export function listPadding(): ViewStyle {
     paddingHorizontal: itemSpacing.inset,
     paddingVertical: itemSpacing.bleed,
   };
+}
+
+/** The grabber's geometry: one 36×5 pill in every theme, the platforms' common size (M3's drag
+ * handle is 32×4; theme contract v2 keeps one grabber rather than a per-theme table). */
+/** The grabber pill's width in points. */
+export const SHEET_GRABBER_WIDTH = 36;
+/** The grabber pill's height in points: one 5-point pill in every theme. */
+export const SHEET_GRABBER_HEIGHT = 5;
+
+/** A bottom sheet's grabber: a pill centered at its top edge in the theme's border color. */
+export function sheetGrabber(): ViewStyle {
+  return {
+    width: SHEET_GRABBER_WIDTH,
+    height: SHEET_GRABBER_HEIGHT,
+    borderRadius: Math.ceil(SHEET_GRABBER_HEIGHT / 2),
+    alignSelf: "center",
+    backgroundColor: colors.border,
+  };
+}
+
+/** The band above a bottom sheet's content: top padding at least the modal corner radius
+ * (`shape.modal`) so nothing enters the rounded corners, and the gap under the grabber before
+ * the first row. */
+export function sheetTopBand(): { paddingTop: number; gap: number } {
+  const corner = Number(shape.modal);
+  return { paddingTop: Math.max(Number.isFinite(corner) ? corner : 0, 8), gap: 14 };
 }
 
 /** A list row's corners: concentric with its container's (the container's radius less `inset`,
