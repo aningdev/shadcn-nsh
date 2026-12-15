@@ -261,8 +261,8 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const variant = ListVariantContext();
   const size = SizeContext();
   const fill = FillContext();
-  // One read, here in the component body: the label is the drawn tab's child.
-  const kids = props.children;
+  // children-lint: re-read the tab label when its text changes. The computed value keeps a single read.
+  const children = computed(() => props.children);
   const [, rest] = split(props, [
     "value",
     "count",
@@ -280,9 +280,11 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "onPress",
   ]);
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
-  // No children with an icon: the icon is the whole segment, a square with no label. The look needs
-  // it before it is computed, and it is a question of the props, not of a later render.
-  const iconOnly = kids === undefined && props.icon !== undefined;
+  const label = computed(() => {
+    const child = children();
+    return typeof child === "string" ? child : undefined;
+  });
+  const iconOnly = () => children() === undefined && props.icon !== undefined;
   const look = computed(() => listLook(variant(), size(), fill, orientation));
   const selected = () => (ctx ? ctx.value() === props.value : false);
   // Its value and disabled state, for the root to choose another when the selected tab leaves.
@@ -293,7 +295,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
         selected: () => selected(),
         disabled: () => !!props.disabled,
       },
-      iconOnly,
+      iconOnly(),
     ),
   );
 
@@ -320,16 +322,16 @@ export function TabsTrigger(props: TabsTriggerProps) {
         selectedStyle={props.selectedStyle}
         hitSlop={props.hitSlop ?? tab().hitSlop}
       >
-        {typeof kids === "string" || iconOnly ? (
+        {label() !== undefined || iconOnly() ? (
           <TabTitle
-            name={typeof kids === "string" ? kids : undefined}
+            name={label()}
             icon={props.icon}
             count={props.count}
             countClass={props.countClass}
             selected={selected()}
           />
         ) : (
-          kids
+          children()
         )}
       </BaseTab>
     </TabWeightContext.Provider>

@@ -15,6 +15,7 @@ function App() {
   const changed = signal("none");
   const pressed = signal("none");
   const extra = signal(false);
+  const weekLabel = signal("Week");
   const variant = signal<TabsListVariant>("default");
   const refused = signal("none");
 
@@ -32,7 +33,7 @@ function App() {
             Day
           </TabsTrigger>
           <TabsTrigger value="week" onPress={() => pressed.set("week")}>
-            Week
+            {weekLabel()}
           </TabsTrigger>
           <If when={extra()}>
             <TabsTrigger value="month" onPress={() => pressed.set("month")}>
@@ -123,6 +124,7 @@ function App() {
       <Text>{`change:${changed()}`}</Text>
       <Text>{`press:${pressed()}`}</Text>
       <Button onPress={() => extra.set(!extra())}>Toggle month</Button>
+      <Button onPress={() => weekLabel.set("Semana")}>Rename week</Button>
     </View>
   );
 }
