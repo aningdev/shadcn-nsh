@@ -220,9 +220,14 @@ export const toneColor = (tone: Tone): string =>
       ? colors.primaryInk
       : colors[tone];
 
-/** Subtle background tint for a UI tone. */
+/**
+ * Subtle background tint for a UI tone: the tone's color as a low wash, so it reads on any surface
+ * it lands on (a card, a well, a muted block). `neutral` washes its `toneColor`, `muted-foreground`.
+ */
 export const toneTint = (tone: Tone): string =>
-  tone === "neutral" ? colors.secondary : tints[tone];
+  tone === "neutral"
+    ? alpha(colors.mutedForeground, activeSpec().tokens.tintAlpha[isDark() ? "dark" : "light"])
+    : tints[tone];
 
 const THEME_COLOR_TOKENS = new Set<string>([
   "background",

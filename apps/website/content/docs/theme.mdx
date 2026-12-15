@@ -77,7 +77,7 @@ MEDIA_GROUND; // the ground a photo sits on
 MEDIA_INK; // ink on a photo
 ```
 
-One ink serves them all: a card, a popover, a secondary and an accent surface read `foreground` unless the surface states its own, which `surface(role).ink` returns (see [Surfaces](#surfaces)). `tints.primary`, `tints.info`, `tints.success`, `tints.warning` and `tints.destructive` are the same tones as low fills behind text, and `toneColor(tone)` / `toneTint(tone)` pick either from the `Tone` a prop carries — `"neutral"`, `"primary"`, `"info"`, `"success"`, `"warning"` or `"destructive"`; `toneColor("primary")` returns `primary-ink`, while `toneTint("primary")` stays a wash of `primary`.
+One ink serves them all: a card, a popover, a secondary and an accent surface read `foreground` unless the surface states its own, which `surface(role).ink` returns (see [Surfaces](#surfaces)). `tints.primary`, `tints.info`, `tints.success`, `tints.warning` and `tints.destructive` are the same tones as low fills behind text, and `toneColor(tone)` / `toneTint(tone)` pick either from the `Tone` a prop carries — `"neutral"`, `"primary"`, `"info"`, `"success"`, `"warning"` or `"destructive"`; `toneColor("primary")` returns `primary-ink`, while `toneTint("primary")` stays a wash of `primary`, and `toneTint("neutral")` is a wash of `muted-foreground`, so every tint reads on a card and in a well alike.
 
 Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read the token then, so they follow the appearance.
 
