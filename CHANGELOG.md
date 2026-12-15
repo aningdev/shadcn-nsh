@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- **A sidebar follows the app's light/dark scheme.** `ThemedSurface` now re-reads its surface on an appearance or theme change instead of keeping its first look, and on Windows the window-level `chrome` surface draws its opaque fill rather than a CSS blur over the window background.
 - **Tab labels update when their text changes**, including when an app switches language.
 - **Popups on Windows are opaque with one edge.** Menus, popovers, pickers and tooltips draw their solid fill there instead of an unblurred see-through one, and the WinUI theme's flyouts, dialogs and tooltips drop the top sheen that doubled their edge.
 - **Expanding an accordion item or collapsible no longer hides the dividers around it**, and a pointer press no longer lights a list row's divider until the keyboard focuses it.

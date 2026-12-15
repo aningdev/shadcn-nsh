@@ -39,10 +39,16 @@ export type GlassHost = "view" | "popup" | "slot";
 export type GlassMode = "native" | "css" | "opaque";
 
 /**
- * The one table deciding how glass draws. Every platform × host × nested cell is a branch here,
- * so changing one cell is one line.
+ * The one table deciding how glass draws. Every platform × host × nested × window-level cell is a
+ * branch here, so changing one cell is one line. `windowLevel` is true for a surface on the
+ * window frame itself (`chrome`), with no app content beneath it.
  */
-export function glassMode(platformOs: string, host: GlassHost = "view", nested = false): GlassMode {
+export function glassMode(
+  platformOs: string,
+  host: GlassHost = "view",
+  nested = false,
+  windowLevel = false,
+): GlassMode {
   if (nested) return "opaque";
   switch (platformOs) {
     case "ios":
@@ -50,8 +56,10 @@ export function glassMode(platformOs: string, host: GlassHost = "view", nested =
     case "macos":
       return host === "slot" ? "opaque" : host === "popup" ? "css" : "native";
     case "windows":
-      // A popup does not blur the page under it here: its fill would read through, sharp.
-      return host === "view" ? "css" : "opaque";
+      // Windows draws no native material here. A window-level surface has no app content beneath
+      // it: a CSS blur would only smear the window background through its low-alpha fill, so it
+      // draws its opaque fill. Content surfaces blur in a view; popups and slots are opaque too.
+      return host === "view" && !windowLevel ? "css" : "opaque";
     case "web":
       return "css";
     default:
@@ -232,7 +240,7 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   const style: ViewStyle = {};
   const glass = layer.glass ?? null;
   const mode: GlassMode =
-    glass === null || terminal ? "opaque" : glassMode(platform.os, host, nested);
+    glass === null || terminal ? "opaque" : glassMode(platform.os, host, nested, role === "chrome");
 
   if (glass !== null && mode !== "opaque") {
     const level = GLASS_LEVEL[glass.level];
@@ -410,7 +418,8 @@ export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions
   const out =
     !terminal &&
     layer.glass != null &&
-    glassMode(platform.os, options?.host ?? "view", options?.nested ?? false) !== "opaque";
+    glassMode(platform.os, options?.host ?? "view", options?.nested ?? false, role === "chrome") !=
+      "opaque";
   m.translucentFlags.set(key, out);
   return out;
 }
