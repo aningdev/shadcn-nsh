@@ -464,7 +464,7 @@
       "name": "progress-look",
       "type": "registry:lib",
       "title": "Bar look",
-      "description": "The track and the fill a Progress and a Meter share: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
+      "description": "The track and the fill a Progress draws: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
       "dependencies": [],
       "registryDependencies": ["motion", "theme", "utils", "look"],
       "files": [
@@ -2249,20 +2249,6 @@
           "name": "nsh-system-controls@^0.2",
           "targets": ["ios", "android"],
           "alias": "lib/ui/nsh-system-controls.tsx"
-        }
-      ]
-    },
-    {
-      "name": "meter",
-      "type": "registry:ui",
-      "title": "Meter",
-      "description": "A reading on a scale of its own, its tone saying where it stands.",
-      "registryDependencies": ["progress-look", "sizes", "theme", "utils", "look"],
-      "files": [
-        {
-          "path": "packages/ui/meter.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/meter.tsx"
         }
       ]
     },

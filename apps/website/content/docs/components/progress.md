@@ -33,7 +33,8 @@ import { Progress, ProgressStep, ProgressSteps } from "@/components/ui/progress"
 
 A Progress shows how far a task of known length has got; pass `indeterminate` while that length is
 still unknown. For a wait with no end in sight, use a [Spinner](/docs/components/spinner). For a
-reading on a scale of its own — storage, battery, seats — use a [Meter](/docs/components/meter).
+reading on a scale of its own — storage, battery, seats — use a `Progress` and pass `tone` from where
+the reading stands.
 
 ## Composition
 

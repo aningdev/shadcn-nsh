@@ -3,7 +3,7 @@ import { surface, alpha, colors, type Tone, toneColor, shape } from "@shadcn-nsh
 // (`references/nsh/examples/gallery/demos/Scrolling.tsx`): paging with parallax, snapping cards,
 // pinch zoom, the events and switches around a scroll view, NEW posts arriving on top, and taps
 // with the keyboard up. `Scroll` and `List` are `nsh`'s primitives; the cards, buttons, input and
-// meter come from this library.
+// progress come from this library.
 import {
   Canvas,
   createAnimatedValue,

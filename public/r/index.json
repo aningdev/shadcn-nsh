@@ -426,7 +426,7 @@
       "name": "progress-look",
       "type": "registry:lib",
       "title": "Bar look",
-      "description": "The track and the fill a Progress and a Meter share: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
+      "description": "The track and the fill a Progress draws: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
       "files": [
         {
           "path": "packages/ui/lib/progress-look.ts",
@@ -1695,19 +1695,6 @@
           "path": "packages/ui/types/nsh-system-controls.tsx",
           "type": "registry:lib",
           "target": "lib/ui/nsh-system-controls.tsx"
-        }
-      ]
-    },
-    {
-      "name": "meter",
-      "type": "registry:ui",
-      "title": "Meter",
-      "description": "A reading on a scale of its own, its tone saying where it stands.",
-      "files": [
-        {
-          "path": "packages/ui/meter.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/meter.tsx"
         }
       ]
     },

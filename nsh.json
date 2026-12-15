@@ -58,7 +58,6 @@
     "shadcn-nsh/menubar": "packages/ui/menubar.tsx",
     "shadcn-nsh/message": "packages/ui/message.tsx",
     "shadcn-nsh/message-scroller": "packages/ui/message-scroller.tsx",
-    "shadcn-nsh/meter": "packages/ui/meter.tsx",
     "shadcn-nsh/nav-stack": "packages/ui/nav-stack.tsx",
     "shadcn-nsh/number-input": "packages/ui/number-input.tsx",
     "shadcn-nsh/otp-input": "packages/ui/otp-input.tsx",

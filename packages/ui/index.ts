@@ -85,7 +85,6 @@ export * from "./collapsing-header";
 // the only ones that belong here, so the rest of a module's internals cannot leak into the public
 // surface by accident.
 export * from "./hover-card";
-export * from "./meter";
 export * from "./segmented-control";
 export * from "./file-input";
 export * from "./listbox";
