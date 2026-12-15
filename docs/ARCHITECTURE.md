@@ -41,7 +41,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
 - `packages/theme/`：六套主题（`nsh-gallery`、`shadcn`、`solid-glass`、`apple`、`material`、`winui`）与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。三个平台主题在六个表面角色上使用 `system/*` 预设；其余主题保留各自的材质。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。契约见 [`theme.md`](theme.md)。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件在文件头一行致谢，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`menu-action`、`swipe-group`、`match`、`async-options`；一层 `feedback`、`motion`、`sizes`、`surface`、`popup`、`icons`、`typography`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`menu-action`、`swipe-group`；一层 `feedback`、`motion`、`sizes`、`surface`、`popup`、`icons`、`typography`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：look 的类与内联样式怎么分（`lookClasses`）、类合并（`joinClass`、`mergeClasses`）、状态写法（`lookStateClass`、`inkClass`、`tintClass`、`weightClass`）、部件映射，以及 `stateProps`（自绘部件的无障碍状态）
   - `utils`：反应值（`Live`、`read`）、字符串子节点的 `AsText`、`pointer` 与部件的测试 id
   - `measure`：一个被测盒子的信号（`createMeasure`）：宽、高与页面位置，只在变了的时候写，读一次视图
@@ -51,8 +51,8 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `field-edge`：字段的边角、静息与焦点线、焦点色与焦点环；`field-look`：配方、井、文本与时间字段
   - `field-state`：`Field` 给各部分与控件的状态，以及 `Label` 按 `id` 聚焦或切换控件的登记
   - `calendar-look`：日历的日期格、时间行与预设列；`disclosure`：折叠行与面板
-  - `collection`：一组行的键盘走法与高亮（方向键、Home/End；`activation` 为 `automatic` 时走到即选）；`selection`：单选与多选的选中键、Shift 区间与全选。`collection` 由 `Listbox` 与 `Autocomplete` 共用，`selection` 目前只有 `Listbox` 用
-  - `list-popup`：弹层里的选项列表（`Select`、`Combobox`、`DatePicker`、`Autocomplete` 共用的面与行）；`match` 与 `async-options`：输入框的过滤匹配与异步选项
+  - `collection`：一组行的键盘走法与高亮（方向键、Home/End；`activation` 为 `automatic` 时走到即选）；`selection`：单选与多选的选中键、Shift 区间与全选。`collection` 与 `selection` 目前只有 `Listbox` 用
+  - `list-popup`：弹层里的选项列表（`Select`、`Combobox`、`DatePicker` 共用的面与行）
   - `swipe-group`：一组 `SwipeActions` 里同时只开一行（`Listbox` 为它的行提供这一组）
   - `surface`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `ThemedSurface` 与 `PopIn` 共用的表面着色器渲染器，效果读 `sample` 值，不匹配 shader 源码文本
 

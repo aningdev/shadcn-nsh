@@ -107,7 +107,6 @@ import type {
 
 import type {
   AlertDialogTriggerProps,
-  AutocompleteInputProps,
   CollapsingHeaderBackdropProps,
   CollapsingHeaderBarProps,
   CollapsingHeaderDescriptionProps,
@@ -500,21 +499,6 @@ type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, "onChange">>;
 type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, "editable">>;
 /** `InputProps` — the base's `readonly` is this library's `readOnly`, and its `onChange` is `onValueChange`. */
 type _input = Assert<KeepsBase<BaseInputProps, InputProps, "onChange" | "readonly">>;
-/** `AutocompleteInputProps` — the root owns the value, focus, disabled state and placeholder. */
-type _autocompleteInput = Assert<
-  KeepsBase<
-    BaseInputProps,
-    AutocompleteInputProps,
-    | "value"
-    | "defaultValue"
-    | "onChange"
-    | "readonly"
-    | "onFocus"
-    | "onBlur"
-    | "disabled"
-    | "placeholder"
-  >
->;
 /** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon, and `readonly` is its `readOnly`. */
 type _inputGroupInput = Assert<
   KeepsBase<BaseInputProps, InputGroupInputProps, "onChange" | "ref" | "readonly">

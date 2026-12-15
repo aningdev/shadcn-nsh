@@ -93,7 +93,6 @@ export * from "./password-input";
 export * from "./menubar";
 export * from "./rating";
 export * from "./swipe-actions";
-export * from "./autocomplete";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
