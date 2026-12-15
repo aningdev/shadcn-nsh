@@ -923,7 +923,7 @@ export const menuItemSize: MenuItemDimensions = {
 
 /** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): the list's pointer
  * wash (`list.item.hover`). That is the theme's `accent` unless the theme sets another. A
- * list's focused row still uses `list.item.highlight`. */
+ * list's focused row still uses the transient `list.item.highlight` wash. */
 export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list").hover });
 
 /**

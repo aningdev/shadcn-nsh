@@ -74,7 +74,7 @@ export function listPopupStarting(): ViewStyle | undefined {
 /**
  * A row of the list, its look on the row (`itemClass`; its corners are
  * `listPopupProps`'s `itemStyle`, concentric with the popup's): the theme's
- * highlight tint while highlighted (`focus:`, the keys or the pointer on it),
+ * highlight wash while highlighted (`focus:`, the keys or the pointer on it),
  * the fill and edge fading between rows as the highlight moves, dimmed while
  * disabled. Every state is the row's class (`group`), so the list draws a
  * row's content once per item and the highlight moves without drawing.
@@ -207,8 +207,8 @@ const rowHeights = {
 } as const;
 
 /**
- * A row's content (`renderItem`): the title, bolder with a check while
- * chosen (`group-selected:`); `lead` before it (a flag, a dot, a face, an
+ * A row's content (`renderItem`): the title with a check while chosen
+ * (`group-selected:`), without a weight change; `lead` before it (a flag, a dot, a face, an
  * icon), `detail` under it, `note` after it.
  */
 export function OptionRow(props: {
@@ -234,10 +234,7 @@ export function OptionRow(props: {
       {props.lead}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
-          class={joinClass(
-            weightClass(font.weight("title"), "group-selected"),
-            weightClass(font.weight("body")),
-          )}
+          class={weightClass(font.weight("body"))}
           style={{ numberOfLines: 1, fontSize: font.size("body") }}
         >
           {props.item.title}

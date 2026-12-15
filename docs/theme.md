@@ -147,14 +147,14 @@ flowchart TB
 
 **行状态。** 行的高亮只有一个来源：
 
-| 状态                                                   | 取自                                              |
-| ------------------------------------------------------ | ------------------------------------------------- |
-| 悬停                                                   | `list.item.hover`（缺省 `accent`）                |
-| 临时高亮（键盘或指针在列表里）                         | `list.item.highlight` + `list.item.edge`          |
-| 安静的持续选中（Tree、表格行、侧栏项）                 | `list.item.highlight`；键盘焦点用 `ring` 的内描边 |
-| 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                         |
+| 状态                                                   | 取自                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| 悬停                                                   | `list.item.hover`（缺省 `accent`）                                          |
+| 临时高亮（键盘或指针在列表、弹出选项与 Command 行）    | `list.item.highlight` + `list.item.edge`                                    |
+| 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边 |
+| 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                   |
 
-组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `hoverClass` 与 `itemRadius()`。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者留 check 标记，后者只报语义；临时高亮才铺 `list.item.highlight`。
 
 ## 材质
 

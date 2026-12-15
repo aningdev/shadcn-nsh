@@ -146,7 +146,7 @@ export function CommandRow(props: {
       {desktop && props.entry.shortcutLabel ? (
         <CommandKeys label={props.entry.shortcutLabel} />
       ) : null}
-      {props.entry.checked ? <Icon icon={Check} size={14} tint={colors.foreground} /> : null}
+      {props.entry.checked ? <Icon icon={Check} size={14} tint={colors.primaryInk} /> : null}
     </View>
   );
 }
@@ -297,7 +297,7 @@ const commandClasses = {
   /** Between two sections: its sides are the separator's margin. */
   separator: `my-1 ${hairlineSize(stroke.hairline)} bg-line`,
   /** A row, drawn as a Select or Combobox option is: a transparent edge at rest; while highlighted
-   * (`focus:`, the keys or the pointer on it) the `list.item.highlight` tint and the theme's
+   * (`focus:`, the keys or the pointer on it) the `list.item.highlight` wash and the theme's
    * `list.item.edge`; dimmed while disabled; its corners are the item's radius. */
   get item(): string {
     return (

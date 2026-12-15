@@ -153,7 +153,7 @@ ItemGroup
 ### Selected
 
 Chosen rows belong to a [`Listbox`](../listbox): the list owns the value and gives each
-`ListboxItem` its highlight fill and ink.
+`ListboxItem` its selected fill and ink.
 
 ```tsx
 <Listbox accessibilityLabel="Folders" defaultValue="inbox">

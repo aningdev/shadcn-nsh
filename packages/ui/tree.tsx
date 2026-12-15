@@ -184,7 +184,7 @@ export const treeRowHeight = (): number => {
 // Private helpers & looks
 
 /**
- * A row: quiet until hovered, the selected one in the list's highlight tint with its label in the
+ * A row: quiet until hovered, the selected one in the list's selected fill with its label in the
  * ink that fill names (a color, not a weight: the labels keep their widths), the keyboard's ring on
  * the row the keys act on while the tree's focus shows (not after a click), disabled ones dimmed.
  * The row's states are a list's: `control("list")`'s hover wash and selection fill, its corners
@@ -199,10 +199,10 @@ const treeItemClass = () =>
 
 /**
  * A row's label: quiet until the row is selected, the selected row's fill's own ink then (the
- * `list.item.highlight` slot's, `accent-foreground` where the theme fills it with `accent`).
+ * `list.item.selected` slot's, `accent-foreground` where the theme fills it with `accent`).
  */
 const treeLabelClass = () =>
-  `text-muted-foreground ${fillInkClass(control("list").highlightInk, "group-selected")} flex-1`;
+  `text-muted-foreground ${fillInkClass(control("list").selectedInk, "group-selected")} flex-1`;
 
 /** How far each level is indented, in points. */
 const treeIndent = 14;

@@ -336,6 +336,17 @@
 
 ### Changed
 
+- **A list separates persistent selection from transient highlight.** `controls.list.item.selected`
+  is a new color slot resolved as `control("list").selectedClass` / `selectedFillClass` with
+  `selectedInk` (the foreground ink). `list.item.highlight` is the transient keyboard or pointer
+  wash again. `Listbox`, `Tree`, `Pagination`, table rows (`rowSelected` / `cellSelected`), and
+  `ItemTitle` take the persistent selected fill and ink; `Command`, select and combobox option rows
+  take only the transient highlight, with the chosen option marked by its check alone and no weight
+  change. The Gallery theme's highlight is now its `accent`, Material's is a foreground 8% state
+  layer with `secondary` selected, Apple inherits the `primary` selected tint, WinUI selects with
+  `subtleFill` and highlights with a foreground 8% layer, and shadcn keeps its accent highlight
+  with a `primary` selected tint (#1001).
+
 - **Accent ink follows `primary-ink` instead of the fill.** Links, menu marks, check icons, tab
   indicators, calendar and progress accents, slider and drop edges, form focus borders and caret /
   selection read `primary-ink`, while filled buttons, selected fills, washes and tints stay `primary`.

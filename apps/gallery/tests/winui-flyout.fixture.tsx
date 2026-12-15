@@ -1,4 +1,4 @@
-// WinUI flyouts: one overlay face, and a highlighted row that is not the accent token.
+// WinUI flyouts: one overlay face, and list fills that stay distinct from its accent token.
 import { colors, selectTheme, surfaceBody } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 

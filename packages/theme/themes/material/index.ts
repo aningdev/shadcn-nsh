@@ -345,7 +345,16 @@ export const material = defineTheme({
     },
     spinner: { trackOpacity: 0 },
     popup: { corner: "control" },
-    list: { item: { highlight: "accent", edge: "none" } },
+    list: {
+      item: {
+        // Material 3 focus/hover state layer on the foreground, over the selected container.
+        // https://github.com/material-components/material-web/blob/main/docs/theming/color.md
+        highlight: { color: "foreground", alpha: 0.08 },
+        // Material 3's selected list item is the secondary container (`secondary`).
+        selected: "secondary",
+        edge: "none",
+      },
+    },
     tabs: {
       // Material's strip keeps the base's edge and inset shade (its face is bare), and the selected
       // segment keeps the secondary face in both appearances: only the gallery's strip is flat.

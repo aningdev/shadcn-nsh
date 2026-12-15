@@ -19,6 +19,10 @@ import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  ItemContent,
+  ItemTitle,
+  Listbox,
+  ListboxItem,
   Tree,
 } from "../../../packages/ui";
 
@@ -63,6 +67,18 @@ function App() {
         defaultSelected="src"
         style={{ width: 240, height: 120 }}
       />
+      <Listbox accessibilityLabel="Frameworks" defaultValue="react">
+        <ListboxItem value="react" testID="list-selected">
+          <ItemContent>
+            <ItemTitle>React selected</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+        <ListboxItem value="vue">
+          <ItemContent>
+            <ItemTitle>Vue selected</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+      </Listbox>
       <Card testID="card-probe" style={{ width: 240, height: 48 }} />
       <Dialog open={open()} onOpenChange={(next) => open.set(next)}>
         <DialogTrigger>Open palette dialog</DialogTrigger>

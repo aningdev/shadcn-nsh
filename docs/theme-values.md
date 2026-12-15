@@ -344,7 +344,8 @@
 | `controls.chart.legend.corner` | 图例色块圆角策略 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
-| `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(primary)` | `accent` | `tint(primary)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
+| `controls.list.item.highlight` | 列表临时高亮（键盘或指针）底色 | `accent` | `accent` | `accent` | `foreground/8` | `foreground/8` |
+| `controls.list.item.selected` | 列表持久选中项底色 | `tint(primary)` | `tint(primary)` | `tint(primary)` | `secondary` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.edge` | 列表高亮项描边色 | `primary-ink/30` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `surface(inset)` |

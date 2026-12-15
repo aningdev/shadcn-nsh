@@ -64,7 +64,7 @@ const ListboxContext = context<ListboxValue | null>(null);
 
 /**
  * A list of rows to choose from. It is one tab stop — the list itself takes the keys, and the row
- * under them is the highlight (`control("list")`'s fill) rather than the focus — and the arrows walk
+ * under them is the transient highlight (`control("list")`'s highlight fill) rather than the focus — and the arrows walk
  * its rows, Home and End the ends, Space and Return the row under them. With `activation="automatic"`
  * a single-select list also chooses the row its keys move to. A press on a row hands the
  * list back the focus, so the keys keep working. In a `multiple` list, Shift extends a range from
@@ -274,7 +274,7 @@ export function ListboxItem(props: ListboxItemProps) {
       web={{ element: undefined, ...props.web }}
       accessibilityState={{ selected: chosen(), disabled: disabled() }}
       selectable={props.selectable ?? false}
-      class={joinClass(rowClass(owner.highlighted() === value), props.class)}
+      class={joinClass(rowClass(owner.highlighted() === value, chosen()), props.class)}
       classList={props.classList}
       style={props.style ?? null}
       onPress={(event) => {
@@ -399,16 +399,18 @@ function groupLook() {
 }
 
 /**
- * A row's classes: the list's wash under a pointer and under a press, the same list's fill and edge
- * while the keys are on it, and what a disabled row keeps. The highlight is drawn directly: the row
- * under the keys is not the focused one (the list keeps the focus), so no `focus:` variant can say
- * it, and `selected:` is the chosen row's.
+ * A row's classes: the list's wash under a pointer and under a press, the selected fill while chosen
+ * (`selected:`), the transient highlight fill and edge while the keys are on it, and what a
+ * disabled row keeps. The highlight is drawn directly: the row under the keys is not the focused
+ * one (the list keeps the focus), so no `focus:` variant can say it. A chosen row keeps its selected
+ * fill when highlighted; the highlight only adds its focus edge.
  */
-function rowClass(highlighted: boolean): string {
+function rowClass(highlighted: boolean, chosen: boolean): string {
   const edge = control("list").edgeClass;
-  return `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ${disabledClass()} ${control("list").selectedClass}${
-    highlighted ? ` ${control("list").fillClass}${edge ? ` ${edge}` : ""}` : ""
-  }`;
+  const highlight = highlighted
+    ? `${chosen ? "" : ` ${control("list").fillClass}`}${edge ? ` ${edge}` : ""}`
+    : "";
+  return `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ${disabledClass()} ${control("list").selectedClass}${highlight}`;
 }
 
 /** A section's name: quiet, in the title's weight, inset as the rows are. */

@@ -461,11 +461,14 @@ test("a list's rows name the popover's ink, and the accent's own on the keys' fi
   // ink on the fill the keys put there: both are classes, so an app's class overrides them.
   const rows = listPopupProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
-  // The gallery's fill is a primary tint, not the accent itself, so the keys keep the text's ink: the
-  // class is left off rather than written as the ink it already has, which would outrank an app's.
-  expect(rows.itemClass).not.toContain("focus:text-");
+  // A transient highlight filled with the accent brings its own ink; a foreground wash keeps the
+  // text's ink, so the class is left off rather than written as the ink it already has, which would
+  // outrank an app's.
+  expect(rows.itemClass).toContain("focus:text-[accent-foreground]");
   expect(listPopupProps({ highlight: false }).itemClass).not.toContain("focus:text-");
-  // Where the theme fills the focus with the accent, the keys bring the accent's own ink.
+  withTheme(material, () => {
+    expect(listPopupProps({ highlight: true }).itemClass).not.toContain("focus:text-");
+  });
   withTheme(shadcn, () => {
     expect(listPopupProps({ highlight: true }).itemClass).toContain(
       "focus:text-[accent-foreground]",

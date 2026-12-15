@@ -810,18 +810,39 @@ describe("paired foregrounds", () => {
     expect(pairedInk(colors.muted, "secondary")).toBeUndefined();
   });
 
-  test("a list's highlight names the ink of its fill", () => {
-    // A highlight that fills with `accent` states its pair; a tint or a wash of another colour does not.
+  test("a list's highlight and selected fills name the ink of their fills", () => {
+    // A fill that is `accent` states its pair; a tint or a wash of another colour does not.
     selectTheme(shadcn);
     expect(control("list").highlightInk).toBe(colors.accentForeground);
+    expect(control("list").selectedInk).toBe(colors.foreground);
     selectTheme(material);
-    expect(control("list").highlightInk).toBe(colors.accentForeground);
+    expect(control("list").highlightInk).toBe(colors.foreground);
+    expect(control("list").selectedInk).toBe(colors.foreground);
     for (const theme of [null, apple, winui, solidGlass] as const) {
       selectTheme(theme);
+      const highlightInk = theme?.id === "winui" ? colors.foreground : colors.accentForeground;
       expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").highlightInk }).toEqual({
+        theme: theme?.id ?? "nsh-gallery",
+        ink: highlightInk,
+      });
+      expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").selectedInk }).toEqual({
         theme: theme?.id ?? "nsh-gallery",
         ink: colors.foreground,
       });
+    }
+  });
+
+  test("list selected differs from transient highlight in every theme and appearance", () => {
+    for (const theme of [null, shadcn, apple, material, winui, solidGlass] as const) {
+      selectTheme(theme);
+      for (const mode of ["light", "dark"] as const) {
+        colorSchemeSig.set(mode);
+        expect({
+          theme: theme?.id ?? "nsh-gallery",
+          mode,
+          same: control("list").fillClass === control("list").selectedFillClass,
+        }).toEqual({ theme: theme?.id ?? "nsh-gallery", mode, same: false });
+      }
     }
   });
 
