@@ -43,8 +43,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
 import { controlSize } from "../look";
-import { Card } from "./actions-shared";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 // One device pixel, in points (reading it in a binding follows the screen).
 const hairline = () => 1 / pixelRatio();

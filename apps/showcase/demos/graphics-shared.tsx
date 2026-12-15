@@ -15,7 +15,7 @@ import { Scroll, Text, View } from "nsh";
 import { PAGE_WIDTH } from "../kit";
 import { desktop, paneWidth } from "../layout";
 import { density, sectionSurface } from "../look";
-import { Appear } from "./apps-shared";
+import { Appear } from "./motion-shared";
 
 /** The gallery's photographs: one set for every demo, so a session downloads few images. */
 const PHOTOS = {

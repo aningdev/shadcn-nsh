@@ -5,7 +5,6 @@ import { alpha, colors, rounded, toneColor, type Tone, shape, font } from "@shad
 // buttons, badges and progress are this library's.
 import { Image, type JSX, signal, Text, View } from "nsh";
 
-import { photoUrl, type PhotoName, type PhotoSize } from "@/apps/website/demos/photos";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
@@ -16,6 +15,7 @@ import mark from "../assets/mark.svg";
 import spinner from "../assets/spinner.webp";
 import star from "../assets/star.svg";
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { photoUrl, type PhotoName, type PhotoSize } from "./graphics-shared";
 
 // The one picture the scenes of a single image compare themselves on.
 const launch = photoUrl("arc");

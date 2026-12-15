@@ -5,7 +5,7 @@
 import { Plus, Smile } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Bubble, BubbleContent, BubbleReactions } from "@/packages/ui/bubble";
+import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { IconButton } from "@/packages/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { EmojiPanel } from "@/packages/ui/emoji-picker";

@@ -64,8 +64,8 @@ import { Toolbar } from "@/packages/ui/toolbar";
 
 import { DemoPage, plainRow } from "../kit";
 import { Tip } from "./actions-shared";
-import { Appear } from "./apps-shared";
 import { CaptionLine, DeskCard } from "./desktop-shared";
+import { Appear } from "./motion-shared";
 
 /** Windows of the app's own: macOS, Windows and Linux. */
 const supported = isAvailable && platform.desktop;

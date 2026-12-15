@@ -2,7 +2,6 @@
 // a File menu with a submenu, a View menu with settings and a choice of one, the platform's own
 // menu (`MenuButton`) beside them, a dashed area that opens the same rows as a context menu, and an
 // inspector holding the last choice, the settings and the last eight open or close lines.
-import { iconSize } from "@shadcn-nsh/theme";
 import { Ellipsis, Share2 } from "lucide";
 import { mount, platform, signal, Text, View } from "nsh";
 
@@ -32,7 +31,7 @@ import {
   MenuTrigger,
 } from "@/packages/ui/menu";
 
-import { DemoPage } from "./kit";
+import { DemoPage, ContextMenuTarget } from "./kit";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
 const SORTS = ["Name", "Date modified", "Size"];
@@ -160,25 +159,7 @@ function App() {
 
         <ContextMenu onOpenChange={(open, { reason }) => changed("Context")(open, { reason })}>
           <ContextMenuTrigger>
-            <View
-              style={{
-                height: wide() ? 220 : 150,
-                borderRadius: 14,
-                borderWidth: 2,
-                borderStyle: "dashed",
-                borderColor: ui().muted,
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-              }}
-            >
-              <Text style={{ fontSize: 15, fontWeight: "600", color: ui().text }}>
-                {pinned() ? "ContextMenu · pinned" : "ContextMenu"}
-              </Text>
-              <Text style={{ fontSize: 13, color: ui().muted }}>
-                {desktop ? "Right click here" : "Hold a finger here"}
-              </Text>
-            </View>
+            <ContextMenuTarget pinned={pinned()} />
           </ContextMenuTrigger>
           <ContextMenuContent collisionPadding={8}>
             <ContextMenuCheckboxItem

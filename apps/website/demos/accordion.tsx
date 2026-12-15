@@ -1,7 +1,7 @@
 // The official accordion scene (`references/nsh/website/demos/el-accordion.tsx`) with this
 // library's parts: an FAQ, one item open at a time or several (`multiple`), the app owning which
 // are open and logging what `onChange` reports beside it.
-import { mount, signal, Text, View } from "nsh";
+import { mount, signal, Text } from "nsh";
 
 import {
   Accordion,

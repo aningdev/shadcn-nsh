@@ -1,4 +1,4 @@
-import { colors, font, motion, rounded, surface } from "@shadcn-nsh/theme";
+import { colors, rounded, surface } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Accordion: the official gallery's scene (`references/nsh/examples/gallery/demos/AccordionDemo.tsx`)
 // with this library's parts — an FAQ that opens one answer at a time (gift wrap coming later), and
@@ -23,45 +23,12 @@ import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoCard, DemoPage, insetSurface } from "../kit";
-import { controlSize } from "../look";
+import { DemoCard, DemoPage, insetSurface, RowLabel } from "../kit";
+import { controlSize, motionClass } from "../look";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
 const size = controlSize;
-
-/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
-function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      {props.detail ? (
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-/** A colour role as a transition class, off while the user asks for less motion. */
-function motionClass(): string {
-  const timing = motion.state;
-  const curve = timing.timingFunction;
-  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
-  return `transition-colors duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
-}
 
 /**
  * An item's heading: its trigger is the row — a leading icon, the title and its summary — then the
@@ -159,7 +126,7 @@ function Faq(props: { log: (text: string) => void }) {
                         ? surface("primary").style.boxShadow
                         : surface("raised").style.boxShadow,
                     }}
-                    class={motionClass()}
+                    class={motionClass("colors")}
                   >
                     <Icon
                       icon={q().icon}

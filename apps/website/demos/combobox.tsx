@@ -24,7 +24,7 @@ import {
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
 
-import { DemoPage } from "./kit";
+import { DemoPage, Field } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -66,19 +66,6 @@ function Dot(props: { tone: Tone }) {
     <View
       style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: toneColor(props.tone) }}
     />
-  );
-}
-
-/** A label over its control, a quieter line under the label. */
-function Field(props: { label: string; detail: string; children: JSX.Element }) {
-  return (
-    <View style={{ gap: 8 }}>
-      <View style={{ gap: 2 }}>
-        <Text style={{ fontSize: 13, fontWeight: "500", color: ui().text }}>{props.label}</Text>
-        <Text style={{ fontSize: 12, color: ui().muted }}>{props.detail}</Text>
-      </View>
-      {props.children}
-    </View>
   );
 }
 
@@ -243,7 +230,7 @@ function App() {
                 tags.set(value);
                 log(`Tags → ${value.map((v) => tagOf(v)?.title ?? v).join(", ") || "none"}`);
               }}
-              onOpenChange={(next, details) => {
+              onOpenChange={(next) => {
                 if (!next) tagQuery.set("");
                 opened("Tags", (next) => tagsOpen.set(next))(next);
               }}

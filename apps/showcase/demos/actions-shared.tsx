@@ -3,46 +3,9 @@
 // shortcut, and the glyph table the tool demos draw from Lucide's grid. Colors come from the
 // theme only, never a literal.
 import { colors, font } from "@shadcn-nsh/theme";
-import type { JSX } from "nsh";
 import { Text } from "nsh";
 
-import {
-  Card as UiCard,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/packages/ui/card";
 import { tooltipBubble } from "@/packages/ui/tooltip";
-
-/**
- * A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
- * the head (a switch, a badge, a button), then the scene. `kit`'s `DemoCard` has no trailing
- * slot, and these scenes all put something there.
- */
-export function Card(props: {
-  title: string;
-  subtitle?: string;
-  /** The head's trailing edge. */
-  right?: JSX.Element;
-  children: JSX.Element;
-}) {
-  return (
-    <UiCard>
-      <CardHeader>
-        <CardTitle>{props.title}</CardTitle>
-        <If when={props.subtitle}>
-          <CardDescription>{props.subtitle}</CardDescription>
-        </If>
-        <If when={props.right}>
-          <CardAction>{props.right}</CardAction>
-        </If>
-      </CardHeader>
-      <CardContent>{props.children}</CardContent>
-    </UiCard>
-  );
-}
 
 /** What a scene last reported, in one line: the hint until something happens. */
 export function LastEvent(props: { value: string | null; hint: string }) {

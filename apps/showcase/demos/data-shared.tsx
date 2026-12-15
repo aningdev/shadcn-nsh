@@ -204,20 +204,5 @@ export function LineKey(props: {
   );
 }
 
-/** A track and its fill, for the small shares a chart reads under its plot. */
-export function ShareBar(props: {
-  left: number;
-  right: number;
-  leftColor: string;
-  rightColor: string;
-}) {
-  return (
-    <View style={{ flexDirection: "row", gap: 3, height: 4 }}>
-      <View style={{ flex: props.left, borderRadius: 2, backgroundColor: props.leftColor }} />
-      <View style={{ flex: props.right, borderRadius: 2, backgroundColor: props.rightColor }} />
-    </View>
-  );
-}
-
 /** A quiet hairline between a chart's blocks. */
 export const hairline = alpha(colors.line, 0.8);

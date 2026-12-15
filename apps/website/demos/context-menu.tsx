@@ -13,7 +13,7 @@ import {
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
 
-import { DemoPage } from "./kit";
+import { DemoPage, ContextMenuTarget } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
 function App() {
@@ -48,25 +48,7 @@ function App() {
           }
         >
           <ContextMenuTrigger>
-            <View
-              style={{
-                height: wide() ? 220 : 150,
-                borderRadius: 14,
-                borderWidth: 2,
-                borderStyle: "dashed",
-                borderColor: ui().muted,
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-              }}
-            >
-              <Text style={{ fontSize: 15, fontWeight: "600", color: ui().text }}>
-                {pinned() ? "ContextMenu · pinned" : "ContextMenu"}
-              </Text>
-              <Text style={{ fontSize: 13, color: ui().muted }}>
-                {desktop ? "Right click here" : "Hold a finger here"}
-              </Text>
-            </View>
+            <ContextMenuTarget pinned={pinned()} />
           </ContextMenuTrigger>
           <ContextMenuContent collisionPadding={8}>
             <ContextMenuCheckboxItem

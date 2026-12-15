@@ -8,6 +8,45 @@ import type { JSX, ViewStyle } from "nsh";
 import { platform, Scroll, Text, View } from "nsh";
 
 import { controlSize, density, sectionSurface } from "./look";
+import { desktop, ui, wide } from "./stage";
+
+/** A label over its control, a quieter line under the label. */
+export function Field(props: { label: string; detail: string; children: JSX.Element }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontSize: 13, fontWeight: "500", color: ui().text }}>{props.label}</Text>
+        <Text style={{ fontSize: 12, color: ui().muted }}>{props.detail}</Text>
+      </View>
+      {props.children}
+    </View>
+  );
+}
+
+/** The box a context menu opens from: a dashed target, the current pin state and the pointer hint. */
+export function ContextMenuTarget(props: { pinned: boolean }) {
+  return (
+    <View
+      style={{
+        height: wide() ? 220 : 150,
+        borderRadius: 14,
+        borderWidth: 2,
+        borderStyle: "dashed",
+        borderColor: ui().muted,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 4,
+      }}
+    >
+      <Text style={{ fontSize: 15, fontWeight: "600", color: ui().text }}>
+        {props.pinned ? "ContextMenu · pinned" : "ContextMenu"}
+      </Text>
+      <Text style={{ fontSize: 13, color: ui().muted }}>
+        {desktop ? "Right click here" : "Hold a finger here"}
+      </Text>
+    </View>
+  );
+}
 
 /**
  * The page: background, padding, a title, then the demo's body. It scrolls when the body is

@@ -26,7 +26,7 @@ export type ContactHeading = { heading: string; count: number };
 /** A contact. */
 export type Contact = { name: string; note: string };
 
-export type ContactRow = ContactHeading | Contact;
+type ContactRow = ContactHeading | Contact;
 
 /** The rows: each letter's heading, then its contacts, and the headings' indices (the ones that stick). */
 export function contactRows(): { rows: ContactRow[]; headings: number[] } {

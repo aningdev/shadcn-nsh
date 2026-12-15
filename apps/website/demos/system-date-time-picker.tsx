@@ -4,7 +4,7 @@
 // system's picker would get.
 import { mount, signal, Text, View } from "nsh";
 
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/packages/ui/field";
+import { Field, FieldDescription, FieldLabel } from "@/packages/ui/field";
 import {
   SystemDateTimePicker,
   type SystemDateTimePickerMode,

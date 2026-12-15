@@ -7,7 +7,6 @@ import { Share, Star, Trash, type IconNode } from "lucide";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/packages/ui/tooltip";
 

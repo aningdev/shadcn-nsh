@@ -5,12 +5,12 @@ import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@shadcn-n
 // frames are this library's and this file's.
 import { fontScale, Image, type JSX, signal, Text, View } from "nsh";
 
-import { photoUrl, type PhotoName } from "@/apps/website/demos/photos";
 import { Pressable } from "@/packages/ui/pressable";
 
 import pacifico from "../assets/fonts/Pacifico-Regular.ttf";
 import logo from "../assets/logo@2x.png";
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { photoUrl, type PhotoName } from "./graphics-shared";
 
 const LOREM =
   "Native text, typeset once on the engine thread with the platform's text engine and drawn on the main thread without any layout work.";

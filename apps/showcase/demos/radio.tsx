@@ -1,4 +1,4 @@
-import { colors, terminal } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 // Radio: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Plans`, `Delivery`, `Reading`) with this library's parts — a plan picker of rows, delivery options
 // as choice cards whose whole surface is the radio, and a reading size that a preview follows.
@@ -8,26 +8,8 @@ import { Button } from "@/packages/ui/button";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
-import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";
+import { Caption, DemoCard, DemoPage, insetSurface, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
-
-/** A row's label, in the label size and the text colour, with a quieter line under it. */
-function RowLabel(props: { label: string; detail?: string }) {
-  return (
-    <View style={{ flex: 1, minWidth: terminal ? undefined : 96, gap: 2 }}>
-      <Text style={{ flexShrink: 0, fontSize: controlSize.label, color: colors.foreground }}>
-        {props.label}
-      </Text>
-      <If when={props.detail}>
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      </If>
-    </View>
-  );
-}
 
 const PLANS = [
   { name: "Free", detail: "One device, 5 GB", price: "$0" },
@@ -62,7 +44,7 @@ function PlanRow(props: { plan: (typeof PLANS)[number]; selected: boolean }) {
   return (
     <RadioGroupItem value={props.plan.name} disabled={props.plan.disabled} {...row}>
       <RowDivider row={row} />
-      <RowLabel label={props.plan.name} detail={props.plan.detail} />
+      <RowLabel column="terminal" label={props.plan.name} detail={props.plan.detail} />
       <Text
         style={{
           fontSize: controlSize.label,

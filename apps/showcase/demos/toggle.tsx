@@ -45,8 +45,9 @@ import { Toolbar, ToolbarSeparator } from "@/packages/ui/toolbar";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage } from "../kit";
-import { Card, LastEvent } from "./actions-shared";
+import { LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 const pointer = platform.desktop;
 

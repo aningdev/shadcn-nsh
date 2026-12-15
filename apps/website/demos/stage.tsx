@@ -9,28 +9,18 @@ import {
   MEDIA_INK,
   rounded,
   shape,
-  stroke,
   surface,
   surfaceBorderWidth,
-  surfaceShadow,
   terminal,
 } from "@shadcn-nsh/theme";
 import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
-import { platform as __platform, token, windowSize as __windowSize } from "nsh";
+import { platform as __platform, windowSize as __windowSize } from "nsh";
 
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Toggle } from "@/packages/ui/toggle";
 
-import {
-  controlSize,
-  fieldCorners,
-  fieldEdgeWidths,
-  fieldRestEdge,
-  itemSpacing,
-  narrowWindow,
-  sectionSurface,
-} from "./look";
+import { controlSize, narrowWindow, sectionSurface } from "./look";
 
 // A view this file makes is made once: it holds its children as a value, not behind a `children`
 // getter. A getter is read again whenever the view is (a window resized re-reads the styles), and

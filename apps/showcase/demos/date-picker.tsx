@@ -3,7 +3,7 @@
 // `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `Badge`, `Button`, and `RadioGroup` parts.
 // Compact triggers sit at the end of `plainRow` rows (or `flex-start` in `Booking`) so every calendar
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
-import { colors, font, rounded, shape, surface, type Tone } from "@shadcn-nsh/theme";
+import { colors, rounded, shape, surface, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { locale, platform, signal, Text, View, windowSize } from "nsh";
 
@@ -20,33 +20,8 @@ import {
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { Separator } from "@/packages/ui/separator";
 
-import { Caption, DemoPage, plainRow } from "../kit";
+import { Caption, DemoPage, plainRow, RowLabel } from "../kit";
 import { controlSize, density, sectionSurface } from "../look";
-
-/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
-function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      {props.detail ? (
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 
 const pointer = platform.desktop;
 

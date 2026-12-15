@@ -217,7 +217,7 @@ export function Choices(props: {
 }
 
 /** What a toast is about: the icon and the tone it shows. */
-export type ToastKind = "success" | "error" | "warning" | "info" | "loading";
+type ToastKind = "success" | "error" | "warning" | "info" | "loading";
 
 /** What a toast shows. */
 export interface ToastContent {

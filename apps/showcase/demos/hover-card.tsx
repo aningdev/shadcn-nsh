@@ -1,13 +1,4 @@
-import {
-  alpha,
-  colors,
-  feedback,
-  font,
-  motion,
-  rounded,
-  surface,
-  toneColor,
-} from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, font, rounded, surface, toneColor } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card and its panel
@@ -43,18 +34,11 @@ import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { motionClass } from "../look";
 import { Choices, createEvents, hint, pointer } from "./overlays-shared";
 
 /** The side of its trigger a popup opens on. */
 type PopupSide = "top" | "bottom" | "left" | "right";
-
-/** A theme motion role as a transition class, off while the user asks for less motion. */
-function motionClass(property = "all"): string {
-  const timing = motion.state;
-  const curve = timing.timingFunction;
-  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
-  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
-}
 
 /** The card leaves over the theme's opacity transition, its end state set by the class beside it. */
 const exit = {

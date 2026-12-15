@@ -17,7 +17,7 @@ import type {
 // changed.
 
 /** What a name in the file is. */
-export type SymbolKind =
+type SymbolKind =
   | "class"
   | "interface"
   | "function"
@@ -28,7 +28,7 @@ export type SymbolKind =
   | "parameter";
 
 /** A name declared in the file (or a member of one of its types). */
-export interface SymbolInfo {
+interface SymbolInfo {
   name: string;
   kind: SymbolKind;
   /** Its signature, as hover shows it. */
@@ -48,7 +48,7 @@ export interface SymbolInfo {
 }
 
 /** A replacement of a range of the text. */
-export interface TextEdit {
+interface TextEdit {
   range: EditorRange;
   text: string;
 }
@@ -80,7 +80,7 @@ export interface Hover {
 }
 
 /** A completion request, as the editor reports it. */
-export interface CompletionQuery {
+interface CompletionQuery {
   position: EditorPosition;
   query: string;
   trigger: "typing" | "character" | "invoked";
@@ -454,10 +454,7 @@ const SNIPPETS: EditorCompletionItem[] = [
 ];
 
 /** The word around `column` of `line`. */
-export function wordAt(
-  line: string,
-  column: number,
-): { word: string; start: number; end: number } | null {
+function wordAt(line: string, column: number): { word: string; start: number; end: number } | null {
   let start = column;
   while (start > 0 && /[\w$]/.test(line[start - 1])) start--;
   let end = column;

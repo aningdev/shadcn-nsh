@@ -1,37 +1,13 @@
 // What the two apps of the Apps group share: the shell pieces the gallery keeps in its own `ui.tsx` (an entering block, an icon tile, a caps label). Nothing
 // here belongs to a component: it is the scene's, drawn over this library's theme.
-import { surface, alpha, colors, motion, terminal } from "@shadcn-nsh/theme";
+import { surface, alpha, colors, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import type { IconNode } from "lucide";
-import { createAnimatedValue, pixelRatio, View } from "nsh";
-import type { JSX, TextStyle, ViewStyle } from "nsh";
+import { pixelRatio, View } from "nsh";
+import type { ViewStyle } from "nsh";
 
 /** One device pixel, in points (reading it in a binding follows the screen). */
 export const hairline = () => 1 / pixelRatio();
-
-/**
- * Fades and lifts its content in once mounted; `index` staggers siblings (40 ms apart). `flex` lets
- * it wrap a page that fills its parent.
- */
-export function Appear(props: { index?: number; flex?: boolean; children: JSX.Element }) {
-  const t = createAnimatedValue(0);
-  void t.timing(1, {
-    duration: motion.slow.duration,
-    easing: motion.slow.timingFunction,
-    delay: Math.min(8, props.index ?? 0) * 40,
-  });
-  return (
-    <View
-      style={{
-        flex: props.flex ? 1 : undefined,
-        opacity: t,
-        transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
-      }}
-    >
-      {props.children}
-    </View>
-  );
-}
 
 /** A rounded icon tile (decoration: none in the terminal). */
 export function IconTile(props: { icon: IconNode; tint?: string; size?: number }) {
@@ -59,11 +35,3 @@ export function IconTile(props: { icon: IconNode; tint?: string; size?: number }
 
 /** The modal scrim (`backdropStyle` of an overlay): the window dimmed behind a card. */
 export const backdrop = (): ViewStyle => ({ backgroundColor: alpha(colors.background, 0.72) });
-
-/** A quiet label over a group of rows ("CONVERSATIONS"): 11 points, spaced caps. */
-export const capLabel = (): TextStyle => ({
-  fontSize: 11,
-  fontWeight: "600",
-  color: colors.mutedForeground,
-  letterSpacing: 0.6,
-});

@@ -7,16 +7,15 @@ import {
   TERMINAL_ROW,
   terminal,
 } from "@shadcn-nsh/theme";
-// The pieces the stocks screens share that no component owns: a quote's flash and blink, the live
-// dot, a bar that springs to its share, a scrub gesture for a chart, and the flat section the
-// details are stacked in. Ported from the gallery's `stocks/parts.tsx`, on this library's theme.
+// The pieces the stocks screens share that no component owns: a quote's flash, the live dot, a bar
+// that springs to its share, and the flat section the details are stacked in. Ported from the
+// gallery's `stocks/parts.tsx`, on this library's theme.
 import {
   Animated,
   createAnimatedValue,
   Easing,
   effect,
   type JSX,
-  PanResponder,
   signal,
   Text,
   type AnimatedNode,
@@ -53,23 +52,6 @@ export function flash(quote: () => Quote): () => AnimatedNode {
         alpha(colors.success, 0.34),
       ],
     });
-}
-
-/**
- * An opacity that dips and recovers natively when the quote changes: a blink on the price text, no
- * background.
- */
-export function blink(quote: () => Quote): AnimatedNode {
-  const v = createAnimatedValue(1);
-  let seen = untracked(quote).changedAt;
-  effect(() => {
-    const q = quote();
-    if (q.changedAt === seen) return;
-    seen = q.changedAt;
-    v.set(0.45);
-    void v.timing(1, { duration: 450, easing: Easing.out(Easing.quad) });
-  });
-  return v;
 }
 
 /**
@@ -125,22 +107,6 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
       />
     </View>
   );
-}
-
-/**
- * Touch handlers for a chart that scrubs horizontally: the platform gives the chart the finger only
- * once it has moved sideways (`panActivation`, decided natively), so vertical drags still scroll the
- * page. `at(x)` gets the position along the chart, then `null` when the finger lifts.
- */
-export function scrub(at: (x: number | null) => void) {
-  const handlers = PanResponder.create({
-    onPanResponderGrant: (e) => at(e.locationX),
-    onPanResponderMove: (e) => at(e.locationX),
-    onPanResponderRelease: () => at(null),
-    onPanResponderTerminate: () => at(null),
-    onPanResponderTerminationRequest: () => false,
-  }).panHandlers;
-  return { ...handlers, panActivation: { activeOffsetX: 6, failOffsetY: 8 } };
 }
 
 /** Grid lines of charts: the hairline color, a step darker on the light page. */

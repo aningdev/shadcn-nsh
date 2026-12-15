@@ -1,4 +1,4 @@
-import { alpha, colors, font, motion, toneColor } from "@shadcn-nsh/theme";
+import { alpha, colors, motion, toneColor } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Slider: the official gallery's two scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Levels`, `Equalizer`) with this library's parts — a volume that can be muted, a price range over
@@ -11,7 +11,7 @@ import { Button } from "@/packages/ui/button";
 import { Slider, SliderValue, sliderFill } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize } from "../look";
 
 const HISTOGRAM = [3, 6, 11, 18, 26, 31, 34, 29, 24, 22, 19, 15, 12, 10, 8, 6, 5, 3, 2, 1];
@@ -39,27 +39,6 @@ const db = (n: number) => `${n > 0 ? "+" : ""}${n}`;
 /** Where a band sits on its rail: 0 at −12 dB, 0.5 at 0 dB, 1 at +12 dB. */
 const bandAt = (value: number) => (value + 12) / 24;
 
-/** A row's label in the label size and the text colour, with a quieter line under it. */
-function RowLabel(props: { label: string; detail: string }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
-        {props.detail}
-      </Text>
-    </View>
-  );
-}
-
 export function SliderDemo() {
   const last = signal("—");
   const volume = signal(60);
@@ -74,7 +53,11 @@ export function SliderDemo() {
         <View style={{ flexDirection: "column", gap: 14 }}>
           <View style={{ flexDirection: "column", gap: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <RowLabel label="Volume" detail={muted() ? "Muted" : "Media and alerts"} />
+              <RowLabel
+                column="none"
+                label="Volume"
+                detail={muted() ? "Muted" : "Media and alerts"}
+              />
               <Text
                 style={{
                   fontSize: controlSize.label,
@@ -125,7 +108,11 @@ export function SliderDemo() {
 
           <View style={{ flexDirection: "column", gap: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <RowLabel label="Price" detail={`${listings(price())} listings between the two`} />
+              <RowLabel
+                column="none"
+                label="Price"
+                detail={`${listings(price())} listings between the two`}
+              />
               <Text
                 style={{
                   fontSize: controlSize.label,

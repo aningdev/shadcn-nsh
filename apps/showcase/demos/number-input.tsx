@@ -1,10 +1,9 @@
-import { colors, font, toneColor } from "@shadcn-nsh/theme";
+import { colors, toneColor } from "@shadcn-nsh/theme";
 import { Icon, Roll } from "@shadcn-nsh/ui";
 // Number input: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Quantities`, `Cart`, `Units`) with this library's parts — seats typed or stepped inside a range, a cart
 // held to its stock with totals that follow, and the awkward units a number carries.
 import { Check } from "lucide";
-import type { JSX } from "nsh";
 import { computed, platform, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
@@ -12,7 +11,7 @@ import { Button } from "@/packages/ui/button";
 import { NumberInput } from "@/packages/ui/number-input";
 import { Progress } from "@/packages/ui/progress";
 
-import { DemoCard, DemoPage } from "../kit";
+import { DemoCard, DemoPage, LabeledRow } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 const CART = [
@@ -26,46 +25,6 @@ const SHIPPING = 8;
 /** A price as money: `$48`, `$24.50`. */
 const money = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;
 const show = (v: number | null) => (v === null ? "none" : `${v}`);
-
-/** A row's label in the label size and the text colour, with a quieter line under it. */
-function RowLabel(props: { label: string; detail: string }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
-        {props.detail}
-      </Text>
-    </View>
-  );
-}
-
-/** A label and its field on one line, a hairline between the rows. */
-function Row(props: { label: string; detail: string; first?: boolean; children: JSX.Element }) {
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingVertical: 10,
-        borderTopWidth: props.first ? 0 : 1,
-        borderColor: colors.line,
-      }}
-    >
-      <RowLabel label={props.label} detail={props.detail} />
-      {props.children}
-    </View>
-  );
-}
 
 /** A number field's width: its steppers need room beside a row's label. */
 const fieldWidth = () => (narrowWindow() ? 148 : 120);
@@ -131,7 +90,7 @@ export function NumberInputDemo() {
     <DemoPage title="Number input" note={() => last()}>
       <DemoCard title="Number input" subtitle="Typed or stepped: the app owns the value">
         <View>
-          <Row first label="Seats" detail="1 to 8 per booking">
+          <LabeledRow first label="Seats" detail="1 to 8 per booking">
             <View style={{ width: fieldWidth() }}>
               <NumberInput
                 steps="split"
@@ -147,8 +106,8 @@ export function NumberInputDemo() {
                 }}
               />
             </View>
-          </Row>
-          <Row label="Price" detail="Steps of 0.5">
+          </LabeledRow>
+          <LabeledRow label="Price" detail="Steps of 0.5">
             <View style={{ width: fieldWidth() }}>
               <NumberInput
                 value={price()}
@@ -174,7 +133,7 @@ export function NumberInputDemo() {
                 }}
               />
             </View>
-          </Row>
+          </LabeledRow>
         </View>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
           <Button
@@ -293,7 +252,7 @@ export function NumberInputDemo() {
 
       <DemoCard title="Units and limits" subtitle="A percentage, a currency, half degrees, a rate">
         <View>
-          <Row
+          <LabeledRow
             first
             label="Tip"
             detail={`${money(Math.round((BILL * (tip() ?? 0)) / 100))} on a ${money(BILL)} bill`}
@@ -323,8 +282,8 @@ export function NumberInputDemo() {
                 }}
               />
             </View>
-          </Row>
-          <Row
+          </LabeledRow>
+          <LabeledRow
             label="Transfer"
             detail={
               overBalance()
@@ -370,8 +329,8 @@ export function NumberInputDemo() {
                 }}
               />
             </View>
-          </Row>
-          <Row label="Thermostat" detail="Halves of a degree">
+          </LabeledRow>
+          <LabeledRow label="Thermostat" detail="Halves of a degree">
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <View
                 style={{
@@ -416,8 +375,8 @@ export function NumberInputDemo() {
                 />
               </View>
             </View>
-          </Row>
-          <Row label="Interest rate" detail="Set by the bank">
+          </LabeledRow>
+          <LabeledRow label="Interest rate" detail="Set by the bank">
             <View style={{ width: fieldWidth() }}>
               <NumberInput
                 value={4.5}
@@ -437,7 +396,7 @@ export function NumberInputDemo() {
                 }
               />
             </View>
-          </Row>
+          </LabeledRow>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
           <Badge tone={overBalance() ? "destructive" : "neutral"}>

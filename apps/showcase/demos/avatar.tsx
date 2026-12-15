@@ -1,4 +1,4 @@
-import { colors, motion } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 import { Trash2 } from "lucide";
 // Avatar: the official gallery's scene (`references/nsh/examples/gallery/demos/AvatarDemo.tsx`).
 // The picture, the initials and the identity colors are this library's `Avatar`. A stacked row
@@ -7,8 +7,6 @@ import { Trash2 } from "lucide";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
-import { avatarPortrait, AVATAR_BROKEN } from "@/apps/website/demos/avatar-data";
-import { photoUrl } from "@/apps/website/demos/photos";
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button as UiButton } from "@/packages/ui/button";
@@ -16,7 +14,25 @@ import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "../kit";
+import { motionClass } from "../look";
+import { photoUrl } from "./graphics-shared";
 import { Choices, pointer, SceneCard } from "./overlays-shared";
+
+/** NSH's maintainers, by name: their GitHub logins and account ids. */
+const MAINTAINERS = [
+  { name: "Jason Lee", login: "huacnlee", id: 5518 },
+  { name: "Sunli", login: "sunli829", id: 20092316 },
+  { name: "Floyd Wang", login: "madcodelife", id: 28998859 },
+] as const;
+
+/** The GitHub picture of `name`, one of NSH's maintainers, or none for anyone else. */
+function avatarPortrait(name: string): string | undefined {
+  const person = MAINTAINERS.find((m) => m.name === name);
+  return person && `https://avatars.githubusercontent.com/u/${person.id}?s=160`;
+}
+
+/** An image that never loads: the avatar's fallback shows, as for a picture that is gone. */
+const AVATAR_BROKEN = "data:image/png;base64,AAAA";
 
 /** Floyd Wang's portrait is the night launch; everyone else a maintainer uses their GitHub picture. */
 const portrait = (name: string) =>
@@ -40,14 +56,6 @@ const presenceColor = (presence: Presence) =>
       : presence === "busy"
         ? colors.destructive
         : colors.mutedForeground;
-
-/** A theme motion role as a transition class, off while the user asks for less motion. */
-function motionClass(property = "all"): string {
-  const timing = motion.state;
-  const curve = timing.timingFunction;
-  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
-  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
-}
 
 /** A portrait fades in over the theme's opacity transition, none under reduced motion. */
 const fade = () => motionClass("opacity");

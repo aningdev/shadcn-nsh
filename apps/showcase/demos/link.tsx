@@ -12,8 +12,8 @@ import { Link } from "@/packages/ui/link";
 import { TextView } from "@/packages/ui/text-view";
 
 import { DemoPage } from "../kit";
-import { Card } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 const pointer = platform.desktop;
 

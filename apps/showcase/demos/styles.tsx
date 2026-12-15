@@ -26,8 +26,8 @@ import { Button } from "@/packages/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
-import { Card } from "./actions-shared";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 /** The stage every specimen stands on: the card's light, without its drop shadow. */
 const stage = (): ViewStyle => ({

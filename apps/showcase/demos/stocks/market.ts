@@ -11,12 +11,9 @@ export const TICK_MS = 50;
 const PER_SECOND = 1000 / TICK_MS;
 /** Market seconds per tick. */
 const SECONDS_PER_TICK = 1;
-/** 09:30, 16:00 and the market time the demo starts at, in seconds after midnight. */
+/** 09:30 and the market time the demo starts at, in seconds after midnight. */
 export const OPEN = 9.5 * 3600;
-export const CLOSE = 16 * 3600;
 const START = 10 * 3600 + 12 * 60;
-/** Minutes in a session. */
-export const SESSION = (CLOSE - OPEN) / 60;
 /** Levels on each side of the order book. */
 export const LEVELS = 10;
 /** Trades kept for the tape. */

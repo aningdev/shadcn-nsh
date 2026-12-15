@@ -1,43 +1,17 @@
-import { colors, font } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 // Collapsible: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // the Collapsible demo) with this library's parts — details under a summary, kept while
 // collapsed: what storage holds, a switch among the advanced options, and questions whose one
 // answer open at a time makes them an accordion.
-import { platform, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoCard, DemoPage } from "../kit";
+import { DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize } from "../look";
-
 /** How far a row's hover fill reaches past its content on each side (none in the terminal). */
-
-/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
-function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      {props.detail ? (
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 import { settle, settleOn } from "./navigation-shared";
 
 /** The page's sizes, as the controls' tier gives them. */

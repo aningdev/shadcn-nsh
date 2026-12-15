@@ -98,8 +98,9 @@ import {
 } from "@/packages/ui/toolbar";
 
 import { DemoPage } from "../kit";
-import { Card, LastEvent, Tip } from "./actions-shared";
+import { LastEvent, Tip } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 const pointer = platform.idiom === "desktop";
 
