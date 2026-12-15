@@ -10,6 +10,11 @@
 - **`DiffHunkActions` are icon buttons only.** Revert and Keep draw their icons (undo, check), named
   for screen readers as before; `iconOnly` is gone. The backing is the row the actions sit on:
   `tone` becomes `row` (`"added"`, `"deleted"` or unset), and `diffHunkTone` becomes `diffHunkRow`.
+### Fixed
+
+- **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
+  the word is white over a light page, as on the other tones, instead of `primary-foreground`, which
+  was dark on the NSH Gallery theme's dark green.
 
 ### Added
 

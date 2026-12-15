@@ -543,10 +543,9 @@ export function SwipeAction(props: SwipeActionProps) {
   };
   const tone = () => read(own.tone) ?? "neutral";
   const fill = () => toneColor(tone());
-  const ink = () => {
-    if (tone() === "primary") return colors.primaryForeground;
-    return colors.background;
-  };
+  // Every tone's fill is its ink color (`toneColor`: `primary-ink` for `primary`), so the word on
+  // it is the page's: white over a light page, dark over a dark one.
+  const ink = () => colors.background;
   const actionStyle: ViewStyle = {
     minWidth: controlSize.row,
     alignSelf: "stretch",
