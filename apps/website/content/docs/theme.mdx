@@ -104,7 +104,7 @@ import { surface } from "@shadcn-nsh/theme";
 surface("primary").ink; // the ink that reads on it
 ```
 
-`style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the low-alpha base under a platform material and as the surface itself where the platform draws none:
+`style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the low-alpha base under a platform material and as the surface itself where the platform draws none:
 
 ```tsx
 import { hostMaterial } from "@/lib/ui/surface";
@@ -119,7 +119,7 @@ The `material` is what a translucent surface is made of: `null`, a foundation pr
 
 ### Foundation materials
 
-Four foundations, each with its presets, are the whole set a theme draws translucent surfaces with. They are data in `packages/theme/materials.ts`:
+Four foundations, each with its presets, are the cross-platform set a theme draws translucent surfaces with; the [system materials](#system-materials) below hand a role to the platform's own material instead. Both are data in `packages/theme/materials.ts`:
 
 | Preset                                                     | What it looks like                                                                                                                                               | Native                                                                                                                                                        | Cost and fallback                                                                                                                             |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -129,6 +129,25 @@ Four foundations, each with its presets, are the whole set a theme draws translu
 | `fluent-mica/base`, `alt`                                  | An opaque tint of the surface, no blur                                                                                                                           | None on the face. Mica is the window's own backdrop, set once by the app (`<Window backdrop>`, or `"window"` in `nsh.json`)                                   | Nothing to pay: the fill is the role's background at `tintAlpha` (0.8 to 0.95)                                                                |
 
 Each preset also carries a `readable` flag, computed for each appearance (`presetReadability(id, mode)`, printed by `bun run theme:contrast`). A preset is readable when its ink passes 4.5:1 over the fallback fill and over the live fill, or when its blur is at least 12 points.
+
+### System materials
+
+A `system/*` preset is a fixed recipe from a surface role to the platform's own material. The runtime still branches on channels only; the platform split lives in the preset's data. `bun run docs:materials` prints the full table.
+
+| Preset           | Role      | iOS       | macOS                          | Windows | Android elevation |
+| ---------------- | --------- | --------- | ------------------------------ | ------- | ----------------- |
+| `system/sidebar` | `chrome`  | `chrome`  | `sidebar`                      | —       | —                 |
+| `system/header`  | `raised`  | `thin`    | `headerView`                   | —       | 1                 |
+| `system/menu`    | `overlay` | `regular` | `menu`                         | blur    | 3                 |
+| `system/sheet`   | `modal`   | `thick`   | `sheet`                        | blur    | 6                 |
+| `system/tooltip` | `hint`    | `regular` | `toolTip`                      | blur    | 6                 |
+| `system/glass`   | `glass`   | `regular` | `popover`, system glass at 26+ | blur    | 6                 |
+
+- **Liquid Glass on 26.** `system/glass` writes `glassEffect: "regular"` on macOS 26 and iOS 26 and later, so the system draws Liquid Glass; earlier versions get the `popover` `NSVisualEffectView` on macOS and `backdropMaterial: regular` on iOS.
+- **No native material.** Android and Linux draw the elevation and an opaque fill at `fallbackOpacity`, never a CSS blur posing as the material. The web draws a CSS stand-in: the preset's blur over its own `tintAlpha` fill. `system/sidebar` and `system/header` stay opaque on the web and Windows.
+- **The fill stays.** The layer's `backgroundColor` is drawn under the platform glass, as the theme's low-alpha base; no `glassTintColor` is written, because iOS would tint twice.
+- **Opt out per platform.** `native` takes any of `{ macos: false, ios: false, windows: false, glass: false }`: only the platforms set to `false` stop handing over. `native: false` turns them all off.
+- **Where.** Apple, Material and WinUI 3 use them on their six surface roles, so `nativeTheme()` inherits each platform's materials; Solid Glass, NSH Gallery and shadcn keep their own. To draw a system look in another theme, write `{ material: "system/sidebar" }` in `surfaces`, or `surface(role, { material: "system/menu" })` at a component.
 
 **What a material costs.** The blur is the CSS `backdropFilter` the view already draws: one live blur per translucent surface, so a material never sits on another blur. The GPU runs for two channels only: `optics` (liquid-glass refraction) and `grain` (vibrancy and acrylic). Shadows are always CSS `boxShadow`.
 
