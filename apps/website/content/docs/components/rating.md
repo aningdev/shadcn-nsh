@@ -52,6 +52,16 @@ it is. There are no half stars: the score is a whole number.
 
 ## Examples
 
+### Tone
+
+The filled stars take the page's ink unless `tone` names another: `primary` for the accent as ink, or
+a status ink, such as `warning` for the gold stars of a review.
+
+```tsx
+<Rating accessibilityLabel="Review" defaultValue={4} tone="warning" />
+<Rating accessibilityLabel="Primary" defaultValue={3} tone="primary" />
+```
+
 ### Size
 
 ```tsx
@@ -99,9 +109,9 @@ row of stars has no text to take a name from. Inside a
 [Field](/docs/components/field) the rating takes the field's `FieldLabel`, its `description` and
 its `disabled`.
 
-| Part     | Props                                                                                                                                                                                                            | Description                      |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `Rating` | `value`: `number \| null`, `defaultValue`: `number`, `onValueChange(value, details)`, `max`: `number`, `size` (`"sm" \| "default"`, default `"default"`), `readOnly`: `boolean`, `disabled`: `boolean`, `testID` | A row of stars, one as the score |
+| Part     | Props                                                                                                                                                                                                                                                  | Description                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `Rating` | `value`: `number \| null`, `defaultValue`: `number`, `onValueChange(value, details)`, `max`: `number`, `size` (`"sm" \| "default"`, default `"default"`), `tone`: `Tone` (default `"neutral"`), `readOnly`: `boolean`, `disabled`: `boolean`, `testID` | A row of stars, one as the score |
 
 ### Rating
 
@@ -114,13 +124,14 @@ its `disabled`.
 | `onValueChange`      | `(value: number, details: ChangeDetails) => void` |             |
 | `max`                | `number`                                          | `5`         |
 | `size`               | `Live<RatingSize>`                                | `"default"` |
+| `tone`               | `Live<Tone>`                                      | `"neutral"` |
 | `readOnly`           | `boolean`                                         | `false`     |
 | `disabled`           | `boolean`                                         | `false`     |
 | `accessibilityLabel` | `string \| null`                                  |             |
 
 <!-- /api -->
 
-The stars are the library's `Star` glyph, the score's in the theme's `foreground` and those before
+The stars are the library's `Star` glyph, the score's in the theme's `foreground` (or the `tone`'s ink) and those before
 it in `mutedForeground`, at `iconSize.lg` (`default`) or `iconSize.md` (`sm`), 4 points apart (2 at
 `sm`). A star's box is the star itself, in the theme's corner so its focus ring is the theme's; on a
 touch screen the theme's hit target widens it above and below. A press fades the star and plays the

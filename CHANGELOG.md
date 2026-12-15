@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- **`Rating` takes a `tone`.** The filled stars are in the page's ink by default; `tone="primary"`
+  draws them in the accent as ink, and a status tone (`warning` for a review's gold stars,
+  `success`, `info`, `destructive`) in its ink.
+
 ### Fixed
 
 - **nsh-gallery: a primary button's edge is the official one.** `surfaces.primary` takes the

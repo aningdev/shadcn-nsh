@@ -11,7 +11,16 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { buttonCorner, colors, feedback, iconSize, rounded, terminal } from "../theme";
+import {
+  buttonCorner,
+  colors,
+  feedback,
+  iconSize,
+  rounded,
+  terminal,
+  type Tone,
+  toneColor,
+} from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
@@ -31,7 +40,7 @@ export type RatingSize = "sm" | "default";
  * `classList` and `style` are the set's — in `readOnly`, the picture's — and a `FieldLabel` names
  * the set.
  *
- * The stars are the component's: filled, and in the page's ink, up to the score, an outline before
+ * The stars are the component's: filled, and in the page's ink (or the `tone`'s), up to the score, an outline before
  * it, and while the pointer rests on a star the stars up to it are filled instead — the score a
  * press would give. `readOnly` shows a score without taking one, and a screen reader hears the
  * score itself rather than a set of radios.
@@ -54,6 +63,12 @@ export type RatingProps = Omit<BaseRatingProps, "axis" | "children"> & {
    * @default "default"
    */
   size?: Live<RatingSize>;
+  /** The filled stars' ink: `neutral`, the page's ink, unless set; `primary` the accent as ink, or a
+   * status ink (`warning` for the gold stars of a review). A function is read where the stars are
+   * drawn.
+   * @default "neutral"
+   */
+  tone?: Live<Tone>;
   /** Show the score without taking one: no star is a control, and a screen reader hears the score
    * in place of a set of radios.
    * @default false
@@ -98,6 +113,7 @@ export function Rating(props: RatingProps) {
     "onValueChange",
     "max",
     "size",
+    "tone",
     "readOnly",
     "disabled",
     "accessibilityLabel",
@@ -120,7 +136,10 @@ export function Rating(props: RatingProps) {
   // The set is a field's one control: its label's text is the set's name. A label press has nothing
   // to do here, so the registration only names it.
   const field = useFieldControl(props, {}, () => undefined);
-  const look = ratingLook(() => read(props.size));
+  const look = ratingLook(
+    () => read(props.size),
+    () => read(props.tone),
+  );
   const total = () => starCount(props.max);
   const score = () => heldScore(state.value() ?? 0, total());
   const preview = signal<number | null>(null);
@@ -194,7 +213,7 @@ function Star(props: { star: number; owner: RatingValue; testID?: string }) {
     (props.owner.readOnly()
       ? props.owner.score()
       : (props.owner.preview() ?? props.owner.score())) >= props.star;
-  const mark = () => <StarMark filled={filled()} size={look.starSize} />;
+  const mark = () => <StarMark filled={filled()} size={look.starSize} ink={look.ink} />;
   const change = () => {
     if (field.disabled() || props.owner.score() === props.star) return;
     selectionHaptic();
@@ -239,17 +258,17 @@ function Star(props: { star: number; owner: RatingValue; testID?: string }) {
 }
 
 /**
- * A star: filled, and in the page's ink, while it is part of the score (or of the one the pointer
+ * A star: filled, and in the rating's ink, while it is part of the score (or of the one the pointer
  * paints), an outline in the muted ink before it. A terminal draws no icons, so a star is its mark
  * there, and that is the one place the tree differs: `Text` for the icon.
  */
-function StarMark(props: { filled: boolean; size: number }) {
-  if (terminal) return terminalStar(props.filled);
+function StarMark(props: { filled: boolean; size: number; ink: string }) {
+  if (terminal) return terminalStar(props.filled, props.ink);
   return (
     <Icon
       icon={StarGlyph}
       size={props.size}
-      tint={props.filled ? colors.foreground : colors.mutedForeground}
+      tint={props.filled ? props.ink : colors.mutedForeground}
       fill={props.filled}
     />
   );
@@ -277,12 +296,12 @@ function heldScore(value: number, total: number): number {
 
 /**
  * A rating's look: a row of stars at one size, a star's ink drawn by `StarMark` in the theme's ink
- * roles (`foreground` for the score, `mutedForeground` before it). A `default` star is the theme's
+ * roles (`foreground` for the score, or the `tone`'s ink; `mutedForeground` before it). A `default` star is the theme's
  * largest icon and `sm` the middle one; a star's box is the star itself, in the theme's corner so
  * its focus ring is the theme's, and the theme's hit target widens it above and below on a touch
  * screen.
  */
-function ratingLook(size: () => RatingSize | undefined) {
+function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undefined) {
   const small = () => size() === "sm";
   const starSize = () => (small() ? iconSize.md : iconSize.lg);
   return {
@@ -299,6 +318,11 @@ function ratingLook(size: () => RatingSize | undefined) {
     get starStyle(): ViewStyle {
       return { ...rounded(buttonCorner(small() ? "sm" : "default")) };
     },
+    /** A filled star's ink: the page's for `neutral`, else the tone's. */
+    get ink(): string {
+      const t = tone();
+      return t === undefined || t === "neutral" ? colors.foreground : toneColor(t);
+    },
     /** A star's side, in points. */
     get starSize(): number {
       return starSize();
@@ -314,10 +338,6 @@ function ratingLook(size: () => RatingSize | undefined) {
 // Terminal
 
 /** A star where a terminal draws no icons: `★` for one in the score, `☆` for one before it. */
-function terminalStar(filled: boolean) {
-  return (
-    <Text style={{ color: filled ? colors.foreground : colors.mutedForeground }}>
-      {filled ? "★" : "☆"}
-    </Text>
-  );
+function terminalStar(filled: boolean, ink: string) {
+  return <Text style={{ color: filled ? ink : colors.mutedForeground }}>{filled ? "★" : "☆"}</Text>;
 }
