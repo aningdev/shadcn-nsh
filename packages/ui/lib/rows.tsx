@@ -1,6 +1,8 @@
-import type { JSX, ViewStyle } from "nsh";
+// What a list's rows look like: a row that is a control, its label and detail, and the hairline
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
+
+import type { JSX, ViewStyle } from "nsh";
 import { cleanup, computed, context, inputModality, signal, Text, View } from "nsh";
 
 import {
@@ -14,7 +16,6 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
 } from "../../theme";
-// What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
 import { inkClass, lookClasses } from "./look";
 import { controlSize } from "./sizes";

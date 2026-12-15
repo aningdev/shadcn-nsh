@@ -166,7 +166,7 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     apply();
   };
 
-  const on = () => !terminal && !reduceMotion() && (press.stretch !== 0 || press.follow !== 0);
+  const on = pressStretchOwnsPress;
 
   const down = () => {
     if (pressed) return;
