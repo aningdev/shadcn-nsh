@@ -24,6 +24,25 @@ describe("parseRegistryItem", () => {
     expect(JSON.stringify(parsed)).toBe(JSON.stringify(item));
   });
 
+  test("carries free-form meta, checking its platform", () => {
+    const withMeta = {
+      name: "button",
+      type: "registry:ui",
+      title: "Button",
+      meta: { platform: "mobile", note: "touch" },
+      registryDependencies: ["theme"],
+      files: item.files,
+    };
+    expect(JSON.stringify(parseRegistryItem(withMeta, "item"))).toBe(JSON.stringify(withMeta));
+    expect(parseRegistryItem({ ...item, meta: {} }, "item").meta).toEqual({});
+    expect(() => parseRegistryItem({ ...item, meta: "desktop" }, "item")).toThrow(
+      "item: meta: expected an object",
+    );
+    expect(() => parseRegistryItem({ ...item, meta: { platform: "tablet" } }, "item")).toThrow(
+      'item: meta.platform: expected "desktop" or "mobile"',
+    );
+  });
+
   test("names the place that has the wrong shape", () => {
     expect(() => parseRegistryItem({ ...item, files: [] }, "registry.json: items[0]")).toThrow(
       "registry.json: items[0]: no files",

@@ -46,7 +46,9 @@ const pull = createAnimatedValue(0);
 A chip over a scroll view's top for a pull to refresh. The scroll view or `List` owns the pull —
 `onRefresh`, `refreshing`, `pullValue` and `refreshIndicator` — and the chip draws the value it
 feeds, its opacity, travel and scale following it on the UI thread. Pass the same `height` to both,
-and leave `pullValue` and `refreshIndicator` off to keep the platform's own spinner.
+and leave `pullValue` and `refreshIndicator` off to keep the platform's own spinner. Pull to
+refresh is a touch gesture: a phone or tablet pulls with a finger, while a desktop's mouse cannot
+pull and only a rubber-banding touchpad can, so offer another way to refresh there.
 
 ## Examples
 

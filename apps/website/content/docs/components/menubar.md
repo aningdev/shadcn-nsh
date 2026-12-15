@@ -47,7 +47,7 @@ effect(() => {
 
 It draws the menu the app registered, so it takes no children: the items, their shortcuts, checks, separators and submenus are the platform's menu data, and the rows are [`Menu`](/docs/components/menu)'s. A title's fill and the rows inside follow `Menu`'s look, so a bar and a menu beside it wear the same surface.
 
-macOS keeps the application menu in the system's menu bar, and a phone has none: on those it draws nothing, so one layout works on every platform.
+It draws on Windows and Linux desktops; macOS keeps the application menu in the system's menu bar, and a phone has none: on those it draws nothing, so one layout works on every platform.
 
 ## Examples
 

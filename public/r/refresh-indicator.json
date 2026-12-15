@@ -3,6 +3,9 @@
   "type": "registry:ui",
   "title": "RefreshIndicator",
   "description": "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
+  "meta": {
+    "platform": "mobile"
+  },
   "registryDependencies": ["icons", "spinner", "theme", "look", "surface"],
   "files": [
     {

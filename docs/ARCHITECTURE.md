@@ -62,7 +62,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 
 - `packages/ui/locales/ui.yml`：组件自己说的话（可见文字、`placeholder`、无障碍标签）的真源，`_version: 2`，`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es` 八种语言。作为 `registry:file` 的 `i18n` 条目分发，`target` 为 `locales/ui.yml`（即 `nsh/i18n` 在应用 `nsh.json` 旁读的那份）；调 `t("ui.…")` 的组件在 `registryDependencies` 里声明它，写法见 [`component-authoring.md`](component-authoring.md#文案)。
 - `apps/website/demos/`：每个组件一份 `<id>.tsx`。`kit.tsx` 是页面外框，`stage.tsx` 是演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）。`photos.ts` 等数据只供演示，不进 registry。窄屏截图在 `shots/narrow/`，不提交。
-- `apps/website/content/docs/`：文档页，路由在 `apps/website/src/routes/`。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 是唯一手写的来源表，登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 据此区分 Base / Enhanced，`components.generated.ts` 由 `docs:components` 生成，不手改。
+- `apps/website/content/docs/`：文档页，路由在 `apps/website/src/routes/`。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 是唯一手写的来源表，登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 据此与条目上的 `meta.platform` 区分 Base / Enhanced / Desktop / Mobile / System，`components.generated.ts` 由 `docs:components` 生成，不手改。
 - `apps/website/public/demos/`：`docs:demos` 的打包产物，不进仓库。`player-options.ts` 让页面认面板的 `?idiom=` / `?theme=`。
 - `apps/website/public/_nsh/`：打包产物共用的运行时与表（`browser.<hash>/`、启动与预取脚本、语法与数学表、按内容去重的 wasm）。`share-packaged.ts` 把各 app 的 `index.html` 指向 `../_nsh/`，每个 demo 只留差异部分；`check:size` 守住单通道 450 MB 的预算。
 - `apps/showcase/`：展示应用。壳与场景用 `packages/ui` 重建，只用产品公开的组件与 `lib/` 模块，`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。

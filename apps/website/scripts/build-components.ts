@@ -5,9 +5,9 @@
  *   bun run docs:components
  *
  * Every component is one entry: the page's frontmatter title and description when it has them,
- * the registry's otherwise, plus its kind and the official components it stands in for. Both come
- * from `src/lib/official.ts`: the rows there are the one table, and the kind is derived from them
- * (`src/lib/kinds.ts`). The order is by kind, then title — the order the sidebar and the index
+ * the registry's otherwise, plus its kind and the official components it stands in for. The
+ * official rows come from `src/lib/official.ts`; the kind is derived in `src/lib/kinds.ts` from
+ * those rows and the item's `nshDependencies` and `meta.platform`. The order is by kind, then title — the order the sidebar and the index
  * list them in, titles being what those lists show. `check:pages` fails when the checked-in file
  * no longer matches this plan.
  */
@@ -59,7 +59,7 @@ export function componentPlan(): ComponentDoc[] {
     plan.push({
       slug: id,
       title: meta.title ?? item.title ?? id,
-      kind: kindOf(id, item.nshDependencies),
+      kind: kindOf(id, item.nshDependencies, item.meta?.platform),
       shadcn: shadcnOf(id) ?? null,
       nshElement: nshElementOf(id) ?? null,
       description: meta.description ?? item.description ?? "",
