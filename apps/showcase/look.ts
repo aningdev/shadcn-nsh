@@ -7,9 +7,9 @@
  */
 import {
   colors,
-  cornerCurve,
   font,
   metrics,
+  motion,
   rounded,
   shape,
   stroke,
@@ -18,7 +18,6 @@ import {
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
-  type ResolvedControlMap,
 } from "@shadcn-nsh/theme";
 import { computed, windowSize, type ViewStyle } from "nsh";
 
@@ -93,6 +92,14 @@ export const controlSize = {
   },
 };
 
+/** A theme motion role as a transition class, off while the user asks for less motion. */
+export function motionClass(property = "all"): string {
+  const timing = motion.state;
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
+
 /** The width under which a window is treated as narrow: 600 points. */
 const NARROW = 600;
 
@@ -102,20 +109,6 @@ const narrow = computed(() => !terminal && windowSize().width < NARROW);
 export function narrowWindow(): boolean {
   return narrow();
 }
-
-/** The spacing a list's items take: the inset that keeps a hover band off the popup's edge, the
- * padding beside its labels and the bleed above its first and below its last. */
-export const itemSpacing = {
-  get inset(): number {
-    return terminal ? 0 : metrics.item.inset;
-  },
-  get pad(): number {
-    return terminal ? TERMINAL_COLUMN : metrics.item.pad;
-  },
-  get bleed(): number {
-    return terminal ? 0 : metrics.item.bleed;
-  },
-};
 
 /** A block's card: the theme's card surface as the section background, its rounded container
  * corners, the hairline and shadow it carries. Padded (the demo default) or bare, for a card whose
@@ -140,66 +133,4 @@ export function sectionSurface(o?: { padded?: boolean }): ViewStyle {
     boxShadow: card.style.boxShadow,
     ...(o?.padded ? { padding: density.pad } : {}),
   };
-}
-
-/** A field's look, with the terminal's own rule. */
-type FieldLook = ResolvedControlMap["field"];
-
-function fieldDrawn(field: FieldLook): FieldLook {
-  if (!terminal) return field;
-  return {
-    ...field,
-    edges: "all",
-    width: stroke.control,
-    radius: shape.control,
-    bottomRadius: shape.control,
-    sideColor: colors.input,
-    bottomColor: colors.input,
-    hoverFace: null,
-    focusFace: null,
-  };
-}
-
-/** The corner radii that draw a field's edge: all four when its top and bottom corners match,
- * otherwise each one, from the theme's control corner. */
-export function fieldCorners(field: FieldLook) {
-  const look = fieldDrawn(field);
-  if (look.radius === look.bottomRadius) {
-    return { borderRadius: look.radius, ...cornerCurve };
-  }
-  return {
-    borderTopLeftRadius: look.radius,
-    borderTopRightRadius: look.radius,
-    borderBottomLeftRadius: look.bottomRadius,
-    borderBottomRightRadius: look.bottomRadius,
-    ...cornerCurve,
-  };
-}
-
-/** Which widths of a field's box the edge draws: none, its bottom alone, or all four. */
-export function fieldEdgeWidths(field: FieldLook): ViewStyle {
-  const look = fieldDrawn(field);
-  const width = look.width;
-  if (width === 0) return { borderWidth: 0 };
-  if (look.edges === "bottom") {
-    return { borderTopWidth: 0, borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: width };
-  }
-  return { borderWidth: width };
-}
-
-/** The shadow or inset shading under an edge, or nothing. */
-function fieldShade(shade?: ViewStyle["boxShadow"]): ViewStyle {
-  return shade === undefined || shade === "none" ? {} : { boxShadow: shade };
-}
-
-/** A field's edge at rest: its colour — the sides', and the bottom's when the theme draws the two
- * differently — with the shading under it. The terminal draws all four in the input colour. */
-export function fieldRestEdge(field: FieldLook, shade?: ViewStyle["boxShadow"]): ViewStyle {
-  const look = fieldDrawn(field);
-  if (look.width === 0) return fieldShade(shade);
-  const side = look.sideColor ?? look.bottomColor;
-  if (side === look.bottomColor) {
-    return { borderColor: side, ...fieldShade(shade) };
-  }
-  return { borderColor: side, borderBottomColor: look.bottomColor, ...fieldShade(shade) };
 }

@@ -1,4 +1,4 @@
-import { alpha, colors, font, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { alpha, colors, toneColor, type Tone } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Combobox: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Tags`, `People`, `Labels`, `Commands`) with this library's parts — several topics with search, four
@@ -33,33 +33,8 @@ import {
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
-
-/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
-function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      {props.detail ? (
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 
 const TOPICS = [
   { value: "layout", title: "Layout", group: "Core" },

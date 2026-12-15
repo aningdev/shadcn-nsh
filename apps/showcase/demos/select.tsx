@@ -1,11 +1,10 @@
-import { colors, font, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { colors, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Select: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Choices`, `Downloads`, `Shipping`, `Issue`) with this library's parts — a sort order, fonts in
 // sections with search, countries by region with flags, and a status whose dot follows it beside a
 // team that is required.
 import { ArrowDown, Archive, Check, File, FileText, Film, Folder } from "lucide";
-import type { JSX } from "nsh";
 import { computed, platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -20,7 +19,7 @@ import {
   SelectTrigger,
 } from "@/packages/ui/select";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 const SORTS = [
@@ -222,46 +221,6 @@ const titleOf = (items: { value: string; title: string }[], value: string | null
 /** The list widths: a fixed one with a pointer, the field's room on a phone. */
 const controlWidth = () => (narrowWindow() ? 168 : 200);
 
-/** A row's label in the label size and the text colour, with a quieter line under it. */
-function RowLabel(props: { label: string; detail?: string }) {
-  return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
-        {props.detail}
-      </Text>
-    </View>
-  );
-}
-
-/** A label and its control on one line, a hairline between the rows. */
-function Row(props: { label: string; detail: string; first?: boolean; children: JSX.Element }) {
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingVertical: 10,
-        borderTopWidth: props.first ? 0 : 1,
-        borderColor: colors.line,
-      }}
-    >
-      <RowLabel label={props.label} detail={props.detail} />
-      {props.children}
-    </View>
-  );
-}
-
 /** A status's dot: its tone's color, quiet for no status. */
 function Dot(props: { color: string }) {
   return (
@@ -330,7 +289,7 @@ export function SelectDemo() {
     <DemoPage title="Select" note={() => last()}>
       <DemoCard title="Select" subtitle="A choice from a list: the app owns the value">
         <View>
-          <Row
+          <LabeledRow
             first
             label="Sort by"
             detail={platform.desktop ? "A letter jumps to an order" : "Five orders in a sheet"}
@@ -350,8 +309,8 @@ export function SelectDemo() {
                 </Each>
               </SelectContent>
             </Select>
-          </Row>
-          <Row label="Font" detail="Searched, in sections">
+          </LabeledRow>
+          <LabeledRow label="Font" detail="Searched, in sections">
             <Select
               value={font()}
               cleanable
@@ -390,8 +349,8 @@ export function SelectDemo() {
                 </Each>
               </SelectContent>
             </Select>
-          </Row>
-          <Row label="Language" detail="Set by your organization">
+          </LabeledRow>
+          <LabeledRow label="Language" detail="Set by your organization">
             <Select value="en" disabled>
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent listAccessibilityLabel="Language">
@@ -400,7 +359,7 @@ export function SelectDemo() {
                 </Each>
               </SelectContent>
             </Select>
-          </Row>
+          </LabeledRow>
         </View>
         <Caption>{`The font reads ${titleOf(FONTS, font())}${font() === null ? "" : " in every style"}`}</Caption>
       </DemoCard>
@@ -499,7 +458,7 @@ export function SelectDemo() {
                   size={platform.desktop ? 26 : 32}
                   tint={colors.mutedForeground}
                 />
-                <RowLabel label={f().name} detail={detail(f())} />
+                <RowLabel column="none" label={f().name} detail={detail(f())} />
                 <Text
                   style={{
                     fontSize: controlSize.detail,
@@ -516,7 +475,7 @@ export function SelectDemo() {
       </DemoCard>
 
       <DemoCard title="Countries by region" subtitle="Flags and calling codes; search narrows">
-        <Row first label="Country" detail="Where your order goes">
+        <LabeledRow first label="Country" detail="Where your order goes">
           <Select
             value={country()}
             onValueChange={(value) => {
@@ -559,7 +518,7 @@ export function SelectDemo() {
               </Each>
             </SelectContent>
           </Select>
-        </Row>
+        </LabeledRow>
         <View
           style={{
             flexDirection: "row",
@@ -610,7 +569,7 @@ export function SelectDemo() {
         subtitle="Colored statuses, a required team, a locked one"
       >
         <View>
-          <Row first label="Status" detail="Its dot follows the choice">
+          <LabeledRow first label="Status" detail="Its dot follows the choice">
             <Select
               value={status()}
               onValueChange={(value) => {
@@ -635,7 +594,7 @@ export function SelectDemo() {
                 </Each>
               </SelectContent>
             </Select>
-          </Row>
+          </LabeledRow>
           <View
             style={{
               flexDirection: "row",
@@ -674,7 +633,7 @@ export function SelectDemo() {
               </SelectContent>
             </Select>
           </View>
-          <Row label="Priority" detail="Set by the triage bot">
+          <LabeledRow label="Priority" detail="Set by the triage bot">
             <Select value="high" disabled>
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent listAccessibilityLabel="Priority">
@@ -683,7 +642,7 @@ export function SelectDemo() {
                 <SelectItem value="low">Low</SelectItem>
               </SelectContent>
             </Select>
-          </Row>
+          </LabeledRow>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
           <Button

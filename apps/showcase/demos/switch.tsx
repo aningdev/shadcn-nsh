@@ -1,4 +1,4 @@
-import { colors, terminal } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 // Switch: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`)
 // with this library's parts — settings that take effect at once, two of them needing another on,
 // the settings row shadcn composes (a Field in a row with the control), and the two sizes.
@@ -9,27 +9,8 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { Caption, DemoCard, DemoPage, DemoSection } from "../kit";
-import { controlSize } from "../look";
+import { Caption, DemoCard, DemoPage, DemoSection, RowLabel } from "../kit";
 import { IconTile } from "./apps-shared";
-
-/** A row's label, in the label size and the text colour, with a quieter line under it. */
-function RowLabel(props: { label: string; detail?: string }) {
-  return (
-    <View style={{ flex: 1, minWidth: terminal ? undefined : 96, gap: 2 }}>
-      <Text style={{ flexShrink: 0, fontSize: controlSize.label, color: colors.foreground }}>
-        {props.label}
-      </Text>
-      <If when={props.detail}>
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      </If>
-    </View>
-  );
-}
 
 /**
  * A settings row at the call site, as shadcn composes it: a `Field` in a row, its title and its
@@ -209,7 +190,7 @@ function Setting(props: {
       {...row}
     >
       <RowDivider row={row} />
-      <RowLabel label={props.label} detail={props.detail} />
+      <RowLabel column="terminal" label={props.label} detail={props.detail} />
       <IconTile
         icon={props.icon}
         size={platform.desktop ? 26 : 32}

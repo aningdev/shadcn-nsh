@@ -119,13 +119,6 @@ function App() {
       pending.set(false);
     }, 300);
   };
-  const clearSearch = () => {
-    if (wait !== undefined) clearTimeout(wait);
-    query.set("");
-    settled.set("");
-    pending.set(false);
-    log("search cleared");
-  };
   cleanup(() => {
     if (wait !== undefined) clearTimeout(wait);
   });

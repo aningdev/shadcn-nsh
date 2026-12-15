@@ -64,12 +64,9 @@ import { openUrl, Overlay, signal, Text, View, type ViewStyle } from "nsh";
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import {
-  chain,
   command,
   createRichEditor,
   defineExtension,
-  extendMarkRange,
-  insertContent,
   redo,
   RichEditor,
   RichEditorPlugin,
@@ -84,6 +81,8 @@ import {
 import { Separator } from "@/packages/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle, ToggleGroup, toggleGlyph } from "@/packages/ui/toggle";
+
+import { createLinkMenu } from "./editor-link";
 
 const DOC = `# Release notes
 
@@ -218,52 +217,6 @@ function ToolbarSeparator() {
       style={{ height: 20, alignSelf: "center", marginHorizontal: 4 }}
     />
   );
-}
-
-/** What the link menu shows: nothing, a link's actions, or the address field. */
-type LinkMode = "closed" | "link" | "edit";
-
-/** The link menu's state, shared by the toolbar's button and the bubble menu. */
-function createLinkMenu(editor: RichEditorSession, revision: () => number) {
-  const editing = signal(false);
-  const draft = signal("");
-  const href = () => {
-    void revision();
-    const value = (editor.getAttributes("link") as { href?: unknown }).href;
-    return typeof value === "string" ? value : "";
-  };
-  const inLink = () => {
-    void revision();
-    return editor.isActive("link");
-  };
-  const mode = (): LinkMode => (editing() ? "edit" : inLink() ? "link" : "closed");
-  const edit = () => {
-    draft.set(href());
-    editing.set(true);
-  };
-  const close = () => {
-    editing.set(false);
-    // After this key: on the web the Enter that submitted the field is still being handled.
-    setTimeout(() => editor.focus(), 0);
-  };
-  const apply = () => {
-    const url = draft().trim();
-    if (!url) {
-      editor.run(chain([extendMarkRange("link"), command("unsetLink")]));
-    } else if (inLink() || !editor.selection.empty) {
-      editor.run(chain([extendMarkRange("link"), command("setLink", { href: url })]));
-    } else {
-      editor.run(
-        insertContent({ type: "text", text: url, marks: [{ type: "link", attrs: { href: url } }] }),
-      );
-    }
-    close();
-  };
-  const remove = () => {
-    editor.run(chain([extendMarkRange("link"), command("unsetLink")]));
-    editor.focus();
-  };
-  return { mode, href, draft, edit, close, apply, remove };
 }
 
 type LinkMenu = ReturnType<typeof createLinkMenu>;

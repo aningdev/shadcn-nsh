@@ -10,7 +10,6 @@ import { Input } from "@/packages/ui/input";
 import { TextView } from "@/packages/ui/text-view";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { sectionSurface } from "./look";
 import { photoUrl } from "./photos";
 import { desktop, ui } from "./stage";
 

@@ -20,7 +20,7 @@ import {
 } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoPage, RowLabel } from "./kit";
+import { DemoPage, RowLabel, Field } from "./kit";
 import { sectionSurface } from "./look";
 import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -68,19 +68,6 @@ const titleOf = (items: { value: string; title: string }[], value: string | null
 
 /** A trigger's width: set with a pointer, the field's on a touch screen. */
 const trigger = desktop ? { width: 260 } : undefined;
-
-/** A label over its control, a quieter line under the label. */
-function Field(props: { label: string; detail: string; children: JSX.Element }) {
-  return (
-    <View style={{ gap: 8 }}>
-      <View style={{ gap: 2 }}>
-        <Text style={{ fontSize: 13, fontWeight: "500", color: ui().text }}>{props.label}</Text>
-        <Text style={{ fontSize: 12, color: ui().muted }}>{props.detail}</Text>
-      </View>
-      {props.children}
-    </View>
-  );
-}
 
 function App() {
   const language = signal<string | null>("en");

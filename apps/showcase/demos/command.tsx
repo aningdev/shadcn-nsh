@@ -48,8 +48,9 @@ import { Kbd } from "@/packages/ui/kbd";
 import { Spinner } from "@/packages/ui/spinner";
 
 import { DemoPage } from "../kit";
-import { Card, LastEvent } from "./actions-shared";
+import { LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 const desktop = platform.desktop;
 

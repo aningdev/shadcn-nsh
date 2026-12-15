@@ -1,15 +1,4 @@
-import {
-  animate,
-  colors,
-  surface,
-  header,
-  motion,
-  rounded,
-  tints,
-  toneColor,
-  type Tone,
-  shape,
-} from "@shadcn-nsh/theme";
+import { animate, colors, surface, header, motion, rounded, tints, shape } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
 // with this library's parts — the safe area it renders in, a page pushed for every header
@@ -77,6 +66,7 @@ import { Stat } from "@/packages/ui/stat";
 
 import { PAGE_WIDTH } from "../kit";
 import { sectionSurface } from "../look";
+import { Figure } from "./graphics-shared";
 import { hint, LabeledToggle, PageBar } from "./navigation-shared";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */
@@ -146,35 +136,6 @@ function Insets() {
         )}
       </Each>
     </View>
-  );
-}
-
-/** A large figure with a tinted note after it ("38 presses, caught"). */
-function Figure(props: { value: string; unit?: string; note?: string; tone?: Tone }) {
-  return (
-    <Text
-      style={{
-        fontSize: 32,
-        fontWeight: "600",
-        color: colors.foreground,
-        fontVariant: ["tabular-nums"],
-        letterSpacing: -0.5,
-      }}
-    >
-      {props.value}
-      <If when={props.unit}>
-        <Text style={{ fontSize: 17, fontWeight: "400", color: colors.mutedForeground }}>
-          {` ${props.unit}`}
-        </Text>
-      </If>
-      <If when={props.note}>
-        <Text
-          style={{ fontSize: 15, fontWeight: "500", color: toneColor(props.tone ?? "primary") }}
-        >
-          {` ${props.note}`}
-        </Text>
-      </If>
-    </Text>
   );
 }
 

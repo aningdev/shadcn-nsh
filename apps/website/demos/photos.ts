@@ -24,9 +24,6 @@ export type PhotoName = keyof typeof PHOTOS;
 /** The sizes the image server has, by name. */
 export type PhotoSize = "360x360" | "small" | "900x900" | "medium" | "large" | "4096x4096";
 
-/** Every photo's name, for what needs many (a long list, a reload). */
-export const photoNames = Object.keys(PHOTOS) as PhotoName[];
-
 /** The URL of a photo at a size. */
 export function photoUrl(name: PhotoName, size: PhotoSize = "medium") {
   return `https://pbs.twimg.com/media/${PHOTOS[name]}?format=jpg&name=${size}`;

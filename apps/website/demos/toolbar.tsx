@@ -5,7 +5,6 @@
 import { Redo2, Undo2 } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
 import {
   Menu,
@@ -130,7 +129,7 @@ function App() {
   // A tool in the toggles' look: bare while off, the on fill while pressed, a hover fill, the
   // focus ring; its glyph muted until it is on. A command (undo, clear) is a `Button` in the
   // same look.
-  const glyph = (text: string, active: () => boolean) => (
+  const glyph = (text: string) => (
     <Text style={{ ...toggleLabel(), fontWeight: "600" }}>{text}</Text>
   );
 
@@ -180,7 +179,7 @@ function App() {
           >
             {marks.map((m) => (
               <Toggle value={m.id} accessibilityLabel={m.label}>
-                {glyph(m.glyph, () => has(m.id))}
+                {glyph(m.glyph)}
               </Toggle>
             ))}
           </ToggleGroup>
@@ -199,7 +198,7 @@ function App() {
           >
             {aligns.map((a) => (
               <Toggle value={a.id} accessibilityLabel={a.label}>
-                {glyph(a.glyph, () => align() === a.id)}
+                {glyph(a.glyph)}
               </Toggle>
             ))}
           </ToggleGroup>
@@ -222,7 +221,7 @@ function App() {
             >
               {tools.map((t) => (
                 <Toggle value={t.id} accessibilityLabel={t.label}>
-                  {glyph(t.glyph, () => tool() === t.id)}
+                  {glyph(t.glyph)}
                 </Toggle>
               ))}
             </ToggleGroup>
@@ -232,7 +231,7 @@ function App() {
               accessibilityLabel="Clear canvas"
               onPress={() => log("Clear canvas")}
             >
-              {glyph("⌫", () => false)}
+              {glyph("⌫")}
             </Button>
           </Toolbar>
           <View style={{ flex: 1, ...sectionSurface({ padded: true }), gap: 6 }}>
@@ -343,7 +342,7 @@ function App() {
             >
               {marks.map((m) => (
                 <Toggle value={m.id} accessibilityLabel={m.label}>
-                  {glyph(m.glyph, () => marked(m.id))}
+                  {glyph(m.glyph)}
                 </Toggle>
               ))}
             </ToggleGroup>
@@ -361,7 +360,7 @@ function App() {
             >
               {aligns.map((a) => (
                 <Toggle value={a.id} accessibilityLabel={a.label}>
-                  {glyph(a.glyph, () => doc().align === a.id)}
+                  {glyph(a.glyph)}
                 </Toggle>
               ))}
             </ToggleGroup>
@@ -515,7 +514,7 @@ function App() {
                       }
                     >
                       <Toggle value={m.id} accessibilityLabel={m.label}>
-                        {glyph(m.glyph, () => marked(m.id))}
+                        {glyph(m.glyph)}
                       </Toggle>
                     </ToolbarItem>
                   ))}
@@ -545,7 +544,7 @@ function App() {
                       }
                     >
                       <Toggle value={a.id} accessibilityLabel={a.label}>
-                        {glyph(a.glyph, () => doc().align === a.id)}
+                        {glyph(a.glyph)}
                       </Toggle>
                     </ToolbarItem>
                   ))}

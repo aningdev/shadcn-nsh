@@ -16,7 +16,7 @@ import {
 } from "lucide";
 import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
-import { Button, IconButton } from "@/packages/ui/button";
+import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
 import {

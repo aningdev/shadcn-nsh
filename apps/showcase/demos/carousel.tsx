@@ -54,6 +54,7 @@ import {
 } from "@/packages/ui/carousel";
 
 import { DemoCard, DemoPage } from "../kit";
+import { photoUrl, type PhotoName } from "./graphics-shared";
 import { CaptionRow, hint } from "./navigation-shared";
 
 const pointer = platform.desktop;
@@ -155,27 +156,6 @@ const STEPS: { icon: IconNode; title: string; body: string; tone: () => string }
     tone: () => colors.warning,
   },
 ];
-
-/** The gallery's photographs: SpaceX's launches, as the official demo's photos. */
-const PHOTOS = {
-  arc: "HUgxtn0WYAAHEl8",
-  booster: "HTpJzwHWMAAIOgb",
-  transporter: "HTbXRu9XcAEKwGr",
-  rays: "HS7_82eXsAAa-Hx",
-  sunrise: "HS8AAMSWwAEg-aG",
-  day: "HS8AFH2WsAASxLk",
-  silver: "HS6UGjvXkAAyHtp",
-  rollout: "HS6UIKjWcAAIFCz",
-  liftoff: "HR4knefbgAAKXHH",
-  fairing: "HQ6j_THXoAAGLRX",
-} as const;
-
-type PhotoName = keyof typeof PHOTOS;
-type PhotoSize = "360x360" | "small" | "900x900" | "medium" | "large" | "4096x4096";
-
-/** The URL of a photo at a size, as the official demo's `photoUrl` builds it. */
-const photoUrl = (name: PhotoName, photoSize: PhotoSize = "medium") =>
-  `https://pbs.twimg.com/media/${PHOTOS[name]}?format=jpg&name=${photoSize}`;
 
 const PHOTOS_LIST: { name: PhotoName; caption: string }[] = [
   { name: "rays", caption: "On the pad at dusk" },

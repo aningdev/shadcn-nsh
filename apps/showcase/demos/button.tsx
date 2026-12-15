@@ -66,8 +66,9 @@ import { Switch } from "@/packages/ui/switch";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, timers } from "../kit";
-import { Card, LastEvent } from "./actions-shared";
+import { LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
+import { Card } from "./platform-shared";
 
 const pointer = platform.desktop;
 

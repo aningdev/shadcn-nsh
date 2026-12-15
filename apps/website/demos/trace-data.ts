@@ -3,7 +3,7 @@
 import { signal } from "nsh";
 
 /** Where the streaming turn is: counting, reasoned, a call queued, running, done. */
-export type TurnPhase = "thinking" | "thought" | "queued" | "running" | "done";
+type TurnPhase = "thinking" | "thought" | "queued" | "running" | "done";
 
 /** What the reasoning line says when it is opened. */
 export const reasoning =

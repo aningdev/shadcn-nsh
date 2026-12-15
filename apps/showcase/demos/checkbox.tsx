@@ -1,4 +1,4 @@
-import { colors, font } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Checkbox: the official gallery's five scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Filter`, `Checklist`, `Consent`, `Channels`, `BoxStates`) with this library's parts — a filter whose
@@ -6,7 +6,7 @@ import { Icon } from "@shadcn-nsh/ui";
 // the necessary one stays on, choice cards whose whole surface is the box, and the sizes and states.
 import { Bell, FileText, MessageSquare } from "lucide";
 import type { JSX } from "nsh";
-import { computed, platform, signal, Text, View } from "nsh";
+import { computed, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -14,33 +14,8 @@ import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Progress } from "@/packages/ui/progress";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
-
-/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
-function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
-  return (
-    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
-      <Text
-        style={{
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
-        }}
-      >
-        {props.label}
-      </Text>
-      {props.detail ? (
-        <Text
-          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
-        >
-          {props.detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
 
 const KINDS = [
   { name: "Photos", count: 1204 },

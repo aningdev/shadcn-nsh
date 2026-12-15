@@ -5,6 +5,7 @@
 import {
   colors,
   control,
+  font,
   rounded,
   shape,
   surface,
@@ -12,7 +13,7 @@ import {
   terminal,
 } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
-import { cleanup, Scroll, Text, View } from "nsh";
+import { cleanup, platform, Scroll, Text, View } from "nsh";
 
 import { controlSize, density, narrowWindow, sectionSurface } from "./look";
 /** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a
@@ -167,16 +168,74 @@ export function DemoSection(props: {
 }
 
 /** A caption over a cluster of controls. */
-export function Caption(props: { children: string }) {
-  return <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.children}</Text>;
+/**
+ * A row's label, with a quieter line under it when there is one (`strong`: the row that leads
+ * others); `column` keeps the label's column on a desktop (default) or a switch screen, none on a
+ * row that takes the whole width.
+ */
+export function RowLabel(props: {
+  label: string;
+  detail?: string;
+  strong?: boolean;
+  column?: "desktop" | "terminal" | "none";
+}) {
+  const minWidth =
+    props.column === "none"
+      ? undefined
+      : props.column === "terminal"
+        ? terminal
+          ? undefined
+          : 96
+        : platform.desktop
+          ? 96
+          : undefined;
+  return (
+    <View style={{ flex: 1, minWidth, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      {props.detail ? (
+        <Text
+          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
+        >
+          {props.detail}
+        </Text>
+      ) : null}
+    </View>
+  );
 }
 
-/** A size's name beside its controls, one row. */
-export function SizeRow(props: { label: string; children: JSX.Element }) {
+/** A row's label beside its control, a hairline between the rows. */
+export function LabeledRow(props: {
+  label: string;
+  detail: string;
+  first?: boolean;
+  children: JSX.Element;
+}) {
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-      <Text style={{ width: 64, fontSize: 13, color: colors.mutedForeground }}>{props.label}</Text>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingVertical: 10,
+        borderTopWidth: props.first ? 0 : 1,
+        borderColor: colors.line,
+      }}
+    >
+      <RowLabel label={props.label} detail={props.detail} column="none" />
       {props.children}
     </View>
   );
+}
+
+export function Caption(props: { children: string }) {
+  return <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.children}</Text>;
 }

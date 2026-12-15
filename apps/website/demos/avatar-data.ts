@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 /** NSH's maintainers, by name: their GitHub logins and account ids. */
-export const MAINTAINERS = [
+const MAINTAINERS = [
   { name: "Jason Lee", login: "huacnlee", id: 5518 },
   { name: "Sunli", login: "sunli829", id: 20092316 },
   { name: "Floyd Wang", login: "madcodelife", id: 28998859 },

@@ -3,7 +3,7 @@ import { X } from "lucide";
 // parts: a card opened from a button and a page the system shows opened from another, a switch for whether
 // the backdrop closes the card, and an inspector holding both open flags, the cancel count and
 // the last lifecycle line.
-import { mount, Scroll, signal, Text, View } from "nsh";
+import { mount, signal, Text, View } from "nsh";
 
 import {
   Dialog,

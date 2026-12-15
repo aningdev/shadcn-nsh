@@ -56,7 +56,7 @@ export function Api(props: { names: string }) {
 }
 
 /** An option of a `Choice`: the value alone, or the value with a longer label. */
-export type ChoiceOption<T extends string> = T | { value: T; label: string };
+type ChoiceOption<T extends string> = T | { value: T; label: string };
 
 const valueOf = <T extends string>(option: ChoiceOption<T>): T =>
   typeof option === "string" ? option : option.value;

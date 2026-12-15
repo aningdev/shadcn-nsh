@@ -227,7 +227,6 @@ import type {
   OtpInputProps,
   PaginationProps,
   PopoverContentProps,
-  PopoverProps,
   PressableProps,
   ProgressProps,
   RatingProps,
@@ -907,8 +906,6 @@ const _alertDialogRole: AlertDialogRole = "destructive";
 
 /** An input's own axis, read off the props that declare it. */
 type InputVariant = NonNullable<InputProps["variant"]>;
-
-type Row = { id: number; name: string };
 
 /**
  * The three families' axes (`#19`): each takes the words shadcn

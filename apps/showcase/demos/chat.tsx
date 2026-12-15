@@ -76,7 +76,7 @@ import {
 } from "@/packages/ui/trace";
 
 import { desktop, paneWidth } from "../layout";
-import { Appear, IconTile } from "./apps-shared";
+import { IconTile } from "./apps-shared";
 import { Glyph, type GlyphName } from "./chat/glyphs";
 import { localReply, type Provider } from "./chat/local";
 import { Markdown } from "./chat/markdown";
@@ -103,6 +103,7 @@ import {
   type Status,
   type Tool,
 } from "./chat/scripts";
+import { Appear } from "./motion-shared";
 
 type Assistant = Extract<Msg, { kind: "assistant" }>;
 type User = Extract<Msg, { kind: "user" }>;
