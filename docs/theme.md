@@ -193,10 +193,14 @@ CSS 档在 `backdropFilter` 写 `blur(Npx) saturate(150%)`，底色写成 tint �
 - **native 时的填充**：平台材质下面仍画主题的 tint（`glass.tint ?? background`）在 `ownAlpha × 档位 alpha` 下的底色，不另写 `glassTintColor`、不额外抬高回退不透明度。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。不支持的平台（Android、Linux）、Windows 的窗口级 `chrome`、Windows 的 popup/slot 与任何嵌套玻璃都走这一档。
 - **Windows 的窗口级 `chrome`**：窗口框下面没有应用页面内容，CSS 模糊只会把窗口底色透出来，所以 `role: "chrome"` 的 `view` 走 `opaque`；页面上的玻璃（`overlay`、`modal` 等）仍是 `css`。
-- **宿主 `popup` 没有原生通道**：`nsh/base` 的弹层只接受 `popupStyle`，原生材质视图 props 到不了。iOS、macOS、Windows 与 Web 的 `popup` 都用 CSS 模糊（`popupSurface` 在 Apple 主题下同样如此）；只有 `view` 的 macOS 与 iOS、`slot` 的 iOS 仍走原生。
-- **host 由调用点决定。** 弹层（菜单、popover、上下文菜单、select 的列表、plot 的 tooltip、sheet）按 `host: "popup"` 调 `surface(role)`；保持 `view` 的只有真正落在视图树里的面（如 `dialogCard` 的 `SurfaceFrame`）。
+- **宿主 `popup` 没有原生通道**：`nsh/base` 的弹层只接受 `popupStyle`，原生材质视图 props 到不了。iOS、macOS、Windows 与 Web 的 `popup` 都用 CSS 模糊（`popupSurface` 在 Apple 主题下同样如此）；只有 `view` 的 macOS 与 iOS、`slot` 的 iOS 仍走原生。平台材质 props 等 longbridge/nsh#6124 后再接，`popupSurface()` 现在是只返回样式的入口。
+- **host 由调用点决定。** 每个宿主只有一个入口：
+  - **`view`**：真正落在视图树里的面（`Card`、`DialogContent`、`Tooltip`、`Toast` 等）用 `<SurfaceFrame look={surface(role)}>`；只接样式的视图宿主用 `SurfaceFrame` 的子层或 `surface(role)` 的 `style`。
+  - **`popup`**：所有锚定弹层（Menu、ListPopup、PopIn、Command、popover、上下文菜单）都调 `popupSurface()`，按 `host: "popup"` 解析；返回 `ViewStyle`，不含平台 props。
+  - **触屏 sheet**：Menu、Select、Combobox、DatePicker 的面板取 `surface("modal", { host: "popup" }).style`，与 Sheet 的 `modal` 面一致。
+- **`card`**：卡片、Alert、Attachment、Table、Tree 经 `cardSurface(...)` 统一取 `surface("card")`（需要裁切的宿主传 `elevation: false` 取 body）；Plot tooltip 用 `hint`，Editor 查找条无投影，ImageViewer 关闭钮用 `glass`。
 
-`hostMaterial(look)` 仍从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 带填充、边、阴影、模糊与 `glassEffect`。填充始终保留：平台画材质时它是垫底 tint，平台不画时它就是表面。
+`hostMaterial(look)` 只用于能接平台 props 的真实视图宿主：从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 带填充、边、阴影、模糊与 `glassEffect`；它没有 `backdrop` 选项。填充始终保留：平台画材质时它是垫底 tint，平台不画时它就是表面。
 
 ### 9 个表面角色
 
@@ -282,11 +286,11 @@ flowchart LR
 
 受限于 `nsh/base` 对部分内部部件只开放 `ViewStyle` 而非子 JSX 插槽（本库不改 `nsh/base`），组件按宿主能力分三类落地：
 
-| 宿主类别                  | 组件                                                                                                                                                                    | 通路                                                                                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **1. 自有视图容器**       | `Card`、`DialogContent`、`SheetContent`、`PopoverContent`、`HoverCard`、`Command`、`Toast`、`Tooltip`、`SplitView`（`chrome` 侧栏）、`Carousel` 悬浮钮、`ThemedSurface` | 统一经 `<SurfaceFrame look={surface(role)}>`；普通 `<View>` 宿主                                            |
-| **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                                   | 槽位 `FaceExpr`（`button.secondary.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层 |
-| **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` 的 `popupStyle`                                                                                           | 把 `ResolvedSurface.style` 直接展开进对应 `*Style` prop；平台材质 props 经 `hostMaterial` 交给宿主          |
+| 宿主类别                  | 组件                                                                                                                                         | 通路                                                                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. 自有视图容器**       | `Card`、`DialogContent`、`PopoverContent`、`HoverCard`、`Toast`、`Tooltip`、`SplitView`（`chrome` 侧栏）、`Carousel` 悬浮钮、`ThemedSurface` | 统一经 `<SurfaceFrame look={surface(role)}>`；普通 `<View>` 宿主                                                                                                           |
+| **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                        | 槽位 `FaceExpr`（`button.secondary.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层                                                                |
+| **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` / `Sheet` 的 `popupStyle`、`Command` 的 `style`                                | 把 `ResolvedSurface.style` 直接展开进对应 `*Style` prop：弹层用 `popupSurface()`，触屏 sheet 用 `surface("modal", { host: "popup" }).style`；不含平台 props（等 nsh#6124） |
 
 **`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；原因：子内容换父节点会重新挂载，丢掉其中持有的状态（nsh 0.8.1 上还会中止，nsh 0.9.0 已修）。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
 

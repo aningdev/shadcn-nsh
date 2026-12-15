@@ -15,7 +15,7 @@ import {
 } from "nsh";
 import { t } from "nsh/i18n";
 
-import { alpha, animate, font, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
+import { animate, font, MEDIA_GROUND, MEDIA_INK, motion, surface } from "../theme";
 import { IconButton } from "./button";
 import { Dialog, DialogContent, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
@@ -241,13 +241,10 @@ export function ImageViewer(props: ImageViewerProps) {
               accessibilityLabel={t("ui.close")}
               size="sm"
               onPress={props.onClose}
-              class={joinClass(
-                joinClass(look.close().class, lookClasses(look.closeHover(), "hover").class),
-                props.closeClass,
-              )}
+              class={joinClass(look.close().class, props.closeClass)}
               style={look.close().rest}
             >
-              <Icon icon={X} size={16} tint={MEDIA_INK} />
+              <Icon icon={X} size={16} tint={surface("glass").ink} />
             </IconButton>
           </View>
         </View>
@@ -270,18 +267,16 @@ interface ImageViewerLook {
   captionText(): { class: string; rest: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area and the hidden title bar's area. */
   closeCorner(): ViewStyle;
-  /** The close button's chip: a soft `MEDIA_INK` wash. */
+  /** The close button's chip: the theme's `glass` surface. */
   close(): { class: string; rest: ViewStyle | undefined };
-  /** The close button's chip under the pointer. */
-  closeHover(): ViewStyle;
 }
 
 /**
  * An image viewer's look: the dialog as a page on the fixed `MEDIA_GROUND`, which is dark in
- * either appearance, with the ink `MEDIA_INK` on it; the caption and the close chip carry a wash of
- * that ink so they read over any photograph. The ground's fill, the caption's scrim and ink and
- * the chip's wash are classes (so an app's `class` per part restyles them); the placement, the
- * type's size and the wash under the pointer stay in the style.
+ * either appearance, with the ink `MEDIA_INK` on it; the caption carries a wash of that ink and the
+ * close chip the theme's `glass` surface so they read over any photograph. The ground's fill, the
+ * caption's scrim and ink and the chip's surface are classes (so an app's `class` per part restyles
+ * them); the placement and the type's size stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
   page: () => dialogPage("transparent"),
@@ -316,10 +311,7 @@ const imageViewerLook: ImageViewerLook = {
     top: safeArea().top + titleBarInset("top") + 12,
     end: safeArea().right + 12,
   }),
-  // MEDIA_INK is one constant over any photo (since #899): not a theme colour.
-  close: () => lookClasses({ borderRadius: 999, backgroundColor: alpha(MEDIA_INK, 0.16) }),
-  // MEDIA_INK is one constant over any photo (since #899): not a theme colour.
-  closeHover: () => ({ backgroundColor: alpha(MEDIA_INK, 0.28) }),
+  close: () => lookClasses({ ...surface("glass").style, borderRadius: 999 }),
 };
 
 /** The deepest zoom, and where a double tap zooms in to. */

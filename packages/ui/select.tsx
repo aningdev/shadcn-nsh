@@ -90,7 +90,6 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -693,7 +692,7 @@ interface PickerLookOptions {
  * a glass or a blur instead of an edge) keeps its face.
  */
 function outlineFace(): ViewStyle {
-  const face = hostMaterial(surface("raised")).style;
+  const face = surface("raised").style;
   const edge = face.borderColor;
   const drawsEdge = edge !== undefined && edge !== "transparent";
   if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;
@@ -805,7 +804,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get hostProps() {
       if (terminal || triggerIsButton() || read(o?.variant) !== "outline") return {};
-      return hostMaterial(surface("raised")).props;
+      return surface("raised").platformProps;
     },
     get style(): ViewStyle {
       return {

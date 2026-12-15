@@ -5,7 +5,18 @@ import type { JSX, ViewStyle } from "nsh";
 import { Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
-import { colors, control, cornerCurve, rounded, stroke, terminal, font, shape } from "../../theme";
+import {
+  colors,
+  control,
+  cornerCurve,
+  rounded,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+  font,
+  shape,
+} from "../../theme";
 import { disabledClass, fillInkClass, pressedClass } from "./feedback";
 import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
@@ -48,26 +59,29 @@ export interface ListboxPopupOptions {
  * which a list floating over the page cannot be.
  */
 export function listPopup(o?: ListboxPopupOptions): ViewStyle {
-  return pointer
-    ? {
-        ...popupSurface().style,
-        ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
-        ...(o?.minWidth ? { minWidth: o.minWidth } : {}),
-        ...popInStyles().style,
-      }
-    : {
-        backgroundColor: colors.card,
-        borderTopLeftRadius: shape.modal,
-        borderTopRightRadius: shape.modal,
-        ...cornerCurve,
-        ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
-        // The list's panel takes a style, not a grabber: its top padding still keeps the first
-        // row out of the sheet's rounded corners, at least the modal corner radius.
-        paddingTop: sheetTopBand().paddingTop,
-        // The sheet's last row clears the home indicator: the window's safe area, 12 points over.
-        paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)",
-        maxHeight: "70%",
-      };
+  if (pointer) {
+    return {
+      ...popupSurface(),
+      ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
+      ...(o?.minWidth ? { minWidth: o.minWidth } : {}),
+      ...popInStyles().style,
+    };
+  }
+  const modal = surface("modal", { host: "popup" }).style;
+  return {
+    ...modal,
+    borderTopWidth: surfaceBorderWidth(modal.borderColor as string | undefined),
+    borderTopLeftRadius: shape.modal,
+    borderTopRightRadius: shape.modal,
+    ...cornerCurve,
+    ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
+    // The list's panel takes a style, not a grabber: its top padding still keeps the first
+    // row out of the sheet's rounded corners, at least the modal corner radius.
+    paddingTop: sheetTopBand().paddingTop,
+    // The sheet's last row clears the home indicator: the window's safe area, 12 points over.
+    paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)",
+    maxHeight: "70%",
+  };
 }
 
 /** The list's popup in its first frame (its `popupStartingStyle`), from which `listPopup`'s transition brings it in; none on a touch screen. */

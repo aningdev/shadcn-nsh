@@ -38,7 +38,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { hostMaterial, titleBarInset } from "./lib/surface";
+import { titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
@@ -425,7 +425,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   const barInset = titleBarInset(side);
   // `nsh/base` takes only `popupStyle`, so the panel is a style-only host: its material comes from
   // the popup host (CSS blur), not from view props.
-  const modal = terminal ? null : hostMaterial(surface("modal", { host: "popup" })).style;
+  const modal = terminal ? null : surface("modal", { host: "popup" }).style;
   const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline

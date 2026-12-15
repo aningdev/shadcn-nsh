@@ -14,6 +14,7 @@ import {
   shape,
   stroke,
   surface,
+  surfaceBody,
   surfaceBorderWidth,
   terminal,
   TERMINAL_COLUMN,
@@ -40,23 +41,32 @@ export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number
   return height;
 }
 
-/** Options of `sectionSurface`. */
-export interface SectionSurfaceOptions {
+/** Options of `cardSurface`. */
+export interface CardSurfaceOptions {
   /** Padded as a `Card`'s content (`density.pad`: 14 with a pointer, 16 on
    * a touch screen): rows (`listRow`) need it, their hover fill reaching
    * into it. Space other content with a `gap` (`density.gap`). */
   padded?: boolean;
+  /** The corner radius (default `shape.container`). */
+  corner?: number;
+  /** Draw the card's shadow (`surface("card")`); `false` keeps the body alone
+   * where a host clips its content (`surfaceBody("card")`). */
+  elevation?: boolean;
+  /** In the terminal, draw the boxed section finish (its edge and the cell
+   * padding around content); `false` keeps the card face alone. */
+  terminalBox?: boolean;
 }
 
 /**
- * The flat surface a section's content sits on (a card's): the
- * card finish, one hairline edge, the container corners (`shape.container`). In the terminal a border whose
- * row and column on each side the padding fills out, so the content starts
- * one Cell inside it. Spread it into a view's `style`, then add the layout
+ * The flat surface a section's content sits on (a card's): the card finish
+ * (`surface("card")`: its fill, edge and shadow), one hairline edge and the
+ * container corners (`shape.container`). In the terminal a border whose row
+ * and column on each side the padding fills out, so the content starts one
+ * Cell inside it. Spread it into a view's `style`, then add the layout
  * (`overflow: "hidden"` for content that reaches its edges).
  */
-export function sectionSurface(o?: SectionSurfaceOptions): ViewStyle {
-  if (terminal) {
+export function cardSurface(o?: CardSurfaceOptions): ViewStyle {
+  if (terminal && o?.terminalBox !== false) {
     return {
       borderWidth: stroke.hairline,
       borderColor: colors.border,
@@ -64,13 +74,11 @@ export function sectionSurface(o?: SectionSurfaceOptions): ViewStyle {
       paddingHorizontal: 2 * TERMINAL_COLUMN - 1,
     };
   }
-  const card = surface("card");
+  const card = (o?.elevation === false ? surfaceBody("card") : surface("card")).style;
   return {
-    backgroundColor: card.style.backgroundColor,
-    ...rounded(shape.container),
-    borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
-    borderColor: card.style.borderColor,
-    boxShadow: card.style.boxShadow,
+    ...card,
+    ...rounded(o?.corner ?? shape.container),
+    borderWidth: surfaceBorderWidth(card.borderColor as string | undefined),
     ...(o?.padded ? { padding: density.pad } : {}),
   };
 }

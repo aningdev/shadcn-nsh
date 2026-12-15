@@ -507,6 +507,7 @@ const bubbleLook: BubbleLook = {
     paddingVertical: 3,
     borderRadius: CAPSULE_RADIUS,
     backgroundColor: token("muted"),
+    // ring: the reaction pill separates from what it overlaps.
     boxShadow: `0 0 0 ${reactionsRing}px ${colors.card}`,
     ...(side === "bottom" ? { bottom: 0 } : { top: 0 }),
     translate: [0, side === "bottom" ? reactionsOverlap : `-${reactionsOverlap}`],

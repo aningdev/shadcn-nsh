@@ -482,24 +482,22 @@ test("a field keeps its transition, and drops it under less motion", () => {
 });
 
 test("a floating popup casts a shadow, and its inline body casts none", () => {
-  expect(popupSurface().style.boxShadow).toBeTruthy();
-  expect(popupSurface({ elevation: false }).style.boxShadow).toBeUndefined();
+  expect(popupSurface().boxShadow).toBeTruthy();
+  expect(popupSurface({ elevation: false }).boxShadow).toBeUndefined();
 });
 
-test("a material popup carries its platform parts, and keeps its fill under the platform material", () => {
+test("a material popup is a style-only host, with CSS blur and no platform props", () => {
   withTheme(material, () => {
     const popup = popupSurface();
-    expect(popup.style.boxShadow).toBeTruthy();
-    expect(popup.props.android?.elevation).toBeGreaterThan(0);
+    expect(popup.boxShadow).toBeTruthy();
+    expect(Object.keys(popup)).not.toContain("props");
     const inline = popupSurface({ elevation: false });
-    expect(inline.style.boxShadow).toBeUndefined();
-    expect(inline.props.android).toBeUndefined();
+    expect(inline.boxShadow).toBeUndefined();
   });
   withTheme(apple, () => {
     // A popup is a style-only host: CSS blur, no native macOS backdrop props.
     const popup = popupSurface();
-    expect(popup.props.macos).toBeUndefined();
-    expect(String(popup.style.backdropFilter)).toContain("blur(");
+    expect(String(popup.backdropFilter)).toContain("blur(");
     // The modal panel read as a view still wears the platform's sheet backdrop.
     expect(hostMaterial(surface("modal")).props.macos?.backdrop).toEqual({
       material: "sheet",

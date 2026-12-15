@@ -21,7 +21,7 @@ export type { DiffChange } from "nsh/base";
 /** A diff view's ref, from `nsh/base`. */
 export type { DiffViewRef } from "nsh/base";
 
-import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
+import { alpha, colors, isDark, surface, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -98,7 +98,7 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
   // keeps free there.
   const backing = () => {
     const row = read(props.row);
-    return row ? solidTint(row === "added" ? "success" : "destructive") : colors.card;
+    return row ? solidTint(row === "added" ? "success" : "destructive") : cardFill();
   };
   return (
     <View
@@ -157,11 +157,12 @@ function diffViewClasses(): DiffViewClasses {
       return lookClasses({ backgroundColor: solidTint("destructive") }).class;
     },
     // A changed word's fill is the tone at `WORD_TINT`, so it reads clearly stronger than its row.
+    // wash: the row's card fill blended towards the tone.
     get wordAdded() {
-      return lookClasses({ backgroundColor: solidTint("success", colors.card, WORD_TINT) }).class;
+      return lookClasses({ backgroundColor: solidTint("success", cardFill(), WORD_TINT) }).class;
     },
     get wordDeleted() {
-      return lookClasses({ backgroundColor: solidTint("destructive", colors.card, WORD_TINT) })
+      return lookClasses({ backgroundColor: solidTint("destructive", cardFill(), WORD_TINT) })
         .class;
     },
     get indicatorAdded() {
@@ -205,9 +206,11 @@ const WORD_TINT = { light: 35, dark: 40 } as const;
  * opaque: for what overlaps, such as stacked avatars or the actions over a
  * changed line, where a translucent tint would let what is under it show
  * through. */
+const cardFill = () => surface("card").style.backgroundColor as string;
+
 const solidTint = (
   tone: Tone,
-  base: string = colors.card,
+  base: string = cardFill(),
   share: { light: number; dark: number } = SOLID_TINT,
 ) =>
   tone === "neutral"
