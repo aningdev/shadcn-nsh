@@ -12,9 +12,6 @@ import {
   type TextViewRef,
 } from "nsh/base";
 
-/** A node a document draws through `renderCustom`, from `nsh/base`. */
-export type { TextViewCustomNode } from "nsh/base";
-
 import { stroke } from "../theme";
 import { joinClass, mergeClasses, selectionClass, strokeWidthClass } from "./lib/look";
 import { partTestID } from "./lib/utils";
@@ -33,6 +30,9 @@ export type { TextViewClasses };
 
 /** An image of a document (`renderImage`, `onImagePress`), from `nsh/base`. */
 export type { TextViewImage };
+
+/** A node a document draws through `renderCustom`, from `nsh/base`. */
+export type { TextViewCustomNode } from "nsh/base";
 
 /** A text view's ref, from `nsh/base`. */
 export type { TextViewRef };

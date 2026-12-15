@@ -12,12 +12,12 @@ import {
   feedback,
   hitTarget,
   motion,
+  stroke,
   surface,
   surfaceShadow,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
-  stroke,
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
 import { disabledFade } from "./lib/feedback";
@@ -36,16 +36,17 @@ import { AsText, read, type Live } from "./lib/utils";
 
 /**
  * A switch's size: `default` draws the theme's standard thumb and track, `sm` draws the compact
- * ones in `switch.small.*` (desktop vs touch scales come from the active input `tier`).
+ * ones (`smallWidth`, `smallHeight`, `thumbSmallWidth`, `thumbSmallHeight`; desktop vs touch
+ * scales come from the active input `tier`).
  */
 export type SwitchSize = "sm" | "default";
 
-/** Why a switch changed: a press on the switch or on its label. */
+/** Why a switch changed: a press on its label. */
 export type SwitchChangeReason = "itemPress";
 
 /**
  * `nsh/base`'s Switch in the look of `switchLook`. Every base prop passes through; `trackClass`,
- * `trackStyle` and `thumbStyle` go over the look's. A string child is the label.
+ * `trackStyle`, `thumbClass` and `thumbStyle` go over the look's. A string child is the label.
  */
 export type SwitchProps = Omit<BaseSwitchProps, "children" | "checked" | "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this switch. */
@@ -355,10 +356,9 @@ function thumbFeedbackClasses(g: ResolvedSwitchGeometry, disabled: boolean): str
 }
 
 /**
- * NSH Gallery's switch, as the props of `Switch`'s parts (spread them:
- * `<Switch {...switchLook(() => on())}>`): track, thumb geometry, border, and
- * hover/press thumb feedback come from the theme's `switch.*` slots (`geometry`). `on` is the
- * value the app owns: the thumb follows it, from a press or from elsewhere.
+ * The switch's look: track and thumb geometry, border, and hover/press thumb feedback from the
+ * theme's `switch` recipe (`geometry`). `on` is the value the switch shows: the thumb follows it,
+ * from a press or from elsewhere.
  *
  * The thumb's box stays one size; its travel and its hover/press growth are CSS classes, so a
  * timing role in the theme paces them and no layout property moves. NSH animates a

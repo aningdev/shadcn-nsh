@@ -349,10 +349,6 @@ function useTooltip() {
   return ctx;
 }
 
-/**
- * The bubble itself: `tooltipLook`'s classes, then a `rich` heading, the label (a string is the
- * bubble's text), a shortcut muted after it, and the children (`rich`'s rows) as they are.
- */
 /** The bubble's own props: the content's, plus the base placement `AnchorBubble` maps a side onto. */
 type BubbleProps = TooltipContentProps & {
   placement?: BaseTooltipProps["placement"];
@@ -360,6 +356,10 @@ type BubbleProps = TooltipContentProps & {
   margin?: number;
 };
 
+/**
+ * The bubble itself: `tooltipLook`'s classes, then a `rich` heading, the label (a string is the
+ * bubble's text), a shortcut muted after it, and the children (`rich`'s rows) as they are.
+ */
 function Bubble(props: BubbleProps) {
   const [, rest] = split(props, [
     "children",

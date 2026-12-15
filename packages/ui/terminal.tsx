@@ -100,19 +100,21 @@ function terminalLook(o?: TerminalLookOptions) {
       ...fieldCorners(field),
     } as ViewStyle;
   };
+  const ghost = (): boolean => read(o?.variant) === "ghost";
   return {
     get class(): string {
-      if (read(o?.variant) === "ghost") return "";
+      if (ghost()) return "";
       return lookClasses(well()).class;
     },
     get style(): ViewStyle {
-      if (read(o?.variant) === "ghost") return { ...read(o?.style) };
+      if (ghost()) return { ...read(o?.style) };
       const rest = lookClasses(well()).rest ?? {};
       if (terminalIdiom) return { ...rest, ...read(o?.style) };
+      const pad = wellPad();
       return {
         ...rest,
-        paddingHorizontal: wellPad().x,
-        paddingVertical: wellPad().y,
+        paddingHorizontal: pad.x,
+        paddingVertical: pad.y,
         ...read(o?.style),
       };
     },

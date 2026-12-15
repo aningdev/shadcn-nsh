@@ -38,7 +38,7 @@ import {
 import { AsText } from "./lib/utils";
 import { Spinner } from "./spinner";
 
-/** A line's state: `running` spins its icon and pulses its title, `pending` is dimmed, `error` takes the destructive role. */
+/** A line's state: `running` shows a spinner in the icon slot and pulses its title, `pending` is dimmed, `error` takes the destructive role. */
 export type TraceStatus = "running" | "pending" | "error";
 
 /** The column the steps stand in. */
@@ -46,7 +46,7 @@ export type TraceProps = ViewProps;
 
 /** One step of a trace: a row of a `TraceIcon`, a `TraceTitle` and a `TraceDescription`. */
 export type TraceLineProps = ViewProps & {
-  /** `running` spins the icon and pulses the title, `pending` dims the line, `error` takes the destructive role and says the step failed. Default none: a step that is done.
+  /** `running` shows a spinner in the icon slot and pulses the title, `pending` dims the line, `error` takes the destructive role and says the step failed. Default none: a step that is done.
    * @default "none"
    */
   status?: TraceStatus;
@@ -152,13 +152,7 @@ export function TraceLine(props: TraceLineProps) {
   // The trigger's chevron follows the line's state, wherever it changes.
   effect(() => collapsible?.status.set(props.status));
   return (
-    <TraceLineContext.Provider
-      value={{
-        get status() {
-          return props.status;
-        },
-      }}
-    >
+    <TraceStatusScope status={props.status}>
       <View
         {...rest}
         {...lineState(props.status)}
@@ -168,7 +162,7 @@ export function TraceLine(props: TraceLineProps) {
       >
         {props.children}
       </View>
-    </TraceLineContext.Provider>
+    </TraceStatusScope>
   );
 }
 
@@ -191,13 +185,7 @@ export function TraceButton(props: TraceButtonProps) {
     "disabledStyle",
   ]);
   return (
-    <TraceLineContext.Provider
-      value={{
-        get status() {
-          return props.status;
-        },
-      }}
-    >
+    <TraceStatusScope status={props.status}>
       <BaseButton
         {...rest}
         accessibilityLabel={props.accessibilityLabel}
@@ -211,7 +199,7 @@ export function TraceButton(props: TraceButtonProps) {
       >
         {props.children}
       </BaseButton>
-    </TraceLineContext.Provider>
+    </TraceStatusScope>
   );
 }
 
@@ -231,13 +219,7 @@ export function TraceLink(props: TraceLinkProps) {
     "disabledStyle",
   ]);
   return (
-    <TraceLineContext.Provider
-      value={{
-        get status() {
-          return props.status;
-        },
-      }}
-    >
+    <TraceStatusScope status={props.status}>
       <BaseLink
         {...rest}
         accessibilityLabel={props.accessibilityLabel}
@@ -251,7 +233,7 @@ export function TraceLink(props: TraceLinkProps) {
       >
         {props.children}
       </BaseLink>
-    </TraceLineContext.Provider>
+    </TraceStatusScope>
   );
 }
 
@@ -359,32 +341,6 @@ export function TraceCollapsible(props: TraceCollapsibleProps) {
         {props.children}
       </TraceCollapsibleFrame>
     </TraceCollapsibleContext.Provider>
-  );
-}
-
-/**
- * The region the row and the panel sit in: `nsh/base`'s Collapsible, opened and closed by the root,
- * with the panel `TraceCollapsibleContent` registers placed after the children.
- */
-function TraceCollapsibleFrame(
-  props: Pick<TraceCollapsibleProps, "class" | "classList" | "style" | "reveal" | "revealSpring"> &
-    ViewProps,
-) {
-  const ctx = useTraceCollapsible();
-  const [, rest] = split(props, ["class", "classList", "style", "reveal", "revealSpring"]);
-  return (
-    <BaseCollapsible
-      {...rest}
-      open={ctx.open()}
-      reveal={props.reveal ?? true}
-      revealSpring={props.revealSpring ?? motion.revealSpring}
-      class={props.class}
-      classList={props.classList}
-      style={[traceLook.collapsible, props.style ?? null]}
-      content={ctx.panel.get() ?? <View />}
-    >
-      {props.children}
-    </BaseCollapsible>
   );
 }
 
@@ -638,6 +594,47 @@ function useTraceCollapsible() {
   const ctx = TraceCollapsibleContext();
   if (!ctx) throw new Error("TraceCollapsible parts must be used within <TraceCollapsible>");
   return ctx;
+}
+
+/** A line's status for its parts, read where they draw it. */
+function TraceStatusScope(props: { status?: TraceStatus; children: JSX.Element }) {
+  return (
+    <TraceLineContext.Provider
+      value={{
+        get status() {
+          return props.status;
+        },
+      }}
+    >
+      {props.children}
+    </TraceLineContext.Provider>
+  );
+}
+
+/**
+ * The region the row and the panel sit in: `nsh/base`'s Collapsible, opened and closed by the root,
+ * with the panel `TraceCollapsibleContent` registers placed after the children.
+ */
+function TraceCollapsibleFrame(
+  props: Pick<TraceCollapsibleProps, "class" | "classList" | "style" | "reveal" | "revealSpring"> &
+    ViewProps,
+) {
+  const ctx = useTraceCollapsible();
+  const [, rest] = split(props, ["class", "classList", "style", "reveal", "revealSpring"]);
+  return (
+    <BaseCollapsible
+      {...rest}
+      open={ctx.open()}
+      reveal={props.reveal ?? true}
+      revealSpring={props.revealSpring ?? motion.revealSpring}
+      class={props.class}
+      classList={props.classList}
+      style={[traceLook.collapsible, props.style ?? null]}
+      content={ctx.panel.get() ?? <View />}
+    >
+      {props.children}
+    </BaseCollapsible>
+  );
 }
 
 /** What a line's status says to screen readers: a running step is busy, a failed one invalid. */

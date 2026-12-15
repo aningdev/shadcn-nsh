@@ -546,7 +546,7 @@ export interface PickerProps {
   title: string;
   /** The list is open: the edge stays lit, and the chevron turns. */
   open: boolean;
-  /** The trigger is off: it dims to half (a `disabled:` class), and it takes no press nor hover. */
+  /** The trigger is off: the theme's disabled look (a `disabled:` class), and no press or hover. */
   disabled?: boolean;
   /** The title stands in for a value (`"No due date"`): in the muted color, as shadcn's placeholders. */
   muted?: boolean;
@@ -587,7 +587,7 @@ export interface PickerProps {
  * terminal's select draws its own `▾`.
  */
 export function Picker(props: PickerProps) {
-  const look = pickerLook({
+  const options: PickerLookOptions = {
     open: () => props.open,
     muted: () => !!props.muted,
     invalid: () => !!props.invalid,
@@ -595,7 +595,8 @@ export function Picker(props: PickerProps) {
     disabled: () => !!props.disabled,
     variant: () => props.variant,
     style: () => props.style ?? {},
-  });
+  };
+  const look = pickerLook(options);
   return (
     <View
       {...look.hostProps}
@@ -628,14 +629,7 @@ export function Picker(props: PickerProps) {
           numberOfLines: 1,
           fontSize: fieldSize.font,
           // A terminal draws the title's ink in style, as it did.
-          ...(terminal
-            ? {
-                color: pickerTextInk({
-                  muted: () => !!props.muted,
-                  disabled: () => !!props.disabled,
-                }),
-              }
-            : {}),
+          ...(terminal ? { color: pickerTextInk(options) } : {}),
         }}
       >
         {props.title}
@@ -682,7 +676,7 @@ interface PickerLookOptions {
    * fill in every theme.
    */
   variant?: Live<PickerVariant | undefined>;
-  /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
+  /** It cannot be opened: takes the theme's disabled field where it states one, else `feedback.disabled.contentOpacity`. */
   disabled?: Live<boolean>;
 }
 
@@ -734,9 +728,9 @@ function selectSearchLook() {
  * (`filled`: no edge at rest, no shadow, for a trigger among quiet controls),
  * its edge stronger under the pointer and while the list is open, the danger
  * tone while invalid (each after the surface, which has an edge of its own),
- * the fields' focus edge while it has the keys, sunk to 70% while pressed, and
+ * the fields' focus edge while it has the keys, sunk to `feedback.passive.pressedOpacity` while pressed, and
  * the theme's disabled field where it states
- * one (else 50%) while disabled. Where the theme rests a trigger as a standard button
+ * one (else `feedback.disabled.contentOpacity`) while disabled. Where the theme rests a trigger as a standard button
  * (`field.trigger`), `default` and `outline` wear that button's face, edge, hover, press and
  * focus ring instead; `filled` keeps its one fill, the theme's hover fill over it and its press.
  *
@@ -956,9 +950,8 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
 
 /** The edge a trigger's keys light: the button's focus ring, or the field's focus edge (the danger tone while invalid). */
 function pickerFocusEdge(o?: PickerLookOptions): ViewStyle {
-  if (triggerIsButton()) return feedback.focusRing();
   // A filled trigger has no edge to recolour: the keys light the standard ring.
-  if (filledVariant(o)) return feedback.focusRing();
+  if (triggerIsButton() || filledVariant(o)) return feedback.focusRing();
   const field = fieldDrawn(control("field"));
   const tone = fieldFocusTone(field, !!read(o?.invalid));
   return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);

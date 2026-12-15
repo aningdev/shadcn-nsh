@@ -5,12 +5,6 @@ import type { ViewProps } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
-/** An item of a tree (`items`), from `nsh/base`. */
-export type { TreeItem } from "nsh/base";
-
-/** A tree's ref, from `nsh/base`. */
-export type { TreeRef } from "nsh/base";
-
 import { control, colors, rounded, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
@@ -20,6 +14,12 @@ import { itemRadius } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { cardSurface } from "./lib/surface";
+
+/** An item of a tree (`items`), from `nsh/base`. */
+export type { TreeItem } from "nsh/base";
+
+/** A tree's ref, from `nsh/base`. */
+export type { TreeRef } from "nsh/base";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = Omit<
@@ -166,10 +166,7 @@ const desktop = platform.desktop;
  * tallest height whole on touch (48 in NSH Gallery); `controlHeight.md` is 28/40, so no step lands
  * on 28/48.
  */
-export const treeRowHeight = (): number => {
-  const row = desktop ? 32 : controlSize.row;
-  return desktop ? row - 4 : row;
-};
+export const treeRowHeight = (): number => (desktop ? 32 - 4 : controlSize.row);
 
 // Private helpers & looks
 

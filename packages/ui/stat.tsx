@@ -39,8 +39,7 @@ export type StatProps = Omit<ViewProps, "children"> & {
 /** A row of stats: a view's props. The hairline above a chart's figures is the app's class. */
 export type StatGroupProps = ViewProps;
 
-/** A label above a value, for grids of figures; on one row in the terminal,
- * the value right-aligned. `truncate` keeps a value that may run long (a
+/** A label above a value, for grids of figures. `truncate` keeps a value that may run long (a
  * display's name) on its one line, ending in an ellipsis. */
 export function Stat(props: StatProps) {
   const [, rest] = split(props, [

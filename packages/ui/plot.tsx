@@ -3,8 +3,8 @@
 // colors, grid, baseline, wash, axis text, tooltip), plus `Legend`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import { split, Text, View } from "nsh";
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
+import { split, Text, View } from "nsh";
 import { Plot as BasePlot, type PlotProps as BasePlotProps } from "nsh/base/plot";
 
 import {

@@ -191,7 +191,7 @@ export function NavPage(props: NavPageProps) {
 
 // Private helpers & looks
 
-/** A page's parts as the looks they wear, and the words for its header's content. A look's fill,
+/** A page's parts as the looks they wear. A look's fill,
  * edge, corner and ink are classes (`lookClasses`); the rest is style. */
 interface NavPageLook {
   /** The page: the window's area. Its fill is `nsh/base`'s, the theme's `background`. */

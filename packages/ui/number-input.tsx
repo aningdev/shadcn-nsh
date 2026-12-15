@@ -191,13 +191,6 @@ const numberInputClasses = {
       wellEdgeClasses({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
     ].join(" ");
   },
-  /** The well while a `Field` rejects its value: the danger edge and focus ring. */
-  get invalidFrame(): string {
-    return numberInputInvalidFrame(false);
-  },
-  get press(): string {
-    return stepPress();
-  },
   stepBefore: (width: string) =>
     `${width} ${stepPress()} ${strokeWidthClass("right", stroke.hairline)} border-line`,
   stepAfter: (width: string) =>
@@ -237,7 +230,7 @@ function numberInputInvalidFrame(term: boolean): string {
 
 /** The danger frame appended to a number input's own classes (the terminal draws the whole frame). */
 function numberInputInvalidClass(): string {
-  return terminal ? numberInputInvalidFrame(true) : numberInputInvalidFrame(false);
+  return numberInputInvalidFrame(terminal);
 }
 
 /** A number input's field (`inputStyle`): the label size, tabular figures; at the end of a terminal's band, as a column of numbers reads. Its ink is `numberInputTextClass`. */
@@ -363,6 +356,7 @@ function terminalNumberAlign(): InputStyle {
 function terminalNumberSteps() {
   // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
   const glyphSize = pointer ? 14 : 16;
+  const stepClass = () => `w-6 shrink-0 flex-row items-center ${stepPress()}`;
   return {
     get controlsRight(): boolean {
       return true;
@@ -371,10 +365,10 @@ function terminalNumberSteps() {
       return "flex-row";
     },
     get decrementButtonClass(): string {
-      return `w-6 shrink-0 flex-row items-center ${stepPress()}`;
+      return stepClass();
     },
     get incrementButtonClass(): string {
-      return `w-6 shrink-0 flex-row items-center ${stepPress()}`;
+      return stepClass();
     },
     decrementButton: <NumberStep icon={Minus} size={glyphSize} />,
     incrementButton: <NumberStep icon={Plus} size={glyphSize} />,

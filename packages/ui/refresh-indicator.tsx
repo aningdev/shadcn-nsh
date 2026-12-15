@@ -49,11 +49,10 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
   // The chip's face, edge and corners are classes, so an app's `chipClass` restyles them; its place,
   // size, fade and travel stay styles.
   const chip = () => lookClasses(look.chip(pull, height));
-  const material = () => hostMaterial(surface("raised"));
   return (
     <View {...rest} style={[look.root(height), mine.style ?? null]}>
       <View
-        {...material().props}
+        {...raisedMaterial().props}
         testID={mine.testID}
         class={joinClass(chip().class, mine.chipClass)}
         style={chip().rest}
@@ -77,6 +76,11 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
 export const REFRESH_INDICATOR_HEIGHT = 72;
 
 // Private helpers & looks
+
+/** The raised surface material a refresh chip sits on, read where it is drawn. */
+function raisedMaterial() {
+  return hostMaterial(surface("raised"));
+}
 
 /**
  * A refresh indicator's look: a chip on the raised surface at least 40 points, its opacity, travel
@@ -102,7 +106,7 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
       borderRadius: chip / 2,
       borderWidth: stroke.hairline,
       borderColor: colors.border,
-      ...hostMaterial(surface("raised")).style,
+      ...raisedMaterial().style,
       alignItems: "center",
       justifyContent: "center",
       opacity: pull.interpolate({ inputRange: [0, FADE_IN], outputRange: [0, 1] }),

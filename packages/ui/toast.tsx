@@ -941,8 +941,8 @@ function toastText(): TextStyle {
 
 /**
  * The size of a toast's action: 10 points of padding at its sides with a pointer (the `default`
- * button has 12); `small` on a touch screen (the theme's small height, a hit slop making the
- * target 44), so the toast stays a compact row.
+ * button has 12); `sm` on a touch screen (its height, a hit slop making the target 44), so the
+ * toast stays a compact row.
  *
  * density: the same step `ToastAction` takes (the `default` button with a pointer, `sm` on touch);
  * no `metrics.height` step is that pair.
