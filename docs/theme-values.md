@@ -116,7 +116,7 @@
 | `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
-| `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.9 | 0.9 | 0.9 | 0.9 | 0.9 |
+| `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.95 | 0.9 | 0.9 | 0.9 | 0.9 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 |
 | `feedback.press.stretch` | 鼠标按下拖动时沿方向的最大拉伸比例（0 不拉伸；触摸与键盘只取按下深度） | 0 | 0 | 0.12 | 0 | 0 |
 | `feedback.press.follow` | 鼠标按下时可朝指针移动的距离（pt，0 不动） | 0 | 0 | 6 | 0 | 0 |
@@ -172,6 +172,8 @@
 | `motion.presets.indicatorGlide.timing` | 指示器/滑块滑动使用的时序档位 | `fast` | `fast` | `fast` | `fast` | `fast` |
 | `motion.presets.themeSwitch.kind` | 运行时切换主题的屏幕过渡方式 | `fade` | `none` | `dissolve` | `radial-wipe` | `fade` |
 | `motion.presets.themeSwitch.duration` | 运行时切换主题过渡时长 | 200 | 0 | 240 | 320 | 167 |
+| `motion.presets.press.timing.duration` | 按压下沉的时长（ms） | 180 | — | — | — | — |
+| `motion.presets.press.timing.easing` | 按压下沉的缓动曲线 | `soft-settle` | — | — | — | — |
 | `motion.presets.popoverEnter.spring` | 弹出层入场弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `smooth` | `smooth` | `smooth` |
 | `motion.presets.dialogEnter.spring` | 对话框入场弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `bouncy` | `bouncy` | `bouncy` |
 | `motion.presets.indicatorGlide.spring` | 指示器滑动弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `snappy` | `snappy` | `snappy` |

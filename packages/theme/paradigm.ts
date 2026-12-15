@@ -250,11 +250,12 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
     };
   }
   return {
-    feedback: { press: { scale: 0.98, compactScale: 0.96, stretch: 0 } },
+    feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0 } },
     motion: {
       state: timing(80, "out-cubic"),
       fast: timing(100, "out-cubic"),
       presets: {
+        press: { timing: timing(180, "soft-settle") },
         popoverEnter: {
           fromScale: 0.96,
           fromY: 0,

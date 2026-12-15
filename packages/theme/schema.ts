@@ -274,6 +274,7 @@ export type EasingName =
   | "in-cubic"
   | "in-out-cubic"
   | "standard"
+  | "soft-settle"
   | "emphasized-decelerate"
   | "emphasized-accelerate"
   | "decelerate"
@@ -469,8 +470,9 @@ export interface MotionSpec {
     readonly reveal?: {
       readonly spring?: boolean | SpringRole;
     };
-    /** Press feedback. Omitted themes keep the cubic-bezier state transition. */
+    /** Press feedback. Omitted timing falls back to `motion.state`; omitted spring keeps the CSS transition. */
     readonly press?: {
+      readonly timing?: TimingSpec;
       readonly spring?: boolean | SpringRole;
     };
     readonly themeSwitch: {
@@ -915,6 +917,7 @@ export const EASING_BEZIERS: Record<EasingName, readonly [number, number, number
   "in-cubic": [0.333333, 0, 0.666667, 0],
   "in-out-cubic": [0.65, 0, 0.35, 1],
   standard: [0.2, 0, 0, 1],
+  "soft-settle": [0.22, 1, 0.36, 1],
   "emphasized-decelerate": [0.05, 0.7, 0.1, 1],
   "emphasized-accelerate": [0.3, 0, 0.8, 0.15],
   decelerate: [0, 0, 0, 1],

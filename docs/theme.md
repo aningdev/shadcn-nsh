@@ -240,16 +240,16 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 
 ## 材质 × 动效协同与交互反馈
 
-**时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+**时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.state`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`）。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
 **`physics` 轴是物理性格，与表面材质正交。** `paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。主题只写 `physics: "smooth"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。四档各写一个弹簧，刻度在 stiffness 420、mass 1 上，`ζ` 如下表；主题另写的 `motion.spring` 与 `motion.springs.*` 各有自己的数值，只受 `[0.55, 1.5]` 的区间约束。
 
-| `paradigm.physics` | 性格         | `ζ`    | 按压                        | 浮层入场                              |
-| ------------------ | ------------ | ------ | --------------------------- | ------------------------------------- |
-| `droplet`          | 液态、体积感 | 0.73   | `scale 0.98` + 体积守恒拉伸 | `fromScale 0.94` + `fromBlur 4`，弹簧 |
-| `smooth`           | 平顺、柔和   | 0.93   | `scale 0.97`，柔和前景洗色  | `fromScale 0.96`，`smooth` 弹簧       |
-| `settled`          | 稳重、无过冲 | 1.02   | 刚体 `scale 1`，不形变      | `fromScale 0.98`、`fromY -6`，无过冲  |
-| `plain`            | 干脆、即时   | 无弹簧 | `scale 0.98`，零拉伸        | `opacity + scale`，`out-cubic` 时序   |
+| `paradigm.physics` | 性格         | `ζ`    | 按压                                                  | 浮层入场                              |
+| ------------------ | ------------ | ------ | ----------------------------------------------------- | ------------------------------------- |
+| `droplet`          | 液态、体积感 | 0.73   | `scale 0.98` + 体积守恒拉伸                           | `fromScale 0.94` + `fromBlur 4`，弹簧 |
+| `smooth`           | 平顺、柔和   | 0.93   | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
+| `settled`          | 稳重、无过冲 | 1.02   | 刚体 `scale 1`，不形变                                | `fromScale 0.98`、`fromY -6`，无过冲  |
+| `plain`            | 干脆、即时   | 无弹簧 | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
 
 `motion` 轴的 `springy` 是它自己的弹簧（`ζ ≈ 0.83`），不属于 `physics`。
 

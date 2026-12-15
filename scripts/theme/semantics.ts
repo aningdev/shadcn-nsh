@@ -428,6 +428,9 @@ const DESCRIPTIONS: Record<string, string> = {
   "motion.presets.indicatorGlide.spring":
     "指示器滑动弹簧：true 用默认弹簧，或 snappy / smooth / bouncy",
   "motion.presets.reveal.spring": "展开面板的弹簧：true 用默认弹簧，或 snappy / smooth / bouncy",
+  "motion.presets.press.timing": "按压下沉使用的 CSS 时序（缺省跟随 motion.state）",
+  "motion.presets.press.timing.duration": "按压下沉的时长（ms）",
+  "motion.presets.press.timing.easing": "按压下沉的缓动曲线",
   "motion.presets.press.spring": "按压过渡的弹簧：true 用默认弹簧，或 snappy / smooth / bouncy",
   "motion.presets.themeSwitch.kind": "运行时切换主题的屏幕过渡方式",
   "motion.presets.themeSwitch.duration": "运行时切换主题过渡时长",

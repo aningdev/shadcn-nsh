@@ -66,19 +66,20 @@ export function motionClass(property = "all", timing: Timing = themeMotion.state
 /**
  * A `style`'s transition for a press's sink: `transform`, and `also` (more
  * of CSS's property names the control's states change, as
- * `"background-color, opacity"`) alike, over the theme's `motion.state`.
+ * `"background-color, opacity"`) alike, over the theme's `motion.presets.press.timing`
+ * (falling back to `motion.state`).
  */
 export function pressTransition(also?: string): ViewStyle {
   const spring = themeMotion.pressSpring;
   return {
     transitionProperty: also ? `${also}, transform` : "transform",
-    ...cssMotion(themeMotion.state, spring && !reduceMotion() ? spring : undefined),
+    ...cssMotion(themeMotion.pressTiming, spring && !reduceMotion() ? spring : undefined),
   };
 }
 
 /**
  * The transition a button's press and its states share: the properties they change (the fill, the
- * edge, the shadow and the opacity) eased over the theme's `motion.state`, with the press's sink.
+ * edge, the shadow and the opacity) eased over the theme's press timing, with the sink.
  * `Button`, `Toggle` and a `Pagination` item all wear it.
  */
 export function buttonStateTransition(): ViewStyle {
@@ -127,7 +128,8 @@ export function pressSink(o?: PressSinkOptions): {
 /**
  * The compact press sink as a class, for a node that takes only classes (an editor's task box,
  * a choice mark inside a pressed row): `group-active:scale-[…]` over `press.compactScale`, and
- * nothing at all when the theme does not press. Pair it with `motionClass("transform")`.
+ * nothing at all when the theme does not press. Pair it with
+ * `motionClass("transform", motion.pressTiming)`.
  */
 export function compactSinkClass(state: "active" | "group-active" = "active"): string {
   if (press.scale >= 1) return "";

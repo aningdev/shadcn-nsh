@@ -432,7 +432,7 @@ test("a part's state motion is the theme's easing, off under less motion", () =>
   expect(pressTransition("background-color").transitionProperty).toBe(
     "background-color, transform",
   );
-  expect(pressTransition("background-color").transitionDuration).toBe(120);
+  expect(pressTransition("background-color").transitionDuration).toBe(180);
   expect(popInStyles("bottom").style.transitionProperty).toBe("opacity, transform");
   expect(popInStyles("bottom").style.transitionDuration).toBe(150);
 });
@@ -442,6 +442,29 @@ test("a pressed control sinks, and holds still under less motion", () => {
   calm = true;
   try {
     expect(pressSink({ scale: 0.9 }).activeStyle.transform).toBeUndefined();
+  } finally {
+    calm = false;
+  }
+});
+
+test("a press timing moves the sink without retuning shared state motion", () => {
+  const plain = defineTheme({
+    id: "plain-press",
+    label: "Plain Press",
+    extends: baseSpec,
+    feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0 } },
+    motion: { presets: { press: { timing: { duration: 180, easing: "soft-settle" } } } },
+  });
+  withTheme(plain, () => {
+    expect(motion.pressTiming.duration).toBe(180);
+    expect(pressTransition("background-color").transitionDuration).toBe(180);
+    expect(feedback.press().transition.transitionDuration).toBe(180);
+    expect(motionClass("transform", motion.pressTiming)).toContain("duration-[180ms]");
+    expect(motionClass("transform")).toContain("duration-[120ms]");
+  });
+  calm = true;
+  try {
+    expect(motionClass("transform", motion.pressTiming)).toContain("motion-reduce:transition-none");
   } finally {
     calm = false;
   }
