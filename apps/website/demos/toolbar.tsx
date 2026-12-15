@@ -322,9 +322,7 @@ function App() {
                   }}
                 >
                   {blocks.map((b) => (
-                    <MenuRadioItem value={b.value} closeOnSelect>
-                      {b.value}
-                    </MenuRadioItem>
+                    <MenuRadioItem value={b.value}>{b.value}</MenuRadioItem>
                   ))}
                 </MenuRadioGroup>
               </MenuContent>
@@ -473,9 +471,7 @@ function App() {
                       }}
                     >
                       {blocks.map((b) => (
-                        <MenuRadioItem value={b.value} closeOnSelect>
-                          {b.value}
-                        </MenuRadioItem>
+                        <MenuRadioItem value={b.value}>{b.value}</MenuRadioItem>
                       ))}
                     </MenuRadioGroup>
                   </MenuContent>
@@ -502,7 +498,7 @@ function App() {
                       menu={
                         <MenuCheckboxItem
                           checked={marked(m.id)}
-                          closeOnSelect
+
                           onCheckedChange={(next) =>
                             commit(
                               {
@@ -541,7 +537,7 @@ function App() {
                         <MenuRadioItem
                           value={a.id}
                           checked={doc().align === a.id}
-                          closeOnSelect
+
                           onSelect={() => commit({ align: a.id }, a.label)}
                         >
                           {a.label}

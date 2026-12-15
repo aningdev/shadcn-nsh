@@ -304,7 +304,7 @@ A string child is the row's label and its name for screen readers unless `access
 
 <!-- /api -->
 
-`checked` is the app's value and `defaultChecked` its own; `onCheckedChange(checked, details)` reports the pick, which leaves the menu open unless `closeOnSelect` says otherwise. The row draws the mark, aligned with `MenuItem`'s icons.
+`checked` is the app's value and `defaultChecked` its own; `onCheckedChange(checked, details)` reports the pick, which closes the menu like any other row; `closeOnSelect={false}` keeps it open. The row draws the mark, aligned with `MenuItem`'s icons.
 
 ### MenuRadioGroup
 

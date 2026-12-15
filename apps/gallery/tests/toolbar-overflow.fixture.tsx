@@ -89,7 +89,7 @@ function App() {
                 menu={
                   <MenuCheckboxItem
                     checked={underline()}
-                    closeOnSelect
+
                     onCheckedChange={(next) => underline.set(next)}
                   >
                     Underline
@@ -121,7 +121,7 @@ function App() {
                       <MenuRadioItem
                         value={a()}
                         checked={align() === a()}
-                        closeOnSelect
+
                         onSelect={() => align.set(a())}
                       >
                         {`Align ${a()}`}
@@ -169,7 +169,7 @@ function App() {
             menu={
               <MenuCheckboxItem
                 checked={soloActive()}
-                closeOnSelect
+
                 onCheckedChange={(next) => soloActive.set(next)}
               >
                 Solo item

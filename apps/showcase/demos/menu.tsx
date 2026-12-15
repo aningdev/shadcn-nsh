@@ -167,12 +167,7 @@ function Item(props: {
   danger?: boolean;
 }) {
   return (
-    <MenuItem
-      onSelect={props.onSelect}
-      disabled={props.disabled}
-      destructive={props.danger}
-      closeOnSelect
-    >
+    <MenuItem onSelect={props.onSelect} disabled={props.disabled} destructive={props.danger}>
       <>
         <If when={props.icon}>
           <Icon icon={props.icon!} {...itemGlyph({ destructive: props.danger })} />

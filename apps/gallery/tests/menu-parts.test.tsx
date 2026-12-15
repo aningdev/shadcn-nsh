@@ -1,26 +1,25 @@
 import { expect, open, test } from "nsh/test";
 
-test("a group's label names it, and a check row ticks without closing the menu", async () => {
+test("a group's label names it, and a check row ticks and closes the menu", async () => {
   const app = await open("./menu-parts.fixture.tsx");
   await app.press("text:Open A");
   await app.waitFor("text:Sort by");
   expect(app.shows("role:group[Sort by]")).toBe(true);
   expect(app.shows("role:menuitemcheckbox[Pinned first]")).toBe(true);
   await app.press("text:Pinned first");
-  // The menu stays open, and the row reports its value to the menu's `onAction`.
+  // The row reports its value to the menu's `onAction`, and the menu closes.
   await app.waitUntil(() => app.texts().includes("acted pin"));
-  // A command still closes it.
-  expect(app.shows("text:Copy")).toBe(true);
+  await app.waitUntil(() => !app.shows("text:Copy"));
 });
 
-test("a radio group holds one value, and a pick stays open for the next one", async () => {
+test("a radio group holds one value, and a pick closes the menu", async () => {
   const app = await open("./menu-parts.fixture.tsx");
   await app.press("text:Open A");
   await app.waitFor("text:Name");
   expect(app.shows("role:menuitemradio[Name]")).toBe(true);
   await app.press("text:Date");
   await app.waitUntil(() => app.texts().includes("sort Date"));
-  expect(app.shows("text:Copy")).toBe(true);
+  await app.waitUntil(() => !app.shows("text:Copy"));
 });
 
 test("a radio is a row of its group, not a menu of its own", async () => {

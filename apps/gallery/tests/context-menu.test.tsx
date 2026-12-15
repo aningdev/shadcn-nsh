@@ -15,17 +15,18 @@ test("disabled follows a signal that changes after mount", async () => {
   expect(app.shows("Copy")).toBe(false);
 });
 
-test("a check row ticks and keeps the menu open, and a row reports its value", async () => {
+test("a check row ticks and closes the menu, and a row reports its value", async () => {
   const app = await open("./context-menu.fixture.tsx", { platform: "macos" });
   await app.rightClick("text:Area");
   await app.waitFor("text:Pin");
   expect(app.shows("role:menuitemcheckbox[Pin]")).toBe(true);
   await app.press("text:Pin");
-  // A check row stays open after its press, so the next row can still be pressed.
-  await app.waitUntil(() => app.shows("text:Copy"));
-  expect(app.shows("role:menuitemcheckbox[Pin]")).toBe(true);
   // The row's `value` reached the menu's `onAction`, one handler for every row.
-  expect(app.texts()).toContain("picked pin");
+  await app.waitUntil(() => app.texts().includes("picked pin"));
+  // A check row closes the menu like any other row.
+  await app.waitUntil(() => !app.shows("text:Copy"));
+  await app.rightClick("text:Area");
+  await app.waitFor("text:Copy");
   await app.press("text:Copy");
   await app.waitUntil(() => app.texts().includes("picked copy"));
   // A command row closes the menu.

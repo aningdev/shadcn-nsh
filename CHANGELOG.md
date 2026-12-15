@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- **A menu's check and radio rows close the menu when chosen**, as every other row does and as the
+  platforms' menus do. `MenuCheckboxItem` and `MenuRadioItem` (and their `ContextMenu`, `Menubar`
+  and `DropdownMenu` forms) used to stay open; `closeOnSelect={false}` still keeps a row's menu up.
+
 ### Added
 
 - **`Rating` takes a `tone`.** The filled stars are in the page's ink by default; `tone="primary"`
