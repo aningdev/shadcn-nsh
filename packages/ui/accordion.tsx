@@ -131,7 +131,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
         {(part) => {
           const child = part();
           return typeof child === "string" ? (
-            <RowLabel label={child} strong />
+            <RowLabel label={child} />
           ) : (
             <If when={child != null}>{child}</If>
           );

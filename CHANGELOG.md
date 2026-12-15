@@ -12,6 +12,8 @@
 
 ### Breaking
 
+- **An accordion or collapsible title is regular weight, as in the NSH gallery.** `AccordionTrigger` and `CollapsibleTrigger` given a string draw it at the body weight instead of semibold, and `RowLabel` loses `strong` (a type error now): a row that must lead others sets its own weight with `class="font-semibold"` on a `Text` of its own.
+
 - **`popupSurface` returns the popup's material as `{ style, props }`.** The platform props (`ios`,
   `macos`, `windows`, `android`) now travel with the look from one `hostMaterial` read, so a host
   spreads both: `<View {...popupSurface().props} style={popupSurface().style} />`. A host that takes

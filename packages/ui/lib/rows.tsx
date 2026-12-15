@@ -178,13 +178,12 @@ const DETAIL_WIDTH = 24 * TERMINAL_COLUMN;
 
 /**
  * A row's label and a quieter line under it (after it in the terminal):
- * `controlSize.label`, regular weight (`strong`: 600, the
- * row that leads others, as a "Select all"), the detail 12 points with a
+ * `controlSize.label`, regular weight, the detail 12 points with a
  * pointer, 13 on a touch screen, muted, wrapping rather than cut short
  * beside a control. Its ink is the row's, inherited: a row states it (`listRow`'s
  * `text-foreground`, and the accent pair under the pointer), so the label follows the fill it lies on.
  */
-export function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
+export function RowLabel(props: { label: string; detail?: string }) {
   return (
     // A terminal's gap is in the label's column: a row's gaps give first
     // when its detail wraps, which would move the details off their column.
@@ -203,7 +202,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
           paddingEnd: terminal ? TERMINAL_GAP : undefined,
           flexShrink: 0,
           fontSize: controlSize.label,
-          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          fontWeight: font.weight("body"),
         }}
       >
         {props.label}
