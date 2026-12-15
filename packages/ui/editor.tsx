@@ -179,14 +179,13 @@ export function EditorFindBar(props: EditorFindBarProps) {
       : t("ui.editor.replaced", { count: replaces });
   };
   const glyph = buttonGlyph("ghost", { size: "sm" });
-  const material = popupSurface();
+  const material = popupSurface({ elevation: false });
   return (
     <View
-      {...material.props}
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[{ ...material.style, gap: 4 }, props.style ?? null]}
+      style={[{ ...material, gap: 4 }, props.style ?? null]}
     >
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput

@@ -4,18 +4,10 @@
 
 import type { DataTableClasses } from "nsh/base";
 
-import {
-  control,
-  feedback,
-  rounded,
-  shape,
-  stroke,
-  surfaceBody,
-  surfaceBorderWidth,
-  terminal,
-} from "../../theme";
+import { control, feedback, stroke, terminal } from "../../theme";
 import { joinClass, lookClasses, strokeWidthClass } from "./look";
 import { motionClass } from "./motion";
+import { cardSurface } from "./surface";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
 const sortChosen = `text-muted-foreground opacity-[${feedback.passive.valueOpacity}] selected:text-foreground selected:opacity-100`;
@@ -27,22 +19,16 @@ const band = "bg-muted/70 text-muted-foreground";
 export const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} border-line`;
 
 /**
- * The table's frame: the card surface's fill and edge (`surfaceBody("card")`), the container's
+ * The table's frame: the card surface's fill and edge (`cardSurface`), the container's
  * corners, and the card's ink. Read where it is drawn, so a theme switch repaints it. `DataTable`
  * hands the class to its root slot and the style to its own `style`; the `Table` composition puts
  * both on the base table. The app's `class` and `style` come after both.
  */
 export const tableFrame = () => {
-  const card = surfaceBody("card");
-  const look = lookClasses(card.style);
-  const corners = lookClasses(rounded(shape.container));
+  const look = lookClasses(cardSurface({ elevation: false, terminalBox: false }));
   return {
-    class: joinClass(joinClass(look.class, corners.class), "text-card-foreground"),
-    style: {
-      borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
-      ...look.rest,
-      ...corners.rest,
-    },
+    class: joinClass(look.class, "text-card-foreground"),
+    style: look.rest ?? {},
   };
 };
 

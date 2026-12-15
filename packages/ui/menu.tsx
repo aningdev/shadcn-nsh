@@ -71,7 +71,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { AsText, pointer } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
@@ -1049,18 +1048,18 @@ export function menuPopup(o?: MenuPopupOptions) {
     get popupStyle(): ViewStyle {
       if (menuIsPopup()) {
         return {
-          ...popupSurface().style,
+          ...popupSurface(),
           ...listPadding(),
           minWidth: o?.minWidth ?? 200,
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = hostMaterial(surface("modal", { host: "popup" }));
+      const modal = surface("modal", { host: "popup" }).style;
       return {
-        ...modal.style,
+        ...modal,
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
         // modal surface gives a dialog (`surfaceBorderWidth`, 0 for a clear edge).
-        borderTopWidth: surfaceBorderWidth(modal.style.borderColor as string | undefined),
+        borderTopWidth: surfaceBorderWidth(modal.borderColor as string | undefined),
         borderTopLeftRadius: shape.modal,
         borderTopRightRadius: shape.modal,
         ...cornerCurve,

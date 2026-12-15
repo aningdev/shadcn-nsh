@@ -20,7 +20,6 @@ import {
   font,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
-import { hostMaterial } from "./lib/surface";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -254,7 +253,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const material = hostMaterial(surface("overlay", { host: "popup" })).style;
+  const material = surface("hint", { host: "popup" }).style;
   const edge = material.borderColor;
   return {
     ...material,

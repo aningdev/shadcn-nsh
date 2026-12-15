@@ -210,12 +210,11 @@ export function Command(props: CommandProps) {
   // shadow and the material's blur stay style.
   const material = computed(() => popupSurface({ elevation: false }));
   const overlay = () => {
-    const { padding: _padding, ...body } = material().style;
+    const { padding: _padding, ...body } = material();
     return lookClasses(body);
   };
   return (
     <BaseCommand
-      {...material().props}
       {...rest}
       ref={(r) => {
         cmd.set(r);

@@ -32,7 +32,6 @@ import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { type Live, partTestID, pointer, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
@@ -538,7 +537,7 @@ function tabsLook(o?: TabsLookOptions) {
   };
   const corners = (step = 0) => rounded(radius(), step);
   const indicator = () => control("tabs").indicator;
-  const plate = () => hostMaterial(indicator()).style;
+  const plate = () => indicator().style;
   const plateBorderWidth = () => {
     const edge = plate().borderColor;
     return edge === undefined || edge === "transparent" ? 0 : stroke.control;
@@ -573,12 +572,10 @@ function tabsLook(o?: TabsLookOptions) {
     },
     get indicatorStyle(): ViewStyle {
       // Across the list the plate fills the track: the top and bottom in a row, the start and end
-      // in a column, a step in either way. A base-owned view takes the fallback filter only.
-      const backdropFilter = hostMaterial(indicator()).style.backdropFilter;
+      // in a column, a step in either way.
       return {
         ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
         ...lookClasses(plateFace()).rest,
-        ...(backdropFilter === undefined ? null : { backdropFilter }),
       };
     },
     tab(state: TabState, iconOnly?: boolean): TabLook {

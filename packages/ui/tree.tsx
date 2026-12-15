@@ -11,18 +11,7 @@ export type { TreeItem } from "nsh/base";
 /** A tree's ref, from `nsh/base`. */
 export type { TreeRef } from "nsh/base";
 
-import {
-  control,
-  colors,
-  rounded,
-  shape,
-  surfaceBody,
-  surfaceBorderWidth,
-  terminal,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  font,
-} from "../theme";
+import { control, colors, rounded, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -30,6 +19,7 @@ import { motionClass } from "./lib/motion";
 import { itemRadius } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { cardSurface } from "./lib/surface";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = Omit<
@@ -208,26 +198,17 @@ const treeLabelClass = () =>
 const treeIndent = 14;
 
 /**
- * The tree's frame: the card surface's fill and edge (`surfaceBody("card")`: its hairline edge
+ * The tree's frame: the card surface's fill and edge (`cardSurface`: its hairline edge
  * where the theme draws one), the container's corners, clipped. The body, not the lifted card:
  * base's tree is one host, and the clip that keeps its rows inside would also take the card's
  * shadow, so an inline tree keeps the card's body as a palette does. Read where it is drawn, so a
  * theme switch repaints the frame. The app's `class` and `style` come after both.
  */
 const treeFrame = () => {
-  const card = surfaceBody("card");
-  const look = lookClasses(card.style);
-  const corners = lookClasses(rounded(shape.container));
+  const look = lookClasses(cardSurface({ elevation: false, terminalBox: false }));
   return {
-    class: joinClass(
-      joinClass(look.class, corners.class),
-      "overflow-hidden text-card-foreground",
-    ) as string,
-    style: {
-      borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
-      ...look.rest,
-      ...corners.rest,
-    },
+    class: joinClass(look.class, "overflow-hidden text-card-foreground") as string,
+    style: look.rest ?? {},
   };
 };
 

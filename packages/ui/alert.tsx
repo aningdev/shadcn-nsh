@@ -3,10 +3,11 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
-import { colors, font, rounded, shape, stroke, terminal } from "../theme";
+import { colors, font, shape, terminal } from "../theme";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
+import { cardSurface } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** An alert's variants: `default`, the card's surface in the text color; `destructive`, the danger tone's ink. */
@@ -182,10 +183,7 @@ const alertLook: AlertLook = {
     alignItems: "start",
     paddingHorizontal: pad,
     paddingVertical: 12,
-    borderWidth: stroke.hairline,
-    borderColor: colors.border,
-    ...rounded(shape.control),
-    backgroundColor: colors.card,
+    ...cardSurface({ corner: shape.control, terminalBox: false }),
   }),
   title: (variant: AlertVariant, hasIcon: boolean): TextStyle => ({
     gridColumnStart: hasIcon ? 2 : 1,

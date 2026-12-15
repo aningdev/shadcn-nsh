@@ -71,6 +71,7 @@ export function focusRingClass(
   }
   parts.push(`${state}:outline-${tone}`);
   if (ring.style === "double") {
+    // ring: the focus ring's separator between its two outlines.
     const inner = resolveColor(activeSpec().feedback.focus.innerColor) ?? colors.card;
     // At rest the base offset is the plain one; the ring's own offset and its separator show
     // with the state. With no rest states, the base offset already carries `focusOffset`.

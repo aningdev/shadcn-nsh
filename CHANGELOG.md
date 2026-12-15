@@ -12,6 +12,7 @@
   title's row, so `<TabsTrigger value="inbox">Inbox<Badge size="sm">12</Badge></TabsTrigger>`
   draws the count with the badge the app picks (its tone, variant and size), and a `TabTitle`'s
   children follow its label the same way. Move each `count={n}` to a `Badge` after the label.
+- **A surface has one entry per host.** Anchored popups and touch sheets take a style only: `popupSurface()` returns the popup's `ViewStyle`, a touch Menu list uses `surface("modal", { host: "popup" }).style`, and no host spreads material props any more (those wait on nsh#6124). `cardSurface()` is the one card face — `Card`, `Alert`, `Attachment`, `Table` and `Tree` read it, with `elevation: false` where a box clips it; Plot's tooltip reads `hint`, the Editor's find bar draws without elevation, and ImageViewer's close button reads `glass`. Hand-written card/popover fills and blur filters are gone; only rings and washes keep a colour read, with a comment.
 - **A menu's check and radio rows close the menu when chosen**, as every other row does and as the
   platforms' menus do. `MenuCheckboxItem` and `MenuRadioItem` (and their `ContextMenu`, `Menubar`
   and `DropdownMenu` forms) used to stay open; `closeOnSelect={false}` still keeps a row's menu up.
@@ -115,10 +116,10 @@
 
 - **An accordion or collapsible title is regular weight, as in the NSH gallery.** `AccordionTrigger` and `CollapsibleTrigger` given a string draw it at the body weight instead of semibold, and `RowLabel` loses `strong` (a type error now): a row that must lead others sets its own weight with `class="font-semibold"` on a `Text` of its own.
 
-- **`popupSurface` returns the popup's material as `{ style, props }`.** The platform props (`ios`,
-  `macos`, `windows`, `android`) now travel with the look from one `hostMaterial` read, so a host
-  spreads both: `<View {...popupSurface().props} style={popupSurface().style} />`. A host that takes
-  only a style object uses `popupSurface(...).style`. `elevation: false` still draws no shadow and no elevation.
+- **`popupSurface` returns only the popup's style.** The popup host takes a style object (CSS blur
+  where the platform supports it); it has no channel for platform material props, which wait on
+  nsh#6124. `elevation: false` still draws no shadow and no elevation. `hostMaterial` remains the
+  entry for real view hosts, where platform props travel with the look.
 
 - **`TableRow` and `CarouselDot` keep no chosen state.** `TableRow`'s `selected` is gone — a type
   error now, not a silent no-op: selection belongs to `DataTable`, whose `selection` is heard as

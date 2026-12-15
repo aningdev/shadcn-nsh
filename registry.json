@@ -532,7 +532,7 @@
       "title": "Table look",
       "description": "The class map of a table's parts, worn by `DataTable` and the `Table` composition.",
       "dependencies": [],
-      "registryDependencies": ["look", "motion", "theme"],
+      "registryDependencies": ["look", "motion", "surface", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/table-look.ts",
@@ -1085,7 +1085,6 @@
         "menu-action",
         "popup",
         "state",
-        "surface",
         "theme",
         "utils",
         "look"
@@ -1149,7 +1148,6 @@
         "theme",
         "utils",
         "look",
-        "surface",
         "typography"
       ],
       "files": [
@@ -1256,7 +1254,6 @@
         "motion",
         "sizes",
         "state",
-        "surface",
         "theme",
         "utils",
         "look"
@@ -1484,6 +1481,7 @@
         "popup",
         "sizes",
         "state",
+        "surface",
         "theme",
         "look"
       ],
@@ -1540,7 +1538,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["surface", "theme", "look"],
+      "registryDependencies": ["theme", "look"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",
@@ -1814,7 +1812,7 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A notice of the whole page or form, read out when it appears.",
-      "registryDependencies": ["icons", "sizes", "theme", "utils", "look"],
+      "registryDependencies": ["icons", "sizes", "surface", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/alert.tsx",
@@ -1945,7 +1943,7 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "icons", "sizes", "spinner", "theme", "look"],
+      "registryDependencies": ["button", "icons", "sizes", "spinner", "surface", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",
@@ -2259,7 +2257,6 @@
         "motion",
         "sizes",
         "state",
-        "surface",
         "theme",
         "utils",
         "look"

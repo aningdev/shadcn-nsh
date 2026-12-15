@@ -42,3 +42,5 @@
 | `slot`          | native | opaque | opaque  | opaque  | opaque | css |
 
 Windows 没有视图级原生材质：盖在应用内容上的 `view` 玻璃仍走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`，弹层 `popup` 与内联槽 `slot` 同样是 `opaque`。
+
+`popup` 宿主只有样式入口（`popupSurface()`）：锚定弹层与触屏 sheet 都取 `style`，平台材质 props 等 nsh#6124 后再接；`view` 宿主才经 `SurfaceFrame` / `hostMaterial` 携带原生平台 props。

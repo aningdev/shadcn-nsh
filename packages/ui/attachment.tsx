@@ -4,11 +4,12 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Scroll, split, Text, token, View } from "nsh";
 
-import { colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
+import { colors, feedback, rounded, tints, font, shape } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
+import { cardSurface } from "./lib/surface";
 import { Spinner } from "./spinner";
 
 /** How an attachment is doing: `idle`, not sent yet; `uploading` and `processing`, on their way;
@@ -415,11 +416,10 @@ const attachmentLook: AttachmentLook = {
     minWidth: sizes[size].minWidth,
     maxWidth: "100%",
     minHeight: 0,
+    ...cardSurface({ terminalBox: false }),
     ...rounded(corners(size)),
-    borderWidth: stroke.hairline,
     borderStyle: state === "idle" ? "dashed" : "solid",
-    borderColor: state === "error" ? colors.destructive : colors.border,
-    backgroundColor: colors.card,
+    ...(state === "error" ? { borderColor: colors.destructive } : null),
     ...(orientation === "horizontal"
       ? { paddingHorizontal: sizes[size].padX, paddingVertical: sizes[size].padY }
       : { padding: sizes[size].gap }),

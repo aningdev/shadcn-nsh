@@ -21,9 +21,9 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
-import { lookClasses } from "./look";
+import { joinClass, lookClasses } from "./look";
 import { createBlurEnter, motionClass } from "./motion";
-import { hostMaterial, SurfaceFrame, type HostMaterial } from "./surface";
+import { SurfaceFrame } from "./surface";
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
 export interface DialogTextLook {
@@ -98,36 +98,6 @@ export interface PopupSurfaceOptions {
   readonly elevation?: boolean;
 }
 
-/** The material of the anchored popup surface: its style and the host's platform props. */
-function popupSurfaceMaterial(o: PopupSurfaceOptions | undefined): HostMaterial {
-  const overlay =
-    o?.elevation === false
-      ? surfaceBody("overlay", { host: "popup" })
-      : surface("overlay", { host: "popup" });
-  // A terminal draws a popup as its line alone, over no fill of its own.
-  if (terminal) {
-    return {
-      style: {
-        ...rounded(control("popup").corner),
-        borderWidth: stroke.hairline,
-        padding: POPUP_PAD,
-        borderColor: overlay.style.borderColor as string | undefined,
-      },
-      props: overlay.platformProps,
-    };
-  }
-  const material = hostMaterial(overlay);
-  return {
-    style: {
-      ...rounded(control("popup").corner),
-      borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
-      padding: POPUP_PAD,
-      ...material.style,
-    },
-    props: material.props,
-  };
-}
-
 /**
  * The surface every anchored popup shares (menus, popovers, a select's
  * list): the floating tier, one edge, a soft shadow, the theme's `popup.corner`
@@ -136,11 +106,29 @@ function popupSurfaceMaterial(o: PopupSurfaceOptions | undefined): HostMaterial 
  * box there is its line or its fill. `{ elevation: false }` leaves the shadow
  * and Android elevation to the container that floats it.
  *
- * Returns the style and the platform props together, so the host that takes the
- * popup carries both from one read of `surface("overlay")` (`hostMaterial`).
+ * Style only: the host takes it as a style (a base-owned popup box or a
+ * `SurfaceFrame` look), so platform material props stay out of popup hosts.
  */
-export function popupSurface(o?: PopupSurfaceOptions): HostMaterial {
-  return popupSurfaceMaterial(o);
+export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
+  const overlay =
+    o?.elevation === false
+      ? surfaceBody("overlay", { host: "popup" })
+      : surface("overlay", { host: "popup" });
+  // A terminal draws a popup as its line alone, over no fill of its own.
+  if (terminal) {
+    return {
+      ...rounded(control("popup").corner),
+      borderWidth: stroke.hairline,
+      padding: POPUP_PAD,
+      borderColor: overlay.style.borderColor as string | undefined,
+    };
+  }
+  return {
+    ...rounded(control("popup").corner),
+    borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+    padding: POPUP_PAD,
+    ...overlay.style,
+  };
 }
 
 /** Options of `popoverSurface`. */
@@ -165,7 +153,7 @@ export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
       ? { padding: 12, gap: 4 }
       : // density: a popover's 14-point padding with a pointer, 16 on touch, over NSH Gallery's 12-point rows.
         { padding: platform.desktop ? 14 : 16, gap: 12 };
-  return { ...popupSurface().style, ...room, width: o?.width };
+  return { ...popupSurface(), ...room, width: o?.width };
 }
 
 /**
@@ -334,14 +322,16 @@ export function PopIn(props: {
   const m = createMotion({ enter: popIn(props.side) });
   const blur = createBlurEnter("popoverEnter");
   blur.play();
-  // The frame follows `surface("overlay")` across theme switches.
+  const base = lookClasses(popupSurface());
+  // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
-      look={surface("overlay")}
+      look={surface("overlay", { host: "popup" })}
       testID={props.testID}
-      class={props.class}
+      class={joinClass(base.class, props.class)}
       classList={props.classList}
       style={[
+        base.rest,
         props.style ?? null,
         { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
         blur.style,
