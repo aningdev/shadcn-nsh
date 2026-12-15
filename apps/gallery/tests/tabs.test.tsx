@@ -88,3 +88,12 @@ test("a cancelled tab change is reported and not applied", async () => {
   expect(app.shows("id:refused-day")).toBe(true);
   expect(app.shows("id:refused-week")).toBe(false);
 });
+
+test("a mounted tab follows changes to its string label", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "windows" });
+  await app.press("role:tab[Week]");
+  await app.press("role:button[Rename week]");
+  await app.waitFor("role:tab[Semana]");
+  expect(app.shows("role:tab[Week]")).toBe(false);
+  expect(app.texts()).toContain("value:week");
+});

@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- **Tab labels update when their text changes**, including when an app switches language.
 - **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
   the word is white over a light page, as on the other tones, instead of `primary-foreground`, which
   was dark on the NSH Gallery theme's dark green.
