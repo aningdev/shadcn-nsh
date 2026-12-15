@@ -3,7 +3,7 @@
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
-import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsBackdropMaterial } from "nsh";
+import type { BackdropMaterial, MacOsBackdrop, ViewStyle } from "nsh";
 import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
@@ -46,11 +46,11 @@ export function glassMode(platformOs: string, host: GlassHost = "view", nested =
   if (nested) return "opaque";
   switch (platformOs) {
     case "ios":
-      return "native";
+      return host === "popup" ? "css" : "native";
     case "macos":
-      return host === "slot" ? "opaque" : "native";
+      return host === "slot" ? "opaque" : host === "popup" ? "css" : "native";
     case "windows":
-      return host === "view" ? "css" : host === "popup" ? "native" : "opaque";
+      return host === "slot" ? "opaque" : "css";
     case "web":
       return "css";
     default:
@@ -98,7 +98,6 @@ export function resolveShadow(shadow: ShadowExpr | undefined): string | undefine
 
 export interface PlatformMaterialProps {
   ios?: { backdropMaterial: BackdropMaterial };
-  windows?: { backdrop: { material: WindowsBackdropMaterial } };
   macos?: { backdrop: MacOsBackdrop };
   android?: { elevation?: number };
 }
@@ -136,14 +135,12 @@ function iosMaterial(level: GlassLevel): BackdropMaterial {
   }
 }
 
-function macosMaterial(role: SurfaceRole | undefined, host: GlassHost): MacOsBackdrop {
+function macosMaterial(role: SurfaceRole | undefined): MacOsBackdrop {
   const material =
     role === "chrome"
       ? "sidebar"
       : role === "overlay"
-        ? host === "popup"
-          ? "menu"
-          : "popover"
+        ? "popover"
         : role === "modal"
           ? "sheet"
           : role === "hint"
@@ -151,7 +148,7 @@ function macosMaterial(role: SurfaceRole | undefined, host: GlassHost): MacOsBac
             : role === "glass"
               ? "hudWindow"
               : "popover";
-  return { material, blending: host === "popup" ? "behindWindow" : "withinWindow" };
+  return { material, blending: "withinWindow" };
 }
 
 const px = (n: number): string => (n === 0 ? "0" : `${n}px`);
@@ -274,10 +271,8 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
       if (role === "glass" && atLeast26(platform.version)) {
         style.glassEffect = glass.level === "clear" ? "clear" : "regular";
       } else {
-        platformProps.macos = { backdrop: macosMaterial(role, host) };
+        platformProps.macos = { backdrop: macosMaterial(role) };
       }
-    } else if (os === "windows" && host === "popup") {
-      platformProps.windows = { backdrop: { material: "blur" } };
     }
   }
 

@@ -103,7 +103,7 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
       "平台",
       [
         { name: "view", cells: ["native", "native", "css", "opaque", "opaque", "css"] },
-        { name: "popup", cells: ["native", "native", "native", "opaque", "opaque", "css"] },
+        { name: "popup", cells: ["css", "css", "css", "opaque", "opaque", "css"] },
         { name: "slot", cells: ["native", "opaque", "opaque", "opaque", "opaque", "css"] },
       ],
       HOSTS,

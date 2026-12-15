@@ -19,6 +19,7 @@ import {
   popInStyles,
   popupSurface,
   rowVerticalPad,
+  sheetTopBand,
 } from "./popup";
 import { controlSize } from "./sizes";
 import type { Live } from "./utils";
@@ -60,6 +61,9 @@ export function listPopup(o?: ListboxPopupOptions): ViewStyle {
         borderTopRightRadius: shape.modal,
         ...cornerCurve,
         ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
+        // The list's panel takes a style, not a grabber: its top padding still keeps the first
+        // row out of the sheet's rounded corners, at least the modal corner radius.
+        paddingTop: sheetTopBand().paddingTop,
         // The sheet's last row clears the home indicator: the window's safe area, 12 points over.
         paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)",
         maxHeight: "70%",

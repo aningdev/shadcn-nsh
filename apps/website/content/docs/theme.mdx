@@ -136,31 +136,30 @@ glass?: { level: "thin" | "regular" | "thick" | "clear"; tint?: ColorExpr } | nu
 
 ### Where glass draws: `glassMode`
 
-`glassMode(platformOs, host, nested)` is the one table deciding between `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another glass surface. Host wiring for popups and slots lands in the next milestone; components keep calling `surface(role)` in M1b.
+`glassMode(platformOs, host, nested)` is the one table deciding between `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another glass surface. Popup components (menus, popovers, a select's list, a sheet, a plot tooltip) pass `host: "popup"`; surfaces drawn inside the view tree keep `"view"`.
 
 | Platform      | `view` | `popup` | `slot` | Nested in glass |
 | ------------- | ------ | ------- | ------ | --------------- |
-| iOS           | native | native  | native | opaque          |
-| macOS         | native | native  | opaque | opaque          |
-| Windows       | css    | native  | opaque | opaque          |
+| iOS           | native | css     | native | opaque          |
+| macOS         | native | css     | opaque | opaque          |
+| Windows       | css    | css     | opaque | opaque          |
 | Android       | opaque | opaque  | opaque | opaque          |
 | Linux / other | opaque | opaque  | opaque | opaque          |
 | Web           | css    | css     | css    | opaque          |
 
 - **Native (iOS):** `thin` / `regular` / `thick` map to the same `backdropMaterial`; the decorative `glass` role writes `glassEffect: "regular"` on iOS 26+ (`"clear"` for `clear`), falling back to `backdropMaterial` before 26.
-- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `menu` in a popup / `popover` in a view, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; blending is `withinWindow` in a view and `behindWindow` in a popup. The `glass` role uses `glassEffect` on macOS 26+.
-- **Native (Windows popup):** `windows={{ backdrop: { material: "blur" } }}`. Windows views use CSS blur; slots are opaque.
+- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `popover`, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; blending is always `withinWindow`. The `glass` role uses `glassEffect` on macOS 26+.
 - **Native fill:** the platform material sits over the role's tint (`glass.tint ?? background`) at `level alpha`, with no `glassTintColor` and no fallback opacity.
 - **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android, Linux and every nested glass use this path.
-- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill.
+- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. Popups on every platform take this path (except opaque ones): `nsh/base` popup panels take only `popupStyle`, so native view props cannot reach them.
 
 **Glass is drawn once.** A glass surface inside another glass surface is resolved with `nested: true` and takes the `opaque` path: it keeps fill, gradient, edge, corner and shadow and drops blur and platform material. `<SurfaceFrame>` tracks the outer glass state in context and calls `surface(role, { nested: true })` through its `drawnSurface`; the old `nestedSurface` / `isMaterialSurface` exports are gone.
 
 **When the platform cannot give the look.** The compiler picks one of fixed tiers, and components never branch:
 
 - **Opaque** (Android, Linux, any nested glass): no `backdropFilter`, no platform props; the role's opaque fill is the surface.
-- **CSS** (Web, Windows view): one live CSS blur per glass surface.
-- **Native** (iOS, macOS view/popup, Windows popup): the platform draws the backdrop or Liquid Glass; the runtime hands over platform props and keeps the tinted fill underneath.
+- **CSS** (every popup; Web view/slot; Windows view): one live CSS blur per glass surface.
+- **Native** (iOS, macOS view, iOS slot): the platform draws the backdrop or Liquid Glass; the runtime hands over platform props and keeps the tinted fill underneath.
 - **Reduced motion:** the static glass stays, so the surface keeps its blur and highlight; springs, stretch and `fromBlur` go to zero and transitions become instant.
 - **Terminal:** no glass, no blur, sharp corners, a one-cell border and terminal colours.
 
