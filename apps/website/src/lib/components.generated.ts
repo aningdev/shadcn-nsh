@@ -289,15 +289,6 @@ export const components: ComponentDoc[] = [
     description: "A hover scroll bar in the shared gallery theme.",
   },
   {
-    slug: "segmented-control",
-    title: "SegmentedControl",
-    kind: "official",
-    shadcn: "radio-group",
-    nshElement: "radio",
-    description:
-      "A track of segments with the theme's plate sliding under the chosen one, its ground the indicator's.",
-  },
-  {
     slug: "select",
     title: "Select",
     kind: "official",
@@ -627,6 +618,15 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A row of stars, filled up to a score — five radios, or a score shown and not taken.",
+  },
+  {
+    slug: "segmented-control",
+    title: "SegmentedControl",
+    kind: "own",
+    shadcn: "radio-group",
+    nshElement: null,
+    description:
+      "A track of segments with the theme's plate sliding under the chosen one, its ground the indicator's.",
   },
   {
     slug: "separator",
