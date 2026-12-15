@@ -14,7 +14,9 @@ function Controls(props: { scroller: () => MessageScrollerRef | undefined }) {
   return (
     <Button
       variant="secondary"
-      onPress={() => props.scroller()?.scrollToMessage("2", { align: "center" })}
+      onPress={() => {
+        props.scroller()?.scrollToMessage("2", { align: "center" });
+      }}
     >
       Jump to 2
     </Button>

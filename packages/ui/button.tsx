@@ -3,6 +3,7 @@
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
+  cleanup,
   computed,
   createAnimatedValue,
   effect,
@@ -59,8 +60,14 @@ import { Spinner } from "./spinner";
  */
 export type ButtonProps = Omit<
   BaseButtonProps,
-  "children" | "busy" | "selected" | "selectedStyle"
+  "children" | "busy" | "selected" | "selectedStyle" | "onPress"
 > & {
+  /**
+   * Runs when pressed; a disabled or pending one does not. A Promise it returns puts the button
+   * in the pending look until it settles — rejected too — and takes no second press meanwhile.
+   * The button handles the rejection by settling; report the error in the handler.
+   */
+  onPress?: () => void | Promise<unknown>;
   /** Default `default`, the citrus fill: the main action.
    * @default "default"
    */
@@ -76,7 +83,8 @@ export type ButtonProps = Omit<
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
-  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed.
+  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
+   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
    * @default false
    */
   pending?: boolean;
@@ -111,25 +119,27 @@ export function Button(props: ButtonProps) {
   const trigger = props.expanded != null;
   const isOpen = () => trigger && Boolean(props.expanded);
   const pressing = signal(false);
+  const tracker = usePressTracker();
+  const pending = () => props.pending ?? tracker.active();
   const stretch = pressStretch();
   const options: ButtonLookOptions = {
     size: () => props.size,
     disabled: () => props.disabled,
-    pending: () => props.pending,
+    pending,
     pressed: pressing,
     expanded: () => isOpen(),
   };
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
-  const grow = growOn(() => (props.pending ? "pending" : props.icon));
+  const grow = growOn(() => (pending() ? "pending" : props.icon));
   // Read once, here where the button is made: the icon and the label are the content the
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks.
   const content = (
     <>
-      <If when={props.pending || (props.icon && !terminal)}>
+      <If when={pending() || (props.icon && !terminal)}>
         <View style={grow}>
           <If
-            when={props.pending}
+            when={pending()}
             else={<Icon icon={props.icon!} {...glyph} class={tintClass(props.class)} />}
           >
             <Spinner diameter={glyph.size} tint={glyph.tint} />
@@ -143,13 +153,13 @@ export function Button(props: ButtonProps) {
     <BaseButton
       {...rest}
       {...pressStretchControl(stretch, props, look, {
-        pressable: () => !props.pending,
+        pressable: () => !pending(),
         pressing: (on) => pressing.set(on),
       })}
       class={joinClass(look.class, props.class)}
-      busy={props.pending}
+      busy={pending()}
       // Busy, it keeps its focus and its look and takes no second press.
-      onPress={() => !props.pending && props.onPress?.()}
+      onPress={() => !pending() && tracker.run(props.onPress)}
     >
       <PressStretchContent
         stretch={stretch}
@@ -171,8 +181,14 @@ export function Button(props: ButtonProps) {
  */
 export type IconButtonProps = Omit<
   BaseButtonProps,
-  "children" | "accessibilityLabel" | "busy" | "selected" | "selectedStyle"
+  "children" | "accessibilityLabel" | "busy" | "selected" | "selectedStyle" | "onPress"
 > & {
+  /**
+   * Runs when pressed; a disabled or pending one does not. A Promise it returns puts the button
+   * in the pending look until it settles — rejected too — and takes no second press meanwhile.
+   * The button handles the rejection by settling; report the error in the handler.
+   */
+  onPress?: () => void | Promise<unknown>;
   /** Default `ghost`: bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: a dangerous action's.
    * @default "ghost"
    */
@@ -194,6 +210,11 @@ export type IconButtonProps = Omit<
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
+  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
+   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
+   * @default false
+   */
+  pending?: boolean;
   /** Drawn after `icon`, as given: an icon of your own, a badge. */
   children?: JSX.Element;
 };
@@ -205,18 +226,23 @@ export function IconButton(props: IconButtonProps) {
     "variant",
     "size",
     "icon",
+    "pending",
     "children",
+    "onPress",
     "onPressDown",
     "onPressUp",
   ]);
+  const tracker = usePressTracker();
+  const pending = () => props.pending ?? tracker.active();
   const options: IconButtonLookOptions = {
     variant: () => props.variant,
     size: () => props.size,
     disabled: () => props.disabled,
+    pending,
   };
   const look = iconButtonLook(options);
   const glyph = iconButtonGlyph(options);
-  return stretchButton(props, rest, look, glyph);
+  return stretchButton(props, rest, look, glyph, pending, tracker);
 }
 
 /**
@@ -226,8 +252,14 @@ export function IconButton(props: IconButtonProps) {
  */
 export type RoundButtonProps = Omit<
   BaseButtonProps,
-  "children" | "accessibilityLabel" | "busy" | "selected" | "selectedStyle"
+  "children" | "accessibilityLabel" | "busy" | "selected" | "selectedStyle" | "onPress"
 > & {
+  /**
+   * Runs when pressed; a disabled or pending one does not. A Promise it returns puts the button
+   * in the pending look until it settles — rejected too — and takes no second press meanwhile.
+   * The button handles the rejection by settling; report the error in the handler.
+   */
+  onPress?: () => void | Promise<unknown>;
   /** Default `default`, the citrus fill; `secondary` raised.
    * @default "default"
    */
@@ -251,6 +283,11 @@ export type RoundButtonProps = Omit<
    * @note (required: an icon names nothing)
    */
   accessibilityLabel: string;
+  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
+   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
+   * @default false
+   */
+  pending?: boolean;
   /** Drawn after `icon`, as given: a filled icon (`<Icon fill ... />`) or custom glyph. */
   children?: JSX.Element;
 };
@@ -263,19 +300,24 @@ export function RoundButton(props: RoundButtonProps) {
     "size",
     "diameter",
     "icon",
+    "pending",
     "children",
+    "onPress",
     "onPressDown",
     "onPressUp",
   ]);
   const variant = () => props.variant ?? "default";
+  const tracker = usePressTracker();
+  const pending = () => props.pending ?? tracker.active();
   const options: RoundButtonLookOptions = {
     size: () => props.size,
     diameter: () => props.diameter,
     disabled: () => props.disabled,
+    pending,
   };
   const look = roundButtonLook(variant, options);
   const glyph = roundButtonGlyph(variant, options);
-  return stretchButton(props, rest, look, glyph);
+  return stretchButton(props, rest, look, glyph, pending, tracker);
 }
 
 /**
@@ -366,8 +408,9 @@ export type ActionProps = Omit<
    */
   variant?: ButtonVariant;
   disabled?: boolean;
-  /** Runs when it is pressed; a disabled one does not. */
-  onPress: () => void;
+  /** Runs when it is pressed; a disabled one does not. A Promise it returns is awaited while the
+   * button child is pending. */
+  onPress: () => void | Promise<unknown>;
 };
 
 /**
@@ -684,6 +727,8 @@ export interface IconButtonLookOptions {
   size?: Live<IconButtonSize | undefined>;
   /** No hover and no press feedback; dimmed to half. */
   disabled?: Live<boolean | undefined>;
+  /** Work started by it is going on: no hover and no press feedback, not dimmed. */
+  pending?: Live<boolean | undefined>;
 }
 
 /**
@@ -744,7 +789,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o.disabled)) return undefined;
+      if (read(o.disabled) || read(o.pending)) return undefined;
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle(
           destructive() ? "destructive" : raised() ? "primary-foreground" : "foreground",
@@ -757,7 +802,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
           : feedback.hoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
-      if (read(o.disabled)) return undefined;
+      if (read(o.disabled) || read(o.pending)) return undefined;
       const intent = destructive()
         ? "destructive"
         : raised() || (outline() && control("button").outline.face)
@@ -818,6 +863,8 @@ export interface RoundButtonLookOptions {
   diameter?: Live<number | undefined>;
   /** No hover and no press feedback; dimmed to half. */
   disabled?: Live<boolean | undefined>;
+  /** Work started by it is going on: no hover and no press feedback, not dimmed. */
+  pending?: Live<boolean | undefined>;
 }
 
 /** The icon of a `roundButtonLook` of the same options: 42% of its diameter, on the fill's color. */
@@ -937,6 +984,45 @@ function lookAsClasses(
   };
 }
 
+/**
+ * Runs a press handler, holding a running Promise in `active()` until it settles (resolved or
+ * rejected) and keeping concurrent runs counted. A Promise is handled here, so the rejection does
+ * not surface as unhandled; the handler reports its own error. Cleanup stops updates after
+ * unmount.
+ */
+function usePressTracker() {
+  const active = signal(false);
+  let runs = 0;
+  let alive = true;
+  cleanup(() => {
+    alive = false;
+  });
+  return {
+    active,
+    run(handler: (() => void | Promise<unknown>) | undefined) {
+      const result = handler?.();
+      if (!isThenable(result)) return;
+      runs += 1;
+      active.set(true);
+      const finish = () => {
+        runs -= 1;
+        if (alive && runs === 0) active.set(false);
+      };
+      try {
+        result.then(finish, finish);
+      } catch (error) {
+        finish();
+        throw error;
+      }
+    },
+  };
+}
+
+type PressTracker = ReturnType<typeof usePressTracker>;
+
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  value != null && typeof (value as { then?: unknown }).then === "function";
+
 /** A look's states. */
 type LookStates = PressStretchLook;
 
@@ -965,6 +1051,8 @@ type StretchButtonProps = Pick<
   | "activeStyle"
   | "focusVisibleStyle"
   | "disabledStyle"
+  | "pending"
+  | "onPress"
   | "onPressDown"
   | "onPressUp"
   | "ref"
@@ -999,27 +1087,43 @@ function stretchButton(
   rest: BaseButtonProps,
   look: StretchButtonLook,
   glyph: StretchButtonGlyph,
+  pending: () => boolean,
+  tracker: PressTracker,
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
+  const grow = growOn(() => (pending() ? "pending" : props.icon));
   const content = (
     <>
-      <If when={props.icon}>
-        <IconLabel
-          icon={props.icon!}
-          label={props.accessibilityLabel}
-          size={glyph.size}
-          tint={glyph.tint}
-          class={tintClass(props.class)}
-        />
+      <If when={pending() || props.icon}>
+        <View style={grow}>
+          <If
+            when={pending()}
+            else={
+              <IconLabel
+                icon={props.icon!}
+                label={props.accessibilityLabel}
+                size={glyph.size}
+                tint={glyph.tint}
+                class={tintClass(props.class)}
+              />
+            }
+          >
+            <Spinner diameter={glyph.size} tint={glyph.tint} />
+          </If>
+        </View>
       </If>
-      {props.children}
+      {!pending() ? props.children : null}
     </>
   );
   return (
     <BaseButton
       {...rest}
-      {...pressStretchControl(stretch, props, look)}
+      {...pressStretchControl(stretch, props, look, {
+        pressable: () => !pending(),
+      })}
       class={joinClass(look.class, props.class)}
+      busy={pending()}
+      onPress={() => !pending() && tracker.run(props.onPress)}
     >
       <PressStretchContent
         stretch={stretch}
@@ -1220,6 +1324,7 @@ function roundButtonStyles(
   o: RoundButtonLookOptions = {},
 ) {
   const primary = () => read(variant) === "default";
+  const idle = () => read(o.disabled) || read(o.pending);
   return {
     get style(): ViewStyle {
       const diameter = roundDiameter(o);
@@ -1239,14 +1344,14 @@ function roundButtonStyles(
       return feedback.disabled.replaceFace ? replacedFace(feedback.disabled.style) : disabledFade();
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o.disabled)) return undefined;
+      if (idle()) return undefined;
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle(primary() ? "primary-foreground" : "foreground");
       }
       return primary() ? { opacity: feedback.hoverFaceOpacity } : secondaryHoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
-      if (read(o.disabled)) return undefined;
+      if (idle()) return undefined;
       const pressed = feedback.press(primary() ? "primary" : "surface", {
         compact: true,
         ink: "primary-foreground",

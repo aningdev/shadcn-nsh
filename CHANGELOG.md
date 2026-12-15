@@ -14,6 +14,12 @@
 ### Added
 
 - **`Toggle` takes `defaultPressed` for uncontrolled use.** `pressed` still wins when given.
+- **Buttons stay pending through an async `onPress`.** `Button`, `IconButton` and `RoundButton`
+  return a Promise from `onPress` (or a component wrapping one) and show the pending state —
+  spinner, busy, no second press — until it settles; rejection ends the wait without an error look,
+  and an explicit `pending` prop wins. `AlertDialog`'s `onAction` may return a Promise: the root
+  stays open until it settles, resolving closes it, and rejection leaves it open (the box is not
+  shown again until the dialog is reopened).
 - **List rows share one group and one divider.** `lib/rows`' `RowGroup`, `listRow` and
   `RowDivider` now light a row on hover, press or keyboard focus and hide the hairlines directly
   above and below it, so the row's fill takes their place; an app's own `lit` state (selected,

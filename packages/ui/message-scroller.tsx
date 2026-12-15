@@ -322,7 +322,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
           onPress={() => {
             if (direction() === "end") scroller?.scrollToEnd({ animated: true });
             else scroller?.scrollToStart({ animated: true });
-            props.onPress?.();
+            void props.onPress?.();
           }}
           style={[{ pointerEvents: away() ? "auto" : "none" }, props.style ?? null]}
         >

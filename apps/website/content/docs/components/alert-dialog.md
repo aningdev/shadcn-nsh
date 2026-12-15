@@ -125,6 +125,23 @@ confirmation that can be dismissed is a [Dialog](/docs/components/dialog) with
 </AlertDialog>
 ```
 
+### Async action
+
+```tsx
+<AlertDialog
+  onAction={async ({ action }) => {
+    if (action === "delete") await remove();
+  }}
+>
+  …
+</AlertDialog>
+```
+
+An `onAction` that returns a Promise keeps the root open until it settles: a resolution closes it
+with the chosen `id`, while a rejection leaves the root open and does not call `onOpenChange`. The
+platform's box answers at the press and is not drawn again by the same root until it is closed and
+reopened; show the error on the page yourself, as the alert has no error look.
+
 ### Controlled
 
 ```tsx
@@ -145,8 +162,8 @@ renders again with the alert still open stacks nothing.
 
 The platform draws the box and lays it out: `AlertDialogHeader` and `AlertDialogFooter` are the
 composition's groups, they draw nothing, and the buttons keep the order they are written in. An
-action cannot hold the box open while it saves (the platform answers at once): show the work on the
-page behind the box, or reopen one with the outcome.
+`onAction` Promise keeps the root open until it settles: resolution closes it, rejection leaves the
+root open (the platform's box having already closed is not shown again until the root is reopened).
 
 | Part                     | Props                                                                                                                                                                | Description                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -164,13 +181,13 @@ page behind the box, or reopen one with the outcome.
 
 <!-- api:AlertDialog -->
 
-| Prop           | Type                                                                           | Default |
-| -------------- | ------------------------------------------------------------------------------ | ------- |
-| `open`         | `boolean \| null`                                                              |         |
-| `defaultOpen`  | `boolean`                                                                      |         |
-| `children`     | `JSX.Element`                                                                  |         |
-| `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void` |         |
-| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void`           |         |
+| Prop           | Type                                                                                     | Default |
+| -------------- | ---------------------------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                                        |         |
+| `defaultOpen`  | `boolean`                                                                                |         |
+| `children`     | `JSX.Element`                                                                            |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void`           |         |
+| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void \| Promise<unknown>` |         |
 
 <!-- /api -->
 
