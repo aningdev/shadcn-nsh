@@ -56,7 +56,7 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
+import { Button, buttonLabel, buttonLook, IconButton } from "@/packages/ui/button";
 import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Link } from "@/packages/ui/link";
@@ -131,7 +131,9 @@ function Tool(props: {
 
 /**
  * A raised button with a run of `tone` filling it from the leading edge as `fill` goes from 0 to 1
- * (an upload's progress, a held press): the button clips it, and the label stays on top.
+ * (an upload's progress, a held press). `Button` lays its content out inside its padding, so the
+ * run would start short of the edge: this is the app's own button on `buttonLook`, the fill a
+ * direct child it clips, and the label on top.
  */
 function FillButton(props: {
   label: string;
@@ -147,15 +149,18 @@ function FillButton(props: {
 }) {
   const tint = () => props.tint ?? colors.foreground;
   return (
-    <Button
+    <View
       testID={props.testID}
-      variant="secondary"
-      pending={props.busy}
+      role="button"
       accessibilityLabel={props.label}
+      accessibilityState={{ busy: !!props.busy }}
       onPress={props.onPress}
       onPressDown={props.onPressDown}
       onPressUp={props.onPressUp}
-      style={{ alignSelf: "flex-start", overflow: "hidden" }}
+      {...buttonLook("secondary", {
+        pending: () => props.busy,
+        style: { alignSelf: "flex-start", overflow: "hidden" },
+      })}
     >
       <View
         style={{
@@ -170,7 +175,9 @@ function FillButton(props: {
           transform: [{ scaleX: props.fill }],
         }}
       />
-      {/* The icon is the scene's own, so it takes the run's tone; busy, `Button` draws its spinner. */}
+      <If when={props.busy}>
+        <Spinner size="sm" tint={tint()} />
+      </If>
       <If when={props.icon && !props.busy}>
         <Icon icon={props.icon!} size={iconSize.md} tint={tint()} />
       </If>
@@ -183,7 +190,7 @@ function FillButton(props: {
       >
         {props.label}
       </Text>
-    </Button>
+    </View>
   );
 }
 
