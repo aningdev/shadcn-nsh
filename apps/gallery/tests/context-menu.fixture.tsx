@@ -14,10 +14,12 @@ function App() {
   const off = signal(false);
   const pinned = signal(false);
   const picked = signal("none");
+  const why = signal("");
   return (
     <View>
       <Text>changes {() => changes()}</Text>
       <Text>picked {() => picked()}</Text>
+      <Text>{`why=${why()}`}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
@@ -29,7 +31,10 @@ function App() {
           <ContextMenuCheckboxItem
             value="pin"
             checked={pinned()}
-            onCheckedChange={(next) => pinned.set(next)}
+            onCheckedChange={(next, details) => {
+              pinned.set(next);
+              why.set(`${details.reason} ${details.source ?? "none"}`);
+            }}
           >
             <Text>Pin</Text>
           </ContextMenuCheckboxItem>

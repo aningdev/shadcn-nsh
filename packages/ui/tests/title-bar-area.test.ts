@@ -47,6 +47,7 @@ const nsh = {
   ],
   effect: () => {},
   cleanup: () => {},
+  inputModality: () => null,
   signal: (value: unknown) => makeSignal(value),
   computed: (fn: unknown) => fn,
   untracked: (fn: () => unknown) => fn(),

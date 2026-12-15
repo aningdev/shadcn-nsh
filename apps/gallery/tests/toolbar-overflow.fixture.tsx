@@ -26,6 +26,7 @@ function App() {
   // A parent that appends no permanent item: `children` is passed (the key is there) as `false`.
   // The overflow trigger must follow the value.
   const extraItem = signal(false);
+  const why = signal("");
 
   return (
     <View style={{ gap: 12, padding: 16 }}>
@@ -34,6 +35,7 @@ function App() {
       <Text>{() => `undo ${undoCount()}`}</Text>
       <Text>{() => `redo ${redoCount()}`}</Text>
       <Text>{() => `solo ${soloActive() ? "on" : "off"}`}</Text>
+      <Text>{`why=${why()}`}</Text>
       <View style={{ flexDirection: "row", gap: 6 }}>
         <Button onPress={() => barWidth.set(520)}>Width 520</Button>
         <Button onPress={() => barWidth.set(260)}>Width 260</Button>
@@ -136,7 +138,12 @@ function App() {
               </Each>
             </ToggleGroup>
           </ToolbarGroup>
-          <ToolbarOverflow accessibilityLabel="More tools" />
+          <ToolbarOverflow
+            accessibilityLabel="More tools"
+            onOpenChange={(open, details) =>
+              why.set(`${open} ${details.reason} ${details.source ?? "none"}`)
+            }
+          />
         </Toolbar>
       </View>
 

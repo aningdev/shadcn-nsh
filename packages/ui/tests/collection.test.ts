@@ -66,6 +66,7 @@ await mock.module("nsh", () => ({
     },
   },
   cleanup: () => {},
+  inputModality: () => null,
 }));
 
 const { createCollection } = await import("../lib/collection");

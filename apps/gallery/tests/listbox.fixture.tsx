@@ -39,7 +39,8 @@ function App() {
   const readonlySaid = signal("none");
   const looped = signal("none");
   const why = signal("none");
-  const note = (to: string | string[] | null, reason: string) => why.set(`${shown(to)} ${reason}`);
+  const note = (to: string | string[] | null, reason: string, source?: string) =>
+    why.set(`${shown(to)} ${reason}${source ? ` ${source}` : ""}`);
   return (
     <View
       testID="page"
@@ -67,7 +68,7 @@ function App() {
           value={held()}
           onValueChange={(next, details) => {
             holdReported.set(shown(next));
-            note(next, details.reason);
+            note(next, details.reason, details.source);
             held.set(next);
           }}
         >
@@ -108,7 +109,7 @@ function App() {
           defaultValue="week"
           onValueChange={(next, details) => {
             said.set(shown(next));
-            note(next, details.reason);
+            note(next, details.reason, details.source);
           }}
         >
           <ListboxItem testID="own-day" value="day">
@@ -132,7 +133,7 @@ function App() {
           multiple
           onValueChange={(next, details) => {
             many.set(shown(next));
-            note(next, details.reason);
+            note(next, details.reason, details.source);
           }}
         >
           <ListboxItem testID="many-a" value="a">
@@ -167,7 +168,7 @@ function App() {
           accessibilityLabel="Sectioned"
           onValueChange={(next, details) => {
             sectioned.set(shown(next));
-            note(next, details.reason);
+            note(next, details.reason, details.source);
           }}
         >
           <ListboxGroup testID="group-recent">
@@ -206,7 +207,7 @@ function App() {
           testID="row-list"
           accessibilityLabel="Sideways"
           orientation="horizontal"
-          onValueChange={(next, details) => note(next, details.reason)}
+          onValueChange={(next, details) => note(next, details.reason, details.source)}
         >
           <ListboxItem testID="left" value="left">
             <ItemContent>

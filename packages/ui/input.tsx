@@ -20,14 +20,14 @@ import {
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { read } from "./lib/utils";
 
 /**
- * Why an `Input`'s text changed: `clearPress` from an `InputClear`, `escapeKey` from Escape in a
- * filled control beside one, or `"none"` for the typing `nsh/base` reports without a reason.
+ * Why an `Input`'s text changed: typing or editing the text, `clearPress` from an `InputClear`, or
+ * `escapeKey` from Escape in a filled control beside one.
  */
-export type InputChangeReason = "clearPress" | "escapeKey";
+export type InputChangeReason = "inputChange" | "clearPress" | "escapeKey";
 
 /**
  * `nsh/base`'s Input in the look of `inputLook`. Every base prop passes through; `class`, `style`,
@@ -45,7 +45,7 @@ export type InputChangeReason = "clearPress" | "escapeKey";
  */
 export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
   /**
-   * The text changed: the text now, and why — `reason: "none"` for the typing `nsh/base` reports,
+   * The text changed: the text now, and why — `inputChange` for typing or editing the text,
    * `clearPress` from an `InputClear`, `escapeKey` from Escape beside one. The app's `value` makes
    * it controlled; without one the `Input` keeps the text itself, from `defaultValue`.
    */
@@ -167,7 +167,9 @@ export function Input(props: InputProps) {
       disabled={field.disabled()}
       readonly={props.readOnly}
       value={text.value()}
-      onChange={(event) => text.setValue(event.value, baseChange())}
+      onChange={(event) =>
+        text.setValue(event.value, { reason: "inputChange", source: inputSource() })
+      }
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}

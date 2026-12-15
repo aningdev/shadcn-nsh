@@ -13,7 +13,7 @@ function App() {
           cleanable
           onValueChange={(next, details) => {
             pick.set(next);
-            last.set(`pick ${next ?? "none"} ${details.reason}`);
+            last.set(`pick ${next ?? "none"} ${details.reason} ${details.source ?? "none"}`);
           }}
           placeholder="Fruit"
         >

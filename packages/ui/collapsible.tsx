@@ -22,6 +22,7 @@ import {
   createOpenState,
   createReactiveSlot,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
@@ -148,7 +149,8 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       classList={props.classList}
       disabled={Boolean(props.disabled)}
       onPress={() => {
-        if (!props.disabled) ctx.setOpen(!ctx.open(), { reason: "triggerPress" });
+        if (!props.disabled)
+          ctx.setOpen(!ctx.open(), { reason: "triggerPress", source: inputSource() });
       }}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}

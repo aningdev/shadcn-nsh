@@ -7,6 +7,7 @@ test("string trigger opens the popover and reports one change", async () => {
   await app.press("text:Open A");
   await app.waitFor("text:Body A");
   expect(app.texts()).toContain("changes 1");
+  expect(app.texts()).toContain("last=true triggerPress pointer");
 });
 
 test("an element trigger is the button itself and keeps its own press", async () => {

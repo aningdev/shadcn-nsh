@@ -20,7 +20,7 @@ import { IconButton } from "./button";
 import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupSide } from "./lib/popup";
-import { createOpenState, type ChangeDetails } from "./lib/state";
+import { createOpenState, inputSource, type ChangeDetails } from "./lib/state";
 import { toolbarTrack } from "./lib/surface";
 import {
   Menu,
@@ -354,7 +354,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       <Menu
         {...rest}
         open={state.open()}
-        onOpenChange={(open, { reason }) => state.setOpen(open, { reason })}
+        onOpenChange={(open, { reason }) => state.setOpen(open, { reason, source: inputSource() })}
       >
         <MenuTrigger>
           {/* An icon button's `default` side is the width the folding budget reserves

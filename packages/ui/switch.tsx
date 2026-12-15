@@ -25,7 +25,13 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import {
+  baseChange,
+  createControllable,
+  inputSource,
+  type ChangeDetails,
+  type ChangeReport,
+} from "./lib/state";
 import { AsText, read, type Live } from "./lib/utils";
 
 /**
@@ -119,7 +125,7 @@ export function Switch(props: SwitchProps) {
     report(event.checked, baseChange());
   };
   const control = useFieldControl(props, {
-    press: () => report(!checked(), { reason: "itemPress" }),
+    press: () => report(!checked(), { reason: "itemPress", source: inputSource() }),
   });
   const look = switchLook(checked, {
     size: () => props.size,

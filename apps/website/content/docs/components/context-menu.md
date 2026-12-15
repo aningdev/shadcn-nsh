@@ -155,6 +155,9 @@ every platform — one family, two homes for its rows, and `items` the one that 
 <ContextMenu onOpenChange={(open, { reason }) => log(open, reason)}>…</ContextMenu>
 ```
 
+`ContextMenuShortcut` (the same `MenuShortcut`) only shows the keys; the app binds them to the action
+itself.
+
 ## API
 
 Row and popup looks come from Menu; items, separators, labels and submenus are re-exported as

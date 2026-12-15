@@ -12,7 +12,13 @@ import {
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popoverSurface, type PopupPositioning } from "./lib/popup";
-import { type ChangeDetails, createOpenState, createSlot, type OpenState } from "./lib/state";
+import {
+  type ChangeDetails,
+  createOpenState,
+  createSlot,
+  inputSource,
+  type OpenState,
+} from "./lib/state";
 
 /** Why the card opened or closed, as `nsh/base` reports it (`"hover"`, `"triggerPress"`, `"pressOutside"`, `"cancel"`). */
 export type HoverCardOpenChangeReason = OpenChangeReason;
@@ -179,7 +185,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
       margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => {
         if (ctx.disabled()) return;
-        ctx.setOpen(open, { reason });
+        ctx.setOpen(open, { reason, source: inputSource() });
       }}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}

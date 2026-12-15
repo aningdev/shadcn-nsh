@@ -6,6 +6,8 @@ test("a trigger with more than one child opens its content, chevron pointing dow
   expect(app.shows("text:Nothing in it.")).toBe(false);
   await app.press("text:Trash");
   await app.waitFor("text:Nothing in it.");
+  await app.press("text:Reversed");
+  await app.waitUntil(() => app.texts().includes("last=true triggerPress pointer"));
 });
 
 test("chevron='along' keeps the right-pointing one in its lane", async () => {

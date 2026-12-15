@@ -23,6 +23,7 @@ test("a check row ticks and closes the menu, and a row reports its value", async
   await app.press("text:Pin");
   // The row's `value` reached the menu's `onAction`, one handler for every row.
   await app.waitUntil(() => app.texts().includes("picked pin"));
+  expect(app.texts()).toContain("why=itemPress pointer");
   // A check row closes the menu like any other row.
   await app.waitUntil(() => !app.shows("text:Copy"));
   await app.rightClick("text:Area");

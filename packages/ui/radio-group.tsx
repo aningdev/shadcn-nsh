@@ -28,7 +28,13 @@ import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-sta
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses, lookStateClass, stateProps } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import {
+  baseChange,
+  createControllable,
+  inputSource,
+  type ChangeDetails,
+  type ChangeReport,
+} from "./lib/state";
 import { AsText, partTestID, read, type Live } from "./lib/utils";
 
 /** Why a set's value changed: a press on a radio or on its label, or an arrow key that reached it. */
@@ -189,7 +195,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   // A press on the radio, or an arrow key of its group's that reached it.
   const change: NonNullable<BaseRadioGroupItemProps["onChange"]> = () => select(baseChange());
   useLabelTarget(() => props.id, {
-    press: () => select({ reason: "itemPress" }),
+    press: () => select({ reason: "itemPress", source: inputSource() }),
   });
   const look = choiceTileLook(checked, {
     disabled: field.disabled,

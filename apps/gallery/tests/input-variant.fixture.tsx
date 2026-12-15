@@ -1,4 +1,4 @@
-import { mount } from "nsh";
+import { mount, signal, Text, View } from "nsh";
 
 import { Input } from "../../../packages/ui";
 
@@ -6,11 +6,23 @@ import { Input } from "../../../packages/ui";
 // field with both. The look they take is asserted where it lives (`lib/looks.test.ts`); the
 // rendered fills are what this page proves.
 function App() {
+  const text = signal("");
+  const last = signal("");
   return (
-    <>
+    <View>
       <Input variant="ghost" accessibilityLabel="Ghost field" />
       <Input accessibilityLabel="Plain field" />
-    </>
+      <Input
+        testID="reason-field"
+        accessibilityLabel="Reason field"
+        value={text()}
+        onValueChange={(value, details) => {
+          text.set(value);
+          last.set(`${details.reason} ${details.source ?? "none"}`);
+        }}
+      />
+      <Text>{`last=${last()}`}</Text>
+    </View>
   );
 }
 

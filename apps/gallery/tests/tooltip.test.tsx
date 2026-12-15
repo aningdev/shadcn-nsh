@@ -4,6 +4,7 @@ test("hovering a string trigger shows the tip", async () => {
   const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Hover A");
   await app.waitFor("text:Tip A");
+  expect(app.texts()).toContain("last=true hover programmatic");
 });
 
 test("hovering a custom trigger shows the tip", async () => {

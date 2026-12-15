@@ -151,7 +151,7 @@ Menu
 
 `MenuAnchor` is a menu's point when it has no control to hang on: a zero-size view, at `x`/`y` of a positioned parent. A trigger of the app's own is `MenuTrigger`'s element child instead.
 
-`MenuShortcut` writes a shortcut once for every platform: `shortcut="mod+n"` reads ⌘N on Apple's platforms and Ctrl+N elsewhere, and `mod`, `shift`, `alt`, `ctrl` are the keys it spells.
+`MenuShortcut` writes a shortcut once for every platform: `shortcut="mod+n"` reads ⌘N on Apple's platforms and Ctrl+N elsewhere, and `mod`, `shift`, `alt`, `ctrl` are the keys it spells. `shortcut` / `MenuShortcut` only shows the keys; the app binds them to the action itself.
 
 `Menu` and `MenuSub` draw no view of their own, so they take no view props: an app gives those to the trigger or the content. `menuIsPopup()` answers whether a menu draws as a popup at its trigger or as a sheet — read it in a getter or a binding, since an iPad's window can be resized across it. `SubmenuRow` draws a submenu's trigger row and `SubmenuBack` its touch back row; `menuHighlight()` is the fill to spread on a row of the app's own while the pointer is over it.
 

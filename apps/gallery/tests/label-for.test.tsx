@@ -53,6 +53,8 @@ test("a Label toggles a switch and selects a radio through their change events",
   await app.waitFor("text:wifi=true");
   await app.press("id:plan-label");
   await app.waitFor("text:plan=pro");
+  expect(app.texts()).toContain("wifiWhy:itemPress pointer");
+  expect(app.texts()).toContain("planWhy:itemPress pointer");
 });
 
 test("a Label focuses a select's trigger without changing a slider's value", async () => {

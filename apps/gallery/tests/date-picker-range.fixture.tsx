@@ -18,6 +18,7 @@ const rangeText = (value: DatePickerValue) =>
 // calendar, footer — is on screen while it is open.
 function App() {
   const stay = signal("none");
+  const stayWhy = signal("");
   const start = signal("none");
   const open = signal(false);
   const held = signal<[string, string | null] | null>(["2026-06-01", "2026-06-04"]);
@@ -28,6 +29,7 @@ function App() {
     <View style={{ gap: 8, padding: 12 }}>
       <Text>desktop={String(platform.desktop)}</Text>
       <Text>stay={stay()}</Text>
+      <Text>{`stayWhy=${stayWhy()}`}</Text>
       <Text>start={start()}</Text>
       <Text>open={String(open())}</Text>
       <DatePicker
@@ -36,9 +38,10 @@ function App() {
         onValueChangeStart={(value) =>
           start.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
         }
-        onValueChange={(value) =>
-          stay.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
-        }
+        onValueChange={(value, details) => {
+          stay.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none");
+          stayWhy.set(`${details.reason} ${details.source ?? "none"}`);
+        }}
         onOpenChange={(next) => open.set(next)}
       >
         <DatePickerTrigger testID="stay-date" accessibilityLabel="Stay" />

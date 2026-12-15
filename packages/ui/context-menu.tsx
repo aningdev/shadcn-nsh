@@ -18,6 +18,7 @@ import {
   baseChange,
   createSlot,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
@@ -157,7 +158,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       trigger={ctx.trigger.get() ?? <View />}
       offset={props.sideOffset ?? 4}
       margin={props.collisionPadding}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onSelect={({ id }) => props.onSelect?.(id, baseChange())}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}

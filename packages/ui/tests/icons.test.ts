@@ -26,6 +26,7 @@ await mock.module("nsh", () => ({
   ],
   effect: () => {},
   cleanup: () => {},
+  inputModality: () => null,
   signal: (value: unknown) => Object.assign(() => value, { set: () => {} }),
   computed: (fn: unknown) => fn,
   untracked: (fn: () => unknown) => fn(),

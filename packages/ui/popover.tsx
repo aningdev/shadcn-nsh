@@ -17,6 +17,7 @@ import {
   createOpenState,
   createSlot,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
@@ -201,7 +202,7 @@ export function PopoverContent(props: PopoverContentProps) {
       closeOnPressOutside={props.closeOnPressOutside}
       onOpenChange={({ open, reason }) => {
         if (ctx.disabled()) return;
-        ctx.setOpen(open, { reason });
+        ctx.setOpen(open, { reason, source: inputSource() });
       }}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}

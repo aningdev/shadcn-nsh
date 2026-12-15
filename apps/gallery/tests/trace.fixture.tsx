@@ -18,10 +18,16 @@ function App() {
   const running = signal(true);
   const pressed = signal(0);
   const locked = signal(true);
+  const why = signal("");
   return (
     <View>
+      <Text>{`why=${why()}`}</Text>
       <Trace>
-        <TraceCollapsible>
+        <TraceCollapsible
+          onOpenChange={(open, details) =>
+            why.set(`${open} ${details.reason} ${details.source ?? "none"}`)
+          }
+        >
           <TraceCollapsibleTrigger accessibilityLabel="Thought trigger">
             <TraceLine>
               <TraceIcon>
