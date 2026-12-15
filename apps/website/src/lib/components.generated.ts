@@ -516,15 +516,6 @@ export const components: ComponentDoc[] = [
       "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
   },
   {
-    slug: "date-input",
-    title: "Date Input",
-    kind: "own",
-    shadcn: null,
-    nshElement: null,
-    description:
-      "A date, one locale-ordered segment at a time, with an optional time to the minute.",
-  },
-  {
     slug: "empty",
     title: "Empty",
     kind: "own",
