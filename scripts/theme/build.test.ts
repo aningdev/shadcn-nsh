@@ -120,7 +120,7 @@ describe("buildAllTokens & checkAllTokens", () => {
   });
 
   test("buildAllTokens writes clean targets into a fresh directory and passes checkAllTokens", () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "theme-v5-build-"));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "theme-v7-build-"));
     try {
       const res = buildAllTokens(tmp);
       expect(res.themes).toHaveLength(5);

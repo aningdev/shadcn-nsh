@@ -2,7 +2,7 @@
 
 > 本页由 `bun run docs:semantics` 生成，请勿手改：修改 `packages/theme/themes/` 源码或生成器 `scripts/theme/semantics.ts` 后重新生成。`bun run check:theme` 会校验一致性。
 
-本页列出 Theme v7 下六套主题（NSH Gallery、shadcn/ui、Solid Glass、Apple、Material、WinUI 3）解析后的语义字段。架构与角色见 [`theme.md`](theme.md)，组件怎么读这些值见 [`component-authoring.md`](component-authoring.md)。
+本页列出 Theme v7 下五套主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的语义字段。架构与角色见 [`theme.md`](theme.md)，组件怎么读这些值见 [`component-authoring.md`](component-authoring.md)。
 
 - **两值折叠**：`a / b` 表示两组取值不同（颜色与 `surfaces`/`elevation` 为 `light / dark`，`metrics` 为 `pointer / touch`）；一致时仅写一项。
 - **缺省标记**：`—` 表示该字段未设置或为 `null`。
@@ -56,7 +56,7 @@
 
 ## 3 typography
 
-7 个字阶角色的字重与字距（字号与行高共享于 `SHARED_TYPE_SCALE`）。
+8 个字阶角色的字重与字距（字号与行高共享于 `SHARED_TYPE_SCALE`）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -264,7 +264,7 @@
 
 ## 9 controls
 
-18 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。
+19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |

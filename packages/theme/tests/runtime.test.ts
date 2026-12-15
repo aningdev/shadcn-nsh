@@ -678,7 +678,7 @@ describe("paired foregrounds", () => {
   });
 
   test("a secondary button's content takes its face's ink", () => {
-    // NSH Gallery lifts the face as the raised surface; Material and Solid Glass fill with `secondary`.
+    // NSH Gallery lifts the face as the raised surface; Material fills with `secondary`.
     selectTheme(null);
     expect(control("button").secondary.face?.kind).toBe("surface");
     expect(control("button").secondary.ink).toBe(surface("raised").ink);
@@ -709,6 +709,10 @@ describe("resolved looks stay put", () => {
     "track",
     "slider",
     "progress",
+    "fill",
+    "scrollbar",
+    "splitter",
+    "chart",
     "spinner",
     "popup",
     "list",

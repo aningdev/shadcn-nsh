@@ -54,8 +54,7 @@ export interface ListboxPopupOptions {
  * 96% to full size, 4 points of slide, 150 ms); on a touch screen a sheet
  * at the bottom, its top corners rounded, at most 70% of the window high,
  * which slides up on its own. Not the raised finish: that is a control's,
- * and a theme may make it a tint over what is behind it (Solid Glass),
- * which a list floating over the page cannot be.
+ * and a theme may make it a tint over what is behind it, which a list floating over the page cannot be.
  */
 export function listPopup(o?: ListboxPopupOptions): ViewStyle {
   if (pointer) {

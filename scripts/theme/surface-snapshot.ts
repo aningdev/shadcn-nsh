@@ -1,6 +1,6 @@
 /**
- * Dev script: dump what the theme runtime compiles for every surface, so a refactor of the material
- * model can prove it changed nothing.
+ * Dev script: dump what the theme runtime compiles for every surface, so a runtime refactor can
+ * prove it changed nothing. Not wired into package scripts or CI.
  *
  *   bun scripts/theme/surface-snapshot.ts --out /tmp/surfaces.json
  *
@@ -134,7 +134,7 @@ const ROLES: readonly SurfaceRole[] = [
   "primary",
 ];
 
-/** Keys left out of the dump: a material spec / resolved material is the shape under refactor. */
+/** Keys left out of the dump: the platform material payload is not part of the surface spec. */
 const SKIPPED: ReadonlySet<string> = new Set(["material"]);
 
 /** Stable serialization: sorted keys, functions and animated nodes by name, shader sources by hash. */

@@ -325,10 +325,7 @@ function shapePatch(shape: ParadigmShape): ParadigmPatch {
   }
   // Capsule the interactive controls. Container and modal radii stay with the base.
   return {
-    controls: {
-      ...corners("full"),
-      tabs: { track: { corner: "full" } },
-    },
+    controls: corners("full"),
   };
 }
 

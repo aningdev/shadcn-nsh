@@ -1,5 +1,5 @@
 /**
- * Every theme's id, read from `packages/theme/themes` so a seventh theme is covered without
+ * Every theme's id, read from `packages/theme/themes` so a new theme is covered without
  * editing a list. Both rules that forbid branching on a theme's id read it here: the theme
  * scripts' `no-theme-ids.test.ts` and `scripts/lint/ui-rules.ts` (through `check:ui`).
  *

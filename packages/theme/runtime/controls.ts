@@ -1,5 +1,5 @@
 /**
- * The 14 control recipes, resolved from the active spec by a typed resolver per slot.
+ * The 19 control recipes, resolved from the active spec by a typed resolver per slot.
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
