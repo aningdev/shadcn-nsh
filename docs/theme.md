@@ -150,11 +150,12 @@ flowchart TB
 | 状态                                                   | 取自                                                                        |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- |
 | 悬停                                                   | `list.item.hover`（缺省 `accent`）                                          |
-| 临时高亮（键盘或指针在列表、弹出选项与 Command 行）    | `list.item.highlight` + `list.item.edge`                                    |
+| 临时高亮（键盘或指针在持久列表、树、表格与日历）       | `list.item.highlight` + `list.item.edge`                                    |
+| 临时高亮（键盘或指针在弹出选项与 Command 行）          | `list.option.highlight` + `list.option.edge`                                |
 | 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边 |
 | 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                   |
 
-组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者留 check 标记，后者只报语义；临时高亮才铺 `list.item.highlight`。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者留 check 标记，后者只报语义；临时高亮铺 `list.option.highlight` 与 `list.option.edge`，官方画廊里是品牌着色 wash 加 30% 品牌墨边。
 
 ## 材质
 
@@ -312,7 +313,7 @@ flowchart LR
 - **组件作者**：按视觉语义只读 `surface(role)` 或 `control(name)`，容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
 - **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `<ThemedSurface role="glass">`，要一种装饰外观再加 `material`。
 
-### 18 组控件槽位
+### 19 组控件槽位
 
 面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
@@ -320,11 +321,12 @@ flowchart LR
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `button`    | 分档圆角、选中底与墨、着色开关的洗与边、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                              |
 | `badge`     | 圆角（`"full"` 或层圆角）；字段内徽章（`field`，组合框的已选值）的圆角、底与边                                                                                                                                                                                                 |
-| `field`     | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                                 |
+| `field`     | 底色（静止、悬停、焦点）、悬停边色、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                       |
 | `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `dot`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                                                                                            |
 | `dot`       | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.thumb.size`）；内点色只给滑杆（WinUI）                                                                     |
 | `switch`    | 轨道与旋钮的宽高（`size`、`small.size`、`thumb.size`）、关时的边；旋钮的面（`thumb.face`）与打开态的面、边、渐变（`thumb.checked.{face,edge,gradient}`）；旋钮在指针下（`thumb.hover`）与按下时（`thumb.press`）的尺寸，按下时的不透明度（`thumb.pressOpacity`）或清透融化通道 |
 | `track`     | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                                                                                                                                                                   |
+| `fill`      | 滑杆进度段与进度条填充：渐变（`gradient`，`null` 沿用强调面的渐变或纯色）、描边色（`edge`）与内高光（`highlight`）；官方画廊用 `finishes.json` 的渐变、边与内高光                                                                                                              |
 | `slider`    | 轨高（`height`）、带宽、旋钮静止与拖动的尺寸（`thumb.size` / `thumb.dragging`）及面（`thumb.face` / `thumb.draggingFace`，`FaceExpr`）、拖动时的不透明度（`thumb.draggingOpacity`）或清透融化通道；盘内的强调点读 `dot`（WinUI）                                               |
 | `progress`  | 标准条高（`height`）与卡片内容里的细条（`thinHeight`，toast）；步骤点读 `dot`                                                                                                                                                                                                  |
 | `scrollbar` | 拇指的粗细（指针 6 点 / 触屏 3 点）；角固定为胶囊                                                                                                                                                                                                                              |
@@ -332,7 +334,7 @@ flowchart LR
 | `chart`     | 图表标记的尺寸与切出线外的环宽（`mark.size` / `mark.ring`）；图例色块的边长与圆角（`legend.size` / `legend.corner`）                                                                                                                                                           |
 | `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                                                                                             |
 | `popup`     | 弹出层圆角                                                                                                                                                                                                                                                                     |
-| `list`      | 行的聚焦高亮、指针悬停色与行边                                                                                                                                                                                                                                                 |
+| `list`      | 行（`item`）的聚焦高亮、持久选中、指针悬停与行边；弹出选项与 Command 行（`option`）的聚焦高亮与边，在官方画廊与持久列表分开                                                                                                                                                    |
 | `tabs`      | 轨道的面、边、圆角；选中标签字重；选中的那块面 `indicator`（自己的边、影与材质，与表面一样写）                                                                                                                                                                                 |
 | `toolbar`   | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                                       |
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                                                                                            |
@@ -345,7 +347,7 @@ flowchart LR
 
 每个槽的边是一个 `EdgeSpec`：`{ color, width }`。`switch.edge` 每态各一个宽度（`off` / `on`），`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`，`choice.edge` 另有 `disabled`，`dot.edge` 是圆点内的那一圈（WinUI 的 glyph 边），轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。`color: "none"` 是“不画边”，此时 `width` 不读；`switch.edge` 的每态宽度写 `0` 也会在那一态收起描边（Material 与 WinUI 的开启态如此）。`choice.edge.disabled` 省略时沿用启用态的边色，写 `"none"` 则是禁用时无边。解析后的边放在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时没有边。字段的边按解析后的颜色拼类名，调色板 token 与 `oklch()` 字面量、按明暗写的值都得到有效的边框类。
 
-`field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
+`field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 

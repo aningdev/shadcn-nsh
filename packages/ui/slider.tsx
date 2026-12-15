@@ -30,13 +30,11 @@ import {
   control,
   EDGE_WIDTH,
   feedback,
-  fillStyle,
   font,
   motion,
   outerEdge,
   rounded,
   stroke,
-  surface,
   terminal,
   tier,
 } from "../theme";
@@ -477,19 +475,20 @@ const sliderValueClass = () =>
 const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));
 
 /**
- * The `fill` finish's color and edge. A vertical track turns the theme's gradient a quarter turn. A
- * groove that is graved in (`track.shade`) edges its run, so the run sits in the hollow the track is.
+ * The `fill` recipe's gradient and edge. A vertical track turns the theme's gradient a quarter turn;
+ * an edge is drawn at the control stroke width, and no edge sets the width to zero.
  */
 function primaryFill(vertical: boolean): ViewStyle {
-  const fill = fillStyle();
-  const graved = control("track").hasShade;
+  const fill = control("fill");
   return {
-    ...(vertical && fill.backgroundImage
-      ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }
-      : fill),
-    ...(graved
-      ? { borderWidth: stroke.control, borderColor: surface("primary").style.borderColor }
-      : { borderWidth: 0 }),
+    ...(fill.gradient === null
+      ? {}
+      : {
+          backgroundImage: vertical ? fill.gradient.replace("180deg", "90deg") : fill.gradient,
+        }),
+    ...(fill.edge === null
+      ? { borderWidth: 0 }
+      : { borderWidth: stroke.control, borderColor: fill.edge }),
   };
 }
 

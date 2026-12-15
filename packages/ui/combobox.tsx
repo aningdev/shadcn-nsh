@@ -40,6 +40,7 @@ import {
 import { Button, type ButtonProps } from "./button";
 import { disabledFade, disabledStyle } from "./lib/feedback";
 import {
+  fieldHoverEdgeClass,
   wellEdgeClasses,
   fieldCorners,
   fieldEdgeThickness,
@@ -807,8 +808,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     const face = hoverFace && !read(o?.disabled) ? { backgroundColor: hoverFace } : undefined;
     const edge = read(o?.invalid)
       ? { borderColor: colors.destructive }
-      : fieldHasUniformEdge(field)
-        ? { borderColor: colors.mutedForeground }
+      : fieldHasUniformEdge(field) && field.hoverEdge !== null
+        ? { borderColor: field.hoverEdge }
         : undefined;
     return face ? { ...face, ...edge } : edge;
   };
@@ -817,7 +818,10 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
       if (terminal)
         return wellEdgeClasses({
-          rest: read(open) ? "border-muted-foreground" : "border-input",
+          rest:
+            read(open) && fieldDrawn(control("field")).hoverEdge !== null
+              ? fieldHoverEdgeClass("")
+              : "border-input",
           hover: true,
         });
       return [
@@ -916,7 +920,9 @@ function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle 
             ...(field.face ? { backgroundColor: field.face } : {}),
             ...insetShade(),
             ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
-              ? { borderColor: colors.mutedForeground }
+              ? field.hoverEdge === null
+                ? {}
+                : { borderColor: field.hoverEdge }
               : read(o?.invalid)
                 ? { borderColor: colors.destructive }
                 : fieldRestEdge(field, field.shadow)),

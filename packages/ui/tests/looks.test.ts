@@ -464,15 +464,18 @@ test("a material popup carries its platform parts, and keeps its fill under the 
   }
 });
 
-test("a list's rows name the popover's ink, and the accent's own on the keys' fill", () => {
-  // A popup that lists rows names the pair a popover states in the row's class, and the accent's own
-  // ink on the fill the keys put there: both are classes, so an app's class overrides them.
+test("popup rows carry the theme's option wash, edge and ink", () => {
+  // A popup that lists rows names the pair a popover states in the row's class; the focused row
+  // takes the theme's option slot (a brand tint wash and edge in nsh-gallery, the accent pair in
+  // shadcn). Both are classes, so an app's class overrides them.
   const rows = listPopupProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
-  // A transient highlight filled with the accent brings its own ink; a foreground wash keeps the
-  // text's ink, so the class is left off rather than written as the ink it already has, which would
-  // outrank an app's.
-  expect(rows.itemClass).toContain("focus:text-[accent-foreground]");
+  expect(rows.itemClass).toContain("focus:bg-[color:color-mix(in_srgb,_primary_22%,_transparent)]");
+  expect(rows.itemClass).toContain(
+    "focus:border-[color:color-mix(in_srgb,_primary-ink_30%,_transparent)]",
+  );
+  // A brand tint keeps the row's text ink: no focus text class is written.
+  expect(rows.itemClass).not.toContain("focus:text-");
   expect(listPopupProps({ highlight: false }).itemClass).not.toContain("focus:text-");
   withTheme(material, () => {
     expect(listPopupProps({ highlight: true }).itemClass).not.toContain("focus:text-");

@@ -135,6 +135,7 @@ export const shadcn = defineTheme({
     badge: { corner: "full", field: { corner: 6 } },
     field: {
       face: { light: "background", dark: { color: "input", alpha: 0.3 } },
+      hover: { edge: "muted-foreground" },
       focus: { color: "ring" },
     },
     choice: {
@@ -163,6 +164,7 @@ export const shadcn = defineTheme({
       shade: "none",
       edge: { color: "none" },
     },
+    fill: { gradient: null, edge: "none", highlight: "none" },
     slider: {
       thumb: {
         size: { pointer: 16 },
@@ -172,7 +174,10 @@ export const shadcn = defineTheme({
       },
     },
     popup: { corner: "control" },
-    list: { item: { edge: "none" } },
+    list: {
+      item: { edge: "none" },
+      option: { highlight: "accent", edge: "none" },
+    },
     tabs: {
       // shadcn's strip keeps the base well's inset shade; only the gallery's strip is flat.
       track: { face: "muted", corner: "control", shade: "inset" },

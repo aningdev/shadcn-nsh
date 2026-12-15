@@ -278,6 +278,7 @@ export const solidGlass = defineTheme({
     },
     field: {
       face: { light: "oklch(1 0 0 / 0.6)", dark: "oklch(1 0 0 / 0.06)" },
+      hover: { edge: "muted-foreground" },
       focus: { color: "ring" },
     },
     switch: {
@@ -290,6 +291,19 @@ export const solidGlass = defineTheme({
     },
     track: {
       face: { light: "oklch(0.3 0.02 265 / 0.15)", dark: "oklch(1 0 0 / 0.13)" },
+    },
+    fill: {
+      gradient: null,
+      edge: {
+        light: "oklch(0.2 0 0 / 0.685)",
+        dark: "oklch(0.967 0 0 / 0.667)",
+      },
+      highlight: "none",
+    },
+    list: {
+      option: {
+        highlight: "accent",
+      },
     },
     slider: {
       thumb: {

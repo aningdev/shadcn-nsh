@@ -22,6 +22,7 @@ import {
 import type {
   AnyColorKey,
   ColorExpr,
+  ControlsSpec,
   ElevationScale,
   FaceExpr,
   GradientSpec,
@@ -560,18 +561,52 @@ export function surfaceBorderWidth(borderColor: string | undefined): number {
   return !borderColor || borderColor === "transparent" ? 0 : stroke.hairline;
 }
 
-/** Resolved progress/slider run gradient + fallback solid background. */
-export function fillStyle(): ViewStyle {
-  const fill = surface("primary").style;
-  if (fill.backgroundImage) {
-    return fill.backgroundColor
-      ? { backgroundColor: fill.backgroundColor, backgroundImage: fill.backgroundImage }
-      : { backgroundImage: fill.backgroundImage };
-  }
-  if (typeof fill.backgroundColor !== "string") return {};
+/** A resolved slider/progress fill: its gradient, edge and inner highlight, and the style that paints them. */
+export interface ResolvedFill {
+  /** The resolved background gradient; `null` when the surface states no fill. */
+  readonly gradient: string | null;
+  /** The resolved edge colour; `null` when the theme draws no edge. */
+  readonly edge: string | null;
+  /** The resolved inner highlight shadow; `null` when the theme draws none. */
+  readonly highlight: string | null;
+  /** The fill's style: its gradient (and background), edge width/colour and inner highlight. */
+  readonly style: ViewStyle;
+}
+
+/** Resolve the `fill` recipe: `gradient: null` keeps the primary surface's own fill. */
+export function resolveFill(f: ControlsSpec["fill"]): ResolvedFill {
+  const primary = surface("primary").style;
+  const fallback =
+    primary.backgroundImage ??
+    (typeof primary.backgroundColor === "string"
+      ? `linear-gradient(180deg, ${primary.backgroundColor} 0%, ${primary.backgroundColor} 100%)`
+      : null);
+  const written = readMode(f.gradient);
+  const gradient = written === null ? fallback : resolveTokenAliases(written);
+  // Keep the primary surface's background colour under a surface gradient, as `surface().style` had it.
+  const background =
+    written === null && primary.backgroundImage && typeof primary.backgroundColor === "string"
+      ? primary.backgroundColor
+      : undefined;
+  const edge = resolveColor(readMode(f.edge));
+  const highlightSpec = readMode(f.highlight);
+  const highlight = highlightSpec === "none" ? null : (resolveShadow(highlightSpec) ?? null);
   return {
-    backgroundImage: `linear-gradient(180deg, ${fill.backgroundColor} 0%, ${fill.backgroundColor} 100%)`,
+    gradient,
+    edge,
+    highlight,
+    style: {
+      ...(background === undefined ? {} : { backgroundColor: background }),
+      ...(gradient === null ? {} : { backgroundImage: gradient }),
+      ...(edge === null ? { borderWidth: 0 } : { borderWidth: stroke.control, borderColor: edge }),
+      ...(highlight === null ? {} : { boxShadow: highlight }),
+    },
   };
+}
+
+/** Resolved progress/slider run fill, from the active theme's `fill` recipe. */
+export function fillStyle(): ViewStyle {
+  return resolveFill(activeSpec().controls.fill).style;
 }
 
 function edgeShadow(

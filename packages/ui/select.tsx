@@ -750,13 +750,16 @@ function pickerLook(o?: PickerLookOptions) {
     // filled button's face (`buttonStyles`), with no edge or shade to light.
     if (filledVariant(o)) return feedback.hoverStyle();
     if (triggerIsButton()) return feedback.hoverSurface();
+    const field = fieldDrawn(control("field"));
     if (read(o?.variant) === "outline") {
       return surfaceHasEdgeLine("raised")
         ? feedback.hoverSurface()
-        : { borderColor: colors.mutedForeground };
+        : field.hoverEdge === null
+          ? undefined
+          : { borderColor: field.hoverEdge };
     }
-    return fieldHasUniformEdge(fieldDrawn(control("field")))
-      ? { borderColor: colors.mutedForeground }
+    return fieldHasUniformEdge(field) && field.hoverEdge !== null
+      ? { borderColor: field.hoverEdge }
       : undefined;
   };
   // The trigger at rest, and what the list being open and the trigger being disabled change of it:
@@ -933,7 +936,9 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
         ? {}
         : read(o?.open) &&
             (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
-          ? { borderColor: colors.mutedForeground }
+          ? field.hoverEdge === null
+            ? {}
+            : { borderColor: field.hoverEdge }
           : drawnOutline || off
             ? {}
             : fieldRestEdge(field, field.shadow)),

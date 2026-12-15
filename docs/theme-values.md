@@ -286,6 +286,7 @@
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `secondary` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
+| `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `muted-foreground` | `muted-foreground` | `muted-foreground` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `border` / `input` | `input` | `line` |
@@ -326,6 +327,9 @@
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
+| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用强调面（surface(primary)）的渐变或纯色 | `linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)` / `linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)` | — | — | — | — |
+| `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(0.72972 0.17559 126.067)` / `oklch(0.71963 0.15821 125.456)` | `none` | `none` | `none` | `none` |
+| `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(1 0 0 / 0.3)` | `none` | `none` | `none` | `none` |
 | `controls.slider.height` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |
 | `controls.slider.thumb.size` | 滑杆手柄尺寸 | 14 / 20 | 16 / 20 | `[20,16]` / `[37,24]` | 16 / 20 | 20 / 26 |
@@ -348,6 +352,8 @@
 | `controls.list.item.selected` | 列表持久选中项底色 | `tint(primary)` | `tint(primary)` | `tint(primary)` | `secondary` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.edge` | 列表高亮项描边色 | `primary-ink/30` | `none` | `none` | `none` | `none` |
+| `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `accent` | `accent` | `foreground/8` | `foreground/8` |
+| `controls.list.option.edge` | 弹出选项与 Command 行高亮描边色；none 不描边 | `primary-ink/30` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `surface(inset)` |
 | `controls.tabs.track.edge.color` | 标签栏轨道边色 | `none` | `none` | `none` | `border` | `line` |
 | `controls.tabs.track.edge.width` | 标签栏轨道边宽 | 1 | 1 | 1 | 1 | 1 |
