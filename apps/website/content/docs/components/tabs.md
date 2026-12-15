@@ -153,7 +153,7 @@ Every prop of [`nsh/base` Tabs / `Tab`](https://nsh.dev/elements/tabs) passes th
 | `TabsList`    | `variant`, `size`, `fill`, `ruleClass`, and every `nsh/base` Tabs prop  | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
 | `TabsTrigger` | `value`, `count`, `countClass`, `icon`, and every `nsh/base` Tab prop   | One tab; a string child is its label, drawn with `TabTitle`, with an optional count and icon          |
 | `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
-| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
+| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a plain muted count                 |
 
 A `TabTitle` reports its label's width without the icon (`onWidth`), so one number serves whether the
 icon shows or not: the room an icon takes is `TAB_ICON_ROOM`, which a row of tabs adds to that width.
