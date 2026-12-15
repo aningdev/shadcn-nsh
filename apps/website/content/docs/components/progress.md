@@ -24,7 +24,13 @@ import { Progress } from "shadcn-nsh/progress";
 ## Usage
 
 ```tsx
-import { Progress, ProgressStep, ProgressSteps } from "@/components/ui/progress";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressStep,
+  ProgressSteps,
+  ProgressValue,
+} from "@/components/ui/progress";
 ```
 
 ```tsx
@@ -42,6 +48,8 @@ Use the following composition to build a `Progress` with steps:
 
 ```text
 Progress
+├── ProgressLabel
+├── ProgressValue
 └── ProgressSteps
     └── ProgressStep
 ```
@@ -72,6 +80,19 @@ const sweep = progressSweep();
 <Progress indeterminate sweep={sweep} style={{ width: 240 }} />;
 ```
 
+### Label and value
+
+```tsx
+<Progress value={83} tone="success">
+  <ProgressLabel>Library</ProgressLabel>
+  <ProgressValue />
+</Progress>
+<Progress value={sent()}>
+  <ProgressLabel>Sending 24 photos</ProgressLabel>
+  <ProgressValue format={(value) => `${Math.round((value / 100) * 24)} of 24`} />
+</Progress>
+```
+
 ### Steps
 
 ```tsx
@@ -96,12 +117,14 @@ that extend it, 4 in Material, 3 in WinUI, 8 in Apple. `tone` is the fill's, or 
 reading; `trackClass` and `indicatorClass` instead colour the track and the fill, so
 `<Progress trackClass="bg-destructive" />` works.
 
-| Part               | Props                                                                                                                                       | Description                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Progress`         | `height` (`number`, default the theme's track height), `tone` (`Tone \| (() => Tone)`, default the primary fill), `sweep` (`ProgressSweep`) | The bar                                                             |
-| `ProgressSteps`    | every `nsh` View prop                                                                                                                       | The row of marks over the bar, centred on it; a child of `Progress` |
-| `ProgressStep`     | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                       | One mark, its label under it                                        |
-| `ProgressStepMark` | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`)                                                                           | One mark, for a row of the app's own                                |
+| Part               | Props                                                                                                                                       | Description                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Progress`         | `height` (`number`, default the theme's track height), `tone` (`Tone \| (() => Tone)`, default the primary fill), `sweep` (`ProgressSweep`) | The bar; `class` and `style` dress the whole component, heading row included        |
+| `ProgressLabel`    | `TextProps`-like, `children` (`string \| JSX.Element`)                                                                                      | The label above the rail; a string names the bar when `accessibilityLabel` is unset |
+| `ProgressValue`    | `TextProps`-like, `format` (`(value: number) => string`)                                                                                    | The readout above the rail's end; muted, tabular figures, right-aligned             |
+| `ProgressSteps`    | every `nsh` View prop                                                                                                                       | The row of marks over the bar, centred on it; a child of `Progress`                 |
+| `ProgressStep`     | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                       | One mark, its label under it                                                        |
+| `ProgressStepMark` | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`)                                                                           | One mark, for a row of the app's own                                                |
 
 ### Progress
 
@@ -117,6 +140,36 @@ reading; `trackClass` and `indicatorClass` instead colour the track and the fill
 
 `indeterminate` sweeps the fill across the rail when it is given a `sweep` from `progressSweep()`;
 make one per component and pass it to every bar that may be indeterminate.
+
+### ProgressLabel
+
+<!-- api:ProgressLabel -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+`ProgressLabel` sits at the start of a heading row above the rail, in foreground ink at the control
+label's size and regular weight. A string child also names the bar for screen readers when the
+`Progress` has no `accessibilityLabel`; an element child is drawn as given, for a label with an icon
+or a second line. `class` and `style` override the label's own look.
+
+### ProgressValue
+
+<!-- api:ProgressValue -->
+
+| Prop     | Type                        | Default |
+| -------- | --------------------------- | ------- |
+| `format` | `(value: number) => string` |         |
+
+<!-- /api -->
+
+`ProgressValue` sits at the end of the heading row, right-aligned in muted ink with tabular figures.
+It reads `value` and `indeterminate` from the `Progress`: an unknown length reads `—`, and a
+known one reads `${Math.round(value)}%` unless `format` prints it another way. `class` and `style`
+override its own look.
 
 ### ProgressStepMark
 

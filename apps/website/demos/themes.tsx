@@ -20,7 +20,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Progress } from "@/packages/ui/progress";
+import { Progress, ProgressLabel } from "@/packages/ui/progress";
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";
 
@@ -235,10 +235,9 @@ function App() {
                   onCheckedChange={(event) => updates.set(event)}
                 />
               </View>
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Storage used</Text>
-                <Progress value={used()} />
-              </View>
+              <Progress value={used()}>
+                <ProgressLabel>Storage used</ProgressLabel>
+              </Progress>
               <View style={{ gap: 8 }}>
                 <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Volume</Text>
                 <Slider value={used()} onValueChange={(value) => used.set(value as number)} />

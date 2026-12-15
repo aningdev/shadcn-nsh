@@ -29,7 +29,7 @@ import { Menu } from "nsh/desktop";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { RowGroup } from "@/packages/ui/lib/rows";
-import { Progress } from "@/packages/ui/progress";
+import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
@@ -429,24 +429,20 @@ function FramesAndTimers() {
           <Figure value={String(ticks())} note="every 1 s" tone="primary" />
         </View>
       </View>
-      <View style={{ gap: 8 }}>
-        <Caption
-          label="Share of 120 fps"
-          note={running() ? `${Math.round((fps() / 120) * 100)}%` : "–"}
-        />
-        <Progress
-          height={8}
-          value={Math.min(100, Math.max(0, ((running() ? fps() : 0) / 120) * 100))}
-          tone={
-            (running() ? fps() : 0) >= 60
-              ? "success"
-              : (running() ? fps() : 0) >= 30
-                ? "warning"
-                : "destructive"
-          }
-          accessibilityLabel="Frames per second"
-        />
-      </View>
+      <Progress
+        height={8}
+        value={Math.min(100, Math.max(0, ((running() ? fps() : 0) / 120) * 100))}
+        tone={
+          (running() ? fps() : 0) >= 60
+            ? "success"
+            : (running() ? fps() : 0) >= 30
+              ? "warning"
+              : "destructive"
+        }
+      >
+        <ProgressLabel>Share of 120 fps</ProgressLabel>
+        <ProgressValue format={() => (running() ? `${Math.round((fps() / 120) * 100)}%` : "–")} />
+      </Progress>
       <Button variant="secondary" onPress={toggle}>
         {running() ? "Stop counting frames" : "Count frames"}
       </Button>

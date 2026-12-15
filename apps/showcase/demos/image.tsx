@@ -8,7 +8,7 @@ import { Image, type JSX, signal, Text, View } from "nsh";
 import { photoUrl, type PhotoName, type PhotoSize } from "@/apps/website/demos/photos";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Progress } from "@/packages/ui/progress";
+import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
 
 import bounce from "../assets/bounce.gif";
 import logo from "../assets/logo@2x.png";
@@ -341,8 +341,10 @@ function Info() {
       <View style={{ gap: 8 }}>
         <Caption>{`getSize: ${size()}`}</Caption>
         <Caption>{`prefetch: ${prefetched()}`}</Caption>
-        <Caption>{`onProgress: ${Math.round(progress() * 100)}% · ${status()}`}</Caption>
-        <Progress value={progress() * 100} tone={progress() >= 1 ? "success" : "primary"} />
+        <Progress value={progress() * 100} tone={progress() >= 1 ? "success" : "primary"}>
+          <ProgressLabel>{`onProgress · ${status()}`}</ProgressLabel>
+          <ProgressValue />
+        </Progress>
       </View>
       <If when={show()} else={<Note>Prefetch, then show: no download, no progress</Note>}>
         <Image
