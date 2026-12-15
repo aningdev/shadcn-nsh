@@ -7,6 +7,11 @@
 - **Presses read clearly in the NSH Gallery theme and the default feel.** A button sinks to 0.97 and a compact control to 0.95 over 180ms on the new `soft-settle` curve (`cubic-bezier(0.22, 1, 0.36, 1)`), the NSH design guide's values. A theme sets it with `motion.presets.press.timing`, falling back to `motion.state`; shadcn (flat), Apple (spring), Material and WinUI are unchanged.
 - **Tab counts are plain numbers.** A `TabsTrigger`'s `count` is drawn as muted tabular digits after
   the label, without the capsule fill, edge or padding; `countClass` still restyles it.
+- **A tab's count is the app's own `Badge`.** `TabsTrigger` and `TabTitle` drop `count` and
+  `countClass`: a trigger's words are its label and the elements after them follow it in the
+  title's row, so `<TabsTrigger value="inbox">Inbox<Badge size="sm">12</Badge></TabsTrigger>`
+  draws the count with the badge the app picks (its tone, variant and size), and a `TabTitle`'s
+  children follow its label the same way. Move each `count={n}` to a `Badge` after the label.
 - **A menu's check and radio rows close the menu when chosen**, as every other row does and as the
   platforms' menus do. `MenuCheckboxItem` and `MenuRadioItem` (and their `ContextMenu`, `Menubar`
   and `DropdownMenu` forms) used to stay open; `closeOnSelect={false}` still keeps a row's menu up.

@@ -28,6 +28,7 @@ import {
   View,
 } from "nsh";
 
+import { Badge } from "@/packages/ui/badge";
 import { RoundButton } from "@/packages/ui/button";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -659,14 +660,17 @@ export function StocksDemo() {
       >
         <Tabs value={filter()} onValueChange={(f) => filter.set(f as Filter)}>
           <TabsList size="sm">
-            <TabsTrigger value="all" count={stocks.length}>
+            <TabsTrigger value="all">
               All
+              <Badge size="sm">{String(stocks.length)}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="gainers" count={counts().up}>
+            <TabsTrigger value="gainers">
               Gainers
+              <Badge size="sm">{String(counts().up)}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="losers" count={counts().down}>
+            <TabsTrigger value="losers">
               Losers
+              <Badge size="sm">{String(counts().down)}</Badge>
             </TabsTrigger>
             <TabsTrigger value="active">Active</TabsTrigger>
           </TabsList>

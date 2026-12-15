@@ -5,6 +5,7 @@ import { Archive, CalendarDays, Columns3, Inbox, LayoutList, Trash2 } from "luci
 // Every change is added to the inspector's log.
 import { mount, signal, Text, View } from "nsh";
 
+import { Badge } from "@/packages/ui/badge";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage, DemoSection } from "./kit";
@@ -122,13 +123,9 @@ function App() {
                   disabled={f.locked}
                   onPress={() => log(`${f.label} pressed`)}
                 >
-                  <TabTitle
-                    name={f.label}
-                    icon={f.icon}
-                    count={f.count > 0 ? f.count : undefined}
-                    selected={folder() === f.id}
-                    underline
-                  />
+                  <TabTitle name={f.label} icon={f.icon} selected={folder() === f.id} underline>
+                    {f.count > 0 ? <Badge size="sm">{String(f.count)}</Badge> : undefined}
+                  </TabTitle>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -136,7 +133,7 @@ function App() {
         </View>
 
         {/* A value picker: no `TabsContent`, the app reads the root's value. `sm` is as tall as a
-            small button, `fill` shares the row, `count` sits in a capsule, a disabled tab dims. */}
+            small button, `fill` shares the row, a `Badge` after the label counts, a disabled tab dims. */}
         <View style={sectionSurface({ padded: true })}>
           <DemoSection title="Value picker · small and filled" axis="block">
             <Tabs
@@ -147,8 +144,9 @@ function App() {
               }}
             >
               <TabsList size="sm" fill>
-                <TabsTrigger value="List" icon={LayoutList} count={12}>
+                <TabsTrigger value="List" icon={LayoutList}>
                   List
+                  <Badge size="sm">12</Badge>
                 </TabsTrigger>
                 <TabsTrigger value="Board" icon={Columns3}>
                   Board

@@ -82,11 +82,15 @@ Tabs
 
 ### Count
 
+A count is the app's own [`Badge`](./badge) after the label: the words stay the tab's label, and
+the badge follows them in the row with its own look.
+
 ```tsx
 <Tabs defaultValue="inbox">
   <TabsList>
-    <TabsTrigger value="inbox" count={12}>
+    <TabsTrigger value="inbox">
       Inbox
+      <Badge size="sm">12</Badge>
     </TabsTrigger>
   </TabsList>
 </Tabs>
@@ -132,8 +136,9 @@ Tabs
 ```tsx
 <Tabs value={view()} onValueChange={(value) => setView(value)}>
   <TabsList size="sm" fill>
-    <TabsTrigger value="list" count={12}>
+    <TabsTrigger value="list">
       List
+      <Badge size="sm">12</Badge>
     </TabsTrigger>
     <TabsTrigger value="board">Board</TabsTrigger>
     <TabsTrigger value="calendar" disabled>
@@ -151,9 +156,9 @@ Every prop of [`nsh/base` Tabs / `Tab`](https://nsh.dev/elements/tabs) passes th
 | ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `Tabs`        | `value`, `defaultValue`, `onValueChange(value, details)`, `orientation` | Holds the selected value and lays its list and panel out                                              |
 | `TabsList`    | `variant`, `size`, `fill`, `ruleClass`, and every `nsh/base` Tabs prop  | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, `count`, `countClass`, `icon`, and every `nsh/base` Tab prop   | One tab; a string child is its label, drawn with `TabTitle`, with an optional count and icon          |
+| `TabsTrigger` | `value`, `icon`, and every `nsh/base` Tab prop                          | One tab; its words are its label, drawn with `TabTitle`, and the elements after them follow it        |
 | `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
-| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a plain muted count                 |
+| `TabTitle`    | `name`, `selected`, `icon`, `underline`, `onWidth`, `children`          | The label to pair with a tab: the icon's two tints crossing over, its children after the label        |
 
 A `TabTitle` reports its label's width without the icon (`onWidth`), so one number serves whether the
 icon shows or not: the room an icon takes is `TAB_ICON_ROOM`, which a row of tabs adds to that width.
@@ -206,13 +211,11 @@ own classes, so it wins over the theme's fill in either variant.
 
 <!-- api:TabsTrigger -->
 
-| Prop         | Type                    | Default |
-| ------------ | ----------------------- | ------- |
-| `value`      | `string`                |         |
-| `count`      | `number`                |         |
-| `countClass` | `string \| null`        |         |
-| `icon`       | `IconSource`            |         |
-| `children`   | `string \| JSX.Element` |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `value`    | `string`                |         |
+| `icon`     | `IconSource`            |         |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 

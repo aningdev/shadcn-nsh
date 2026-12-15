@@ -747,9 +747,8 @@ type _tableCaption = Assert<KeepsBase<BaseTableCaptionProps, TableCaptionProps, 
 type _tabsList = Assert<KeepsBase<BaseTabsProps, TabsListProps, never>>;
 /** `TabsListProps` — `size` is the strip height. */
 type _tabsSize = Assert<[Exclude<"size", keyof TabsListProps>] extends [never] ? true : false>;
-/** `TabsTriggerProps` — the list's value selects the tab; `count` is drawn beside the label. */
+/** `TabsTriggerProps` — the list's value selects the tab. */
 type _tabsTrigger = Assert<KeepsBase<BaseTabProps, TabsTriggerProps, "selected">>;
-type _tabsCount = Assert<[Exclude<"count", keyof TabsTriggerProps>] extends [never] ? true : false>;
 /** `TerminalProps` — every base prop, plus the look's `variant`. */
 type _terminal = Assert<KeepsBase<BaseTerminalProps, TerminalProps, never>>;
 /** `TextViewProps` — `streamingCaret` also takes `true`, the library's caret. */
@@ -1102,7 +1101,6 @@ export type {
   _tabsList,
   _tabsSize,
   _tabsTrigger,
-  _tabsCount,
   _textView,
   _timeField,
   _toast,
