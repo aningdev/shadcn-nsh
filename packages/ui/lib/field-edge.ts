@@ -174,20 +174,20 @@ function fieldFocusLine(state: EdgeFocus): string {
   return line;
 }
 
-/** The focus colour for a field: `destructive` when invalid, `ring` when `field.focus.colour` names it, else `primary`. */
+/** The focus colour for a field: `destructive` when invalid, `ring` when `field.focus.colour` names it, else `primary-ink`. */
 export function fieldFocusTone(field: FieldLook, invalid = false): string {
   if (invalid) return colors.destructive;
   const look = fieldDrawn(field);
-  if (look.focusLine) return colors.primary;
+  if (look.focusLine) return colors.primaryInk;
   if (look.focusUsesRing) return colors.ring;
-  return colors.primary;
+  return colors.primaryInk;
 }
 
 /**
- * A field whose focus is its primary outline (`field.focus.color: primary`): two control strokes wide,
+ * A field whose focus is its accent ink outline (`field.focus.color: primary-ink`): two control strokes wide,
  * one stroke inside the edge, both read from `stroke.control` rather than written as a number.
  */
-const primaryFocus = (): FocusRingValues => ({
+const accentFocus = (): FocusRingValues => ({
   style: "outline",
   width: 2 * stroke.control,
   offset: -stroke.control,
@@ -208,7 +208,7 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
     };
   }
   if (!look.focusUsesRing) {
-    const ring = primaryFocus();
+    const ring = accentFocus();
     return {
       outlineStyle: "solid",
       outlineWidth: ring.width,
@@ -246,63 +246,66 @@ interface EdgeOptions {
 const FOCUS_CLASSES = {
   focus: {
     border: {
-      primary: "focus:border-primary",
+      "primary-ink": "focus:border-primary-ink",
       ring: "focus:border-ring",
       destructive: "focus:border-destructive",
     },
-    bottom: { primary: "focus:border-b-primary", destructive: "focus:border-b-destructive" },
+    bottom: {
+      "primary-ink": "focus:border-b-primary-ink",
+      destructive: "focus:border-b-destructive",
+    },
     hoverBorder: {
       hover: {
-        primary: "hover:focus:border-primary",
+        "primary-ink": "hover:focus:border-primary-ink",
         ring: "hover:focus:border-ring",
         destructive: "hover:focus:border-destructive",
       },
       "enabled:hover": {
-        primary: "enabled:hover:focus:border-primary",
+        "primary-ink": "enabled:hover:focus:border-primary-ink",
         ring: "enabled:hover:focus:border-ring",
         destructive: "enabled:hover:focus:border-destructive",
       },
     },
     hoverBottom: {
       hover: {
-        primary: "hover:focus:border-b-primary",
+        "primary-ink": "hover:focus:border-b-primary-ink",
         destructive: "hover:focus:border-b-destructive",
       },
       "enabled:hover": {
-        primary: "enabled:hover:focus:border-b-primary",
+        "primary-ink": "enabled:hover:focus:border-b-primary-ink",
         destructive: "enabled:hover:focus:border-b-destructive",
       },
     },
   },
   "focus-within": {
     border: {
-      primary: "focus-within:border-primary",
+      "primary-ink": "focus-within:border-primary-ink",
       ring: "focus-within:border-ring",
       destructive: "focus-within:border-destructive",
     },
     bottom: {
-      primary: "focus-within:border-b-primary",
+      "primary-ink": "focus-within:border-b-primary-ink",
       destructive: "focus-within:border-b-destructive",
     },
     hoverBorder: {
       hover: {
-        primary: "hover:focus-within:border-primary",
+        "primary-ink": "hover:focus-within:border-primary-ink",
         ring: "hover:focus-within:border-ring",
         destructive: "hover:focus-within:border-destructive",
       },
       "enabled:hover": {
-        primary: "enabled:hover:focus-within:border-primary",
+        "primary-ink": "enabled:hover:focus-within:border-primary-ink",
         ring: "enabled:hover:focus-within:border-ring",
         destructive: "enabled:hover:focus-within:border-destructive",
       },
     },
     hoverBottom: {
       hover: {
-        primary: "hover:focus-within:border-b-primary",
+        "primary-ink": "hover:focus-within:border-b-primary-ink",
         destructive: "hover:focus-within:border-b-destructive",
       },
       "enabled:hover": {
-        primary: "enabled:hover:focus-within:border-b-primary",
+        "primary-ink": "enabled:hover:focus-within:border-b-primary-ink",
         destructive: "enabled:hover:focus-within:border-b-destructive",
       },
     },
@@ -330,8 +333,8 @@ export function wellEdgeClasses(o: EdgeOptions): string {
   const line = drawn.focusLine;
   const borderless = drawn.width === 0;
   const usesRing = !line && drawn.focusUsesRing;
-  const lineTone = o.invalid ? "destructive" : "primary";
-  const ringTone = o.invalid ? "destructive" : usesRing ? "ring" : "primary";
+  const lineTone = o.invalid ? "destructive" : "primary-ink";
+  const ringTone = o.invalid ? "destructive" : usesRing ? "ring" : "primary-ink";
   const hoverEdge = own && (split || borderless) ? false : o.hover === true;
   // A field whose sides and bottom differ keeps both: the side color all round, the bottom's over it.
   const restClass =
@@ -345,7 +348,7 @@ export function wellEdgeClasses(o: EdgeOptions): string {
       ? ""
       : focusRingClass(focus, {
           tone: ringTone,
-          values: usesRing ? undefined : primaryFocus(),
+          values: usesRing ? undefined : accentFocus(),
           rest: true,
         });
   return [

@@ -33,7 +33,7 @@ export interface Tiered<T> {
 export type TieredOrFlat<T> = T | Tiered<T>;
 export type ModeOrFlat<T> = T | Appearance<T>;
 
-/** The 18 core per-appearance color keys in `theme.json`. */
+/** The 19 core per-appearance color keys in `theme.json`. */
 export type CoreColorKey =
   | "background"
   | "card"
@@ -43,6 +43,7 @@ export type CoreColorKey =
   | "muted-foreground"
   | "primary"
   | "primary-foreground"
+  | "primary-ink"
   | "secondary"
   | "accent"
   | "border"
@@ -76,7 +77,7 @@ export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "cha
 /** Keys `theme.json` derives instead of reading them from a palette. */
 export type DerivedColorKey = PairedForegroundKey | ChartColorKey;
 
-/** The 27 per-appearance color keys in `theme.json`: 18 core, 4 paired inks, 5 chart. */
+/** The 28 per-appearance color keys in `theme.json`: 19 core, 4 paired inks, 5 chart. */
 export type AppearanceColorKey = CoreColorKey | DerivedColorKey;
 
 /** Any color key a recipe may reference: the core and fixed keys, plus the paired inks. */
@@ -92,6 +93,11 @@ export interface CorePalette {
   readonly "muted-foreground": string;
   readonly primary: string;
   readonly "primary-foreground": string;
+  /**
+   * Ink for the accent used as text, icons, indicators and edges; omitted, `var(--primary)`.
+   * `primary` stays the emphasis fill.
+   */
+  readonly "primary-ink"?: string;
   readonly secondary: string;
   readonly accent: string;
   readonly border: string;
@@ -753,7 +759,7 @@ export interface ControlsSpec {
     readonly focus: {
       readonly line: boolean;
       readonly width: number;
-      readonly color: "primary" | "ring";
+      readonly color: "primary-ink" | "ring";
       /** The face while the field has the keys; `"none"` keeps the resting one. */
       readonly face: ModeOrFlat<ColorExpr | "none">;
     };
@@ -989,7 +995,7 @@ export interface NshThemeFile {
 export interface AppTheme {
   readonly id: string;
   readonly label: string;
-  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 31 colors per appearance). */
+  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 32 colors per appearance). */
   readonly theme: NshThemeFile;
   /** Resolved semantic spec (`tokens` + `metrics` + `surfaces` + `feedback` + `motion` + `controls`). */
   readonly spec: ThemeSpec;
@@ -1004,6 +1010,7 @@ const CORE_KEYS: readonly CoreColorKey[] = [
   "muted-foreground",
   "primary",
   "primary-foreground",
+  "primary-ink",
   "secondary",
   "accent",
   "border",
@@ -1043,8 +1050,10 @@ const CHART_RAMP: readonly CoreColorKey[] = [
 function compilePalette(palette: CorePalette): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of CORE_KEYS) {
+    if (key === "primary-ink") continue;
     out[key] = palette[key];
   }
+  out["primary-ink"] = palette["primary-ink"] ?? "var(--primary)";
   for (const key of PAIRED_FOREGROUNDS) {
     out[key] = palette[key] ?? "var(--foreground)";
   }
@@ -1125,8 +1134,18 @@ function withParadigm(base: ThemeSpec, patch: ParadigmPatch): ThemeSpec {
 function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec {
   const merged = mergeSpec(base, patch);
   if (!patch?.light && !patch?.dark) return merged;
+  const clearInheritedInk = (
+    basePalette: CorePalette,
+    patchPalette?: { readonly "primary-ink"?: string },
+  ) => {
+    if (patchPalette && "primary-ink" in patchPalette) return basePalette;
+    const { "primary-ink": _inherited, ...out } = basePalette;
+    return out;
+  };
   return {
     ...merged,
+    light: clearInheritedInk(merged.light, patch.light),
+    dark: clearInheritedInk(merged.dark, patch.dark),
     tints: patch.tints,
   };
 }

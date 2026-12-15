@@ -104,8 +104,8 @@ const richEditorClasses: RichEditorClasses = {
   },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
-  tableResizeHandle: "bg-primary",
-  tableDropIndicator: "bg-primary",
+  tableResizeHandle: "bg-primary-ink",
+  tableDropIndicator: "bg-primary-ink",
   nodes: {
     paragraph: "leading-relaxed",
     // font: a document's heading is content, not the UI's type.
@@ -130,7 +130,7 @@ const richEditorClasses: RichEditorClasses = {
     italic: "italic",
     // font: a document's code is content, not the UI's type.
     code: "font-mono text-sm bg-muted rounded-(--radius-md) px-1",
-    link: "text-primary underline",
+    link: "text-primary-ink underline",
     strike: "line-through",
   },
 };

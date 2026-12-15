@@ -18,7 +18,7 @@ const REQUIRED_THEME = [
   "scrim",
 ] as const;
 
-/** The 27 per-appearance keys: 18 core, 4 paired inks, 5 chart series. */
+/** The 28 per-appearance keys: 19 core, 4 paired inks, 5 chart series. */
 const REQUIRED_MODE = [
   "background",
   "card",
@@ -28,6 +28,7 @@ const REQUIRED_MODE = [
   "muted-foreground",
   "primary",
   "primary-foreground",
+  "primary-ink",
   "secondary",
   "accent",
   "border",
@@ -67,7 +68,7 @@ const REMOVED = [
 const ours = read("../theme.json");
 
 describe("theme.json (Theme v5)", () => {
-  test("declares all 7 shared theme keys and 27 light/dark core keys", () => {
+  test("declares all 7 shared theme keys and 28 light/dark core keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }

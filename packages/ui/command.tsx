@@ -93,7 +93,7 @@ export function CommandHeading(props: {
 /**
  * A row's content: an icon, the label (and a `detail` under it), a `note`
  * at the end, the shortcut's keys with a pointer, and a check for the
- * item in effect. The icon and label take the primary color while
+ * item in effect. The icon and label take the accent ink while
  * highlighted (`group-focus:`).
  */
 export function CommandRow(props: {

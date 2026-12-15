@@ -78,7 +78,7 @@ function paintClass(
   variant: "bg" | "border",
   state?: "focus" | "hover" | "selected",
 ): string {
-  const resolved = resolveColor(color) ?? colors.primary;
+  const resolved = resolveColor(color) ?? colors.primaryInk;
   return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
 }
 
@@ -138,7 +138,7 @@ const RESOLVERS: ResolverMap = {
     const edgeStyle = (e: { borderColor: string } & EdgeSides): ViewStyle => ({ ...e });
     const pressFace = resolveFaceExpr(readMode(b.pressed.face));
     const tintFace = resolveFaceExpr(readMode(b.tint.face));
-    const tintEdge = resolveColor(readMode(b.tint.edge)) ?? colors.primary;
+    const tintEdge = resolveColor(readMode(b.tint.edge)) ?? colors.primaryInk;
     const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
     return {
       corner: buttonCorner,

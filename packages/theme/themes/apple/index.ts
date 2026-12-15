@@ -368,9 +368,9 @@ export const apple = defineTheme({
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
       { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
-      { fg: "primary", bg: "background", source: APPLE_ACCENT_INK },
-      { fg: "primary", bg: "card", source: APPLE_ACCENT_INK },
-      { fg: "primary", bg: "popover", source: APPLE_ACCENT_INK },
+      { fg: "primary-ink", bg: "background", source: APPLE_ACCENT_INK },
+      { fg: "primary-ink", bg: "card", source: APPLE_ACCENT_INK },
+      { fg: "primary-ink", bg: "popover", source: APPLE_ACCENT_INK },
     ],
   },
 });

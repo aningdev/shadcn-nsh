@@ -613,7 +613,7 @@ const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "defa
 const ink = (pressed: Live<boolean | undefined>, o?: ToggleLookOptions) => {
   if (read(o?.disabled)) return feedback.disabled.ink;
   if (!read(pressed)) return colors.mutedForeground;
-  return o?.variant === "tint" ? colors.primary : onInk();
+  return o?.variant === "tint" ? colors.primaryInk : onInk();
 };
 
 /** Tools in a row (or column), matching `toolbarTrack`'s gap when not inset. */

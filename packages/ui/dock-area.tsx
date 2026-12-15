@@ -79,8 +79,8 @@ export type DockTabValue = DockTabData;
 /**
  * A dock's tab (what `renderTab` returns): its
  * title sized to it, as wide on either side, muted until the pointer is on
- * it; the shown tab's title in the text color, underlined in the primary
- * color, with the close button `onClose` asks for. `children` follow the
+ * it; the shown tab's title in the text color, underlined in the accent ink,
+ * with the close button `onClose` asks for. `children` follow the
  * title (a badge, a count).
  */
 export function DockTab(props: {
@@ -154,7 +154,7 @@ export function DockTab(props: {
       <If when={props.active}>
         <View
           style={{ pointerEvents: "none" }}
-          class="bg-primary absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
+          class="bg-primary-ink absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
         />
       </If>
     </View>
@@ -297,7 +297,8 @@ const dockTabCloseClass = (): string =>
  * bar (its tabs drawn by `DockTab`, a margin apart: they scroll in a row of
  * their own, which the bar's `gap` does not space; its edge's colour is a class
  * (`dockTabBarEdge` through `lookClasses`), the handles' hairlines classes too,
- * `dividerLine`), the handles' thumbs, a drop target edged and tinted in the primary color, the
+ * `dividerLine`), the handles' thumbs, a drop target edged in the accent ink and tinted in
+ * `primary`, the
  * compact presentation's drawer and sheet on the card's surface over the
  * theme's `scrim`, every modal's backdrop.
  */
@@ -313,7 +314,7 @@ const dockClasses = {
   },
   dockClass: "bg-muted",
   // fixed: a drop target's frame is 2 points, its own weight; no theme slot states it.
-  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary bg-primary/15",
+  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary-ink bg-primary/15",
   drawerClass: `${strokeWidthClass("right", stroke.hairline)} border-border bg-card`,
   sheetClass: `rounded-t-(--radius-xl) ${strokeWidthClass("top", stroke.hairline)} border-border bg-card`,
   backdropClass: "bg-scrim",

@@ -51,8 +51,12 @@ export const winui = defineTheme({
       muted: "oklch(0.94912 0 0)",
       foreground: "oklch(0.21779 0 0)",
       "muted-foreground": "oklch(0.47478 0 0)",
+      // WinUI's AccentTextFillColorPrimary is AccentDark2 (`#003E92`): a link/accent ink on light.
+      // Accent colours: https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
+      // Hex values: the SystemAccentColor ramp of the default Windows accent `#0078D4`.
       primary: "oklch(0.49147 0.15959 254.594)",
       "primary-foreground": "oklch(1 0 0)",
+      "primary-ink": "oklch(0.38687 0.14996 259)",
       secondary: "oklch(0.98809 0 0)",
       accent: "oklch(0.93705 0 0)",
       border: "oklch(0.92191 0 0)",
@@ -71,8 +75,12 @@ export const winui = defineTheme({
       muted: "oklch(0.22645 0 0)",
       foreground: "oklch(1 0 0)",
       "muted-foreground": "oklch(0.84522 0 0)",
+      // WinUI's AccentTextFillColorPrimary is AccentLight3 (`#99EBFF`): a link/accent ink on dark.
+      // Accent colours: https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
+      // Hex values: the SystemAccentColor ramp of the default Windows accent `#0078D4`.
       primary: "oklch(0.80403 0.12199 230.822)",
       "primary-foreground": "oklch(0 0 0)",
+      "primary-ink": "oklch(0.8943 0.08425 214.859)",
       secondary: "oklch(0.29716 0 0)",
       accent: "oklch(0.31714 0 0)",
       border: "oklch(0.30919 0 0)",

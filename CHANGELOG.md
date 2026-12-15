@@ -145,6 +145,16 @@
 
 ### Added
 
+- **`primary-ink` splits the accent's ink from its fill.** A new optional per-appearance palette key
+  `primary-ink` carries the accent where it is drawn on a surface — links, icons, glyphs, lines,
+  edges, indicators, caret and selection — while `primary` stays the emphasis fill. Every theme emits
+  it in `theme.json` (28 appearance keys now, 19 palette keys); when a theme omits it, it compiles to
+  `var(--primary)` so existing palettes keep their look. Components use it through
+  `colors.primaryInk`, `toneColor("primary")`, `text-primary-ink` / `border-primary-ink` and the
+  field focus edge. NSH Gallery's light appearance sets a deeper lime ink (`oklch(0.536 0.15368 133.676)`), WinUI 3 uses
+  `AccentDark2` / `AccentLight3` (`#003E92` / `#99EBFF`), and Apple keeps `systemBlue` under its
+  rekeyed contrast waiver.
+
 - **Six system material presets hand a surface to the platform it runs on.** `system/sidebar`,
   `system/header`, `system/menu`, `system/sheet`, `system/tooltip` and `system/glass` carry each
   platform's recipe — iOS `backdropMaterial`, macOS AppKit backdrop (or the system glass on macOS 26
@@ -317,6 +327,12 @@
   `accessibilityLabel` there (#963).
 
 ### Changed
+
+- **Accent ink follows `primary-ink` instead of the fill.** Links, menu marks, check icons, tab
+  indicators, calendar and progress accents, slider and drop edges, form focus borders and caret /
+  selection read `primary-ink`, while filled buttons, selected fills, washes and tints stay `primary`.
+  The default NSH Gallery light appearance replaces lime ink on light surfaces with `oklch(0.536 0.15368 133.676)`; its
+  old lime ink contrast waivers are gone.
 
 - **The docs list platform-bound components under Desktop and Mobile.** `Menubar` and `TitleBar`
   are Desktop components and `RefreshIndicator` is Mobile, in the sidebar and on the components

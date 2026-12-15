@@ -6,10 +6,6 @@
 import { GLASS_EDGE } from "../../materials";
 import { defineTheme, type ThemeSpec } from "../../schema";
 
-/** Why the light lime may sit below text contrast when it is drawn as ink. */
-const LIME_ACCENT_INK =
-  "NSH Gallery lime (`#b4e04a`): the accent is a fill under dark ink; drawn as ink on the light page (links, the current page, a primary Badge) it stays below 4.5:1";
-
 export const baseSpec: ThemeSpec = {
   id: "nsh-gallery",
   label: "NSH Gallery",
@@ -32,6 +28,7 @@ export const baseSpec: ThemeSpec = {
       "muted-foreground": "oklch(0.49859 0.01219 261.766)",
       primary: "oklch(0.84755 0.18012 124.318)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
+      "primary-ink": "oklch(0.536 0.15368 133.676)",
       secondary: "oklch(0.96724 0.00414 271.369)",
       accent: "oklch(0.93609 0.00346 247.86)",
       border: "oklch(0.84192 0.00298 264.54)",
@@ -197,7 +194,7 @@ export const baseSpec: ThemeSpec = {
       // progress runs all read as the one lime.
       light: {
         gradient: "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)",
-        border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
+        border: "primary-ink",
       },
       dark: {
         gradient: "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)",
@@ -287,7 +284,7 @@ export const baseSpec: ThemeSpec = {
       // The gallery's tinted chip: the accent at a wash and an edge over it.
       tint: {
         face: { color: "primary", alpha: 0.12 },
-        edge: { color: "primary", alpha: 0.45 },
+        edge: { color: "primary-ink", alpha: 0.45 },
       },
       secondary: { face: { surface: "raised" }, edge: "border" },
       outline: { face: "none", edge: "border" },
@@ -301,7 +298,7 @@ export const baseSpec: ThemeSpec = {
       hover: { face: "none" },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, color: "primary", face: "none" },
+      focus: { line: false, width: 3, color: "primary-ink", face: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },
@@ -400,7 +397,7 @@ export const baseSpec: ThemeSpec = {
       item: {
         highlight: { tint: "primary" },
         hover: "accent",
-        edge: { color: "primary", alpha: 0.3 },
+        edge: { color: "primary-ink", alpha: 0.3 },
       },
     },
     // The official gallery's flat strip: a bare capsule track and a borderless pill on it. The
@@ -440,11 +437,11 @@ export const baseSpec: ThemeSpec = {
   },
   meta: {
     overview:
-      "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
+      "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, plus a deeper lime `primary-ink` for text, icons and indicators in light, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
     elevationNote:
       "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent frosted glass (`glass`).",
     dos: [
-      "Preserve the lime accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
+      "Use `primary` / `primary-foreground` for primary fills and `primary-ink` for lime text, icons, indicators and edges; keep the lime accent for primary actions and active runs.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
       "Give a chosen control the neutral `on` ground (`#dbdce0` in light, `#4b4f57` in dark) with the text's ink, as the official gallery draws a selected tool; the lime belongs to a primary action.",
@@ -453,9 +450,6 @@ export const baseSpec: ThemeSpec = {
       "Do not flatten shadows or remove inner highlights on `card`, `raised`, or `inset` surfaces, or the `tabs.indicator` pill's soft drop.",
     ],
     contrastWaivers: [
-      { fg: "primary", bg: "background", source: LIME_ACCENT_INK },
-      { fg: "primary", bg: "card", source: LIME_ACCENT_INK },
-      { fg: "primary", bg: "popover", source: LIME_ACCENT_INK },
       {
         fg: "field.edge",
         bg: "background",

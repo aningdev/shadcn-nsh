@@ -290,7 +290,7 @@ export function ListboxItem(props: ListboxItemProps) {
   );
 }
 
-/** The check a chosen row wears (the library's own, in the primary's ink). Put it where the row's
+/** The check a chosen row wears (the library's own, in the accent ink). Put it where the row's
  * gesture ends — an `ItemActions`, or an `ItemMedia` before the words — and it follows the row. */
 export type ListboxItemIndicatorProps = ViewProps;
 
@@ -305,7 +305,7 @@ export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
       classList={props.classList}
       style={[indicatorStyle(), props.style ?? null]}
     >
-      <Icon icon={Check} size={14} tint={colors.primary} />
+      <Icon icon={Check} size={14} tint={colors.primaryInk} />
     </View>
   );
 }
