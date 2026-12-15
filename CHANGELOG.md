@@ -19,6 +19,9 @@
 
 ### Fixed
 
+- **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
+  the word is white over a light page, as on the other tones, instead of `primary-foreground`, which
+  was dark on the NSH Gallery theme's dark green.
 - **A neutral `Badge` reads in a well.** Its fill is a wash of `muted-foreground`, like the other
   tones' tints, instead of the `muted` block, which vanished on a muted surface; `toneTint("neutral")`
   is that wash too, and the word is the text color.
