@@ -97,17 +97,20 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "",
     "## 3 平台 × host",
     "",
-    "`glassMode(platform, host, nested)` 决定玻璃怎么画：`native` 原生材质或系统玻璃，`css` CSS 模糊，`opaque` 只画不透明底色。嵌套在另一层玻璃里永远是 `opaque`。",
+    "`glassMode(platform, host, nested, windowLevel)` 决定玻璃怎么画：`native` 原生材质或系统玻璃，`css` CSS 模糊，`opaque` 只画不透明底色。嵌套在另一层玻璃里永远是 `opaque`；`windowLevel` 为真表示窗口级角色（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。",
     "",
     table(
       "平台",
       [
         { name: "view", cells: ["native", "native", "css", "opaque", "opaque", "css"] },
+        { name: "view (窗口级)", cells: ["native", "native", "opaque", "opaque", "opaque", "css"] },
         { name: "popup", cells: ["css", "css", "opaque", "opaque", "opaque", "css"] },
         { name: "slot", cells: ["native", "opaque", "opaque", "opaque", "opaque", "css"] },
       ],
       HOSTS,
     ),
+    "",
+    "Windows 没有视图级原生材质：盖在应用内容上的 `view` 玻璃仍走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`，弹层 `popup` 与内联槽 `slot` 同样是 `opaque`。",
     "",
   ].join("\n");
 }

@@ -182,6 +182,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     };
     const glassTheme = () =>
       materialTheme({
+        chrome: { glass: { level: "regular" } },
         overlay: { glass: { level: "regular" } },
         glass: { glass: { level: "regular" } },
       });
@@ -255,6 +256,22 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       const winSlot = surface("overlay", { host: "slot" });
       expect(winSlot.glassMode).toBe("opaque");
       expect(alphaOf(winSlot.style.backgroundColor)).toBe(1);
+      // The window-level chrome role has no app content under it, so Windows draws its solid
+      // fill in both appearances; a content glass surface keeps its CSS blur.
+      colorSchemeSig.set("light");
+      const winChromeLight = surface("chrome");
+      expect(winChromeLight.glassMode).toBe("opaque");
+      expect(winChromeLight.style.backdropFilter).toBeUndefined();
+      expect(alphaOf(winChromeLight.style.backgroundColor)).toBe(1);
+      colorSchemeSig.set("dark");
+      const winChromeDark = surface("chrome");
+      expect(winChromeDark.glassMode).toBe("opaque");
+      expect(winChromeDark.style.backdropFilter).toBeUndefined();
+      expect(alphaOf(winChromeDark.style.backgroundColor)).toBe(1);
+      expect(winChromeDark.style.backgroundColor).not.toBe(winChromeLight.style.backgroundColor);
+      expect(surface("overlay").glassMode).toBe("css");
+      expect(blurOf(surface("overlay"))).toContain("blur(");
+      colorSchemeSig.set("light");
 
       // Web always blurs; Android and Linux are opaque.
       platformMock.os = "web";
@@ -280,23 +297,27 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
   });
 
-  test("glassMode covers every platform × host × nested cell", () => {
+  test("glassMode covers every platform × host × nested × window-level cell", () => {
     const hosts = ["view", "popup", "slot"] as const;
-    const expected = (os: string, host: string, nested: boolean) => {
+    const expected = (os: string, host: string, nested: boolean, windowLevel: boolean) => {
       if (nested) return "opaque";
       if (host === "popup") {
         return os === "ios" || os === "macos" || os === "web" ? "css" : "opaque";
       }
       if (os === "ios") return "native";
       if (os === "macos") return host === "slot" ? "opaque" : "native";
-      if (os === "windows") return host === "view" ? "css" : "opaque";
+      if (os === "windows") return host === "view" && !windowLevel ? "css" : "opaque";
       if (os === "web") return "css";
       return "opaque";
     };
     for (const os of ["ios", "macos", "windows", "android", "linux", "web"]) {
       for (const host of hosts) {
         for (const nested of [false, true]) {
-          expect(glassMode(os, host, nested)).toBe(expected(os, host, nested));
+          for (const windowLevel of [false, true]) {
+            expect(glassMode(os, host, nested, windowLevel)).toBe(
+              expected(os, host, nested, windowLevel),
+            );
+          }
         }
       }
     }

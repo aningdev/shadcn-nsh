@@ -287,16 +287,16 @@ export interface ThemedSurfaceProps {
 
 /** A view painted with one semantic surface (`SurfaceFrame`). */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  // The frame follows `surface(role)` across theme switches. Children stay inline so a nested
-  // frame reads the glass provider around them, not the default.
-  const look = surface(props.role);
+  // The frame follows `surface(role)` across theme switches. Read it in the JSX expressions, not
+  // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
+  // stay inline so a nested frame reads the glass provider around them, not the default.
   return (
     <SurfaceFrame
-      look={look}
+      look={surface(props.role)}
       testID={props.testID}
       class={props.class}
       classList={props.classList}
-      style={[look.style, props.style ?? null]}
+      style={[surface(props.role).style, props.style ?? null]}
     >
       {props.children}
     </SurfaceFrame>
