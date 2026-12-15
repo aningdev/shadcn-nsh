@@ -109,7 +109,9 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   // upstream's demos use): read once, here, and handed as it is — with a class or a `style`, in a
   // view that wears it — and placed by the menu without building it again on every layout. A
   // region's own children stay live through their getters; the region itself is one element.
-  const kids = props.children;
+  // children-lint: a string region's content is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   const framed =
     props.style != null ||
@@ -125,8 +127,10 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
         classList={props.classList}
         style={props.style}
       >
-        {kids ?? <View />}
+        {typeof kids === "string" ? readKids() : (kids ?? <View />)}
       </View>
+    ) : typeof kids === "string" ? (
+      <>{readKids()}</>
     ) : (
       (kids ?? <View />)
     ),

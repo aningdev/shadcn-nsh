@@ -168,8 +168,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
     "collisionPadding",
     "testID",
   ]);
-  // Read once (`check:ui`): the panel is made again on each opening.
-  const kids = props.children;
+  // The panel is made again on each opening.
   const side = () => props.side ?? "bottom";
   const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   return (
@@ -197,8 +196,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
         classList={props.classList}
         style={[look().rest, props.style ?? null]}
       >
-        {/* children-lint: one element, the app's own content */}
-        {kids}
+        {props.children}
       </PopIn>
     </BaseHoverCard>
   );

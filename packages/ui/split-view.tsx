@@ -336,8 +336,9 @@ function sidebarShown(columnVisibility: ColumnVisibility | undefined, threeColum
 /** One column's page: the surface, the hairline, and the header for `column`. */
 function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   const look = splitViewColumnLook(column);
-  // Read once (`check:ui`); one branch below draws it.
-  const kids = props.children;
+  // children-lint: the same child is drawn in one branch below, re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const [, rest] = split(props, [
     "leading",
     "trailing",
@@ -378,7 +379,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             class={lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class}
             style={{ flex: 1 }}
           >
-            {kids}
+            {typeof kids === "string" ? readKids() : kids}
           </View>
         }
       >
@@ -389,7 +390,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             { flex: 1, backgroundColor: look.page().backgroundColor },
           ]}
         >
-          {kids}
+          {typeof kids === "string" ? readKids() : kids}
         </SurfaceFrame>
       </If>
     </BaseNavPage>

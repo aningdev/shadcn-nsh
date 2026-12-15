@@ -230,10 +230,7 @@ export function Toggle(props: ToggleProps) {
     if (!props.disabled && pressed() !== event.pressed) selectionHaptic();
     state.setValue(event.pressed, baseChange());
   };
-  // Read once, here where the toggle is made: a string child is the label, which makes the look a
-  // text one (`options.text`), and the kind of the children never changes. A label that changes
-  // over time is drawn as a `<Text style={toggleLabel()}>` child, with `text` saying it is a label:
-  // a bare string child is read once and does not follow the signal it came from.
+  // children-lint: read once for kind only; the drawn text is re-read in the content.
   const kids = props.children;
   const options: ToggleLookOptions = {
     size: () => props.size,
@@ -245,7 +242,6 @@ export function Toggle(props: ToggleProps) {
   };
   const look = toggleLook(options);
   const stretch = pressStretch({ compact: true });
-  const content = toggleContent(props, options);
   return (
     <BaseToggle
       {...rest}
@@ -261,7 +257,7 @@ export function Toggle(props: ToggleProps) {
         host={[look.style, props.style ?? null]}
         hostClass={props.class}
       >
-        {content}
+        {toggleContent(props, options)}
       </PressStretchContent>
     </BaseToggle>
   );
@@ -338,14 +334,14 @@ export function ToggleGroup(props: ToggleGroupProps) {
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
 /**
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
- * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a label that
- * changes with a signal is a `Text` of `toggleLabel()` there (with `text` set, for its padding).
+ * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a string
+ * child follows its signal, and an element label that needs the label's padding sets `text`.
  *
  * The terminal draws no icons: an icon-only toggle shows its `accessibilityLabel` there, in the
  * label's type, or nothing when it has no name.
  */
 function toggleContent(props: ToggleProps, options: ToggleLookOptions) {
-  // Read once, here where the content is made (the look's `options` read the props live).
+  // Called from the toggle's reactive child, so the string is re-read when it changes.
   const kids = props.children;
   const icon = props.icon;
   if (terminal && icon && typeof kids !== "string") {

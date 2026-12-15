@@ -338,10 +338,9 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
     defaultOpen: props.defaultOpen,
     onOpenChange: props.onOpenChange,
   });
-  // Read once, here in the body: the permanent items a parent appends after the folded ones. What
-  // says whether there are any is the value (not the key's presence), and the same value is what
-  // the menu draws: `children-lint` counts this one read.
-  const extra = props.children;
+  // children-lint: one read for whether there are permanent items; the menu draws a re-read value.
+  const readExtra = () => props.children;
+  const extra = readExtra();
   const hasExtra = drawsExtra(extra);
   bar.enableOverflow(hasExtra);
 
@@ -408,7 +407,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
           <If when={foldedSections().length > 0 && hasExtra}>
             <MenuSeparator />
           </If>
-          {extra}
+          {readExtra()}
         </MenuContent>
       </Menu>
     </If>

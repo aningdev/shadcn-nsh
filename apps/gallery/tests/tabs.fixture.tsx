@@ -18,6 +18,7 @@ function App() {
   const weekLabel = signal("Week");
   const variant = signal<TabsListVariant>("default");
   const refused = signal("none");
+  const label = signal("Day");
 
   return (
     <View>
@@ -29,8 +30,8 @@ function App() {
         }}
       >
         <TabsList>
-          <TabsTrigger value="day" onPress={() => pressed.set("day")}>
-            Day
+          <TabsTrigger value="day" testID="relabel-trigger" onPress={() => pressed.set("day")}>
+            {label()}
           </TabsTrigger>
           <TabsTrigger value="week" onPress={() => pressed.set("week")}>
             {weekLabel()}
@@ -125,6 +126,7 @@ function App() {
       <Text>{`press:${pressed()}`}</Text>
       <Button onPress={() => extra.set(!extra())}>Toggle month</Button>
       <Button onPress={() => weekLabel.set("Semana")}>Rename week</Button>
+      <Button onPress={() => label.set("Dia")}>Relabel tab</Button>
     </View>
   );
 }

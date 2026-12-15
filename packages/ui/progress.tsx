@@ -189,9 +189,15 @@ export function Progress(props: ProgressProps) {
 export function ProgressLabel(props: ProgressLabelProps) {
   const ctx = useProgress();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const kids = props.children;
+  // children-lint: a string label and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const text = typeof kids === "string" ? kids : null;
   if (ctx.labelText() !== text) ctx.setLabelText(text);
+  effect(() => {
+    const next = readKids();
+    ctx.setLabelText(typeof next === "string" ? next : null);
+  });
   cleanup(() => {
     ctx.setLabel(null);
     ctx.setLabelText(null);
@@ -204,7 +210,7 @@ export function ProgressLabel(props: ProgressLabelProps) {
       classList={props.classList}
       style={[look.rest, progressLabelStyle(), props.style ?? null]}
     >
-      {kids}
+      {typeof kids === "string" ? readKids() : kids}
     </AsText>,
   );
   return null;
@@ -333,15 +339,15 @@ export function ProgressStep(props: ProgressStepProps) {
     const n = row?.count() ?? 1;
     return index === 0 ? "first" : index === n - 1 ? "last" : "middle";
   };
-  // Read once, here where the step is made (`Toggle` reads its children the same way): a string is
-  // the label, and the kind of the children never changes.
-  const kids = props.children;
-  const label = typeof kids === "string" ? kids : undefined;
+  // children-lint: a string label and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
+  const isLabel = typeof kids === "string";
   return (
     <View
       role="group"
       accessibilityLabel={
-        props.accessibilityLabel ?? (label === undefined ? undefined : `${label}, ${state()}`)
+        props.accessibilityLabel ?? (isLabel ? `${readKids() as string}, ${state()}` : undefined)
       }
       {...rest}
       class={joinClass(ink().class, props.class)}
@@ -349,9 +355,9 @@ export function ProgressStep(props: ProgressStepProps) {
       style={[look.step, props.style ?? null]}
     >
       <ProgressStepMark state={state} />
-      {label !== undefined ? (
+      {isLabel ? (
         <View style={look.labelBox(place())}>
-          <Text style={look.label(state())}>{label}</Text>
+          <Text style={look.label(state())}>{readKids() as string}</Text>
         </View>
       ) : (
         kids

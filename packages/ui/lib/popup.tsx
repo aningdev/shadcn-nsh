@@ -323,8 +323,7 @@ export function PopIn(props: {
   const m = createMotion({ enter: popIn(props.side) });
   const blur = createBlurEnter("popoverEnter");
   blur.play();
-  // Read once (`check:ui`); the frame follows `surface("overlay")` across theme switches.
-  const kids = props.children;
+  // The frame follows `surface("overlay")` across theme switches.
   return (
     <SurfaceFrame
       look={surface("overlay")}
@@ -337,7 +336,7 @@ export function PopIn(props: {
         blur.style,
       ]}
     >
-      {kids}
+      {props.children}
     </SurfaceFrame>
   );
 }

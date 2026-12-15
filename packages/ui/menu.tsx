@@ -796,7 +796,7 @@ export function MenuShortcut(props: MenuShortcutProps) {
 /** The root of a submenu. */
 export function MenuSub(props: MenuSubProps) {
   const triggerSlot = createSlot<JSX.Element>();
-  const label: { value?: string } = {};
+  const label: { read: () => string | undefined } = { read: () => undefined };
   return (
     <SubContext.Provider
       value={{
@@ -819,11 +819,14 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the submenu without building it again
   // on every layout. Its row is the same whichever children it draws — a string label or the app's
-  // own — so both keep the chevron that says a submenu opens. The label is read once, here: a
-  // plain string is what the touch screen's back row takes.
-  const kids = props.children;
+  // own — so both keep the chevron that says a submenu opens. A plain string is what the touch
+  // screen's back row takes; it re-reads the child so it follows a changing label.
   const disabled = Boolean(props.disabled ?? ctx.disabled);
-  ctx.label.value = typeof kids === "string" ? kids : undefined;
+  ctx.label.read = () => {
+    // children-lint: the touch screen's back row reads the trigger label when it draws.
+    const kids = props.children;
+    return typeof kids === "string" ? kids : undefined;
+  };
   ctx.trigger.set(<SubmenuRow {...props} disabled={disabled} />);
   return null;
 }
@@ -834,12 +837,13 @@ export function MenuSubContent(props: MenuSubContentProps) {
   if (!ctx) throw new Error("MenuSubContent must be used within <MenuSub>");
   const [, rest] = split(props, ["children", "disabled", "back", "sideOffset"]);
   const trigger = ctx.trigger.get() ?? <View />;
-  const name = ctx.label.value;
+  const readName = () => ctx.label.read();
+  const name = readName();
   const back =
     props.back !== undefined ? (
       props.back
     ) : !pointer && name ? (
-      <SubmenuBack label={name} />
+      <SubmenuBack label={readName() ?? name} />
     ) : undefined;
   return (
     <BaseSubmenu
@@ -1227,7 +1231,7 @@ function useMenu() {
 
 type SubContextValue = {
   trigger: Slot<JSX.Element>;
-  label: { value?: string };
+  label: { read: () => string | undefined };
   disabled?: boolean;
 };
 const SubContext = context<SubContextValue | null>(null);

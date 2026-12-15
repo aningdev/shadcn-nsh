@@ -241,8 +241,9 @@ export function SegmentedControl(props: SegmentedControlProps) {
 
 /** One segment of a `SegmentedControl`, a radio to a screen reader. */
 export function SegmentedControlItem(props: SegmentedControlItemProps) {
-  // One read, here in the component body: the label is the drawn segment's child.
-  const kids = props.children;
+  // children-lint: a string label and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const [, rest] = split(props, [
     "value",
     "icon",
@@ -302,7 +303,7 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
     >
       {typeof kids === "string" || iconOnly ? (
         <SegmentLabel
-          name={typeof kids === "string" ? kids : undefined}
+          name={typeof kids === "string" ? (readKids() as string) : undefined}
           icon={props.icon}
           selected={selected()}
           fontSize={look().labelSize}

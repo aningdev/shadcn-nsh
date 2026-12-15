@@ -442,22 +442,22 @@ export function PressStretchContent(props: {
   hostClass?: string;
   children?: JSX.Element;
 }) {
-  // Read once: the same nodes are drawn inside the counter-scale or bare.
-  const content = props.children;
+  // children-lint: the same child is drawn inside the counter-scale or bare, re-read when it changes.
+  const readContent = () => props.children;
   const classes = () =>
     [props.layoutClass, hostLayoutClass(props.hostClass)].filter(Boolean).join(" ") || undefined;
-  return (
-    <If when={!terminal} else={content}>
-      <View
-        class={classes()}
-        style={[
-          props.layout ?? null,
-          hostLayout(props.host, props.layout, props.hostClass),
-          props.stretch.contentStyle,
-        ]}
-      >
-        {content}
-      </View>
-    </If>
+  return terminal ? (
+    <>{readContent()}</>
+  ) : (
+    <View
+      class={classes()}
+      style={[
+        props.layout ?? null,
+        hostLayout(props.host, props.layout, props.hostClass),
+        props.stretch.contentStyle,
+      ]}
+    >
+      {readContent()}
+    </View>
   );
 }

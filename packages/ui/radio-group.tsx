@@ -151,8 +151,9 @@ export function RadioGroup(props: RadioGroupProps) {
 
 /** One option in a `RadioGroup`. The ring sits ahead of the label. */
 export function RadioGroupItem(props: RadioGroupItemProps) {
-  // One read, here in the component body: the label is the drawn row's child.
-  const kids = props.children;
+  // children-lint: a string label and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const [, rest] = split(props, [
     "id",
     "value",
@@ -244,7 +245,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
         />
       </If>
       {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-      <AsText>{kids}</AsText>
+      <AsText>{typeof kids === "string" ? readKids() : kids}</AsText>
     </BaseRadioGroupItem>
   );
 }

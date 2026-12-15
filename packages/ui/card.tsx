@@ -59,9 +59,8 @@ export type CardFooterProps = ViewProps;
 export function Card(props: CardProps) {
   const [, rest] = split(props, ["style", "hoverStyle", "children"]);
   const look = cardLook;
-  // Read once (`check:ui`). The frame follows `surface("card")` across theme switches and keeps
-  // its children where they are (`SurfaceFrame`).
-  const kids = props.children;
+  // The frame follows `surface("card")` across theme switches and keeps its children where they
+  // are (`SurfaceFrame`).
   // The card's ground, edge and corners are classes: its own and the theme's surface's, the app's
   // `class` after them (and `SurfaceFrame` reads its corner from that class for the material).
   const face = () => (terminal ? null : lookClasses(surface("card").style));
@@ -74,7 +73,7 @@ export function Card(props: CardProps) {
       style={[face()?.rest ?? null, skin().rest, props.style ?? null]}
       hoverStyle={props.hoverStyle}
     >
-      {kids}
+      {props.children}
     </SurfaceFrame>
   );
 }

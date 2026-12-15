@@ -79,6 +79,24 @@ test("an app's selected: class restyles a tab's label weight", async () => {
   expect(weight("Yearly")).not.toBe(weight("Monthly"));
 });
 
+test("a tab label that changes with its signal updates the text and accessible name", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "macos" });
+  expect(app.texts()).toContain("Day");
+  await app.press("role:button[Relabel tab]");
+  await app.waitUntil(() => app.texts().includes("Dia"));
+  expect(app.texts()).toContain("Dia");
+  expect(app.texts()).not.toContain("Day");
+  // Relabeling alone leaves the selected value and change report alone.
+  expect(app.texts()).toContain("value:day");
+  expect(app.texts()).toContain("change:none");
+  // The new text is the tab's accessible name.
+  await app.press("role:tab[Dia]");
+  await app.waitUntil(() => app.texts().includes("press:day"));
+  expect(app.texts()).toContain("press:day");
+  // A press on the already selected tab leaves the value alone.
+  expect(app.texts()).toContain("value:day");
+});
+
 // A change the app refuses is reported all the same, and the root keeps the value it had.
 test("a cancelled tab change is reported and not applied", async () => {
   const app = await open("./tabs.fixture.tsx");

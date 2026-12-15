@@ -115,9 +115,9 @@ export function MessageAvatar(props: MessageAvatarProps) {
     const room = message?.footer() ?? 0;
     return room > 0 ? { marginBottom: room + contentGap } : {};
   };
-  // Read once, where the avatar is drawn: with children the slot is a view around them and the
-  // avatar's own props go unused — so a mark never also draws initials.
-  const kids = props.children;
+  // children-lint: a string slot and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   if (kids != null) {
     const [, rest] = split(props, [
       "accessibilityLabel",
@@ -145,7 +145,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         accessibilityLabel={props.accessibilityLabel ?? undefined}
         style={[slot().rest, lift(), props.style ?? null]}
       >
-        {kids}
+        {typeof kids === "string" ? readKids() : kids}
       </View>
     );
   }
