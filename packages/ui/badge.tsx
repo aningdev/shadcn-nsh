@@ -6,15 +6,15 @@ import { reduceMotion, split, View, Text, type ViewProps } from "nsh";
 import {
   colors,
   control,
+  font,
   motion,
+  rounded,
+  stroke,
   terminal,
   TERMINAL_ROW,
   toneColor,
   toneTint,
   type Tone,
-  rounded,
-  font,
-  stroke,
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";

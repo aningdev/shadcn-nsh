@@ -121,12 +121,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
     props.accessibilityLabel != null;
   ctx.trigger.set(
     framed ? (
-      <View
-        {...rest}
-        class={joinClass(undefined, props.class)}
-        classList={props.classList}
-        style={props.style}
-      >
+      <View {...rest} class={props.class} classList={props.classList} style={props.style}>
         {typeof kids === "string" ? readKids() : (kids ?? <View />)}
       </View>
     ) : typeof kids === "string" ? (

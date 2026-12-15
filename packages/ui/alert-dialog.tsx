@@ -2,9 +2,8 @@
 // title, a message and button labels, drawn by the platform. There is no card, no scrim and no look
 // of this library to change; the app decides when it shows and what it does with the answer.
 
-import type { JSX } from "nsh";
+import type { JSX, Signal } from "nsh";
 import { cleanup, context, effect, signal, untracked } from "nsh";
-import type { Signal } from "nsh";
 import {
   AlertDialog as BaseAlertDialog,
   type AlertDialogInput,

@@ -71,9 +71,9 @@ export function ButtonGroup(props: ButtonGroupProps) {
       <View
         {...rest}
         role="group"
-        class={joinClass(undefined, props.class)}
+        class={props.class}
         classList={props.classList}
-        style={[rootStyle(orientation()), props.style ?? null]}
+        style={[buttonGroupLook.root(orientation()), props.style ?? null]}
       >
         {props.children}
       </View>
@@ -125,6 +125,14 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
   );
 }
 
+/** A join: the class a control wears and the style the class cannot say. */
+export interface ButtonGroupItem {
+  /** The corners and the edge given up: squared on the sides that touch, one edge per join. */
+  class: string;
+  /** What a class cannot say (the shadow the control drops); `undefined` when there is nothing. */
+  style: ViewStyle | undefined;
+}
+
 /**
  * The corners and the edge a control gives up to join the one beside it. `position` is where it
  * sits (`first`, `middle`, `last`). `orientation` defaults to the surrounding `ButtonGroup`;
@@ -133,7 +141,7 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
  * a column the outer corners clamp to `shape.container`.
  *
  * The join is `class` on the control (an app's own `class` comes after it and wins) and `style`
- * for what a class cannot say (a column's shadow).
+ * for what a class cannot say (the shadow the control drops).
  */
 export function buttonGroupItem(
   position: ButtonGroupPosition,
@@ -141,14 +149,6 @@ export function buttonGroupItem(
 ): ButtonGroupItem {
   const join = buttonGroupLook.item(orientation ?? OrientationContext()(), position);
   return { class: join.class, style: join.rest };
-}
-
-/** A join: the class a control wears and the style the class cannot say. */
-export interface ButtonGroupItem {
-  /** The corners and the edge given up: squared on the sides that touch, one edge per join. */
-  class: string;
-  /** What a class cannot say (the shadow the control drops); `undefined` when there is nothing. */
-  style: ViewStyle | undefined;
 }
 
 // Private helpers. The look is not exported: a caller joins with `buttonGroupItem`.
@@ -261,10 +261,6 @@ const buttonGroupLook: ButtonGroupLook = {
       backgroundColor: control("button").outlineEdge,
     }),
 };
-
-function rootStyle(orientation: ButtonGroupOrientation): ViewStyle {
-  return buttonGroupLook.root(orientation);
-}
 
 /**
  * The group's hairline at `stroke.hairline` on the axis that divides the buttons. The other axis

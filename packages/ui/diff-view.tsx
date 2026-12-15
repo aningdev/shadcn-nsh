@@ -12,6 +12,13 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
+import { alpha, colors, isDark, surface, terminal, toneColor, type Tone } from "../theme";
+import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
+import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
+import { baseChange, type ChangeDetails } from "./lib/state";
+import { read, type Live } from "./lib/utils";
+
 /** A diff's added and removed line counts, from `nsh/base`. */
 export type { DiffStats } from "nsh/base";
 
@@ -20,13 +27,6 @@ export type { DiffChange } from "nsh/base";
 
 /** A diff view's ref, from `nsh/base`. */
 export type { DiffViewRef } from "nsh/base";
-
-import { alpha, colors, isDark, surface, terminal, toneColor, type Tone } from "../theme";
-import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
-import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
-import { inkClass, joinClass, lookClasses } from "./lib/look";
-import { baseChange, type ChangeDetails } from "./lib/state";
-import { read, type Live } from "./lib/utils";
 
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
 export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {
@@ -124,8 +124,6 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
     </View>
   );
 }
-
-// Shared diff view primitives
 
 /**
  * The row a change's actions sit on (`DiffHunkActions`'s `row`): split, the change's
@@ -255,30 +253,26 @@ function HunkAction(props: {
   );
 }
 
-function mergeClasses(base: DiffViewClasses, consumer?: DiffViewClasses | null): DiffViewClasses {
-  if (consumer == null) return base;
-  const merged: DiffViewClasses = {};
-  for (const part of Object.keys(base) as (keyof DiffViewClasses)[]) {
-    Object.defineProperty(merged, part, {
-      enumerable: true,
-      get: () => joinClass(base[part], consumer[part] ?? ""),
-    });
+/**
+ * One look's parts merged with the app's, each read where the view reads it, never here: spreading
+ * the look's getters would capture the colors of the appearance the page first drew in.
+ */
+function mergeParts<T extends object>(base: T, read: (part: keyof T) => unknown): T {
+  const merged = {} as T;
+  for (const part of Object.keys(base) as (keyof T)[]) {
+    Object.defineProperty(merged, part, { enumerable: true, get: () => read(part) });
   }
   return merged;
 }
 
+function mergeClasses(base: DiffViewClasses, consumer?: DiffViewClasses | null): DiffViewClasses {
+  if (consumer == null) return base;
+  return mergeParts(base, (part) => joinClass(base[part], consumer[part] ?? ""));
+}
+
 function mergeStyles(base: DiffViewStyles, consumer?: DiffViewStyles | null): DiffViewStyles {
   if (consumer == null) return base;
-  // Each part is read where the view reads it, never here: spreading the look's getters would
-  // capture the colors of the appearance the page first drew in.
-  const merged: DiffViewStyles = {};
-  for (const part of Object.keys(base) as (keyof DiffViewStyles)[]) {
-    Object.defineProperty(merged, part, {
-      enumerable: true,
-      get: () => consumer[part] ?? base[part],
-    });
-  }
-  return merged;
+  return mergeParts(base, (part) => consumer[part] ?? base[part]);
 }
 
 /** The action row: a plain row in the terminal, a left fade over the change's tint elsewhere. */

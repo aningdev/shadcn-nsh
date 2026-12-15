@@ -227,9 +227,9 @@ export function Command(props: CommandProps) {
       class={joinClass(joinClass(commandClasses.root, overlay().class), props.class)}
       classList={props.classList}
       searchBarClass={joinClass(commandClasses.searchBar, props.searchBarClass)}
-      searchBarStyle={over(commandSearchBarStyle(), props.searchBarStyle)}
+      searchBarStyle={over(commandSearchBarStyle, props.searchBarStyle)}
       searchClass={joinClass(commandClasses.search, props.searchClass)}
-      searchStyle={over(commandSearchStyle(), props.searchStyle)}
+      searchStyle={over(commandSearchStyle, props.searchStyle)}
       listClass={props.listClass}
       listStyle={over(commandStyles.list, props.listStyle)}
       itemClass={joinClass(commandClasses.item, props.itemClass)}
@@ -271,9 +271,8 @@ const desktop = platform.desktop;
  */
 const commandClasses = {
   /**
-   * The palette's frame: the overlay surface's fill, edge, corner and material, with no second
-   * card and no elevation of its own. The dialog or popover that floats a palette draws the
-   * overlay's shadow.
+   * The palette's own frame: it clips its rows to its corners; the overlay surface's fill, edge
+   * and material, and the floating card's shadow, come from `overlay()` in `Command`.
    */
   get root(): string {
     return "overflow-hidden";
@@ -307,8 +306,6 @@ const commandClasses = {
     );
   },
 };
-
-// Private helpers & looks
 
 /**
  * A palette row's sizes: the theme's tallest control height, and the theme's detail type size. Read
@@ -356,14 +353,12 @@ const commandStyles = {
  * is built only while `searchable` is on (`nsh/base` wraps it in `when`), and a bar created
  * after mount can miss that class and stack the icon over the field. The inline row does not.
  */
-function commandSearchBarStyle(): ViewStyle {
-  return {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "nowrap",
-    gap: 8,
-  };
-}
+const commandSearchBarStyle: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  flexWrap: "nowrap",
+  gap: 8,
+};
 
 /**
  * The search field beside the icon: it takes the room left in the row, and its text and
@@ -372,14 +367,12 @@ function commandSearchBarStyle(): ViewStyle {
  * placeholder at half the text color — near black on a dark card when the text color has not
  * landed either.
  */
-function commandSearchStyle(): InputStyle {
-  return {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    minWidth: 0,
-  };
-}
+const commandSearchStyle: InputStyle = {
+  flexGrow: 1,
+  flexShrink: 1,
+  flexBasis: 0,
+  minWidth: 0,
+};
 
 /** The caller's style over the shell's, or the shell's alone when the caller passes nothing. */
 function over<T>(under: T, top: StyleProp<T> | undefined): StyleProp<T> {

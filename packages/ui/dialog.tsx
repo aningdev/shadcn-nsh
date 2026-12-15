@@ -1,5 +1,5 @@
-// A card dialog: the look (`dialogCard`, `dialogTitle`, `dialogText`) at the top, and the parts that
-// wear it below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
+// A card dialog: the parts that wear the look (`dialogCard`, `dialogTitle`, `dialogText`), then the
+// look below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
@@ -281,15 +281,11 @@ export function DialogContent(props: DialogContentProps) {
     <>
       {ctx.header()}
       {props.scroll === false ? (
-        <View style={{ flexGrow: 1, flexShrink: 1 }}>{readBody()}</View>
+        <View style={CARD_BODY_FILL}>{readBody()}</View>
       ) : (
         // A drag on the body puts the keyboard away (a form's fields come and go in a dialog; the
         // body is where a finger lands when the reader wants to see what is under it).
-        <Scroll
-          style={{ flexGrow: 1, flexShrink: 1 }}
-          contentStyle={{ gap: 12 }}
-          keyboardDismissMode="on-drag"
-        >
+        <Scroll style={CARD_BODY_FILL} contentStyle={{ gap: 12 }} keyboardDismissMode="on-drag">
           {readBody()}
         </Scroll>
       )}
@@ -360,7 +356,7 @@ export function DialogHeader(props: DialogHeaderProps) {
       classList={props.classList}
       style={[{ flexDirection: "row", alignItems: "flex-start", gap: 8 }, props.style ?? null]}
     >
-      <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>{props.children}</View>
+      <View style={{ ...CARD_BODY_FILL, gap: 2 }}>{props.children}</View>
       {props.action ?? null}
     </View>,
   );
@@ -465,10 +461,12 @@ export function DialogFooter(props: DialogFooterProps) {
   return null;
 }
 
-// Shared dialog primitives
 // `image-viewer` wears `dialogPage` (`lib/surface`). `sheet` wears the title and the text.
 
 // Private helpers
+
+/** The card's body takes the room the card leaves between its header and footer. */
+const CARD_BODY_FILL = { flexGrow: 1, flexShrink: 1 } as const;
 
 /** A card's width where the app gives none: 360 points with a pointer, 320 on a touch screen
  * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window).

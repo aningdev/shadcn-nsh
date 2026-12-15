@@ -233,7 +233,7 @@ export function InputGroup(props: InputGroupProps) {
   );
 }
 
-/** One line in a group. A `FieldLabel`'s text names it, and its field's description or error describes it. */
+/** A control in a group; `multiline` gives it several lines. A `FieldLabel`'s text names it, and its field's description or error describes it. */
 export function InputGroupInput(props: InputGroupInputProps) {
   const group = useInputGroup();
   const [, rest] = split(props, [
@@ -344,53 +344,6 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
   );
 }
 
-/**
- * Escape in a filled control empties it once, while the group holds an `InputClear`; further
- * Escapes find it empty and go on to what the platform does with them.
- */
-function clearOnEscape(
-  group: InputGroupContextValue,
-  text: ControllableState<string, InputChangeReason>,
-  key: string,
-  composing: boolean,
-) {
-  if (key !== "Escape" || composing || group.locked() || !group.clearPart() || text.value() === "")
-    return;
-  text.setValue("", { reason: "escapeKey", source: "keyboard" });
-}
-
-/** What a group's control takes from its field: a label's press focuses the group's input, and the
- * control reports the field's state itself. It registers its text with the group, for an
- * `InputClear` to read and empty. */
-function useGroupControl(
-  props: {
-    id?: string;
-    accessibilityLabel?: string | null;
-    accessibilityDescribedBy?: ViewRef | null;
-    accessibilityState?: AccessibilityState;
-    readOnly?: boolean;
-    disabled?: boolean;
-  },
-  text: ControllableState<string, InputChangeReason>,
-) {
-  const group = useInputGroup();
-  const field = joinFieldState({});
-  const control = useFieldControl(props, {
-    focus: () => {
-      if (!field.disabled()) group.input()?.focus();
-    },
-  });
-  group.control.set({
-    value: text.value,
-    setValue: text.setValue,
-    focus: () => group.input()?.focus(),
-    readOnly: () => !!props.readOnly,
-    disabled: () => !!props.disabled,
-  });
-  cleanup(() => group.control.set(undefined));
-  return { ...control, state: () => controlAccessibilityState(field, props) };
-}
-
 /** What sits before or after the control, on its line or on one of its own. */
 export function InputGroupAddon(props: InputGroupAddonProps) {
   const group = useInputGroup();
@@ -480,8 +433,6 @@ interface InputGroupLookOptions {
   disabled?: Live<boolean | undefined>;
   /** A control in the group has the keys (the group's `onFocusIn` / `onFocusOut`): `fieldLook`'s `hasKeys`. */
   hasKeys?: Live<boolean | undefined>;
-  /** More style (a radius, a padding, a width), over the look's. */
-  style?: Live<ViewStyle | undefined>;
 }
 
 /**
@@ -508,7 +459,6 @@ function inputGroupLook(o?: InputGroupLookOptions) {
         ...field.style,
         width: "100%",
         flexWrap: "wrap",
-        ...read(o?.style),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -527,8 +477,6 @@ function inputGroupLook(o?: InputGroupLookOptions) {
 interface InputGroupControlLookOptions {
   /** Several lines: the content starts at the top and the group grows with it. */
   multiline?: Live<boolean | undefined>;
-  /** More style (a width, a text style), over the look's. */
-  style?: Live<InputStyle | undefined>;
 }
 
 /**
@@ -547,13 +495,59 @@ function inputGroupControlLook(o?: InputGroupControlLookOptions) {
       return {
         ...fieldText({ multiline: !!read(o?.multiline), inWell: true }),
         ...controlOutline(),
-        ...read(o?.style),
       };
     },
   };
 }
 
 // Private helpers & looks
+
+/**
+ * Escape in a filled control empties it once, while the group holds an `InputClear`; further
+ * Escapes find it empty and go on to what the platform does with them.
+ */
+function clearOnEscape(
+  group: InputGroupContextValue,
+  text: ControllableState<string, InputChangeReason>,
+  key: string,
+  composing: boolean,
+) {
+  if (key !== "Escape" || composing || group.locked() || !group.clearPart() || text.value() === "")
+    return;
+  text.setValue("", { reason: "escapeKey", source: "keyboard" });
+}
+
+/** What a group's control takes from its field: a label's press focuses the group's input, and the
+ * control reports the field's state itself. It registers its text with the group, for an
+ * `InputClear` to read and empty. */
+function useGroupControl(
+  props: {
+    id?: string;
+    accessibilityLabel?: string | null;
+    accessibilityDescribedBy?: ViewRef | null;
+    accessibilityState?: AccessibilityState;
+    readOnly?: boolean;
+    disabled?: boolean;
+  },
+  text: ControllableState<string, InputChangeReason>,
+) {
+  const group = useInputGroup();
+  const field = joinFieldState({});
+  const control = useFieldControl(props, {
+    focus: () => {
+      if (!field.disabled()) group.input()?.focus();
+    },
+  });
+  group.control.set({
+    value: text.value,
+    setValue: text.setValue,
+    focus: () => group.input()?.focus(),
+    readOnly: () => !!props.readOnly,
+    disabled: () => !!props.disabled,
+  });
+  cleanup(() => group.control.set(undefined));
+  return { ...control, state: () => controlAccessibilityState(field, props) };
+}
 
 /** What a group-button size takes from this library's scale: `xs` and `icon-xs` are a `sm`
  * button's height (24 points with a pointer, 36 on a touch screen), `sm` and `icon-sm` a

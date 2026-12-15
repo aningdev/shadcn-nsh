@@ -201,8 +201,20 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
   );
 }
 
-// Private look
-// The parts wear these; an app that draws a trail of its own builds it from the theme.
+// Private helpers & looks
+
+/** The body's type, one line, read when drawn. */
+const bodyText = (): TextStyle => ({
+  fontSize: font.size("body"),
+  fontWeight: font.weight("body"),
+  numberOfLines: 1,
+});
+
+/** The muted ink a terminal glyph wears, read when drawn. */
+const glyphClass = (): string => inkClass(colors.mutedForeground);
+
+/** A terminal glyph's type, read when drawn. */
+const glyphStyle = (): TextStyle => ({ fontSize: font.size("body") });
 
 /** A breadcrumb's parts as the styles and classes they wear, each on the part its name matches. */
 interface BreadcrumbLook {
@@ -282,13 +294,13 @@ const breadcrumbLook: BreadcrumbLook = {
     return `group-hover:text-foreground ${motionClass("colors")}`;
   },
   get linkText(): TextStyle {
-    return { fontSize: font.size("body"), fontWeight: font.weight("body"), numberOfLines: 1 };
+    return bodyText();
   },
   get pageClass(): string {
     return inkClass(colors.foreground);
   },
   get page(): TextStyle {
-    return { fontSize: font.size("body"), fontWeight: font.weight("body"), numberOfLines: 1 };
+    return bodyText();
   },
   get separator(): ViewStyle {
     return {
@@ -303,10 +315,10 @@ const breadcrumbLook: BreadcrumbLook = {
     return { size: chevronSide, tint: colors.mutedForeground };
   },
   get separatorGlyphClass(): string {
-    return inkClass(colors.mutedForeground);
+    return glyphClass();
   },
   get separatorGlyph(): TextStyle {
-    return { fontSize: font.size("body") };
+    return glyphStyle();
   },
   get ellipsis(): ViewStyle {
     return {
@@ -321,16 +333,13 @@ const breadcrumbLook: BreadcrumbLook = {
     return { size: ellipsisMark, tint: colors.mutedForeground };
   },
   get ellipsisGlyphClass(): string {
-    return inkClass(colors.mutedForeground);
+    return glyphClass();
   },
   get ellipsisGlyph(): TextStyle {
-    return { fontSize: font.size("body") };
+    return glyphStyle();
   },
 };
 
-// Private helpers & looks
-
-/** A pointer's compact trail; a touch screen's roomier one, a finger's target in each step. */
 /** The gap between two steps: 6 points with a pointer, 10 on a touch screen (shadcn's `gap-1.5`,
  * `sm:gap-2.5`).
  *

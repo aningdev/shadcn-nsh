@@ -105,15 +105,10 @@ interface LinkState {
  * current page; muted when quiet; the muted text color while disabled, its content faded as
  * every disabled control's. */
 function linkColor(o?: LinkState): string {
-  return o?.disabled
-    ? colors.mutedForeground
-    : o?.current
-      ? colors.foreground
-      : o?.visited
-        ? colors.mutedForeground
-        : o?.quiet
-          ? colors.mutedForeground
-          : colors.primaryInk;
+  if (o?.disabled) return colors.mutedForeground;
+  if (o?.current) return colors.foreground;
+  if (o?.visited || o?.quiet) return colors.mutedForeground;
+  return colors.primaryInk;
 }
 
 /**
@@ -155,8 +150,8 @@ const underlineBase = "absolute right-0 bottom-0 left-0 h-px";
  * over that, growing from the left under the pointer and always there on the current page;
  * `icon` an arrow to a site outside the app, which nudges out of its box under the pointer.
  */
-function LinkText(props: LinkState & { label: string; size?: number; icon?: boolean }) {
-  const size = () => props.size ?? font.size("body");
+function LinkText(props: LinkState & { label: string; icon?: boolean }) {
+  const size = () => font.size("body");
   const ink = () => linkColor(props);
   return (
     <>

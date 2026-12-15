@@ -9,6 +9,10 @@ import {
   type DataTableSelection,
 } from "nsh/base";
 
+import { mergeClasses } from "./lib/look";
+import { baseChange, type ChangeDetails } from "./lib/state";
+import { dataTableClasses, tableFrame } from "./lib/table-look";
+
 /** A column of a table (`columns`), from `nsh/base`. */
 export type { DataTableColumn } from "nsh/base";
 
@@ -26,10 +30,6 @@ export type { DataTableColumnPress } from "nsh/base";
 
 /** A table's ref, from `nsh/base`. */
 export type { DataTableRef } from "nsh/base";
-
-import { mergeClasses } from "./lib/look";
-import { baseChange, type ChangeDetails } from "./lib/state";
-import { dataTableClasses, tableFrame } from "./lib/table-look";
 
 /**
  * `nsh/base` DataTable wearing the shared table look. Sorting, selection,

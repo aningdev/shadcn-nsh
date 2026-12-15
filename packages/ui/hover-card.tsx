@@ -83,25 +83,6 @@ export type HoverCardContentProps = Omit<
     children?: JSX.Element;
   };
 
-type HoverCardContextValue = OpenState<HoverCardOpenChangeReason> & {
-  trigger: ReturnType<typeof createSlot<JSX.Element>>;
-  /** The trigger is disabled: the card stays shut, even when the app owns `open`. */
-  disabled: () => boolean;
-  setDisabled: (read: () => boolean) => void;
-  openDelay: () => number | undefined;
-  closeDelay: () => number | undefined;
-  onOpen: () => void;
-  onClose: () => void;
-};
-
-const HoverCardContext = context<HoverCardContextValue | null>(null);
-
-function useHoverCard(): HoverCardContextValue {
-  const ctx = HoverCardContext();
-  if (ctx == null) throw new Error("HoverCard parts must be used within <HoverCard>");
-  return ctx;
-}
-
 /** The root of a hover card: the open flag and the delays its trigger and content read. */
 export function HoverCard(props: HoverCardProps) {
   const state = createOpenState<HoverCardOpenChangeReason>({
@@ -200,4 +181,25 @@ export function HoverCardContent(props: HoverCardContentProps) {
       </PopIn>
     </BaseHoverCard>
   );
+}
+
+// Private helpers
+
+type HoverCardContextValue = OpenState<HoverCardOpenChangeReason> & {
+  trigger: ReturnType<typeof createSlot<JSX.Element>>;
+  /** The trigger is disabled: the card stays shut, even when the app owns `open`. */
+  disabled: () => boolean;
+  setDisabled: (read: () => boolean) => void;
+  openDelay: () => number | undefined;
+  closeDelay: () => number | undefined;
+  onOpen: () => void;
+  onClose: () => void;
+};
+
+const HoverCardContext = context<HoverCardContextValue | null>(null);
+
+function useHoverCard(): HoverCardContextValue {
+  const ctx = HoverCardContext();
+  if (ctx == null) throw new Error("HoverCard parts must be used within <HoverCard>");
+  return ctx;
 }

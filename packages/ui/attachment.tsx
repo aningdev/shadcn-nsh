@@ -4,7 +4,7 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Scroll, split, Text, token, View } from "nsh";
 
-import { colors, feedback, rounded, tints, font, shape } from "../theme";
+import { colors, feedback, font, rounded, shape, tints } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -262,17 +262,8 @@ export function AttachmentActions(props: AttachmentActionsProps) {
 
 /** An action on an attachment: ghost and small, an icon or a label. */
 export function AttachmentAction(props: AttachmentActionProps) {
-  const [, rest] = split(props, ["variant", "size", "class", "classList", "style"]);
-  return (
-    <Button
-      {...rest}
-      variant={props.variant ?? "ghost"}
-      size={props.size ?? "sm"}
-      class={props.class}
-      classList={props.classList}
-      style={props.style}
-    />
-  );
+  const [, rest] = split(props, ["variant", "size"]);
+  return <Button {...rest} variant={props.variant ?? "ghost"} size={props.size ?? "sm"} />;
 }
 
 /**
