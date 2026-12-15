@@ -12,7 +12,7 @@ Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 ## Built-in themes
 
-Six themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
+Five themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
 
 | Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
