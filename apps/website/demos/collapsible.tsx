@@ -5,10 +5,11 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoPage, RowDivider, RowLabel } from "./kit";
-import { controlSize, listRow, sectionSurface } from "./look";
+import { DemoPage, RowLabel } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const USAGE: [string, string][] = [
@@ -16,6 +17,22 @@ const USAGE: [string, string][] = [
   ["Apps", "54 GB"],
   ["System", "38 GB"],
 ];
+
+function KeepOriginalsSwitch(props: {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const row = listRow({ style: { flexDirection: "row-reverse" } });
+  return (
+    <Switch checked={props.checked} onCheckedChange={props.onCheckedChange} {...row}>
+      <RowDivider row={row} show={false} />
+      <RowLabel
+        label="Keep originals"
+        detail={props.checked ? "Edits are saved as copies" : "Edits replace the photo"}
+      />
+    </Switch>
+  );
+}
 
 function App() {
   const storage = signal(true);
@@ -53,81 +70,80 @@ function App() {
         }
       >
         <View style={sectionSurface({ padded: true })}>
-          <Collapsible
-            open={storage()}
-            onOpenChange={(open) => {
-              storage.set(open);
-              log(`Storage → ${open ? "open" : "closed"}`);
-            }}
-          >
-            <CollapsibleTrigger first>
-              <RowLabel label="Storage" detail="212 GB of 256 GB used" />
-            </CollapsibleTrigger>
-            <CollapsibleContent panel={{ start: controlSize.gap }}>
-              {USAGE.map(([name, value]) => (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    minHeight: controlSize.line,
-                  }}
-                >
-                  <Text style={{ flex: 1, fontSize: controlSize.label, color: ui().muted }}>
-                    {name}
-                  </Text>
-                  <Text
+          <RowGroup>
+            <Collapsible
+              open={storage()}
+              onOpenChange={(open) => {
+                storage.set(open);
+                log(`Storage → ${open ? "open" : "closed"}`);
+              }}
+            >
+              <CollapsibleTrigger>
+                <RowLabel label="Storage" detail="212 GB of 256 GB used" />
+              </CollapsibleTrigger>
+              <CollapsibleContent panel={{ start: controlSize.gap }}>
+                {USAGE.map(([name, value]) => (
+                  <View
                     style={{
-                      fontSize: controlSize.label,
-                      color: ui().muted,
-                      fontVariant: ["tabular-nums"],
+                      flexDirection: "row",
+                      alignItems: "center",
+                      minHeight: controlSize.line,
                     }}
                   >
-                    {value}
-                  </Text>
-                </View>
-              ))}
-            </CollapsibleContent>
-          </Collapsible>
+                    <Text style={{ flex: 1, fontSize: controlSize.label, color: ui().muted }}>
+                      {name}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: controlSize.label,
+                        color: ui().muted,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {value}
+                    </Text>
+                  </View>
+                ))}
+              </CollapsibleContent>
+            </Collapsible>
 
-          <Collapsible
-            open={advanced()}
-            onOpenChange={(open) => {
-              advanced.set(open);
-              log(`Advanced → ${open ? "open" : "closed"}`);
-            }}
-          >
-            <CollapsibleTrigger>
-              <RowLabel label="Advanced" detail="Options most people leave alone" />
-            </CollapsibleTrigger>
-            <CollapsibleContent panel={{ start: controlSize.gap, end: controlSize.gap, gap: 0 }}>
-              <Switch
-                checked={originals()}
-                onCheckedChange={(checked) => originals.set(checked)}
-                {...listRow({ style: { flexDirection: "row-reverse" } })}
-              >
-                <RowDivider show />
-                <RowLabel
-                  label="Keep originals"
-                  detail={originals() ? "Edits are saved as copies" : "Edits replace the photo"}
-                />
-              </Switch>
-            </CollapsibleContent>
-          </Collapsible>
+            <Collapsible
+              open={advanced()}
+              onOpenChange={(open) => {
+                advanced.set(open);
+                log(`Advanced → ${open ? "open" : "closed"}`);
+              }}
+            >
+              <CollapsibleTrigger>
+                <RowLabel label="Advanced" detail="Options most people leave alone" />
+              </CollapsibleTrigger>
+              <CollapsibleContent panel={{ start: controlSize.gap, end: controlSize.gap, gap: 0 }}>
+                <RowGroup>
+                  <KeepOriginalsSwitch
+                    checked={originals()}
+                    onCheckedChange={(checked) => originals.set(checked)}
+                  />
+                </RowGroup>
+              </CollapsibleContent>
+            </Collapsible>
 
-          <Collapsible
-            open={trash()}
-            onOpenChange={(open) => {
-              trash.set(open);
-              log(`Trash → ${open ? "open" : "closed"}`);
-            }}
-          >
-            <CollapsibleTrigger chevron="down">
-              <RowLabel label="Trash" detail="Emptied automatically after 30 days" />
-            </CollapsibleTrigger>
-            <CollapsibleContent panel={{ start: controlSize.gap }}>
-              <Text style={{ fontSize: controlSize.label, color: ui().muted }}>Nothing in it.</Text>
-            </CollapsibleContent>
-          </Collapsible>
+            <Collapsible
+              open={trash()}
+              onOpenChange={(open) => {
+                trash.set(open);
+                log(`Trash → ${open ? "open" : "closed"}`);
+              }}
+            >
+              <CollapsibleTrigger chevron="down">
+                <RowLabel label="Trash" detail="Emptied automatically after 30 days" />
+              </CollapsibleTrigger>
+              <CollapsibleContent panel={{ start: controlSize.gap }}>
+                <Text style={{ fontSize: controlSize.label, color: ui().muted }}>
+                  Nothing in it.
+                </Text>
+              </CollapsibleContent>
+            </Collapsible>
+          </RowGroup>
         </View>
       </Split>
     </DemoPage>

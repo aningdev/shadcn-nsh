@@ -16,7 +16,7 @@ function App() {
       <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="rich">
           <AccordionHeader>
-            <AccordionTrigger first>
+            <AccordionTrigger>
               <Text>★</Text>
               <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
                 <Text>Rich row</Text>
@@ -30,7 +30,7 @@ function App() {
         </AccordionItem>
         <AccordionItem value="plain">
           <AccordionHeader>
-            <AccordionTrigger first>Plain row</AccordionTrigger>
+            <AccordionTrigger>Plain row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Plain body</Text>
@@ -38,9 +38,7 @@ function App() {
         </AccordionItem>
         <AccordionItem value="off" disabled>
           <AccordionHeader>
-            <AccordionTrigger first testID="broken-trigger">
-              Broken row
-            </AccordionTrigger>
+            <AccordionTrigger testID="broken-trigger">Broken row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Broken body</Text>
@@ -51,7 +49,7 @@ function App() {
       <Accordion defaultValue={["default-plain"]}>
         <AccordionItem value="default-plain">
           <AccordionHeader>
-            <AccordionTrigger first>Default row</AccordionTrigger>
+            <AccordionTrigger>Default row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Default body</Text>

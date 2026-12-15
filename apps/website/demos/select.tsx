@@ -6,6 +6,7 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { listRow } from "@/packages/ui/lib/rows";
 import {
   Select,
   SelectContent,
@@ -20,7 +21,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage, RowLabel } from "./kit";
-import { listRow, sectionSurface } from "./look";
+import { sectionSurface } from "./look";
 import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
 
 /**

@@ -128,7 +128,7 @@ const { focusRingClass } = await import("../lib/feedback");
 const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
-const { listRow } = await import("../lib/rows");
+const { dividerShown, listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
 const { listPopup, listPopupProps } = await import("../lib/list-popup");
@@ -203,6 +203,21 @@ test("a list row's hover is the accent wash in its class, and a disabled row has
   expect(listRow().hoverStyle).toBeUndefined();
   expect(listRow().style.boxShadow).toBeUndefined();
   expect(listRow().style.backgroundColor).toBeUndefined();
+});
+
+test("a row's divider hides while it or the row above it is lit", () => {
+  expect(dividerShown(0, [false, false, false])).toBe(false);
+  expect(dividerShown(1, [false, false, false])).toBe(true);
+  expect(dividerShown(2, [false, false, false])).toBe(true);
+  // The lit row's own line and the line under it both give way.
+  expect(dividerShown(1, [false, true, false])).toBe(false);
+  expect(dividerShown(2, [false, true, false])).toBe(false);
+  // A lit row above hides only the line between them.
+  expect(dividerShown(1, [true, false, false])).toBe(false);
+  expect(dividerShown(2, [true, false, false])).toBe(true);
+  // The last row's line and its neighbour above it both hide.
+  expect(dividerShown(1, [false, false, true])).toBe(true);
+  expect(dividerShown(2, [false, false, true])).toBe(false);
 });
 
 test("a field has no black outline flash, and focuses through its theme's line", () => {

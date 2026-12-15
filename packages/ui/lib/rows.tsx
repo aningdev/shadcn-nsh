@@ -1,7 +1,7 @@
-import type { ViewStyle } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { Text, View } from "nsh";
+import { cleanup, computed, context, signal, Text, View } from "nsh";
 
 import {
   colors,
@@ -25,6 +25,46 @@ import { type Live, pointer, read } from "./utils";
  * the padding stays a column, pushing the label in. */
 const ROW_BLEED = terminal ? 0 : 8;
 
+/** One row in a `RowGroup`: its look is its identity, and its `lit` is read reactively. */
+interface RowRecord {
+  readonly look: ListRowLook;
+  readonly lit: () => boolean;
+}
+
+/** A group of rows whose top dividers hide while either neighbour is lit. */
+export interface RowGroupValue {
+  /** The rows in mount order. */
+  readonly rows: () => readonly RowRecord[];
+  readonly register: (record: RowRecord) => void;
+  readonly unregister: (record: RowRecord) => void;
+  readonly find: (look: ListRowLook) => RowRecord | undefined;
+}
+
+const RowGroupContext = context<RowGroupValue | null>(null);
+
+/** A group of list rows that share separator visibility. */
+export function RowGroup(props: { children?: JSX.Element }) {
+  const rows = signal<RowRecord[]>([]);
+  const value: RowGroupValue = {
+    rows,
+    register(record) {
+      rows.update((list) => [...list, record]);
+    },
+    unregister(record) {
+      rows.update((list) => list.filter((item) => item !== record));
+    },
+    find(look) {
+      return rows().find((item) => item.look === look);
+    },
+  };
+  return <RowGroupContext.Provider value={value}>{props.children}</RowGroupContext.Provider>;
+}
+
+/** The row group around the current component, or `null` outside one. */
+export function useRowGroup(): RowGroupValue | null {
+  return RowGroupContext();
+}
+
 /** Options of `listRow`. */
 export interface ListRowOptions {
   /** The first row of its list: no `RowDivider` above it, so no room for one. */
@@ -35,6 +75,8 @@ export interface ListRowOptions {
   disabled?: Live<boolean | undefined>;
   /** More style (`flexDirection: "row-reverse"` for a switch at the trailing edge, `alignItems`), over the row's. */
   style?: Live<ViewStyle | undefined>;
+  /** An app-owned lit state (selected, active), read reactively. */
+  lit?: Live<boolean | undefined>;
 }
 
 /** The props `listRow` gives a pressable row: its fill, corner, ink and opacity in every state as
@@ -46,6 +88,18 @@ export interface ListRowLook {
   readonly activeStyle: ViewStyle | undefined;
   readonly focusVisibleStyle: ViewStyle;
   readonly disabledStyle: ViewStyle | undefined;
+  /** Report the row under the pointer to its `RowGroup`. */
+  readonly onMouseEnter: () => void;
+  /** Report the row leaving the pointer to its `RowGroup`. */
+  readonly onMouseLeave: () => void;
+  /** Report the row pressed to its `RowGroup`. */
+  readonly onPressDown: () => void;
+  /** Report the row released to its `RowGroup`. */
+  readonly onPressUp: () => void;
+  /** Report the row focused to its `RowGroup`. */
+  readonly onFocus: () => void;
+  /** Report the row blurred to its `RowGroup`. */
+  readonly onBlur: () => void;
 }
 
 /**
@@ -69,11 +123,21 @@ export interface ListRowLook {
  * the row's layout, and the focus ring (an outline, which a class cannot say yet), are style.
  */
 export function listRow(o?: ListRowOptions): ListRowLook {
-  return {
+  const group = useRowGroup();
+  const hovered = signal(false);
+  const pressed = signal(false);
+  const focused = signal(false);
+  const lit = computed(() => {
+    if (read(o?.disabled)) return false;
+    return Boolean(read(o?.lit)) || hovered() || pressed() || focused();
+  });
+  let record: RowRecord | undefined;
+  const first = () => (group && record ? group.rows().indexOf(record) === 0 : Boolean(o?.first));
+  const look: ListRowLook = {
     get class(): string {
       return [
         "text-foreground",
-        lookClasses(listRowStyle(o)).class,
+        lookClasses(listRowStyle(o, first())).class,
         read(o?.disabled) ? undefined : lookClasses(listRowHover(), "hover").class,
         read(o?.disabled) ? undefined : listRowHoverInk(),
         lookClasses(listRowActive(), "active").class,
@@ -83,7 +147,7 @@ export function listRow(o?: ListRowOptions): ListRowLook {
         .join(" ");
     },
     get style(): ViewStyle {
-      return lookClasses(listRowStyle(o)).rest ?? {};
+      return lookClasses(listRowStyle(o, first())).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) ? undefined : lookClasses(listRowHover()).rest;
@@ -97,18 +161,45 @@ export function listRow(o?: ListRowOptions): ListRowLook {
     get disabledStyle(): ViewStyle | undefined {
       return lookClasses(listRowDisabled()).rest;
     },
+    onMouseEnter() {
+      if (!read(o?.disabled)) hovered.set(true);
+    },
+    onMouseLeave() {
+      hovered.set(false);
+      pressed.set(false);
+    },
+    onPressDown() {
+      if (!read(o?.disabled)) pressed.set(true);
+    },
+    onPressUp() {
+      pressed.set(false);
+    },
+    onFocus() {
+      if (!read(o?.disabled)) focused.set(true);
+    },
+    onBlur() {
+      focused.set(false);
+    },
   };
+  if (group) {
+    record = { look, lit };
+    group.register(record);
+    cleanup(() => {
+      if (record) group.unregister(record);
+    });
+  }
+  return look;
 }
 
 /** A row at rest, before its classes are split off. */
-function listRowStyle(o?: ListRowOptions): ViewStyle {
+function listRowStyle(o: ListRowOptions | undefined, first: boolean): ViewStyle {
   return {
     minHeight: controlSize.row,
     flexDirection: "row",
     alignItems: "center",
     gap: controlSize.gap,
     paddingVertical: controlSize.padding,
-    paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
+    paddingTop: controlSize.padding + (first || terminal ? 0 : 1),
     marginHorizontal: -ROW_BLEED,
     paddingStart: ROW_BLEED + (o?.start ?? 0),
     paddingEnd: ROW_BLEED,
@@ -145,10 +236,33 @@ function listRowDisabled(): ViewStyle {
  * as long as the row's content, inset `ROW_BLEED` from the hover fill's
  * edge on both sides (none in the terminal, whose rows are one row each).
  */
-export function RowDivider(props: { show: boolean }) {
+export function dividerShown(index: number, lit: readonly boolean[]): boolean {
+  if (index <= 0) return false;
+  return !lit[index] && !lit[index - 1];
+}
+
+/** The hairline above a `listRow`: hidden while the row or the row above it is lit. */
+export function RowDivider(props: { show?: boolean; row?: ListRowLook; testID?: string }) {
+  const group = useRowGroup();
+  const record = props.row && group ? group.find(props.row) : undefined;
+  const shown = () => {
+    if (record && group) {
+      const rows = group.rows();
+      const index = rows.indexOf(record);
+      return (
+        index >= 0 &&
+        dividerShown(
+          index,
+          rows.map((item) => item.lit()),
+        )
+      );
+    }
+    return Boolean(props.show);
+  };
   return (
-    <If when={props.show && !terminal}>
+    <If when={shown() && !terminal}>
       <View
+        testID={props.testID}
         class={lookClasses({ backgroundColor: colors.line }).class}
         style={{
           pointerEvents: "none",

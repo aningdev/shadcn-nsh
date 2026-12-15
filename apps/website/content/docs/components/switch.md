@@ -59,14 +59,19 @@ toggle it on press.
 ### In a row
 
 ```tsx
-<Switch
-  checked={wifi()}
-  onCheckedChange={(checked) => wifi.set(checked)}
-  {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
->
-  <RowDivider show={false} />
-  <RowLabel label="Wi-Fi" />
-</Switch>
+function WifiRow() {
+  const row = listRow({ style: { flexDirection: "row-reverse" } });
+  return (
+    <Switch checked={wifi()} onCheckedChange={(checked) => wifi.set(checked)} {...row}>
+      <RowDivider row={row} />
+      <RowLabel label="Wi-Fi" />
+    </Switch>
+  );
+}
+
+<RowGroup>
+  <WifiRow />
+</RowGroup>;
 ```
 
 ### A settings row

@@ -3,11 +3,11 @@
 // The palette goes on as the page starts, before its frame is shown (every page reaches the kit):
 // the first frame the visitor can see is already the theme the docs site chose.
 import "./apply-palette";
-import { colors, font, stroke, terminal, TERMINAL_COLUMN, TERMINAL_GAP } from "@shadcn-nsh/theme";
+import { colors, font, terminal, TERMINAL_COLUMN, TERMINAL_GAP } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
 import { platform, Scroll, Text, View } from "nsh";
 
-import { controlSize, density, rowBleed, sectionSurface } from "./look";
+import { controlSize, density, sectionSurface } from "./look";
 
 /**
  * The page: background, padding, a title, then the demo's body. It scrolls when the body is
@@ -104,28 +104,6 @@ export function DemoSection(props: {
         {props.children}
       </View>
     </View>
-  );
-}
-
-/**
- * The hairline above a `listRow` that is not the first, among its children: as long as the row's
- * content, inset `rowBleed` from the hover fill's edge on both sides (none in the terminal).
- */
-export function RowDivider(props: { show: boolean }) {
-  return (
-    <If when={props.show && !terminal}>
-      <View
-        style={{
-          pointerEvents: "none",
-          position: "absolute",
-          top: 0,
-          left: rowBleed,
-          right: rowBleed,
-          height: stroke.hairline,
-          backgroundColor: colors.line,
-        }}
-      />
-    </If>
   );
 }
 

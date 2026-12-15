@@ -3,16 +3,7 @@
 // `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `Badge`, `Button`, and `RadioGroup` parts.
 // Compact triggers sit at the end of `plainRow` rows (or `flex-start` in `Booking`) so every calendar
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
-import {
-  colors,
-  font,
-  rounded,
-  shape,
-  stroke,
-  surface,
-  terminal,
-  type Tone,
-} from "@shadcn-nsh/theme";
+import { colors, font, rounded, shape, surface, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { locale, platform, signal, Text, View, windowSize } from "nsh";
 
@@ -27,30 +18,10 @@ import {
   type DateRangePreset,
 } from "@/packages/ui/date-picker";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
+import { Separator } from "@/packages/ui/separator";
 
 import { Caption, DemoPage, plainRow } from "../kit";
 import { controlSize, density, sectionSurface } from "../look";
-
-/** How far a row's content sits from its fill's edge, which is inset on both sides. */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/** The hairline above a row that is not the first, inset `ROW_BLEED` from its fill's edge. */
-function RowDivider(props: { show: boolean }) {
-  if (!props.show || terminal) return null;
-  return (
-    <View
-      style={{
-        pointerEvents: "none",
-        position: "absolute",
-        top: 0,
-        left: ROW_BLEED,
-        right: ROW_BLEED,
-        height: stroke.hairline,
-        backgroundColor: colors.line,
-      }}
-    />
-  );
-}
 
 /** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
 function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
@@ -390,7 +361,7 @@ export function DatePickerDemo() {
               amount={lodging()}
             />
             <BillLine label="Cleaning" amount={CLEANING} />
-            <RowDivider show />
+            <Separator />
             <BillLine label="Total" amount={bookingTotal()} total />
           </View>
         </If>

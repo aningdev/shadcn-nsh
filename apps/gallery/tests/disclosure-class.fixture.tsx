@@ -54,9 +54,7 @@ function App() {
       <Accordion value={["a"]} onValueChange={() => {}}>
         <AccordionItem value="a">
           <AccordionHeader>
-            <AccordionTrigger testID="acc-plain" first>
-              Plain
-            </AccordionTrigger>
+            <AccordionTrigger testID="acc-plain">Plain</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Panel</Text>
