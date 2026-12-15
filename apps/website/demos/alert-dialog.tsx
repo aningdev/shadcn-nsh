@@ -1,9 +1,9 @@
-import { Ellipsis, Trash } from "lucide";
 // The official alert dialog scene (`references/nsh/website/demos/el-alert-dialog.tsx`) with this
 // library's parts: three alerts — a warning, one saving, and one sharing — each listed with what it
-// is about and opened by its own card (a phone) or button, and an inspector holding what the last
+// is about and opened by a button with its name (the same on every screen), and an inspector holding what the last
 // one resolved with. The parts register the text; `AlertDialogContent` shows the system's alert,
 // which waits for one of its actions: a sheet that a dismissal closes is a `Sheet role="alertdialog"`.
+import { Trash } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -16,12 +16,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/packages/ui/alert-dialog";
-import { Button } from "@/packages/ui/button";
-import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "./kit";
 import { controlSize, sectionSurface } from "./look";
-import { Panel, Split, ui, wide } from "./stage";
+import { Panel, Split, ui } from "./stage";
 
 type Role = "cancel" | "destructive" | undefined;
 
@@ -115,76 +113,27 @@ function App() {
           </>
         }
       >
-        <If when={wide()}>
-          <View style={{ ...sectionSurface(), overflow: "hidden" }}>
-            {alerts.map((alert, i) => (
-              <>
-                {i > 0 ? (
-                  <View style={{ height: 1, marginLeft: 12, backgroundColor: ui().line }} />
-                ) : null}
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 12,
-                    height: controlSize.row + 4,
-                    paddingHorizontal: 12,
-                  }}
-                >
-                  <View style={{ flex: 1, gap: 1 }}>
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: "600",
-                        color: alert.danger ? ui().danger : ui().text,
-                      }}
-                    >
-                      {alert.label}
-                    </Text>
-                    <Text style={{ fontSize: 12, color: ui().muted }}>{alert.detail}</Text>
-                  </View>
-                  <AlertDialog
-                    open={open() === alert.id}
-                    onOpenChange={(next) => {
-                      if (next) opened(alert.id);
-                      else if (open() === alert.id) open.set(null);
-                    }}
-                    onAction={({ action }) => chose(action)}
-                  >
-                    <AlertDialogTrigger
-                      variant={alert.danger ? "destructive" : "secondary"}
-                      size="icon"
-                      icon={alert.danger ? Trash : Ellipsis}
-                      accessibilityLabel={alert.label}
-                    />
-                    <TheAlert alert={alert} />
-                  </AlertDialog>
-                </View>
-              </>
-            ))}
-          </View>
-        </If>
-        {/* A phone: a card per alert, its name and what it is about, the whole card pressable and
-            sinking while pressed. The app opens the alert itself here, so a controlled `open` is
-            what shows it. */}
-        <If when={!wide()}>
-          <View style={{ gap: 10 }}>
-            {alerts.map((alert) => (
-              <Pressable onPress={() => opened(alert.id)} style={sectionSurface({ padded: true })}>
-                <View style={{ gap: 2 }}>
-                  <Text
-                    style={{
-                      fontSize: controlSize.label,
-                      fontWeight: "600",
-                      color: alert.danger ? ui().danger : ui().text,
-                    }}
-                  >
-                    {alert.label}
-                  </Text>
-                  <Text style={{ fontSize: controlSize.detail, color: ui().muted }}>
-                    {alert.detail}
-                  </Text>
-                </View>
+        {/* A row per alert, on every screen: what it shows, and a button with its name at the end,
+            as the official gallery opens the system's alert. */}
+        <View style={{ ...sectionSurface(), overflow: "hidden" }}>
+          {alerts.map((alert, i) => (
+            <>
+              {i > 0 ? (
+                <View style={{ height: 1, marginLeft: 12, backgroundColor: ui().line }} />
+              ) : null}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  minHeight: controlSize.row + 4,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                }}
+              >
+                <Text style={{ flex: 1, fontSize: controlSize.detail, color: ui().muted }}>
+                  {alert.detail}
+                </Text>
                 <AlertDialog
                   open={open() === alert.id}
                   onOpenChange={(next) => {
@@ -193,12 +142,26 @@ function App() {
                   }}
                   onAction={({ action }) => chose(action)}
                 >
+                  {/* The warning's trigger is the square one a heading holds, named for screen readers. */}
+                  <If
+                    when={alert.danger}
+                    else={
+                      <AlertDialogTrigger variant="secondary">{alert.label}</AlertDialogTrigger>
+                    }
+                  >
+                    <AlertDialogTrigger
+                      variant="destructive"
+                      size="icon"
+                      icon={Trash}
+                      accessibilityLabel={alert.label}
+                    />
+                  </If>
                   <TheAlert alert={alert} />
                 </AlertDialog>
-              </Pressable>
-            ))}
-          </View>
-        </If>
+              </View>
+            </>
+          ))}
+        </View>
       </Split>
     </DemoPage>
   );
