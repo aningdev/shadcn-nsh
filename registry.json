@@ -732,21 +732,6 @@
       ]
     },
     {
-      "name": "date-field",
-      "type": "registry:lib",
-      "title": "Date field",
-      "description": "The date field's segments: the locale's order and literals, typing, stepping and reading a value, shared by `DateInput`.",
-      "dependencies": [],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/ui/lib/date-field.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/date-field.ts"
-        }
-      ]
-    },
-    {
       "name": "disclosure",
       "type": "registry:lib",
       "title": "Disclosure",
@@ -2514,29 +2499,6 @@
           "path": "packages/ui/file-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/file-input.tsx"
-        }
-      ]
-    },
-    {
-      "name": "date-input",
-      "type": "registry:ui",
-      "title": "DateInput",
-      "description": "A date written into ordered segments, following the locale's date and hour cycle.",
-      "registryDependencies": [
-        "calendar-look",
-        "date-field",
-        "field-look",
-        "field-state",
-        "look",
-        "state",
-        "theme",
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/date-input.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/date-input.tsx"
         }
       ]
     },

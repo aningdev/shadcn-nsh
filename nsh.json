@@ -36,7 +36,6 @@
     "shadcn-nsh/command": "packages/ui/command.tsx",
     "shadcn-nsh/context-menu": "packages/ui/context-menu.tsx",
     "shadcn-nsh/data-table": "packages/ui/data-table.tsx",
-    "shadcn-nsh/date-input": "packages/ui/date-input.tsx",
     "shadcn-nsh/date-picker": "packages/ui/date-picker.tsx",
     "shadcn-nsh/dialog": "packages/ui/dialog.tsx",
     "shadcn-nsh/diff-view": "packages/ui/diff-view.tsx",
