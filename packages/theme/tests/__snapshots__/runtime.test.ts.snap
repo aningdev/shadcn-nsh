@@ -3777,7 +3777,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "style": {
         "backgroundColor": "rgba(249, 249, 249, 0.75)",
         "borderColor": "#FFFFFF99",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
+        "boxShadow": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
       },
     },
     "inset": {
@@ -3811,7 +3811,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "style": {
         "backgroundColor": "rgba(243, 243, 243, 0.85)",
         "borderColor": "#FFFFFF99",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)",
+        "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)",
       },
     },
     "overlay": {
@@ -3832,7 +3832,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "style": {
         "backgroundColor": "rgba(249, 249, 249, 0.75)",
         "borderColor": "#FFFFFF99",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
+        "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
     },
     "primary": {
@@ -4354,7 +4354,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "style": {
         "backgroundColor": "rgba(44, 44, 44, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
+        "boxShadow": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
       },
     },
     "inset": {
@@ -4388,7 +4388,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "style": {
         "backgroundColor": "rgba(32, 32, 32, 0.85)",
         "borderColor": "#FFFFFF2E",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)",
+        "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)",
       },
     },
     "overlay": {
@@ -4409,7 +4409,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "style": {
         "backgroundColor": "rgba(44, 44, 44, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
+        "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
     },
     "primary": {

@@ -168,29 +168,22 @@ export const winui = defineTheme({
         borderTop: "oklch(1 0 0 / 0.094)",
       },
     },
+    // Flyouts, dialogs and tooltips: one stroke (`SurfaceStrokeColorFlyoutBrush`), no top sheen.
     overlay: {
       glass: { level: "regular" },
-      light: {
-        background: "popover",
-        border: GLASS_EDGE.light,
-        sheen: sheen.light,
-      },
-      dark: {
-        background: "popover",
-        border: GLASS_EDGE.dark,
-        sheen: sheen.dark,
-      },
+      light: { border: GLASS_EDGE.light },
+      dark: { border: GLASS_EDGE.dark },
     },
     modal: {
       glass: { level: "thick" },
-      light: { background: "background", border: GLASS_EDGE.light, sheen: sheen.light },
-      dark: { background: "background", border: GLASS_EDGE.dark, sheen: sheen.dark },
+      light: { background: "background", border: GLASS_EDGE.light },
+      dark: { background: "background", border: GLASS_EDGE.dark },
     },
     hint: {
       glass: { level: "regular" },
       shadow: "md",
-      light: { background: "popover", border: GLASS_EDGE.light, sheen: sheen.light },
-      dark: { background: "popover", border: GLASS_EDGE.dark, sheen: sheen.dark },
+      light: { background: "popover", border: GLASS_EDGE.light },
+      dark: { background: "popover", border: GLASS_EDGE.dark },
     },
     glass: {
       shadow: null,
@@ -430,7 +423,7 @@ export const winui = defineTheme({
     overview:
       "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on the chrome, reading panels and glass layer with WinUI's own sheen, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).",
     elevationNote:
-      "WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills and carry WinUI's own sheen (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.",
+      "WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills; `chrome` and `glass` carry WinUI's own sheen, flyouts, dialogs and tooltips one stroke (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.",
     dos: [
       'Use `focus.style: "double"` (2px outer ring + 1px inner separator) and WinUI decelerate motion.',
     ],
