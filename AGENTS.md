@@ -20,7 +20,7 @@
 
 - 新组件用 `bun run new:component` 起步，不从空文件或旧组件复制。
 - `nsh/base` 组件能力不足时提给用户，讨论是否报上游；自建组件的能力由本库补全。见 [`docs/component-authoring.md`](docs/component-authoring.md#能力缺口)。
-- `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。bug 与新组件先有 issue，PR 写 `Closes #N`。用的人能感知到的改动在同一 PR 里写进 `CHANGELOG.md` 的 `Unreleased`。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+- `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。需要讨论、等上游或跨几个 PR 追踪的工作才先开 issue（PR 写 `Closes #N`）；其余直接开 PR，问题与验收写在 PR 正文里。用的人能感知到的改动在同一 PR 里写进 `CHANGELOG.md` 的 `Unreleased`。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 - 一个家族一个 PR。开 PR 前 `bun run check` 通过（只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames）；需要就地格式化与自动修复时跑 `bun run check:fix`。改了演示布局再跑 `bun run check:narrow`。
 - 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
 - 发版按 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)：改 `packages/cli/package.json` 的版本号、切 CHANGELOG、`bun run registry:build`、合并后打 `v*` 标签。
