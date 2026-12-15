@@ -5,6 +5,7 @@ test("string trigger opens the sheet and reports one change", async () => {
   await app.press("text:Open A");
   await app.waitFor("text:Body A");
   expect(app.texts()).toContain("changes 1");
+  expect(app.texts()).toContain("last=true triggerPress pointer");
 });
 
 test("close dismisses the sheet", async () => {

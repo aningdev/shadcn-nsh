@@ -52,4 +52,5 @@ test("a touch screen opens a hover card on a press", async () => {
   const app = await open("./hover-card.fixture.tsx", { platform: "ios" });
   await app.press("text:Open A");
   await app.waitFor("text:Body A");
+  expect(app.texts()).toContain("last=true triggerPress pointer");
 });

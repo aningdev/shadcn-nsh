@@ -134,17 +134,18 @@ Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) pa
 
 <!-- api:Accordion -->
 
-| Prop            | Type                                                | Default |
-| --------------- | --------------------------------------------------- | ------- |
-| `defaultValue`  | `string[]`                                          |         |
-| `onValueChange` | `(value: string[], details: ChangeDetails) => void` |         |
+| Prop            | Type                                                                       | Default |
+| --------------- | -------------------------------------------------------------------------- | ------- |
+| `defaultValue`  | `string[]`                                                                 |         |
+| `onValueChange` | `(value: string[], details: ChangeDetails<AccordionChangeReason>) => void` |         |
 
 <!-- /api -->
 
 The app owns `value`, the open items' values; left out, the accordion keeps its own, starting at
 `defaultValue`. Opening one closes the other unless `multiple`. `onValueChange` reports the next list
-with `details`, whose `reason` is `"none"`: `nsh/base` carries no reason for a disclosure. `nsh/base`
-has already committed the change, so `details.cancel()` does nothing.
+with `details`, whose `reason` is `"triggerPress"` (a trigger press or key activation; `source` is
+`"keyboard"` or `"pointer"`). `nsh/base` has already committed the change, so `details.cancel()`
+does nothing.
 
 ### AccordionTrigger
 

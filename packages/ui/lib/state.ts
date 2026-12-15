@@ -1,21 +1,32 @@
 // Reactive composition state shared across controls: controlled/uncontrolled open state, part
 // slots, registered list items, and timed clipboard copy confirmation.
 
-import { cleanup, signal, type Signal } from "nsh";
+import { cleanup, inputModality, signal, type Signal } from "nsh";
 
 /**
  * How the user caused a change (`vercel-labs/ui`'s `ChangeSource`), for analytics and focus
- * choices. Behavior stays in `nsh/base`, so a change this layer only forwards is
- * `"programmatic"` unless the part knows better.
+ * choices. `pointer` is NSH's pointer modality (mouse, touch and pen are not told apart); a change
+ * this layer only forwards without knowing how is `"programmatic"` unless the part knows better.
  */
 export type ChangeSource =
   | "mouse"
   | "touch"
   | "pen"
+  | "pointer"
   | "keyboard"
   | "virtual"
   | "programmatic"
   | "agent";
+
+/**
+ * How the user just acted, from `nsh`'s input modality: the keyboard or a pointer (touch, mouse or
+ * pen; NSH reports them alike). Before any input, or for a change nothing user-driven preceded, it
+ * is `"programmatic"` — the same default a change without a source gets.
+ */
+export function inputSource(): ChangeSource {
+  const modality = inputModality();
+  return modality === "keyboard" ? "keyboard" : modality === "pointer" ? "pointer" : "programmatic";
+}
 
 /**
  * What every `on<Key>Change` gets besides the new value (`vercel-labs/ui`'s `ChangeDetails`, as

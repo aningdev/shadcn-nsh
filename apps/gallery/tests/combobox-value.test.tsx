@@ -9,7 +9,7 @@ test("a row pressed reports the choice, and the list stays open for the next", a
   await app.press("id:tags-toggle");
   await app.waitFor("text:Pear");
   await app.press("text:Pear");
-  await app.waitUntil(() => app.texts().includes("last=apple|pear itemPress"));
+  await app.waitUntil(() => app.texts().includes("last=apple|pear itemPress pointer"));
   expect(app.texts()).toContain("tags=apple|pear");
 });
 
@@ -17,6 +17,6 @@ test("a chip's remove reports the removal", async () => {
   const app = await open("./combobox-value.fixture.tsx", { width: 420, height: 420 });
 
   await app.press("role:button[Remove Apple]");
-  await app.waitUntil(() => app.texts().includes("last=none removePress"));
+  await app.waitUntil(() => app.texts().includes("last=none removePress pointer"));
   expect(app.texts()).toContain("tags=none");
 });

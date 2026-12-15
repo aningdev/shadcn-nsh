@@ -6,3 +6,9 @@ test("a ghost field has no fill and no edge at rest, and keeps the focus ring", 
   expect(app.viewStyle("label:Ghost field")?.backgroundColor).toBeUndefined();
   expect(app.viewStyle("label:Plain field")?.backgroundColor).toBeDefined();
 });
+
+test("typing reports inputChange with keyboard source", async () => {
+  const app = await open("./input-variant.fixture.tsx");
+  await app.type("id:reason-field", "hi");
+  await app.waitUntil(() => app.texts().includes("last=inputChange keyboard"));
+});

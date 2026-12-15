@@ -29,8 +29,10 @@ function App() {
   const picked = signal("none");
   const sidebar = signal(true);
   const sort = signal("Name");
+  const why = signal("");
   return (
     <View>
+      <Text>{`why=${why()}`}</Text>
       <Text>picked {() => picked()}</Text>
       {/* The line the theme draws elsewhere, to compare a group divider with. */}
       <Separator testID="line-probe" />
@@ -54,10 +56,22 @@ function App() {
             </MenuItem>
           </MenuGroup>
           <MenuSeparator testID="group-rule" />
-          <MenuCheckboxItem checked={sidebar()} onCheckedChange={(next) => sidebar.set(next)}>
+          <MenuCheckboxItem
+            checked={sidebar()}
+            onCheckedChange={(next, details) => {
+              sidebar.set(next);
+              why.set(`${details.reason} ${details.source ?? "none"}`);
+            }}
+          >
             <Text>Sidebar</Text>
           </MenuCheckboxItem>
-          <MenuRadioGroup value={sort()} onValueChange={(next) => sort.set(next)}>
+          <MenuRadioGroup
+            value={sort()}
+            onValueChange={(next, details) => {
+              sort.set(next);
+              why.set(`${details.reason} ${details.source ?? "none"}`);
+            }}
+          >
             <MenuRadioItem value="Name">
               <Text>By name</Text>
             </MenuRadioItem>

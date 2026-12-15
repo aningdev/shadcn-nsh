@@ -32,6 +32,8 @@ function App() {
   const second = signal("");
   const wifi = signal(false);
   const plan = signal("free");
+  const wifiWhy = signal("");
+  const planWhy = signal("");
   const fruit = signal<string | null>(null);
   const level = signal(20);
   const qty = signal(1);
@@ -52,6 +54,8 @@ function App() {
       <Text>{`qty=${qty()}`}</Text>
       <Text>{`code=${code()}`}</Text>
       <Text>{`terms-reason:${termReason()}`}</Text>
+      <Text>{`wifiWhy:${wifiWhy()}`}</Text>
+      <Text>{`planWhy:${planWhy()}`}</Text>
       <Checkbox
         id="terms"
         testID="terms"
@@ -123,14 +127,28 @@ function App() {
         Your name label
       </Label>
 
-      <Switch id="wifi" testID="wifi" checked={wifi()} onCheckedChange={(event) => wifi.set(event)}>
+      <Switch
+        id="wifi"
+        testID="wifi"
+        checked={wifi()}
+        onCheckedChange={(event, details) => {
+          wifi.set(event);
+          wifiWhy.set(`${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <Text>Wi-Fi switch</Text>
       </Switch>
       <Label testID="wifi-label" htmlFor="wifi">
         Wi-Fi label
       </Label>
 
-      <RadioGroup value={plan()} onValueChange={(value) => plan.set(value)}>
+      <RadioGroup
+        value={plan()}
+        onValueChange={(value, details) => {
+          plan.set(value);
+          planWhy.set(`${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <RadioGroupItem id="plan-free" testID="plan-free" value="free">
           <Text>Free plan</Text>
         </RadioGroupItem>

@@ -36,7 +36,7 @@ import {
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
-import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
+import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { hostMaterial, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
@@ -196,7 +196,7 @@ export function SheetTrigger(props: SheetTriggerProps) {
   const ctx = useSheet();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(true, { reason: "triggerPress" });
+    ctx.setOpen(true, { reason: "triggerPress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -206,7 +206,7 @@ export function SheetClose(props: SheetCloseProps) {
   const ctx = useSheet();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(false, { reason: "closePress" });
+    ctx.setOpen(false, { reason: "closePress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -265,7 +265,7 @@ export function SheetContent(props: SheetContentProps) {
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
       open={ctx.open()}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}

@@ -35,6 +35,7 @@ import {
   changeDetails,
   createOpenState,
   createSlot,
+  inputSource,
   type OpenState,
   type Slot,
   type ChangeDetails,
@@ -181,6 +182,7 @@ export function DatePicker(props: DatePickerProps) {
       event.value,
       changeDetails<DatePickerChangeReason>({
         reason: event.value === null ? "clearPress" : "itemPress",
+        source: inputSource(),
       }),
     );
   };
@@ -209,12 +211,15 @@ export function DatePicker(props: DatePickerProps) {
         if (Array.isArray(current) && current[1] == null) {
           props.onValueChange?.(
             applied(),
-            changeDetails<DatePickerChangeReason>({ reason: "rangeDiscarded" }),
+            changeDetails<DatePickerChangeReason>({
+              reason: "rangeDiscarded",
+              source: inputSource(),
+            }),
           );
         }
       }
     }
-    state.setOpen(open, { reason });
+    state.setOpen(open, { reason, source: inputSource() });
   };
   const ctx: DatePickerContextValue = {
     ...state,

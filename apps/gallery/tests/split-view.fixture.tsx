@@ -13,11 +13,15 @@ const sidebarNav = createNavStack([{ name: "root" }]);
 const detailNav = createNavStack([{ name: "root" }]);
 // The split keeps its own columns (`columnVisibility` is left out); the app only hears the change.
 const reported = signal<ColumnVisibility | null>(null);
+const why = signal("");
 
 function App() {
   return (
     <SplitView
-      onColumnVisibilityChange={(columnVisibility) => reported.set(columnVisibility)}
+      onColumnVisibilityChange={(columnVisibility, details) => {
+        reported.set(columnVisibility);
+        why.set(`${columnVisibility} ${details.reason} ${details.source ?? "none"}`);
+      }}
       sidebar={
         <NavStack state={sidebarNav}>
           {() => (
@@ -33,6 +37,7 @@ function App() {
             <SplitViewDetail title="Note" leading={<SplitViewTrigger />}>
               <View>
                 <Text>{`Reported: ${reported() ?? "none"}`}</Text>
+                <Text>{`why=${why()}`}</Text>
               </View>
             </SplitViewDetail>
           )}

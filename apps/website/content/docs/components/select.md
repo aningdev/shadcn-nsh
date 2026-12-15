@@ -196,6 +196,11 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- /api -->
 
+`onValueChange`'s `details.reason` is `"itemPress"` for a choice or `"clearPress"` for the clear
+button; `onOpenChange` uses `nsh/base`'s `OpenChangeReason` names (`"triggerPress"`,
+`"pressOutside"`, `"escapeKey"`, …). `details.source` is `"keyboard"` or `"pointer"` from the
+input modality; a change whose cause the layer cannot tell keeps `reason: "none"` and no source.
+
 ### SelectContent
 
 <!-- api:SelectContent -->

@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../../../packages/ui";
 
 function App() {
   const changes = signal(0);
+  const last = signal("");
   const off = signal(false);
   const openB = signal(0);
   const square = signal(false);
@@ -12,12 +13,18 @@ function App() {
   return (
     <View>
       <Text>{() => `changes ${changes()}`}</Text>
+      <Text>{`last=${last()}`}</Text>
       <Text>{() => `custom pressed ${openB()}`}</Text>
       <Text>after</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
-      <Popover onOpenChange={() => changes.set(changes() + 1)}>
+      <Popover
+        onOpenChange={(open, details) => {
+          changes.set(changes() + 1);
+          last.set(`${open} ${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <PopoverTrigger variant="outline">Open A</PopoverTrigger>
         <PopoverContent>
           <Text>Body A</Text>

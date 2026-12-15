@@ -37,7 +37,7 @@ import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
-import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
+import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { dialogPage, hostMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
@@ -225,7 +225,7 @@ export function DialogTrigger(props: DialogTriggerProps) {
   const ctx = useDialog();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(true, { reason: "triggerPress" });
+    ctx.setOpen(true, { reason: "triggerPress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -235,7 +235,7 @@ export function DialogClose(props: DialogCloseProps) {
   const ctx = useDialog();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(false, { reason: "closePress" });
+    ctx.setOpen(false, { reason: "closePress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -308,7 +308,7 @@ export function DialogContent(props: DialogContentProps) {
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
       open={ctx.open()}
       animation={props.animation ?? "fade"}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}

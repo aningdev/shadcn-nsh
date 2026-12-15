@@ -15,18 +15,26 @@ import {
 
 function App() {
   const changes = signal(0);
+  const last = signal("");
   const off = signal(false);
   const pinned = signal(false);
   return (
     <View>
       <Text>{() => `changes ${changes()}`}</Text>
+      <Text>{`last=${last()}`}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
       <BaseButton onPress={() => pinned.set(!pinned())}>
         <Text>Pin</Text>
       </BaseButton>
-      <HoverCard openDelay={0} onOpenChange={() => changes.set(changes() + 1)}>
+      <HoverCard
+        openDelay={0}
+        onOpenChange={(open, details) => {
+          changes.set(changes() + 1);
+          last.set(`${open} ${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <HoverCardTrigger>Open A</HoverCardTrigger>
         <HoverCardContent testID="card-a">
           <Text>Body A</Text>

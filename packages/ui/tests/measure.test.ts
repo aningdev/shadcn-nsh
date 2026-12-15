@@ -6,6 +6,7 @@ import { expect, mock, test } from "bun:test";
 let writes = 0;
 
 await mock.module("nsh", () => ({
+  inputModality: () => null,
   signal: (value: unknown) => {
     let current = value;
     const read = () => current;

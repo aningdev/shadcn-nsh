@@ -20,7 +20,7 @@ function App() {
         value={tags()}
         onValueChange={(value, details) => {
           tags.set(value);
-          last.set(`${value.join("|") || "none"} ${details.reason}`);
+          last.set(`${value.join("|") || "none"} ${details.reason} ${details.source ?? "none"}`);
         }}
       >
         <ComboboxChips />

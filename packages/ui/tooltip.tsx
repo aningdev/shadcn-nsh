@@ -18,6 +18,7 @@ import {
   createOpenState,
   createSlot,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
@@ -432,7 +433,7 @@ function AnchorBubble(props: { content: TooltipContentProps; ctx: TooltipContext
       delay={props.content.delay ?? props.ctx.delay ?? tooltipDelay}
       disabled={props.content.disabled ?? props.ctx.disabled}
       onOpenChange={(event) => {
-        props.ctx.setOpen(event.open, { reason: event.reason });
+        props.ctx.setOpen(event.open, { reason: event.reason, source: inputSource() });
         props.content.onOpenChange?.(event);
       }}
       onOpen={props.content.onOpen ?? props.ctx.onOpen}

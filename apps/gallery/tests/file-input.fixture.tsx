@@ -24,20 +24,24 @@ function App() {
         accept=".pdf,image/png"
         maxSize={1024 * 1024}
         multiple
-        onValueChange={(files, details) => held.set(`${details.reason}=${names(files)}`)}
+        onValueChange={(files, details) =>
+          held.set(`${details.reason}:${details.source ?? "none"}=${names(files)}`)
+        }
         onReject={(entries) => refused.set(why(entries))}
       >
         <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
           <FileInputTrigger testID="choose" />
-          <Text>{held()}</Text>
-          <Text>{refused()}</Text>
         </View>
+        <Text>{held()}</Text>
+        <Text>{refused()}</Text>
         <FileInputDropzone testID="dropzone" />
         <FileInputList />
       </FileInput>
       <FileInput
         accept=".pdf"
-        onValueChange={(files, details) => single.set(`${details.reason}=${names(files)}`)}
+        onValueChange={(files, details) =>
+          single.set(`${details.reason}:${details.source ?? "none"}=${names(files)}`)
+        }
         onReject={(entries) => refused.set(why(entries))}
       >
         <FileInputTrigger testID="choose-one" />

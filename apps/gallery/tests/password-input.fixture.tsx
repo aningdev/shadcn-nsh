@@ -24,7 +24,7 @@ function App() {
         visible={shown()}
         onVisibleChange={(visible, details) => {
           shown.set(visible);
-          log(`visible=${visible}:${details.reason}`);
+          log(`visible=${visible}:${details.reason}:${details.source ?? "none"}`);
         }}
       >
         <PasswordInputToggle testID="controlled-toggle" />

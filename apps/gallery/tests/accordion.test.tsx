@@ -8,6 +8,7 @@ test("a trigger lays out more than one child, and opens its panel", async () => 
   expect(app.shows("text:Rich body")).toBe(false);
   await app.press("text:Rich row");
   await app.waitFor("text:Rich body");
+  expect(app.texts()).toContain("last=triggerPress pointer");
 });
 
 test("a string child is the label, in the room the chevron leaves", async () => {

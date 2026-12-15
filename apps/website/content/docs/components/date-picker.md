@@ -168,7 +168,9 @@ const open = signal(false);
 <!-- /api -->
 
 `onValueChangeStart` reports the start while the end is still to pick (`[start, null]`), and
-`onValueChange` reports only a complete range; both carry `reason: "none"` in `details`. A start the
+`onValueChange` reports only a complete range, with `details.reason` `"itemPress"` for a pick,
+`"clearPress"` for a clear, or `"rangeDiscarded"` when a half range is left at close, and
+`details.source` from the input modality; `onValueChangeStart`'s `details` carries `reason: "none"`. A start the
 app does not set as `value` goes when the popup closes: the trigger shows the last complete range
 and the next open starts a new one. An app that shows the start as it is picked writes that half as
 `value`; when the popup closes on it, `onValueChange` reports the last complete range, so the app's

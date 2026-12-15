@@ -84,6 +84,7 @@ import {
   createItemRegistry,
   createOpenState,
   createSlot,
+  inputSource,
   type ChangeDetails,
   type ItemRegistry,
   type OpenState,
@@ -111,9 +112,10 @@ export type SelectProps = {
   /** What the trigger says when nothing is chosen; `SelectValue`'s `placeholder` wins. */
   placeholder?: string;
   children?: JSX.Element;
-  /** The user chose another item, or cleared it: its value, `null` when it was cleared; `details.reason`
+  /** The user chose another item, or cleared it: its value, `null` when it was cleared; `details`
    * says how (`itemPress` for a choice, `clearPress` for the clear button). `nsh/base` carries no
-   * reason, so a clear is read from the value it reports (`null`), not from the event.
+   * reason, so a clear is read from the value it reports (`null`), not from the event; its
+   * `source` is how the user acted (`keyboard` or `pointer`).
    */
   onValueChange?: (value: string | null, details: ChangeDetails<SelectChangeReason>) => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<OpenChangeReason>) => void;
@@ -254,7 +256,10 @@ export function Select(props: SelectProps) {
   // `nsh/base` reports the value it landed on, not why: a clear is the one change that lands on
   // `null` (an item's value is always a string).
   const change = (value: string | null) =>
-    selectValue.setValue(value, { reason: value === null ? "clearPress" : "itemPress" });
+    selectValue.setValue(value, {
+      reason: value === null ? "clearPress" : "itemPress",
+      source: inputSource(),
+    });
   return (
     <SelectContext.Provider
       value={{
@@ -411,7 +416,7 @@ export function SelectContent(props: SelectContentProps) {
         renderGroup={props.renderGroup ?? ((group) => <ListPopupHeader group={group} />)}
         empty={props.empty ?? <ListPopupEmpty label={t("ui.noResults")} />}
         onChange={(event) => ctx.change(event.value)}
-        onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+        onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
         onOpen={ctx.root.onOpen}
         onClose={ctx.root.onClose}
         onCancel={ctx.root.onCancel}

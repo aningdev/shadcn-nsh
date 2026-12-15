@@ -20,12 +20,26 @@ const makeSignal = <T>(initial: T) => {
   return read;
 };
 
+let modality: "keyboard" | "pointer" | null = "keyboard";
+
 await mock.module("nsh", () => ({
   signal: (initial: unknown) => makeSignal(initial),
   cleanup: () => {},
+  inputModality: () => modality,
 }));
 
-const { baseChange, createControllable, createOpenState } = await import("../lib/state");
+const { baseChange, createControllable, createOpenState, inputSource } =
+  await import("../lib/state");
+
+test("the input source follows nsh's modality, programmatic when unknown", () => {
+  modality = "keyboard";
+  expect(inputSource()).toBe("keyboard");
+  modality = "pointer";
+  expect(inputSource()).toBe("pointer");
+  modality = null;
+  expect(inputSource()).toBe("programmatic");
+  modality = "keyboard";
+});
 
 test("an uncontrolled value starts at its default and changes on its own", () => {
   const changes: Array<[string, unknown]> = [];

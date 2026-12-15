@@ -22,7 +22,7 @@ import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib
 import { joinClass } from "./lib/look";
 import { RowDivider, RowGroup, RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { partTestID } from "./lib/utils";
 
 /** The accordion's open values, read by its triggers (their rows are open while listed). */
@@ -31,14 +31,17 @@ const AccordionValueContext = context<{ value: () => readonly string[] } | null>
 /** The item's value in its accordion, read by its trigger. */
 const AccordionItemValueContext = context<string | null>(null);
 
+/** Why an accordion's open items changed: a trigger was pressed or activated. */
+export type AccordionChangeReason = "triggerPress";
+
 /** `nsh/base`'s Accordion, with its own value while the app leaves `value` out. */
 export type AccordionProps = Omit<BaseAccordionProps, "onChange"> & {
   /** The open items' `value`s at first, while the app leaves `value` out. */
   defaultValue?: string[];
-  /** The open items' `value`s changed: the values now, and `details` (`reason: "none"`:
-   * `nsh/base` carries no reason for a disclosure, and has already committed it, so `cancel()`
-   * does nothing). */
-  onValueChange?: (value: string[], details: ChangeDetails) => void;
+  /** The open items' `value`s changed: the values now, and `details` (`reason: "triggerPress"` for
+   * a trigger press or key activation). `nsh/base` has already committed it, so `cancel()` does
+   * nothing. */
+  onValueChange?: (value: string[], details: ChangeDetails<AccordionChangeReason>) => void;
 };
 
 /** One section. */
@@ -77,7 +80,7 @@ export type AccordionPanelProps = BaseAccordionPanelProps & {
 export function Accordion(props: AccordionProps) {
   const [, rest] = split(props, ["defaultValue", "onValueChange"]);
   // The app's value while it gives one; the accordion's own otherwise, changed by a trigger's press.
-  const state = createControllable<string[]>({
+  const state = createControllable<string[], AccordionChangeReason>({
     get value() {
       return props.value;
     },
@@ -90,7 +93,9 @@ export function Accordion(props: AccordionProps) {
         <BaseAccordion
           {...rest}
           value={state.value()}
-          onChange={(event) => state.setValue(event.value, { reason: "none" })}
+          onChange={(event) =>
+            state.setValue(event.value, { reason: "triggerPress", source: inputSource() })
+          }
         />
       </RowGroup>
     </AccordionValueContext.Provider>

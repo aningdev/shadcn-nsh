@@ -8,10 +8,16 @@ import {
 
 function App() {
   const open = signal(false);
+  const last = signal("");
   return (
     <View>
+      <Text>{`last=${last()}`}</Text>
       {/* Written the other way round: the content learns of the trigger that follows it. */}
-      <Collapsible>
+      <Collapsible
+        onOpenChange={(next, details) =>
+          last.set(`${next} ${details.reason} ${details.source ?? "none"}`)
+        }
+      >
         <CollapsibleContent>
           <Text>Reversed body</Text>
         </CollapsibleContent>

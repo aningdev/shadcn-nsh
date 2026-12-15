@@ -9,6 +9,7 @@ test("two columns: the trigger is pressed while the sidebar shows, and hides it 
   expect(app.accessibility("label:Sidebar")?.pressed).toBe("true");
   await app.press("label:Sidebar");
   await app.waitFor("text:Reported: detailOnly");
+  expect(app.texts()).toContain("why=detailOnly triggerPress pointer");
   await app.waitUntil(() => app.accessibility("label:Sidebar")?.pressed === "false");
   expect(app.shows("text:Sidebar body")).toBe(false);
   await app.press("label:Sidebar");
