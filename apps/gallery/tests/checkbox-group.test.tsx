@@ -46,3 +46,31 @@ test("a cancelled group change is reported and not applied", async () => {
   expect(app.accessibility("id:refused-A")?.checked).toBe("true");
   expect(app.accessibility("id:refused-B")?.checked).toBe("false");
 });
+
+test("a parent box leaves disabled children out of its count and its press", async () => {
+  const app = await open("./checkbox-group.fixture.tsx");
+  expect(app.accessibility("id:extras-parent")?.checked).toBe("mixed");
+  await app.press("id:extras-parent");
+  await app.waitUntil(() => app.texts().includes("extras=Location|Camera"));
+  expect(app.texts()).toContain("extras=Location|Camera");
+  expect(app.accessibility("id:extras-parent")?.checked).toBe("true");
+  expect(app.accessibility("id:extras-disabled")?.checked).toBe("false");
+  await app.press("id:extras-parent");
+  await app.waitUntil(() => app.texts().some((line) => line === "extras="));
+  expect(app.accessibility("id:extras-parent")?.checked).toBe("false");
+  expect(app.accessibility("id:extras-disabled")?.checked).toBe("false");
+});
+
+test("a disabled child keeps its checked state when the parent chooses all or none", async () => {
+  const app = await open("./checkbox-group.fixture.tsx");
+  expect(app.accessibility("id:pinned-disabled")?.checked).toBe("true");
+  expect(app.accessibility("id:pinned-parent")?.checked).toBe("mixed");
+  await app.press("id:pinned-parent");
+  await app.waitUntil(() => app.texts().includes("pinned=Unavailable|Location|Camera"));
+  expect(app.accessibility("id:pinned-disabled")?.checked).toBe("true");
+  expect(app.accessibility("id:pinned-parent")?.checked).toBe("true");
+  await app.press("id:pinned-parent");
+  await app.waitUntil(() => app.texts().includes("pinned=Unavailable"));
+  expect(app.accessibility("id:pinned-disabled")?.checked).toBe("true");
+  expect(app.accessibility("id:pinned-parent")?.checked).toBe("false");
+});

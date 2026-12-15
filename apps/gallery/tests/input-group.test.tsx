@@ -71,3 +71,26 @@ test("a ref on a group's control focuses it from code", async () => {
   await app.keyboard.press("d");
   await app.waitFor("text:draft=d");
 });
+
+test("a readOnly or disabled field hides InputClear and keeps its text on Escape", async () => {
+  const app = await open("./input-group.fixture.tsx", { platform: "macos" });
+  expect(app.layout("id:readonly-clear")).toBeFalsy();
+  expect(app.layout("id:disabled-clear")).toBeFalsy();
+  expect(app.enabled("id:readonly-input")).toBe(false);
+  await app.press("id:focus-locked");
+  await app.keyboard.press("escape");
+  await app.wait(50);
+  expect(app.texts()).toContain("locked=Ada");
+});
+
+test("Escape during an input method's composition leaves the text to the input method", async () => {
+  const app = await open("./input-group.fixture.tsx", { platform: "macos" });
+  await app.type("id:search", "hel");
+  await app.waitFor("text:value=hel");
+  await app.compose("id:search", "ni");
+  await app.keyboard.press("escape");
+  await app.wait(50);
+  expect(app.texts()).toContain("value=hel");
+  expect(app.layout("id:clear")).toBeTruthy();
+  await app.compose("id:search", "");
+});

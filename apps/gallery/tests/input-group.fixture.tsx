@@ -13,11 +13,14 @@ import {
 function App() {
   const query = signal("");
   const draft = signal("");
+  const locked = signal("Ada");
   // The app's own refs on the controls: a shortcut or a request focuses them from code.
   // eslint-disable-next-line no-unassigned-vars
   let search: InputRef | undefined;
   // eslint-disable-next-line no-unassigned-vars
   let composer: InputRef | undefined;
+  // eslint-disable-next-line no-unassigned-vars
+  let lockedField: InputRef | undefined;
   return (
     <>
       <InputGroup testID="group" style={{ borderRadius: 22 }}>
@@ -51,14 +54,38 @@ function App() {
       <InputGroup testID="off" disabled>
         <InputGroupInput placeholder="Off" />
       </InputGroup>
+      {/* A read-only field keeps its text: no clear part, and Escape leaves it alone. */}
+      <InputGroup testID="readonly">
+        <InputGroupInput
+          ref={lockedField}
+          testID="readonly-input"
+          readOnly
+          value={locked()}
+          onValueChange={(value) => locked.set(value)}
+        />
+        <InputGroupAddon align="inline-end">
+          <InputClear testID="readonly-clear" />
+        </InputGroupAddon>
+      </InputGroup>
+      {/* A disabled field with text hides its clear part as well. */}
+      <InputGroup testID="disabled-filled" disabled>
+        <InputGroupInput testID="disabled-input" defaultValue="Ada" />
+        <InputGroupAddon align="inline-end">
+          <InputClear testID="disabled-clear" />
+        </InputGroupAddon>
+      </InputGroup>
       <Button testID="find" onPress={() => search?.focus()}>
         Find
       </Button>
       <Button testID="compose" onPress={() => composer?.focus()}>
         Compose
       </Button>
+      <Button testID="focus-locked" onPress={() => lockedField?.focus()}>
+        Focus locked
+      </Button>
       <Text>{`draft=${draft() || "—"}`}</Text>
       <Text>{`value=${query() || "—"}`}</Text>
+      <Text>{`locked=${locked()}`}</Text>
     </>
   );
 }
