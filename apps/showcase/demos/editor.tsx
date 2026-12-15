@@ -645,11 +645,7 @@ function EditorToolbar() {
             }}
           >
             <Each of={LANGUAGES}>
-              {(item) => (
-                <MenuRadioItem value={item().value} closeOnSelect>
-                  {item().label}
-                </MenuRadioItem>
-              )}
+              {(item) => <MenuRadioItem value={item().value}>{item().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
         </MenuContent>
@@ -681,7 +677,7 @@ function EditorToolbar() {
           {/* A command that also shows as on: it closes the menu, as the plain rows do. */}
           <MenuCheckboxItem
             checked={m.problemsShown()}
-            closeOnSelect
+
             onSelect={() => m.area()?.toggleDock("bottom")}
           >
             Problems

@@ -395,7 +395,7 @@ function Formatting() {
               >
                 <Each of={BLOCKS}>
                   {(b) => (
-                    <MenuRadioItem value={b().value} closeOnSelect icon={b().icon}>
+                    <MenuRadioItem value={b().value} icon={b().icon}>
                       {b().value}
                     </MenuRadioItem>
                   )}
@@ -424,7 +424,7 @@ function Formatting() {
                   menu={
                     <MenuCheckboxItem
                       checked={has(m().value)}
-                      closeOnSelect
+
                       icon={m().icon}
                       onCheckedChange={(next) => toggleMark(m(), next)}
                     >
@@ -462,7 +462,7 @@ function Formatting() {
                     <MenuRadioItem
                       value={a().value}
                       checked={state().align === a().value}
-                      closeOnSelect
+
                       onSelect={() => commit({ align: a().value }, `Align: ${a().value}`)}
                     >
                       {a().label}

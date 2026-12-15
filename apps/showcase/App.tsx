@@ -206,11 +206,7 @@ function SettingsMenu(props: { bar?: boolean }) {
             }}
           >
             <Each of={PALETTES}>
-              {(entry) => (
-                <MenuRadioItem value={entry().id} closeOnSelect>
-                  {entry().label}
-                </MenuRadioItem>
-              )}
+              {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
           <MenuSeparator />
@@ -223,11 +219,7 @@ function SettingsMenu(props: { bar?: boolean }) {
             }}
           >
             <Each of={APPEARANCES}>
-              {(entry) => (
-                <MenuRadioItem value={entry().id} closeOnSelect>
-                  {entry().label}
-                </MenuRadioItem>
-              )}
+              {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
         </>

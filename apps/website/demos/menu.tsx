@@ -139,9 +139,7 @@ function App() {
               {/* One choice of a group: choosing closes the menu. */}
               <MenuRadioGroup value={sort()} onValueChange={(next) => sort.set(next)}>
                 {SORTS.map((by) => (
-                  <MenuRadioItem value={by} closeOnSelect>
-                    {by}
-                  </MenuRadioItem>
+                  <MenuRadioItem value={by}>{by}</MenuRadioItem>
                 ))}
               </MenuRadioGroup>
             </MenuContent>

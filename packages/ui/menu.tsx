@@ -666,8 +666,6 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
   return (
     <MenuRow
       {...rest}
-      // A row that keeps the menu open so several choices can be made in one visit.
-      closeOnSelect={props.closeOnSelect ?? false}
       checked={state.value()}
       mark="check"
       onSelect={() => {
@@ -685,7 +683,6 @@ export function MenuRadioItem(props: MenuRadioItemProps) {
   return (
     <MenuRow
       {...rest}
-      closeOnSelect={props.closeOnSelect ?? false}
       checked={group ? group.value() === props.value : Boolean(props.checked)}
       role="menuitemradio"
       mark="dot"
