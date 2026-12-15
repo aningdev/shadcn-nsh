@@ -4,8 +4,8 @@
 // app's, calling the ref.
 //
 // The gallery's `DiffDemo`, rebuilt on this library's `DiffView` (the same `nsh/base` view wearing
-// the library's diff look), its `DiffHunkActions` (two chips over a fading row, tones from
-// the scene's own `diffHunkTone`), its `Segmented` for the source and the layout, and its `Button` for the tools.
+// the library's diff look), its `DiffHunkActions` (two icon chips over a fading row, backed
+// by the row `diffHunkRow` names), its `Segmented` for the source and the layout, and its `Button` for the tools.
 import { colors, terminal } from "@shadcn-nsh/theme";
 import { fontScale, platform, signal, Text, View } from "nsh";
 
@@ -13,24 +13,12 @@ import { Button } from "@/packages/ui/button";
 import {
   DiffHunkActions,
   DiffView,
+  diffHunkRow,
   type DiffStats,
   type DiffViewRef,
 } from "@/packages/ui/diff-view";
 
 import { Choice } from "./data-shared";
-
-/**
- * The tone of the row a change's actions sit on: split, the change's first row on the new side, an
- * added line unless the change only deletes (a filler there, on the card); unified, its first line,
- * a deleted one unless it only adds.
- */
-function diffHunkTone(
-  hunk: { oldLines: number; newLines: number },
-  layout: "split" | "unified",
-): "success" | "destructive" | undefined {
-  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
-  return hunk.newLines > 0 ? "success" : undefined;
-}
 
 const OLD = `import { signal, Text, View } from "nsh";
 
@@ -273,8 +261,7 @@ export function DiffViewDemo() {
                 renderHunkActions={(hunk) => (
                   <DiffHunkActions
                     index={hunk.index}
-                    iconOnly={!platform.desktop}
-                    tone={diffHunkTone(hunk, layout())}
+                    row={diffHunkRow(hunk, layout())}
                     onRevert={() => diff()?.revertHunk(hunk.index)}
                     onKeep={() => diff()?.acceptHunk(hunk.index)}
                   />

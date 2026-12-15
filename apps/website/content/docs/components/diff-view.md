@@ -24,7 +24,7 @@ import { DiffView } from "shadcn-nsh/diff-view";
 ## Usage
 
 ```tsx
-import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-view";
+import { DiffView, DiffHunkActions, diffHunkRow } from "@/components/ui/diff-view";
 ```
 
 ```tsx
@@ -35,7 +35,7 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
   renderHunkActions={(hunk) => (
     <DiffHunkActions
       index={hunk.index}
-      tone={diffHunkTone(hunk, "unified")}
+      row={diffHunkRow(hunk, "unified")}
       onRevert={() => ref?.revertHunk(hunk.index)}
       onKeep={() => ref?.acceptHunk(hunk.index)}
     />
@@ -45,21 +45,10 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 
 `DiffView` draws two versions of a text, or a patch, line by line: added lines on the theme's
 success tint, deleted ones on its destructive tint, the words changed within a line on a stronger
-one. `DiffHunkActions` puts revert and keep on a change.
+one. `DiffHunkActions` puts revert and keep on a change as two icon buttons (undo, check), named
+for screen readers.
 
 ## Examples
-
-### Tone
-
-```tsx
-<DiffHunkActions index={0} tone="success" onRevert={() => {}} onKeep={() => {}} />
-<DiffHunkActions
-  index={1}
-  tone={() => (verdict() === "bad" ? "destructive" : "warning")}
-  onRevert={() => {}}
-  onKeep={() => {}}
-/>
-```
 
 ### Unified
 
@@ -87,7 +76,7 @@ one. `DiffHunkActions` puts revert and keep on a change.
   renderHunkActions={(hunk) => (
     <DiffHunkActions
       index={hunk.index}
-      tone={diffHunkTone(hunk, "unified")}
+      row={diffHunkRow(hunk, "unified")}
       onRevert={() => ref?.revertHunk(hunk.index)}
       onKeep={() => ref?.acceptHunk(hunk.index)}
     />
@@ -113,7 +102,7 @@ paints its parts over the diff look, part by part.
 | Part              | Props                                                       | Description                 |
 | ----------------- | ----------------------------------------------------------- | --------------------------- |
 | `DiffView`        | every `nsh/base` DiffView prop; `styles` over the diff look | Two texts, or a patch       |
-| `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`           | Revert and Keep on a change |
+| `DiffHunkActions` | `index`, `row`, `onRevert`, `onKeep`                        | Revert and Keep on a change |
 
 ### DiffView
 
@@ -136,8 +125,7 @@ reports the texts now as `oldValue` and `newValue` through `onChange(change, det
 | Prop        | Type                                           | Default |
 | ----------- | ---------------------------------------------- | ------- |
 | `index`     | `number`                                       |         |
-| `iconOnly`  | `boolean`                                      |         |
-| `tone`      | `Live<Tone>`                                   |         |
+| `row`       | `Live<"added" \| "deleted" \| undefined>`      |         |
 | `onRevert`  | `() => void`                                   |         |
 | `onKeep`    | `() => void`                                   |         |
 | `class`     | `string`                                       |         |
@@ -146,6 +134,6 @@ reports the texts now as `oldValue` and `newValue` through `onChange(change, det
 
 <!-- /api -->
 
-`tone` is the backing the actions fade in over — any of the theme's tones, a function read
-where the backing is drawn — and `diffHunkTone(hunk, layout)` answers the change's own row:
-`"success"`, `"destructive"`, or nothing.
+`row` is the row the actions sit on, whose tint they fade in over — a function is read where
+the backing is drawn — and `diffHunkRow(hunk, layout)` answers it: `"added"`, `"deleted"`, or
+nothing (the card).

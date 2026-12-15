@@ -7,6 +7,9 @@
 - **A menu's check and radio rows close the menu when chosen**, as every other row does and as the
   platforms' menus do. `MenuCheckboxItem` and `MenuRadioItem` (and their `ContextMenu`, `Menubar`
   and `DropdownMenu` forms) used to stay open; `closeOnSelect={false}` still keeps a row's menu up.
+- **`DiffHunkActions` are icon buttons only.** Revert and Keep draw their icons (undo, check), named
+  for screen readers as before; `iconOnly` is gone. The backing is the row the actions sit on:
+  `tone` becomes `row` (`"added"`, `"deleted"` or unset), and `diffHunkTone` becomes `diffHunkRow`.
 
 ### Added
 
