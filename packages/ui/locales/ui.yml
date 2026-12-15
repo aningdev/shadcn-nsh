@@ -2,8 +2,8 @@
 # reader, in a language the app does not write.
 #
 # `bun run registry:build` ships this file as the registry's `i18n` item, which installs it at
-# `locales/ui.yml` beside the app's `nsh.json`; the apps of this repository read it through the
-# symlinked copies beside their own `nsh.json`. Keys are `ui.<component>.<what it says>`
+# `locales/ui.yml` beside the app's `nsh.json`; the apps of this repository get it from `bun install`
+# (`scripts/locales.ts`: a symlink, or a copy on Windows), ignored by git. Keys are `ui.<component>.<what it says>`
 # (`ui.editor.next` is the find bar's next-match button), and the words more than one component
 # says are the `ui.` keys above (`ui.close`, `ui.more`). Arguments are `%{name}` patterns; no key
 # is a sentence that changes with a count, so no language needs plurals: what counts is written

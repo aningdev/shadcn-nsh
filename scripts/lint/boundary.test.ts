@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
 import { unreadExports, valueExports } from "./exports";
@@ -9,7 +9,8 @@ import { unreadExports, valueExports } from "./exports";
  * use it. Nothing in it is there for one of them: no part named for a test (a part's test id comes
  * from the `testID` the app gives, `<testID>-<part>`), no module only an app reads, and no words of
  * an app's in the library's `locales/ui.yml`. An app reads that file as an installed `i18n` item —
- * a symlink, never a copy — and keeps its own words in a file of its own, under its own prefix.
+ * `scripts/locales.ts` links it, or copies it where the system makes no link, and git ignores it —
+ * and keeps its own words in a file of its own, under its own prefix.
  */
 
 const root = new URL("../../", import.meta.url).pathname;
@@ -55,18 +56,13 @@ describe("the library's words", () => {
 describe("an app's locales", () => {
   const dirs = localeDirs(join(root, "apps"));
 
-  test("ui.yml is the library's file, linked rather than copied", () => {
-    const copied = dirs
+  test("ui.yml is the library's file, linked or copied byte for byte", () => {
+    const words = readFileSync(library, "utf8");
+    const stale = dirs
       .map((dir) => join(dir, "ui.yml"))
-      .filter((path) => {
-        try {
-          return !lstatSync(path).isSymbolicLink() || realpathSync(path) !== realpathSync(library);
-        } catch {
-          return false;
-        }
-      })
+      .filter((path) => existsSync(path) && readFileSync(path, "utf8") !== words)
       .map((path) => relative(root, path));
-    expect(copied).toEqual([]);
+    expect(stale).toEqual([]);
   });
 
   test("an app's own words never take the library's ui. prefix", () => {
