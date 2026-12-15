@@ -28,6 +28,7 @@ const nsh = {
     windows: false,
     linux: false,
   },
+  inputModality: () => null,
   reduceMotion: () => calm,
   fontScale: () => 1,
   shadersAvailable: () => false,
@@ -219,6 +220,11 @@ test("a row's divider hides while it or the row above it is lit", () => {
   // The last row's line and its neighbour above it both hide.
   expect(dividerShown(1, [false, false, true])).toBe(true);
   expect(dividerShown(2, [false, false, true])).toBe(false);
+  // An open row has its panel between it and the next row, so its lit state does not hide the
+  // next row's divider; the row's own divider still hides while it is lit.
+  expect(dividerShown(1, [false, true, false], [false, true, false])).toBe(false);
+  expect(dividerShown(2, [false, true, false], [false, true, false])).toBe(true);
+  expect(dividerShown(2, [false, true, true], [false, true, true])).toBe(false);
 });
 
 test("a field has no black outline flash, and focuses through its theme's line", () => {
