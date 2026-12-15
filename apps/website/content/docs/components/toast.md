@@ -148,6 +148,11 @@ same `id` replaces the toast that held it, while `toast.update` changes one wher
 loading note becomes its result without a second entrance; a finite `duration` in an update starts
 a new wait.
 
+Each stack is a notifications region, labelled "Notifications" for screen readers. A toast's
+auto-dismiss timer pauses while keyboard focus is inside it and resumes when focus leaves.
+Swiping follows the stack's side: a toast at the start (top) swipes up to dismiss, one at the end
+(bottom) swipes down, and a swipe the other way is ignored.
+
 | Part               | Props                                                                                     | Description                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `Toast`            | `type`, `children`, and every `nsh/base` Toast prop                                       | The item: draws the surface, the icon column and the grid its parts sit in                          |

@@ -386,7 +386,7 @@ export function FileInputItemRemove(props: FileInputItemRemoveProps) {
       }
       disabled={props.disabled ?? item?.disabled() ?? true}
       onPress={() => {
-        props.onPress?.();
+        void props.onPress?.();
         item?.remove();
       }}
       class={props.class}

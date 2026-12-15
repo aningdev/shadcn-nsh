@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { computed, context, split, Text, View } from "nsh";
+import { cleanup, computed, context, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
@@ -52,7 +52,8 @@ export type TabsProps = {
   /** The tab selected at first, while `value` is not set. */
   defaultValue?: string;
   /** The user selected a tab: its `value`. The root sets it when `value` is not set.
-   * `details.reason` is `"itemPress"` when a tab was pressed. */
+   * `details.reason` is `"itemPress"` when a tab was pressed, `"itemRemoved"` when the selected
+   * tab leaves and another is proposed. */
   onValueChange?: (value: string, details: ChangeDetails) => void;
   /** The direction the list runs: `horizontal` or `vertical`.
    * @default "horizontal"
@@ -128,6 +129,41 @@ export function Tabs(props: TabsProps) {
   });
   const value = state.value;
   const orientation = () => props.orientation ?? "horizontal";
+  // The triggers mounted in this root, in mount order, so a selected tab that leaves can hand
+  // the selection to the next enabled one, or the previous when there is no next.
+  const triggers = signal<{ value: string; disabled: () => boolean }[]>([]);
+  let alive = true;
+  cleanup(() => {
+    alive = false;
+  });
+  const pendingRemoval = signal<{ at: number; value: string } | undefined>(undefined);
+  const register = (trigger: { value: string; disabled: () => boolean }) => {
+    triggers.update((list) => [...list, trigger]);
+    return () => {
+      const list = triggers();
+      const at = list.indexOf(trigger);
+      triggers.update((current) => current.filter((item) => item !== trigger));
+      if (at === -1 || value() !== trigger.value) return;
+      // Wait for this update's removals to settle: a whole Tabs unmount leaves no triggers.
+      if (pendingRemoval() === undefined) {
+        setTimeout(() => {
+          const pending = pendingRemoval();
+          pendingRemoval.set(undefined);
+          if (!pending || !alive || value() !== pending.value) return;
+          const remaining = triggers();
+          if (remaining.some((item) => item.value === pending.value)) return;
+          const next = remaining.slice(pending.at).find((item) => !item.disabled());
+          const previous = remaining
+            .slice(0, pending.at)
+            .reverse()
+            .find((item) => !item.disabled());
+          const target = next ?? previous;
+          if (target) state.setValue(target.value, { reason: "itemRemoved" });
+        }, 0);
+        pendingRemoval.set({ at, value: trigger.value });
+      }
+    };
+  };
 
   return (
     <TabsContext.Provider
@@ -135,6 +171,7 @@ export function Tabs(props: TabsProps) {
         value,
         orientation,
         change: state.setValue,
+        register,
       }}
     >
       <View
@@ -250,6 +287,8 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const iconOnly = () => children() === undefined && props.icon !== undefined;
   const look = computed(() => listLook(variant(), size(), fill, orientation));
   const selected = () => (ctx ? ctx.value() === props.value : false);
+  // Its value and disabled state, for the root to choose another when the selected tab leaves.
+  if (ctx) cleanup(ctx.register({ value: props.value, disabled: () => !!props.disabled }));
   const tab = computed(() =>
     look().tab(
       {
@@ -791,6 +830,8 @@ type TabsContextValue = {
   value: () => string;
   change: (value: string, details?: ChangeReport) => boolean;
   orientation: () => "horizontal" | "vertical";
+  /** Registers a trigger while it is mounted; the returned cleanup takes it out. */
+  register: (trigger: { value: string; disabled: () => boolean }) => () => void;
 };
 
 const TabsContext = context<TabsContextValue | null>(null);

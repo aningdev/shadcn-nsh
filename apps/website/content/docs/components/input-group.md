@@ -326,7 +326,9 @@ cleanup(() => {
 `InputClear` is the clear button: it shows while the control has text, and a press empties the
 control, reports it as the control's `onValueChange` with `reason: "clearPress"`, and puts the keys
 back in the control. While an `InputClear` is in the group, Escape in a filled control clears it
-once too, with `reason: "escapeKey"` — a group without one leaves Escape to the app.
+once too, with `reason: "escapeKey"` — a group without one leaves Escape to the app. While the
+control is `readOnly` or disabled, `InputClear` is hidden, Escape leaves the text, and clearing
+does nothing; Escape-clear is also skipped while IME composition is in progress.
 
 ```tsx
 <InputGroup>
@@ -579,7 +581,7 @@ one. A control of the app's own is no part: it keeps its own frame inside the gr
 `InputGroupButton` sizes a button on the group's scale: `xs` is a `sm` button (24 points high with a
 pointer, 36 on a touch screen), `sm` a `default` one (28 / 40), and `icon-xs` / `icon-sm` a square of
 that height. `InputClear` is one of those buttons with the work of clearing — and it is what puts
-Escape to that work.
+Escape to that work, only while the control is editable.
 
 ### InputClear
 

@@ -72,11 +72,23 @@ import { Icon } from "@/lib/ui/icons";
 
 ### Loading
 
+Return a Promise from `onPress` and the button shows `pending` — a spinner in the icon's place, busy,
+and no second press — until it settles. A rejection only ends the wait: there is no error look, so
+show the error yourself.
+
 ```tsx
-<Button icon={Save} pending={saving()} onPress={save}>
-  {saving() ? "Saving…" : "Save"}
+<Button
+  icon={Save}
+  onPress={async () => {
+    await save();
+  }}
+>
+  Save
 </Button>
 ```
+
+An explicit `pending` still wins (`pending={false}` forces it off) for work the button does not
+start.
 
 ### Stays on? Use a Toggle
 
@@ -138,8 +150,8 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | Part          | Props                                                                              | Description                                                                     |
 | ------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `Button`      | `variant`, `size`, `icon`, `pending`, `expanded`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
-| `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`                        | A square icon-only button; it will not compile without an `accessibilityLabel`. |
-| `RoundButton` | `variant`, `size`, `diameter`, `icon`, `accessibilityLabel`, `children`            | A round icon-only button; `diameter` is an exact size where the scale is off.   |
+| `IconButton`  | `variant`, `size`, `icon`, `pending`, `accessibilityLabel`, `children`             | A square icon-only button; it will not compile without an `accessibilityLabel`. |
+| `RoundButton` | `variant`, `size`, `diameter`, `icon`, `pending`, `accessibilityLabel`, `children` | A round icon-only button; `diameter` is an exact size where the scale is off.   |
 | `Action`      | `children`, `variant`, `disabled`, `onPress`, `accessibilityLabel`                 | A press that is a `Button` for a string child, and presses where it lies else.  |
 
 ### Button
@@ -148,6 +160,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 | Prop       | Type                                                                | Default     |
 | ---------- | ------------------------------------------------------------------- | ----------- |
+| `onPress`  | `() => unknown`                                                     |             |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
@@ -162,7 +175,9 @@ the texts inside them, and `accessibilityLabel` wins — a test finds a string l
 size; the label's ink and weight are the button's classes, which it inherits, so `class="text-primary-ink"`
 restyles it, and a disabled button's ink wins while it is
 disabled. `pending` draws a spinner in the icon's place, takes no second press and does not dim the
-button. `icon` is sized and tinted by the variant, the size and the state; the terminal draws no
+button. When `onPress` returns a Promise the button is pending until it settles, rejection included;
+an explicit `pending` wins over that. `IconButton` and `RoundButton` do the same. `icon` is sized
+and tinted by the variant, the size and the state; the terminal draws no
 icon. `sm`, `default` and `lg` are the whole scale — 24 / 28 / 32 points with a pointer and 32 / 40 /
 48 on a touch screen, where a hit slop makes the target 44 — because a pixel size is a geometry prop
 (`width`, `diameter`), not a size. `expanded` keeps the hover fill while the button's popup is open —
@@ -175,10 +190,12 @@ as `aria-expanded`.
 
 | Prop                 | Type                                                   | Default     |
 | -------------------- | ------------------------------------------------------ | ----------- |
+| `onPress`            | `() => unknown`                                        |             |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
 | `size`               | `"xs" \| "sm" \| "default" \| "lg"`                    | `"default"` |
 | `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
 | `icon`               | `IconSource` (`IconNode` or an image source)           |             |
+| `pending`            | `boolean`                                              | `false`     |
 | `children`           | `JSX.Element`                                          |             |
 
 <!-- /api -->
@@ -196,11 +213,13 @@ terminal the `accessibilityLabel` is its text.
 
 | Prop                 | Type                                         | Default     |
 | -------------------- | -------------------------------------------- | ----------- |
+| `onPress`            | `() => unknown`                              |             |
 | `variant`            | `"default" \| "secondary"`                   | `"default"` |
 | `size`               | `"sm" \| "default" \| "lg"`                  | `"default"` |
 | `diameter`           | `number`                                     |             |
 | `icon`               | `IconSource` (`IconNode` or an image source) |             |
 | `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
+| `pending`            | `boolean`                                    | `false`     |
 | `children`           | `JSX.Element`                                |             |
 
 <!-- /api -->
@@ -220,7 +239,7 @@ spread with `roundButtonGlyph`.
 | `role`               | `ViewProps["role"] \| null`                                         |               |
 | `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
 | `disabled`           | `boolean`                                                           |               |
-| `onPress`            | `() => void`                                                        |               |
+| `onPress`            | `() => unknown`                                                     |               |
 
 <!-- /api -->
 

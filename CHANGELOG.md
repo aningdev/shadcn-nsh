@@ -13,6 +13,19 @@
 
 ### Added
 
+- **`Toggle` takes `defaultPressed` for uncontrolled use.** `pressed` still wins when given.
+- **Buttons stay pending through an async `onPress`.** `Button`, `IconButton` and `RoundButton`
+  return a Promise from `onPress` (or a component wrapping one) and show the pending state —
+  spinner, busy, no second press — until it settles; rejection ends the wait without an error look,
+  and an explicit `pending` prop wins. `AlertDialog`'s `onAction` may return a Promise: the root
+  stays open until it settles, resolving closes it, and rejection leaves it open (the box is not
+  shown again until the dialog is reopened).
+- **`Listbox` walks by typeahead and pages, and takes `deselectable`, `readOnly` and `loop`.**
+  Typing jumps to a row whose title starts with the text (case-insensitively, skipping disabled
+  rows, resetting after a pause), Page Up and Page Down move ten rows, `deselectable` lets a single
+  list clear its chosen row to `null`, `readOnly` keeps focus and highlight movement without
+  changing the value, and `loop` defaults to `true` so the arrows wrap while Shift ranges stop at
+  the ends.
 - **List rows share one group and one divider.** `lib/rows`' `RowGroup`, `listRow` and
   `RowDivider` now light a row on hover, press or keyboard focus and hide the hairlines directly
   above and below it, so the row's fill takes their place; an app's own `lit` state (selected,
@@ -26,6 +39,11 @@
 ### Fixed
 
 - **Tab labels update when their text changes**, including when an app switches language.
+- **A read-only or disabled `InputGroup` no longer clears on Escape or through `InputClear`.** The clear button is hidden and clearing does nothing; Escape-clear is also skipped while IME composition is in progress.
+- **A `CheckboxGroup` parent toggles only enabled boxes.** Disabled boxes keep their state, and the parent's checked and indeterminate state follows enabled boxes only.
+- **Toast swipes follow the toaster's edge, pause while focused, and name the region "Notifications".** Start-side (top) toasts dismiss upward and end-side (bottom) toasts downward, opposite swipes are ignored, keyboard focus inside a toast pauses its timer, and every stack is a labelled notifications region.
+- **`Tabs` selects another tab when the selected trigger leaves.** The next enabled trigger is chosen, or the previous enabled one when none follows, reporting `details.reason === "itemRemoved"`; a controlled `Tabs` receives only the proposed value.
+- **A `DiffView`'s change actions stay 20-point squares on a touch screen.** The button's touch height no longer stretches them into tall, narrow pills.
 - **A popup on Apple or Windows blurs in CSS instead of expecting a native panel material.** `nsh/base` popup panels take only `popupStyle`, so `surface(role, { host: "popup" })` now resolves `glassMode` to CSS blur on iOS, macOS, Windows and the web (opaque on Android, Linux and nested glass); the dead native popup material path is gone. Menus, popovers, context menus, select lists, plot tooltips and sheets pass the popup host.
 - **A touch menu sheet and a bottom sheet share one top band.** The menu sheet grows a grabber pill centered in a band that clears the modal corners, with the same space above the first row; a sheet's top band pads the same way above its own grabber.
 - **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
@@ -50,6 +68,9 @@
 
 ### Breaking
 
+- **`ListboxChangeReason` is `"itemPress" | "listNavigation"`.** Space and Return now report
+  `"itemPress"`, as a press does (Shift included), while automatic activation, Shift ranges and
+  Ctrl/Cmd+A report `"listNavigation"`; the old `"keyboard"` reason is gone.
 - **`AccordionTrigger` and `CollapsibleTrigger` no longer take `first`.** The row's `RowGroup` now
   decides where a divider shows: an accordion joins its items in one group, and a collapsible
   trigger draws one only when it sits in a group after another row (a type error now). Wrap

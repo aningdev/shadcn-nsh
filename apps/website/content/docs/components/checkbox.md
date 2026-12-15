@@ -159,6 +159,8 @@ not.
 A box in a `CheckboxGroup` reports through the group's `onValueChange(value, details)`, not its own
 `onCheckedChange`; the group's `disabled` takes every box, a box's own `disabled` just itself.
 `allValues` is what the `parent` box stands for, in its order, so the group can hold values the
-parent does not cover.
+parent does not cover. A disabled box is left out of the parent: pressing the parent toggles only
+enabled boxes, the parent's checked and indeterminate state follows enabled boxes only, and a
+disabled box keeps its own state.
 The group reports before it writes its own value, so `details.cancel()` in `onValueChange` keeps the
 old selection; a box with no group does the same for its own `onCheckedChange`.

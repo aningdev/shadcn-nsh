@@ -35,8 +35,10 @@ export type AlertDialogProps = {
   /**
    * The chosen action `id`, or `null` when the alert closed without one; with an `input`, its
    * text as the alert closed (`null` without one, or where the platform's alert has no field).
+   * A Promise it returns keeps the dialog open and pending until it settles: resolved closes it,
+   * rejected leaves it open (the platform's box having already closed is not shown again).
    */
-  onAction?: (event: { action: string | null; value: string | null }) => void;
+  onAction?: (event: { action: string | null; value: string | null }) => unknown;
 };
 
 /**
@@ -129,11 +131,20 @@ export function AlertDialog(props: AlertDialogProps) {
   // renders these parts again while it is open does not stack a second box on the first — while two
   // roots opened together each ask for their own.
   const showing = signal<string | null>(null);
+  const pending = signal(false);
+  let alive = true;
+  cleanup(() => {
+    alive = false;
+  });
+  effect(() => {
+    if (!state.open()) pending.set(false);
+  });
   return (
     <AlertDialogContext.Provider
       value={{
         ...state,
         showing,
+        pending,
         title: () => title()?.() ?? null,
         description: () => description()?.() ?? null,
         actions: () => actions(),
@@ -160,10 +171,39 @@ export function AlertDialog(props: AlertDialogProps) {
             return next;
           });
         },
-        settle: (action, value) => {
-          if (state.open())
-            state.setOpen(false, { reason: action === null ? "dismiss" : "select" });
-          props.onAction?.({ action, value });
+        settle: (action, value, clear) => {
+          if (pending()) return;
+          const close = () => {
+            clear();
+            if (state.open())
+              state.setOpen(false, { reason: action === null ? "dismiss" : "select" });
+          };
+          let result: unknown;
+          try {
+            result = props.onAction?.({ action, value });
+          } catch (error) {
+            close();
+            throw error;
+          }
+          if (!isThenable(result)) {
+            close();
+            return;
+          }
+          pending.set(true);
+          let settled = false;
+          const finish = (ok: boolean) => {
+            if (settled) return;
+            settled = true;
+            if (!alive) return;
+            pending.set(false);
+            // On rejection the root stays open; its box is the platform's and has already closed,
+            // so it is not shown again until the app closes and reopens the dialog.
+            if (ok) close();
+          };
+          result.then(
+            () => finish(true),
+            () => finish(false),
+          );
         },
       }}
     >
@@ -188,7 +228,14 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
   const ctx = useAlertDialog();
   const showing = signal(false);
   effect(() => {
-    if (!ctx.open() || untracked(showing)) return;
+    if (!ctx.open()) {
+      if (untracked(showing)) {
+        showing.set(false);
+        ctx.showing.set(null);
+      }
+      return;
+    }
+    if (ctx.pending() || untracked(showing)) return;
     const options: AlertDialogOptions = {
       title: ctx.title(),
       description: ctx.description(),
@@ -211,8 +258,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
     showing.set(true);
     BaseAlertDialog.show(options)
       .then(({ action, value }) => {
-        clear();
-        ctx.settle(action ?? null, value ?? null);
+        ctx.settle(action ?? null, value ?? null, clear);
       })
       .catch((error: unknown) => {
         clear();
@@ -284,6 +330,8 @@ type AlertAction = { id: string; label: () => string; role?: AlertDialogRole };
 type AlertDialogContextValue = OpenState<AlertDialogOpenChangeReason> & {
   /** The box this root has on screen (`boxKey`), if one is. */
   showing: Signal<string | null>;
+  /** An `onAction` Promise is still running: the dialog is open and takes no other action. */
+  pending: Signal<boolean>;
   title: () => string | null;
   description: () => string | null;
   actions: () => AlertAction[];
@@ -291,8 +339,8 @@ type AlertDialogContextValue = OpenState<AlertDialogOpenChangeReason> & {
   registerDescription: (read: (() => string | null) | null) => void;
   registerAction: (action: AlertAction) => void;
   forgetAction: (id: string) => void;
-  /** The system's answer: report it, and close. */
-  settle: (action: string | null, value: string | null) => void;
+  /** The system's answer: report it, and close once its handler settles. */
+  settle: (action: string | null, value: string | null, clear: () => void) => void;
 };
 
 const AlertDialogContext = context<AlertDialogContextValue | null>(null);
@@ -313,3 +361,6 @@ const boxKey = (options: AlertDialogOptions) =>
   ]);
 
 const sameAction = (a: AlertAction, b: AlertAction) => a.id === b.id && a.role === b.role;
+
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  value != null && typeof (value as { then?: unknown }).then === "function";

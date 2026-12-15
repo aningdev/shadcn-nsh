@@ -36,60 +36,72 @@ function App() {
       <Text testID="events">{`events:${events().join(" | ")}`}</Text>
       <Button onPress={queueTwo}>Queue two</Button>
       <Button
-        onPress={() =>
+        onPress={() => {
           toast("Time ran out", {
             id: "t",
             testID: "t",
             onDismiss: (details) => log(`t:${reasonOf(details)}`),
-          })
-        }
+          });
+        }}
       >
         Goes by time
       </Button>
       <Button
-        onPress={() =>
+        onPress={() => {
           toast("Closable", {
             id: "c",
             testID: "c",
             duration: Infinity,
             closeButton: {},
             onDismiss: (details) => log(`c:${reasonOf(details)}`),
-          })
-        }
+          });
+        }}
       >
         Closed
       </Button>
       <Button
-        onPress={() =>
+        onPress={() => {
           toast("Deleted", {
             id: "a",
             testID: "a",
             duration: Infinity,
             action: { label: "Undo" },
             onDismiss: (details) => log(`a:${reasonOf(details)}`),
-          })
-        }
+          });
+        }}
       >
         Undone
       </Button>
       <Button
-        onPress={() =>
+        onPress={() => {
           toast("Imperative", {
             id: "i",
             testID: "i",
             duration: Infinity,
             onDismiss: (details) => log(`i:${reasonOf(details)}`),
-          })
-        }
+          });
+        }}
       >
         Dismiss one
       </Button>
-      <Button onPress={() => toast.dismiss("i")}>Dismiss it</Button>
-      <Button onPress={() => toast("Here", { id: "here", testID: "here", duration: Infinity })}>
+      <Button
+        onPress={() => {
+          toast.dismiss("i");
+        }}
+      >
+        Dismiss it
+      </Button>
+      <Button
+        onPress={() => {
+          toast("Here", { id: "here", testID: "here", duration: Infinity });
+        }}
+      >
         Drop here
       </Button>
       <Button
-        onPress={() => second.toast("There", { id: "there", testID: "there", duration: Infinity })}
+        onPress={() => {
+          second.toast("There", { id: "there", testID: "there", duration: Infinity });
+        }}
       >
         Drop there
       </Button>

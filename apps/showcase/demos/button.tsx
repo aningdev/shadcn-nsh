@@ -418,15 +418,14 @@ function Loading(props: Ctx) {
     if (reduceMotion()) fill.set(p);
     else void fill.timing(p, { duration: 180, easing: Easing.out(Easing.cubic) });
   });
-  const runSave = () => {
+  const runSave = async () => {
     if (save() !== "idle") return;
     save.set("busy");
     last.set("Save: started");
-    after(1200, () => {
-      save.set("done");
-      last.set("Save: done");
-      after(1800, () => save.set("idle"));
-    });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    save.set("done");
+    last.set("Save: done");
+    after(1800, () => save.set("idle"));
   };
   const runUpload = () => {
     if (progress() !== null) return;
@@ -455,11 +454,7 @@ function Loading(props: Ctx) {
       subtitle="One press while it runs; the result on the button"
     >
       <View style={wrap}>
-        <Button
-          icon={save() === "done" ? Check : undefined}
-          pending={save() === "busy"}
-          onPress={runSave}
-        >
+        <Button icon={save() === "done" ? Check : undefined} onPress={runSave}>
           {save() === "busy" ? "Saving…" : save() === "done" ? "Saved" : "Save changes"}
         </Button>
         <FillButton

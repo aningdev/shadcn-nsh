@@ -36,17 +36,17 @@ function App() {
   const busy = signal(false);
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 5));
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let alive = true;
   cleanup(() => {
-    if (timer !== undefined) clearTimeout(timer);
+    alive = false;
   });
-  const save = () => {
+  const save = async () => {
     busy.set(true);
     log("Save started");
-    timer = setTimeout(() => {
-      busy.set(false);
-      log("Save done");
-    }, 900);
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    if (!alive) return;
+    busy.set(false);
+    log("Save done");
   };
   return (
     <DemoPage title="Spinner">
@@ -72,7 +72,7 @@ function App() {
                 {busy() ? "Saving: the ring is up" : "Idle"}
               </Text>
               <View style={{ flexDirection: "row" }}>
-                <Button variant="default" pending={busy()} onPress={save}>
+                <Button variant="default" onPress={save}>
                   Save
                 </Button>
               </View>

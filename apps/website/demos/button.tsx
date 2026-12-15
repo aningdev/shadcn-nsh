@@ -20,7 +20,6 @@ function App() {
   const presses = signal(0);
   const pressing = signal(false);
   const disabled = signal(false);
-  const saving = signal(false);
   const last = signal("—");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
@@ -113,22 +112,20 @@ function App() {
             Large
           </Button>
         </DemoSection>
-        {/* `icon` is the glyph before the label, drawn in the button's size and tint; `pending` puts the
-            spinner in its place and takes no second press. */}
+        {/* `icon` is the glyph before the label, drawn in the button's size and tint; a Promise from
+            `onPress` puts the spinner in its place and takes no second press until it settles. */}
         <DemoSection title="With an icon">
           <Button variant="secondary" icon={Plus} onPress={() => press("add")}>
             Add
           </Button>
           <Button
             icon={Save}
-            pending={saving()}
-            onPress={() => {
-              saving.set(true);
+            onPress={async () => {
               press("save");
-              setTimeout(() => saving.set(false), 1200);
+              await new Promise((resolve) => setTimeout(resolve, 1200));
             }}
           >
-            {saving() ? "Saving…" : "Save"}
+            Save
           </Button>
           <Button variant="destructive" icon={Trash} onPress={() => press("delete")}>
             Delete

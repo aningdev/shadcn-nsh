@@ -458,6 +458,8 @@ interface ToasterStore {
   shown: Signal<ToastEntry[]>;
   records: Signal<Record<string, ToastRecord>>;
   expanded: Signal<boolean>;
+  /** Keyboard focus is inside the toaster: its timers stand still. */
+  focused: Signal<boolean>;
   /** Why each showing toast was dismissed, until the manager reports it gone. */
   dismissals: Map<string, ToastDismissDetails>;
   /** Time left for a toast whose duration changed after it was pushed. */
@@ -480,6 +482,7 @@ function createStore(defaults: ToasterProps): ToasterStore {
     shown: signal<ToastEntry[]>([]),
     records: signal<Record<string, ToastRecord>>({}),
     expanded: signal(false),
+    focused: signal(false),
     dismissals: new Map<string, ToastDismissDetails>(),
     lingering: new Map<string, number>(),
     listeners: new Set<(event: ToastEvent) => void>(),
@@ -656,7 +659,8 @@ function createToast(store: ToasterStore): ToastApi {
 }
 
 function tick(store: ToasterStore) {
-  if (!store.expanded()) {
+  const paused = store.expanded() || store.focused();
+  if (!paused) {
     for (const [id, left] of store.lingering) {
       if (left - TICK > 0) store.lingering.set(id, left - TICK);
       else {
@@ -665,7 +669,7 @@ function tick(store: ToasterStore) {
       }
     }
   }
-  const advanced = store.manager.advance(store.expanded());
+  const advanced = store.manager.advance(paused);
   for (const id of advanced.presented) emit(store, { phase: "presented", id });
   for (const id of advanced.ending) emit(store, { phase: "ending", id });
   for (const gone of advanced.removed) {
@@ -703,6 +707,11 @@ function toastAnchor(side: ToastSide, align: ToastAlign): ToastAnchor {
   const vertical = side === "end" ? "bottom" : "top";
   const horizontal = align === "start" ? "Left" : align === "end" ? "Right" : "Center";
   return `${vertical}${horizontal}` as ToastAnchor;
+}
+
+/** The edge a toast swipes toward: off the edge its toaster sits on. `nsh/base` takes one direction. */
+function toastSwipeDirection(side: ToastSide): "up" | "down" {
+  return side === "start" ? "up" : "down";
 }
 
 /** Where the overlay sits: its edge, its padding, and the keyboard's room below on the bottom. */
@@ -756,13 +765,21 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
   if (terminal) {
     return (
       <ToastStack
+        role="region"
+        accessibilityLabel={t("ui.toast.notifications")}
         onCancel={() => {
           const id = newest()?.id;
           if (id) dismiss(props.store, id, { reason: "escape" });
         }}
       >
         <Each of={props.store.shown()} key={(entry) => entry.id}>
-          {(entry) => <ToastItem store={props.store} entry={entry()} />}
+          {(entry) => (
+            <ToastItem
+              store={props.store}
+              entry={entry()}
+              swipeDirection={toastSwipeDirection(side())}
+            />
+          )}
         </Each>
       </ToastStack>
     );
@@ -777,8 +794,12 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
         ...toastOverlayEdge(side()),
         alignItems: align() === "start" ? "flex-start" : align() === "end" ? "flex-end" : "center",
       }}
+      onFocusIn={() => props.store.focused.set(true)}
+      onFocusOut={() => props.store.focused.set(false)}
     >
       <ToastStack
+        role="region"
+        accessibilityLabel={t("ui.toast.notifications")}
         placement={toastAnchor(side(), align())}
         class={skin() ?? undefined}
         style={[{ width: 340, maxWidth: "100%" }, inset() ?? null]}
@@ -792,7 +813,13 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
         }}
       >
         <Each of={props.store.shown()} key={(entry) => entry.id}>
-          {(entry) => <ToastItem store={props.store} entry={entry()} />}
+          {(entry) => (
+            <ToastItem
+              store={props.store}
+              entry={entry()}
+              swipeDirection={toastSwipeDirection(side())}
+            />
+          )}
         </Each>
       </ToastStack>
     </Overlay>
@@ -800,7 +827,11 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
 }
 
 /** One toast in the stack: the look, the parts, and what its record says they show. */
-function ToastItem(props: { store: ToasterStore; entry: ToastEntry }) {
+function ToastItem(props: {
+  store: ToasterStore;
+  entry: ToastEntry;
+  swipeDirection: "up" | "down";
+}) {
   const record = (): ToastRecord => props.store.records()[props.entry.id] ?? { title: "" };
   const type = () => record().type;
   const progress = () => record().progress;
@@ -813,6 +844,7 @@ function ToastItem(props: { store: ToasterStore; entry: ToastEntry }) {
       transitionStatus={props.entry.status}
       accessibilityLabel={[record().title, record().description].filter(Boolean).join(". ")}
       onDismissRequest={() => dismiss(props.store, props.entry.id, { reason: "swipe" })}
+      swipeDirection={props.swipeDirection}
       class={motionClass("all", motion.fast)}
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"

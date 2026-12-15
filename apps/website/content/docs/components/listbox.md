@@ -54,19 +54,25 @@ import { Listbox, ListboxItem, ListboxItemIndicator } from "@/components/ui/list
 A listbox is a list of options, all of them visible, of which one is chosen — or, with
 `multiple`, several. Press a row to choose it, or take the list's focus and walk the rows with the
 arrow keys, choosing with Space or Enter: the list is a single stop for the Tab key, as a
-passenger of `nsh/base`'s list is. With `activation="automatic"` on a single-select list (a source
-list or sidebar), the arrow keys, Home and End choose the row they move to; the default `"manual"`
-moves only the highlight and Space or Enter chooses. A list of actions is a
-[DropdownMenu](/docs/components/dropdown-menu), a few options side by side a
+passenger of `nsh/base`'s list is. Page Up and Page Down move ten rows and stop at the ends, and
+typing jumps to a row whose title starts with the typed text (case-insensitively; disabled rows
+are skipped, and the buffer resets after a short pause). With `activation="automatic"` on a
+single-select list (a source list or sidebar), the arrow keys, Home, End and typeahead choose the
+row they move to; the default `"manual"` moves only the highlight and Space or Enter chooses. A
+list of actions is a [DropdownMenu](/docs/components/dropdown-menu), a few options side by side a
 [SegmentedControl](/docs/components/segmented-control), and an option set too long to show a
 [Select](/docs/components/select).
 
 The list owns which row is chosen: each row carries its `value`, and the list reports the chosen
 one through `onValueChange(value, details)`. Leave `value` out and the list keeps it, starting
-from `defaultValue`. `details.reason` is `"itemPress"` for a press (Shift included),
-`"keyboard"` for Space or Return choosing a row (Shift included), or a row chosen as an
-`automatic` list's keys move to it, and `"listNavigation"` for a Shift range walked with the keys
-or Ctrl/Cmd+A selecting all; `details.cancel()` in `onValueChange` keeps the old value.
+from `defaultValue`. `details.reason` is `"itemPress"` for a press or Space/Return choosing a row
+(Shift included), and `"listNavigation"` for a row chosen as an automatic list's keys or
+typeahead move to it, a Shift range walked with the keys, or Ctrl/Cmd+A selecting all;
+`details.cancel()` in `onValueChange` keeps the old value.
+
+With `deselectable`, pressing the chosen row of a single-select list clears the value to `null`.
+With `readOnly`, the list keeps focus and the keys move its highlight, but presses and keys never
+change the value. The arrows wrap past the ends unless `loop={false}`; Shift ranges never wrap.
 
 A chosen row wears the theme's persistent selected fill while its text keeps the foreground ink;
 while the list has the focus the row under the keys wears the transient highlight fill and edge.
@@ -165,6 +171,42 @@ from the next.
 </ListboxItem>
 ```
 
+### Deselectable
+
+```tsx
+<Listbox accessibilityLabel="Filter" defaultValue="all" deselectable>
+  <ListboxItem value="all" textValue="All">
+    …
+  </ListboxItem>
+</Listbox>
+```
+
+Pressing the chosen row again clears the value to `null` in a single-select list.
+
+### Read only
+
+```tsx
+<Listbox accessibilityLabel="Sort order" defaultValue="recent" readOnly>
+  <ListboxItem value="recent" textValue="Recent">
+    …
+  </ListboxItem>
+</Listbox>
+```
+
+The list takes the focus and the keys move the highlight, but no press or key changes its value.
+
+### No loop
+
+```tsx
+<Listbox accessibilityLabel="Sort order" defaultValue="recent" loop={false}>
+  <ListboxItem value="recent" textValue="Recent">
+    …
+  </ListboxItem>
+</Listbox>
+```
+
+By default the arrows wrap past the ends; `loop={false}` stops them there.
+
 ### Controlled
 
 ```tsx
@@ -198,14 +240,14 @@ look's. Give the
 list an `accessibilityLabel`: a column of rows has no visible name to take one from, while a
 `textValue` gives a row its name where its text does not say it.
 
-| Part                   | Props                                                                                                                                                                                                                       | Description                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `Listbox`              | `value`: `string \| string[] \| null`, `defaultValue`: `string \| string[] \| null`, `onValueChange(value, details)`, `multiple`: `boolean`, `orientation`: `"vertical" \| "horizontal"`, `disabled`: `boolean`, `children` | The list that owns which row is chosen          |
-| `ListboxItem`          | `value`: `string`, `textValue`: `string`, `disabled`: `boolean`, `onPress`, `children`                                                                                                                                      | A row of the list, with the `Item` parts inside |
-| `ListboxItemIndicator` | `class`, `style`                                                                                                                                                                                                            | The check beside the chosen row                 |
-| `ListboxGroup`         | `children`                                                                                                                                                                                                                  | A section of the list's rows                    |
-| `ListboxGroupLabel`    | `children`: `string`                                                                                                                                                                                                        | A section's name, drawn and announced           |
-| `ListboxSeparator`     | `class`, `style`                                                                                                                                                                                                            | A hairline between sections                     |
+| Part                   | Props                                                                                                                                                                                                                                                                                                                                     | Description                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `Listbox`              | `value`: `string \| string[] \| null`, `defaultValue`: `string \| string[] \| null`, `onValueChange(value, details)`, `multiple`: `boolean`, `deselectable`: `boolean`, `readOnly`: `boolean`, `loop`: `boolean`, `orientation`: `"vertical" \| "horizontal"`, `activation`: `"automatic" \| "manual"`, `disabled`: `boolean`, `children` | The list that owns which row is chosen          |
+| `ListboxItem`          | `value`: `string`, `textValue`: `string`, `disabled`: `boolean`, `onPress`, `children`                                                                                                                                                                                                                                                    | A row of the list, with the `Item` parts inside |
+| `ListboxItemIndicator` | `class`, `style`                                                                                                                                                                                                                                                                                                                          | The check beside the chosen row                 |
+| `ListboxGroup`         | `children`                                                                                                                                                                                                                                                                                                                                | A section of the list's rows                    |
+| `ListboxGroupLabel`    | `children`: `string`                                                                                                                                                                                                                                                                                                                      | A section's name, drawn and announced           |
+| `ListboxSeparator`     | `class`, `style`                                                                                                                                                                                                                                                                                                                          | A hairline between sections                     |
 
 ### Listbox
 
@@ -217,6 +259,9 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 | `defaultValue`  | `string \| string[] \| null`                                                               |              |
 | `onValueChange` | `(value: string \| string[] \| null, details: ChangeDetails<ListboxChangeReason>) => void` |              |
 | `multiple`      | `boolean`                                                                                  | `false`      |
+| `deselectable`  | `boolean`                                                                                  | `false`      |
+| `readOnly`      | `boolean`                                                                                  | `false`      |
+| `loop`          | `boolean`                                                                                  | `true`       |
 | `orientation`   | `"vertical" \| "horizontal"`                                                               | `"vertical"` |
 | `activation`    | `"automatic" \| "manual"`                                                                  | `"manual"`   |
 | `children`      | `JSX.Element`                                                                              |              |

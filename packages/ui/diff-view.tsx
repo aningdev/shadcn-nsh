@@ -226,9 +226,12 @@ function HunkAction(props: {
   index: number;
   onPress: () => void;
 }) {
-  // The chip's box over the button's small size: 20 points square, its corners tighter than a
-  // control's, and no room beside the glyph.
-  const chip = terminal ? undefined : { height: 20, minWidth: 20, paddingHorizontal: 0 };
+  // The chip's box over the button's small size: 20 points square on every platform, its corners
+  // tighter than a control's, and no room beside the glyph. The button's least height (36 on a touch
+  // screen) and least width are both pinned, or a touch chip grows tall and stays 20 wide.
+  const chip = terminal
+    ? undefined
+    : { width: 20, height: 20, minWidth: 20, minHeight: 20, paddingHorizontal: 0 };
   return (
     <Button
       variant={props.variant}

@@ -25,12 +25,12 @@ import { createSwipeGroup, SwipeGroupProvider } from "./lib/swipe-group";
 import { read } from "./lib/utils";
 
 /**
- * Why the list's value changed: `"itemPress"` for a press on a row (Shift+press included),
- * `"keyboard"` for Space or Return choosing a row (Shift included), or a row chosen as an
- * automatic list's keys move to it, and `"listNavigation"` for a Shift range extended with the
- * keys or Ctrl/Cmd+A selecting all (`vercel-labs/ui`'s `"item-press"` and `"list-navigation"`).
+ * Why the list's value changed: `"itemPress"` for a press on a row or Space/Return choosing one
+ * (Shift included), and `"listNavigation"` for a row chosen as an automatic list's keys or
+ * typeahead move to it, a Shift range extended with the keys, or Ctrl/Cmd+A selecting all
+ * (`vercel-labs/ui`'s `"item-press"` and `"list-navigation"`).
  */
-export type ListboxChangeReason = "itemPress" | "keyboard" | "listNavigation";
+export type ListboxChangeReason = "itemPress" | "listNavigation";
 
 /** The way a list's rows run, and the arrows that walk them: a column (up and down) or a row (left
  * and right). */
@@ -65,10 +65,11 @@ const ListboxContext = context<ListboxValue | null>(null);
 /**
  * A list of rows to choose from. It is one tab stop — the list itself takes the keys, and the row
  * under them is the transient highlight (`control("list")`'s highlight fill) rather than the focus — and the arrows walk
- * its rows, Home and End the ends, Space and Return the row under them. With `activation="automatic"`
- * a single-select list also chooses the row its keys move to. A press on a row hands the
- * list back the focus, so the keys keep working. In a `multiple` list, Shift extends a range from
- * the anchor row and Ctrl/Cmd+A selects every enabled row.
+ * its rows, Home and End the ends, Page Up and Page Down ten rows, Space and Return the row under
+ * them, and typing jumps to a row whose title starts with what was typed. With
+ * `activation="automatic"` a single-select list also chooses the row its keys or typeahead move to.
+ * A press on a row hands the list back the focus, so the keys keep working. In a `multiple` list,
+ * Shift extends a range from the anchor row and Ctrl/Cmd+A selects every enabled row.
  *
  * Each row is a `ListboxItem` with its `value`, its title an `ItemTitle`; a `multiple` list toggles
  * the row in a list of values. Section the rows with `ListboxGroup`, its name a `ListboxGroupLabel`,
@@ -91,6 +92,19 @@ export type ListboxProps = Omit<ViewProps, "children" | "role"> & {
    * @default false
    */
   multiple?: boolean;
+  /** Pressing the chosen row of a single-select list clears it to `null`.
+   * @default false
+   */
+  deselectable?: boolean;
+  /** The list takes focus and the keys move its highlight, but presses and keys never change the
+   * value.
+   * @default false
+   */
+  readOnly?: boolean;
+  /** The arrows wrap past the ends. Shift ranges never wrap.
+   * @default true
+   */
+  loop?: boolean;
   /** The rows in a column, walked with the up and down arrows (default), or in a row, walked with
    * the left and right ones.
    * @default "vertical"
@@ -112,6 +126,9 @@ export function Listbox(props: ListboxProps) {
     "defaultValue",
     "onValueChange",
     "multiple",
+    "deselectable",
+    "readOnly",
+    "loop",
     "orientation",
     "activation",
     "disabled",
@@ -122,6 +139,7 @@ export function Listbox(props: ListboxProps) {
     "style",
     "onFocusIn",
     "onFocusOut",
+    "onKeyDown",
   ]);
   const state = createControllable<string | string[] | null, ListboxChangeReason>({
     get value() {
@@ -137,25 +155,41 @@ export function Listbox(props: ListboxProps) {
   const root = signal<ViewRef | undefined>(undefined);
   const disabled = () => !!own.disabled;
   const multiple = () => !!own.multiple;
+  const deselectable = () => !!own.deselectable;
+  const readOnly = () => !!own.readOnly;
   let selection: SelectionModel<ListboxChangeReason>;
   const collection = createCollection<ListboxEntry>({
     disabled,
     multiple,
+    loop: () => own.loop ?? true,
     orientation: () => own.orientation ?? "vertical",
     activation: () => own.activation ?? "manual",
     selected: () => selection.keys(),
     onActivate: (value, { extend }) => {
+      if (readOnly()) return;
       if (!multiple()) {
-        selection.choose(value, { reason: "keyboard" });
+        if (deselectable() && selection.keys().includes(value)) {
+          selection.toggle(value, { reason: "itemPress" });
+        } else {
+          selection.choose(value, { reason: "itemPress" });
+        }
         return;
       }
-      if (extend) selection.extend(value, { additive: true, reason: "keyboard" });
-      else selection.toggle(value, { reason: "keyboard" });
+      if (extend) selection.extend(value, { additive: true, reason: "itemPress" });
+      else selection.toggle(value, { reason: "itemPress" });
+    },
+    onNavigate: (value) => {
+      if (readOnly()) return;
+      selection.choose(value, { reason: "listNavigation" });
     },
     onExtend: (value, { from }: CollectionKeyDetails) => {
+      if (readOnly()) return;
       selection.extend(value, { from, additive: true, reason: "listNavigation" });
     },
-    onSelectAll: () => selection.toggleAll({ reason: "listNavigation" }),
+    onSelectAll: () => {
+      if (readOnly()) return;
+      selection.toggleAll({ reason: "listNavigation" });
+    },
   });
   selection = createSelection<ListboxChangeReason>({
     value: () => state.value(),
@@ -176,11 +210,15 @@ export function Listbox(props: ListboxProps) {
     details: ChangeReport<ListboxChangeReason> & { extend?: boolean },
   ) => {
     if (disabled()) return;
-    if (multiple()) {
-      if (details.extend) selection.extend(value, { additive: true, reason: details.reason });
-      else selection.toggle(value, { reason: details.reason });
-    } else {
-      selection.choose(value, { reason: details.reason });
+    if (!readOnly()) {
+      if (multiple()) {
+        if (details.extend) selection.extend(value, { additive: true, reason: details.reason });
+        else selection.toggle(value, { reason: details.reason });
+      } else if (deselectable() && selection.keys().includes(value)) {
+        selection.toggle(value, { reason: details.reason });
+      } else {
+        selection.choose(value, { reason: details.reason });
+      }
     }
     // The press took the focus from the list; the keys are the list's, so it takes it back.
     root()?.focus();
@@ -212,6 +250,15 @@ export function Listbox(props: ListboxProps) {
           onFocusOut={() => {
             collection.focusOut();
             own.onFocusOut?.();
+          }}
+          onKeyDown={(event) => {
+            const modifiers = event.modifiers;
+            const plain =
+              modifiers.altGraph || (!modifiers.control && !modifiers.platform && !modifiers.alt);
+            if (!disabled() && plain && event.key.length === 1) {
+              collection.typeahead(event.key);
+            }
+            own.onKeyDown?.(event);
           }}
           class={joinClass(
             `${look().class} ${focusRingClass("focus-visible")} ${disabledClass()}`,

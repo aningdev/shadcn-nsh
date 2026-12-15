@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { context, reduceMotion, split, View } from "nsh";
+import { cleanup, context, reduceMotion, signal, split, View } from "nsh";
 import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } from "nsh/base";
 
 import { colors, feedback, motion, surface } from "../theme";
@@ -105,7 +105,7 @@ export type CheckboxGroupProps = Omit<ViewProps, "children"> & {
    * `details.reason` is `"itemPress"` when a box's label is pressed, and `"none"` when only
    * `nsh/base` reported the change. */
   onValueChange?: (value: string[], details: ChangeDetails<CheckboxChangeReason>) => void;
-  /** Every value a `parent` box chooses at once, in its order. */
+  /** Every value a `parent` box chooses at once, in its order; disabled boxes keep their state. */
   allValues?: string[];
   /** Every box in the group takes no press, as a `disabled` box does. */
   disabled?: boolean;
@@ -120,8 +120,12 @@ export type CheckboxGroupProps = Omit<ViewProps, "children"> & {
 interface CheckboxGroupValue {
   value: () => string[];
   allValues: () => string[];
+  /** The `allValues` whose boxes are not disabled: a parent box ignores disabled children. */
+  enabledValues: () => string[];
   disabled: () => boolean;
-  /** Asks for `checked` on `value`, or on every `allValues` for the group's `parent` box. */
+  /** Registers a box's value and its live disabled state for the group's `parent` box. */
+  register: (value: string, disabled: () => boolean) => () => void;
+  /** Asks for `checked` on `value`, or on every enabled `allValues` for the group's `parent` box. */
   change: (
     value: string,
     checked: boolean,
@@ -160,10 +164,24 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
   // The set is a field's one control: its label's text is the set's name, the boxes keep their own.
   const control = useFieldControl(props, {}, () => undefined);
   const allValues = () => props.allValues ?? [];
+  const children = signal<{ value: string; disabled: () => boolean }[]>([]);
+  const register: CheckboxGroupValue["register"] = (value, disabled) => {
+    const entry = { value, disabled };
+    children.update((list) => [...list, entry]);
+    return () => children.update((list) => list.filter((item) => item !== entry));
+  };
+  const locked = (value: string) =>
+    children().some((child) => child.value === value && child.disabled());
+  const enabledValues: CheckboxGroupValue["enabledValues"] = () =>
+    allValues().filter((value) => !locked(value));
   const change: CheckboxGroupValue["change"] = (value, checked, parent, details) => {
     const chosen = state.value();
-    if (parent) state.setValue(checked ? allValues() : [], details);
-    else
+    if (parent) {
+      // A disabled child keeps its state; the parent chooses only the enabled ones.
+      const kept = chosen.filter((v) => locked(v));
+      const enabled = enabledValues();
+      state.setValue(checked ? [...kept, ...enabled] : kept, details);
+    } else
       state.setValue(
         checked ? [...chosen.filter((v) => v !== value), value] : chosen.filter((v) => v !== value),
         details,
@@ -171,7 +189,14 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
   };
   return (
     <CheckboxGroupContext.Provider
-      value={{ value: state.value, allValues, disabled: () => !!props.disabled, change }}
+      value={{
+        value: state.value,
+        allValues,
+        enabledValues,
+        disabled: () => !!props.disabled,
+        register,
+        change,
+      }}
     >
       <View
         {...rest}
@@ -236,6 +261,10 @@ export function Checkbox(props: CheckboxProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled || !!group()?.disabled(),
   });
+  // A box with a value registers it, and whether it is disabled, so the group's parent box can
+  // leave disabled children alone.
+  const owner = group();
+  if (owner && props.value !== undefined) cleanup(owner.register(props.value, field.disabled));
   /** Checked, a dash, or off: the group's value when it is the group's, the box's own otherwise. */
   const checked = (): boolean | "indeterminate" => {
     const owner = group();
@@ -244,9 +273,9 @@ export function Checkbox(props: CheckboxProps) {
     if (!props.parent) {
       return props.value === undefined ? state.value() : chosen.includes(props.value);
     }
-    const all = owner.allValues();
-    const count = all.filter((v) => chosen.includes(v)).length;
-    return count === 0 ? false : count === all.length ? true : "indeterminate";
+    const enabled = owner.enabledValues();
+    const count = enabled.filter((v) => chosen.includes(v)).length;
+    return count === 0 ? false : count === enabled.length ? true : "indeterminate";
   };
   /** The dash over `checked` while the box is mixed. */
   const indeterminate = () => checked() === "indeterminate";

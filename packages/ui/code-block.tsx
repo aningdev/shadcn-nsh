@@ -234,7 +234,7 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
       size={props.size ?? "sm"}
       accessibilityLabel={copied() ? t("ui.copied") : t("ui.copy")}
       onPress={() => {
-        props.onPress?.();
+        void props.onPress?.();
         Clipboard.writeText(props.value).then(
           () => mark(),
           () => {},
