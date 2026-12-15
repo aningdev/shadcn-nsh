@@ -198,7 +198,7 @@ test("Patterns: a pressed tile reports itself, a sheet opens, and the platform i
   await app.waitFor("text:Fading tile");
   await app.press("label:Open a sheet");
   await app.waitFor("text:A sheet");
-  await app.press("text:Close");
+  await app.keyboard.press("escape");
   await app.waitFor("text:A sheet", { state: "gone" });
   // The platform's own values, and the one-pixel line the app draws from them.
   await app.waitFor("text:macos");

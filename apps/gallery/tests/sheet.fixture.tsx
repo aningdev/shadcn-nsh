@@ -39,9 +39,20 @@ function App() {
         <SheetTrigger>
           <Text>Open B</Text>
         </SheetTrigger>
-        <SheetContent side="right">
+        <SheetContent side="right" style={{ paddingTop: 0 }}>
+          <View testID="panel-top" style={{ height: 1 }} />
           <SheetTitle accessibilityLevel={3}>Filters</SheetTitle>
           <Text>Body B</Text>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger>
+          <Text>Open Left</Text>
+        </SheetTrigger>
+        <SheetContent side="left" style={{ paddingTop: 0 }}>
+          <View testID="panel-top" style={{ height: 1 }} />
+          <SheetTitle>Settings</SheetTitle>
+          <Text>Body left</Text>
         </SheetContent>
       </Sheet>
       <Sheet>

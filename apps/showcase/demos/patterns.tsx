@@ -38,7 +38,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
-import { Sheet, SheetContent, SheetClose } from "@/packages/ui/sheet";
+import { Sheet, SheetContent } from "@/packages/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
@@ -240,7 +240,6 @@ function PressableSheet() {
               )}
             </Text>
           </View>
-          <SheetClose>Close</SheetClose>
         </SheetContent>
       </Sheet>
     </Card>

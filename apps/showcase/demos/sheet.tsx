@@ -14,7 +14,6 @@ import {
   PanelLeft,
   Send,
   Star,
-  X,
   type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
@@ -22,7 +21,7 @@ import { safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
+import { Button } from "@/packages/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -160,12 +159,11 @@ const toggles = [
   ["sale", "On sale"],
 ] as const;
 
-function Head(props: { title: string; right?: JSX.Element; onClose: () => void }) {
+function Head(props: { title: string; right?: JSX.Element }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <SheetTitle style={{ flex: 1 }}>{props.title}</SheetTitle>
       {props.right}
-      <IconButton accessibilityLabel="Close" onPress={props.onClose} icon={X} />
     </View>
   );
 }
@@ -252,7 +250,6 @@ function FilterSheet(props: {
           <SheetContent side={side as SheetSide} accessibilityLabel="Filters">
             <Head
               title="Filters"
-              onClose={() => open.set(false)}
               right={
                 <If when={active(draft()).length > 0}>
                   <Badge tone="primary">{`${active(draft()).length}`}</Badge>
@@ -406,7 +403,7 @@ function ProfileSheet(props: {
         </View>
         <Sheet open={open()} onOpenChange={changed("profile", (value) => open.set(value))}>
           <SheetContent side={side as SheetSide} accessibilityLabel="Edit profile">
-            <Head title="Edit profile" onClose={() => open.set(false)} />
+            <Head title="Edit profile" />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Avatar name={name() || "?"} style={{ width: 52, height: 52 }} />
               <Button variant="secondary" size="sm" onPress={() => log("change photo")}>
@@ -523,24 +520,15 @@ function CommentsSheet(props: {
             }}
             grabberAccessibilityLabel="Resize comments"
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text
-                style={{
-                  flex: 1,
-                  fontSize: pointer ? 16 : 18,
-                  fontWeight: "600",
-                  color: colors.foreground,
-                }}
-              >
-                Comments
-              </Text>
-              <Trigger
-                icon={X}
-                variant="ghost"
-                accessibilityLabel="Close"
-                onPress={() => open.set(false)}
-              />
-            </View>
+            <Text
+              style={{
+                fontSize: pointer ? 16 : 18,
+                fontWeight: "600",
+                color: colors.foreground,
+              }}
+            >
+              Comments
+            </Text>
             <Scroll
               style={{ flex: 1, marginHorizontal: -16 }}
               contentStyle={{ paddingHorizontal: 16, gap: 16, paddingBottom: 8 }}
