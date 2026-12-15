@@ -17,6 +17,7 @@ import {
 } from "lucide";
 import { signal, Scroll, Text, View } from "nsh";
 
+import { Badge } from "@/packages/ui/badge";
 import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, plainRow } from "../kit";
@@ -220,12 +221,15 @@ function Project(props: { log: (text: string) => void }) {
                   <TabsTrigger value={t().name} disabled={t().disabled}>
                     <TabTitle
                       name={t().name}
-                      count={t().count}
                       icon={icons() ? t().icon : undefined}
                       selected={tab() === t().name}
                       underline
                       onWidth={sized.report(PROJECT.indexOf(t()))}
-                    />
+                    >
+                      {t().count !== undefined ? (
+                        <Badge size="sm">{String(t().count)}</Badge>
+                      ) : undefined}
+                    </TabTitle>
                   </TabsTrigger>
                 )}
               </Each>

@@ -3,7 +3,7 @@
 import { colors } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
-import { Tabs, TabsList, TabsTrigger } from "../../../packages/ui";
+import { Badge, Tabs, TabsList, TabsTrigger } from "../../../packages/ui";
 
 function App() {
   return (
@@ -56,8 +56,9 @@ function App() {
 
       <Tabs defaultValue="count">
         <TabsList>
-          <TabsTrigger value="count" count={7} countClass="text-destructive">
+          <TabsTrigger value="count">
             Count
+            <Badge class="text-destructive">7</Badge>
           </TabsTrigger>
         </TabsList>
       </Tabs>
