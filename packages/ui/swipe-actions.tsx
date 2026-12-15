@@ -52,63 +52,10 @@ export type SwipeActionsProps = Omit<ViewProps, "children" | "role"> & {
   children?: JSX.Element;
 };
 
-/** One action as the row records it for full swipe and accessibility actions. */
-interface SwipeActionEntry {
-  readonly id: object;
-  readonly label: () => string;
-  readonly disabled: () => boolean;
-  readonly run: () => void;
-  readonly render: (rail: SwipeSideValue) => JSX.Element;
-}
-
-/** What a `SwipeAction` reads from the rail it sits in. */
-interface SwipeSideValue {
-  readonly side: SwipeActionsSide;
-  readonly revealed: () => boolean;
-  readonly register: (entry: SwipeActionEntry) => () => void;
-  readonly close: () => void;
-}
-
-/** What the two side parts read from the root: where their actions register and how the root opens. */
-interface SwipeRootValue {
-  readonly register: (side: SwipeActionsSide, entry: SwipeActionEntry) => () => void;
-  readonly revealed: (side: SwipeActionsSide) => boolean;
-  readonly close: (side: SwipeActionsSide) => void;
-}
-
-const SwipeRootContext = context<SwipeRootValue | null>(null);
-const SwipeSideContext = context<SwipeSideValue | null>(null);
-
-const SLOP = 8;
-const FLICK = 300;
-const FULL_SWIPE = 0.6;
-const RUBBER_FACTOR = 0.55;
-
 /** A side's action rail: its actions register with the row, which draws them on the rail. */
 export type SwipeActionsSideProps = {
   children?: JSX.Element;
 };
-
-function SwipeSidePart(props: SwipeActionsSideProps & { side: SwipeActionsSide }) {
-  const root = SwipeRootContext();
-  const value: SwipeSideValue = {
-    side: props.side,
-    revealed: () => root?.revealed(props.side) ?? false,
-    register: (entry) => root?.register(props.side, entry) ?? (() => {}),
-    close: () => root?.close(props.side),
-  };
-  return <SwipeSideContext.Provider value={value}>{props.children}</SwipeSideContext.Provider>;
-}
-
-/** The actions a swipe to the right reveals, on the row's leading edge. */
-export function SwipeActionsLeading(props: SwipeActionsSideProps) {
-  return <SwipeSidePart side="leading">{props.children}</SwipeSidePart>;
-}
-
-/** The actions a swipe to the left reveals, on the row's trailing edge. */
-export function SwipeActionsTrailing(props: SwipeActionsSideProps) {
-  return <SwipeSidePart side="trailing">{props.children}</SwipeSidePart>;
-}
 
 /** One action on a row's rail: a button with a fill from the theme. */
 export type SwipeActionProps = Omit<ViewProps, "children" | "onPress"> & {
@@ -339,18 +286,20 @@ export function SwipeActions(props: SwipeActionsProps) {
     return state.value();
   };
 
+  const registerAction = (side: SwipeActionsSide, entry: SwipeActionEntry) => {
+    const target: Signal<SwipeActionEntry[]> =
+      side === "leading" ? leadingActions : trailingActions;
+    target.update((entries) =>
+      entries.some((found) => found.id === entry.id) ? entries : [...entries, entry],
+    );
+    return () => target.update((entries) => entries.filter((found) => found.id !== entry.id));
+  };
+
   const rail = (side: SwipeActionsSide) => {
     const sideValue: SwipeSideValue = {
       side,
       revealed: () => state.value() === side,
-      register: (entry) => {
-        const target: Signal<SwipeActionEntry[]> =
-          side === "leading" ? leadingActions : trailingActions;
-        target.update((entries) =>
-          entries.some((found) => found.id === entry.id) ? entries : [...entries, entry],
-        );
-        return () => target.update((entries) => entries.filter((found) => found.id !== entry.id));
-      },
+      register: (entry) => registerAction(side, entry),
       close: () => openSide(null, { reason: "action", source: "virtual" }),
     };
     const entries = side === "leading" ? leadingActions : trailingActions;
@@ -400,14 +349,7 @@ export function SwipeActions(props: SwipeActionsProps) {
   };
 
   const rootValue: SwipeRootValue = {
-    register: (side, entry) => {
-      const target: Signal<SwipeActionEntry[]> =
-        side === "leading" ? leadingActions : trailingActions;
-      target.update((entries) =>
-        entries.some((found) => found.id === entry.id) ? entries : [...entries, entry],
-      );
-      return () => target.update((entries) => entries.filter((found) => found.id !== entry.id));
-    },
+    register: registerAction,
     revealed: (side) => state.value() === side,
     close: () => openSide(null, { reason: "action", source: "virtual" }),
   };
@@ -518,6 +460,16 @@ export function SwipeActions(props: SwipeActionsProps) {
   );
 }
 
+/** The actions a swipe to the right reveals, on the row's leading edge. */
+export function SwipeActionsLeading(props: SwipeActionsSideProps) {
+  return <SwipeSidePart side="leading">{props.children}</SwipeSidePart>;
+}
+
+/** The actions a swipe to the left reveals, on the row's trailing edge. */
+export function SwipeActionsTrailing(props: SwipeActionsSideProps) {
+  return <SwipeSidePart side="trailing">{props.children}</SwipeSidePart>;
+}
+
 /** One action on a rail: a theme-filled button that presses, and contributes an accessibility action. */
 export function SwipeAction(props: SwipeActionProps) {
   const [own, rest] = split(props, [
@@ -607,4 +559,49 @@ export function SwipeAction(props: SwipeActionProps) {
     return side.register(entry);
   });
   return null;
+}
+
+// Private helpers & looks
+
+/** One action as the row records it for full swipe and accessibility actions. */
+interface SwipeActionEntry {
+  readonly id: object;
+  readonly label: () => string;
+  readonly disabled: () => boolean;
+  readonly run: () => void;
+  readonly render: (rail: SwipeSideValue) => JSX.Element;
+}
+
+/** What a `SwipeAction` reads from the rail it sits in. */
+interface SwipeSideValue {
+  readonly side: SwipeActionsSide;
+  readonly revealed: () => boolean;
+  readonly register: (entry: SwipeActionEntry) => () => void;
+  readonly close: () => void;
+}
+
+/** What the two side parts read from the root: where their actions register and how the root opens. */
+interface SwipeRootValue {
+  readonly register: (side: SwipeActionsSide, entry: SwipeActionEntry) => () => void;
+  readonly revealed: (side: SwipeActionsSide) => boolean;
+  readonly close: (side: SwipeActionsSide) => void;
+}
+
+const SwipeRootContext = context<SwipeRootValue | null>(null);
+const SwipeSideContext = context<SwipeSideValue | null>(null);
+
+const SLOP = 8;
+const FLICK = 300;
+const FULL_SWIPE = 0.6;
+const RUBBER_FACTOR = 0.55;
+
+function SwipeSidePart(props: SwipeActionsSideProps & { side: SwipeActionsSide }) {
+  const root = SwipeRootContext();
+  const value: SwipeSideValue = {
+    side: props.side,
+    revealed: () => root?.revealed(props.side) ?? false,
+    register: (entry) => root?.register(props.side, entry) ?? (() => {}),
+    close: () => root?.close(props.side),
+  };
+  return <SwipeSideContext.Provider value={value}>{props.children}</SwipeSideContext.Provider>;
 }

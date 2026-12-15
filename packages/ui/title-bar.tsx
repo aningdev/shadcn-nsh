@@ -21,12 +21,6 @@ import { cssMotion } from "./lib/motion";
 /** How tall a title bar is when the window reports no height of its own. */
 export const TITLE_BAR_HEIGHT = 40;
 
-/** The side of a traffic light: the window controls' own geometry, private to this bar. */
-const TRAFFIC_LIGHT = 12;
-
-/** How wide a caption button is: the bar's height, a little wider; private to this bar. */
-const CAPTION_BUTTON = 46;
-
 /** A window's controls as the platform draws them: `traffic-lights`, macOS's three discs at the
  * leading end of the bar; `caption`, Windows' and Linux's cells at its trailing end. */
 export type WindowControlsVariant = "traffic-lights" | "caption";
@@ -147,6 +141,12 @@ export function WindowResizeEdges() {
 
 // Private helpers & looks
 
+/** The side of a traffic light: the window controls' own geometry, private to this bar. */
+const TRAFFIC_LIGHT = 12;
+
+/** How wide a caption button is: the bar's height, a little wider; private to this bar. */
+const CAPTION_BUTTON = 46;
+
 /** The gap between two traffic lights. */
 const lightGap = 8;
 
@@ -265,10 +265,10 @@ const titleBarLook: TitleBarLook = {
     gap: 8,
     paddingHorizontal: barPad,
   }),
-  controls: (variant: WindowControlsVariant): ViewStyle =>
-    variant === "caption"
-      ? { flexDirection: "row", alignSelf: "stretch" }
-      : { flexDirection: "row", alignItems: "center", gap: lightGap },
+  controls: (variant: WindowControlsVariant): ViewStyle => ({
+    flexDirection: "row",
+    ...(variant === "caption" ? { alignSelf: "stretch" } : { alignItems: "center", gap: lightGap }),
+  }),
   light: (control: WindowControl, active: boolean): ViewStyle => ({
     width: TRAFFIC_LIGHT,
     height: TRAFFIC_LIGHT,

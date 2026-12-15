@@ -1,3 +1,7 @@
+// A conversation that scrolls and keeps up with it: new turns follow the newest message while the
+// reader is at the end, and stay where they are when the reader has scrolled up. The viewport is
+// `nsh`'s virtualized `List`, so only the turns near the screen exist, however long it grows.
+
 import type {
   JSX,
   KeyboardDismissMode,
@@ -8,9 +12,6 @@ import type {
   ViewProps,
   ViewStyle,
 } from "nsh";
-// A conversation that scrolls and keeps up with it: new turns follow the newest message while the
-// reader is at the end, and stay where they are when the reader has scrolled up. The viewport is
-// `nsh`'s virtualized `List`, so only the turns near the screen exist, however long it grows.
 import { cleanup, context, effect, List, signal, split, View } from "nsh";
 import { t } from "nsh/i18n";
 
@@ -137,6 +138,27 @@ export type MessageScrollerItemProps = ViewProps & {
   /** The id `scrollToMessage` names this turn with. A function when the row is recycled, reading
    * the turn (`() => item().id`); without it, the row's `keyExtractor` key is its id. */
   messageId?: string | (() => string);
+};
+
+/** The button's props: a button's, with the direction it points and what it says. */
+export type MessageScrollerButtonProps = Omit<ButtonProps, "children" | "variant" | "size"> & {
+  /** @default "secondary" */
+  variant?: ButtonVariant;
+  /** @default "sm" */
+  size?: ButtonSize;
+  /** Default `end`: above the newest message, pointing down. `start` goes to the oldest.
+   * @default "end"
+   */
+  direction?: MessageScrollerDirection;
+  /** Default: an arrow, and the button's name for screen readers ("Scroll to end").
+   * @default undefined
+   */
+  children?: ButtonProps["children"];
+  /**
+   * A mark at the button's top-end corner, over the arrow (an arrival dot while a reply is still
+   * coming in). The arrow stays; the mark takes no presses.
+   */
+  indicator?: JSX.Element;
 };
 
 /**
@@ -340,29 +362,6 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     </View>
   );
 }
-
-// Shared message-scroller primitives
-
-/** The button's props: a button's, with the direction it points and what it says. */
-export type MessageScrollerButtonProps = Omit<ButtonProps, "children" | "variant" | "size"> & {
-  /** @default "secondary" */
-  variant?: ButtonVariant;
-  /** @default "sm" */
-  size?: ButtonSize;
-  /** Default `end`: above the newest message, pointing down. `start` goes to the oldest.
-   * @default "end"
-   */
-  direction?: MessageScrollerDirection;
-  /** Default: an arrow, and the button's name for screen readers ("Scroll to end").
-   * @default undefined
-   */
-  children?: ButtonProps["children"];
-  /**
-   * A mark at the button's top-end corner, over the arrow (an arrival dot while a reply is still
-   * coming in). The arrow stays; the mark takes no presses.
-   */
-  indicator?: JSX.Element;
-};
 
 // Private helpers & looks
 

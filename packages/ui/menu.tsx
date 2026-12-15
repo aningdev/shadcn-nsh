@@ -941,7 +941,8 @@ export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list"
  * its content: a note on a line under its label (`menuItemNote`) takes the room it needs, and
  * the rows keep `rowVerticalPad` apart. Under the pointer and under the keyboard alike it takes
  * the pointer wash (`menuHighlight`), so arrow keys show where
- * they are; pressed, a shade deeper; disabled, 50%. Its fill, corner, ink and opacity in every
+ * they are; pressed, a shade deeper; disabled, `feedback.disabled.contentOpacity`. Its fill,
+ * corner, ink and opacity in every
  * state, the hover and press ones too, are `class` (the row's text color, its `focus:` wash, its `disabled:` fade, and
  * `data-destructive:text-destructive` when it is destructive), so an app's `class` overrides
  * them; the rest is style. Its label takes `menuItemLabel`, a note `menuItemNote`, an icon
@@ -1034,7 +1035,7 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
  * `ContextMenu`; its submenus' popups take the same): as a popup
  * (`menuIsPopup`) the popup surface every menu shares (`popupSurface`), at
  * least `minWidth` across, coming in from the trigger's `side`
- * (`popInStyles`: a fade, 96% to full size, 4 points of slide, 150 ms); as
+ * (`popInStyles`: the theme's `popoverEnter` preset); as
  * a sheet the one that slides up, on the `modal` surface (`surface("modal")`):
  * its edge and shadow, with the top corners on the modal radius and 8 points
  * under its rows, above the home indicator

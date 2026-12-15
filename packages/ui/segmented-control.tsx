@@ -33,7 +33,7 @@ import { controlSize } from "./lib/sizes";
 import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
-/** Why a set's value changed: a press on a segment or on the label of one. */
+/** Why a set's value changed: a press on a segment. */
 export type SegmentedControlChangeReason = "itemPress";
 
 /**
@@ -59,8 +59,8 @@ export type SegmentedControlProps = Omit<BaseSegmentedControlProps, "axis" | "ch
   defaultValue?: string;
   /** The chosen segment changed: its `value`. The control sets it when `value` is not set, and
    * reports before it does, so `details.cancel()` keeps the old one.
-   * `details.reason` is `"itemPress"` when a segment's label is pressed, and `"none"` when only
-   * `nsh/base` reported the change (a segment's own press, an arrow key). */
+   * `details.reason` is `"none"`: `nsh/base` reports the change, not why (a segment's press, an
+   * arrow key). */
   onValueChange?: (value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void;
   /** A segment's height and label: `default` (the tab strip's) or `sm`.
    * @default "default"
@@ -397,21 +397,20 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
     return corner === CAPSULE_RADIUS ? height() / 2 : corner;
   };
   const corners = (step = 0) => rounded(radius(), step);
-  const indicator = () => control("tabs").indicator;
-  const plate = () => indicator().style;
+  const plate = () => control("tabs").indicator.style;
   const plateBorderWidth = () => {
     const edge = plate().borderColor;
     return edge === undefined || edge === "transparent" ? 0 : stroke.control;
   };
   // The track's paint: the theme's corner, face and edge, as the class an app's `class` restyles.
   const trackFace = (): ViewStyle => ({ ...corners(), ...control("tabs").track.style });
-  // The plate's paint, as the class the control's own view wears.
-  const plateFace = (): ViewStyle => ({
+  const face = (): ViewStyle => ({
     ...corners(inset()),
     borderWidth: plateBorderWidth(),
     borderColor: "transparent",
-    ...plate(),
   });
+  // The plate's paint, as the class the control's own view wears.
+  const plateFace = (): ViewStyle => ({ ...face(), ...plate() });
   return {
     get class(): string {
       return lookClasses(trackFace()).class;
@@ -444,11 +443,6 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
       // The segment's box: its corner and its (transparent) edge, and the label's ink and weight —
       // the resting ones and the `checked:` ones, so an app's `class` on the segment (plain or
       // under `checked:`) restyles the label.
-      const face = (): ViewStyle => ({
-        ...corners(inset()),
-        borderWidth: plateBorderWidth(),
-        borderColor: "transparent",
-      });
       return {
         get class(): string {
           return [

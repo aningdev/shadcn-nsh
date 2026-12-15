@@ -14,7 +14,7 @@ import { colors, control, feedback, stroke } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 
-/** Every prop of `nsh/base` ResizablePanelGroup, plus the handle's look. */
+/** Every prop of `nsh/base` ResizablePanelGroup. */
 export type ResizablePanelGroupProps = BaseGroupProps;
 
 /** Every prop of `nsh/base` ResizablePanel. */
@@ -96,13 +96,15 @@ export const RESIZE_HANDLE_LABEL = "Resize";
  * `horizontal` group's row, along a `vertical` one's column, and the
  * thumb. */
 function resizableHandleLook(axis: () => "horizontal" | "vertical") {
+  const horizontal = () => axis() === "horizontal";
+  const thickness = (): "width" | "height" => (horizontal() ? "width" : "height");
   return {
     get handleClass(): string {
-      const line = dividerLine(axis() === "horizontal" ? "width" : "height");
-      return joinClass(axis() === "horizontal" ? "h-full" : "w-full", line.class);
+      const line = dividerLine(thickness());
+      return joinClass(horizontal() ? "h-full" : "w-full", line.class);
     },
     get handleStyle(): ViewStyle {
-      return dividerLine(axis() === "horizontal" ? "width" : "height").style;
+      return dividerLine(thickness()).style;
     },
     get handleThumbClass(): string {
       return handleThumb();

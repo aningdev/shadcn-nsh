@@ -1,4 +1,4 @@
-// A toggle: the `Toggle` and its private look (`toggleLook`, `toggleSizes`), the label and glyph
+// A toggle: the `Toggle` and its look (`toggleLook`, `toggleSizes`), the label and glyph
 // helpers it shares with apps (`toggleLabel`, `toggleGlyph`), and `ToggleGroup`, a row or column of
 // them on the inset track (`toolbarTrack` in `lib/surface.tsx`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
@@ -18,11 +18,11 @@ import {
   control,
   controlHeight,
   feedback,
+  font,
   iconSize,
   rounded,
-  terminal,
-  font,
   stroke,
+  terminal,
 } from "../theme";
 import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
@@ -67,7 +67,7 @@ export interface ToggleLookOptions {
    * follows its `pressed`. */
   on?: Live<boolean | undefined>;
   /** No hover and no press feedback; the theme's disabled face, or dimmed
-   * to 50% (`disabledFade`). */
+   * by the theme's disabled content opacity (`disabledFade`). */
   disabled?: Live<boolean | undefined>;
   /** Its icon draws filled (in the glyph's ink) while pressed, stroked while
    * off (`Toggle`'s `iconFill`). */
@@ -331,7 +331,6 @@ export function ToggleGroup(props: ToggleGroupProps) {
   );
 }
 
-/** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
 /**
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
  * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a string
@@ -533,9 +532,6 @@ function toggleLook(o?: ToggleLookOptions) {
         ...buttonStateTransition(),
         ...read(o?.style),
       };
-    },
-    get corner(): ViewStyle {
-      return rounded(buttonCorner(read(o?.size) ?? "default"));
     },
     get pressedStyle(): ViewStyle {
       // Only the chosen ground's depth: its fill and edge are the `aria-pressed:` classes below,

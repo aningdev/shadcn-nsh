@@ -128,7 +128,7 @@ export function Popover(props: PopoverProps) {
         setDisabled: (read) => {
           disabledTrigger.read = read;
         },
-        // Read when the content is placed: a delay the app changes follows without a new root.
+        // Read when the content is placed: a callback the app changes follows without a new root.
         get onOpen() {
           return props.onOpen;
         },

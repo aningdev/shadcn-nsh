@@ -172,10 +172,11 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
   const bar = useToolbar();
   const [, rest] = split(props, ["class", "classList", "style", "priority", "fold"]);
   const registeredIds = signal<number[]>([]);
+  const priority = () => props.priority ?? 0;
   const unitId = bar.registerUnit({
     order: 0,
     isGroup: true,
-    priority: () => props.priority ?? 0,
+    priority,
     fold: () => props.fold ?? "unit",
     label: () => props.accessibilityLabel ?? undefined,
   });
@@ -183,7 +184,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
 
   const groupValue: GroupContextValue = {
     unitId,
-    priority: () => props.priority ?? 0,
+    priority,
   };
 
   // When a bar uses `ToolbarOverflow` and every `ToolbarItem` in this group folded, hide the
@@ -434,14 +435,14 @@ export function toolbarRule(vertical = false): ToolbarRule {
   };
 }
 
+// Private helpers & looks
+
 /** The bar's rule between units, drawn where the bar draws it. */
 function BarRule() {
   const bar = useToolbar();
   const rule = toolbarRule(bar.vertical());
   return <BaseToolbarSeparator class={rule.class} style={rule.style} />;
 }
-
-// Private helpers & looks
 
 /** Whether the permanent items a parent appends draw anything: `null`, `undefined` and `false` are
  * none, and neither is an empty list. A getter child draws. */
@@ -536,6 +537,8 @@ function createToolbarState(
 } {
   const barWidth = signal(0);
   const hasOverflow = signal(false);
+  // Folding only happens in a horizontal bar with an overflow menu and no terminal.
+  const folds = () => hasOverflow() && !vertical() && !terminal;
   const overflowAlwaysShown = signal(false);
   const overflowWidth = signal<number | undefined>(undefined);
   const overflowTrigger = signal<ViewRef | null>(null);
@@ -610,7 +613,7 @@ function createToolbarState(
   // Risk 2: hide the bar on its first frame until every registered tool is measured (or the
   // one-frame fallback elapses for tools that never lay out).
   const ready = computed(() => {
-    if (!hasOverflow() || vertical() || terminal) return true;
+    if (!folds()) return true;
     if (barWidth() <= 0) return false;
     const list = items();
     if (list.length === 0 || list.every((i) => i.width !== undefined)) return true;
@@ -622,7 +625,7 @@ function createToolbarState(
 
   const folded = computed<ReadonlySet<number>>(() => {
     const set = new Set<number>();
-    if (!hasOverflow() || vertical() || terminal) return set;
+    if (!folds()) return set;
     const w = barWidth();
     const trackInset = TRACK_PAD * 2 + stroke.control * 2;
     const budget = w - trackInset;
@@ -737,7 +740,7 @@ function createToolbarState(
   const unitVisible = (unitId: number) => visibleUnitIds().has(unitId);
 
   const unitHasLeadingRule = (unitId: number) => {
-    if (!hasOverflow() || vertical() || terminal) return false;
+    if (!folds()) return false;
     const vis = visibleUnitIds();
     if (!vis.has(unitId)) return false;
     for (const unit of orderedUnits()) {

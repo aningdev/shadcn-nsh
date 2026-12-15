@@ -208,14 +208,15 @@ export function TabsList(props: TabsListProps) {
   // An underlined strip has one size.
   const size = (): TabsSize => (variant() === "line" ? "default" : (props.size ?? "default"));
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
-  const look = computed(() => listLook(variant(), size(), () => !!props.fill, orientation));
+  const fill = () => !!props.fill;
+  const look = computed(() => listLook(variant(), size(), fill, orientation));
   // The underline's hairline is a view of its own: its own class and style, read where it is drawn.
   const underline = computed(() => underlineTabsLook({ orientation }));
 
   const list = (
     <ListVariantContext.Provider value={variant}>
       <SizeContext.Provider value={size}>
-        <FillContext.Provider value={() => !!props.fill}>
+        <FillContext.Provider value={fill}>
           <BaseTabs
             {...rest}
             orientation={props.orientation ?? orientation()}
@@ -594,9 +595,7 @@ function tabsLook(o?: TabsLookOptions) {
             inkClass(colors.mutedForeground),
             inkClass(colors.foreground, "selected"),
             weightClass(font.weight("label")),
-            control("tabs").selectedWeight
-              ? weightClass(control("tabs").selectedWeight, "selected")
-              : "",
+            selectedWeightClass(),
             lookClasses(hoverOf(state), "hover").class,
             lookClasses(disabledStyle(), "disabled").class,
           ]
@@ -718,9 +717,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
             inkClass(colors.mutedForeground),
             inkClass(colors.primaryInk, "selected"),
             weightClass(font.weight("label")),
-            control("tabs").selectedWeight
-              ? weightClass(control("tabs").selectedWeight, "selected")
-              : "",
+            selectedWeightClass(),
             lookClasses(hoverOf(state), "hover").class,
             lookClasses(pressed(), "active").class,
             lookClasses(disabledStyle(), "disabled").class,
@@ -763,6 +760,12 @@ const pressed = (): ViewStyle => ({ opacity: feedback.passive.pressedOpacity });
 /** Under the pointer, a tab that is neither selected nor disabled. */
 const hoverOf = (state: TabState) =>
   read(state.selected) || read(state.disabled) ? undefined : feedback.hoverStyle();
+
+/** The selected weight class when the theme sets one, for the `selected:` state. */
+const selectedWeightClass = (): string | undefined => {
+  const weight = control("tabs").selectedWeight;
+  return weight ? weightClass(weight, "selected") : "";
+};
 
 /** The pad at an underlined tab's sides. */
 const TAB_PAD = 8;

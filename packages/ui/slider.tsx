@@ -9,9 +9,6 @@ import {
   type SliderValue as BaseSliderValue,
 } from "nsh/base";
 
-/** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
-export type SliderNumbers = BaseSliderValue;
-
 import {
   alpha,
   colors,
@@ -29,6 +26,9 @@ import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+
+/** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
+export type SliderNumbers = BaseSliderValue;
 
 /**
  * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.

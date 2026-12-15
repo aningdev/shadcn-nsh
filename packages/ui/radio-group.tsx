@@ -177,10 +177,8 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   // Read once, in the component body: a press reports outside any render, where a context read
   // finds nothing.
   const owner = RadioGroupContext();
-  /** The group around this radio: the one that says whether it is checked. */
-  const group = () => owner;
   const checked = () => (owner ? owner.value() === props.value : !!props.checked);
-  const groupInvalid = () => !!group()?.invalid();
+  const groupInvalid = () => !!owner?.invalid();
   const field = joinFieldState({
     invalid: () => !!read(props.invalid) || groupInvalid(),
     disabled: () => !!props.disabled,
@@ -188,7 +186,6 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   const invalid = field.invalid;
   /** Asks the group for this radio; a radio outside one has no set to tell. */
   const select = (details: ChangeReport<RadioGroupChangeReason>) => {
-    const owner = group();
     if (!owner || field.disabled() || checked()) return;
     selectionHaptic();
     owner.change(props.value, details);

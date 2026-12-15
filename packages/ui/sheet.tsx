@@ -1,7 +1,7 @@
 // A sheet: the panel (`sheetPanel`) and the parts that wear it. The grabber is this file's own.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { JSX, Signal, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -14,16 +14,12 @@ import {
   View,
   windowSize,
 } from "nsh";
-import type { Signal } from "nsh";
 import {
   Sheet as BaseSheet,
   type OpenChangeReason,
   type SheetProps as BaseSheetProps,
 } from "nsh/base";
 import { t } from "nsh/i18n";
-
-/** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
-export type { SheetDetent } from "nsh/base";
 
 import {
   colors,
@@ -40,6 +36,9 @@ import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from ".
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
+
+/** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
+export type { SheetDetent } from "nsh/base";
 
 /** The edge of the screen a sheet comes from. */
 export type SheetSide = "bottom" | "top" | "left" | "right";
@@ -193,20 +192,23 @@ export function Sheet(props: SheetProps) {
 
 /** Opens the sheet, after its own `onPress`. */
 export function SheetTrigger(props: SheetTriggerProps) {
-  const ctx = useSheet();
-  const press = () => {
-    void props.onPress?.();
-    ctx.setOpen(true, { reason: "triggerPress", source: inputSource() });
-  };
-  return triggerAction(props, press, ctx.open);
+  return sheetToggle(props, true, "triggerPress");
 }
 
 /** Closes the sheet, after its own `onPress`. */
 export function SheetClose(props: SheetCloseProps) {
+  return sheetToggle(props, false, "closePress");
+}
+
+function sheetToggle(
+  props: SheetTriggerProps,
+  open: boolean,
+  reason: "triggerPress" | "closePress",
+) {
   const ctx = useSheet();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(false, { reason: "closePress", source: inputSource() });
+    ctx.setOpen(open, { reason, source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -352,12 +354,7 @@ export function SheetTitle(props: SheetTitleProps) {
   // children-lint: a string title and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
   const kids = readKids();
-  const text = typeof kids === "string" ? kids : null;
-  if (ctx.title() !== text) ctx.setTitle(text);
-  effect(() => {
-    const next = readKids();
-    ctx.setTitle(typeof next === "string" ? next : null);
-  });
+  syncSheetText(() => ctx.title(), ctx.setTitle, readKids);
   return (
     <AsText
       {...rest}
@@ -380,12 +377,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
   // children-lint: a string description and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
   const kids = readKids();
-  const text = typeof kids === "string" ? kids : null;
-  if (ctx.description() !== text) ctx.setDescription(text);
-  effect(() => {
-    const next = readKids();
-    ctx.setDescription(typeof next === "string" ? next : null);
-  });
+  syncSheetText(() => ctx.description(), ctx.setDescription, readKids);
   return (
     <AsText
       {...rest}
@@ -495,6 +487,21 @@ export function sheetPanel(side: SheetSide): ViewStyle {
 }
 
 // Private helpers
+
+/** Keeps a sheet's dialog title or description in step with its string child, now and when it changes. */
+function syncSheetText(
+  current: () => string | null,
+  set: (text: string | null) => void,
+  readKids: () => string | JSX.Element | undefined,
+): void {
+  const kids = readKids();
+  const text = typeof kids === "string" ? kids : null;
+  if (current() !== text) set(text);
+  effect(() => {
+    const next = readKids();
+    set(typeof next === "string" ? next : null);
+  });
+}
 
 /** The body of a sheet that does not scroll: its children, as given. */
 function Unscrolled(props: { children?: JSX.Element }) {

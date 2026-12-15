@@ -105,6 +105,11 @@ interface Pick {
   pick: (value: string | null) => void;
 }
 
+interface BranchProps {
+  props: SystemDateTimePickerProps;
+  pick: Pick;
+}
+
 /** A date and time picker: the system's on iOS and Android, this library's controls elsewhere. */
 export function SystemDateTimePicker(props: SystemDateTimePickerProps) {
   const value = createControllable<string | null>({
@@ -129,7 +134,7 @@ export function SystemDateTimePicker(props: SystemDateTimePickerProps) {
 }
 
 /** The system's picker, given this library's props: every prop it honors passes through. */
-function SystemBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
+function SystemBranch(props: BranchProps) {
   const own = props.props;
   const systemProps: SystemDateTimePickerControlProps = {
     class: own.class,
@@ -151,7 +156,7 @@ function SystemBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
  * The library's picker, given this library's props: a `TimeField` for a time of day, a `DatePicker`
  * (its popup holding the calendar and, for both, a time row) for a day or both.
  */
-function LibraryBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
+function LibraryBranch(props: BranchProps) {
   return (props.props.mode ?? "date") === "time" ? (
     <TimeBranch props={props.props} pick={props.pick} />
   ) : (
@@ -160,7 +165,7 @@ function LibraryBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) 
 }
 
 /** A time of day in the library's `TimeField`, its bounds kept. */
-function TimeBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
+function TimeBranch(props: BranchProps) {
   const own = props.props;
   return (
     <TimeField
@@ -178,7 +183,7 @@ function TimeBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
 }
 
 /** A day, or a day and a time, in the library's `DatePicker` and its popup. */
-function DayBranch(props: { props: SystemDateTimePickerProps; pick: Pick }) {
+function DayBranch(props: BranchProps) {
   const own = props.props;
   // The bounds a calendar honors are the days it does not let the user pick: `min` and `max` are
   // its `before` and `after`, each the day it falls on, since a calendar bounds days and not times.

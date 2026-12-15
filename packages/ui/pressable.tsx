@@ -17,16 +17,6 @@ import {
 } from "./lib/press-stretch";
 import { AsText, read, type Live } from "./lib/utils";
 
-/** Options of `pressableLook`. */
-interface PressableLookOptions {
-  /** No hover and no press feedback. */
-  disabled?: Live<boolean | undefined>;
-  /** How far a press sinks it, over the look's 98% (a big picture at 80% reads as pressed). */
-  scale?: Live<number | undefined>;
-  /** More style (a padding, a background, a radius), over the look's. */
-  style?: Live<ViewStyle | undefined>;
-}
-
 /**
  * A pressable region in the feedback of `pressableLook`: a whole row, a picture, a paragraph —
  * `nsh/base`'s Button, which owns presses, the disabled state and the role, with nothing drawn
@@ -81,6 +71,16 @@ export function Pressable(props: PressableProps) {
 
 /** How far a press sinks a pressable: less than a button's, since the region is bigger. */
 const SINK = 0.98;
+
+/** Options of `pressableLook`. */
+interface PressableLookOptions {
+  /** No hover and no press feedback. */
+  disabled?: Live<boolean | undefined>;
+  /** How far a press sinks it, over the look's 98% (a big picture at 80% reads as pressed). */
+  scale?: Live<number | undefined>;
+  /** More style (a padding, a background, a radius), over the look's. */
+  style?: Live<ViewStyle | undefined>;
+}
 
 /**
  * A pressable's feedback, and nothing else: no fill, no padding, no height. At rest it is what

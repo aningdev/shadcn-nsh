@@ -25,16 +25,6 @@ export type { ColumnVisibility };
 /** Which column a page or a header belongs to. */
 export type SplitViewColumn = "sidebar" | "content" | "detail";
 
-/** What `SplitView` tells its parts: whether it has a `content` column, and which columns show. */
-const SplitViewContext = context<{
-  threeColumns: () => boolean;
-  columnVisibility: () => ColumnVisibility;
-  setColumnVisibility: (
-    columnVisibility: ColumnVisibility,
-    details?: Partial<ChangeDetails>,
-  ) => void;
-} | null>(null);
-
 /** Every prop of `nsh/base`'s SplitView. `class` and `style` come after the look's. */
 export type SplitViewProps = Omit<BaseSplitViewProps, "onColumnVisibilityChange"> & {
   /** Which columns show at first, while the app leaves `columnVisibility` out. A
@@ -231,6 +221,16 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
 }
 
 // Private helpers & looks
+
+/** What `SplitView` tells its parts: whether it has a `content` column, and which columns show. */
+const SplitViewContext = context<{
+  threeColumns: () => boolean;
+  columnVisibility: () => ColumnVisibility;
+  setColumnVisibility: (
+    columnVisibility: ColumnVisibility,
+    details?: Partial<ChangeDetails>,
+  ) => void;
+} | null>(null);
 
 /** The system draws the header on iOS and Android; everywhere else the app's bar does. */
 const systemHeader = platform.os === "ios" || platform.os === "android";
