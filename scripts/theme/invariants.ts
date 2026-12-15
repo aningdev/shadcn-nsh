@@ -392,13 +392,11 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (slow.duration < 150 || slow.duration > 500) {
     fail(`motion.slow.duration=${slow.duration} outside [150, 500]`);
   }
-  if (
-    !(
-      state.duration <= fast.duration &&
-      fast.duration <= def.duration &&
-      def.duration <= slow.duration
-    )
-  ) {
+  if (!(
+    state.duration <= fast.duration &&
+    fast.duration <= def.duration &&
+    def.duration <= slow.duration
+  )) {
     fail(
       `motion durations must satisfy state (${state.duration}) <= fast (${fast.duration}) <= default (${def.duration}) <= slow (${slow.duration})`,
     );
