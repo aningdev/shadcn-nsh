@@ -17,7 +17,6 @@
     "shadcn-nsh/alert": "packages/ui/alert.tsx",
     "shadcn-nsh/alert-dialog": "packages/ui/alert-dialog.tsx",
     "shadcn-nsh/attachment": "packages/ui/attachment.tsx",
-    "shadcn-nsh/autocomplete": "packages/ui/autocomplete.tsx",
     "shadcn-nsh/avatar": "packages/ui/avatar.tsx",
     "shadcn-nsh/badge": "packages/ui/badge.tsx",
     "shadcn-nsh/breadcrumb": "packages/ui/breadcrumb.tsx",
