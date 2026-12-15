@@ -79,7 +79,9 @@ function resolveSpringSetting(
  */
 function presetSpec(
   name: MotionPresetName,
-  options: { readonly side?: EnterSide; readonly distance?: number } | undefined,
+  options:
+    | { readonly side?: EnterSide; readonly distance?: number; readonly fromScale?: number }
+    | undefined,
   exit: boolean,
 ): NshMotionSpec {
   const p = motion.preset(name);
@@ -87,6 +89,7 @@ function presetSpec(
     return { duration: 0, keyframes: { opacity: [1, 1] } };
   }
   const distance = options?.distance ?? (p.fromY !== 0 ? Math.abs(p.fromY) : 0);
+  const fromScale = options?.fromScale ?? p.fromScale;
   const side = options?.side ?? (p.fromY < 0 ? "top" : "bottom");
   const away =
     options?.side !== undefined
@@ -106,7 +109,7 @@ function presetSpec(
     ...(!exit && p.spring ? { spring: p.spring } : {}),
     keyframes: {
       opacity: frames(0, 1),
-      ...(p.fromScale === 1 ? {} : { scale: frames(p.fromScale, 1) }),
+      ...(fromScale === 1 ? {} : { scale: frames(fromScale, 1) }),
       ...(away === 0 ? {} : { [axis]: frames(away, 0) }),
     },
   };
@@ -161,7 +164,11 @@ export const motion = {
   /** Build an NSH `MotionSpec` from a named theme enter preset, honoring `reduceMotion()` and `spring`. */
   enterSpec(
     name: MotionPresetName,
-    options?: { readonly side?: EnterSide; readonly distance?: number },
+    options?: {
+      readonly side?: EnterSide;
+      readonly distance?: number;
+      readonly fromScale?: number;
+    },
   ): NshMotionSpec {
     return presetSpec(name, options, false);
   },

@@ -267,10 +267,7 @@ export function OptionRow(props: {
           {props.note}
         </Text>
       </If>
-      <View
-        class="group-selected:opacity-100 opacity-0"
-        style={{ width: 16, alignItems: "center" }}
-      >
+      <View class="group-selected:flex hidden" style={{ width: 16, alignItems: "center" }}>
         <Icon icon={Check} size={14} tint={colors.primaryInk} />
       </View>
     </View>
