@@ -16,13 +16,11 @@ export function VersionSwitch() {
   const { pathname } = useLocation();
   const dev = import.meta.env.DOCS_CHANNEL === "dev";
   const version = `v${import.meta.env.DOCS_VERSION}`;
-  const ahead = !dev && import.meta.env.DOCS_UNRELEASED;
 
   const items = [
     {
       id: "release" as const,
       label: version,
-      ahead,
       detail: "Latest release",
       href: docsChannelHref("release", pathname),
       active: !dev,
@@ -30,7 +28,6 @@ export function VersionSwitch() {
     {
       id: "dev" as const,
       label: "dev",
-      ahead: false,
       detail: "main branch",
       href: docsChannelHref("dev", pathname),
       active: dev,
@@ -45,12 +42,6 @@ export function VersionSwitch() {
         className="text-fd-muted-foreground hover:bg-fd-accent/50 hover:text-fd-foreground focus-visible:ring-fd-ring inline-flex cursor-pointer items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-xs font-normal transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
         <span>{dev ? "dev" : version}</span>
-        {ahead && (
-          <>
-            <span aria-hidden>+</span>
-            <span className="sr-only"> with unreleased changes</span>
-          </>
-        )}
         <ChevronDown aria-hidden="true" className="size-3 opacity-70" />
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={6} className="w-48 min-w-44 p-1">
@@ -75,10 +66,7 @@ export function VersionSwitch() {
               }`}
             >
               <span className="flex flex-col">
-                <span className="font-mono text-xs font-medium">
-                  {item.label}
-                  {item.ahead && <span aria-hidden>+</span>}
-                </span>
+                <span className="font-mono text-xs font-medium">{item.label}</span>
                 <span className="text-fd-muted-foreground text-[11px]">{item.detail}</span>
               </span>
               {item.active && (

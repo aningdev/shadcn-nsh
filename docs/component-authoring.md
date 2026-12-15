@@ -269,4 +269,4 @@ bun run new:component <id> --view [--family]
 bun run check
 ```
 
-只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames。要就地格式化与自动修复时用 `bun run check:fix`。按改动还要补跑的命令，以及用的人能感知到的改动要写进 `CHANGELOG.md` 的 `## Unreleased`，见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests)。
+只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames。要就地格式化与自动修复时用 `bun run check:fix`。按改动还要补跑的命令见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests)。

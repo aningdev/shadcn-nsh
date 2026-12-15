@@ -1,0 +1,44 @@
+# Release notes: one line per squash-merged pull request since the previous tag, grouped by type.
+# The pull request title is the line (CONTRIBUTING.md, Pull Requests); GitHub links its `(#N)`.
+# `bun run release:notes` prints what the next tag would publish; publish-cli.yml writes the tag's
+# notes onto its GitHub release. A breaking change (`!` in the title) leads the notes; its pull request
+# carries the migration.
+
+[changelog]
+header = ""
+body = """
+{% if previous.version %}\
+**Changes since {{ previous.version }}**
+{% endif %}\
+{% set breaking = commits | filter(attribute="breaking", value=true) %}\
+{% if breaking %}
+### Breaking
+{% for commit in breaking %}
+- {% if commit.scope %}{{ commit.scope }}: {% endif %}{{ commit.message | upper_first }}\
+{% endfor %}
+{% endif %}\
+{% for group, commits in commits | filter(attribute="breaking", value=false) | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}{{ commit.scope }}: {% endif %}{{ commit.message | upper_first }}\
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+filter_commits = true
+protect_breaking_commits = true
+tag_pattern = "^v[0-9]"
+sort_commits = "oldest"
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Added" },
+  { message = "^fix", group = "<!-- 1 -->Fixed" },
+  { message = "^(refactor|perf)", group = "<!-- 2 -->Changed" },
+  { message = "^docs\\((agents|contributing)\\)", skip = true },
+  { message = "^docs", group = "<!-- 3 -->Docs" },
+  { message = ".*", skip = true },
+]

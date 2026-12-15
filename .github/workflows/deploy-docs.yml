@@ -19,7 +19,7 @@ on:
       - "docs/**"
       - "README*.md"
       - "NOTICE"
-      - "CHANGELOG.md"
+      - "cliff.toml"
   workflow_dispatch:
 
 permissions:
