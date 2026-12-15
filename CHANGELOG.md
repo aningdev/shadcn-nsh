@@ -39,6 +39,7 @@
 ### Fixed
 
 - **Popups on Windows are opaque with one edge.** Menus, popovers, pickers and tooltips draw their solid fill there instead of an unblurred see-through one, and the WinUI theme's flyouts, dialogs and tooltips drop the top sheen that doubled their edge.
+- **Expanding an accordion item or collapsible no longer hides the dividers around it**, and a pointer press no longer lights a list row's divider until the keyboard focuses it.
 - **A read-only or disabled `InputGroup` no longer clears on Escape or through `InputClear`.** The clear button is hidden and clearing does nothing; Escape-clear is also skipped while IME composition is in progress.
 - **A `CheckboxGroup` parent toggles only enabled boxes.** Disabled boxes keep their state, and the parent's checked and indeterminate state follows enabled boxes only.
 - **Toast swipes follow the toaster's edge, pause while focused, and name the region "Notifications".** Start-side (top) toasts dismiss upward and end-side (bottom) toasts downward, opposite swipes are ignored, keyboard focus inside a toast pauses its timer, and every stack is a labelled notifications region.

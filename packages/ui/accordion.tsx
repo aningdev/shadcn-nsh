@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX } from "nsh";
-import { split, View } from "nsh";
+import { context, split, View } from "nsh";
 import {
   Accordion as BaseAccordion,
   AccordionHeader as BaseAccordionHeader,
@@ -23,6 +23,13 @@ import { joinClass } from "./lib/look";
 import { RowDivider, RowGroup, RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
 import { createControllable, type ChangeDetails } from "./lib/state";
+import { partTestID } from "./lib/utils";
+
+/** The accordion's open values, read by its triggers (their rows are open while listed). */
+const AccordionValueContext = context<{ value: () => readonly string[] } | null>(null);
+
+/** The item's value in its accordion, read by its trigger. */
+const AccordionItemValueContext = context<string | null>(null);
 
 /** `nsh/base`'s Accordion, with its own value while the app leaves `value` out. */
 export type AccordionProps = Omit<BaseAccordionProps, "onChange"> & {
@@ -78,13 +85,15 @@ export function Accordion(props: AccordionProps) {
     onValueChange: (value, details) => props.onValueChange?.(value, details),
   });
   return (
-    <RowGroup>
-      <BaseAccordion
-        {...rest}
-        value={state.value()}
-        onChange={(event) => state.setValue(event.value, { reason: "none" })}
-      />
-    </RowGroup>
+    <AccordionValueContext.Provider value={{ value: state.value }}>
+      <RowGroup>
+        <BaseAccordion
+          {...rest}
+          value={state.value()}
+          onChange={(event) => state.setValue(event.value, { reason: "none" })}
+        />
+      </RowGroup>
+    </AccordionValueContext.Provider>
   );
 }
 
@@ -92,9 +101,11 @@ export function Accordion(props: AccordionProps) {
 export function AccordionItem(props: AccordionItemProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <BaseAccordionItem {...rest} style={[{ alignSelf: "stretch" }, props.style ?? null]}>
-      {props.children}
-    </BaseAccordionItem>
+    <AccordionItemValueContext.Provider value={props.value}>
+      <BaseAccordionItem {...rest} style={[{ alignSelf: "stretch" }, props.style ?? null]}>
+        {props.children}
+      </BaseAccordionItem>
+    </AccordionItemValueContext.Provider>
   );
 }
 
@@ -116,8 +127,11 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     "focusVisibleStyle",
     "disabledStyle",
   ]);
+  const accordion = AccordionValueContext();
+  const itemValue = AccordionItemValueContext();
   const look = disclosureTriggerLook({
     start: props.start,
+    open: () => (accordion && itemValue != null ? accordion.value().includes(itemValue) : false),
   });
   // Read once, here in the body: a string is a `RowLabel` (it takes the room left), anything else
   // keeps its own width. Each branch below builds its own row from these parts.
@@ -155,7 +169,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
     >
-      <RowDivider row={look.row} />
+      <RowDivider row={look.row} testID={partTestID(props.testID, "divider")} />
       {row()}
     </BaseAccordionTrigger>
   );
