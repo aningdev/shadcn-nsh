@@ -232,15 +232,6 @@ export const components: ComponentDoc[] = [
     description: "Page numbers and chevrons with the current page outlined.",
   },
   {
-    slug: "password-input",
-    title: "PasswordInput",
-    kind: "official",
-    shadcn: null,
-    nshElement: "input",
-    description:
-      "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
-  },
-  {
     slug: "plot",
     title: "Plot",
     kind: "official",
@@ -637,6 +628,15 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
+  },
+  {
+    slug: "password-input",
+    title: "PasswordInput",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
   },
   {
     slug: "pressable",
