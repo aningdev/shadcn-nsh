@@ -71,17 +71,19 @@ test("a disabled item is skipped and does not select", async () => {
   expect(app.texts()).toContain("picked none");
 });
 
-test("checkbox and radio items flip and stay open", async () => {
+test("checkbox and radio items flip and close the menu", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open K");
   await app.press("text:Sidebar");
   await app.waitUntil(() => app.texts().includes("sidebar off"));
   expect(app.texts()).toContain("sidebar off");
-  expect(app.shows("text:Sidebar")).toBe(true);
+  await app.waitUntil(() => !app.shows("text:Sidebar"));
+  await app.press("text:Open K");
   await app.press("text:By date");
   await app.waitUntil(() => app.texts().includes("sort Date"));
   expect(app.texts()).toContain("sort Date");
-  expect(app.shows("text:By name")).toBe(true);
+  await app.waitUntil(() => !app.shows("text:By name"));
+  await app.press("text:Open K");
   await app.press("text:By name");
   await app.waitUntil(() => app.texts().includes("sort Name"));
   expect(app.texts()).toContain("sort Name");
