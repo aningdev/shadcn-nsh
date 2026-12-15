@@ -2,11 +2,11 @@
 
 ## Unreleased
 
+## v0.20.0 — 2026-12-16
+
 ### Changed
 
 - **Presses read clearly in the NSH Gallery theme and the default feel.** A button sinks to 0.97 and a compact control to 0.95 over 180ms on the new `soft-settle` curve (`cubic-bezier(0.22, 1, 0.36, 1)`), the NSH design guide's values. A theme sets it with `motion.presets.press.timing`, falling back to `motion.state`; shadcn (flat), Apple (spring), Material and WinUI are unchanged.
-- **Tab counts are plain numbers.** A `TabsTrigger`'s `count` is drawn as muted tabular digits after
-  the label, without the capsule fill, edge or padding; `countClass` still restyles it.
 - **A tab's count is the app's own `Badge`.** `TabsTrigger` and `TabTitle` drop `count` and
   `countClass`: a trigger's words are its label and the elements after them follow it in the
   title's row, so `<TabsTrigger value="inbox">Inbox<Badge size="sm">12</Badge></TabsTrigger>`
