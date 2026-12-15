@@ -165,6 +165,57 @@ function App() {
           </Listbox>
         </DemoSection>
 
+        <DemoSection title="Deselectable" axis="block">
+          <Listbox accessibilityLabel="Deselectable filter" defaultValue="all" deselectable>
+            <ListboxItem value="all" textValue="All">
+              <ItemContent>
+                <ItemTitle>All</ItemTitle>
+              </ItemContent>
+              <ListboxItemIndicator />
+            </ListboxItem>
+            <ListboxItem value="unread" textValue="Unread">
+              <ItemContent>
+                <ItemTitle>Unread</ItemTitle>
+              </ItemContent>
+              <ListboxItemIndicator />
+            </ListboxItem>
+          </Listbox>
+        </DemoSection>
+
+        <DemoSection title="Read only" axis="block">
+          <Listbox accessibilityLabel="Read only sort order" defaultValue="recent" readOnly>
+            <ListboxItem value="recent" textValue="Recent">
+              <ItemContent>
+                <ItemTitle>Recent</ItemTitle>
+              </ItemContent>
+            </ListboxItem>
+            <ListboxItem value="oldest" textValue="Oldest">
+              <ItemContent>
+                <ItemTitle>Oldest</ItemTitle>
+              </ItemContent>
+            </ListboxItem>
+          </Listbox>
+        </DemoSection>
+
+        <DemoSection title="No loop" axis="block">
+          <Listbox
+            accessibilityLabel="Sort order without looping"
+            defaultValue="recent"
+            loop={false}
+          >
+            <ListboxItem value="recent" textValue="Recent">
+              <ItemContent>
+                <ItemTitle>Recent</ItemTitle>
+              </ItemContent>
+            </ListboxItem>
+            <ListboxItem value="oldest" textValue="Oldest">
+              <ItemContent>
+                <ItemTitle>Oldest</ItemTitle>
+              </ItemContent>
+            </ListboxItem>
+          </Listbox>
+        </DemoSection>
+
         <DemoSection title="Disabled" axis="block">
           <Listbox accessibilityLabel="Disabled sort order" defaultValue="recent" disabled>
             <ListboxItem value="recent" textValue="Recent">

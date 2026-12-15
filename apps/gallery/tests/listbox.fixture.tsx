@@ -33,6 +33,11 @@ function App() {
   const said = signal("none");
   const many = signal("none");
   const sectioned = signal("none");
+  const typed = signal("none");
+  const pages = signal("none");
+  const deselected = signal("none");
+  const readonlySaid = signal("none");
+  const looped = signal("none");
   const why = signal("none");
   const note = (to: string | string[] | null, reason: string) => why.set(`${shown(to)} ${reason}`);
   return (
@@ -211,6 +216,175 @@ function App() {
           <ListboxItem testID="right" value="right">
             <ItemContent>
               <ItemTitle>Right</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+        </Listbox>
+      </View>
+      <View style={column}>
+        <Text testID="type-said" class="text-muted-foreground">
+          typeSaid={typed()}
+        </Text>
+        <Listbox
+          testID="type-list"
+          accessibilityLabel="Typing"
+          activation="automatic"
+          onValueChange={(next, details) => {
+            typed.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <ListboxItem testID="type-apple" value="one" textValue="Apple">
+            <ItemContent>
+              <ItemTitle>Apple</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="type-berry" value="two" textValue="Blueberry" disabled>
+            <ItemContent>
+              <ItemTitle>Blueberry</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="type-banana" value="three" textValue="Banana">
+            <ItemContent>
+              <ItemTitle>Banana</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="type-apricot" value="four" textValue="Apricot">
+            <ItemContent>
+              <ItemTitle>Apricot</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="type-cherry" value="five" textValue="Cherry">
+            <ItemContent>
+              <ItemTitle>Cherry</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+        </Listbox>
+      </View>
+      <View style={column}>
+        <Text testID="pages-said" class="text-muted-foreground">
+          pagesSaid={pages()}
+        </Text>
+        <Listbox
+          testID="pages-list"
+          accessibilityLabel="Pages"
+          multiple
+          onValueChange={(next, details) => {
+            pages.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <Each
+            of={["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]}
+            key={(value: string) => value}
+          >
+            {(value) => (
+              <ListboxItem
+                testID={`page-${value()}`}
+                value={value()}
+                textValue={value().toUpperCase()}
+              >
+                <ItemContent>
+                  <ItemTitle>{value().toUpperCase()}</ItemTitle>
+                </ItemContent>
+              </ListboxItem>
+            )}
+          </Each>
+        </Listbox>
+      </View>
+      <View style={column}>
+        <Text testID="deselect-said" class="text-muted-foreground">
+          deselectSaid={deselected()}
+        </Text>
+        <Listbox
+          testID="deselect-list"
+          accessibilityLabel="Deselect"
+          defaultValue="one"
+          deselectable
+          onValueChange={(next, details) => {
+            deselected.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <ListboxItem testID="deselect-one" value="one">
+            <ItemContent>
+              <ItemTitle>One</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="deselect-two" value="two">
+            <ItemContent>
+              <ItemTitle>Two</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+        </Listbox>
+      </View>
+      <View style={column}>
+        <Text testID="readonly-said" class="text-muted-foreground">
+          readonlySaid={readonlySaid()}
+        </Text>
+        <Listbox
+          testID="readonly-list"
+          accessibilityLabel="Read only"
+          defaultValue="one"
+          readOnly
+          onValueChange={(next, details) => {
+            readonlySaid.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <ListboxItem testID="readonly-one" value="one">
+            <ItemContent>
+              <ItemTitle>One</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="readonly-two" value="two">
+            <ItemContent>
+              <ItemTitle>Two</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+        </Listbox>
+      </View>
+      <View style={column}>
+        <Text testID="loop-said" class="text-muted-foreground">
+          loopSaid={looped()}
+        </Text>
+        <Listbox
+          testID="loop-list"
+          accessibilityLabel="Loop"
+          defaultValue="a"
+          onValueChange={(next, details) => {
+            looped.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <ListboxItem testID="loop-a" value="a">
+            <ItemContent>
+              <ItemTitle>A</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="loop-b" value="b">
+            <ItemContent>
+              <ItemTitle>B</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+        </Listbox>
+        <Listbox
+          testID="no-loop-list"
+          accessibilityLabel="No loop"
+          defaultValue="a"
+          loop={false}
+          onValueChange={(next, details) => {
+            looped.set(shown(next));
+            note(next, details.reason);
+          }}
+        >
+          <ListboxItem testID="no-loop-a" value="a">
+            <ItemContent>
+              <ItemTitle>A</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="no-loop-b" value="b">
+            <ItemContent>
+              <ItemTitle>B</ItemTitle>
             </ItemContent>
           </ListboxItem>
         </Listbox>
