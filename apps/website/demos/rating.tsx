@@ -51,6 +51,16 @@ function App() {
           <Rating accessibilityLabel="Package, small" defaultValue={4} size="sm" />
         </DemoSection>
 
+        <DemoSection title="Tone" axis="block">
+          {/* The filled stars' ink: the page's by default, the accent, or a status ink. */}
+          <Rating accessibilityLabel="Neutral" defaultValue={3} tone="neutral" />
+          <Rating accessibilityLabel="Primary" defaultValue={3} tone="primary" />
+          <Rating accessibilityLabel="Warning" defaultValue={4} tone="warning" />
+          <Rating accessibilityLabel="Success" defaultValue={4} tone="success" />
+          <Rating accessibilityLabel="Info" defaultValue={3} tone="info" />
+          <Rating accessibilityLabel="Destructive" defaultValue={1} tone="destructive" />
+        </DemoSection>
+
         <DemoSection title="Shown, not taken" axis="block">
           {/* A score the app shows, as an average: a reader hears it, and no star takes a press. */}
           <Rating accessibilityLabel="Average" value={4} readOnly />
