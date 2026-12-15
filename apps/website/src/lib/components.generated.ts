@@ -265,15 +265,6 @@ export const components: ComponentDoc[] = [
       "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
   },
   {
-    slug: "rating",
-    title: "Rating",
-    kind: "official",
-    shadcn: "radio-group",
-    nshElement: "radio",
-    description:
-      "A row of stars, filled up to a score — five radios, or a score shown and not taken.",
-  },
-  {
     slug: "resizable",
     title: "Resizable",
     kind: "official",
@@ -636,6 +627,15 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "A region that takes presses and adds only their feedback.",
+  },
+  {
+    slug: "rating",
+    title: "Rating",
+    kind: "own",
+    shadcn: "radio-group",
+    nshElement: null,
+    description:
+      "A row of stars, filled up to a score — five radios, or a score shown and not taken.",
   },
   {
     slug: "separator",
