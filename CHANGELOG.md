@@ -9,6 +9,9 @@
   primary buttons and checked choices no longer wear a dark outline. The examples, showcase and
   app template draw the accent as ink (text, icons, lines, carets, focus edges) with `primary-ink`
   and keep `primary` for fills.
+- **Pagination's current page is lit as a primary button again**, as in the NSH gallery: the
+  current page is where the reader is, not a value picked from a list, so it no longer takes the
+  list's selected tint.
 
 ### Breaking
 
