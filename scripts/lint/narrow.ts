@@ -16,8 +16,8 @@ import os from "node:os";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 
-import { findChrome } from "../browser";
 import { catalog } from "../registry/catalog";
+import { findChrome } from "./browser";
 
 /** A decoded picture: `channels` samples per pixel (3 RGB or 4 RGBA), rows top to bottom. */
 export type Picture = { width: number; height: number; channels: number; data: Uint8Array };

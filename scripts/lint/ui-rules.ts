@@ -74,7 +74,7 @@ export interface Violation {
 }
 
 /** One line that departs from a rule, with why it stays; the check fails once an entry is not needed. */
-export interface Allowance {
+interface Allowance {
   /** The file, relative to the repository root. */
   file: string;
   /** Which rule it departs from. */

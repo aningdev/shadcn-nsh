@@ -1,7 +1,7 @@
 /**
  * Children read once, for every control: each read of `props.children` builds the children again
- * (new native views — each read of `props.children` builds the children again, see
- * https://nsh.dev/docs/jsx-and-components), so a control reads them once, in the place where
+ * (new native views, see https://nsh.dev/docs/jsx-and-components), so a control reads them once,
+ * in the place where
  * the children go: the JSX that draws them, or the element it hands to the host that draws them.
  * What the control wants of them besides drawing — a string is its text, drawn in a `Text` — is
  * asked of that one read, through `AsText` (`packages/ui/lib/utils.tsx`) where a `Text` is the
@@ -25,10 +25,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { parseSync } from "oxc-parser";
+import { columnAt, lineAt, parseSource, type Node } from "./source";
 
 /** The directories whose every component is checked: the controls, and the parts they share. */
-export const DIRS = ["packages/ui", "packages/ui/lib"] as const;
+const DIRS = ["packages/ui", "packages/ui/lib"] as const;
 
 /** Every `.tsx` under `dirs` (`root` prefixes the paths), sorted: a new component is checked
  * without anyone listing it. */
@@ -40,13 +40,6 @@ export function files(root: string): string[] {
       .map((entry) => `${dir}/${entry.name}`),
   ).sort();
 }
-
-type Node = {
-  type: string;
-  start: number;
-  end: number;
-  [key: string]: unknown;
-};
 
 /** One file's finding: where, the component, and what is wrong with its read. */
 export interface Violation {
@@ -63,17 +56,6 @@ export interface Violation {
 }
 
 const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
-
-const lineAt = (source: string, offset: number) => {
-  let line = 1;
-  for (let i = 0; i < offset && i < source.length; i += 1) if (source[i] === "\n") line += 1;
-  return line;
-};
-
-const columnAt = (source: string, offset: number) => {
-  const start = source.lastIndexOf("\n", offset - 1) + 1;
-  return offset - start + 1;
-};
 
 /** The name a function's first parameter gives its props (`props`), when it is a plain name. */
 function propName(node: Node): string | undefined {
@@ -118,9 +100,7 @@ function sanctioned(lines: string[], line: number): boolean {
 /** Every read of `props.children` in `source` that is more than one, or that sits in a function
  * kept for later. */
 export function violations(source: string, file: string): Violation[] {
-  const parsed = parseSync(file, source);
-  const error = parsed.errors[0];
-  if (error) throw new Error(`${file}: ${error.message}`);
+  const parsed = parseSource(file, source);
   const lines = source.split("\n");
   const found: Violation[] = [];
   // The reads of each component, and where its first one is (the position reported).

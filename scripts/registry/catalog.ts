@@ -44,7 +44,7 @@ export type Component = {
 };
 
 /** The directories the scripts share, resolved under a repo root. */
-export type CatalogPaths = {
+type CatalogPaths = {
   registry: string;
   ui: string;
   theme: string;
@@ -66,7 +66,7 @@ export type Catalog = {
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** The registry as written, every item checked. */
-function readRegistry(file: string): Registry {
+export function readRegistry(file: string): Registry {
   let value: unknown;
   try {
     value = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -122,7 +122,7 @@ export function isModuleItem(item: RegistryItem): boolean {
 }
 
 /** The components the library's manifest exports: every one whose item is a module. */
-export function moduleComponents(cat: Catalog): Component[] {
+function moduleComponents(cat: Catalog): Component[] {
   return cat.components.filter((component) => isModuleItem(component.item));
 }
 

@@ -145,6 +145,9 @@ jobs:
       - name: Check the docs site
         run: bun run check:docs
 
+      - name: Check the markdown
+        run: bun run check:markdown
+
   # What the components do in a running app: gallery fixtures on a native engine, and the
   # showcase shell. Neither needs a browser.
   gallery:
@@ -227,13 +230,8 @@ jobs:
         with:
           nsh-channel: ${{ vars.NSH_CHANNEL }}
           web: true
-
-      # A runner whose image stopped carrying a Chrome the checks can drive would otherwise
-      # time out on a page that never opens: name the executable here, before the slow step.
-      - name: Chrome
-        run: |
-          exe="$(bun -e 'import { findChrome } from "./scripts/browser"; const exe = findChrome(); if (!exe) process.exit(1); console.log(exe)')"
-          echo "chrome: $exe ($("$exe" --version))"
+          # Fails before the narrow check when the runner image stops carrying Chrome.
+          chrome: true
 
       - name: Narrow
         run: bun run check:narrow
@@ -242,8 +240,8 @@ jobs:
   # from the first frame (`check:palette`), and how long every packaged demo takes to paint
   # (`check:first-frame`). The 320-point check is its own `narrow` job, so this one does not
   # wait for the packaging before it can start.
-  # `ubuntu-latest` carries Google Chrome, which `scripts/browser.ts` `findChrome()` finds; the
-  # packaged demos are cached as `deploy-docs.yml` caches them.
+  # `ubuntu-latest` carries Google Chrome, which `scripts/lint/browser.ts` `findChrome()` finds;
+  # the packaged demos are cached as `deploy-docs.yml` caches them.
   frames:
     needs: changes
     if: needs.changes.outputs.frames == 'true'
@@ -260,13 +258,7 @@ jobs:
           nsh-channel: ${{ vars.NSH_CHANNEL }}
           # `docs:demos` packages each demo with `nsh package --target web`.
           web: true
-
-      # A runner whose image stopped carrying a Chrome the checks can drive would otherwise
-      # time out on a page that never opens: name the executable here, before the slow steps.
-      - name: Chrome
-        run: |
-          exe="$(bun -e 'import { findChrome } from "./scripts/browser"; const exe = findChrome(); if (!exe) process.exit(1); console.log(exe)')"
-          echo "chrome: $exe ($("$exe" --version))"
+          chrome: true
 
       # The packaged demos cost minutes; nothing in them depends on the docs base. `_nsh` is the
       # runtime they share (`share-packaged.ts`), so it is cached with them. The same key as

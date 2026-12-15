@@ -16,7 +16,7 @@
  *   schemes side by side through it, a few at a time.
  *
  * Chrome: `NSH_BROWSER` or `CHROME_PATH` names it, else the usual install paths are tried
- * (`findChrome` in `scripts/browser.ts`).
+ * (`findChrome` in `scripts/lint/browser.ts`).
  * Nothing here compiles NSH or needs the site built: it reads a packaged demo.
  */
 import fs from "node:fs";
@@ -24,7 +24,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { findChrome } from "../../../scripts/browser";
+import { findChrome } from "../../../scripts/lint/browser";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const publicRoot = path.join(docsRoot, "public");
