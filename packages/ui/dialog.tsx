@@ -274,14 +274,14 @@ export function DialogContent(props: DialogContentProps) {
       blur.play();
     });
   });
-  // Read once, here where the body is drawn; the branches below place the same nodes. The header
-  // and the footer stay where they are while the body scrolls under them.
-  const body = props.children;
+  // The header and the footer stay where they are while the body scrolls under them.
+  // children-lint: the branches below place the same child, re-read when it changes.
+  const readBody = () => props.children;
   const content = (
     <>
       {ctx.header()}
       {props.scroll === false ? (
-        <View style={{ flexGrow: 1, flexShrink: 1 }}>{body}</View>
+        <View style={{ flexGrow: 1, flexShrink: 1 }}>{readBody()}</View>
       ) : (
         // A drag on the body puts the keyboard away (a form's fields come and go in a dialog; the
         // body is where a finger lands when the reader wants to see what is under it).
@@ -290,7 +290,7 @@ export function DialogContent(props: DialogContentProps) {
           contentStyle={{ gap: 12 }}
           keyboardDismissMode="on-drag"
         >
-          {body}
+          {readBody()}
         </Scroll>
       )}
       {ctx.footer()}
@@ -382,9 +382,15 @@ export function DialogTitle(props: DialogTitleProps) {
     "classList",
     "style",
   ]);
-  const kids = props.children;
+  // children-lint: a string title and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const text = typeof kids === "string" ? kids : null;
   if (ctx.title() !== text) ctx.setTitle(text);
+  effect(() => {
+    const next = readKids();
+    ctx.setTitle(typeof next === "string" ? next : null);
+  });
   return (
     <AsText
       {...rest}
@@ -394,7 +400,7 @@ export function DialogTitle(props: DialogTitleProps) {
       classList={props.classList}
       style={[dialogTitle().rest, props.style ?? null]}
     >
-      {kids}
+      {typeof kids === "string" ? readKids() : kids}
     </AsText>
   );
 }
@@ -404,9 +410,15 @@ export function DialogTitle(props: DialogTitleProps) {
 export function DialogDescription(props: DialogDescriptionProps) {
   const ctx = useDialog();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const kids = props.children;
+  // children-lint: a string description and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const text = typeof kids === "string" ? kids : null;
   if (ctx.description() !== text) ctx.setDescription(text);
+  effect(() => {
+    const next = readKids();
+    ctx.setDescription(typeof next === "string" ? next : null);
+  });
   return (
     <AsText
       {...rest}
@@ -414,7 +426,7 @@ export function DialogDescription(props: DialogDescriptionProps) {
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >
-      {kids}
+      {typeof kids === "string" ? readKids() : kids}
     </AsText>
   );
 }

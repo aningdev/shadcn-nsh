@@ -289,9 +289,9 @@ export function FieldDescription(props: FieldDescriptionProps) {
 /** A hairline between fields; with children, a hairline broken by its word. */
 export function FieldSeparator(props: FieldSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
-  // Read once, where the word is drawn: with children the hairline breaks around them, without
-  // it, it runs through.
-  const kids = props.children;
+  // children-lint: a string word and its kind; the word is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   return (
     <View
       {...rest}
@@ -312,7 +312,9 @@ export function FieldSeparator(props: FieldSeparatorProps) {
           style={fieldFamilyLook().separatorLine}
           class={fieldFamilyLook().separatorLineClass}
         />
-        <Text style={fieldFamilyLook().separatorText}>{kids}</Text>
+        <Text style={fieldFamilyLook().separatorText}>
+          {typeof kids === "string" ? readKids() : kids}
+        </Text>
         <View
           style={fieldFamilyLook().separatorLine}
           class={fieldFamilyLook().separatorLineClass}
@@ -332,10 +334,12 @@ export function FieldError(props: FieldErrorProps) {
     for (const error of props.errors ?? []) if (error?.message) seen.add(error.message);
     return [...seen];
   };
-  // Read once, where the error is drawn: `children` when the app gives them, else `errors`' messages.
-  const kids = props.children;
+  // children-lint: a string error and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const content = (): JSX.Element => {
-    if (kids != null) return kids;
+    const next = readKids();
+    if (next != null) return next;
     const list = messages();
     if (list.length === 1) return <Text style={fieldFamilyLook().errorText}>{list[0]}</Text>;
     return (

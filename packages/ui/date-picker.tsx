@@ -276,7 +276,8 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
 /** The calendar in its popup, opened by the `DatePickerTrigger` above it. */
 export function DatePickerContent(props: DatePickerContentProps) {
   const ctx = useDatePicker();
-  const children = props.children;
+  // children-lint: the popup draws its content when the child changes.
+  const readChildren = () => props.children;
   const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   const describedBy = useFieldDescribedBy();
   const [, rest] = split(props, [
@@ -312,7 +313,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
   ]);
   return (
     <View>
-      {children}
+      {readChildren()}
       {() => {
         const look = datePickerLook({
           months: () => props.numberOfMonths ?? 1,

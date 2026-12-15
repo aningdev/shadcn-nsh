@@ -5,6 +5,7 @@ import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
+  effect,
   keyboardFrame,
   safeArea,
   Scroll,
@@ -348,9 +349,15 @@ export function SheetTitle(props: SheetTitleProps) {
     "classList",
     "style",
   ]);
-  const kids = props.children;
+  // children-lint: a string title and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const text = typeof kids === "string" ? kids : null;
   if (ctx.title() !== text) ctx.setTitle(text);
+  effect(() => {
+    const next = readKids();
+    ctx.setTitle(typeof next === "string" ? next : null);
+  });
   return (
     <AsText
       {...rest}
@@ -360,7 +367,7 @@ export function SheetTitle(props: SheetTitleProps) {
       classList={props.classList}
       style={[dialogTitle().rest, props.style ?? null]}
     >
-      {kids}
+      {typeof kids === "string" ? readKids() : kids}
     </AsText>
   );
 }
@@ -370,9 +377,15 @@ export function SheetTitle(props: SheetTitleProps) {
 export function SheetDescription(props: SheetDescriptionProps) {
   const ctx = useSheet();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const kids = props.children;
+  // children-lint: a string description and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const text = typeof kids === "string" ? kids : null;
   if (ctx.description() !== text) ctx.setDescription(text);
+  effect(() => {
+    const next = readKids();
+    ctx.setDescription(typeof next === "string" ? next : null);
+  });
   return (
     <AsText
       {...rest}
@@ -380,7 +393,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >
-      {kids}
+      {typeof kids === "string" ? readKids() : kids}
     </AsText>
   );
 }

@@ -215,8 +215,9 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
  * tile) it takes `choiceHitSlop`, so a finger gets the theme's hit target.
  */
 export function Checkbox(props: CheckboxProps) {
-  // One read, here in the component body: the label is the drawn row's child.
-  const kids = props.children;
+  // children-lint: a string label and its kind; the text is re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
   const [, rest] = split(props, [
     "id",
     "checked",
@@ -355,7 +356,7 @@ export function Checkbox(props: CheckboxProps) {
       }
     >
       {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-      <AsText>{kids}</AsText>
+      <AsText>{typeof kids === "string" ? readKids() : kids}</AsText>
     </BaseCheckbox>
   );
 }
