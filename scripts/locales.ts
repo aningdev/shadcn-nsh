@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const library = join(root, "packages/ui/locales/ui.yml");
 
 /** The apps of this repository that read the library's words. */
-export const LOCALE_TARGETS = [
+const LOCALE_TARGETS = [
   "apps/gallery/locales/ui.yml",
   "apps/gallery/tests/locales/ui.yml",
   "apps/showcase/locales/ui.yml",

@@ -20,9 +20,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { parseSync } from "oxc-parser";
-
 import { catalog, componentParts } from "../registry/catalog";
+import { parseSource } from "./source";
 
 const repo = path.resolve(import.meta.dir, "../..");
 
@@ -50,15 +49,12 @@ type Module = {
   functions: Node[];
 };
 
-const parse = (file: string) => {
-  const result = parseSync(file, fs.readFileSync(file, "utf8"));
-  if (result.errors.length > 0) throw new Error(`${file}: ${result.errors[0].message}`);
-  return result.program as unknown as Node;
-};
+const parse = (file: string) =>
+  parseSource(file, fs.readFileSync(file, "utf8")).program as unknown as Node;
 
 function moduleAt(file: string): Module {
   const source = fs.readFileSync(file, "utf8");
-  const program = parseSync(file, source).program as unknown as Node;
+  const program = parseSource(file, source).program as unknown as Node;
   const types = new Map<string, Node>();
   const localTypes = new Map<string, Node>();
   const imports = new Map<string, string>();

@@ -14,7 +14,7 @@
  * Type members (`left: number` in an interface) are positions in a struct, not styles, and are
  * ignored.
  */
-import { parseSync } from "oxc-parser";
+import { columnAt, lineAt, parseSource, type Node } from "./source";
 
 /** A side property that keeps its physical side, and the one it balances when symmetric. */
 const OPPOSITE: Record<string, string> = {
@@ -33,13 +33,6 @@ const OPPOSITE: Record<string, string> = {
 };
 
 const SIDES = new Set(Object.keys(OPPOSITE));
-
-type Node = {
-  type: string;
-  start: number;
-  end: number;
-  [key: string]: unknown;
-};
 
 type Comment = { type: "Line" | "Block"; value: string; start: number; end: number };
 
@@ -63,17 +56,6 @@ export function logicalName(name: string): string {
   return name.replace("Left", "Start").replace("Right", "End");
 }
 
-const lineAt = (source: string, offset: number) => {
-  let line = 1;
-  for (let i = 0; i < offset && i < source.length; i += 1) if (source[i] === "\n") line += 1;
-  return line;
-};
-
-const columnAt = (source: string, offset: number) => {
-  const start = source.lastIndexOf("\n", offset - 1) + 1;
-  return offset - start + 1;
-};
-
 /** Whether a comment asks for a physical side. */
 const isPhysical = (comment: Comment) => /^\s*\*?\s*physical:/m.test(comment.value);
 
@@ -93,7 +75,7 @@ const valueText = (source: string, node: Node) => source.slice(node.start, node.
  * The classes that put a `transformOrigin`'s value on the same edge in either direction, or
  * `undefined` when the value names no side (`[0, 0.5]`, `"50% 0"`).
  */
-export function originClasses(value: string): string | undefined {
+function originClasses(value: string): string | undefined {
   const words = value.replace(/["'`]/g, "").split(/\s+/);
   const side = words.find((word) => word === "left" || word === "right");
   if (!side) return undefined;
@@ -110,9 +92,7 @@ export function originClasses(value: string): string | undefined {
  * an object literal's `properties`, each a `Property` with an `Identifier` or `StringLiteral` key.
  */
 export function violations(source: string, file: string): Violation[] {
-  const parsed = parseSync(file, source);
-  const error = parsed.errors[0];
-  if (error) throw new Error(`${file}: ${error.message}`);
+  const parsed = parseSource(file, source);
   const comments = parsed.comments as Comment[];
   const found: Violation[] = [];
 

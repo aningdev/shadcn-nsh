@@ -35,7 +35,7 @@ import { API } from "typescript/unstable/async";
 const ROOT = path.resolve(import.meta.dir, "../..");
 const TABLE_HEADER = "| Prop | Type | Default |";
 
-export interface ApiProp {
+interface ApiProp {
   name: string;
   /** Already escaped for a markdown cell. */
   type: string;
@@ -45,7 +45,7 @@ export interface ApiProp {
   note?: string;
 }
 
-export interface ApiFailure {
+interface ApiFailure {
   file: string;
   part: string;
   message: string;
@@ -408,9 +408,7 @@ export function staleParts(
   return failures;
 }
 
-export async function checkApi(
-  repoRoot = ROOT,
-): Promise<{ failures: ApiFailure[]; count: number }> {
+async function checkApi(repoRoot = ROOT): Promise<{ failures: ApiFailure[]; count: number }> {
   const data = await readApi(repoRoot);
   const docsDir = path.join(repoRoot, "apps/website/content/docs/components");
   for (const file of fs
@@ -426,7 +424,7 @@ export async function checkApi(
   return { failures: data.failures, count: data.propCount };
 }
 
-export async function writeApi(repoRoot = ROOT): Promise<{ written: number; count: number }> {
+async function writeApi(repoRoot = ROOT): Promise<{ written: number; count: number }> {
   const data = await readApi(repoRoot);
   const docsDir = path.join(repoRoot, "apps/website/content/docs/components");
   let written = 0;

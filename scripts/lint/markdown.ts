@@ -3,22 +3,24 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readRegistry } from "../registry/catalog";
+
 /**
  * The docs' checkable facts: commands that exist, versions that agree with the manifests, READMEs
  * that say the same thing in both languages, relative links that resolve, docs the code cites that
  * exist, examples that stay out of the product, and the Apache-2.0 credit line every derived file keeps.
  */
 
-export type NamedSource = { file: string; source: string };
-export type LinkExists = (file: string) => boolean;
-export type LinkReader = (file: string) => string | null;
+type NamedSource = { file: string; source: string };
+type LinkExists = (file: string) => boolean;
+type LinkReader = (file: string) => string | null;
 
 export const CREDIT =
   "Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.";
 const CREDIT_LINES = new Set([`// ${CREDIT}`, ` * ${CREDIT}`]);
 
 /** The source with fenced code emptied, line numbers kept. */
-export function withoutFences(source: string): string {
+function withoutFences(source: string): string {
   let fence: string | null = null;
   return source
     .split("\n")
@@ -40,7 +42,7 @@ export function withoutFences(source: string): string {
 type Link = { line: number; target: string };
 
 /** The relative and absolute targets of the links outside fences and inline code. */
-export function linksOf(source: string): Link[] {
+function linksOf(source: string): Link[] {
   const links: Link[] = [];
   for (const [index, line] of withoutFences(source).split("\n").entries()) {
     const plain = line.replace(/`[^`\n]*`/g, "");
@@ -157,7 +159,7 @@ export function checkCompatibility(
   return problems;
 }
 
-export type ReadmeShape = {
+type ReadmeShape = {
   headings: number;
   themes: string[];
   sources: string[];
@@ -186,7 +188,7 @@ const sourceKey = (url: string): string => {
 };
 
 /** What the two READMEs must agree on, read without their prose. */
-export function readmeShape(source: string): ReadmeShape {
+function readmeShape(source: string): ReadmeShape {
   const lines = withoutFences(source).split("\n");
   const themeLines = section(lines, /^##\s+(?:Built-in themes|内置主题)\s*$/);
   const creditLines = section(lines, /^##\s+(?:Acknowledgments and license|致谢与开源协议)\s*$/);
@@ -282,7 +284,7 @@ export function checkAdapterNames(
 }
 
 /** The opening comment block: blank lines and comment lines until the first code. */
-export function header(source: string): string[] {
+function header(source: string): string[] {
   const lines = source.split("\n");
   const end = lines.findIndex((line) => {
     const text = line.trim();
@@ -423,9 +425,7 @@ function main(): void {
   const cli = JSON.parse(read(root, "packages/cli/package.json") ?? "{}") as {
     version?: string;
   };
-  const registry = JSON.parse(read(root, "registry.json") ?? "{}") as {
-    items?: { name?: string }[];
-  };
+  const registry = readRegistry(posix.join(root, "registry.json"));
 
   const product = walk(
     root,
@@ -455,7 +455,7 @@ function main(): void {
     ...checkAdapterNames(
       adapters,
       product,
-      (registry.items ?? []).flatMap((item) => (item.name ? [item.name] : [])),
+      registry.items.flatMap((item) => (item.name ? [item.name] : [])),
     ),
     ...checkCitations(citing, present),
     ...checkCredits(derived, read(root, "NOTICE")),

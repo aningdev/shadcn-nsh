@@ -157,7 +157,7 @@ function addIndexExport(indexFile: string, id: string) {
   console.log(`index  ./${id}`);
 }
 
-export type RenderedComponentFiles = {
+type RenderedComponentFiles = {
   Id: string;
   uiRel: string;
   ui: string;

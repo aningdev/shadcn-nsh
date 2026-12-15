@@ -15,6 +15,12 @@ inputs:
       which only `nsh package --target web` needs.
     required: false
     default: "false"
+  chrome:
+    description: >-
+      Also fail unless the runner carries a Chrome the checks can drive, before a
+      slow browser step (`scripts/lint/browser.ts`).
+    required: false
+    default: "false"
 
 outputs:
   nsh-version:
@@ -61,3 +67,12 @@ runs:
       with:
         version: ${{ steps.nsh-pick.outputs.version }}
         components: ${{ steps.nsh-pick.outputs.components }}
+
+    # A runner whose image stopped carrying a Chrome the checks can drive would
+    # otherwise time out on a page that never opens: name the executable first.
+    - name: Chrome
+      if: ${{ inputs.chrome == 'true' }}
+      shell: bash
+      run: |
+        exe="$(bun -e 'import { findChrome } from "./scripts/lint/browser"; const exe = findChrome(); if (!exe) process.exit(1); console.log(exe)')"
+        echo "chrome: $exe ($("$exe" --version))"

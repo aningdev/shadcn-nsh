@@ -17,6 +17,7 @@ import path from "node:path";
 import { format } from "vite-plus/fmt";
 
 import { runBuild } from "../../packages/cli/src/commands/build";
+import { readRegistry } from "./catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
 
@@ -114,13 +115,11 @@ export async function compareRegistry(built: string): Promise<string[]> {
  * Build into a temporary directory and compare it with the committed `public/r`.
  */
 async function checkRegistry(): Promise<string[]> {
-  const registry = JSON.parse(await readFile(path.join(repo, "registry.json"), "utf8")) as {
-    items?: RegistryItem[];
-  };
+  const registry = readRegistry(path.join(repo, "registry.json"));
   const fresh = await mkdtemp(path.join(tmpdir(), "registry-check-"));
   try {
     await buildRegistry(fresh);
-    const problems = dependencyProblems(registry.items ?? []);
+    const problems = dependencyProblems(registry.items);
     return [...problems, ...(await compareRegistry(fresh))];
   } finally {
     await rm(fresh, { recursive: true, force: true });
