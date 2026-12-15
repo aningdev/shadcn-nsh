@@ -25,13 +25,7 @@ import { controlSize } from "./lib/sizes";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { partTestID } from "./lib/utils";
 
-/** The accordion's open values, read by its triggers (their rows are open while listed). */
-const AccordionValueContext = context<{ value: () => readonly string[] } | null>(null);
-
-/** The item's value in its accordion, read by its trigger. */
-const AccordionItemValueContext = context<string | null>(null);
-
-/** Why an accordion's open items changed: a trigger was pressed or activated. */
+/** Why an accordion's open items changed: a trigger was pressed or activated by a key. */
 export type AccordionChangeReason = "triggerPress";
 
 /** `nsh/base`'s Accordion, with its own value while the app leaves `value` out. */
@@ -194,3 +188,11 @@ export function AccordionPanel(props: AccordionPanelProps) {
     </BaseAccordionPanel>
   );
 }
+
+// Private
+
+/** The accordion's open values, read by its triggers (their rows are open while listed). */
+const AccordionValueContext = context<{ value: () => readonly string[] } | null>(null);
+
+/** The item's value in its accordion, read by its trigger. */
+const AccordionItemValueContext = context<string | null>(null);

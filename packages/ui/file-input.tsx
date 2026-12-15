@@ -547,12 +547,19 @@ interface FileInputLook {
  * frames eight points apart, and its dropzone a dashed well of the muted fill with the card's
  * corners and the note's size in the middle — the accent's tint while files are over it.
  */
+const fileColumn = (): ViewStyle => ({
+  flexDirection: "column",
+  alignItems: "stretch",
+  gap: 8,
+  maxWidth: "100%",
+});
+
 const fileInputLook: FileInputLook = {
   get root(): ViewStyle {
-    return { flexDirection: "column", alignItems: "stretch", gap: 8, maxWidth: "100%" };
+    return fileColumn();
   },
   get list(): ViewStyle {
-    return { flexDirection: "column", alignItems: "stretch", gap: 8, maxWidth: "100%" };
+    return fileColumn();
   },
   dropzone: (over: boolean, disabled: boolean): ViewStyle => ({
     flexDirection: "column",

@@ -294,7 +294,7 @@ export function EmojiPreview(props: {
 /**
  * The whole picker: tabs, search with the skin tone hand, the grid, the
  * preview on a desktop (the tabs at the bottom on a phone, `fill`ing the
- * sheet). `recent` leads; the skin tone is kept for the app's session.
+ * sheet). `recent` leads; the skin tone lives as long as the panel is mounted.
  */
 export function EmojiPanel(props: {
   onSelect: (e: { emoji: string; base: string }) => void;
@@ -332,7 +332,7 @@ export function EmojiPanel(props: {
   const groups = () =>
     emojiGroups.filter((g) => g.id !== "recent" || (props.recent?.length ?? 0) > 0);
   // One tabs element for the panel's life. The `header` slot is a builder that runs again whenever
-  // a signal it read changes, and a `tabs()` called there read `group()`: every group the grid
+  // a signal it read changes, and `<EmojiTabs>` called there read `group()`: every group the grid
   // reported built a new row, so the indicator's move started over and the keyboard focus on a tab
   // was lost. Built here, once, its `group` is read where the tabs draw it and the selection still
   // follows the grid.
@@ -404,14 +404,14 @@ export function EmojiPanel(props: {
           >
             🔍
           </Text>
-          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: font.size("body") }}>
+          <Text class={mutedBodyClass()} style={mutedBodyStyle()}>
             {t("ui.emojiPicker.empty")}
           </Text>
         </View>
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: font.size("body") }}>
+          <Text class={mutedBodyClass()} style={mutedBodyStyle()}>
             {t("ui.emojiPicker.loading")}
           </Text>
         </View>
@@ -422,6 +422,10 @@ export function EmojiPanel(props: {
 }
 
 // Private helpers & looks
+
+/** The empty and loading states' quiet body text. */
+const mutedBodyClass = () => inkClass(colors.mutedForeground);
+const mutedBodyStyle = (): TextStyle => ({ fontSize: font.size("body") });
 
 /**
  * The groups, their names and their tabs' icons; in the terminal, which draws no icons, an emoji of

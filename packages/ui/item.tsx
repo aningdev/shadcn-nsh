@@ -282,7 +282,7 @@ export function ItemFooter(props: ItemFooterProps) {
 
 /** An item's parts as the styles they wear: spread each one. */
 interface ItemLook {
-  /** A list of items: a column, its rows `density.gap + 4` apart. */
+  /** A list of items: a column, its rows `density.gap` apart. */
   readonly group: ViewStyle;
   /** A hairline between items, room above and below it. */
   readonly separator: ViewStyle;

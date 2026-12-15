@@ -67,9 +67,6 @@ export type CodeBlockCopyButtonProps = Omit<
   size?: IconButtonProps["size"];
 };
 
-/** What a `<View>`'s `onSelectionChange` reports: the text of the selection and where it is. */
-type SelectionChangeEvent = Parameters<NonNullable<ViewProps["onSelectionChange"]>>[0];
-
 /** The code: a string, or a list of `CodeBlockLine`. */
 export type CodeBlockContentProps = Omit<
   ScrollProps,
@@ -199,7 +196,7 @@ export function CodeBlockTitle(props: CodeBlockTitleProps) {
   );
 }
 
-/** Buttons at the end of the header, a hairline apart: a wrap toggle, a `CodeBlockCopyButton`. */
+/** Buttons at the end of the header: a `CodeBlockCopyButton`, or the app's own actions. */
 export function CodeBlockActions(props: CodeBlockActionsProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   return (
@@ -346,9 +343,6 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
                   return props.lineNumbers ?? false;
                 },
                 digits: 0,
-                get wrap() {
-                  return wrap();
-                },
                 next: () => run.first + run.drawn++,
               }}
             >
@@ -367,7 +361,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
                 const digits = String(run.first + lines.length - 1).length;
                 return (
                   <CodeBlockLinesContext.Provider
-                    value={{ numbered: true, digits, wrap: wrap(), next: counter(run.first) }}
+                    value={{ numbered: true, digits, next: counter(run.first) }}
                   >
                     <Each of={lines}>{(line) => <CodeBlockLine>{line()}</CodeBlockLine>}</Each>
                   </CodeBlockLinesContext.Provider>
@@ -491,7 +485,7 @@ const codeBlockLook: CodeBlockLook = {
     minWidth: 0,
     fontSize: density.note,
     fontWeight: font.weight("label"),
-    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
+    color: mutedInk(variant),
     numberOfLines: 1,
   }),
   actions: () => ({
@@ -507,9 +501,7 @@ const codeBlockLook: CodeBlockLook = {
   }),
   code: (variant, size) => ({
     userSelect: "text",
-    fontFamily: font.mono,
-    fontSize: font.size(codeRole(size)),
-    lineHeight: font.lineHeight(codeRole(size)),
+    ...monoText(size),
     color: variant === "destructive" ? colors.destructive : colors.foreground,
   }),
   line: (variant, size) => ({
@@ -532,20 +524,16 @@ const codeBlockLook: CodeBlockLook = {
   }),
   gutter: (variant, size, digits) => ({
     userSelect: "none",
-    fontFamily: font.mono,
-    fontSize: font.size(codeRole(size)),
-    lineHeight: font.lineHeight(codeRole(size)),
+    ...monoText(size),
     width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
     marginEnd: GUTTER_GAP,
     textAlign: "right",
-    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
+    color: mutedInk(variant),
     fontVariant: ["tabular-nums"],
   }),
   marker: (variant, size) => ({
     userSelect: "none",
-    fontFamily: font.mono,
-    fontSize: font.size(codeRole(size)),
-    lineHeight: font.lineHeight(codeRole(size)),
+    ...monoText(size),
     width: Math.ceil(font.size(codeRole(size)) * DIGIT * 2),
     color:
       variant === "added"
@@ -565,7 +553,7 @@ const codeBlockLook: CodeBlockLook = {
   }),
   footerText: (variant) => ({
     fontSize: density.note,
-    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
+    color: mutedInk(variant),
   }),
 };
 
@@ -586,9 +574,8 @@ function codeEditorStyles(
   size: CodeBlockSize,
   lineCount: number,
 ): EditorStyles {
-  const look = codeBlockLook;
-  const code = look.code(variant, size);
-  const gutter = look.gutter(variant, size, String(lineCount).length);
+  const code = codeBlockLook.code(variant, size);
+  const gutter = codeBlockLook.gutter(variant, size, String(lineCount).length);
   const lineNumber: TextStyle = {
     userSelect: "none",
     fontFamily: gutter.fontFamily,
@@ -651,6 +638,20 @@ const codeRole = (size: CodeBlockSize): TypeRole => (size === "sm" ? "caption" :
 const rule = (variant: CodeBlockVariant) =>
   variant === "destructive" ? colors.destructive : colors.line;
 
+/** The quiet ink inside a block: the danger tone in `destructive`, else the muted ink. */
+const mutedInk = (variant: CodeBlockVariant) =>
+  variant === "destructive" ? colors.destructive : colors.mutedForeground;
+
+/** A code block's monospace text at a size, read when drawn. */
+const monoText = (size: CodeBlockSize) => ({
+  fontFamily: font.mono,
+  fontSize: font.size(codeRole(size)),
+  lineHeight: font.lineHeight(codeRole(size)),
+});
+
+/** What a `<View>`'s `onSelectionChange` reports: the text of the selection and where it is. */
+type SelectionChangeEvent = Parameters<NonNullable<ViewProps["onSelectionChange"]>>[0];
+
 /** What a part under a `CodeBlock` reads from it: shadcn hands these down as data attributes. */
 interface CodeBlockState {
   readonly variant: CodeBlockVariant;
@@ -663,7 +664,6 @@ const CodeBlockContext = context<CodeBlockState>({ variant: "default", size: "de
 interface CodeBlockLines {
   readonly numbered: boolean;
   readonly digits: number;
-  readonly wrap: boolean;
   /** The next line's number: lines take theirs in the order they are drawn. */
   next(): number;
 }

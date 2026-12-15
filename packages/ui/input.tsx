@@ -87,11 +87,13 @@ function multilineFieldPad(): number {
   );
 }
 
+const DEFAULT_MAX_LINES = 5;
+
 /**
  * How tall a multiline field is for a reported content height: the text plus `multilineFieldPad`,
  * and no taller than `maxLines` field-heights (five, about the notes a form keeps on screen).
  */
-export function grownFieldHeight(contentHeight: number, maxLines = 5): number {
+export function grownFieldHeight(contentHeight: number, maxLines = DEFAULT_MAX_LINES): number {
   return Math.min(contentHeight + multilineFieldPad(), maxLines * fieldSize.height);
 }
 
@@ -151,7 +153,7 @@ export function Input(props: InputProps) {
   const contentHeight = signal(0);
   const shake = createRejectShake(() => props.reject);
   const grown = (): InputStyle | null => {
-    const lines = props.grow === true ? 5 : props.grow;
+    const lines = props.grow === true ? DEFAULT_MAX_LINES : props.grow;
     if (!props.multiline || lines === undefined || lines === false || contentHeight() === 0)
       return null;
     return { height: grownFieldHeight(contentHeight(), lines) };
@@ -201,11 +203,15 @@ export function Input(props: InputProps) {
  * A lone `<Input>`'s props (`<Input {...inputLook()} />`): the well and its states (`fieldLook`, with
  * the focus on the input itself) and the text in it (`fieldText`, its ink as a class).
  */
+const textOptions = (o?: FieldLookOptions) => ({
+  disabled: !!read(o?.disabled),
+  multiline: !!read(o?.multiline),
+});
+
 function inputLook(o?: FieldLookOptions) {
   const look = fieldLook({ ...o, focusState: "focus" });
-  const text = () => fieldText({ disabled: !!read(o?.disabled), multiline: !!read(o?.multiline) });
-  const ink = () =>
-    fieldTextClass({ disabled: !!read(o?.disabled), multiline: !!read(o?.multiline) });
+  const text = () => fieldText(textOptions(o));
+  const ink = () => fieldTextClass(textOptions(o));
   return {
     get class(): string {
       return joinClass(look.class, ink()) ?? "";

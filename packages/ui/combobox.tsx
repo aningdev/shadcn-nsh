@@ -585,8 +585,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
         itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
-        footerClass={joinClass(comboboxFooterLook().class, props.footerClass)}
-        footerStyle={[comboboxFooterLook().style, props.footerStyle ?? null]}
+        footerClass={joinClass(comboboxFooterLook.class, props.footerClass)}
+        footerStyle={[comboboxFooterLook.style, props.footerStyle ?? null]}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListPopupHeader group={group} />)}
         empty={ctx.empty.get()?.() ?? props.empty ?? <ListPopupEmpty label={t("ui.noResults")} />}
@@ -966,20 +966,18 @@ function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
 }
 
 /** The popup's footer (`footer`): the room the field's list gives it, a hairline above its content. */
-function comboboxFooterLook() {
-  return {
-    get class(): string {
-      return `${strokeWidthClass("top", stroke.hairline)} border-border`;
-    },
-    get style(): ViewStyle {
-      return {
-        marginTop: 6,
-        paddingTop: 6,
-        paddingHorizontal: itemSpacing.pad,
-      };
-    },
-  };
-}
+const comboboxFooterLook = {
+  get class(): string {
+    return `${strokeWidthClass("top", stroke.hairline)} border-border`;
+  },
+  get style(): ViewStyle {
+    return {
+      marginTop: 6,
+      paddingTop: 6,
+      paddingHorizontal: itemSpacing.pad,
+    };
+  },
+};
 
 /** Options of `chipLook`. */
 interface ChipLookOptions {
@@ -1018,7 +1016,7 @@ function chipBoxHeight(): number {
 function chipLook(o?: ChipLookOptions) {
   return {
     get class(): string {
-      // A terminal draws the chip's look in style, as it did.
+      // A terminal draws the chip's look in style.
       if (terminal) return "";
       return joinClass("text-foreground", splitLook(chipFrame(o)).class);
     },
@@ -1029,7 +1027,7 @@ function chipLook(o?: ChipLookOptions) {
       return {
         fontSize: font.size("detail"),
         fontWeight: font.weight("label"),
-        // A terminal draws the chip's ink in style, as it did.
+        // A terminal draws the chip's ink in style.
         ...(terminal ? { color: colors.foreground } : {}),
       };
     },
@@ -1093,9 +1091,8 @@ function splitLook(
 }
 
 /** The toggle's look: a step inside a control's corners (`radius-md`), as a class. */
-function toggleLook(): { class: string; rest: ViewStyle | undefined } {
-  return splitLook(rounded(shape.control, 1));
-}
+const toggleLook = (): { class: string; rest: ViewStyle | undefined } =>
+  splitLook(rounded(shape.control, 1));
 
 /**
  * A chips row's look: the chosen values wrapped inside the field's start, so a field with more

@@ -13,24 +13,11 @@ import {
 import { colors, font, identityColor, stroke } from "../theme";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 
-/** A look part: the class it wears and the style a class cannot say. */
-interface Part {
-  class: string;
-  rest: ViewStyle | undefined;
-}
-
-/**
- * The ring a group draws on every avatar it holds, after shadcn/ui's `ring-2 ring-background`:
- * the cut that sets an avatar into the one it overlaps. It is a class, so an app's `class` on
- * the avatar goes over it.
- */
-const GroupRingContext = context<() => Part | null>(() => null);
-
 /**
  * `nsh/base`'s Avatar with identity colors for a named fallback. Every base prop passes through.
  * `name` drives initials and hue via `identityColor`; `src` is the picture, if there is one.
- * `class` and `classList` pass through. `imageClass` and `fallbackClass` replace the look's when
- * the app passes them.
+ * `class` goes over the group's ring; `classList` passes through. `imageClass` replaces the
+ * look's when the app passes it; `fallbackClass` and `fallbackStyle` go over the identity ring.
  */
 export type AvatarProps = BaseAvatarProps;
 
@@ -53,15 +40,17 @@ export function Avatar(props: AvatarProps) {
   const identity = computed(() => (props.name ? identityColor(props.name) : null));
   // The ring's ground, edge and ink are classes (the identity's hue, computed from the name);
   // the app's `fallbackClass` and `fallbackStyle` go over them.
-  const ring = () =>
-    identity()
+  const ring = () => {
+    const id = identity();
+    return id
       ? lookClasses({
-          backgroundColor: identity()!.background,
+          backgroundColor: id.background,
           borderWidth: stroke.hairline,
-          borderColor: identity()!.border,
-          color: identity()!.foreground,
+          borderColor: id.border,
+          color: id.foreground,
         })
       : null;
+  };
   const ringClass = () =>
     ring()
       ? `rounded-full overflow-hidden items-center justify-center ${weightClass(font.weight("title"))}`
@@ -99,21 +88,19 @@ export function AvatarGroup(props: AvatarGroupProps) {
   ]);
   // The ring on each avatar held, and the overflow's ring and ground: both classes, so an app's
   // `class` (or `overflowClass`) restyles them. The avatar's ring rounds the host it rings.
-  const ring = () =>
-    lookClasses({
-      // fixed: shadcn's ring-2, the cut that sets an avatar into the one it overlaps.
-      borderWidth: 2,
-      borderColor: colors.background,
-    });
+  const groupEdge = () => ({
+    // fixed: shadcn's ring-2, the cut that sets an avatar into the one it overlaps or the count into the avatars it counts.
+    borderWidth: 2,
+    borderColor: colors.background,
+  });
+  const ring = () => lookClasses(groupEdge());
   const held = (): Part => {
     const cut = ring();
     return { class: `${cut.class} rounded-full`, rest: cut.rest };
   };
   const overflow = () =>
     lookClasses({
-      // fixed: shadcn's ring-2, the gap that sets the count into the avatars it counts.
-      borderWidth: 2,
-      borderColor: colors.background,
+      ...groupEdge(),
       backgroundColor: token("muted"),
     });
   return (
@@ -196,3 +183,18 @@ export function AvatarBadge(props: AvatarBadgeProps) {
     </View>
   );
 }
+
+// Private
+
+/** A look part: the class it wears and the style a class cannot say. */
+interface Part {
+  class: string;
+  rest: ViewStyle | undefined;
+}
+
+/**
+ * The ring a group draws on every avatar it holds, after shadcn/ui's `ring-2 ring-background`:
+ * the cut that sets an avatar into the one it overlaps. It is a class, so an app's `class` on
+ * the avatar goes over it.
+ */
+const GroupRingContext = context<() => Part | null>(() => null);

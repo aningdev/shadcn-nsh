@@ -38,30 +38,8 @@ export type ListboxChangeReason = "itemPress" | "listNavigation";
 export type ListboxOrientation = "vertical" | "horizontal";
 
 /** Whether moving the keys' highlight with the arrows, Home or End only moves it (`"manual"`,
- * the default) or chooses the row it lands on (`"automatic`, a source list). */
+ * the default) or chooses the row it lands on (`"automatic"`, a source list). */
 export type ListboxActivation = "automatic" | "manual";
-
-/** A row as the list records it: its `value`, and whether it takes presses. */
-type ListboxEntry = RegisteredItem;
-
-/** What a row reads from its list. */
-interface ListboxValue {
-  /** The rows, in the order the app wrote them. */
-  readonly items: ItemRegistry<ListboxEntry>;
-  /** The list's `disabled`: its rows take no presses and its keys are off. */
-  readonly disabled: () => boolean;
-  /** The chosen values. */
-  readonly chosen: () => string[];
-  /** The row of `value` was pressed: choose it, toggle it, or extend a Shift range. */
-  readonly press: (
-    value: string,
-    details: ChangeReport<ListboxChangeReason> & { extend?: boolean },
-  ) => void;
-  /** The row the keys are on while the list has them, `null` otherwise. */
-  readonly highlighted: () => string | null;
-}
-
-const ListboxContext = context<ListboxValue | null>(null);
 
 /**
  * A list of rows to choose from. It is one tab stop — the list itself takes the keys, and the row
@@ -154,6 +132,7 @@ export function Listbox(props: ListboxProps) {
   });
   const swipeGroup = createSwipeGroup();
   const root = signal<ViewRef | undefined>(undefined);
+  const orientation = () => own.orientation ?? "vertical";
   const disabled = () => !!own.disabled;
   const multiple = () => !!own.multiple;
   const deselectable = () => !!own.deselectable;
@@ -163,7 +142,7 @@ export function Listbox(props: ListboxProps) {
     disabled,
     multiple,
     loop: () => own.loop ?? true,
-    orientation: () => own.orientation ?? "vertical",
+    orientation: orientation,
     activation: () => own.activation ?? "manual",
     selected: () => selection.keys(),
     onActivate: (value, { extend }) => {
@@ -235,7 +214,7 @@ export function Listbox(props: ListboxProps) {
     // The press took the focus from the list; the keys are the list's, so it takes it back.
     root()?.focus();
   };
-  const look = () => listLook(own.orientation ?? "vertical");
+  const look = () => listLook(orientation());
   return (
     <ListboxContext.Provider
       value={{
@@ -373,8 +352,6 @@ export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
 /** A section of a list's rows, named by a `ListboxGroupLabel`. */
 export type ListboxGroupProps = ViewProps;
 
-const ListboxGroupContext = context<{ readonly label: Signal<string> } | null>(null);
-
 /** A section of a listbox: its rows, under its name. */
 export function ListboxGroup(props: ListboxGroupProps) {
   const label = signal("");
@@ -385,7 +362,7 @@ export function ListboxGroup(props: ListboxGroupProps) {
       <View
         {...rest}
         role="group"
-        accessibilityLabel={label() === "" ? undefined : label()}
+        accessibilityLabel={label() || undefined}
         class={joinClass(look.class, props.class)}
         classList={props.classList}
         style={[look.rest, props.style ?? null]}
@@ -440,22 +417,47 @@ export function ListboxSeparator(props: ListboxSeparatorProps) {
 
 // Private helpers
 
+/** A row as the list records it: its `value`, and whether it takes presses. */
+type ListboxEntry = RegisteredItem;
+
+/** What a row reads from its list. */
+interface ListboxValue {
+  /** The rows, in the order the app wrote them. */
+  readonly items: ItemRegistry<ListboxEntry>;
+  /** The list's `disabled`: its rows take no presses and its keys are off. */
+  readonly disabled: () => boolean;
+  /** The chosen values. */
+  readonly chosen: () => string[];
+  /** The row of `value` was pressed: choose it, toggle it, or extend a Shift range. */
+  readonly press: (
+    value: string,
+    details: ChangeReport<ListboxChangeReason> & { extend?: boolean },
+  ) => void;
+  /** The row the keys are on while the list has them, `null` otherwise. */
+  readonly highlighted: () => string | null;
+}
+
+const ListboxContext = context<ListboxValue | null>(null);
+
+const ListboxGroupContext = context<{ readonly label: Signal<string> } | null>(null);
+
 /** The list's frame: a column (a row when its keys run left and right), `density.gap` apart. */
+const columnLook = (): ViewStyle => ({
+  flexDirection: "column",
+  gap: density.gap,
+  width: "100%",
+});
+
 function listLook(orientation: ListboxOrientation) {
   return lookClasses({
+    ...columnLook(),
     flexDirection: orientation === "horizontal" ? "row" : "column",
-    gap: density.gap,
-    width: "100%",
   });
 }
 
 /** A section's frame: its name and its rows, `density.gap` apart. */
 function groupLook() {
-  return lookClasses({
-    flexDirection: "column",
-    gap: density.gap,
-    width: "100%",
-  });
+  return lookClasses(columnLook());
 }
 
 /**
@@ -466,11 +468,19 @@ function groupLook() {
  * fill when highlighted; the highlight only adds its focus edge.
  */
 function rowClass(highlighted: boolean, chosen: boolean): string {
-  const edge = control("list").edgeClass;
-  const highlight = highlighted
-    ? `${chosen ? "" : ` ${control("list").fillClass}`}${edge ? ` ${edge}` : ""}`
-    : "";
-  return `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ${disabledClass()} ${control("list").selectedClass}${highlight}`;
+  const row = control("list");
+  return [
+    "group",
+    motionClass("colors"),
+    row.hoverClass,
+    pressedClass(),
+    disabledClass(),
+    row.selectedClass,
+    highlighted && !chosen ? row.fillClass : "",
+    highlighted ? row.edgeClass : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** A section's name: quiet, in the title's weight, inset as the rows are. */

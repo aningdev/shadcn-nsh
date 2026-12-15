@@ -85,7 +85,7 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
     "style",
     "children",
   ]);
-  const look = collapsingHeaderLook();
+  const look = collapsingHeaderLook;
   const heights = look.heights(mine.expandedHeight, mine.collapsedHeight);
   // The heights are the header's to draw (a terminal rounds them), so the page learns them from
   // the header rather than from the look that draws it.
@@ -137,7 +137,7 @@ export type CollapsingHeaderTitleProps = Omit<TextProps, "children"> & {
  */
 export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
   const state = collapsingHeaderState();
-  const look = collapsingHeaderLook();
+  const look = collapsingHeaderLook;
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   if (terminal) return null;
   const cover = computed(() => lookClasses(look.cover(state.collapsed)));
@@ -163,7 +163,7 @@ export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
  */
 export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionProps) {
   const state = collapsingHeaderState();
-  const look = collapsingHeaderLook();
+  const look = collapsingHeaderLook;
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   const text = computed(() => lookClasses(look.descriptionText()));
   return (
@@ -188,7 +188,7 @@ export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionPr
  */
 export function CollapsingHeaderBar(props: CollapsingHeaderBarProps) {
   const state = collapsingHeaderState();
-  const look = collapsingHeaderLook();
+  const look = collapsingHeaderLook;
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   return (
     <View
@@ -209,7 +209,7 @@ export function CollapsingHeaderBar(props: CollapsingHeaderBarProps) {
  */
 export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   const state = collapsingHeaderState();
-  const look = collapsingHeaderLook();
+  const look = collapsingHeaderLook;
   const [mine, rest] = split(props, ["style", "class", "classList", "children"]);
   const title = computed(() => lookClasses(look.title(state.collapsed)));
   return (
@@ -224,7 +224,7 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   );
 }
 
-// Shared collapsing-header primitives
+// Private helpers & looks
 
 /** A collapsing header's parts as the styles they wear: spread each one. */
 interface CollapsingHeaderLook {
@@ -275,105 +275,100 @@ interface CollapsingHeaderLook {
  * value through `interpolate`, so the header moves on the UI thread and the app runs no code per
  * frame. With reduced motion the picture stands still; a terminal draws whole rows and no picture.
  */
-function collapsingHeaderLook(): CollapsingHeaderLook {
-  const ink = (): string => surface("primary").ink;
-  return {
-    heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {
-      const open = terminal ? wholeRows(expandedHeight) : expandedHeight;
-      const bar = Math.min(terminal ? wholeRows(collapsedHeight) : collapsedHeight, open);
-      return { open, bar, range: open - bar };
-    },
-    root: (heights: CollapsingHeaderHeights): ViewStyle => ({
-      position: "sticky",
-      top: -heights.range,
-      height: heights.open,
-      overflow: "hidden",
-      ...surface("primary").style,
-      borderBottomWidth: stroke.hairline,
+const collapsingHeaderLook: CollapsingHeaderLook = {
+  ink: (): string => surface("primary").ink,
+  heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {
+    const open = terminal ? wholeRows(expandedHeight) : expandedHeight;
+    const bar = Math.min(terminal ? wholeRows(collapsedHeight) : collapsedHeight, open);
+    return { open, bar, range: open - bar };
+  },
+  root: (heights: CollapsingHeaderHeights): ViewStyle => ({
+    position: "sticky",
+    top: -heights.range,
+    height: heights.open,
+    overflow: "hidden",
+    ...surface("primary").style,
+    borderBottomWidth: stroke.hairline,
+  }),
+  backdrop: (scroll: AnimatedValue, heights: CollapsingHeaderHeights): ViewStyle => ({
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: heights.open,
+    transformOrigin: "center bottom",
+    transform: reduceMotion()
+      ? undefined
+      : [
+          {
+            translateY: scroll.interpolate({
+              inputRange: [0, heights.range],
+              outputRange: [0, heights.range * PARALLAX],
+            }),
+          },
+          {
+            scale: scroll.interpolate({
+              inputRange: [-heights.open, 0],
+              outputRange: [STRETCH, 1],
+            }),
+          },
+        ],
+  }),
+  cover: (collapsed: AnimatedNode): ViewStyle => ({
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.primary,
+    opacity: collapsed,
+  }),
+  description: (collapsed: AnimatedNode, heights: CollapsingHeaderHeights): ViewStyle => ({
+    position: "absolute",
+    start: density.pad,
+    end: density.pad,
+    bottom: heights.bar - DESCRIPTION_LIFT,
+    opacity: collapsed.interpolate({
+      inputRange: [0, DESCRIPTION_FADE],
+      outputRange: [1, 0],
     }),
-    backdrop: (scroll: AnimatedValue, heights: CollapsingHeaderHeights): ViewStyle => ({
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      height: heights.open,
-      transformOrigin: "center bottom",
-      transform: reduceMotion()
-        ? undefined
-        : [
-            {
-              translateY: scroll.interpolate({
-                inputRange: [0, heights.range],
-                outputRange: [0, heights.range * PARALLAX],
-              }),
-            },
-            {
-              scale: scroll.interpolate({
-                inputRange: [-heights.open, 0],
-                outputRange: [STRETCH, 1],
-              }),
-            },
-          ],
-    }),
-    cover: (collapsed: AnimatedNode): ViewStyle => ({
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: colors.primary,
-      opacity: collapsed,
-    }),
-    description: (collapsed: AnimatedNode, heights: CollapsingHeaderHeights): ViewStyle => ({
-      position: "absolute",
-      start: density.pad,
-      end: density.pad,
-      bottom: heights.bar - DESCRIPTION_LIFT,
-      opacity: collapsed.interpolate({
-        inputRange: [0, DESCRIPTION_FADE],
-        outputRange: [1, 0],
-      }),
-    }),
-    descriptionText: (): TextStyle => ({
-      fontSize: font.size("detail"),
-      fontWeight: font.weight("label"),
-      // A share of the bar's own ink, a step quieter: not a colour of its own.
-      color: alpha(ink(), 0.62),
-      numberOfLines: 1,
-    }),
-    bar: (heights: CollapsingHeaderHeights): ViewStyle => ({
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      height: heights.bar,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: density.gap,
-      paddingHorizontal: density.pad,
-    }),
-    // The title shrinks toward the edge it starts at, as a bar's title stands.
-    titleClass: "origin-left rtl:origin-right",
-    title: (collapsed: AnimatedNode): TextStyle => ({
-      flexGrow: 1,
-      flexShrink: 1,
-      fontSize: terminal ? undefined : font.size("display"),
-      fontWeight: font.weight("display"),
-      letterSpacing: font.letterSpacing("display"),
-      color: ink(),
-      numberOfLines: 1,
-      scale: terminal
-        ? 1
-        : collapsed.interpolate({
-            inputRange: [0, 1],
-            outputRange: [1, font.size("label") / font.size("display")],
-          }),
-    }),
-    ink,
-  };
-}
-
-// Private helpers & looks
+  }),
+  descriptionText: (): TextStyle => ({
+    fontSize: font.size("detail"),
+    fontWeight: font.weight("label"),
+    // A share of the bar's own ink, a step quieter: not a colour of its own.
+    color: alpha(collapsingHeaderLook.ink(), 0.62),
+    numberOfLines: 1,
+  }),
+  bar: (heights: CollapsingHeaderHeights): ViewStyle => ({
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: heights.bar,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: density.gap,
+    paddingHorizontal: density.pad,
+  }),
+  // The title shrinks toward the edge it starts at, as a bar's title stands.
+  titleClass: "origin-left rtl:origin-right",
+  title: (collapsed: AnimatedNode): TextStyle => ({
+    flexGrow: 1,
+    flexShrink: 1,
+    fontSize: terminal ? undefined : font.size("display"),
+    fontWeight: font.weight("display"),
+    letterSpacing: font.letterSpacing("display"),
+    color: collapsingHeaderLook.ink(),
+    numberOfLines: 1,
+    scale: terminal
+      ? 1
+      : collapsed.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, font.size("label") / font.size("display")],
+        }),
+  }),
+};
 
 /** How much of the collapse the picture travels: half of it, so the header moves slower than the page. */
 const PARALLAX = 0.5;

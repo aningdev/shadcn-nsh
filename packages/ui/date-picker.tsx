@@ -12,15 +12,6 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-/** Which days a rule picks (`disabled`, `modifiers`), from `nsh/base`. */
-export type { DateMatcher } from "nsh/base";
-
-/** A named range in the side list (`presets`), from `nsh/base`. */
-export type { DateRangePreset } from "nsh/base";
-
-/** A 12- or 24-hour clock (`hourCycle`), from `nsh/base`. */
-export type { HourCycle } from "nsh/base";
-
 import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
@@ -43,10 +34,19 @@ import {
 import { type Live, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
+/** Which days a rule picks (`disabled`, `modifiers`), from `nsh/base`. */
+export type { DateMatcher } from "nsh/base";
+
+/** A named range in the side list (`presets`), from `nsh/base`. */
+export type { DateRangePreset } from "nsh/base";
+
+/** A 12- or 24-hour clock (`hourCycle`), from `nsh/base`. */
+export type { HourCycle } from "nsh/base";
+
 /** A day as the date picker hands it over: `nsh/base`'s `CalendarEntry`, under this part's name. */
 export type DatePickerEntry = CalendarEntry;
 
-/** A chosen day, or `null` for none (`value`, `onChange`), from `nsh/base`. */
+/** A chosen day, or `null` for none (`value`, `onValueChange`), from `nsh/base`. */
 export type { DatePickerValue };
 
 /** Why the date picker's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -321,7 +321,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
         });
         // The clear button of a cleanable trigger: over its end, where the chevron would be.
         const clear = clearButtonLook({ over: true });
-        const drawn = (
+        return (
           <BaseDatePicker
             {...rest}
             value={ctx.value()}
@@ -379,7 +379,6 @@ export function DatePickerContent(props: DatePickerContentProps) {
             onCancel={ctx.root.onCancel}
           />
         );
-        return drawn;
       }}
     </View>
   );
@@ -440,8 +439,6 @@ function triggerOf(ctx: DatePickerContextValue): JSX.Element {
     />
   );
 }
-
-// Private helpers & looks
 
 /** The room around the calendar in its popup (6 with a pointer) or sheet (10 on a touch screen):
  * NSH Gallery's calendar room, a calendar's grid rather than a list's rows, so not `listPadding`.
@@ -556,8 +553,6 @@ function datePickerLook(o?: DatePickerLookOptions) {
     renderSegment: (segment: { label: string }) => <TimeSegment label={segment.label} />,
   };
 }
-
-// Terminal
 
 /** The gap between months. A terminal calendar has no extra gap between its rows. */
 function datePickerBodyStyle(): ViewStyle | undefined {

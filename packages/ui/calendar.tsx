@@ -105,7 +105,7 @@ export function Calendar(props: CalendarProps) {
  * An item of the calendar (`renderItem`), shadcn/ui's calendar: drawn once
  * from what it is, its states the item's classes. Previous and Next are
  * ghost buttons of a cell at the header's ends, lit in the quiet fill under
- * the pointer, at half opacity while they take no press; the month and
+ * the pointer, at the theme's disabled opacity while they take no press; the month and
  * year toggles (or each month's title, with `months` over one) read
  * "November 2026" centered between them, the open view's toggle in the
  * accent ink; the weekdays are two letters in the muted color. A day is a
@@ -117,7 +117,7 @@ export function Calendar(props: CalendarProps) {
  * round at the weeks' ends, the same band from a half range's start to the
  * day under the pointer or the keyboard while its end is chosen
  * (`data-range-preview-*`), the other months' days muted, the disabled ones
- * muted at half opacity, and the keyboard's day in the primary tint and edge:
+ * muted at the theme's disabled opacity, and the keyboard's day in the primary tint and edge:
  * a list's highlight is the quiet fill, which a day already takes for today
  * and the hover, so the keys' day needs a mark of its own. What draws each kind
  * is a component of its own, below: `Arrow`, `Toggle`, `Weekday`,
@@ -161,9 +161,6 @@ function columnOf(date: string, firstDay: number) {
   ).getUTCDay();
   return (day - firstDay + 7) % 7;
 }
-
-// Shared calendar primitives, read by `date-picker` and `time-field`; not part of the package's
-// app-facing exports.
 
 // Private helpers
 
@@ -269,8 +266,8 @@ function Weekday(props: { day: number }) {
 
 /**
  * The header's Previous or Next: a ghost button of a cell at its end of the
- * header, lit in the quiet fill under the pointer, at half opacity while it
- * takes no press.
+ * header, lit in the quiet fill under the pointer, at the theme's disabled
+ * opacity while it takes no press.
  */
 function Arrow(props: { at: "start" | "end" }) {
   const corner = lookClasses(rounded(cellRadius()));
@@ -340,7 +337,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
  */
 function Toggle(props: CalendarItemProps & { kind: "monthToggle" | "yearToggle" }) {
   const words = heading(props);
-  const title = props.kind === "monthToggle" && (props.months ?? 1) > 1;
+  const title = manyMonths(props.kind, props.months);
   return (
     <Text
       class="text-foreground group-selected:text-primary-ink"
@@ -377,10 +374,9 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
   // The theme's today: the class its fill is drawn in and the role its number is inked in. Today
   // takes no hover fill.
-  const today = () => ({ face: "bg-primary/15", ink: "text-primary-ink" });
   const boxClass = () => {
     const restBase = props.item.today
-      ? `${today().face} border-transparent`
+      ? `${todayFace} border-transparent`
       : "border-transparent group-disabled:bg-transparent";
     const hoverCls = props.item.today ? "" : calendarQuietHover();
     const focusFill = listHighlightFill("group-focus-visible");
@@ -389,7 +385,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
-    `${props.item.today ? today().ink : own()} ${weightClass(font.weight("body"))} group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? today().ink : own()} group-disabled:text-muted-foreground`;
+    `${props.item.today ? todayInk : own()} ${weightClass(font.weight("body"))} group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? todayInk : own()} group-disabled:text-muted-foreground`;
   // The band's corners and the cover's are classes, so a state class or the app's own can win; the
   // curve stays the theme's view setting. The day's square keeps its corner in style: a continuous
   // curve reads a radius given by a class a little differently and redraws the disc's outline.
@@ -456,12 +452,22 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
 }
 
+/** The fill a today cell takes; a class, so a state class or the app's own can win. */
+const todayFace = "bg-primary/15";
+
+/** The ink of today's number; a class, so a state class or the app's own can win. */
+const todayInk = "text-primary-ink";
+
+/** Whether a month toggle stands for one month of several (each month's title, not a press). */
+const manyMonths = (kind: string | undefined, months: number | undefined): boolean =>
+  kind === "monthToggle" && (months ?? 1) > 1;
+
 /**
  * What a month, a year or a title says: each month's title in a calendar of
  * several ("November 2026"), else the month's name, else the number.
  */
 function heading(props: CalendarItemProps) {
-  return props.item.kind === "monthToggle" && (props.months ?? 1) > 1
+  return manyMonths(props.item.kind, props.months)
     ? `${month(props.item.value)} ${props.item.year}`
     : props.item.kind === "monthToggle"
       ? month(props.item.value)

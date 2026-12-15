@@ -484,14 +484,14 @@ export function Action(props: ActionProps) {
  */
 export type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
 
-/** A button's size: 24 / 28 / 34 points with a pointer, 36 / 40 / 48 on a touch screen. */
+/** A button's size: 24 / 28 / 32 points with a pointer, 32 / 40 / 48 on a touch screen. */
 export type ButtonSize = "sm" | "default" | "lg";
 
 /** Options of `buttonLook`, `buttonLabel` and `buttonGlyph` (the same object for all three). */
 export interface ButtonLookOptions {
   /** Default `default`. */
   size?: Live<ButtonSize | undefined>;
-  /** No hover and no press feedback; dimmed to half (`disabledStyle`, shadcn's). */
+  /** No hover and no press feedback; dimmed to the theme's disabled opacity (`disabledStyle`). */
   disabled?: Live<boolean | undefined>;
   /** Work started by it is going on: no hover and no press feedback, not dimmed. */
   pending?: Live<boolean | undefined>;
@@ -575,13 +575,13 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * A button's props (spread them: `<Button {...buttonLook("default")}>`, or
  * on a `View` with `onPress`): its style and its states. One row, its label
  * centered, `shape.button` with continuous corners; 28 points tall with a
- * pointer, 40 on a touch screen (`sm` 24 / 36, `lg` 34 / 48), a hit
+ * pointer, 40 on a touch screen (`sm` 24 / 32, `lg` 32 / 48), a hit
  * slop making a touch target 44 points. That height is a least one: a label the user's text size
  * grows takes the button past it, so the glyphs are never cut. Under the pointer a raised button
  * lightens, a ghost gets a whisper of the text color, a filled one a touch
  * of transparency; pressed it sinks by the theme's `press.scale` (none with reduced motion) and
  * shades (a raised button's inner shade, a filled one dims). Keyboard
- * focus: `feedback.focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
+ * focus: `feedback.focusRing()`. Disabled: at the theme's disabled opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
  * `buttonLabel` for the label and `buttonGlyph` for an icon. Its fill, edge, corner, ink, weight and opacity in every
  * state are `class` (under NSH's state variants), so an app's `class` overrides them — `hover:bg-primary` on a
  * button, `text-primary` on its label; the rest is style.
@@ -725,7 +725,7 @@ export interface IconButtonLookOptions {
   variant?: Live<IconButtonVariant | undefined>;
   /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` … `lg` a step either side). */
   size?: Live<IconButtonSize | undefined>;
-  /** No hover and no press feedback; dimmed to half. */
+  /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
   /** Work started by it is going on: no hover and no press feedback, not dimmed. */
   pending?: Live<boolean | undefined>;
@@ -761,9 +761,10 @@ function iconButtonClasses(o: IconButtonLookOptions): (string | undefined)[] {
 
 /** The ink of an icon button's content: the variant's. */
 function iconButtonInk(o: IconButtonLookOptions): string {
-  if (read(o.variant) === "destructive") return colors.destructive;
-  if (read(o.variant) === "secondary") return control("button").secondary.ink;
-  return read(o.variant) === "outline" ? colors.foreground : colors.mutedForeground;
+  const variant = read(o.variant);
+  if (variant === "destructive") return colors.destructive;
+  if (variant === "secondary") return control("button").secondary.ink;
+  return variant === "outline" ? colors.foreground : colors.mutedForeground;
 }
 
 /** `iconButtonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
@@ -861,7 +862,7 @@ export interface RoundButtonLookOptions {
   size?: Live<ButtonSize | undefined>;
   /** The diameter in points, over the scale: geometry, where a scale would be off. */
   diameter?: Live<number | undefined>;
-  /** No hover and no press feedback; dimmed to half. */
+  /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
   /** Work started by it is going on: no hover and no press feedback, not dimmed. */
   pending?: Live<boolean | undefined>;
@@ -882,13 +883,13 @@ export function roundButtonGlyph(
   };
 }
 
+// Private helpers
+
 /** The ink of a round button's content: on the fill, in the danger-free text role a raised one carries. */
 function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): string {
   if (disabled) return feedback.disabled.ink;
   return read(variant) === "default" ? colors.primaryForeground : colors.foreground;
 }
-
-// Private helpers
 
 /**
  * The resting fill of a ghost control: none, bare until the pointer is over
@@ -1299,6 +1300,9 @@ const iconButtonCorner = (o?: IconButtonLookOptions) => {
 const roundDiameter = (o?: RoundButtonLookOptions) =>
   read(o?.diameter) ?? buttonSizes[read(o?.size) ?? "default"].height;
 
+/** The corner radius of a round button. */
+const roundRadius = (o?: RoundButtonLookOptions) => roundDiameter(o) / 2;
+
 /**
  * A round icon button's props (a composer's send, a player's play):
  * `default` the citrus fill, `secondary` raised; `size` across (28 with a
@@ -1312,7 +1316,7 @@ function roundButtonLook(
 ) {
   return lookAsClasses(
     roundButtonStyles(variant, o),
-    () => ({ borderRadius: roundDiameter(o) / 2 }),
+    () => ({ borderRadius: roundRadius(o) }),
     undefined,
     () => [inkClass(roundButtonInk(variant, !!read(o.disabled)))],
   );
@@ -1331,7 +1335,7 @@ function roundButtonStyles(
       return {
         width: diameter,
         height: diameter,
-        borderRadius: diameter / 2,
+        borderRadius: roundRadius(o),
         alignItems: "center",
         justifyContent: "center",
         borderWidth: stroke.control,

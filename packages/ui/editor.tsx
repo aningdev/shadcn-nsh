@@ -112,7 +112,7 @@ export type {
 
 /**
  * An editor on the field's well. Pass `language` for the highlighting and the editing rules
- * (`"typescript"`, `"json"`, `"css"`, or an extension or file name), `value` and `onChange` to
+ * (`"typescript"`, `"json"`, `"css"`, or an extension or file name), `value` and `onValueChange` to
  * control the text, `diagnostics` to mark problems; `classes` and `styles` paint its parts over
  * the shell's classes, and `style` goes over the field's well. It fills the box the app gives
  * it and scrolls its rows inside.

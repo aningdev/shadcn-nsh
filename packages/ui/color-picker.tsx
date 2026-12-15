@@ -1291,7 +1291,7 @@ function joinedText(o?: { width?: number }): InputStyle {
   } as InputStyle;
 }
 
-/** A joined field's ink as a class, on the input's own text, so an app's `class` restyles it. */
+/** A format button's label: its name, and a `▾` glyph in a terminal (which draws no icons). */
 function formatLabel(label: string): string {
   if (terminal) return `${label} ▾`;
   return label;

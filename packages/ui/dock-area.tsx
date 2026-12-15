@@ -27,16 +27,6 @@ import { motionClass } from "./lib/motion";
 import { hostMaterial } from "./lib/surface";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
-/** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
- * (13 points with a pointer, 15 on a touch screen). */
-function dockLabel(): TextStyle {
-  return {
-    get fontSize() {
-      return font.size("body");
-    },
-  };
-}
-
 /** Every prop of `nsh/base` DockArea. */
 export type DockAreaProps = BaseDockAreaProps;
 
@@ -265,6 +255,16 @@ export function DockArea(props: DockAreaProps) {
 }
 
 // Private helpers & looks
+
+/** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
+ * (13 points with a pointer, 15 on a touch screen). */
+function dockLabel(): TextStyle {
+  return {
+    get fontSize() {
+      return font.size("body");
+    },
+  };
+}
 
 /**
  * A `DockTab`'s close button (`class`), its glyph `×` in the muted text color. Where it goes and

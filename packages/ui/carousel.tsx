@@ -188,7 +188,7 @@ export function CarouselPagination(props: CarouselPaginationProps) {
     "indicatorStyle",
     "accessibilityLabel",
   ]);
-  const look = carouselPaginationLook();
+  const look = carouselPaginationLook;
   return (
     <BasePagination
       {...rest}
@@ -217,7 +217,7 @@ export function CarouselPaginationItem(props: CarouselPaginationItemProps) {
     "children",
     "accessibilityLabel",
   ]);
-  const look = carouselDotItemLook();
+  const look = carouselDotItemLook;
   return (
     <BasePaginationItem
       {...rest}
@@ -270,10 +270,8 @@ export function CarouselDot(props: {
   );
 }
 
-// Private looks
-// The parts wear these; an app that wants a control of its own builds it from the theme.
+// Private helpers & looks
 
-/** A pointer, where a carousel's controls are compact; a touch screen gets roomier ones. */
 /** A carousel's controls: an arrow's diameter and its icon, a pagination dot
  * and the touch-sized item around it. Compact with a pointer, roomier on a
  * touch screen. */
@@ -303,7 +301,7 @@ type LiveArrowOptions = {
  * A carousel's arrow, the same under every theme: NSH Gallery's pill, a circle raised on a card
  * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
  * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `feedback.focusRing({ offset: 2 })`; with
- * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
+ * nothing to move to it fades to the theme's disabled opacity. A terminal sizes it to its glyph.
  */
 function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
@@ -372,40 +370,40 @@ function carouselArrowLook(o?: LiveArrowOptions) {
  * and two wide that springs to the item of the slide shown, over its dot (`CarouselDot`). Hidden
  * in a terminal, whose dots are glyphs.
  */
-function carouselPaginationLook() {
-  return {
-    style: {
+const carouselPaginationLook = {
+  get style(): ViewStyle {
+    return {
       flexDirection: "row",
       alignItems: "center",
       gap: terminal ? 8 : undefined,
-    } satisfies ViewStyle,
-    get indicatorClass(): string {
-      if (terminal) return "";
-      // The pill's fill and corner are classes, so the app's `indicatorClass` restyles it; its
-      // place across the row stays style.
-      return lookClasses({
-        borderRadius: carouselSizes.dot / 2,
-        backgroundColor: colors.primary,
-      }).class;
-    },
-    get indicatorStyle(): ViewStyle {
-      if (terminal) return { display: "none" };
-      const inset = (carouselSizes.hit - carouselSizes.dot) / 2;
-      return {
-        top: inset,
-        bottom: inset,
-        marginHorizontal: 1,
-      };
-    },
-  };
-}
+    };
+  },
+  get indicatorClass(): string {
+    if (terminal) return "";
+    // The pill's fill and corner are classes, so the app's `indicatorClass` restyles it; its
+    // place across the row stays style.
+    return lookClasses({
+      borderRadius: carouselSizes.dot / 2,
+      backgroundColor: colors.primary,
+    }).class;
+  },
+  get indicatorStyle(): ViewStyle {
+    if (terminal) return { display: "none" };
+    const inset = (carouselSizes.hit - carouselSizes.dot) / 2;
+    return {
+      top: inset,
+      bottom: inset,
+      marginHorizontal: 1,
+    };
+  },
+};
 
 /** A `CarouselPaginationItem`'s look: a touch-sized item around its dot, the
  * `group` its dot follows, the keyboard's focus ring. */
-function carouselDotItemLook() {
-  return {
-    class: "group",
-    style: (terminal
+const carouselDotItemLook = {
+  class: "group",
+  get style(): ViewStyle {
+    return terminal
       ? {}
       : {
           width: carouselSizes.hit + 4,
@@ -413,19 +411,15 @@ function carouselDotItemLook() {
           alignItems: "center",
           justifyContent: "center",
           borderRadius: carouselSizes.hit / 2,
-        }) satisfies ViewStyle,
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
-    },
-  };
-}
-
-// Private helpers & looks
+        };
+  },
+  get focusVisibleStyle(): ViewStyle {
+    return feedback.focusRing();
+  },
+};
 
 /** The properties a carousel control's states change, eased as a press. */
 const fade = (): ViewStyle => pressTransition("background-color, border-color, opacity");
-
-// Terminal
 
 /** What an arrow draws when the app gives it no child: a chevron, pointed back for `next`. */
 function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | undefined) {
@@ -442,6 +436,8 @@ function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | unde
   );
 }
 
+// Terminal
+
 /** A pagination dot where a terminal draws no circles: `●` on the slide shown, `○` on the rest.
  * A glyph is not a style, so both are drawn and the item's `group-selected:` classes show one. */
 function terminalDot(props: {
@@ -454,7 +450,7 @@ function terminalDot(props: {
   return (
     <View
       {...rest}
-      class={joinClass(undefined, props.class)}
+      class={joinClass("", props.class)}
       classList={props.classList}
       style={props.style ?? null}
     >

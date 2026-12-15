@@ -1,6 +1,7 @@
-import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 // A bubble: the framed surface of one turn of a conversation, and the row of reactions that
 // hangs off its edge.
+
+import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, signal, split, Text, token, View } from "nsh";
 import {
   Button as BaseButton,
@@ -71,17 +72,6 @@ export type BubbleContentProps = Omit<ViewProps, "children"> & {
    * so a run of bubbles from one sender reads as one shape.
    * @default false
    */
-  tail?: boolean;
-};
-
-/** What a bubble that acts says about itself. */
-type BubbleActProps = {
-  /** The turn: a sentence, a quick reply, a command. A string is drawn as a `BubbleText`. */
-  children?: string | JSX.Element;
-  /** What pressing it does, in the app's words: the turn's text says what it is, not what the press
-   * does. */
-  accessibilityLabel: string;
-  /** Default `false`. Squares the corner the sender points at, as on a `BubbleContent`. */
   tail?: boolean;
 };
 
@@ -172,8 +162,7 @@ export function BubbleGroup(props: BubbleGroupProps) {
  */
 export function BubbleContent(props: BubbleContentProps) {
   const [, rest] = split(props, ["selectable", "tail", "children", "class", "classList", "style"]);
-  const frame = () =>
-    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
+  const frame = () => bubbleFrame(props.tail);
   return (
     <View
       {...rest}
@@ -200,13 +189,10 @@ export function BubbleButton(props: BubbleButtonProps) {
     "class",
     "classList",
     "style",
-    "hoverStyle",
-    "activeStyle",
     "focusVisibleStyle",
     "disabledStyle",
   ]);
-  const frame = () =>
-    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
+  const frame = () => bubbleFrame(props.tail);
   return (
     <BaseButton
       {...rest}
@@ -214,8 +200,6 @@ export function BubbleButton(props: BubbleButtonProps) {
       class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
       classList={props.classList}
       style={[frame().rest, props.style ?? null]}
-      hoverStyle={props.hoverStyle}
-      activeStyle={props.activeStyle}
       focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
       disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
     >
@@ -234,13 +218,10 @@ export function BubbleLink(props: BubbleLinkProps) {
     "class",
     "classList",
     "style",
-    "hoverStyle",
-    "activeStyle",
     "focusVisibleStyle",
     "disabledStyle",
   ]);
-  const frame = () =>
-    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
+  const frame = () => bubbleFrame(props.tail);
   return (
     <BaseLink
       {...rest}
@@ -248,30 +229,12 @@ export function BubbleLink(props: BubbleLinkProps) {
       class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
       classList={props.classList}
       style={[frame().rest, props.style ?? null]}
-      hoverStyle={props.hoverStyle}
-      activeStyle={props.activeStyle}
       focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
       disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
     >
       {turn(props.children)}
     </BaseLink>
   );
-}
-
-/** The turn's content: a string is a `BubbleText`, which takes the variant from the `Bubble` around
- * it; anything else is drawn as given. */
-function turn(children: string | JSX.Element | undefined): JSX.Element | undefined {
-  return typeof children === "string" ? <BubbleText>{children}</BubbleText> : children;
-}
-
-/** The bubble's variant, or the default when there is no `Bubble` around the part. */
-function bubbleVariant(): BubbleVariant {
-  return BubbleContext()?.variant() ?? "default";
-}
-
-/** The bubble's side, or `start` when there is no `Bubble` around the part. */
-function bubbleAlign(): BubbleAlign {
-  return BubbleContext()?.align() ?? "start";
 }
 
 /**
@@ -281,9 +244,8 @@ function bubbleAlign(): BubbleAlign {
  * around it. Every `nsh` text prop passes through; `style` goes over the look's.
  */
 export function BubbleText(props: BubbleTextProps) {
-  const variant = (): BubbleVariant => BubbleContext()?.variant() ?? "default";
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const text = () => lookClasses(bubbleLook.text(variant()));
+  const text = () => lookClasses(bubbleLook.text(bubbleVariant()));
   return (
     <Text
       {...rest}
@@ -357,6 +319,38 @@ const reactionsLine = (): number => Math.round(density.body * 1.25);
  */
 const reactionsHang = (): number => Math.ceil((reactionsLine() + 6) * 0.75) + reactionsRing;
 
+/** The turn's content: a string is a `BubbleText`, which takes the variant from the `Bubble` around
+ * it; anything else is drawn as given. */
+function turn(children: string | JSX.Element | undefined): JSX.Element | undefined {
+  return typeof children === "string" ? <BubbleText>{children}</BubbleText> : children;
+}
+
+/** The bubble's variant, or the default when there is no `Bubble` around the part. */
+function bubbleVariant(): BubbleVariant {
+  return BubbleContext()?.variant() ?? "default";
+}
+
+/** The bubble's side, or `start` when there is no `Bubble` around the part. */
+function bubbleAlign(): BubbleAlign {
+  return BubbleContext()?.align() ?? "start";
+}
+
+/** The frame a bubble that acts wears, with its `tail` corner squared. */
+function bubbleFrame(tail: boolean | undefined) {
+  return lookClasses(bubbleLook.content(bubbleVariant(), tail ?? false, bubbleAlign()));
+}
+
+/** What a bubble that acts says about itself. */
+type BubbleActProps = {
+  /** The turn: a sentence, a quick reply, a command. A string is drawn as a `BubbleText`. */
+  children?: string | JSX.Element;
+  /** What pressing it does, in the app's words: the turn's text says what it is, not what the press
+   * does. */
+  accessibilityLabel: string;
+  /** Default `false`. Squares the corner the sender points at, as on a `BubbleContent`. */
+  tail?: boolean;
+};
+
 /** What the parts under a `Bubble` read: the variant, the side, and where to say a row of
  * reactions hangs. */
 interface BubbleState {
@@ -397,11 +391,9 @@ interface BubbleLook {
   readonly reactionText: TextStyle;
 }
 
-/** The ink on a bubble's fill. */
 /**
  * The ink a bubble's text takes: the pair of the face it is filled with (`primary`'s and
- * `secondary`'s own), the danger tone where the face is a tint of it (`destructive`, `tinted`),
- * else the text's.
+ * `secondary`'s own), the danger tone on `destructive`, else the text's.
  */
 function ink(variant: BubbleVariant): string {
   switch (variant) {
@@ -412,7 +404,6 @@ function ink(variant: BubbleVariant): string {
     case "destructive":
       return colors.destructive;
     case "tinted":
-      return colors.foreground;
     case "muted":
     case "outline":
     case "ghost":
