@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
 import { expandParadigm, type ParadigmPhysics, type ThemeParadigm } from "../paradigm";
-import { defineTheme } from "../schema";
+import { defineTheme, EASING_BEZIERS } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
 const base = baseSpec;
@@ -79,10 +79,24 @@ describe("expandParadigm", () => {
   test("the physics axis sets the feel under the explicit axes", () => {
     const droplet = themed("p-droplet", { physics: "droplet" });
     expect(droplet.spec.feedback.press.scale).toBe(0.98);
+    expect(droplet.spec.feedback.press.compactScale).toBe(0.96);
+    expect(droplet.spec.motion.presets.press).toBeUndefined();
     expect(droplet.spec.motion.presets.popoverEnter).toMatchObject({
       fromBlur: 4,
       exitTiming: "fast",
     });
+
+    const plain = themed("p-plain", { physics: "plain" });
+    expect(plain.spec.feedback.press).toMatchObject({
+      scale: 0.97,
+      compactScale: 0.95,
+      stretch: 0,
+    });
+    expect(plain.spec.motion.presets.press).toEqual({
+      timing: { duration: 180, easing: "soft-settle" },
+    });
+    expect(plain.spec.motion.state).toEqual({ duration: 80, easing: "out-cubic" });
+    expect(plain.spec.motion.fast).toEqual({ duration: 100, easing: "out-cubic" });
 
     const settled = themed("p-settled", { physics: "settled" });
     expect(settled.spec.feedback.press.scale).toBe(1);
@@ -125,6 +139,10 @@ describe("expandParadigm", () => {
       pointer: 0,
       touch: 44,
     });
+  });
+
+  test("the soft-settle curve matches the NSH press curve", () => {
+    expect(EASING_BEZIERS["soft-settle"]).toEqual([0.22, 1, 0.36, 1]);
   });
 
   test("explicit L2 fields win over the paradigm", () => {

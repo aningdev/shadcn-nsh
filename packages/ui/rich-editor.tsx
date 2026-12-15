@@ -10,7 +10,7 @@ import {
   type RichEditorProps as BaseRichEditorProps,
 } from "nsh/base";
 
-import { stroke } from "../theme";
+import { motion, stroke } from "../theme";
 import { hairlineSize, mergeClasses, strokeWidthClass } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
 
@@ -100,7 +100,7 @@ const richEditorClasses: RichEditorClasses = {
   bulletMarker: "text-muted-foreground",
   orderedMarker: "text-muted-foreground",
   get taskCheckbox(): string {
-    return `size-4 mr-2 mt-1 rounded-(--radius-md) ${strokeWidthClass("all", stroke.control)} border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
+    return `size-4 mr-2 mt-1 rounded-(--radius-md) ${strokeWidthClass("all", stroke.control)} border-border cursor-pointer ${motionClass("all", motion.pressTiming)} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
   },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",

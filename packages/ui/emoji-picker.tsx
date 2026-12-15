@@ -17,7 +17,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, font, rounded, stroke, terminal } from "../theme";
+import { colors, control, font, motion, rounded, stroke, terminal } from "../theme";
 import { focusRingClass } from "./lib/feedback";
 import {
   Car,
@@ -187,7 +187,7 @@ export function EmojiTones(props: {
       {...stateProps({ selected })}
       onPress={onPress}
       class={joinClass(
-        `${selected ? "" : control("list").hoverClass} items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,
+        `${selected ? "" : control("list").hoverClass} items-center justify-center rounded-(--radius-md) ${motionClass("transform", motion.pressTiming)} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,
         root ? props.class : undefined,
       )}
       classList={root ? props.classList : undefined}
@@ -489,7 +489,7 @@ const emojiPickerClasses = {
       ? `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`
       : platform.desktop
         ? // font: an emoji is a glyph sized to its cell, not text.
-          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform")} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform", motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
         : // font: an emoji is a glyph sized to its cell, not text.
           `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
   },

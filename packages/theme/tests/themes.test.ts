@@ -83,6 +83,17 @@ describe("theme definitions & exported theme.json", () => {
     });
   }
 
+  test("nsh-gallery presses at the NSH guide values over soft-settle", () => {
+    const spec = nshGallery.spec;
+    expect(spec.feedback.press.scale).toBe(0.97);
+    expect(spec.feedback.press.compactScale).toBe(0.95);
+    expect(spec.motion.presets.press).toEqual({
+      timing: { duration: 180, easing: "soft-settle" },
+    });
+    expect(spec.motion.state).toEqual({ duration: 120, easing: "out-cubic" });
+    expect(spec.motion.fast).toEqual({ duration: 150, easing: "out-cubic" });
+  });
+
   test("preserves documented sparse overrides across platform themes", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
     // Material grows switch thumb on checked; others degenerate to "same"

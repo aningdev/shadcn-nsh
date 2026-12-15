@@ -472,7 +472,7 @@ export const baseSpec: ThemeSpec = {
     dos: [
       "Use `primary` / `primary-foreground` for primary fills and `primary-ink` for lime text, icons, indicators and edges; keep the lime accent for primary actions and active runs.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
-      "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
+      "Apply tactile press feedback (`feedback.press.scale: 0.97`, compact 0.95, over 180ms `soft-settle`).",
       "Give a chosen control the neutral `on` ground (`#dbdce0` in light, `#4b4f57` in dark) with the text's ink, as the official gallery draws a selected tool; the lime belongs to a primary action.",
     ],
     donts: [
@@ -519,6 +519,23 @@ export const baseSpec: ThemeSpec = {
   },
 };
 
-export const nshGallery = defineTheme(baseSpec);
-export const base = nshGallery.spec;
+// NSH Gallery takes the guide's press depth and timing; the shared base keeps the previous press
+// defaults so flat, spring and platform themes inherit no change.
+const gallerySpec: ThemeSpec = {
+  ...baseSpec,
+  feedback: {
+    ...baseSpec.feedback,
+    press: { ...baseSpec.feedback.press, compactScale: 0.95 },
+  },
+  motion: {
+    ...baseSpec.motion,
+    presets: {
+      ...baseSpec.motion.presets,
+      press: { timing: { duration: 180, easing: "soft-settle" } },
+    },
+  },
+};
+
+export const nshGallery = defineTheme(gallerySpec);
+export const base = baseSpec;
 export default nshGallery;

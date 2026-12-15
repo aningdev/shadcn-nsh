@@ -125,7 +125,7 @@ export const feedback = {
       return list;
     })();
     const transitionProp = o?.also ? `${o.also}, transform` : "transform";
-    const transition = motion.transition(transitionProp, "state");
+    const transition = motion.transition(transitionProp, "press");
 
     let shade: ViewStyle = {};
     if (p.overlay > 0) {

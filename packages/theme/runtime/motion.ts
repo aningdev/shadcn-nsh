@@ -32,6 +32,7 @@ const EASINGS: Record<keyof typeof EASING_BEZIERS, EasingCurve> = {
   "in-cubic": Easing.in(Easing.cubic),
   "in-out-cubic": Easing.inOut(Easing.cubic),
   standard: Easing.bezier(0.2, 0, 0, 1),
+  "soft-settle": Easing.bezier(0.22, 1, 0.36, 1),
   "emphasized-decelerate": Easing.bezier(0.05, 0.7, 0.1, 1),
   "emphasized-accelerate": Easing.bezier(0.3, 0, 0.8, 0.15),
   decelerate: Easing.bezier(0, 0, 0, 1),
@@ -121,6 +122,10 @@ export const motion = {
   default: motionRole(() => activeSpec().motion.default),
   slow: motionRole(() => activeSpec().motion.slow),
   state: motionRole(() => activeSpec().motion.state),
+  /** Press sink timing (`presets.press.timing`), falling back to `motion.state`. */
+  pressTiming: motionRole(
+    () => activeSpec().motion.presets.press?.timing ?? activeSpec().motion.state,
+  ),
   get spring(): MotionSpringSpec | undefined {
     return activeSpec().motion.spring;
   },
@@ -206,7 +211,7 @@ export const motion = {
   },
   transition(
     properties: string,
-    role: "state" | "fast" | "default" | "slow" = "state",
+    role: "state" | "fast" | "default" | "slow" | "press" = "state",
     spring?: MotionSpringSpec,
   ): ViewStyle {
     if (reduceMotion()) return { transitionProperty: "none" };
@@ -223,7 +228,10 @@ export const motion = {
         transitionTimingFunction: motion.springCss(spring),
       };
     } else {
-      const spec = activeSpec().motion[role];
+      const spec =
+        role === "press"
+          ? (activeSpec().motion.presets.press?.timing ?? activeSpec().motion.state)
+          : activeSpec().motion[role];
       const [x1, y1, x2, y2] = EASING_BEZIERS[spec.easing];
       out = {
         transitionProperty: properties,
