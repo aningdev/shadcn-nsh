@@ -20,6 +20,12 @@
   and an explicit `pending` prop wins. `AlertDialog`'s `onAction` may return a Promise: the root
   stays open until it settles, resolving closes it, and rejection leaves it open (the box is not
   shown again until the dialog is reopened).
+- **`Listbox` walks by typeahead and pages, and takes `deselectable`, `readOnly` and `loop`.**
+  Typing jumps to a row whose title starts with the text (case-insensitively, skipping disabled
+  rows, resetting after a pause), Page Up and Page Down move ten rows, `deselectable` lets a single
+  list clear its chosen row to `null`, `readOnly` keeps focus and highlight movement without
+  changing the value, and `loop` defaults to `true` so the arrows wrap while Shift ranges stop at
+  the ends.
 - **List rows share one group and one divider.** `lib/rows`' `RowGroup`, `listRow` and
   `RowDivider` now light a row on hover, press or keyboard focus and hide the hairlines directly
   above and below it, so the row's fill takes their place; an app's own `lit` state (selected,
@@ -61,6 +67,9 @@
 
 ### Breaking
 
+- **`ListboxChangeReason` is `"itemPress" | "listNavigation"`.** Space and Return now report
+  `"itemPress"`, as a press does (Shift included), while automatic activation, Shift ranges and
+  Ctrl/Cmd+A report `"listNavigation"`; the old `"keyboard"` reason is gone.
 - **`AccordionTrigger` and `CollapsibleTrigger` no longer take `first`.** The row's `RowGroup` now
   decides where a divider shows: an accordion joins its items in one group, and a collapsible
   trigger draws one only when it sits in a group after another row (a type error now). Wrap

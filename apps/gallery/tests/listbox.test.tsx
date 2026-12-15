@@ -44,7 +44,7 @@ test("the keys walk the rows and Space chooses the one under them", async () => 
   await app.keyboard.press("down");
   await app.keyboard.press("space");
   await app.waitFor("held=recent");
-  expect(app.texts()).toContain("why=recent keyboard");
+  expect(app.texts()).toContain("why=recent itemPress");
   // End is the last row, Home the first, and the keys choose what they reach.
   await app.keyboard.press("end");
   await app.keyboard.press("enter");
@@ -124,6 +124,107 @@ test("a sideways list lays its rows across, and walks them with the left and rig
   await app.waitFor("why=left itemPress");
   await app.keyboard.press("right");
   await app.keyboard.press("enter");
-  await app.waitFor("why=right keyboard");
+  await app.waitFor("why=right itemPress");
   expect(app.accessibility("id:right")?.selected).toBe(true);
+});
+test("typeahead matches labels, skips disabled rows, selects in an automatic list and resets after a pause", async () => {
+  const app = await open("./listbox.fixture.tsx", { platform: "linux" });
+  await app.press("id:type-apple");
+  await app.waitFor("typeSaid=one");
+  // `Blueberry` is disabled, so `b` lands on `Banana` (value `three`).
+  await app.keyboard.press("b");
+  await app.waitFor("typeSaid=three");
+  expect(app.texts()).toContain("why=three listNavigation");
+  expect(
+    app.accessibility("id:type-list")?.children?.find((row) => row.label === "Banana")?.selected,
+  ).toBe(true);
+  // A second letter narrows the buffer still matching `Banana`.
+  await app.keyboard.press("a");
+  await app.waitFor("typeSaid=three");
+  // After the pause the buffer starts over, so `c` lands on `Cherry` (value `five`).
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await app.keyboard.press("c");
+  await app.waitFor("typeSaid=five");
+  expect(app.texts()).toContain("why=five listNavigation");
+});
+test("Page Down and Page Up move ten rows and stop at the ends", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  await app.press("id:page-a");
+  await app.waitFor("pagesSaid=[a]");
+  await app.keyboard.press("pagedown");
+  await app.keyboard.press("enter");
+  await app.waitFor("pagesSaid=[a,k]");
+  expect(app.texts()).toContain("why=[a,k] itemPress");
+  await app.keyboard.press("end");
+  await app.keyboard.press("pagedown");
+  await app.keyboard.press("enter");
+  await app.waitFor("pagesSaid=[a,k,l]");
+  await app.keyboard.press("home");
+  await app.keyboard.press("pageup");
+  await app.keyboard.press("enter");
+  await app.waitFor("pagesSaid=[k,l]");
+});
+test("Shift+Page Down extends a range in a multiple list without wrapping", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  await app.press("id:page-a");
+  await app.waitFor("pagesSaid=[a]");
+  await app.keyboard.press("shift+pagedown");
+  await app.waitFor("pagesSaid=[a,b,c,d,e,f,g,h,i,j,k]");
+  expect(app.texts()).toContain("why=[a,b,c,d,e,f,g,h,i,j,k] listNavigation");
+  await app.keyboard.press("shift+pagedown");
+  await app.waitFor("pagesSaid=[a,b,c,d,e,f,g,h,i,j,k,l]");
+  await app.keyboard.press("shift+pageup");
+  await app.waitFor("pagesSaid=[a,b]");
+});
+test("a deselectable single list clears its chosen row when pressed again", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  await app.setViewport(1400, 1200);
+  expect(app.accessibility("id:deselect-one")?.selected).toBe(true);
+  await app.press("id:deselect-one");
+  await app.waitFor("deselectSaid=none");
+  expect(app.texts()).toContain("why=none itemPress");
+  expect(app.accessibility("id:deselect-one")?.selected).toBe(false);
+  await app.press("id:deselect-two");
+  await app.waitFor("deselectSaid=two");
+  await app.press("id:deselect-two");
+  await app.waitFor("deselectSaid=none");
+});
+test("a readOnly list takes focus and the keys but never changes its value", async () => {
+  const app = await open("./listbox.fixture.tsx", { platform: "linux" });
+  await app.setViewport(1400, 1200);
+  await app.press("id:readonly-two");
+  await app.keyboard.press("space");
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.keyboard.press("c");
+  await app.keyboard.press("space");
+  expect(app.accessibility("id:readonly-one")?.selected).toBe(true);
+  expect(app.accessibility("id:readonly-two")?.selected).toBe(false);
+  expect(app.texts()).toContain("readonlySaid=none");
+});
+test("the arrows wrap by default and stop at the ends when loop is false", async () => {
+  const wrapped = await open("./listbox.fixture.tsx");
+  await wrapped.setViewport(1400, 1200);
+  await wrapped.press("id:loop-a");
+  await wrapped.keyboard.press("up");
+  await wrapped.keyboard.press("enter");
+  await wrapped.waitFor("loopSaid=b");
+  const stopped = await open("./listbox.fixture.tsx");
+  await stopped.setViewport(1400, 1200);
+  await stopped.press("id:no-loop-b");
+  await stopped.keyboard.press("down");
+  await stopped.keyboard.press("enter");
+  expect(stopped.texts()).toContain("loopSaid=b");
+  expect(stopped.accessibility("id:no-loop-b")?.selected).toBe(true);
+});
+test("Shift extends with no wrap even when the arrows loop", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  await app.press("id:many-b");
+  await app.waitFor("manySaid=[b]");
+  await app.keyboard.press("shift+end");
+  await app.waitFor("manySaid=[b,c]");
+  expect(app.texts()).toContain("why=[b,c] listNavigation");
+  await app.keyboard.press("shift+down");
+  expect(app.texts()).toContain("manySaid=[b,c]");
+  expect(app.accessibility("id:many-a")?.selected).toBe(false);
 });

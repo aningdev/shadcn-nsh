@@ -110,11 +110,15 @@ test("keys are bound only while the collection is focused and enabled", () => {
     "enter",
     "home",
     "left",
+    "pagedown",
+    "pageup",
     "right",
     "shift+end",
     "shift+enter",
     "shift+home",
     "shift+left",
+    "shift+pagedown",
+    "shift+pageup",
     "shift+right",
     "shift+space",
     "space",
@@ -193,4 +197,77 @@ test("a single collection has no select-all and Shift keys do not extend", () =>
   expect(collection.highlighted()).toBe("b");
   activeBindings["shift+space"]!();
   expect(seen).toEqual([false]);
+});
+
+test("Page Up and Page Down move ten rows and stop at the ends", () => {
+  const extended: Array<[string, string | null]> = [];
+  const collection = createCollection({
+    multiple: () => true,
+    onExtend: (value, details) => extended.push([value, details.from]),
+  });
+  for (const value of "abcdefghijklmno") collection.items.register(row(value));
+  collection.focusIn();
+  collection.highlight("a");
+  activeBindings.pagedown!();
+  expect(collection.highlighted()).toBe("k");
+  activeBindings.pagedown!();
+  expect(collection.highlighted()).toBe("o");
+  activeBindings.pageup!();
+  expect(collection.highlighted()).toBe("e");
+  activeBindings.pageup!();
+  expect(collection.highlighted()).toBe("a");
+  activeBindings["shift+pagedown"]!();
+  expect(collection.highlighted()).toBe("k");
+  expect(extended).toEqual([["k", "a"]]);
+});
+
+test("arrows wrap by default, loop false stops at the ends, and ranges never wrap", () => {
+  const collection = createCollection();
+  collection.items.register(row("a"));
+  collection.items.register(row("b"));
+  collection.items.register(row("c"));
+  collection.focusIn();
+  collection.highlight("c");
+  activeBindings.down!();
+  expect(collection.highlighted()).toBe("a");
+  activeBindings.up!();
+  expect(collection.highlighted()).toBe("c");
+  const stopped = createCollection({ loop: () => false });
+  stopped.items.register(row("a"));
+  stopped.items.register(row("b"));
+  stopped.focusIn();
+  stopped.highlight("a");
+  activeBindings.up!();
+  expect(stopped.highlighted()).toBe("a");
+  const ranged = createCollection({ multiple: () => true });
+  ranged.items.register(row("a"));
+  ranged.items.register(row("b"));
+  ranged.focusIn();
+  ranged.highlight("b");
+  activeBindings["shift+down"]!();
+  expect(ranged.highlighted()).toBe("b");
+});
+
+test("typeahead matches labels case-insensitively, skips disabled rows and resets after a pause", async () => {
+  const navigated: string[] = [];
+  const collection = createCollection({
+    activation: () => "automatic",
+    onNavigate: (value) => navigated.push(value),
+  });
+  collection.items.register({ value: "alpha", title: "Apple", disabled: false });
+  collection.items.register({ value: "beta", title: "Banana", disabled: false });
+  collection.items.register({ value: "blue", title: "Blueberry", disabled: true });
+  collection.items.register({ value: "cherry", title: "Cherry", disabled: false });
+  collection.focusIn();
+  expect(collection.typeahead("b")).toBe(true);
+  expect(collection.highlighted()).toBe("beta");
+  expect(navigated).toEqual(["beta"]);
+  collection.typeahead("e");
+  expect(collection.highlighted()).toBe("beta");
+  collection.typeahead("c");
+  expect(collection.highlighted()).toBe("beta");
+  await new Promise((resolve) => setTimeout(resolve, 550));
+  collection.typeahead("c");
+  expect(collection.highlighted()).toBe("cherry");
+  expect(navigated).toEqual(["beta", "cherry"]);
 });
