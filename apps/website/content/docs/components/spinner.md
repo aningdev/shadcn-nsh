@@ -31,7 +31,7 @@ import { Spinner } from "@/components/ui/spinner";
 ```
 
 ```tsx
-<Spinner size="default" tint={colors.primary} />
+<Spinner size="default" tint={colors.primaryInk} />
 ```
 
 ## Examples
@@ -40,8 +40,8 @@ import { Spinner } from "@/components/ui/spinner";
 
 ```tsx
 <Spinner size="sm" tint={colors.mutedForeground} />
-<Spinner size="default" tint={colors.primary} />
-<Spinner size="lg" tint={colors.primary} />
+<Spinner size="default" tint={colors.primaryInk} />
+<Spinner size="lg" tint={colors.primaryInk} />
 <Spinner diameter={14} tint={colors.mutedForeground} />
 ```
 

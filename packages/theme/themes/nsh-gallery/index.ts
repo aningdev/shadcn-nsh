@@ -194,11 +194,11 @@ export const baseSpec: ThemeSpec = {
       // progress runs all read as the one lime.
       light: {
         gradient: "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)",
-        border: "primary-ink",
+        border: "oklch(0.72972 0.17559 126.067)",
       },
       dark: {
         gradient: "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)",
-        border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
+        border: "oklch(0.83001 0.16421 124.587)",
       },
     },
   },

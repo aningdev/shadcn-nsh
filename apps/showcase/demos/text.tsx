@@ -18,9 +18,9 @@ const LOREM =
 const body = () => ({ fontSize: 15, lineHeight: 22, color: colors.foreground }) as const;
 const link = () =>
   ({
-    color: colors.primary,
+    color: colors.primaryInk,
     textDecorationLine: "underline",
-    textDecorationColor: alpha(colors.primary, 0.5),
+    textDecorationColor: alpha(colors.primaryInk, 0.5),
   }) as const;
 
 /** A labeled specimen: a quiet label (and the prop it shows, in code) above the text. */
@@ -147,7 +147,7 @@ function Inline() {
               }}
             >
               <Text
-                style={{ color: colors.primary, fontSize: 13, fontVariant: ["tabular-nums"] }}
+                style={{ color: colors.primaryInk, fontSize: 13, fontVariant: ["tabular-nums"] }}
               >{`♥ ${likes()}`}</Text>
             </View>
           </Pressable>
@@ -162,7 +162,9 @@ function Fonts() {
   return (
     <DemoCard title="Type" subtitle="Custom fonts, weights, styles, spacing">
       <Specimen label="Custom font" code="Pacifico-Regular.ttf" first>
-        <Text style={{ fontFamily: pacifico, fontSize: 34, color: colors.primary, lineHeight: 52 }}>
+        <Text
+          style={{ fontFamily: pacifico, fontSize: 34, color: colors.primaryInk, lineHeight: 52 }}
+        >
           Custom fonts
         </Text>
       </Specimen>
@@ -257,7 +259,7 @@ function ShadowPhoto(props: { photo: PhotoName; label: string; color: string; sh
 function Scaling() {
   return (
     <DemoCard title="System text size" subtitle="fontScale and its limits">
-      <Text style={{ fontSize: 15, fontWeight: "500", color: colors.primary }}>
+      <Text style={{ fontSize: 15, fontWeight: "500", color: colors.primaryInk }}>
         {`${fontScale().toFixed(2)}×`}
       </Text>
       <Specimen label="Default" first>

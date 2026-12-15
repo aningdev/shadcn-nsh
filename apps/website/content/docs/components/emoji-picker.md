@@ -130,7 +130,7 @@ const react = (base: string) => {
           fontSize: 12,
           fontWeight: 600,
           fontVariant: ["tabular-nums"],
-          color: reaction.mine ? colors.primary : colors.mutedForeground,
+          color: reaction.mine ? colors.primaryInk : colors.mutedForeground,
         }}
       >
         {reaction.count}

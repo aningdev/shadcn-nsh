@@ -499,7 +499,7 @@ function Product(props: { log: (text: string) => void }) {
                   opacity: 0.6,
                   ...fade(),
                 }}
-                selectedStyle={{ borderColor: colors.primary, opacity: 1 }}
+                selectedStyle={{ borderColor: colors.primaryInk, opacity: 1 }}
                 hoverStyle={{ opacity: 0.85 }}
                 activeStyle={{ transform: [{ scale: 0.94 }] }}
                 focusVisibleStyle={feedback.focusRing({ offset: 1 })}
@@ -850,7 +850,7 @@ function Ticker() {
           {...roll.carousel}
           style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
         >
-          <Icon icon={BellRing} size={16} tint={colors.primary} />
+          <Icon icon={BellRing} size={16} tint={colors.primaryInk} />
           <CarouselContent style={{ flex: 1, height: pointer ? 28 : 36 }}>
             <Each of={NEWS}>
               {(n, i) => (

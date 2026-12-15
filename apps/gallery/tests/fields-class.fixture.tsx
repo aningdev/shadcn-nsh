@@ -76,7 +76,7 @@ function App() {
           Too
         </FieldLabel>
         <Input defaultValue="Text" />
-        <FieldError class="text-primary" errors={[{ message: "Something else" }]} />
+        <FieldError class="text-primary-ink" errors={[{ message: "Something else" }]} />
       </Field>
       <Field invalid>
         <FieldLabel testID="label-invalid">Bad</FieldLabel>

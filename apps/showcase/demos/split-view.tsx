@@ -419,7 +419,11 @@ export function SplitViewDemo() {
                               }}
                             >
                               <Text
-                                style={{ fontSize: 15, fontWeight: "600", color: colors.primary }}
+                                style={{
+                                  fontSize: 15,
+                                  fontWeight: "600",
+                                  color: colors.primaryInk,
+                                }}
                               >
                                 {m()
                                   .from.split(" ")

@@ -266,7 +266,7 @@ function Mention(props: {
             borderColor: "transparent",
           }}
         >
-          <Text style={{ fontSize: body, fontWeight: "500", color: colors.primary }}>
+          <Text style={{ fontSize: body, fontWeight: "500", color: colors.primaryInk }}>
             @{person.name}
           </Text>
         </View>
@@ -445,11 +445,11 @@ function Preview(props: {
           role="link"
           accessibilityLabel={props.label}
           onPress={() => log(`onPress ${site.href}`)}
-          hoverStyle={{ borderBottomColor: colors.primary }}
+          hoverStyle={{ borderBottomColor: colors.primaryInk }}
           focusVisibleStyle={feedback.focusRing({ offset: 1 })}
-          style={{ borderBottomWidth: 1, borderBottomColor: alpha(colors.primary, 0.35) }}
+          style={{ borderBottomWidth: 1, borderBottomColor: alpha(colors.primaryInk, 0.35) }}
         >
-          <Text style={{ fontSize: body, color: colors.primary }}>{props.label}</Text>
+          <Text style={{ fontSize: body, color: colors.primaryInk }}>{props.label}</Text>
         </View>
       </HoverCardTrigger>
       <HoverCardContent

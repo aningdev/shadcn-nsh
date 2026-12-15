@@ -154,7 +154,7 @@ function App() {
         Mark
       </Checkbox>
       <RadioRing on />
-      <Spinner diameter={40} tint={colors.primary} />
+      <Spinner diameter={40} tint={colors.primaryInk} />
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>
       <Button onPress={() => selectTheme(winuiTheme)}>WinUI</Button>
       <Button onPress={() => selectTheme(null)}>NSH Gallery</Button>

@@ -387,7 +387,7 @@ function TouchPad() {
                     width: 52,
                     fontSize: 12,
                     fontFamily: font.mono,
-                    color: i() === 0 ? colors.primary : colors.mutedForeground,
+                    color: i() === 0 ? colors.primaryInk : colors.mutedForeground,
                   }}
                 >
                   {entry().name}
@@ -567,7 +567,7 @@ function PressEvents() {
           alignSelf: "flex-start",
           fontSize: density.body,
           fontWeight: "500",
-          color: colors.primary,
+          color: colors.primaryInk,
           paddingVertical: 2,
         }}
       >
@@ -775,7 +775,7 @@ function Accessibility() {
                   <Icon
                     icon={item().icon}
                     size={(pointer ? 28 : 36) * 0.5}
-                    tint={last() === item().label ? colors.primary : colors.foreground}
+                    tint={last() === item().label ? colors.primaryInk : colors.foreground}
                   />
                 </ItemMedia>
               </If>

@@ -71,13 +71,13 @@ function DrawnTabBar(props: AppTabBarProps) {
             <Icon
               icon={item().icon}
               size={22}
-              tint={section() === item().id ? colors.primary : colors.mutedForeground}
+              tint={section() === item().id ? colors.primaryInk : colors.mutedForeground}
             />
             <Text
               style={{
                 fontSize: font.size("caption"),
                 fontWeight: font.weight("label"),
-                color: section() === item().id ? colors.primary : colors.mutedForeground,
+                color: section() === item().id ? colors.primaryInk : colors.mutedForeground,
               }}
             >
               {item().title()}

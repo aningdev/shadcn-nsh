@@ -15,7 +15,7 @@ function App() {
   return (
     <View style={{ flex: 1, gap: 8, padding: 12 }}>
       <Text style={{ color: colors.primaryForeground }}>On primary</Text>
-      <Text style={{ color: colors.primary }}>Primary</Text>
+      <Text style={{ color: colors.primaryInk }}>Primary</Text>
       <Text testID="events">{`events:${events().join(",")}`}</Text>
       <Toaster />
     </View>

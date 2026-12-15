@@ -134,7 +134,7 @@ export function Tape(props: { market: Market; stock: Stock }) {
               cx.fillText(price(t.price, props.stock), 96, y);
               cx.textAlign = "right";
               cx.font = block ? "600 14px system-ui" : "14px system-ui";
-              cx.fillStyle = block ? colors.primary : colors.foreground;
+              cx.fillStyle = block ? colors.primaryInk : colors.foreground;
               cx.fillText(compact(t.size), width - 8, y);
               if (block) {
                 cx.font = "600 10px system-ui";
@@ -193,7 +193,7 @@ function TerminalTape(props: { stock: Stock; trades: Trade[] }) {
                 {price(trade().price, props.stock)}
               </Text>
               <If when={block}>
-                <Text style={{ fontSize: 10, fontWeight: "600", color: colors.primary }}>
+                <Text style={{ fontSize: 10, fontWeight: "600", color: colors.primaryInk }}>
                   BLOCK
                 </Text>
               </If>
@@ -202,7 +202,7 @@ function TerminalTape(props: { stock: Stock; trades: Trade[] }) {
                   size,
                   {
                     fontWeight: block ? "600" : "400",
-                    color: block ? colors.primary : colors.foreground,
+                    color: block ? colors.primaryInk : colors.foreground,
                   },
                 ]}
               >

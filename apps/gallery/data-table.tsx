@@ -15,7 +15,7 @@ const columns: DataTableColumn[] = [
     width: 110,
     align: "end",
     sortable: true,
-    positiveClass: "text-primary",
+    positiveClass: "text-primary-ink",
     negativeClass: "text-destructive",
   },
   { key: "role", title: "Role", width: 88 },

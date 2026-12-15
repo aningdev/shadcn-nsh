@@ -39,7 +39,7 @@ const AVERAGES = [
   {
     n: 5,
     get color() {
-      return colors.primary;
+      return colors.primaryInk;
     },
   },
   {

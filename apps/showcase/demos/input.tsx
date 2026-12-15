@@ -348,7 +348,7 @@ export function InputDemo() {
     return (
       <Text>
         {city.slice(0, at)}
-        <Text style={{ fontWeight: "700", color: colors.primary }}>{city.slice(at, end)}</Text>
+        <Text style={{ fontWeight: "700", color: colors.primaryInk }}>{city.slice(at, end)}</Text>
         {city.slice(end)}
       </Text>
     );

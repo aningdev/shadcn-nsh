@@ -143,7 +143,7 @@ function Hero() {
                   height: S - 68,
                   borderRadius: (S - 68) / 2,
                   borderWidth: 1.5,
-                  borderColor: colors.primary,
+                  borderColor: colors.primaryInk,
                   opacity: r().interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.6, 0] }),
                   scale: r().interpolate({ inputRange: [0, 1], outputRange: [0.35, 1.45] }),
                 }}
@@ -974,7 +974,7 @@ function EasingPlot() {
           cx.beginPath();
           cx.moveTo(x(0), y(f(0)));
           for (let i = 1; i <= n; i++) cx.lineTo(x(i / n), y(f(i / n)));
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.lineWidth = 2;
           cx.lineJoin = "round";
           cx.stroke();
@@ -996,7 +996,7 @@ function EasingPlot() {
           cx.beginPath();
           cx.arc(hx, hy, 5, 0, Math.PI * 2);
           cx.fill();
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.beginPath();
           cx.arc(hx, hy, 9, 0, Math.PI * 2);
           cx.stroke();
@@ -1202,7 +1202,7 @@ const SPRING_MS = 1800;
 const springs = [
   { label: "Gentle", stiffness: 120, damping: 14, color: () => colors.info },
   { label: "Wobbly", stiffness: 180, damping: 8, color: () => colors.warning },
-  { label: "Stiff", stiffness: 400, damping: 30, color: () => colors.primary },
+  { label: "Stiff", stiffness: 400, damping: 30, color: () => colors.primaryInk },
 ];
 
 /** The response of a unit spring from 0 to 1 (mass 1), sampled. */

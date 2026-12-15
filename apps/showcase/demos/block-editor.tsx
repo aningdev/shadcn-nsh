@@ -435,7 +435,7 @@ const TEXT_COLORS: { name: string; label: string; class: string }[] = [
   { name: "orange", label: "Orange", class: "text-warning" }, // color: the mark's name, its class is a theme token
   { name: "green", label: "Green", class: "text-success" }, // color: the mark's name, its class is a theme token
   { name: "blue", label: "Blue", class: "text-info" }, // color: the mark's name, its class is a theme token
-  { name: "purple", label: "Brand", class: "text-primary" }, // color: the mark's name, its class is a theme token
+  { name: "purple", label: "Brand", class: "text-primary-ink" }, // color: the mark's name, its class is a theme token
 ];
 
 /**
@@ -2016,7 +2016,7 @@ export function BlockEditorDemo() {
             },
             nodes: {
               horizontalRule: "h-px bg-border my-1",
-              callout: "gap-2 rounded-lg border border-primary/25 bg-primary/10 px-4 py-3",
+              callout: "gap-2 rounded-lg border border-primary-ink/25 bg-primary/10 px-4 py-3",
               columns: "flex-row gap-6",
               column: "flex-1 min-w-0 gap-3",
               // A toggle leaves room for its arrow; a closed body is not shown.
@@ -2026,7 +2026,7 @@ export function BlockEditorDemo() {
               "toggleBody[open=false]": "hidden",
             },
             selectedNode: "bg-primary/10 rounded-md",
-            dropCursor: "bg-primary rounded-full",
+            dropCursor: "bg-primary-ink rounded-full",
           }}
           bubbleMenu={bubble()}
           bubbleMenuPlacement={open() ? "bottom" : "top"}
@@ -2094,9 +2094,9 @@ export function BlockEditorDemo() {
                     <LucideIcon
                       name={g().nest > 0 ? "list-indent-increase" : "list-indent-decrease"}
                       size={14}
-                      tint={colors.primary}
+                      tint={colors.primaryInk}
                     />
-                    <Text style={{ fontSize: 12, fontWeight: "600", color: colors.primary }}>
+                    <Text style={{ fontSize: 12, fontWeight: "600", color: colors.primaryInk }}>
                       {g().nest > 0 ? "Drop to indent" : "Drop to outdent"}
                     </Text>
                   </View>

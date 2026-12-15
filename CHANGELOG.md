@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- **nsh-gallery: a primary button's edge is the official one.** `surfaces.primary` takes the
+  gallery's accent-finish border (light `#8cba22`, dark `#b0d956`) instead of the ink accent, so
+  primary buttons and checked choices no longer wear a dark outline. The examples, showcase and
+  app template draw the accent as ink (text, icons, lines, carets, focus edges) with `primary-ink`
+  and keep `primary` for fills.
+
 ### Breaking
 
 - **`popupSurface` returns the popup's material as `{ style, props }`.** The platform props (`ios`,
