@@ -1,13 +1,12 @@
 // The official button scene (`references/nsh/website/demos/el-button.tsx`) with this library's
-// parts: a counter that reports each press (down, up, press), a switch that disables it, two
-// formatting toggles, and an inspector with what the page heard; a second card lists the kinds,
-// the sizes and the icon buttons.
-import { Play, Plus, Save, Search, Star, Trash } from "lucide";
+// parts: a counter that reports each press (down, up, press), a switch that disables it, and an
+// inspector with what the page heard; a second card lists the kinds, the sizes and the icon
+// buttons. A button only acts; one that stays on is a `Toggle`, shown on its own page.
+import { Play, Plus, Save, Search, Trash } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
-import { Toggle, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -21,10 +20,6 @@ function App() {
   const presses = signal(0);
   const pressing = signal(false);
   const disabled = signal(false);
-  const bold = signal(true);
-  const italic = signal(false);
-  const starred = signal(false);
-  const pinned = signal(true);
   const saving = signal(false);
   const last = signal("—");
   const events = signal<string[]>([]);
@@ -57,15 +52,10 @@ function App() {
             <Panel title="press · disabled">
               <Text style={{ fontSize: 13, color: ui().text }}>{pressState()}</Text>
             </Panel>
-            <Panel title="Toggle pressed">
-              <Text style={{ fontSize: 13, color: ui().text }}>
-                bold {String(bold())} · italic {String(italic())}
-              </Text>
-            </Panel>
             <Panel title="last onPress">
               <Text style={{ fontSize: 13, color: ui().accent }}>{last()}</Text>
             </Panel>
-            <Log title="onPressedChange(pressed)" lines={events()} minHeight={62} />
+            <Log title="presses" lines={events()} minHeight={62} />
           </>
         }
       >
@@ -89,36 +79,6 @@ function App() {
               >
                 <Text style={label()}>{disabled() ? "Enable it" : "Disable it"}</Text>
               </Switch>
-            </View>
-          </View>
-
-          <View style={{ gap: 8 }}>
-            <Caption>on / off: Toggle</Caption>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              {/* On / off formatting is a `Toggle` (a button is an action), in the toggles'
-                  look: on a field's edge while off, the on fill while on. */}
-              <Toggle
-                variant="outline"
-                pressed={bold()}
-                onPressedChange={(pressed) => {
-                  bold.set(pressed);
-                  log(`Bold: ${pressed}`);
-                }}
-                accessibilityLabel="Bold"
-              >
-                <Text style={{ ...toggleLabel(), fontWeight: "800" }}>B</Text>
-              </Toggle>
-              <Toggle
-                variant="outline"
-                pressed={italic()}
-                onPressedChange={(pressed) => {
-                  italic.set(pressed);
-                  log(`Italic: ${pressed}`);
-                }}
-                accessibilityLabel="Italic"
-              >
-                <Text style={{ ...toggleLabel(), fontStyle: "italic" }}>I</Text>
-              </Toggle>
             </View>
           </View>
         </View>
@@ -202,32 +162,12 @@ function App() {
           />
         </DemoSection>
         <DemoSection title="States">
-          <Toggle
-            variant="outline"
-            pressed={pinned()}
-            onPressedChange={(pressed) => {
-              pinned.set(pressed);
-              press("pinned");
-            }}
-          >
-            Pinned
-          </Toggle>
           <Button variant="default" disabled>
             Disabled
           </Button>
         </DemoSection>
         <DemoSection title="Icon">
           <IconButton accessibilityLabel="Search" onPress={() => press("search")} icon={Search} />
-          <Toggle
-            accessibilityLabel="Star"
-            variant="outline"
-            pressed={starred()}
-            onPressedChange={(pressed) => {
-              starred.set(pressed);
-              press("star");
-            }}
-            icon={Star}
-          />
           <IconButton
             accessibilityLabel="Delete"
             variant="destructive"
