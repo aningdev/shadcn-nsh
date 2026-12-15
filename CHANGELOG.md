@@ -10,11 +10,6 @@
 - **`DiffHunkActions` are icon buttons only.** Revert and Keep draw their icons (undo, check), named
   for screen readers as before; `iconOnly` is gone. The backing is the row the actions sit on:
   `tone` becomes `row` (`"added"`, `"deleted"` or unset), and `diffHunkTone` becomes `diffHunkRow`.
-### Fixed
-
-- **A neutral `Badge` reads in a well.** Its fill is a wash of `muted-foreground`, like the other
-  tones' tints, instead of the `muted` block, which vanished on a muted surface; `toneTint("neutral")`
-  is that wash too, and the word is the text color.
 
 ### Added
 
@@ -24,6 +19,9 @@
 
 ### Fixed
 
+- **A neutral `Badge` reads in a well.** Its fill is a wash of `muted-foreground`, like the other
+  tones' tints, instead of the `muted` block, which vanished on a muted surface; `toneTint("neutral")`
+  is that wash too, and the word is the text color.
 - **A page header's back button draws its chevron in the button's own ink.** `NavPage`'s back
   button on the desktops and the web is an `IconButton icon={ChevronLeft}`, so the glyph takes the
   ghost button's ink, as every other icon button does, instead of the header's accent tint.
