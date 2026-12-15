@@ -191,96 +191,14 @@ export type MacOsBackdropSpec =
       readonly state?: MacOsBackdropState;
     };
 
-/**
- * A family of built-in material presets and its matching physics (`FOUNDATIONS[kind]`
- * pairs the two as a `paradigm` fragment). It is not a kind a material branches on: the material
- * itself is a set of channels (`MaterialSpec`).
- */
-export type FoundationMaterialKind = "vibrancy" | "liquid-glass" | "fluent-acrylic" | "fluent-mica";
-
-/**
- * The built-in decorative presets an app may lay over a surface (`ThemedSurface`'s `material`,
- * `surface(role, { material })`): translucent looks and two opaque metals. Not system materials.
- */
-export type DecorativeMaterialId =
-  | "clear"
-  | "frosted"
-  | "liquid"
-  | "satin"
-  | "smoked"
-  | "amber"
-  | "pearl"
-  | "obsidian"
-  | "chrome-metal"
-  | "aluminium";
-
-/** The built-in presets (`packages/theme/materials.ts`): system ones are `<family>/<tier>`, then the decorative ids. */
+/** The built-in system presets (`packages/theme/materials.ts`), one per surface role. */
 export type MaterialPresetId =
-  | DecorativeMaterialId
   | "system/sidebar"
   | "system/header"
   | "system/menu"
   | "system/sheet"
   | "system/tooltip"
-  | "system/glass"
-  | "vibrancy/ultraThin"
-  | "vibrancy/thin"
-  | "vibrancy/regular"
-  | "vibrancy/thick"
-  | "vibrancy/chrome"
-  | "liquid-glass/clear"
-  | "liquid-glass/regular"
-  | "fluent-acrylic/thin"
-  | "fluent-acrylic/regular"
-  | "fluent-mica/base"
-  | "fluent-mica/alt";
-
-/** What a surface shader reads: its children (`content`), what is behind the view (`backdrop`), or nothing (`none`, drawn under the children). */
-export type SurfaceSample = "content" | "backdrop" | "none";
-
-/** The lit rim of a glass surface: its width in points and how strongly it catches the light. */
-export interface SurfaceRimSpec {
-  /** Width of the lit band along the rim, in points. */
-  readonly width?: number;
-  /** Peak opacity of the rim light in each appearance, from 0 to 1. */
-  readonly shine?: Appearance<number>;
-}
-
-/** The physical optics of a `liquid-glass` material, in points and fractions. Omitted fields keep the variant's preset. */
-export interface LiquidGlassOpticsSpec {
-  /** `bezel` bends along a rim bevel; `radial` pulls the whole face toward its centre. */
-  readonly mode?: "bezel" | "radial";
-  /** Width of the bevel that bends the backdrop, in points. */
-  readonly bevel?: number;
-  /** How far the bevel pulls what is behind it, in points. */
-  readonly bend?: number;
-  /** How the bevel eases: `0` linear, `1` fully convex. */
-  readonly convexity?: number;
-  /** Magnification about the centre (`1` keeps scale). */
-  readonly zoom?: number;
-  /** How far red bends past blue, as a fraction of `bend`. */
-  readonly dispersion?: number;
-  /** Frost blur of the refracted backdrop in the middle, in points. */
-  readonly frost?: number;
-  /** Extra frost at the rim, as a multiplier. */
-  readonly frostEdge?: number;
-  /** Saturation multiplier of what shows through. */
-  readonly saturation?: number;
-  /** Strength of the inner volume light and shade. */
-  readonly inner?: number;
-  /** The lit rim. */
-  readonly rim?: SurfaceRimSpec;
-  /** Fresnel glow on the lit side. */
-  readonly fresnel?: number;
-  /** Caustic along the bottom edge. */
-  readonly caustic?: number;
-  /**
-   * How far the tint answers the backdrop's own luminance, 0 to 1: over a bright backdrop the fill
-   * deepens, over a dark one it lifts, so the same semantic tint keeps its label readable on either
-   * page. `0` (or absent) keeps the tint exactly as stated.
-   */
-  readonly adaptive?: number;
-}
+  | "system/glass";
 
 /** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
 export interface SheenSpec {
@@ -327,25 +245,6 @@ export interface MaterialBackdrop {
   readonly blur: number;
   /** Saturation multiplier (`1.8` is `saturate(180%)`). */
   readonly saturate?: number;
-  /**
-   * Blur by exactly `blur` points, untinted, instead of the platform's blur material. On macOS and
-   * iOS a plain `backdropFilter` is a system material (grey, with a fixed radius); a masked one is a
-   * plain blur of that radius, so an opaque mask turns the material off. Clear glass needs it. NSH's
-   * plain blur renders heavier than the same CSS radius on macOS (about 1.5 to 2.5x at 2x scale), so
-   * pick the radius by eye there, not from the CSS value.
-   */
-  readonly exact?: boolean;
-}
-
-/**
- * A GPU grain or anti-banding layer drawn over the fill, `sample: none`. It is the only GPU channel
- * besides `optics`; a material with both draws its optics.
- */
-export interface MaterialGrain {
-  /** Alpha scale of the noise: `0.0025` only breaks gradient banding, `0.03` and up is visible grain. */
-  readonly amount: number;
-  /** The grain's colour when it is not neutral. */
-  readonly tone?: ColorExpr;
 }
 
 /**
@@ -386,10 +285,6 @@ export interface MaterialSpec {
   readonly edge?: ModeOrFlat<ColorExpr | null>;
   /** Inner light, drawn as inset `boxShadow` before the layer's own shadow. */
   readonly sheen?: ModeOrFlat<readonly SheenSpec[]>;
-  /** GPU grain, `sample: none`. */
-  readonly grain?: MaterialGrain | null;
-  /** GPU rim refraction, `sample: backdrop`. Fields merge over the preset's. */
-  readonly optics?: LiquidGlassOpticsSpec | null;
   /** The material's own foreground (fixed-colour presets). */
   readonly ink?: ModeOrFlat<ColorExpr>;
   /**
@@ -404,22 +299,6 @@ export interface MaterialSpec {
 
 /** Material request on a surface layer: a built-in preset id or a channel spec. */
 export type SurfaceMaterial = MaterialPresetId | MaterialSpec;
-
-/** Non-translucent surface textures. */
-export type SurfaceTextureKind = "paper-grain" | "specular-rim";
-
-/** A texture shader drawn on a surface, with automatic fallback when shaders are unavailable. */
-export interface SurfaceTextureSpec {
-  readonly kind: SurfaceTextureKind;
-  /** Strength in (0, 1]; defaults per kind. */
-  readonly intensity?: number;
-  /** Optional custom WGSL `fn shade(uv: vec2f) -> vec4f` source overriding the built-in shader. */
-  readonly wgsl?: string;
-  /** What a custom `wgsl` reads; defaults to the kind's built-in shader. */
-  readonly sample?: SurfaceSample;
-  /** How far, in points, a custom `wgsl` may sample outside the view; only with `wgsl`, default `0`. */
-  readonly maxSampleOffset?: number;
-}
 
 /** The 9 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` and `tabs.indicator` in controls). */
 export type SurfaceRole =
@@ -444,7 +323,6 @@ export interface SurfaceLayer {
   readonly shadow?: ShadowExpr;
   readonly backdropFilter?: string | null;
   readonly material?: SurfaceMaterial | null;
-  readonly texture?: SurfaceTextureSpec | null;
   readonly elevation?: number | null;
 }
 
@@ -561,8 +439,6 @@ export interface FeedbackSpec {
     readonly scale: number;
     /** The scale a compact control (an icon button, a choice box) sinks to; `scale` of `1` keeps it still too. */
     readonly compactScale: number;
-    /** Light let into a glass surface while pressed, from 0 to 1 (`0` none). */
-    readonly light?: number;
     /** Vertical press travel in points (`0` by default; extensible). */
     readonly translateY: number;
     /**
@@ -980,7 +856,6 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly surface: SurfaceRole }
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
-          | SurfaceTextureSpec
       ? T
       : // A material spec is all-optional, so it cannot be matched structurally; `fallbackOpacity` is a key no other spec has.
         "fallbackOpacity" extends keyof T

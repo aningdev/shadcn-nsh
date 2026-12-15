@@ -254,8 +254,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  // A bare style has no room for the exact blur's layer: the helper's fallback filter stands in.
-  const material = hostMaterial(surface("overlay"), { backdrop: true }).style;
+  const material = hostMaterial(surface("overlay")).style;
   const edge = material.borderColor;
   return {
     ...material,

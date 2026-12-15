@@ -141,30 +141,6 @@
       "registryDependencies": ["theme"]
     },
     {
-      "name": "theme-solid-glass",
-      "type": "registry:theme",
-      "title": "Theme: Solid Glass",
-      "description": "Solid Glass palette and smoky translucent surfaces (`themes/solid-glass.ts`) for runtime switching (`selectTheme`), with root `theme.json` and `DESIGN.md` when initialized.",
-      "files": [
-        {
-          "path": "packages/theme/themes/solid-glass/theme.json",
-          "type": "registry:file",
-          "target": "themes/solid-glass/theme.json"
-        },
-        {
-          "path": "packages/theme/themes/solid-glass/DESIGN.md",
-          "type": "registry:file",
-          "target": "themes/solid-glass/DESIGN.md"
-        },
-        {
-          "path": "packages/theme/themes/solid-glass/index.ts",
-          "type": "registry:lib",
-          "target": "themes/solid-glass.ts"
-        }
-      ],
-      "registryDependencies": ["theme"]
-    },
-    {
       "name": "theme-nsh-gallery",
       "type": "registry:theme",
       "title": "Theme: NSH Gallery",
@@ -755,7 +731,6 @@
         "motion",
         "press-stretch",
         "spinner",
-        "surface",
         "theme",
         "utils",
         "look"
@@ -1127,7 +1102,9 @@
       "type": "registry:ui",
       "title": "Menubar",
       "description": "The application menu as a bar of titles in the app's title bar, on the shared menu look.",
-      "meta": { "platform": "desktop" },
+      "meta": {
+        "platform": "desktop"
+      },
       "registryDependencies": ["button", "look", "menu", "theme"],
       "files": [
         {
@@ -1441,7 +1418,6 @@
         "haptics",
         "motion",
         "state",
-        "surface",
         "theme",
         "look"
       ],
@@ -1679,7 +1655,6 @@
         "input-group",
         "popup",
         "state",
-        "surface",
         "theme",
         "toggle",
         "tooltip",
@@ -2135,7 +2110,9 @@
       "type": "registry:ui",
       "title": "RefreshIndicator",
       "description": "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
-      "meta": { "platform": "mobile" },
+      "meta": {
+        "platform": "mobile"
+      },
       "registryDependencies": ["icons", "spinner", "theme", "look", "surface"],
       "files": [
         {
@@ -2150,7 +2127,9 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "meta": { "platform": "desktop" },
+      "meta": {
+        "platform": "desktop"
+      },
       "registryDependencies": ["i18n", "icons", "motion", "theme", "look"],
       "files": [
         {

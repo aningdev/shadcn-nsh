@@ -38,7 +38,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
-import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
+import { toolbarTrack } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
@@ -242,18 +242,6 @@ export function Toggle(props: ToggleProps) {
       onChange={change}
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
     >
-      <MaterialLayer
-        look={() =>
-          buttonMaterial(
-            props.variant === "outline" ? "outline" : "ghost",
-            // A tint's wash is a class, and no chosen surface's material belongs under it.
-            props.variant !== "tint" && pressed(),
-            !!props.disabled,
-          )
-        }
-        corner={() => ({ ...look.corner, ...classCornerStyle(props.class) })}
-        uniforms={{ pressLight: stretch.light }}
-      />
       <PressStretchContent
         stretch={stretch}
         layout={TOGGLE_CONTENT}

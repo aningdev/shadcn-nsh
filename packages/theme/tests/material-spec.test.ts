@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  DECORATIVE_MATERIALS,
-  type NativeOs,
-  presetReadability,
-  resolveMaterial,
-} from "../materials";
+import { type NativeOs, resolveMaterial } from "../materials";
 import { defineTheme, type MaterialSpec, type SurfaceLayer, type SurfaceMaterial } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -18,85 +13,59 @@ const themed = (surfaces: Record<string, SurfaceLayer>) =>
 describe("MaterialSpec", () => {
   test("a material replaces the inherited one as a whole, beside the layer's other fields", () => {
     const theme = themed({
-      overlay: { material: { preset: "vibrancy/thin", backdrop: { blur: 20 } } },
+      overlay: { material: { preset: "system/menu", backdrop: { blur: 20 } } },
     });
     expect(theme.spec.surfaces.overlay).toEqual({
       ...baseSpec.surfaces.overlay,
-      material: { preset: "vibrancy/thin", backdrop: { blur: 20 } },
+      material: { preset: "system/menu", backdrop: { blur: 20 } },
     });
     expect(theme.spec.surfaces.glass).toEqual(baseSpec.surfaces.glass);
   });
 
   test("a patch stating a preset cannot leave the fields of the inherited material", () => {
     const base = themed({
-      overlay: { material: { preset: "vibrancy/regular", backdrop: { blur: 20, saturate: 1.6 } } },
+      overlay: { material: { preset: "system/menu", backdrop: { blur: 20, saturate: 1.6 } } },
     });
     const patched = defineTheme({
       id: "spec",
       label: "Spec",
       extends: base.spec,
-      surfaces: { overlay: { material: { preset: "fluent-acrylic/regular" } } },
+      surfaces: { overlay: { material: { preset: "system/sheet" } } },
     });
-    expect(patched.spec.surfaces.overlay.material).toEqual({ preset: "fluent-acrylic/regular" });
+    expect(patched.spec.surfaces.overlay.material).toEqual({ preset: "system/sheet" });
   });
 
-  test("a texture replaces the inherited one as a whole", () => {
-    const base = themed({ glass: { texture: { kind: "specular-rim", intensity: 0.4 } } });
-    const patched = defineTheme({
-      id: "spec",
-      label: "Spec",
-      extends: base.spec,
-      surfaces: { glass: { texture: { kind: "paper-grain" } } },
-    });
-    expect(patched.spec.surfaces.glass.texture).toEqual({ kind: "paper-grain" });
-  });
-
-  test("each preset resolves its channels, platform props and fallback floor", () => {
-    const vibrancy = resolveMaterial(
-      { preset: "vibrancy/thin", native: { macos: "sidebar" } },
-      "light",
-    );
-    expect(vibrancy).toMatchObject({
-      preset: "vibrancy/thin",
-      blur: 16,
-      fallbackOpacity: 0.84,
+  test("a preset resolves its channels, platform props and fallback floor", () => {
+    const menu = resolveMaterial({ preset: "system/menu", native: true }, "light");
+    expect(menu).toMatchObject({
+      preset: "system/menu",
+      blur: 20,
+      saturate: 1.5,
+      fallbackOpacity: 1,
       props: {
-        ios: { backdropMaterial: "thin" },
+        ios: { backdropMaterial: "regular" },
         macos: {
           backdrop: {
-            material: "sidebar",
+            material: "menu",
             blending: "withinWindow",
             state: "followsWindowActiveState",
           },
         },
+        windows: { backdrop: { material: "blur" } },
+        android: { elevation: 3 },
       },
     });
+    expect(menu.sheen).toEqual([]);
+    expect(menu.edge).toBeNull();
 
-    const glass = resolveMaterial({ preset: "liquid-glass/clear", native: true }, "dark");
-    expect(glass).toMatchObject({ glassEffect: "clear", props: {}, fallbackOpacity: 0.75 });
-    expect(glass.optics?.rim.shine.dark).toBe(0.62);
-    expect(resolveMaterial("liquid-glass/regular", "light").glassEffect).toBeUndefined();
-
-    expect(
-      resolveMaterial({ preset: "fluent-acrylic/regular", native: true }, "light"),
-    ).toMatchObject({
-      props: { windows: { backdrop: { material: "blur" } } },
-      blur: 30,
-      fallbackOpacity: 0.9,
-    });
-    expect(resolveMaterial("fluent-acrylic/regular", "dark").props).toEqual({});
-
-    const mica = resolveMaterial("fluent-mica/alt", "light");
-    expect(mica).toMatchObject({ blur: 0, backdrop: null, props: {}, grain: null });
-    // Mica takes the role background at its tintAlpha: no primary-colour wash, no gradient.
-    expect(Array.isArray(mica.fill)).toBe(false);
-    expect(mica).not.toHaveProperty("shader");
-    expect(mica).not.toHaveProperty("program");
+    const glass = resolveMaterial({ preset: "system/glass", native: true }, "dark");
+    expect(glass).toMatchObject({ glassEffect: "regular", fallbackOpacity: 1 });
+    expect(glass.tintAlpha).toBe(0.16);
   });
 
   test("a spec overrides a preset channel and a per-appearance value picks its mode", () => {
     const spec: MaterialSpec = {
-      preset: "vibrancy/regular",
+      preset: "system/sheet",
       backdrop: { blur: 14, saturate: 1.2 },
       fallbackOpacity: { light: 0.8, dark: 0.9 },
       sheen: [{ y: 1, blur: 0, color: "border" }],
@@ -110,10 +79,10 @@ describe("MaterialSpec", () => {
     expect(resolveMaterial(spec, "dark").fallbackOpacity).toBe(0.9);
     // Backdrop fields merge over the preset's.
     expect(
-      resolveMaterial({ preset: "vibrancy/regular", backdrop: { blur: 8 } }, "light"),
+      resolveMaterial({ preset: "system/sheet", backdrop: { blur: 8 } }, "light"),
     ).toMatchObject({
       blur: 8,
-      saturate: 1.8,
+      saturate: 1.5,
     });
   });
 
@@ -124,17 +93,15 @@ describe("MaterialSpec", () => {
         backdrop: null,
         tintAlpha: 1,
         fallbackOpacity: 1,
-        grain: null,
-        optics: null,
       },
     );
   });
 
   test("an unknown preset is rejected", () => {
     // @ts-expect-error — not a preset id.
-    expect(() => resolveMaterial("vibrancy", "light")).toThrow("Unknown material preset");
+    expect(() => resolveMaterial("system/unknown", "light")).toThrow("Unknown material preset");
     // @ts-expect-error — channels take no vendor kind.
-    layer({ kind: "vibrancy" });
+    layer({ kind: "system/sidebar" });
   });
 });
 
@@ -199,8 +166,6 @@ describe("system presets", () => {
       // The sidebar and header are opaque; the reading roles keep a low-alpha base or tint.
       expect(resolved.fallbackOpacity).toBe(1);
       expect(resolved.blur).toBeGreaterThan(0);
-      expect(resolved.grain).toBeNull();
-      expect(resolved.optics).toBeNull();
       expect(resolved.sheen).toEqual([]);
       expect(JSON.stringify(resolved)).not.toContain("glassTintColor");
       const expectedNative: NativeOs[] = [
@@ -270,47 +235,5 @@ describe("system presets", () => {
     expect(glass.props.ios).toBeUndefined();
     expect(glass.props.macos).toBeUndefined();
     expect(glass.nativeOn).toEqual(["windows"]);
-  });
-});
-
-describe("decorative presets", () => {
-  test("every decorative id is a preset with channels, and system ids are not decorative", () => {
-    expect(DECORATIVE_MATERIALS).toHaveLength(10);
-    for (const id of DECORATIVE_MATERIALS) {
-      expect(resolveMaterial(id, "dark").preset).toBe(id);
-    }
-    expect(DECORATIVE_MATERIALS as readonly string[]).not.toContain("vibrancy/thin");
-  });
-
-  test("channels follow the design values", () => {
-    expect(resolveMaterial("frosted", "dark")).toMatchObject({
-      fill: "#FFFFFF59",
-      backdrop: { blur: 24, saturate: 1.4 },
-      edge: "#FFFFFF8C",
-    });
-    expect(resolveMaterial("liquid", "dark").sheen).toHaveLength(3);
-    expect(resolveMaterial("smoked", "light")).toMatchObject({ fill: "#14141473", ink: "#F5F5F5" });
-    expect(resolveMaterial("chrome-metal", "light")).toMatchObject({ backdrop: null, blur: 0 });
-    // Following presets differ by mode; fixed ones do not.
-    expect(resolveMaterial("satin", "light").fill).not.toBe(resolveMaterial("satin", "dark").fill);
-    expect(resolveMaterial("satin", "dark").ink).toBe("#1A1A1A");
-    expect(resolveMaterial("amber", "light").fill).toBe(resolveMaterial("amber", "dark").fill);
-  });
-
-  test("readability is computed from the channels", () => {
-    // Opaque metals: live equals the fallback path.
-    const aluminium = presetReadability("aluminium", "light");
-    expect(aluminium.live).toBeCloseTo(aluminium.fallback, 5);
-    expect(aluminium.readable).toBe(true);
-    // A dark band in the chrome stops takes the dark ink under 4.5.
-    expect(presetReadability("chrome-metal", "light").readable).toBe(false);
-    // Blur >= 12 rescues a low live ratio, but only when the fallback path reads.
-    const smoked = presetReadability("smoked", "dark");
-    expect(smoked.live).toBeLessThan(4.5);
-    expect(smoked.blur).toBeGreaterThanOrEqual(12);
-    expect(smoked.readable).toBe(true);
-    // White glass with light ink cannot read on white in dark mode.
-    expect(presetReadability("frosted", "dark").readable).toBe(false);
-    expect(presetReadability("frosted", "light").readable).toBe(true);
   });
 });

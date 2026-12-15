@@ -2,18 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextStyle, ViewRef, ViewStyle } from "nsh";
-import {
-  context,
-  createAnimatedValue,
-  effect,
-  reduceMotion,
-  shadersAvailable,
-  signal,
-  split,
-  Text,
-  View,
-  type AnimatedValue,
-} from "nsh";
+import { context, effect, signal, split, Text, View } from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
@@ -25,17 +14,13 @@ export type SliderNumbers = BaseSliderValue;
 
 import {
   alpha,
-  CAPSULE_RADIUS,
   colors,
   control,
   EDGE_WIDTH,
   feedback,
   font,
-  motion,
   outerEdge,
-  rounded,
   stroke,
-  terminal,
   tier,
 } from "../theme";
 import { disabledClass, focusRingClass } from "./lib/feedback";
@@ -44,7 +29,6 @@ import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
-import { MaterialLayer, classCornerStyle } from "./lib/surface";
 
 /**
  * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.
@@ -134,9 +118,7 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
   });
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
-  const glass = createThumbGlass();
   const change: NonNullable<BaseSliderProps["onChange"]> = (event) => {
-    if (!field.disabled()) glass.hold(true);
     if (!field.disabled() && step() !== 0) {
       const next = indices(event.value);
       let crossed = 0;
@@ -149,7 +131,6 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
     slider.setValue(event.value, baseChange());
   };
   const changeEnd: NonNullable<BaseSliderProps["onChangeEnd"]> = (event) => {
-    glass.hold(false);
     if (!field.disabled() && step() === 0) selectionHaptic();
     props.onValueCommit?.(event.value as Value, baseChange());
   };
@@ -166,21 +147,7 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
           value={slider.value()}
           onChange={change}
           onChangeEnd={changeEnd}
-          renderThumb={(thumb) => (
-            <>
-              <MaterialLayer
-                look={glass.material}
-                // A capsule unless the app states the thumb's corner: a `rounded-full` class states
-                // the same capsule, but in four corners, which the frame draws a pixel off.
-                corner={() => classCornerStyle(props.thumbClass) ?? rounded(CAPSULE_RADIUS)}
-                uniforms={{ clearMix: glass.clearMix() }}
-                // The glass is the thumb: the host paints no fill of its own, so the layer paints the
-                // tint wherever it draws no optics (past the lens budget, or inside another material).
-                bare
-              />
-              {props.renderThumb?.(thumb)}
-            </>
-          )}
+          renderThumb={(thumb) => <>{props.renderThumb?.(thumb)}</>}
           ref={(view) => {
             fieldRef.set(view);
             if (typeof props.ref === "function") props.ref(view);
@@ -199,7 +166,7 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
           // same edge.
           rangeStyle={[look.rangeStyle, props.rangeStyle ?? null]}
           thumbClass={joinClass(look.thumbClass, props.thumbClass)}
-          thumbStyle={[look.thumbStyle, glass.hostStyle(), props.thumbStyle ?? null]}
+          thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
         />
         {props.children}
       </View>
@@ -393,53 +360,15 @@ function sliderLook(o: SliderLookOptions) {
           .filter(Boolean)
           .join(" ");
       }
-      // A glass thumb turns clear while it is held (`draggingOpacity`), so the track shows through it;
-      // one whose material is drawn clears in the shader instead (`createThumbGlass`).
+      // A glass thumb turns clear while it is held (`draggingOpacity`), so the track shows through it.
       const lift =
-        h.thumbDraggingOpacity === 1 || thumbMaterial()
-          ? ""
-          : `data-dragging:opacity-[${h.thumbDraggingOpacity}]`;
+        h.thumbDraggingOpacity === 1 ? "" : `data-dragging:opacity-[${h.thumbDraggingOpacity}]`;
       return ["rounded-full", fade(), pressMod, lift, ring, lookClasses(thumbPaint()).class]
         .filter(Boolean)
         .join(" ");
     },
     get thumbStyle(): ViewStyle {
       return lookClasses(thumbPaint()).rest ?? {};
-    },
-  };
-}
-
-/** The thumb's material where the theme gives it one and this device can draw it. */
-function thumbMaterial() {
-  const face = slots().thumbFace;
-  if (!face?.effect || terminal || !shadersAvailable()) return null;
-  return face.surface;
-}
-
-/**
- * A glass thumb's drawing: its material, the `clearMix` that runs to 1 while the user moves the
- * value (a drag, a press on the track) and back as the change ends, and the host's style under a
- * material that paints the thumb's fill itself.
- */
-function createThumbGlass() {
-  let value: AnimatedValue | undefined;
-  let held = false;
-  const clearMix = () => (value ??= createAnimatedValue(0));
-  return {
-    material: thumbMaterial,
-    clearMix,
-    hold(next: boolean) {
-      if (held === next || !thumbMaterial()) return;
-      held = next;
-      const physics = reduceMotion() ? undefined : (motion.pressSpring ?? motion.spring);
-      if (physics) void clearMix().spring(next ? 1 : 0, physics);
-      else clearMix().set(next ? 1 : 0);
-    },
-    hostStyle(): ViewStyle | null {
-      const effect = thumbMaterial()?.effect;
-      return effect?.sample === "backdrop"
-        ? { backgroundColor: "transparent", backgroundImage: "none" }
-        : null;
     },
   };
 }

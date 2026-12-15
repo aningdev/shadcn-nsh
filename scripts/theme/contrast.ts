@@ -1,11 +1,4 @@
-import {
-  DECORATIVE_MATERIALS,
-  READABLE_BLUR,
-  SYSTEM_MATERIALS,
-  presetReadability,
-  resolveMaterial,
-  type PresetReadability,
-} from "../../packages/theme/materials";
+import { SYSTEM_MATERIALS, resolveMaterial } from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all themes (`light` and `dark`).
  *
@@ -316,17 +309,6 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
-export { READABLE_BLUR };
-
-export type PresetReport = PresetReadability & { id: string; mode: Mode };
-
-/** Readability of every decorative preset in both modes (the theme's roles do not apply to them). */
-export function presetReadabilityReport(): PresetReport[] {
-  return DECORATIVE_MATERIALS.flatMap((id) =>
-    (["light", "dark"] as const).map((mode) => ({ id, mode, ...presetReadability(id, mode) })),
-  );
-}
-
 export type MaterialReadability = {
   theme: string;
   mode: Mode;
@@ -337,7 +319,7 @@ export type MaterialReadability = {
   live: number;
   blur: number;
   fallbackOpacity: number;
-  /** `fallback` >= 4.5 AND (`live` >= 4.5 OR blur >= `READABLE_BLUR`). */
+  /** `fallback` >= 4.5 AND (`live` >= 4.5 OR blur >= 12). */
   readable: boolean;
 };
 
@@ -400,7 +382,7 @@ export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadab
       live,
       blur: resolved.blur,
       fallbackOpacity: resolved.fallbackOpacity,
-      readable: fallback >= TEXT && (live >= TEXT || resolved.blur >= READABLE_BLUR),
+      readable: fallback >= TEXT && (live >= TEXT || resolved.blur >= 12),
     });
   }
   return out;
@@ -715,13 +697,6 @@ export function checkContrast(themes?: readonly string[]): {
     failures.push(
       `theme:contrast: ${s.theme} ${s.mode}: ${s.preset} on ${s.role} falls back at ${s.ratio.toFixed(2)}, needs ${TEXT} (opaque fallback)`,
     );
-  }
-  if (!themes) {
-    for (const p of presetReadabilityReport()) {
-      log.push(
-        `theme:contrast: material ${p.id} ${p.mode}: fallback ${p.fallback.toFixed(2)}, live ${p.live.toFixed(2)}, blur ${p.blur}, readable=${p.readable}`,
-      );
-    }
   }
   const stale = pool.flatMap((t) =>
     (t.spec.meta?.contrastWaivers ?? [])

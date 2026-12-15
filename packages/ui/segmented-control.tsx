@@ -378,7 +378,7 @@ const SEGMENT_LABEL_SMALL = 12;
  * because a strip of tabs and a row of segments are the same control to the theme.
  *
  * The track's and the plate's paint are classes (the app's `class` comes after them); where the
- * plate sits, and its exact blur, stay style. `item(state)`: a segment's props (its paint as
+ * plate sits and its backdrop blur stay style. `item(state)`: a segment's props (its paint as
  * classes, hover on the others, the focus ring, dimmed while disabled).
  */
 function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) {
@@ -405,8 +405,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
   };
   // The track's paint: the theme's corner, face and edge, as the class an app's `class` restyles.
   const trackFace = (): ViewStyle => ({ ...corners(), ...control("tabs").track.style });
-  // The plate's paint, as the class the control's own view wears. The plate is a view of the
-  // control's, so its exact blur is a style.
+  // The plate's paint, as the class the control's own view wears.
   const plateFace = (): ViewStyle => ({
     ...corners(inset()),
     borderWidth: plateBorderWidth(),
@@ -439,9 +438,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
       return lookClasses(plateFace()).class;
     },
     get plateStyle(): ViewStyle {
-      const backdropFilter = hostMaterial(indicator(), {
-        backdrop: true,
-      }).style.backdropFilter;
+      const backdropFilter = hostMaterial(indicator()).style.backdropFilter;
       return {
         ...lookClasses(plateFace()).rest,
         ...(backdropFilter === undefined ? null : { backdropFilter }),

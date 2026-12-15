@@ -95,12 +95,6 @@ export interface PopupSurfaceOptions {
    * palette laid inline on a page, whose shadow belongs to the container that floats it.
    */
   readonly elevation?: boolean;
-  /**
-   * Blur what is behind it as a plain `backdropFilter` on the style, for a popup whose view is
-   * the base's own and cannot hold the exact blur's layer (`ResolvedSurface.backdrop`): a menu's or
-   * a list's. Default `false`: `SurfaceFrame` (`PopIn`) and a view of ours draw that layer.
-   */
-  readonly filter?: boolean;
 }
 
 /** The material of the anchored popup surface: its style and the host's platform props. */
@@ -118,7 +112,7 @@ function popupSurfaceMaterial(o: PopupSurfaceOptions | undefined): HostMaterial 
       props: overlay.platformProps,
     };
   }
-  const material = hostMaterial(overlay, { backdrop: o?.filter });
+  const material = hostMaterial(overlay);
   return {
     style: {
       ...rounded(control("popup").corner),

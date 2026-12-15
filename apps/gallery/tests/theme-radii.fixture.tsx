@@ -1,7 +1,7 @@
 import { currentTheme, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, token, View } from "nsh";
 
-import { solidGlass } from "../../../packages/theme/themes/solid-glass/index";
+import winui from "../../../packages/theme/themes/winui/index";
 import { Button } from "../../../packages/ui";
 
 function App() {
@@ -14,7 +14,7 @@ function App() {
       <Button testID="button" variant="secondary">
         Rounded
       </Button>
-      <Button onPress={() => selectTheme(solidGlass)}>Solid Glass</Button>
+      <Button onPress={() => selectTheme(winui)}>WinUI</Button>
       <Button onPress={() => selectTheme(null)}>Build-time</Button>
     </View>
   );

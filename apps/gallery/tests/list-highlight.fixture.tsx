@@ -7,7 +7,6 @@ import type { CommandItem, TreeItem } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import {
   Button,
   Card,
@@ -43,7 +42,6 @@ function App() {
     <View style={{ gap: 8, padding: 12 }}>
       <Button onPress={() => selectTheme(apple)}>Apple palette</Button>
       <Button onPress={() => selectTheme(nshGallery)}>Gallery palette</Button>
-      <Button onPress={() => selectTheme(solidGlass)}>Glass palette</Button>
       <Command
         testID="palette"
         items={items}

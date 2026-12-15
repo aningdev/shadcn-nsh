@@ -1,7 +1,7 @@
 /**
  * A material frame inside a material frame. The inner one keeps the fill it draws and drops its
- * material: no second `backdropFilter`, no second shader, no platform material, because a
- * material's blur and optics are drawn once. A floating layer (`overlay`, `modal`, `hint`) inside
+ * material: no second `backdropFilter` and no platform material, because a
+ * material's blur is drawn once. A floating layer (`overlay`, `modal`, `hint`) inside
  * one keeps its own material: it opens over the frame, not in it.
  *
  * The lines print the theme's own answer (`nestedSurface`) beside the frames that paint it.
@@ -9,20 +9,25 @@
 import { defineTheme, nestedSurface, selectTheme, surface } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
-import solidGlass from "../../../packages/theme/themes/solid-glass/index";
+import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import { ThemedSurface } from "../../../packages/ui";
 
 /** `raised` wears a CSS-blurred material here, so the filter it prints is the one the view paints. */
 const lab = defineTheme({
-  extends: solidGlass.spec,
+  extends: nshGallery.spec,
   id: "nested-material",
   label: "Nested material",
   surfaces: {
+    overlay: {
+      material: { preset: "system/menu", native: false },
+    },
     raised: {
       light: { background: { color: "card", alpha: 0.6 } },
       dark: { background: { color: "card", alpha: 0.6 } },
       backdropFilter: null,
       material: {
+        preset: "system/header",
+        native: false,
         backdrop: { blur: 12, saturate: 1.6 },
         tintAlpha: 0.5,
         fallbackOpacity: 0.85,
@@ -37,10 +42,7 @@ selectTheme(lab);
 const fill = (look: { style: { backgroundColor?: unknown } }) =>
   typeof look.style.backgroundColor === "string" ? look.style.backgroundColor : "";
 
-const blur = (look: {
-  style: { backdropFilter?: string };
-  backdrop?: { backdropFilter?: string };
-}) => look.style.backdropFilter ?? look.backdrop?.backdropFilter ?? "none";
+const blur = (look: { style: { backdropFilter?: string } }) => look.style.backdropFilter ?? "none";
 
 function App() {
   const page = surface("raised");

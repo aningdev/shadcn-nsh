@@ -44,7 +44,6 @@ describe("value formatting and folding", () => {
     expect(format(null)).toBe(MISSING);
     expect(format({ color: "primary", alpha: 0.15 })).toBe("`primary/15`");
     expect(format({ tint: "primary" })).toBe("`tint(primary)`");
-    expect(format({ surface: "card" })).toBe("`surface(card)`");
   });
 
   test("two sides fold into one cell only when they differ", () => {

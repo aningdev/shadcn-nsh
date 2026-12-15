@@ -1041,13 +1041,13 @@ export function menuPopup(o?: MenuPopupOptions) {
     get popupStyle(): ViewStyle {
       if (menuIsPopup()) {
         return {
-          ...popupSurface({ filter: true }).style,
+          ...popupSurface().style,
           ...listPadding(),
           minWidth: o?.minWidth ?? 200,
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = hostMaterial(surface("modal"), { backdrop: true });
+      const modal = hostMaterial(surface("modal"));
       return {
         ...modal.style,
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the

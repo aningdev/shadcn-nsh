@@ -29,12 +29,6 @@ export const PALETTES = [
       "shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards.",
   },
   {
-    id: "solid-glass",
-    label: "Solid Glass",
-    description:
-      "Panes of thick smoky glass: a rim of light on each top edge, a hairline round it, a shadow underneath, 11-point controls and 20-point cards.",
-  },
-  {
     id: "apple",
     label: "Apple",
     description:

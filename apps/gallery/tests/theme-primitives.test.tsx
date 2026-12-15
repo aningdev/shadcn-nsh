@@ -89,7 +89,11 @@ test("double focus, timing motion, state-layer inks and platform material follow
 
   // A layer's material reaches the platform props, and its elevation rides beside them.
   expect(readJson("menuMaterial")).toEqual({
+    ios: { backdropMaterial: "regular" },
     windows: { backdrop: { material: "blur" } },
+    macos: {
+      backdrop: { material: "menu", blending: "withinWindow", state: "followsWindowActiveState" },
+    },
     android: { elevation: 6 },
   });
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
-import { apple, material, nshGallery, shadcn, solidGlass, winui } from "../themes";
+import { apple, material, nshGallery, shadcn, winui } from "../themes";
 
 // Minimal reactive NSH mock installed before dynamically importing `../runtime/*`.
 type Listener = () => void;
@@ -143,9 +143,9 @@ const { snapStroke, stroke } = metricsMod;
 const { follow, motion } = motionMod;
 const { feedback } = feedbackMod;
 
-/** The backdrop blur a surface draws: on its style, or on its own layer when the blur is exact. */
+/** The backdrop blur a surface draws: its plain `backdropFilter`. */
 const blurOf = (look: ReturnType<typeof surface>): string | undefined =>
-  (look.style.backdropFilter ?? look.backdrop?.backdropFilter) as string | undefined;
+  look.style.backdropFilter as string | undefined;
 
 describe("theme runtime caching, edge resolution, colors & controls", () => {
   beforeEach(() => {
@@ -163,83 +163,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(null);
   });
 
-  test("glass blur comes from the theme: shadcn clears the base's, solid-glass uses liquid-glass under GPU and CSS blur without GPU", () => {
-    selectTheme(shadcn);
-    expect(surface("glass").style.backdropFilter).toBeUndefined();
-
-    selectTheme(solidGlass);
-    colorSchemeSig.set("dark");
-    // The optics run over the host's CSS channels: the backdrop blur and fill stay on the view.
-    expect(surface("glass").effect?.kind).toBe("optics");
-    expect(blurOf(surface("glass"))).toContain("blur(");
-    expect(surface("glass").style.backgroundColor).not.toBe("transparent");
-    expect((surface("glass").effect!.uniforms.tint as readonly number[])[3]).toBeLessThan(0.2);
-
-    shadersSig.set(false);
-    expect(surface("glass").effect).toBeNull();
-    expect(blurOf(surface("glass"))).toContain("blur(");
-    shadersSig.set(true);
-  });
-
-  const materialTheme = (
-    material: Parameters<typeof defineTheme>[0]["surfaces"] extends infer S ? S : never,
-  ) =>
+  const materialTheme = (surfaces: Parameters<typeof defineTheme>[0]["surfaces"]) =>
     defineTheme({
       extends: nshGallery.spec,
       id: "test-material-channels",
       label: "Test Material Channels",
-      surfaces: material,
+      surfaces,
     });
-
-  test("optics runs over the host's CSS channels and takes the sheen's place while it runs", () => {
-    const sheened = materialTheme({
-      glass: {
-        backdropFilter: null,
-        material: {
-          preset: "liquid-glass/regular",
-          sheen: [{ y: 1, blur: 0, color: "border" }],
-        },
-      },
-    });
-    selectTheme(sheened);
-    const live = surface("glass");
-    expect(live.effect?.kind).toBe("optics");
-    expect(blurOf(live)).toContain("blur(");
-    expect(String(live.style.backgroundColor)).toMatch(/^rgba\(/);
-    const insets = (s: unknown) => (JSON.stringify(s ?? "").match(/inset/g) ?? []).length;
-    const liveInsets = insets(live.style.boxShadow);
-
-    // Without the GPU the optics are gone and the sheen is drawn again.
-    shadersSig.set(false);
-    const calm = surface("glass");
-    expect(calm.effect).toBeNull();
-    expect(insets(calm.style.boxShadow)).toBe(liveInsets + 1);
-    shadersSig.set(true);
-  });
-
-  test("optics runs only on a solid translucent fill: a gradient fill draws no refraction", () => {
-    selectTheme(
-      materialTheme({
-        glass: {
-          backdropFilter: null,
-          material: {
-            preset: "liquid-glass/regular",
-            fill: [{ type: "linear", stops: [{ color: "primary" }, { color: "transparent" }] }],
-          },
-        },
-      }),
-    );
-    expect(surface("glass").effect).toBeNull();
-    expect(surface("glass").style.backgroundImage).toContain("linear-gradient(");
-  });
-
-  test("mica is the plain role fill: no gradient wash, no shader, no backdrop blur", () => {
-    selectTheme(materialTheme({ chrome: { backdropFilter: null, material: "fluent-mica/base" } }));
-    const chrome = surface("chrome");
-    expect(chrome.style.backgroundImage).toBeUndefined();
-    expect(chrome.style.backdropFilter).toBeUndefined();
-    expect(chrome.effect).toBeNull();
-  });
 
   test("a system preset hands the view to the platform, keeps its fill, and falls back opaque on Android", () => {
     const alphaOf = (css: unknown) => Number(/,\s*([\d.]+)\)$/.exec(String(css))![1]);
@@ -284,16 +214,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       const web = surface("overlay");
       expect(blurOf(web)).toContain("blur(");
       expect(alphaOf(web.style.backgroundColor)).toBeLessThan(1);
-
-      // Other presets keep their CSS stand-in on Android.
-      platformMock.os = "android";
-      selectTheme(null);
-      selectTheme(
-        materialTheme({
-          overlay: { background: { color: "background", alpha: 0.3 }, material: "frosted" },
-        }),
-      );
-      expect(blurOf(surface("overlay"))).toContain("blur(");
 
       platformMock.os = "macos";
       platformMock.version = "15.6";
@@ -355,19 +275,17 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         overlay: {
           backdropFilter: null,
           background: { color: "background", alpha: 0.3 },
-          material: { preset: "fluent-acrylic/regular", fallbackOpacity: 0.9, tintAlpha: 0.3 },
+          material: "system/menu",
         },
       }),
     );
-    const alphaOf = (css: unknown) => Number(/,\s*([\d.]+)\)$/.exec(String(css))![1]);
     try {
-      // No GPU, blur available: the CSS preset at its tint alpha.
-      shadersSig.set(false);
+      // A blurring OS draws the CSS blur over the layer's fill.
       const blurred = surface("overlay");
       expect(blurred.style.backdropFilter).toContain("blur(");
-      expect(alphaOf(blurred.style.backgroundColor)).toBeLessThan(0.5);
+      expect(String(blurred.style.backgroundColor)).toContain("30%");
 
-      // No GPU, cannot blur: no filter, the fill at the fallback opacity.
+      // Android cannot blur: no filter, the fill at the material's fallback opacity.
       platformMock.os = "android";
       selectTheme(null);
       selectTheme(
@@ -375,19 +293,15 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
           overlay: {
             backdropFilter: null,
             background: { color: "background", alpha: 0.3 },
-            material: { preset: "fluent-acrylic/regular", fallbackOpacity: 0.9, tintAlpha: 0.3 },
+            material: "system/menu",
           },
         }),
       );
       const flat = surface("overlay");
       expect(flat.style.backdropFilter).toBeUndefined();
-      expect(alphaOf(flat.style.backgroundColor)).toBeGreaterThanOrEqual(0.9);
-      // The GPU path on such an OS still has no filter; the grain shader runs over the raised fill.
-      shadersSig.set(true);
-      expect(surface("overlay").style.backdropFilter).toBeUndefined();
+      expect(String(flat.style.backgroundColor)).toMatch(/^rgba\(.*, 1\)$/);
     } finally {
       platformMock.os = "macos";
-      shadersSig.set(true);
     }
   });
 
@@ -424,9 +338,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const accent = resolveColor("accent")!;
     expect(feedback.hoverClass).toBe(`hover:bg-[color:${accent.replace(/\s+/g, "_")}]`);
 
-    selectTheme(solidGlass);
-    expect(feedback.hoverClass).toBe("hover:bg-[color:oklch(0.3_0.02_265_/_0.1)]");
-
     selectTheme(material);
     expect(feedback.hoverClass).toContain("hover:bg-[color:color-mix(");
     expect(feedback.hoverClass).toContain("8%");
@@ -457,39 +368,16 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surfaceShadow("raised")).toBe("none");
     expect(surfaceShadow("raised")).toBe("none");
 
-    // Tier 4: apple's glass is the system glass on macOS, so no shader runs.
+    // Apple's glass is the system glass on macOS: the platform draws it.
     selectTheme(apple);
     expect(surfaceIsTranslucent("glass")).toBe(true);
     expect(surfaceIsTranslucent("card")).toBe(false);
-    expect(surface("glass").effect).toBeNull();
     expect(surface("glass").style.glassEffect).toBe("regular");
 
-    // Tier 1: winui's acrylic runs the grain shader alongside the host `backdropFilter`.
+    // WinUI opts the native material out and keeps the CSS blur over the fallback fill.
     selectTheme(winui);
-    expect(surface("glass").effect?.kind).toBe("grain");
-    expect(surface("glass").style.backdropFilter).toContain("blur(");
-    // Tier 1: optics refract the backdrop in WGSL over the host's own blur and fill.
-    const liquidGlassTheme = defineTheme({
-      extends: nshGallery.spec,
-      id: "test-liquid-glass",
-      label: "Test Liquid Glass",
-      surfaces: {
-        glass: {
-          backdropFilter: null,
-          material: "liquid-glass/regular",
-        },
-      },
-    });
-    selectTheme(liquidGlassTheme);
-    expect(surface("glass").effect?.kind).toBe("optics");
-    expect(blurOf(surface("glass"))).toContain("blur(");
-    selectTheme(winui);
-    // Tier 3: no GPU, so a CSS blur over a fill at the material's fallback opacity.
-    shadersSig.set(false);
-    expect(surface("glass").effect).toBeNull();
     expect(surface("glass").style.backdropFilter).toContain("blur(");
     expect(String(surface("glass").style.backgroundColor)).toMatch(/^rgba\(/);
-    shadersSig.set(true);
     selectTheme(apple);
 
     // Appearance change invalidates memo tables
@@ -499,12 +387,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("card")).not.toBe(appleLightCard);
     expect(surfaceShadow("raised")).not.toBe(appleLightShadow);
 
-    // Reduced motion change invalidates memo tables; a glass shader stays but holds still (tier 2)
+    // Reduced motion change invalidates memo tables.
     selectTheme(winui);
     const lit = surface("glass");
     reduceMotionSig.set(true);
     expect(surface("glass")).not.toBe(lit);
-    expect(surface("glass").effect?.kind).toBe("grain");
     expect(motion.transition("opacity", "fast")).toEqual({ transitionProperty: "none" });
 
     // Surface with shadow: undefined caches the undefined result via Map.has
@@ -642,76 +529,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(s1).toEqual({ padding: 8, gap: 8 });
     expect(Object.isFrozen(s1)).toBe(true);
   });
-
-  test("a decorative material paints its fill, edge, sheen and ink over the role", () => {
-    const smoked = surface("card", { material: "smoked" });
-    expect(smoked.style.backgroundColor).toMatch(/^rgba\(20, 20, 20, 0\.4/);
-    expect(smoked.style.borderColor).toBe("#FFFFFF24");
-    expect(smoked.style.borderWidth).toBe(stroke.hairline);
-    expect(smoked.ink).toBe("#F5F5F5");
-    // The role keeps its own shadow; the material only replaces what it states. An exact blur is
-    // masked, and a mask clips what its view draws, the outer shadow too, so the blur and the mask
-    // are a layer of their own (`backdrop`) and the surface itself keeps the shadow.
-    expect(surface("card").style.boxShadow).toBeDefined();
-    expect(String(smoked.style.boxShadow)).toContain(String(surface("card").style.boxShadow));
-    expect(smoked.style.backdropFilter).toBeUndefined();
-    expect(smoked.style.maskImage).toBeUndefined();
-    expect(smoked.backdrop).toEqual({
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      pointerEvents: "none",
-      backdropFilter: "blur(16px) saturate(120%)",
-      maskImage: "linear-gradient(black, black)",
-    });
-    // A role with no exact blur has no backdrop layer.
-    expect(surface("card").backdrop).toBeUndefined();
-    expect(surface("card", { material: "smoked" })).toBe(smoked);
-
-    const clear = surface("card", { material: "clear" });
-    expect(clear.style.boxShadow).toContain("inset 0 1px 0 #FFFFFF");
-    expect(clear.ink).toBe(surface("card").ink);
-  });
-
-  test("a following preset has a value per mode; a fixed one ignores the mode", () => {
-    const light = surface("card", { material: "frosted" }).style.backgroundColor;
-    const lightSmoked = surface("card", { material: "smoked" }).style.backgroundColor;
-    colorSchemeSig.set("dark");
-    const dark = surface("card", { material: "frosted" }).style.backgroundColor;
-    expect(light).not.toBe(dark);
-    expect(surface("card", { material: "smoked" }).style.backgroundColor).toBe(lightSmoked);
-  });
-
-  test("gradient presets paint backgroundImage, repeating layers included", () => {
-    const pearl = surface("card", { material: "pearl" });
-    expect(pearl.style.backgroundImage).toContain("linear-gradient(140deg, #FFFFFFA6");
-    expect(pearl.style.backgroundImage).toContain("#ECE8F459 45%");
-    expect(pearl.ink).toBe("#1A1A1A");
-    // tintAlpha 0: the gradient is the whole fill, the role's background does not tint it.
-    expect(pearl.style.backgroundColor).toMatch(/, 0\)$/);
-
-    const aluminium = surface("card", { material: "aluminium" });
-    expect(aluminium.style.backgroundImage).toContain(
-      "repeating-linear-gradient(90deg, #FFFFFF14 0 1px, transparent 1px 3px)",
-    );
-    expect(aluminium.style.backgroundImage).toContain("linear-gradient(180deg, #D9D9D6");
-    // An opaque metal draws no blur.
-    expect(aluminium.style.backdropFilter).toBeUndefined();
-  });
-
-  test("where the OS cannot blur a decorative fill is raised to its fallbackOpacity", () => {
-    platformMock.os = "android";
-    try {
-      selectTheme(null);
-      const frosted = surface("card", { material: "frosted" });
-      expect(frosted.style.backdropFilter).toBeUndefined();
-      expect(frosted.style.backgroundColor).toMatch(/, 0\.7\)$/);
-    } finally {
-      platformMock.os = "macos";
-    }
-  });
 });
 
 /**
@@ -733,7 +550,7 @@ describe("paired foregrounds", () => {
   test("a face carries the ink its theme names for it, and a role that names none the text's", () => {
     /** A role's ink as the theme draws it. */
     const ink = (role: string) => resolveColor(role) ?? "";
-    for (const theme of [null, shadcn, apple, winui, material, solidGlass] as const) {
+    for (const theme of [null, shadcn, apple, winui, material] as const) {
       selectTheme(theme);
       const name = theme?.id ?? "nsh-gallery";
       expect({ name, card: colors.cardForeground }).toEqual({
@@ -757,12 +574,6 @@ describe("paired foregrounds", () => {
       expect({ name, ink: surface("raised").ink }).toEqual({ name, ink: ink(colors.foreground) });
       expect({ name, ink: surface("modal").ink }).toEqual({ name, ink: ink(colors.foreground) });
     }
-  });
-
-  test("a material's own ink still wins over the role's pair", () => {
-    selectTheme(solidGlass);
-    expect(surface("card", { material: "smoked" }).ink).toBe("#F5F5F5");
-    expect(surface("card").ink).toBe(resolveColor(colors.cardForeground) ?? "");
   });
 
   test("an app theme.json written before the pairs falls back to the text ink", () => {
@@ -818,7 +629,7 @@ describe("paired foregrounds", () => {
     selectTheme(material);
     expect(control("list").highlightInk).toBe(colors.foreground);
     expect(control("list").selectedInk).toBe(colors.foreground);
-    for (const theme of [null, apple, winui, solidGlass] as const) {
+    for (const theme of [null, apple, winui] as const) {
       selectTheme(theme);
       const highlightInk = theme?.id === "winui" ? colors.foreground : colors.accentForeground;
       expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").highlightInk }).toEqual({
@@ -833,7 +644,7 @@ describe("paired foregrounds", () => {
   });
 
   test("list selected differs from transient highlight in every theme and appearance", () => {
-    for (const theme of [null, shadcn, apple, material, winui, solidGlass] as const) {
+    for (const theme of [null, shadcn, apple, material, winui] as const) {
       selectTheme(theme);
       for (const mode of ["light", "dark"] as const) {
         colorSchemeSig.set(mode);
@@ -851,7 +662,7 @@ describe("paired foregrounds", () => {
     selectTheme(null);
     expect(control("button").secondary.face?.kind).toBe("surface");
     expect(control("button").secondary.ink).toBe(surface("raised").ink);
-    for (const theme of [material, solidGlass] as const) {
+    for (const theme of [material] as const) {
       selectTheme(theme);
       expect({ theme: theme.id, ink: control("button").secondary.ink }).toEqual({
         theme: theme.id,
@@ -867,7 +678,7 @@ describe("paired foregrounds", () => {
  * A change here is a change of look; update the snapshot only for one meant.
  */
 describe("resolved looks stay put", () => {
-  const themes = { nshGallery, shadcn, apple, winui, material, solidGlass };
+  const themes = { nshGallery, shadcn, apple, winui, material };
   const controlNames = [
     "button",
     "badge",

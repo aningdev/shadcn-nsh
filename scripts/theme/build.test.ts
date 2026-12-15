@@ -116,14 +116,14 @@ describe("buildAllTokens & checkAllTokens", () => {
   test("repo build artifacts are up to date", () => {
     const check = checkAllTokens();
     expect(check.problems).toEqual([]);
-    expect(check.themes).toHaveLength(6);
+    expect(check.themes).toHaveLength(5);
   });
 
   test("buildAllTokens writes clean targets into a fresh directory and passes checkAllTokens", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "theme-v5-build-"));
     try {
       const res = buildAllTokens(tmp);
-      expect(res.themes).toHaveLength(6);
+      expect(res.themes).toHaveLength(5);
       expect(res.written.length).toBeGreaterThanOrEqual(24);
       expect(checkAllTokens(tmp).problems).toEqual([]);
       expect(buildThemeTargets(nshGallery).map((t) => t.relPath)).toContain(

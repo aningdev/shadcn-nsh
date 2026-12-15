@@ -793,11 +793,11 @@ const actions = (): Action[] => [
   },
 ];
 
-/** The window backdrop under an in-app acrylic overlay: where the overlay's material is
- * `fluent-acrylic`, the transparent palette window is blurred behind and nothing else. A window's
+/** The window backdrop under an in-app material overlay: where the overlay wears a system
+ * material, the transparent palette window is blurred behind and nothing else. A window's
  * backdrop belongs to the app, so it is asked for here. Read where the window is drawn. */
 function paletteBackdrop() {
-  return surface("overlay").material?.preset?.startsWith("fluent-acrylic/")
+  return surface("overlay").material?.preset?.startsWith("system/")
     ? ({ backdrop: { material: "blur" } } as const)
     : undefined;
 }

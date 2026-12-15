@@ -22,15 +22,15 @@ test("the control radius token follows the theme, beside a drawn button", async 
   // The build-time theme's control tier is 8 points.
   expect(before.token).toBe("8");
 
-  await app.press("text:Solid Glass");
+  await app.press("text:WinUI");
 
   const after = {
     token: read(app.texts(), "token"),
     theme: read(app.texts(), "theme"),
   };
-  expect(after.theme).toBe("solid-glass");
-  // Solid Glass draws rounder controls (11 points).
-  expect(after.token).toBe("11");
+  expect(after.theme).toBe("winui");
+  // WinUI draws tighter controls (4 points).
+  expect(after.token).toBe("4");
   expect(after.token).not.toBe(before.token);
 
   await app.press("text:Build-time");

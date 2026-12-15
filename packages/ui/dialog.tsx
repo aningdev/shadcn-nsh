@@ -520,7 +520,7 @@ function dialogCard(): ViewStyle {
 
 /** The modal surface a card paints: a caller's own fill replaces its material. */
 function cardSurface(modal: ResolvedSurface, own: ViewStyle): ResolvedSurface {
-  return own.backgroundColor === undefined ? modal : { ...modal, effect: null, platformProps: {} };
+  return own.backgroundColor === undefined ? modal : { ...modal, platformProps: {} };
 }
 
 /** A caller's `style` as one object, for the look it decides: an app's own fill replaces the

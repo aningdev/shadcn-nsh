@@ -14,8 +14,6 @@ const rootTheme = source("packages/theme/theme.json");
 const rootDesignMd = source("packages/theme/DESIGN.md");
 const neutralTheme = source("packages/theme/themes/shadcn/theme.json");
 const neutralDesignMd = source("packages/theme/themes/shadcn/DESIGN.md");
-const glassTheme = source("packages/theme/themes/solid-glass/theme.json");
-const glassDesignMd = source("packages/theme/themes/solid-glass/DESIGN.md");
 const appleTheme = source("packages/theme/themes/apple/theme.json");
 const appleDesignMd = source("packages/theme/themes/apple/DESIGN.md");
 const materialTheme = source("packages/theme/themes/material/theme.json");
@@ -29,7 +27,6 @@ const fixture = (): Fixture =>
       "theme",
       "theme-nsh-gallery",
       "theme-shadcn",
-      "theme-solid-glass",
       "theme-apple",
       "theme-material",
       "theme-winui",
@@ -90,21 +87,6 @@ describe("init --theme", () => {
     expect(current.exists("lib/ui/theme.ts")).toBe(true);
     expect(recordedTheme(current)).toBe("theme-shadcn");
     expect((JSON.parse(current.read("nsh.json")) as { theme?: string }).theme).toBe("./theme.json");
-  });
-
-  test("init --theme solid-glass builds the app on the glass, and lists it too", async () => {
-    current = fixture();
-    const out = await captured(() =>
-      runInit({ cwd: current!.app, registry: current!.url, theme: "solid-glass" }),
-    );
-
-    expect(out.lines).toContain("write theme.json");
-    expect(current.read("theme.json")).toBe(glassTheme);
-    expect(current.read("DESIGN.md")).toBe(glassDesignMd);
-    expect(current.read("themes/solid-glass.ts")).toContain('from "../lib/ui/base"');
-    expect(current.read("lib/ui/preset.ts")).toContain('from "../../themes/solid-glass"');
-    expect(current.exists("lib/ui/theme.ts")).toBe(true);
-    expect(recordedTheme(current)).toBe("theme-solid-glass");
   });
 
   test("init --theme apple builds the app on Apple's palette, and lists it too", async () => {
@@ -256,7 +238,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, solid-glass, apple, material, winui, native.',
+      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, apple, material, winui, native.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
     expect(current.exists("theme.json")).toBe(false);
@@ -272,7 +254,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, solid-glass, apple, material, winui, native.',
+      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, apple, material, winui, native.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
   });

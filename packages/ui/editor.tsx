@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { control, font, surface, surfaceShadow } from "../theme";
+import { control, font, surfaceShadow } from "../theme";
 import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
@@ -20,7 +20,6 @@ import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { mergeClasses, joinClass, lookClasses } from "./lib/look";
 import { popupSurface } from "./lib/popup";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { BackdropLayer } from "./lib/surface";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
@@ -189,7 +188,6 @@ export function EditorFindBar(props: EditorFindBarProps) {
       classList={props.classList}
       style={[{ ...material.style, gap: 4 }, props.style ?? null]}
     >
-      <BackdropLayer look={() => surface("overlay")} corner={() => popupSurface().style} />
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput
           ref={(node: InputRef) => {

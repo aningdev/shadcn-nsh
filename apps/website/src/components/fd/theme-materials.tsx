@@ -1,19 +1,15 @@
 import { type MaterialMatrix, materialMatrix } from "../../../../../scripts/theme/materials-matrix";
 
 /**
- * The material matrix of the six themes, the rows `docs/theme-materials.md` writes: each surface role
- * and each control face that borrows a surface, with the material it draws in each theme. It is read
- * from the compiled specs (`scripts/theme/materials-matrix.ts`) when the site builds, so it cannot go
- * stale: a spec change shows here at once, and `check:theme` guards the checked-in page.
+ * The material matrix of the five themes, the rows `docs/theme-materials.md` writes: each surface
+ * role, with the material it draws in each theme. It is read from the compiled specs
+ * (`scripts/theme/materials-matrix.ts`) when the site builds, so it cannot go stale: a spec change
+ * shows here at once, and `check:theme` guards the checked-in page.
  */
 export function ThemeMaterialMatrix({ matrix = materialMatrix() }: { matrix?: MaterialMatrix }) {
   return (
     <>
       <MatrixTable head="Role" matrix={matrix} rows={matrix.surfaces} />
-      <p>
-        Control faces that borrow a surface, with the role they borrow and that role's material:
-      </p>
-      <MatrixTable head="Control face" matrix={matrix} rows={matrix.lenses} />
     </>
   );
 }

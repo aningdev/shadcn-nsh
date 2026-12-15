@@ -38,7 +38,7 @@ describe("view", () => {
     expect(out.result).toBe(0);
     expect(out.text).toContain("button (registry:ui)");
     expect(out.text).toContain(
-      "  depends on: feedback, icons, motion, press-stretch, spinner, surface, theme, utils",
+      "  depends on: feedback, icons, motion, press-stretch, spinner, theme, utils",
     );
     expect(out.text).toContain("file components/ui/button.tsx");
     expect(out.text).toContain("file lib/ui/utils.tsx");

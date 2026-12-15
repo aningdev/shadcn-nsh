@@ -105,7 +105,6 @@ export const NATIVE_THEME = "theme-native";
 export const THEMES = {
   "nsh-gallery": DEFAULT_THEME,
   shadcn: "theme-shadcn",
-  "solid-glass": "theme-solid-glass",
   apple: "theme-apple",
   material: "theme-material",
   winui: "theme-winui",
