@@ -395,7 +395,11 @@ export const baseSpec: ThemeSpec = {
     popup: { corner: "container" },
     list: {
       item: {
-        highlight: { tint: "primary" },
+        // Selected keeps the official gallery's brand tint; the transient highlight uses a neutral
+        // grey wash with the focus edge instead, separating where you are from what you chose
+        // (deliberate departure from the official gallery, which paints both with the brand tint).
+        highlight: "accent",
+        selected: { tint: "primary" },
         hover: "accent",
         edge: { color: "primary-ink", alpha: 0.3 },
       },

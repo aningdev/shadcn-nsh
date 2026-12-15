@@ -80,14 +80,14 @@ export const dataTableClasses: DataTableClasses = {
     return listHover();
   },
   get rowSelected() {
-    return control("list").fillClass;
+    return control("list").selectedFillClass;
   },
   get rowActive() {
     return listHover();
   },
   cell: "px-2",
   get cellSelected() {
-    return control("list").fillClass;
+    return control("list").selectedFillClass;
   },
   cellColumnSelected: "bg-primary/8",
   // The cell a context menu was asked for: the row's active look (the list's pointer wash), not a

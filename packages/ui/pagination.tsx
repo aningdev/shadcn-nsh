@@ -115,7 +115,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
   // `outline` edges every item with the control's own edge; the current page is a row's persistent
-  // selection either way: the list's highlight fill, that fill's ink, and an item's edge, which
+  // selection either way: the list's selected fill, that fill's ink, and an item's edge, which
   // `outline` already draws.
   const edge = `${strokeWidthClass("all", stroke.control)} ${bordered ? "border-border" : "border-transparent"}${bordered ? "" : " selected:border-border"}`;
   return [
@@ -126,7 +126,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
     pageItem(),
     edge,
     control("list").selectedClass,
-    fillInkClass(control("list").highlightInk, "selected"),
+    fillInkClass(control("list").selectedInk, "selected"),
   ]
     .filter(Boolean)
     .join(" ");

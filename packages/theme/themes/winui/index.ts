@@ -428,7 +428,19 @@ export const winui = defineTheme({
       height: 3,
     },
     spinner: { trackOpacity: 0 },
-    list: { item: { highlight: subtleFill, hover: subtleFill, edge: "none" } },
+    list: {
+      item: {
+        // WinUI's ListViewItemBackgroundSelected is SubtleFillColorSecondary (`subtleFill`).
+        // Its 3px accent selection pill is a separate presenter visual, not this fill slot (left
+        // undone). The transient highlight uses a stepped neutral state layer so it differs from
+        // the selected fill; pointer-over keeps the same subtle fill as WinUI's list item.
+        // https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
+        highlight: { color: "foreground", alpha: 0.08 },
+        selected: subtleFill,
+        hover: subtleFill,
+        edge: "none",
+      },
+    },
     tabs: {
       // WinUI's strip keeps the base's well face and its inset shade: only the gallery's strip
       // went flat.

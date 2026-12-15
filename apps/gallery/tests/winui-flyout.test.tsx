@@ -36,7 +36,7 @@ async function closeMenu(app: App): Promise<string> {
   return row;
 }
 
-test("WinUI flyouts share one popup face and one subtle highlight", async () => {
+test("WinUI flyouts share one popup face, with focus and pointer fills apart", async () => {
   const app = await open("./winui-flyout.fixture.tsx", desktop);
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
@@ -66,8 +66,10 @@ test("WinUI flyouts share one popup face and one subtle highlight", async () => 
     expect(commandRow).not.toBe("");
     expect(commandRow.endsWith("ff")).toBe(false);
     expect(commandRow).not.toBe(accent);
-    expect(menuRow).toBe(commandRow);
+    // Command and list-popup option rows take the transient neutral state layer; the menu
+    // pointer wash keeps WinUI's subtle fill, a step apart.
     expect(selectRow).toBe(commandRow);
+    expect(menuRow).not.toBe(commandRow);
   }
 });
 
@@ -92,5 +94,5 @@ test("other themes draw the command palette on the overlay face, and the accent 
 
   const commandRow = background(app, "role:option[Alpha command]");
   expect(commandRow).not.toBe("");
-  expect(commandRow).not.toBe(background(app, "id:accent-swatch"));
+  expect(commandRow).toBe(background(app, "id:accent-swatch"));
 });

@@ -172,7 +172,7 @@ export const shadcn = defineTheme({
       },
     },
     popup: { corner: "control" },
-    list: { item: { highlight: "accent", edge: "none" } },
+    list: { item: { edge: "none" } },
     tabs: {
       // shadcn's strip keeps the base well's inset shade; only the gallery's strip is flat.
       track: { face: "muted", corner: "control", shade: "inset" },

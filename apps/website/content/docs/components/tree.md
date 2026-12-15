@@ -100,8 +100,8 @@ each side.
 
 A row is `treeRowHeight()` tall — 28 points with a pointer and the theme's tallest control height
 (48 in the NSH Gallery theme) on a touch screen — so `height: rows * treeRowHeight()` plus the
-list's padding shows that many rows. The row's fill, its selected background and a note's ink are
-classes of `itemClass`, and a row's `style` wins over them.
+list's padding shows that many rows. The row's selected background (`list.item.selected`), its
+transient highlight and a note's ink are classes of `itemClass`, and a row's `style` wins over them.
 
 | Part            | Props                                                                                | Description                                                     |
 | --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |

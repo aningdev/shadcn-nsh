@@ -405,6 +405,7 @@ const RESOLVERS: ResolverMap = {
   },
   list(c) {
     const highlight = c.list.item.highlight;
+    const selected = c.list.item.selected;
     const bgCls = paintClass(highlight, "bg", "focus");
     const edge = c.list.item.edge;
     const edgeFill = edge === "none" ? null : paintClass(edge, "border");
@@ -412,7 +413,8 @@ const RESOLVERS: ResolverMap = {
     const hover = resolveColor(c.list.item.hover) ?? colors.accent;
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
-      selectedClass: paintClass(highlight, "bg", "selected"),
+      selectedClass: paintClass(selected, "bg", "selected"),
+      selectedFillClass: paintClass(selected, "bg"),
       fillClass: paintClass(highlight, "bg"),
       /**
        * The highlight's edge with no state prefix, for a component that composes its own variant
@@ -422,6 +424,7 @@ const RESOLVERS: ResolverMap = {
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
+      selectedInk: colors.foreground,
     };
   },
   tabs(c) {
@@ -606,13 +609,18 @@ export interface ResolvedControlMap {
   list: {
     readonly highlightClass: (withEdge?: boolean) => string;
     /**
-     * The highlight fill under `selected:`, for a quiet persistent selection (a tree's row, a
-     * table's row, a sidebar's item). No edge: the edge marks the transient highlight only.
+     * The selected fill under `selected:`, for a persistent selection (a listbox row, a tree's row,
+     * a table's row, a pagination page). No edge: the edge marks the transient highlight only.
      */
     readonly selectedClass: string;
     /**
-     * The same highlight fill with no state prefix, for a slot map whose key already names the
-     * state (a table's `rowSelected`): the app applies it where the row is selected.
+     * The selected fill with no state prefix, for a slot map whose key already names the state
+     * (a table's `rowSelected`): the app applies it where the row is selected.
+     */
+    readonly selectedFillClass: string;
+    /**
+     * The transient highlight fill with no state prefix, for a component that composes its own
+     * variant around it (a calendar day with the keys): the highlight is not a selection.
      */
     readonly fillClass: string;
     /** The highlight's edge with no state prefix, for a component that composes its own variant
@@ -627,6 +635,11 @@ export interface ResolvedControlMap {
      * itself, else the text's own ink (a tint or a wash of another colour names no pair).
      */
     readonly highlightInk: string;
+    /**
+     * The ink the selected fill takes: `accent-foreground` where the theme fills with `accent`
+     * itself, else the text's own ink (a tint or a wash of another colour names no pair).
+     */
+    readonly selectedInk: string;
   };
   tabs: {
     readonly track: ResolvedTrack;

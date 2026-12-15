@@ -5,7 +5,7 @@ import { expect, open, test } from "nsh/test";
 // A calendar day's square is a view inside `nsh/base`'s item, with no role and no testID: `viewStyle`
 // reports the item, not the square, so the fill is read from the drawn window instead. Only a real
 // platform draws one (`nsh test --target macos`); a headless run skips the comparison out loud.
-// The day's square and a Tree row both take the list's transient highlight, so their pixels agree.
+// The day's square takes the list's transient highlight, which differs from its selected fill.
 
 type Picture = { width: number; height: number; channels: number; pixels: Uint8Array };
 
@@ -95,13 +95,26 @@ test("a focused calendar day takes the list's highlight fill", async () => {
   // A day's square inside its item: left of the number, away from the edge.
   const day = app.layout("role:button[2026-03-12]");
   const free = app.layout("role:button[2026-03-13]");
-  // A Tree row's selected fill, at its right end, clear of its label.
-  const row = app.layout("role:treeitem[src]");
-  if (!day || !free || !row) throw new Error("the day and the row are on screen");
+  // Theme fill probes: the transient highlight and the persistent selected fill.
+  const highlightProbe = app.layout("id:highlight-probe");
+  const selectedProbe = app.layout("id:selected-probe");
+  if (!day || !free || !highlightProbe || !selectedProbe)
+    throw new Error("the day and the probes are on screen");
   const at = (box: typeof day, dx: number) =>
     rgb(image, (box.x + box.width / 2 + dx) * scale, (box.y + box.height / 2) * scale);
 
-  const highlight = at(row, row.width / 2 - 8);
+  const highlight = rgb(
+    image,
+    (highlightProbe.x + highlightProbe.width / 2) * scale,
+    (highlightProbe.y + highlightProbe.height / 2) * scale,
+  );
+  const selected = rgb(
+    image,
+    (selectedProbe.x + selectedProbe.width / 2) * scale,
+    (selectedProbe.y + selectedProbe.height / 2) * scale,
+  );
+  expect(highlight).not.toEqual(selected);
   expect(at(day, -10)).toEqual(highlight);
+  expect(at(day, -10)).not.toEqual(selected);
   expect(at(free, -10)).not.toEqual(highlight);
 });

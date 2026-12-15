@@ -610,7 +610,7 @@ export function ComboboxEmpty(props: ComboboxEmptyProps) {
 
 /** The props of `ComboboxOption`: the fields of a row's content. */
 export type ComboboxOptionProps = {
-  /** The entry the list hands `renderItem`: its `title` is the row's label, bolder while
+  /** The entry the list hands `renderItem`: its `title` is the row's label, checked while
    * chosen. */
   item: SelectEntry;
   /** A trailing note (a count, a shortcut), in the note's type and color. */
@@ -622,7 +622,7 @@ export type ComboboxOptionProps = {
 };
 
 /**
- * A row of the list, as `renderItem` draws it by default: the title, bolder while chosen
+ * A row of the list, as `renderItem` draws it by default: the title with a check while chosen
  * (`group-selected:`), `lead` before it, `detail` under it and `note` after it.
  *
  * ```tsx

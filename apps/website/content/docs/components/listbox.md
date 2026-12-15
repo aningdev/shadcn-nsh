@@ -68,14 +68,16 @@ from `defaultValue`. `details.reason` is `"itemPress"` for a press (Shift includ
 `automatic` list's keys move to it, and `"listNavigation"` for a Shift range walked with the keys
 or Ctrl/Cmd+A selecting all; `details.cancel()` in `onValueChange` keeps the old value.
 
-While the list has the focus its keys are the list's: the row under them wears the theme's fill
-and edge, and every row a screen reader reads is an `option` with its `selected` and `disabled`
-state. A disabled row is skipped by the keys and tells no press. A row added, removed or disabled
-later needs no bookkeeping: the list resolves where the keys are each time it is asked.
+A chosen row wears the theme's persistent selected fill while its text keeps the foreground ink;
+while the list has the focus the row under the keys wears the transient highlight fill and edge.
+Every row a screen reader reads is an `option` with its `selected` and `disabled` state. A
+disabled row is skipped by the keys and tells no press. A row added, removed or disabled later
+needs no bookkeeping: the list resolves where the keys are each time it is asked.
 
 A row is an [Item](/docs/components/item): its `ItemMedia`, `ItemContent` and `ItemActions` wear
 the row's look, and its `ItemTitle` and `ItemDescription` the selection's ink. A
-`ListboxItemIndicator` beside them is the check on a chosen row.
+`ListboxItemIndicator` beside them is the check on a chosen row; it is the only mark a chosen row
+adds beyond the selected fill.
 
 ## Composition
 

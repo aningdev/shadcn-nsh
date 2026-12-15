@@ -900,8 +900,10 @@ export interface ControlsSpec {
   };
   readonly list: {
     readonly item: {
-      /** Focused or selected row. A pointer wash that differs lives on `hover`. */
+      /** Transient keyboard or pointer highlight while the row is not chosen. A pointer wash that differs lives on `hover`. */
       readonly highlight: ModeOrFlat<ColorExpr>;
+      /** Persistent selected row (a listbox, tree, table or pagination page). */
+      readonly selected: ModeOrFlat<ColorExpr>;
       /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
       readonly hover: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";

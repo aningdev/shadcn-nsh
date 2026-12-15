@@ -206,7 +206,7 @@ export function ItemTitle(props: ItemTitleProps) {
     <Text
       {...rest}
       class={joinClass(
-        joinClass(look().class, fillInkClass(control("list").highlightInk, "group-selected")),
+        joinClass(look().class, fillInkClass(control("list").selectedInk, "group-selected")),
         props.class,
       )}
       classList={props.classList}

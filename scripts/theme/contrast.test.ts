@@ -160,11 +160,42 @@ describe("themeFills", () => {
       ["accent", "background"],
       ["accent", "card"],
       ["accent", "popover"],
+      ["list.highlight", "background"],
+      ["list.highlight", "card"],
+      ["list.highlight", "popover"],
+      ["list.selected", "background"],
+      ["list.selected", "card"],
+      ["list.selected", "popover"],
     ]);
     for (const r of results) {
       expect(r.pass).toBe(true);
       expect(Math.abs(r.deltaL)).toBeGreaterThanOrEqual(r.floor);
     }
+  });
+
+  test("a selected fill identical to its ground fails fill separation", () => {
+    const flat = patchTheme({
+      tokens: {
+        light: {
+          ...nshGallery.spec.tokens.light,
+        },
+      },
+      controls: {
+        ...nshGallery.spec.controls,
+        list: {
+          item: {
+            ...nshGallery.spec.controls.list.item,
+            selected: { color: "background", alpha: 1 },
+          },
+        },
+      },
+    });
+    const hit = themeFills(flat, "light").find(
+      (r) => r.fill === "list.selected" && r.ground === "background",
+    );
+    expect(hit).toBeDefined();
+    expect(hit!.pass).toBe(false);
+    expect(hit!.deltaL).toBe(0);
   });
 
   test("identical fill and ground fails fill separation", () => {

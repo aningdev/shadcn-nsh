@@ -17,6 +17,7 @@ import type {
   FaceExpr,
   GradientSpec,
   Mode,
+  ModeOrFlat,
   SurfaceLayer,
   SurfaceSpec,
   SurfaceRole,
@@ -116,6 +117,13 @@ function resolveExprColor(
   return undefined;
 }
 
+export function pickMode<T>(value: ModeOrFlat<T>, mode: Mode): T {
+  if (typeof value === "object" && value !== null && "light" in value && "dark" in value) {
+    return (value as { light: T; dark: T })[mode];
+  }
+  return value as T;
+}
+
 export function luminance({ r, g, b }: Rgb): number {
   const linear = (channel: number) => {
     const value = channel / 255;
@@ -168,14 +176,42 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
+  // The list's transient highlight and persistent selected fills sit under body text: body ink
+  // must read on each fill composited over the grounds a list can rest on.
+  const foreground = resolveCssValue(vars.foreground ?? "#000000", vars);
+  if (foreground) {
+    const slots: ["highlight" | "selected", ModeOrFlat<ColorExpr>][] = [
+      ["highlight", entry.spec.controls.list.item.highlight],
+      ["selected", entry.spec.controls.list.item.selected],
+    ];
+    for (const [slot, raw] of slots) {
+      const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
+      if (!fill) continue;
+      for (const ground of ["background", "card", "popover"]) {
+        if (!(ground in vars)) continue;
+        const groundRgb = resolveCssValue(vars[ground]!, vars);
+        if (!groundRgb) continue;
+        const base = parseColor(over(css(groundRgb), css(page)));
+        const painted = parseColor(over(css(fill), css(base)));
+        const ratio = ratioOn(foreground, painted);
+        results.push({
+          fg: "foreground",
+          bg: `list.item.${slot}/${ground}`,
+          required: TEXT,
+          why: `body text on the list ${slot} fill`,
+          theme: entry.id,
+          mode,
+          ratio,
+          pass: ratio >= TEXT,
+        });
+      }
+    }
+  }
+
   // WCAG 1.4.11: a control edge needs 3:1 only where it is what identifies the control. Where
   // the control's fill already separates from the ground (the fill-separation floor), the fill
   // identifies it and the edge is not checked; a bare control ("none") has only its edge.
   const controls = entry.spec.controls;
-  const pickMode = <T>(value: T | { light: T; dark: T }): T =>
-    typeof value === "object" && value !== null && "light" in value && "dark" in value
-      ? value[mode]
-      : (value as T);
   const faceOf = (face: FaceExpr | "none"): Rgb | undefined => {
     if (face === "none") return undefined;
     if (typeof face === "object" && "surface" in face) {
@@ -185,8 +221,16 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     return resolveExprColor(face, entry, mode, vars);
   };
   const edges: [string, ColorExpr | "none", Rgb | undefined][] = [
-    ["field.edge", pickMode(controls.field.edge.color), faceOf(pickMode(controls.field.face))],
-    ["choice.edge", pickMode(controls.choice.edge.color), faceOf(pickMode(controls.choice.face))],
+    [
+      "field.edge",
+      pickMode(controls.field.edge.color, mode),
+      faceOf(pickMode(controls.field.face, mode)),
+    ],
+    [
+      "choice.edge",
+      pickMode(controls.choice.edge.color, mode),
+      faceOf(pickMode(controls.choice.face, mode)),
+    ],
   ];
   for (const [name, expr, face] of edges) {
     const edge = resolveExprColor(expr, entry, mode, vars);
@@ -501,24 +545,52 @@ export function themeFills(entry: AppTheme, mode: Mode): FillResult[] {
     const fill = resolveCssValue(vars[fillRole]!, vars);
     const ground = resolveCssValue(vars[groundRole]!, vars);
     if (!fill || !ground) continue;
-    const base = parseColor(over(css(ground), css(page)));
-    const painted = parseColor(over(css(fill), css(base)));
-    const [groundL, fillL] = [lightness(base), lightness(painted)];
-    const deltaL = readDelta(fillL - groundL);
-    results.push({
-      fill: fillRole,
-      ground: groundRole,
-      floor: fillFloor,
-      why: "a fill on the surface it is painted on",
-      theme: entry.id,
-      mode,
-      groundL,
-      fillL,
-      deltaL,
-      pass: Math.abs(deltaL) >= fillFloor,
-    });
+    results.push(fillResult(entry, mode, fillRole, groundRole, fill, ground, page));
+  }
+  // The list's transient highlight and persistent selected fills must separate from the grounds
+  // they are drawn on, just as `accent` does above.
+  const slots: [string, ModeOrFlat<ColorExpr>][] = [
+    ["list.highlight", entry.spec.controls.list.item.highlight],
+    ["list.selected", entry.spec.controls.list.item.selected],
+  ];
+  for (const [fillRole, raw] of slots) {
+    const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
+    if (!fill) continue;
+    for (const groundRole of ["background", "card", "popover"]) {
+      if (!(groundRole in vars)) continue;
+      const ground = resolveCssValue(vars[groundRole]!, vars);
+      if (!ground) continue;
+      results.push(fillResult(entry, mode, fillRole, groundRole, fill, ground, page));
+    }
   }
   return results;
+}
+
+function fillResult(
+  entry: AppTheme,
+  mode: Mode,
+  fillRole: string,
+  groundRole: string,
+  fill: Rgb,
+  ground: Rgb,
+  page: Rgb,
+): FillResult {
+  const base = parseColor(over(css(ground), css(page)));
+  const painted = parseColor(over(css(fill), css(base)));
+  const [groundL, fillL] = [lightness(base), lightness(painted)];
+  const deltaL = readDelta(fillL - groundL);
+  return {
+    fill: fillRole,
+    ground: groundRole,
+    floor: fillFloor,
+    why: "a fill on the surface it is painted on",
+    theme: entry.id,
+    mode,
+    groundL,
+    fillL,
+    deltaL,
+    pass: Math.abs(deltaL) >= fillFloor,
+  };
 }
 
 export function readResults(themes?: readonly string[]): Result[] {

@@ -5,7 +5,7 @@ type App = Awaited<ReturnType<typeof open>>;
 /** A row's fill as a color, or the empty string when it has none. */
 const fill = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor ?? "";
 
-test("a chosen listbox row takes a highlighted combobox option's fill in each palette", async () => {
+test("a chosen listbox row keeps its selected fill while a combobox option highlights", async () => {
   const app = await open("./item-states.fixture.tsx", { platform: "macos" });
   await app.setColorScheme("light");
   await app.waitFor("text:React");
@@ -20,23 +20,27 @@ test("a chosen listbox row takes a highlighted combobox option's fill in each pa
   await app.press("text:Gallery palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");
-  const gallery = option();
-  expect(gallery).not.toBe("");
-  expect(row()).toBe(gallery);
+  const galleryRow = row();
+  const galleryOption = option();
+  expect(galleryRow).not.toBe("");
+  expect(galleryOption).not.toBe("");
+  expect(galleryRow).not.toBe(galleryOption);
   expect(fill(app, "id:list-plain")).toBe("");
   expect(fill(app, "id:item-plain")).toBe("");
 
-  // Apple's highlight is its own tint: both the option and the row follow the switch.
+  // Apple follows the switch on both fills, still keeping selected and highlighted distinct.
   await app.press("text:Apple palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");
-  const apple = option();
-  expect(apple).not.toBe(gallery);
-  expect(row()).toBe(apple);
+  const appleRow = row();
+  const appleOption = option();
+  expect(appleRow).not.toBe(galleryRow);
+  expect(appleOption).not.toBe(galleryOption);
+  expect(appleRow).not.toBe(appleOption);
 
   await app.press("text:Gallery palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");
-  expect(option()).toBe(gallery);
-  expect(row()).toBe(gallery);
+  expect(row()).toBe(galleryRow);
+  expect(option()).toBe(galleryOption);
 });

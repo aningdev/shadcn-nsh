@@ -15,6 +15,10 @@ const sameFill = (app: Awaited<ReturnType<typeof open>>, other: () => string) =>
     return fill !== "" && fill === other();
   });
 
+/** A selected Listbox row's fill, the persistent list selection. */
+const listFill = (app: Awaited<ReturnType<typeof open>>) =>
+  app.viewStyle("id:list-selected")?.backgroundColor ?? "";
+
 /** The Tree frame's fill as a color, or the empty string when it has none. */
 const frameFill = (app: Awaited<ReturnType<typeof open>>) =>
   app.viewStyle("id:tree")?.backgroundColor ?? "";
@@ -50,47 +54,46 @@ test("a highlighted Command row takes each palette's own accent", async () => {
   expect(fill(app, "React")).not.toBe(comboGallery);
 });
 
-test("a selected Tree row takes a highlighted list option's fill in each theme", async () => {
+test("a selected Tree row takes the list's selected fill, not transient highlight, in each theme", async () => {
   const app = await open("./list-highlight.fixture.tsx", { platform: "macos" });
   await app.setColorScheme("light");
   await app.waitFor("text:hi=one");
   await frameFollowsCard(app);
   const gallery = fill(app, "First command");
   expect(gallery).not.toBe("");
-  await sameFill(app, () => gallery);
-  expect(treeFill(app)).toBe(gallery);
+  await sameFill(app, () => listFill(app));
+  expect(treeFill(app)).toBe(listFill(app));
+  expect(treeFill(app)).not.toBe(gallery);
   expect(app.viewStyle("role:treeitem[notes.txt]")?.backgroundColor ?? "").toBe("");
 
-  // The same slot, the same fill: the combo's highlighted option and the tree's selected row.
+  // The combo's highlighted option is transient; the tree's selected row stays on its own fill.
   await app.press("id:combo");
   await app.waitFor("text:React");
-  await sameFill(app, () => fill(app, "React"));
-  expect(treeFill(app)).toBe(fill(app, "React"));
+  expect(fill(app, "React")).not.toBe("");
+  expect(treeFill(app)).not.toBe(fill(app, "React"));
+  expect(treeFill(app)).toBe(listFill(app));
   await app.keyboard.press("escape");
 
   await app.press("text:Apple palette");
   await app.waitUntil(() => fill(app, "First command") !== gallery);
   await frameFollowsCard(app);
-  await sameFill(app, () => fill(app, "First command"));
-  expect(treeFill(app)).toBe(fill(app, "First command"));
-
-  await app.press("id:combo");
-  await app.waitFor("text:React");
-  await sameFill(app, () => fill(app, "React"));
-  expect(treeFill(app)).toBe(fill(app, "React"));
-  await app.keyboard.press("escape");
+  await sameFill(app, () => listFill(app));
+  expect(treeFill(app)).toBe(listFill(app));
+  expect(treeFill(app)).not.toBe(fill(app, "First command"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "First command") === gallery);
   await frameFollowsCard(app);
-  await sameFill(app, () => gallery);
-  expect(treeFill(app)).toBe(gallery);
+  await sameFill(app, () => listFill(app));
+  expect(treeFill(app)).toBe(listFill(app));
 
   // A palette whose card is not white proves the frame repainted with it, not just once.
   await app.press("text:Glass palette");
   await app.waitUntil(() => fill(app, "First command") !== gallery);
   await frameFollowsCard(app);
   expect(frameFill(app)).not.toBe(gallery);
+  await sameFill(app, () => listFill(app));
+  expect(treeFill(app)).toBe(listFill(app));
 });
 
 test("a touch Combobox does not paint its initial highlight", async () => {
