@@ -1,4 +1,4 @@
-// Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkTone`.
+// Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkRow`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
@@ -39,15 +39,15 @@ export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {
  * A `DiffView`'s actions on a change (what `renderHunkActions` returns):
  * Revert, secondary, and Keep, the primary citrus, as compact chips over
  * the end of the change's first row, so they cover as little code as they
- * can (gpui-component's diff); `iconOnly`, for a narrow view, shows their
- * icons (undo, check), named for screen readers (`ui.diffView.change`, the
- * action and the change's number).
+ * can (gpui-component's diff): their icons (undo, check), named for screen
+ * readers (`ui.diffView.change`, the action and the change's number); the
+ * terminal, which has no icons, spells them.
  */
 export type DiffHunkActionsProps = {
   index: number;
-  iconOnly?: boolean;
-  /** The tone of the row it sits on (`diffHunkTone` says which), usual `up` / `down`; a function is read where the backing is drawn. */
-  tone?: Live<Tone>;
+  /** The row it sits on (`diffHunkRow` says which), whose tint backs the actions: an added
+   * line, a deleted one, or the card when unset; a function is read where the backing is drawn. */
+  row?: Live<"added" | "deleted" | undefined>;
   onRevert: () => void;
   onKeep: () => void;
   /** Tailwind classes on the action row. The row's look is style, so these stand alone. */
@@ -83,23 +83,22 @@ export function DiffView(props: DiffViewProps) {
 export function DiffHunkActions(props: DiffHunkActionsProps) {
   const [, rest] = split(props, [
     "index",
-    "iconOnly",
-    "tone",
+    "row",
     "onRevert",
     "onKeep",
     "class",
     "classList",
     "style",
   ]);
-  // On a backing of the row's own color (`tone`: the change's first row, an
+  // On a backing of the row's own color (`row`: the change's first row, an
   // added or a deleted line as the diff look tints them; the card's
   // otherwise) that fades in from the left, so the code they cover ends in a
   // fade instead of a cut glyph, and nothing shows between the chips or
   // after them: it reaches the row's right edge, past the 8 points the view
   // keeps free there.
   const backing = () => {
-    const tone = read(props.tone);
-    return tone ? solidTint(tone) : colors.card;
+    const row = read(props.row);
+    return row ? solidTint(row === "added" ? "success" : "destructive") : colors.card;
   };
   return (
     <View
@@ -113,7 +112,6 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
         label={t("ui.diffView.revert")}
         icon={Undo2}
         index={props.index}
-        iconOnly={props.iconOnly}
         onPress={props.onRevert}
       />
       <HunkAction
@@ -121,7 +119,6 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
         label={t("ui.diffView.keep")}
         icon={Check}
         index={props.index}
-        iconOnly={props.iconOnly}
         onPress={props.onKeep}
       />
     </View>
@@ -131,16 +128,16 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
 // Shared diff view primitives
 
 /**
- * The tone of the row a change's actions sit on (`DiffHunkActions`'s `tone`): split, the change's
+ * The row a change's actions sit on (`DiffHunkActions`'s `row`): split, the change's
  * first row on the new side, an added line unless the change only deletes (a filler there, on the
  * card); unified, its first line, a deleted one unless it only adds.
  */
-export function diffHunkTone(
+export function diffHunkRow(
   hunk: { oldLines: number; newLines: number },
   layout: "split" | "unified",
-): "success" | "destructive" | undefined {
-  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
-  return hunk.newLines > 0 ? "success" : undefined;
+): "added" | "deleted" | undefined {
+  if (layout === "unified") return hunk.oldLines > 0 ? "deleted" : "added";
+  return hunk.newLines > 0 ? "added" : undefined;
 }
 
 // Private helpers & looks
@@ -220,22 +217,18 @@ const solidTint = (
 /** What a `DiffView` keeps free at the right of its rows, where its actions on a change sit. */
 const diffPad = 8;
 
-/** One action on a diff's change: a chip 20 points high, its label 11
- * points in the interface's font (the diff's text is monospaced), or only
- * its icon, 20 points square. */
+/** One action on a diff's change: its icon, 20 points square; the terminal
+ * spells its label instead. */
 function HunkAction(props: {
   variant: ButtonVariant;
   label: string;
   icon: IconNode;
   index: number;
-  iconOnly?: boolean;
   onPress: () => void;
 }) {
   // The chip's box over the button's small size: 20 points square, its corners tighter than a
-  // control's, and no room beside the glyph when it is the only thing in it.
-  const chip = terminal
-    ? undefined
-    : { height: 20, minWidth: 20, paddingHorizontal: props.iconOnly ? 0 : 6 };
+  // control's, and no room beside the glyph.
+  const chip = terminal ? undefined : { height: 20, minWidth: 20, paddingHorizontal: 0 };
   return (
     <Button
       variant={props.variant}
@@ -245,17 +238,10 @@ function HunkAction(props: {
       onPress={props.onPress}
       accessibilityLabel={t("ui.diffView.change", { label: props.label, index: props.index + 1 })}
     >
-      {props.iconOnly && !terminal ? (
+      {!terminal ? (
         <Icon {...buttonGlyph(props.variant, { size: "sm" })} icon={props.icon} size={11} />
       ) : (
-        <Text
-          class="font-sans"
-          style={{
-            ...buttonLabel({ size: "sm" }),
-            // No type role has this size: a diff header's compact label is 11.
-            fontSize: terminal ? undefined : 11,
-          }}
-        >
+        <Text class="font-sans" style={buttonLabel({ size: "sm" })}>
           {props.label}
         </Text>
       )}

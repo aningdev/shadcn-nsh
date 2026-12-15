@@ -365,7 +365,11 @@ export function demoLiterals(file: string, parts: ReadonlySet<string>): Set<stri
       }
       return;
     }
-    if (node.type === "ObjectProperty" && node.key && !node.computed) {
+    if (
+      (node.type === "Property" || node.type === "ObjectProperty") &&
+      node.key &&
+      !node.computed
+    ) {
       const key = (node.key as Node).name as string | undefined;
       if (key && AXES.has(key)) literals(node.value as Node | undefined);
       return;

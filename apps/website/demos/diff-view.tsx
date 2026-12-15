@@ -1,14 +1,13 @@
 // The official diff view scene (`references/nsh/website/demos/el-diff-view.tsx`) with this
 // library's DiffView: a Rust file changed in two places, reverted or kept a change at a time, with
-// the layout, the inline style and the stats in the inspector. The chips over a change are the
-// shared look's, in the tone of the row they sit on.
-import { type Tone } from "@shadcn-nsh/theme";
+// the layout, the inline style and the stats in the inspector. The icon chips over a change are
+// the shared look's, backed by the row they sit on.
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { DiffHunkActions, DiffView, type DiffViewRef } from "@/packages/ui/diff-view";
+import { DiffHunkActions, DiffView, diffHunkRow, type DiffViewRef } from "@/packages/ui/diff-view";
 
-import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
@@ -35,16 +34,6 @@ fn main() {
     }
 }
 `;
-
-/** The tone of the actions over a change: in the unified layout, a row that removes reads as
- * danger and one that adds as success; split, the new side says which. */
-function hunkTone(
-  hunk: { oldLines: number; newLines: number },
-  layout: "split" | "unified",
-): Tone | undefined {
-  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
-  return hunk.newLines > 0 ? "success" : undefined;
-}
 
 // The texts are the app's: a change reverted or kept is reported (`onChange`) and set back as
 // `oldValue` and `newValue`.
@@ -124,10 +113,15 @@ function App() {
             renderHunkActions={(hunk) => (
               <DiffHunkActions
                 index={hunk.index}
-                iconOnly={!wide()}
-                tone={hunkTone(hunk, layout())}
-                onRevert={() => diff?.revertHunk(hunk.index)}
-                onKeep={() => diff?.acceptHunk(hunk.index)}
+                row={diffHunkRow(hunk, layout())}
+                onRevert={() => {
+                  log(`revert: ${diffHunkRow(hunk, layout()) ?? "change"} ${hunk.index + 1}`);
+                  diff?.revertHunk(hunk.index);
+                }}
+                onKeep={() => {
+                  log(`keep: ${diffHunkRow(hunk, layout()) ?? "change"} ${hunk.index + 1}`);
+                  diff?.acceptHunk(hunk.index);
+                }}
               />
             )}
             onChange={(change) => {
@@ -143,41 +137,6 @@ function App() {
           />
         </View>
       </Split>
-
-      <DemoCard>
-        <DemoSection title="Hunk actions">
-          <View style={{ gap: 10 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Text class="text-muted-foreground" style={{ fontSize: 12, width: 132 }}>
-                on an added line
-              </Text>
-              <DiffHunkActions index={0} tone="success" onRevert={() => {}} onKeep={() => {}} />
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Text class="text-muted-foreground" style={{ fontSize: 12, width: 132 }}>
-                on a deleted line
-              </Text>
-              <DiffHunkActions index={1} tone="destructive" onRevert={() => {}} onKeep={() => {}} />
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Text class="text-muted-foreground" style={{ fontSize: 12, width: 132 }}>
-                icon only
-              </Text>
-              <DiffHunkActions index={2} iconOnly onRevert={() => {}} onKeep={() => {}} />
-            </View>
-            {/* Any of the theme's tones can back the chips (an app tinting its rows by severity):
-                a change is `success` or `destructive`, and the rest are open to it. */}
-            {(["neutral", "primary", "info", "warning", "destructive"] as const).map((tone) => (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Text class="text-muted-foreground" style={{ fontSize: 12, width: 132 }}>
-                  {`on a ${tone} row`}
-                </Text>
-                <DiffHunkActions index={0} tone={tone} onRevert={() => {}} onKeep={() => {}} />
-              </View>
-            ))}
-          </View>
-        </DemoSection>
-      </DemoCard>
     </DemoPage>
   );
 }
