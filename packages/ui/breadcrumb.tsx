@@ -221,7 +221,7 @@ interface BreadcrumbLook {
   /** A step's label (`BreadcrumbLink`'s text): the muted ink, the text color while the pointer is
    * on the link, fading in at the class's `fade`. */
   readonly linkTextClass: string;
-  /** A step's label: small and medium, its size the trail's. */
+  /** A step's label: the body type at the trail's size, regular weight. */
   readonly linkText: TextStyle;
   /** The page shown (`BreadcrumbPage`): the text color, where the trail ends. */
   readonly pageClass: string;
@@ -282,7 +282,7 @@ const breadcrumbLook: BreadcrumbLook = {
     return `group-hover:text-foreground ${motionClass("colors")}`;
   },
   get linkText(): TextStyle {
-    return { fontSize: font.size("body"), fontWeight: font.weight("label"), numberOfLines: 1 };
+    return { fontSize: font.size("body"), fontWeight: font.weight("body"), numberOfLines: 1 };
   },
   get pageClass(): string {
     return inkClass(colors.foreground);

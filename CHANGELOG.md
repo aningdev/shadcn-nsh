@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **A breadcrumb's steps are regular weight.** `BreadcrumbLink` labels take the body weight instead of medium, as shadcn/ui and the NSH gallery draw them.
 - **nsh-gallery: a primary button's edge is the official one.** `surfaces.primary` takes the
   gallery's accent-finish border (light `#8cba22`, dark `#b0d956`) instead of the ink accent, so
   primary buttons and checked choices no longer wear a dark outline. The examples, showcase and
