@@ -189,16 +189,17 @@ outlined until it is on — rather than two icons.
 
 Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every
 prop of ToggleGroup besides `axis`, passes through. Both are controlled and uncontrolled: a `Toggle`
-takes `pressed` and passes back what `onPressedChange(pressed, details)` reports, while a
+takes `pressed` (or `defaultPressed` when it keeps its own state) and passes back what
+`onPressedChange(pressed, details)` reports, while a
 `ToggleGroup` takes `value` (or `defaultValue`) and reports the whole `value` through
 `onValueChange`, so the app never assembles it. `details.reason` is `"none"`, and `style`,
 `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the
 look's.
 
-| Part          | Props                                                                                                                                                     | Description                                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `value`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers      |
-| `ToggleGroup` | `value`, `defaultValue`, `multiple`, `deselectable`, `orientation`, `inset`, `onValueChange`, and every `nsh/base` ToggleGroup prop                       | The inset track of `toolbarTrack` holding a row (or column) of toggles |
+| Part          | Props                                                                                                                                                                       | Description                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `value`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `defaultPressed`, `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers      |
+| `ToggleGroup` | `value`, `defaultValue`, `multiple`, `deselectable`, `orientation`, `inset`, `onValueChange`, and every `nsh/base` ToggleGroup prop                                         | The inset track of `toolbarTrack` holding a row (or column) of toggles |
 
 ### Toggle
 
@@ -206,6 +207,7 @@ look's.
 
 | Prop              | Type                                                 | Default     |
 | ----------------- | ---------------------------------------------------- | ----------- |
+| `defaultPressed`  | `boolean`                                            | `false`     |
 | `variant`         | `"default" \| "outline" \| "tint"`                   | `"default"` |
 | `size`            | `"sm" \| "default" \| "lg"`                          | `"default"` |
 | `text`            | `boolean`                                            |             |

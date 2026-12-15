@@ -89,6 +89,10 @@ export interface ToggleDimensions {
  * props go over the look's. A string child is the label; anything else is drawn as given.
  */
 export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
+  /** Pressed at first, while `pressed` is not set (uncontrolled).
+   * @default false
+   */
+  defaultPressed?: boolean;
   /** Default `default`: bare while off. `outline`: on a field's edge while off.
    * `tint`: on that edge while off, a wash of the theme's tint while on.
    * @default "default"
@@ -201,21 +205,30 @@ export function Toggle(props: ToggleProps) {
     "onPressDown",
     "onPressUp",
     "pressed",
+    "defaultPressed",
     "value",
     "onPressedChange",
   ]);
   // The pressed state of a toggle in a group is the group's to say; a toggle of its own keeps its
-  // `pressed`. Read where it is used, so it follows the group's value.
+  // `pressed` when given, or its own from `defaultPressed`. Read where it is used, so it follows
+  // the group's value.
   const group = ToggleGroupContext();
   const value = props.value;
-  const pressed = () => (group && value != null ? group.value().includes(value) : !!props.pressed);
+  const state = createControllable<boolean>({
+    get value() {
+      return props.pressed;
+    },
+    defaultValue: props.defaultPressed ?? false,
+    onValueChange: (next, details) => props.onPressedChange?.(next, details),
+  });
+  const pressed = () => (group && value != null ? group.value().includes(value) : state.value());
   const change: NonNullable<BaseToggleProps["onChange"]> = (event) => {
     if (group && value != null) {
       group.press(value, event.pressed);
       return;
     }
     if (!props.disabled && pressed() !== event.pressed) selectionHaptic();
-    props.onPressedChange?.(event.pressed, baseChange());
+    state.setValue(event.pressed, baseChange());
   };
   // Read once, here where the toggle is made: a string child is the label, which makes the look a
   // text one (`options.text`), and the kind of the children never changes. A label that changes

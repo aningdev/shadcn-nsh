@@ -1423,6 +1423,16 @@ ui.splitView.sidebar:
   fr: Barre latérale
   es: Barra lateral
 
+ui.toast.notifications:
+  en: Notifications
+  zh: 通知
+  zh-Hant: 通知
+  ja: 通知
+  ko: 알림
+  de: Benachrichtigungen
+  fr: Notifications
+  es: Notificaciones
+
 ui.titleBar.close:
   en: Close
   zh: 关闭

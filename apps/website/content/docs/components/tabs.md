@@ -178,6 +178,12 @@ icon shows or not: the room an icon takes is `TAB_ICON_ROOM`, which a row of tab
 A `vertical` list stacks the tabs and puts the panel beside them; Up and Down move between its tabs
 and Left and Right are left to the page.
 
+When the selected trigger leaves the tree — it is removed by an `If` or a list — `Tabs` moves to
+the next enabled trigger in order, or to the previous enabled one when no later tab is enabled, and
+reports the move through `onValueChange` with `details.reason === "itemRemoved"`. A controlled
+`Tabs` only receives the proposed value; it keeps showing the value its app passes until the app
+changes it.
+
 ### TabsList
 
 <!-- api:TabsList -->

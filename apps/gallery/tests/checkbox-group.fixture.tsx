@@ -4,10 +4,12 @@ import { Checkbox, CheckboxGroup } from "../../../packages/ui";
 
 const KINDS = ["Photos", "Videos", "Screenshots"];
 const EXTRAS = ["Location", "Camera"];
+const ALL_EXTRAS = ["Location", "Camera", "Unavailable"];
 
 function App() {
   const kinds = signal<string[]>(["Photos"]);
   const extras = signal<string[]>([]);
+  const pinned = signal<string[]>(["Location", "Unavailable"]);
   const refused = signal("none");
   return (
     <View style={{ padding: 20, gap: 12, width: 320 }}>
@@ -34,8 +36,12 @@ function App() {
         testID="extras"
         accessibilityLabel="Extras"
         defaultValue={["Location"]}
+        allValues={ALL_EXTRAS}
         onValueChange={(value) => extras.set(value)}
       >
+        <Checkbox testID="extras-parent" parent>
+          Every extra
+        </Checkbox>
         <Each of={EXTRAS}>
           {(extra) => (
             <Checkbox testID={`extra-${extra()}`} value={extra()}>
@@ -48,6 +54,27 @@ function App() {
         </Checkbox>
       </CheckboxGroup>
       <Text>{`extras=${extras().join("|")}`}</Text>
+      <CheckboxGroup
+        testID="pinned"
+        accessibilityLabel="Pinned"
+        defaultValue={["Location", "Unavailable"]}
+        allValues={ALL_EXTRAS}
+        onValueChange={(value) => pinned.set(value)}
+      >
+        <Checkbox testID="pinned-parent" parent>
+          Every pinned extra
+        </Checkbox>
+        <Checkbox testID="pinned-Location" value="Location">
+          Location
+        </Checkbox>
+        <Checkbox testID="pinned-Camera" value="Camera">
+          Camera
+        </Checkbox>
+        <Checkbox testID="pinned-disabled" value="Unavailable" disabled>
+          Unavailable
+        </Checkbox>
+      </CheckboxGroup>
+      <Text>{`pinned=${pinned().join("|")}`}</Text>
       <CheckboxGroup
         testID="refused"
         accessibilityLabel="Refused"

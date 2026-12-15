@@ -187,14 +187,18 @@ export function InputGroup(props: InputGroupProps) {
   // Both read the control where they are called, so a control that registers itself after the
   // clear part still empties and focuses.
   const hasText = () => (control()?.value() ?? "") !== "";
+  // A read-only or disabled control is not only unpressed: Escape and `InputClear` leave its text
+  // alone, and the clear button is not drawn.
+  const locked = () =>
+    field.disabled() || (control()?.readOnly() ?? false) || (control()?.disabled() ?? false);
   const clearText = () => {
     const current = control();
-    if (!current) return;
+    if (!current || locked()) return;
     current.setValue("", { reason: "clearPress" });
     current.focus();
   };
   return (
-    <InputGroupContext.Provider value={{ input, control, clearPart, hasText, clearText }}>
+    <InputGroupContext.Provider value={{ input, control, clearPart, hasText, clearText, locked }}>
       {/* The row wraps: a `block-start` or `block-end` addon is as wide as the group, so it takes
           a line of its own, above or below the control's (`InputGroup`). */}
       <View
@@ -242,6 +246,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
     "defaultValue",
     "onValueChange",
     "onKeyPress",
+    "onCompositionChange",
     "accessibilityLabel",
     "accessibilityDescribedBy",
     "accessibilityState",
@@ -254,6 +259,8 @@ export function InputGroupInput(props: InputGroupInputProps) {
     defaultValue: props.defaultValue ?? "",
     onValueChange: (value, details) => props.onValueChange?.(value, details),
   });
+  // An input method's composition owns Escape until it commits; a clear would eat the cancel.
+  const composing = signal(false);
   const control = useGroupControl(props, text);
   return (
     <BaseInput
@@ -264,8 +271,12 @@ export function InputGroupInput(props: InputGroupInputProps) {
       value={text.value()}
       onChange={(event) => text.setValue(event.value, baseChange())}
       onKeyPress={(event) => {
-        clearOnEscape(group, text, event.key);
+        clearOnEscape(group, text, event.key, composing());
         props.onKeyPress?.(event);
+      }}
+      onCompositionChange={(event) => {
+        composing.set(event.composing);
+        props.onCompositionChange?.(event);
       }}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
@@ -290,6 +301,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
     "defaultValue",
     "onValueChange",
     "onKeyPress",
+    "onCompositionChange",
     "accessibilityLabel",
     "accessibilityDescribedBy",
     "accessibilityState",
@@ -302,6 +314,8 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
     defaultValue: props.defaultValue ?? "",
     onValueChange: (value, details) => props.onValueChange?.(value, details),
   });
+  // An input method's composition owns Escape until it commits; a clear would eat the cancel.
+  const composing = signal(false);
   const control = useGroupControl(props, text);
   return (
     <BaseInput
@@ -313,8 +327,12 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
       value={text.value()}
       onChange={(event) => text.setValue(event.value, baseChange())}
       onKeyPress={(event) => {
-        clearOnEscape(group, text, event.key);
+        clearOnEscape(group, text, event.key, composing());
         props.onKeyPress?.(event);
+      }}
+      onCompositionChange={(event) => {
+        composing.set(event.composing);
+        props.onCompositionChange?.(event);
       }}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
@@ -334,8 +352,10 @@ function clearOnEscape(
   group: InputGroupContextValue,
   text: ControllableState<string, InputChangeReason>,
   key: string,
+  composing: boolean,
 ) {
-  if (key !== "Escape" || !group.clearPart() || text.value() === "") return;
+  if (key !== "Escape" || composing || group.locked() || !group.clearPart() || text.value() === "")
+    return;
   text.setValue("", { reason: "escapeKey", source: "keyboard" });
 }
 
@@ -348,6 +368,8 @@ function useGroupControl(
     accessibilityLabel?: string | null;
     accessibilityDescribedBy?: ViewRef | null;
     accessibilityState?: AccessibilityState;
+    readOnly?: boolean;
+    disabled?: boolean;
   },
   text: ControllableState<string, InputChangeReason>,
 ) {
@@ -362,6 +384,8 @@ function useGroupControl(
     value: text.value,
     setValue: text.setValue,
     focus: () => group.input()?.focus(),
+    readOnly: () => !!props.readOnly,
+    disabled: () => !!props.disabled,
   });
   cleanup(() => group.control.set(undefined));
   return { ...control, state: () => controlAccessibilityState(field, props) };
@@ -429,7 +453,7 @@ export function InputClear(props: InputClearProps) {
   group.clearPart.set(true);
   cleanup(() => group.clearPart.set(false));
   return (
-    <If when={group.hasText()}>
+    <If when={group.hasText() && !group.locked()}>
       <InputGroupButton
         {...props}
         size="icon-xs"
@@ -560,6 +584,8 @@ type InputGroupContextValue = {
   hasText: () => boolean;
   /** Empty the control through its change (`reason: "clearPress"`) and put the keys back in it. */
   clearText: () => void;
+  /** The control or its group takes no change: disabled, or `readOnly`. */
+  locked: () => boolean;
 };
 
 /** What a group's control registers for its `InputClear`. */
@@ -567,6 +593,8 @@ type InputGroupControl = {
   value: () => string;
   setValue: (next: string, details?: Partial<ChangeDetails<InputChangeReason>>) => void;
   focus: () => void;
+  readOnly: () => boolean;
+  disabled: () => boolean;
 };
 
 const InputGroupContext = context<InputGroupContextValue | null>(null);
