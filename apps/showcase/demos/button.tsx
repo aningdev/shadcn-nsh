@@ -489,11 +489,7 @@ function Loading(props: Ctx) {
 
 function Icons(props: Ctx) {
   const { last } = props;
-  const starred = signal(false);
-  const star = () => {
-    starred.set(!starred());
-    last.set(starred() ? "added to favorites" : "removed from favorites");
-  };
+  const star = () => last.set("added to favorites");
   // The shortcut the tooltip shows works too.
   keymap.bind("mod+alt+f", star);
   const key = pointer ? keymap.label("mod+alt+f") : undefined;
@@ -819,7 +815,7 @@ type Ctx = { last: Signal<string>; after: ReturnType<typeof timers> };
 
 /**
  * Button: the kinds a decision area uses and their sizes, icon buttons named to a screen reader (a
- * favorite showing its shortcut, a sidebar toggle its state), a split button with a menu, work that
+ * favorite showing its shortcut), a split button with a menu, work that
  * takes a while (a spinner, a progress fill, a check when done), a copy button, a destructive action
  * held to confirm, and a button disabled with its reason shown.
  */

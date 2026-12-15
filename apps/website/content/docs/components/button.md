@@ -78,13 +78,13 @@ import { Icon } from "@/lib/ui/icons";
 </Button>
 ```
 
-### Chosen
+### Stays on? Use a Toggle
 
-A button acts once; one that stays chosen is a [Toggle](/docs/components/toggle):
+A button only acts: its states are hover, press, focus, `disabled`, `pending` and `expanded`. It has no `selected` or `pressed` look and never stays on. A control that stays on or off (bold, pin, favorite, a filter) is a [Toggle](/docs/components/toggle), and one choice among several is a [ToggleGroup](/docs/components/toggle) or [SegmentedControl](/docs/components/segmented-control):
 
 ```tsx
 <Toggle variant="outline" pressed={pinned()} onPressedChange={(pressed) => pinned.set(pressed)}>
-  Filters
+  Pinned
 </Toggle>
 ```
 
