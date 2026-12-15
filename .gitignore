@@ -192,3 +192,10 @@ templates/app/theme.json
 templates/app/DESIGN.md
 templates/app/locales/ui.yml
 templates/app/nsh-ui.json
+
+# The library's words, installed into the repository's apps by `scripts/locales.ts` (postinstall)
+apps/gallery/locales/ui.yml
+apps/gallery/tests/locales/ui.yml
+apps/showcase/locales/ui.yml
+apps/showcase/tests/locales/ui.yml
+apps/website/demos/locales/ui.yml

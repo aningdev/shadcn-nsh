@@ -34,7 +34,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - **译文各管各的**：`ui.yml` 只有组件自己说的话，应用的话放自己的文件，键不用 `ui.`。见 [`component-authoring.md`](component-authoring.md#文案)。
 - **测试替身只在用户也要时进产品**：`nsh-system-controls` 的替身随 `system-*` 分发（见[系统控件](component-authoring.md#系统控件)）；只有仓里应用要的替身放进该应用。
 
-判定：`scripts/lint/boundary.test.ts`（键名、符号链接、应用键前缀、测试 id 字面量、`packages/ui` 不 import `apps/`）。
+判定：`scripts/lint/boundary.test.ts`（键名、应用的 `ui.yml` 与真源一致、应用键前缀、测试 id 字面量、`packages/ui` 不 import `apps/`）。
 
 ## Layout
 
@@ -156,7 +156,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | **循环动画随减弱动态**   | 类里声明了 `animate-*`（`animate-none` 除外）就带 `motion-reduce:animate-none`；`animate()` 与样式里的循环动画读 `reduceMotion()`，减弱动态时留住静止的一笔。组件、`lib`、两处演示。`ui-guards.test.ts`                                                                                                                                  |
 | **props 不解构**         | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                                                                                                                               |
 | **分层与导出说明**       | `lib` 不 import 组件；组件只 import 另一个组件的公开部件与公开 look；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件；组件文件不重新导出 `lib/`。`*Look` / `*Sizes` / `*Classes` 默认不导出，公开 look 与其它例外逐条写在 `scripts/lint/ui-rules.ts` 的 `allowlist`，并写明理由。每个导出上方有 `/** … */`。`check:ui` |
-| **产品不为应用而写**     | `ui.yml` 的键是 `ui.<word>` 或 `ui.<组件>.<word>`；应用的 `locales/ui.yml` 是指向它的符号链接，应用自己的键不用 `ui.`；`packages/ui` 不写测试 id 字面量、不 import `apps/`。`boundary.test.ts`（`test:unit`）                                                                                                                            |
+| **产品不为应用而写**     | `ui.yml` 的键是 `ui.<word>` 或 `ui.<组件>.<word>`；应用的 `locales/ui.yml` 由 `bun install`（`scripts/locales.ts`）装成指向它的链接（Windows 上是副本），不进 git，应用自己的键不用 `ui.`；`packages/ui` 不写测试 id 字面量、不 import `apps/`。`boundary.test.ts`（`test:unit`）                                                        |
 | **文案写法**             | `ui.yml` 的 `en` 不用 `!`，句中不用 `;`，标签、占位符、标题结尾不加句号，通知不写 `successfully` / `Please` / `OK` / `Got it`。`check:ui`                                                                                                                                                                                                |
 
 **`class` 与 `style`。** `style` 优先于 `class`。根节点透传 `class` 与 `classList`。布局和静态微调用 `class`；要盖过主题或跟着状态走的，用 `style`。

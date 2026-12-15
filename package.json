@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "bun scripts/locales.ts",
     "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase && bun run template:prepare && nsh check templates/app",
     "dev:gallery": "nsh run apps/gallery",
     "dev:showcase": "nsh run apps/showcase",
