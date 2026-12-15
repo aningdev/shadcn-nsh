@@ -229,32 +229,7 @@ export const toneTint = (tone: Tone): string =>
     ? alpha(colors.mutedForeground, activeSpec().tokens.tintAlpha[isDark() ? "dark" : "light"])
     : tints[tone];
 
-const THEME_COLOR_TOKENS = new Set<string>([
-  "background",
-  "card",
-  "card-foreground",
-  "popover",
-  "popover-foreground",
-  "muted",
-  "foreground",
-  "muted-foreground",
-  "primary",
-  "primary-foreground",
-  "primary-ink",
-  "secondary",
-  "secondary-foreground",
-  "accent",
-  "accent-foreground",
-  "border",
-  "line",
-  "input",
-  "ring",
-  "info",
-  "success",
-  "warning",
-  "destructive",
-  "scrim",
-]);
+const THEME_COLOR_TOKENS = new Set<string>(Object.values(COLOR_TOKENS));
 
 /** Resolve any `ColorExpr` (or mode-wrapped color) to a CSS color string, or `null` for `"none"`. */
 export function resolveColor(

@@ -10,16 +10,14 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
- * Material specs replace as a whole so a patch cannot leave a half-merged material. A material is
- * recognised by a channel key no other spec has (`tintAlpha` alone is not one: `tokens.tintAlpha`
- * shares it).
+ * Objects carrying `preset`, `backdrop`, or `sheen` replace as a whole rather than descending into.
  */
 const isMaterialOrEffect = (v: Record<string, unknown>): boolean =>
   ("preset" in v && typeof v.preset === "string") || "backdrop" in v || "sheen" in v;
 
 /**
  * A value `mergeSpec` replaces as a whole rather than descending into: a colour reference, a tint,
- * a surface face, a timing pair, a spring, or a material.
+ * a surface face, a timing pair, a spring, or an object with `preset` / `backdrop` / `sheen`.
  */
 export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
   isMaterialOrEffect(v) ||

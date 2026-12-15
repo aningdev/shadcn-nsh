@@ -44,6 +44,7 @@ function checkSpring(
 }
 
 export const TYPE_ORDER: readonly TypeRole[] = [
+  "micro",
   "caption",
   "detail",
   "body",
@@ -168,7 +169,7 @@ function checkInheritedOverrides(entry: AppTheme, fail: (message: string) => voi
 
 /**
  * Validate ergonomics (pointer vs touch bounds and hit targets), control geometry safety,
- * motion timing/spring physics stability, feedback opacity/scale bounds, and material bounds with the reading-panel opacity floor.
+ * motion timing/spring physics stability, feedback opacity/scale bounds, and surface invariants.
  * Returns human-readable failure messages; empty array means valid.
  */
 export function validateThemeInvariants(entry: AppTheme): string[] {

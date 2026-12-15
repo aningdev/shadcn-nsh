@@ -24,6 +24,7 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
 ];
 
 const TYPE_ROLES: readonly TypeRole[] = [
+  "micro",
   "caption",
   "detail",
   "body",

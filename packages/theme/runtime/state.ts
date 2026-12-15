@@ -27,7 +27,7 @@ import type {
   TieredOrFlat,
 } from "../schema";
 import type { ResolvedControlMap } from "./controls";
-import type { ElevationLevel, ResolvedSurface } from "./surfaces";
+import type { ResolvedSurface } from "./surfaces";
 
 /** Terminal idiom metrics (`16x8` character grid points). */
 export const terminal = platform.idiom === "terminal";
@@ -97,7 +97,6 @@ interface Memo {
   readonly merged: WeakMap<SurfaceSpec, SurfaceLayer>;
   readonly controls: CachedControls;
   readonly washes: Map<string, ViewStyle>;
-  readonly elevations: Map<ElevationLevel, string>;
   readonly transitions: Map<string, ViewStyle>;
   scale?: ElevationScale;
 }
@@ -117,7 +116,6 @@ const newMemo = (): Memo => ({
   merged: new WeakMap(),
   controls: {},
   washes: new Map(),
-  elevations: new Map(),
   transitions: new Map(),
 });
 

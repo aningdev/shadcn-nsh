@@ -6,7 +6,7 @@
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
  * 3. `surfaces` — 9 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 18 sparse control slots with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 19 sparse control slots with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
@@ -726,7 +726,7 @@ export interface ControlsSpec {
     readonly track: TrackSpec;
     /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
     readonly selectedWeight?: TieredOrFlat<number>;
-    /** The selected tab's indicator: a face with its edge, shadow and material, as a surface states them. */
+    /** The selected tab's indicator: a face with its edge, shadow and glass, as a surface states them. */
     readonly indicator: SurfaceSpec;
   };
   /** The track a toolbar or a `ToggleGroup` sits in. */
@@ -808,9 +808,9 @@ export interface NshThemeFile {
 export interface AppTheme {
   readonly id: string;
   readonly label: string;
-  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 32 colors per appearance). */
+  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 28 colors per appearance). */
   readonly theme: NshThemeFile;
-  /** Resolved semantic spec (`tokens` + `metrics` + `surfaces` + `feedback` + `motion` + `controls`). */
+  /** Resolved semantic spec (`tokens` + `metrics` + `elevation` + `surfaces` + `feedback` + `motion` + `controls`). */
   readonly spec: ThemeSpec;
 }
 

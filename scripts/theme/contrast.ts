@@ -1,9 +1,9 @@
-import { GLASS_LEVEL } from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all themes (`light` and `dark`).
  *
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
+import { GLASS_LEVEL } from "../../packages/theme/materials";
 import type {
   AppTheme,
   ColorExpr,

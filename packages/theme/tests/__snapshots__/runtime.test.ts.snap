@@ -106,6 +106,12 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 8,
@@ -191,6 +197,17 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": "oklch(0.72972 0.17559 126.067)",
+      "gradient": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+      "highlight": "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+        "borderColor": "oklch(0.72972 0.17559 126.067)",
+        "borderWidth": 1,
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+      },
+    },
     "list": {
       "edgeClass": "border-[color:color-mix(in_srgb,_oklch(0.536_0.15368_133.676)_30%,_transparent)]",
       "fillClass": "bg-[color:oklch(0.93609_0.00346_247.86)]",
@@ -233,6 +250,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "height": 6,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
@@ -263,6 +283,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     },
     "spinner": {
       "trackOpacity": 0.25,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -652,6 +675,12 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 8,
@@ -737,6 +766,17 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": "oklch(0.71963 0.15821 125.456)",
+      "gradient": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+      "highlight": "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+        "borderColor": "oklch(0.71963 0.15821 125.456)",
+        "borderWidth": 1,
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+      },
+    },
     "list": {
       "edgeClass": "border-[color:color-mix(in_srgb,_var(--primary)_30%,_transparent)]",
       "fillClass": "bg-[color:oklch(0.32053_0.01145_264.401)]",
@@ -779,6 +819,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "height": 6,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
@@ -809,6 +852,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     },
     "spinner": {
       "trackOpacity": 0.25,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -1198,6 +1244,12 @@ exports[`resolved looks stay put shadcn light 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 8,
@@ -1277,6 +1329,15 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.205 0 0) 0%, oklch(0.205 0 0) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.205 0 0) 0%, oklch(0.205 0 0) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.97_0_0)]",
@@ -1319,6 +1380,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "height": 6,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
@@ -1348,6 +1412,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
     },
     "spinner": {
       "trackOpacity": 0.25,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -1733,6 +1800,12 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 8,
@@ -1812,6 +1885,15 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.922 0 0) 0%, oklch(0.922 0 0) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.922 0 0) 0%, oklch(0.922 0 0) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.269_0_0)]",
@@ -1854,6 +1936,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "height": 6,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
@@ -1883,6 +1968,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     },
     "spinner": {
       "trackOpacity": 0.25,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -2252,6 +2340,12 @@ exports[`resolved looks stay put apple light 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 999,
@@ -2335,6 +2429,15 @@ exports[`resolved looks stay put apple light 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.60276 0.21771 257.424) 0%, oklch(0.60276 0.21771 257.424) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.60276 0.21771 257.424) 0%, oklch(0.60276 0.21771 257.424) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.93459_0.00268_286.348)]",
@@ -2377,6 +2480,9 @@ exports[`resolved looks stay put apple light 1`] = `
       "height": 8,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 24,
       "hasThumbEdge": true,
@@ -2406,6 +2512,9 @@ exports[`resolved looks stay put apple light 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -2815,6 +2924,12 @@ exports[`resolved looks stay put apple dark 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 16,
       "cell": 999,
@@ -2898,6 +3013,15 @@ exports[`resolved looks stay put apple dark 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.62425 0.20558 255.486) 0%, oklch(0.62425 0.20558 255.486) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.62425 0.20558 255.486) 0%, oklch(0.62425 0.20558 255.486) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.31868_0.00703_285.994)]",
@@ -2940,6 +3064,9 @@ exports[`resolved looks stay put apple dark 1`] = `
       "height": 8,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 24,
       "hasThumbEdge": true,
@@ -2969,6 +3096,9 @@ exports[`resolved looks stay put apple dark 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -3389,6 +3519,12 @@ exports[`resolved looks stay put winui light 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 20,
       "cell": 999,
@@ -3471,6 +3607,15 @@ exports[`resolved looks stay put winui light 1`] = `
       "trigger": "button",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.49147 0.15959 254.594) 0%, oklch(0.49147 0.15959 254.594) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.49147 0.15959 254.594) 0%, oklch(0.49147 0.15959 254.594) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
@@ -3513,6 +3658,9 @@ exports[`resolved looks stay put winui light 1`] = `
       "height": 3,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 32,
       "hasThumbEdge": true,
@@ -3542,6 +3690,9 @@ exports[`resolved looks stay put winui light 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -3966,6 +4117,12 @@ exports[`resolved looks stay put winui dark 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 20,
       "cell": 999,
@@ -4048,6 +4205,15 @@ exports[`resolved looks stay put winui dark 1`] = `
       "trigger": "button",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.80403 0.12199 230.822) 0%, oklch(0.80403 0.12199 230.822) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.80403 0.12199 230.822) 0%, oklch(0.80403 0.12199 230.822) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
@@ -4090,6 +4256,9 @@ exports[`resolved looks stay put winui dark 1`] = `
       "height": 3,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 32,
       "hasThumbEdge": true,
@@ -4119,6 +4288,9 @@ exports[`resolved looks stay put winui dark 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -4532,6 +4704,12 @@ exports[`resolved looks stay put material light 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 18,
       "cell": 999,
@@ -4609,6 +4787,15 @@ exports[`resolved looks stay put material light 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.49552 0.13046 293.709) 0%, oklch(0.49552 0.13046 293.709) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.49552 0.13046 293.709) 0%, oklch(0.49552 0.13046 293.709) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
@@ -4651,6 +4838,9 @@ exports[`resolved looks stay put material light 1`] = `
       "height": 4,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": false,
@@ -4680,6 +4870,9 @@ exports[`resolved looks stay put material light 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {
@@ -5078,6 +5271,12 @@ exports[`resolved looks stay put material dark 1`] = `
         },
       },
     },
+    "chart": {
+      "legendCorner": 2.5,
+      "legendSize": 9,
+      "markRing": 2,
+      "markSize": 10,
+    },
     "choice": {
       "box": 18,
       "cell": 999,
@@ -5155,6 +5354,15 @@ exports[`resolved looks stay put material dark 1`] = `
       "trigger": "field",
       "width": 1,
     },
+    "fill": {
+      "edge": null,
+      "gradient": "linear-gradient(180deg, oklch(0.83493 0.09457 298.018) 0%, oklch(0.83493 0.09457 298.018) 100%)",
+      "highlight": null,
+      "style": {
+        "backgroundImage": "linear-gradient(180deg, oklch(0.83493 0.09457 298.018) 0%, oklch(0.83493 0.09457 298.018) 100%)",
+        "borderWidth": 0,
+      },
+    },
     "list": {
       "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
@@ -5197,6 +5405,9 @@ exports[`resolved looks stay put material dark 1`] = `
       "height": 4,
       "thinHeight": 4,
     },
+    "scrollbar": {
+      "thickness": 6,
+    },
     "slider": {
       "band": 20,
       "hasThumbEdge": false,
@@ -5226,6 +5437,9 @@ exports[`resolved looks stay put material dark 1`] = `
     },
     "spinner": {
       "trackOpacity": 0,
+    },
+    "splitter": {
+      "handleWidth": 3,
     },
     "switch": {
       "edge": {

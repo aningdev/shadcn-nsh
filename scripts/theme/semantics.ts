@@ -1,5 +1,5 @@
 /**
- * The values the five platform themes resolve to, as a page: `docs/theme-values.md`.
+ * The values the five themes resolve to, as a page: `docs/theme-values.md`.
  *
  *   bun run docs:semantics           # write the page
  *   bun run docs:semantics --check   # exit 1 when the page is stale
@@ -11,9 +11,9 @@
  * 4. metrics   (`metrics` dimensions, split by pointer/touch)
  * 5. feedback  (`feedback` hover/press/focus/disabled/passive)
  * 6. motion    (`motion` timings, spring, and presets)
- * 7. surfaces  (11 surface roles, light/dark folded)
+ * 7. surfaces  (9 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (18 sparse control recipes)
+ * 9. controls  (19 sparse control recipes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -275,7 +275,7 @@ export const SECTIONS: Section[] = [
   {
     id: "typography",
     field: "字段",
-    note: "7 个字阶角色的字重与字距（字号与行高共享于 `SHARED_TYPE_SCALE`）。",
+    note: "8 个字阶角色的字重与字距（字号与行高共享于 `SHARED_TYPE_SCALE`）。",
     rows: (t) => walkCells(t.spec.metrics.typography, "typography"),
   },
   {
@@ -311,13 +311,13 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "18 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
+    note: "19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
 
 const DESCRIPTIONS: Record<string, string> = {
-  // theme.json 32+3 colour roles
+  // theme.json 28 per-mode colour roles
   background: "页面画布的底",
   card: "卡片与面板的底",
   popover: "浮层与菜单的底",
@@ -644,7 +644,7 @@ const INTRO = `# 每套主题解析后的值
 
 > 本页由 \`bun run docs:semantics\` 生成，请勿手改：修改 \`packages/theme/themes/\` 源码或生成器 \`scripts/theme/semantics.ts\` 后重新生成。\`bun run check:theme\` 会校验一致性。
 
-本页列出 Theme v7 下六套主题（NSH Gallery、shadcn/ui、Solid Glass、Apple、Material、WinUI 3）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
+本页列出 Theme v7 下五套主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
 
 - **两值折叠**：\`a / b\` 表示两组取值不同（颜色与 \`surfaces\`/\`elevation\` 为 \`light / dark\`，\`metrics\` 为 \`pointer / touch\`）；一致时仅写一项。
 - **缺省标记**：\`—\` 表示该字段未设置或为 \`null\`。

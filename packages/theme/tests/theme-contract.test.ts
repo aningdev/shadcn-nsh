@@ -67,8 +67,8 @@ const REMOVED = [
 
 const ours = read("../theme.json");
 
-describe("theme.json (Theme v5)", () => {
-  test("declares all 7 shared theme keys and 28 light/dark core keys", () => {
+describe("theme.json (Theme v7)", () => {
+  test("declares all 7 shared theme keys and 28 light/dark appearance keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }
