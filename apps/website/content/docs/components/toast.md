@@ -124,10 +124,13 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 the surface's own look.
 
 `Toaster` mounts the stack once per queue: `side` is the window's edge (`start` or `end`, default
-`end`) and `align` the stack's place along the opposite edge — `end` by default, so bottom-right in
-a wide window and bottom-centre in a narrow one — and it sits above the home indicator and the
-software keyboard. `maxVisible` (default 3) is how many show at once, `duration` (default 4000) how
-long one stays when the toast names no duration of its own.
+`end`) and `align` the stack's place along the opposite edge — by default `end` in a window 700
+points wide or more and `center` in a narrower one, so bottom-right in a wide window and
+bottom-centre on a phone — and it sits above the home indicator and the software keyboard. An
+explicit `align` always wins. `side="start"` shows the toasts at the top, below the safe area, for
+an app with a tab bar or another bar at the foot of the window. `maxVisible` (default 3) is how many
+show at once, `duration` (default 4000) how long one stays when the toast names no duration of its
+own.
 
 A toast raised beyond `maxVisible` waits outside `nsh/base`'s manager, with its time stopped, and
 enters when a slot frees, its wait starting then — it is not a toast that arrived and expired

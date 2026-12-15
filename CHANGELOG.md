@@ -384,6 +384,8 @@
 
 ### Fixed
 
+- **The default `Toaster` centres in a narrow window again.** With no `align` set, the stack is
+  centred below 700 points wide and at the end at 700 or more; an explicit `align` always wins.
 - **A combobox chip's remove button has translated words.** Its accessible name was the English
   `Remove <title>`, whatever the app's language; it is `ui.combobox.remove` now (`Remove %{title}` in
   every shipped language).

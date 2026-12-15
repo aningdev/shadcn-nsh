@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { Component, JSX, Signal, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { announce, computed, context, Overlay, signal, split, Text, View } from "nsh";
+import { announce, computed, context, Overlay, signal, split, Text, View, windowSize } from "nsh";
 import {
   Toast as BaseToast,
   ToastManager,
@@ -343,13 +343,16 @@ export type ToastSide = "start" | "end";
 export type ToastAlign = "start" | "center" | "end";
 
 /**
- * What a toaster takes. The defaults are the bottom-right of a window `end` / `end`, three toasts
- * at once and four seconds each.
+ * What a toaster takes. The defaults are `side` `end`, `align` `end` in a window 700 points wide or
+ * more and `center` in a narrower one, three toasts at once and four seconds each.
  */
 export interface ToasterProps {
   /** The window's vertical edge: `start` (top) or `end` (bottom). */
   side?: ToastSide;
-  /** Where along that edge: `start`, `center` or `end`. */
+  /**
+   * Where along that edge: `start`, `center` or `end`. Omitted, it is `end` in a window 700 points
+   * wide or more and `center` in a narrower one.
+   */
   align?: ToastAlign;
   /**
    * How many show at once (default 3). The rest wait outside the stack, their timers stopped, and
@@ -736,7 +739,10 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
     props.overrides.maxVisible ?? props.store.defaults.maxVisible ?? DEFAULT_LIMIT;
   const stay = () => props.overrides.duration ?? props.store.defaults.duration ?? DEFAULT_DURATION;
   const side = () => props.overrides.side ?? props.store.defaults.side ?? "end";
-  const align = () => props.overrides.align ?? props.store.defaults.align ?? "end";
+  const align = () =>
+    props.overrides.align ??
+    props.store.defaults.align ??
+    (windowSize().width >= 700 ? "end" : "center");
   const skin = () => props.overrides.class ?? props.store.defaults.class;
   const inset = () => props.overrides.style ?? props.store.defaults.style;
   // The props this view is drawn with are what its queue counts by: a toast raised before it
