@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { ItemMedia } from "@/packages/ui/item";
+import { listRow, RowDivider } from "@/packages/ui/lib/rows";
 
 import { density } from "../look";
 
@@ -127,33 +128,16 @@ export function Legend(props: { color: string; label: string }) {
 
 /** A tappable row with an icon tile, a title, a detail and a chevron. */
 export function ActionRow(props: {
-  first?: boolean;
   icon: IconNode;
   tint: string;
   title: string;
   detail: string;
   onPress: () => void;
 }) {
+  const row = listRow({ style: { minHeight: density.row } });
   return (
-    <View
-      focusable
-      accessibilityLabel={props.title}
-      onPress={props.onPress}
-      hoverStyle={{ backgroundColor: alpha(colors.foreground, 0.04) }}
-      activeStyle={{ backgroundColor: alpha(colors.foreground, 0.08) }}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        minHeight: density.row,
-        paddingVertical: 6,
-        paddingHorizontal: 8,
-        marginHorizontal: -8,
-        borderRadius: 8,
-        borderTopWidth: props.first ? 0 : 1,
-        borderTopColor: colors.line,
-      }}
-    >
+    <View {...row} focusable accessibilityLabel={props.title} onPress={props.onPress}>
+      <RowDivider row={row} />
       <ItemMedia
         variant="icon"
         style={{

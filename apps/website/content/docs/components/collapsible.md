@@ -31,7 +31,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 
 ```tsx
 <Collapsible defaultOpen>
-  <CollapsibleTrigger first>Title</CollapsibleTrigger>
+  <CollapsibleTrigger>Title</CollapsibleTrigger>
   <CollapsibleContent>…</CollapsibleContent>
 </Collapsible>
 ```
@@ -52,7 +52,7 @@ Collapsible
 
 ```tsx
 <Collapsible defaultOpen>
-  <CollapsibleTrigger first>Shipping details</CollapsibleTrigger>
+  <CollapsibleTrigger>Shipping details</CollapsibleTrigger>
   <CollapsibleContent>Orders leave within a day.</CollapsibleContent>
 </Collapsible>
 ```
@@ -61,7 +61,7 @@ Collapsible
 
 ```tsx
 <Collapsible>
-  <CollapsibleTrigger first>Returns</CollapsibleTrigger>
+  <CollapsibleTrigger>Returns</CollapsibleTrigger>
   <CollapsibleContent>Within 30 days, unused and in its box.</CollapsibleContent>
 </Collapsible>
 ```
@@ -70,9 +70,7 @@ Collapsible
 
 ```tsx
 <Collapsible>
-  <CollapsibleTrigger chevron="down" first>
-    Shipping details
-  </CollapsibleTrigger>
+  <CollapsibleTrigger chevron="down">Shipping details</CollapsibleTrigger>
   <CollapsibleContent>…</CollapsibleContent>
 </Collapsible>
 ```
@@ -82,18 +80,18 @@ Collapsible
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on each part; `style` goes
 over the look's.
 
-| Part                 | Props                                                                                                                                            | Description                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange(open, details)`, `children`                                                                                 | The row and the panel, in the disclosure look. |
-| `CollapsibleTrigger` | `children`: one or more, drawn in one line before the chevron; `first`, `start`, `chevron`: `"along"` (default) or `"down"`, `disabled`, `class` | The title row and its chevron.                 |
-| `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                                                                                      | The panel beneath, clipped as it opens.        |
+| Part                 | Props                                                                                                                                   | Description                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange(open, details)`, `children`                                                                        | The row and the panel, in the disclosure look. |
+| `CollapsibleTrigger` | `children`: one or more, drawn in one line before the chevron; `start`, `chevron`: `"along"` (default) or `"down"`, `disabled`, `class` | The title row and its chevron.                 |
+| `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                                                                             | The panel beneath, clipped as it opens.        |
 
 `chevron="down"` points the chevron down and turns it over as the row opens, the way an accordion's
-does; `along` (the default) points it along the row, the way a folder's does. `first` drops the
-divider every other trigger draws above itself, inside its row, so the hover fill meets the line.
-`start` keeps more room before the title for a row under a section's title, and `panel` pads the
-revealed content, so a `listRow` inside it has room on both sides:
-`panel={{ start: 12, end: 12 }}`.
+does; `along` (the default) points it along the row, the way a folder's does. A trigger draws its
+divider inside its row, and `RowGroup` decides which triggers show it: the first has none, and a lit
+trigger hides the line above and below it. A lone trigger outside a group draws none. `start` keeps
+more room before the title for a row under a section's title, and `panel` pads the revealed content,
+so a `listRow` inside it has room on both sides: `panel={{ start: 12, end: 12 }}`.
 
 ### Collapsible
 
@@ -143,11 +141,8 @@ panel as it was.
 | `disabledStyle`      | `StyleProp<ViewStyle>`                               |           |
 | `accessibilityLabel` | `string \| null`                                     |           |
 | `testID`             | `string`                                             |           |
-| `first`              | `boolean`                                            |           |
 | `start`              | `number`                                             |           |
 
 <!-- /api -->
 
-`first` drops the top divider, `start` pads the row before the title, and a `disabled:` class
-applies while the trigger is disabled. Its fill, edge and ink are classes, so an app's `class`
-restyles it (`<CollapsibleTrigger class="bg-destructive" />`); `style` wins over both.
+`start` pads the row before the title, and a `disabled:` class applies while the trigger is disabled. Its fill, edge and ink are classes, so an app's `class` restyles it (`<CollapsibleTrigger class="bg-destructive" />`); `style` wins over both.

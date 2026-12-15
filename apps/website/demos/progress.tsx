@@ -16,6 +16,7 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { listRow } from "@/packages/ui/lib/rows";
 import {
   Progress,
   ProgressStep,
@@ -26,7 +27,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
-import { controlSize, listRow, sectionSurface } from "./look";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const TONES: Tone[] = ["neutral", "primary", "info", "warning", "success", "destructive"];

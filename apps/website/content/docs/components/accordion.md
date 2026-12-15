@@ -37,7 +37,7 @@ import {
 <Accordion>
   <AccordionItem value="a">
     <AccordionHeader>
-      <AccordionTrigger first>Title</AccordionTrigger>
+      <AccordionTrigger>Title</AccordionTrigger>
     </AccordionHeader>
     <AccordionPanel>…</AccordionPanel>
   </AccordionItem>
@@ -94,7 +94,7 @@ Accordion
 <Accordion value={open()} onValueChange={(value) => open.set(value)}>
   <AccordionItem value="shipping">
     <AccordionHeader>
-      <AccordionTrigger first>How long does shipping take?</AccordionTrigger>
+      <AccordionTrigger>How long does shipping take?</AccordionTrigger>
     </AccordionHeader>
     <AccordionPanel>
       Orders leave within a day and arrive in two to five working days.
@@ -109,7 +109,7 @@ Accordion
 <Accordion defaultValue={["shipping"]}>
   <AccordionItem value="shipping">
     <AccordionHeader>
-      <AccordionTrigger first>How long does shipping take?</AccordionTrigger>
+      <AccordionTrigger>How long does shipping take?</AccordionTrigger>
     </AccordionHeader>
     <AccordionPanel>
       Orders leave within a day and arrive in two to five working days.
@@ -128,7 +128,7 @@ Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) pa
 | `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                                    | The heading around the trigger.                             |
 | `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                                               | One section.                                                |
 | `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop                    | Revealed content, in the panel's padding.                   |
-| `AccordionTrigger` | `children`, `first`, `start`, and every `nsh/base` AccordionTrigger prop                                              | The title row, with a chevron that turns as the item opens. |
+| `AccordionTrigger` | `children`, `start`, and every `nsh/base` AccordionTrigger prop                                                       | The title row, with a chevron that turns as the item opens. |
 
 ### Accordion
 
@@ -153,12 +153,11 @@ has already committed the change, so `details.cancel()` does nothing.
 | Prop       | Type                                                 | Default |
 | ---------- | ---------------------------------------------------- | ------- |
 | `children` | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
-| `first`    | `boolean`                                            |         |
 | `start`    | `number`                                             |         |
 
 <!-- /api -->
 
-A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `first` drops the divider above the row. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
+A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. The accordion is a row group: the first trigger has no divider above it, and a lit trigger hides the line above and below it inside its row. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
 
 ### AccordionPanel
 

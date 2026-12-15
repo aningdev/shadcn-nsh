@@ -1,74 +1,18 @@
-import { colors, feedback, font, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
+import { colors, font } from "@shadcn-nsh/theme";
 // Collapsible: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // the Collapsible demo) with this library's parts — details under a summary, kept while
 // collapsed: what storage holds, a switch among the advanced options, and questions whose one
 // answer open at a time makes them an accordion.
-import { platform, signal, Text, View, type ViewStyle } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage } from "../kit";
 import { controlSize } from "../look";
 
 /** How far a row's hover fill reaches past its content on each side (none in the terminal). */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/**
- * A row that is a control (a `Switch`, a `Checkbox`, a `RadioGroupItem`): at least
- * `controlSize.row` tall, its items on one line, `controlSize.padding` off its edges, its fill
- * reaching `ROW_BLEED` past the content so the content stays where the section's padding puts it.
- * Hovered it takes the accent wash, pressed it dims, focused it keeps the ring, disabled it fades.
- */
-function listRow(o?: { first?: boolean; start?: number; style?: ViewStyle }) {
-  return {
-    get style(): ViewStyle {
-      return {
-        minHeight: controlSize.row,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: controlSize.gap,
-        paddingVertical: controlSize.padding,
-        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
-        marginHorizontal: -ROW_BLEED,
-        paddingStart: ROW_BLEED + (o?.start ?? 0),
-        paddingEnd: ROW_BLEED,
-        ...rounded(shape.control),
-        ...o?.style,
-      };
-    },
-    get hoverStyle(): ViewStyle {
-      return { backgroundColor: colors.accent };
-    },
-    get activeStyle(): ViewStyle {
-      return { opacity: feedback.passive.pressedOpacity };
-    },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
-    },
-    get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
-    },
-  };
-}
-
-/** The hairline above a row that is not the first, inset `ROW_BLEED` from its fill's edge. */
-function RowDivider(props: { show: boolean }) {
-  if (!props.show || terminal) return null;
-  return (
-    <View
-      style={{
-        pointerEvents: "none",
-        position: "absolute",
-        top: 0,
-        left: ROW_BLEED,
-        right: ROW_BLEED,
-        height: stroke.hairline,
-        backgroundColor: colors.line,
-      }}
-    />
-  );
-}
 
 /** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
 function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
@@ -122,13 +66,34 @@ const USAGE: [string, string][] = [
 
 /** A summary row: its label, a quieter line, and the chevron the trigger draws, which turns as
  * it opens. */
-function Summary(props: { label: string; detail?: string; first?: boolean }) {
+function Summary(props: { label: string; detail?: string }) {
   return (
-    <CollapsibleTrigger first={props.first} accessibilityLabel={props.label}>
+    <CollapsibleTrigger accessibilityLabel={props.label}>
       <View style={{ flexDirection: "row", alignItems: "center", flexGrow: 1 }}>
         <RowLabel label={props.label} detail={props.detail} />
       </View>
     </CollapsibleTrigger>
+  );
+}
+
+function KeepOriginalsSwitch(props: {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const row = listRow({ style: { flexDirection: "row-reverse" } });
+  return (
+    <Switch
+      checked={props.checked}
+      onCheckedChange={props.onCheckedChange}
+      accessibilityLabel="Keep originals"
+      {...row}
+    >
+      <RowDivider row={row} />
+      <RowLabel
+        label="Keep originals"
+        detail={props.checked ? "Edits are saved as copies" : "Edits replace the photo"}
+      />
+    </Switch>
   );
 }
 
@@ -144,65 +109,63 @@ function Disclosure(props: { log: (text: string) => void }) {
   const advancedIn = settleOn(advanced);
   return (
     <DemoCard title="Collapsible" subtitle="Details under a summary, kept while collapsed">
-      <Collapsible
-        open={storage()}
-        onOpenChange={(open) => {
-          storage.set(open);
-          props.log(`Storage: ${open ? "expanded" : "collapsed"}`);
-        }}
-      >
-        <Summary first label="Storage" detail="212 GB of 256 GB used" />
-        <CollapsibleContent>
-          <View style={{ ...settle(storageIn), paddingStart: size.gap, gap: size.padding }}>
-            <Each of={USAGE}>
-              {(u) => (
-                <View style={{ flexDirection: "row", alignItems: "center", minHeight: size.line }}>
-                  <Text style={{ flex: 1, fontSize: size.label, color: colors.mutedForeground }}>
-                    {u()[0]}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: size.label,
-                      color: colors.mutedForeground,
-                      fontVariant: ["tabular-nums"],
-                    }}
+      <RowGroup>
+        <Collapsible
+          open={storage()}
+          onOpenChange={(open) => {
+            storage.set(open);
+            props.log(`Storage: ${open ? "expanded" : "collapsed"}`);
+          }}
+        >
+          <Summary label="Storage" detail="212 GB of 256 GB used" />
+          <CollapsibleContent>
+            <View style={{ ...settle(storageIn), paddingStart: size.gap, gap: size.padding }}>
+              <Each of={USAGE}>
+                {(u) => (
+                  <View
+                    style={{ flexDirection: "row", alignItems: "center", minHeight: size.line }}
                   >
-                    {u()[1]}
-                  </Text>
-                </View>
-              )}
-            </Each>
-          </View>
-        </CollapsibleContent>
-      </Collapsible>
-      <Collapsible
-        open={advanced()}
-        onOpenChange={(open) => {
-          advanced.set(open);
-          props.log(`Advanced: ${open ? "expanded" : "collapsed"}`);
-        }}
-      >
-        <Summary label="Advanced" detail="Options most people leave alone" />
-        <CollapsibleContent panel={{ start: size.gap, end: size.gap }}>
-          <View style={settle(advancedIn)}>
-            <Switch
-              checked={originals()}
-              onCheckedChange={(on) => {
-                originals.set(on);
-                props.log(`Keep originals: ${on ? "on" : "off"}`);
-              }}
-              accessibilityLabel="Keep originals"
-              {...listRow({ style: { flexDirection: "row-reverse" } })}
-            >
-              <RowDivider show />
-              <RowLabel
-                label="Keep originals"
-                detail={originals() ? "Edits are saved as copies" : "Edits replace the photo"}
-              />
-            </Switch>
-          </View>
-        </CollapsibleContent>
-      </Collapsible>
+                    <Text style={{ flex: 1, fontSize: size.label, color: colors.mutedForeground }}>
+                      {u()[0]}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: size.label,
+                        color: colors.mutedForeground,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {u()[1]}
+                    </Text>
+                  </View>
+                )}
+              </Each>
+            </View>
+          </CollapsibleContent>
+        </Collapsible>
+        <Collapsible
+          open={advanced()}
+          onOpenChange={(open) => {
+            advanced.set(open);
+            props.log(`Advanced: ${open ? "expanded" : "collapsed"}`);
+          }}
+        >
+          <Summary label="Advanced" detail="Options most people leave alone" />
+          <CollapsibleContent panel={{ start: size.gap, end: size.gap }}>
+            <View style={settle(advancedIn)}>
+              <RowGroup>
+                <KeepOriginalsSwitch
+                  checked={originals()}
+                  onCheckedChange={(on) => {
+                    originals.set(on);
+                    props.log(`Keep originals: ${on ? "on" : "off"}`);
+                  }}
+                />
+              </RowGroup>
+            </View>
+          </CollapsibleContent>
+        </Collapsible>
+      </RowGroup>
     </DemoCard>
   );
 }
@@ -210,7 +173,7 @@ function Disclosure(props: { log: (text: string) => void }) {
 /** Questions: one answer open at a time, as an accordion. */
 function Faq(props: { log: (text: string) => void }) {
   const open = signal<string | null>(FAQ[0]!.q);
-  function Item(props: { q: string; a: string; first: boolean; log: (text: string) => void }) {
+  function Item(props: { q: string; a: string; log: (text: string) => void }) {
     const t = settleOn(() => open() === props.q);
     return (
       <Collapsible
@@ -220,7 +183,7 @@ function Faq(props: { log: (text: string) => void }) {
           props.log(next ? `${props.q}: expanded` : `${props.q}: collapsed`);
         }}
       >
-        <Summary first={props.first} label={props.q} />
+        <Summary label={props.q} />
         <CollapsibleContent>
           <View style={{ ...settle(t), paddingBottom: size.padding + 4, paddingEnd: 24 }}>
             <Text
@@ -239,9 +202,9 @@ function Faq(props: { log: (text: string) => void }) {
   }
   return (
     <DemoCard title="Accordion" subtitle="Questions: one answer open at a time">
-      <Each of={FAQ}>
-        {(f, i) => <Item q={f().q} a={f().a} first={i() === 0} log={props.log} />}
-      </Each>
+      <RowGroup>
+        <Each of={FAQ}>{(f) => <Item q={f().q} a={f().a} log={props.log} />}</Each>
+      </RowGroup>
     </DemoCard>
   );
 }

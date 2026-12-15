@@ -3,11 +3,12 @@
 // (Team locked), and the inspector holding both values beside the log of every change.
 import { mount, signal, Text, View } from "nsh";
 
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
-import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
-import { listRow, sectionSurface } from "./look";
+import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const plans = [
@@ -16,6 +17,25 @@ const plans = [
   { id: "team", label: "Team", detail: "Shared workspace · 1 TB", price: "$40", locked: true },
 ];
 const cycles = ["Monthly", "Yearly"];
+
+function PlanRow(props: { item: (typeof plans)[number]; plan: () => string }) {
+  const row = listRow({ disabled: () => props.item.locked });
+  return (
+    <RadioGroupItem value={props.item.id} variant="default" disabled={props.item.locked} {...row}>
+      <RowDivider row={row} />
+      <RowLabel label={props.item.label} detail={props.item.detail} />
+      <Text
+        style={{
+          fontSize: 13,
+          fontVariant: ["tabular-nums"],
+          color: props.plan() === props.item.id ? ui().text : ui().muted,
+        }}
+      >
+        {props.item.price}
+      </Text>
+    </RadioGroupItem>
+  );
+}
 
 function App() {
   const plan = signal("pro");
@@ -59,36 +79,21 @@ function App() {
 
           {/* The plans, each row the radio: a ring that lights up, its dot growing in. The group
               owns what is checked; the app sets it from the plans it knows. */}
-          <RadioGroup
-            accessibilityLabel="Plan"
-            value={plan()}
-            onValueChange={(value) => {
-              plan.set(value);
-              log(`${plans.find((p) => p.id === value)?.label} → ${value}`);
-            }}
-            style={sectionSurface({ padded: true })}
-          >
-            {plans.map((item, i) => (
-              <RadioGroupItem
-                value={item.id}
-                variant="default"
-                disabled={item.locked}
-                {...listRow({ first: i === 0, disabled: () => item.locked })}
-              >
-                <RowDivider show={i > 0} />
-                <RowLabel label={item.label} detail={item.detail} />
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontVariant: ["tabular-nums"],
-                    color: plan() === item.id ? ui().text : ui().muted,
-                  }}
-                >
-                  {item.price}
-                </Text>
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
+          <RowGroup>
+            <RadioGroup
+              accessibilityLabel="Plan"
+              value={plan()}
+              onValueChange={(value) => {
+                plan.set(value);
+                log(`${plans.find((p) => p.id === value)?.label} → ${value}`);
+              }}
+              style={sectionSurface({ padded: true })}
+            >
+              {plans.map((item) => (
+                <PlanRow item={item} plan={plan} />
+              ))}
+            </RadioGroup>
+          </RowGroup>
         </View>
       </Split>
 

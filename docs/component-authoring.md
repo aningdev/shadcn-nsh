@@ -110,6 +110,12 @@ bun run new:component <id> --view [--family]
 - 不可变替换对象（`{...turn, done: true}`）时 `key` 用稳定 id；字符串 / 数字数组按值比较，不用 `key`。
 - `.map` 只用于常量数组、值转换，或渲染回调拿到固定 item 的参数（`renderItem={(item) => …}`）。
 - 行数无界或很长用 `List`，不用 `Each`：`Each` 一次建出所有行。
+- **列表行用 `lib/rows`，不本地复制。** 演示、showcase 与 gallery 的控制行都从
+  `@/packages/ui/lib/rows` 取 `RowGroup`、`listRow` 与 `RowDivider`：`RowGroup` 收集行，
+  `listRow` 给行悬停、按下、焦点、禁用与分隔线的几何，`RowDivider` 画当前行上方的线。
+  悬停或焦点中的行由组点亮，组隐藏它上下相邻的线，让填充面代替线；`lit` 可以给应用自己的
+  选中态。`listRow()` 必须在 `RowGroup` **内部**求值，通常把行写成子组件（`<RowGroup><WifiRow /></RowGroup>`），
+  不要在返回 `RowGroup` 的同一组件体里先调用它。
 
 ## 文字选择
 

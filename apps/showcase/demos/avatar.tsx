@@ -1,4 +1,4 @@
-import { alpha, colors, feedback, motion } from "@shadcn-nsh/theme";
+import { colors, motion } from "@shadcn-nsh/theme";
 import { Trash2 } from "lucide";
 // Avatar: the official gallery's scene (`references/nsh/examples/gallery/demos/AvatarDemo.tsx`).
 // The picture, the initials and the identity colors are this library's `Avatar`. A stacked row
@@ -12,6 +12,7 @@ import { photoUrl } from "@/apps/website/demos/photos";
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button as UiButton } from "@/packages/ui/button";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "../kit";
@@ -160,6 +161,40 @@ export function AvatarDemo() {
   );
 }
 
+function TeamRow(props: { member: (typeof TEAM)[number]; current: Presence; onPress: () => void }) {
+  const look = listRow({ style: { minHeight: pointer ? 44 : 60 } });
+  return (
+    <Pressable {...look} onPress={props.onPress}>
+      <RowDivider row={look} />
+      <Person
+        name={props.member.name}
+        side={row}
+        src={portrait(props.member.name)}
+        label={`${props.member.name}, ${props.current}`}
+      >
+        <AvatarBadge
+          class={motionClass("colors")}
+          style={{
+            width: Math.max(8, Math.round(row / 4)),
+            height: Math.max(8, Math.round(row / 4)),
+            borderRadius: Math.max(8, Math.round(row / 4)) / 2,
+            borderColor: props.current === "offline" ? colors.mutedForeground : colors.card,
+            backgroundColor:
+              props.current === "offline" ? colors.card : presenceColor(props.current),
+          }}
+        />
+      </Person>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontSize: body, fontWeight: "500", color: colors.foreground }}>
+          {props.member.name}
+        </Text>
+        <Text style={{ fontSize: note, color: colors.mutedForeground }}>{props.member.role}</Text>
+      </View>
+      <Text style={{ fontSize: note, color: presenceColor(props.current) }}>{props.current}</Text>
+    </Pressable>
+  );
+}
+
 function Team(props: { last: { (): string; set: (value: string) => void } }) {
   const { last } = props;
   const presence = signal<Presence[]>(TEAM.map((member) => member.presence));
@@ -170,64 +205,24 @@ function Team(props: { last: { (): string; set: (value: string) => void } }) {
       subtitle="Presence dots; press one to change theirs"
       right={<Badge tone="success">{`${online()} online`}</Badge>}
     >
-      <View>
+      <RowGroup>
         <Each of={TEAM}>
           {(member, i) => {
             const current = () => presence()[i()];
             return (
-              <Pressable
+              <TeamRow
+                member={member()}
+                current={current()}
                 onPress={() => {
                   const next = PRESENCE[(PRESENCE.indexOf(current()) + 1) % PRESENCE.length]!;
                   presence.set(presence().map((value, j) => (j === i() ? next : value)));
                   last.set(`${member().name}: ${next}`);
                 }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  minHeight: pointer ? 44 : 60,
-                  paddingHorizontal: 8,
-                  marginHorizontal: -8,
-                  borderRadius: 8,
-                  borderTopWidth: i() === 0 ? 0 : 1,
-                  borderTopColor: colors.line,
-                }}
-                hoverStyle={feedback.hoverStyle()}
-                activeStyle={{ backgroundColor: alpha(colors.foreground, 0.08) }}
-                focusVisibleStyle={feedback.focusRing()}
-              >
-                <Person
-                  name={member().name}
-                  side={row}
-                  src={portrait(member().name)}
-                  label={`${member().name}, ${current()}`}
-                >
-                  <AvatarBadge
-                    class={motionClass("colors")}
-                    style={{
-                      width: Math.max(8, Math.round(row / 4)),
-                      height: Math.max(8, Math.round(row / 4)),
-                      borderRadius: Math.max(8, Math.round(row / 4)) / 2,
-                      borderColor: current() === "offline" ? colors.mutedForeground : colors.card,
-                      backgroundColor:
-                        current() === "offline" ? colors.card : presenceColor(current()),
-                    }}
-                  />
-                </Person>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontSize: body, fontWeight: "500", color: colors.foreground }}>
-                    {member().name}
-                  </Text>
-                  <Text style={{ fontSize: note, color: colors.mutedForeground }}>
-                    {member().role}
-                  </Text>
-                </View>
-                <Text style={{ fontSize: note, color: presenceColor(current()) }}>{current()}</Text>
-              </Pressable>
+              />
             );
           }}
         </Each>
-      </View>
+      </RowGroup>
     </SceneCard>
   );
 }

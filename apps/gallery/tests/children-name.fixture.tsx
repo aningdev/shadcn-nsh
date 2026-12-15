@@ -52,7 +52,7 @@ function App() {
       >
         <AccordionItem value="answer">
           <AccordionHeader>
-            <AccordionTrigger first>What it is called</AccordionTrigger>
+            <AccordionTrigger>What it is called</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>The name screen readers say</Text>

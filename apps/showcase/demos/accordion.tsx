@@ -1,13 +1,4 @@
-import {
-  colors,
-  feedback,
-  font,
-  motion,
-  rounded,
-  shape,
-  surface,
-  terminal,
-} from "@shadcn-nsh/theme";
+import { colors, font, motion, rounded, surface } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Accordion: the official gallery's scene (`references/nsh/examples/gallery/demos/AccordionDemo.tsx`)
 // with this library's parts — an FAQ that opens one answer at a time (gift wrap coming later), and
@@ -16,7 +7,7 @@ import { Icon } from "@shadcn-nsh/ui";
 // reveal; the app owns `value` (the open items) and every look.
 import { ArrowDown, ArrowUp, Bell, Star, type IconNode } from "lucide";
 import type { JSX } from "nsh";
-import { platform, signal, Text, View, type ViewStyle } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import {
   Accordion,
@@ -27,6 +18,7 @@ import {
 } from "@/packages/ui/accordion";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -37,47 +29,6 @@ import { controlSize } from "../look";
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
 const size = controlSize;
-
-/** How far a row's hover fill reaches past its content on each side (none in the terminal). */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/**
- * A row that is a control (a `Switch`, a `Checkbox`, a `RadioGroupItem`): at least
- * `controlSize.row` tall, its items on one line, `controlSize.padding` off its edges, its fill
- * reaching `ROW_BLEED` past the content so the content stays where the section's padding puts it.
- * Hovered it takes the accent wash, pressed it dims, focused it keeps the ring, disabled it fades.
- */
-function listRow(o?: { first?: boolean; start?: number; style?: ViewStyle }) {
-  return {
-    get style(): ViewStyle {
-      return {
-        minHeight: controlSize.row,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: controlSize.gap,
-        paddingVertical: controlSize.padding,
-        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
-        marginHorizontal: -ROW_BLEED,
-        paddingStart: ROW_BLEED + (o?.start ?? 0),
-        paddingEnd: ROW_BLEED,
-        ...rounded(shape.control),
-        ...o?.style,
-      };
-    },
-    get hoverStyle(): ViewStyle {
-      return { backgroundColor: colors.accent };
-    },
-    get activeStyle(): ViewStyle {
-      return { opacity: feedback.passive.pressedOpacity };
-    },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
-    },
-    get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
-    },
-  };
-}
 
 /** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
 function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
@@ -112,11 +63,6 @@ function motionClass(): string {
   return `transition-colors duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
 }
 
-/** The hairline between two items. */
-function Divider(props: { show: boolean }) {
-  return <View style={{ height: props.show ? 1 : 0, backgroundColor: colors.line }} />;
-}
-
 /**
  * An item's heading: its trigger is the row — a leading icon, the title and its summary — then the
  * chevron, which turns as the item opens. A disabled one takes no presses and dims.
@@ -124,7 +70,7 @@ function Divider(props: { show: boolean }) {
 function Heading(props: { title: string; detail?: string; leading?: JSX.Element; level?: number }) {
   return (
     <AccordionHeader level={props.level}>
-      <AccordionTrigger first>
+      <AccordionTrigger>
         {props.leading}
         <RowLabel label={props.title} detail={props.detail} />
       </AccordionTrigger>
@@ -194,9 +140,8 @@ function Faq(props: { log: (text: string) => void }) {
         }}
       >
         <Each of={FAQ}>
-          {(q, i) => (
+          {(q) => (
             <AccordionItem value={q().value} disabled={q().disabled}>
-              <Divider show={i() !== 0} />
               <Heading
                 title={q().question}
                 leading={
@@ -266,6 +211,7 @@ function Toggle(props: {
   set: (on: boolean) => void;
   log: (text: string) => void;
 }) {
+  const row = listRow({ style: { flexDirection: "row-reverse" } });
   return (
     <Switch
       checked={props.on}
@@ -274,8 +220,9 @@ function Toggle(props: {
         props.log(`${props.label}: ${checked ? "on" : "off"}`);
       }}
       accessibilityLabel={props.label}
-      {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
+      {...row}
     >
+      <RowDivider row={row} />
       <RowLabel label={props.label} detail={props.detail} />
     </Switch>
   );
@@ -283,13 +230,15 @@ function Toggle(props: {
 
 /** One row of the profile-visibility group: the ring is the group the row sinks with. */
 function Choice(props: { label: string; detail: string; on: boolean }) {
+  const row = listRow();
   return (
     <RadioGroupItem
       value={props.label}
       accessibilityLabel={props.label}
-      class="group"
-      {...listRow({ first: true })}
+      {...row}
+      class={`${row.class} group`}
     >
+      <RowDivider row={row} />
       <RadioRing on={props.on} />
       <RowLabel label={props.label} detail={props.detail} />
     </RadioGroupItem>
@@ -327,60 +276,62 @@ function Settings(props: { log: (text: string) => void }) {
         <AccordionItem value="notifications">
           <Heading title="Notifications" detail={`${onCount()} of 3 on`} />
           <AccordionPanel reveal accessibilityLabel="Notifications" start={8} end={8}>
-            <Toggle
-              label="Messages"
-              detail="A banner for every new message"
-              on={alerts().messages}
-              set={(on) => alerts.set({ ...alerts(), messages: on })}
-              log={props.log}
-            />
-            <Toggle
-              label="Mentions"
-              detail="When someone writes your name"
-              on={alerts().mentions}
-              set={(on) => alerts.set({ ...alerts(), mentions: on })}
-              log={props.log}
-            />
-            <Toggle
-              label="Weekly digest"
-              detail="A summary every Monday morning"
-              on={alerts().digest}
-              set={(on) => alerts.set({ ...alerts(), digest: on })}
-              log={props.log}
-            />
+            <RowGroup>
+              <Toggle
+                label="Messages"
+                detail="A banner for every new message"
+                on={alerts().messages}
+                set={(on) => alerts.set({ ...alerts(), messages: on })}
+                log={props.log}
+              />
+              <Toggle
+                label="Mentions"
+                detail="When someone writes your name"
+                on={alerts().mentions}
+                set={(on) => alerts.set({ ...alerts(), mentions: on })}
+                log={props.log}
+              />
+              <Toggle
+                label="Weekly digest"
+                detail="A summary every Monday morning"
+                on={alerts().digest}
+                set={(on) => alerts.set({ ...alerts(), digest: on })}
+                log={props.log}
+              />
+            </RowGroup>
           </AccordionPanel>
         </AccordionItem>
-        <Divider show />
         <AccordionItem value="privacy">
           <Heading title="Privacy" detail={`Profile visible to ${visibility().toLowerCase()}`} />
           <AccordionPanel reveal accessibilityLabel="Privacy" start={8} end={8}>
-            <RadioGroup
-              accessibilityLabel="Profile visibility"
-              value={visibility()}
-              onValueChange={(value) => {
-                visibility.set(value);
-                props.log(`Profile visible to: ${value}`);
-              }}
-            >
-              <Choice
-                label="Everyone"
-                detail="Anyone with the app can find you"
-                on={visibility() === "Everyone"}
-              />
-              <Choice
-                label="Contacts"
-                detail="Only people in your address book"
-                on={visibility() === "Contacts"}
-              />
-              <Choice
-                label="Nobody"
-                detail="Hidden from search and suggestions"
-                on={visibility() === "Nobody"}
-              />
-            </RadioGroup>
+            <RowGroup>
+              <RadioGroup
+                accessibilityLabel="Profile visibility"
+                value={visibility()}
+                onValueChange={(value) => {
+                  visibility.set(value);
+                  props.log(`Profile visible to: ${value}`);
+                }}
+              >
+                <Choice
+                  label="Everyone"
+                  detail="Anyone with the app can find you"
+                  on={visibility() === "Everyone"}
+                />
+                <Choice
+                  label="Contacts"
+                  detail="Only people in your address book"
+                  on={visibility() === "Contacts"}
+                />
+                <Choice
+                  label="Nobody"
+                  detail="Hidden from search and suggestions"
+                  on={visibility() === "Nobody"}
+                />
+              </RadioGroup>
+            </RowGroup>
           </AccordionPanel>
         </AccordionItem>
-        <Divider show />
         <AccordionItem value="display">
           <Heading title="Display" detail={`Text size: ${textSize()}`} />
           <AccordionPanel reveal accessibilityLabel="Display">
@@ -409,7 +360,6 @@ function Settings(props: { log: (text: string) => void }) {
             </View>
           </AccordionPanel>
         </AccordionItem>
-        <Divider show />
         <AccordionItem value="advanced">
           <Heading title="Advanced" detail="Options most people leave alone" />
           <AccordionPanel reveal accessibilityLabel="Advanced" start={size.gap}>
@@ -429,26 +379,29 @@ function Settings(props: { log: (text: string) => void }) {
                   detail={cellular() ? "Cellular data on" : "Wi-Fi only"}
                 />
                 <AccordionPanel reveal accessibilityLabel="Network" start={8} end={8}>
-                  <Toggle
-                    label="Use cellular data"
-                    detail="Sync when Wi-Fi is not around"
-                    on={cellular()}
-                    set={(on) => cellular.set(on)}
-                    log={props.log}
-                  />
+                  <RowGroup>
+                    <Toggle
+                      label="Use cellular data"
+                      detail="Sync when Wi-Fi is not around"
+                      on={cellular()}
+                      set={(on) => cellular.set(on)}
+                      log={props.log}
+                    />
+                  </RowGroup>
                 </AccordionPanel>
               </AccordionItem>
-              <Divider show />
               <AccordionItem value="developer">
                 <Heading level={4} title="Developer" detail="Tools for building the app" />
                 <AccordionPanel reveal accessibilityLabel="Developer" start={8} end={8}>
-                  <Toggle
-                    label="Show layout bounds"
-                    detail="Outline every view on screen"
-                    on={bounds()}
-                    set={(on) => bounds.set(on)}
-                    log={props.log}
-                  />
+                  <RowGroup>
+                    <Toggle
+                      label="Show layout bounds"
+                      detail="Outline every view on screen"
+                      on={bounds()}
+                      set={(on) => bounds.set(on)}
+                      log={props.log}
+                    />
+                  </RowGroup>
                 </AccordionPanel>
               </AccordionItem>
             </Accordion>

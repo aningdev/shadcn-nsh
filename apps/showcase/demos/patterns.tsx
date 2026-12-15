@@ -7,15 +7,12 @@ import {
   surface,
   colors,
   feedback,
-  rounded,
-  stroke,
   tints,
   toneColor,
   toneTint,
   type Tone,
   shape,
   font,
-  terminal,
 } from "@shadcn-nsh/theme";
 import {
   announce,
@@ -32,7 +29,6 @@ import {
   Text,
   View,
   type ViewRef,
-  type ViewStyle,
 } from "nsh";
 import { InputAccessoryView } from "nsh/mobile";
 
@@ -40,6 +36,7 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent, SheetClose } from "@/packages/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -52,48 +49,32 @@ import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 // One device pixel, in points (reading it in a binding follows the screen).
 const hairline = () => 1 / pixelRatio();
 
-/** How far a row's hover fill reaches past its content on each side: 8 points, none in a terminal. */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/** A settings row: at least a row tall, its hover fill bleeding past its content. */
-const listRowStyle = (first: boolean): ViewStyle => ({
-  minHeight: controlSize.row,
-  flexDirection: "row",
-  alignItems: "center",
-  gap: controlSize.gap,
-  paddingVertical: controlSize.padding,
-  paddingTop: controlSize.padding + (first || terminal ? 0 : 1),
-  marginHorizontal: -ROW_BLEED,
-  paddingStart: ROW_BLEED,
-  paddingEnd: ROW_BLEED,
-  ...rounded(shape.control),
-});
-
-/** The hairline above a row that is not the first, inset where the hover fill starts. */
-function RowDivider(props: { show: boolean }) {
-  return (
-    <If when={props.show && !terminal}>
-      <View
-        style={{
-          pointerEvents: "none",
-          position: "absolute",
-          top: 0,
-          left: ROW_BLEED,
-          right: ROW_BLEED,
-          height: stroke.hairline,
-          backgroundColor: colors.line,
-        }}
-      />
-    </If>
-  );
-}
-
 /** A row's label in the label size and the text colour, taking the room the value leaves. */
 function RowLabel(props: { label: string }) {
   return (
     <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
       {props.label}
     </Text>
+  );
+}
+
+function PlatformRow(props: { label: string; value: string }) {
+  const row = listRow();
+  return (
+    <View {...row}>
+      <RowDivider row={row} />
+      <RowLabel label={props.label} />
+      <Text
+        style={{
+          fontSize: 14,
+          color: colors.foreground,
+          fontVariant: ["tabular-nums"],
+          numberOfLines: 1,
+        }}
+      >
+        {props.value}
+      </Text>
+    </View>
   );
 }
 
@@ -551,24 +532,9 @@ function PlatformInfo() {
       right={<Badge tone="primary">{platform.os}</Badge>}
     >
       <View>
-        <Each of={rows()}>
-          {(row, i) => (
-            <View style={listRowStyle(i() === 0)}>
-              <RowDivider show={i() !== 0} />
-              <RowLabel label={row()[0]} />
-              <Text
-                style={{
-                  fontSize: 14,
-                  color: colors.foreground,
-                  fontVariant: ["tabular-nums"],
-                  numberOfLines: 1,
-                }}
-              >
-                {row()[1]}
-              </Text>
-            </View>
-          )}
-        </Each>
+        <RowGroup>
+          <Each of={rows()}>{(row) => <PlatformRow label={row()[0]} value={row()[1]} />}</Each>
+        </RowGroup>
       </View>
       <View style={{ height: hairline(), backgroundColor: colors.primaryInk }} />
       <CaptionRow

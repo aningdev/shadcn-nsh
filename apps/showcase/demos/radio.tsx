@@ -1,53 +1,15 @@
-import { colors, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
+import { colors, terminal } from "@shadcn-nsh/theme";
 // Radio: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Plans`, `Delivery`, `Reading`) with this library's parts — a plan picker of rows, delivery options
 // as choice cards whose whole surface is the radio, and a reading size that a preview follows.
-import { signal, Text, View, type ViewStyle } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
 import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";
 import { controlSize, narrowWindow } from "../look";
-
-/** How far a row's hover fill reaches past its content on each side: 8 points, none in a terminal. */
-const ROW_BLEED = terminal ? 0 : 8;
-
-/**
- * A plan row's look: the row is the radio — roomy, its hover fill bleeding past the label, its
- * ring on the label's first line.
- */
-const planRow = (first: boolean): ViewStyle => ({
-  minHeight: controlSize.row,
-  flexDirection: "row",
-  alignItems: "flex-start",
-  gap: controlSize.gap,
-  paddingVertical: controlSize.padding,
-  paddingTop: controlSize.padding + (first || terminal ? 0 : 1),
-  marginHorizontal: -ROW_BLEED,
-  paddingStart: ROW_BLEED,
-  paddingEnd: ROW_BLEED,
-  ...rounded(shape.control),
-});
-
-/** The hairline above a row that is not the first, inset where the hover fill starts. */
-function RowDivider(props: { show: boolean }) {
-  return (
-    <If when={props.show && !terminal}>
-      <View
-        style={{
-          pointerEvents: "none",
-          position: "absolute",
-          top: 0,
-          left: ROW_BLEED,
-          right: ROW_BLEED,
-          height: stroke.hairline,
-          backgroundColor: colors.line,
-        }}
-      />
-    </If>
-  );
-}
 
 /** A row's label, in the label size and the text colour, with a quieter line under it. */
 function RowLabel(props: { label: string; detail?: string }) {
@@ -92,6 +54,28 @@ const TEXT_SIZES: {
   { name: "Huge", scale: 1.25, text: 22, disabled: true },
 ];
 
+function PlanRow(props: { plan: (typeof PLANS)[number]; selected: boolean }) {
+  const row = listRow({
+    disabled: () => props.plan.disabled,
+    style: { alignItems: "flex-start" },
+  });
+  return (
+    <RadioGroupItem value={props.plan.name} disabled={props.plan.disabled} {...row}>
+      <RowDivider row={row} />
+      <RowLabel label={props.plan.name} detail={props.plan.detail} />
+      <Text
+        style={{
+          fontSize: controlSize.label,
+          color: props.selected ? colors.foreground : colors.mutedForeground,
+          fontVariant: ["tabular-nums"],
+        }}
+      >
+        {props.plan.price}
+      </Text>
+    </RadioGroupItem>
+  );
+}
+
 export function RadioDemo() {
   const last = signal("—");
   const plan = signal("Plus");
@@ -103,37 +87,20 @@ export function RadioDemo() {
   return (
     <DemoPage title="Radio" note={() => last()}>
       <DemoCard title="Plans" subtitle="A plan picker: one of a small set, all in view">
-        <RadioGroup
-          accessibilityLabel="Plan"
-          value={plan()}
-          onValueChange={(value) => {
-            plan.set(value);
-            last.set(`Plan: ${value}`);
-          }}
-        >
-          <Each of={PLANS} key="index">
-            {(p, i) => (
-              <RadioGroupItem
-                value={p().name}
-                disabled={p().disabled}
-                style={planRow(i() === 0)}
-                hoverStyle={p().disabled ? undefined : { backgroundColor: colors.accent }}
-              >
-                <RowDivider show={i() !== 0} />
-                <RowLabel label={p().name} detail={p().detail} />
-                <Text
-                  style={{
-                    fontSize: controlSize.label,
-                    color: plan() === p().name ? colors.foreground : colors.mutedForeground,
-                    fontVariant: ["tabular-nums"],
-                  }}
-                >
-                  {p().price}
-                </Text>
-              </RadioGroupItem>
-            )}
-          </Each>
-        </RadioGroup>
+        <RowGroup>
+          <RadioGroup
+            accessibilityLabel="Plan"
+            value={plan()}
+            onValueChange={(value) => {
+              plan.set(value);
+              last.set(`Plan: ${value}`);
+            }}
+          >
+            <Each of={PLANS} key="index">
+              {(p) => <PlanRow plan={p()} selected={plan() === p().name} />}
+            </Each>
+          </RadioGroup>
+        </RowGroup>
         <View style={{ alignItems: "flex-end" }}>
           <Button
             size="sm"

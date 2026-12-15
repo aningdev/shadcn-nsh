@@ -7,10 +7,11 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
+import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
-import { listRow, sectionSurface } from "./look";
+import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 /**
@@ -39,6 +40,30 @@ function SettingRow(props: {
         onCheckedChange={props.onCheckedChange}
       />
     </Field>
+  );
+}
+/** A switch on a row of its own, its track at the trailing edge. */
+function SwitchRow(props: {
+  label: string;
+  detail: () => string;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const row = listRow({
+    disabled: () => props.disabled,
+    style: { flexDirection: "row-reverse" },
+  });
+  return (
+    <Switch
+      checked={props.checked}
+      disabled={props.disabled}
+      onCheckedChange={props.onCheckedChange}
+      {...row}
+    >
+      <RowDivider row={row} />
+      <RowLabel label={props.label} detail={props.detail()} />
+    </Switch>
   );
 }
 
@@ -83,34 +108,27 @@ function App() {
         {/* The row is the switch itself, its track at the trailing edge (`listRow`: the hover
             fill reaching past the content, the keyboard's focus ring, a press that dims). */}
         <View style={sectionSurface({ padded: true })}>
-          <Switch
-            checked={wifi()}
-            onCheckedChange={change("Wi-Fi", (next) => wifi.set(next))}
-            {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
-          >
-            <RowDivider show={false} />
-            <RowLabel label="Wi-Fi" detail={wifi() ? "Connected to Studio" : "Off"} />
-          </Switch>
-          <Switch
-            checked={ask()}
-            disabled={!wifi()}
-            onCheckedChange={change("Ask to join", (next) => ask.set(next))}
-            {...listRow({ disabled: () => !wifi(), style: { flexDirection: "row-reverse" } })}
-          >
-            <RowDivider show />
-            <RowLabel
-              label="Ask to join networks"
-              detail={wifi() ? "Known networks join on their own" : "Turn on Wi-Fi first"}
+          <RowGroup>
+            <SwitchRow
+              label="Wi-Fi"
+              detail={() => (wifi() ? "Connected to Studio" : "Off")}
+              checked={wifi()}
+              onCheckedChange={change("Wi-Fi", (next) => wifi.set(next))}
             />
-          </Switch>
-          <Switch
-            checked={bluetooth()}
-            onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
-            {...listRow({ style: { flexDirection: "row-reverse" } })}
-          >
-            <RowDivider show />
-            <RowLabel label="Bluetooth" detail={bluetooth() ? "Discoverable as “Desk”" : "Off"} />
-          </Switch>
+            <SwitchRow
+              label="Ask to join networks"
+              detail={() => (wifi() ? "Known networks join on their own" : "Turn on Wi-Fi first")}
+              checked={ask()}
+              disabled={!wifi()}
+              onCheckedChange={change("Ask to join", (next) => ask.set(next))}
+            />
+            <SwitchRow
+              label="Bluetooth"
+              detail={() => (bluetooth() ? "Discoverable as “Desk”" : "Off")}
+              checked={bluetooth()}
+              onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
+            />
+          </RowGroup>
         </View>
       </Split>
 

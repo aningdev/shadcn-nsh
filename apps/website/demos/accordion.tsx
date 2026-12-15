@@ -87,11 +87,10 @@ function App() {
           }}
           style={sectionSurface({ padded: true })}
         >
-          {FAQ.map((item, i) => (
+          {FAQ.map((item) => (
             <AccordionItem value={item.value} disabled={item.disabled}>
-              <View style={{ height: i === 0 ? 0 : 1, backgroundColor: ui().line }} />
               <AccordionHeader>
-                <AccordionTrigger first>{item.question}</AccordionTrigger>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
               </AccordionHeader>
               <AccordionPanel reveal accessibilityLabel={item.question}>
                 <Text

@@ -51,7 +51,7 @@ function App() {
       <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="row" disabled={off()}>
           <AccordionHeader>
-            <AccordionTrigger first>Accordion row</AccordionTrigger>
+            <AccordionTrigger>Accordion row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Accordion body</Text>

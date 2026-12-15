@@ -28,6 +28,7 @@ import { Menu } from "nsh/desktop";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
+import { RowGroup } from "@/packages/ui/lib/rows";
 import { Progress } from "@/packages/ui/progress";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Stat } from "@/packages/ui/stat";
@@ -260,93 +261,94 @@ function Dialogs() {
   );
   return (
     <Card title="Alerts and sheets" subtitle="AlertDialog · Toast">
-      <ActionRow
-        first
-        icon={Check}
-        tint={colors.success}
-        title="Alert"
-        detail="One button"
-        onPress={() => {
-          void AlertDialog.show({
-            title: "Saved",
-            description: "Your changes were saved.",
-            actions: [{ label: "OK", id: "ok" }],
-          }).then(() => show("OK", "success"));
-        }}
-      />
-      <ActionRow
-        icon={Bell}
-        tint={colors.destructive}
-        title="Confirm"
-        detail="Cancel and destructive buttons"
-        onPress={() => {
-          const actions: AlertDialogAction[] = [
-            { label: "Cancel", role: "cancel", id: "cancel" },
-            { label: "Delete", role: "destructive", id: "delete" },
-          ];
-          void AlertDialog.show({
-            title: "Delete the photo?",
-            description: "This cannot be undone.",
-            actions,
-            closeOnEscape: true,
-            closeOnBackdropPress: true,
-          }).then(({ action }) =>
-            show(labelOf(actions, action), action === "delete" ? "destructive" : "neutral"),
-          );
-        }}
-      />
-      <ActionRow
-        icon={Star}
-        tint={colors.info}
-        title="Three buttons"
-        detail="Shows the label of the action pressed"
-        onPress={() => {
-          const actions: AlertDialogAction[] = [
-            { label: "Later", id: "later" },
-            { label: "Never", role: "cancel", id: "never" },
-            { label: "Install", id: "install" },
-          ];
-          void AlertDialog.show({
-            title: "Update available",
-            description: "Install it now?",
-            actions,
-          }).then(({ action }) =>
-            show(labelOf(actions, action), action === "install" ? "info" : "neutral"),
-          );
-        }}
-      />
-      <ActionRow
-        icon={List}
-        tint={colors.primaryInk}
-        title="Action sheet"
-        detail="Title, cancel and destructive options"
-        onPress={() => {
-          const actions: AlertDialogAction[] = [
-            { label: "Cancel", role: "cancel", id: "cancel" },
-            { label: "Copy link", id: "copy" },
-            { label: "Save", id: "save" },
-            { label: "Delete", role: "destructive", id: "delete" },
-          ];
-          void AlertDialog.show({
-            title: "Share the photo",
-            presentation: "actionSheet",
-            actions,
-          }).then(({ action }) =>
-            show(labelOf(actions, action), action === "delete" ? "destructive" : "primary"),
-          );
-        }}
-      />
-      <ActionRow
-        icon={Sparkles}
-        tint={colors.warning}
-        title="Toast"
-        detail="nsh/base's Toast, every platform"
-        onPress={() =>
-          toast("Hello from a toast", {
-            description: "nsh/base's ToastManager, styled by the library",
-          })
-        }
-      />
+      <RowGroup>
+        <ActionRow
+          icon={Check}
+          tint={colors.success}
+          title="Alert"
+          detail="One button"
+          onPress={() => {
+            void AlertDialog.show({
+              title: "Saved",
+              description: "Your changes were saved.",
+              actions: [{ label: "OK", id: "ok" }],
+            }).then(() => show("OK", "success"));
+          }}
+        />
+        <ActionRow
+          icon={Bell}
+          tint={colors.destructive}
+          title="Confirm"
+          detail="Cancel and destructive buttons"
+          onPress={() => {
+            const actions: AlertDialogAction[] = [
+              { label: "Cancel", role: "cancel", id: "cancel" },
+              { label: "Delete", role: "destructive", id: "delete" },
+            ];
+            void AlertDialog.show({
+              title: "Delete the photo?",
+              description: "This cannot be undone.",
+              actions,
+              closeOnEscape: true,
+              closeOnBackdropPress: true,
+            }).then(({ action }) =>
+              show(labelOf(actions, action), action === "delete" ? "destructive" : "neutral"),
+            );
+          }}
+        />
+        <ActionRow
+          icon={Star}
+          tint={colors.info}
+          title="Three buttons"
+          detail="Shows the label of the action pressed"
+          onPress={() => {
+            const actions: AlertDialogAction[] = [
+              { label: "Later", id: "later" },
+              { label: "Never", role: "cancel", id: "never" },
+              { label: "Install", id: "install" },
+            ];
+            void AlertDialog.show({
+              title: "Update available",
+              description: "Install it now?",
+              actions,
+            }).then(({ action }) =>
+              show(labelOf(actions, action), action === "install" ? "info" : "neutral"),
+            );
+          }}
+        />
+        <ActionRow
+          icon={List}
+          tint={colors.primaryInk}
+          title="Action sheet"
+          detail="Title, cancel and destructive options"
+          onPress={() => {
+            const actions: AlertDialogAction[] = [
+              { label: "Cancel", role: "cancel", id: "cancel" },
+              { label: "Copy link", id: "copy" },
+              { label: "Save", id: "save" },
+              { label: "Delete", role: "destructive", id: "delete" },
+            ];
+            void AlertDialog.show({
+              title: "Share the photo",
+              presentation: "actionSheet",
+              actions,
+            }).then(({ action }) =>
+              show(labelOf(actions, action), action === "delete" ? "destructive" : "primary"),
+            );
+          }}
+        />
+        <ActionRow
+          icon={Sparkles}
+          tint={colors.warning}
+          title="Toast"
+          detail="nsh/base's Toast, every platform"
+          onPress={() =>
+            toast("Hello from a toast", {
+              description: "nsh/base's ToastManager, styled by the library",
+            })
+          }
+        />
+      </RowGroup>
       {answerRow}
     </Card>
   );
