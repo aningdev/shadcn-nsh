@@ -57,11 +57,6 @@ export default defineConfig({
     // A few looks keep a pattern the rule would reject. Each entry names the file, so a change
     // is made in that look, not by turning the rule off everywhere (`docs/ARCHITECTURE.md`).
     overrides: [
-      // progress.tsx's sweep: `sweep.keyframes(…)` returns the animation's promise, dropped on purpose.
-      {
-        files: ["packages/ui/progress.tsx"],
-        rules: { "typescript/no-floating-promises": "off" },
-      },
       // showcase App.tsx, animations.tsx and gestures.tsx: a `let` in the body is reassigned from
       // callbacks (a ref, a layout or a scroll handler). An NSH body runs once, so no later render
       // can disagree.
@@ -73,15 +68,15 @@ export default defineConfig({
         ],
         rules: { "react/immutability": "off" },
       },
-      // emoji-picker.tsx: tabs mapped without keys; a ref callback assigns a `let` declared in the body.
+      // emoji-picker.tsx: a ref callback assigns the `let picker` declared in the body.
       {
         files: ["packages/ui/emoji-picker.tsx"],
-        rules: { "react/immutability": "off", "react/jsx-key": "off" },
+        rules: { "react/immutability": "off" },
       },
-      // color-picker.tsx: menus and swatches mapped without keys; a `let` timer is reassigned in `onPress`.
+      // color-picker.tsx: the format menu's items are mapped without keys; NSH lists don't key.
       {
         files: ["packages/ui/color-picker.tsx"],
-        rules: { "react/immutability": "off", "react/jsx-key": "off" },
+        rules: { "react/jsx-key": "off" },
       },
     ],
   },
