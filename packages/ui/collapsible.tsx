@@ -165,7 +165,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
           // string is the row's label, anything else presses where it lies.
           const kids = props.children;
           return typeof kids === "string" ? (
-            <RowLabel label={kids} strong />
+            <RowLabel label={kids} />
           ) : (
             <View style={{ flexGrow: 1, flexShrink: 1 }}>{kids}</View>
           );

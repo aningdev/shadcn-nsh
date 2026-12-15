@@ -76,7 +76,7 @@ Accordion
 ```tsx
 <AccordionTrigger>
   <Icon icon={Package} {...menuItemGlyph()} />
-  <RowLabel label="Shipping" strong />
+  <RowLabel label="Shipping" />
 </AccordionTrigger>
 ```
 
