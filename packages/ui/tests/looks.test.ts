@@ -309,9 +309,12 @@ test("WinUI's acrylic blurs and saturates on the web, and asks Windows for no ba
       expect(layer.platformProps.macos).toBeDefined();
       expect("windows" in layer.platformProps).toBe(false);
     }
-    for (const role of ["overlay", "glass", "hint", "modal"] as const) {
-      const layer = surface(role);
-      expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
+    // The sheen tops the chrome and the glass layer; flyouts, dialogs and tooltips have one stroke.
+    for (const role of ["chrome", "glass"] as const) {
+      expect(JSON.stringify(surface(role).style.boxShadow ?? null)).toContain("inset 0 1px 0");
+    }
+    for (const role of ["overlay", "hint", "modal"] as const) {
+      expect(JSON.stringify(surface(role).style.boxShadow ?? null)).not.toContain("inset 0 1px 0");
     }
     expect(surface("glass").style.glassEffect).toBe("regular");
     expect(surface("glass").platformProps.macos).toBeUndefined();

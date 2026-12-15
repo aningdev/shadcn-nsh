@@ -246,7 +246,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on
 
 ## Elevation & Depth
 
-WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills and carry WinUI's own sheen (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
+WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Glass roles (`chrome`, `overlay`, `modal`, `hint`, `glass`) keep opaque role fills; `chrome` and `glass` carry WinUI's own sheen, flyouts, dialogs and tooltips one stroke (highlight `oklch(1 0 0 / 0.6)` light, `oklch(1 0 0 / 0.09)` dark); the runtime resolves native or CSS glass by platform and host; the window's Mica is the app shell's separate backdrop. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
 
 ## Shapes
 

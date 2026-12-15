@@ -50,7 +50,8 @@ export function glassMode(platformOs: string, host: GlassHost = "view", nested =
     case "macos":
       return host === "slot" ? "opaque" : host === "popup" ? "css" : "native";
     case "windows":
-      return host === "slot" ? "opaque" : "css";
+      // A popup does not blur the page under it here: its fill would read through, sharp.
+      return host === "view" ? "css" : "opaque";
     case "web":
       return "css";
     default:

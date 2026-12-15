@@ -250,9 +250,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(blurOf(winView)).toContain("blur(");
       expect(alphaOf(winView.style.backgroundColor)).toBeLessThan(1);
       const winPopup = surface("overlay", { host: "popup" });
-      expect(winPopup.glassMode).toBe("css");
-      expect(blurOf(winPopup)).toContain("blur(");
-      expect(alphaOf(winPopup.style.backgroundColor)).toBeLessThan(1);
+      expect(winPopup.glassMode).toBe("opaque");
+      expect(alphaOf(winPopup.style.backgroundColor)).toBe(1);
       const winSlot = surface("overlay", { host: "slot" });
       expect(winSlot.glassMode).toBe("opaque");
       expect(alphaOf(winSlot.style.backgroundColor)).toBe(1);
@@ -286,9 +285,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const expected = (os: string, host: string, nested: boolean) => {
       if (nested) return "opaque";
       if (host === "popup") {
-        return os === "ios" || os === "macos" || os === "windows" || os === "web"
-          ? "css"
-          : "opaque";
+        return os === "ios" || os === "macos" || os === "web" ? "css" : "opaque";
       }
       if (os === "ios") return "native";
       if (os === "macos") return host === "slot" ? "opaque" : "native";
