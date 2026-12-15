@@ -36,8 +36,9 @@ import {
 
 A desktop window with `titleBar: { style: "hidden" }` keeps the system's window buttons and leaves
 the rest of the bar to the app: `TitleBar` draws it, drags the window, double clicks to zoom or
-maximize, and keeps its children clear of the system's buttons. Where the app has no window of its
-own — a browser page, a phone — it draws nothing, and `WindowControls` are inert. A window with
+maximize, and keeps its children clear of the system's buttons. It draws on desktop windows; where
+the app has no window of its own — a browser page, a phone — it draws nothing, and `WindowControls`
+are inert. A window with
 `frame: "none"` has no title bar and no border of its own: the app draws the bar, the buttons and
 the edges, which is what `WindowControls` and `WindowResizeEdges` are for.
 

@@ -20,11 +20,21 @@ export type NshDependencySpec = {
 
 export type NshDependency = string | NshDependencySpec;
 
+/** The one platform a component works on, when it does not work on all of them. */
+export type RegistryPlatform = "desktop" | "mobile";
+
+/** Free-form per-item metadata: other keys pass through, `platform` is checked. */
+export type RegistryMeta = {
+  platform?: RegistryPlatform;
+  [key: string]: unknown;
+};
+
 export type RegistryItem = {
   name: string;
   type: string;
   title?: string;
   description?: string;
+  meta?: RegistryMeta;
   registryDependencies?: string[];
   dependencies?: string[];
   /**

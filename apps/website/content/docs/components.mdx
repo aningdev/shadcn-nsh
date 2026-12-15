@@ -17,7 +17,7 @@ npx shadcn-nsh@latest add <name>
 
 With `nshm`, import from `shadcn-nsh/<name>`. With the CLI, the file is copied into the app and the snippets on each page import from `@/components/ui/<name>`.
 
-Each page has Installation, Usage, an optional Composition, Examples, and API. **Base** components align with an NSH element, **Enhanced** components are this library's own, and **System** components draw the platform's own control — `nsh-system-controls` on iOS and Android, one target for some — and this library's control where there is none; they are opt-in, and installing one adds that module to the app's `nsh.json`. The list is generated from `registry.json` and these pages: a page registered on an NSH element is Base, one whose item declares an `nshDependencies` module is System, and one registered on none is Enhanced — so every `registry:ui` item has a page and every page has an item. Behavior, keyboard support, and the unstyled props live on [nsh.dev/elements](https://nsh.dev/elements); each page links its base element and the shadcn/ui component it stands in for.
+Each page has Installation, Usage, an optional Composition, Examples, and API. **Base** components align with an NSH element, **Enhanced** components are this library's own, **Desktop** components only work on the desktops, **Mobile** components are a touch idiom for phones and tablets, and **System** components draw the platform's own control — `nsh-system-controls` on iOS and Android, one target for some — and this library's control where there is none; they are opt-in, and installing one adds that module to the app's `nsh.json`. The list is generated from `registry.json` and these pages: a page whose item declares an `nshDependencies` module is System, one whose item declares `meta.platform` as `desktop` or `mobile` is Desktop or Mobile, one registered on an NSH element is Base, and one registered on none is Enhanced — so every `registry:ui` item has a page and every page has an item. Behavior, keyboard support, and the unstyled props live on [nsh.dev/elements](https://nsh.dev/elements); each page links its base element and the shadcn/ui component it stands in for.
 
 ## Base
 
@@ -26,6 +26,14 @@ Each page has Installation, Usage, an optional Composition, Examples, and API. *
 ## Enhanced
 
 <ComponentsIndex kind="own" />
+
+## Desktop
+
+<ComponentsIndex kind="desktop" />
+
+## Mobile
+
+<ComponentsIndex kind="mobile" />
 
 ## System
 

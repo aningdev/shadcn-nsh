@@ -13,8 +13,8 @@
  *   exported by that component's file; `@/lib/ui/<name>` is
  *   `packages/ui/lib/<name>.ts` or `.tsx`, and `@/components/ui/lib/<name>`
  *   is a failure: the CLI installs lib modules to `@/lib/ui/`;
- * - a page's kind is derived from the official tables, so there is no
- *   hand-kept list of kinds to fall out of step;
+ * - a page's kind is derived from the official tables and the item's `meta.platform`, so there is
+ *   no hand-kept list of kinds to fall out of step;
  * - the official tables in `src/lib/official.ts` name only pages that exist,
  *   and say why when they serve nothing;
  * - `components.generated.ts` is what `bun run docs:components` would write.
@@ -197,9 +197,9 @@ function main(): void {
 
   const byId = new Map(cat.components.map((component) => [component.id, component]));
 
-  // Kinds are derived from the official rows, so a page with no kind cannot happen: every page is
-  // either in a row's `ours` or it is ours. Nothing to keep in step here; the generated list above
-  // is checked instead.
+  // Kinds are derived from the official rows and the item's `meta.platform`, so a page with no kind
+  // cannot happen: every page is a system item, a platform-bound item, in a row's `ours`, or ours.
+  // Nothing to keep in step here; the generated list above is checked instead.
 
   // The official tables: every row names pages that exist, and says why when it serves none. A page
   // may stand in for more than one row — `input` is shadcn's `input` and its `textarea`, one

@@ -339,6 +339,12 @@
 
 ### Changed
 
+- **The docs list platform-bound components under Desktop and Mobile.** `Menubar` and `TitleBar`
+  are Desktop components and `RefreshIndicator` is Mobile, in the sidebar and on the components
+  index. A registry item declares this with `meta.platform` (`"desktop"` or `"mobile"`), which
+  `registry.json` now sets on all three and the CLI's registry parser accepts and passes through;
+  entries without it keep their Base, Enhanced or System kind.
+
 - **The platform themes wear the system material presets.** `apple`, `material` and `winui` now
   put `system/sidebar`, `system/header`, `system/menu`, `system/sheet`, `system/tooltip` and
   `system/glass` on `chrome`, `raised`, `overlay`, `modal`, `hint` and `glass`, so `nativeTheme()`

@@ -3,6 +3,9 @@
   "type": "registry:ui",
   "title": "TitleBar",
   "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
+  "meta": {
+    "platform": "desktop"
+  },
   "registryDependencies": ["i18n", "icons", "motion", "theme", "look"],
   "files": [
     {

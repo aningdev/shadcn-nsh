@@ -12,6 +12,7 @@ import type {
   RegistryIndex,
   RegistryIndexItem,
   RegistryItem,
+  RegistryMeta,
 } from "../types";
 
 /** A registry file or item that does not have the shape; `where` names the place. */
@@ -42,6 +43,19 @@ function optionalStrings(value: unknown, where: string): string[] | undefined {
     throw new RegistryShapeError(`${where}: expected a list of strings`);
   }
   return value;
+}
+
+function optionalMeta(value: unknown, where: string): RegistryMeta | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) throw new RegistryShapeError(`${where}: expected an object`);
+  const meta: RegistryMeta = { ...value };
+  const platform = value.platform;
+  if (platform === "desktop" || platform === "mobile") {
+    meta.platform = platform;
+  } else if (platform !== undefined) {
+    throw new RegistryShapeError(`${where}.platform: expected "desktop" or "mobile"`);
+  }
+  return meta;
 }
 
 function optionalNshDependencies(value: unknown, where: string): NshDependency[] | undefined {
@@ -173,6 +187,8 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
     `${where}: nshDependencies`,
   );
   if (nshDependencies !== undefined) item.nshDependencies = nshDependencies;
+  const meta = optionalMeta(source.meta, `${where}: meta`);
+  if (meta !== undefined) item.meta = meta;
   return inSourceOrder(source, item);
 }
 

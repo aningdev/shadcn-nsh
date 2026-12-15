@@ -1172,6 +1172,7 @@
       "type": "registry:ui",
       "title": "Menubar",
       "description": "The application menu as a bar of titles in the app's title bar, on the shared menu look.",
+      "meta": { "platform": "desktop" },
       "registryDependencies": ["button", "look", "menu", "theme"],
       "files": [
         {
@@ -2179,6 +2180,7 @@
       "type": "registry:ui",
       "title": "RefreshIndicator",
       "description": "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
+      "meta": { "platform": "mobile" },
       "registryDependencies": ["icons", "spinner", "theme", "look", "surface"],
       "files": [
         {
@@ -2193,6 +2195,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
+      "meta": { "platform": "desktop" },
       "registryDependencies": ["i18n", "icons", "motion", "theme", "look"],
       "files": [
         {

@@ -60,7 +60,8 @@ function nodes(pages: SidebarPage[]): Node[] {
 
 /**
  * The sidebar, in the order `src/lib/nav.ts` keeps: Get started, Theming (Themes folds its
- * pages), then the component pages one run per kind ("Base", then "Enhanced"). Pages the content
+ * pages), then the component pages one run per kind ("Base", "Enhanced", "Desktop", "Mobile",
+ * "System"). Pages the content
  * does not have yet are left out: the tree is the pages that exist, ordered by the list.
  */
 export function pageTree(): Root {
@@ -80,7 +81,7 @@ export function pageTree(): Root {
     children.push({ type: "separator", name: "Theming" });
     children.push(...nodes(theming));
   }
-  // "All components" is the group's own page, above the two runs (it carries no kind: it lists
+  // "All components" is the group's own page, above the kind runs (it carries no kind: it lists
   // the set rather than belonging to one).
   const group = components.filter((page) => page.kind === undefined);
   if (components.length > 0) {
