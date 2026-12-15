@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("a Select opens from the keyboard, skips a disabled item, and picks the next", async () => {
   const app = await open("./popup-list.fixture.tsx", { platform: "macos" });

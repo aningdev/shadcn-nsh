@@ -1,5 +1,7 @@
 import { type App, expect, open, test } from "nsh/test";
 
+import { find } from "./kit";
+
 /** Each field's frame, and what takes the keys in it. */
 const fields = [
   { frame: "id:input", keys: "id:input" },
@@ -10,10 +12,6 @@ const fields = [
 ] as const;
 
 const ground = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor;
-
-/** The value after a `key=` line the fixture prints. */
-const read = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? "";
 
 const opened = (colorScheme: "light" | "dark") =>
   open("./winui-input.fixture.tsx", { platform: "windows", colorScheme, reducedMotion: true });
@@ -61,7 +59,7 @@ test("Gallery text fields rest on field.face under the inset shade, and keep it 
   const app = await opened("light");
   await app.setViewport(900, 1400);
   // `field.shade: "inset"` lends its shadow only: the face is the theme's `field.face`.
-  const stated = read(app.texts(), "ground=");
+  const stated = find(app.texts(), "ground=");
   for (const { frame } of fields) expect(ground(app, frame)).toBe(stated);
   const rest = fields.map(({ frame }) => ground(app, frame));
   for (const [index, { frame, keys }] of fields.entries()) {

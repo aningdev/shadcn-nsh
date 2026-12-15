@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("a SelectTrigger's layout style lays out the view around the trigger, as a view of the app's", async () => {
   const app = await open("./select-layout.fixture.tsx", {

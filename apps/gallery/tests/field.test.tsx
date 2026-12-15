@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find, has } from "./kit";
 
 /** A window tall enough for every field the fixture adds at its end to be on screen. */
 const tall = { platform: "macos" as const, height: 1600 };

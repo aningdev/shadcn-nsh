@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { find } from "./kit";
+
 test("a RichEditor merges the app's node classes into the look's, name by name", async () => {
   const app = await open("./rich-editor.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.shows("label:Document")).toBe(true);
@@ -10,9 +12,6 @@ test("a RichEditor merges the app's node classes into the look's, name by name",
   expect(heading.fontSize).toBe(24);
   expect(heading.fontWeight).toBe(600);
 });
-
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? "";
 
 test("typing in a RichEditor writes the session's document", async () => {
   const app = await open("./rich-editor-edit.fixture.tsx", {

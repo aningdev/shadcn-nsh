@@ -1,11 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
+import { fill, ink } from "./kit";
+
 // A tab strip's look is classes: the app's `class` after them wins, a state variant of the app's
 // wins only in that state, and `style` wins over every class.
-type App = Awaited<ReturnType<typeof open>>;
-
-const fill = (app: App, id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
-const ink = (app: App, label: string) => app.spanStyle(`text:${label}`)?.color;
 
 test("an app's class restyles a tab list's track", async () => {
   const app = await open("./tabs-class.fixture.tsx", {
@@ -14,8 +12,8 @@ test("an app's class restyles a tab list's track", async () => {
     width: 900,
     height: 760,
   });
-  expect(fill(app, "track-over")).toBe(fill(app, "ref-fill"));
-  expect(fill(app, "track-over")).not.toBe(fill(app, "track"));
+  expect(fill(app, "id:track-over")).toBe(fill(app, "id:ref-fill"));
+  expect(fill(app, "id:track-over")).not.toBe(fill(app, "id:track"));
 });
 
 test("style still wins over an app's class", async () => {
@@ -25,8 +23,8 @@ test("style still wins over an app's class", async () => {
     width: 900,
     height: 760,
   });
-  expect(fill(app, "track-styled")).toBe(fill(app, "track-accent"));
-  expect(fill(app, "track-styled")).not.toBe(fill(app, "ref-fill"));
+  expect(fill(app, "id:track-styled")).toBe(fill(app, "id:track-accent"));
+  expect(fill(app, "id:track-styled")).not.toBe(fill(app, "id:ref-fill"));
 });
 
 test("an app's class restyles a tab's ink", async () => {
@@ -70,6 +68,6 @@ test("an app's ruleClass restyles an underlined strip's hairline", async () => {
     width: 900,
     height: 760,
   });
-  expect(fill(app, "rule-over-rule")).toBe(fill(app, "ref-fill"));
-  expect(fill(app, "rule-over-rule")).not.toBe(fill(app, "rule-rule"));
+  expect(fill(app, "id:rule-over-rule")).toBe(fill(app, "id:ref-fill"));
+  expect(fill(app, "id:rule-over-rule")).not.toBe(fill(app, "id:rule-rule"));
 });

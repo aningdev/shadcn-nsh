@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
+import { has } from "./kit";
 
 test("a Tree expands from a press, skips a disabled row, and acts on a leaf", async () => {
   const app = await open("./tree.fixture.tsx", { platform: "macos", reducedMotion: true });

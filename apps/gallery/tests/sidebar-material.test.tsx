@@ -1,9 +1,8 @@
 import { expect, open, test } from "nsh/test";
-import type { App } from "nsh/test";
 
 import { parseCssColorToRgba } from "../../../packages/theme/effects";
+import { fill } from "./kit";
 
-const fill = (app: App, id: string) => app.viewStyle(`id:${id}`)?.backgroundColor ?? "";
 const alpha = (css: string) => parseCssColorToRgba(css)[3];
 const rgb = (css: string) => parseCssColorToRgba(css).slice(0, 3).join(",");
 
@@ -15,15 +14,15 @@ test("Windows sidebar draws an opaque fill that follows light and dark", async (
   });
   await app.setColorScheme("light");
   await app.waitFor("text:Sidebar body");
-  const lightSidebar = fill(app, "sidebar");
-  const lightThemed = fill(app, "themed-chrome");
+  const lightSidebar = fill(app, "id:sidebar");
+  const lightThemed = fill(app, "id:themed-chrome");
   expect(alpha(lightSidebar)).toBe(1);
   expect(alpha(lightThemed)).toBe(1);
 
   await app.setColorScheme("dark");
-  await app.waitUntil(() => fill(app, "sidebar") !== lightSidebar);
-  const darkSidebar = fill(app, "sidebar");
-  const darkThemed = fill(app, "themed-chrome");
+  await app.waitUntil(() => fill(app, "id:sidebar") !== lightSidebar);
+  const darkSidebar = fill(app, "id:sidebar");
+  const darkThemed = fill(app, "id:themed-chrome");
   expect(alpha(darkSidebar)).toBe(1);
   expect(alpha(darkThemed)).toBe(1);
   expect(rgb(darkSidebar)).not.toBe(rgb(lightSidebar));
@@ -38,11 +37,11 @@ test("ThemedSurface follows the color scheme on macOS", async () => {
   });
   await app.setColorScheme("light");
   await app.waitFor("text:Sidebar body");
-  const lightSidebar = fill(app, "sidebar");
-  const lightThemed = fill(app, "themed-chrome");
+  const lightSidebar = fill(app, "id:sidebar");
+  const lightThemed = fill(app, "id:themed-chrome");
 
   await app.setColorScheme("dark");
-  await app.waitUntil(() => fill(app, "themed-chrome") !== lightThemed);
-  expect(fill(app, "themed-chrome")).not.toBe(lightThemed);
-  expect(fill(app, "sidebar")).not.toBe(lightSidebar);
+  await app.waitUntil(() => fill(app, "id:themed-chrome") !== lightThemed);
+  expect(fill(app, "id:themed-chrome")).not.toBe(lightThemed);
+  expect(fill(app, "id:sidebar")).not.toBe(lightSidebar);
 });

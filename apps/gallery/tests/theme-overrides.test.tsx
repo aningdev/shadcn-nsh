@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const read = (texts: string[], key: string) =>
-  texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1);
+import { read } from "./kit";
 
 test("a host-style override of radius-xl reaches components on the next frame", async () => {
   const app = await open("./theme-overrides.fixture.tsx", { platform: "macos" });

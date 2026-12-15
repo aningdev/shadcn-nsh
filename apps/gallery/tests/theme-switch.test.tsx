@@ -1,16 +1,15 @@
 import { expect, open, test } from "nsh/test";
 
-/** What the probe page rendered, by the `key:value` line each reading is, and the drawn raised
- * button's fill (`app.viewStyle` reports a view's fill, its opacity and its effective opacity). */
+import { read } from "./kit";
+
+/** The drawn raised button's fill (`app.viewStyle` reports a view's fill, its opacity and its
+ * effective opacity) and the probe page's keyed readings. */
 type Look = {
   fill: string;
   rail: string;
   theme: string;
   appearance: string;
 };
-
-const read = (texts: string[], key: string) =>
-  texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1) ?? "";
 
 const look = (app: Awaited<ReturnType<typeof open>>): Look => ({
   fill: app.viewStyle("id:raised")?.backgroundColor ?? "none",

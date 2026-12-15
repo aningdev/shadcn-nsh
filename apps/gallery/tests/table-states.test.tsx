@@ -1,9 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-type App = Awaited<ReturnType<typeof open>>;
-
-/** A row's or an option's fill as a color, or the empty string when it has none. */
-const fill = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor ?? "";
+import { fill } from "./kit";
 
 test("a table row takes no chosen fill in each palette", async () => {
   const app = await open("./table-states.fixture.tsx", { platform: "macos" });

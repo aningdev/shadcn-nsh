@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 /** Every motion role is a timing: out-cubic (a resolved curve object) at 150, 250 and 350 ms. */
 const timed = "150|object|250|object|350|object";

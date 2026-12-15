@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const read = (texts: string[], key: string) =>
-  texts.find((t) => t.startsWith(`${key}:`))?.slice(key.length + 1);
+import { read } from "./kit";
 
 const LIGHT = "oklch(0.50123 0.1 200)";
 const DARK = "oklch(0.60123 0.1 100)";

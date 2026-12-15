@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-/** What the probe page rendered, by the `key:value` line each reading is. */
-const read = (texts: string[], key: string) =>
-  texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1) ?? "";
+import { read } from "./kit";
 
 /**
  * A control's corners come from the theme's `radius-md` token (`rounded-(--radius-md)` in a class,

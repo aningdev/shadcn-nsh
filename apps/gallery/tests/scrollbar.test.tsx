@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("a Scrollbar follows a scroll of the list it names", async () => {
   const app = await open("./scrollbar.fixture.tsx");

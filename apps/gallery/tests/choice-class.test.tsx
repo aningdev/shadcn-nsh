@@ -1,10 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
+import { ink } from "./kit";
+
 // A choice control's look is classes: the app's `class` after them wins, a state variant of the
 // app's wins only in that state, and `style` wins over every class.
-type App = Awaited<ReturnType<typeof open>>;
-
-const ink = (app: App, label: string) => app.spanStyle(`text:${label}`)?.color;
 
 test("an app's class restyles a switch's and a checkbox's ink", async () => {
   const app = await open("./choice-class.fixture.tsx", { platform: "macos", reducedMotion: true });

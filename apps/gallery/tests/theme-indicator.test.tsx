@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const read = (texts: string[], key: string) =>
-  texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1);
+import { read } from "./kit";
 
 /** The probe page's lines the field's dimension and the hint, modal and tooltip roles change. */
 const look = (texts: string[]) =>

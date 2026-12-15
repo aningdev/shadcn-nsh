@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const read = (texts: string[], key: string) =>
-  texts.find((t) => t.startsWith(`${key}:`))?.slice(key.length + 1);
+import { read } from "./kit";
 
 test("an icon and a check mark follow a size that changes after mount", async () => {
   const app = await open("./lib-live.fixture.tsx");

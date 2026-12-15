@@ -1,6 +1,6 @@
 /**
  * A desktop split's sidebar and a standalone `ThemedSurface` in the WinUI theme, whose `chrome`
- * role declares glass. Used to read the painted fill on Windows and the scheme switch on macOS.
+ * role declares glass. The tests read the painted fill on Windows and the scheme switch on macOS.
  */
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";

@@ -1,9 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-type App = Awaited<ReturnType<typeof open>>;
-
-/** A row's fill as a color, or the empty string when it has none. */
-const fill = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor ?? "";
+import { fill } from "./kit";
 
 test("a chosen listbox row keeps its selected fill while a combobox option highlights", async () => {
   const app = await open("./item-states.fixture.tsx", { platform: "macos" });

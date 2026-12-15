@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((text) => text.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("SliderValue prints the value, formats it, and takes a class, a style and a child", async () => {
   const app = await open("./slider-value.fixture.tsx", { platform: "macos" });

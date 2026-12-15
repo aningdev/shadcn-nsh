@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 // A desktop group lays its panels a point (`HANDLE_SIZE` in `nsh/base`) apart, room for its handle's
 // line; `nsh-testing` has laid them out that way since 0.9 (0.8.1 had no gap on a desktop).

@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find, has } from "./kit";
 
 test("a ResizablePanelGroup reports sizes after a handle drag and hides a collapsed panel", async () => {
   const app = await open("./layout.fixture.tsx");

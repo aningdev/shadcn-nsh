@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((text) => text.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 /** The ring, the dot it leaves in the disc, and the dot's colour, as the page states them. */
 const dotParts = (texts: string[]) => {

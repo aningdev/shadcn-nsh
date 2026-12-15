@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 /**
  * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts glass on the roles Apple

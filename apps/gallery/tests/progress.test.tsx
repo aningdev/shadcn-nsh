@@ -1,12 +1,10 @@
 import { expect, open, test } from "nsh/test";
 
+import { find, has } from "./kit";
+
 // The fixture is taller than a phone's screen, and `texts()` reports only what is on screen
 // (since nsh 0.5.1): a tall viewport keeps every row in view.
 const tall = { height: 1600 };
-
-const has = (texts: string[], line: string) => texts.includes(line);
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
 test("a Progress draws a named progress bar on the theme's rail", async () => {
   const app = await open("./progress.fixture.tsx", tall);
