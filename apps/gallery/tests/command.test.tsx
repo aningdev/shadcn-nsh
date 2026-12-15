@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
+import { has } from "./kit";
 
 test("a Command filters as the user types and Return chooses the highlighted row", async () => {
   const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });

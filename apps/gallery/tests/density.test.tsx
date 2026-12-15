@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("a button is compact with a pointer and roomier, with a hit slop, on a touch screen", async () => {
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });

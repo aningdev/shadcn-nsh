@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
+import { has } from "./kit";
 
 test("a toggle, a checkbox and a radio take a press and report it", async () => {
   const app = await open("./choice.fixture.tsx");

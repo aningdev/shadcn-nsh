@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 /**
  * The theme's slots (read by the per-component looks: `checkbox`, `switch`, `slider`, `radio`,

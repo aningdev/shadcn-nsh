@@ -1,11 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
+import { read } from "./kit";
 
 const builtIn = nshGallery.spec;
-
-const read = (texts: string[], key: string) =>
-  texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1);
 
 /** What the probe page reads out of the style in use, by the `key:value` line each is. */
 const look = (texts: string[]) =>

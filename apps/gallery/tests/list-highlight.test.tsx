@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-/** The row's fill as a color, or the empty string when it has none. */
-const fill = (app: Awaited<ReturnType<typeof open>>, id: string) =>
-  app.viewStyle(`role:option[${id}]`)?.backgroundColor ?? "";
+import { fill } from "./kit";
 
 /** A Tree row's fill as a color, or the empty string when it has none. */
 const treeFill = (app: Awaited<ReturnType<typeof open>>) =>
@@ -11,8 +9,8 @@ const treeFill = (app: Awaited<ReturnType<typeof open>>) =>
 /** Waits until the selected Tree row and the row `other` names wear the same fill. */
 const sameFill = (app: Awaited<ReturnType<typeof open>>, other: () => string) =>
   app.waitUntil(() => {
-    const fill = treeFill(app);
-    return fill !== "" && fill === other();
+    const rowFill = treeFill(app);
+    return rowFill !== "" && rowFill === other();
   });
 
 /** A selected Listbox row's fill, the persistent list selection. */
@@ -34,24 +32,24 @@ test("a highlighted Command row takes each palette's own accent", async () => {
   const app = await open("./list-highlight.fixture.tsx", { platform: "macos" });
   await app.setColorScheme("light");
   await app.waitFor("text:hi=one");
-  const gallery = fill(app, "First command");
+  const gallery = fill(app, "role:option[First command]");
   expect(gallery).not.toBe("");
   await app.press("text:Apple palette");
-  const apple = fill(app, "First command");
+  const apple = fill(app, "role:option[First command]");
   expect(apple).not.toBe(gallery);
   await app.press("text:Gallery palette");
-  await app.waitUntil(() => fill(app, "First command") === gallery);
-  expect(fill(app, "First command")).toBe(gallery);
+  await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);
+  expect(fill(app, "role:option[First command]")).toBe(gallery);
 
   // The same recipe paints a list's option row, so a Combobox follows the switch too.
   await app.press("id:combo");
   await app.waitFor("text:React");
-  const comboGallery = fill(app, "React");
+  const comboGallery = fill(app, "role:option[React]");
   // A Command row is drawn as an option is: the same highlight tint.
   expect(comboGallery).toBe(gallery);
   await app.press("text:Apple palette");
-  await app.waitUntil(() => fill(app, "React") !== comboGallery);
-  expect(fill(app, "React")).not.toBe(comboGallery);
+  await app.waitUntil(() => fill(app, "role:option[React]") !== comboGallery);
+  expect(fill(app, "role:option[React]")).not.toBe(comboGallery);
 });
 
 test("a selected Tree row takes the list's selected fill, not transient highlight, in each theme", async () => {
@@ -59,7 +57,7 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await app.setColorScheme("light");
   await app.waitFor("text:hi=one");
   await frameFollowsCard(app);
-  const gallery = fill(app, "First command");
+  const gallery = fill(app, "role:option[First command]");
   expect(gallery).not.toBe("");
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
@@ -72,20 +70,20 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   // `tint: primary` as the tree's persistent selection (the edge is what differs).
   await app.press("id:combo");
   await app.waitFor("text:React");
-  expect(fill(app, "React")).not.toBe("");
-  expect(treeFill(app)).toBe(fill(app, "React"));
+  expect(fill(app, "role:option[React]")).not.toBe("");
+  expect(treeFill(app)).toBe(fill(app, "role:option[React]"));
   expect(treeFill(app)).toBe(listFill(app));
   await app.keyboard.press("escape");
 
   await app.press("text:Apple palette");
-  await app.waitUntil(() => fill(app, "First command") !== gallery);
+  await app.waitUntil(() => fill(app, "role:option[First command]") !== gallery);
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  expect(treeFill(app)).not.toBe(fill(app, "First command"));
+  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
-  await app.waitUntil(() => fill(app, "First command") === gallery);
+  await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
@@ -95,13 +93,13 @@ test("a touch Combobox does not paint its initial highlight", async () => {
   const touch = await open("./list-highlight.fixture.tsx", { platform: "ios", width: 390 });
   await touch.press("id:combo");
   await touch.waitFor("text:React");
-  expect(fill(touch, "React")).toBe("");
-  expect(fill(touch, "Vue")).toBe("");
+  expect(fill(touch, "role:option[React]")).toBe("");
+  expect(fill(touch, "role:option[Vue]")).toBe("");
 
   const pointer = await open("./list-highlight.fixture.tsx", { platform: "macos" });
   await pointer.press("id:combo");
   await pointer.waitFor("text:React");
-  expect(fill(pointer, "React")).not.toBe("");
+  expect(fill(pointer, "role:option[React]")).not.toBe("");
 });
 
 test("a card dialog centers itself with the app's own margins on a phone", async () => {

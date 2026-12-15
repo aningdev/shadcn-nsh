@@ -1,9 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 import { MEDIA_GROUND, MEDIA_INK } from "../../../packages/theme";
-
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("surface colors come from the shadow tokens and follow the appearance", async () => {
   const light = await open("./theme.fixture.tsx", { colorScheme: "light" });

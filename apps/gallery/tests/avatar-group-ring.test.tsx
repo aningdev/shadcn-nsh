@@ -3,7 +3,7 @@ import { expect, open, test } from "nsh/test";
 // `AvatarGroup` rings each avatar it holds in the page background (shadcn's `ring-2
 // ring-background`), as a class before the avatar's own, so an app's `class` goes over it. A
 // border is not in the headless style report, so the ring is read from the drawn picture, which
-// only a real platform makes (`nsh test apps/gallery --target web`); a headless run has no
+// only a real platform makes (`nsh test apps/gallery --target macos`); a headless run has no
 // picture and skips the comparison, and checks the group's avatars are drawn instead.
 const shot = async (fixture: string) => {
   try {

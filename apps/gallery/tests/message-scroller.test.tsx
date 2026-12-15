@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 const offset = (app: Awaited<ReturnType<typeof open>>) => Number(find(app.texts(), "offset="));
 

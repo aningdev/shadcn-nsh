@@ -4,9 +4,9 @@ import { expect, open, test } from "nsh/test";
 // `indicatorStyle` and nothing else, has no testID, is hidden from screen readers and sends no
 // layout event, so no query names it (`id:strip-…`, `view:…`, a descendant of the list) and
 // `viewStyle` cannot read its fill. A headless run draws no picture at all, so the plate is read
-// from the drawn window, where Web draws it live:
+// from the drawn window, where a real platform draws it live:
 //
-//   nsh test apps/gallery --filter "plate" --target web
+//   nsh test apps/gallery --filter "plate" --target macos
 //
 // A frame is drawn after the layout, so each capture waits one; capturing the same fixture twice
 // proves the picture is that window and not noise or a stale mount frame.

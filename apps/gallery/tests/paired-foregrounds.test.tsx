@@ -1,9 +1,8 @@
 import { expect, open, test } from "nsh/test";
 
-const PLACES = ["Card ink", "Alert ink", "Cell ink", "Attachment ink"] as const;
+import { ink } from "./kit";
 
-const ink = (app: { spanStyle: (target: string) => { color: string } }, what: string) =>
-  app.spanStyle(`text:${what}`).color;
+const PLACES = ["Card ink", "Alert ink", "Cell ink", "Attachment ink"] as const;
 
 test("a card's, an alert's, a cell's and an attachment's content take the card's ink", async () => {
   const app = await open("./paired-foregrounds.fixture.tsx", {

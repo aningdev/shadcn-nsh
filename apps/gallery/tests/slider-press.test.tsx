@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((text) => text.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("a vertical slider swaps the touch thumb's axes, and the thumb presses on each alone", async () => {
   const app = await open("./slider-press.fixture.tsx", {

@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find, has } from "./kit";
 
 test("a ColorPicker swatch, slider drag and plane change the color, and a disabled one does not", async () => {
   const app = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });

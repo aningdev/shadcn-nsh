@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
+import { has } from "./kit";
 
 test("what the program writes is on screen and in the ref's text", async () => {
   const app = await open("./terminal.fixture.tsx");

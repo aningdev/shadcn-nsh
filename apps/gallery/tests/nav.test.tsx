@@ -1,8 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const has = (texts: string[], line: string) => texts.includes(line);
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
+import { find, has } from "./kit";
 
 test("Tabs rove with the keyboard and a disabled tab does not select", async () => {
   // Arrows move a tab list only where presses are keyboard stops (macOS, the web).

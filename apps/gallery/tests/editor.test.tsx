@@ -1,7 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
+import { find } from "./kit";
 
 test("an Editor reports typing, and its accessible name finds it", async () => {
   const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
