@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { fileURLToPath } from "node:url";
 
 import { themeIds } from "../theme/theme-ids";
 import { demoSources } from "./ui";
 import { classViolations, copyViolations, violations } from "./ui-rules";
 
-const THEME_IDS = themeIds(new URL("../../packages/theme/themes", import.meta.url).pathname);
+const THEME_IDS = themeIds(fileURLToPath(new URL("../../packages/theme/themes", import.meta.url)));
 
 const rules = (source: string, file = "packages/ui/example.tsx") =>
   violations(source, file, THEME_IDS).map((problem) => problem.rule);

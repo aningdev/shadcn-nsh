@@ -15,7 +15,7 @@ import { t } from "nsh/i18n";
 import { colors, header, font, stroke, surface, surfaceBorderWidth, terminal } from "../theme";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
 import { Toggle, type ToggleProps } from "./toggle";
 import { tooltipBubble } from "./tooltip";
@@ -219,7 +219,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       onPressedChange={(pressed) =>
         ctx.setColumnVisibility(
           pressed ? "all" : ctx.threeColumns() ? "doubleColumn" : "detailOnly",
-          { reason: "triggerPress" },
+          { reason: "triggerPress", source: inputSource() },
         )
       }
       icon={PanelLeft}

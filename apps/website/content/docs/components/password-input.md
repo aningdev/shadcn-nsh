@@ -97,7 +97,7 @@ What the app gives as children sits in the frame's trailing addon in place of th
 />
 ```
 
-`visible` is whether the text reads as it was typed; `onVisibleChange(visible, details)` says it is about to change, `details.reason` being `togglePress` for a press on the eye. The password input reports before it commits its own value, so `details.cancel()` keeps the old one while `visible` is not set.
+`visible` is whether the text reads as it was typed; `onVisibleChange(visible, details)` says it is about to change, `details.reason` being `togglePress` for a press on the eye, with `details.source` from the input modality. The password input reports before it commits its own value, so `details.cancel()` keeps the old one while `visible` is not set.
 
 ## API
 
@@ -126,7 +126,7 @@ Every prop of the group's [`nsh/base` Input](https://nsh.dev/elements/input) —
 
 <!-- /api -->
 
-`onValueChange` is the text as it changes, `details.reason` being `"none"` for the typing `nsh/base` reports. `onVisibleChange` is whether the text is shown, and why it came to be: `togglePress` for a press on `PasswordInputToggle`.
+`onValueChange` is the text as it changes, `details.reason` being `"inputChange"` for editing the text, with `details.source` from the input modality. `onVisibleChange` is whether the text is shown, and why it came to be: `togglePress` for a press on `PasswordInputToggle`.
 
 The control is masked while `visible` is off — nsh's own hidden text, so a system's password manager sees a password field — and `autoComplete` defaults to `current-password`.
 

@@ -77,11 +77,13 @@ test("checkbox and radio items flip and close the menu", async () => {
   await app.press("text:Sidebar");
   await app.waitUntil(() => app.texts().includes("sidebar off"));
   expect(app.texts()).toContain("sidebar off");
+  expect(app.texts()).toContain("why=itemPress pointer");
   await app.waitUntil(() => !app.shows("text:Sidebar"));
   await app.press("text:Open K");
   await app.press("text:By date");
   await app.waitUntil(() => app.texts().includes("sort Date"));
   expect(app.texts()).toContain("sort Date");
+  expect(app.texts()).toContain("why=itemPress pointer");
   await app.waitUntil(() => !app.shows("text:By name"));
   await app.press("text:Open K");
   await app.press("text:By name");

@@ -31,7 +31,7 @@ test("a press chooses a row, and pressing the chosen one again changes nothing",
   const app = await open("./listbox.fixture.tsx");
   await app.press("id:held-recent");
   await app.waitFor("held=recent");
-  expect(app.texts()).toContain("why=recent itemPress");
+  expect(app.texts()).toContain("why=recent itemPress pointer");
   expect(app.accessibility("id:held-recent")?.selected).toBe(true);
   expect(app.accessibility("id:held-nearby")?.selected).toBe(false);
 });
@@ -44,7 +44,7 @@ test("the keys walk the rows and Space chooses the one under them", async () => 
   await app.keyboard.press("down");
   await app.keyboard.press("space");
   await app.waitFor("held=recent");
-  expect(app.texts()).toContain("why=recent itemPress");
+  expect(app.texts()).toContain("why=recent itemPress keyboard");
   // End is the last row, Home the first, and the keys choose what they reach.
   await app.keyboard.press("end");
   await app.keyboard.press("enter");
@@ -93,7 +93,7 @@ test("Shift walks a range from the anchor row, reporting listNavigation", async 
   await app.waitFor("manySaid=[a]");
   await app.keyboard.press("shift+down");
   await app.waitFor("manySaid=[a,b]");
-  expect(app.texts()).toContain("why=[a,b] listNavigation");
+  expect(app.texts()).toContain("why=[a,b] listNavigation keyboard");
   await app.keyboard.press("shift+down");
   await app.waitFor("manySaid=[a,b,c]");
   // The range replaces itself from the anchor, so Shift+Home shrinks it back to the anchor.
@@ -109,7 +109,7 @@ test("Ctrl/Cmd+A selects every enabled row and toggles them off again", async ()
   await app.waitFor("manySaid=[a]");
   await app.keyboard.press("mod+a");
   await app.waitFor("manySaid=[a,b,c]");
-  expect(app.texts()).toContain("why=[a,b,c] listNavigation");
+  expect(app.texts()).toContain("why=[a,b,c] listNavigation keyboard");
   await app.keyboard.press("mod+a");
   await app.waitFor("manySaid=[]");
 });
@@ -121,10 +121,10 @@ test("a sideways list lays its rows across, and walks them with the left and rig
   expect(right.x).toBeGreaterThan(left.x + 1);
   expect(Math.abs(right.y - left.y)).toBeLessThan(1);
   await app.press("id:left");
-  await app.waitFor("why=left itemPress");
+  await app.waitFor("why=left itemPress pointer");
   await app.keyboard.press("right");
   await app.keyboard.press("enter");
-  await app.waitFor("why=right itemPress");
+  await app.waitFor("why=right itemPress keyboard");
   expect(app.accessibility("id:right")?.selected).toBe(true);
 });
 test("typeahead matches labels, skips disabled rows, selects in an automatic list and resets after a pause", async () => {
@@ -223,7 +223,7 @@ test("Shift extends with no wrap even when the arrows loop", async () => {
   await app.waitFor("manySaid=[b]");
   await app.keyboard.press("shift+end");
   await app.waitFor("manySaid=[b,c]");
-  expect(app.texts()).toContain("why=[b,c] listNavigation");
+  expect(app.texts()).toContain("why=[b,c] listNavigation keyboard");
   await app.keyboard.press("shift+down");
   expect(app.texts()).toContain("manySaid=[b,c]");
   expect(app.accessibility("id:many-a")?.selected).toBe(false);

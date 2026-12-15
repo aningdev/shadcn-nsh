@@ -36,7 +36,7 @@ import {
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
-import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
+import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { hostMaterial, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
@@ -118,8 +118,7 @@ export type SheetCloseProps = SheetTriggerProps & {
 /** The heading block of a sheet: a title and its description, 2 points apart. It stays at the top of
  * the panel while the body scrolls under it. */
 export type SheetHeaderProps = Omit<ViewProps, "children"> & {
-  /** Drawn at the heading's trailing edge, level with the title: a `SheetClose` at `size="icon"`, a
-   * switch. */
+  /** Drawn at the heading's trailing edge, level with the title: an edit button, a switch. */
   action?: JSX.Element;
   children?: JSX.Element;
 };
@@ -196,7 +195,7 @@ export function SheetTrigger(props: SheetTriggerProps) {
   const ctx = useSheet();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(true, { reason: "triggerPress" });
+    ctx.setOpen(true, { reason: "triggerPress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -206,7 +205,7 @@ export function SheetClose(props: SheetCloseProps) {
   const ctx = useSheet();
   const press = () => {
     void props.onPress?.();
-    ctx.setOpen(false, { reason: "closePress" });
+    ctx.setOpen(false, { reason: "closePress", source: inputSource() });
   };
   return triggerAction(props, press, ctx.open);
 }
@@ -265,7 +264,7 @@ export function SheetContent(props: SheetContentProps) {
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
       open={ctx.open()}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -291,7 +290,7 @@ export function SheetContent(props: SheetContentProps) {
 
 /**
  * The heading block above the body: the title and its description, 2 points apart, and an `action`
- * at its trailing edge (a `SheetClose` given `size="icon"`, a switch). It registers with
+ * at its trailing edge (an edit button, a switch). It registers with
  * `SheetContent`, which draws it above the scrolling body, so the heading stays where it is.
  */
 export function SheetHeader(props: SheetHeaderProps) {
@@ -398,15 +397,18 @@ export function SheetDescription(props: SheetDescriptionProps) {
  * itself stands above the keyboard), never taller than the screen below the
  * status bar, its cap on a bottom sheet also keeping clear of the hidden
  * title bar's area; a bottom one leads with the grabber. At the top it pads
- * below the hidden title bar's area, and at the left or the right it is the
- * full height, at most 360 points wide (48 short of a narrow window), its
- * inner corners on `shape.modal`, 20 points of padding inside the safe area,
- * its top clear of the hidden title bar's area when the window controls sit
- * on that side.
+ * below the hidden title bar's area. At the left or the right it is at most
+ * 360 points wide (48 short of a narrow window), its inner corners on
+ * `shape.modal`, 20 points of padding inside the safe area; when the window
+ * controls sit on that side, its frame starts below the hidden title bar's
+ * area: its top edge and outer top corner stand below it, its height shrinks
+ * by it, and its content pads as on a window with a system title bar. On
+ * every edge a panel touches, its content pads by the safe-area inset
+ * (including the outer side of a left or right sheet).
  */
 export function sheetPanel(side: SheetSide): ViewStyle {
-  // A panel that spans the top, or stands on a side whose window controls it would cover, clears the
-  // hidden title bar's area; off the desktops, with a system title bar, or under full screen, it is 0.
+  // Which edge of a panel clears the hidden title bar, and on a side sheet only when the window's
+  // controls sit there; off the desktops, with a system title bar, or under full screen, it is 0.
   const barInset = titleBarInset(side);
   // `nsh/base` takes only `popupStyle`, so the panel is a style-only host: its material comes from
   // the popup host (CSS blur), not from view props.
@@ -443,7 +445,9 @@ export function sheetPanel(side: SheetSide): ViewStyle {
           ? safeArea().top + Math.max(0, keyboardFrame().height - safeArea().bottom) + barInset
           : safeArea().bottom) -
         24,
-      paddingHorizontal: 16,
+      // physical: the screen's safe-area left and right are its physical ends.
+      paddingLeft: "calc(env(safe-area-inset-left) + 16px)",
+      paddingRight: "calc(env(safe-area-inset-right) + 16px)",
       // Above the home indicator, which is behind the keyboard while it is up.
       ...(bottom ? { paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)" } : {}),
       ...(bottom ? {} : { gap: 14 }),
@@ -451,9 +455,12 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   }
   return {
     ...face,
+    ...(barInset > 0 ? { top: barInset } : {}),
     width: Math.min(360, windowSize().width - 48),
-    paddingHorizontal: 20,
-    paddingTop: `calc(env(safe-area-inset-top) + ${16 + barInset}px)`,
+    ...(side === "right"
+      ? { paddingLeft: 20, paddingRight: "calc(env(safe-area-inset-right) + 20px)" }
+      : { paddingLeft: "calc(env(safe-area-inset-left) + 20px)", paddingRight: 20 }),
+    paddingTop: `calc(env(safe-area-inset-top) + 16px)`,
     paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
     gap: 16,
     ...cornerCurve,
@@ -463,11 +470,13 @@ export function sheetPanel(side: SheetSide): ViewStyle {
           borderLeftWidth: edgeWidth,
           borderTopLeftRadius: shape.modal,
           borderBottomLeftRadius: shape.modal,
+          ...(barInset > 0 ? { borderTopRightRadius: shape.modal } : {}),
         }
       : {
           borderRightWidth: edgeWidth,
           borderTopRightRadius: shape.modal,
           borderBottomRightRadius: shape.modal,
+          ...(barInset > 0 ? { borderTopLeftRadius: shape.modal } : {}),
         }),
   };
 }

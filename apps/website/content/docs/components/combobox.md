@@ -186,8 +186,11 @@ look's alone.
 <!-- /api -->
 
 Without `multiple` a choice replaces the last one and closes the list; with `multiple` each one
-toggles and the list stays open, and the field shows the chosen titles as its prompt. `details`
-carries `reason: "none"`: `nsh/base` carries no reason for a choice.
+toggles and the list stays open, and the field shows the chosen titles as its prompt. `details.reason`
+is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"` for a chip, and
+`"none"` when the clear button and the last row toggle cannot be told apart; `details.source` is
+`"keyboard"` or `"pointer"` where the change was raised here. `onOpenChange` uses `nsh/base`'s
+`OpenChangeReason` names with the same source.
 
 ### ComboboxContent
 

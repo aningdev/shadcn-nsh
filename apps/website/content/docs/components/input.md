@@ -38,8 +38,9 @@ press.
 
 `onChange` is `onValueChange(value, details)`: `value` with `onValueChange` makes a controlled
 field, `defaultValue` an uncontrolled one. `details.reason` says where the change came from —
-`"none"` for typing, since the field is cleared through an [`InputClear`](/docs/components/input-group#clear)
-in a group.
+`"inputChange"` for typing or editing the text, `"clearPress"` for an
+[`InputClear`](/docs/components/input-group#clear), or `"escapeKey"` for Escape in a filled control
+beside one — and `details.source` is `"keyboard"` or `"pointer"` from the input modality.
 
 ## Examples
 

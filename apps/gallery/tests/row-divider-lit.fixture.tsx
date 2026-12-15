@@ -1,7 +1,19 @@
 import { mount, signal, Text, View, type ViewRef } from "nsh";
 
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "../../../packages/ui/accordion";
 import { Button } from "../../../packages/ui/button";
 import { Checkbox } from "../../../packages/ui/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../../../packages/ui/collapsible";
 import { listRow, RowDivider, RowGroup, RowLabel } from "../../../packages/ui/lib/rows";
 
 function Row(props: { id: string; label: string; lit?: () => boolean }) {
@@ -45,6 +57,41 @@ function App() {
         <Row id="two" label="Two" lit={() => second()} />
         <Row id="three" label="Three" />
         <FocusRow />
+      </RowGroup>
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionHeader>
+            <AccordionTrigger testID="acc-a">First</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel>
+            <Text>First panel</Text>
+          </AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionHeader>
+            <AccordionTrigger testID="acc-b">Second</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel>
+            <Text>Second panel</Text>
+          </AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="c">
+          <AccordionHeader>
+            <AccordionTrigger testID="acc-c">Third</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel>
+            <Text>Third panel</Text>
+          </AccordionPanel>
+        </AccordionItem>
+      </Accordion>
+      <RowGroup>
+        <Collapsible>
+          <CollapsibleTrigger testID="col-a">Collapsible</CollapsibleTrigger>
+          <CollapsibleContent>
+            <Text>Collapsible content</Text>
+          </CollapsibleContent>
+        </Collapsible>
+        <Row id="col-next" label="Next" />
       </RowGroup>
     </View>
   );

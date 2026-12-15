@@ -47,6 +47,7 @@ const nsh = {
   ],
   effect: () => {},
   cleanup: () => {},
+  inputModality: () => null,
   signal: (value: unknown) => makeSignal(value),
   computed: (fn: unknown) => fn,
   untracked: (fn: () => unknown) => fn(),
@@ -132,6 +133,7 @@ await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
 const { sheetPanel } = await import("../sheet");
 const { titleBarInset } = await import("../lib/surface");
+const { shape } = await import("../../theme");
 
 const withTitleBar = <T>(area: ReturnType<typeof areaOf>, fn: () => T): T => {
   titleBarArea = area;
@@ -142,32 +144,65 @@ const withTitleBar = <T>(area: ReturnType<typeof areaOf>, fn: () => T): T => {
   }
 };
 
-const topOf = (style: ViewStyle) => style.paddingTop;
+const paddingTopOf = (style: ViewStyle) => style.paddingTop;
 
-test("a top sheet clears the hidden title bar whenever it has a height", () => {
+test("a top sheet pads below the hidden title bar whenever it has a height", () => {
   const base = sheetPanel("top");
-  expect(topOf(base)).toBe("calc(env(safe-area-inset-top) + 16px)");
+  expect(base.top).toBeUndefined();
+  expect(paddingTopOf(base)).toBe("calc(env(safe-area-inset-top) + 16px)");
   const inset = withTitleBar(areaOf(40, 0, 0), () => sheetPanel("top"));
-  expect(topOf(inset)).toBe("calc(env(safe-area-inset-top) + 56px)");
+  expect(inset.top).toBeUndefined();
+  expect(paddingTopOf(inset)).toBe("calc(env(safe-area-inset-top) + 56px)");
 });
 
-test("a side sheet clears the hidden title bar only beside its own controls", () => {
-  const left = withTitleBar(areaOf(40, 72, 0), () => sheetPanel("left"));
-  expect(topOf(left)).toBe("calc(env(safe-area-inset-top) + 56px)");
-  const leftClear = withTitleBar(areaOf(40, 0, 120), () => sheetPanel("left"));
-  expect(topOf(leftClear)).toBe("calc(env(safe-area-inset-top) + 16px)");
-  const right = withTitleBar(areaOf(40, 0, 120), () => sheetPanel("right"));
-  expect(topOf(right)).toBe("calc(env(safe-area-inset-top) + 56px)");
-  const rightClear = withTitleBar(areaOf(40, 72, 0), () => sheetPanel("right"));
-  expect(topOf(rightClear)).toBe("calc(env(safe-area-inset-top) + 16px)");
+test("only a side sheet's own controls move its frame below the hidden title bar", () => {
+  for (const [side, area, outerRadius, innerRadius] of [
+    ["left", areaOf(40, 72, 0), "borderTopLeftRadius", "borderTopRightRadius"],
+    ["right", areaOf(40, 0, 120), "borderTopRightRadius", "borderTopLeftRadius"],
+  ] as const) {
+    const inset = withTitleBar(area, () => sheetPanel(side));
+    expect(inset.top).toBe(40);
+    // Content padding returns to normal, and the exposed outer top corner uses `shape.modal`.
+    expect(paddingTopOf(inset)).toBe("calc(env(safe-area-inset-top) + 16px)");
+    expect(inset[outerRadius]).toBe(shape.modal);
+    expect(inset[outerRadius]).toBe(inset[innerRadius]);
+  }
+  for (const [side, area, outerRadius] of [
+    ["left", areaOf(40, 0, 120), "borderTopLeftRadius"],
+    ["right", areaOf(40, 72, 0), "borderTopRightRadius"],
+  ] as const) {
+    const base = withTitleBar(area, () => sheetPanel(side));
+    expect(base.top).toBeUndefined();
+    expect(base[outerRadius]).toBeUndefined();
+    expect(paddingTopOf(base)).toBe("calc(env(safe-area-inset-top) + 16px)");
+  }
 });
 
 test("a bottom sheet's cap stays below the hidden title bar", () => {
   const base = sheetPanel("bottom");
-  expect(topOf(base)).toBe(8);
+  expect(base.top).toBeUndefined();
+  expect(paddingTopOf(base)).toBe(8);
   expect(base.maxHeight).toBe(768 - 0 - 24);
   const inset = withTitleBar(areaOf(40, 0, 0), () => sheetPanel("bottom"));
   expect(inset.maxHeight).toBe(768 - 40 - 24);
+});
+
+test("a sheet pads its content by the safe area on every edge the panel touches", () => {
+  for (const side of ["top", "bottom"] as const) {
+    const style = sheetPanel(side);
+    expect(style.paddingLeft).toBe("calc(env(safe-area-inset-left) + 16px)");
+    expect(style.paddingRight).toBe("calc(env(safe-area-inset-right) + 16px)");
+  }
+  const left = sheetPanel("left");
+  expect(left.paddingLeft).toBe("calc(env(safe-area-inset-left) + 20px)");
+  expect(left.paddingRight).toBe(20);
+  expect(left.paddingTop).toBe("calc(env(safe-area-inset-top) + 16px)");
+  expect(left.paddingBottom).toBe("calc(env(safe-area-inset-bottom) + 16px)");
+  const right = sheetPanel("right");
+  expect(right.paddingLeft).toBe(20);
+  expect(right.paddingRight).toBe("calc(env(safe-area-inset-right) + 20px)");
+  expect(right.paddingTop).toBe("calc(env(safe-area-inset-top) + 16px)");
+  expect(right.paddingBottom).toBe("calc(env(safe-area-inset-bottom) + 16px)");
 });
 
 test("the top and bottom edges clear the bar's height, the sides only their controls", () => {

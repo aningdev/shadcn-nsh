@@ -28,7 +28,13 @@ import { disabledStyle, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
-import { createOpenState, createReactiveSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createReactiveSlot,
+  inputSource,
+  type OpenState,
+  type Slot,
+} from "./lib/state";
 import { AsText } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -411,7 +417,11 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
         joinClass(traceLook.triggerClass, props.class),
       )}
       classList={props.classList}
-      onPress={props.disabled ? undefined : () => ctx.setOpen(!ctx.open())}
+      onPress={
+        props.disabled
+          ? undefined
+          : () => ctx.setOpen(!ctx.open(), { reason: "triggerPress", source: inputSource() })
+      }
       style={[traceLook.trigger, props.style ?? null]}
       hoverStyle={props.hoverStyle}
       activeStyle={props.activeStyle}

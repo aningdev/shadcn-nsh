@@ -18,7 +18,12 @@ import {
 import { Button, IconButton, type ButtonProps, type IconButtonProps } from "./button";
 import { File, X, type IconSource } from "./lib/icons";
 import { density } from "./lib/sizes";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import {
+  createControllable,
+  inputSource,
+  type ChangeDetails,
+  type ChangeSource,
+} from "./lib/state";
 
 /** How a file got into a file input, or out of it: `pick`, from the system's picker; `drop`, from
  * the files dropped on its dropzone; `remove`, from its list. */
@@ -120,7 +125,7 @@ export function FileInput(props: FileInputProps) {
 
   /** Adds what it takes, reports what it does not. A refusal changes nothing: the files it holds
    * stay as they were. */
-  const add = (incoming: FileInputFile[], reason: FileInputReason) => {
+  const add = (incoming: FileInputFile[], reason: FileInputReason, source = inputSource()) => {
     const before = files();
     // One at a time unless `multiple`: a new pick replaces the one it holds.
     const next = multiple() ? [...before] : [];
@@ -139,7 +144,7 @@ export function FileInput(props: FileInputProps) {
       taken > 0 &&
       (next.length !== before.length || next.some((file, index) => before[index] !== file))
     ) {
-      state.setValue(next, { reason });
+      state.setValue(next, { reason, source });
     }
     if (rejected.length > 0) props.onReject?.(rejected);
   };
@@ -147,15 +152,17 @@ export function FileInput(props: FileInputProps) {
   const remove = (file: FileInputFile) => {
     const held = files();
     const next = held.filter((held) => held !== file);
-    if (next.length !== held.length) state.setValue(next, { reason: "remove" });
+    if (next.length !== held.length)
+      state.setValue(next, { reason: "remove", source: inputSource() });
   };
 
   /** Opens the system's picker. A picker hands over what it will — a system's may let files
    * through its filters — so every file it hands over is checked here too. */
   const open = async () => {
     if (disabled()) return;
+    const source = inputSource();
     const picked = await Picker.pickFiles(pickOptions());
-    add(picked.map(held), "pick");
+    add(picked.map(held), "pick", source);
   };
 
   const pickOptions = (): PickFilesOptions => {
@@ -264,7 +271,7 @@ export function FileInputDropzone(props: FileInputDropzoneProps) {
       }}
       onFileDrop={(event) => {
         over.set(false);
-        if (!input.disabled()) input.add(dropped(event), "drop");
+        if (!input.disabled()) input.add(dropped(event), "drop", "pointer");
         props.onFileDrop?.(event);
       }}
       class={props.class}
@@ -492,7 +499,7 @@ interface FileInputAxes {
   multiple: () => boolean;
   disabled: () => boolean;
   open: () => Promise<void>;
-  add: (incoming: FileInputFile[], reason: FileInputReason) => void;
+  add: (incoming: FileInputFile[], reason: FileInputReason, source?: ChangeSource) => void;
   remove: (file: FileInputFile) => void;
 }
 

@@ -68,7 +68,8 @@ one through `onValueChange(value, details)`. Leave `value` out and the list keep
 from `defaultValue`. `details.reason` is `"itemPress"` for a press or Space/Return choosing a row
 (Shift included), and `"listNavigation"` for a row chosen as an automatic list's keys or
 typeahead move to it, a Shift range walked with the keys, or Ctrl/Cmd+A selecting all;
-`details.cancel()` in `onValueChange` keeps the old value.
+`details.source` is `"keyboard"` for the key paths and follows the input modality for a
+row press; `details.cancel()` in `onValueChange` keeps the old value.
 
 With `deselectable`, pressing the chosen row of a single-select list clears the value to `null`.
 With `readOnly`, the list keeps focus and the keys move its highlight, but presses and keys never

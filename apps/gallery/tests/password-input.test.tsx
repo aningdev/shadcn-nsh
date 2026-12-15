@@ -38,7 +38,7 @@ test("a visible PasswordInput is the app's, and reports its press with the reaso
   expect(app.accessibility("id:controlled-toggle")?.pressed).toBe("false");
 
   await app.press("id:controlled-toggle");
-  await app.waitFor("text:events=visible=true:togglePress");
+  await app.waitFor("text:events=visible=true:togglePress:pointer");
   expect(app.accessibility("id:controlled-toggle")?.pressed).toBe("true");
   expect(app.accessibility("id:controlled-toggle")?.name).toBe("Hide password");
 

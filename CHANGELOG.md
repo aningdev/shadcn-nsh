@@ -39,11 +39,14 @@
 ### Fixed
 
 - **Tab labels update when their text changes**, including when an app switches language.
+- **Popups on Windows are opaque with one edge.** Menus, popovers, pickers and tooltips draw their solid fill there instead of an unblurred see-through one, and the WinUI theme's flyouts, dialogs and tooltips drop the top sheen that doubled their edge.
+- **Expanding an accordion item or collapsible no longer hides the dividers around it**, and a pointer press no longer lights a list row's divider until the keyboard focuses it.
 - **A read-only or disabled `InputGroup` no longer clears on Escape or through `InputClear`.** The clear button is hidden and clearing does nothing; Escape-clear is also skipped while IME composition is in progress.
 - **A `CheckboxGroup` parent toggles only enabled boxes.** Disabled boxes keep their state, and the parent's checked and indeterminate state follows enabled boxes only.
 - **Toast swipes follow the toaster's edge, pause while focused, and name the region "Notifications".** Start-side (top) toasts dismiss upward and end-side (bottom) toasts downward, opposite swipes are ignored, keyboard focus inside a toast pauses its timer, and every stack is a labelled notifications region.
 - **`Tabs` selects another tab when the selected trigger leaves.** The next enabled trigger is chosen, or the previous enabled one when none follows, reporting `details.reason === "itemRemoved"`; a controlled `Tabs` receives only the proposed value.
 - **A `DiffView`'s change actions stay 20-point squares on a touch screen.** The button's touch height no longer stretches them into tall, narrow pills.
+- **Change details report the real reason and input source where the library knows them.** Accordion trigger activations report `"triggerPress"`, typing in `Input` reports `"inputChange"`, and own press/key handlers across `Select`, `Combobox`, `Listbox`, `RadioGroup`, `Switch`, dialogs, sheets, menus, popovers, tooltips, collapsible, trace, split-view, date-picker, password input and file input pass the cause and `"keyboard"`/`"pointer"` source. Changes only `nsh/base` knows and does not tell (tree, number and OTP input, typing an input field, and some base-reported changes) keep `"none"` instead of guessing.
 - **A popup on Apple or Windows blurs in CSS instead of expecting a native panel material.** `nsh/base` popup panels take only `popupStyle`, so `surface(role, { host: "popup" })` now resolves `glassMode` to CSS blur on iOS, macOS, Windows and the web (opaque on Android, Linux and nested glass); the dead native popup material path is gone. Menus, popovers, context menus, select lists, plot tooltips and sheets pass the popup host.
 - **A touch menu sheet and a bottom sheet share one top band.** The menu sheet grows a grabber pill centered in a band that clears the modal corners, with the same space above the first row; a sheet's top band pads the same way above its own grabber.
 - **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
@@ -65,6 +68,10 @@
 - **Pagination's current page is lit as a primary button again**, as in the NSH gallery: the
   current page is where the reader is, not a value picked from a list, so it no longer takes the
   list's selected tint.
+- **A side sheet on the window-controls side sits below a hidden title bar.** On macOS a left
+  sheet's frame (on Windows the right sheet's) starts below the bar with its outer top corner
+  rounded and content padding back to normal; the other side and top/bottom sheets keep their
+  placement, and sheet content pads by the safe-area insets on every edge it touches.
 
 ### Breaking
 

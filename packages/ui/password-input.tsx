@@ -15,7 +15,7 @@ import {
   type InputGroupInputProps,
 } from "./input-group";
 import { Eye, EyeOff } from "./lib/icons";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 
 /** Why a password input's text came to be shown or hidden: a press on its `PasswordInputToggle`. */
 export type PasswordInputVisibleChangeReason = "togglePress";
@@ -34,7 +34,8 @@ export type PasswordInputProps = Omit<InputGroupInputProps, "masked" | "onValueC
    */
   defaultValue?: string;
   /**
-   * The text changed: the text now, and why — `reason: "none"` for the typing `nsh/base` reports.
+   * The text changed: the text now, and why — `reason: "inputChange"` for an edit, with the
+   * input modality as `source`.
    * The app's `value` makes the text controlled; without one the control keeps it itself.
    */
   onValueChange?: (value: string, details: ChangeDetails<InputChangeReason>) => void;
@@ -89,7 +90,7 @@ export function PasswordInput(props: PasswordInputProps) {
   const disabled = () => !!props.disabled;
   const toggle = () => {
     if (disabled()) return;
-    state.setValue(!shown(), { reason: "togglePress" });
+    state.setValue(!shown(), { reason: "togglePress", source: inputSource() });
   };
   const [, rest] = split(props, [
     "value",

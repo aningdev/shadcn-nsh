@@ -80,7 +80,9 @@ import {
   createItemRegistry,
   createOpenState,
   createSlot,
+  inputSource,
   type ChangeDetails,
+  type ChangeReport,
   type ItemRegistry,
   type OpenState,
   type Slot,
@@ -124,8 +126,9 @@ export type ComboboxSingleProps = ComboboxSharedProps & {
   /** The chosen item (controlled); leave it out and the root keeps it (`defaultValue`). */
   value?: string | null;
   defaultValue?: string | null;
-  /** The user chose an item, or cleared it: the value, or `null`; `details.reason` says how
-   * (`itemPress`, `clearPress`, or `removePress` when a chip took the last value). */
+  /** The user chose an item, or cleared it: the value, or `null`; `details` says how (`itemPress`
+   * for a row, `clearPress` for the clear button, `removePress` when a chip took the last value,
+   * `"none"` when the clear button and the last row toggle cannot be told apart). */
   onValueChange?: (value: string | null, details: ChangeDetails<ComboboxChangeReason>) => void;
 };
 
@@ -138,8 +141,9 @@ export type ComboboxMultipleProps = ComboboxSharedProps & {
   /** The chosen items (controlled); leave it out and the root keeps them (`defaultValue`). */
   value?: string[] | null;
   defaultValue?: string[];
-  /** The user chose, toggled or removed items: their values; `details.reason` says how
-   * (`itemPress`, `clearPress`, `removePress`). */
+  /** The user chose, toggled or removed items: their values; `details` says how (`itemPress` for a
+   * row, `clearPress` for the clear button, `removePress` for a chip; `"none"` when the clear
+   * button and the last row toggle cannot be told apart). */
   onValueChange?: (value: string[], details: ChangeDetails<ComboboxChangeReason>) => void;
 };
 
@@ -312,19 +316,24 @@ export function Combobox(props: ComboboxProps) {
     },
   });
   const value = values.value;
-  // `nsh/base` reports the list it landed on, not why: an empty list after a filled one is the
-  // clear button, a shorter list a chip or a toggled row, anything else a choice.
-  const change = (next: string[], reason?: ComboboxChangeReason) => {
+  // `nsh/base` reports the list it landed on, not why: a clear lands on an empty list (when more
+  // than one value was chosen, only the clear button can do that; with exactly one, the last row
+  // toggle and the clear button look alike, so the reason stays `"none"`). A non-empty base
+  // change is a row choice or toggle; our own chip remove states `removePress`.
+  const change = (next: string[], report?: ChangeReport<ComboboxChangeReason>) => {
     const before = value();
-    values.setValue(next, {
-      reason:
-        reason ??
-        (next.length === 0 && before.length > 0
-          ? "clearPress"
-          : next.length < before.length
-            ? "removePress"
-            : "itemPress"),
-    });
+    let details = report;
+    if (!details) {
+      if (next.length === 0 && before.length > 0) {
+        details =
+          props.multiple === true && before.length === 1
+            ? { reason: "none" }
+            : { reason: "clearPress", source: inputSource() };
+      } else {
+        details = { reason: "itemPress", source: inputSource() };
+      }
+    }
+    values.setValue(next, details);
   };
   const filled = () => value().length > 0;
   const field = joinFieldState({ disabled: () => !!props.disabled });
@@ -431,7 +440,10 @@ export function ComboboxChip(props: ComboboxChipProps) {
   const remove = () =>
     ctx.change(
       ctx.value().filter((value) => value !== props.value),
-      "removePress",
+      {
+        reason: "removePress",
+        source: inputSource(),
+      },
     );
   return (
     <View
@@ -484,7 +496,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
     props,
     {
       press: () => {
-        if (!ctx.field.disabled()) ctx.setOpen(true);
+        if (!ctx.field.disabled())
+          ctx.setOpen(true, { reason: "triggerPress", source: inputSource() });
       },
     },
     () => ctx.root.id,
@@ -584,7 +597,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         }}
         onOpenChange={({ open, reason }) => {
           if (!open) moved.set(false);
-          ctx.setOpen(open, { reason });
+          ctx.setOpen(open, { reason, source: inputSource() });
         }}
         onOpen={ctx.root.onOpen}
         onClose={ctx.root.onClose}
@@ -709,7 +722,7 @@ type ComboboxContextValue = OpenState<OpenChangeReason> & {
   chips: Slot<() => JSX.Element>;
   empty: Slot<() => JSX.Element>;
   value: () => string[];
-  change: (next: string[], reason?: ComboboxChangeReason) => void;
+  change: (next: string[], report?: ChangeReport<ComboboxChangeReason>) => void;
   /** The input's text: the chosen titles, or the root's placeholder. */
   prompt: () => string;
   filled: () => boolean;

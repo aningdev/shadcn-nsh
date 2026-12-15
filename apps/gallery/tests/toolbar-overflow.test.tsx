@@ -35,6 +35,7 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
   // activating a folded item works.
   await app.press("label:More tools");
   await app.waitFor("text:Underline");
+  await app.waitUntil(() => app.texts().includes("why=true triggerPress pointer"));
   expect(trigger()?.expanded).toBe(true);
   expect(app.shows("History")).toBe(true);
   expect(app.shows("Marks")).toBe(true);

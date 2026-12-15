@@ -243,9 +243,6 @@
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
 | `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `surfaces.overlay.sheen` | 菜单与浮层面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
-| `surfaces.modal.sheen` | 对话框与抽屉面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
-| `surfaces.hint.sheen` | 提示面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.glass.sheen` | 玻璃面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.primary.borderBottom` | 主色填充面（含进度与选中填充）的下边 | — | — | — | — | `oklch(0.34485 0.10621 252.962)` / `oklch(0.7208 0.10826 230.667)` |
 

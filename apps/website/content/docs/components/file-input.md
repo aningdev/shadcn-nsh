@@ -152,7 +152,7 @@ The frame takes a file dragged onto it — a `File` read where the platform hand
 </FileInput>
 ```
 
-`value` and `defaultValue` are the files it holds, and `onValueChange(files, details)` gives the ones it holds after a change: `details.reason` is `pick`, `drop` or `remove`, and `details.cancel()` withdraws the change before it happens.
+`value` and `defaultValue` are the files it holds, and `onValueChange(files, details)` gives the ones it holds after a change: `details.reason` is `pick`, `drop` or `remove` (a drop reports `source` `"pointer"`; the others take it from the input modality), and `details.cancel()` withdraws the change before it happens.
 
 ## API
 

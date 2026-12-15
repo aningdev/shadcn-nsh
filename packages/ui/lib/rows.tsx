@@ -1,7 +1,7 @@
 import type { JSX, ViewStyle } from "nsh";
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { cleanup, computed, context, signal, Text, View } from "nsh";
+import { cleanup, computed, context, inputModality, signal, Text, View } from "nsh";
 
 import {
   colors,
@@ -29,6 +29,8 @@ const ROW_BLEED = terminal ? 0 : 8;
 interface RowRecord {
   readonly look: ListRowLook;
   readonly lit: () => boolean;
+  /** Whether something is drawn under this row (an expanded panel, a collapsible's content). */
+  readonly open: () => boolean;
 }
 
 /** A group of rows whose top dividers hide while either neighbour is lit. */
@@ -77,6 +79,9 @@ export interface ListRowOptions {
   style?: Live<ViewStyle | undefined>;
   /** An app-owned lit state (selected, active), read reactively. */
   lit?: Live<boolean | undefined>;
+  /** Whether something is drawn under this row (an expanded panel), read reactively: its lit state
+   * then hides its own divider only, not the divider of the row after the content. */
+  open?: Live<boolean | undefined>;
 }
 
 /** The props `listRow` gives a pressable row: its fill, corner, ink and opacity in every state as
@@ -96,7 +101,7 @@ export interface ListRowLook {
   readonly onPressDown: () => void;
   /** Report the row released to its `RowGroup`. */
   readonly onPressUp: () => void;
-  /** Report the row focused to its `RowGroup`. */
+  /** Report the row keyboard-focused to its `RowGroup` (a pointer's focus does not light it). */
   readonly onFocus: () => void;
   /** Report the row blurred to its `RowGroup`. */
   readonly onBlur: () => void;
@@ -129,7 +134,10 @@ export function listRow(o?: ListRowOptions): ListRowLook {
   const focused = signal(false);
   const lit = computed(() => {
     if (read(o?.disabled)) return false;
-    return Boolean(read(o?.lit)) || hovered() || pressed() || focused();
+    // Only focus the keyboard moved (what draws `focusVisibleStyle`) lights a row: a pointer press
+    // focuses it too, and `inputModality` is what `focus-visible:` follows.
+    const focusVisible = focused() && inputModality() !== "pointer";
+    return Boolean(read(o?.lit)) || hovered() || pressed() || focusVisible;
   });
   let record: RowRecord | undefined;
   const first = () => (group && record ? group.rows().indexOf(record) === 0 : Boolean(o?.first));
@@ -182,7 +190,7 @@ export function listRow(o?: ListRowOptions): ListRowLook {
     },
   };
   if (group) {
-    record = { look, lit };
+    record = { look, lit, open: () => Boolean(read(o?.open)) };
     group.register(record);
     cleanup(() => {
       if (record) group.unregister(record);
@@ -236,9 +244,15 @@ function listRowDisabled(): ViewStyle {
  * as long as the row's content, inset `ROW_BLEED` from the hover fill's
  * edge on both sides (none in the terminal, whose rows are one row each).
  */
-export function dividerShown(index: number, lit: readonly boolean[]): boolean {
+export function dividerShown(
+  index: number,
+  lit: readonly boolean[],
+  open: readonly boolean[] = [],
+): boolean {
   if (index <= 0) return false;
-  return !lit[index] && !lit[index - 1];
+  // A lit row above hides the line between them only when it is its neighbour: an open row has its
+  // panel between them, so its lit state does not reach the next row's divider.
+  return !lit[index] && (Boolean(open[index - 1]) || !lit[index - 1]);
 }
 
 /** The hairline above a `listRow`: hidden while the row or the row above it is lit. */
@@ -254,6 +268,7 @@ export function RowDivider(props: { show?: boolean; row?: ListRowLook; testID?: 
         dividerShown(
           index,
           rows.map((item) => item.lit()),
+          rows.map((item) => item.open()),
         )
       );
     }

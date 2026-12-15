@@ -36,6 +36,7 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   await app.waitUntil(() => app.texts().includes("stay=2026-05-10..2026-05-12"));
   // A complete range is the value.
   expect(app.texts()).toContain("stay=2026-05-10..2026-05-12");
+  expect(app.texts()).toContain("stayWhy=itemPress pointer");
 });
 
 // A controlled picker whose app writes the start as its value: closing on the half reports the

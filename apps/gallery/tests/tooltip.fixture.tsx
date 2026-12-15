@@ -16,13 +16,19 @@ import {
 
 function App() {
   const off = signal(false);
+  const last = signal("");
   const picked = signal("");
   return (
     <View style={{ gap: 8, padding: 12 }}>
+      <Text>{`last=${last()}`}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
-      <Tooltip>
+      <Tooltip
+        onOpenChange={(open, details) =>
+          last.set(`${open} ${details.reason} ${details.source ?? "none"}`)
+        }
+      >
         <TooltipTrigger>
           <Button variant="secondary" disabled={off()}>
             Hover A

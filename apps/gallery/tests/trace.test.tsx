@@ -5,6 +5,7 @@ test("a collapsible line opens onto its content and closes again", async () => {
   expect(app.shows("text:The tide is low at noon.")).toBe(false);
   await app.press("text:Thought for");
   await app.waitFor("text:The tide is low at noon.");
+  expect(app.texts()).toContain("why=true triggerPress pointer");
   await app.press("text:Thought for");
   await app.waitUntil(() => !app.shows("text:The tide is low at noon."));
   expect(app.shows("text:The tide is low at noon.")).toBe(false);

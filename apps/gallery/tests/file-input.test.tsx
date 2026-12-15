@@ -19,7 +19,7 @@ test("a file input takes picked and dropped files and refuses what it does not a
   app.onPick(() => [picked("report.pdf", "application/pdf")]);
   await app.press("id:choose");
   await app.waitUntil(() => app.texts().includes("report.pdf"));
-  expect(app.texts()).toContain("pick=report.pdf");
+  expect(app.texts()).toContain("pick:pointer=report.pdf");
   // Its media, its name and its size are the attachment's parts, in a list of rows.
   expect(app.accessibility("label:Files")?.role).toBe("list");
 
@@ -27,19 +27,20 @@ test("a file input takes picked and dropped files and refuses what it does not a
   app.onPick(() => [picked("photo.png", "image/png"), picked("notes.txt", "text/plain")]);
   await app.press("id:choose");
   await app.waitUntil(() => app.texts().includes("photo.png"));
+  await app.waitUntil(() => app.texts().includes("notes.txt:fileType"));
   expect(app.texts()).toContain("notes.txt:fileType");
-  expect(app.texts()).toContain("pick=report.pdf,photo.png");
+  expect(app.texts()).toContain("pick:pointer=report.pdf,photo.png");
 
   // Dropping a file hands over its `file:` URL: its name at the end, nothing read yet.
   await app.dropFiles("id:dropzone", ["file:///Users/ana/Draft%20two.pdf"]);
   await app.waitUntil(() => app.texts().includes("Draft two.pdf"));
-  expect(app.texts()).toContain("drop=report.pdf,photo.png,Draft two.pdf");
+  expect(app.texts()).toContain("drop:pointer=report.pdf,photo.png,Draft two.pdf");
   expect(app.texts()).toContain("0 B");
 
   // The remove button is named after its file, and takes it away.
   await app.press("label:Remove report.pdf");
   await app.waitUntil(() => !app.texts().includes("report.pdf"));
-  expect(app.texts()).toContain("remove=photo.png,Draft two.pdf");
+  expect(app.texts()).toContain("remove:pointer=photo.png,Draft two.pdf");
 });
 
 test("a file input without multiple holds one file, and a refused pick leaves it as it was", async () => {
@@ -60,7 +61,7 @@ test("a file input without multiple holds one file, and a refused pick leaves it
     await app.press("id:choose-one");
     await app.waitUntil(() => app.texts().includes("two.pdf"));
     expect(app.texts()).not.toContain("one.pdf");
-    expect(app.texts()).toContain("pick=two.pdf");
+    expect(app.texts()).toContain("pick:pointer=two.pdf");
 
     // A picker that hands over a text file changes nothing: it is refused, and two.pdf stays.
     app.onPick(() => [picked("notes.txt", "text/plain")]);

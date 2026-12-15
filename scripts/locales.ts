@@ -7,8 +7,9 @@
 
 import { copyFileSync, lstatSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../", import.meta.url));
 const library = join(root, "packages/ui/locales/ui.yml");
 
 /** The apps of this repository that read the library's words. */

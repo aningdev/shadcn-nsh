@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * The docs' checkable facts: commands that exist, versions that agree with the manifests, READMEs
@@ -398,7 +399,7 @@ function diffFromBase(root: string): string {
 }
 
 function main(): void {
-  const root = new URL("../../", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("../../", import.meta.url));
   const tracked = new Set(trackedFiles(root));
   const text = (file: string) => ({ file, source: read(root, file) ?? "" });
   const present = (file: string) => tracked.has(file);

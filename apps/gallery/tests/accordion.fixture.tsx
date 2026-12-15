@@ -11,9 +11,17 @@ import {
 function App() {
   // `nsh/base`'s accordion holds no state of its own: the app owns the open values and follows them.
   const open = signal<string[]>([]);
+  const last = signal("");
   return (
     <View>
-      <Accordion value={open()} onValueChange={(value) => open.set(value)}>
+      <Text>{`last=${last()}`}</Text>
+      <Accordion
+        value={open()}
+        onValueChange={(value, details) => {
+          open.set(value);
+          last.set(`${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <AccordionItem value="rich">
           <AccordionHeader>
             <AccordionTrigger>

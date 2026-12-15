@@ -17,6 +17,7 @@ import { density } from "./lib/sizes";
 import {
   createControllable,
   type ChangeDetails,
+  inputSource,
   type ChangeReport,
   type ItemRegistry,
   type RegisteredItem,
@@ -169,26 +170,32 @@ export function Listbox(props: ListboxProps) {
       if (readOnly()) return;
       if (!multiple()) {
         if (deselectable() && selection.keys().includes(value)) {
-          selection.toggle(value, { reason: "itemPress" });
+          selection.toggle(value, { reason: "itemPress", source: "keyboard" });
         } else {
-          selection.choose(value, { reason: "itemPress" });
+          selection.choose(value, { reason: "itemPress", source: "keyboard" });
         }
         return;
       }
-      if (extend) selection.extend(value, { additive: true, reason: "itemPress" });
-      else selection.toggle(value, { reason: "itemPress" });
+      if (extend)
+        selection.extend(value, { additive: true, reason: "itemPress", source: "keyboard" });
+      else selection.toggle(value, { reason: "itemPress", source: "keyboard" });
     },
     onNavigate: (value) => {
       if (readOnly()) return;
-      selection.choose(value, { reason: "listNavigation" });
+      selection.choose(value, { reason: "listNavigation", source: "keyboard" });
     },
     onExtend: (value, { from }: CollectionKeyDetails) => {
       if (readOnly()) return;
-      selection.extend(value, { from, additive: true, reason: "listNavigation" });
+      selection.extend(value, {
+        from,
+        additive: true,
+        reason: "listNavigation",
+        source: "keyboard",
+      });
     },
     onSelectAll: () => {
       if (readOnly()) return;
-      selection.toggleAll({ reason: "listNavigation" });
+      selection.toggleAll({ reason: "listNavigation", source: "keyboard" });
     },
   });
   selection = createSelection<ListboxChangeReason>({
@@ -212,12 +219,17 @@ export function Listbox(props: ListboxProps) {
     if (disabled()) return;
     if (!readOnly()) {
       if (multiple()) {
-        if (details.extend) selection.extend(value, { additive: true, reason: details.reason });
-        else selection.toggle(value, { reason: details.reason });
+        if (details.extend)
+          selection.extend(value, {
+            additive: true,
+            reason: details.reason,
+            source: details.source,
+          });
+        else selection.toggle(value, { reason: details.reason, source: details.source });
       } else if (deselectable() && selection.keys().includes(value)) {
-        selection.toggle(value, { reason: details.reason });
+        selection.toggle(value, { reason: details.reason, source: details.source });
       } else {
-        selection.choose(value, { reason: details.reason });
+        selection.choose(value, { reason: details.reason, source: details.source });
       }
     }
     // The press took the focus from the list; the keys are the list's, so it takes it back.
@@ -328,6 +340,7 @@ export function ListboxItem(props: ListboxItemProps) {
         if (disabled()) return;
         owner.press(value, {
           reason: "itemPress",
+          source: inputSource(),
           extend: event?.modifiers?.shift ?? false,
         });
       }}

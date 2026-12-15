@@ -67,6 +67,7 @@ import {
   createSlot,
   type ControllableState,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
@@ -523,7 +524,7 @@ export function MenuContent(props: MenuContentProps) {
       align={props.align ?? "start"}
       offset={props.sideOffset ?? 4}
       margin={props.collisionPadding}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -675,7 +676,7 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
       checked={state.value()}
       mark="check"
       onSelect={() => {
-        state.setValue(!state.value(), { reason: "itemPress" });
+        state.setValue(!state.value(), { reason: "itemPress", source: inputSource() });
         props.onSelect?.(baseChange());
       }}
     />
@@ -693,7 +694,7 @@ export function MenuRadioItem(props: MenuRadioItemProps) {
       role="menuitemradio"
       mark="dot"
       onSelect={() => {
-        group?.setValue(props.value, { reason: "itemPress" });
+        group?.setValue(props.value, { reason: "itemPress", source: inputSource() });
         props.onSelect?.(baseChange());
       }}
     />

@@ -17,17 +17,24 @@ const LINES = Array.from({ length: 60 }, (_, i) => `Line ${i + 1}`);
 
 function App() {
   const changes = signal(0);
+  const last = signal("");
   const triggered = signal(0);
   const off = signal(false);
   const pinned = signal(true);
   return (
     <View>
       <Text>changes {() => changes()}</Text>
+      <Text>{`last=${last()}`}</Text>
       <Text>triggered {() => triggered()}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
-      <Dialog onOpenChange={() => changes.set(changes() + 1)}>
+      <Dialog
+        onOpenChange={(open, details) => {
+          changes.set(changes() + 1);
+          last.set(`${open} ${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <DialogTrigger onPress={() => triggered.set(triggered() + 1)}>Open A</DialogTrigger>
         <DialogContent animation="none">
           <Text>Body A</Text>

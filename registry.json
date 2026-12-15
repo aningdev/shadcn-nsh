@@ -1274,7 +1274,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "rows", "sizes", "state", "theme", "look"],
+      "registryDependencies": ["disclosure", "rows", "sizes", "state", "theme", "look", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1288,7 +1288,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A disclosure row that reveals a panel beneath it.",
-      "registryDependencies": ["disclosure", "rows", "state", "theme", "look"],
+      "registryDependencies": ["disclosure", "rows", "state", "theme", "look", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsible.tsx",

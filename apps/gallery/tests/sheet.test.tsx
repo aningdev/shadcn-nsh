@@ -5,6 +5,7 @@ test("string trigger opens the sheet and reports one change", async () => {
   await app.press("text:Open A");
   await app.waitFor("text:Body A");
   expect(app.texts()).toContain("changes 1");
+  expect(app.texts()).toContain("last=true triggerPress pointer");
 });
 
 test("close dismisses the sheet", async () => {
@@ -61,6 +62,31 @@ test("an app sets a sheet title's level", async () => {
   await app.press("text:Open B");
   await app.waitFor("text:Filters");
   expect(app.accessibility("role:header[Filters]")?.level).toBe(3);
+});
+
+test("only the side sheet beside a hidden title bar's controls starts below it", async () => {
+  for (const [platform, area, leftTop, rightTop] of [
+    ["macos", { height: 44, left: 72, right: 0, top: 44, bottom: 0 }, 44, 0],
+    ["windows", { height: 44, left: 0, right: 120, top: 44, bottom: 0 }, 0, 44],
+  ] as const) {
+    const app = await open("./sheet.fixture.tsx", {
+      platform,
+      reducedMotion: true,
+      // A value stands in for the export synchronously: `titleBar()` reads it at once.
+      modules: { "nsh/desktop": { titleBar: area } },
+    });
+    for (const [trigger, body, top] of [
+      ["Open Left", "Body left", leftTop],
+      ["Open B", "Body B", rightTop],
+    ] as const) {
+      await app.press(`text:${trigger}`);
+      await app.waitFor(`text:${body}`);
+      // The panel pads 0 at the top in this fixture, so its first child stands on the frame.
+      expect(app.layout("id:panel-top")?.y).toBe(top);
+      await app.keyboard.press("escape");
+      await app.waitUntil(() => !app.shows(`text:${body}`));
+    }
+  }
 });
 
 test("a footer part is drawn at the visible panel's bottom, under the body", async () => {

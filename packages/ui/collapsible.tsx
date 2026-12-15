@@ -22,9 +22,11 @@ import {
   createOpenState,
   createReactiveSlot,
   type OpenState,
+  inputSource,
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
+import { partTestID } from "./lib/utils";
 
 /** Why a collapsible opened or closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type CollapsibleOpenChangeReason = DisclosureOpenChangeReason;
@@ -133,6 +135,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   const look = disclosureTriggerLook({
     start: props.start,
     disabled: () => Boolean(props.disabled),
+    open: ctx.open,
   });
   ctx.trigger.set(
     <View
@@ -146,7 +149,8 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       classList={props.classList}
       disabled={Boolean(props.disabled)}
       onPress={() => {
-        if (!props.disabled) ctx.setOpen(!ctx.open(), { reason: "triggerPress" });
+        if (!props.disabled)
+          ctx.setOpen(!ctx.open(), { reason: "triggerPress", source: inputSource() });
       }}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
@@ -154,7 +158,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      <RowDivider row={look.row} />
+      <RowDivider row={look.row} testID={partTestID(props.testID, "divider")} />
       <View style={{ flexDirection: "row", alignItems: "center", flexGrow: 1 }}>
         {(() => {
           // Read once, here where the row is drawn (`marker.tsx` reads in the same shape): a

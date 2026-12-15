@@ -12,15 +12,22 @@ import {
 
 function App() {
   const changes = signal(0);
+  const last = signal("");
   const off = signal(false);
   const detentNow = signal("unset");
   return (
     <View>
       <Text>changes {() => changes()}</Text>
+      <Text>{`last=${last()}`}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
-      <Sheet onOpenChange={() => changes.set(changes() + 1)}>
+      <Sheet
+        onOpenChange={(open, details) => {
+          changes.set(changes() + 1);
+          last.set(`${open} ${details.reason} ${details.source ?? "none"}`);
+        }}
+      >
         <SheetTrigger>Open A</SheetTrigger>
         <SheetContent side="bottom">
           <SheetTitle>Sharing</SheetTitle>
@@ -32,9 +39,20 @@ function App() {
         <SheetTrigger>
           <Text>Open B</Text>
         </SheetTrigger>
-        <SheetContent side="right">
+        <SheetContent side="right" style={{ paddingTop: 0 }}>
+          <View testID="panel-top" style={{ height: 1 }} />
           <SheetTitle accessibilityLevel={3}>Filters</SheetTitle>
           <Text>Body B</Text>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger>
+          <Text>Open Left</Text>
+        </SheetTrigger>
+        <SheetContent side="left" style={{ paddingTop: 0 }}>
+          <View testID="panel-top" style={{ height: 1 }} />
+          <SheetTitle>Settings</SheetTitle>
+          <Text>Body left</Text>
         </SheetContent>
       </Sheet>
       <Sheet>
