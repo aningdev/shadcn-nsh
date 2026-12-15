@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { unreadExports, valueExports } from "./exports";
 
@@ -13,7 +14,7 @@ import { unreadExports, valueExports } from "./exports";
  * and keeps its own words in a file of its own, under its own prefix.
  */
 
-const root = new URL("../../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const ui = join(root, "packages/ui");
 const library = join(ui, "locales/ui.yml");
 
