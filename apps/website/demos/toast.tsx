@@ -31,20 +31,20 @@ function App() {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Button
           variant="secondary"
-          onPress={() =>
+          onPress={() => {
             toast.success("Copied", {
               description: "The link is on the clipboard",
               duration: 5000,
               closeButton: {},
               onDismiss: (details) => log(`dismissed · ${details.reason}`),
-            })
-          }
+            });
+          }}
         >
           Copy the link
         </Button>
         <Button
           variant="secondary"
-          onPress={() =>
+          onPress={() => {
             toast("Draft deleted", {
               duration: 5000,
               action: { label: "Undo" },
@@ -52,8 +52,8 @@ function App() {
                 log(
                   `dismissed · ${details.reason}${details.actionLabel ? ` · ${details.actionLabel}` : ""}`,
                 ),
-            })
-          }
+            });
+          }}
         >
           Delete the draft
         </Button>

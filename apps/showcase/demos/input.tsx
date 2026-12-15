@@ -264,7 +264,6 @@ export function InputDemo() {
   const passwordError = computed(() =>
     touched().password && password().length < 8 ? "Use at least 8 characters" : undefined,
   );
-  const creating = signal(false);
   const created = signal<string | null>(null);
   // A submit the fields refuse shakes each one that failed. The name is an `Input`; the e-mail and
   // the password sit in groups, which draw `nsh/base`'s field, so they shake through the same helper.
@@ -272,9 +271,7 @@ export function InputDemo() {
   const emailShake = createRejectShake(() => (emailError() ? refused() : undefined));
   const passwordShake = createRejectShake(() => (passwordError() ? refused() : undefined));
   // The timers live in signals: they are written after render, which a `let` would not allow.
-  const pending = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
-  cleanup(() => clearTimeout(pending()));
-  const submit = () => {
+  const submit = async () => {
     touched.set({ name: true, email: true, password: true });
     const issues = [nameError(), emailError(), passwordError()].filter(Boolean).length;
     if (issues) {
@@ -284,14 +281,9 @@ export function InputDemo() {
       return;
     }
     created.set(null);
-    creating.set(true);
-    pending.set(
-      setTimeout(() => {
-        creating.set(false);
-        created.set(`Account created for ${name()} <${email()}>`);
-        last.set(`Account created for ${name()}`);
-      }, 700),
-    );
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    created.set(`Account created for ${name()} <${email()}>`);
+    last.set(`Account created for ${name()}`);
   };
 
   // Numbers: what each keyboard is for.
@@ -439,9 +431,7 @@ export function InputDemo() {
             <Strength password={password()} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Button pending={creating()} onPress={submit}>
-              {creating() ? "Creating…" : "Create account"}
-            </Button>
+            <Button onPress={submit}>Create account</Button>
             <If when={created()} else={<Caption>Submitting checks every field</Caption>}>
               {(created) => (
                 <Text

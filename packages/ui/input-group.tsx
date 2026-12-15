@@ -462,7 +462,7 @@ export function InputClear(props: InputClearProps) {
         accessibilityLabel={props.accessibilityLabel ?? t("ui.input.clear")}
         onPress={() => {
           group.clearText();
-          props.onPress?.();
+          void props.onPress?.();
         }}
       />
     </If>

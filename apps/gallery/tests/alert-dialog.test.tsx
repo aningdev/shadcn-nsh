@@ -50,6 +50,38 @@ test("a disabled AlertDialog trigger shows no alert", async () => {
   expect(app.dialogs().length).toBe(0);
 });
 
+test("a resolved async action keeps the root open while pending and closes when it settles", async () => {
+  const app = await open("./alert-dialog.fixture.tsx");
+  app.onDialog((dialog) => (dialog.buttons.includes("Export") ? "Export" : null));
+  await app.press("text:Show E");
+  await app.waitFor("text:async pending true");
+  await app.waitFor("text:action export");
+  // The root stays open while the action's Promise is pending.
+  expect(app.texts()).toContain("async pending true");
+  await app.press("text:Resolve E");
+  await app.waitFor("text:async done false");
+});
+
+test("a rejected async action leaves the root open and does not show the alert box again", async () => {
+  const app = await open("./alert-dialog.fixture.tsx");
+  let shown = 0;
+  app.onDialog((dialog) => {
+    shown += 1;
+    return dialog.buttons.includes("Export") ? "Export" : null;
+  });
+  await app.press("text:Show E");
+  await app.waitFor("text:async pending true");
+  expect(shown).toBe(1);
+  await app.press("text:Reject E");
+  await app.waitFor("text:async rejected true");
+  await app.wait(50);
+  expect(app.texts()).toContain("async rejected true");
+  // The rejected action leaves the root open but does not throw up the box again.
+  expect(shown).toBe(1);
+  await app.press("text:Close E");
+  await app.waitFor("text:async rejected false");
+});
+
 test("a trigger hands its view props to the button it draws", async () => {
   const app = await open("./alert-dialog.fixture.tsx");
   app.onDialog((dialog) => (dialog.buttons.includes("Keep") ? "Keep" : null));

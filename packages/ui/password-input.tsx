@@ -184,7 +184,7 @@ export function PasswordInputToggle(props: PasswordInputToggleProps) {
       disabled={props.disabled ?? input.disabled()}
       onPress={() => {
         input.toggle();
-        props.onPress?.();
+        void props.onPress?.();
       }}
       class={props.class}
       classList={props.classList}

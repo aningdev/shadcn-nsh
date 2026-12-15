@@ -195,7 +195,7 @@ export function Sheet(props: SheetProps) {
 export function SheetTrigger(props: SheetTriggerProps) {
   const ctx = useSheet();
   const press = () => {
-    props.onPress?.();
+    void props.onPress?.();
     ctx.setOpen(true, { reason: "triggerPress" });
   };
   return triggerAction(props, press, ctx.open);
@@ -205,7 +205,7 @@ export function SheetTrigger(props: SheetTriggerProps) {
 export function SheetClose(props: SheetCloseProps) {
   const ctx = useSheet();
   const press = () => {
-    props.onPress?.();
+    void props.onPress?.();
     ctx.setOpen(false, { reason: "closePress" });
   };
   return triggerAction(props, press, ctx.open);

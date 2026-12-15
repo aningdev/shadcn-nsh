@@ -16,10 +16,8 @@ import { Card, Note } from "./platform-shared";
 export function UpdaterDemo() {
   const status = signal("Not checked yet");
   const update = signal<AppUpdate | null>(null);
-  const checking = signal(false);
 
   const check = async () => {
-    checking.set(true);
     status.set("Checking…");
     update.set(null);
     try {
@@ -28,8 +26,6 @@ export function UpdaterDemo() {
       status.set(found ? `Version ${found.version} is available` : "No update available");
     } catch (error) {
       status.set(`Check failed: ${(error as Error).message}`);
-    } finally {
-      checking.set(false);
     }
   };
 
@@ -59,9 +55,7 @@ export function UpdaterDemo() {
     <DemoPage title="Updater">
       <Card title="App update" subtitle="From GitHub Releases or a host of your own">
         <Text style={{ fontSize: 14, color: colors.foreground }}>{status()}</Text>
-        <Button pending={checking()} onPress={() => void check()}>
-          Check for updates
-        </Button>
+        <Button onPress={check}>Check for updates</Button>
         <If when={update()}>
           <Button onPress={() => void install()}>Install</Button>
         </If>

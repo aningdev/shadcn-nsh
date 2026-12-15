@@ -13,22 +13,50 @@ import {
   AlertDialogTrigger,
 } from "../../../packages/ui";
 
+let resolveAsync: (() => void) | undefined;
+let rejectAsync: ((error: Error) => void) | undefined;
+
 function App() {
   const action = signal("none");
   const value = signal("none");
   // A controlled root: the app keeps the flag and mirrors what the component reports.
   const open = signal(false);
+  const asyncOpen = signal(false);
+  const asyncState = signal("idle");
   const off = signal(false);
   return (
     <View>
       <Text>{() => `action ${action()}`}</Text>
       <Text>{() => `open ${String(open())}`}</Text>
       <Text>{() => `value ${value()}`}</Text>
+      <Text>{() => `async ${asyncState()} ${String(asyncOpen())}`}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
       <BaseButton onPress={() => open.set(true)}>
         <Text>Show B</Text>
+      </BaseButton>
+      <BaseButton onPress={() => asyncOpen.set(true)}>
+        <Text>Show E</Text>
+      </BaseButton>
+      <BaseButton
+        onPress={() => {
+          asyncState.set("done");
+          resolveAsync?.();
+        }}
+      >
+        <Text>Resolve E</Text>
+      </BaseButton>
+      <BaseButton
+        onPress={() => {
+          asyncState.set("rejected");
+          rejectAsync?.(new Error("no"));
+        }}
+      >
+        <Text>Reject E</Text>
+      </BaseButton>
+      <BaseButton onPress={() => asyncOpen.set(false)}>
+        <Text>Close E</Text>
       </BaseButton>
 
       {/* A: every part, the cancel one included, in the order they are written. */}
@@ -80,6 +108,30 @@ function App() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction id="rename">Rename</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* E: an async action keeps the controlled root open until its Promise settles. */}
+      <AlertDialog
+        open={asyncOpen()}
+        onOpenChange={(next) => asyncOpen.set(next)}
+        onAction={(event) => {
+          action.set(event.action ?? "null");
+          asyncState.set("pending");
+          return new Promise<void>((resolve, reject) => {
+            resolveAsync = resolve;
+            rejectAsync = reject;
+          });
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Export the photo?</AlertDialogTitle>
+            <AlertDialogDescription>This may take a moment.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction id="export">Export</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

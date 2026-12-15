@@ -224,7 +224,7 @@ export function Dialog(props: DialogProps) {
 export function DialogTrigger(props: DialogTriggerProps) {
   const ctx = useDialog();
   const press = () => {
-    props.onPress?.();
+    void props.onPress?.();
     ctx.setOpen(true, { reason: "triggerPress" });
   };
   return triggerAction(props, press, ctx.open);
@@ -234,7 +234,7 @@ export function DialogTrigger(props: DialogTriggerProps) {
 export function DialogClose(props: DialogCloseProps) {
   const ctx = useDialog();
   const press = () => {
-    props.onPress?.();
+    void props.onPress?.();
     ctx.setOpen(false, { reason: "closePress" });
   };
   return triggerAction(props, press, ctx.open);
