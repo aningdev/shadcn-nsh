@@ -17,7 +17,7 @@ test("NavStack: a pushed page shows its rows, and back returns to the demo", asy
   await app.waitFor("text:Native stack");
   await app.press("label:Large title");
   await app.waitFor("text:Row 1");
-  await app.press("label:Back");
+  await app.press("text:Back");
   await app.waitFor("text:Native stack");
 });
 
@@ -29,7 +29,7 @@ test("NavStack: unsaved changes ask before back pops", async () => {
   await app.waitFor("text:Nothing to lose: back pops");
   await app.type("label:A draft", "Notes");
   await app.waitFor("text:5 characters would be lost: back asks first");
-  await app.press("label:Back");
+  await app.press("text:Back");
   expect(app.dialogs()[0]!.title).toBe("Discard your changes?");
   app.onDialog(() => "Discard");
   await app.back();

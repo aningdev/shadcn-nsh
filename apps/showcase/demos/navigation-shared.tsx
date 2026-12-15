@@ -1,11 +1,11 @@
-import { animate, colors, feedback, motion, rounded, shape, stroke } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+import { animate, colors, motion, stroke } from "@shadcn-nsh/theme";
+import { Button } from "@shadcn-nsh/ui";
 // The Navigation batch's shared bits (its files alone): the platform's line of a hint, the caption
 // row, the labeled switch a card's trailing edge shows, the settle an entrance animates with, and
 // the header bar the pages of a stack draw where the app draws headers (the desktops, the web) —
 // slots of its own around the back button the page hands it (`NavPageSlot`), which is what an app's
 // header answers a press with. Colors come from the theme only, never a literal.
-import { ChevronLeft, type IconNode } from "lucide";
+import { ChevronLeft } from "lucide";
 import type { JSX, ViewStyle } from "nsh";
 import { createAnimatedValue, effect, platform, reduceMotion, Text, View } from "nsh";
 import type { AnimatedValue } from "nsh";
@@ -75,9 +75,6 @@ export function LabeledToggle(props: {
   );
 }
 
-/** A header bar's glyph: 18 points, the theme's accent. */
-const glyph = (tint: string) => ({ icon: ChevronLeft as IconNode, size: 18, tint });
-
 /**
  * The header bar a page of a stack draws where the app draws headers (the desktops, the web;
  * phones take the system header instead): a back button while the page is above another, the
@@ -130,26 +127,9 @@ export function PageBar(props: {
     >
       {props.left}
       <If when={!props.left && canGoBack()}>
-        <View
-          onPress={() => onBack()?.()}
-          role="button"
-          accessibilityLabel="Back"
-          hitSlop={6}
-          class="hover:bg-accent active:bg-accent"
-          focusVisibleStyle={feedback.focusRing()}
-          style={{
-            height: 28,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 2,
-            paddingLeft: 4,
-            paddingRight: 8,
-            ...rounded(shape.control),
-          }}
-        >
-          <Icon {...glyph(tint())} />
-          <Text style={{ fontSize: 13, fontWeight: "500", color: tint() }}>Back</Text>
-        </View>
+        <Button variant="ghost" size="sm" icon={ChevronLeft} onPress={() => onBack()?.()}>
+          Back
+        </Button>
       </If>
       <View
         style={{

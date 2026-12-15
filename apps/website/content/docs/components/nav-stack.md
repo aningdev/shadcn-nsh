@@ -256,6 +256,6 @@ replaces the drawn one with an element or a function of the page's slot, which h
 The bar is the theme's tallest control height and never under 48 points, on the page's fill with a
 hairline under it, 12 points either side with a pointer and 16 on a touch screen, its title in the
 theme's `title` type. The back button, while a page is below, is the library's ghost `IconButton`
-with a `ChevronLeft`, named "Back". On a phone the system header is the platform's and does not
+with a `ChevronLeft` in the button's own ink, named "Back". On a phone the system header is the platform's and does not
 follow the theme unless the app passes it the theme's `header.headerStyle` as `headerStyle` — the
-fill, text color and back tint the desktop bar already wears.
+fill and text color the desktop bar already wears.
