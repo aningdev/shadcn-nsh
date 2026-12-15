@@ -28,7 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
-import { hostMaterial, MaterialLayer } from "./lib/surface";
+import { hostMaterial, MaterialLayer, titleBarInset } from "./lib/surface";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -720,7 +720,11 @@ function toastOverlayEdge(side: ToastSide): ViewStyle {
         // stack stays the keyboard's own (a padding would paint the overlay's fill over it).
         marginBottom: "env(keyboard-inset-height)",
       }
-    : { top: 0, paddingTop: "calc(env(safe-area-inset-top) + 16px)" };
+    : {
+        top: 0,
+        // Below the hidden title bar's area, where the window controls sit over the overlay.
+        paddingTop: `calc(env(safe-area-inset-top) + ${16 + titleBarInset("top")}px)`,
+      };
 }
 
 /**
