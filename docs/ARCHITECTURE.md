@@ -39,7 +39,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 ## Layout
 
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
-- `packages/theme/`：五套主题（`nsh-gallery`、`shadcn`、`apple`、`material`、`winui`）与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。三个平台主题在六个表面角色上使用 `system/*` 预设；其余主题自行定义表面。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。契约见 [`theme.md`](theme.md)。
+- `packages/theme/`：五套主题（`nsh-gallery`、`shadcn`、`apple`、`material`、`winui`）与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。`apple` 与 `winui` 在 `chrome`、`overlay`、`modal`、`hint`、`glass` 上声明玻璃（`modal` 为 `thick`，其余为 `regular`）；`nsh-gallery` 只在 `glass` 上声明；`shadcn` 与 `material` 不透明。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。契约见 [`theme.md`](theme.md)。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件在文件头一行致谢，代码归本库。
 - `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`menu-action`、`swipe-group`；一层 `feedback`、`motion`、`sizes`、`surface`、`popup`、`icons`、`typography`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：look 的类与内联样式怎么分（`lookClasses`）、类合并（`joinClass`、`mergeClasses`）、状态写法（`lookStateClass`、`inkClass`、`tintClass`、`weightClass`）、部件映射，以及 `stateProps`（自绘部件的无障碍状态）
@@ -70,7 +70,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
 - 根 `nsh.json`：TSX `nshm` 清单。`version` 与 `packages/cli/package.json` 相同，`bun run catalog` 按 CLI 版本重写它。`exports` 覆盖 `shadcn-nsh`、主题和每个 `registry:ui` 组件。
 - `scripts/registry/catalog.ts`：读写 `registry.json` 的唯一入口，并生成 `catalog.generated.ts` 与根 `nsh.json`（不手改）。
-- `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`docs/`（组件 API 表）、`release/`（发版校验）。
+- `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`template/`（应用模板装配）、`docs/`（组件 API 表）、`release/`（发版校验）。
 
 ## Layers
 
@@ -101,7 +101,7 @@ flowchart TD
 
 - `lib` 不 import 组件。组件可以 import 另一个组件的公开部件和公开 look（像 shadcn 的 `buttonVariants`），依赖写进该条目的 `registryDependencies`（`registry:build`）。其余 look 默认私有，见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 的 import 只向下（见上节）。
 - `packages/theme` 不 import `packages/ui`。组件经 `../theme` 取外观（`lib/` 经 `../../theme`），不直接读 `theme.json` 或 `themes/<name>/`。CLI `add` 把这两条相对路径重写成消费方的 theme alias。
-- `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（39 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标，或某个图标集（`nsh-icon`）的 SVG 图片传进来：凡是接受图标的地方都收 `IconSource`（`IconNode | string`）。
+- `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（42 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标，或某个图标集（`nsh-icon`）的 SVG 图片传进来：凡是接受图标的地方都收 `IconSource`（`IconNode | string`）。
 - 组件集合只从 `scripts/registry/catalog.ts` 或 `catalog.generated.ts` 取。`packages/ui/index.ts` 手写导出，`catalog --check` 保证它覆盖每个组件。入口只给组件，加上有意公开给应用的原语：搭面、转场、模糊带与滚动数字用的 `ThemedSurface`、`ThemeTransition`、`ProgressiveBlur`、`Roll`，以及画与组件同一套图标的 `Icon` / `iconImage` 与它们的类型（`IconNode`、`IconProps`、`IconSource`）；`lib/` 的其余模块按自己的路径取（`@/lib/ui/<name>`，仓内 `packages/ui/lib/<name>`），不经过入口，免得模块内部的东西顺带成为公开面。
 - registry JSON 的形状只在 `packages/cli/src/utils/registry-schema.ts` 校验。`scripts/*` 可以把 `packages/cli/src/*` 当库 import。
 

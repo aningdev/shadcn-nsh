@@ -18,10 +18,11 @@ Theme v7 的现行契约。**玻璃**是一个通道（四档深度），运行�
 
 ```mermaid
 flowchart TB
-  subgraph L1 ["L1 范式组合层 · ThemeParadigm（7 个正交语义轴）"]
+  subgraph L1 ["L1 范式组合层 · ThemeParadigm（8 个正交创作轴）"]
     direction LR
     P_Elev["elevation（几何高度）\nflat | hairline | soft-shadow"]
     P_Phys["physics（物理性格）\nplain | droplet | smooth | settled"]
+    P_Mat["material（表面材质）\n角色到预设"]
     P_Rest["shape · stroke · feedback · motion · density"]
   end
 
@@ -30,7 +31,7 @@ flowchart TB
     S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（9 个结构面）\n填充 + 材质通道"]
-    S_Ctrl["controls（18 组槽位）\n支持 { surface } 引用材质"]
+    S_Ctrl["controls（19 组槽位）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
 
@@ -56,7 +57,7 @@ flowchart TB
 | ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                        |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 8 个正交的创作轴：`elevation`（只管几何与投影）、`material`（角色到预设 ID 的映射，只管面）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上 |
-| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；静态肌理已移除，`sheen` 是内光通道                                                                                                             |
+| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                                                             |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                        |
 | **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                                                            |
 
@@ -90,7 +91,7 @@ flowchart TB
 | `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
 | `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                |
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
-| `controls`  | 18 组控件槽                                                                                                                                                      |
+| `controls`  | 19 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
@@ -164,7 +165,7 @@ flowchart TB
 glass?: { level: "thin" | "regular" | "thick" | "clear"; tint?: ColorExpr } | null
 ```
 
-`glass` 只允许出现在 `chrome`、`overlay`、`modal`、`hint`、`glass` 五个角色上；`clear` 只允许 `glass`。`tint` 缺省取角色自己的 `background`。主题不再有 `material`、预设 ID、手写 `backdropFilter` 或回退不透明度：玻璃只有一个通道、四档深度，没有厂商种类。
+`glass` 只允许出现在 `chrome`、`overlay`、`modal`、`hint`、`glass` 五个角色上；`clear` 只允许 `glass`。`tint` 缺省取角色自己的 `background`。`SurfaceLayer` 没有 `material`、预设 ID、手写 `backdropFilter` 或回退不透明度：玻璃只有一个通道、四档深度，没有厂商种类。
 
 | 档位      | CSS 模糊 | 底色不透明度 | 允许范围       |
 | --------- | -------- | ------------ | -------------- |
@@ -193,7 +194,7 @@ CSS 档在 `backdropFilter` 写 `blur(Npx) saturate(150%)`，底色写成 tint �
 - **native 时的填充**：平台材质下面仍画主题的 tint（`glass.tint ?? background`）在 `ownAlpha × 档位 alpha` 下的底色，不另写 `glassTintColor`、不额外抬高回退不透明度。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。不支持的平台（Android、Linux）、Windows 的窗口级 `chrome`、Windows 的 popup/slot 与任何嵌套玻璃都走这一档。
 - **Windows 的窗口级 `chrome`**：窗口框下面没有应用页面内容，CSS 模糊只会把窗口底色透出来，所以 `role: "chrome"` 的 `view` 走 `opaque`；页面上的玻璃（`overlay`、`modal` 等）仍是 `css`。
-- **宿主 `popup` 没有原生通道**：`nsh/base` 的弹层只接受 `popupStyle`，原生材质视图 props 到不了。iOS、macOS、Windows 与 Web 的 `popup` 都用 CSS 模糊（`popupSurface` 在 Apple 主题下同样如此）；只有 `view` 的 macOS 与 iOS、`slot` 的 iOS 仍走原生。平台材质 props 等 longbridge/nsh#6124 后再接，`popupSurface()` 现在是只返回样式的入口。
+- **宿主 `popup` 没有原生通道**：`nsh/base` 的弹层只接受 `popupStyle`，原生材质视图 props 到不了。iOS、macOS、Windows 与 Web 的 `popup` 都用 CSS 模糊（`popupSurface` 在 Apple 主题下同样如此）；只有 `view` 的 macOS 与 iOS、`slot` 的 iOS 仍走原生。平台材质 props 尚未接通（longbridge/nsh#6124）；`popupSurface()` 只返回样式。
 - **host 由调用点决定。** 每个宿主只有一个入口：
   - **`view`**：真正落在视图树里的面（`Card`、`DialogContent`、`Tooltip`、`Toast` 等）用 `<SurfaceFrame look={surface(role)}>`；只接样式的视图宿主用 `SurfaceFrame` 的子层或 `surface(role)` 的 `style`。
   - **`popup`**：所有锚定弹层（Menu、ListPopup、PopIn、Command、popover、上下文菜单）都调 `popupSurface()`，按 `host: "popup"` 解析；返回 `ViewStyle`，不含平台 props。
@@ -216,7 +217,7 @@ CSS 档在 `backdropFilter` 写 `blur(Npx) saturate(150%)`，底色写成 tint �
 | `glass`   | 照片或媒体上的控件与装饰层                     | 允许（含 `clear`）；NSH Gallery / Apple / WinUI 用玻璃，其余不透明       |
 | `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | 不允许；不透明，可带渐变                                                 |
 
-**玻璃只画一次。** 玻璃表面套玻璃表面时，内层按 `glassMode(..., nested = true)` 走 `opaque`：保留填充、渐变、边、角与投影，不画第二层模糊或平台材质。`<SurfaceFrame>` 用上下文记录外层是否玻璃，`drawnSurface` 据此调用 `surface(role, { nested: true })`。旧的 `nestedSurface` / `isMaterialSurface` 导出已删除。
+**玻璃只画一次。** 玻璃表面套玻璃表面时，内层按 `glassMode(..., nested = true)` 走 `opaque`：保留填充、渐变、边、角与投影，不画第二层模糊或平台材质。`<SurfaceFrame>` 用上下文记录外层是否玻璃，`drawnSurface` 据此调用 `surface(role, { nested: true })`。
 
 ### 可读性是算出来的
 
@@ -261,7 +262,7 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 
 **浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长由 `exitTiming` 选：`"fast"` 走 `motion.fast`，`"state"`（缺省）沿用入场的时序角色。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`）。Windows 上弹出层入场的缩放取 `1`，只做淡入与滑动：宿主按弹窗当前画面（含变换）调整窗口大小，只有 12pt 余量，高列表的缩放会逐帧改变窗口尺寸。
 
-**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）曾在草案里出现，**没有实现，不属于契约**。
+**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）不属于契约。
 
 **工程边界。** 为保持 Copy-into-app 的封装与原生焦点、读屏树，库不引入跨组件的距离场粘连（Metaball），也不引入破坏 `nsh/base` 弹层定位与移动端 Sheet 降级的拉丝断颈（Gooey Neck）。
 
@@ -292,7 +293,7 @@ flowchart LR
 | **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                        | 槽位 `FaceExpr`（`button.secondary.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层                                                                |
 | **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` / `Sheet` 的 `popupStyle`、`Command` 的 `style`                                | 把 `ResolvedSurface.style` 直接展开进对应 `*Style` prop：弹层用 `popupSurface()`，触屏 sheet 用 `surface("modal", { host: "popup" }).style`；不含平台 props（等 nsh#6124） |
 
-**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；原因：子内容换父节点会重新挂载，丢掉其中持有的状态（nsh 0.8.1 上还会中止，nsh 0.9.0 已修）。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
+**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；原因：子内容换父节点会重新挂载，丢掉其中持有的状态。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
 
 ### 三方角色使用范式
 
@@ -336,17 +337,17 @@ flowchart LR
 
 `field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
-**加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
+**加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 
 1. 差异写不成已有层角色或槽上的值（`surface()`、`field`、`choice`、`list`、`popup` 等）。先复用最近的槽：分段控件读 `tabs`，标签式的小块读 `badge`。
-2. 差异在某个设计语言里有出处：一份平台规范（HIG、Material、Fluent），或一套真实主题要它，在上面这张表或该主题的 README 里点名。缺省值让不设它的主题画法不变。契约要表达的是设计语言，不只是随库分发的六套主题：第三方主题与以后扩展到别的主题上的取值都算。
+2. 差异在某个设计语言里有出处：一份平台规范（HIG、Material、Fluent），或一套真实主题要它，在上面这张表或该主题的 README 里点名。缺省值让不设它的主题画法不变。契约要表达的是设计语言，不只是随库分发的五套主题：第三方主题与以后扩展到别的主题上的取值都算。
 3. 是值，不是结构：组件按值画同一种画法，不因槽值换一套布局。
 
 新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。门槛只管新键，不回溯已有键：已有键按现行契约为准。
 
 控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。没有控件的角色组也按角色命名（`chart`）。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
-[`theme-values.md`](theme-values.md) 列出六套主题（NSH Gallery、shadcn/ui、Solid Glass、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+[`theme-values.md`](theme-values.md) 列出五套主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 
 ## 系统控件
 
