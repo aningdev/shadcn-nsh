@@ -181,13 +181,13 @@ root open (the platform's box having already closed is not shown again until the
 
 <!-- api:AlertDialog -->
 
-| Prop           | Type                                                                                     | Default |
-| -------------- | ---------------------------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                                        |         |
-| `defaultOpen`  | `boolean`                                                                                |         |
-| `children`     | `JSX.Element`                                                                            |         |
-| `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void`           |         |
-| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void \| Promise<unknown>` |         |
+| Prop           | Type                                                                           | Default |
+| -------------- | ------------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                              |         |
+| `defaultOpen`  | `boolean`                                                                      |         |
+| `children`     | `JSX.Element`                                                                  |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void` |         |
+| `onAction`     | `(event: { action: string \| null; value: string \| null }) => unknown`        |         |
 
 <!-- /api -->
 

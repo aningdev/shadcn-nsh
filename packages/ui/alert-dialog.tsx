@@ -38,7 +38,7 @@ export type AlertDialogProps = {
    * A Promise it returns keeps the dialog open and pending until it settles: resolved closes it,
    * rejected leaves it open (the platform's box having already closed is not shown again).
    */
-  onAction?: (event: { action: string | null; value: string | null }) => void | Promise<unknown>;
+  onAction?: (event: { action: string | null; value: string | null }) => unknown;
 };
 
 /**
@@ -178,7 +178,7 @@ export function AlertDialog(props: AlertDialogProps) {
             if (state.open())
               state.setOpen(false, { reason: action === null ? "dismiss" : "select" });
           };
-          let result: void | Promise<unknown>;
+          let result: unknown;
           try {
             result = props.onAction?.({ action, value });
           } catch (error) {

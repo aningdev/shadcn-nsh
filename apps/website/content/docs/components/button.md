@@ -160,7 +160,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 | Prop       | Type                                                                | Default     |
 | ---------- | ------------------------------------------------------------------- | ----------- |
-| `onPress`  | `() => void \| Promise<unknown>`                                    |             |
+| `onPress`  | `() => unknown`                                                     |             |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
@@ -190,7 +190,7 @@ as `aria-expanded`.
 
 | Prop                 | Type                                                   | Default     |
 | -------------------- | ------------------------------------------------------ | ----------- |
-| `onPress`            | `() => void \| Promise<unknown>`                       |             |
+| `onPress`            | `() => unknown`                                        |             |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
 | `size`               | `"xs" \| "sm" \| "default" \| "lg"`                    | `"default"` |
 | `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
@@ -213,7 +213,7 @@ terminal the `accessibilityLabel` is its text.
 
 | Prop                 | Type                                         | Default     |
 | -------------------- | -------------------------------------------- | ----------- |
-| `onPress`            | `() => void \| Promise<unknown>`             |             |
+| `onPress`            | `() => unknown`                              |             |
 | `variant`            | `"default" \| "secondary"`                   | `"default"` |
 | `size`               | `"sm" \| "default" \| "lg"`                  | `"default"` |
 | `diameter`           | `number`                                     |             |
@@ -239,7 +239,7 @@ spread with `roundButtonGlyph`.
 | `role`               | `ViewProps["role"] \| null`                                         |               |
 | `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
 | `disabled`           | `boolean`                                                           |               |
-| `onPress`            | `() => void \| Promise<unknown>`                                    |               |
+| `onPress`            | `() => unknown`                                                     |               |
 
 <!-- /api -->
 

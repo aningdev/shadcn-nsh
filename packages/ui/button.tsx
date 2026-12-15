@@ -67,7 +67,7 @@ export type ButtonProps = Omit<
    * in the pending look until it settles — rejected too — and takes no second press meanwhile.
    * The button handles the rejection by settling; report the error in the handler.
    */
-  onPress?: () => void | Promise<unknown>;
+  onPress?: () => unknown;
   /** Default `default`, the citrus fill: the main action.
    * @default "default"
    */
@@ -188,7 +188,7 @@ export type IconButtonProps = Omit<
    * in the pending look until it settles — rejected too — and takes no second press meanwhile.
    * The button handles the rejection by settling; report the error in the handler.
    */
-  onPress?: () => void | Promise<unknown>;
+  onPress?: () => unknown;
   /** Default `ghost`: bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: a dangerous action's.
    * @default "ghost"
    */
@@ -259,7 +259,7 @@ export type RoundButtonProps = Omit<
    * in the pending look until it settles — rejected too — and takes no second press meanwhile.
    * The button handles the rejection by settling; report the error in the handler.
    */
-  onPress?: () => void | Promise<unknown>;
+  onPress?: () => unknown;
   /** Default `default`, the citrus fill; `secondary` raised.
    * @default "default"
    */
@@ -410,7 +410,7 @@ export type ActionProps = Omit<
   disabled?: boolean;
   /** Runs when it is pressed; a disabled one does not. A Promise it returns is awaited while the
    * button child is pending. */
-  onPress: () => void | Promise<unknown>;
+  onPress: () => unknown;
 };
 
 /**
@@ -999,7 +999,7 @@ function usePressTracker() {
   });
   return {
     active,
-    run(handler: (() => void | Promise<unknown>) | undefined) {
+    run(handler: (() => unknown) | undefined) {
       const result = handler?.();
       if (!isThenable(result)) return;
       runs += 1;
