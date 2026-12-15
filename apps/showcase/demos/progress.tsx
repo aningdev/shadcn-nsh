@@ -1,9 +1,9 @@
-import { colors, follow, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { colors, type Tone } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Progress: the official gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
 // files, steps, and readings). The bar is this library's `Progress`. The step dots and the check
 // that pops in are the library's `ProgressSteps`.
-import { Check, FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
+import { FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
 import {
   cleanup,
   createAnimatedValue,
@@ -17,7 +17,14 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Progress, ProgressStep, ProgressSteps, type ProgressSweep } from "@/packages/ui/progress";
+import {
+  Progress,
+  ProgressLabel,
+  ProgressStep,
+  ProgressSteps,
+  ProgressValue,
+  type ProgressSweep,
+} from "@/packages/ui/progress";
 
 import { DemoCard, DemoPage } from "../kit";
 import { controlSize } from "../look";
@@ -74,25 +81,10 @@ const READINGS: {
   low?: number;
   high?: number;
   optimum?: number;
-  note: (value: number) => string;
 }[] = [
-  {
-    name: "Battery",
-    height: 4,
-    low: 20,
-    high: 90,
-    optimum: 100,
-    note: (value) => (value < 20 ? `${value}%, charge soon` : `${value}%`),
-  },
-  {
-    name: "Storage",
-    height: 6,
-    low: 85,
-    high: 100,
-    optimum: 0,
-    note: (value) => (value > 85 ? `${value}% used, almost full` : `${value}% used`),
-  },
-  { name: "Profile", height: 10, note: (value) => `${value}% complete` },
+  { name: "Battery", height: 4, low: 20, high: 90, optimum: 100 },
+  { name: "Storage", height: 6, low: 85, high: 100, optimum: 0 },
+  { name: "Profile", height: 10 },
 ];
 
 export function ProgressDemo() {
@@ -202,33 +194,16 @@ function Transfer(props: {
       sweep={props.indeterminate ? props.sweep : undefined}
       accessibilityLabel={props.label}
       style={{
-        flexDirection: "column-reverse",
+        flexDirection: "column",
         alignItems: "stretch",
-        gap: 8,
+        gap: controlSize.padding,
         paddingVertical: 8,
         borderTopWidth: props.first ? 0 : 1,
         borderTopColor: colors.line,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <View style={{ flex: 1, gap: 1 }}>
-          <Text style={{ fontSize: pointer ? 13 : 15, color: colors.foreground }}>
-            {props.label}
-          </Text>
-          <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
-            {props.detail}
-          </Text>
-        </View>
-        <Text
-          style={{
-            fontSize: pointer ? 13 : 15,
-            color: colors.mutedForeground,
-            fontVariant: ["tabular-nums"],
-          }}
-        >
-          {props.indeterminate ? "—" : `${props.value}%`}
-        </Text>
-      </View>
+      <ProgressLabel style={{ fontSize: pointer ? 13 : 15 }}>{props.label}</ProgressLabel>
+      <ProgressValue style={{ fontSize: pointer ? 13 : 15 }} format={() => props.detail} />
     </Progress>
   );
 }
@@ -305,7 +280,6 @@ function FileRow(props: {
   value: number;
   first: boolean;
 }) {
-  const done = follow(() => (props.value >= 100 ? 1 : 0), motion.fast);
   return (
     <Progress
       value={props.value}
@@ -313,45 +287,30 @@ function FileRow(props: {
       tone={props.value >= 100 ? "success" : undefined}
       accessibilityLabel={props.name}
       style={{
-        flexDirection: "column-reverse",
+        flexDirection: "column",
         alignItems: "stretch",
-        gap: 8,
+        gap: controlSize.padding,
         paddingVertical: 8,
         borderTopWidth: props.first ? 0 : 1,
         borderTopColor: colors.line,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Icon icon={props.icon} size={pointer ? 16 : 20} tint={colors.mutedForeground} />
-        <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-          <Text style={{ numberOfLines: 1, fontSize: pointer ? 13 : 15, color: colors.foreground }}>
-            {props.name}
-          </Text>
-          <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
-            {props.size}
-          </Text>
+      <ProgressLabel>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Icon icon={props.icon} size={pointer ? 16 : 20} tint={colors.mutedForeground} />
+          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+            <Text
+              style={{ numberOfLines: 1, fontSize: pointer ? 13 : 15, color: colors.foreground }}
+            >
+              {props.name}
+            </Text>
+            <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
+              {props.size}
+            </Text>
+          </View>
         </View>
-        <View style={{ width: 40, height: 20, alignItems: "flex-end", justifyContent: "center" }}>
-          <If
-            when={props.value >= 100}
-            else={
-              <Text
-                style={{
-                  fontSize: pointer ? 12 : 13,
-                  color: colors.mutedForeground,
-                  fontVariant: ["tabular-nums"],
-                }}
-              >
-                {`${props.value}%`}
-              </Text>
-            }
-          >
-            <View style={{ opacity: done, transform: [{ scale: done }] }}>
-              <Icon icon={Check} size={14} tint={toneColor("success")} />
-            </View>
-          </If>
-        </View>
-      </View>
+      </ProgressLabel>
+      <ProgressValue />
     </Progress>
   );
 }
@@ -434,38 +393,10 @@ function Readings(props: { report: (line: string) => void }) {
             const tone = () =>
               readingTone(value(), reading().low, reading().high, reading().optimum);
             return (
-              <View style={{ flexDirection: "column", gap: 6, minWidth: 0 }}>
-                <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-                  <Text
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      fontSize: controlSize.label,
-                      color: colors.foreground,
-                      numberOfLines: 1,
-                    }}
-                  >
-                    {reading().name}
-                  </Text>
-                  <Text
-                    style={{
-                      flexShrink: 0,
-                      fontSize: controlSize.detail,
-                      fontVariant: ["tabular-nums"],
-                      textAlign: "end",
-                      color: tone() === "success" ? colors.mutedForeground : toneColor(tone()),
-                    }}
-                  >
-                    {reading().note(value())}
-                  </Text>
-                </View>
-                <Progress
-                  value={value()}
-                  height={reading().height}
-                  tone={tone()}
-                  accessibilityLabel={reading().name}
-                />
-              </View>
+              <Progress value={value()} height={reading().height} tone={tone()}>
+                <ProgressLabel>{reading().name}</ProgressLabel>
+                <ProgressValue />
+              </Progress>
             );
           }}
         </Each>

@@ -18,6 +18,7 @@
   above and below it, so the row's fill takes their place; an app's own `lit` state (selected,
   active) does the same. The examples, showcase and gallery use that group instead of each
   keeping a local row and divider copy.
+- **`Progress` takes a heading row with `ProgressLabel` and `ProgressValue`.** The label sits at the start and the value at the end above the rail; `ProgressValue` reads the bar's value, prints `—` while indeterminate, and takes `format` for a custom readout.
 - **`Rating` takes a `tone`.** The filled stars are in the page's ink by default; `tone="primary"`
   draws them in the accent as ink, and a status tone (`warning` for a review's gold stars,
   `success`, `info`, `destructive`) in its ink.

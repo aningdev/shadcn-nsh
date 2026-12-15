@@ -2,7 +2,7 @@
 // part: a card of transfers (one counting photos as it goes, one whose size is not known yet, one
 // standing for a library) with Start, Pause and Reset, a switch for the unknown size, and what the
 // app heard beside them. The tones below are the axis the scene itself does not use.
-import { type Tone, toneColor } from "@shadcn-nsh/theme";
+import { type Tone } from "@shadcn-nsh/theme";
 import {
   cleanup,
   createAnimatedValue,
@@ -19,8 +19,10 @@ import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
 import {
   Progress,
+  ProgressLabel,
   ProgressStep,
   ProgressSteps,
+  ProgressValue,
   type ProgressStepState,
   type ProgressSweep,
 } from "@/packages/ui/progress";
@@ -69,7 +71,6 @@ const stateOf = (i: number, current: number): ProgressStepState =>
 /** A transfer: its label and what it has read so far, over the bar itself. */
 function Transfer(props: {
   label: string;
-  detail: string;
   value: number;
   indeterminate?: boolean;
   sweep: ProgressSweep;
@@ -77,9 +78,11 @@ function Transfer(props: {
 }) {
   return (
     // A row has no padding at its sides, so the bar's width is the track's: the sweep crosses two
-    // thirds of it. The label is the bar's sibling above it, not a child: the rail comes first in
-    // its row.
-    <View
+    // thirds of it.
+    <Progress
+      value={props.value}
+      indeterminate={props.indeterminate}
+      sweep={props.sweep}
       style={{
         ...plainRow({ first: props.first }),
         flexDirection: "column",
@@ -87,21 +90,9 @@ function Transfer(props: {
         gap: controlSize.padding,
       }}
     >
-      <View class="flex-row items-center gap-3">
-        <RowLabel label={props.label} detail={props.detail} />
-        <Text
-          style={{
-            fontSize: controlSize.label,
-            color: ui().muted,
-            fontVariant: ["tabular-nums"],
-            textAlign: "right",
-          }}
-        >
-          {props.indeterminate ? "—" : `${Math.round(props.value)}%`}
-        </Text>
-      </View>
-      <Progress value={props.value} indeterminate={props.indeterminate} sweep={props.sweep} />
-    </View>
+      <ProgressLabel>{props.label}</ProgressLabel>
+      <ProgressValue format={(value) => `${Math.round((value / 100) * 24)} of 24`} />
+    </Progress>
   );
 }
 
@@ -193,26 +184,15 @@ function App() {
           <Transfer
             first
             label="Sending 24 photos"
-            detail={
-              unknown()
-                ? "Counting what to send"
-                : sent() >= 100
-                  ? "Sent"
-                  : `${Math.round((sent() / 100) * 24)} of 24`
-            }
             value={sent()}
             indeterminate={unknown()}
             sweep={sweep}
           />
-          <Transfer
-            label="Preparing the backup"
-            detail="Its size is not known yet"
-            value={0}
-            indeterminate
-            sweep={sweep}
-          />
+          <Transfer label="Preparing the backup" value={0} indeterminate sweep={sweep} />
           {/* A library's size is a reading, not a task: a bar with a label and a value. */}
-          <View
+          <Progress
+            value={(212 / 256) * 100}
+            tone="success"
             style={{
               ...plainRow(),
               flexDirection: "column",
@@ -220,21 +200,9 @@ function App() {
               gap: controlSize.padding,
             }}
           >
-            <View class="flex-row items-center gap-3">
-              <RowLabel label="Library" detail="212 GB of 256 GB" />
-              <Text
-                style={{
-                  fontSize: controlSize.label,
-                  color: ui().muted,
-                  fontVariant: ["tabular-nums"],
-                  textAlign: "right",
-                }}
-              >
-                83%
-              </Text>
-            </View>
-            <Progress value={(212 / 256) * 100} tone="success" accessibilityLabel="Library" />
-          </View>
+            <ProgressLabel>Library</ProgressLabel>
+            <ProgressValue />
+          </Progress>
         </View>
       </Split>
 
@@ -243,15 +211,10 @@ function App() {
         <DemoSection title="Tone" axis="block">
           {TONES.map((tone, i) => (
             <View style={plainRow({ first: i === 0 })}>
-              <Text style={{ width: 96, fontSize: controlSize.label, color: ui().muted }}>
-                {tone}
-              </Text>
-              <View style={{ flex: 1 }}>
-                <Progress value={72} tone={tone} />
-              </View>
-              <Text style={{ fontSize: controlSize.detail, color: toneColor(tone), width: 34 }}>
-                {"72%"}
-              </Text>
+              <Progress value={72} tone={tone} style={{ flex: 1 }}>
+                <ProgressLabel>{tone}</ProgressLabel>
+                <ProgressValue />
+              </Progress>
             </View>
           ))}
         </DemoSection>

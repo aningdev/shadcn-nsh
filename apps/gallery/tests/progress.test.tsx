@@ -16,6 +16,27 @@ test("a Progress draws a named progress bar on the theme's rail", async () => {
   expect(app.layout("id:bar")).toMatchObject({ width: 200, height: 6 });
 });
 
+test("ProgressLabel and ProgressValue head the bar and follow its value", async () => {
+  const app = await open("./progress.fixture.tsx", tall);
+  expect(has(app.texts(), "Photos sent")).toBe(true);
+  expect(has(app.texts(), "10%")).toBe(true);
+  expect(has(app.texts(), "Uploaded")).toBe(true);
+  expect(has(app.texts(), "10 of 100")).toBe(true);
+  expect(app.accessibility("id:labeled")?.role).toBe("progressbar");
+  expect(app.accessibility("id:labeled")?.name).toBe("Photos sent");
+  await app.press("text:Add");
+  await app.waitUntil(() => has(app.texts(), "35%"));
+  expect(has(app.texts(), "35%")).toBe(true);
+  expect(has(app.texts(), "35 of 100")).toBe(true);
+  expect(has(app.texts(), "10%")).toBe(false);
+  await app.press("text:Busy");
+  await app.waitUntil(() => has(app.texts(), "—"));
+  expect(has(app.texts(), "—")).toBe(true);
+  expect(has(app.texts(), "35%")).toBe(false);
+  expect(has(app.texts(), "35 of 100")).toBe(true);
+  expect(app.accessibility("id:labeled")?.name).toBe("Photos sent");
+});
+
 test("a Slider reports a drag of its thumb, and disabled follows a signal", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(has(app.texts(), "level=10")).toBe(true);

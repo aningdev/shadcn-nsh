@@ -52,7 +52,7 @@ import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { Pressable } from "@/packages/ui/pressable";
-import { Progress } from "@/packages/ui/progress";
+import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
 import { Stat } from "@/packages/ui/stat";
 import { Status } from "@/packages/ui/status";
 import { Switch } from "@/packages/ui/switch";
@@ -1076,21 +1076,10 @@ function DocumentWindow() {
         </Text>
         <View style={{ flex: 1 }} />
         <If when={doc.exporting() != null}>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>Exporting</Text>
-          <View style={{ width: 96 }}>
-            <Progress value={(doc.exporting() ?? 0) * 100} />
-          </View>
-          <Text
-            style={{
-              width: 30,
-              fontSize: 11,
-              color: colors.mutedForeground,
-              fontVariant: ["tabular-nums"],
-              textAlign: "right",
-            }}
-          >
-            {`${Math.round((doc.exporting() ?? 0) * 100)}%`}
-          </Text>
+          <Progress value={(doc.exporting() ?? 0) * 100} style={{ width: 96, gap: 2 }}>
+            <ProgressLabel style={{ fontSize: 11 }}>Exporting</ProgressLabel>
+            <ProgressValue style={{ fontSize: 11 }} />
+          </Progress>
         </If>
       </View>
       <WindowResizeEdges />

@@ -4,6 +4,8 @@ import { AvatarGroup, Button as BaseButton } from "nsh/base";
 import {
   Avatar,
   Progress,
+  ProgressLabel,
+  ProgressValue,
   Slider,
   SliderValue,
   Table,
@@ -36,6 +38,14 @@ function App() {
         indeterminate={busy()}
         accessibilityLabel="Upload"
       />
+      <Progress testID="labeled" style={{ width: 200 }} value={sent()} indeterminate={busy()}>
+        <ProgressLabel>Photos sent</ProgressLabel>
+        <ProgressValue />
+      </Progress>
+      <Progress testID="formatted" style={{ width: 200 }} value={sent()}>
+        <ProgressLabel>Uploaded</ProgressLabel>
+        <ProgressValue format={(value) => `${Math.round(value)} of 100`} />
+      </Progress>
       <Text>{`sent=${sent()}`}</Text>
       <Progress style={{ width: 200 }} value={step() * 50} height={4} accessibilityLabel="Setup">
         <ProgressSteps>
