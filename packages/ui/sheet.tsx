@@ -35,7 +35,7 @@ import {
 } from "../theme";
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
-import { backdrop, dialogText, dialogTitle } from "./lib/popup";
+import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 import { hostMaterial, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
@@ -408,8 +408,9 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   // A panel that spans the top, or stands on a side whose window controls it would cover, clears the
   // hidden title bar's area; off the desktops, with a system title bar, or under full screen, it is 0.
   const barInset = titleBarInset(side);
-  // `nsh/base` takes only `popupStyle`, not the view props native glass needs: keep the fallback fill.
-  const modal = terminal ? null : hostMaterial(surface("modal")).style;
+  // `nsh/base` takes only `popupStyle`, so the panel is a style-only host: its material comes from
+  // the popup host (CSS blur), not from view props.
+  const modal = terminal ? null : hostMaterial(surface("modal", { host: "popup" })).style;
   const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline
@@ -424,7 +425,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
             borderTopWidth: edgeWidth,
             borderTopLeftRadius: shape.modal,
             borderTopRightRadius: shape.modal,
-            paddingTop: 8,
+            ...sheetTopBand(),
           }
         : {
             borderBottomWidth: edgeWidth,
@@ -445,7 +446,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
       paddingHorizontal: 16,
       // Above the home indicator, which is behind the keyboard while it is up.
       ...(bottom ? { paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)" } : {}),
-      gap: 14,
+      ...(bottom ? {} : { gap: 14 }),
     };
   }
   return {
@@ -476,25 +477,6 @@ export function sheetPanel(side: SheetSide): ViewStyle {
 /** The body of a sheet that does not scroll: its children, as given. */
 function Unscrolled(props: { children?: JSX.Element }) {
   return props.children;
-}
-
-/** The grabber's geometry: one 36×5 pill in every theme, the platforms' common size (M3's drag
- * handle is 32×4; theme contract v2 keeps one grabber rather than a per-theme table). */
-const GRABBER_WIDTH = 36;
-const GRABBER_HEIGHT = 5;
-
-/** The grabber at the top of a bottom sheet (its `grabberStyle`): a pill centered at the top
- * edge in the theme's border color, so it reads on the card and on whatever a sheet is dragged
- * over. It is the sheet's own handle — the one `nsh/base` lets a press and a screen reader drag
- * between detents — not a picture of one, so a sheet never shows two. */
-function sheetGrabber(): ViewStyle {
-  return {
-    width: GRABBER_WIDTH,
-    height: GRABBER_HEIGHT,
-    borderRadius: Math.ceil(GRABBER_HEIGHT / 2),
-    alignSelf: "center",
-    backgroundColor: colors.border,
-  };
 }
 
 type SheetContextValue = OpenState<SheetOpenChangeReason> &

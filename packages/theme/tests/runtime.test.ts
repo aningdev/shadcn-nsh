@@ -201,13 +201,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       // Native: the fill is the role's tint at the level's alpha under the platform material.
       expect(alphaOf(menu.style.backgroundColor)).toBeCloseTo(0.75, 2);
 
-      // A popup is drawn by the platform as a menu behind the window.
+      // A popup is a style-only host: it draws the CSS blur with no native backdrop props.
       const popup = surface("overlay", { host: "popup" });
-      expect(popup.glassMode).toBe("native");
-      expect(popup.platformProps.macos?.backdrop).toEqual({
-        material: "menu",
-        blending: "behindWindow",
-      });
+      expect(popup.glassMode).toBe("css");
+      expect(popup.platformProps.macos).toBeUndefined();
+      expect(String(popup.style.backdropFilter)).toContain("blur(");
       // An inline slot takes the opaque fill.
       const slot = surface("overlay", { host: "slot" });
       expect(slot.glassMode).toBe("opaque");
@@ -225,7 +223,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(surface("glass").style.glassEffect).toBeUndefined();
       expect(surface("glass").platformProps.macos?.backdrop.material).toBe("hudWindow");
 
-      // iOS takes the glass on 26+ and the UIKit material before it.
+      // iOS takes the glass on 26+ and the UIKit material before it; a popup host is CSS blur.
       platformMock.os = "ios";
       platformMock.version = "26.0";
       selectTheme(null);
@@ -237,8 +235,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       selectTheme(glassTheme());
       expect(surface("glass").style.glassEffect).toBeUndefined();
       expect(surface("glass").platformProps.ios).toEqual({ backdropMaterial: "regular" });
+      const iosPopup = surface("overlay", { host: "popup" });
+      expect(iosPopup.glassMode).toBe("css");
+      expect(iosPopup.platformProps.ios).toBeUndefined();
+      expect(blurOf(iosPopup)).toContain("blur(");
 
-      // Windows blurs in a view, hands a popup to the system, and is opaque in a slot.
+      // Windows blurs in a view and a popup, and is opaque in a slot.
       platformMock.os = "windows";
       platformMock.version = "11";
       selectTheme(null);
@@ -248,8 +250,9 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(blurOf(winView)).toContain("blur(");
       expect(alphaOf(winView.style.backgroundColor)).toBeLessThan(1);
       const winPopup = surface("overlay", { host: "popup" });
-      expect(winPopup.glassMode).toBe("native");
-      expect(winPopup.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
+      expect(winPopup.glassMode).toBe("css");
+      expect(blurOf(winPopup)).toContain("blur(");
+      expect(alphaOf(winPopup.style.backgroundColor)).toBeLessThan(1);
       const winSlot = surface("overlay", { host: "slot" });
       expect(winSlot.glassMode).toBe("opaque");
       expect(alphaOf(winSlot.style.backgroundColor)).toBe(1);
@@ -282,9 +285,14 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const hosts = ["view", "popup", "slot"] as const;
     const expected = (os: string, host: string, nested: boolean) => {
       if (nested) return "opaque";
+      if (host === "popup") {
+        return os === "ios" || os === "macos" || os === "windows" || os === "web"
+          ? "css"
+          : "opaque";
+      }
       if (os === "ios") return "native";
       if (os === "macos") return host === "slot" ? "opaque" : "native";
-      if (os === "windows") return host === "view" ? "css" : host === "popup" ? "native" : "opaque";
+      if (os === "windows") return host === "view" ? "css" : "opaque";
       if (os === "web") return "css";
       return "opaque";
     };

@@ -254,7 +254,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const material = hostMaterial(surface("overlay")).style;
+  const material = hostMaterial(surface("overlay", { host: "popup" })).style;
   const edge = material.borderColor;
   return {
     ...material,

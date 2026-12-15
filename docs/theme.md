@@ -181,19 +181,19 @@ CSS 档在 `backdropFilter` 写 `blur(Npx) saturate(150%)`，底色写成 tint �
 
 | 平台         | `view` | `popup` | `slot` | 嵌套在玻璃里 |
 | ------------ | ------ | ------- | ------ | ------------ |
-| iOS          | native | native  | native | opaque       |
-| macOS        | native | native  | opaque | opaque       |
-| Windows      | css    | native  | opaque | opaque       |
+| iOS          | native | css     | native | opaque       |
+| macOS        | native | css     | opaque | opaque       |
+| Windows      | css    | css     | opaque | opaque       |
 | Android      | opaque | opaque  | opaque | opaque       |
 | Linux / 其他 | opaque | opaque  | opaque | opaque       |
 | Web          | css    | css     | css    | opaque       |
 
 - **native（iOS）**：`thin` / `regular` / `thick` → `backdropMaterial` 同名值；`backdrop` 槽的文案是平台背板。装饰角色 `glass` 在 iOS 26+ 写 `glassEffect`（`regular`；`clear` 写 `"clear"`），26 以下退回 `backdropMaterial`。
-- **native（macOS）**：按角色给 `macos.backdrop`——`chrome` → `sidebar`，`overlay` → `popup` 下 `menu` / `view` 下 `popover`，`modal` → `sheet`，`hint` → `toolTip`，`glass` → `hudWindow`；`view` 槽混合 `withinWindow`，`popup` 槽 `behindWindow`。macOS 26+ 的 `glass` 角色与 iOS 一样走 `glassEffect`。
-- **native（Windows popup）**：`windows={{ backdrop: { material: "blur" } }}`；`view` 用 CSS 模糊，`slot` 不透明。
+- **native（macOS）**：按角色给 `macos.backdrop`——`chrome` → `sidebar`，`overlay` → `popover`，`modal` → `sheet`，`hint` → `toolTip`，`glass` → `hudWindow`；混合总是 `withinWindow`。macOS 26+ 的 `glass` 角色与 iOS 一样走 `glassEffect`。
 - **native 时的填充**：平台材质下面仍画主题的 tint（`glass.tint ?? background`）在 `ownAlpha × 档位 alpha` 下的底色，不另写 `glassTintColor`、不额外抬高回退不透明度。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。不支持的平台（Android、Linux）与任何嵌套玻璃都走这一档。
-- **host 由调用点决定（M2 接上）。** 组件在 M1b 仍按默认 `view` 调 `surface(role)`；弹层与槽位的宿主在下一里程碑按 `glassMode` 接入。
+- **宿主 `popup` 没有原生通道**：`nsh/base` 的弹层只接受 `popupStyle`，原生材质视图 props 到不了。iOS、macOS、Windows 与 Web 的 `popup` 都用 CSS 模糊（`popupSurface` 在 Apple 主题下同样如此）；只有 `view` 的 macOS 与 iOS、`slot` 的 iOS 仍走原生。
+- **host 由调用点决定。** 弹层（菜单、popover、上下文菜单、select 的列表、plot 的 tooltip、sheet）按 `host: "popup"` 调 `surface(role)`；保持 `view` 的只有真正落在视图树里的面（如 `dialogCard` 的 `SurfaceFrame`）。
 
 `hostMaterial(look)` 仍从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 带填充、边、阴影、模糊与 `glassEffect`。填充始终保留：平台画材质时它是垫底 tint，平台不画时它就是表面。
 
@@ -227,13 +227,13 @@ CSS 档在 `backdropFilter` 写 `blur(Npx) saturate(150%)`，底色写成 tint �
 
 `reduceMotion()` 消除前庭诱因（位移、缩放），**不剥夺静态玻璃、模糊与高光**。`compileSurfaceLayer()` 按平台、宿主与嵌套确定性地选档，组件层不分支：
 
-| 档位             | 条件                                                                            | 行为                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **1 · 原生**     | `glassMode === "native"`（iOS；macOS 的 view/popup；Windows popup）             | `backdropMaterial` / `macos.backdrop` / Windows `backdrop`；`glass` 26+ 用 `glassEffect`；填充为 tint × 档位 alpha |
-| **2 · CSS**      | `glassMode === "css"`（Web；Windows view）                                      | `backdropFilter: blur(Npx) saturate(150%)` 加 tint × 档位 alpha 底色                                               |
-| **3 · 不透明**   | `glassMode === "opaque"`（Android、Linux、macOS slot、任何 nested、无玻璃角色） | 只画不透明填充；无 `backdropFilter`、无平台 props                                                                  |
-| **4 · 减弱动态** | `reduceMotion()`                                                                | 同 1–3；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                      |
-| **5 · 字符终端** | `platform.idiom === "terminal"`                                                 | 无玻璃、无模糊、无圆角：1 格边框加终端实色                                                                         |
+| 档位             | 条件                                                                            | 行为                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **1 · 原生**     | `glassMode === "native"`（iOS 的 view/slot；macOS 的 view）                     | `backdropMaterial` / `macos.backdrop`；`glass` 26+ 用 `glassEffect`；填充为 tint × 档位 alpha |
+| **2 · CSS**      | `glassMode === "css"`（所有平台的 popup；Web 的 view/slot；Windows 的 view）    | `backdropFilter: blur(Npx) saturate(150%)` 加 tint × 档位 alpha 底色                          |
+| **3 · 不透明**   | `glassMode === "opaque"`（Android、Linux、macOS slot、任何 nested、无玻璃角色） | 只画不透明填充；无 `backdropFilter`、无平台 props                                             |
+| **4 · 减弱动态** | `reduceMotion()`                                                                | 同 1–3；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                 |
+| **5 · 字符终端** | `platform.idiom === "terminal"`                                                 | 无玻璃、无模糊、无圆角：1 格边框加终端实色                                                    |
 
 Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级通道；本库不提供窗口 backdrop 自动开关。
 

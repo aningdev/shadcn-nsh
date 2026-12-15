@@ -181,7 +181,7 @@ function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
 export interface HostMaterial {
   /** Fill, edge, shadow, corners and backdrop. */
   readonly style: ViewStyle;
-  /** Platform props to spread on the host view (`ios`, `macos`, `windows`, `android`). */
+  /** Platform props to spread on the host view (`ios`, `macos`, `android`). */
   readonly props: ResolvedSurface["platformProps"];
 }
 
@@ -241,7 +241,6 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       <View
         ios={look().platformProps.ios}
         macos={look().platformProps.macos}
-        windows={look().platformProps.windows}
         android={look().platformProps.android}
         {...rest}
         style={frameStyle()}

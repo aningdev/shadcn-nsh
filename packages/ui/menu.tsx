@@ -16,6 +16,7 @@ import {
   Submenu as BaseSubmenu,
   type SubmenuProps as BaseSubmenuProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   colors,
@@ -53,6 +54,8 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
+  sheetGrabber,
+  sheetTopBand,
   type PopupPositioning,
   type PopupSide,
   rowVerticalPad,
@@ -532,6 +535,9 @@ export function MenuContent(props: MenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
+      grabber={!menuIsPopup()}
+      grabberStyle={sheetGrabber()}
+      grabberAccessibilityLabel={t("ui.sheet.grabber")}
     >
       <MenuActionContext.Provider
         // Read where a row is pressed, not where the menu was written.
@@ -1044,7 +1050,7 @@ export function menuPopup(o?: MenuPopupOptions) {
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = hostMaterial(surface("modal"));
+      const modal = hostMaterial(surface("modal", { host: "popup" }));
       return {
         ...modal.style,
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
@@ -1054,6 +1060,9 @@ export function menuPopup(o?: MenuPopupOptions) {
         borderTopRightRadius: shape.modal,
         ...cornerCurve,
         ...listPadding(),
+        // The same top band as `Sheet`: room for the grabber below the rounded corners and space
+        // above the first row.
+        ...sheetTopBand(),
         // Above the home indicator, which the sheet's rows keep clear of.
         paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)",
       };

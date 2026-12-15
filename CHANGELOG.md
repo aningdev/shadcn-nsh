@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- **A popup on Apple or Windows blurs in CSS instead of expecting a native panel material.** `nsh/base` popup panels take only `popupStyle`, so `surface(role, { host: "popup" })` now resolves `glassMode` to CSS blur on iOS, macOS, Windows and the web (opaque on Android, Linux and nested glass); the dead native popup material path is gone. Menus, popovers, context menus, select lists, plot tooltips and sheets pass the popup host.
+- **A touch menu sheet and a bottom sheet share one top band.** The menu sheet grows a grabber pill centered in a band that clears the modal corners, with the same space above the first row; a sheet's top band pads the same way above its own grabber.
 - **A `primary` `SwipeAction` spells its word in the page color.** Its fill is `primary-ink`, so
   the word is white over a light page, as on the other tones, instead of `primary-foreground`, which
   was dark on the NSH Gallery theme's dark green.
