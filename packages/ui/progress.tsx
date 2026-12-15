@@ -380,7 +380,7 @@ export function progressSweep(): ProgressSweep {
   const travel = createAnimatedValue(0);
   effect(() => {
     if (reduceMotion()) sweep.set(0.5);
-    else sweep.keyframes([0, 1], progressSweepCycle);
+    else void sweep.keyframes([0, 1], progressSweepCycle);
   });
   cleanup(() => void sweep.stop());
   return {
