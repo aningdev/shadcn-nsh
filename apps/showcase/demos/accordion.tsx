@@ -326,7 +326,7 @@ function Settings(props: { log: (text: string) => void }) {
       <Accordion multiple value={open()} onValueChange={(value) => change(value)}>
         <AccordionItem value="notifications">
           <Heading title="Notifications" detail={`${onCount()} of 3 on`} />
-          <AccordionPanel reveal accessibilityLabel="Notifications" start={8}>
+          <AccordionPanel reveal accessibilityLabel="Notifications" start={8} end={8}>
             <Toggle
               label="Messages"
               detail="A banner for every new message"
@@ -353,7 +353,7 @@ function Settings(props: { log: (text: string) => void }) {
         <Divider show />
         <AccordionItem value="privacy">
           <Heading title="Privacy" detail={`Profile visible to ${visibility().toLowerCase()}`} />
-          <AccordionPanel reveal accessibilityLabel="Privacy" start={8}>
+          <AccordionPanel reveal accessibilityLabel="Privacy" start={8} end={8}>
             <RadioGroup
               accessibilityLabel="Profile visibility"
               value={visibility()}
@@ -428,7 +428,7 @@ function Settings(props: { log: (text: string) => void }) {
                   title="Network"
                   detail={cellular() ? "Cellular data on" : "Wi-Fi only"}
                 />
-                <AccordionPanel reveal accessibilityLabel="Network" start={8}>
+                <AccordionPanel reveal accessibilityLabel="Network" start={8} end={8}>
                   <Toggle
                     label="Use cellular data"
                     detail="Sync when Wi-Fi is not around"
@@ -441,7 +441,7 @@ function Settings(props: { log: (text: string) => void }) {
               <Divider show />
               <AccordionItem value="developer">
                 <Heading level={4} title="Developer" detail="Tools for building the app" />
-                <AccordionPanel reveal accessibilityLabel="Developer" start={8}>
+                <AccordionPanel reveal accessibilityLabel="Developer" start={8} end={8}>
                   <Toggle
                     label="Show layout bounds"
                     detail="Outline every view on screen"
