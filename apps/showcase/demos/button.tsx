@@ -63,7 +63,6 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
-import { Toggle } from "@/packages/ui/toggle";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, timers } from "../kit";
@@ -491,7 +490,6 @@ function Loading(props: Ctx) {
 function Icons(props: Ctx) {
   const { last } = props;
   const starred = signal(false);
-  const pinned = signal(true);
   const star = () => {
     starred.set(!starred());
     last.set(starred() ? "added to favorites" : "removed from favorites");
@@ -504,7 +502,7 @@ function Icons(props: Ctx) {
       title="Icon buttons"
       subtitle={
         pointer
-          ? "The favorite shows its shortcut and the sidebar its state; the rest are named to a reader"
+          ? "The favorite shows its shortcut; the rest are named to a reader"
           : "Each has a name for screen readers"
       }
     >
@@ -526,15 +524,7 @@ function Icons(props: Ctx) {
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: pointer ? 2 : 4 }}>
-          <Toggle
-            icon={Star}
-            pressed={starred()}
-            accessibilityLabel={starred() ? "Remove from favorites" : "Add to favorites"}
-            tooltip={tooltipBubble(starred() ? "Remove from favorites" : "Add to favorites", {
-              shortcut: key,
-            })}
-            onPressedChange={() => star()}
-          />
+          <Tool icon={Star} label="Favorite" shortcut={key} tip onPress={star} />
           <Tool icon={Share} label="Share…" onPress={() => last.set("pressed Share")} />
           <Tool icon={Download} label="Download" onPress={() => last.set("pressed Download")} />
           <Tool
@@ -558,13 +548,12 @@ function Icons(props: Ctx) {
           variant="secondary"
           onPress={() => last.set("pressed Search")}
         />
-        <Toggle
+        <Tool
           icon={PanelLeft}
-          variant="outline"
-          pressed={pinned()}
-          accessibilityLabel={pinned() ? "Hide the sidebar" : "Show the sidebar"}
-          tooltip={tooltipBubble(pinned() ? "Hide the sidebar" : "Show the sidebar")}
-          onPressedChange={(pressed) => pinned.set(pressed)}
+          label="Sidebar"
+          variant="secondary"
+          tip
+          onPress={() => last.set("pressed Sidebar")}
         />
         <View style={{ flex: 1 }} />
         <Button variant="secondary" icon={Play} onPress={() => last.set("pressed Play")}>
