@@ -239,7 +239,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       paddingTop: 14,
       ...rounded(shape.control),
       borderWidth: stroke.control,
-      borderColor: read(o?.invalid) ? colors.destructive : on ? colors.primary : colors.border,
+      borderColor: read(o?.invalid) ? colors.destructive : on ? colors.primaryInk : colors.border,
       backgroundColor: on ? tints.primary : colors.secondary,
       boxShadow: on ? "none" : surfaceShadow("raised"),
       transitionProperty: reduceMotion()

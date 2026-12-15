@@ -55,7 +55,7 @@ flowchart TB
 
 | 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                |
 | ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 27 个语义色（18 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                        |
+| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                        |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 8 个正交的创作轴：`elevation`（只管几何与投影）、`material`（角色到预设 ID 的映射，只管面）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上 |
 | **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer.material` 是预设 ID 或按通道覆写的 `MaterialSpec`（见下文「材质」）；静态肌理（`paper-grain`、`specular-rim`）在 `texture`，编译成 `grain` 与 `sheen` 通道                                      |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                        |
@@ -74,7 +74,7 @@ flowchart TB
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim`                                 | `tokens.fixed`                                    |
 
-`cssVars.light` 与 `cssVars.dark` 各 27 键。18 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 一个键两用：主操作的填充，以及链接、指示条、选中标记的墨色。其余是编译出的派生键，每个面都有配对的墨色：
+`cssVars.light` 与 `cssVars.dark` 各 28 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`primary-ink`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 是主操作的填充；`primary-ink` 是强调色当墨用的角色（链接、图标、指示条、选中标记、焦点边与 caret），调色板里可选，缺省 `var(--primary)`。其余是编译出的派生键，每个面都有配对的墨色：
 
 - `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
 - `chart-1` … `chart-5`：恒为 `var(--primary)`、`var(--info)`、`var(--success)`、`var(--warning)`、`var(--destructive)`，主题不另设。
@@ -96,7 +96,7 @@ flowchart TB
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
-`tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `tints` 不再继承，改用这次 patch 自己的；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
+`tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `tints` 与未写出的 `primary-ink` 不再继承，`primary-ink` 回到 `var(--primary)`；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
 **运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。`surfaceBody(role)` 是同一个面去掉高度（阴影刻度与 Android elevation）后的填充、边、圆角与材质，材质自带的高光仍在。内联在页面上的 `Command` 这样画；浮起它的对话框或弹出层画完整的 `surface(role)`，阴影只出现一次。
 
@@ -106,17 +106,17 @@ flowchart TB
 
 **组件不自己调透明度。** 颜色分量只在主题里有一个来源：状态底用 `tints.<tone>`，中性叠层用 `accent` / `border` / `line` / `feedback`（悬停、按下、禁用）。已由 `feedback` 给出的不透明度（按钮与填充面的悬停洗色、滑块的被动墨色、开关的禁用边、spinner 的轨道）照旧读它；例外还有照片上的 `MEDIA_INK` 常量、渐隐到 0 的渐变、图表里数据系列自己的颜色，以及 `field-edge` 那个只为保持 `outlineStyle: solid` 才非零的 `0.004`。`code-block` 的高亮行仍是 8% 的 `foreground`：shadcn 的 `accent` 与 `muted` 同值，而 `inset` 的底就是 `muted`，读 `colors.accent` 在那里看不见（#889）。
 
-**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键。强调色只有一个键 `primary`：主操作的填充、当字用的强调（链接、当前页、选中标记、指示）和 `Tone` 的 `"primary"` 都取它，没有另一个 `brand` 或 `accent` 色调。安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。`theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
+**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键。强调色有两个键：`primary` 是主操作的填充；`primary-ink` 是当字用的强调（链接、当前页、选中标记、指示）和 `Tone` 的 `"primary"`，缺省等于 `primary`。焦点环与控件边仍由 `ring` / 控件槽决定。没有另一个 `brand` 或 `accent` 色调。安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。`theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
 
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
-- **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary` 对 `background` / `card` / `popover`。图标随所在文字角色一起查，不单列。
+- **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary-ink` 对 `background` / `card` / `popover`。图标随所在文字角色一起查，不单列。
 - **配对墨色**各自与它的填充成为一对：`card-foreground` / `popover-foreground` / `secondary-foreground` / `accent-foreground` 对各自的面。
 - **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
-- **豁免**：平台官方画法或主题有意的外观低于所在档的对子（Apple 的 systemBlue、NSH Gallery 亮色的青柠 `#b4e04a` 当字）写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
+- **豁免**：平台官方画法或主题有意的外观低于所在档的对子（Apple 的 systemBlue 当 `primary-ink`）写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 

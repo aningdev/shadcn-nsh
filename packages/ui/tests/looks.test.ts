@@ -366,7 +366,7 @@ test("a WinUI field is a side color all round with its own bottom, and a 2-point
     expect(idle).toContain("border-[line]");
     expect(idle).toContain("border-b-[input]");
     // With the keys, a 2-point accent on that side alone, and the rest of the edge as it was.
-    expect(focused).toContain("focus-within:border-b-[primary]");
+    expect(focused).toContain("focus-within:border-b-[primary-ink]");
     expect(focused).toContain("focus-within:border-b-[2px]");
     expect(focused).toContain("border-[line]");
     // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
@@ -522,11 +522,11 @@ test("a button lays a material only under a variant whose face is a surface", ()
   expect(buttonMaterial("ghost", false, false)).toBeNull();
 });
 
-test("a tint's glyph takes the primary while on, and fills only while pressed with fill set", () => {
+test("a tint's glyph takes the primary ink while on, and fills only while pressed with fill set", () => {
   // `toggleGlyph` is what an app spreads on its own `Icon`: the tint it draws in and whether it fills.
   const on = makeSignal<boolean | undefined>(true);
   const off = makeSignal<boolean | undefined>(false);
-  expect(toggleGlyph(on, { variant: "tint" }).tint).toBe(colors.primary);
+  expect(toggleGlyph(on, { variant: "tint" }).tint).toBe(colors.primaryInk);
   expect(toggleGlyph(off, { variant: "tint" }).tint).toBe(colors.mutedForeground);
   expect(toggleGlyph(on, { variant: "tint" }).fill).toBe(false);
   expect(toggleGlyph(on, { variant: "tint", fill: true }).fill).toBe(true);

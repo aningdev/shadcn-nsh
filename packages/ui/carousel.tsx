@@ -473,7 +473,7 @@ function terminalDot(props: {
       style={props.style ?? null}
     >
       <Text class={joinClass(inkClass(colors.mutedForeground), "group-selected:hidden")}>○</Text>
-      <Text class={joinClass(inkClass(colors.primary), "hidden group-selected:flex")}>●</Text>
+      <Text class={joinClass(inkClass(colors.primaryInk), "hidden group-selected:flex")}>●</Text>
     </View>
   );
 }

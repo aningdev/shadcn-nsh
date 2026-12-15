@@ -205,6 +205,17 @@
         "hex": "#ff6467"
       }
     },
+    "primary-ink": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.92191,
+          0,
+          0
+        ],
+        "hex": "#e5e5e5"
+      }
+    },
     "card-foreground": {
       "$value": {
         "colorSpace": "oklch",

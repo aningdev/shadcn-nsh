@@ -108,7 +108,7 @@ export function Calendar(props: CalendarProps) {
  * the pointer, at half opacity while they take no press; the month and
  * year toggles (or each month's title, with `months` over one) read
  * "November 2026" centered between them, the open view's toggle in the
- * primary color; the weekdays are two letters in the muted color. A day is a
+ * accent ink; the weekdays are two letters in the muted color. A day is a
  * square of a cell in the theme's grid-cell corner (`choice.cell`, a disc
  * where it is `"full"`): the quiet fill (shadcn's
  * `accent`) under the pointer and for today, `primary` with its foreground
@@ -332,7 +332,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
 
 /**
  * The month and year toggles, which say "November 2026" between the arrows
- * (the open view's in the primary color): one month's are as wide as their words
+ * (the open view's in the accent ink): one month's are as wide as their words
  * and grow alike with the arrows (`grow`), the month's name at the end of its
  * share and the year at the start of its, so the two meet a word space apart
  * and the title is centered however wide the popup is. `months` over one
@@ -343,7 +343,7 @@ function Toggle(props: CalendarItemProps & { kind: "monthToggle" | "yearToggle" 
   const title = props.kind === "monthToggle" && (props.months ?? 1) > 1;
   return (
     <Text
-      class="text-foreground group-selected:text-primary"
+      class="text-foreground group-selected:text-primary-ink"
       style={{
         minWidth: title ? 6 * calendarCell() + calendarMonthGap / 2 : undefined,
         paddingHorizontal: title ? 0 : 2,
@@ -377,7 +377,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
   // The theme's today: the class its fill is drawn in and the role its number is inked in. Today
   // takes no hover fill.
-  const today = () => ({ face: "bg-primary/15", ink: "text-primary" });
+  const today = () => ({ face: "bg-primary/15", ink: "text-primary-ink" });
   const boxClass = () => {
     const restBase = props.item.today
       ? `${today().face} border-transparent`

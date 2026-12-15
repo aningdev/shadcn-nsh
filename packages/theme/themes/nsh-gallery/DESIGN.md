@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "NSH Gallery"
-description: "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, continuous squircle corners, ease-out timing motion, and layered surface finishes."
+description: "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, plus a deeper lime `primary-ink` for text, icons and indicators in light, continuous squircle corners, ease-out timing motion, and layered surface finishes."
 colors:
   scrim: "#00000073"
   light:
@@ -23,6 +23,7 @@ colors:
     success: "#138a5a"
     warning: "#b26a00"
     destructive: "#d43a4a"
+    primary-ink: "#457f00"
     card-foreground: "#101319"
     popover-foreground: "#101319"
     secondary-foreground: "#101319"
@@ -51,6 +52,7 @@ colors:
     success: "#45d49a"
     warning: "#ffb547"
     destructive: "#ff6170"
+    primary-ink: "#c4ec6a"
     card-foreground: "#eeeff1"
     popover-foreground: "#eeeff1"
     secondary-foreground: "#eeeff1"
@@ -194,7 +196,7 @@ components:
 
 ## Overview
 
-NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, continuous squircle corners, ease-out timing motion, and layered surface finishes.
+NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, plus a deeper lime `primary-ink` for text, icons and indicators in light, continuous squircle corners, ease-out timing motion, and layered surface finishes.
 
 ## Colors
 
@@ -216,6 +218,7 @@ NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04
 - **`success`**: light `#138a5a`, dark `#45d49a`
 - **`warning`**: light `#b26a00`, dark `#ffb547`
 - **`destructive`**: light `#d43a4a`, dark `#ff6170`
+- **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
 - **`card-foreground`**: light `#101319`, dark `#eeeff1`
 - **`popover-foreground`**: light `#101319`, dark `#eeeff1`
 - **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
@@ -264,7 +267,7 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
-- **Do:** Preserve the lime accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.
+- **Do:** Use `primary` / `primary-foreground` for primary fills and `primary-ink` for lime text, icons, indicators and edges; keep the lime accent for primary actions and active runs.
 - **Do:** Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.
 - **Do:** Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).
 - **Do:** Give a chosen control the neutral `on` ground (`#dbdce0` in light, `#4b4f57` in dark) with the text's ink, as the official gallery draws a selected tool; the lime belongs to a primary action.

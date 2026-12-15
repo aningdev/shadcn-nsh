@@ -343,7 +343,7 @@ const progressStepsLook: ProgressStepsLook = {
       boxShadow: choiceW.shadow,
       // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
       // draws, so it is read here rather than said in a state style.
-      ...(state === "current" ? { borderColor: colors.primary } : {}),
+      ...(state === "current" ? { borderColor: colors.primaryInk } : {}),
     };
   },
   get dot(): ViewStyle {

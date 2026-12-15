@@ -543,8 +543,8 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
       feedback: { focus: { style: "outline", width: 2, offset: 0 } },
       controls: {
         field: {
-          edge: { sides: false, bottom: "primary" },
-          focus: { line: true, width: 2, color: "primary" },
+          edge: { sides: false, bottom: "primary-ink" },
+          focus: { line: true, width: 2, color: "primary-ink" },
         },
       },
     };

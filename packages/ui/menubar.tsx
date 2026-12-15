@@ -65,7 +65,7 @@ function menubarLook(): {
     itemClass: joinClass(joinClass("flex-row items-center", boxClasses(item.style)), item.class),
     shortcutClass: joinClass(note.class, boxClasses(note.style)),
     checkClass: joinClass(
-      lookClasses({ color: colors.primary }).class,
+      lookClasses({ color: colors.primaryInk }).class,
       [`w-[${mark}px]`, `text-[${menuItemSize.font}px]`].join(" "),
     ),
     separatorClass: joinClass(separator.class, boxClasses(separator.rest ?? {})),

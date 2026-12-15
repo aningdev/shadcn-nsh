@@ -69,9 +69,9 @@ export const dataTableClasses: DataTableClasses = {
   // A terminal's columns stand apart by their spaces: the handle shows,
   // quiet, only while the pointer is on it.
   resizeHandle: terminal
-    ? "group-hover:bg-muted-foreground/40 group-active:bg-primary"
-    : "bg-line group-hover:bg-primary group-active:bg-primary",
-  moveIndicator: "bg-primary",
+    ? "group-hover:bg-muted-foreground/40 group-active:bg-primary-ink"
+    : "bg-line group-hover:bg-primary-ink group-active:bg-primary-ink",
+  moveIndicator: "bg-primary-ink",
   // A rule on the row's top edge: the first body row closes the header, the next closes the row
   // above it, and the frame's edge closes the last one, so no rule sits under the table.
   row: `${strokeWidthClass("top", stroke.hairline)} border-line`,

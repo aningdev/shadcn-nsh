@@ -23,6 +23,7 @@ colors:
     success: "#248a3d"
     warning: "#b25000"
     destructive: "#ff3b30"
+    primary-ink: "#007aff"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
@@ -51,6 +52,7 @@ colors:
     success: "#30d158"
     warning: "#ff9f0a"
     destructive: "#ff453a"
+    primary-ink: "#0a84ff"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -216,6 +218,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`success`**: light `#248a3d`, dark `#30d158`
 - **`warning`**: light `#b25000`, dark `#ff9f0a`
 - **`destructive`**: light `#ff3b30`, dark `#ff453a`
+- **`primary-ink`**: light `#007aff`, dark `#0a84ff`
 - **`card-foreground`**: light `#000000`, dark `#ffffff`
 - **`popover-foreground`**: light `#000000`, dark `#ffffff`
 - **`secondary-foreground`**: light `#000000`, dark `#ffffff`

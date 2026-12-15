@@ -323,7 +323,10 @@ export function RadioRing(props: {
         choiceSink(),
         ringLook().class,
         // A ring-only theme's mark is its own edge, unless the app rejects it.
-        lookStateClass({ borderColor: colors.primary }, props.on && ringOnly() && !props.invalid),
+        lookStateClass(
+          { borderColor: colors.primaryInk },
+          props.on && ringOnly() && !props.invalid,
+        ),
         // Rejected, the ring takes the danger edge; chosen, its face's edge covers it.
         lookStateClass({ borderColor: colors.destructive }, !!props.invalid),
         lookClasses(choiceFaceStyle(look().radioStyle), "checked").class,

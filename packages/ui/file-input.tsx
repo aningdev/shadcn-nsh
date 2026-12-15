@@ -557,7 +557,7 @@ const fileInputLook: FileInputLook = {
     ...rounded(shape.container),
     borderWidth: stroke.hairline,
     borderStyle: "dashed",
-    borderColor: over ? colors.primary : colors.border,
+    borderColor: over ? colors.primaryInk : colors.border,
     backgroundColor: over ? tints.primary : token("muted"),
     ...(disabled ? { opacity: feedback.passive.valueOpacity } : {}),
   }),
