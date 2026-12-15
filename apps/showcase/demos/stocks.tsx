@@ -495,7 +495,7 @@ function StockRow(props: {
             bottom: 14,
             left: 0,
             width: 3,
-            backgroundColor: colors.primary,
+            backgroundColor: colors.primaryInk,
             borderRadius: 1.5,
           }}
         />

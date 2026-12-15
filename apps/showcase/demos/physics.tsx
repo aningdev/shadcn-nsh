@@ -108,7 +108,7 @@ export function PhysicsDemo() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <If when={!terminal}>
             <ItemMedia variant="icon" style={{ width: 40, height: 40, borderRadius: 12 }}>
-              <Icon icon={Orbit} size={20} tint={colors.primary} />
+              <Icon icon={Orbit} size={20} tint={colors.primaryInk} />
             </ItemMedia>
           </If>
           <View style={{ flex: 1, gap: 2 }}>
@@ -181,7 +181,7 @@ export function PhysicsDemo() {
                 }
             }
             cx.setLineDash([]);
-            cx.strokeStyle = colors.primary;
+            cx.strokeStyle = colors.primaryInk;
             cx.globalAlpha = 0.45;
             cx.lineWidth = 1.5;
             cx.beginPath();

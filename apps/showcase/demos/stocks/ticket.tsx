@@ -229,7 +229,7 @@ export function Ticket(props: {
             hitSlop={10}
             hoverStyle={{ opacity: 0.72 }}
             activeStyle={{ opacity: 0.5 }}
-            style={{ fontSize: 13, color: colors.primary, fontVariant: ["tabular-nums"] }}
+            style={{ fontSize: 13, color: colors.primaryInk, fontVariant: ["tabular-nums"] }}
           >
             use last {p(props.stock.quote().last)}
           </Text>

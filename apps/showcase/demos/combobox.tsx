@@ -430,7 +430,7 @@ export function ComboboxDemo() {
                 item.value.startsWith(NEW_LABEL) && !label(item.value) ? (
                   <ComboboxOption
                     item={item}
-                    lead={<Icon icon={Plus} size={14} tint={colors.primary} />}
+                    lead={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
                     note={platform.desktop ? "Return" : undefined}
                   />
                 ) : (

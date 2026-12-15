@@ -570,7 +570,7 @@ function PlatformInfo() {
           )}
         </Each>
       </View>
-      <View style={{ height: hairline(), backgroundColor: colors.primary }} />
+      <View style={{ height: hairline(), backgroundColor: colors.primaryInk }} />
       <CaptionRow
         label="The line above is one device pixel tall"
         note={`${hairline().toFixed(3)} pt`}

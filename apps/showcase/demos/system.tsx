@@ -317,7 +317,7 @@ function Dialogs() {
       />
       <ActionRow
         icon={List}
-        tint={colors.primary}
+        tint={colors.primaryInk}
         title="Action sheet"
         detail="Title, cancel and destructive options"
         onPress={() => {
@@ -498,7 +498,7 @@ function Shortcuts() {
         <Each of={keys}>
           {(key, i) => (
             <Row first={i() === 0}>
-              <Text style={[monoText(14, colors.primary), { width: 120 }]}>{key()[0]}</Text>
+              <Text style={[monoText(14, colors.primaryInk), { width: 120 }]}>{key()[0]}</Text>
               <Text style={{ flex: 1, fontSize: 15, color: colors.foreground }}>{key()[1]}</Text>
             </Row>
           )}
@@ -587,7 +587,9 @@ function Network() {
           <Each of={posts()}>
             {(post, i) => (
               <Row first={i() === 0}>
-                <Text style={[monoText(13, colors.primary), { width: 28 }]}>{`#${post().id}`}</Text>
+                <Text
+                  style={[monoText(13, colors.primaryInk), { width: 28 }]}
+                >{`#${post().id}`}</Text>
                 <Text style={{ flex: 1, fontSize: 15, color: colors.foreground, numberOfLines: 1 }}>
                   {post().title}
                 </Text>

@@ -363,13 +363,13 @@ function Ranges(props: { market: Market; stock: Stock }) {
           cx.lineTo(X(q.prevClose), bottom);
           cx.stroke();
           cx.setLineDash([]);
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.lineWidth = 2;
           cx.beginPath();
           cx.moveTo(X(q.last), 0);
           cx.lineTo(X(q.last), bottom);
           cx.stroke();
-          cx.fillStyle = colors.primary;
+          cx.fillStyle = colors.primaryInk;
           cx.textAlign = "center";
           cx.fillText(
             `last ${price(q.last, props.stock)}`,

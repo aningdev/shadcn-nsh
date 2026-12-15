@@ -159,7 +159,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 A string child is the label and the button's name for screen readers; drawn children are named by
 the texts inside them, and `accessibilityLabel` wins — a test finds a string label as
 `role:button[Retry]`. `buttonLabel` and `buttonGlyph` give drawn children the button's type and icon
-size; the label's ink and weight are the button's classes, which it inherits, so `class="text-primary"`
+size; the label's ink and weight are the button's classes, which it inherits, so `class="text-primary-ink"`
 restyles it, and a disabled button's ink wins while it is
 disabled. `pending` draws a spinner in the icon's place, takes no second press and does not dim the
 button. `icon` is sized and tinted by the variant, the size and the state; the terminal draws no

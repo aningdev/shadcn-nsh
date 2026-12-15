@@ -355,7 +355,7 @@ function WindowRow(props: { win: WindowRef; first: boolean }) {
           }}
           hoverStyle={{ backgroundColor: colors.accent }}
           activeStyle={{ backgroundColor: alpha(colors.foreground, 0.08) }}
-          focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
+          focusVisibleStyle={{ outlineColor: colors.primaryInk, outlineWidth: 2, outlineOffset: 1 }}
         >
           <If when={!terminal}>
             <ItemMedia variant="icon" style={{ width: size.tile, height: size.tile }}>
@@ -874,7 +874,7 @@ function BlockInput(props: { block: Block; first: boolean }) {
     fontFamily: doc.mono() ? themeFont.mono : undefined,
     color: colors.foreground,
     selectionColor: colors.primary,
-    caretColor: colors.primary,
+    caretColor: colors.primaryInk,
   });
   const grown = () => Math.max(lineHeight(), height());
   if (props.block.kind === "heading") {
@@ -1035,7 +1035,7 @@ function DocumentWindow() {
                 letterSpacing: -0.4,
                 color: colors.foreground,
                 placeholderColor: colors.mutedForeground,
-                caretColor: colors.primary,
+                caretColor: colors.primaryInk,
                 selectionColor: colors.primary,
               }}
             />

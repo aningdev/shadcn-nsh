@@ -581,7 +581,7 @@ function LongTitle(_props: { pop: () => void }) {
     </View>
   );
   const right = () => (
-    <Text hitSlop={10} style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}>
+    <Text hitSlop={10} style={{ color: colors.primaryInk, fontSize: 17, fontWeight: "500" }}>
       Edit
     </Text>
   );
@@ -616,21 +616,21 @@ function NativeBarButtons(_props: { pop: () => void }) {
           log.set(editing() ? "Editing" : "Edit");
         }}
         hitSlop={10}
-        style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}
+        style={{ color: colors.primaryInk, fontSize: 17, fontWeight: "500" }}
       >
         {editing() ? "Done" : "Edit"}
       </Text>
       <Text
         onPress={() => log.set(`Filter: ${filter()}`)}
         hitSlop={10}
-        style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}
+        style={{ color: colors.primaryInk, fontSize: 17, fontWeight: "500" }}
       >
         Filter
       </Text>
       <Text
         onPress={() => log.set("Add")}
         hitSlop={10}
-        style={{ color: colors.primary, fontSize: 22, fontWeight: "400" }}
+        style={{ color: colors.primaryInk, fontSize: 22, fontWeight: "400" }}
       >
         +
       </Text>
@@ -823,7 +823,7 @@ function Unsaved(props: { pop: () => void }) {
               color: colors.foreground,
               backgroundColor: colors.card,
               borderWidth: 1,
-              borderColor: focused() ? colors.primary : colors.input,
+              borderColor: focused() ? colors.primaryInk : colors.input,
               ...rounded(shape.control),
               ...surface("inset").style,
             }}

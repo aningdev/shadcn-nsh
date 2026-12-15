@@ -379,7 +379,7 @@ function Split(props: Ctx) {
                     {/* The check at the trailing edge, as every menu's. */}
                     <View style={{ width: 16, alignItems: "center" }}>
                       <If when={strategy().value === s().value}>
-                        <Icon icon={Check} size={14} tint={colors.primary} weight={2} />
+                        <Icon icon={Check} size={14} tint={colors.primaryInk} weight={2} />
                       </If>
                     </View>
                   </MenuItem>

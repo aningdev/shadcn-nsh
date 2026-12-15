@@ -112,7 +112,7 @@ function Stats() {
       label: "Swatches",
       value: String(palette.length * shades.length),
       note: `${palette.length} hues × ${shades.length} shades`,
-      tone: "text-primary",
+      tone: "text-primary-ink",
     },
     {
       label: "Gradients",
@@ -210,7 +210,7 @@ function Buttons() {
         role="button"
         class="active:bg-secondary min-h-11 justify-center self-start rounded-lg px-1"
       >
-        <Text class="text-primary text-sm underline decoration-dotted underline-offset-4">
+        <Text class="text-primary-ink text-sm underline decoration-dotted underline-offset-4">
           Enable again
         </Text>
       </View>
@@ -234,7 +234,7 @@ function Cards() {
         <Image src={photo} class="size-12 rounded-[10px]" />
         <View class="flex-1 gap-0.5">
           <Text class="text-foreground text-base font-semibold">Group press</Text>
-          <Text class="text-muted-foreground group-active:text-primary text-[13px]">
+          <Text class="text-muted-foreground group-active:text-primary-ink text-[13px]">
             Press the card: this line changes color
           </Text>
         </View>
@@ -267,7 +267,7 @@ function Layout() {
       </View>
       <View class="grid grid-cols-3 gap-2">
         <View class="border-border bg-primary/15 col-span-2 h-12 items-center justify-center rounded-lg border">
-          <Text class="text-primary font-mono text-xs">col-span-2</Text>
+          <Text class="text-primary-ink font-mono text-xs">col-span-2</Text>
         </View>
         <View class="bg-primary/25 h-12 rounded-lg" />
         <View class="bg-primary/35 h-12 rounded-lg" />
@@ -389,7 +389,7 @@ function Typography() {
         <Text class="decoration-info text-[15px] underline decoration-double">double</Text>
         <Text class="text-[15px] underline decoration-dashed decoration-2">dashed</Text>
         <Text class="decoration-muted-foreground text-[15px] line-through">struck</Text>
-        <Text class="text-primary text-xs font-semibold tracking-widest uppercase">caps</Text>
+        <Text class="text-primary-ink text-xs font-semibold tracking-widest uppercase">caps</Text>
       </View>
       <Text class="text-muted-foreground truncate text-[13px]">
         truncate: a single line that is far too long to fit in the card cut with an ellipsis
@@ -497,7 +497,7 @@ function Inputs() {
     <Card icon={Circle} title="Inputs" subtitle="focus: placeholder: caret-*">
       <Input
         placeholder="Focus me"
-        class="border-border bg-card text-foreground caret-primary focus:border-primary focus:ring-primary/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
+        class="border-border bg-card text-foreground caret-primary-ink focus:border-primary-ink focus:ring-primary-ink/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
       />
       <Label>
         Focus adds a border and a ring; the placeholder and caret colors are classes too.

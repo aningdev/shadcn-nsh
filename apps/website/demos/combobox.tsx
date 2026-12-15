@@ -272,7 +272,7 @@ function App() {
                   item.value.startsWith(NEW_TAG) && !tagOf(item.value) ? (
                     <ComboboxOption
                       item={item}
-                      lead={<Icon icon={Plus} size={14} tint={colors.primary} />}
+                      lead={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
                       note={desktop ? "Return" : undefined}
                     />
                   ) : (

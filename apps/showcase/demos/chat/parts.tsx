@@ -60,7 +60,7 @@ export function Spinner(props: { size?: number; tint?: string }) {
         borderRadius: size / 2,
         borderWidth: 2,
         borderColor: colors.border,
-        borderTopColor: props.tint ?? colors.primary,
+        borderTopColor: props.tint ?? colors.primaryInk,
         animationName: "spin",
         animationDuration: 800,
         animationTimingFunction: "linear",
@@ -445,7 +445,7 @@ export function Avatar() {
         borderColor: colors.border,
       }}
     >
-      <Icon icon={Sparkles} size={14} tint={colors.primary} />
+      <Icon icon={Sparkles} size={14} tint={colors.primaryInk} />
     </View>
   );
 }

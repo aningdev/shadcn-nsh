@@ -200,7 +200,7 @@ function Dial() {
           cx.stroke();
           const gradient = cx.createConicGradient(a0 - 0.2, centerX, centerY);
           gradient.addColorStop(0, colors.info);
-          gradient.addColorStop(0.45, colors.primary);
+          gradient.addColorStop(0.45, colors.primaryInk);
           gradient.addColorStop(0.75, colors.warning);
           gradient.addColorStop(0.8, colors.destructive);
           cx.strokeStyle = gradient;
@@ -346,7 +346,7 @@ function AreaChart() {
           values.forEach((value, index) =>
             index === 0 ? cx.moveTo(x(index), y(value)) : cx.lineTo(x(index), y(value)),
           );
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.lineWidth = 2;
           cx.lineJoin = "round";
           cx.stroke();
@@ -355,7 +355,7 @@ function AreaChart() {
             cx.arc(x(index), y(value), index === values.length - 1 ? 4.5 : 2.5, 0, TAU);
             cx.fillStyle = colors.muted;
             cx.fill();
-            cx.strokeStyle = colors.primary;
+            cx.strokeStyle = colors.primaryInk;
             cx.lineWidth = 1.5;
             cx.stroke();
           });
@@ -374,7 +374,7 @@ function AreaChart() {
         }}
       />
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <Legend color={colors.primary} label="Messages" />
+        <Legend color={colors.primaryInk} label="Messages" />
         <Legend color={colors.mutedForeground} label="Average" />
         <Legend color={colors.warning} label="Deploy" />
       </View>
@@ -407,7 +407,7 @@ const dayColors = [
   colors.warning,
   colors.mutedForeground,
   colors.destructive,
-  colors.primary,
+  colors.primaryInk,
 ];
 const dayColor = (day: number, a = 1) => alpha(dayColors[day], a);
 
@@ -539,7 +539,7 @@ function DotMatrix() {
           }
           cx.save();
           cx.globalAlpha = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] });
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.lineWidth = 1.5;
           cx.beginPath();
           cx.arc(
@@ -622,7 +622,9 @@ function Dumbbell() {
             cx.fillStyle = colors.mutedForeground;
             cx.textBaseline = "middle";
             cx.fillText(route.name, 0, centerY);
-            cx.strokeStyle = worse ? alpha(colors.destructive, 0.5) : accentA(0.45);
+            cx.strokeStyle = worse
+              ? alpha(colors.destructive, 0.5)
+              : alpha(colors.primaryInk, 0.45);
             cx.lineWidth = 3;
             cx.lineCap = "round";
             cx.beginPath();
@@ -643,14 +645,14 @@ function Dumbbell() {
             const pct = Math.round(((route.after - route.before) / route.before) * 100);
             const label = `${pct > 0 ? "+" : ""}${pct}%`;
             cx.font = SANS(11);
-            cx.fillStyle = tone;
+            cx.fillStyle = worse ? colors.destructive : colors.primaryInk;
             cx.fillText(label, width - cx.measureText(label).width, centerY);
           });
         }}
       />
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Legend color={colors.mutedForeground} label="Before" />
-        <Legend color={colors.primary} label="After" />
+        <Legend color={colors.primaryInk} label="After" />
         <Legend color={colors.destructive} label="Regressed" />
       </View>
     </SceneCard>
@@ -707,7 +709,7 @@ function Clock() {
             cx.save();
             cx.rotate(seconds.mul(TAU / 60));
             cx.rotate(-Math.PI / 2);
-            cx.strokeStyle = colors.primary;
+            cx.strokeStyle = colors.primaryInk;
             cx.lineWidth = 1.5;
             cx.beginPath();
             cx.moveTo(-14, 0);
@@ -837,7 +839,7 @@ function Compositing() {
           cx.fillRect(first - 40, centerY - 40, 80, 80);
           cx.drawImage(logo, first - 46, centerY - 46, 92, 92);
           cx.restore();
-          cx.strokeStyle = accentA(0.55);
+          cx.strokeStyle = alpha(colors.primaryInk, 0.55);
           cx.lineWidth = 1.5;
           cx.beginPath();
           cx.arc(first, centerY, 44, 0, TAU);
@@ -1019,7 +1021,7 @@ function Sketch() {
             cx.textBaseline = "middle";
             cx.fillText("Draw here", width / 2, height / 2);
           }
-          cx.strokeStyle = colors.primary;
+          cx.strokeStyle = colors.primaryInk;
           cx.lineWidth = 3;
           cx.lineCap = "round";
           cx.lineJoin = "round";

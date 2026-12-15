@@ -104,7 +104,7 @@ function Grid(props: { width: () => number }) {
               >
                 {first() < 0 ? "—" : `${first()}–${last()}`}
               </Text>
-              <Text style={{ fontSize: 15, fontWeight: "500", color: colors.primary }}>
+              <Text style={{ fontSize: 15, fontWeight: "500", color: colors.primaryInk }}>
                 {first() < 0 ? "" : `${last() - first() + 1} visible`}
               </Text>
             </View>
@@ -297,7 +297,7 @@ function Contacts() {
                 borderBottomColor: colors.border,
               }}
             >
-              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primary }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primaryInk }}>
                 {(row() as { header: string }).header}
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
@@ -517,7 +517,7 @@ function WeekHeading(props: { week: number }) {
         backgroundColor: colors.background,
       }}
     >
-      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primary }}>
+      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primaryInk }}>
         Week {props.week}
       </Text>
       <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
@@ -719,7 +719,7 @@ function More() {
                 <Icon
                   icon={ArrowDown}
                   size={18}
-                  tint={refreshing() ? colors.primary : colors.foreground}
+                  tint={refreshing() ? colors.primaryInk : colors.foreground}
                 />
               </ItemMedia>
               <View style={{ flex: 1, gap: 2 }}>

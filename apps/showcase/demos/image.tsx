@@ -109,7 +109,12 @@ function Corners() {
         <View style={{ flex: 1, alignItems: "center", gap: 8 }}>
           <Image
             src={photoUrl("rays")}
-            style={{ ...square(), borderRadius: 18, borderWidth: 2, borderColor: colors.primary }}
+            style={{
+              ...square(),
+              borderRadius: 18,
+              borderWidth: 2,
+              borderColor: colors.primaryInk,
+            }}
           />
           <Note>Border</Note>
         </View>
@@ -172,7 +177,7 @@ function Svg() {
               <Image
                 testID={`svg-star-${size()}`}
                 src={star}
-                style={{ width: size(), height: size(), tintColor: colors.primary }}
+                style={{ width: size(), height: size(), tintColor: colors.primaryInk }}
               />
             </Tile>
           )}

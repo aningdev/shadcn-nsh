@@ -851,7 +851,7 @@ function EditorScreen() {
                     right: 12,
                     height: 2,
                     borderRadius: 999,
-                    backgroundColor: colors.primary,
+                    backgroundColor: colors.primaryInk,
                   }}
                 />
               </If>

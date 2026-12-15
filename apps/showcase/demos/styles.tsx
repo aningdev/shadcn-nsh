@@ -142,7 +142,7 @@ function Corners() {
         borderRadius: 20,
         borderCurve: "continuous",
         borderWidth: 2.5,
-        borderColor: colors.primary,
+        borderColor: colors.primaryInk,
         borderTopLeftRadius: 4,
       }),
     },
@@ -180,10 +180,10 @@ function Corners() {
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               borderWidth: 1.5,
-              borderColor: colors.primary,
+              borderColor: colors.primaryInk,
             }}
           >
-            <Label color={colors.primary}>28 pt</Label>
+            <Label color={colors.primaryInk}>28 pt</Label>
           </View>
         </Tile>
         <Tile label="Mixed radii" note="44 · 6 · 28 · 0 pt, clockwise">
@@ -695,7 +695,7 @@ function Transforms() {
               transform: "perspective(400px) rotateX(40deg)",
             }}
           >
-            <Label color={colors.primary}>X axis</Label>
+            <Label color={colors.primaryInk}>X axis</Label>
           </View>
         </Tile>
         <Tile label="Skew" code="skewX(-12deg)" note="iOS">
@@ -770,7 +770,7 @@ function Numerals() {
         </View>
         <View style={{ width: 1, backgroundColor: colors.line }} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ fontSize: 12, color: colors.primary, fontFamily: font.mono }}>
+          <Text style={{ fontSize: 12, color: colors.primaryInk, fontFamily: font.mono }}>
             tabular-nums
           </Text>
           <Text style={[figure(), { fontVariant: ["tabular-nums"] }]}>1,111.11</Text>
@@ -868,7 +868,9 @@ function RightToLeft() {
         >
           {(n) => (
             <View style={{ ...chip, marginEnd: 6, backgroundColor: tints.primary }}>
-              <Text style={{ fontSize: 13, color: colors.primary, fontVariant: ["tabular-nums"] }}>
+              <Text
+                style={{ fontSize: 13, color: colors.primaryInk, fontVariant: ["tabular-nums"] }}
+              >
                 {String(n())}
               </Text>
             </View>

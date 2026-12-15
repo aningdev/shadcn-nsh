@@ -247,7 +247,7 @@ function Setting(props: {
       <IconTile
         icon={props.icon}
         size={platform.desktop ? 26 : 32}
-        tint={props.on ? colors.primary : colors.mutedForeground}
+        tint={props.on ? colors.primaryInk : colors.mutedForeground}
       />
     </Switch>
   );

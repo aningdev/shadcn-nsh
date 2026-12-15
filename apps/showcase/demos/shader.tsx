@@ -435,7 +435,7 @@ function Holo() {
                 paddingVertical: 4,
                 borderRadius: 999,
                 borderWidth: 0.5,
-                borderColor: alpha(colors.primary, 0.3),
+                borderColor: alpha(colors.primaryInk, 0.3),
                 backgroundColor: alpha(colors.primary, 0.1),
               }}
             >
@@ -450,7 +450,7 @@ function Holo() {
               />
               <Text
                 style={{
-                  color: colors.primary,
+                  color: colors.primaryInk,
                   fontSize: 10,
                   fontWeight: "600",
                   letterSpacing: 1.2,
