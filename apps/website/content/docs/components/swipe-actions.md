@@ -56,9 +56,11 @@ details)`, where `value` is `"leading"`, `"trailing"` or `null`. `details.reason
 `"fullSwipe"`, `"action"`, `"hover"`, `"keyboard"` or `"group"`; `details.cancel()` in
 `onValueChange` keeps the old side. `details.source` says what moved it.
 
-`SwipeAction` is a theme-filled button: `tone` is the theme's tone (`neutral` is `secondary`,
-`primary`, `destructive`, `info`, `success` or `warning`), and its label is its text or an
-`accessibilityLabel`. The actions are also offered as
+`SwipeAction` is a theme-filled button: `tone` picks the fill — `neutral` is the theme's muted
+foreground, `primary` the primary fill, and `destructive`, `info`, `success` and `warning` their
+own fills — and its label is its text or an `accessibilityLabel`. The row slides over its rails on
+its own face, and only the side being revealed shows, so a closed row looks like the bare row it
+wraps. The actions are also offered as
 accessibility actions on the row (`swipe-leading-0`, `swipe-trailing-0`, …), so a screen reader
 can reach them without a swipe. On a desktop the actions show on hover, on focus, and with the
 left and right arrow keys; Escape closes the row. A disabled row takes no swipes and its actions
