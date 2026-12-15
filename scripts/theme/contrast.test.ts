@@ -7,7 +7,7 @@ import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
 import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/themes";
 import {
   exception,
-  materialReadability,
+  glassReadability,
   readFills,
   readResults,
   themeFills,
@@ -217,41 +217,26 @@ describe("themeFills", () => {
   });
 });
 
-describe("materialReadability", () => {
-  test("a light blurred tint is not readable; a thick one is", () => {
-    const lightTint = patchTheme({
+describe("glassReadability", () => {
+  test("ink on a dark glass tint is unreadable; shipped glass surfaces pass", () => {
+    const darkTint = patchTheme({
       surfaces: {
         overlay: {
-          material: {
-            preset: "system/menu",
-            backdrop: { blur: 6 },
-            tintAlpha: 0.05,
-            fallbackOpacity: 0.8,
-          },
+          foreground: "foreground",
+          glass: { level: "regular", tint: "foreground" },
         },
       },
     });
-    const lightTintOverlay = materialReadability(lightTint, "light").find(
-      (m) => m.role === "overlay",
-    )!;
-    expect(lightTintOverlay.live).toBeLessThan(4.5);
-    expect(lightTintOverlay.readable).toBe(false);
-
-    const thick = patchTheme({
-      surfaces: { overlay: { material: "system/sheet" } },
-    });
-    const thickOverlay = materialReadability(thick, "dark").find((m) => m.role === "overlay")!;
-    expect(thickOverlay.fallback).toBeGreaterThanOrEqual(4.5);
-    expect(thickOverlay.readable).toBe(true);
+    const overlay = glassReadability(darkTint, "light").find((m) => m.role === "overlay")!;
+    expect(overlay.ratio).toBeLessThan(4.5);
+    expect(overlay.readable).toBe(false);
   });
 
-  test("every reading-role material in every shipped theme is readable", () => {
+  test("every glass surface in every shipped theme is readable over black and white", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        for (const m of materialReadability(entry, mode)) {
-          if (["overlay", "modal", "hint"].includes(m.role)) {
-            expect(m.readable, `${entry.id} ${mode} ${m.role}`).toBe(true);
-          }
+        for (const m of glassReadability(entry, mode)) {
+          expect(m.readable, `${entry.id} ${mode} ${m.role}`).toBe(true);
         }
       }
     }

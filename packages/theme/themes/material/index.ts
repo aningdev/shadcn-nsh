@@ -20,24 +20,6 @@ const elevation = {
   edgeAccent: null,
 } as const;
 
-/** Material's own system surface: Android elevation and a tonal tint, without a blur anywhere. */
-function materialSystem(
-  preset:
-    | "system/sidebar"
-    | "system/header"
-    | "system/menu"
-    | "system/sheet"
-    | "system/tooltip"
-    | "system/glass",
-) {
-  return {
-    preset,
-    backdrop: null,
-    native: { macos: false, ios: false, windows: false },
-    tintAlpha: 1,
-  } as const;
-}
-
 export const material = defineTheme({
   id: "material",
   label: "Material",
@@ -130,12 +112,10 @@ export const material = defineTheme({
     card: { border: "transparent", elevation: 1 },
     chrome: {
       light: {
-        material: materialSystem("system/sidebar"),
         background: "oklch(0.96728 0.01181 313.217)",
         border: "transparent",
       },
       dark: {
-        material: materialSystem("system/sidebar"),
         background: "oklch(0.22652 0.00999 303.714)",
         border: "transparent",
       },
@@ -145,34 +125,28 @@ export const material = defineTheme({
       shadow: "sm",
       elevation: 1,
       light: {
-        material: materialSystem("system/header"),
         border: "transparent",
       },
       dark: {
-        material: materialSystem("system/header"),
         border: "transparent",
       },
     },
     overlay: {
       elevation: 3,
       light: {
-        material: materialSystem("system/menu"),
         border: "transparent",
       },
       dark: {
-        material: materialSystem("system/menu"),
         border: "transparent",
       },
     },
     modal: {
       elevation: 6,
       light: {
-        material: materialSystem("system/sheet"),
         background: "oklch(0.93251 0.01479 312.24)",
         border: "transparent",
       },
       dark: {
-        material: materialSystem("system/sheet"),
         background: "oklch(0.2859 0.01293 298.633)",
         border: "transparent",
       },
@@ -181,29 +155,21 @@ export const material = defineTheme({
       shadow: "xl",
       elevation: 6,
       light: {
-        material: materialSystem("system/tooltip"),
         background: "oklch(0.31066 0.01135 308.056)",
         foreground: "oklch(0.95906 0.01235 317.742)",
         border: "transparent",
       },
       dark: {
-        material: materialSystem("system/tooltip"),
         background: "oklch(0.91401 0.01366 314.754)",
         foreground: "oklch(0.31066 0.01135 308.056)",
         border: "transparent",
       },
     },
     glass: {
+      glass: null,
       shadow: "lg",
-      backdropFilter: null,
       elevation: 3,
-      light: {
-        material: materialSystem("system/glass"),
-        background: "popover",
-        border: "transparent",
-      },
       dark: {
-        material: materialSystem("system/glass"),
         background: "popover",
         border: "transparent",
       },
@@ -373,9 +339,9 @@ export const material = defineTheme({
   },
   meta: {
     overview:
-      "Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, `system/*` surface materials, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`).",
+      "Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`).",
     elevationNote:
-      "Tonal surface stepping plus Material Web Level 1–3 shadows and Android elevation through the `system/*` presets with opaque fills; no backdrop blur.",
+      "Tonal surface stepping plus Material Web Level 1–3 shadows and Android elevation through opaque fills; no glass or backdrop blur.",
     dos: [
       "Express interaction states via M3 state-layer overlays (`hover: 0.08`, `pressed: 0.10`) with `press.scale: 1`.",
       "Use `circular` corners with underlined fields.",

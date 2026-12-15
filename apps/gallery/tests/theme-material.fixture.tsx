@@ -23,18 +23,16 @@ const ROLES = [
   "indicator",
 ] as const satisfies readonly (SurfaceRole | "indicator")[];
 
-/** One surface as it reaches the view: its material, style, platform props and blur. */
+/** One surface as it reaches the view: its glass, style, platform props and blur. */
 const roleLine = (role: SurfaceRole | "indicator") => {
-  const {
-    material: resolved,
-    style,
-    platformProps,
-  } = role === "indicator" ? control("tabs").indicator : surface(role);
+  const { glass, glassMode, style, platformProps } =
+    role === "indicator" ? control("tabs").indicator : surface(role);
   return JSON.stringify({
-    material: resolved?.preset?.split("/")[0] ?? null,
+    glass: glass?.level ?? null,
+    mode: glassMode,
     background: style.backgroundColor ?? null,
     filter: style.backdropFilter ?? null,
-    glass: style.glassEffect ?? null,
+    effect: style.glassEffect ?? null,
     props: platformProps,
   });
 };

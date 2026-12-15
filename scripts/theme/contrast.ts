@@ -1,4 +1,4 @@
-import { SYSTEM_MATERIALS, resolveMaterial } from "../../packages/theme/materials";
+import { GLASS_LEVEL } from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all themes (`light` and `dark`).
  *
@@ -8,7 +8,6 @@ import type {
   AppTheme,
   ColorExpr,
   FaceExpr,
-  GradientSpec,
   Mode,
   ModeOrFlat,
   SurfaceLayer,
@@ -309,17 +308,13 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
-export type MaterialReadability = {
+export type GlassReadability = {
   theme: string;
   mode: Mode;
   role: SurfaceRole;
-  /** Tier-3 path (no GPU): the fill raised to `fallbackOpacity`, worst of pure black and pure white behind. */
-  fallback: number;
-  /** Live path: the fill at its own alpha, worst of pure black and pure white behind. */
-  live: number;
-  blur: number;
-  fallbackOpacity: number;
-  /** `fallback` >= 4.5 AND (`live` >= 4.5 OR blur >= 12). */
+  /** Worst contrast of the role's ink over the glass tint at its level alpha, over black and white. */
+  ratio: number;
+  alpha: number;
   readable: boolean;
 };
 
@@ -327,62 +322,41 @@ const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
 const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
 
 /**
- * Worst contrast of `ink` on `fill` at `alpha` over pure black and pure white. `washes` are gradient
- * stop colours (at their own alpha) painted over the fill; the worst single stop counts.
+ * Worst contrast of `ink` on `fill` at `alpha` over pure black and pure white.
  */
-function worstOver(fill: Rgb, alpha: number, ink: Rgb, washes: readonly Rgb[] = []): number {
-  const faces: (Rgb | null)[] = washes.length > 0 ? [...washes] : [null];
+function worstOver(fill: Rgb, alpha: number, ink: Rgb): number {
   const ratios: number[] = [];
   for (const back of [BLACK, WHITE]) {
     const base = parseColor(over(css({ ...fill, a: alpha }), css(back)));
-    for (const wash of faces) {
-      const painted = wash ? parseColor(over(css(wash), css(base))) : base;
-      ratios.push(contrastRatio(parseColor(over(css(ink), css(painted))), painted));
-    }
+    ratios.push(contrastRatio(parseColor(over(css(ink), css(base))), base));
   }
   return Math.min(...ratios);
 }
 
 /**
- * Readability of every material-bearing surface role in `mode`, computed from the compiled numbers
- * (never hand-written). Mirrors `surface()`: the live alpha is the tint alpha (clamped to the fill's own
- * alpha when that is lower), the Tier-3 alpha is the larger of the fill's alpha and `fallbackOpacity`.
+ * Readability of every glass surface role in `mode`: with the blur dropped, the role's ink must
+ * clear AA on the glass tint composited over pure black and pure white.
  */
-export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadability[] {
+export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[] {
   const vars = varsFor(entry, mode);
-  const out: MaterialReadability[] = [];
+  const out: GlassReadability[] = [];
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
-    if (!merged.material) continue;
-    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    if (!merged.glass) continue;
+    const fill = resolveExprColor(merged.glass.tint ?? merged.background, entry, mode, vars);
     const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
     if (!fill || !ink) continue;
-    const resolved = resolveMaterial(merged.material, mode);
     const own = fill.a ?? 1;
-    const liveAlpha = own < 0.999 ? Math.min(own, resolved.tintAlpha) : resolved.tintAlpha;
-    const fallbackAlpha = Math.max(own, resolved.fallbackOpacity);
-    // A gradient fill (a gradient material's wash) paints over the default fill: each stop is a possible face.
-    const washes: Rgb[] = [];
-    if (Array.isArray(resolved.fill)) {
-      for (const gradient of resolved.fill as readonly GradientSpec[]) {
-        for (const stop of gradient.stops) {
-          const wash = resolveExprColor(stop.color, entry, mode, vars);
-          if (wash && (wash.a ?? 1) > 0) washes.push(wash);
-        }
-      }
-    }
-    const fallback = worstOver(fill, fallbackAlpha, ink, washes);
-    const live = worstOver(fill, liveAlpha, ink, washes);
+    const alpha = own * GLASS_LEVEL[merged.glass.level].alpha;
+    const ratio = worstOver(fill, alpha, ink);
     out.push({
       theme: entry.id,
       mode,
       role,
-      fallback,
-      live,
-      blur: resolved.blur,
-      fallbackOpacity: resolved.fallbackOpacity,
-      readable: fallback >= TEXT && (live >= TEXT || resolved.blur >= 12),
+      ratio,
+      alpha,
+      readable: ratio >= TEXT,
     });
   }
   return out;
@@ -392,8 +366,8 @@ export type GlassEdge = {
   theme: string;
   mode: Mode;
   role: SurfaceRole;
-  /** Where the edge comes from: the material's own `edge`, or the role's `border`. */
-  source: "material" | "border";
+  /** The role's border edge. */
+  source: "border";
   edge: string;
   fill: string;
   /** Edge-over-fill luminance minus fill luminance over the worst backdrop (negative is darker). */
@@ -401,17 +375,13 @@ export type GlassEdge = {
   dark: boolean;
 };
 
-/** Roles that float over content: translucent ones are glass whatever their material. */
-const FLOATING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "glass", "chrome"]);
-
 const hex = (c: Rgb) =>
   `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${(c.a ?? 1).toFixed(3)})`;
 
 /**
- * The edge of every glass surface role in `mode`: a role with a backdrop material or a backdrop
- * filter, or a translucent fill on a floating role. A glass edge is a light hairline, so the edge
- * (material `edge`, else the role's `border`) composited over the face must not be darker than the
- * face, over pure black and over pure white behind. Edges that are `transparent` / `none` pass.
+ * The edge of every glass surface role in `mode`: a glass role's border composited over the glass
+ * face must not be darker than the face, over pure black and over pure white behind. Transparent
+ * or missing edges pass.
  */
 export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
   const vars = varsFor(entry, mode);
@@ -419,30 +389,14 @@ export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
-    const resolved = merged.material ? resolveMaterial(merged.material, mode) : undefined;
+    if (!merged.glass) continue;
     const fill = resolveExprColor(merged.background, entry, mode, vars);
-    const own = fill?.a ?? 1;
-    const translucent = fill !== undefined && own < 0.999 && FLOATING_ROLES.has(role);
-    const glass =
-      (resolved !== undefined && (resolved.backdrop !== null || resolved.blur > 0)) ||
-      Boolean(merged.backdropFilter) ||
-      translucent;
-    if (!glass) continue;
-    const materialEdge = resolved?.edge
-      ? resolveExprColor(resolved.edge, entry, mode, vars)
-      : undefined;
-    const borderEdge = resolveExprColor(merged.border, entry, mode, vars);
-    const edge = materialEdge ?? borderEdge;
-    if (!edge || (edge.a ?? 1) <= 0) continue;
-    const base = fill ?? { r: 128, g: 128, b: 128, a: 1 };
-    const faceAlpha = resolved
-      ? own < 0.999
-        ? Math.min(own, resolved.tintAlpha)
-        : resolved.tintAlpha
-      : own;
+    const edge = resolveExprColor(merged.border, entry, mode, vars);
+    if (!fill || !edge || (edge.a ?? 1) <= 0) continue;
+    const alpha = (fill.a ?? 1) * GLASS_LEVEL[merged.glass.level].alpha;
     let delta = Infinity;
     for (const back of [BLACK, WHITE]) {
-      const face = parseColor(over(css({ ...base, a: faceAlpha }), css(back)));
+      const face = parseColor(over(css({ ...fill, a: alpha }), css(back)));
       const rim = parseColor(over(css(edge), css(face)));
       delta = Math.min(delta, luminance(rim) - luminance(face));
     }
@@ -450,9 +404,9 @@ export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
       theme: entry.id,
       mode,
       role,
-      source: materialEdge ? "material" : "border",
+      source: "border",
       edge: hex(edge),
-      fill: fill ? hex(fill) : "none",
+      fill: hex(fill),
       delta,
       dark: delta < -0.003,
     });
@@ -585,49 +539,6 @@ export function readFills(themes?: readonly string[]): FillResult[] {
   return pool.flatMap((entry) => modes.flatMap((mode) => themeFills(entry, mode)));
 }
 
-export type SystemFallback = {
-  theme: string;
-  mode: Mode;
-  preset: string;
-  role: SurfaceRole;
-  /** The role's ink on its fill at `fallbackOpacity`, the worst of pure black and pure white behind. */
-  ratio: number;
-  pass: boolean;
-};
-
-/**
- * The Linux / GPUI fallback of each `system/*` preset on the role it is meant for: with no native
- * material and no blur, the role's fill rises to `fallbackOpacity` (1 for every system preset), so
- * the role's ink must clear AA on the face the theme paints. The role's translucent fill is
- * composited over the page first, the way `themePairs` reads a surface, so a white wash meant for
- * the page is not mistaken for an opaque white panel.
- */
-export function systemFallbacks(entry: AppTheme, mode: Mode): SystemFallback[] {
-  const vars = varsFor(entry, mode);
-  const page = resolveExprColor("background", entry, mode, vars);
-  const out: SystemFallback[] = [];
-  for (const { id, role } of SYSTEM_MATERIALS) {
-    const s = entry.spec.surfaces[role];
-    const merged: SurfaceLayer = { ...s, ...s[mode] };
-    const fill = resolveExprColor(merged.background, entry, mode, vars);
-    const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
-    if (!fill || !ink) continue;
-    const resolved = resolveMaterial({ preset: id, native: false }, mode);
-    const under = page ?? { r: 0, g: 0, b: 0, a: 1 };
-    const face = parseColor(over(css({ ...fill, a: fill.a ?? 1 }), css(under)));
-    const ratio = contrastRatio(parseColor(over(css(ink), css(face))), face);
-    out.push({
-      theme: entry.id,
-      mode,
-      preset: id,
-      role,
-      ratio,
-      pass: ratio >= TEXT && resolved.fallbackOpacity >= 1,
-    });
-  }
-  return out;
-}
-
 /** Run WCAG 2.2 contrast, fill separation, and contrast-waiver checks for all (or named) themes. */
 export function checkContrast(themes?: readonly string[]): {
   log: string[];
@@ -650,7 +561,7 @@ export function checkContrast(themes?: readonly string[]): {
     );
   }
   const fills = readFills(themes);
-  const system = pool.flatMap((entry) => modes.flatMap((mode) => systemFallbacks(entry, mode)));
+  const glass = pool.flatMap((entry) => modes.flatMap((mode) => glassReadability(entry, mode)));
   let fillFailed = 0;
   for (const fill of fills.filter(({ pass }) => !pass)) {
     fillFailed += 1;
@@ -681,21 +592,16 @@ export function checkContrast(themes?: readonly string[]): {
   }
   for (const entry of pool) {
     for (const mode of modes) {
-      for (const m of materialReadability(entry, mode)) {
+      for (const g of glassReadability(entry, mode)) {
         log.push(
-          `theme:contrast: ${m.theme} ${m.mode} surface.${m.role}: fallback ${m.fallback.toFixed(2)}, live ${m.live.toFixed(2)}, blur ${m.blur}, readable=${m.readable}`,
-        );
-      }
-      for (const s of systemFallbacks(entry, mode)) {
-        log.push(
-          `theme:contrast: ${s.theme} ${s.mode} ${s.preset} on ${s.role}: fallback ${s.ratio.toFixed(2)}, readable=${s.pass}`,
+          `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: glass ${g.ratio.toFixed(2)}, alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
         );
       }
     }
   }
-  for (const s of system.filter(({ pass }) => !pass)) {
+  for (const g of glass.filter(({ readable }) => !readable)) {
     failures.push(
-      `theme:contrast: ${s.theme} ${s.mode}: ${s.preset} on ${s.role} falls back at ${s.ratio.toFixed(2)}, needs ${TEXT} (opaque fallback)`,
+      `theme:contrast: ${g.theme} ${g.mode}: surface.${g.role} glass ink reads ${g.ratio.toFixed(2)}, needs ${TEXT} over black and white without blur`,
     );
   }
   const stale = pool.flatMap((t) =>
@@ -711,16 +617,16 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${entry.theme}: ${entry.fg} on ${entry.bg} passes now; drop its exception (${entry.source})`,
     );
   }
-  if (failed > 0 || stale.length > 0 || fillFailed > 0 || system.some(({ pass }) => !pass)) {
+  if (failed > 0 || stale.length > 0 || fillFailed > 0 || glass.some(({ readable }) => !readable)) {
     failures.push(
-      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${system.filter(({ pass }) => !pass).length} system fallbacks below AA`,
+      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${glass.filter(({ readable }) => !readable).length} glass surfaces below AA`,
     );
   } else {
     log.push(
       `theme:contrast: every pair passes (${results.length}; ${excused} kept below AA by their platform)`,
     );
     log.push(`theme:contrast: every fill separates (${fills.length})`);
-    log.push(`theme:contrast: every system fallback reads (${system.length})`);
+    log.push(`theme:contrast: every glass surface reads (${glass.length})`);
   }
   return { log, failures };
 }

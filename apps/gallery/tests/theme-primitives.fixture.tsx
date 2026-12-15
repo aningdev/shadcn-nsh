@@ -31,7 +31,7 @@ const { spec } = nshGallery;
 /**
  * A synthetic theme exercising the cross-platform primitives:
  * `double` focus ring, timing motion roles with M3/WinUI 3 curves, state-layer overlays with
- * surface-matched ink, and a surface's `material` and `elevation`.
+ * surface-matched ink, and a surface's `glass` and `elevation`.
  */
 const expressive = defineTheme({
   extends: spec,
@@ -49,8 +49,9 @@ const expressive = defineTheme({
   },
   surfaces: {
     overlay: {
-      light: { material: { preset: "system/menu", native: true }, elevation: 6 },
-      dark: { material: { preset: "system/menu", native: true }, elevation: 8 },
+      glass: { level: "regular" },
+      light: { elevation: 6 },
+      dark: { elevation: 8 },
     },
   },
 });

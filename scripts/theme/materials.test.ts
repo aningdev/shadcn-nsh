@@ -1,8 +1,9 @@
 /**
- * Tests for the material matrix (`materials-matrix.ts`) and its page (`docs/theme-materials.md`).
+ * Tests for the glass matrix (`materials-matrix.ts`) and its page (`docs/theme-materials.md`).
  */
 import { describe, expect, test } from "bun:test";
 
+import { GLASS_LEVEL } from "../../packages/theme/materials";
 import { renderPage } from "./materials";
 import { MATRIX_THEMES, materialLabel, materialMatrix, NONE } from "./materials-matrix";
 
@@ -23,52 +24,54 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("NSH Gallery and shadcn/ui use no material", () => {
-    for (const row of matrix.surfaces) {
-      expect(row.cells[column("nsh-gallery")]).toBe(NONE);
-      expect(row.cells[column("shadcn")]).toBe(NONE);
+  test("NSH Gallery and shadcn/ui only wear glass on the glass role", () => {
+    expect(cell("glass", "nsh-gallery")).toBe("regular");
+    expect(cell("glass", "shadcn")).toBe(NONE);
+    for (const role of ["card", "chrome", "raised", "overlay", "modal", "hint", "primary"]) {
+      expect(cell(role, "nsh-gallery")).toBe(NONE);
+      expect(cell(role, "shadcn")).toBe(NONE);
     }
   });
 
-  test("Apple wears the system presets on its roles", () => {
-    expect(cell("chrome", "apple")).toBe("system/sidebar");
-    expect(cell("raised", "apple")).toBe("system/header");
-    expect(cell("overlay", "apple")).toBe("system/menu");
-    expect(cell("modal", "apple")).toBe("system/sheet");
-    expect(cell("hint", "apple")).toBe("system/tooltip");
-    expect(cell("glass", "apple")).toBe("system/glass");
+  test("Apple wears glass on its chrome, floating roles and the glass role", () => {
+    expect(cell("chrome", "apple")).toBe("regular");
+    expect(cell("raised", "apple")).toBe(NONE);
+    expect(cell("overlay", "apple")).toBe("regular");
+    expect(cell("modal", "apple")).toBe("thick");
+    expect(cell("hint", "apple")).toBe("regular");
+    expect(cell("glass", "apple")).toBe("regular");
   });
 
-  test("Material wears the system presets and marks them native", () => {
-    expect(cell("chrome", "material")).toBe("system/sidebar · native");
-    expect(cell("raised", "material")).toBe("system/header · native");
-    expect(cell("overlay", "material")).toBe("system/menu · native");
-    expect(cell("modal", "material")).toBe("system/sheet · native");
-    expect(cell("hint", "material")).toBe("system/tooltip · native");
-    expect(cell("glass", "material")).toBe("system/glass · native");
+  test("WinUI 3 wears glass on its chrome and floating roles", () => {
+    expect(cell("chrome", "winui")).toBe("regular");
+    expect(cell("overlay", "winui")).toBe("regular");
+    expect(cell("modal", "winui")).toBe("thick");
+    expect(cell("hint", "winui")).toBe("regular");
+    expect(cell("glass", "winui")).toBe("regular");
   });
 
-  test("WinUI 3 wears the system presets without the native mark", () => {
-    expect(cell("chrome", "winui")).toBe("system/sidebar");
-    expect(cell("raised", "winui")).toBe("system/header");
-    expect(cell("overlay", "winui")).toBe("system/menu");
-    expect(cell("modal", "winui")).toBe("system/sheet");
-    expect(cell("hint", "winui")).toBe("system/tooltip");
-    expect(cell("glass", "winui")).toBe("system/glass");
+  test("Material has no glass: every surface is opaque", () => {
+    for (const row of matrix.surfaces) {
+      expect(row.cells[column("material")]).toBe(NONE);
+    }
   });
 
-  test("materialLabel names a spec without a preset as custom", () => {
-    expect(materialLabel({ fallbackOpacity: 0.8 })).toBe("custom");
-    expect(materialLabel("system/glass")).toBe("system/glass");
+  test("materialLabel names a glass level or none", () => {
+    expect(materialLabel({ level: "thick" })).toBe("thick");
+    expect(materialLabel({ level: "regular", tint: "popover" })).toBe("regular");
     expect(materialLabel(undefined)).toBe(NONE);
+    expect(materialLabel(null)).toBe(NONE);
   });
 
-  test("the page renders the surface table", () => {
+  test("the page renders the surface table and the level table", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
+    expect(page).toContain("## 2 玻璃档位");
+    expect(page).toContain("## 3 平台 × host");
+    expect(Object.keys(GLASS_LEVEL)).toEqual(["thin", "regular", "thick", "clear"]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `glass` | — | — | system/glass | system/glass · native | system/glass |",
+      "| `glass` | regular | — | regular | — | regular |",
     );
   });
 });

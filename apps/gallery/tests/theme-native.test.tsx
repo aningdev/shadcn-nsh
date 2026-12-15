@@ -4,26 +4,28 @@ const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
 /**
- * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts `system/*` materials on the
- * finishes that float (`overlay`, `raised`) and the system's Liquid Glass on `glass`, leaves a card
- * flat, and `selectTheme(null)` takes it back.
+ * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts glass on the roles Apple
+ * finishes with glass (`chrome`, `overlay`, …) and the system's Liquid Glass on `glass`, leaves a
+ * card flat, and `selectTheme(null)` takes it back.
  */
-test("nativeTheme() is apple on macOS, and its material reaches a popover's finish", async () => {
+test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish", async () => {
   const app = await open("./theme-native.fixture.tsx", {
     platform: "macos",
     colorScheme: "light",
   });
   expect(find(app.texts(), "native=")).toBe("apple");
-  // The build-time theme asks for no material.
+  // The build-time theme's overlay is opaque.
   expect(find(app.texts(), "menu=")).toBe("none");
+  expect(find(app.texts(), "menuMode=")).toBe("opaque");
 
   await app.press("text:Native");
-  // A reading panel wears the system menu material, with no refraction; only the decorative `glass`
-  // layer asks for the system's glass (`docs/theme.md`).
-  expect(find(app.texts(), "menu=")).toBe("system");
+  // A reading panel wears Apple's glass, with no refraction; only the decorative `glass` layer
+  // asks for the system's Liquid Glass (`docs/theme.md`).
+  expect(find(app.texts(), "menu=")).toBe("regular");
+  expect(find(app.texts(), "menuMode=")).toBe("native");
   expect(find(app.texts(), "menuEffect=")).toBe("none");
   expect(find(app.texts(), "glassEffect=")).toBe("regular");
-  expect(find(app.texts(), "raised=")).toBe("system");
+  expect(find(app.texts(), "raised=")).toBe("none");
   // A card stays flat: no glass keys, no platform props.
   expect(find(app.texts(), "card=")).toBe("|{}");
 

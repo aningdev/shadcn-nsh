@@ -9,28 +9,28 @@ const text = (app: App, prefix: string) =>
     .find((line) => line.startsWith(prefix))!
     .slice(prefix.length);
 
-test("a material frame inside a material frame draws its tint only", async () => {
+test("a glass frame inside a glass frame draws its opaque fill only", async () => {
   const app = await open("./nested-material.fixture.tsx", {
-    platform: "macos",
+    platform: "web",
     colorScheme: "light",
     width: 800,
     height: 1200,
   });
 
-  // On the page the raised material blurs; inside the glass it keeps the fill and loses the blur.
+  // On the page the surfaces blur; even a floating role inside glass is nested and opaques.
   expect(text(app, "page-filter=")).toContain("blur(");
   expect(text(app, "nested-filter=")).toBe("none");
+  expect(text(app, "overlay-filter=")).toContain("blur(");
+  expect(text(app, "nested-overlay-filter=")).toBe("none");
   const fill = text(app, "nested-fill=");
   expect(fill).not.toBe("none");
 
-  // The nested frame paints that tint on screen, so it still reads as its own face.
+  // The nested frame paints its opaque face on screen, so it still reads as its own face.
   const painted = app.viewStyle("id:nested-raised")!.backgroundColor!;
   const rgba = parseCssColorToRgba(painted);
-  const want = parseCssColorToRgba(fill);
-  expect(rgba.slice(0, 3)).toEqual(want.slice(0, 3));
-  expect(Math.abs(rgba[3] - want[3]) < 0.01).toBe(true);
+  expect(rgba[3]).toBe(1);
   expect(app.viewStyle("id:page-raised")!.backgroundColor).toBe(painted);
-
-  // A floating layer is a layer of its own wherever it is: its reading panel still blurs.
-  expect(text(app, "overlay-filter=")).toContain("blur(");
+  // The nested glass role paints an opaque fill rather than a tinted one.
+  const nestedOverlay = app.viewStyle("id:nested-overlay")!.backgroundColor!;
+  expect(parseCssColorToRgba(nestedOverlay)[3]).toBe(1);
 });

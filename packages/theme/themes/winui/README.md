@@ -6,16 +6,15 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **色彩。** 亮色 `background` `#F3F3F3`（`oklch(0.96415 0 0)`）。`primary` 与 `info` 同为 `#005FB8`（`oklch(0.49147 0.15959 254.594)`）。暗色 `primary` / `info` 为 `#60CDFF`（`oklch(0.80403 0.12199 230.822)`）。`tints.info` 是浅蓝实色：亮 `#E5F1FB`（`oklch(0.9521 0.01859 242.967)`）、暗 `#1E3246`（`oklch(0.30996 0.04454 249.438)`）。`scrim` 为 `oklch(0 0 0 / 0.302)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface、Mica、Acrylic 与阴影。** 六个角色引用系统预设：`chrome` → `system/sidebar`、`raised` → `system/header`、`overlay` → `system/menu`、`modal` → `system/sheet`、`hint` → `system/tooltip`、`glass` → `system/glass`。浮层在回退之上保留 WinUI 自己的顶部高光（`winuiSystem`：sheen 亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），`native: false` 让高光与模糊在每个平台都由 NSH 绘制，外观一致。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。回退在模糊不可用时不透明；`raised` 用半透明上下边做斜面，无投影。
+**Surface、Mica、Acrylic 与阴影。** 五个角色带玻璃：`chrome`、`overlay`、`hint`、`glass` 为 `regular`，`modal` 为 `thick`；`card`、`raised`、`inset`、`primary` 是不透明实色。浮层与玻璃角色保留 WinUI 自己的顶部高光 sheen（亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），填充全部不透明，由运行时按 `glassMode` 画 CSS 模糊（Web 与 Windows view）、Windows popup 的 `backdrop: blur` 或原生/不透明回退。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。
 
-| 角色      | 预设             | 模糊 / 饱和 / 回退不透明度 | 噪声  | 填充（亮/暗 α）           |
-| --------- | ---------------- | -------------------------- | ----- | ------------------------- |
-| `chrome`  | `system/sidebar` | 20 / 1.5 / 1               | —     | 不透明                    |
-| `raised`  | `system/header`  | 20 / 1.5 / 1               | —     | 角色底色                  |
-| `overlay` | `system/menu`    | 20 / 1.5 / 1               | 0.04  | `popover` α 0.55 / 0.6    |
-| `modal`   | `system/sheet`   | 30 / 1.5 / 1               | 0.025 | `background` α 0.68 / 0.7 |
-| `hint`    | `system/tooltip` | 24 / 1.5 / 1               | 0.03  | `popover` α 0.6 / 0.62    |
-| `glass`   | `system/glass`   | 26 / 1.6 / 1               | 0.045 | `popover` α 0.2 / 0.16    |
+| 角色      | 玻璃档位  | tint alpha | sheen（亮/暗） |
+| --------- | --------- | ---------- | -------------- |
+| `chrome`  | `regular` | 0.75       | 0.6 / 0.09     |
+| `overlay` | `regular` | 0.75       | 0.6 / 0.09     |
+| `modal`   | `thick`   | 0.85       | 0.6 / 0.09     |
+| `hint`    | `regular` | 0.75       | 0.6 / 0.09     |
+| `glass`   | `regular` | 0.75       | 0.6 / 0.09     |
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。
 
@@ -38,9 +37,9 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 | Calendar | 日期是圆（`choice.cell: "full"`），区间带在周首尾收成半圆                                                                                                                                                                                             | `CalendarView` 的日期项是圆形，不是 `ControlCornerRadius` 的方块                                               |
 | Tabs     | 轨道有 `line` 边，角 `control`                                                                                                                                                                                                                        | 分段条带边，不是无边色板                                                                                       |
 | 列表行   | 聚焦与悬停都是 SubtleFillColorSecondary（`Common_themeresources_any.xaml`：亮 `#09000000`，暗 `#0FFFFFFF`），不是 Accent                                                                                                                              | `MenuFlyout_themeresources.xaml` 的 PointerOver。浮层仍是 `FlyoutPresenter_themeresources.xaml` 的一层 Acrylic |
-| Mica     | 不作为 `material.kind`                                                                                                                                                                                                                                | 窗口级 Mica 属于应用壳。浮层用上表的 Acrylic                                                                   |
+| Mica     | 不作为表面玻璃通道                                                                                                                                                                                                                                    | 窗口级 Mica 属于应用壳。浮层用上表的玻璃档位                                                                   |
 
-**标准按钮。** 依据 microsoft-ui-xaml `controls/dev/CommonStyles/Button_themeresources.xaml`，色值取同目录 `Common_themeresources_any.xaml`。静止、悬停、按下的底是 `ControlFillColorDefault` / `Secondary` / `Tertiary`（`controls.button.{secondary,outline}.face`、`feedback.hover.surface`、`feedback.press.surface`），半透明，随所在面合成。静止与悬停的边是 `ControlElevationBorderBrush`：3px 渐变在 1px 处由 `ControlStrokeColorSecondary` 过渡到 `Default`，亮色经 `ScaleY=-1` 翻到底边，暗色在顶边，写成 `surfaces.raised` 的 `borderTop` / `borderBottom`。按下的边是一圈 `ControlStrokeColorDefault`，字色 `TextFillColorSecondary`（`muted-foreground`）。
+**标准按钮。** 依据 microsoft-ui-xaml `controls/dev/CommonStyles/Button_themeresources.xaml`，色值取同目录 `Common_themeresources_any.xaml`。静止、悬停、按下的底是 `ControlFillColorDefault` / `Secondary` / `Tertiary`（`controls.button.{secondary,outline}.face`、`feedback.hover.surface`、`feedback.press.surface`），不透明实色。静止与悬停的边是 `ControlElevationBorderBrush`：3px 渐变在 1px 处由 `ControlStrokeColorSecondary` 过渡到 `Default`，亮色经 `ScaleY=-1` 翻到底边，暗色在顶边，写成 `surfaces.raised` 的 `borderTop` / `borderBottom`。按下的边是一圈 `ControlStrokeColorDefault`，字色 `TextFillColorSecondary`（`muted-foreground`）。
 
 **选择器触发器。** `controls.field.trigger` 为 `"button"`，面和边沿用上面的标准按钮。依据 `controls/dev/ComboBox/ComboBox_themeresources.xaml`（`ComboBoxBackground*` 取 `ControlFillColorDefault` / `Secondary` / `Tertiary` / `Disabled`，`ComboBoxBorderBrush` 与 `PointerOver` 为 `ControlElevationBorderBrush`），以及 `controls/dev/CommonStyles/` 的 `CalendarDatePicker`、`DatePicker`、`TimePicker`_themeresources.xaml（同一组静止与悬停资源）。可编辑 combobox 只在输入时换成 TextBox 的外观（`TextBoxFocused` 状态）：字段底、边与 Accent 底线。
 

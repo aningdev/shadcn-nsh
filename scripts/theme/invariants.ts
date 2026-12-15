@@ -9,7 +9,6 @@ import {
   type AppTheme,
   type MotionSpringSpec,
   type SurfaceLayer,
-  type SurfaceMaterial,
   type SurfaceRole,
   type TieredOrFlat,
   type TypeRole,
@@ -79,12 +78,6 @@ function asBox(
 ): readonly [number, number] {
   if (v === "same") return fallback;
   return typeof v === "number" ? [v, v] : v;
-}
-
-/** Surfaces whose text must stay legible with no GPU. */
-
-function materialLabel(material: SurfaceMaterial): string {
-  return typeof material === "string" ? material : (material.preset ?? "custom");
 }
 
 /** A layer fill as a colour: a token, a literal, or a token with an alpha. */
@@ -456,31 +449,43 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     }
   }
 
-  // 7. Materials: bounds and the no-GPU fallback floor
+  // 7. Surfaces: opaque fills and glass bounds
+  const GLASS_ROLES: ReadonlySet<SurfaceRole> = new Set([
+    "chrome",
+    "overlay",
+    "modal",
+    "hint",
+    "glass",
+  ]);
   for (const role of SURFACE_ROLES) {
     const s = spec.surfaces[role];
     for (const mode of ["light", "dark"] as const) {
       const merged = { ...s, ...s[mode] };
-      if (merged.material) {
-        const label = materialLabel(merged.material);
-        const at = `surfaces.${role}.${mode} material ${label}`;
-        if (typeof merged.material === "object") {
-          const { backdrop, fallbackOpacity } = merged.material;
-          const blur = backdrop?.blur;
-          const saturate = backdrop?.saturate;
-          if (blur !== undefined && (blur < 4 || blur > 60)) {
-            fail(`${at} blur=${blur} outside [4, 60]`);
-          }
-          if (saturate !== undefined && (saturate < 0.8 || saturate > 2.5)) {
-            fail(`${at} saturate=${saturate} outside [0.8, 2.5]`);
-          }
-          if (fallbackOpacity !== undefined) {
-            const value =
-              typeof fallbackOpacity === "number" ? fallbackOpacity : fallbackOpacity[mode];
-            if (value < 0.55 || value > 1) {
-              fail(`${at} fallbackOpacity=${value} outside [0.55, 1]`);
-            }
-          }
+      const at = `surfaces.${role}.${mode}`;
+      if ("material" in merged) fail(`${at} has removed field material; use glass`);
+      if ("backdropFilter" in merged) {
+        fail(`${at} has removed field backdropFilter; use glass`);
+      }
+      const fill = layerColor(merged.background, entry, mode);
+      if (!fill) {
+        fail(`${at} needs a resolvable opaque background fill`);
+      } else if ((fill.a ?? 1) < 0.999) {
+        fail(
+          `${at} background fill has alpha ${(fill.a ?? 1).toFixed(3)}; surface fills must be opaque`,
+        );
+      }
+      if (merged.glass) {
+        if (!GLASS_ROLES.has(role)) {
+          fail(`${at} glass is only allowed on chrome, overlay, modal, hint and glass`);
+        }
+        if (merged.glass.level === "clear" && role !== "glass") {
+          fail(`${at} glass level clear is only allowed on glass`);
+        }
+        if (
+          merged.glass.tint !== undefined &&
+          layerColor(merged.glass.tint as never, entry, mode) === undefined
+        ) {
+          fail(`${at} glass tint must resolve to a colour`);
         }
       }
     }

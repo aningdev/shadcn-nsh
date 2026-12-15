@@ -84,11 +84,10 @@ export const shadcn = defineTheme({
       shadow: "none",
     },
     glass: {
+      glass: null,
       shadow: "sm",
       // Flat surfaces: shadcn draws no backdrop blur (`meta.donts`), so the base layer's goes.
-      backdropFilter: null,
-      light: { background: { color: "card", alpha: 0.8 } },
-      dark: { background: { color: "card", alpha: 0.8 } },
+      light: { background: "card" },
     },
     primary: {
       shadow: null,
@@ -134,7 +133,7 @@ export const shadcn = defineTheme({
     },
     badge: { corner: "full", field: { corner: 6 } },
     field: {
-      face: { light: "background", dark: { color: "input", alpha: 0.3 } },
+      face: { light: "background", dark: "input" },
       hover: { edge: "muted-foreground" },
       focus: { color: "ring" },
     },
@@ -183,7 +182,7 @@ export const shadcn = defineTheme({
       track: { face: "muted", corner: "control", shade: "inset" },
       indicator: {
         light: { border: "transparent" },
-        dark: { background: { color: "input", alpha: 0.3 }, border: "input" },
+        dark: { background: "input", border: "input" },
       },
     },
     // shadcn's ToggleGroup draws no track: its on toggle's accent reads on the page, not on muted.

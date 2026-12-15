@@ -1,79 +1,49 @@
 /**
- * Synthetic surface sets for `surface-snapshot.ts`: system materials the built-in themes do not
- * reach (native on and off, spec overrides, a fill with its own alpha, a gradient under a material),
- * laid on the 9 roles.
+ * Synthetic surface sets for `surface-snapshot.ts`: glass the built-in themes do not reach (every
+ * level, tint overrides, sheen, elevation, gradients and per-mode overrides), laid on the 9 roles.
  */
-import type { SurfaceRole, SurfaceSpec } from "../../packages/theme/schema";
+import type { RoleSurfaceSpec, SurfaceRole } from "../../packages/theme/schema";
 
-type Set = Partial<Record<SurfaceRole, SurfaceSpec>>;
+type Set = { [R in SurfaceRole]?: RoleSurfaceSpec<R> };
 
 export const SYNTHETIC_SETS: readonly Set[] = [
   {
-    card: { material: "system/sidebar" },
-    chrome: { material: { preset: "system/header", native: true } },
-    raised: { material: { preset: "system/menu", native: { macos: "sidebar" } } },
-    inset: { material: { preset: "system/sheet", sheen: [{ y: 1, blur: 0, color: "border" }] } },
-    overlay: { material: "system/menu", backdropFilter: "blur(3px)" },
-    modal: {
-      material: {
-        preset: "system/menu",
-        backdrop: { blur: 20, saturate: 1.2 },
-        tintAlpha: { light: 0.3, dark: 0.5 },
-      },
-    },
-    hint: {
-      material: {
-        preset: "system/tooltip",
-        fallbackOpacity: { light: 0.8, dark: 0.9 },
-        sheen: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.5)" }],
-      },
-      shadow: "md",
-    },
-    glass: { material: "system/glass", light: { shadow: ["sm", "md"] } },
+    card: {},
+    chrome: { glass: { level: "thin" } },
+    inset: {},
+    raised: { elevation: 2, sheen: [{ y: 1, blur: 0, color: "border" }] },
+    overlay: { glass: { level: "regular" }, shadow: "md" },
+    modal: { glass: { level: "thick", tint: "card" } },
+    hint: { glass: { level: "thin" }, light: { shadow: ["sm", "md"] }, dark: { elevation: 6 } },
+    glass: { glass: { level: "clear" } },
     primary: {
-      material: {
-        preset: "system/glass",
-        sheen: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.4)" }],
-      },
-      background: { color: "primary", alpha: 0.5 },
-    },
-  },
-  {
-    card: { material: "system/glass" },
-    chrome: { material: { preset: "system/glass", native: true } },
-    raised: { material: { preset: "system/glass", native: true } },
-    inset: { material: "system/sheet" },
-    overlay: {
-      material: {
-        preset: "system/menu",
-        backdrop: { blur: 9, saturate: 2 },
-        tintAlpha: 0.1,
-        fallbackOpacity: 0.9,
-      },
-    },
-    modal: { material: "system/glass", backdropFilter: "blur(6px)" },
-    hint: { material: "system/tooltip", background: { color: "primary", alpha: 0.2 } },
-    glass: { material: { preset: "system/glass", native: true } },
-    primary: {
-      material: "system/sheet",
-      background: null,
+      background: "primary",
       gradient: "linear-gradient(180deg, red, blue)",
     },
   },
   {
-    card: { material: "system/sidebar" },
-    chrome: { material: { preset: "system/sidebar", native: true } },
-    raised: {
-      material: {
-        preset: "system/header",
-        fallbackOpacity: { light: 0.7, dark: 0.8 },
-      },
+    card: {},
+    chrome: { glass: { level: "regular", tint: "card" } },
+    inset: {},
+    raised: { elevation: 3, sheen: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.5)" }] },
+    overlay: { glass: { level: "thin" }, elevation: 4 },
+    modal: { glass: { level: "regular" } },
+    hint: { glass: { level: "thick" } },
+    glass: { glass: { level: "clear", tint: "popover" } },
+    primary: { background: "primary" },
+  },
+  {
+    card: {},
+    chrome: { glass: { level: "thick", tint: "secondary" } },
+    inset: {},
+    raised: {},
+    overlay: { glass: { level: "regular", tint: "popover" } },
+    modal: { glass: { level: "thick" }, dark: { elevation: 8 } },
+    hint: { glass: { level: "regular" }, shadow: "lg" },
+    glass: {
+      glass: { level: "regular" },
+      dark: { gradient: "linear-gradient(180deg, red, blue)" },
     },
-    inset: { material: "system/header" },
-    overlay: { material: "system/menu" },
-    modal: { material: "system/sheet" },
-    hint: { material: "system/tooltip" },
-    glass: { material: "system/glass" },
-    primary: { material: "system/sidebar" },
+    primary: { background: "primary", light: { border: "transparent" } },
   },
 ];

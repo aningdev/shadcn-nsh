@@ -197,53 +197,56 @@
 | `surfaces.card.border` | 卡片面的边 | `border` | `border` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.102)` |
 | `surfaces.card.shadow` | 卡片面的投影 | `md` | `md` | — | `md` | — |
 | `surfaces.chrome.foreground` | 窗口边框面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.chrome.background` | 窗口边框面的底 | `oklch(0.94619 0.00416 271.368)` / `oklch(0.18636 0.01318 264.182)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(0.96257 0.00665 286.274 / 0.72)` / `oklch(0.22728 0.00382 286.092 / 0.68)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.93911 0 0)` / `oklch(0.2178 0 0)` |
-| `surfaces.chrome.border` | 窗口边框面的边 | `oklch(0.90146 0.00405 286.318)` / `oklch(0.27221 0.01194 264.355)` | `border` / `oklch(1 0 0 / 0.1)` | `line` | `transparent` | `line` |
+| `surfaces.chrome.background` | 窗口边框面的底 | `oklch(0.94619 0.00416 271.368)` / `oklch(0.18636 0.01318 264.182)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.22728 0.00382 286.092)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.93911 0 0)` / `oklch(0.2178 0 0)` |
+| `surfaces.chrome.border` | 窗口边框面的边 | `oklch(0.90146 0.00405 286.318)` / `oklch(0.27221 0.01194 264.355)` | `border` / `oklch(1 0 0 / 0.1)` | `#FFFFFF99` / `#FFFFFF2E` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.inset.foreground` | 凹槽井面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
 | `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
-| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `secondary/72` | `secondary` | `secondary` |
+| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `secondary` | `secondary` | `secondary` |
 | `surfaces.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
 | `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover/55` / `popover/60` | `popover` | `popover/55` / `popover/60` |
+| `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover` | `popover` | `popover` |
 | `surfaces.overlay.foreground` | 菜单与浮层面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.overlay.border` | 菜单与浮层面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
+| `surfaces.overlay.border` | 菜单与浮层面的边 | `border` | `border` | `transparent` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.overlay.shadow` | 菜单与浮层面的投影 | `lg` | `lg` | `lg` | `lg` | `lg` |
-| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card/68` / `popover/70` | `oklch(0.93251 0.01479 312.24)` / `oklch(0.2859 0.01293 298.633)` | `background/68` / `background/70` |
+| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card` / `popover` | `oklch(0.93251 0.01479 312.24)` / `oklch(0.2859 0.01293 298.633)` | `background` |
 | `surfaces.modal.foreground` | 对话框与抽屉面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.modal.border` | 对话框与抽屉面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0.5624 0 0 / 0.4)` |
+| `surfaces.modal.border` | 对话框与抽屉面的边 | `border` | `border` | `transparent` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.modal.shadow` | 对话框与抽屉面的投影 | `xl` | `xl` | `xl` | `xl` | `xl` |
-| `surfaces.hint.background` | 提示面的底 | `card` | `foreground` | `popover/60` | `oklch(0.31066 0.01135 308.056)` / `oklch(0.91401 0.01366 314.754)` | `popover/60` / `popover/62` |
+| `surfaces.hint.background` | 提示面的底 | `card` | `foreground` | `card` | `oklch(0.31066 0.01135 308.056)` / `oklch(0.91401 0.01366 314.754)` | `popover` |
 | `surfaces.hint.foreground` | 提示面的前景色 | `foreground` | `background` | `foreground` | `oklch(0.95906 0.01235 317.742)` / `oklch(0.31066 0.01135 308.056)` | `foreground` |
-| `surfaces.hint.border` | 提示面的边 | `border` | `transparent` | `transparent` | `transparent` | `line` |
+| `surfaces.hint.border` | 提示面的边 | `border` | `transparent` | `transparent` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.hint.shadow` | 提示面的投影 | `lg` | `none` | `lg` | `xl` | `md` |
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
+| `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.backdropFilter` | 玻璃面的背景模糊 | `blur(20px)` | — | — | — | — |
-| `surfaces.glass.background` | 玻璃面的底 | `popover/80` / `card/78` | `card/80` | `popover/20` / `popover/16` | `popover` | `popover/20` / `popover/16` |
+| `surfaces.glass.glass` | 玻璃面的玻璃档位 | `{"level":"regular"}` | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
+| `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
 | `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
 | `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)` | — | — | — | — |
 | `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(0.72972 0.17559 126.067)` / `oklch(0.83001 0.16421 124.587)` | `transparent` | `transparent` | `transparent` | `oklch(0.52768 0.14982 252.341)` / `oklch(0.81732 0.11439 230)` |
-| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"preset":"system/sidebar","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/sidebar","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/sidebar","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"native":false}` |
-| `surfaces.raised.material` | 凸起控件面的材质 | — | — | `{"preset":"system/header","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/header","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/header","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"native":false}` |
-| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"preset":"system/menu","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/menu","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/menu","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]}` / `{"preset":"system/menu","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]}` |
-| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"preset":"system/sheet","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/sheet","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/sheet","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]}` / `{"preset":"system/sheet","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]}` |
-| `surfaces.hint.material` | 提示面的材质 | — | — | `{"preset":"system/tooltip","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/tooltip","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/tooltip","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]}` / `{"preset":"system/tooltip","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]}` |
-| `surfaces.glass.material` | 玻璃面的材质 | — | — | `{"preset":"system/glass","edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"}}` | `{"preset":"system/glass","backdrop":null,"native":{"macos":false,"ios":false,"windows":false},"tintAlpha":1}` | `{"preset":"system/glass","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]}` / `{"preset":"system/glass","native":false,"edge":{"light":"#FFFFFF99","dark":"#FFFFFF2E"},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]}` |
+| `surfaces.chrome.glass` | 窗口边框面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
+| `surfaces.overlay.glass` | 菜单与浮层面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
+| `surfaces.modal.glass` | 对话框与抽屉面的玻璃档位 | — | — | `{"level":"thick"}` | — | `{"level":"thick"}` |
+| `surfaces.hint.glass` | 提示面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.modal.elevation` | 对话框与抽屉面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.hint.elevation` | 提示面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
+| `surfaces.chrome.sheen` | 窗口边框面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
 | `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
+| `surfaces.overlay.sheen` | 菜单与浮层面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
+| `surfaces.modal.sheen` | 对话框与抽屉面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
+| `surfaces.hint.sheen` | 提示面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
+| `surfaces.glass.sheen` | 玻璃面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.primary.borderBottom` | 主色填充面（含进度与选中填充）的下边 | — | — | — | — | `oklch(0.34485 0.10621 252.962)` / `oklch(0.7208 0.10826 230.667)` |
 
 ## 8 elevation
@@ -273,9 +276,9 @@
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
 | `controls.button.tint.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
 | `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
-| `controls.button.secondary.face` | 次要按钮的底面 | `{"surface":"raised"}` | `{"surface":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.button.secondary.face` | 次要按钮的底面 | `{"surface":"raised"}` | `{"surface":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"surface":"raised"}` |
-| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `border` | `input` | `{"surface":"raised"}` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
@@ -284,7 +287,7 @@
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
-| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `secondary` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `muted` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `muted-foreground` | `muted-foreground` | `muted-foreground` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
@@ -294,7 +297,7 @@
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
 | `controls.field.focus.color` | 输入框获焦高亮角色 | `primary-ink` | `ring` | `ring` | `primary-ink` | `primary-ink` |
-| `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.235 0 0 / 0.702)` |
+| `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.285 0 0)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |
@@ -361,7 +364,7 @@
 | `controls.tabs.track.shade` | 标签栏轨道投影所借的表面角色（`none` 为无投影） | `none` | `inset` | `inset` | `inset` | `inset` |
 | `controls.tabs.indicator.foreground` | 标签栏选中滑块前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `controls.tabs.indicator.shadow` | 标签栏选中滑块投影 | `sm` | `sm` | — | — | — |
-| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `background` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
+| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `background` | `card` / `input` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
 | `controls.tabs.indicator.border` | 标签栏选中滑块边色 | `card` / `background` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
 | `controls.toolbar.track.face` | 工具栏与 ToggleGroup 轨道底色（`none` 为无底色） | `{"surface":"inset"}` | `none` | `{"surface":"inset"}` | `{"surface":"inset"}` | `{"surface":"inset"}` |
 | `controls.toolbar.track.edge.color` | 工具栏与 ToggleGroup 轨道边色（`none` 为无边） | `line` | `line` | `line` | `line` | `line` |

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Apple
-description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the platform's own `system/*` materials: iOS backdrop materials and macOS visual effect views on every surface role, with native system glass on iOS 26+ and macOS 26+ and a CSS blur fallback elsewhere."
+description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and CSS blur or opaque fills elsewhere."
 colors:
   scrim: "#00000066"
   light:
@@ -174,19 +174,19 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.control.padding}"
   menu-popover:
-    backgroundColor: "#ffffff8c"
+    backgroundColor: "{colors.light.popover}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "#ffffffad"
+    backgroundColor: "{colors.light.card}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "#ffffff99"
+    backgroundColor: "{colors.light.card}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -196,7 +196,7 @@ components:
 
 ## Overview
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the platform's own `system/*` materials: iOS backdrop materials and macOS visual effect views on every surface role, with native system glass on iOS 26+ and macOS 26+ and a CSS blur fallback elsewhere.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and CSS blur or opaque fills elsewhere.
 
 ## Colors
 
@@ -246,7 +246,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple system materials: `chrome` `system/sidebar` (iOS `chrome`, macOS `sidebar`), `raised` `system/header` (iOS `thin`, macOS `headerView`), `overlay` `system/menu` (iOS `regular`, macOS `menu`), `modal` `system/sheet` (iOS `thick`, macOS `sheet`), `hint` `system/tooltip` (iOS `regular`, macOS `toolTip`), and `glass` `system/glass` (iOS `regular`, macOS `popover` below 26, system glass `regular` on macOS 26+ and iOS 26+). Low-alpha role fills sit under the material; the CSS blur fallback is opaque when blur is unavailable. Reading panels carry no refraction. Motion uses snappy, smooth, and bouncy springs.
+Apple glass: `chrome`, `overlay` and `hint` use `regular`, `modal` uses `thick`, and `glass` uses `regular` (system glass on macOS 26+ and iOS 26+). All roles keep an opaque fill; the runtime tints it at the level alpha over the platform backdrop or CSS blur, and draws the opaque fill where glass is unavailable. Reading panels carry no refraction. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 
@@ -268,6 +268,6 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
 - **Do:** Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.
-- **Do:** Spread `platformProps` on native glass views (`surface().platformProps`).
+- **Do:** Spread `hostMaterial(surface(role)).props` on views that draw glass.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not replace Retina 0.5px hairlines with thick borders or circular corners.

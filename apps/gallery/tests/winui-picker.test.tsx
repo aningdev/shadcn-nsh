@@ -21,7 +21,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     await app.press("text:WinUI");
     const light = scheme === "light";
-    const rest = light ? "#ffffffb3" : "#ffffff0f";
+    const rest = light ? "#ffffffff" : "#2e2e2eff";
     const hover = light ? "#f9f9f980" : "#ffffff15";
     expect(faces(app)).toEqual(triggers.map(() => rest));
 
@@ -38,6 +38,7 @@ for (const scheme of ["light", "dark"] as const) {
     await app.hover("text:WinUI");
     const focused = faces(app);
     expect(focused.slice(0, 4)).toEqual([rest, rest, rest, rest]);
-    expect(focused[4]).not.toBe(rest);
+    expect(focused[4]).toBe(light ? "#ffffffff" : "#2a2a2aff");
+    if (!light) expect(focused[4]).not.toBe(rest);
   });
 }

@@ -87,13 +87,9 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(bareHover.backgroundColor).toBeUndefined();
   expect(bareHover.backgroundImage).toBeDefined();
 
-  // A layer's material reaches the platform props, and its elevation rides beside them.
+  // A layer's glass reaches the platform props, and its elevation rides beside them.
   expect(readJson("menuMaterial")).toEqual({
-    ios: { backdropMaterial: "regular" },
-    windows: { backdrop: { material: "blur" } },
-    macos: {
-      backdrop: { material: "menu", blending: "withinWindow", state: "followsWindowActiveState" },
-    },
+    macos: { backdrop: { material: "popover", blending: "withinWindow" } },
     android: { elevation: 6 },
   });
 

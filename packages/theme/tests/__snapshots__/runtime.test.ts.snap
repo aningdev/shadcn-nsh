@@ -69,8 +69,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
             "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
           },
           "surface": {
+            "glass": null,
+            "glassMode": "opaque",
             "ink": "oklch(0.18636 0.01318 264.182)",
-            "material": null,
             "platformProps": {},
             "role": "raised",
             "style": {
@@ -386,8 +387,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.18636 0.01318 264.182)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(1 0 0)",
@@ -429,8 +431,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -440,8 +443,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "chrome",
       "style": {
@@ -451,20 +455,24 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "glass": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "glass",
       "style": {
-        "backdropFilter": "blur(20px)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.97997 0.00397 286.326) 80%, transparent)",
+        "backgroundColor": "rgba(248, 248, 251, 0.75)",
         "borderColor": "#FFFFFF99",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+        "glassEffect": "regular",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "hint",
       "style": {
@@ -474,8 +482,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -485,8 +494,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "modal",
       "style": {
@@ -496,8 +506,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "overlay",
       "style": {
@@ -507,8 +518,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -519,8 +531,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
       "platformProps": {},
       "role": "raised",
       "style": {
@@ -602,8 +615,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
             "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
           },
           "surface": {
+            "glass": null,
+            "glassMode": "opaque",
             "ink": "oklch(0.95193 0.00289 264.542)",
-            "material": null,
             "platformProps": {},
             "role": "raised",
             "style": {
@@ -919,8 +933,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.95193 0.00289 264.542)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(0.21297 0.01273 264.257)",
@@ -962,8 +977,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -973,8 +989,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "chrome",
       "style": {
@@ -984,20 +1001,24 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "glass": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "glass",
       "style": {
-        "backdropFilter": "blur(20px)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.25145 0.01219 264.328) 78%, transparent)",
+        "backgroundColor": "rgba(31, 34, 40, 0.75)",
         "borderColor": "#FFFFFF2E",
         "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "glassEffect": "regular",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "hint",
       "style": {
@@ -1007,8 +1028,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -1018,8 +1040,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "modal",
       "style": {
@@ -1029,8 +1052,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "overlay",
       "style": {
@@ -1040,8 +1064,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -1052,8 +1077,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
       "platformProps": {},
       "role": "raised",
       "style": {
@@ -1135,8 +1161,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
           "surface": {
+            "glass": null,
+            "glassMode": "opaque",
             "ink": "oklch(0.145 0 0)",
-            "material": null,
             "platformProps": {},
             "role": "raised",
             "style": {
@@ -1445,8 +1472,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.145 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(1 0 0)",
@@ -1488,8 +1516,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -1499,8 +1528,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "chrome",
       "style": {
@@ -1510,19 +1540,21 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "glass": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "glass",
       "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0) 80%, transparent)",
+        "backgroundColor": "oklch(1 0 0)",
         "borderColor": "#FFFFFF99",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "hint",
       "style": {
@@ -1532,8 +1564,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -1543,8 +1576,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "modal",
       "style": {
@@ -1554,8 +1588,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "overlay",
       "style": {
@@ -1565,8 +1600,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -1576,8 +1612,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "raised",
       "style": {
@@ -1659,8 +1696,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
           "surface": {
+            "glass": null,
+            "glassMode": "opaque",
             "ink": "oklch(0.985 0 0)",
-            "material": null,
             "platformProps": {},
             "role": "raised",
             "style": {
@@ -1760,7 +1798,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "bottomColor": "oklch(1 0 0 / 0.15)",
       "bottomRadius": 8,
       "edges": "all",
-      "face": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+      "face": "oklch(1 0 0 / 0.15)",
       "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
@@ -1969,11 +2007,12 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.985 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
-          "backgroundColor": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+          "backgroundColor": "oklch(1 0 0 / 0.15)",
           "borderColor": "oklch(1 0 0 / 0.15)",
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
@@ -2012,8 +2051,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -2023,8 +2063,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "chrome",
       "style": {
@@ -2034,19 +2075,21 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "glass": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "glass",
       "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(0.205 0 0) 80%, transparent)",
+        "backgroundColor": "oklch(0.205 0 0)",
         "borderColor": "#FFFFFF2E",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.145 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "hint",
       "style": {
@@ -2056,8 +2099,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -2067,8 +2111,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "modal",
       "style": {
@@ -2078,8 +2123,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "overlay",
       "style": {
@@ -2089,8 +2135,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.205 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -2100,8 +2147,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.985 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "raised",
       "style": {
@@ -2482,8 +2530,9 @@ exports[`resolved looks stay put apple light 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(1 0 0)",
@@ -2526,8 +2575,9 @@ exports[`resolved looks stay put apple light 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -2537,186 +2587,66 @@ exports[`resolved looks stay put apple light 1`] = `
       },
     },
     "chrome": {
-      "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-        ],
-        "preset": "system/sidebar",
-        "props": {
-          "ios": {
-            "backdropMaterial": "chrome",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "sidebar",
-              "state": "followsWindowActiveState",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(0 0 0)",
       "platformProps": {
-        "ios": {
-          "backdropMaterial": "chrome",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "sidebar",
-            "state": "followsWindowActiveState",
           },
         },
       },
       "role": "chrome",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "oklch(0.96257 0.00665 286.274 / 0.72)",
+        "backgroundColor": "rgba(242, 242, 247, 0.75)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
         "boxShadow": "none",
       },
     },
     "glass": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
       "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 26,
-          "saturate": 1.6,
-        },
-        "blur": 26,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "glassEffect": "regular",
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/glass",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.6,
-        "sheen": [],
-        "tintAlpha": 0.2,
-      },
-      "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
-          },
-        },
-      },
+      "platformProps": {},
       "role": "glass",
       "style": {
-        "backdropFilter": "blur(26px) saturate(160%)",
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0) 20%, transparent)",
+        "backgroundColor": "rgba(255, 255, 255, 0.75)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
         "glassEffect": "regular",
       },
     },
     "hint": {
-      "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 24,
-          "saturate": 1.5,
-        },
-        "blur": 24,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/tooltip",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "toolTip",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.6,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(0 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "toolTip",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
           },
         },
       },
       "role": "hint",
       "style": {
-        "backdropFilter": "blur(24px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0) 60%, transparent)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(255, 255, 255, 0.75)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -2726,146 +2656,51 @@ exports[`resolved looks stay put apple light 1`] = `
       },
     },
     "modal": {
-      "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 30,
-          "saturate": 1.5,
-        },
-        "blur": 30,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/sheet",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "thick",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "sheet",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.68,
+      "glass": {
+        "level": "thick",
       },
+      "glassMode": "native",
+      "ink": "oklch(0 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "thick",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "sheet",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
           },
         },
       },
       "role": "modal",
       "style": {
-        "backdropFilter": "blur(30px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0) 68%, transparent)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(255, 255, 255, 0.85)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
       },
     },
     "overlay": {
-      "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/menu",
-        "props": {
-          "android": {
-            "elevation": 3,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "menu",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.55,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(0 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 3,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "menu",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
+            "material": "popover",
           },
         },
       },
       "role": "overlay",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0) 55.00000000000001%, transparent)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(255, 255, 255, 0.75)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -2875,60 +2710,14 @@ exports[`resolved looks stay put apple light 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-        ],
-        "preset": "system/header",
-        "props": {
-          "android": {
-            "elevation": 1,
-          },
-          "ios": {
-            "backdropMaterial": "thin",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "headerView",
-              "state": "followsWindowActiveState",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
-      },
-      "platformProps": {
-        "android": {
-          "elevation": 1,
-        },
-        "ios": {
-          "backdropMaterial": "thin",
-        },
-        "macos": {
-          "backdrop": {
-            "blending": "withinWindow",
-            "material": "headerView",
-            "state": "followsWindowActiveState",
-          },
-        },
-      },
+      "platformProps": {},
       "role": "raised",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.95241 0.00133 286.375) 72%, transparent)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 0.5,
+        "backgroundColor": "oklch(0.95241 0.00133 286.375)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
       },
     },
@@ -3304,8 +3093,9 @@ exports[`resolved looks stay put apple dark 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(1 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(0.5007 0.0047 286.229)",
@@ -3348,8 +3138,9 @@ exports[`resolved looks stay put apple dark 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -3359,186 +3150,66 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
     },
     "chrome": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-        ],
-        "preset": "system/sidebar",
-        "props": {
-          "ios": {
-            "backdropMaterial": "chrome",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "sidebar",
-              "state": "followsWindowActiveState",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
       "platformProps": {
-        "ios": {
-          "backdropMaterial": "chrome",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "sidebar",
-            "state": "followsWindowActiveState",
           },
         },
       },
       "role": "chrome",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "oklch(0.22728 0.00382 286.092 / 0.68)",
+        "backgroundColor": "rgba(28, 28, 30, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
         "boxShadow": "none",
       },
     },
     "glass": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
       "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 26,
-          "saturate": 1.6,
-        },
-        "blur": 26,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "glassEffect": "regular",
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/glass",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.6,
-        "sheen": [],
-        "tintAlpha": 0.16,
-      },
-      "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
-          },
-        },
-      },
+      "platformProps": {},
       "role": "glass",
       "style": {
-        "backdropFilter": "blur(26px) saturate(160%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.2939 0.00358 286.177) 16%, transparent)",
+        "backgroundColor": "rgba(28, 28, 30, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
         "glassEffect": "regular",
       },
     },
     "hint": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 24,
-          "saturate": 1.5,
-        },
-        "blur": 24,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/tooltip",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "toolTip",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.62,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "toolTip",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
           },
         },
       },
       "role": "hint",
       "style": {
-        "backdropFilter": "blur(24px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.2939 0.00358 286.177) 60%, transparent)",
-        "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(28, 28, 30, 0.75)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -3548,146 +3219,51 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
     },
     "modal": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 30,
-          "saturate": 1.5,
-        },
-        "blur": 30,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/sheet",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-          "ios": {
-            "backdropMaterial": "thick",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "sheet",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.7,
+      "glass": {
+        "level": "thick",
       },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 6,
-        },
-        "ios": {
-          "backdropMaterial": "thick",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
             "material": "sheet",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
           },
         },
       },
       "role": "modal",
       "style": {
-        "backdropFilter": "blur(30px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.2939 0.00358 286.177) 70%, transparent)",
-        "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(44, 44, 46, 0.85)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)",
       },
     },
     "overlay": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-          "windows",
-        ],
-        "preset": "system/menu",
-        "props": {
-          "android": {
-            "elevation": 3,
-          },
-          "ios": {
-            "backdropMaterial": "regular",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "menu",
-              "state": "followsWindowActiveState",
-            },
-          },
-          "windows": {
-            "backdrop": {
-              "material": "blur",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 0.6,
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
       "platformProps": {
-        "android": {
-          "elevation": 3,
-        },
-        "ios": {
-          "backdropMaterial": "regular",
-        },
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "menu",
-            "state": "followsWindowActiveState",
-          },
-        },
-        "windows": {
-          "backdrop": {
-            "material": "blur",
+            "material": "popover",
           },
         },
       },
       "role": "overlay",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.2939 0.00358 286.177) 60%, transparent)",
-        "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
+        "backgroundColor": "rgba(44, 44, 46, 0.75)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -3697,60 +3273,14 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [
-          "ios",
-          "macos",
-        ],
-        "preset": "system/header",
-        "props": {
-          "android": {
-            "elevation": 1,
-          },
-          "ios": {
-            "backdropMaterial": "thin",
-          },
-          "macos": {
-            "backdrop": {
-              "blending": "withinWindow",
-              "material": "headerView",
-              "state": "followsWindowActiveState",
-            },
-          },
-        },
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
-      },
-      "platformProps": {
-        "android": {
-          "elevation": 1,
-        },
-        "ios": {
-          "backdropMaterial": "thin",
-        },
-        "macos": {
-          "backdrop": {
-            "blending": "withinWindow",
-            "material": "headerView",
-            "state": "followsWindowActiveState",
-          },
-        },
-      },
+      "platformProps": {},
       "role": "raised",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "color-mix(in srgb, oklch(0.31868 0.00703 285.994) 72%, transparent)",
-        "borderColor": "#FFFFFF2E",
-        "borderWidth": 0.5,
+        "backgroundColor": "oklch(0.31868 0.00703 285.994)",
+        "borderColor": "transparent",
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
       },
     },
@@ -3794,13 +3324,13 @@ exports[`resolved looks stay put winui light 1`] = `
           "borderBottomColor": "oklch(0 0 0 / 0.161)",
           "borderColor": "oklch(0 0 0 / 0.059)",
         },
-        "face": "oklch(1 0 0 / 0.702)",
+        "face": "oklch(1 0 0)",
         "resolvedFace": {
-          "color": "oklch(1 0 0 / 0.702)",
+          "color": "oklch(1 0 0)",
           "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.702)",
+            "backgroundColor": "oklch(1 0 0)",
           },
           "surface": null,
         },
@@ -3825,17 +3355,17 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "secondary": {
         "face": {
-          "color": "oklch(1 0 0 / 0.702)",
+          "color": "oklch(1 0 0)",
           "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.702)",
+            "backgroundColor": "oklch(1 0 0)",
           },
           "surface": null,
         },
         "ink": "oklch(0.21779 0 0)",
         "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.702)",
+          "backgroundColor": "oklch(1 0 0)",
           "borderBottomColor": "oklch(0 0 0 / 0.161)",
           "borderColor": "oklch(0 0 0 / 0.059)",
           "boxShadow": "none",
@@ -3927,7 +3457,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "bottomColor": "oklch(0.62006 0 0)",
       "bottomRadius": 4,
       "edges": "all",
-      "face": "oklch(1 0 0 / 0.702)",
+      "face": "oklch(1 0 0)",
       "focusFace": "oklch(1 0 0)",
       "focusLine": true,
       "focusUsesRing": false,
@@ -4136,8 +3666,9 @@ exports[`resolved looks stay put winui light 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.21779 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(0.98809 0 0)",
@@ -4181,8 +3712,9 @@ exports[`resolved looks stay put winui light 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.21779 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -4192,101 +3724,66 @@ exports[`resolved looks stay put winui light 1`] = `
       },
     },
     "chrome": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sidebar",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
+      "glass": {
+        "level": "regular",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(0.21779 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "sidebar",
+          },
+        },
+      },
       "role": "chrome",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(235, 235, 235, 1)",
+        "backgroundColor": "rgba(235, 235, 235, 0.75)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
-        "boxShadow": "none",
-      },
-    },
-    "glass": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 26,
-          "saturate": 1.6,
-        },
-        "blur": 26,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/glass",
-        "props": {},
-        "saturate": 1.6,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.6)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.2,
-      },
-      "platformProps": {},
-      "role": "glass",
-      "style": {
-        "backdropFilter": "blur(26px) saturate(160%)",
-        "backgroundColor": "rgba(249, 249, 249, 0.2)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
       },
     },
-    "hint": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 24,
-          "saturate": 1.5,
-        },
-        "blur": 24,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/tooltip",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.6)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.6,
+    "glass": {
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(0.21779 0 0)",
       "platformProps": {},
+      "role": "glass",
+      "style": {
+        "backgroundColor": "rgba(249, 249, 249, 0.75)",
+        "borderColor": "#FFFFFF99",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
+        "glassEffect": "regular",
+      },
+    },
+    "hint": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
+      "ink": "oklch(0.21779 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "toolTip",
+          },
+        },
+      },
       "role": "hint",
       "style": {
-        "backdropFilter": "blur(24px) saturate(150%)",
-        "backgroundColor": "rgba(249, 249, 249, 0.6)",
+        "backgroundColor": "rgba(249, 249, 249, 0.75)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.21779 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -4297,74 +3794,51 @@ exports[`resolved looks stay put winui light 1`] = `
       },
     },
     "modal": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 30,
-          "saturate": 1.5,
-        },
-        "blur": 30,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sheet",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.6)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.68,
+      "glass": {
+        "level": "thick",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(0.21779 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "sheet",
+          },
+        },
+      },
       "role": "modal",
       "style": {
-        "backdropFilter": "blur(30px) saturate(150%)",
-        "backgroundColor": "rgba(243, 243, 243, 0.68)",
+        "backgroundColor": "rgba(243, 243, 243, 0.85)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)",
       },
     },
     "overlay": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/menu",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.6)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.55,
+      "glass": {
+        "level": "regular",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(0.21779 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "popover",
+          },
+        },
+      },
       "role": "overlay",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(249, 249, 249, 0.55)",
+        "backgroundColor": "rgba(249, 249, 249, 0.75)",
         "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -4375,30 +3849,15 @@ exports[`resolved looks stay put winui light 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.21779 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF99",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/header",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {},
       "role": "raised",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(251, 251, 251, 1)",
+        "backgroundColor": "oklch(0.98809 0 0)",
         "borderBottomColor": "oklch(0 0 0 / 0.161)",
-        "borderColor": "#FFFFFF99",
-        "borderWidth": 1,
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "none",
       },
     },
@@ -4442,13 +3901,13 @@ exports[`resolved looks stay put winui dark 1`] = `
           "borderColor": "oklch(1 0 0 / 0.071)",
           "borderTopColor": "oklch(1 0 0 / 0.094)",
         },
-        "face": "oklch(1 0 0 / 0.059)",
+        "face": "oklch(0.301 0 0)",
         "resolvedFace": {
-          "color": "oklch(1 0 0 / 0.059)",
+          "color": "oklch(0.301 0 0)",
           "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.059)",
+            "backgroundColor": "oklch(0.301 0 0)",
           },
           "surface": null,
         },
@@ -4473,17 +3932,17 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "secondary": {
         "face": {
-          "color": "oklch(1 0 0 / 0.059)",
+          "color": "oklch(0.301 0 0)",
           "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.059)",
+            "backgroundColor": "oklch(0.301 0 0)",
           },
           "surface": null,
         },
         "ink": "oklch(1 0 0)",
         "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.059)",
+          "backgroundColor": "oklch(0.301 0 0)",
           "borderColor": "oklch(1 0 0 / 0.071)",
           "borderTopColor": "oklch(1 0 0 / 0.094)",
           "boxShadow": "none",
@@ -4575,8 +4034,8 @@ exports[`resolved looks stay put winui dark 1`] = `
       "bottomColor": "oklch(0.68622 0 0)",
       "bottomRadius": 4,
       "edges": "all",
-      "face": "oklch(1 0 0 / 0.059)",
-      "focusFace": "oklch(0.235 0 0 / 0.702)",
+      "face": "oklch(0.301 0 0)",
+      "focusFace": "oklch(0.285 0 0)",
       "focusLine": true,
       "focusUsesRing": false,
       "focusWidth": 2,
@@ -4784,8 +4243,9 @@ exports[`resolved looks stay put winui dark 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(1 0 0)",
-        "material": null,
         "platformProps": {},
         "style": {
           "backgroundColor": "oklch(0.28908 0 0)",
@@ -4829,8 +4289,9 @@ exports[`resolved looks stay put winui dark 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "card",
       "style": {
@@ -4840,101 +4301,66 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
     },
     "chrome": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sidebar",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
+      "glass": {
+        "level": "regular",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "sidebar",
+          },
+        },
+      },
       "role": "chrome",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(26, 26, 26, 1)",
+        "backgroundColor": "rgba(26, 26, 26, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 1,
-        "boxShadow": "none",
-      },
-    },
-    "glass": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 26,
-          "saturate": 1.6,
-        },
-        "blur": 26,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/glass",
-        "props": {},
-        "saturate": 1.6,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.09)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.16,
-      },
-      "platformProps": {},
-      "role": "glass",
-      "style": {
-        "backdropFilter": "blur(26px) saturate(160%)",
-        "backgroundColor": "rgba(44, 44, 44, 0.16)",
-        "borderColor": "#FFFFFF2E",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
       },
     },
-    "hint": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 24,
-          "saturate": 1.5,
-        },
-        "blur": 24,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/tooltip",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.09)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.62,
+    "glass": {
+      "glass": {
+        "level": "regular",
       },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
       "platformProps": {},
+      "role": "glass",
+      "style": {
+        "backgroundColor": "rgba(44, 44, 44, 0.75)",
+        "borderColor": "#FFFFFF2E",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
+        "glassEffect": "regular",
+      },
+    },
+    "hint": {
+      "glass": {
+        "level": "regular",
+      },
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "toolTip",
+          },
+        },
+      },
       "role": "hint",
       "style": {
-        "backdropFilter": "blur(24px) saturate(150%)",
-        "backgroundColor": "rgba(44, 44, 44, 0.62)",
+        "backgroundColor": "rgba(44, 44, 44, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -4945,74 +4371,51 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
     },
     "modal": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 30,
-          "saturate": 1.5,
-        },
-        "blur": 30,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sheet",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.09)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.7,
+      "glass": {
+        "level": "thick",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "sheet",
+          },
+        },
+      },
       "role": "modal",
       "style": {
-        "backdropFilter": "blur(30px) saturate(150%)",
-        "backgroundColor": "rgba(32, 32, 32, 0.7)",
+        "backgroundColor": "rgba(32, 32, 32, 0.85)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)",
       },
     },
     "overlay": {
-      "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/menu",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [
-          {
-            "blur": 0,
-            "color": "oklch(1 0 0 / 0.09)",
-            "y": 1,
-          },
-        ],
-        "tintAlpha": 0.6,
+      "glass": {
+        "level": "regular",
       },
-      "platformProps": {},
+      "glassMode": "native",
+      "ink": "oklch(1 0 0)",
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "popover",
+          },
+        },
+      },
       "role": "overlay",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(44, 44, 44, 0.6)",
+        "backgroundColor": "rgba(44, 44, 44, 0.75)",
         "borderColor": "#FFFFFF2E",
-        "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -5023,30 +4426,15 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": {
-        "backdrop": {
-          "blur": 20,
-          "saturate": 1.5,
-        },
-        "blur": 20,
-        "edge": "#FFFFFF2E",
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/header",
-        "props": {},
-        "saturate": 1.5,
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {},
       "role": "raised",
       "style": {
-        "backdropFilter": "blur(20px) saturate(150%)",
-        "backgroundColor": "rgba(45, 45, 45, 1)",
-        "borderColor": "#FFFFFF2E",
+        "backgroundColor": "oklch(0.29716 0 0)",
+        "borderColor": "oklch(1 0 0 / 0.071)",
         "borderTopColor": "oklch(1 0 0 / 0.094)",
-        "borderWidth": 1,
         "boxShadow": "none",
       },
     },
@@ -5416,8 +4804,9 @@ exports[`resolved looks stay put material light 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.22652 0.00999 303.714)",
-        "material": null,
         "platformProps": {
           "android": {
             "elevation": 0,
@@ -5464,8 +4853,9 @@ exports[`resolved looks stay put material light 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": null,
       "platformProps": {
         "android": {
           "elevation": 1,
@@ -5479,43 +4869,21 @@ exports[`resolved looks stay put material light 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sidebar",
-        "props": {},
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {},
       "role": "chrome",
       "style": {
-        "backgroundColor": "rgba(247, 242, 250, 1)",
+        "backgroundColor": "oklch(0.96728 0.01181 313.217)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
     "glass": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/glass",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 3,
@@ -5523,28 +4891,15 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "glass",
       "style": {
-        "backgroundColor": "rgba(243, 237, 247, 1)",
-        "borderColor": "transparent",
+        "backgroundColor": "oklch(0.95363 0.01471 312.243)",
+        "borderColor": "#FFFFFF99",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.95906 0.01235 317.742)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/tooltip",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 6,
@@ -5552,14 +4907,15 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "hint",
       "style": {
-        "backgroundColor": "rgba(50, 47, 53, 1)",
+        "backgroundColor": "oklch(0.31066 0.01135 308.056)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -5569,22 +4925,9 @@ exports[`resolved looks stay put material light 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sheet",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 6,
@@ -5592,28 +4935,15 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "modal",
       "style": {
-        "backgroundColor": "rgba(236, 230, 240, 1)",
+        "backgroundColor": "oklch(0.93251 0.01479 312.24)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/menu",
-        "props": {
-          "android": {
-            "elevation": 3,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 3,
@@ -5621,14 +4951,15 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "overlay",
       "style": {
-        "backgroundColor": "rgba(243, 237, 247, 1)",
+        "backgroundColor": "oklch(0.95363 0.01471 312.243)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(1 0 0)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -5638,22 +4969,9 @@ exports[`resolved looks stay put material light 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/header",
-        "props": {
-          "android": {
-            "elevation": 1,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 1,
@@ -5661,7 +4979,7 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "raised",
       "style": {
-        "backgroundColor": "rgba(232, 222, 248, 1)",
+        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },
@@ -6032,8 +5350,9 @@ exports[`resolved looks stay put material dark 1`] = `
     },
     "tabs": {
       "indicator": {
+        "glass": null,
+        "glassMode": "opaque",
         "ink": "oklch(0.91401 0.01366 314.754)",
-        "material": null,
         "platformProps": {
           "android": {
             "elevation": 0,
@@ -6080,8 +5399,9 @@ exports[`resolved looks stay put material dark 1`] = `
   },
   "surfaces": {
     "card": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": null,
       "platformProps": {
         "android": {
           "elevation": 1,
@@ -6095,43 +5415,21 @@ exports[`resolved looks stay put material dark 1`] = `
       },
     },
     "chrome": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sidebar",
-        "props": {},
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {},
       "role": "chrome",
       "style": {
-        "backgroundColor": "rgba(29, 27, 32, 1)",
+        "backgroundColor": "oklch(0.22652 0.00999 303.714)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
     "glass": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/glass",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 3,
@@ -6139,28 +5437,15 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "glass",
       "style": {
-        "backgroundColor": "rgba(33, 31, 38, 1)",
+        "backgroundColor": "oklch(0.24451 0.01344 298.463)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
     "hint": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.31066 0.01135 308.056)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/tooltip",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 6,
@@ -6168,14 +5453,15 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "hint",
       "style": {
-        "backgroundColor": "rgba(230, 224, 233, 1)",
+        "backgroundColor": "oklch(0.91401 0.01366 314.754)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
       },
     },
     "inset": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": null,
       "platformProps": {},
       "role": "inset",
       "style": {
@@ -6185,22 +5471,9 @@ exports[`resolved looks stay put material dark 1`] = `
       },
     },
     "modal": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/sheet",
-        "props": {
-          "android": {
-            "elevation": 6,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 6,
@@ -6208,28 +5481,15 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "modal",
       "style": {
-        "backgroundColor": "rgba(43, 41, 48, 1)",
+        "backgroundColor": "oklch(0.2859 0.01293 298.633)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
       },
     },
     "overlay": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/menu",
-        "props": {
-          "android": {
-            "elevation": 3,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 3,
@@ -6237,14 +5497,15 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "overlay",
       "style": {
-        "backgroundColor": "rgba(33, 31, 38, 1)",
+        "backgroundColor": "oklch(0.24451 0.01344 298.463)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
     "primary": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.3251 0.13529 291.152)",
-      "material": null,
       "platformProps": {},
       "role": "primary",
       "style": {
@@ -6254,22 +5515,9 @@ exports[`resolved looks stay put material dark 1`] = `
       },
     },
     "raised": {
+      "glass": null,
+      "glassMode": "opaque",
       "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": {
-        "backdrop": null,
-        "blur": 0,
-        "edge": null,
-        "fallbackOpacity": 1,
-        "nativeOn": [],
-        "preset": "system/header",
-        "props": {
-          "android": {
-            "elevation": 1,
-          },
-        },
-        "sheen": [],
-        "tintAlpha": 1,
-      },
       "platformProps": {
         "android": {
           "elevation": 1,
@@ -6277,7 +5525,7 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "raised",
       "style": {
-        "backgroundColor": "rgba(74, 68, 88, 1)",
+        "backgroundColor": "oklch(0.40052 0.034 298.591)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },

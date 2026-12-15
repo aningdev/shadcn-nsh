@@ -153,52 +153,8 @@ export interface ElevationScale {
 export type ShadowPart = keyof ElevationScale;
 export type ShadowExpr = ShadowPart | readonly ShadowPart[] | (string & {}) | null;
 
-/** `UIBlurEffectStyle` materials. Names match NSH `BackdropMaterial`. */
-export type IosBackdropMaterial = "ultraThin" | "thin" | "regular" | "thick" | "chrome";
-
-/** `NSVisualEffectMaterial`. Names match NSH `MacOsBackdropMaterial`. */
-export type MacOsBackdropMaterial =
-  | "titlebar"
-  | "selection"
-  | "menu"
-  | "popover"
-  | "sidebar"
-  | "headerView"
-  | "sheet"
-  | "windowBackground"
-  | "hudWindow"
-  | "fullScreenUI"
-  | "toolTip"
-  | "contentBackground"
-  | "underWindowBackground"
-  | "underPageBackground";
-
-/** `NSVisualEffectBlendingMode`. Names match NSH `MacOsBackdropBlending`. */
-export type MacOsBackdropBlending = "withinWindow" | "behindWindow";
-
-/** `NSVisualEffectState`. Names match NSH `MacOsBackdropState`. */
-export type MacOsBackdropState = "followsWindowActiveState" | "active" | "inactive";
-
-/**
- * A macOS backdrop: a material name, or a material with blending and window state.
- * Names match NSH `MacOsBackdrop`.
- */
-export type MacOsBackdropSpec =
-  | MacOsBackdropMaterial
-  | {
-      readonly material?: MacOsBackdropMaterial;
-      readonly blending?: MacOsBackdropBlending;
-      readonly state?: MacOsBackdropState;
-    };
-
-/** The built-in system presets (`packages/theme/materials.ts`), one per surface role. */
-export type MaterialPresetId =
-  | "system/sidebar"
-  | "system/header"
-  | "system/menu"
-  | "system/sheet"
-  | "system/tooltip"
-  | "system/glass";
+/** A glass depth: how strong the blur and tint are. `clear` is only valid on the `glass` role. */
+export type GlassLevel = "thin" | "regular" | "thick" | "clear";
 
 /** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
 export interface SheenSpec {
@@ -207,6 +163,13 @@ export interface SheenSpec {
   readonly blur: number;
   readonly spread?: number;
   readonly color: ColorExpr;
+}
+
+/** Transitional glass on a surface: a depth and an optional tint colour. */
+export interface GlassSpec {
+  readonly level: GlassLevel;
+  /** Optional tint colour; defaults to the role's own fill. */
+  readonly tint?: ColorExpr;
 }
 
 /** One colour stop of a gradient fill; `at` is a fraction of the gradient line, or a `[start, end]` pair in points. */
@@ -232,74 +195,6 @@ export type GradientSpec =
       readonly stops: readonly GradientStop[];
     };
 
-/**
- * What fills a material: a colour that replaces the layer's own, gradient layers listed top-first
- * like CSS that paint over the default fill (the layer's `background` at `tintAlpha`; set
- * `tintAlpha: 0` to have the gradient alone), or `null` for none.
- */
-export type MaterialFill = ColorExpr | readonly GradientSpec[] | null;
-
-/** The live blur behind a material. */
-export interface MaterialBackdrop {
-  /** Blur radius in points. */
-  readonly blur: number;
-  /** Saturation multiplier (`1.8` is `saturate(180%)`). */
-  readonly saturate?: number;
-}
-
-/**
- * Hand a material to the platform's own one. `true` takes the preset's platform recipe; an object
- * overrides a part of it (names match NSH), and `false` on one platform opts that platform out.
- */
-export type MaterialNative =
-  | boolean
-  | {
-      /** AppKit visual-effect backdrop, or `false` to draw the fallback on macOS. */
-      readonly macos?: MacOsBackdropSpec | false;
-      /** UIKit blur material of the `backdropFilter`, or `false` on iOS. */
-      readonly ios?: IosBackdropMaterial | false;
-      /** Windows backdrop material, or `false` on Windows. */
-      readonly windows?: "blur" | false;
-      /** The system glass (`glassEffect`) on macOS and iOS, or `false` for neither. */
-      readonly glass?: "regular" | "clear" | false;
-    };
-
-/**
- * A material is a set of channels, not a vendor kind: the runtime branches on the channels a
- * material has, never on a name. Every field is optional; `preset` starts from a built-in material
- * and the other fields override it channel by channel.
- */
-export interface MaterialSpec {
-  /** Start from a built-in preset; every other field overrides it. */
-  readonly preset?: MaterialPresetId;
-  /**
-   * What the material paints. Default: the layer's `background` at `tintAlpha`. A colour replaces
-   * the layer's fill, gradient layers (top-first like CSS) paint over it, `null` paints nothing.
-   */
-  readonly fill?: ModeOrFlat<MaterialFill>;
-  /** Alpha of the default fill. Without a preset: 1. */
-  readonly tintAlpha?: ModeOrFlat<number>;
-  /** The live blur behind the material; `null` is opaque (metals, mica). Fields merge over the preset's. */
-  readonly backdrop?: MaterialBackdrop | null;
-  /** One hairline border, replacing the layer's `border` colour; `null` keeps the layer's. */
-  readonly edge?: ModeOrFlat<ColorExpr | null>;
-  /** Inner light, drawn as inset `boxShadow` before the layer's own shadow. */
-  readonly sheen?: ModeOrFlat<readonly SheenSpec[]>;
-  /** The material's own foreground (fixed-colour presets). */
-  readonly ink?: ModeOrFlat<ColorExpr>;
-  /**
-   * Alpha of the fill where the platform cannot blur what is behind it (`backdropAvailable` is
-   * false: Android). Without the GPU but with a blur the CSS preset draws as it is, at `tintAlpha`.
-   * Reading surfaces must stay readable at this alpha. Without a preset: 1.
-   */
-  readonly fallbackOpacity?: ModeOrFlat<number>;
-  /** Hand the material to the platform's own one (iOS, macOS, Windows) when it exists. */
-  readonly native?: MaterialNative;
-}
-
-/** Material request on a surface layer: a built-in preset id or a channel spec. */
-export type SurfaceMaterial = MaterialPresetId | MaterialSpec;
-
 /** The 9 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` and `tabs.indicator` in controls). */
 export type SurfaceRole =
   | "card"
@@ -313,6 +208,7 @@ export type SurfaceRole =
   | "primary";
 
 export interface SurfaceLayer {
+  /** The surface's fill. A surface role's fill is opaque (alpha 1). */
   readonly background?: ColorExpr | null;
   readonly foreground?: ColorExpr;
   readonly gradient?: string | null;
@@ -321,8 +217,11 @@ export interface SurfaceLayer {
   readonly borderTop?: ColorExpr | null;
   readonly borderBottom?: ColorExpr | null;
   readonly shadow?: ShadowExpr;
-  readonly backdropFilter?: string | null;
-  readonly material?: SurfaceMaterial | null;
+  /** Inner light layers, drawn as inset `boxShadow` before the layer's own shadow. */
+  readonly sheen?: readonly SheenSpec[];
+  /** Glass on this surface (`chrome`, `overlay`, `modal`, `hint`, `glass`). */
+  readonly glass?: GlassSpec | null;
+  /** Android elevation (points). */
   readonly elevation?: number | null;
 }
 
@@ -330,6 +229,24 @@ export interface SurfaceSpec extends SurfaceLayer {
   readonly light?: Partial<SurfaceLayer>;
   readonly dark?: Partial<SurfaceLayer>;
 }
+
+/** The roles that may carry glass. */
+export type GlassRole = "chrome" | "overlay" | "modal" | "hint" | "glass";
+
+type GlassLevelFor<R extends SurfaceRole> = R extends "glass"
+  ? GlassLevel
+  : Exclude<GlassLevel, "clear">;
+
+type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "glass"> &
+  (R extends GlassRole
+    ? { readonly glass?: { readonly level: GlassLevelFor<R>; readonly tint?: ColorExpr } | null }
+    : { readonly glass?: never });
+
+/** A surface role's spec: glass only on the roles that allow it, and `clear` only on `glass`. */
+export type RoleSurfaceSpec<R extends SurfaceRole> = SurfaceLayerFor<R> & {
+  readonly light?: Partial<SurfaceLayerFor<R>>;
+  readonly dark?: Partial<SurfaceLayerFor<R>>;
+};
 
 export interface Steps {
   readonly sm: number;
@@ -838,7 +755,7 @@ export interface ThemeSpec {
   readonly tokens: TokensSpec;
   readonly metrics: MetricsSpec;
   readonly elevation: Appearance<ElevationScale>;
-  readonly surfaces: Record<SurfaceRole, SurfaceSpec>;
+  readonly surfaces: { readonly [R in SurfaceRole]: RoleSurfaceSpec<R> };
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
@@ -857,8 +774,7 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
       ? T
-      : // A material spec is all-optional, so it cannot be matched structurally; `fallbackOpacity` is a key no other spec has.
-        "fallbackOpacity" extends keyof T
+      : T extends { readonly level: GlassLevel }
         ? T
         : T extends object
           ? { readonly [K in keyof T]?: DeepPartial<T[K]> }

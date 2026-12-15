@@ -6,7 +6,6 @@ import {
   colors,
   defineTheme,
   isDark,
-  resolveMaterial,
   selectTheme,
   shape,
   type SurfaceRole,
@@ -61,14 +60,9 @@ function layerOf(role: SurfaceRole) {
   return { ...spec, ...(isDark() ? spec.dark : spec.light) };
 }
 
-function materialOf(role: SurfaceRole) {
-  const material = layerOf(role).material;
-  return material == null ? null : resolveMaterial(material, isDark() ? "dark" : "light");
-}
-
-function materialLabel(role: SurfaceRole): string {
-  const material = materialOf(role);
-  return material ? (material.preset ?? "custom") : "none";
+function glassLabel(role: SurfaceRole): string {
+  const glass = layerOf(role).glass;
+  return glass ? glass.level : "none";
 }
 
 /** The L1 axes a paradigm theme states; the built-in themes are written in L2. */
@@ -226,7 +220,7 @@ export function SpecimenDemo() {
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                    {() => `glass · ${materialLabel("glass")}`}
+                    {() => `glass · ${glassLabel("glass")}`}
                   </Text>
                 </ThemedSurface>
                 <ThemedSurface
@@ -234,7 +228,7 @@ export function SpecimenDemo() {
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                    {() => `overlay · ${materialLabel("overlay")}`}
+                    {() => `overlay · ${glassLabel("overlay")}`}
                   </Text>
                 </ThemedSurface>
                 <ThemedSurface

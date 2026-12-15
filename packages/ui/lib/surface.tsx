@@ -10,8 +10,6 @@ import {
   CAPSULE_RADIUS,
   colors,
   control,
-  isMaterialSurface,
-  nestedSurface,
   rounded,
   shape,
   stroke,
@@ -165,19 +163,18 @@ export function classCornerStyle(
 }
 
 /**
- * Whether the frame being made sits inside a material frame (`SurfaceFrame`).
+ * Whether the frame being made sits inside a glass frame (`SurfaceFrame`).
  * The value is a reader, so a frame that only learns it is nested reads it when it draws.
  */
-const MaterialContext = context<() => boolean>(() => false);
+const GlassContext = context<() => boolean>(() => false);
 
-/** The look a frame actually draws. A material's blur is drawn once: a frame inside another
- * material keeps its fill, gradient, edge, corner and shadow and drops its blur, its
- * `backdropFilter` and its platform material (`nestedSurface`), so glass inside glass is a tint,
- * not a second sheet. The floating layers (`overlay`, `modal`, `hint`) start a layer of their own
- * wherever they open, so a menu or a dialog inside a material keeps its material.
+/** The look a frame actually draws. Glass is drawn once: a frame inside another glass frame keeps
+ * its fill, gradient, edge, corner and shadow, and its glass drops to opaque (`glassMode` with
+ * `nested`).
  */
-function drawnSurface(look: ResolvedSurface): ResolvedSurface {
-  return nestedSurface(look, MaterialContext()());
+function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
+  if (!nested || look.glass === null || look.role === undefined) return look;
+  return surface(look.role, { nested: true });
 }
 
 /** What a host view of a surface takes: its style and its platform material props. */
@@ -194,8 +191,8 @@ export interface HostMaterial {
  * theme chose, and where the platform draws nothing (a Windows backdrop in an opaque window) it is
  * the surface.
  */
-export function hostMaterial(look: ResolvedSurface): HostMaterial {
-  const drawn = drawnSurface(look);
+export function hostMaterial(look: ResolvedSurface, nested = false): HostMaterial {
+  const drawn = drawnSurface(look, nested);
   return { style: { ...drawn.style }, props: drawn.platformProps };
 }
 
@@ -209,29 +206,49 @@ export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
 
 /**
  * The one renderer of a resolved surface. The fill, edge, blur, platform material and outer shadow
- * sit on the frame. A frame inside another material draws its tint only (`nestedSurface`). The
+ * sit on the frame. A frame inside another glass frame draws its opaque fill only (`glassMode`). The
  * outer node and the children's parent stay put when the theme changes.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
   const [, rest] = split(props, ["look", "children"]);
-  // Read once in the body (`check:ui`).
-  const kids = props.children;
-  // Whether the frame around this one is a material; read before this frame provides its own.
-  const parent = MaterialContext();
-  const look = () => nestedSurface(props.look, parent());
-  const ownsMaterial = untracked(() => isMaterialSurface(props.look));
-  const inside = () => ownsMaterial || parent();
-  const content = <MaterialContext.Provider value={inside}>{kids}</MaterialContext.Provider>;
+  // Whether the frame around this one is glass; read before this frame provides its own.
+  const parent = GlassContext();
+  const look = () => drawnSurface(props.look, parent());
+  const ownsGlass = untracked(() => props.look.glass !== null);
+  const inside = () => ownsGlass || parent();
+  // A nested glass frame draws the opaque fill instead of the outer tinted one, even when the
+  // caller passed the surface's own style (which still carries the glass tint and blur). Read
+  // when the frame draws, not in the body: the parent frame's provider is set only then.
+  const frameStyle = () => {
+    if (props.look.glass === null || !parent()) return rest.style;
+    const resolved = look();
+    const baseStyle = Array.isArray(rest.style)
+      ? [...rest.style]
+      : rest.style != null
+        ? [rest.style]
+        : [];
+    return [
+      ...baseStyle,
+      {
+        backgroundColor: resolved.style.backgroundColor,
+        backdropFilter: resolved.style.backdropFilter,
+        glassEffect: resolved.style.glassEffect,
+      },
+    ];
+  };
   return (
-    <View
-      ios={look().platformProps.ios}
-      macos={look().platformProps.macos}
-      windows={look().platformProps.windows}
-      android={look().platformProps.android}
-      {...rest}
-    >
-      {content}
-    </View>
+    <GlassContext.Provider value={inside}>
+      <View
+        ios={look().platformProps.ios}
+        macos={look().platformProps.macos}
+        windows={look().platformProps.windows}
+        android={look().platformProps.android}
+        {...rest}
+        style={frameStyle()}
+      >
+        {props.children}
+      </View>
+    </GlassContext.Provider>
   );
 }
 
@@ -271,9 +288,8 @@ export interface ThemedSurfaceProps {
 
 /** A view painted with one semantic surface (`SurfaceFrame`). */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  // Read once in the body (`check:ui`); the frame follows `surface(role)` across theme switches. The
-  // computed reads it once for the frame's look and its style both.
-  const kids = props.children;
+  // The frame follows `surface(role)` across theme switches. Children stay inline so a nested
+  // frame reads the glass provider around them, not the default.
   const look = surface(props.role);
   return (
     <SurfaceFrame
@@ -283,7 +299,7 @@ export function ThemedSurface(props: ThemedSurfaceProps) {
       classList={props.classList}
       style={[look.style, props.style ?? null]}
     >
-      {kids}
+      {props.children}
     </SurfaceFrame>
   );
 }
