@@ -4829,7 +4829,7 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "selectedClass": "selected:bg-[color:oklch(0.91633_0.03651_303.106)]",
       "selectedFillClass": "bg-[color:oklch(0.91633_0.03651_303.106)]",
-      "selectedInk": "oklch(0.22652 0.00999 303.714)",
+      "selectedInk": "var(--foreground)",
     },
     "popup": {
       "corner": 4,
@@ -5396,7 +5396,7 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "selectedClass": "selected:bg-[color:oklch(0.40052_0.034_298.591)]",
       "selectedFillClass": "bg-[color:oklch(0.40052_0.034_298.591)]",
-      "selectedInk": "oklch(0.91401 0.01366 314.754)",
+      "selectedInk": "var(--foreground)",
     },
     "popup": {
       "corner": 4,

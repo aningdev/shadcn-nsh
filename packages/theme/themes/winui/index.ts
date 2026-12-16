@@ -187,8 +187,8 @@ export const winui = defineTheme({
     },
     glass: {
       shadow: null,
-      light: { background: "popover", border: GLASS_EDGE.light, sheen: sheen.light },
-      dark: { background: "popover", border: GLASS_EDGE.dark, sheen: sheen.dark },
+      light: { sheen: sheen.light },
+      dark: { background: "popover", sheen: sheen.dark },
     },
     primary: {
       shadow: null,

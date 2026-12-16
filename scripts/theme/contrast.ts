@@ -21,10 +21,10 @@ export type { Mode };
 const modes: Mode[] = ["light", "dark"];
 
 /** WCAG 2.2: 4.5 for text (1.4.3); 3 for large text and non-text such as focus rings and control edges (1.4.11). */
-export const TEXT = 4.5;
-export const NON_TEXT = 3;
+const TEXT = 4.5;
+const NON_TEXT = 3;
 
-export type Pair = { fg: string; bg: string; required: number; why: string };
+type Pair = { fg: string; bg: string; required: number; why: string };
 export type Result = Pair & { theme: string; mode: Mode; ratio: number; pass: boolean };
 
 const roles: [string, string, number, string][] = [
@@ -109,14 +109,14 @@ function resolveExprColor(
   return undefined;
 }
 
-export function pickMode<T>(value: ModeOrFlat<T>, mode: Mode): T {
+function pickMode<T>(value: ModeOrFlat<T>, mode: Mode): T {
   if (typeof value === "object" && value !== null && "light" in value && "dark" in value) {
     return (value as { light: T; dark: T })[mode];
   }
   return value as T;
 }
 
-export function luminance({ r, g, b }: Rgb): number {
+function luminance({ r, g, b }: Rgb): number {
   const linear = (channel: number) => {
     const value = channel / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -124,7 +124,7 @@ export function luminance({ r, g, b }: Rgb): number {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
-export function contrastRatio(a: Rgb, b: Rgb): number {
+function contrastRatio(a: Rgb, b: Rgb): number {
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high! + 0.05) / (low! + 0.05);
 }
@@ -451,7 +451,7 @@ export function dividerContrasts(entry: AppTheme, mode: Mode): DividerContrast[]
   return out;
 }
 
-export const fillFloor = 0.015;
+const fillFloor = 0.015;
 const fillPairs: [string, string][] = [
   ["accent", "background"],
   ["accent", "card"],
@@ -469,7 +469,7 @@ export type FillResult = FillPair & {
 };
 
 const readDelta = (value: number) => Math.round(value * 1000) / 1000;
-export const lightness = (color: Rgb): number => rgbToOklch(color).l;
+const lightness = (color: Rgb): number => rgbToOklch(color).l;
 
 export function themeFills(entry: AppTheme, mode: Mode): FillResult[] {
   const vars = varsFor(entry, mode);
@@ -551,7 +551,7 @@ export function checkContrast(themes?: readonly string[]): {
   let failed = 0;
   let excused = 0;
   for (const result of results.filter(({ pass }) => !pass)) {
-    if (exception(result)) {
+    if (exception(result, pool)) {
       excused += 1;
       continue;
     }
@@ -590,14 +590,10 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${id}: ${pass} of ${total} pairs pass, ${fp} of ${fillTotal} fills separate`,
     );
   }
-  for (const entry of pool) {
-    for (const mode of modes) {
-      for (const g of glassReadability(entry, mode)) {
-        log.push(
-          `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: glass ${g.ratio.toFixed(2)}, alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
-        );
-      }
-    }
+  for (const g of glass) {
+    log.push(
+      `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: glass ${g.ratio.toFixed(2)}, alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
+    );
   }
   for (const g of glass.filter(({ readable }) => !readable)) {
     failures.push(

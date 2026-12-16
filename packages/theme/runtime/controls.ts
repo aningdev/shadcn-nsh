@@ -434,7 +434,7 @@ const RESOLVERS: ResolverMap = {
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
-      selectedInk: colors.foreground,
+      selectedInk: pairedInk(resolveColor(selected), "accent") ?? colors.foreground,
       option: {
         highlightClass: (withEdge = true) =>
           (withEdge && optionEdgeCls ? `${optionEdgeCls} ` : "") + optionBgCls,

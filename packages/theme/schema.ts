@@ -418,13 +418,13 @@ export interface MotionSpringSpec {
 export type SpringRole = "snappy" | "smooth" | "bouncy";
 
 /**
- * One spring per role. A missing role falls back to `motion.spring`.
- * The object itself is not atomic, so a patch can replace a single role.
+ * One spring per role. A missing (or `null`) role falls back to `motion.spring`.
+ * The object itself is not atomic, so a patch can replace or clear a single role.
  */
 export interface MotionSpringsSpec {
-  readonly snappy?: MotionSpringSpec;
-  readonly smooth?: MotionSpringSpec;
-  readonly bouncy?: MotionSpringSpec;
+  readonly snappy?: MotionSpringSpec | null;
+  readonly smooth?: MotionSpringSpec | null;
+  readonly bouncy?: MotionSpringSpec | null;
 }
 
 /** Built-in transition style used when switching themes at runtime (`selectTheme`). */
@@ -435,8 +435,9 @@ export interface MotionSpec {
   readonly fast: TimingSpec;
   readonly default: TimingSpec;
   readonly slow: TimingSpec;
-  readonly spring?: MotionSpringSpec;
-  /** Named springs. Each role replaces as a whole (`MotionSpringSpec` is atomic). */
+  /** Base spring. `null` clears one inherited from the extended theme. */
+  readonly spring?: MotionSpringSpec | null;
+  /** Named springs. Each role replaces as a whole (`MotionSpringSpec` is atomic); `null` clears that role. */
   readonly springs?: MotionSpringsSpec;
   readonly presets: {
     readonly popoverEnter: {
@@ -447,7 +448,7 @@ export interface MotionSpec {
       /** Exit pace: `state` reuses the enter timing, `fast` leaves at the fast one. */
       readonly exitTiming?: "state" | "fast";
       readonly timing: "fast" | "default";
-      /** `true` uses `motion.spring`; a role uses `motion.springs`. */
+      /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     readonly dialogEnter: {
@@ -458,21 +459,23 @@ export interface MotionSpec {
       /** Exit pace: `state` reuses the enter timing, `fast` leaves at the fast one. */
       readonly exitTiming?: "state" | "fast";
       readonly timing: "fast" | "default" | "slow";
-      /** `true` uses `motion.spring`; a role uses `motion.springs`. */
+      /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     readonly indicatorGlide: {
       readonly timing: "fast" | "default";
-      /** `true` uses `motion.spring`; a role uses `motion.springs`. */
+      /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     /** Panel reveal (`Accordion` / `Collapsible`). Omitted themes keep the host default. */
     readonly reveal?: {
+      /** `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     /** Press feedback. Omitted timing falls back to `motion.state`; omitted spring keeps the CSS transition. */
     readonly press?: {
       readonly timing?: TimingSpec;
+      /** `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     readonly themeSwitch: {
@@ -940,26 +943,30 @@ function withParadigm(base: ThemeSpec, patch: ParadigmPatch): ThemeSpec {
 }
 
 /**
- * Merge a sparse token patch onto its parent. A patch that states a palette (`light` or `dark`)
- * replaces the parent's derived colours with its own: `tints` are not inherited then, because
- * they are computed for the new palette and have to be stated with it. A patch that states no
- * palette keeps the parent's `tints`.
+ * Merge a sparse token patch onto its parent. For each appearance whose palette the patch states
+ * (`light` or `dark`), inherited derived foregrounds the patch does not declare are cleared so
+ * they fall back to the new palette; the other appearance is untouched. `tints` are not inherited
+ * when a palette is stated, because they are computed for it and have to be stated with it; a
+ * patch that states no palette keeps the parent's `tints`.
  */
 function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec {
   const merged = mergeSpec(base, patch);
   if (!patch?.light && !patch?.dark) return merged;
-  const clearInheritedInk = (
+  const clearUndeclaredInk = (
     basePalette: CorePalette,
-    patchPalette?: { readonly "primary-ink"?: string },
+    patchPalette?: DeepPartial<CorePalette>,
   ) => {
-    if (patchPalette && "primary-ink" in patchPalette) return basePalette;
-    const { "primary-ink": _inherited, ...out } = basePalette;
-    return out;
+    if (!patchPalette) return basePalette;
+    const out: Record<string, unknown> = { ...basePalette };
+    for (const key of ["primary-ink", ...PAIRED_FOREGROUNDS] as const) {
+      if (patchPalette[key] === undefined) delete out[key];
+    }
+    return out as unknown as CorePalette;
   };
   return {
     ...merged,
-    light: clearInheritedInk(merged.light, patch.light),
-    dark: clearInheritedInk(merged.dark, patch.dark),
+    light: clearUndeclaredInk(merged.light, patch.light),
+    dark: clearUndeclaredInk(merged.dark, patch.dark),
     tints: patch.tints,
   };
 }

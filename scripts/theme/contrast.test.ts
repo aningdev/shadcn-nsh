@@ -6,6 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
 import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/themes";
 import {
+  checkContrast,
   exception,
   glassReadability,
   readFills,
@@ -257,5 +258,29 @@ describe("shipped themes", () => {
     for (const r of waived) {
       expect(exception(r, ALL_THEMES)).toBeTruthy();
     }
+  });
+
+  test("a waiver is scoped to the pool passed alongside it", () => {
+    const waived = readResults().find((r) => !r.pass && exception(r));
+    expect(waived).toBeDefined();
+    expect(exception(waived!)).toBeTruthy();
+    expect(
+      exception(
+        waived!,
+        ALL_THEMES.filter((t) => t.id !== waived!.theme),
+      ),
+    ).toBeUndefined();
+  });
+
+  test("checkContrast filters results, fills and glass to the requested themes", () => {
+    const { log, failures } = checkContrast(["apple"]);
+    expect(failures).toEqual([]);
+    const text = log.join("\n");
+    expect(text).toContain("theme:contrast: apple:");
+    expect(text).not.toMatch(/theme:contrast: (nsh-gallery|shadcn|material|winui)\b/);
+    const glass = glassReadability(apple, "light").length + glassReadability(apple, "dark").length;
+    expect(
+      log.filter((line) => line.startsWith("theme:contrast: apple ") && line.includes("surface.")),
+    ).toHaveLength(glass);
   });
 });

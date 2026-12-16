@@ -70,7 +70,7 @@ function resolveSpringSetting(
   setting: boolean | SpringRole | undefined,
 ): MotionSpringSpec | undefined {
   if (!setting || reduceMotion()) return undefined;
-  if (setting === true) return activeSpec().motion.spring;
+  if (setting === true) return activeSpec().motion.spring ?? undefined;
   return motion.springOf(setting);
 }
 
@@ -89,7 +89,7 @@ function presetSpec(
   if (reduceMotion()) {
     return { duration: 0, keyframes: { opacity: [1, 1] } };
   }
-  const distance = options?.distance ?? (p.fromY !== 0 ? Math.abs(p.fromY) : 0);
+  const distance = options?.distance ?? Math.abs(p.fromY);
   const fromScale = options?.fromScale ?? p.fromScale;
   const side = options?.side ?? (p.fromY < 0 ? "top" : "bottom");
   const away =
@@ -98,7 +98,9 @@ function presetSpec(
         ? distance
         : -distance
       : p.fromY !== 0
-        ? p.fromY
+        ? p.fromY < 0
+          ? -distance
+          : distance
         : -distance;
   const axis = side === "top" || side === "bottom" ? "translateY" : "translateX";
   const frames = <T extends number>(from: T, to: number): [number, number] =>
@@ -127,13 +129,14 @@ export const motion = {
     () => activeSpec().motion.presets.press?.timing ?? activeSpec().motion.state,
   ),
   get spring(): MotionSpringSpec | undefined {
-    return activeSpec().motion.spring;
+    return activeSpec().motion.spring ?? undefined;
   },
   /** Named spring, or `motion.spring` when the role is omitted or that role is unset. */
   springOf(role?: SpringRole): MotionSpringSpec | undefined {
     const spec = activeSpec().motion;
-    if (role && spec.springs?.[role]) return spec.springs[role];
-    return spec.spring;
+    const roleSpring = role ? spec.springs?.[role] : undefined;
+    if (roleSpring) return roleSpring;
+    return spec.spring ?? undefined;
   },
   /** NSH `transitionTimingFunction: spring(...)`. Mass 1 (the default) is omitted. */
   springCss(spring: MotionSpringSpec): `spring(${string})` {
