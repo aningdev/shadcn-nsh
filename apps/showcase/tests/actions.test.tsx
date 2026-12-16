@@ -9,6 +9,19 @@ const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
 
+type App = Awaited<ReturnType<typeof open>>;
+
+/** Scrolls to the page's Sizes card and checks each size value is labelled once. */
+async function checkSizes(app: App) {
+  await app.scroll("id:page", 8000);
+  await app.waitFor("id:sizes");
+  const texts = app.texts();
+  expect(texts).toContain("Sizes");
+  for (const size of ["sm", "default", "lg"]) {
+    expect(texts.filter((text) => text === size)).toHaveLength(1);
+  }
+}
+
 test("Button: a press reports itself, the split button merges, and a disabled button shows its reason", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
@@ -211,6 +224,7 @@ test("Patterns: a pressed tile reports itself, a sheet opens, and the platform i
   await app.waitFor("text:macos");
   expect(app.texts()).toContain("platform.os");
   expect(app.texts()).toContain("1.000 pt");
+  await checkSizes(app);
 });
 
 test("Toggle and Patterns open on a phone too, in the other appearance", async () => {

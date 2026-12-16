@@ -1,12 +1,13 @@
 // Notifications of nsh: the permission asked for when the user wants notifications, one shown and
 // replaced under its id, its press, and the badge on the app's icon.
-import { cleanup, signal } from "nsh";
+import { colors } from "@shadcn-nsh/theme";
+import { cleanup, signal, Text, View } from "nsh";
 import { Notifications } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 
-import { DemoPage } from "../kit";
+import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { Caption, Card, Note, Row } from "./platform-shared";
 
 /** The message of a failure, for the scene's caption. */
@@ -89,6 +90,18 @@ export function NotificationsDemo() {
           what the system answered.
         </Note>
       </Card>
+      <DemoCard title="Sizes" subtitle="The badge's three heights" testID="sizes">
+        <DemoRow>
+          <Each of={["sm", "default", "lg"] as const}>
+            {(size) => (
+              <View style={{ alignItems: "center", gap: 6 }}>
+                <Badge size={size()}>Badge</Badge>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+              </View>
+            )}
+          </Each>
+        </DemoRow>
+      </DemoCard>
     </DemoPage>
   );
 }

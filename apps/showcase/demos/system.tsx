@@ -35,7 +35,7 @@ import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
 import { toast, Toaster } from "@/packages/ui/toast";
 
-import { DemoPage } from "../kit";
+import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { ActionRow, Caption, Card, Figure, Legend, Note, Row, monoText } from "./platform-shared";
 
 /** The window drawn to scale, with the safe area insets shaded. */
@@ -642,6 +642,35 @@ function Network() {
   );
 }
 
+const SIZE_VALUES = ["sm", "default", "lg"] as const;
+
+/** SegmentedControl at each size, side by side. */
+function Sizes() {
+  const picked = SIZE_VALUES.map(() => signal("Day"));
+  return (
+    <DemoCard title="Sizes" subtitle="SegmentedControl at sm, default and lg" testID="sizes">
+      <DemoRow>
+        <Each of={SIZE_VALUES}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <SegmentedControl
+                accessibilityLabel={`Segmented control ${size()}`}
+                size={size()}
+                value={picked[i()]()}
+                onValueChange={(value) => picked[i()].set(value)}
+              >
+                <SegmentedControlItem value="Day">Day</SegmentedControlItem>
+                <SegmentedControlItem value="Week">Week</SegmentedControlItem>
+              </SegmentedControl>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 /** `nsh`'s environment, the status bar, alerts, frames, shortcuts, a context menu and the
  * network. */
 export function SystemDemo() {
@@ -649,6 +678,7 @@ export function SystemDemo() {
     <DemoPage title="System">
       <Environment />
       <StatusBarCard />
+      <Sizes />
       <Dialogs />
       <FramesAndTimers />
       <Shortcuts />

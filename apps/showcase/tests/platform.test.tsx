@@ -54,6 +54,32 @@ test("Platform: System's shortcuts count and reset", async () => {
   await app.waitFor("text:Counted 0");
 });
 
+test("Platform: System's segmented controls show each size", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await show(app, "System", "Environment");
+  await app.scroll("id:page", 8000);
+  await app.waitFor("id:sizes");
+  const texts = app.texts();
+  expect(texts).toContain("Sizes");
+  for (const size of ["sm", "default", "lg"]) {
+    expect(texts.filter((text) => text === size)).toHaveLength(1);
+  }
+});
+
+test("Platform: Notifications' badge shows each size", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await show(app, "Notifications", "Allow notifications");
+  await app.scroll("id:page", 8000);
+  await app.waitFor("id:sizes");
+  const texts = app.texts();
+  expect(texts).toContain("Sizes");
+  for (const size of ["sm", "default", "lg"]) {
+    expect(texts.filter((text) => text === size)).toHaveLength(1);
+  }
+});
+
 test("Platform: Storage counts a launch and saves the note", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

@@ -75,7 +75,7 @@ import {
   MenuSubTrigger,
 } from "@/packages/ui/menu";
 
-import { Caption, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { setAppearance } from "../theme";
 import {
   Chip,
@@ -358,6 +358,29 @@ const kindIcon = (name: string): IconNode => {
  * Menus of `nsh/base` in the library's look: a menu bar, row menus, placement, a long
  * scrolling menu, a menu a shortcut opens, and the system's own menu where the platform has one.
  */
+function Sizes() {
+  const opened = ["sm", "default", "lg"].map(() => signal(false));
+  return (
+    <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
+      <DemoRow>
+        <Each of={["sm", "default", "lg"] as const}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <Menu open={opened[i()]()} onOpenChange={(open) => opened[i()].set(open)}>
+                <MenuTrigger size={size()}>Open menu</MenuTrigger>
+                <MenuContent>
+                  <MenuItem>New document</MenuItem>
+                </MenuContent>
+              </Menu>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 export function MenuDemo() {
   const events = signal<string[]>([]);
   const log = (what: string) => events.set([what, ...events()].slice(0, 6));
@@ -380,6 +403,7 @@ export function MenuDemo() {
       <LongList changed={changed} isOpen={isOpen} />
       <Commands log={log} toast={toast} updateToast={updateToast} />
       <SystemMenu log={log} changed={changed} isOpen={isOpen} />
+      <Sizes />
       <Events events={events} />
       <Toaster />
     </DemoPage>
