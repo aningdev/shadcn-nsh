@@ -530,7 +530,7 @@ function toggleLook(o?: ToggleLookOptions) {
         // The terminal sizes it to its label, which it never breaks: a
         // track too narrow for its tools wraps them instead.
         minWidth: terminal ? undefined : dims.side,
-        height: terminal ? undefined : dims.side,
+        minHeight: terminal ? undefined : dims.side,
         flexShrink: terminal ? 0 : undefined,
         paddingHorizontal: o?.text ? dims.pad : 0,
         ...TOGGLE_CONTENT,

@@ -462,8 +462,6 @@ export function TabTitle(props: {
           // both and an app's `class` on the tab reaches it. Its own `transition-colors` eases that
           // inherited ink between the resting and the chosen one.
           class={motionClass("colors")}
-          // The tab strip is a fixed height: the text follows the system size, but only so far.
-          maxFontSizeMultiplier={1.2}
           style={{
             numberOfLines: 1,
             // No type role has the default or small size: a tab's label is 13 in both tiers (`label`
@@ -565,8 +563,8 @@ function tabsLook(o?: TabsLookOptions) {
     get style(): ViewStyle {
       const column = vertical();
       return {
-        // A column is as tall as its tabs; a row is one control high.
-        ...(column ? {} : { height: height() }),
+        // A column is as tall as its tabs; a row is at least one control high, and grows with its labels.
+        ...(column ? {} : { minHeight: height() }),
         flexDirection: column ? "column" : "row",
         alignSelf: spread() ? "stretch" : "flex-start",
         gap: 2,
@@ -619,7 +617,7 @@ function tabsLook(o?: TabsLookOptions) {
               ? {
                   alignSelf: "stretch",
                   flexShrink: 0,
-                  height: height(),
+                  minHeight: height(),
                   paddingHorizontal: large() ? 12 : 8,
                 }
               : {
@@ -750,7 +748,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
         },
         get style(): ViewStyle {
           return {
-            height: controlSize.tabs,
+            minHeight: controlSize.tabs,
             // An icon-only segment has no label to pad: a square the strip's height.
             ...(iconOnly
               ? { paddingHorizontal: 0, ...(vertical() ? {} : { minWidth: controlSize.tabs }) }

@@ -944,11 +944,16 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     },
     get inputStyle(): InputStyle {
       // A least width for the query, so a row of chips leaves it room at the row's end.
+      const size = fieldSize(read(o?.size));
+      const edge = fieldEdgeThickness(control("field"));
+      const pad = Math.max(0, (size.height - edge - size.lineHeight) / 2);
       return {
         flex: 1,
         minWidth: 40,
-        height: fieldSize(read(o?.size)).height - fieldEdgeThickness(control("field")),
-        fontSize: fieldSize(read(o?.size)).font,
+        minHeight: size.height - edge,
+        paddingTop: pad,
+        paddingBottom: pad,
+        fontSize: size.font,
         ...inputOutline(),
       };
     },

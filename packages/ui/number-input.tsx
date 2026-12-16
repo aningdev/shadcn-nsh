@@ -81,8 +81,11 @@ export function NumberInput(props: NumberInputProps) {
     "inputClass",
     "controlsRight",
     "controlsClass",
+    "controlsStyle",
     "decrementButtonClass",
     "incrementButtonClass",
+    "decrementButtonStyle",
+    "incrementButtonStyle",
     "decrementButton",
     "incrementButton",
     "accessibilityLabel",
@@ -122,7 +125,7 @@ export function NumberInput(props: NumberInputProps) {
   // number this component holds (this layer's value, not a base field's own state).
   const pairSteps = numberInputSteps({ kind: () => "pair" });
   const splitSteps = numberInputSteps({ kind: () => "split" });
-  const fieldNode = (buttons: ReturnType<typeof numberInputSteps>) => (
+  const fieldNode = (buttons: ReturnType<typeof numberInputSteps>, pair: boolean) => (
     <BaseNumberInput
       {...rest}
       readonly={props.readOnly}
@@ -148,7 +151,11 @@ export function NumberInput(props: NumberInputProps) {
         joinClass(look.class, invalid() && !field.disabled() ? numberInputInvalidClass() : null),
         props.class,
       )}
-      style={[look.style ?? null, props.style ?? null]}
+      style={[
+        look.style ?? null,
+        pair && !terminal ? { position: "relative", paddingEnd: pairLane() } : null,
+        props.style ?? null,
+      ]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
       disabledStyle={props.disabledStyle ?? null}
@@ -156,15 +163,29 @@ export function NumberInput(props: NumberInputProps) {
       inputStyle={[numberInputText(props.size), props.inputStyle ?? null]}
       controlsRight={props.controlsRight ?? buttons.controlsRight}
       controlsClass={props.controlsClass ?? buttons.controlsClass}
+      controlsStyle={[
+        pair && !terminal
+          ? { position: "absolute", top: 0, bottom: 0, end: 0, minHeight: 0 }
+          : null,
+        props.controlsStyle ?? null,
+      ]}
       decrementButtonClass={props.decrementButtonClass ?? buttons.decrementButtonClass}
       incrementButtonClass={props.incrementButtonClass ?? buttons.incrementButtonClass}
+      decrementButtonStyle={[
+        pair && !terminal ? { minHeight: 0 } : null,
+        props.decrementButtonStyle ?? null,
+      ]}
+      incrementButtonStyle={[
+        pair && !terminal ? { minHeight: 0 } : null,
+        props.incrementButtonStyle ?? null,
+      ]}
       decrementButton={props.decrementButton ?? buttons.decrementButton}
       incrementButton={props.incrementButton ?? buttons.incrementButton}
     />
   );
   return (
     <Each of={[kind()]} key={(step) => step}>
-      {(step) => fieldNode(step() === "split" ? splitSteps : pairSteps)}
+      {(step) => fieldNode(step() === "split" ? splitSteps : pairSteps, step() === "pair")}
     </Each>
   );
 }
@@ -195,7 +216,7 @@ const numberInputClasses = {
     if (terminal) return numberInputTerminalFrame();
     const field = fieldDrawn(control("field"));
     return [
-      `h-[${fieldSize(size).height}px]`,
+      `min-h-[${fieldSize(size).height}px]`,
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
@@ -206,9 +227,10 @@ const numberInputClasses = {
     `${width} ${stepPress()} ${strokeWidthClass("right", stroke.hairline)} border-line`,
   stepAfter: (width: string) =>
     `${width} ${stepPress()} ${strokeWidthClass("left", stroke.hairline)} border-line`,
-  pair: (width: string) => `${width} ${strokeWidthClass("left", stroke.hairline)} border-line`,
+  pair: (width: string) =>
+    `min-h-0 ${width} ${strokeWidthClass("left", stroke.hairline)} border-line`,
   pairButton: (top: boolean) =>
-    `flex-1 ${stepPress()}${top ? ` ${strokeWidthClass("bottom", stroke.hairline)} border-line` : ""}`,
+    `min-h-0 flex-1 ${stepPress()}${top ? ` ${strokeWidthClass("bottom", stroke.hairline)} border-line` : ""}`,
 };
 
 // Private helpers & looks
@@ -230,7 +252,7 @@ function numberInputLook(o?: {
     disabled: o?.disabled,
     focused: o?.focused,
     style: () => ({
-      height: fieldSize(read(o?.size)).height,
+      minHeight: fieldSize(read(o?.size)).height,
       alignItems: "stretch",
       overflow: "hidden",
     }),
@@ -291,17 +313,17 @@ function NumberStep(props: { icon: IconNode; size: number }) {
  * slot of three Cells. The getters read the current `kind` and the theme,
  * so a changed `steps` prop or a theme switch redraws the buttons.
  */
+/** The pair's lane, in points: the chevrons' column (`w-6` / `w-9`), which the field's text keeps
+ * clear of as the column overlays the field's end. */
+const pairLane = () => (pointer ? 24 : 36);
+
 function numberInputSteps(o: { kind: () => "split" | "pair" }) {
   if (terminal) return terminalNumberSteps();
   // Upstream's widths: a pair of chevrons sits in a narrower lane (`w-6` / `w-9`) than a − and
   // + either side of the field (`w-8` / `w-11`).
   // density: NSH's `el-number-input` demo, 24 / 36 for a pair and 32 / 44 for − and +; no
   // `metrics.height` step is 24/36 and the field's own step is 28/40.
-  const width = () => {
-    const lanes =
-      o.kind() === "pair" ? { desktop: "w-6", touch: "w-9" } : { desktop: "w-8", touch: "w-11" };
-    return pointer ? lanes.desktop : lanes.touch;
-  };
+  const width = () => (o.kind() === "pair" ? `w-[${pairLane()}px]` : pointer ? "w-8" : "w-11");
   // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
   const glyphSize = () => (pointer ? 14 : 16);
   // A chevron at a plus's size reads larger: the pair's glyphs are two points smaller.
