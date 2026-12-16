@@ -919,6 +919,7 @@
         "motion",
         "state",
         "theme",
+        "typography",
         "utils",
         "look"
       ],
@@ -2402,7 +2403,15 @@
       "type": "registry:ui",
       "title": "FileInput",
       "description": "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame.",
-      "registryDependencies": ["attachment", "button", "i18n", "icons", "sizes", "state", "theme"],
+      "registryDependencies": [
+        "attachment",
+        "button",
+        "field-look",
+        "i18n",
+        "icons",
+        "state",
+        "theme"
+      ],
       "files": [
         {
           "path": "packages/ui/file-input.tsx",
@@ -2481,7 +2490,7 @@
       "type": "registry:ui",
       "title": "PasswordInput",
       "description": "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
-      "registryDependencies": ["i18n", "icons", "input", "input-group", "state"],
+      "registryDependencies": ["field-look", "i18n", "icons", "input", "input-group", "state"],
       "files": [
         {
           "path": "packages/ui/password-input.tsx",

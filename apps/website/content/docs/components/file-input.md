@@ -181,6 +181,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on the 
 | `maxFiles`      | `number`                                                                    |         |
 | `maxSize`       | `number`                                                                    |         |
 | `onReject`      | `(rejected: FileInputRejected[]) => void`                                   |         |
+| `size`          | `FieldSize`                                                                 |         |
 
 <!-- /api -->
 
@@ -195,6 +196,14 @@ A file is a `FileInputFile`: its `name`, its `type`, its `size` in bytes, its `s
 It opens the system's picker — `Picker.pickFiles` — filtered by `accept`, one file at a time unless `multiple`. Its label is this library's Choose file or Choose files unless it has a string child. A picker that comes back with nothing, pressed and dismissed, changes nothing.
 
 ### FileInputDropzone
+
+<!-- api:FileInputDropzone -->
+
+| Prop   | Type        | Default |
+| ------ | ----------- | ------- |
+| `size` | `FieldSize` |         |
+
+<!-- /api -->
 
 It takes the files a platform drags onto it, and hands the press on. `onFileDragEnter`, `onFileDragLeave` and `onFileDrop` given to it are called too, after its own handling.
 

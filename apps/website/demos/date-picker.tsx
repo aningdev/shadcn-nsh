@@ -194,6 +194,30 @@ function App() {
               />
             </DatePicker>
           </Field>
+          <Field label="Small" detail="The trigger at the small step">
+            <DatePicker>
+              <DatePickerTrigger size="sm" style={trigger}>
+                Small
+              </DatePickerTrigger>
+              <DatePickerContent />
+            </DatePicker>
+          </Field>
+          <Field label="Default" detail="The trigger at the default step">
+            <DatePicker>
+              <DatePickerTrigger size="default" style={trigger}>
+                Default
+              </DatePickerTrigger>
+              <DatePickerContent />
+            </DatePicker>
+          </Field>
+          <Field label="Large" detail="The trigger at the large step">
+            <DatePicker>
+              <DatePickerTrigger size="lg" style={trigger}>
+                Large
+              </DatePickerTrigger>
+              <DatePickerContent />
+            </DatePicker>
+          </Field>
         </View>
       </Split>
     </DemoPage>

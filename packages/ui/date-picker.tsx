@@ -15,7 +15,7 @@ import { t } from "nsh/i18n";
 import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
-import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
+import { type FieldSize, timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listPopup, listPopupStarting } from "./lib/list-popup";
@@ -133,6 +133,10 @@ export type DatePickerTriggerProps = {
    * @default false
    */
   invalid?: boolean;
+  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /** The app's own clear button lies over the end: room for it (default: the root's `cleanable`). */
   clearSpace?: boolean;
   /** Tailwind classes on the trigger, after its look. */
@@ -157,6 +161,7 @@ export function DatePicker(props: DatePickerProps) {
     onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
+  const triggerSize = createSlot<FieldSize>();
   const picked = signal(false);
   const chosen = signal<DatePickerValue>(null);
   // The last complete value: a range's start, kept while its end is picked, goes back to it when
@@ -224,6 +229,7 @@ export function DatePicker(props: DatePickerProps) {
   const ctx: DatePickerContextValue = {
     ...state,
     trigger,
+    triggerSize,
     value,
     change,
     start,
@@ -252,6 +258,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. The child is only ever a string, so the
   // title reads it where it is drawn and follows a child that changes.
+  ctx.triggerSize.set(props.size ?? "default");
   ctx.trigger.set(
     <DateTrigger
       title={props.children ?? titleOf(ctx)}
@@ -259,6 +266,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
+      size={props.size}
       clearSpace={props.clearSpace ?? (ctx.root.cleanable && ctx.value() != null)}
       class={props.class}
       classList={props.classList}
@@ -320,7 +328,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
           firstDayOfWeek: () => props.firstDayOfWeek ?? weekStart(),
         });
         // The clear button of a cleanable trigger: over its end, where the chevron would be.
-        const clear = clearButtonLook({ over: true });
+        const clear = clearButtonLook({ over: true, size: ctx.triggerSize.get() });
         return (
           <BaseDatePicker
             {...rest}
@@ -399,6 +407,8 @@ export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead"
 
 type DatePickerContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
+  /** The trigger's step, for the clear button's height over its end. */
+  triggerSize: Slot<FieldSize>;
   value: () => DatePickerValue;
   change: (event: { value: DatePickerValue }) => void;
   start: (event: { value: DatePickerValue }) => void;

@@ -1,6 +1,6 @@
 // Same-family alignment: field controls at sm/default/lg, then actions at the same variants and
-// sizes. Field controls have no size prop in the product, so each size row repeats the default
-// field; the board says so instead of faking a scaled field.
+// sizes. Each field row is the same control at a step, so a field and a Button of one size share
+// their height.
 import { colors } from "@shadcn-nsh/theme";
 import { Plus } from "lucide";
 import { Text, View } from "nsh";
@@ -11,22 +11,28 @@ import {
   ComboboxContent,
   ComboboxItem,
   ComboboxTrigger,
+  ColorPopover,
   DatePicker,
   DatePickerContent,
   DatePickerTrigger,
   Dialog,
   DialogTrigger,
+  FileInput,
+  FileInputTrigger,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
   IconButton,
   Input,
+  InputGroup,
+  InputGroupInput,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
   NumberInput,
   OtpInput,
+  PasswordInput,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -37,6 +43,7 @@ import {
   SelectValue,
   Sheet,
   SheetTrigger,
+  TimeField,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -51,10 +58,27 @@ const variants: readonly Variant[] = ["default", "secondary", "outline", "ghost"
 function fieldControls(size: Size) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-      <Input testID={`align-input-${size}`} defaultValue="Text" style={{ width: 140 }} />
+      <Input
+        testID={`align-input-${size}`}
+        size={size}
+        defaultValue="Text"
+        style={{ width: 140 }}
+      />
+      <View testID={`align-password-${size}`}>
+        <PasswordInput
+          size={size}
+          defaultValue="secret"
+          accessibilityLabel="Password"
+          style={{ width: 140 }}
+        />
+      </View>
+      <InputGroup size={size} testID={`align-group-${size}`} style={{ width: 140 }}>
+        <InputGroupInput accessibilityLabel="Group" defaultValue="Group" />
+      </InputGroup>
       <Select defaultValue="a">
         <SelectTrigger
           testID={`align-select-${size}`}
+          size={size}
           accessibilityLabel="Select"
           style={{ width: 140 }}
         >
@@ -64,32 +88,45 @@ function fieldControls(size: Size) {
           <SelectItem value="a">Alpha</SelectItem>
         </SelectContent>
       </Select>
-      <Combobox defaultValue="a" placeholder="Choose">
-        <ComboboxTrigger />
-        <ComboboxContent
-          testID={`align-combobox-${size}`}
-          accessibilityLabel="Combobox options"
-          style={{ width: 140 }}
-        >
-          <ComboboxItem value="a">Alpha</ComboboxItem>
-        </ComboboxContent>
-      </Combobox>
+      <View testID={`align-combobox-${size}`} style={{ width: 140 }}>
+        <Combobox size={size} defaultValue="a" placeholder="Choose">
+          <ComboboxTrigger accessibilityLabel="Combobox" />
+          <ComboboxContent accessibilityLabel="Combobox options" style={{ width: 140 }}>
+            <ComboboxItem value="a">Alpha</ComboboxItem>
+          </ComboboxContent>
+        </Combobox>
+      </View>
       <NumberInput
         testID={`align-number-${size}`}
+        size={size}
         accessibilityLabel="Quantity"
         defaultValue={1}
         style={{ width: 140 }}
       />
-      <OtpInput
-        testID={`align-otp-${size}`}
-        maxLength={1}
-        accessibilityLabel="Code"
-        style={{ width: 140 }}
-      />
+      <OtpInput testID={`align-otp-${size}`} size={size} maxLength={1} accessibilityLabel="Code" />
       <DatePicker defaultValue="2026-01-02">
-        <DatePickerTrigger testID={`align-date-${size}`}>Jan 2</DatePickerTrigger>
+        <DatePickerTrigger testID={`align-date-${size}`} size={size}>
+          Jan 2
+        </DatePickerTrigger>
         <DatePickerContent />
       </DatePicker>
+      <TimeField
+        testID={`align-time-${size}`}
+        size={size}
+        defaultValue="09:30"
+        accessibilityLabel="Time"
+        style={{ width: 140 }}
+      />
+      <FileInput size={size}>
+        <FileInputTrigger testID={`align-file-${size}`}>Choose file</FileInputTrigger>
+      </FileInput>
+      <ColorPopover
+        testID={`align-color-${size}`}
+        size={size}
+        name="Color"
+        value="#336699"
+        style={{ width: 140 }}
+      />
     </View>
   );
 }
@@ -214,8 +251,8 @@ export function AlignmentBoard() {
   return (
     <View style={{ gap: 14 }}>
       <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-        Field controls have no size prop: the sm, default and lg rows repeat the default field.
-        Actions follow each size.
+        Field controls take sm, default and lg; each row's fields are as tall as the Button of the
+        same size. Actions follow each size.
       </Text>
       {sizes.map((size) => fieldRow(size))}
       <Text style={{ fontSize: 13, color: colors.mutedForeground }}>

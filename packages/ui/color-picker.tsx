@@ -44,7 +44,14 @@ import {
   stroke,
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
-import { fieldLook, fieldSize, fieldText, fieldTextClass } from "./lib/field-look";
+import {
+  fieldLook,
+  fieldPadStep,
+  fieldSize,
+  type FieldSize,
+  fieldText,
+  fieldTextClass,
+} from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
@@ -114,6 +121,10 @@ export interface ColorPickerProps {
   /** It cannot be changed: `nsh/base`'s parts take no input, and a trigger around it says it is
    * disabled. A wrapping `Field` disables it too. */
   disabled?: boolean;
+  /** The fields' step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /** The parts, and whatever the app lays out between them. */
   children?: JSX.Element;
   /** Tailwind classes on the root. */
@@ -138,6 +149,7 @@ interface ColorPickerState {
   value: () => string;
   format: () => ColorFormat;
   disabled: () => boolean;
+  size: () => FieldSize;
   changeFormat: (format: ColorFormat) => void;
 }
 
@@ -164,6 +176,10 @@ export interface ColorPopoverProps {
   swatches?: readonly string[];
   /** It cannot be opened: the trigger takes the theme's disabled field, where it states one, else 50%. */
   disabled?: boolean;
+  /** The trigger's and fields' step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
@@ -216,6 +232,7 @@ export function ColorPicker(props: ColorPickerProps) {
     "format",
     "defaultFormat",
     "disabled",
+    "size",
     "children",
     "class",
     "classList",
@@ -246,6 +263,7 @@ export function ColorPicker(props: ColorPickerProps) {
     value: color.value,
     format: format.value,
     disabled: field.disabled,
+    size: () => props.size ?? "default",
     // The menu reports neither a pointer nor a key, and `nsh/base` no reason at all.
     changeFormat: (next) => {
       format.setValue(next, { reason: "none" });
@@ -310,7 +328,8 @@ export function ColorFields(props: ColorFieldsProps) {
     return format ? t(format.label) : picker.format();
   };
   const hasKeys = signal(false);
-  const well = colorFieldsLook({ hasKeys: () => hasKeys() });
+  const size = picker.size;
+  const well = colorFieldsLook({ hasKeys: () => hasKeys(), size });
   return (
     <View
       {...rest}
@@ -337,7 +356,7 @@ export function ColorFields(props: ColorFieldsProps) {
             })}
             focusVisibleStyle={feedback.focusRing()}
           >
-            <FormatButton label={label()} />
+            <FormatButton label={label()} size={size()} />
           </View>
         }
       >
@@ -371,8 +390,8 @@ export function ColorFields(props: ColorFieldsProps) {
           <ColorField
             format="hex"
             accessibilityLabel={t("ui.colorPicker.hex", { name: props.name })}
-            class={fieldTextClass()}
-            style={joinedText()}
+            class={fieldTextClass({ size: size() })}
+            style={joinedText(size())}
           />
         }
       >
@@ -390,8 +409,8 @@ export function ColorFields(props: ColorFieldsProps) {
                     name: props.name,
                     channel: channelName(c().channel),
                   })}
-                  class={fieldTextClass()}
-                  style={joinedText()}
+                  class={fieldTextClass({ size: size() })}
+                  style={joinedText(size())}
                 />
               </>
             )}
@@ -405,14 +424,14 @@ export function ColorFields(props: ColorFieldsProps) {
             channel="alpha"
             accessibilityLabel={t("ui.colorPicker.opacity", { name: props.name })}
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
-            class={joinClass(fieldTextClass(), "text-end")}
+            class={joinClass(fieldTextClass({ size: size() }), "text-end")}
             style={{
-              ...joinedText({ width: alphaFieldWidth() }),
+              ...joinedText(size(), { width: alphaFieldWidth() }),
               paddingEnd: 0,
             }}
           />
           {/* Percent, as a field's suffix: quiet text inside the well after the number. */}
-          <Text class={percentLook().class} style={percentLook().style}>
+          <Text class={percentLook(size()).class} style={percentLook(size()).style}>
             %
           </Text>
         </>
@@ -676,6 +695,10 @@ export interface ColorTriggerProps {
   value: string;
   /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
   disabled?: boolean;
+  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /** Its test id (`Picker`'s). */
   testID?: string;
   /** Tailwind classes on the field (`Picker`). The look is style, so these stand alone. */
@@ -697,6 +720,7 @@ export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
     "open",
     "value",
     "disabled",
+    "size",
     "testID",
     "class",
     "classList",
@@ -711,6 +735,7 @@ export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
       title={props.value}
       open={props.open}
       disabled={props.disabled}
+      size={props.size}
       testID={props.testID}
       class={props.class}
       classList={props.classList}
@@ -743,6 +768,7 @@ export function ColorPopover(props: ColorPopoverProps) {
     "alpha",
     "swatches",
     "disabled",
+    "size",
     "class",
     "classList",
     "style",
@@ -760,6 +786,7 @@ export function ColorPopover(props: ColorPopoverProps) {
       format={props.format}
       defaultFormat={props.defaultFormat}
       disabled={props.disabled}
+      size={props.size}
       onValueChange={props.onValueChange}
       onValueCommit={props.onValueCommit}
       onFormatChange={props.onFormatChange}
@@ -768,6 +795,7 @@ export function ColorPopover(props: ColorPopoverProps) {
         name={props.name}
         alpha={props.alpha}
         swatches={props.swatches}
+        size={props.size}
         testID={props.testID}
         class={props.class}
         classList={props.classList}
@@ -783,6 +811,7 @@ function FieldPopover(props: {
   name: string;
   alpha?: boolean;
   swatches?: readonly string[];
+  size?: FieldSize;
   testID?: string;
   class?: string;
   classList?: Record<string, boolean | null | undefined>;
@@ -824,6 +853,7 @@ function FieldPopover(props: {
             open={open()}
             value={formatColor(picker.value(), picker.format())}
             disabled={picker.disabled()}
+            size={props.size}
             testID={props.testID}
             class={props.class}
             classList={props.classList}
@@ -953,11 +983,19 @@ function colorSliderLook(o?: { alpha?: Live<boolean> }): {
  * The well the color's fields join: the field's own well, or one row with no frame in the terminal (a framed
  * well is three rows for one line of numbers).
  */
-function colorFieldsLook(o: { hasKeys: Live<boolean> }): { class: string; style: InputStyle } {
+function colorFieldsLook(o: { hasKeys: Live<boolean>; size?: Live<FieldSize | undefined> }): {
+  class: string;
+  style: InputStyle;
+} {
   if (terminal) return { class: "", style: { flexDirection: "row", height: TERMINAL_ROW } };
   const well = fieldLook({
     hasKeys: o.hasKeys,
-    style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
+    size: o.size,
+    style: {
+      height: fieldSize(read(o.size)).height,
+      alignItems: "stretch",
+      overflow: "hidden",
+    },
   });
   return {
     get class(): string {
@@ -1045,8 +1083,9 @@ function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
 }
 
 /** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
-function percentLook(): { class: string; style: TextStyle } {
+function percentLook(size: FieldSize = "default"): { class: string; style: TextStyle } {
   const ink = inkClass(colors.mutedForeground);
+  const metrics = fieldSize(size);
   if (terminal) {
     return {
       class: ink,
@@ -1054,7 +1093,7 @@ function percentLook(): { class: string; style: TextStyle } {
         alignSelf: "center",
         paddingStart: 0,
         paddingEnd: 0,
-        fontSize: fieldSize.font,
+        fontSize: metrics.font,
       },
     };
   }
@@ -1063,8 +1102,8 @@ function percentLook(): { class: string; style: TextStyle } {
     style: {
       alignSelf: "center",
       paddingStart: 2,
-      paddingEnd: 8,
-      fontSize: fieldSize.font,
+      paddingEnd: 8 + fieldPadStep(size),
+      fontSize: metrics.font,
     },
   };
 }
@@ -1085,16 +1124,17 @@ function dividerLook(): { class: string; style: ViewStyle } {
 }
 
 /** A joined field's text room: none in the terminal (a Cell already parts the numbers), 8 and 4 points otherwise. */
-function joinedPad(): { paddingStart: number; paddingEnd: number } {
+function joinedPad(size: FieldSize = "default"): { paddingStart: number; paddingEnd: number } {
   if (terminal) return { paddingStart: 0, paddingEnd: 0 };
-  return { paddingStart: 8, paddingEnd: 4 };
+  const step = fieldPadStep(size);
+  return { paddingStart: 8 + step, paddingEnd: 4 + step };
 }
 
 /**
  * The format menu's button inside the fields' well: a quiet button, its name in a row of the terminal, under the
  * pointer otherwise.
  */
-function formatButtonLook(): {
+function formatButtonLook(size: FieldSize = "default"): {
   class?: string;
   hoverStyle: ViewStyle | undefined;
   style: ViewStyle;
@@ -1128,7 +1168,7 @@ function formatButtonLook(): {
         alignItems: "center",
         alignSelf: "center",
         gap: 2,
-        height: fieldSize.height - 10,
+        height: fieldSize(size).height - 10,
         marginStart: 4,
         marginEnd: 4,
         paddingHorizontal: 6,
@@ -1280,14 +1320,14 @@ function Divider() {
 }
 
 /** A joined field's text: the field's size, no well of its own (the group is the well), tabular figures. Its ink is `fieldTextClass`. */
-function joinedText(o?: { width?: number }): InputStyle {
-  const { height: _height, flex: _flex, ...text } = fieldText();
+function joinedText(size: FieldSize = "default", o?: { width?: number }): InputStyle {
+  const { height: _height, flex: _flex, ...text } = fieldText({ size });
   return {
     ...text,
     ...(o?.width ? { width: o.width } : { flex: 1 }),
     minWidth: 0,
     alignSelf: "stretch",
-    ...joinedPad(),
+    ...joinedPad(size),
     fontVariant: ["tabular-nums"],
   } as InputStyle;
 }
@@ -1299,14 +1339,15 @@ function formatLabel(label: string): string {
 }
 
 /** The format menu's button inside the fields' well: a quiet button, its name and a chevron. */
-function FormatButton(props: { label: string }) {
-  const look = formatButtonLook();
+function FormatButton(props: { label: string; size?: FieldSize }) {
+  const look = formatButtonLook(props.size);
   return (
     <View class={look.class} hoverStyle={look.hoverStyle} style={look.style}>
       <Text
-        class={fieldTextClass()}
+        class={fieldTextClass({ size: props.size })}
         style={{
-          fontSize: font.size("detail"),
+          // A step under the field's own text: `detail` at the default step and below, `label` at `lg`.
+          fontSize: fieldSize(props.size === "lg" ? "default" : "sm").font,
           fontWeight: font.weight("label"),
         }}
       >

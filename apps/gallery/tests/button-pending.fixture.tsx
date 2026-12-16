@@ -95,6 +95,20 @@ function App() {
       />
       <Text>{() => `play presses ${playPresses()}`}</Text>
 
+      <Button testID="pending-icon-rest" icon={Plus}>
+        Resize
+      </Button>
+      <Button testID="pending-icon-pending" icon={Plus} pending>
+        Resize
+      </Button>
+      <IconButton testID="pending-iconbutton-rest" icon={Plus} accessibilityLabel="Resize icon" />
+      <IconButton
+        testID="pending-iconbutton-pending"
+        icon={Plus}
+        accessibilityLabel="Resize icon"
+        pending
+      />
+
       <BaseButton onPress={() => finishSave?.()}>
         <Text>Finish save</Text>
       </BaseButton>

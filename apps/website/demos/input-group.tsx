@@ -466,6 +466,27 @@ function App() {
             </InputGroupAddon>
           </InputGroup>
         </DemoSection>
+
+        <DemoSection title="Field sizes">
+          <InputGroup size="sm">
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>@</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Small" accessibilityLabel="Small handle" />
+          </InputGroup>
+          <InputGroup size="default">
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>@</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Default" accessibilityLabel="Default handle" />
+          </InputGroup>
+          <InputGroup size="lg">
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>@</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Large" accessibilityLabel="Large handle" />
+          </InputGroup>
+        </DemoSection>
       </DemoCard>
       <DemoCard>
         {/* The uses shadcn shows, one group each: a word or an icon on either side, a button, a key

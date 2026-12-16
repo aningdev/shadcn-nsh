@@ -254,6 +254,33 @@ function App() {
               </SelectContent>
             </Select>
           </Field>
+          <Field label="Small" detail="The trigger at the small step">
+            <Select value={language()} onValueChange={(next) => language.set(next)}>
+              <SelectTrigger size="sm" style={trigger} />
+              <SelectContent listAccessibilityLabel="Language, small">
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="de">Deutsch</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Default" detail="The trigger at the default step">
+            <Select value={language()} onValueChange={(next) => language.set(next)}>
+              <SelectTrigger size="default" style={trigger} />
+              <SelectContent listAccessibilityLabel="Language, default">
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="de">Deutsch</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Large" detail="The trigger at the large step">
+            <Select value={language()} onValueChange={(next) => language.set(next)}>
+              <SelectTrigger size="lg" style={trigger} />
+              <SelectContent listAccessibilityLabel="Language, large">
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="de">Deutsch</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
         </View>
       </Split>
     </DemoPage>

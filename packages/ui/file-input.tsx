@@ -16,8 +16,8 @@ import {
   type AttachmentProps,
 } from "./attachment";
 import { Button, IconButton, type ButtonProps, type IconButtonProps } from "./button";
+import { fieldSize, type FieldSize } from "./lib/field-look";
 import { File, X, type IconSource } from "./lib/icons";
-import { density } from "./lib/sizes";
 import {
   createControllable,
   inputSource,
@@ -88,6 +88,9 @@ export type FileInputProps = ViewProps & {
   maxSize?: number;
   /** Called with the files it refused, and why. A refusal leaves the files it holds as they were. */
   onReject?: (rejected: FileInputRejected[]) => void;
+  /** The dropzone's and the trigger's step: `sm`, `default` or `lg`. Unset, the dropzone is
+   * `default` and the trigger `sm`. */
+  size?: FieldSize;
 };
 
 /**
@@ -185,13 +188,24 @@ export function FileInput(props: FileInputProps) {
     "maxFiles",
     "maxSize",
     "onReject",
+    "size",
     "children",
     "class",
     "classList",
     "style",
   ]);
   return (
-    <FileInputContext.Provider value={{ files, multiple, disabled, open, add, remove }}>
+    <FileInputContext.Provider
+      value={{
+        files,
+        multiple,
+        disabled,
+        open,
+        add,
+        remove,
+        size: () => props.size,
+      }}
+    >
       <View
         {...rest}
         class={props.class}
@@ -224,7 +238,8 @@ export function FileInputTrigger(props: FileInputTriggerProps) {
     <Button
       {...rest}
       variant={props.variant ?? "outline"}
-      size={props.size ?? "sm"}
+      // A file input of no step keeps its trigger small, beside the dropzone's note.
+      size={props.size ?? input.size() ?? "sm"}
       disabled={props.disabled ?? input.disabled()}
       onPress={() => input.open()}
       class={props.class}
@@ -238,7 +253,10 @@ export function FileInputTrigger(props: FileInputTriggerProps) {
 }
 
 /** The dropzone's props: a view's, with the file events it answers. */
-export type FileInputDropzoneProps = ViewProps;
+export type FileInputDropzoneProps = ViewProps & {
+  /** The dropzone's step: `sm`, `default` or `lg` (default: the file input's `size`). */
+  size?: FieldSize;
+};
 
 /**
  * A well the files dropped on it join the file input: dashed while it is empty, in the accent's
@@ -248,8 +266,10 @@ export type FileInputDropzoneProps = ViewProps;
 export function FileInputDropzone(props: FileInputDropzoneProps) {
   const input = FileInputContext() ?? unattached;
   const over = signal(false);
-  const look = () => fileInputLook.dropzone(over(), input.disabled());
+  const size = () => props.size ?? input.size() ?? "default";
+  const look = () => fileInputLook.dropzone(over(), input.disabled(), size());
   const [, rest] = split(props, [
+    "size",
     "onFileDragEnter",
     "onFileDragLeave",
     "onFileDrop",
@@ -278,7 +298,9 @@ export function FileInputDropzone(props: FileInputDropzoneProps) {
       classList={props.classList}
       style={[look(), props.style ?? null]}
     >
-      {props.children ?? <Text style={fileInputLook.hint}>{t("ui.fileInput.dropHere")}</Text>}
+      {props.children ?? (
+        <Text style={fileInputLook.hint(size())}>{t("ui.fileInput.dropHere")}</Text>
+      )}
     </View>
   );
 }
@@ -498,6 +520,8 @@ interface FileInputAxes {
   files: () => FileInputFile[];
   multiple: () => boolean;
   disabled: () => boolean;
+  /** The file input's `size`, unset when the app gave none. */
+  size: () => FieldSize | undefined;
   open: () => Promise<void>;
   add: (incoming: FileInputFile[], reason: FileInputReason, source?: ChangeSource) => void;
   remove: (file: FileInputFile) => void;
@@ -511,6 +535,7 @@ const unattached: FileInputAxes = {
   files: () => [],
   multiple: () => false,
   disabled: () => true,
+  size: () => undefined,
   open: async () => {},
   add: () => {},
   remove: () => {},
@@ -537,9 +562,9 @@ interface FileInputLook {
   /** The well files are dropped on (`FileInputDropzone`): dashed, the muted fill, the card's
    * corners, the note's size in the muted ink in the middle — in the accent's tint while files are
    * over it, and faded while it is disabled. */
-  dropzone(over: boolean, disabled: boolean): ViewStyle;
-  /** What the dropzone says (`Drop files here`): the note's size, centred, in the muted ink. */
-  readonly hint: TextStyle;
+  dropzone(over: boolean, disabled: boolean, size?: FieldSize): ViewStyle;
+  /** What the dropzone says (`Drop files here`): the field's size at its step, centred, in the muted ink. */
+  hint(size?: FieldSize): TextStyle;
 }
 
 /**
@@ -561,13 +586,13 @@ const fileInputLook: FileInputLook = {
   get list(): ViewStyle {
     return fileColumn();
   },
-  dropzone: (over: boolean, disabled: boolean): ViewStyle => ({
+  dropzone: (over: boolean, disabled: boolean, size: FieldSize = "default"): ViewStyle => ({
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    minHeight: 64,
-    padding: 12,
+    minHeight: size === "sm" ? 56 : size === "lg" ? 76 : 64,
+    padding: size === "sm" ? 8 : size === "lg" ? 16 : 12,
     ...rounded(shape.container),
     borderWidth: stroke.hairline,
     borderStyle: "dashed",
@@ -575,7 +600,9 @@ const fileInputLook: FileInputLook = {
     backgroundColor: over ? tints.primary : token("muted"),
     ...(disabled ? { opacity: feedback.passive.valueOpacity } : {}),
   }),
-  get hint(): TextStyle {
-    return { fontSize: density.note, color: colors.mutedForeground, textAlign: "center" };
-  },
+  hint: (size: FieldSize = "default"): TextStyle => ({
+    fontSize: fieldSize(size).font,
+    color: colors.mutedForeground,
+    textAlign: "center",
+  }),
 };

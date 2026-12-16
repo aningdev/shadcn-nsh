@@ -15,6 +15,7 @@ import {
   fieldTextClass,
   keyboardAppearance,
   type FieldLookOptions,
+  type FieldSize,
   type InputVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
@@ -62,6 +63,10 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
    * @default false
    */
   invalid?: boolean;
+  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /**
    * Multiline only. `true` grows with the text up to five lines; a number is that cap. The height
    * is set as the text reports it, with no transition, so reduced motion has nothing to turn off.
@@ -77,8 +82,8 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
 
 /** The room a multiline field keeps around the text it reports: padding above and below, and the
  * well's own edge (the terminal's edge is a cell, already inside the row). */
-function multilineFieldPad(): number {
-  const text = fieldText({ multiline: true });
+function multilineFieldPad(size?: FieldSize): number {
+  const text = fieldText({ multiline: true, size });
   const room = (value: string | number | undefined) => (typeof value === "number" ? value : 0);
   return (
     room(text.paddingTop) +
@@ -93,8 +98,12 @@ const DEFAULT_MAX_LINES = 5;
  * How tall a multiline field is for a reported content height: the text plus `multilineFieldPad`,
  * and no taller than `maxLines` field-heights (five, about the notes a form keeps on screen).
  */
-export function grownFieldHeight(contentHeight: number, maxLines = DEFAULT_MAX_LINES): number {
-  return Math.min(contentHeight + multilineFieldPad(), maxLines * fieldSize.height);
+export function grownFieldHeight(
+  contentHeight: number,
+  maxLines = DEFAULT_MAX_LINES,
+  size: FieldSize = "default",
+): number {
+  return Math.min(contentHeight + multilineFieldPad(size), maxLines * fieldSize(size).height);
 }
 
 /** A text field. The well and the text are `inputLook`. */
@@ -104,6 +113,7 @@ export function Input(props: InputProps) {
     "ref",
     "variant",
     "invalid",
+    "size",
     "readOnly",
     "class",
     "style",
@@ -149,6 +159,7 @@ export function Input(props: InputProps) {
     disabled: field.disabled,
     focused: () => focused(),
     multiline: () => !!props.multiline,
+    size: () => props.size,
   });
   const contentHeight = signal(0);
   const shake = createRejectShake(() => props.reject);
@@ -156,7 +167,7 @@ export function Input(props: InputProps) {
     const lines = props.grow === true ? DEFAULT_MAX_LINES : props.grow;
     if (!props.multiline || lines === undefined || lines === false || contentHeight() === 0)
       return null;
-    return { height: grownFieldHeight(contentHeight(), lines) };
+    return { height: grownFieldHeight(contentHeight(), lines, props.size) };
   };
   return (
     <BaseInput
@@ -206,6 +217,7 @@ export function Input(props: InputProps) {
 const textOptions = (o?: FieldLookOptions) => ({
   disabled: !!read(o?.disabled),
   multiline: !!read(o?.multiline),
+  size: read(o?.size),
 });
 
 function inputLook(o?: FieldLookOptions) {

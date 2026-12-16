@@ -22,6 +22,7 @@ import type { InputChangeReason } from "./input";
 import {
   fieldLook,
   fieldSize,
+  type FieldSize,
   fieldText,
   fieldTextClass,
   keyboardAppearance,
@@ -57,6 +58,10 @@ export type InputGroupProps = ViewProps & {
    * @default false
    */
   invalid?: boolean;
+  /** The group's step: `sm`, `default` or `lg`, shared by its control, addons and buttons.
+   * @default "default"
+   */
+  size?: FieldSize;
 };
 
 /**
@@ -167,6 +172,7 @@ export function InputGroup(props: InputGroupProps) {
     "focusWithinStyle",
     "disabledStyle",
     "accessibilityState",
+    "size",
     "onFocusIn",
     "onFocusOut",
     "children",
@@ -183,6 +189,7 @@ export function InputGroup(props: InputGroupProps) {
     invalid: field.invalid,
     disabled: field.disabled,
     hasKeys: () => hasKeys(),
+    size: () => props.size,
   });
   // Both read the control where they are called, so a control that registers itself after the
   // clear part still empties and focuses.
@@ -198,7 +205,17 @@ export function InputGroup(props: InputGroupProps) {
     current.focus();
   };
   return (
-    <InputGroupContext.Provider value={{ input, control, clearPart, hasText, clearText, locked }}>
+    <InputGroupContext.Provider
+      value={{
+        input,
+        control,
+        clearPart,
+        hasText,
+        clearText,
+        locked,
+        size: () => props.size ?? "default",
+      }}
+    >
       {/* The row wraps: a `block-start` or `block-end` addon is as wide as the group, so it takes
           a line of its own, above or below the control's (`InputGroup`). */}
       <View
@@ -251,7 +268,10 @@ export function InputGroupInput(props: InputGroupInputProps) {
     "accessibilityDescribedBy",
     "accessibilityState",
   ]);
-  const look = inputGroupControlLook({ multiline: () => !!props.multiline });
+  const look = inputGroupControlLook({
+    multiline: () => !!props.multiline,
+    size: group.size,
+  });
   const text = createControllable<string, InputChangeReason>({
     get value() {
       return props.value;
@@ -306,7 +326,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
     "accessibilityDescribedBy",
     "accessibilityState",
   ]);
-  const look = inputGroupControlLook({ multiline: true });
+  const look = inputGroupControlLook({ multiline: true, size: group.size });
   const text = createControllable<string, InputChangeReason>({
     get value() {
       return props.value;
@@ -355,7 +375,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[inputGroupAddonLook(props.align), props.style ?? null]}
+      style={[inputGroupAddonLook(props.align, group.size()), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -364,7 +384,8 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
 
 /** A unit, a word, an icon beside a group's control. */
 export function InputGroupText(props: InputGroupTextProps) {
-  const look = inputGroupTextLook;
+  const group = useInputGroup();
+  const look = inputGroupTextLook(group.size);
   const [, rest] = split(props, ["class", "classList", "style", "ref", "children"]);
   return (
     <View
@@ -382,9 +403,10 @@ export function InputGroupText(props: InputGroupTextProps) {
 
 /** A button in a group: a trailing clear, a send. */
 export function InputGroupButton(props: InputGroupButtonProps) {
+  const group = useInputGroup();
   const [, rest] = split(props, ["size", "class", "classList", "style", "children"]);
-  // Read where it is drawn, so the button follows `size` and an icon without a label.
-  const size = () => props.size ?? "default";
+  // Read where it is drawn, so the button follows the group's step, its own `size` and an icon.
+  const size = () => props.size ?? group.size();
   // children-lint: whether the button has a label; re-read when its children change.
   const readKids = () => props.children;
   const iconOnly = () => props.icon != null && readKids() == null;
@@ -435,6 +457,8 @@ interface InputGroupLookOptions {
   disabled?: Live<boolean | undefined>;
   /** A control in the group has the keys (the group's `onFocusIn` / `onFocusOut`): `fieldLook`'s `hasKeys`. */
   hasKeys?: Live<boolean | undefined>;
+  /** The group's step: `sm`, `default` or `lg`. */
+  size?: Live<FieldSize | undefined>;
 }
 
 /**
@@ -451,6 +475,7 @@ function inputGroupLook(o?: InputGroupLookOptions) {
     invalid: () => !!read(o?.invalid),
     disabled: () => !!read(o?.disabled),
     hasKeys: () => !!read(o?.hasKeys),
+    size: () => read(o?.size),
   });
   return {
     get class(): string {
@@ -476,6 +501,8 @@ function inputGroupLook(o?: InputGroupLookOptions) {
 interface InputGroupControlLookOptions {
   /** Several lines: the content starts at the top and the group grows with it. */
   multiline?: Live<boolean | undefined>;
+  /** The group's step: `sm`, `default` or `lg`. */
+  size?: Live<FieldSize | undefined>;
 }
 
 /**
@@ -488,11 +515,20 @@ interface InputGroupControlLookOptions {
 function inputGroupControlLook(o?: InputGroupControlLookOptions) {
   return {
     get class(): string {
-      return joinClass("bg-transparent", fieldTextClass({ multiline: !!read(o?.multiline) })) ?? "";
+      return (
+        joinClass(
+          "bg-transparent",
+          fieldTextClass({ multiline: !!read(o?.multiline), size: read(o?.size) }),
+        ) ?? ""
+      );
     },
     get style(): InputStyle {
       return {
-        ...fieldText({ multiline: !!read(o?.multiline), inWell: true }),
+        ...fieldText({
+          multiline: !!read(o?.multiline),
+          inWell: true,
+          size: read(o?.size),
+        }),
         ...controlOutline(),
       };
     },
@@ -590,6 +626,8 @@ type InputGroupContextValue = {
   clearText: () => void;
   /** The control or its group takes no change: disabled, or `readOnly`. */
   locked: () => boolean;
+  /** The group's step: `sm`, `default` or `lg`. */
+  size: () => FieldSize;
 };
 
 /** What a group's control registers for its `InputClear`. */
@@ -617,12 +655,15 @@ function hold(group: InputGroupContextValue, ref: BaseInputProps["ref"], input: 
 
 /**
  * An addon's look: a row (an icon by a word) that keeps its size beside the control, with
- * `fieldSize.pad` between its content and the frame's edge on the side it faces — the control
+ * `fieldSize(size).pad` between its content and the frame's edge on the side it faces — the control
  * keeps its own padding on its side, as shadcn's do. A block addon spans its line, inset the
  * same on both sides, with the padding above (or below) that separates it from the control.
  */
-function inputGroupAddonLook(align: InputGroupAddonAlign = "inline-start"): ViewStyle {
-  const pad = addonPad();
+function inputGroupAddonLook(
+  align: InputGroupAddonAlign = "inline-start",
+  size: FieldSize = "default",
+): ViewStyle {
+  const pad = addonPad(size);
   const row: ViewStyle = {
     flexShrink: 0,
     flexDirection: "row",
@@ -652,27 +693,29 @@ interface InputGroupTextLook {
 }
 
 /** A group's text (a unit, a word beside an icon): a row in the field's type, muted. */
-const inputGroupTextLook: InputGroupTextLook = {
-  get style(): ViewStyle {
-    return {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: addonGap(),
-    };
-  },
-  get label(): TextStyle {
-    return { fontSize: fieldSize.font };
-  },
-  get labelClass(): string {
-    return inkClass(colors.mutedForeground);
-  },
-};
+function inputGroupTextLook(size: () => FieldSize): InputGroupTextLook {
+  return {
+    get style(): ViewStyle {
+      return {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: addonGap(),
+      };
+    },
+    get label(): TextStyle {
+      return { fontSize: fieldSize(size()).font };
+    },
+    get labelClass(): string {
+      return inkClass(colors.mutedForeground);
+    },
+  };
+}
 
 // Terminal
 
 /** The padding an addon keeps against the frame: the field's, or one column in the terminal. */
-function addonPad(): number {
-  return terminal ? metrics.control.padding : fieldSize.pad;
+function addonPad(size: FieldSize = "default"): number {
+  return terminal ? metrics.control.padding : fieldSize(size).pad;
 }
 
 /** The gap inside an addon: 6 points, none in the terminal (the grid is the gap). */

@@ -11,7 +11,9 @@ import {
   buttonTriggerEdge,
   buttonTriggerFace,
   fieldLook,
+  fieldPadStep,
   fieldSize,
+  type FieldSize,
   timeFieldClass,
   triggerIsButton,
 } from "./lib/field-look";
@@ -47,6 +49,10 @@ export type TimeFieldProps = Omit<BaseTimeFieldProps, "onChange"> & {
    * @default false
    */
   invalid?: boolean;
+  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
 };
 
 /** A time of day, one segment at a time. */
@@ -63,6 +69,7 @@ export function TimeField(props: TimeFieldProps) {
     "renderSegment",
     "disabled",
     "invalid",
+    "size",
     "value",
     "defaultValue",
     "onValueChange",
@@ -92,6 +99,7 @@ export function TimeField(props: TimeFieldProps) {
   const look = timeFieldLook({
     invalid: field.invalid,
     disabled: field.disabled,
+    size: () => props.size,
   });
   return (
     <BaseTimeField
@@ -127,15 +135,19 @@ export function TimeField(props: TimeFieldProps) {
 function timeFieldLook(o?: {
   invalid?: Live<boolean>;
   disabled?: Live<boolean>;
+  size?: Live<FieldSize | undefined>;
   style?: Live<ViewStyle>;
 }) {
-  const box = (): ViewStyle => ({
-    height: fieldSize.height,
-    // density: NSH Gallery's time well, 8 points in with a pointer and 12 on touch; the same
-    // well `timeFieldClass` draws in a terminal.
-    paddingHorizontal: pointer ? 8 : 12,
-    ...read(o?.style),
-  });
+  const box = (): ViewStyle => {
+    const metrics = fieldSize(read(o?.size));
+    return {
+      height: metrics.height,
+      // density: NSH Gallery's time well, 8 points in with a pointer and 12 on touch at the default
+      // step, and as much more or less as a field at another step.
+      paddingHorizontal: (pointer ? 8 : 12) + fieldPadStep(read(o?.size)),
+      ...read(o?.style),
+    };
+  };
   const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
   const well = fieldLook({
     invalid: o?.invalid,
@@ -157,7 +169,7 @@ function timeFieldLook(o?: {
     read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
   return {
     get class(): string {
-      if (terminal) return timeFieldClass();
+      if (terminal) return timeFieldClass(read(o?.size));
       if (!triggerIsButton()) return well.class;
       return [lookClasses(face()).class, lookClasses(buttonHover(), "hover").class]
         .filter(Boolean)

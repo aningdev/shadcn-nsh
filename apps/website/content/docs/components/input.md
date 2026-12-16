@@ -120,6 +120,7 @@ Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through.
 | `id`            | `string`                                                             |             |
 | `variant`       | `InputVariant`                                                       | `"default"` |
 | `invalid`       | `boolean`                                                            | `false`     |
+| `size`          | `FieldSize`                                                          | `"default"` |
 | `grow`          | `boolean \| number`                                                  |             |
 | `reject`        | `number`                                                             |             |
 

@@ -76,8 +76,13 @@ test("error reaches the control as invalid and disabled beats error", async () =
   expect(opacity("id:invalid-disabled-probe")).toBe(0.5);
   expect(app.enabled("id:invalid-disabled-probe")).toBe(false);
 
-  // NumberInput, SelectTrigger and Checkbox reach their own control with aria-invalid.
-  for (const id of ["number-error-probe", "select-error-probe", "checkbox-error-probe"]) {
+  // NumberInput, SelectTrigger, Checkbox and Combobox reach their own control with aria-invalid.
+  for (const id of [
+    "number-error-probe",
+    "select-error-probe",
+    "checkbox-error-probe",
+    "combobox-error-probe",
+  ]) {
     expect(opacity(`id:${id}`)).toBe(0.5);
   }
 
@@ -131,14 +136,14 @@ test("pointer press does not show focus-visible", async () => {
   expect(dim(app.viewStyle("id:pointer-focus-probe")?.effectiveOpacity)).toBe(1);
 });
 
+// nsh/base's Radio and Switch set their own accessibility state (checked, selected) and take no
+// `accessibilityState` prop, so this layer cannot add `invalid` to them: a capability gap of
+// nsh/base, not of these components.
 test.todo(
-  "Combobox reports error as invalid: expected aria-invalid on the field root (probe opacity 0.5), actual opacity 1",
+  "RadioGroupItem reports error as invalid: nsh/base's Radio takes no accessibilityState, so aria-invalid never reaches it",
 );
 test.todo(
-  "RadioGroupItem reports error as invalid: expected aria-invalid on the item (probe opacity 0.5), actual opacity 1",
-);
-test.todo(
-  "Switch reports error as invalid: expected aria-invalid on the switch (probe opacity 0.5), actual opacity 1",
+  "Switch reports error as invalid: nsh/base's Switch takes no accessibilityState, so aria-invalid never reaches it",
 );
 
 test("the platform theme keeps the state board's disabled priority", async () => {
@@ -166,6 +171,12 @@ test("loading reports busy", async () => {
   expect(app.accessibility("id:loading-pending")?.busy).toBe(true);
 });
 
-test.todo(
-  "Button pending keeps its width: rest 112 vs pending 134 (the spinner is added beside the label)",
-);
+test("Button pending keeps its width and height", async () => {
+  const app = await openGallery("./state-matrix.fixture.tsx", viewport);
+  const rest = app.layout("id:loading-rest");
+  const pending = app.layout("id:loading-pending");
+  expect(rest).toBeDefined();
+  expect(pending).toBeDefined();
+  expect(pending?.width).toBe(rest?.width);
+  expect(pending?.height).toBe(rest?.height);
+});

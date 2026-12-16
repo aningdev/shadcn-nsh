@@ -58,3 +58,19 @@ test("IconButton and RoundButton show pending for an async onPress", async () =>
   await app.press("text:Finish play");
   await app.waitUntil(() => app.accessibility("role:button[Play]")?.busy === false);
 });
+
+test("pending keeps a Button's width with and without a leading icon, and an IconButton's box", async () => {
+  const app = await open("./button-pending.fixture.tsx");
+  const pairs = [
+    ["pending-icon-rest", "pending-icon-pending"],
+    ["pending-iconbutton-rest", "pending-iconbutton-pending"],
+  ] as const;
+  for (const [restId, pendingId] of pairs) {
+    const rest = app.layout(`id:${restId}`);
+    const pending = app.layout(`id:${pendingId}`);
+    expect(rest).toBeDefined();
+    expect(pending).toBeDefined();
+    expect(pending?.width).toBe(rest?.width);
+    expect(pending?.height).toBe(rest?.height);
+  }
+});

@@ -56,11 +56,18 @@ import {
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
+  fieldPadStep,
   fieldSize,
+  type FieldSize,
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, type JoinedFieldState, useFieldControl } from "./lib/field-state";
+import {
+  controlAccessibilityState,
+  joinFieldState,
+  type JoinedFieldState,
+  useFieldControl,
+} from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
 import {
   Chevron,
@@ -109,6 +116,10 @@ type ComboboxSharedProps = {
   cleanable?: boolean;
   /** The input's prompt while nothing is chosen. */
   placeholder?: string;
+  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   children?: JSX.Element;
   onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void;
   onOpen?: () => void;
@@ -187,6 +198,8 @@ export type ComboboxContentProps = Omit<
     items?: ComboboxSelectItem[];
     /** Least popup width with a pointer (forwarded to `listPopupProps`). */
     minWidth?: number;
+    /** The field's step: `sm`, `default` or `lg`, over the root's. */
+    size?: FieldSize;
     children?: JSX.Element;
   };
 
@@ -245,7 +258,7 @@ export type ComboboxLabelProps = {
   children?: string;
 };
 
-/** A toggle's square: as tall as a step (`controlSize.check`) sits, 24 points with a pointer and a touch screen. */
+/** A toggle's square at the default step: as tall as a step (`controlSize.check`) sits, 24 points with a pointer and a touch screen; another field step grows or shrinks it by as much as the field. */
 const toggleSide = 24;
 
 /** A combobox's toggle (`triggerButton`): the chevron in a square that lights under the pointer. */
@@ -253,6 +266,8 @@ export function ComboToggle(props: {
   open: boolean;
   id?: string;
   label?: string;
+  /** The field's step: `sm`, `default` or `lg`. */
+  size?: FieldSize;
   /** Tailwind classes on the square, after its look's (its corner). */
   class?: string;
   /** Tailwind classes toggled on the square. */
@@ -260,6 +275,8 @@ export function ComboToggle(props: {
   /** Over the square's look. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
 }) {
+  const side = () =>
+    terminal ? toggleSide : toggleSide + fieldSize(props.size).height - fieldSize().height;
   return (
     <View
       testID={props.id}
@@ -271,8 +288,8 @@ export function ComboToggle(props: {
       classList={props.classList}
       style={[
         {
-          width: toggleSide,
-          height: toggleSide,
+          width: side(),
+          height: side(),
           alignItems: "center",
           justifyContent: "center",
         },
@@ -374,6 +391,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
         readKids() ?? (
           <ComboToggle
             open={ctx.open()}
+            size={props.size ?? ctx.root.size}
             id={props.testID}
             label={props.accessibilityLabel ?? undefined}
             class={props.class}
@@ -385,6 +403,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
     >
       <Button
         {...props}
+        size={props.size ?? ctx.root.size}
         variant={props.variant ?? "secondary"}
         disabled={props.disabled ?? ctx.field.disabled()}
       />
@@ -410,7 +429,7 @@ export function ComboboxChips(props: ComboboxChipsProps) {
     for (const value of ctx.value()) {
       chips.push(render ? render(value) : <ComboboxChip value={value} />);
     }
-    return <View style={chipsLook()}>{chips}</View>;
+    return <View style={chipsLook(ctx.root.size)}>{chips}</View>;
   });
   return null;
 }
@@ -511,6 +530,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "children",
     "items",
     "minWidth",
+    "size",
     "class",
     "style",
     "hoverStyle",
@@ -540,6 +560,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
     invalid: () => ctx.field.invalid(),
     disabled: () => ctx.field.disabled(),
+    size: () => props.size ?? ctx.root.size,
   });
   const chrome = listPopupProps({
     get minWidth() {
@@ -559,6 +580,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         {...rest}
         accessibilityLabel={control.label()}
         accessibilityDescribedBy={control.describedBy()}
+        accessibilityState={controlAccessibilityState(ctx.field, props)}
         items={props.items ?? ctx.items.items()}
         multiple={ctx.root.multiple === true}
         value={ctx.value()}
@@ -772,7 +794,7 @@ function promptOf(ctx: ComboboxContextValue): string {
 function triggerOf(ctx: ComboboxContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
-  return <ComboToggle open={ctx.open()} />;
+  return <ComboToggle open={ctx.open()} size={ctx.root.size} />;
 }
 
 // Private helpers & looks
@@ -796,6 +818,8 @@ interface ComboboxLookOptions {
    * its focus-within.
    */
   hasKeys?: Live<boolean>;
+  /** The field's step: `sm`, `default` or `lg`. */
+  size?: Live<FieldSize | undefined>;
 }
 
 /** As wide as a select's trigger with a pointer, and no narrower than its rows. */
@@ -886,8 +910,15 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       return splitLook(comboboxFocusWithin(o)).rest;
     },
     get inputClass(): string {
-      // The field's text is the `label` role, 14 with a pointer and 15 on touch.
-      const size = typeClass("label", "body");
+      // The field's text is the `label` role, 14 with a pointer and 15 on touch; another step takes
+      // the next type role.
+      const step = read(o?.size);
+      const size =
+        step === "sm"
+          ? typeClass("detail", "body")
+          : step === "lg"
+            ? typeClass("title", "title")
+            : typeClass("label", "body");
       const prompt = read(o?.filled)
         ? "placeholder:text-foreground"
         : "placeholder:text-muted-foreground";
@@ -904,7 +935,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       return {
         flex: 1,
         minWidth: 40,
-        height: fieldSize.height - fieldEdgeThickness(control("field")),
+        height: fieldSize(read(o?.size)).height - fieldEdgeThickness(control("field")),
+        fontSize: fieldSize(read(o?.size)).font,
         ...inputOutline(),
       };
     },
@@ -915,6 +947,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
 function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle {
   const field = control("field");
   const button = triggerIsButton();
+  const metrics = fieldSize(read(o?.size));
   return {
     flexDirection: "row",
     alignItems: "center",
@@ -922,9 +955,9 @@ function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle 
     ...(pointer && !narrowWindow()
       ? { width: fieldWidth, flexShrink: 1, minWidth: fieldMinWidth }
       : { alignSelf: "stretch" }),
-    minHeight: fieldSize.height,
+    minHeight: metrics.height,
     // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
-    paddingStart: queryStart(read(o?.hasChips)),
+    paddingStart: queryStart(read(o?.hasChips), fieldPadStep(read(o?.size))),
     paddingEnd: 4,
     ...(button
       ? {
@@ -1108,7 +1141,7 @@ const toggleLook = (): { class: string; rest: ViewStyle | undefined } =>
  * A row of chips sits as far from the field's top and bottom as the field's start, so one row is
  * centred in a resting field.
  */
-function chipsLook(): ViewStyle {
+function chipsLook(size?: FieldSize): ViewStyle {
   return {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1116,7 +1149,7 @@ function chipsLook(): ViewStyle {
     gap: 4,
     flexShrink: 1,
     minWidth: 0,
-    paddingVertical: chipsPad(),
+    paddingVertical: chipsPad(size),
     paddingEnd: 4,
   };
 }
@@ -1136,8 +1169,9 @@ function chipPop() {
 }
 
 /** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */
-function queryStart(hasChips: boolean | undefined): number {
-  if (terminal || !hasChips) return triggerPadding();
+function queryStart(hasChips: boolean | undefined, step = 0): number {
+  if (terminal) return triggerPadding();
+  if (!hasChips) return triggerPadding() + step;
   return 4;
 }
 
@@ -1154,8 +1188,8 @@ function inputOutline(): ViewStyle {
 }
 
 /** A chips row's vertical room: the field's spare height each side, none in the terminal. */
-function chipsPad(): number {
+function chipsPad(size?: FieldSize): number {
   if (terminal) return 0;
-  const inner = fieldSize.height - fieldEdgeThickness(control("field"));
+  const inner = fieldSize(size).height - fieldEdgeThickness(control("field"));
   return Math.max((inner - chipHeight) / 2, 0);
 }

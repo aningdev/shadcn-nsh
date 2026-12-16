@@ -186,6 +186,14 @@ function App() {
           )}
         </DemoSection>
       </DemoCard>
+
+      <DemoCard>
+        <DemoSection title="Sizes">
+          <OtpInput size="sm" maxLength={4} accessibilityLabel="Small code" />
+          <OtpInput size="default" maxLength={4} accessibilityLabel="Default code" />
+          <OtpInput size="lg" maxLength={4} accessibilityLabel="Large code" />
+        </DemoSection>
+      </DemoCard>
     </DemoPage>
   );
 }

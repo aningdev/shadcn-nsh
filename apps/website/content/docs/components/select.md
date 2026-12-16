@@ -226,23 +226,24 @@ own and each opening starts at `defaultQuery`, empty where none is given.
 
 <!-- api:SelectTrigger -->
 
-| Prop                       | Type                                           | Default |
-| -------------------------- | ---------------------------------------------- | ------- |
-| `id`                       | `string`                                       |         |
-| `children`                 | `string \| JSX.Element`                        |         |
-| `icon`                     | `IconSource`                                   |         |
-| `lead`                     | `JSX.Element`                                  |         |
-| `invalid`                  | `boolean`                                      | `false` |
-| `clearSpace`               | `boolean`                                      |         |
-| `variant`                  | `"default" \| "outline" \| "filled"`           |         |
-| `chevron`                  | `boolean`                                      |         |
-| `class`                    | `string`                                       |         |
-| `classList`                | `Record<string, boolean \| null \| undefined>` |         |
-| `style`                    | `StyleProp<ViewStyle>`                         |         |
-| `testID`                   | `string`                                       |         |
-| `accessibilityLabel`       | `string`                                       |         |
-| `accessibilityDescribedBy` | `ViewRef`                                      |         |
-| `accessibilityState`       | `AccessibilityState`                           |         |
+| Prop                       | Type                                           | Default     |
+| -------------------------- | ---------------------------------------------- | ----------- |
+| `id`                       | `string`                                       |             |
+| `children`                 | `string \| JSX.Element`                        |             |
+| `icon`                     | `IconSource`                                   |             |
+| `lead`                     | `JSX.Element`                                  |             |
+| `invalid`                  | `boolean`                                      | `false`     |
+| `clearSpace`               | `boolean`                                      |             |
+| `variant`                  | `"default" \| "outline" \| "filled"`           |             |
+| `chevron`                  | `boolean`                                      |             |
+| `size`                     | `FieldSize`                                    | `"default"` |
+| `class`                    | `string`                                       |             |
+| `classList`                | `Record<string, boolean \| null \| undefined>` |             |
+| `style`                    | `StyleProp<ViewStyle>`                         |             |
+| `testID`                   | `string`                                       |             |
+| `accessibilityLabel`       | `string`                                       |             |
+| `accessibilityDescribedBy` | `ViewRef`                                      |             |
+| `accessibilityState`       | `AccessibilityState`                           |             |
 
 <!-- /api -->
 
@@ -348,6 +349,7 @@ With a pointer the trigger asks for 180 points at least, a `width` there overrid
 | `icon`                     | `IconSource`                                   |         |
 | `lead`                     | `JSX.Element`                                  |         |
 | `chevron`                  | `boolean`                                      |         |
+| `size`                     | `FieldSize`                                    |         |
 | `variant`                  | `"default" \| "outline" \| "filled"`           |         |
 | `class`                    | `string`                                       |         |
 | `classList`                | `Record<string, boolean \| null \| undefined>` |         |
