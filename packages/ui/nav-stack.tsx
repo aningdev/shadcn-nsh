@@ -3,7 +3,7 @@
 // instead. The parts wear `navPageLook`; the stack's own fill stays in this file.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { computed, context, split, Text, View } from "nsh";
+import { computed, context, platform, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
   NavStack as BaseNavStack,
@@ -180,6 +180,11 @@ export function NavPage(props: NavPageProps) {
   return (
     <BaseNavPage
       {...rest}
+      // System headers take `headerRight`; the drawn header has it in `header`, where the same
+      // element must not be mounted twice (the native slot would consume it first).
+      headerRight={
+        platform.os === "ios" || platform.os === "android" ? props.headerRight : undefined
+      }
       header={header}
       class={joinClass(page().class, props.class)}
       style={[page().rest, props.style ?? null]}

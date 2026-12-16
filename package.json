@@ -62,7 +62,7 @@
     "vite-plus": "^1.10.0"
   },
   "engines": {
-    "nsh": "v0.9.0"
+    "nsh": "v0.10.0"
   },
   "packageManager": "bun@1.4.5"
 }

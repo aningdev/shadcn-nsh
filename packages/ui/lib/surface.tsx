@@ -92,14 +92,12 @@ export function cardSurface(o?: CardSurfaceOptions): ViewStyle {
   };
 }
 
-/** The Tailwind radius steps a bare `rounded-*` names, in points. */
+/** The Tailwind radius steps a bare `rounded-*` names, in points. The theme's `md`, `lg` and
+ * `xl` steps read its radius tokens instead, so they are not listed here. */
 const RADIUS_STEP: Record<string, number> = {
   none: 0,
   xs: 2,
   sm: 4,
-  md: 6,
-  lg: 8,
-  xl: 12,
   "2xl": 16,
   "3xl": 24,
 };
@@ -128,9 +126,9 @@ const RADIUS_SIDES: Record<string, readonly number[]> = {
 /** The radius a `rounded-*` value names, or `undefined` for one this library does not read. */
 function classRadius(value: string): number | undefined {
   if (value === "full") return CAPSULE_RADIUS;
-  if (value === "(--radius)" || value === "(--radius-md)") return shape.control;
-  if (value === "(--radius-lg)") return shape.container;
-  if (value === "(--radius-xl)") return shape.modal;
+  if (value === "md" || value === "(--radius)" || value === "(--radius-md)") return shape.control;
+  if (value === "lg" || value === "(--radius-lg)") return shape.container;
+  if (value === "xl" || value === "(--radius-xl)") return shape.modal;
   if (value.startsWith("[") && value.endsWith("]")) {
     const raw = value.slice(1, -1);
     const rem = raw.endsWith("rem");
