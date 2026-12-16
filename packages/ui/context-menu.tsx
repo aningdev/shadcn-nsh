@@ -10,6 +10,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
+import { feedback } from "../theme";
 import { joinClass } from "./lib/look";
 import { type PopupPositioning, sheetGrabber } from "./lib/popup";
 import {
@@ -21,6 +22,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
+import { AsText } from "./lib/utils";
 import { MenuActionContext, menuIsPopup, menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -62,7 +64,11 @@ export type ContextMenuContentProps = Omit<
     children?: JSX.Element;
   };
 
-/** The area that opens the menu, at the pointer (a secondary click or a long press). Its view props land on the wrapper the trigger draws when it has any look or name of its own; an element child stays as given otherwise. */
+/** The area that opens the menu, at the pointer (a secondary click or a long press) or from the
+ * keyboard: focus it and press Shift+F10 or the Context Menu key (`nsh/base`'s trigger), and a
+ * menu that closes returns focus to it. It renders a focusable, accessible trigger (`role`
+ * defaults to `"button"`, `focusable` and `accessible` to `true`) with the theme's focus ring;
+ * pass `role`, `focusable`, `accessible` or `focusVisibleStyle` to override those. */
 export type ContextMenuTriggerProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
 };
@@ -101,32 +107,39 @@ export function ContextMenu(props: ContextMenuProps) {
   );
 }
 
-/** The area that opens the menu: its children in a `View` when it has a class or a `style`, as given otherwise. */
+/** The area that opens the menu: one accessible, focusable `View` (a button by default) around
+ * its children, with the theme's focus ring on the trigger `nsh/base` focuses. */
 export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   const ctx = useContextMenu();
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
-  // upstream's demos use): read once, here, and handed as it is — with a class or a `style`, in a
-  // view that wears it — and placed by the menu without building it again on every layout. A
-  // region's own children stay live through their getters; the region itself is one element.
-  // children-lint: a string region's content is re-read when it changes.
+  // upstream's demos use): read once, here, and handed as it is — one host the keyboard can focus
+  // and the menu can return to — and placed by the menu without building it again on every
+  // layout. A region's own children stay live through their getters; the region itself is one
+  // element. children-lint: a string region's content is re-read when it changes.
   const readKids = () => props.children;
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const framed =
-    props.style != null ||
-    props.class != null ||
-    props.classList != null ||
-    props.testID != null ||
-    props.accessibilityLabel != null;
+  const [, rest] = split(props, [
+    "children",
+    "class",
+    "classList",
+    "style",
+    "role",
+    "accessible",
+    "focusable",
+    "focusVisibleStyle",
+  ]);
   ctx.trigger.set(
-    framed ? (
-      <View {...rest} class={props.class} classList={props.classList} style={props.style}>
-        {readKids() ?? <View />}
-      </View>
-    ) : (
-      <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
-        <>{readKids()}</>
-      </If>
-    ),
+    <View
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      style={props.style}
+      accessible={props.accessible ?? true}
+      focusable={props.focusable ?? true}
+      role={props.role ?? "button"}
+      focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
+    >
+      <AsText>{readKids() ?? <View />}</AsText>
+    </View>,
   );
   // No layout node: a zero-size view would still take a flex `gap` in a row of triggers.
   return null;

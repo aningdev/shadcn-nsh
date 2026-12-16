@@ -335,6 +335,7 @@ export function ColorFields(props: ColorFieldsProps) {
               name: props.name,
               format: label(),
             })}
+            focusVisibleStyle={feedback.focusRing()}
           >
             <FormatButton label={label()} />
           </View>
@@ -817,6 +818,7 @@ function FieldPopover(props: {
             color: formatColor(picker.value(), picker.format()),
           })}
           accessibilityState={controlAccessibilityState(field, props)}
+          focusVisibleStyle={feedback.focusRing()}
         >
           <ColorTrigger
             open={open()}

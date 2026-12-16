@@ -4,6 +4,7 @@ import {
   ColorArea,
   ColorPanel,
   ColorPicker,
+  ColorPopover,
   ColorSlider,
   type ColorFormat,
 } from "../../../packages/ui/color-picker";
@@ -43,6 +44,7 @@ function App() {
       <Text testID="value">{() => value()}</Text>
       <Text testID="ended">{() => ended()}</Text>
       <Text testID="format">{() => reported()}</Text>
+      <ColorPopover name="Accent" testID="accent" />
     </View>
   );
 }

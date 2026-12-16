@@ -25,7 +25,9 @@ function App() {
       </BaseButton>
       <ContextMenu disabled={off()} onOpenChange={() => changes.set(changes() + 1)}>
         <ContextMenuTrigger>
-          <Text>Area</Text>
+          <View style={{ width: 160, padding: 12 }}>
+            <Text>Area</Text>
+          </View>
         </ContextMenuTrigger>
         <ContextMenuContent onAction={(value) => picked.set(value)}>
           <ContextMenuCheckboxItem

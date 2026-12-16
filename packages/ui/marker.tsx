@@ -5,6 +5,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { announce, context, effect, platform, split, Text, View } from "nsh";
 
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
+import { Action } from "./button";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
@@ -15,14 +16,16 @@ import { AsText } from "./lib/utils";
 export type MarkerVariant = "default" | "border" | "separator";
 
 /**
- * A marker's props. Every `nsh` view prop passes through (`role`, `onPress`), and `style` goes
- * over the look's.
+ * A marker's props. Every `nsh` view prop passes through (`role`), and `style` goes over the
+ * look's. `onPress` makes it an action, the same as `Button`'s.
  */
-export type MarkerProps = ViewProps & {
+export type MarkerProps = Omit<ViewProps, "onPress"> & {
   /** Default `default`. See `MarkerVariant`.
    * @default "default"
    */
   variant?: MarkerVariant;
+  /** Runs when it is pressed; a marker without it stays a plain view, outside the Tab order. */
+  onPress?: () => unknown;
 };
 
 /** An icon's box beside the line. `icon` is drawn in the muted ink at 16 points; anything else
@@ -51,36 +54,57 @@ export type MarkerContentProps = Omit<TextProps, "children"> & {
  * icon can lead. `variant="border"` closes the line with a hairline under it (a row boundary);
  * `variant="separator"` puts a hairline either side of it (a date, a compaction, a section).
  * Build it from `MarkerIcon` and `MarkerContent`, in either order. `MarkerContent`'s `announce`
- * is a line read out as it changes; give the marker `onPress` (with `role="button"`) for one that
- * acts, where shadcn/ui's `asChild` would take a link or a button.
+ * is a line read out as it changes; give the marker `onPress` for one that acts, where shadcn/ui's
+ * `asChild` would take a link or a button: it presses as an action (`Action`), a focusable button
+ * by default, with the theme's focus ring.
  */
 export function Marker(props: MarkerProps) {
   const variant = () => props.variant ?? "default";
   const interactive = () => props.onPress !== undefined;
-  const [, rest] = split(props, ["variant", "children", "class", "classList", "style"]);
+  const [, rest] = split(props, ["variant", "children", "class", "classList", "style", "onPress"]);
   const root = () => lookClasses(markerLook.root(variant()));
   const rule = () => lookClasses(markerLook.rule);
   const content = () => lookClasses(markerLook.content(variant()));
+  const body = (
+    <>
+      <If when={variant() === "separator"}>
+        <View class={rule().class} style={rule().rest} />
+      </If>
+      {/* Read once, where the children go: what they build sees the marker's variant only
+          inside its provider. */}
+      <AsText class={content().class} style={content().rest}>
+        {props.children}
+      </AsText>
+      <If when={variant() === "separator"}>
+        <View class={rule().class} style={rule().rest} />
+      </If>
+    </>
+  );
   return (
     <MarkerContext.Provider value={{ variant, interactive }}>
-      <View
-        {...rest}
-        class={joinClass(root().class, props.class)}
-        classList={props.classList}
-        style={[root().rest, interactive() ? markerLook.pressable : null, props.style ?? null]}
+      <If
+        when={interactive()}
+        else={
+          <View
+            {...rest}
+            class={joinClass(root().class, props.class)}
+            classList={props.classList}
+            style={[root().rest, props.style ?? null]}
+          >
+            {body}
+          </View>
+        }
       >
-        <If when={variant() === "separator"}>
-          <View class={rule().class} style={rule().rest} />
-        </If>
-        {/* Read once, where the children go: what they build sees the marker's variant only
-            inside its provider. */}
-        <AsText class={content().class} style={content().rest}>
-          {props.children}
-        </AsText>
-        <If when={variant() === "separator"}>
-          <View class={rule().class} style={rule().rest} />
-        </If>
-      </View>
+        <Action
+          {...rest}
+          class={joinClass(root().class, props.class)}
+          classList={props.classList}
+          style={[root().rest, markerLook.pressable, props.style ?? null]}
+          onPress={() => props.onPress?.()}
+        >
+          {body}
+        </Action>
+      </If>
     </MarkerContext.Provider>
   );
 }
