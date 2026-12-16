@@ -22,8 +22,8 @@ interface BarLookOptions {
   tone?: Live<Tone | undefined>;
   /** The bar has no value yet (pass the same to the `Progress`'s `indeterminate`). */
   indeterminate?: Live<boolean | undefined>;
-  /** The sweep an indeterminate bar's third follows. */
-  sweep?: BarSweep;
+  /** The sweep an indeterminate bar's third follows, read where the fill is drawn. */
+  sweep?: Live<BarSweep | undefined>;
 }
 
 /** A bar's parts as the classes and styles they wear. */
@@ -96,8 +96,9 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
     get indicatorStyle(): ViewStyle {
       const body = fill().rest ?? {};
       if (!indeterminate()) return { ...body, translate: remaining(read(value) ?? 0) };
-      return o?.sweep
-        ? { ...body, transform: [{ translateX: o.sweep.sweep.mul(o.sweep.travel) }] }
+      const sweep = read(o?.sweep);
+      return sweep
+        ? { ...body, transform: [{ translateX: sweep.sweep.mul(sweep.travel) }] }
         : { ...body, translate: "100% 0" };
     },
   };

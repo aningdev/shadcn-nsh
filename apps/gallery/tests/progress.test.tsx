@@ -5,6 +5,7 @@ import { find, has } from "./kit";
 // The fixture is taller than a phone's screen, and `texts()` reports only what is on screen
 // (since nsh 0.5.1): a tall viewport keeps every row in view.
 const tall = { height: 1600 };
+const tallSweep = { height: 2000 };
 
 test("a Progress draws a named progress bar on the theme's rail", async () => {
   const app = await open("./progress.fixture.tsx", tall);
@@ -117,4 +118,49 @@ test("a step is named with where it stands, and follows a signal", async () => {
   expect(app.count("label:One, done")).toBe(1);
   expect(app.count("label:Two, current")).toBe(1);
   expect(app.count("label:Three, upcoming")).toBe(1);
+});
+
+// A headless run draws an animated transform but reports only the values the app set, so these
+// cover the state and layout around the bars; packages/ui/tests/progress.test.ts checks the
+// sweep's keyframes, stop and reduced-motion rest directly.
+test("a single indeterminate bar needs no shared sweep", async () => {
+  const app = await open("./progress.fixture.tsx", { ...tallSweep, reducedMotion: false });
+  expect(app.accessibility("id:solo")?.role).toBe("progressbar");
+  expect(app.accessibility("id:solo")?.name).toBe("Solo");
+  await app.wait(120);
+  expect(app.count("id:solo")).toBe(1);
+});
+
+test("indeterminate settling to determinate keeps its child nodes mounted", async () => {
+  const app = await open("./progress.fixture.tsx", tallSweep);
+  const probe = () => find(app.texts(), "probe=").split("/").map(Number);
+  expect(probe()[1]).toBe(0);
+  const before = probe()[0];
+  expect(app.accessibility("id:stable")?.name).toBe("Stable");
+  await app.press("text:Busy");
+  await app.waitUntil(() => has(app.texts(), "—"));
+  expect(probe()[1]).toBe(0);
+  expect(app.accessibility("id:stable")?.name).toBe("Stable");
+  await app.press("text:Settle");
+  await app.waitUntil(() => has(app.texts(), "10%"));
+  expect(probe()).toEqual([before, 0]);
+  expect(has(app.texts(), "—")).toBe(false);
+  expect(app.accessibility("id:stable")?.name).toBe("Stable");
+  expect(app.count("id:stable")).toBe(1);
+});
+
+test("onLayout reaches both the caller and the sweep", async () => {
+  const app = await open("./progress.fixture.tsx", tallSweep);
+  const [own, sweep] = find(app.texts(), "layouts=").split("|").map(Number);
+  expect(own).toBeGreaterThan(0);
+  expect(sweep).toBe(own);
+});
+
+test("reduced motion still draws the indeterminate bars", async () => {
+  const app = await open("./progress.fixture.tsx", { ...tallSweep, reducedMotion: true });
+  expect(find(app.texts(), "motion=")).toBe("true");
+  expect(app.accessibility("id:solo")?.role).toBe("progressbar");
+  expect(app.accessibility("id:shared")?.role).toBe("progressbar");
+  await app.wait(120);
+  expect(app.count("id:solo")).toBe(1);
 });

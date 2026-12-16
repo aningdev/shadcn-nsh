@@ -30,6 +30,7 @@ import {
   ProgressStep,
   ProgressSteps,
   ProgressValue,
+  progressSweep,
 } from "@/components/ui/progress";
 ```
 
@@ -76,8 +77,15 @@ Progress
 ### Indeterminate
 
 ```tsx
+<Progress indeterminate style={{ width: 240 }} />
+```
+
+For several indeterminate bars that sweep together, make one shared sweep:
+
+```tsx
 const sweep = progressSweep();
 <Progress indeterminate sweep={sweep} style={{ width: 240 }} />;
+<Progress indeterminate sweep={sweep} style={{ width: 160 }} />;
 ```
 
 ### Label and value
@@ -138,8 +146,10 @@ reading; `trackClass` and `indicatorClass` instead colour the track and the fill
 
 <!-- /api -->
 
-`indeterminate` sweeps the fill across the rail when it is given a `sweep` from `progressSweep()`;
-make one per component and pass it to every bar that may be indeterminate.
+`indeterminate` sweeps the fill across the rail on its own, then rests in the middle with reduced
+motion. For several indeterminate bars moving in lockstep, make one sweep with `progressSweep()`
+and pass it to each bar; the bars use that shared sweep instead of their own and stop it with the
+component.
 
 ### ProgressLabel
 

@@ -3,17 +3,7 @@
 // standing for a library) with Start, Pause and Reset, a switch for the unknown size, and what the
 // app heard beside them. The tones below are the axis the scene itself does not use.
 import { type Tone } from "@shadcn-nsh/theme";
-import {
-  cleanup,
-  createAnimatedValue,
-  Easing,
-  effect,
-  mount,
-  reduceMotion,
-  signal,
-  Text,
-  View,
-} from "nsh";
+import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
@@ -24,7 +14,6 @@ import {
   ProgressSteps,
   ProgressValue,
   type ProgressStepState,
-  type ProgressSweep,
 } from "@/packages/ui/progress";
 import { Switch } from "@/packages/ui/switch";
 
@@ -36,34 +25,6 @@ const TONES: Tone[] = ["neutral", "primary", "info", "warning", "success", "dest
 
 const SETUP = ["Account", "Profile", "Team", "Review"];
 
-/**
- * The sweep of the indeterminate bars, shared by all of them: a third of the track, across and
- * back, looped on CSS's ease-in-out — the length is the bar's own, not a state change the theme
- * eases. At rest at once with reduced motion.
- */
-function sweepLook(): ProgressSweep {
-  const sweep = createAnimatedValue(0);
-  const travel = createAnimatedValue(0);
-  effect(() => {
-    if (reduceMotion()) {
-      sweep.set(0.5);
-      return;
-    }
-    sweep.keyframes([0, 1], {
-      duration: 800,
-      easing: Easing.bezier(0.42, 0, 0.58, 1),
-      iterations: "infinite",
-      direction: "alternate",
-    });
-  });
-  cleanup(() => void sweep.stop());
-  return {
-    onLayout: ({ bounds }) => travel.set((bounds.size.width * 2) / 3),
-    sweep,
-    travel,
-  };
-}
-
 /** Where step `i` stands when `current` is the one shown (past the last, all are done). */
 const stateOf = (i: number, current: number): ProgressStepState =>
   i < current ? "done" : i === current ? "current" : "upcoming";
@@ -73,7 +34,6 @@ function Transfer(props: {
   label: string;
   value: number;
   indeterminate?: boolean;
-  sweep: ProgressSweep;
   first?: boolean;
 }) {
   return (
@@ -82,7 +42,6 @@ function Transfer(props: {
     <Progress
       value={props.value}
       indeterminate={props.indeterminate}
-      sweep={props.sweep}
       style={{
         ...plainRow({ first: props.first }),
         flexDirection: "column",
@@ -105,8 +64,6 @@ function App() {
   // The step shown: 0 to 3, and 4 once all are done.
   const step = signal(1);
   const stepValue = () => (Math.min(step(), SETUP.length - 1) / (SETUP.length - 1)) * 100;
-  // The sweep of the indeterminate bars, one for all of them.
-  const sweep = sweepLook();
   let timer: ReturnType<typeof setInterval> | undefined;
   const stop = () => {
     if (timer !== undefined) clearInterval(timer);
@@ -181,14 +138,8 @@ function App() {
         }
       >
         <View style={sectionSurface({ padded: true })}>
-          <Transfer
-            first
-            label="Sending 24 photos"
-            value={sent()}
-            indeterminate={unknown()}
-            sweep={sweep}
-          />
-          <Transfer label="Preparing the backup" value={0} indeterminate sweep={sweep} />
+          <Transfer first label="Sending 24 photos" value={sent()} indeterminate={unknown()} />
+          <Transfer label="Preparing the backup" value={0} indeterminate />
           {/* A library's size is a reading, not a task: a bar with a label and a value. */}
           <Progress
             value={(212 / 256) * 100}

@@ -1,4 +1,15 @@
-import { mount, platform, reduceMotion, signal, Text, View } from "nsh";
+import {
+  cleanup,
+  effect,
+  mount,
+  platform,
+  reduceMotion,
+  signal,
+  type Signal,
+  Text,
+  untracked,
+  View,
+} from "nsh";
 import { AvatarGroup, Button as BaseButton } from "nsh/base";
 
 import {
@@ -6,6 +17,7 @@ import {
   Progress,
   ProgressLabel,
   ProgressValue,
+  progressSweep,
   Slider,
   SliderValue,
   Table,
@@ -16,6 +28,12 @@ import {
   ProgressSteps,
 } from "../../../packages/ui";
 
+function Probe(props: { mounts: Signal<number>; unmounts: Signal<number> }) {
+  effect(() => untracked(() => props.mounts.update((count) => count + 1)));
+  cleanup(() => props.unmounts.update((count) => count + 1));
+  return null;
+}
+
 function App() {
   const sent = signal(10);
   const busy = signal(false);
@@ -25,6 +43,20 @@ function App() {
   const step = signal(0);
   const labelKind = signal<"element" | "string">("element");
   const stepKind = signal<"element" | "string">("element");
+  const ownLayouts = signal(0);
+  const sweepLayouts = signal(0);
+  const mounts = signal(0);
+  const unmounts = signal(0);
+  const shared = signal(true);
+  const baseSweep = progressSweep();
+  const watchedSweep = {
+    sweep: baseSweep.sweep,
+    travel: baseSweep.travel,
+    onLayout: (event: Parameters<typeof baseSweep.onLayout>[0]) => {
+      sweepLayouts.set(sweepLayouts() + 1);
+      baseSweep.onLayout(event);
+    },
+  };
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
   const pointer = platform.desktop;
   const thumb = pointer ? 14 : 20;
@@ -61,9 +93,6 @@ function App() {
       </BaseButton>
       <BaseButton onPress={() => sent.set(35)}>
         <Text>Add</Text>
-      </BaseButton>
-      <BaseButton onPress={() => busy.set(true)}>
-        <Text>Busy</Text>
       </BaseButton>
 
       <Progress testID="reactive" style={{ width: 200 }} value={50} accessibilityLabel="Reactive">
@@ -140,6 +169,37 @@ function App() {
       <Text>{`motion=${reduceMotion()}`}</Text>
       <Text>{`thumb=${thumb}|${railH}|${band}|${run}`}</Text>
       <Text>{`avatar=${pointer ? "32|11" : "40|14"}`}</Text>
+
+      <Progress testID="solo" style={{ width: 200 }} indeterminate accessibilityLabel="Solo" />
+      <Progress
+        testID="stable"
+        style={{ width: 200 }}
+        value={sent()}
+        indeterminate={busy()}
+        accessibilityLabel="Stable"
+      >
+        <ProgressLabel>
+          <Probe mounts={mounts} unmounts={unmounts} />
+        </ProgressLabel>
+        <ProgressValue />
+      </Progress>
+      <Progress
+        testID="shared"
+        style={{ width: 200 }}
+        value={sent()}
+        indeterminate
+        sweep={shared() ? watchedSweep : undefined}
+        onLayout={() => ownLayouts.set(ownLayouts() + 1)}
+        accessibilityLabel="Shared"
+      />
+      <Text>{`layouts=${ownLayouts()}|${sweepLayouts()}`}</Text>
+      <Text>{`probe=${mounts()}/${unmounts()}`}</Text>
+      <BaseButton onPress={() => busy.set(true)}>
+        <Text>Busy</Text>
+      </BaseButton>
+      <BaseButton onPress={() => busy.set(false)}>
+        <Text>Settle</Text>
+      </BaseButton>
     </View>
   );
 }
