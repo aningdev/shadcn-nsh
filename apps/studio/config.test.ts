@@ -1,0 +1,227 @@
+import { describe, expect, test } from "nsh/test";
+
+import { toOklchText } from "../../packages/theme/relative-color";
+import { defineTheme } from "../../packages/theme/schema";
+import {
+  BASE_THEMES,
+  baseSeedsOf,
+  baseSpecOf,
+  defaultConfig,
+  parseConfig,
+  pickerColor,
+  readableForeground,
+  resolvedColors,
+  toPatch,
+  toSource,
+} from "./config";
+
+describe("Theme Studio config", () => {
+  test("the default config only extends its base theme", () => {
+    const config = defaultConfig();
+    expect(config.base).toBe("nsh-gallery");
+    expect(config.paradigm).toBeUndefined();
+    expect(config.seeds).toBeUndefined();
+    expect(config.colors).toBeUndefined();
+
+    const source = toSource(config);
+    expect(source).toContain('import { defineTheme } from "shadcn-nsh/theme";');
+    expect(source).toContain('import nshGalleryTheme from "shadcn-nsh/themes/nsh-gallery";');
+    expect(source).toContain("extends: nshGalleryTheme.spec,");
+    expect(source).not.toContain("paradigm:");
+    expect(source).not.toContain("seeds:");
+    expect(source).not.toContain("tokens:");
+    expect(source).not.toContain("font:");
+
+    const patch = toPatch(config, baseSpecOf(config.base));
+    expect(patch.extends).toBe(BASE_THEMES["nsh-gallery"].spec);
+    expect(patch.paradigm).toBeUndefined();
+    expect(patch.seeds).toBeUndefined();
+    expect(patch.tokens).toBeUndefined();
+  });
+
+  test("unset seed sliders follow the base theme's actual values", () => {
+    expect(baseSeedsOf("nsh-gallery")).toEqual({
+      radius: 8,
+      controlHeight: 28,
+      duration: 240,
+    });
+    expect(baseSeedsOf("material")).toEqual({
+      radius: 4,
+      controlHeight: 32,
+      duration: 250,
+    });
+    const parsed = parseConfig({ v: 1, base: "material" });
+    expect(parsed.seeds).toBeUndefined();
+    const source = toSource(parsed);
+    expect(source).toContain('import materialTheme from "shadcn-nsh/themes/material";');
+    expect(source).not.toContain("seeds:");
+  });
+
+  test("a full config round-trips, resolves through defineTheme, and emits its source", () => {
+    const config = {
+      v: 1,
+      base: "apple" as const,
+      linkModes: false,
+      paradigm: { shape: "pill", motion: "snappy", density: "compact" },
+      seeds: { radius: 4, controlHeight: 32, duration: 200 },
+      colors: {
+        light: { primary: "oklch(0.546 0.245 262.881)", background: "oklch(0.98 0 0)" },
+        dark: { primary: "#3b82f6", background: "oklch(0.19 0 0)" },
+      },
+      font: { sans: "Inter", mono: "Menlo" },
+      curve: "circular" as const,
+    };
+    const parsed = parseConfig(JSON.parse(JSON.stringify(config)));
+    expect(parsed).toEqual({
+      ...config,
+      colors: {
+        light: config.colors.light,
+        dark: { ...config.colors.dark, primary: toOklchText("#3b82f6") },
+      },
+    });
+
+    const base = baseSpecOf(config.base);
+    const patch = toPatch(parsed, base);
+    expect(patch.id).toBe("custom");
+    expect(patch.label).toBe("Custom");
+    expect(patch.extends).toBe(base);
+    expect(patch.paradigm).toEqual(config.paradigm);
+    expect(patch.seeds).toEqual(config.seeds);
+    expect(patch.tokens?.light?.primary).toBe(config.colors.light.primary);
+    // primary moved alone in light mode: its foreground is filled by contrast (a blue → white).
+    expect(resolvedColors(parsed).light?.["primary-foreground"]).toBe("oklch(1 0 0)");
+    expect(patch.tokens?.dark?.primary).toBe(toOklchText("#3b82f6"));
+    expect(resolvedColors(parsed).dark?.["primary-foreground"]).toBe("oklch(0.205 0 0)");
+    expect(patch.tokens?.font).toEqual({ sans: "Inter", mono: "Menlo" });
+    expect(patch.tokens?.radius).toEqual({ curve: "circular" });
+
+    const theme = defineTheme(patch);
+    expect(theme.spec.tokens.light.primary).toBe(config.colors.light.primary);
+    expect(theme.spec.tokens.light["primary-foreground"]).toBe("oklch(1 0 0)");
+    expect(theme.spec.tokens.radius.control).toBe(4);
+    expect(theme.spec.tokens.radius.curve).toBe("circular");
+    expect(theme.spec.metrics.height.pointer.md).toBe(32);
+    expect(theme.spec.motion.base.duration).toBe(200);
+    expect(theme.spec.tokens.font).toEqual({ sans: "Inter", mono: "Menlo" });
+
+    const source = toSource(parsed);
+    expect(source).toContain('import appleTheme from "shadcn-nsh/themes/apple";');
+    expect(source).toContain("extends: appleTheme.spec,");
+    expect(source).toContain('shape: "pill",');
+    expect(source).toContain("radius: 4,");
+    expect(source).toContain("controlHeight: 32,");
+    expect(source).toContain("duration: 200,");
+    expect(source).toContain('sans: "Inter",');
+    expect(source).toContain('curve: "circular",');
+  });
+
+  test("primary foreground is chosen by contrast and an explicit one is kept", () => {
+    expect(readableForeground("#000000")).toBe("oklch(1 0 0)");
+    expect(readableForeground("#ffffff")).toBe("oklch(0.205 0 0)");
+    expect(readableForeground("oklch(0.9 0.15 95)")).toBe("oklch(0.205 0 0)");
+    expect(readableForeground("oklch(0.35 0.15 265)")).toBe("oklch(1 0 0)");
+
+    const config = parseConfig({
+      v: 1,
+      base: "shadcn",
+      colors: {
+        light: { primary: "#000000", "primary-foreground": "oklch(0.7 0.1 30)" },
+        dark: { primary: "#ffffff" },
+      },
+    });
+    const resolved = resolvedColors(config);
+    expect(resolved.light?.["primary-foreground"]).toBe("oklch(0.7 0.1 30)");
+    expect(resolved.dark?.["primary-foreground"]).toBe("oklch(0.205 0 0)");
+    const patch = toPatch(config, baseSpecOf("shadcn"));
+    expect(patch.tokens?.light?.primary).toBe("oklch(0 0 0)");
+    expect(patch.tokens?.light?.["primary-foreground"]).toBe("oklch(0.7 0.1 30)");
+    expect(patch.tokens?.dark?.primary).toBe("oklch(1 0 0)");
+    // The shadcn dark base already states the same foreground, so the sparse patch omits it.
+    expect(patch.tokens?.dark?.["primary-foreground"]).toBeUndefined();
+    expect(defineTheme(patch).spec.tokens.dark["primary-foreground"]).toBe("oklch(0.205 0 0)");
+    expect(pickerColor("#3b82f6")).toBe("#3b82f6ff");
+
+    const yellow = parseConfig({ v: 1, base: "shadcn", colors: { light: { primary: "#ffd60a" } } });
+    expect(toSource(yellow)).toContain('"primary-foreground": "oklch(0.205 0 0)",');
+  });
+
+  test("fields equal to the base theme are left out of both outputs", () => {
+    const base = baseSpecOf("shadcn");
+    const config = parseConfig({
+      v: 1,
+      base: "shadcn",
+      seeds: { radius: base.tokens.radius.control, duration: base.motion.base.duration },
+      colors: {
+        light: {
+          primary: base.tokens.light.primary,
+          "primary-foreground": base.tokens.light["primary-foreground"],
+          background: base.tokens.light.background,
+        },
+      },
+      font: { sans: base.tokens.font?.sans },
+      curve: base.tokens.radius.curve,
+    });
+    const patch = toPatch(config, base);
+    expect(patch.seeds).toBeUndefined();
+    expect(patch.tokens).toBeUndefined();
+    const source = toSource(config);
+    expect(source).not.toContain("seeds:");
+    expect(source).not.toContain("tokens:");
+  });
+
+  test("invalid fields are dropped and missing fields fall back", () => {
+    const parsed = parseConfig({
+      v: 1,
+      base: "unknown-theme",
+      linkModes: "yes",
+      paradigm: { shape: "pill", motion: "warp", bogus: "x" },
+      seeds: { radius: 99, controlHeight: 30, duration: -5 },
+      colors: {
+        light: { primary: "not-a-color", background: "#fff", bogus: "#000" },
+        dark: "nope",
+      },
+      font: { sans: "Comic Sans MS", mono: "Menlo" },
+      curve: "square",
+    });
+    expect(parsed.base).toBe("nsh-gallery");
+    expect(parsed.linkModes).toBe(true);
+    expect(parsed.paradigm).toEqual({ shape: "pill" });
+    expect(parsed.seeds).toBeUndefined();
+    expect(parsed.colors).toEqual({ light: { background: "oklch(1 0 0)" } });
+    expect(parsed.font).toEqual({ mono: "Menlo" });
+    expect(parsed.curve).toBeUndefined();
+
+    expect(parseConfig(null)).toEqual(defaultConfig());
+    expect(parseConfig([])).toEqual(defaultConfig());
+    expect(parseConfig({ v: 2, base: "apple" })).toEqual(defaultConfig());
+    expect(parseConfig({ base: "apple" })).toMatchObject({ base: "apple", linkModes: true });
+  });
+
+  test("seed ranges keep defineTheme from throwing", () => {
+    // shadcn's touch tier is close to its pointer tier: a high pointer-only seed raises touch.
+    for (const radius of [0, 8, 24]) {
+      for (const height of [24, 28, 36, 48]) {
+        for (const duration of [10, 100, 400]) {
+          const config = parseConfig({
+            v: 1,
+            base: "shadcn",
+            seeds: { radius, controlHeight: height, duration },
+          });
+          expect(() => defineTheme(toPatch(config, baseSpecOf("shadcn")))).not.toThrow();
+        }
+      }
+    }
+  });
+
+  test("controlHeight accepts an object seed for the two tiers", () => {
+    const config = parseConfig({
+      v: 1,
+      base: "shadcn",
+      seeds: { controlHeight: { pointer: 32, touch: 44 } },
+    });
+    expect(config.seeds?.controlHeight).toEqual({ pointer: 32, touch: 44 });
+    const theme = defineTheme(toPatch(config, baseSpecOf("shadcn")));
+    expect(theme.spec.metrics.height.pointer.md).toBe(32);
+    expect(theme.spec.metrics.height.touch.md).toBe(44);
+  });
+});

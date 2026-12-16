@@ -1,0 +1,128 @@
+// The Theme Studio's live state: the configuration the panel edits, the appearance it is shown in,
+// and the error of a theme that could not be applied. Every commit applies the sparse patch with
+// `selectTheme(defineTheme(...))` and keeps the configuration in the app's storage (`config`).
+//
+// The start-up configuration follows the showcase app (`apps/showcase/theme.ts`): the page is
+// hidden until the stored theme is in, so no visitor sees a frame of the build-time theme.
+import { defineTheme, selectTheme } from "@shadcn-nsh/theme";
+import { setColorScheme, signal, Storage } from "nsh";
+
+import { baseSpecOf, defaultConfig, parseConfig, toPatch, type StudioConfig } from "./config";
+
+/** Where the app keeps the configuration and the appearance (`nsh.json`'s id prefixes them). */
+export const CONFIG_KEY = "config";
+export const APPEARANCE_KEY = "appearance";
+
+export type Appearance = "system" | "light" | "dark";
+
+export const config = signal<StudioConfig>(defaultConfig());
+export const appearance = signal<Appearance>("system");
+export const error = signal<string | null>(null);
+
+/** Applies `next` live; a theme error is kept in `error` instead of crashing the app. */
+function applyTheme(next: StudioConfig): boolean {
+  try {
+    selectTheme(defineTheme(toPatch(next, baseSpecOf(next.base))));
+    error.set(null);
+    return true;
+  } catch (caught) {
+    error.set(caught instanceof Error ? caught.message : String(caught));
+    return false;
+  }
+}
+
+function persistConfig(next: StudioConfig) {
+  Storage.setItem(CONFIG_KEY, JSON.stringify(next)).catch(() => {});
+}
+
+/** Commits a configuration: state, live theme, stored JSON. */
+export function updateConfig(next: StudioConfig) {
+  config.set(next);
+  applyTheme(next);
+  persistConfig(next);
+}
+
+/** Returns the configuration to its default (`shadcn`, every override inherited). */
+export function resetConfig() {
+  updateConfig(defaultConfig());
+}
+
+/** Shows the app in `next` and keeps the choice. */
+export function setAppearance(next: Appearance) {
+  appearance.set(next);
+  setColorScheme(next);
+  Storage.setItem(APPEARANCE_KEY, next).catch(() => {});
+}
+
+/** `#app`, the element the player draws an app into. */
+type Frame = { style: { visibility: string } };
+
+type Window = {
+  document?: { getElementById(id: string): Frame | null };
+  requestAnimationFrame?(callback: () => void): number;
+};
+
+const view = globalThis as unknown as Window & { parent?: Window };
+
+const page = ((): { frame: Frame; window: Window } | null => {
+  for (const window of [view.parent, view]) {
+    const frame = window?.document?.getElementById("app");
+    if (window && frame) return { frame, window };
+  }
+  return null;
+})();
+
+if (page) page.frame.style.visibility = "hidden";
+
+void start();
+
+async function start() {
+  let themed = false;
+  try {
+    const [storedConfig, storedAppearance] = await Promise.all([
+      Storage.getItem(CONFIG_KEY),
+      Storage.getItem(APPEARANCE_KEY),
+    ]);
+
+    let parsed = defaultConfig();
+    if (storedConfig !== null) {
+      try {
+        parsed = parseConfig(JSON.parse(storedConfig));
+      } catch {
+        parsed = defaultConfig();
+      }
+    }
+
+    const chosen: Appearance =
+      storedAppearance === "light" || storedAppearance === "dark" ? storedAppearance : "system";
+
+    config.set(parsed);
+    appearance.set(chosen);
+    setColorScheme(chosen);
+    themed = applyTheme(parsed);
+  } finally {
+    show(themed);
+  }
+}
+
+/** Shows `#app`, once the theme has been drawn when one was applied: `selectTheme` reaches the
+ * views one render behind it, so two frames of the page that shows them. */
+function show(themed: boolean) {
+  if (!page) return;
+  if (!themed) {
+    page.frame.style.visibility = "";
+    return;
+  }
+  void twoFrames().then(() => {
+    page.frame.style.visibility = "";
+  });
+}
+
+function twoFrames() {
+  const frames = page?.window.requestAnimationFrame
+    ? (callback: () => void) => page.window.requestAnimationFrame!(callback)
+    : requestAnimationFrame;
+  return new Promise<void>((resolve) => {
+    frames(() => frames(() => resolve()));
+  });
+}

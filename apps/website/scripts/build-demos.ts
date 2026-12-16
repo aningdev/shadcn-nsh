@@ -1,7 +1,8 @@
 /**
  * Package each catalog demo (`apps/website/demos/<id>.tsx`, from `scripts/registry/catalog.ts`), the site's
- * own page demos (`PAGE_DEMOS`: the themes page's showcase) and the showcase app
- * (`apps/showcase/App.tsx`, framed on the home page) with `nsh package --target web` into
+ * own page demos (`PAGE_DEMOS`: the themes page's showcase), the showcase app
+ * (`apps/showcase/App.tsx`, framed on the home page) and the Theme Studio
+ * (`apps/studio/App.tsx`, framed on `/studio`) with `nsh package --target web` into
  * apps/website/public/<name>/ (flattened index.html).
  *
  * The catalog's `--check` already guarantees every component has its demo, that the page demos
@@ -74,6 +75,15 @@ apps.push({
   entry: "App.tsx",
   cwd: path.join(repoRoot, "apps/showcase"),
   outDir: path.join(docsRoot, "public", "showcase"),
+  after: addPlayerOptions,
+});
+
+// The Theme Studio is an app too: its package goes to `public/studio/`, framed on `/studio`.
+apps.push({
+  name: "studio",
+  entry: "App.tsx",
+  cwd: path.join(repoRoot, "apps/studio"),
+  outDir: path.join(docsRoot, "public", "studio"),
   after: addPlayerOptions,
 });
 

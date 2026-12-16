@@ -8,9 +8,10 @@
   ],
   "scripts": {
     "postinstall": "bun scripts/locales.ts",
-    "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase && bun run template:prepare && nsh check templates/app",
+    "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase && nsh check apps/studio && bun run template:prepare && nsh check templates/app",
     "dev:gallery": "nsh run apps/gallery",
     "dev:showcase": "nsh run apps/showcase",
+    "dev:studio": "nsh run apps/studio",
     "dev:template": "bun run template:prepare && nsh run templates/app",
     "dev:docs": "bun --filter @shadcn-nsh/website dev",
     "build:docs": "nsh check apps/website/demos && bun run docs:demos && bun --filter @shadcn-nsh/website build && bun run check:size",

@@ -33,6 +33,14 @@
         "lucide": "^1.92.0",
       },
     },
+    "apps/studio": {
+      "name": "@shadcn-nsh/studio",
+      "version": "0.0.0",
+      "dependencies": {
+        "@shadcn-nsh/theme": "workspace:*",
+        "@shadcn-nsh/ui": "workspace:*",
+      },
+    },
     "apps/website": {
       "name": "@shadcn-nsh/website",
       "version": "0.0.0",
@@ -440,6 +448,8 @@
     "@shadcn-nsh/gallery": ["@shadcn-nsh/gallery@workspace:apps/gallery"],
 
     "@shadcn-nsh/showcase": ["@shadcn-nsh/showcase@workspace:apps/showcase"],
+
+    "@shadcn-nsh/studio": ["@shadcn-nsh/studio@workspace:apps/studio"],
 
     "@shadcn-nsh/theme": ["@shadcn-nsh/theme@workspace:packages/theme"],
 
