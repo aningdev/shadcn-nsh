@@ -55,16 +55,27 @@ export function cssMotion(
   };
 }
 
+/** The property groups NSH's transition utilities name: `transition-colors`, `-opacity`, `-transform`, `-shadow`. */
+export type MotionProperty = "colors" | "opacity" | "transform" | "shadow";
+
 /**
  * A theme motion role as a class for a node that takes only classes: `transition-<property>
- * duration-[…] ease-…`, off under reduced motion. `property` is the utility's suffix (`colors`,
- * `transform`, `opacity`, or an arbitrary list as `[translate,background-color]`; never `all`). A named curve has no CSS spelling, so it falls back to
- * `ease-out` as `cssMotion` does; a spring is not expressible in a class either.
+ * duration-[…] ease-…`, off under reduced motion. `property` is one of NSH's property groups, or
+ * several of them: a node keeps only its last `transition-*` class, so the groups a node eases go
+ * in one call, which names them all as `transition` (colors, opacity, shadow, transform and filter)
+ * on one timing. NSH has no arbitrary `transition-[…]` list, and `all` is never meant. A named curve
+ * has no CSS spelling, so it falls back to `ease-out` as `cssMotion` does; a spring is not
+ * expressible in a class either.
  */
-export function motionClass(property: string, timing: Timing = themeMotion.instant): string {
+export function motionClass(
+  property: MotionProperty | readonly MotionProperty[],
+  timing: Timing = themeMotion.instant,
+): string {
+  const groups = typeof property === "string" ? [property] : property;
+  const utility = groups.length === 1 ? `transition-${groups[0]}` : "transition";
   const curve = timing.timingFunction;
   const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
-  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+  return `${utility} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
 }
 
 /**

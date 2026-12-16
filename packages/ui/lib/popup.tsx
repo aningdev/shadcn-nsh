@@ -355,7 +355,7 @@ export const menuIndicator = "group";
  * classes follow the indicator part around it (`menuIndicator`).
  */
 function menuMarkClass(): string {
-  return `scale-75 items-center justify-center opacity-0 ${motionClass("[opacity,transform,translate,scale,rotate]")} group-checked:scale-100 group-checked:opacity-100`;
+  return `scale-75 items-center justify-center opacity-0 ${motionClass(["opacity", "transform"])} group-checked:scale-100 group-checked:opacity-100`;
 }
 
 /**

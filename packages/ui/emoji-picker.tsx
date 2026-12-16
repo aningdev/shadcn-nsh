@@ -493,7 +493,7 @@ const emojiPickerClasses = {
       ? `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`
       : platform.desktop
         ? // font: an emoji is a glyph sized to its cell, not text.
-          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform", motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass(["colors", "transform"], motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
         : // font: an emoji is a glyph sized to its cell, not text.
           `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
   },

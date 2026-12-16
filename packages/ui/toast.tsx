@@ -845,7 +845,7 @@ function ToastItem(props: {
       accessibilityLabel={[record().title, record().description].filter(Boolean).join(". ")}
       onDismissRequest={() => dismiss(props.store, props.entry.id, { reason: "swipe" })}
       swipeDirection={props.swipeDirection}
-      class={motionClass("[opacity,transform,translate,scale,rotate]", motion.fast)}
+      class={motionClass(["opacity", "transform"], motion.fast)}
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"
