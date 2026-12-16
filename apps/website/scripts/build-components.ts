@@ -9,7 +9,8 @@
  * official rows come from `src/lib/official.ts`; the kind is derived in `src/lib/kinds.ts` from
  * those rows and the item's `nshDependencies` and `meta.platform`. The order is by kind, then title — the order the sidebar and the index
  * list them in, titles being what those lists show. `check:pages` fails when the checked-in file
- * no longer matches this plan.
+ * no longer matches this plan. The module is written the way `vp fmt` leaves it, so no format step
+ * follows.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -82,7 +83,7 @@ export function renderComponents(plan: ComponentDoc[]): string {
     kind: ${JSON.stringify(entry.kind)},
     shadcn: ${entry.shadcn === null ? "null" : JSON.stringify(entry.shadcn)},
     nshElement: ${entry.nshElement === null ? "null" : JSON.stringify(entry.nshElement)},
-    description: ${JSON.stringify(entry.description)},
+    ${descriptionLine(entry.description)}
   },`,
     )
     .join("\n");
@@ -94,6 +95,16 @@ export const components: ComponentDoc[] = [
 ${entries}
 ];
 `;
+}
+
+/** `vp fmt`'s print width. */
+const PRINT_WIDTH = 100;
+
+/** The description property, wrapped onto its own line the way `vp fmt` does past the print width. */
+function descriptionLine(description: string): string {
+  const value = JSON.stringify(description);
+  const inline = `description: ${value},`;
+  return 4 + inline.length <= PRINT_WIDTH ? inline : `description:\n      ${value},`;
 }
 
 /** True when the checked-in module lists the same entries as the plan. */
