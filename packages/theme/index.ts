@@ -10,6 +10,7 @@
 
 /* Authoring types: everything a theme spec is written from (`schema.ts`). */
 export type {
+  AccentSource,
   AnyColorKey,
   AppTheme,
   Appearance,
@@ -92,6 +93,7 @@ export type {
 export type { Vec4 } from "./effects";
 
 export { defineTheme } from "./schema";
+export { chooseSystemAccent, withSystemAccent } from "./accent";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
 export { GLASS_EDGE } from "./materials";
 

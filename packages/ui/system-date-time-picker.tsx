@@ -9,6 +9,7 @@ import {
   type DateTimePickerProps as SystemDateTimePickerControlProps,
 } from "nsh-system-controls";
 
+import { colors } from "../theme";
 import {
   DatePicker,
   DatePickerContent,
@@ -142,7 +143,7 @@ function SystemBranch(props: BranchProps) {
   const own = props.props;
   const systemProps: SystemDateTimePickerControlProps = {
     class: own.class,
-    style: own.style,
+    style: [{ accentColor: colors.primary }, own.style],
     testID: own.testID,
     mode: own.mode ?? "date",
     value: props.pick.value(),

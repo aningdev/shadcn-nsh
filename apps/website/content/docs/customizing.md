@@ -34,6 +34,17 @@ selectTheme(blueTheme);
 
 `extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `tints` uses the derived tints. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
 
+`accent` chooses where `primary` comes from: `"theme"` (the default) uses the theme palette, while `"system"` follows the platform's system accent color and falls back to the theme palette when the platform reports none. Apple, Material and WinUI 3 use `"system"`; `nsh-gallery` and `shadcn` use `"theme"`. An explicit `tokens.light.primary` or `tokens.dark.primary` in your patch always wins over the system color. Derived colors (`primary-foreground`, `primary-ink`, `ring` and `primary` tints) follow the resolved primary, with contrast checked against the theme surfaces. System controls take the same primary through NSH's `accentColor`.
+
+```tsx
+const followSystem = defineTheme({
+  id: "follow-system",
+  label: "Follow system",
+  extends: shadcnTheme.spec,
+  accent: "system",
+});
+```
+
 For a brand tweak that moves a whole family at once, pass `seeds`: `radius` sets the control radius and shifts `container`, `modal` and every control corner by the same delta; `controlHeight` sets the `md` control height (a number for the pointer tier, or `{ pointer, touch }`); `duration` sets `motion.base.duration` in ms and scales every timing and the theme switch by the same ratio. Seeds derive from the expanded `extends` spec, and fields you state explicitly still win.
 
 ```tsx

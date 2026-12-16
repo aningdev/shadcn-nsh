@@ -89,6 +89,7 @@ const nsh = {
   shadersAvailable: () => false,
   horizontalSizeClass: () => "regular",
   colorScheme: () => "light",
+  accentColor: () => null,
   windowSize: () => ({ width: 1024, height: 768 }),
   inputModality: () => null,
   split: (props: Record<string, unknown>, keys: string[]) => [

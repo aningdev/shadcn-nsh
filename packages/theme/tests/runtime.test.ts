@@ -64,6 +64,7 @@ const colorSchemeSig = makeSignal<"light" | "dark">("light");
 const reduceMotionSig = makeSignal(false);
 const pixelRatioSig = makeSignal(2);
 const shadersSig = makeSignal(true);
+const accentColorSig = makeSignal<string | null>(null);
 /** The `theme.json` the runtime reads its tokens from (`setTheme`, mocked below). */
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
@@ -76,6 +77,7 @@ await mock.module("nsh", () => ({
   reduceMotion: () => reduceMotionSig(),
   pixelRatio: () => pixelRatioSig(),
   shadersAvailable: () => shadersSig(),
+  accentColor: () => accentColorSig(),
   signal: <T>(initial: T) => makeSignal(initial),
   computed: <T>(fn: () => T) => makeComputed(fn),
   effect: (fn: () => void | (() => void)) => runEffect(fn),
@@ -165,6 +167,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     colorSchemeSig.set("light");
     reduceMotionSig.set(false);
     pixelRatioSig.set(2);
+    accentColorSig.set(null);
     selectTheme(null);
     tokenCalls.clear();
   });
@@ -173,6 +176,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     colorSchemeSig.set("light");
     reduceMotionSig.set(false);
     pixelRatioSig.set(2);
+    accentColorSig.set(null);
     selectTheme(null);
   });
 
@@ -361,6 +365,31 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(snapStroke(0.5)).toBe(0.5);
     expect(snapStroke(1.4)).toBe(1.5);
     expect(snapStroke(1.6)).toBe(1.5);
+  });
+
+  test("a system-accent theme follows accentColor without polling and explicit primary wins", () => {
+    selectTheme(apple);
+    const initial = resolveColor("primary");
+    accentColorSig.set("#b91c1c");
+    const highlighted = resolveColor("primary")!;
+    expect(highlighted).not.toBe(initial);
+    expect(highlighted.length).toBeGreaterThan(0);
+    // colors and the cache epoch follow the live system colour.
+    expect(resolveColor("ring")).toBe(highlighted);
+
+    selectTheme(shadcn);
+    accentColorSig.set("#ffd60a");
+    expect(resolveColor("primary")).toBe(shadcn.spec.tokens.light.primary);
+
+    const pinned = defineTheme({
+      id: "pinned",
+      label: "Pinned",
+      extends: apple.spec,
+      tokens: { light: { primary: "#3b82f6" } },
+    });
+    selectTheme(pinned);
+    accentColorSig.set("#22c55e");
+    expect(resolveColor("primary")).toBe("#3b82f6");
   });
 
   test("feedback.hoverClass names the theme's hover fill for class-only nodes", () => {

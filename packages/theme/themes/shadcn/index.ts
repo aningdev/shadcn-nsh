@@ -155,7 +155,10 @@ export const shadcn = defineTheme({
         face: { light: "background", dark: "foreground" },
         gradient: null,
         edge: "transparent",
-        checked: { face: { light: "background", dark: "primary-foreground" }, edge: "transparent" },
+        checked: {
+          face: { light: "background", dark: "primary-foreground" },
+          edge: "transparent",
+        },
       },
     },
     track: {

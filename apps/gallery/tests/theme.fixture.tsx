@@ -11,6 +11,7 @@ function App() {
       <Text>{`raised=${css(surface("raised").style.backgroundColor)}`}</Text>
       <Text>{`menu=${css(surface("overlay").style.borderColor)}`}</Text>
       <Text>{`text=${colors.foreground}`}</Text>
+      <Text>{`primary=${colors.primary}`}</Text>
       <Text>{`muted=${colors.mutedForeground}`}</Text>
       <Text>{`media-ground=${MEDIA_GROUND}`}</Text>
       <Text>{`media-ink=${MEDIA_INK}`}</Text>

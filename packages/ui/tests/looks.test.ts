@@ -34,6 +34,7 @@ const nsh = {
   shadersAvailable: () => false,
   horizontalSizeClass: () => "regular",
   colorScheme: () => "light",
+  accentColor: () => null,
   windowSize: () => ({ width: 1024, height: 768 }),
   split: (props: Record<string, unknown>, keys: string[]) => [
     Object.fromEntries(keys.map((key) => [key, props[key]])),

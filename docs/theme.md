@@ -84,6 +84,7 @@ flowchart TB
 
 | 字段        | 内容                                                                                                                                                             |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accent`    | `"theme"`（默认，用主题自己的 `primary`）或 `"system"`（跟随平台系统强调色）                                                                                     |
 | `tokens`    | 上面的调色板，外加 `tintAlpha` 与可选的 `tints`                                                                                                                  |
 | `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                |
 | `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                       |
@@ -92,6 +93,8 @@ flowchart TB
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
 | `controls`  | 19 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
+
+**系统强调色。** `accent: "system"` 的内置主题 Apple、Material、WinUI 3 在运行时读取 NSH 的 `accentColor()`；值为 `null` 时回退主题自己的 `primary`。应用若要固定品牌色，在 patch 的 `tokens.light.primary` 或 `tokens.dark.primary` 里显式写出 `primary`，系统色不会覆盖它；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。替换系统色时，`primary` 取系统色，`primary-foreground` 按与 `primary` 的对比度选白或近黑，`ring` 与 `primary-ink` 在同一色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1` 对比度，`tints.primary` 等派生色一并重算。系统色变化通过响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。`packages/ui/system-*` 系统控件把 `accentColor` 设为当前主题的 `primary`，与库内控件保持一致。
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 

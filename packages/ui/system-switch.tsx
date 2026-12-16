@@ -7,6 +7,7 @@ import {
   type SwitchProps as SystemSwitchControlProps,
 } from "nsh-system-controls";
 
+import { colors } from "../theme";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { Switch, type SwitchChangeReason, type SwitchSize } from "./switch";
 
@@ -88,7 +89,7 @@ function SystemBranch(props: { props: SystemSwitchProps }) {
   const systemProps: SystemSwitchControlProps = {
     class: own.class,
     classList: own.classList,
-    style: own.style,
+    style: [{ accentColor: colors.primary }, own.style],
     testID: own.testID,
     checked: own.checked,
     disabled: own.disabled,

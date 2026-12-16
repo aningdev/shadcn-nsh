@@ -81,6 +81,12 @@ One ink serves them all: a card, a popover, a secondary and an accent surface re
 
 Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read the token then, so they follow the appearance.
 
+### System accent
+
+A theme's `accent` field chooses where `primary` comes from. The default `"theme"`, used by `nsh-gallery` and `shadcn`, keeps the theme's own palette. The `"system"` setting, used by Apple, Material and WinUI 3, follows NSH's system accent color via `accentColor()` and falls back to the theme's `primary` when the platform reports none. A patch that states `tokens.light.primary` or `tokens.dark.primary` pins that appearance and is never overridden by the system color.
+
+When the system color is used, `primary` takes it directly; `primary-foreground` picks white or near-black by contrast, `primary-ink` and `ring` adjust lightness within the same hue to meet text (`4.5:1`) and non-text (`3:1`) contrast on the theme surfaces, and `tints.primary` follows. Changes to the system color update the active theme immediately and invalidate the runtime color cache. `system-*` controls advertise the active `primary` as their `accentColor` so they match the library's own controls. The Theme Studio exposes the choice as Inherit / Theme / System.
+
 ## Surfaces
 
 A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `sheen`, `elevation` and an optional `glass` — either for both appearances or split into `light` and `dark`. Every role's `background` is an opaque fill; a field a surface leaves out takes a neutral (no gradient, no glass, no shadow).

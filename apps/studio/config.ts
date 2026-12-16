@@ -1,6 +1,7 @@
 import type { ThemeParadigm } from "../../packages/theme/paradigm";
-import { parseColor, toOklchText } from "../../packages/theme/relative-color";
+import { parseColor, readableForeground, toOklchText } from "../../packages/theme/relative-color";
 import type {
+  AccentSource,
   AppTheme,
   CoreColorKey,
   PairedForegroundKey,
@@ -108,6 +109,8 @@ export type RadiusCurve = "continuous" | "circular";
 export interface StudioConfig {
   v: typeof STUDIO_VERSION;
   base: PaletteId;
+  /** Follow the platform's system accent; omitted inherits the base theme's choice. */
+  accent?: AccentSource;
   /** When true, editing one appearance's color writes the same color to the other appearance. */
   linkModes?: boolean;
   paradigm?: ThemeParadigm;
@@ -174,30 +177,6 @@ function sameColor(a: string, b: string): boolean {
   const left = canonicalColor(a);
   const right = canonicalColor(b);
   return left !== null && right !== null && left === right;
-}
-
-const FG_LIGHT = "oklch(1 0 0)";
-const FG_DARK = "oklch(0.205 0 0)";
-
-function channel(value: number): number {
-  const c = value / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance(color: string): number {
-  const { r, g, b } = parseColor(color);
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
-function contrast(a: string, b: string): number {
-  const la = luminance(a);
-  const lb = luminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-
-/** The readable foreground for `background`: white or near-black, whichever contrasts more. */
-export function readableForeground(background: string): string {
-  return contrast(background, FG_LIGHT) >= contrast(background, FG_DARK) ? FG_LIGHT : FG_DARK;
 }
 
 /** A color token as an 8-digit `#rrggbbaa`, the color pickers' value form. */
@@ -345,6 +324,7 @@ export function parseConfig(input: unknown): StudioConfig {
     linkModes: typeof input.linkModes === "boolean" ? input.linkModes : true,
   };
 
+  if (input.accent === "theme" || input.accent === "system") config.accent = input.accent;
   const paradigm = parseParadigm(input.paradigm);
   if (paradigm) config.paradigm = paradigm;
   const seeds = parseSeeds(input.seeds);
@@ -360,6 +340,7 @@ export function parseConfig(input: unknown): StudioConfig {
 
 /** The sparse overrides of a configuration over its base theme's resolved spec. */
 export interface SparseThemeFields {
+  accent?: AccentSource;
   paradigm?: ThemeParadigm;
   seeds?: ThemeSeeds;
   tokens?: NonNullable<ThemePatch["tokens"]>;
@@ -394,6 +375,9 @@ function safeControlHeight(
 
 function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields {
   const out: SparseThemeFields = {};
+
+  const baseAccent = base.accent ?? "theme";
+  if (config.accent !== undefined && config.accent !== baseAccent) out.accent = config.accent;
 
   if (config.paradigm && Object.keys(config.paradigm).length > 0) {
     out.paradigm = { ...config.paradigm };

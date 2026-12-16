@@ -64,6 +64,11 @@
           "target": "lib/ui/relative-color.ts"
         },
         {
+          "path": "packages/theme/accent.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/accent.ts"
+        },
+        {
           "path": "packages/theme/themes/nsh-gallery/index.ts",
           "type": "registry:lib",
           "target": "lib/ui/base.ts"

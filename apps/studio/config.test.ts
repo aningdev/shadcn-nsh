@@ -1,6 +1,6 @@
 import { describe, expect, test } from "nsh/test";
 
-import { toOklchText } from "../../packages/theme/relative-color";
+import { readableForeground, toOklchText } from "../../packages/theme/relative-color";
 import { defineTheme } from "../../packages/theme/schema";
 import {
   BASE_THEMES,
@@ -9,7 +9,6 @@ import {
   defaultConfig,
   parseConfig,
   pickerColor,
-  readableForeground,
   resolvedColors,
   toPatch,
   toSource,
@@ -169,10 +168,31 @@ describe("Theme Studio config", () => {
     expect(source).not.toContain("tokens:");
   });
 
+  test("accent inherits by default and only emits when the config overrides it", () => {
+    const inherited = parseConfig({ v: 1, base: "apple" });
+    expect(inherited.accent).toBeUndefined();
+    expect(toSource(inherited)).not.toContain("accent:");
+    expect(toPatch(inherited, baseSpecOf("apple")).accent).toBeUndefined();
+
+    const system = parseConfig({ v: 1, base: "shadcn", accent: "system" });
+    expect(system.accent).toBe("system");
+    expect(toSource(system)).toContain('accent: "system",');
+    expect(toPatch(system, baseSpecOf("shadcn")).accent).toBe("system");
+
+    const theme = parseConfig({ v: 1, base: "apple", accent: "theme" });
+    expect(theme.accent).toBe("theme");
+    expect(toSource(theme)).toContain('accent: "theme",');
+
+    const equal = parseConfig({ v: 1, base: "shadcn", accent: "theme" });
+    expect(equal.accent).toBe("theme");
+    expect(toSource(equal)).not.toContain("accent:");
+  });
+
   test("invalid fields are dropped and missing fields fall back", () => {
     const parsed = parseConfig({
       v: 1,
       base: "unknown-theme",
+      accent: "rainbow",
       linkModes: "yes",
       paradigm: { shape: "pill", motion: "warp", bogus: "x" },
       seeds: { radius: 99, controlHeight: 30, duration: -5 },
@@ -184,6 +204,7 @@ describe("Theme Studio config", () => {
       curve: "square",
     });
     expect(parsed.base).toBe("nsh-gallery");
+    expect(parsed.accent).toBeUndefined();
     expect(parsed.linkModes).toBe(true);
     expect(parsed.paradigm).toEqual({ shape: "pill" });
     expect(parsed.seeds).toBeUndefined();
