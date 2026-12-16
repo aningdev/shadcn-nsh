@@ -21,7 +21,7 @@ import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/fiel
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listPopup, listPopupMaterial, listPopupStarting } from "./lib/list-popup";
 import { joinClass, lookClasses } from "./lib/look";
-import { backdrop, type PopupPositioning } from "./lib/popup";
+import { backdrop, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import {
   baseChange,
   changeDetails,
@@ -116,6 +116,10 @@ export type DatePickerContentProps = Omit<
   | "margin"
 > &
   PopupPositioning & {
+    /** How the calendar presents itself: `"auto"` (a popup at the trigger on the desktops, a sheet
+     * at the bottom on phones and tablets), `"popover"` or `"sheet"`; a change while open applies
+     * at the next opening. */
+    presentation?: MenuPresentation;
     /** The month the calendar opens on while there is no value, as a date in it (an ISO date such
      * as `"2026-12-01"`); default today's month. */
     defaultMonth?: string | null;
@@ -300,6 +304,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "backdropStyle",
     "side",
     "align",
+    "presentation",
     "sideOffset",
     "collisionPadding",
     "contentStyle",
@@ -330,6 +335,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
         const look = datePickerLook({
           months: () => props.numberOfMonths ?? 1,
           firstDayOfWeek: () => props.firstDayOfWeek ?? weekStart(),
+          presentation: () => props.presentation,
         });
         // The clear button of a cleanable trigger: over its end, where the chevron would be.
         const clear = clearButtonLook({ over: true, size: ctx.triggerSize.get() });
@@ -349,6 +355,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             firstDayOfWeek={props.firstDayOfWeek ?? weekStart()}
             placement={props.side}
             align={props.align}
+            presentation={props.presentation}
             offset={props.sideOffset ?? look.offset}
             margin={props.collisionPadding ?? look.margin}
             popupClass={joinClass(look.popupClass, props.popupClass)}
@@ -478,6 +485,8 @@ interface DatePickerLookOptions {
   months?: Live<number>;
   /** The picker's `firstDayOfWeek` (`0` Sunday, the default), or a function reading it: the range's band rounds at its weeks' ends. */
   firstDayOfWeek?: Live<number>;
+  /** How the calendar presents itself; `"auto"` follows the platform and the window. */
+  presentation?: () => MenuPresentation | undefined;
 }
 
 /**
@@ -495,10 +504,10 @@ function datePickerLook(o?: DatePickerLookOptions) {
   // width, which `nsh/base` gives it as its least: a wide trigger left an empty strip beside the days.
   const popup = () =>
     lookClasses({
-      ...listPopup({ padding: calendarRoom }),
+      ...listPopup({ padding: calendarRoom, presentation: o?.presentation?.() }),
       ...(platform.desktop ? { minWidth: 0 } : {}),
     });
-  const popupStarting = () => lookClasses(listPopupStarting());
+  const popupStarting = () => lookClasses(listPopupStarting({ presentation: o?.presentation?.() }));
   const backdropLook = () => lookClasses(backdrop());
   const presets = () => lookClasses(calendarLook.presets);
   const preset = () => lookClasses(calendarLook.preset);
@@ -515,10 +524,10 @@ function datePickerLook(o?: DatePickerLookOptions) {
       return popup().rest;
     },
     get popupMacos() {
-      return listPopupMaterial().popupMacos;
+      return listPopupMaterial({ presentation: o?.presentation?.() }).popupMacos;
     },
     get popupWindows() {
-      return listPopupMaterial().popupWindows;
+      return listPopupMaterial({ presentation: o?.presentation?.() }).popupWindows;
     },
     get popupStartingClass(): string {
       return popupStarting().class;

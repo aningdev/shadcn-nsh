@@ -17,6 +17,7 @@ import {
 
 import { colors, font, motion, rounded, shape, surface, toneColor, type Tone } from "../theme";
 import { disabledFadeClass, disabledFace, focusRingClass } from "./lib/feedback";
+import { impactHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, stateProps } from "./lib/look";
 import { density, controlSize } from "./lib/sizes";
@@ -157,6 +158,7 @@ export function SwipeActions(props: SwipeActionsProps) {
   const dragging = signal(false);
   const lastReason = signal<SwipeActionsChangeReason | null>(null);
   const dragBase = signal(0);
+  const crossedThreshold = signal(false);
 
   const disabled = () => !!own.disabled;
   const actionsFor = (side: SwipeActionsSide) =>
@@ -267,11 +269,27 @@ export function SwipeActions(props: SwipeActionsProps) {
     onPanResponderGrant: () => {
       dragging.set(true);
       dragBase.set(dragPosition());
+      crossedThreshold.set(false);
     },
     onPanResponderMove: (_, g) => {
       const next = clampDrag(dragBase() + g.dx);
       dragPosition.set(next);
       dragX.set(next);
+      if (!crossedThreshold()) {
+        const width = Math.max(rowWidth(), 1);
+        const raw = dragBase() + g.dx;
+        const pastRail =
+          dragBase() === 0 &&
+          ((next > 0 && leadingWidth() > 0 && next >= leadingWidth() / 2) ||
+            (next < 0 && trailingWidth() > 0 && -next >= trailingWidth() / 2));
+        const pastFull =
+          (dragBase() === 0 && raw >= width * FULL_SWIPE && leadingWidth() > 0) ||
+          (dragBase() === 0 && raw <= -width * FULL_SWIPE && trailingWidth() > 0);
+        if (pastRail || pastFull) {
+          crossedThreshold.set(true);
+          impactHaptic("light");
+        }
+      }
     },
     onPanResponderRelease: (_, g) => {
       const pos = dragPosition();
@@ -307,6 +325,7 @@ export function SwipeActions(props: SwipeActionsProps) {
     },
     onPanResponderTerminate: () => {
       dragging.set(false);
+      crossedThreshold.set(false);
     },
     onPanResponderTerminationRequest: () => false,
   });

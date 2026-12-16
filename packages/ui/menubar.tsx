@@ -4,8 +4,9 @@
 // type — is a class here too: `boxClasses` writes the values `menuItemLook`, `menuPopup` and
 // `buttonLook` set in style as the arbitrary-value classes the base's slots can carry.
 
-import { split } from "nsh";
+import { keymap, split } from "nsh";
 import { MenuBar as BaseMenubar, type MenuBarProps as BaseMenubarProps } from "nsh/base";
+import type { MenuItem as ApplicationMenuItem } from "nsh/desktop";
 
 import { colors, metrics } from "../theme";
 import { buttonLook } from "./button";
@@ -39,6 +40,45 @@ export type MenubarProps = Omit<
  * The classes of every part: the title the bar's quiet button, the popup and rows the menu's, so a
  * bar and a `Menu` sitting on it wear one look.
  */
+/** An application menu item that can name a keymap command instead of writing a shortcut. */
+export type MenubarMenuItem =
+  | { type: "separator" }
+  | (Omit<Exclude<ApplicationMenuItem, { type: "separator" }>, "submenu"> & {
+      /** Undefined on an action item, so `type: "separator"` tells the two apart. */
+      type?: undefined;
+      /** The command whose first keymap keystroke provides `shortcut` when no explicit `shortcut` is given. */
+      command?: string;
+      /** Its nested items, each resolved the same way. */
+      submenu?: readonly (MenubarMenuItem | null | undefined | false)[];
+    });
+
+function resolveMenubarItem(
+  item: MenubarMenuItem | null | undefined | false,
+): ApplicationMenuItem | null | undefined | false {
+  if (item == null || item === false) return item;
+  if (item.type === "separator") return item;
+  const { command, submenu, type: _type, ...rest } = item;
+  const shortcut =
+    rest.shortcut ?? (command !== undefined ? keymap.keystrokesFor(command)[0] : undefined);
+  return {
+    ...rest,
+    ...(shortcut !== undefined ? { shortcut } : null),
+    ...(submenu ? { submenu: submenu.map(resolveMenubarItem) } : null),
+  };
+}
+
+/**
+ * Resolves a `Menubar` application menu before `Menu.setApplicationMenu` takes it: an item with
+ * `command` and no `shortcut` gets the first keystroke from `keymap.keystrokesFor(command)` (the
+ * platform form the system menu reads), at every nesting level. An unbound command stays without a
+ * shortcut; an explicit `shortcut` wins.
+ */
+export function menubarItems(
+  items: readonly (MenubarMenuItem | null | undefined | false)[],
+): (ApplicationMenuItem | null | undefined | false)[] {
+  return items.map(resolveMenubarItem);
+}
+
 function menubarLook(): {
   barClass: string;
   titleClass: string;

@@ -26,15 +26,17 @@ import { Menubar } from "shadcn-nsh/menubar";
 ```tsx
 import { Menu } from "nsh/desktop";
 
-import { Menubar } from "@/components/ui/menubar";
+import { Menubar, menubarItems } from "@/components/ui/menubar";
 ```
 
 ```tsx
 effect(() => {
-  Menu.setApplicationMenu([
-    { label: "File", submenu: [{ label: "New Window", shortcut: "mod+n", onSelect: open }] },
-    { label: "View", submenu: [{ label: "Zoom In" }] },
-  ]);
+  Menu.setApplicationMenu(
+    menubarItems([
+      { label: "File", submenu: [{ label: "New Window", command: "app::new", onSelect: open }] },
+      { label: "View", submenu: [{ label: "Zoom In" }] },
+    ]),
+  );
 });
 ```
 
@@ -46,6 +48,8 @@ effect(() => {
 ```
 
 It draws the menu the app registered, so it takes no children: the items, their shortcuts, checks, separators and submenus are the platform's menu data, and the rows are [`Menu`](/docs/components/menu)'s. A title's fill and the rows inside follow `Menu`'s look, so a bar and a menu beside it wear the same surface.
+
+`menubarItems` resolves an item's `command` through `keymap.keystrokesFor(command)`: when no explicit `shortcut` is given, the first keystroke becomes the item's shortcut (in the platform form the system menu reads), at every nesting level. An unbound command shows no shortcut, and an explicit `shortcut` wins.
 
 It draws on Windows and Linux desktops; macOS keeps the application menu in the system's menu bar, and a phone has none: on those it draws nothing, so one layout works on every platform.
 
@@ -69,6 +73,21 @@ Each class slot is the look's classes with the app's after them, so one rule res
 ```
 
 The bar is the application menu, so its items, their shortcuts and their checks come from `Menu.setApplicationMenu`; a `Menubar` takes no rows of its own.
+
+### Shortcuts from commands
+
+```tsx
+Menu.setApplicationMenu(
+  menubarItems([
+    {
+      label: "Edit",
+      submenu: [{ label: "Copy", command: "edit::copy", onSelect: copy }],
+    },
+  ]),
+);
+```
+
+Name a `command` on a `MenubarMenuItem` and let the keymap own the keystroke; write `shortcut` only when the menu needs a shortcut no keymap action has.
 
 ## API
 

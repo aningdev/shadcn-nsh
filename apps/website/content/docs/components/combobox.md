@@ -180,7 +180,7 @@ look's alone.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `Combobox`           | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onValueChange` follows that: `string \| null`, or `string[]`. |
 | `ComboboxTrigger`    | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                       | The disclosure at the field's end (a `ComboToggle` by default).                                                        |
-| `ComboboxContent`    | `items` (instead of `ComboboxItem` children), `minWidth`, `children`                                                                                                                                                     | The field and the list anchored to it; it mounts `nsh/base` Combobox.                                                  |
+| `ComboboxContent`    | `items` (instead of `ComboboxItem` children), `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`), `children`                                                                                                  | The field and the list anchored to it; it mounts `nsh/base` Combobox; `presentation` picks a popup or a bottom sheet.  |
 | `ComboboxItem`       | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                         | One choice in the list.                                                                                                |
 | `ComboboxChips`      | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                                  | The chosen values as chips at the field's start (NSH's `prefix`).                                                      |
 | `ComboboxChip`       | `value`, `children` (its text, the item's title by default), `lead`, `showRemove` (default `true`), and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                | One value's chip. It has to sit inside `<Combobox>`.                                                                   |
@@ -227,19 +227,20 @@ is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"`
 
 <!-- api:ComboboxContent -->
 
-| Prop         | Type                   | Default |
-| ------------ | ---------------------- | ------- |
-| `items`      | `ComboboxSelectItem[]` |         |
-| `minWidth`   | `number`               |         |
-| `size`       | `FieldSize`            |         |
-| `filterable` | `boolean`              |         |
-| `loading`    | `boolean`              |         |
-| `autoFocus`  | `boolean`              |         |
-| `children`   | `JSX.Element`          |         |
+| Prop           | Type                   | Default |
+| -------------- | ---------------------- | ------- |
+| `presentation` | `MenuPresentation`     |         |
+| `items`        | `ComboboxSelectItem[]` |         |
+| `minWidth`     | `number`               |         |
+| `size`         | `FieldSize`            |         |
+| `filterable`   | `boolean`              |         |
+| `loading`      | `boolean`              |         |
+| `autoFocus`    | `boolean`              |         |
+| `children`     | `JSX.Element`          |         |
 
 <!-- /api -->
 
-`items` replaces the `ComboboxItem` children. `footer` sits in the popup's own box above a hairline,
+`items` replaces the `ComboboxItem` children. `presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the field, and `sheet` always opens as a bottom sheet. `footer` sits in the popup's own box above a hairline,
 with `footerClass` and `footerStyle` over it, and `ComboboxEmpty` registers itself, so it shows
 wherever it is written under the root while the query matches nothing.
 

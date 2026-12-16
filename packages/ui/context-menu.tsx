@@ -13,6 +13,7 @@ import { t } from "nsh/i18n";
 import { feedback } from "../theme";
 import { joinClass } from "./lib/look";
 import { type PopupPositioning, sheetGrabber } from "./lib/popup";
+import { type MenuPresentation, menuPresentsPopup } from "./lib/popup";
 import {
   createOpenState,
   baseChange,
@@ -23,7 +24,7 @@ import {
   type ChangeDetails,
 } from "./lib/state";
 import { AsText } from "./lib/utils";
-import { MenuActionContext, menuPopup, menuPresentsPopup, type MenuPresentation } from "./menu";
+import { MenuActionContext, menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
@@ -202,6 +203,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
+      closeOnPressOutside={props.closeOnPressOutside ?? true}
       grabber={props.grabber ?? !menuPresentsPopup(props.presentation)}
       grabberStyle={props.grabberStyle ?? sheetGrabber()}
       grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}

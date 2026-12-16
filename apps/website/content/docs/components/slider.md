@@ -119,7 +119,8 @@ const at = (db + 12) / 24;
 The thumb carries `data-dragging` from a press on it or on the track to the release, so
 `thumbClass="data-dragging:…"` styles a drag, and `renderThumb` draws inside a `group`
 (`group-data-dragging:…`). Where `nsh/mobile` haptics are available, a user change plays the
-platform's selection feedback; a value the app sets never does. A disabled slider takes no pointer,
+platform's selection feedback per step (or once on release when `step={0}`), and reaching the
+minimum or maximum plays a light impact; a value the app sets never does. A disabled slider takes no pointer,
 keyboard or screen reader change — the parts' `disabled:` styles follow it and screen readers say
 the thumbs are dimmed — while its value column keeps reading what the app holds. A vertical track is
 128 points long, 144 on a touch screen, whatever the theme.

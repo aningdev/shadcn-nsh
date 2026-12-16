@@ -23,7 +23,7 @@ import {
 } from "../theme";
 import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
-import { selectionHaptic } from "./lib/haptics";
+import { impactHaptic, selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
@@ -114,21 +114,34 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
     onValueChange: (value, details) => props.onValueChange?.(value as Value, details),
   });
   const lastIndices = signal<number[]>(indices(baseline()));
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 100;
+  const atEnd = (value: SliderNumbers): boolean =>
+    Array.isArray(value)
+      ? value[0] <= min() || value[value.length - 1] >= max()
+      : value <= min() || value >= max();
+  const lastAtEnd = signal(atEnd(baseline()));
   // A value the app sets itself, at any time, is only a new baseline: no feedback for it.
   effect(() => {
     lastIndices.set(indices(baseline()));
+    lastAtEnd.set(atEnd(baseline()));
   });
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
   const change: NonNullable<BaseSliderProps["onChange"]> = (event) => {
-    if (!field.disabled() && step() !== 0) {
-      const next = indices(event.value);
-      let crossed = 0;
-      for (let i = 0; i < next.length; i++) {
-        crossed = Math.max(crossed, Math.abs(next[i] - (lastIndices()[i] ?? next[i])));
+    if (!field.disabled()) {
+      if (step() !== 0) {
+        const next = indices(event.value);
+        let crossed = 0;
+        for (let i = 0; i < next.length; i++) {
+          crossed = Math.max(crossed, Math.abs(next[i] - (lastIndices()[i] ?? next[i])));
+        }
+        if (props.value == null) lastIndices.set(next);
+        for (let i = 0; i < crossed; i++) selectionHaptic();
       }
-      if (props.value == null) lastIndices.set(next);
-      for (let i = 0; i < crossed; i++) selectionHaptic();
+      const end = atEnd(event.value);
+      if (end && !lastAtEnd()) impactHaptic("light");
+      if (props.value == null) lastAtEnd.set(end);
     }
     slider.setValue(event.value, baseChange());
   };

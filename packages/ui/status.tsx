@@ -48,6 +48,7 @@ export function Status(props: StatusProps) {
   return (
     <View
       {...rest}
+      role={props.role ?? "status"}
       class={joinClass(ink().class, props.class)}
       classList={props.classList}
       style={[statusRow(), props.style ?? null]}

@@ -9,6 +9,7 @@ import type {
   ListProps,
   ListRef,
   ScrollEvent,
+  ScrollingHostProps,
   ViewProps,
   ViewStyle,
 } from "nsh";
@@ -84,6 +85,12 @@ export type MessageScrollerProps = Omit<ViewProps, "ref"> & {
    * @default 0
    */
   scrollPreviousItemPeek?: number;
+  /** The fade at the viewport's scrolling edges when there are more turns beyond them: one length
+   * for both ends, or one per end. Default `0`, no fade. A `MessageScrollerViewport` can set its
+   * own instead.
+   * @default 0
+   */
+  fadingEdgeLength?: ScrollingHostProps["fadingEdgeLength"];
   /** Called with the scroller's commands and edges once it is made: what a control outside the
    * scroller — a list of turns, a menu, a search result — moves it with. */
   ref?: (scroller: MessageScrollerRef) => void;
@@ -129,6 +136,11 @@ export type MessageScrollerViewportProps<T> = Omit<
    * @default "polite"
    */
   accessibilityLiveRegion?: "none" | "polite" | "assertive";
+  /** The fade at the scrolling edges when there are more turns beyond them: one length for both
+   * ends, or one per end. Default `0`, no fade; the `MessageScroller`'s value stands when unset.
+   * @default 0
+   */
+  fadingEdgeLength?: ScrollingHostProps["fadingEdgeLength"];
   /** Called once with the list that holds the turns: its own commands, beside the scroller's. */
   ref?: (view: ListRef) => void;
 };
@@ -173,6 +185,7 @@ export function MessageScroller(props: MessageScrollerProps) {
     "defaultScrollPosition",
     "autoScroll",
     "scrollPreviousItemPeek",
+    "fadingEdgeLength",
     "ref",
     "children",
     "class",
@@ -226,6 +239,7 @@ export function MessageScrollerViewport<T>(props: MessageScrollerViewportProps<T
     "contentStyle",
     "ref",
     "accessibilityLiveRegion",
+    "fadingEdgeLength",
   ]);
   return (
     <List
@@ -240,6 +254,7 @@ export function MessageScrollerViewport<T>(props: MessageScrollerViewportProps<T
       }}
       role="group"
       accessibilityLiveRegion={props.accessibilityLiveRegion ?? "polite"}
+      fadingEdgeLength={props.fadingEdgeLength ?? scroller?.fadingEdgeLength() ?? 0}
       class={props.class}
       classList={props.classList}
       initialScrollAtEnd={scroller ? scroller.position() !== "start" : true}
@@ -398,6 +413,8 @@ interface Scroller extends MessageScrollerRef {
   position(): MessageScrollerPosition;
   /** Whether the viewport follows a turn that arrives while the reader is at the end. */
   autoScroll(): boolean;
+  /** The fade at the viewport's edges, from the root's `fadingEdgeLength`. */
+  fadingEdgeLength(): ScrollingHostProps["fadingEdgeLength"];
   /** Reads a scroll event: where the viewport is now. */
   settle(e: ScrollEvent): void;
   /** Reads which rows the list has on screen: one where every row is visible holds no scroll, so it
@@ -464,6 +481,9 @@ function createScroller(props: MessageScrollerProps): Scroller {
     if (waiting && jump(waiting.messageId, waiting.options)) waiting = null;
   };
   const self: Scroller = {
+    fadingEdgeLength() {
+      return props.fadingEdgeLength;
+    },
     expose() {
       props.ref?.(self);
     },

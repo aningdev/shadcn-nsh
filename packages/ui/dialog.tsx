@@ -2,7 +2,7 @@
 // look below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { JSX, ScrollingHostProps, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -113,6 +113,11 @@ export type DialogContentProps = Omit<
    * gestures of its own (a lightbox's pinch and pan, an editor's canvas).
    */
   scroll?: boolean;
+  /** The fade at the scrolling edges of the body when there is more content beyond them: one
+   * length for both ends, or one per end. Default `0`, no fade.
+   * @default 0
+   */
+  fadingEdgeLength?: ScrollingHostProps["fadingEdgeLength"];
   /** Classes for the card, over its look's. */
   class?: string;
   /** The card's own style, over its look's (`boxStyle` places the box it sits in). */
@@ -259,6 +264,7 @@ export function DialogContent(props: DialogContentProps) {
     "backdropStyle",
     "animation",
     "scroll",
+    "fadingEdgeLength",
     "class",
   ]);
   // The system presents it itself as a page on a phone or a tablet, when `systemPresentation` says
@@ -295,6 +301,7 @@ export function DialogContent(props: DialogContentProps) {
           style={{ ...CARD_BODY_FILL, margin: -BODY_BLEED }}
           contentStyle={{ gap: 12, padding: BODY_BLEED }}
           keyboardDismissMode="on-drag"
+          fadingEdgeLength={props.fadingEdgeLength ?? 0}
         >
           {readBody()}
         </Scroll>

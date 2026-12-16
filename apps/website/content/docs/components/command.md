@@ -129,6 +129,8 @@ draws the shadow.
 
 <!-- /api -->
 
+The list is owned by `nsh/base`'s `Command`, which does not accept `fadingEdgeLength` in 0.10.0, so the command list has no fading-edge prop.
+
 Items of one `group` share a heading only while they are adjacent: another group's item between
 them starts a second heading. `shortcut` is drawn as keys in the library's `kbd` key cap — `add
 command` installs it — with a pointer only, and `checked` marks the row in effect, while `disabled`

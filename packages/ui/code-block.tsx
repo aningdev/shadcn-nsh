@@ -1,7 +1,16 @@
 // A code block: a titled block of code or output, a copy button that flips to a check, line numbers
 // and a footer.
 
-import type { JSX, ScrollProps, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
+import type {
+  JSX,
+  ScrollProps,
+  ScrollingHostProps,
+  TextProps,
+  TextStyle,
+  ViewProps,
+  ViewRef,
+  ViewStyle,
+} from "nsh";
 import { Clipboard, context, Scroll, split, Text, View } from "nsh";
 import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -112,6 +121,11 @@ export type CodeBlockContentProps = Omit<
    * @default false
    */
   wrap?: boolean;
+  /** The fade at the scrolling edges when there is more code beyond them: one length for both
+   * ends, or one per end. Default `0`, no fade.
+   * @default 0
+   */
+  fadingEdgeLength?: ScrollingHostProps["fadingEdgeLength"];
 };
 
 /** One line of code. */
@@ -275,6 +289,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
     "ref",
     "selectable",
     "onSelectionChange",
+    "fadingEdgeLength",
     "class",
     "classList",
     "style",
@@ -297,6 +312,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
       classList={props.classList}
       horizontal={!wrap()}
       scrollbar={false}
+      fadingEdgeLength={props.fadingEdgeLength ?? 0}
       style={[props.style ?? null]}
     >
       {/* One selection across the lines, so Select All and a drag take the block; an Editor's

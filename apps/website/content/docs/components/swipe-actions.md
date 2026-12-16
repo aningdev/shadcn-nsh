@@ -152,12 +152,12 @@ Opening a row closes the row open before it, because the list shares one open-ro
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on the row and its
 actions, and style props go over the look's.
 
-| Part                   | Props                                                                                                                          | Description                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `SwipeActions`         | `value`: `"leading" \| "trailing" \| null`, `defaultValue`, `onValueChange(value, details)`, `disabled`: `boolean`, `children` | The row that owns which side is open         |
-| `SwipeActionsLeading`  | `children`: `SwipeAction`                                                                                                      | The actions revealed by a swipe to the right |
-| `SwipeActionsTrailing` | `children`: `SwipeAction`                                                                                                      | The actions revealed by a swipe to the left  |
-| `SwipeAction`          | `tone`: `Tone` (`neutral`, `primary`, `destructive`, `info`, `success`, `warning`), `icon`, `onPress`, `disabled`, `children`  | One action on a rail                         |
+| Part                   | Props                                                                                                                          | Description                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `SwipeActions`         | `value`: `"leading" \| "trailing" \| null`, `defaultValue`, `onValueChange(value, details)`, `disabled`: `boolean`, `children` | The row that owns which side is open; a drag crossing the opening threshold plays a light impact where haptics are available |
+| `SwipeActionsLeading`  | `children`: `SwipeAction`                                                                                                      | The actions revealed by a swipe to the right                                                                                 |
+| `SwipeActionsTrailing` | `children`: `SwipeAction`                                                                                                      | The actions revealed by a swipe to the left                                                                                  |
+| `SwipeAction`          | `tone`: `Tone` (`neutral`, `primary`, `destructive`, `info`, `success`, `warning`), `icon`, `onPress`, `disabled`, `children`  | One action on a rail                                                                                                         |
 
 ### SwipeActionsSide
 

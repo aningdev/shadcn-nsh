@@ -78,7 +78,7 @@ import {
 } from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { itemSpacing, type PopupPositioning } from "./lib/popup";
+import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
   createControllable,
@@ -154,6 +154,10 @@ export type SelectContentProps = Omit<
   | "accessibilityLabel"
 > &
   PopupPositioning & {
+    /** How the list presents itself: `"auto"` (a popup at the trigger on the desktops, a sheet at
+     * the bottom on phones and tablets), `"popover"` or `"sheet"`; a change while open applies
+     * at the next opening. */
+    presentation?: MenuPresentation;
     /** The rows, when they are not `SelectItem` children (a list the app already holds). */
     items?: SelectItemData[];
     /** Least popup width with a pointer (forwarded to `listPopupProps`). */
@@ -376,6 +380,7 @@ export function SelectContent(props: SelectContentProps) {
     "itemStyle",
     "side",
     "align",
+    "presentation",
     "sideOffset",
     "collisionPadding",
     "renderItem",
@@ -389,6 +394,9 @@ export function SelectContent(props: SelectContentProps) {
     "listAccessibilityLabel",
   ]);
   const chrome = listPopupProps({
+    get presentation() {
+      return props.presentation;
+    },
     get minWidth() {
       return props.minWidth;
     },
@@ -415,6 +423,7 @@ export function SelectContent(props: SelectContentProps) {
         trigger={triggerOf(ctx)}
         placement={props.side}
         align={props.align}
+        presentation={props.presentation}
         offset={props.sideOffset ?? chrome.offset}
         margin={props.collisionPadding ?? chrome.margin}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}

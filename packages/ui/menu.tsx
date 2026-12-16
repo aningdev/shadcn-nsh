@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
-import { context, horizontalSizeClass, platform, split, Text, View } from "nsh";
+import { context, keymap, platform, split, Text, View } from "nsh";
 import {
   Menu as BaseMenu,
   MenuButton as BaseMenuButton,
@@ -52,6 +52,8 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
+  menuPresentsPopup,
+  type MenuPresentation,
   sheetGrabber,
   sheetTopBand,
   type PopupPositioning,
@@ -107,9 +109,6 @@ export interface MenuItemTextOptions {
   /** The row's `destructive`: the danger tone on its label, note and icon. */
   destructive?: boolean;
 }
-
-/** How a menu presents itself: `nsh/base`'s `presentation`. */
-export type MenuPresentation = "auto" | "popover" | "sheet";
 
 /** Options of `menuPopup`. */
 export interface MenuPopupOptions {
@@ -269,6 +268,13 @@ export type MenuItemProps = Omit<
   description?: string;
   /** What this row reports to the menu's `onAction` when chosen: the row's identity in its menu. */
   value?: string;
+  /** The command this row runs, in the app's keymap. Its key binding, as this platform writes it
+   * (`keymap.label(keymap.keystrokesFor(command)[0])`), shows as the row's shortcut. Unbound shows
+   * nothing; `shortcut` wins when both are given. */
+  command?: string;
+  /** The shortcut shown at the row's trailing edge, written once for every platform as `mod+shift+p`.
+   * It takes precedence over `command`. */
+  shortcut?: string;
 };
 
 /** What a checkbox row's `checked` changed by: a press on the row itself. */
@@ -325,6 +331,9 @@ export type MenuShortcutProps = Omit<ViewProps, "children" | "style"> & {
   /** The keys as one spelling for every platform, `mod+shift+p`: `mod` is ⌘ on Apple's platforms and
    * `Ctrl` elsewhere, and `shift`/`alt`/`ctrl` follow the same rule. */
   shortcut?: string;
+  /** The command whose key binding is shown, from the app's keymap, as `keymap.label` writes it.
+   * Unbound shows nothing; `shortcut` wins when both are given. */
+  command?: string;
   /** Text drawn as it is (an element too, keeping its own layout), where the platform's spelling is
    * not the point. */
   children?: string | JSX.Element;
@@ -571,6 +580,7 @@ export function MenuContent(props: MenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
+      closeOnPressOutside={props.closeOnPressOutside ?? true}
       grabber={props.grabber ?? !menuPresentsPopup(props.presentation)}
       grabberStyle={props.grabberStyle ?? sheetGrabber()}
       grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
@@ -619,6 +629,8 @@ function MenuRow(props: MenuRowProps) {
     "activeStyle",
     "disabledStyle",
     "onSelect",
+    "command",
+    "shortcut",
   ]);
   const look = menuItemLook({ inset: props.inset });
   // The content the row is in, when there is one: `MenuButton`'s rows are not in one.
@@ -666,11 +678,22 @@ function menuItemContent(props: MenuItemProps) {
   // Read once, here where the content is drawn (`MenuShortcut` reads in the same shape).
   const kids = props.children;
   const destructive = { destructive: props.destructive };
+  const hasShortcut =
+    props.shortcut !== undefined ||
+    (props.command !== undefined && menuShortcutText({ command: props.command }) !== undefined);
+  const shortcut = hasShortcut ? (
+    <MenuShortcut shortcut={props.shortcut} command={props.command} />
+  ) : null;
   if (
     !(typeof kids === "string" || kids == null) ||
     (!props.icon && props.description === undefined)
   ) {
-    return <AsText style={menuItemLabel()}>{kids}</AsText>;
+    return (
+      <>
+        <AsText style={menuItemLabel()}>{kids}</AsText>
+        {shortcut}
+      </>
+    );
   }
   return (
     <>
@@ -691,6 +714,7 @@ function menuItemContent(props: MenuItemProps) {
             })()
           : null}
       </View>
+      {shortcut}
     </>
   );
 }
@@ -792,14 +816,14 @@ export function MenuSeparator(props: MenuSeparatorProps = {}) {
 /** The shortcut shown at a row's trailing edge: `shortcut` written once for every platform, or a
  * child drawn as it is. */
 export function MenuShortcut(props: MenuShortcutProps) {
-  const [, rest] = split(props, ["shortcut", "children", "class", "style"]);
+  const [, rest] = split(props, ["shortcut", "command", "children", "class", "style"]);
   const note = menuItemNote();
   return (
     <>
       {(() => {
         // Read once, here where the shortcut is drawn (`marker.tsx` reads in the same shape): a
         // string is the note, anything else keeps its own layout.
-        const kids = props.shortcut !== undefined ? shortcutText(props.shortcut) : props.children;
+        const kids = menuShortcutText(props) ?? props.children;
         if (typeof kids !== "string" && kids != null) {
           return (
             <View
@@ -924,28 +948,6 @@ export function MenuButton(props: MenuButtonProps) {
 }
 
 // Shared menu primitives
-
-/**
- * Whether a menu is a popup at its trigger, as `nsh/base` presents it: on
- * the desktops, and on an iPad while its window is regular in width (UIKit's
- * horizontal size class); a sheet elsewhere. Read it in a getter or a
- * binding: an iPad's window can be resized across it.
- */
-export function menuIsPopup(): boolean {
-  return (
-    pointer ||
-    (platform.os === "ios" &&
-      platform.idiom === "pad" &&
-      !platform.catalyst &&
-      horizontalSizeClass() === "regular")
-  );
-}
-
-/** Whether a menu with this `presentation` is a popup: an explicit choice wins, `"auto"` asks
- * `menuIsPopup`. */
-export function menuPresentsPopup(presentation?: MenuPresentation): boolean {
-  return presentation === "popover" || (presentation !== "sheet" && menuIsPopup());
-}
 
 /**
  * A menu row's least height and type, from the theme in use: the height step under a row
@@ -1165,6 +1167,15 @@ const menuPressed = (): ViewStyle => {
  * no step is 12/14.
  */
 const submenuChevron = pointer ? 12 : 14;
+
+/** A row's shortcut text: an explicit `shortcut` spelled for this platform, else the app's key
+ * binding for `command` as `keymap.label` writes it. Undefined when there is nothing to show. */
+function menuShortcutText(props: { shortcut?: string; command?: string }): string | undefined {
+  if (props.shortcut !== undefined) return shortcutText(props.shortcut);
+  if (props.command === undefined) return undefined;
+  const keystroke = keymap.keystrokesFor(props.command)[0];
+  return keystroke === undefined ? undefined : keymap.label(keystroke);
+}
 
 /** Whether this platform writes shortcuts in glyphs (⌘⇧P) rather than words (Ctrl+Shift+P). */
 const applePlatform = platform.os === "macos" || platform.os === "ios";
