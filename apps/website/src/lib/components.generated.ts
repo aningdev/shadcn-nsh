@@ -513,7 +513,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description:
-      "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
+      "One image full screen over a dimmed ground, fitted, with pinch and keyboard zoom, drag to pan and swipe down to close.",
   },
   {
     slug: "input-group",

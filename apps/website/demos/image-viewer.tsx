@@ -1,5 +1,5 @@
-// An image viewer's scene: three photographs in a row, a press on one opens it full screen. Pinch
-// or double tap to zoom, drag to pan, swipe down (or press Escape) to close.
+// An image viewer's scene: three photographs in a row, a press on one opens it full screen. Pinch,
+// double tap or the keyboard zooms, drag pans, swipe down (or press Escape) to close.
 //
 // The photos are the gallery's URLs (`photos.ts`); the page marks itself `images-ready` once all
 // three have loaded or failed, and the render check waits for that before the screenshot, so a
@@ -33,7 +33,7 @@ function App() {
     <DemoPage title="ImageViewer">
       <Text style={{ color: ui().muted }}>
         {desktop
-          ? "Click a photo; double click to zoom, drag to pan, Esc to close"
+          ? "Click a photo; double click to zoom, drag to pan, + / - / 0 and arrows with the keyboard, Esc to close"
           : "Tap a photo; double tap or pinch to zoom, swipe down to close"}
       </Text>
       <DemoCard>

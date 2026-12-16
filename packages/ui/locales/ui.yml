@@ -1263,6 +1263,36 @@ ui.imageViewer.label:
   fr: Image
   es: Imagen
 
+ui.imageViewer.resetZoom:
+  en: Reset zoom
+  zh: 重置缩放
+  zh-Hant: 重設縮放
+  ja: ズームをリセット
+  ko: 확대/축소 초기화
+  de: Zoom zurücksetzen
+  fr: Réinitialiser le zoom
+  es: Restablecer zoom
+
+ui.imageViewer.zoomIn:
+  en: Zoom in
+  zh: 放大
+  zh-Hant: 放大
+  ja: 拡大
+  ko: 확대
+  de: Vergrößern
+  fr: Zoom avant
+  es: Acercar
+
+ui.imageViewer.zoomOut:
+  en: Zoom out
+  zh: 缩小
+  zh-Hant: 縮小
+  ja: 縮小
+  ko: 축소
+  de: Verkleinern
+  fr: Zoom arrière
+  es: Alejar
+
 ui.input.clear:
   en: Clear
   zh: 清除
