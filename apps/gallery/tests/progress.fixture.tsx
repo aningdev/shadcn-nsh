@@ -23,6 +23,8 @@ function App() {
   const locked = signal(false);
   const who = signal("Ada Lovelace");
   const step = signal(0);
+  const labelKind = signal<"element" | "string">("element");
+  const stepKind = signal<"element" | "string">("element");
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
   const pointer = platform.desktop;
   const thumb = pointer ? 14 : 20;
@@ -62,6 +64,31 @@ function App() {
       </BaseButton>
       <BaseButton onPress={() => busy.set(true)}>
         <Text>Busy</Text>
+      </BaseButton>
+
+      <Progress testID="reactive" style={{ width: 200 }} value={50} accessibilityLabel="Reactive">
+        <ProgressLabel>
+          {labelKind() === "element" ? <Text>Element label</Text> : "String label"}
+        </ProgressLabel>
+      </Progress>
+      <BaseButton
+        testID="swap-label"
+        onPress={() => labelKind.set(labelKind() === "element" ? "string" : "element")}
+      >
+        <Text>Swap Label</Text>
+      </BaseButton>
+      <Progress style={{ width: 200 }} value={50} height={4} accessibilityLabel="Reactive steps">
+        <ProgressSteps>
+          <ProgressStep state="current">
+            {stepKind() === "element" ? <Text>Step element</Text> : "Step string"}
+          </ProgressStep>
+        </ProgressSteps>
+      </Progress>
+      <BaseButton
+        testID="swap-step"
+        onPress={() => stepKind.set(stepKind() === "element" ? "string" : "element")}
+      >
+        <Text>Swap Step</Text>
       </BaseButton>
 
       <Slider

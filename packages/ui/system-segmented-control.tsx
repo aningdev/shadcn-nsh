@@ -12,7 +12,6 @@ import { baseChange, createControllable, type ChangeDetails, type ChangeReport }
 import {
   SegmentedControl,
   SegmentedControlItem as SegmentedControlPart,
-  type SegmentedControlChangeReason,
   type SegmentedControlSize,
 } from "./segmented-control";
 
@@ -43,9 +42,9 @@ export type SystemSegmentedControlProps = {
   value?: string;
   /** The segment chosen at first, while `value` is not set. */
   defaultValue?: string;
-  /** The user chose a segment: its `value`, and why. `details.reason` is `"itemPress"` when the
-   * drawn control saw the press, and `"none"` on the system's, which reports no reason. */
-  onValueChange?: (value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void;
+  /** The user chose a segment: its `value`, and why. `details.reason` is `"none"`: the system's
+   * control reports no reason, and the drawn one reports the change, not why. */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** No segment can be chosen (default false). */
   disabled?: boolean;
   /** The segment's height and label on the drawn control: `default`, or `sm` (its small height).
@@ -71,14 +70,14 @@ const system = platform.os === "ios";
 
 /** A segmented control: the system's on iOS, this library's everywhere else. */
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
-  const state = createControllable<string | null, SegmentedControlChangeReason>({
+  const state = createControllable<string | null>({
     get value() {
       return props.value;
     },
     defaultValue: props.defaultValue ?? null,
     // Every change of the control's chooses a segment; `null` is only ever the app's value.
     get onValueChange() {
-      return (next: string | null, details: ChangeDetails<SegmentedControlChangeReason>) => {
+      return (next: string | null, details: ChangeDetails) => {
         if (next !== null) props.onValueChange?.(next, details);
       };
     },
@@ -92,7 +91,7 @@ export function SystemSegmentedControl(props: SystemSegmentedControlProps) {
 }
 
 /** Asks for a segment: the value, and why a press asked for it. */
-type SegmentChange = (value: string, details: ChangeReport<SegmentedControlChangeReason>) => void;
+type SegmentChange = (value: string, details: ChangeReport) => void;
 
 /** What a branch is handed: the value in effect (the app's, or the control's own) and the way to
  * ask for another one — the reason included, so a press's reason survives to the app. */

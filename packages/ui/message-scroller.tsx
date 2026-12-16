@@ -323,7 +323,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
   ]);
   const variant = () => props.variant ?? "secondary";
   const size = () => props.size ?? "sm";
-  const label =
+  const label = () =>
     props.accessibilityLabel ??
     (direction() === "end" ? t("ui.messageScroller.toEnd") : t("ui.messageScroller.toStart"));
   return (
@@ -336,7 +336,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
           {...rest}
           variant={variant()}
           size={size()}
-          accessibilityLabel={label}
+          accessibilityLabel={label()}
           // Hidden while there is nowhere to go: no point of the screen, and no Tab stop either.
           focusable={away()}
           class={joinClass(lookClasses(messageScrollerLook.button).class, props.class)}

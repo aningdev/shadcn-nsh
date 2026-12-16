@@ -151,9 +151,8 @@ export interface ColorPopoverProps {
    * @default "#000000ff"
    */
   defaultValue?: string;
-  /** The format the fields, the trigger and the `formatted` of the callbacks use.
-   * @default "hex"
-   */
+  /** The format the fields, the trigger and the `formatted` of the callbacks use (controlled). Leave
+   * it out and the picker keeps its own (`defaultFormat`), the fields' menu changing it. */
   format?: ColorFormat;
   /** The format at first, while `format` is not set.
    * @default "hex"

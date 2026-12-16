@@ -84,6 +84,30 @@ test("the thumb and avatar grow on a touch screen", async () => {
   expect(find(touch.texts(), "avatar=")).toBe("40|14");
 });
 
+test("a ProgressLabel swaps between a string and an element while running", async () => {
+  const app = await open("./progress.fixture.tsx", tall);
+  expect(has(app.texts(), "Element label")).toBe(true);
+  await app.press("text:Swap Label");
+  await app.waitUntil(() => has(app.texts(), "String label"));
+  expect(has(app.texts(), "Element label")).toBe(false);
+  expect(app.accessibility("id:reactive")?.name).toBe("Reactive");
+  await app.press("text:Swap Label");
+  await app.waitUntil(() => has(app.texts(), "Element label"));
+  expect(has(app.texts(), "String label")).toBe(false);
+});
+
+test("a ProgressStep swaps between a string and an element while running", async () => {
+  const app = await open("./progress.fixture.tsx", tall);
+  expect(has(app.texts(), "Step element")).toBe(true);
+  await app.press("text:Swap Step");
+  await app.waitUntil(() => has(app.texts(), "Step string"));
+  expect(has(app.texts(), "Step element")).toBe(false);
+  expect(app.count("label:Step string, current")).toBe(1);
+  await app.press("text:Swap Step");
+  await app.waitUntil(() => has(app.texts(), "Step element"));
+  expect(has(app.texts(), "Step string")).toBe(false);
+});
+
 test("a step is named with where it stands, and follows a signal", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(app.count("label:One, current")).toBe(1);

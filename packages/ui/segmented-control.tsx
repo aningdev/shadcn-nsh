@@ -33,9 +33,6 @@ import { controlSize } from "./lib/sizes";
 import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
-/** Why a set's value changed: a press on a segment. */
-export type SegmentedControlChangeReason = "itemPress";
-
 /**
  * How tall a segment is: `default` (the theme's tab strip, `controlSize.tabs`) or `sm`
  * (`controlHeight.sm`) with a smaller label.
@@ -61,7 +58,7 @@ export type SegmentedControlProps = Omit<BaseSegmentedControlProps, "axis" | "ch
    * reports before it does, so `details.cancel()` keeps the old one.
    * `details.reason` is `"none"`: `nsh/base` reports the change, not why (a segment's press, an
    * arrow key). */
-  onValueChange?: (value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void;
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** A segment's height and label: `default` (the tab strip's) or `sm`.
    * @default "default"
    */
@@ -127,7 +124,7 @@ interface SegmentedControlValue {
   /** The chosen segment's value. */
   value: () => string | null;
   /** Asks the control for a segment. */
-  change: (value: string, details: ChangeReport<SegmentedControlChangeReason>) => void;
+  change: (value: string, details: ChangeReport) => void;
   /** The control's own `disabled`. */
   disabled: () => boolean;
   /** The plate's and the segments' geometry, read where they are drawn. */
@@ -158,14 +155,14 @@ export function SegmentedControl(props: SegmentedControlProps) {
     "classList",
     "style",
   ]);
-  const state = createControllable<string | null, SegmentedControlChangeReason>({
+  const state = createControllable<string | null>({
     get value() {
       return props.value;
     },
     defaultValue: props.defaultValue ?? null,
     // Every change of the control's chooses a segment; `null` is only ever the app's value.
     get onValueChange() {
-      return (next: string | null, details: ChangeDetails<SegmentedControlChangeReason>) => {
+      return (next: string | null, details: ChangeDetails) => {
         if (next !== null) props.onValueChange?.(next, details);
       };
     },
@@ -173,7 +170,10 @@ export function SegmentedControl(props: SegmentedControlProps) {
   // The set is a field's one control: its label's text is the set's name, and the segments inside
   // keep their own. A label press has nothing to do here, so the registration only names it.
   const field = useFieldControl(props, {}, () => undefined);
-  const look = segmentedLook(props.size, props.fill);
+  const look = segmentedLook(
+    () => read(props.size) ?? "default",
+    () => read(props.fill) ?? false,
+  );
   // Where the plate's frame starts and where each segment sits, in page points: the frame lays
   // its segments out itself, so the two are measured, not assumed.
   const frameX = signal<number | undefined>(undefined);
@@ -263,7 +263,7 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
   const field = joinFieldState({ disabled });
   const selected = () => (owner ? owner.value() === props.value : false);
   /** Asks the control for this segment; one outside a control has no set to tell. */
-  const select = (details: ChangeReport<SegmentedControlChangeReason>) => {
+  const select = (details: ChangeReport) => {
     if (!owner || field.disabled() || selected()) return;
     selectionHaptic();
     owner.change(props.value, details);

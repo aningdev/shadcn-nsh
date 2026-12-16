@@ -262,7 +262,7 @@ Outside a `ColorPicker` a part throws `ColorPicker parts must be used within <Co
 | `name`               | `string`                                                    |               |
 | `value`              | `string`                                                    |               |
 | `defaultValue`       | `string`                                                    | `"#000000ff"` |
-| `format`             | `ColorFormat`                                               | `"hex"`       |
+| `format`             | `ColorFormat`                                               |               |
 | `defaultFormat`      | `ColorFormat`                                               | `"hex"`       |
 | `alpha`              | `boolean`                                                   |               |
 | `swatches`           | `readonly string[]`                                         |               |

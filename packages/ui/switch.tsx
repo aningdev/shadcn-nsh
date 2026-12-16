@@ -125,7 +125,7 @@ export function Switch(props: SwitchProps) {
   const change: NonNullable<BaseSwitchProps["onChange"]> = (event) => {
     report(event.checked, baseChange());
   };
-  const control = useFieldControl(props, {
+  const fieldControl = useFieldControl(props, {
     press: () => report(!checked(), { reason: "itemPress", source: inputSource() }),
   });
   const look = switchLook(checked, {
@@ -165,8 +165,8 @@ export function Switch(props: SwitchProps) {
             checked={checked()}
             onChange={change}
             disabled={field.disabled()}
-            accessibilityLabel={control.label()}
-            accessibilityDescribedBy={control.describedBy()}
+            accessibilityLabel={fieldControl.label()}
+            accessibilityDescribedBy={fieldControl.describedBy()}
             hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
             focusVisibleStyle={[lookClasses(ring()).rest, props.focusVisibleStyle ?? null]}
             disabledStyle={props.disabledStyle ?? null}

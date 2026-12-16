@@ -27,6 +27,7 @@ function App() {
   const offset = signal(0);
   const content = signal(0);
   const count = signal(8);
+  const direction = signal<"start" | "end">("end");
   const scroller = signal<MessageScrollerRef | undefined>(undefined);
   const turns = () =>
     Array.from({ length: count() }, (_, i) => ({ id: i + 1, text: `Turn ${i + 1}` }));
@@ -52,9 +53,15 @@ function App() {
               </MessageScrollerItem>
             )}
           </MessageScrollerViewport>
-          <MessageScrollerButton />
+          <MessageScrollerButton direction={direction()} />
         </MessageScroller>
         <Controls scroller={scroller} />
+        <Button
+          variant="secondary"
+          onPress={() => direction.set(direction() === "end" ? "start" : "end")}
+        >
+          Reverse
+        </Button>
       </View>
       <Button onPress={() => count.set(count() + 1)}>Send</Button>
       <Text>{`offset=${offset()}`}</Text>
