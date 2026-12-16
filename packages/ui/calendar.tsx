@@ -381,7 +381,10 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     const hoverCls = props.item.today ? "" : calendarQuietHover();
     const focusFill = listHighlightFill("group-focus-visible");
     const focusEdge = listHighlightEdge("group-focus-visible");
-    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill}`;
+    const disabledFocusFill = props.item.today
+      ? `group-disabled:group-focus-visible:${todayFace}`
+      : "group-disabled:group-focus-visible:bg-transparent";
+    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
@@ -402,7 +405,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
       <View style={{ height: calendarCell(), alignItems: "center", justifyContent: "center" }}>
         <View
           class={
-            `absolute inset-y-0 start-0 end-0 hidden ${calendarQuietFill} group-data-range-middle:flex group-data-range-start:start-1/2 group-data-range-start:flex ` +
+            `absolute inset-y-0 start-0 end-0 hidden ${calendarQuietFill} ${disabledClass("group-disabled")} group-data-range-middle:flex group-data-range-start:start-1/2 group-data-range-start:flex ` +
             "group-data-range-end:end-1/2 group-data-range-end:flex group-data-range-start:group-data-range-end:hidden " +
             "group-data-range-preview-middle:flex group-data-range-preview-start:start-1/2 group-data-range-preview-start:flex " +
             "group-data-range-preview-end:end-1/2 group-data-range-preview-end:flex group-data-range-preview-start:group-data-range-preview-end:hidden " +

@@ -1,6 +1,6 @@
 ---
 title: ImageViewer
-description: One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.
+description: One image full screen over a dimmed ground, fitted, with pinch and keyboard zoom, drag to pan and swipe down to close.
 component: true
 demo: image-viewer
 ---
@@ -36,7 +36,9 @@ const image = signal<ImageViewerImage | null>(null);
 The viewer is open while `image` is set, and asks to close through `onClose` — the close button,
 Escape, the back button, a press on the ground, a swipe down — so set `image` back to `null` there.
 A pinch zooms to 4×, a double tap or click to 2.5× at the point, a drag pans a zoomed image, and at
-1× a drag down closes it.
+1× a drag down closes it. The viewer takes the keyboard focus when it opens: `+` / `=` zooms in a
+step, `-` zooms out a step, `0` resets to 1×, and the arrow keys pan a zoomed image a step in that
+direction. Screen readers offer zoom in, zoom out and reset zoom.
 
 ## Examples
 

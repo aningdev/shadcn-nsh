@@ -6,6 +6,7 @@ import {
   createAnimatedValue,
   effect,
   Image,
+  keymap,
   safeArea,
   signal,
   split,
@@ -61,6 +62,10 @@ export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | 
  * at the point, a drag pans the zoomed image, and at 1× a drag down closes it. The `alt` text is
  * the caption.
  *
+ * The viewer takes the keyboard focus when it opens: `+` / `=` zooms in a step, `-` zooms out a
+ * step, `0` resets to 1×, and the arrow keys pan a zoomed image a step in that direction. Its
+ * screen-reader actions offer zoom in, zoom out and reset zoom.
+ *
  * The gestures run natively (`pinch` and `pan` drive animated values on the UI thread); JS only
  * settles the result into bounds when one ends. The image stays while the dialog fades out.
  */
@@ -97,10 +102,14 @@ export function ImageViewer(props: ImageViewerProps) {
   const tapY = signal(0);
   const tapAt = signal(0);
   const src = signal("");
+  const within = signal(false);
 
   effect(() => {
     const image = props.image;
-    if (!image) return;
+    if (!image) {
+      within.set(false);
+      return;
+    }
     if (image.src !== untracked(src)) natural.set(null);
     src.set(image.src);
     shown.set(image);
@@ -173,6 +182,47 @@ export function ImageViewer(props: ImageViewerProps) {
     settle({ scale: next, x: dx - (dx - atX()) * k, y: dy - (dy - atY()) * k });
   };
 
+  /** Zooms one keyboard step around the image's middle, within the limits and edges. */
+  const zoomStep = (direction: 1 | -1) =>
+    settle({ scale: atScale() + direction * KEY_ZOOM_STEP, x: atX(), y: atY() });
+
+  /** Pans one keyboard step in the direction of a key. */
+  const panStep = (dx: number, dy: number) =>
+    settle({
+      scale: atScale(),
+      x: atX() + dx * KEY_PAN_STEP,
+      y: atY() + dy * KEY_PAN_STEP,
+    });
+
+  const reset = () => settle({ scale: 1, x: 0, y: 0 });
+
+  // Bound while the viewer is open and has the keyboard focus, so the arrows and zoom keys are
+  // its own and leave no neighbour listening once the focus leaves.
+  effect(() => {
+    if (!props.image || !within()) return;
+    // physical: the arrow keys are physical keys; Left pans the image left and Right pans it right.
+    return keymap.bind({
+      plus: () => zoomStep(1),
+      "shift+plus": () => zoomStep(1),
+      minus: () => zoomStep(-1),
+      "0": () => reset(),
+      left: () => panStep(-1, 0),
+      right: () => panStep(1, 0),
+      up: () => panStep(0, -1),
+      down: () => panStep(0, 1),
+    });
+  });
+
+  const accessibilityAction = (actionName: string) => {
+    if (actionName === ZOOM_IN_ACTION) zoomStep(1);
+    else if (actionName === ZOOM_OUT_ACTION) zoomStep(-1);
+    else if (actionName === RESET_ACTION) reset();
+  };
+
+  /** What a screen reader reads for the image's view: its zoom and pan offset. */
+  const stateText = () =>
+    `${Number(atScale().toFixed(2))}× (${Math.round(atX())}, ${Math.round(atY())})`;
+
   return (
     <Dialog open={!!props.image} onOpenChange={(open) => !open && props.onClose()}>
       <DialogContent
@@ -185,7 +235,16 @@ export function ImageViewer(props: ImageViewerProps) {
       >
         <View
           testID={partTestID(props.testID, "ground")}
-          focusable={false}
+          focusable={true}
+          accessibilityValue={{ text: stateText() }}
+          accessibilityActions={[
+            { name: ZOOM_IN_ACTION, label: t("ui.imageViewer.zoomIn") },
+            { name: ZOOM_OUT_ACTION, label: t("ui.imageViewer.zoomOut") },
+            { name: RESET_ACTION, label: t("ui.imageViewer.resetZoom") },
+          ]}
+          onAccessibilityAction={(e) => accessibilityAction(e.actionName)}
+          onFocusIn={() => within.set(true)}
+          onFocusOut={() => within.set(false)}
           onPress={props.onClose}
           onLayout={({ bounds }) =>
             viewportSize.set({ width: bounds.size.width, height: bounds.size.height })
@@ -317,6 +376,14 @@ const imageViewerLook: ImageViewerLook = {
 /** The deepest zoom, and where a double tap zooms in to. */
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.5;
+/** How much one keyboard zoom step adds to or takes from the scale: seven steps from 1× to 4×. */
+const KEY_ZOOM_STEP = 0.5;
+/** How far one arrow-key press pans the zoomed image, in points. */
+const KEY_PAN_STEP = 40;
+/** The screen reader's zoom and reset actions. */
+const ZOOM_IN_ACTION = "zoomIn";
+const ZOOM_OUT_ACTION = "zoomOut";
+const RESET_ACTION = "resetZoom";
 /** Zoom per point of a touchpad's Control + wheel, and per line of a mouse wheel's notch. */
 const WHEEL_POINT_ZOOM = 0.01;
 const WHEEL_LINE_ZOOM = 0.05;
