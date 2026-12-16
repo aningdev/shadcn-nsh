@@ -22,6 +22,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Check, Icon } from "./lib/icons";
 import { joinClass, lookClasses, stateProps, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { createReorder, ReorderContext, ReorderKeyContext, type ReorderEvent } from "./lib/reorder";
 import { createSelection, type SelectionModel } from "./lib/selection";
 import { density } from "./lib/sizes";
 import {
@@ -105,6 +106,10 @@ export type ListboxProps = Omit<ViewProps, "children" | "role"> & {
    * @default "manual"
    */
   activation?: ListboxActivation;
+  /** A row was dragged or moved to a new place: the app writes its list with `move(list, from,
+   * to)`. `to` is the index after the row is taken out of the list. Giving it makes the rows
+   * reorderable by drag, Alt+Up/Down, and the move accessibility actions. */
+  onReorder?: (event: ReorderEvent) => void;
   children?: JSX.Element;
 };
 
@@ -120,6 +125,7 @@ export function Listbox(props: ListboxProps) {
     "loop",
     "orientation",
     "activation",
+    "onReorder",
     "disabled",
     "children",
     "ref",
@@ -144,6 +150,11 @@ export function Listbox(props: ListboxProps) {
   const root = signal<ViewRef | undefined>(undefined);
   const orientation = () => own.orientation ?? "vertical";
   const disabled = () => !!own.disabled;
+  const reorder = createReorder({
+    disabled,
+    orientation,
+    onReorder: () => own.onReorder,
+  });
   const multiple = () => !!own.multiple;
   const deselectable = () => !!own.deselectable;
   const readOnly = () => !!own.readOnly;
@@ -154,6 +165,7 @@ export function Listbox(props: ListboxProps) {
     loop: () => own.loop ?? true,
     orientation: orientation,
     activation: () => own.activation ?? "manual",
+    order: () => (reorder.active() ? reorder.orderKeys() : undefined),
     selected: () => selection.keys(),
     onActivate: (value, { extend }) => {
       if (readOnly()) return;
@@ -190,7 +202,7 @@ export function Listbox(props: ListboxProps) {
   selection = createSelection<ListboxChangeReason>({
     value: () => state.value(),
     multiple,
-    order: () => collection.items.items().map((entry) => entry.value),
+    order: () => collection.ordered().map((entry) => entry.value),
     selectable: (value) =>
       !collection.items.items().some((entry) => entry.value === value && entry.disabled),
     set: (next, details) => {
@@ -228,55 +240,71 @@ export function Listbox(props: ListboxProps) {
   };
   const look = () => listLook(orientation());
   return (
-    <ListboxContext.Provider
-      value={{
-        items: collection.items,
-        disabled,
-        chosen: selection.keys,
-        press,
-        // The keys' highlight shows only while the keys drive the list (what `focus-visible:`
-        // follows): a press moves it, but draws none.
-        highlighted: () => (inputModality() === "pointer" ? null : collection.highlighted()),
-      }}
-    >
-      <SwipeGroupProvider group={swipeGroup}>
-        <View
-          {...rest}
-          role="listbox"
-          focusable={!disabled()}
-          ref={(view) => {
-            root.set(view ?? undefined);
-            if (typeof own.ref === "function") own.ref(view);
-          }}
-          onFocusIn={() => {
-            collection.focusIn();
-            own.onFocusIn?.();
-          }}
-          onFocusOut={() => {
-            collection.focusOut();
-            own.onFocusOut?.();
-          }}
-          onKeyDown={(event) => {
-            const modifiers = event.modifiers;
-            const plain =
-              modifiers.altGraph || (!modifiers.control && !modifiers.platform && !modifiers.alt);
-            if (!disabled() && plain && event.key.length === 1) {
-              collection.typeahead(event.key);
-            }
-            own.onKeyDown?.(event);
-          }}
-          class={joinClass(
-            // The ring is on the row the keys are on; the list draws it only while it has no row.
-            `${look().class} ${collection.current() === null ? focusRingClass("focus-visible") : ""} ${disabledClass()}`,
-            props.class,
-          )}
-          classList={props.classList}
-          style={[look().rest, props.style ?? null]}
-        >
-          {props.children}
-        </View>
-      </SwipeGroupProvider>
-    </ListboxContext.Provider>
+    <ReorderContext.Provider value={reorder}>
+      <ListboxContext.Provider
+        value={{
+          items: collection.items,
+          disabled,
+          chosen: selection.keys,
+          press,
+          // The keys' highlight shows only while the keys drive the list (what `focus-visible:`
+          // follows): a press moves it, but draws none.
+          highlighted: () => (inputModality() === "pointer" ? null : collection.highlighted()),
+        }}
+      >
+        <SwipeGroupProvider group={swipeGroup}>
+          <View
+            {...rest}
+            role="listbox"
+            focusable={!disabled()}
+            ref={(view) => {
+              root.set(view ?? undefined);
+              if (typeof own.ref === "function") own.ref(view);
+            }}
+            onFocusIn={() => {
+              collection.focusIn();
+              own.onFocusIn?.();
+            }}
+            onFocusOut={() => {
+              collection.focusOut();
+              own.onFocusOut?.();
+            }}
+            onKeyDown={(event) => {
+              const modifiers = event.modifiers;
+              if (
+                reorder.active() &&
+                modifiers.alt &&
+                !modifiers.altGraph &&
+                !modifiers.control &&
+                !modifiers.platform &&
+                !modifiers.shift &&
+                (event.key === "ArrowUp" || event.key === "ArrowDown")
+              ) {
+                const value = collection.current();
+                if (value !== null && reorder.moveKey(value, event.key === "ArrowUp" ? -1 : 1)) {
+                  collection.highlight(value);
+                }
+              }
+              const plain =
+                modifiers.altGraph || (!modifiers.control && !modifiers.platform && !modifiers.alt);
+              if (!disabled() && plain && event.key.length === 1) {
+                collection.typeahead(event.key);
+              }
+              own.onKeyDown?.(event);
+            }}
+            class={joinClass(
+              // The ring is on the row the keys are on; the list draws it only while it has no row.
+              `${look().class} ${collection.current() === null ? focusRingClass("focus-visible") : ""} ${disabledClass()}`,
+              props.class,
+            )}
+            classList={props.classList}
+            style={[look().rest, props.style ?? null]}
+          >
+            {props.children}
+          </View>
+        </SwipeGroupProvider>
+      </ListboxContext.Provider>
+    </ReorderContext.Provider>
   );
 }
 
@@ -315,36 +343,42 @@ export function ListboxItem(props: ListboxItemProps) {
   const disabled = () => !!read(props.disabled) || owner.disabled();
   const chosen = () => owner.chosen().includes(value);
   return (
-    <Item
-      {...rest}
-      disabled={disabled()}
-      // The list is the Tab stop; its rows are walked by its keys.
-      focusable={false}
-      role="option"
-      accessibilityLabel={props.accessibilityLabel ?? props.textValue}
-      // A `div[role="option"]` rather than the `Item`'s `li`: the list is a `div` too, and an `li`
-      // outside a list is not markup.
-      web={{ element: undefined, ...props.web }}
-      accessibilityState={{ ...props.accessibilityState, selected: chosen(), disabled: disabled() }}
-      selectable={props.selectable ?? false}
-      class={joinClass(rowClass(owner.highlighted() === value, chosen()), props.class)}
-      classList={props.classList}
-      // The keys' row wears the focus ring, inside it so a scroll or the next row never cuts it.
-      style={[
-        owner.highlighted() === value ? feedback.focusRing({ inset: true }) : null,
-        props.style ?? null,
-      ]}
-      onPress={(event) => {
-        if (disabled()) return;
-        owner.press(value, {
-          reason: "itemPress",
-          source: inputSource(),
-          extend: event?.modifiers?.shift ?? false,
-        });
-      }}
-    >
-      {props.children}
-    </Item>
+    <ReorderKeyContext.Provider value={value}>
+      <Item
+        {...rest}
+        disabled={disabled()}
+        // The list is the Tab stop; its rows are walked by its keys.
+        focusable={false}
+        role="option"
+        accessibilityLabel={props.accessibilityLabel ?? props.textValue}
+        // A `div[role="option"]` rather than the `Item`'s `li`: the list is a `div` too, and an `li`
+        // outside a list is not markup.
+        web={{ element: undefined, ...props.web }}
+        accessibilityState={{
+          ...props.accessibilityState,
+          selected: chosen(),
+          disabled: disabled(),
+        }}
+        selectable={props.selectable ?? false}
+        class={joinClass(rowClass(owner.highlighted() === value, chosen()), props.class)}
+        classList={props.classList}
+        // The keys' row wears the focus ring, inside it so a scroll or the next row never cuts it.
+        style={[
+          owner.highlighted() === value ? feedback.focusRing({ inset: true }) : null,
+          props.style ?? null,
+        ]}
+        onPress={(event) => {
+          if (disabled()) return;
+          owner.press(value, {
+            reason: "itemPress",
+            source: inputSource(),
+            extend: event?.modifiers?.shift ?? false,
+          });
+        }}
+      >
+        {props.children}
+      </Item>
+    </ReorderKeyContext.Provider>
   );
 }
 

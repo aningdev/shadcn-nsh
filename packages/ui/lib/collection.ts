@@ -35,6 +35,9 @@ type CollectionOptions = {
   activation?: () => "automatic" | "manual";
   /** Whether the arrows wrap past the ends. Default `true`; Shift ranges never wrap. */
   loop?: () => boolean;
+  /** The visual order of the rows' values while the list is reordered; `undefined` leaves the
+   * registration order alone. */
+  order?: () => readonly string[] | undefined;
   /** Space or Enter on the current row. `extend` is true for Shift in a multiple collection. */
   onActivate?: (value: string, details: CollectionKeyDetails) => void;
   /** An automatic single-select row was landed on by the keys or typeahead. */
@@ -49,6 +52,8 @@ type CollectionOptions = {
 type Collection<T extends RegisteredItem = RegisteredItem> = {
   /** The registered rows, in the order the app writes them. */
   items: ItemRegistry<T>;
+  /** The registered rows in the list's visual order (the order it was given, then registration). */
+  ordered: () => T[];
   /** The row the keys are on while the collection holds the focus, else `null`. */
   highlighted: () => string | null;
   /** The row the keys would act on: the highlighted one, else a chosen one, else the first. */
@@ -105,8 +110,23 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
     }
   };
 
-  /** The enabled rows the keys walk, in the order the app wrote them. */
-  const rows = () => items.items().filter((entry) => !entry.disabled);
+  /** The registered rows in the list's visual order, then the order app wrote them. */
+  const ordered = (): T[] => {
+    const list = items.items();
+    const order = options.order?.();
+    if (!order || order.length === 0) return list;
+    const rank = new Map<string, number>();
+    order.forEach((key, index) => rank.set(key, index));
+    return [...list].sort((a, b) => {
+      const ai = rank.get(a.value);
+      const bi = rank.get(b.value);
+      if (ai === undefined) return bi === undefined ? 0 : 1;
+      if (bi === undefined) return -1;
+      return ai - bi;
+    });
+  };
+  /** The enabled rows the keys walk, in the visual order. */
+  const rows = () => ordered().filter((entry) => !entry.disabled);
   /** Where the keys are: the highlighted row while it is enabled, else chosen, else the first. */
   const current = (): string | null => {
     const list = rows();
@@ -234,6 +254,7 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
 
   const collection: Collection<T> = {
     items,
+    ordered,
     highlighted: () => (within() ? current() : null),
     current,
     focused: () => within(),

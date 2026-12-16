@@ -343,6 +343,7 @@ const LAYERS: Record<string, number> = {
   popup: 1,
   icons: 1,
   typography: 1,
+  reorder: 1,
   choice: 2,
   "field-edge": 2,
   "field-look": 2,

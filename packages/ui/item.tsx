@@ -17,6 +17,14 @@ import {
 } from "../theme";
 import { fillInkClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import {
+  createReorder,
+  ReorderContext,
+  ReorderKeyContext,
+  type ReorderAppearance,
+  type ReorderEvent,
+  useReorderRow,
+} from "./lib/reorder";
 import { controlSize, density } from "./lib/sizes";
 
 /**
@@ -46,7 +54,11 @@ export type ItemMediaVariant = "default" | "icon" | "image";
  * child of the group: a list that wraps its rows in something else keeps `role="list"` and reads
  * as a list on the screens that take it, but the web sees a `ul` of that other thing.
  */
-export type ItemGroupProps = ViewProps;
+export type ItemGroupProps = ViewProps & {
+  /** A row was dragged or moved to a new place: the app writes its list with `move(list, from,
+   * to)`. `to` is the index after the row is taken out of the list. */
+  onReorder?: (event: ReorderEvent) => void;
+};
 
 /** A hairline between items. */
 export type ItemSeparatorProps = ViewProps;
@@ -105,18 +117,33 @@ export type ItemFooterProps = ViewProps;
 
 /** A list of items, a `ul` on the web. */
 export function ItemGroup(props: ItemGroupProps) {
-  const [own, rest] = split(props, ["web", "class", "classList", "style", "children"]);
+  const [own, rest] = split(props, [
+    "web",
+    "class",
+    "classList",
+    "style",
+    "children",
+    "onReorder",
+    "onLayout",
+  ]);
+  const reorder = createReorder({ onReorder: () => own.onReorder });
   return (
-    <View
-      {...rest}
-      role="list"
-      web={{ element: "ul", ...own.web }}
-      class={props.class}
-      classList={props.classList}
-      style={[itemLook.group, props.style ?? null]}
-    >
-      {props.children}
-    </View>
+    <ReorderContext.Provider value={reorder}>
+      <View
+        {...rest}
+        role="list"
+        web={{ element: "ul", ...own.web }}
+        class={props.class}
+        classList={props.classList}
+        style={[itemLook.group, props.style ?? null]}
+        onLayout={(event) => {
+          reorder.layout();
+          own.onLayout?.(event);
+        }}
+      >
+        {props.children}
+      </View>
+    </ReorderContext.Provider>
   );
 }
 
@@ -139,6 +166,8 @@ export function ItemSeparator(props: ItemSeparatorProps) {
   );
 }
 
+let itemRowSequence = 0;
+
 /**
  * One row, `variant="default"` and `size="default"` unless told otherwise; a `li` on the web.
  * It is layout only: no chosen state, role or press. A chosen row is a `ListboxItem` in a
@@ -154,20 +183,70 @@ export function Item(props: ItemProps) {
     "classList",
     "style",
     "children",
+    "focusable",
+    "onLayout",
+    "onKeyDown",
+    "accessibilityActions",
+    "onAccessibilityAction",
+    "ref",
   ]);
   const size = (): ItemSize => props.size ?? "default";
   // The row's surface, edge and corners are classes, so an app's `class` restyles them.
   const look = () => lookClasses(itemLook.item(props.variant ?? "default", size()));
+  const reorder = ReorderContext();
+  const inheritedKey = ReorderKeyContext();
+  const key = inheritedKey ?? `item-${++itemRowSequence}`;
+  const row = useReorderRow(reorder, key, () => !!props.disabled);
+  const classOf = () =>
+    joinClass(joinClass("group", joinClass(selectionClass, look().class)), props.class);
+  const styleOf = () => [look().rest, props.style ?? null];
+  const appearance: ReorderAppearance = { class: classOf, style: styleOf };
   return (
     <View
       {...rest}
+      {...(reorder && row && reorder.active() ? reorder.dragProps(row, appearance) : {})}
+      ref={(view) => {
+        row?.setView(view ?? undefined);
+        if (typeof own.ref === "function") own.ref(view);
+      }}
       selectable={props.selectable ?? true}
+      focusable={props.focusable ?? (reorder && row && reorder.active() ? true : undefined)}
       web={{ element: "li", ...own.web }}
-      class={joinClass(joinClass("group", joinClass(selectionClass, look().class)), props.class)}
+      class={classOf()}
       classList={props.classList}
-      style={[look().rest, props.style ?? null]}
+      style={[
+        look().rest,
+        reorder && row && reorder.active() ? { position: "relative" } : null,
+        props.style ?? null,
+      ]}
+      onLayout={(event) => {
+        row?.setLayout(event.bounds);
+        own.onLayout?.(event);
+      }}
+      onKeyDown={(event) => {
+        if (row) reorder?.keyDown(row, event);
+        own.onKeyDown?.(event);
+      }}
+      accessibilityActions={
+        reorder && row && reorder.active()
+          ? [
+              ...(Array.isArray(own.accessibilityActions) ? own.accessibilityActions : []),
+              ...reorder.actions(row),
+            ]
+          : own.accessibilityActions
+      }
+      onAccessibilityAction={(event) => {
+        if (row && reorder?.accessibilityAction(row, event.actionName)) return;
+        own.onAccessibilityAction?.(event);
+      }}
     >
       <ItemSizeContext.Provider value={size}>{props.children}</ItemSizeContext.Provider>
+      {row && reorder
+        ? () => {
+            const side = reorder.indicator(row);
+            return side ? <View style={reorderIndicatorStyle(side)} /> : null;
+          }
+        : null}
     </View>
   );
 }
@@ -389,6 +468,22 @@ const itemLook: ItemLook = {
 };
 
 // Private helpers & looks
+
+/** The insertion line while a pointer drags a row over another: a theme accent bar on the side the
+ * drop will take. */
+function reorderIndicatorStyle(side: "before" | "after"): ViewStyle {
+  return {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: colors.primary,
+    ...rounded(shape.control),
+    ...(side === "before" ? { top: -1 } : { bottom: -1 }),
+    zIndex: 1,
+    pointerEvents: "none",
+  };
+}
 
 /** A row's padding and gaps: `sm` takes four points off, `lg` adds four; no larger density step
  * exists, so `lg` continues the sm/default difference symmetrically. */

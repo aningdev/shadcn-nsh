@@ -32,16 +32,23 @@ import {
 } from "nsh";
 import { InputAccessoryView } from "nsh/mobile";
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/packages/ui/alert-dialog";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoPage } from "../kit";
+import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { controlSize } from "../look";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 import { Card } from "./platform-shared";
@@ -578,6 +585,43 @@ function PlatformInfo() {
 /** What the demo's cards report last: one line under the title. */
 const last = signal("—");
 
+const SIZE_VALUES = ["sm", "default", "lg"] as const;
+
+function Sizes() {
+  const dialogs = SIZE_VALUES.map(() => signal(false));
+  const alerts = SIZE_VALUES.map(() => signal(false));
+  return (
+    <DemoCard
+      title="Sizes"
+      subtitle="Dialog and AlertDialog: the triggers' three heights"
+      testID="sizes"
+    >
+      <DemoRow>
+        <Each of={SIZE_VALUES}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <Dialog open={dialogs[i()]()} onOpenChange={(open) => dialogs[i()].set(open)}>
+                <DialogTrigger size={size()}>Open dialog</DialogTrigger>
+                <DialogContent>
+                  <DialogTitle>A dialog</DialogTitle>
+                </DialogContent>
+              </Dialog>
+              <AlertDialog open={alerts[i()]()} onOpenChange={(open) => alerts[i()].set(open)}>
+                <AlertDialogTrigger size={size()}>Open alert</AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogTitle>An alert</AlertDialogTitle>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                </AlertDialogContent>
+              </AlertDialog>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 export function PatternsDemo() {
   /** Press feedback is native: opacity, an underlay, classes; `disabled` takes no presses. */
   /** A sheet a pressed row opens: the library's panel, its grabber and the card's surface. */
@@ -598,6 +642,7 @@ export function PatternsDemo() {
       <Accessory />
       <Avoiding />
       <ModalOptions />
+      <Sizes />
       <PlatformInfo />
     </DemoPage>
   );

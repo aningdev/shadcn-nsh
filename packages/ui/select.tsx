@@ -918,7 +918,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
     flexDirection: "row",
     alignItems: "center",
     gap: triggerGap,
-    height: fieldSize(read(o?.size)).height,
+    minHeight: fieldSize(read(o?.size)).height,
     minWidth: pointer ? minTriggerWidth : undefined,
     // With a pointer its title truncates before a row's label is squeezed.
     flexShrink: pointer ? 1 : undefined,

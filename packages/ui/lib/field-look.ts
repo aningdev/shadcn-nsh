@@ -79,10 +79,11 @@ export function buttonTriggerEdge(color: string): ViewStyle {
 /** A field's size: the button scale's three steps, `default` the middle. */
 export type FieldSize = "sm" | "default" | "lg";
 
-/** A field's height, text size and side padding. */
+/** A field's height, text size, resting line height and side padding. */
 export interface FieldSizeMetrics {
   readonly height: number;
   readonly font: number;
+  readonly lineHeight: number;
   readonly pad: number;
 }
 
@@ -93,6 +94,9 @@ const fieldSizes: Record<FieldSize, FieldSizeMetrics> = {
     },
     get font() {
       return terminal ? 13 : font.size("detail");
+    },
+    get lineHeight() {
+      return font.lineHeight("detail");
     },
     // density: the field's own side padding, one step under its default; no `metrics` step is
     // 8/12 (`control.padding` is 8/8).
@@ -105,6 +109,9 @@ const fieldSizes: Record<FieldSize, FieldSizeMetrics> = {
     get font() {
       return terminal ? 13 : font.size("label");
     },
+    get lineHeight() {
+      return font.lineHeight("label");
+    },
     // density: NSH Gallery's field text, 10 points in with a pointer and 14 on touch; no
     // `metrics.control` padding is 10/14.
     pad: terminal ? 2 * TERMINAL_COLUMN - 1 : pointer ? 10 : 14,
@@ -115,6 +122,9 @@ const fieldSizes: Record<FieldSize, FieldSizeMetrics> = {
     },
     get font() {
       return terminal ? 13 : font.size("title");
+    },
+    get lineHeight() {
+      return font.lineHeight("title");
     },
     // density: a roomier field, 12 points in with a pointer and 16 on touch.
     pad: terminal ? 2 * TERMINAL_COLUMN - 1 : pointer ? 12 : 16,
@@ -400,7 +410,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
             paddingTop: 13 - edge / 2,
             paddingBottom: 13 - edge / 2,
           }
-      : { height: size.height - edge };
+      : { minHeight: size.height - edge };
   return {
     flex: 1,
     paddingHorizontal: size.pad,
@@ -429,7 +439,7 @@ export function timeFieldClass(size: FieldSize = "default"): string {
     // and NSH Gallery's time well inset (8 points with a pointer, 12 on touch) moved by the step.
     terminal
       ? "h-4 px-2"
-      : `h-[${metrics.height}px] px-[${(pointer ? 8 : 12) + fieldPadStep(size)}px]`,
+      : `min-h-[${metrics.height}px] px-[${(pointer ? 8 : 12) + fieldPadStep(size)}px]`,
     fieldCornerClass(field),
     "items-center",
     fieldEdgeClass(field),

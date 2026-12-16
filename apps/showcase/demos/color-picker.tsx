@@ -81,6 +81,10 @@ function Preview(props: { value: string; height?: number; children?: JSX.Element
   );
 }
 
+/** The picker sizes, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 export function ColorPickerDemo() {
   const last = signal("—");
 
@@ -92,6 +96,17 @@ export function ColorPickerDemo() {
 
   const overlay = signal("#0f172a8c"); // color: the overlay's colour, the user's content
   const overlayFormat = signal<ColorFormat>("rgb");
+
+  const sizeColors = signal<Record<SizeValue, string>>({
+    sm: "#6366f1ff", // color: the picker's starting colour, the user's content
+    default: "#6366f1ff", // color: the picker's starting colour, the user's content
+    lg: "#6366f1ff", // color: the picker's starting colour, the user's content
+  });
+  const sizeFormats = signal<Record<SizeValue, ColorFormat>>({
+    sm: "hex",
+    default: "hex",
+    lg: "hex",
+  });
 
   return (
     <DemoPage title="Color Picker" note={() => last()}>
@@ -210,6 +225,32 @@ export function ColorPickerDemo() {
             onValueCommit={({ formatted }) => last.set(`Overlay ${formatted}`)}
           />
           <Caption>{`Overlay ${formatColor(overlay(), overlayFormat())}; the headline's ink follows it`}</Caption>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="The fields at each step" testID="sizes">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}>
+          <Each of={SIZE_VALUES}>
+            {(size) => (
+              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <ColorPicker
+                  size={size()}
+                  value={sizeColors()[size()] ?? sizeColors().sm}
+                  format={sizeFormats()[size()] ?? "hex"}
+                  onValueChange={({ value }) =>
+                    sizeColors.update((current) => ({ ...current, [size()]: value }))
+                  }
+                  onFormatChange={(format) =>
+                    sizeFormats.update((current) => ({ ...current, [size()]: format }))
+                  }
+                  onValueCommit={({ formatted }) => last.set(`${size()}: ${formatted}`)}
+                >
+                  <ColorPanel name={`Size ${size()}`} alpha swatches={SWATCHES} />
+                </ColorPicker>
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
     </DemoPage>

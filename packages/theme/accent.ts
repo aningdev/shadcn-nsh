@@ -17,6 +17,13 @@ import { compileNshTheme } from "./schema";
 /** Text and accent ink must reach the WCAG AA body-text ratio on every surface. */
 const TEXT_CONTRAST = 4.5;
 
+/**
+ * The theme's own label colour stays on a system accent while it reaches this ratio: the platforms
+ * write white on their accent buttons (macOS's default blue is about 4:1 against white), so a label
+ * only switches colour when the accent is too light for it (a yellow).
+ */
+const LABEL_CONTRAST = 3;
+
 /** A focus ring must reach the WCAG non-text UI ratio on every surface. */
 const RING_CONTRAST = 3;
 
@@ -105,7 +112,10 @@ function accentPalette(palette: CorePalette, chosen: string): CorePalette {
   return {
     ...palette,
     primary: chosen,
-    "primary-foreground": readableForeground(chosen),
+    "primary-foreground":
+      contrastRatio(palette["primary-foreground"], chosen) >= LABEL_CONTRAST
+        ? palette["primary-foreground"]
+        : readableForeground(chosen),
     "primary-ink": ink,
     ring,
   };

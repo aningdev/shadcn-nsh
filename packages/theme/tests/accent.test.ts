@@ -29,6 +29,14 @@ describe("system accent", () => {
     }
   });
 
+  test("a system accent keeps the theme's own label colour while it reads at 3:1", () => {
+    // macOS's default accent and its light-appearance blue: white, as on the platform's buttons.
+    for (const blue of ["#007aff", "#3478f6"]) {
+      const palette = withSystemAccent(apple, blue).spec.tokens.light;
+      expect(palette["primary-foreground"]).toBe(apple.spec.tokens.light["primary-foreground"]);
+    }
+  });
+
   test("theme-accent themes and explicit primary patches ignore the system colour", () => {
     expect(withSystemAccent(shadcn, "#1d4ed8")).toBe(shadcn);
 

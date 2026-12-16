@@ -208,6 +208,47 @@ The list takes the focus and the keys move the highlight, but no press or key ch
 
 By default the arrows wrap past the ends; `loop={false}` stops them there.
 
+### Reordering
+
+Give the list `onReorder` and the app moves its own rows. The list never stores the order: it
+reports `{ from, to }`, where `to` is the index to insert the row at after taking it out at
+`from`.
+
+```tsx
+const move = <T,>(list: readonly T[], from: number, to: number): T[] => {
+  const next = [...list];
+  const [row] = next.splice(from, 1);
+  next.splice(to, 0, row);
+  return next;
+};
+
+<Listbox
+  accessibilityLabel="Sort order"
+  value={order()}
+  onValueChange={(next) => {
+    if (typeof next === "string") order.set(next);
+  }}
+  onReorder={({ from, to }) => {
+    rows.set(move(rows(), from, to));
+  }}
+>
+  <ListboxItem value="recent" textValue="Recent">
+    …
+  </ListboxItem>
+  <ListboxItem value="unread" textValue="Unread">
+    …
+  </ListboxItem>
+</Listbox>;
+```
+
+Drag a row by its body and drop it before or after another: a line in the theme's primary colour
+marks where it will land, and dropping it back where it came from reports nothing. With a row
+focused, Alt+Up / Alt+Down (Option on macOS) moves it one place; assistive technology hears
+“Move up” and “Move down” actions for the same moves. The focus follows the row after a move or
+a drop, and reordering skips disabled rows. On touch screens a long press starts the drag; the
+list does not scroll itself when a row is dragged to its edge. A row is moved only inside its
+own list.
+
 ### Controlled
 
 ```tsx
@@ -241,14 +282,14 @@ look's. Give the
 list an `accessibilityLabel`: a column of rows has no visible name to take one from, while a
 `textValue` gives a row its name where its text does not say it.
 
-| Part                   | Props                                                                                                                                                                                                                                                                                                                                     | Description                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `Listbox`              | `value`: `string \| string[] \| null`, `defaultValue`: `string \| string[] \| null`, `onValueChange(value, details)`, `multiple`: `boolean`, `deselectable`: `boolean`, `readOnly`: `boolean`, `loop`: `boolean`, `orientation`: `"vertical" \| "horizontal"`, `activation`: `"automatic" \| "manual"`, `disabled`: `boolean`, `children` | The list that owns which row is chosen          |
-| `ListboxItem`          | `value`: `string`, `textValue`: `string`, `disabled`: `boolean`, `onPress`, `children`                                                                                                                                                                                                                                                    | A row of the list, with the `Item` parts inside |
-| `ListboxItemIndicator` | `class`, `style`                                                                                                                                                                                                                                                                                                                          | The check beside the chosen row                 |
-| `ListboxGroup`         | `children`                                                                                                                                                                                                                                                                                                                                | A section of the list's rows                    |
-| `ListboxGroupLabel`    | `children`: `string`                                                                                                                                                                                                                                                                                                                      | A section's name, drawn and announced           |
-| `ListboxSeparator`     | `class`, `style`                                                                                                                                                                                                                                                                                                                          | A hairline between sections                     |
+| Part                   | Props                                                                                                                                                                                                                                                                                                                                                                                                   | Description                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `Listbox`              | `value`: `string \| string[] \| null`, `defaultValue`: `string \| string[] \| null`, `onValueChange(value, details)`, `multiple`: `boolean`, `deselectable`: `boolean`, `readOnly`: `boolean`, `loop`: `boolean`, `orientation`: `"vertical" \| "horizontal"`, `activation`: `"automatic" \| "manual"`, `disabled`: `boolean`, `onReorder`: `(event: { from: number; to: number }) => void`, `children` | The list that owns which row is chosen          |
+| `ListboxItem`          | `value`: `string`, `textValue`: `string`, `disabled`: `boolean`, `onPress`, `children`                                                                                                                                                                                                                                                                                                                  | A row of the list, with the `Item` parts inside |
+| `ListboxItemIndicator` | `class`, `style`                                                                                                                                                                                                                                                                                                                                                                                        | The check beside the chosen row                 |
+| `ListboxGroup`         | `children`                                                                                                                                                                                                                                                                                                                                                                                              | A section of the list's rows                    |
+| `ListboxGroupLabel`    | `children`: `string`                                                                                                                                                                                                                                                                                                                                                                                    | A section's name, drawn and announced           |
+| `ListboxSeparator`     | `class`, `style`                                                                                                                                                                                                                                                                                                                                                                                        | A hairline between sections                     |
 
 ### Listbox
 
@@ -265,6 +306,7 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 | `loop`          | `boolean`                                                                                  | `true`       |
 | `orientation`   | `"vertical" \| "horizontal"`                                                               | `"vertical"` |
 | `activation`    | `"automatic" \| "manual"`                                                                  | `"manual"`   |
+| `onReorder`     | `(event: ReorderEvent) => void`                                                            |              |
 | `children`      | `JSX.Element`                                                                              |              |
 
 <!-- /api -->

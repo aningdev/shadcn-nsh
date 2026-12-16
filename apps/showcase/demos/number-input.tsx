@@ -22,6 +22,10 @@ const CART = [
 const FREE_SHIPPING = 150;
 const SHIPPING = 8;
 
+/** The field sizes this input takes, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 /** A price as money: `$48`, `$24.50`. */
 const money = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;
 const show = (v: number | null) => (v === null ? "none" : `${v}`);
@@ -61,6 +65,7 @@ function BillLine(props: { label: string; amount: number; total?: boolean }) {
 
 export function NumberInputDemo() {
   const last = signal("—");
+  const sizes = signal<Record<SizeValue, number | null>>({ sm: 2, default: 2, lg: 2 });
   const seats = signal<number | null>(2);
   const price = signal<number | null>(24.5);
   const locked = signal(false);
@@ -407,6 +412,28 @@ export function NumberInputDemo() {
               ? `The most you can send is ${money(BALANCE)}`
               : `A fee of ${money(0)} applies to transfers over ${money(1000)}`}
           </Text>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="The field at each step" testID="sizes">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+          <Each of={SIZE_VALUES}>
+            {(size) => (
+              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <NumberInput
+                  size={size()}
+                  value={sizes()[size()] ?? null}
+                  min={0}
+                  max={10}
+                  accessibilityLabel={`Number input ${size()}`}
+                  onValueChange={(value) =>
+                    sizes.update((current) => ({ ...current, [size()]: value }))
+                  }
+                />
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
     </DemoPage>

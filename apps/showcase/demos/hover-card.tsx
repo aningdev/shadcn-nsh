@@ -33,7 +33,7 @@ import {
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { motionClass } from "../look";
 import { Choices, createEvents, hint, pointer } from "./overlays-shared";
 
@@ -200,6 +200,29 @@ function history(symbol: string, open: number, last: number, n = 28): number[] {
   return out;
 }
 
+function Sizes() {
+  const opened = ["sm", "default", "lg"].map(() => signal(false));
+  return (
+    <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
+      <DemoRow>
+        <Each of={["sm", "default", "lg"] as const}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <HoverCard open={opened[i()]()} onOpenChange={(open) => opened[i()].set(open)}>
+                <HoverCardTrigger size={size()}>Hover me</HoverCardTrigger>
+                <HoverCardContent {...exit} sideOffset={6} collisionPadding={8} compact width={200}>
+                  <Text style={{ fontSize: 13, color: colors.foreground }}>A hover card</Text>
+                </HoverCardContent>
+              </HoverCard>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 export function HoverCardDemo() {
   const { log, Events } = createEvents(
     hint("Tap a mention, a link or a ticker", "Rest the pointer on a mention, a link or a ticker"),
@@ -215,6 +238,7 @@ export function HoverCardDemo() {
       <Tickers changed={changed} />
       <Delays changed={changed} />
       <Pinned changed={changed} />
+      <Sizes />
       <Events />
     </DemoPage>
   );

@@ -407,6 +407,21 @@
       ]
     },
     {
+      "name": "reorder",
+      "type": "registry:lib",
+      "title": "Row reorder",
+      "description": "Shared drag and key reordering for rows: visual order from measured positions, a themed insertion line, a drag preview, and accessibility move actions.",
+      "dependencies": [],
+      "registryDependencies": ["i18n", "measure", "sizes", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/reorder.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/reorder.tsx"
+        }
+      ]
+    },
+    {
       "name": "selection",
       "type": "registry:lib",
       "title": "Selection model",
@@ -1758,7 +1773,7 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A row of a list: media before its content, a title with a note, and controls after it.",
-      "registryDependencies": ["sizes", "theme", "look", "feedback"],
+      "registryDependencies": ["sizes", "theme", "look", "feedback", "reorder"],
       "files": [
         {
           "path": "packages/ui/item.tsx",
@@ -2507,6 +2522,7 @@
         "item",
         "look",
         "motion",
+        "reorder",
         "selection",
         "sizes",
         "state",

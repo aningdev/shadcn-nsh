@@ -19,8 +19,9 @@ import {
 } from "@/packages/ui/date-picker";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { Separator } from "@/packages/ui/separator";
+import { TimeField } from "@/packages/ui/time-field";
 
-import { Caption, DemoPage, plainRow, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, plainRow, RowLabel } from "../kit";
 import { controlSize, density, sectionSurface } from "../look";
 
 const pointer = platform.desktop;
@@ -125,10 +126,24 @@ function BillLine(props: { label: string; amount: number; total?: boolean }) {
   );
 }
 
+/** The sizes the date trigger and the time field take, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 const today = new Date();
 
 export function DatePickerDemo() {
   const last = signal("—");
+  const dateSizes = signal<Record<SizeValue, DatePickerValue>>({
+    sm: null,
+    default: null,
+    lg: null,
+  });
+  const timeSizes = signal<Record<SizeValue, string>>({
+    sm: "09:00",
+    default: "09:00",
+    lg: "09:00",
+  });
 
   // Dates card state
   const dueBasic = signal<string | null>(null);
@@ -471,6 +486,74 @@ export function DatePickerDemo() {
           </Button>
         </View>
       </SectionCard>
+
+      <DemoCard title="Sizes" subtitle="The trigger and the time field at each step" testID="sizes">
+        <View style={{ gap: 16 }}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              DatePicker
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <DatePicker
+                      value={dateSizes()[size()] ?? null}
+                      placeholder="Pick a date"
+                      onValueChange={(value) => {
+                        dateSizes.update((current) => ({ ...current, [size()]: value }));
+                        last.set(`Due: ${typeof value === "string" ? value : "changed"}`);
+                      }}
+                    >
+                      <DatePickerTrigger size={size()} accessibilityLabel={`Due date ${size()}`} />
+                      <DatePickerContent accessibilityLabel={`Due date ${size()}`} />
+                    </DatePicker>
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              TimeField
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <TimeField
+                      size={size()}
+                      value={timeSizes()[size()] ?? "09:00"}
+                      accessibilityLabel={`Time ${size()}`}
+                      onValueChange={(value) => {
+                        timeSizes.update((current) => ({ ...current, [size()]: value }));
+                        last.set(`Time: ${value}`);
+                      }}
+                    />
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
+        </View>
+      </DemoCard>
     </DemoPage>
   );
 }
