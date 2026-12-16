@@ -1,4 +1,4 @@
-import { mount, signal, Text, View } from "nsh";
+import { mount, Scroll, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import {
@@ -121,6 +121,34 @@ function App() {
         <DialogTrigger>Open Presented</DialogTrigger>
         <DialogContent animation="none" systemPresentation="fullScreen" testID="presented-popup">
           <Text>Presented body</Text>
+        </DialogContent>
+      </Dialog>
+      <Dialog>
+        <DialogTrigger>Open Fixed</DialogTrigger>
+        <DialogContent
+          animation="none"
+          scroll={false}
+          boxStyle={{ height: 320 }}
+          testID="fixed-card"
+        >
+          <Scroll testID="fixed-scroll" style={{ flexGrow: 1, flexShrink: 1, minHeight: 0 }}>
+            <View style={{ gap: 8 }}>
+              <Each of={LINES}>{(line) => <Text>{line()}</Text>}</Each>
+            </View>
+          </Scroll>
+        </DialogContent>
+      </Dialog>
+      <Dialog>
+        <DialogTrigger>Open Tall</DialogTrigger>
+        <DialogContent
+          animation="none"
+          scroll={false}
+          boxStyle={{ height: 900 }}
+          testID="tall-card"
+        >
+          <View testID="tall-fill" style={{ flexGrow: 1, flexShrink: 1, minHeight: 0 }}>
+            <Text>Tall body</Text>
+          </View>
         </DialogContent>
       </Dialog>
     </View>

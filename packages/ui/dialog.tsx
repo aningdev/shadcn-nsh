@@ -114,7 +114,10 @@ export type DialogContentProps = Omit<
   class?: string;
   /** The card's own style, over its look's (`boxStyle` places the box it sits in). */
   style?: StyleProp<ViewStyle>;
-  /** Where the card's box sits and how wide it is, over the shell's centering and its 90% cap. */
+  /** Where the card's box sits and how wide it is, over the shell's centering and its 90% cap.
+   * Numeric `height` and `maxHeight` are clamped to the box's viewport cap (the window inside the
+   * safe areas, 24 points clear of either edge, and above the software keyboard); non-numeric
+   * values and the other keys pass through as given. */
   boxStyle?: StyleProp<ViewStyle>;
   children?: JSX.Element;
 };
@@ -312,7 +315,9 @@ export function DialogContent(props: DialogContentProps) {
       // A page is the system's surface: its look is worn inside, by the frame below, not by a
       // `class` or a `style` the system box would ignore.
       style={
-        presented() ? undefined : [dialogBox(props.width ?? cardWidth), props.boxStyle ?? null]
+        presented()
+          ? undefined
+          : [dialogBox(props.width ?? cardWidth), clampedBoxStyle(props.boxStyle ?? null)]
       }
     >
       <If
@@ -330,7 +335,7 @@ export function DialogContent(props: DialogContentProps) {
         <View
           testID={partTestID(props.testID, "page")}
           class={joinClass(page().class, props.class)}
-          style={[page().style, props.style ?? null, props.boxStyle ?? null]}
+          style={[page().style, props.style ?? null, clampedBoxStyle(props.boxStyle ?? null)]}
         >
           {content}
         </View>
@@ -464,8 +469,9 @@ export function DialogFooter(props: DialogFooterProps) {
 
 // Private helpers
 
-/** The card's body takes the room the card leaves between its header and footer. */
-const CARD_BODY_FILL = { flexGrow: 1, flexShrink: 1 } as const;
+/** The card's body takes the room the card leaves between its header and footer, and can shrink
+ * below its content's height so the body scrolls or clips instead of pushing the card open. */
+const CARD_BODY_FILL = { flexGrow: 1, flexShrink: 1, minHeight: 0 } as const;
 
 /** A card's width where the app gives none: 360 points with a pointer, 320 on a touch screen
  * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window).
@@ -484,21 +490,43 @@ const cardWidth = pointer ? 360 : 320;
  * it leaves, whichever of the home indicator and the keyboard is taller, so a
  * dialog with a field keeps its title and its footer in sight.
  */
+function dialogCap(): number {
+  // Above the software keyboard, which the fields in a dialog's body raise: the cap is what the
+  // keyboard leaves, read as a frame so it follows the height as it animates (a `calc()` of it
+  // could not be combined with the safe areas in one value). Floored at 0 so a keyboard on a short
+  // window cannot make it negative.
+  return Math.max(
+    0,
+    windowSize().height -
+      safeArea().top -
+      titleBarInset("top") -
+      Math.max(safeArea().bottom, keyboardFrame().height) -
+      48,
+  );
+}
+
 function dialogBox(width: number): ViewStyle {
   return {
     margin: "auto",
     width,
     maxWidth: "90%",
     alignSelf: "center",
-    // Above the software keyboard, which the fields in a dialog's body raise: the cap is what the
-    // keyboard leaves, read as a frame so it follows the height as it animates (a `calc()` of it
-    // could not be combined with the safe areas in one value).
-    maxHeight:
-      windowSize().height -
-      safeArea().top -
-      titleBarInset("top") -
-      Math.max(safeArea().bottom, keyboardFrame().height) -
-      48,
+    maxHeight: dialogCap(),
+  };
+}
+
+/** An app's `boxStyle` with numeric heights clamped to the box's viewport cap; every other key and
+ * non-numeric value passes through as given. Read where the style is applied so it follows the
+ * window, the safe areas and the keyboard. */
+function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
+  const flat = flattened(style);
+  const cap = dialogCap();
+  const clamp = <T extends ViewStyle["height"]>(value: T): T =>
+    (typeof value === "number" ? Math.min(value, cap) : value) as T;
+  return {
+    ...flat,
+    ...(flat.maxHeight !== undefined ? { maxHeight: clamp(flat.maxHeight) } : null),
+    ...(flat.height !== undefined ? { height: clamp(flat.height) } : null),
   };
 }
 

@@ -213,7 +213,9 @@ itself as a page, in the page's look (the shell's: it fills the window, no card'
 
 `boxStyle` places and sizes the box the card sits in (`width`, `maxWidth`, `margin`, `flex`), and
 `style` and `class` go on the card itself, over its look: its padding, its ink, and a
-`backgroundColor` replaces the theme's modal material. `backdropStyle` goes over the scrim.
+`backgroundColor` replaces the theme's modal material. Numeric `height` and `maxHeight` in
+`boxStyle` are clamped to the box's viewport cap; non-numeric values and the other keys pass
+through as given. `backdropStyle` goes over the scrim.
 
 ### DialogTrigger
 
