@@ -19,10 +19,10 @@ test("chevron='along' keeps the right-pointing one in its lane", async () => {
 });
 
 test("a disabled trigger takes no press and opens nothing", async () => {
-  const app = await openGallery("./collapsible.fixture.tsx");
+  const app = await openGallery("./collapsible.fixture.tsx", { clock: {} });
   expect(app.enabled("text:Locked")).toBe(false);
   await app.press("text:Locked").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("text:Locked body")).toBe(false);
 });
 

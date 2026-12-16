@@ -21,7 +21,7 @@ test("Animations: presets play, an exit returns, and the bounded drag stays in r
   expect(app.shows("text:shake")).toBe(false);
   // An exit comes back after it plays.
   await app.press("role:button[fadeOut]");
-  await app.wait(1200);
+  await app.clock!.runFor(1200);
   expect(app.shows("text:fadeOut")).toBe(true);
   await app.drag("id:bounded-knob", { x: 200, y: 0 });
   await app.press("role:tab[Narrow]");
@@ -101,7 +101,7 @@ test("the shadcn palette redraws an Animations caption", async () => {
   const ink = app.spanStyle("text:Orbits, one turn in 3.2 s").color;
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.clock!.runFor(300);
   expect(app.storage()["palette"]).toBe("shadcn");
   expect(app.shows("text:Native motion")).toBe(true);
   expect(app.spanStyle("text:Orbits, one turn in 3.2 s").color).not.toBe(ink);

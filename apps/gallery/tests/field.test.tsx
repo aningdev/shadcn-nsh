@@ -70,7 +70,7 @@ test("a field's description describes its control, and its error does while it i
 });
 
 test("a combobox and a time field follow a Field: its label names and opens, its disabled stops", async () => {
-  const app = await open("./field.fixture.tsx", tall);
+  const app = await open("./field.fixture.tsx", { ...tall, clock: {} });
   expect(app.accessibility("role:combobox")?.label).toBe("Assignee");
   expect(app.accessibility("label:Starts at")?.name).toBe("Starts at");
   // A press on the field's label opens the list, where the input takes the keys.
@@ -86,7 +86,7 @@ test("a combobox and a time field follow a Field: its label names and opens, its
   expect(app.enabled("id:time")).toBe(false);
   expect(app.viewStyle("id:time")?.effectiveOpacity).toBe(0.5);
   await app.press("id:assignee-label").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.accessibility("role:combobox")?.expanded).toBe(false);
   expect(app.texts()).not.toContain("Grace Hopper");
   // The field's `invalid` leaves them usable: only its look changes.

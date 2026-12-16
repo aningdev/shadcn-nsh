@@ -1,21 +1,24 @@
 import { expect, open, test } from "nsh/test";
 
 test("a toaster's maxVisible queues the rest, and their time starts when they enter", async () => {
-  const app = await open("./toast-queue.fixture.tsx");
+  const app = await open("./toast-queue.fixture.tsx", { clock: {} });
   await app.press("Queue two");
   await app.waitFor("text:Queued 1");
   expect(app.shows("text:Queued 2")).toBe(false);
   // The first one's time runs out (the toaster's 500), and only then does the second enter.
+  await app.clock!.runFor(500);
   await app.waitFor("text:Queued 1", { state: "gone" });
   await app.waitFor("text:Queued 2");
   expect(app.shows("text:Queued 2")).toBe(true);
+  await app.clock!.runFor(500);
   await app.waitFor("text:Queued 2", { state: "gone" });
   expect(app.texts()).toContain("events:q1:timeout | q2:timeout");
 });
 
 test("onDismiss hears why a toast went, with the action's label", async () => {
-  const app = await open("./toast-queue.fixture.tsx");
+  const app = await open("./toast-queue.fixture.tsx", { clock: {} });
   await app.press("Goes by time");
+  await app.clock!.runFor(500);
   await app.waitFor("text:Time ran out", { state: "gone" });
   expect(app.texts()).toContain("events:t:timeout");
 
@@ -39,7 +42,7 @@ test("onDismiss hears why a toast went, with the action's label", async () => {
 });
 
 test("createToaster keeps its own queue, and its side and align place it", async () => {
-  const app = await open("./toast-queue.fixture.tsx");
+  const app = await open("./toast-queue.fixture.tsx", { clock: {} });
   await app.press("Drop here");
   await app.waitFor("text:Here");
   await app.press("Drop there");

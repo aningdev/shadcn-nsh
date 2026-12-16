@@ -22,7 +22,7 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   await app.waitFor("text:chose Rebase and merge");
   await app.press("label:Rebase and merge");
   await app.waitFor("text:Rebase and merge: started");
-  await app.wait(1300);
+  await app.clock!.runFor(1300);
   await app.waitFor("text:Rebase and merge: done");
   await app.waitFor("text:Reopen");
   await app.press("text:Reopen");
@@ -45,7 +45,7 @@ test("Button on a phone: the done split pair keeps its strength and its menu hal
   // Apple's capsule buttons are 44 tall on a phone.
   await app.press("label:App settings >> nth=0");
   await app.press("text:Apple");
-  await app.wait(300);
+  await app.clock!.runFor(300);
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
   // A capsule's end needs the height in width.
@@ -53,7 +53,7 @@ test("Button on a phone: the done split pair keeps its strength and its menu hal
   if (!menu) throw new Error("no menu half");
   expect(menu.width).toBeGreaterThanOrEqual(menu.height);
   await app.press("label:Squash and merge");
-  await app.wait(1300);
+  await app.clock!.runFor(1300);
   await app.waitFor("text:Squash and merge: done");
   // Done, both halves stay disabled for a reader but are not dimmed.
   expect(app.enabled("label:Squashed")).toBe(false);
@@ -171,7 +171,7 @@ test("Styles: a card flips, the opacity row follows, and the clip tile shows its
   expect(app.texts()).toContain("Visible");
   expect(app.texts()).toContain("overflow: visible");
   await app.press("label:Flip the card");
-  await app.wait(400);
+  await app.clock!.runFor(400);
   expect(app.texts()).toContain("Click to flip");
 });
 
@@ -229,7 +229,7 @@ test("a demo redraws in the shadcn palette, its colors from the theme's roles", 
   // The palette choices of `palettes.ts`, from the settings menu at the foot of the navigation column.
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.clock!.runFor(300);
   expect(app.storage()["palette"]).toBe("shadcn");
   expect(app.texts()).toContain("Corners");
   expect(app.spanStyle("text:borderRadius · borderCurve · per corner").color).not.toBe(ink);

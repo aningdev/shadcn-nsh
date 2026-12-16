@@ -20,14 +20,14 @@ test("a string child is the label, in the room the chevron leaves", async () => 
 });
 
 test("a disabled item's trigger keeps its expanded state and takes no press", async () => {
-  const app = await openGallery("./accordion.fixture.tsx");
+  const app = await openGallery("./accordion.fixture.tsx", { clock: {} });
   expect(app.enabled("text:Broken row")).toBe(false);
   // The item's own button: a toggle that says it is closed, not a plain row of its own.
   const trigger = app.accessibility("id:broken-trigger");
   expect(trigger?.expanded).toBe(false);
   expect(trigger?.disabled).toBe(true);
   await app.press("text:Broken row").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("text:Broken body")).toBe(false);
 });
 

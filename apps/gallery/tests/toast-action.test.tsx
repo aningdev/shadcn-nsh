@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 
 test("a toast's action label reads in the primary's foreground on its fill", async () => {
   for (const colorScheme of ["light", "dark"] as const) {
-    const app = await open("./toast-action.fixture.tsx", { colorScheme });
+    const app = await open("./toast-action.fixture.tsx", { clock: {}, colorScheme });
     await app.waitFor("text:Undo");
     const label = app.spanStyle("text:Undo").color;
     expect(label).toBe(app.spanStyle("text:On primary").color);
@@ -11,7 +11,7 @@ test("a toast's action label reads in the primary's foreground on its fill", asy
 });
 
 test("a toast with an action draws the action button, and presses it", async () => {
-  const app = await open("./toast-action.fixture.tsx", { colorScheme: "light" });
+  const app = await open("./toast-action.fixture.tsx", { clock: {}, colorScheme: "light" });
   await app.waitFor("text:Undo");
   expect(app.enabled("text:Undo")).toBe(true);
 

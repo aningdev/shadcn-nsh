@@ -1,13 +1,13 @@
 import { expect, open, test } from "nsh/test";
 
 test("one press replaces the group's value, and a deselectable group can be left empty", async () => {
-  const app = await open("./toggle-group.fixture.tsx");
+  const app = await open("./toggle-group.fixture.tsx", { clock: {} });
   expect(app.texts()).toContain("one=a");
   await app.press("label:One B");
   await app.waitFor("one=b");
   expect(app.texts()).toContain("sticky=a");
   await app.press("label:Sticky A");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("sticky=a");
   await app.press("label:Sticky B");
   await app.waitFor("sticky=b");

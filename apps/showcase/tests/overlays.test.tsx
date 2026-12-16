@@ -23,7 +23,7 @@ test("HoverCard: resting on a mention opens the person", async () => {
   await app.press("label:HoverCard");
   await app.waitFor("text:Mentions in a thread");
   await app.hover("id:mention-mira");
-  await app.wait(700);
+  await app.clock!.runFor(700);
   await app.waitFor("text:Design lead · Platform");
 });
 
@@ -96,7 +96,7 @@ test("Progress: Send starts the upload, and the next step advances", async () =>
   await app.waitFor("text:24 photos to send");
   await app.press("text:Send");
   await app.waitFor("text:Last event: Upload: started");
-  await app.wait(400);
+  await app.clock!.runFor(400);
   await app.waitFor("text:Pause");
   await app.press("text:Next step");
   await app.waitFor("text:Step 3 of 4");
@@ -112,7 +112,7 @@ test("the shadcn palette redraws an overlay demo's themed color", async () => {
   const ink = app.spanStyle("text:Share a document").color;
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.clock!.runFor(300);
   expect(app.spanStyle("text:Share a document").color).not.toBe(ink);
   expect(app.storage()["palette"]).toBe("shadcn");
 });

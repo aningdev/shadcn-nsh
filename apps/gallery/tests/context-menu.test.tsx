@@ -8,10 +8,10 @@ test("secondary click opens the menu and reports one change", async () => {
 });
 
 test("disabled follows a signal that changes after mount", async () => {
-  const app = await open("./context-menu.fixture.tsx", { platform: "macos" });
+  const app = await open("./context-menu.fixture.tsx", { clock: {}, platform: "macos" });
   await app.press("text:Flip");
   await app.rightClick("text:Area").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("Copy")).toBe(false);
 });
 

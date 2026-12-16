@@ -15,7 +15,7 @@ test("a theme switch recolours a tooltip that is shown", async () => {
   const ground = app.viewStyle("id:shown")?.backgroundColor;
   const ink = app.spanStyle("text:Tip B").color;
   await app.press("text:Gallery palette");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("text:Tip B")).toBe(true);
   expect(app.viewStyle("id:shown")?.backgroundColor).not.toBe(ground);
   expect(app.spanStyle("text:Tip B").color).not.toBe(ink);

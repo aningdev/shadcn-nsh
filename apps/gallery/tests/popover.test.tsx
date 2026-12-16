@@ -27,11 +27,11 @@ test("trigger follows a disabled that changes after mount", async () => {
 });
 
 test("a disabled trigger does not open, string or custom", async () => {
-  const app = await open("./popover.fixture.tsx");
+  const app = await open("./popover.fixture.tsx", { clock: {} });
   await app.press("text:Flip");
   await app.press("text:Open C").catch(() => {});
   await app.press("text:Open D").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("Body C")).toBe(false);
   expect(app.shows("Body D")).toBe(false);
 });
