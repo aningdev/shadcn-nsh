@@ -428,7 +428,7 @@ export function DataTableDemo() {
             selection.set(null);
             pick.set(null);
           }}
-          size="small"
+          size="sm"
         />
         <ToggleButton
           label="Live"

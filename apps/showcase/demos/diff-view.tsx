@@ -155,7 +155,7 @@ export function DiffViewDemo() {
           ]}
           value={source()}
           onChange={(value) => source.set(value)}
-          size="small"
+          size="sm"
         />
         <Choice
           options={[
@@ -164,7 +164,7 @@ export function DiffViewDemo() {
           ]}
           value={layout()}
           onChange={(value) => layout.set(value)}
-          size="small"
+          size="sm"
         />
       </View>
 
