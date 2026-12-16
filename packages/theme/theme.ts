@@ -17,6 +17,8 @@ export type {
   GlassEffectName,
   GlassRole,
   BlurMaterial,
+  MaterialPreset,
+  MaterialRecipe,
   MaterialSpec,
   RoleSurfaceSpec,
   SheenSpec,
@@ -55,6 +57,8 @@ export type {
 } from "./paradigm";
 export { expandParadigm } from "./paradigm";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
+export { MATERIAL_FALLBACK, MATERIAL_PRESETS } from "./materials";
+export { resolveMaterialPreset, rgbCss, type ResolvedMaterialPreset } from "./material-resolve";
 
 export {
   activeSpec,

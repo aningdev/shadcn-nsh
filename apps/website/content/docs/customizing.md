@@ -56,6 +56,31 @@ const squareTheme = defineTheme({
 });
 ```
 
+Materials are chosen per surface role. The system form keeps the platform's own material and picks a CSS fallback preset for the CSS path; the user form paints a named preset everywhere the ladder allows CSS (including macOS and iOS):
+
+```tsx
+import { defineTheme } from "shadcn-nsh/theme";
+import apple from "shadcn-nsh/themes/apple";
+
+const glassTheme = defineTheme({
+  id: "glass",
+  label: "Glass",
+  extends: apple.spec,
+  materials: {
+    tinted: {
+      light: { fill: "#FFFFFF99", blur: 24, saturate: 1.4 },
+      dark: { fill: "#00000080", blur: 24, saturate: 1.4, ink: "#FFFFFF" },
+    },
+  },
+  surfaces: {
+    overlay: { material: { preset: "tinted" } }, // user choice: CSS preset
+    modal: { material: { blur: "thick", fallback: "tinted" } }, // system first, CSS fallback
+  },
+});
+```
+
+`defineTheme()` rejects unknown preset names. Built-in presets and `fallback` defaults are listed in [Theme specification](./theme#材质); the runtime raises a preset's alpha or adds a role-background underlay when its ink would fall under 4.5:1, so presets stay readable without style overrides.
+
 With the CLI, the same call lives in a file the app owns: `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 
 `nativeTheme()` from `shadcn-nsh/themes/native` returns Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery elsewhere:

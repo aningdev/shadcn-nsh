@@ -6,6 +6,8 @@
  * theme's L1 axes. There is one implementation so the two cannot drift.
  */
 
+import { isMaterialRecipe, isPairedPreset } from "./materials";
+
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -24,7 +26,12 @@ export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
   ("stiffness" in v && typeof v.stiffness === "number" && "damping" in v) ||
   ("blur" in v &&
     typeof v.blur === "string" &&
-    Object.keys(v).every((k) => k === "blur" || k === "glass" || k === "tint"));
+    Object.keys(v).every(
+      (k) => k === "blur" || k === "glass" || k === "tint" || k === "fallback",
+    )) ||
+  ("preset" in v && typeof v.preset === "string" && Object.keys(v).length === 1) ||
+  isMaterialRecipe(v) ||
+  isPairedPreset(v);
 
 /**
  * Merge a sparse `patch` onto `base`. `undefined` keeps the base, `null` and non-objects replace

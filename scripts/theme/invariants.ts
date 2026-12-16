@@ -1,3 +1,10 @@
+import {
+  MATERIAL_PRESETS,
+  fallbackOf,
+  isMaterialRecipe,
+  isPairedPreset,
+  isPresetMaterial,
+} from "../../packages/theme/materials";
 /**
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
@@ -497,22 +504,41 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
         if (!GLASS_ROLES.has(role)) {
           fail(`${at} material is only allowed on chrome, overlay, modal, hint and glass`);
         }
-        if (
-          role !== "chrome" &&
-          role !== "glass" &&
-          (material.blur === "ultraThin" || material.blur === "thin")
-        ) {
-          fail(
-            `${at} blur ${material.blur} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
-          );
+        const names = new Set([
+          ...Object.keys(MATERIAL_PRESETS),
+          ...Object.keys(spec.materials ?? {}),
+        ]);
+        for (const [name, preset] of Object.entries(spec.materials ?? {})) {
+          if (!isMaterialRecipe(preset) && !isPairedPreset(preset)) {
+            fail(`materials.${name} must be a recipe or a light/dark preset pair`);
+          }
         }
-        if (material.glass === "clear" && role !== "glass") {
-          fail(`${at} material glass clear is only allowed on glass`);
-        }
-        if (material.tint !== undefined) {
-          const tint = layerColor(material.tint as never, entry, mode);
-          if (tint === undefined) fail(`${at} material tint must resolve to a colour`);
-          else if ((tint.a ?? 1) < 0.999) fail(`${at} material tint must be opaque`);
+        if (isPresetMaterial(material)) {
+          if (!names.has(material.preset)) {
+            fail(`${at} unknown material preset "${material.preset}"`);
+          }
+        } else {
+          if (
+            role !== "chrome" &&
+            role !== "glass" &&
+            (material.blur === "ultraThin" || material.blur === "thin")
+          ) {
+            fail(
+              `${at} blur ${material.blur} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
+            );
+          }
+          if (material.glass === "clear" && role !== "glass") {
+            fail(`${at} material glass clear is only allowed on glass`);
+          }
+          if (material.tint !== undefined) {
+            const tint = layerColor(material.tint as never, entry, mode);
+            if (tint === undefined) fail(`${at} material tint must resolve to a colour`);
+            else if ((tint.a ?? 1) < 0.999) fail(`${at} material tint must be opaque`);
+          }
+          const fallback = material.fallback ?? fallbackOf(material.blur);
+          if (!names.has(fallback)) {
+            fail(`${at} unknown material fallback preset "${fallback}"`);
+          }
         }
       }
     }

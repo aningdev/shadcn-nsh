@@ -1,4 +1,11 @@
-import { control, motion, selectTheme, surface, type SurfaceRole } from "@shadcn-nsh/theme";
+import {
+  control,
+  motion,
+  selectTheme,
+  surface,
+  type MaterialSpec,
+  type SurfaceRole,
+} from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -24,11 +31,14 @@ const ROLES = [
 ] as const satisfies readonly (SurfaceRole | "indicator")[];
 
 /** One surface as it reaches the view: its material, style, platform props and blur. */
+const materialLabel = (material: MaterialSpec | null | undefined): string | null =>
+  material ? ("preset" in material ? `preset:${material.preset}` : material.blur) : null;
+
 const roleLine = (role: SurfaceRole | "indicator") => {
   const { material, materialMode, style, platformProps } =
     role === "indicator" ? control("tabs").indicator : surface(role);
   return JSON.stringify({
-    material: material?.blur ?? null,
+    material: materialLabel(material),
     mode: materialMode,
     background: style.backgroundColor ?? null,
     filter: style.backdropFilter ?? null,

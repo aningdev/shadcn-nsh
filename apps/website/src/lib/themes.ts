@@ -1,4 +1,5 @@
-import { MATERIAL_BLUR } from "../../../../packages/theme/materials";
+import { resolveMaterialPreset, rgbCss } from "../../../../packages/theme/material-resolve";
+import { fallbackOf, isPresetMaterial } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -365,17 +366,38 @@ export function surfaceSampleCss(): string {
           }
         };
         const material = layer.material;
-        const level = material ? MATERIAL_BLUR[material.blur] : null;
-        const fill = material ? (material.tint ?? layer.background) : layer.background;
-        const fillCss = fill && colorCss(theme, scheme, fill);
-        const tinted =
-          fillCss && level
-            ? `color-mix(in srgb, ${fillCss} ${Math.round(level.alpha * 100)}%, transparent)`
-            : fillCss;
-        push("background-color", tinted);
-        push("background-image", layer.gradient);
+        const presetName =
+          material === null || material === undefined
+            ? undefined
+            : isPresetMaterial(material)
+              ? material.preset
+              : (material.fallback ?? fallbackOf(material.blur));
+        const preset =
+          presetName === undefined
+            ? undefined
+            : resolveMaterialPreset(theme, scheme, presetName, role);
+        let fillCss = layer.background && colorCss(theme, scheme, layer.background);
+        let imageCss = layer.gradient;
+        if (preset !== undefined) {
+          if (preset.underlay !== undefined) {
+            fillCss = rgbCss(preset.underlay);
+            if (preset.gradient !== undefined) {
+              imageCss =
+                preset.fill !== undefined
+                  ? `linear-gradient(${rgbCss(preset.fill)},${rgbCss(preset.fill)}),${preset.gradient}`
+                  : preset.gradient;
+            } else if (preset.fill !== undefined) {
+              imageCss = `linear-gradient(${rgbCss(preset.fill)},${rgbCss(preset.fill)})`;
+            }
+          } else {
+            if (preset.fill !== undefined) fillCss = rgbCss(preset.fill);
+            if (preset.gradient !== undefined) imageCss = preset.gradient;
+          }
+        }
+        push("background-color", fillCss);
+        push("background-image", imageCss);
         const baseShadow = layer.shadow ? shadowCss(theme, scheme, layer.shadow) : null;
-        const sheenShadows = (layer.sheen ?? []).map((s) => {
+        const sheenShadows = [...(layer.sheen ?? []), ...(preset?.sheen ?? [])].map((s) => {
           const color = colorCss(theme, scheme, s.color);
           return color ? `inset ${s.x ?? 0}px ${s.y}px ${s.blur}px ${color}` : null;
         });
@@ -383,10 +405,22 @@ export function surfaceSampleCss(): string {
           .filter((value): value is string => value !== null)
           .join(", ");
         push("box-shadow", combinedShadow === "" ? null : combinedShadow);
-        const filter = level ? `blur(${level.blur}px) saturate(150%)` : null;
+        const filter = preset
+          ? [
+              preset.recipe.blur > 0 ? `blur(${preset.recipe.blur}px)` : null,
+              preset.recipe.saturate !== undefined
+                ? `saturate(${Math.round(preset.recipe.saturate * 100)}%)`
+                : null,
+            ]
+              .filter((value): value is string => value !== null)
+              .join(" ") || null
+          : null;
         push("backdrop-filter", filter);
         push("-webkit-backdrop-filter", filter);
-        const border = layer.border && colorCss(theme, scheme, layer.border);
+        const border =
+          preset?.edge !== undefined
+            ? rgbCss(preset.edge)
+            : layer.border && colorCss(theme, scheme, layer.border);
         push("border", border ? `1px solid ${border}` : null);
         push("border-top-color", layer.borderTop && colorCss(theme, scheme, layer.borderTop));
         push(

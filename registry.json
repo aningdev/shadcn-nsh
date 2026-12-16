@@ -6,7 +6,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Theme",
-      "description": "Theme tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,seeds,relative-color,media,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers the four foundation materials (vibrancy, liquid-glass, fluent-acrylic, fluent-mica), surface textures and the eight L1 paradigm axes.",
+      "description": "Theme tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,seeds,relative-color,media,materials,material-resolve,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers system-first material specs with CSS preset fallbacks, preset readability resolution and the eight L1 paradigm axes.",
       "files": [
         {
           "path": "packages/theme/theme.json",
@@ -37,6 +37,11 @@
           "path": "packages/theme/materials.ts",
           "type": "registry:lib",
           "target": "lib/ui/materials.ts"
+        },
+        {
+          "path": "packages/theme/material-resolve.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/material-resolve.ts"
         },
         {
           "path": "packages/theme/corners.ts",

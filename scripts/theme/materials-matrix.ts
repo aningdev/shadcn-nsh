@@ -48,9 +48,10 @@ export interface MaterialMatrix {
   readonly surfaces: readonly MatrixRow[];
 }
 
-/** A material spec as a cell: its NSH blur tier, or `—` for an opaque surface. */
+/** A material spec as a cell: its NSH blur tier, its chosen preset, or `—` for an opaque surface. */
 export function materialLabel(material: unknown): string {
   if (!isObject(material)) return NONE;
+  if (typeof material.preset === "string") return `preset:${material.preset}`;
   return typeof material.blur === "string" ? material.blur : NONE;
 }
 

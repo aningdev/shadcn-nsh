@@ -45,8 +45,10 @@ test("WinUI popups share one Acrylic face, with focus and pointer fills apart", 
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
-    // A Windows popup draws Acrylic over the overlay's fill at the blur tier's alpha.
+    // The inline palette uses the CSS fallback face; a Windows popup takes native Acrylic with no
+    // painted fill. The menu and popover reference that native popup face.
     const face = background(app, "id:overlay-face");
+    const nativeFace = background(app, "id:overlay-popup-face");
     const commandRow = background(app, "role:option[Alpha command]");
     expect(background(app, "id:cmd")).toBe(face);
     expect(background(app, "role:listbox[Commands]")).toBe("");
@@ -55,8 +57,8 @@ test("WinUI popups share one Acrylic face, with focus and pointer fills apart", 
 
     const { pop, menu } = await popupFace(app);
     const menuRow = await closeMenu(app);
-    expect(pop).toBe(face);
-    expect(menu).toBe(face);
+    expect(pop).toBe(nativeFace);
+    expect(menu).toBe(nativeFace);
 
     await app.press("text:Pick");
     await app.waitFor("text:Alpha select");

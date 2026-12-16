@@ -322,15 +322,18 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
     });
     expect(surface("modal").platformProps.macos?.backdrop.material).toBe("sheet");
     expect(surface("hint").platformProps.macos?.backdrop.material).toBe("toolTip");
-    expect(surface("chrome").platformProps.macos?.backdrop.material).toBe("sidebar");
+    expect(surface("chrome").platformProps.macos?.backdrop).toEqual({
+      material: "sidebar",
+      blending: "behindWindow",
+    });
     for (const [name, role] of [
       ["glass", "glass"],
       ["overlay", "overlay"],
       ["modal", "modal"],
     ] as const) {
       const layer = surface(role as "glass" | "overlay" | "modal");
-      // The fill is the role's opaque colour tinted at the glass level's alpha for the platform.
-      expect(layer.style.backgroundColor, name).toMatch(/^rgba\(/);
+      // Native material draws no fill unless the spec carries its own tint; CSS never runs here.
+      expect(layer.style.backgroundColor, name).toBeUndefined();
       expect(layer.style.backdropFilter).toBeUndefined();
     }
     expect(surface("glass").platformProps.macos).toBeUndefined();
@@ -345,7 +348,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI carries its blur tiers without system glass, and blurs and saturates on the web", () => {
+test("WinUI carries its blur tiers with system glass on macOS and fallback presets on the web", () => {
   withTheme(winui, () => {
     for (const role of ["overlay", "hint", "modal", "chrome"] as const) {
       const layer = surface(role);
@@ -359,8 +362,9 @@ test("WinUI carries its blur tiers without system glass, and blurs and saturates
     for (const role of ["overlay", "hint", "modal"] as const) {
       expect(JSON.stringify(surface(role).style.boxShadow ?? null)).not.toContain("inset 0 1px 0");
     }
-    expect(surface("glass").style.glassEffect).toBeUndefined();
-    expect(surface("glass").platformProps.macos).toBeDefined();
+    expect(surface("glass").style.glassEffect).toBe("regular");
+    expect(surface("glass").style.backgroundColor).toBeUndefined();
+    expect(surface("glass").platformProps.macos).toBeUndefined();
     const desktop = { ...nsh.platform };
     Object.assign(nsh.platform, { os: "web", desktop: true });
     selectTheme(null);
@@ -370,7 +374,9 @@ test("WinUI carries its blur tiers without system glass, and blurs and saturates
         const layer = surface(role);
         const filter = String(layer.style.backdropFilter ?? "");
         expect(filter).toContain("blur(");
-        expect(filter).toContain("saturate(");
+        // Frosted carries saturate(140%); satin and clear are plain blur presets.
+        if (role === "overlay" || role === "hint") expect(filter).toContain("saturate(");
+        else expect(filter).not.toContain("saturate(");
       }
     } finally {
       Object.assign(nsh.platform, desktop);

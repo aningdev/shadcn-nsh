@@ -1,9 +1,10 @@
+import { resolveMaterialPreset } from "../../packages/theme/material-resolve";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all themes (`light` and `dark`).
  *
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
-import { MATERIAL_BLUR } from "../../packages/theme/materials";
+import { fallbackOf, isPresetMaterial } from "../../packages/theme/materials";
 import {
   css,
   over,
@@ -15,7 +16,6 @@ import {
 } from "../../packages/theme/relative-color";
 import type {
   AppTheme,
-  BlurMaterial,
   ColorExpr,
   FaceExpr,
   Mode,
@@ -315,65 +315,51 @@ export type GlassReadability = {
   theme: string;
   mode: Mode;
   role: SurfaceRole;
-  /** The surface's NSH blur tier. */
-  blur: BlurMaterial;
-  /** Worst contrast of the role's ink over the material tint at its blur alpha, over black and white. */
+  /** The CSS fallback preset, or the preset name for a preset-form role. */
+  blur: string;
+  /** Worst contrast of the effective ink and muted ink over the backdrop range. */
   ratio: number;
-  /** Contrast of `foreground` over the tint. */
   foreground: number;
-  /** Contrast of `muted-foreground` over the tint. */
   muted: number;
   alpha: number;
+  /** Whether resolution raised the fill alpha to reach AA. */
+  raised: boolean;
+  /** Whether a role-background underlay sits under the gradient. */
+  underlay: boolean;
   readable: boolean;
 };
 
 const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
-const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
 
 /**
- * Worst contrast of `ink` on `fill` at `alpha` over pure black and pure white.
- */
-function worstOver(fill: Rgb, alpha: number, ink: Rgb): number {
-  const ratios: number[] = [];
-  for (const back of [BLACK, WHITE]) {
-    const base = parseColor(over(css({ ...fill, a: alpha }), css(back)));
-    ratios.push(contrastRatio(parseColor(over(css(ink), css(base))), base));
-  }
-  return Math.min(...ratios);
-}
-
-/**
- * Readability of every material surface role in `mode`: with the blur dropped, both the role's
- * foreground and muted-foreground must clear AA on the tint at its blur alpha composited over pure
- * black and pure white.
+ * Readability of every material surface role on the CSS path in `mode`: the effective ink and
+ * muted ink must clear AA over the fallback or preset face composited over the scheme's backdrop
+ * range (the page background and the background mixed 30% toward foreground).
  */
 export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[] {
-  const vars = varsFor(entry, mode);
   const out: GlassReadability[] = [];
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const material = merged.material;
     if (!material) continue;
-    const fill = resolveExprColor(material.tint ?? merged.background, entry, mode, vars);
-    const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
-    const muted = resolveExprColor("muted-foreground", entry, mode, vars);
-    if (!fill || !ink || !muted) continue;
-    const own = fill.a ?? 1;
-    const alpha = own * MATERIAL_BLUR[material.blur].alpha;
-    const foreground = worstOver(fill, alpha, ink);
-    const mutedRatio = worstOver(fill, alpha, muted);
-    const ratio = Math.min(foreground, mutedRatio);
+    const name = isPresetMaterial(material)
+      ? material.preset
+      : (material.fallback ?? fallbackOf(material.blur));
+    const resolved = resolveMaterialPreset(entry, mode, name, role);
+    const ratio = Math.min(resolved.foreground, resolved.muted);
     out.push({
       theme: entry.id,
       mode,
       role,
-      blur: material.blur,
+      blur: name,
       ratio,
-      foreground,
-      muted: mutedRatio,
-      alpha,
-      readable: ratio >= TEXT,
+      foreground: resolved.foreground,
+      muted: resolved.muted,
+      alpha: resolved.fill?.a ?? 1,
+      raised: resolved.raised,
+      underlay: resolved.underlay !== undefined,
+      readable: resolved.readable,
     });
   }
   return out;
@@ -403,28 +389,38 @@ const hex = (c: Rgb) =>
 export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
   const vars = varsFor(entry, mode);
   const out: GlassEdge[] = [];
+  const page = resolveCssValue(vars.background ?? "#ffffff", vars);
+  const foreground = resolveCssValue(vars.foreground ?? "#000000", vars);
+  if (!page || !foreground) return out;
+  const backdrops = [page, parseColor(over(css({ ...page, a: 0.7 }), css(foreground)))];
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const material = merged.material;
     if (!material) continue;
-    const fill = resolveExprColor(material.tint ?? merged.background, entry, mode, vars);
-    const edge = resolveExprColor(merged.border, entry, mode, vars);
-    if (!fill || !edge || (edge.a ?? 1) <= 0) continue;
-    const alpha = (fill.a ?? 1) * MATERIAL_BLUR[material.blur].alpha;
+    const name = isPresetMaterial(material)
+      ? material.preset
+      : (material.fallback ?? fallbackOf(material.blur));
+    const resolved = resolveMaterialPreset(entry, mode, name, role);
+    const edge = resolved.edge ?? resolveExprColor(merged.border, entry, mode, vars);
+    if (!edge || (edge.a ?? 1) <= 0) continue;
     let delta = Infinity;
-    for (const back of [BLACK, WHITE]) {
-      const face = parseColor(over(css({ ...fill, a: alpha }), css(back)));
+    for (const back of backdrops) {
+      const base = resolved.underlay ?? back;
+      const face = resolved.fill
+        ? parseColor(over(css(resolved.fill), css({ ...base, a: 1 })))
+        : parseColor(css({ ...base, a: 1 }));
       const rim = parseColor(over(css(edge), css(face)));
       delta = Math.min(delta, luminance(rim) - luminance(face));
     }
+    const fillColor = resolved.fill ?? resolved.underlay ?? page;
     out.push({
       theme: entry.id,
       mode,
       role,
       source: "border",
       edge: hex(edge),
-      fill: hex(fill),
+      fill: hex(fillColor),
       delta,
       dark: delta < -0.003,
     });
@@ -610,12 +606,12 @@ export function checkContrast(themes?: readonly string[]): {
   }
   for (const g of glass) {
     log.push(
-      `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: ${g.blur} ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted ${g.muted.toFixed(2)}), alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
+      `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: ${g.blur} ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted ${g.muted.toFixed(2)}), alpha ${g.alpha.toFixed(2)}, raised=${g.raised}, underlay=${g.underlay}, readable=${g.readable}`,
     );
   }
   for (const g of glass.filter(({ readable }) => !readable)) {
     failures.push(
-      `theme:contrast: ${g.theme} ${g.mode}: surface.${g.role} ${g.blur} reads ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted-foreground ${g.muted.toFixed(2)}), needs ${TEXT} over black and white without blur`,
+      `theme:contrast: ${g.theme} ${g.mode}: surface.${g.role} ${g.blur} reads ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted-foreground ${g.muted.toFixed(2)}), needs ${TEXT} over the scheme's backdrop range`,
     );
   }
   const stale = pool.flatMap((t) =>

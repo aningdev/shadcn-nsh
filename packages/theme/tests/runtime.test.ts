@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import { MATERIAL_BLUR } from "../materials";
+import { resolveMaterialPreset } from "../material-resolve";
 import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
@@ -221,8 +221,15 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       });
       expect(menu.style.backdropFilter).toBeUndefined();
       expect(menu.style.glassEffect).toBeUndefined();
-      // Native: the fill is the role's tint at the blur tier's alpha under the platform material.
-      expect(alphaOf(menu.style.backgroundColor)).toBeCloseTo(MATERIAL_BLUR.regular.alpha, 2);
+      // Native draws no fill: the system material tints itself.
+      expect(menu.style.backgroundColor).toBeUndefined();
+
+      // macOS chrome (sidebar/title bar) blends behind the window.
+      expect(surface("chrome").platformProps.macos?.backdrop).toEqual({
+        material: "sidebar",
+        blending: "behindWindow",
+      });
+      expect(surface("chrome").style.backgroundColor).toBeUndefined();
 
       // A popup host carries the platform popup material (macOS behindWindow).
       const popup = surface("overlay", { host: "popup" });
@@ -336,6 +343,164 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.os = "macos";
       platformMock.version = "26.0";
     }
+  });
+
+  test("native tint keeps its own alpha and the css path draws the fallback preset", () => {
+    const alphaOf = (css: unknown) => {
+      const text = String(css);
+      if (!text.endsWith(")")) return 1;
+      if (text.includes("/")) return Number(text.slice(text.lastIndexOf("/") + 1, -1));
+      if (text.includes(",")) return Number(text.slice(text.lastIndexOf(",") + 1, -1));
+      return 1;
+    };
+    const themed = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-native-tint-fallback",
+      label: "Test Native Tint Fallback",
+      surfaces: {
+        overlay: { material: { blur: "regular", tint: { color: "primary", alpha: 0.25 } } },
+        modal: { material: { blur: "thick" } },
+        glass: { material: { glass: "regular", blur: "regular" } },
+      },
+    });
+    selectTheme(themed);
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
+    const overlay = surface("overlay");
+    expect(overlay.materialMode).toBe("native");
+    expect(alphaOf(overlay.style.backgroundColor)).toBeCloseTo(0.25, 2);
+
+    platformMock.os = "web";
+    platformMock.version = "1";
+    selectTheme(null);
+    selectTheme(themed);
+    const webOverlay = surface("overlay");
+    expect(webOverlay.materialMode).toBe("css");
+    expect(webOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+    // Frosted's 35% fill is raised to the smallest alpha that passes readability.
+    expect(alphaOf(webOverlay.style.backgroundColor)).toBeGreaterThanOrEqual(0.35);
+    expect(webOverlay.style.borderColor).toBeDefined();
+
+    platformMock.os = "windows";
+    platformMock.version = "11";
+    selectTheme(null);
+    selectTheme(themed);
+    const winModal = surface("modal");
+    expect(winModal.materialMode).toBe("css");
+    expect(winModal.style.backdropFilter).toBe("blur(48px)");
+    expect(alphaOf(winModal.style.backgroundColor)).toBeGreaterThanOrEqual(0.55);
+
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
+  });
+
+  test("a preset material draws CSS on macOS and iOS where the ladder allows it", () => {
+    const themed = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-preset-css",
+      label: "Test Preset CSS",
+      surfaces: {
+        overlay: { material: { preset: "frosted" } },
+        modal: { material: { preset: "obsidian" } },
+        glass: { material: { preset: "aluminium" } },
+      },
+    });
+    selectTheme(themed);
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
+    const macOverlay = surface("overlay");
+    expect(macOverlay.materialMode).toBe("css");
+    expect(macOverlay.platformProps.macos).toBeUndefined();
+    expect(macOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+    expect(String(macOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
+
+    const modal = surface("modal");
+    expect(modal.materialMode).toBe("css");
+    expect(String(modal.style.backgroundImage)).toContain("linear-gradient");
+    expect(modal.style.boxShadow).toContain("inset");
+    // Preset ink becomes the resolved surface ink.
+    expect(modal.ink).toBe("#ffffff");
+
+    platformMock.os = "ios";
+    platformMock.version = "26.0";
+    selectTheme(null);
+    selectTheme(themed);
+    const iosOverlay = surface("overlay");
+    expect(iosOverlay.materialMode).toBe("css");
+    expect(iosOverlay.platformProps.ios).toBeUndefined();
+    expect(iosOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+
+    // Nested stays opaque and draws the role's own surface.
+    selectTheme(themed);
+    const nested = surface("overlay", { nested: true });
+    expect(nested.materialMode).toBe("opaque");
+    expect(nested.style.backdropFilter).toBeUndefined();
+
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
+  });
+
+  test("resolution reads built-in and theme presets and rejects unknown names", () => {
+    const base = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-resolve-materials",
+      label: "Test Resolve Materials",
+      materials: {
+        frosted: {
+          light: { fill: "#FFFFFF80", blur: 12, edge: "#FFFFFF99" },
+          dark: { fill: "#00000080", blur: 12, edge: "#FFFFFF33" },
+        },
+        custom: { fill: "#112233B3", blur: 6, saturate: 1.2, edge: "#FFFFFF66" },
+      },
+      surfaces: { overlay: { material: { preset: "custom" } } },
+    });
+    const builtIn = resolveMaterialPreset(base, "light", "liquid", "overlay");
+    expect(builtIn.recipe.blur).toBe(4);
+    expect(builtIn.recipe.saturate).toBe(1.8);
+    const replaced = resolveMaterialPreset(base, "dark", "frosted", "overlay");
+    expect(replaced.recipe.blur).toBe(12);
+    expect(replaced.recipe.fill).toBe("#00000080");
+    const custom = resolveMaterialPreset(base, "light", "custom", "overlay");
+    expect(custom.recipe.saturate).toBe(1.2);
+    expect(custom.name).toBe("custom");
+    expect(() => resolveMaterialPreset(base, "light", "missing", "overlay")).toThrow(
+      'unknown material preset "missing"',
+    );
+    expect(() =>
+      defineTheme({
+        extends: base.spec,
+        id: "test-unknown-material",
+        label: "Test Unknown Material",
+        surfaces: { overlay: { material: { preset: "missing" } } },
+      }),
+    ).toThrow('unknown material preset "missing"');
+
+    // Auto-raise picks the smallest passing alpha: one step lower fails.
+    const dim = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-auto-raise",
+      label: "Test Auto Raise",
+      materials: { dim: { fill: "#FFFFFF1A", blur: 8 } },
+      surfaces: { overlay: { material: { preset: "dim" } } },
+    });
+    const raised = resolveMaterialPreset(dim, "light", "dim", "overlay");
+    expect(raised.raised).toBe(true);
+    expect(raised.readable).toBe(true);
+    expect(raised.foreground).toBeGreaterThanOrEqual(4.5);
+    expect(raised.muted).toBeGreaterThanOrEqual(4.5);
+    const alpha = raised.fill!.a!;
+    expect(alpha).toBeGreaterThan(0.1);
+    // A slightly lower starting alpha resolves to the same minimum passing alpha.
+    const lowerStart = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-auto-raise-lower",
+      label: "Test Auto Raise Lower",
+      materials: { dim: { fill: `rgba(255, 255, 255, ${alpha - 0.02})`, blur: 8 } },
+      surfaces: { overlay: { material: { preset: "dim" } } },
+    });
+    const raisedAgain = resolveMaterialPreset(lowerStart, "light", "dim", "overlay");
+    expect(raisedAgain.raised).toBe(true);
+    expect(raisedAgain.fill!.a!).toBeCloseTo(alpha, 3);
   });
 
   test("materialMode covers every platform × host × nested × window-level × role cell", () => {
