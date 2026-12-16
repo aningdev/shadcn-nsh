@@ -335,19 +335,6 @@
       ]
     },
     {
-      "name": "swipe-group",
-      "type": "registry:lib",
-      "title": "Swipe row group",
-      "description": "One open side at a time among the swipe rows of a list, shared through a context.",
-      "files": [
-        {
-          "path": "packages/ui/lib/swipe-group.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/swipe-group.tsx"
-        }
-      ]
-    },
-    {
       "name": "collection",
       "type": "registry:lib",
       "title": "Collection walk",
@@ -370,19 +357,6 @@
           "path": "packages/ui/lib/selection.ts",
           "type": "registry:lib",
           "target": "lib/ui/selection.ts"
-        }
-      ]
-    },
-    {
-      "name": "menu-action",
-      "type": "registry:lib",
-      "title": "Menu action",
-      "description": "The channel a menu row reports its value through: a menu and a context menu draw the same rows.",
-      "files": [
-        {
-          "path": "packages/ui/lib/menu-action.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/menu-action.tsx"
         }
       ]
     },

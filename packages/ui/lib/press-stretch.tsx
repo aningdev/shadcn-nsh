@@ -10,7 +10,7 @@ import { type Live, read } from "./utils";
 /**
  * Options of `pressStretch`.
  */
-export interface PressStretchOptions {
+interface PressStretchOptions {
   /** Use the theme's compact press depth (`press.compactScale`) rather than a button's. */
   readonly compact?: boolean;
   /** The depth this press sinks to, read each time it starts (a pressable's own `scale`). */
@@ -29,7 +29,7 @@ export interface PressStretchOptions {
  * and takes the theme's sink (`press.scale` / `press.compactScale`), the same as a theme that sets
  * both values to `0`.
  */
-export interface PressStretch {
+interface PressStretch {
   /** Whether the theme asks for a stretch and motion is allowed: draw the content counter-scale. */
   readonly on: boolean;
   /** A press went down: measure the control, then grow toward the mouse pointer the press is at. */
@@ -282,7 +282,7 @@ export interface PressStretchLook {
 }
 
 /** The props of a stretching control the shell passed in, which its look sits under. */
-export type PressStretchControlProps = Pick<
+type PressStretchControlProps = Pick<
   ViewProps,
   | "ref"
   | "onMouseMove"
@@ -300,7 +300,7 @@ export type PressStretchControlProps = Pick<
 };
 
 /** Options of `pressStretchControl`. */
-export interface PressStretchControlOptions {
+interface PressStretchControlOptions {
   /** Whether a press may start the stretch, beyond not being disabled (a pending button's is not). */
   readonly pressable?: () => boolean;
   /** The press went down (`true`) or ended (`false`), for a look that draws a pressed state. */

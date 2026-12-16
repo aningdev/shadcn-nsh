@@ -35,7 +35,7 @@ interface RowRecord {
 }
 
 /** A group of rows whose top dividers hide while either neighbour is lit. */
-export interface RowGroupValue {
+interface RowGroupValue {
   /** The rows in mount order. */
   readonly rows: () => readonly RowRecord[];
   readonly register: (record: RowRecord) => void;
@@ -64,7 +64,7 @@ export function RowGroup(props: { children?: JSX.Element }) {
 }
 
 /** The row group around the current component, or `null` outside one. */
-export function useRowGroup(): RowGroupValue | null {
+function useRowGroup(): RowGroupValue | null {
   return RowGroupContext();
 }
 
@@ -87,7 +87,7 @@ export interface ListRowOptions {
 
 /** The props `listRow` gives a pressable row: its fill, corner, ink and opacity in every state as
  * `class` (hover, pressed, disabled), so an app's `class` overrides them; the rest as style. */
-export interface ListRowLook {
+interface ListRowLook {
   readonly class: string;
   readonly style: ViewStyle;
   readonly hoverStyle: ViewStyle | undefined;

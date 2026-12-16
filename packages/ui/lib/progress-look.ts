@@ -9,13 +9,13 @@ import { motionClass } from "./motion";
 import { type Live, read } from "./utils";
 
 /** The sweep an indeterminate bar's third follows: the two values a `ProgressSweep` holds. */
-export interface BarSweep {
+interface BarSweep {
   readonly sweep: AnimatedValue;
   readonly travel: AnimatedValue;
 }
 
 /** Options of a bar's look. */
-export interface BarLookOptions {
+interface BarLookOptions {
   /** The track's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
   height?: number;
   /** The fill's tone: the citrus run by default, or the app's own. */
@@ -27,7 +27,7 @@ export interface BarLookOptions {
 }
 
 /** A bar's parts as the classes and styles they wear. */
-export interface BarLook {
+interface BarLook {
   /** The track's ground, shade and corners: a class on the track, the app's `trackClass` after. */
   readonly trackClass: string;
   /** The track's style: its height and corners, over its class. */

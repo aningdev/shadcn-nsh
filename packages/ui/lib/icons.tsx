@@ -367,7 +367,7 @@ type IconPathOf<P> = (d: string) => P;
  * For an app that draws an icon into a canvas of its own — several icons in one bitmap, a canvas
  * it exports or measures — rather than through `Icon`.
  */
-export interface IconCanvas<P> {
+interface IconCanvas<P> {
   beginPath(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
@@ -500,7 +500,7 @@ function svgElement(tag: string, attrs: IconNode[number][1]) {
 }
 
 /** What `iconImage` writes besides the icon itself. */
-export type IconImageOptions = {
+type IconImageOptions = {
   /** The stroke in the icon's 24-unit box (2 by default, lucide's own). */
   weight?: number;
   /**

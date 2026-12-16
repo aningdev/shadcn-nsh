@@ -26,7 +26,7 @@ import { createBlurEnter, motionClass } from "./motion";
 import { SurfaceFrame } from "./surface";
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
-export interface DialogTextLook {
+interface DialogTextLook {
   /** The ink, as a class. */
   class: string;
   /** The type and the layout. */
@@ -94,7 +94,7 @@ const popInDistance = (fromY: number, distance?: number): number =>
 const DOT = 6;
 
 /** Options of `popupSurface`. */
-export interface PopupSurfaceOptions {
+interface PopupSurfaceOptions {
   /**
    * Draw the overlay's elevation: its shadow and Android elevation. Default `true`; `false` for a
    * palette laid inline on a page, whose shadow belongs to the container that floats it.
@@ -136,7 +136,7 @@ export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
 }
 
 /** Options of `popoverSurface`. */
-export interface PopoverSurfaceOptions {
+interface PopoverSurfaceOptions {
   /** Its width; unset, as wide as its content. */
   width?: number;
   /** A small note (a line or two): 12 points of padding, its rows 4 apart. */
@@ -207,9 +207,9 @@ export function listPadding(): ViewStyle {
 
 /** The grabber's width: one 36×5 pill in every theme, the platforms' common size (M3's drag
  * handle is 32×4; theme contract v2 keeps one grabber rather than a per-theme table). */
-export const SHEET_GRABBER_WIDTH = 36;
+const SHEET_GRABBER_WIDTH = 36;
 /** The grabber pill's height in points: one 5-point pill in every theme. */
-export const SHEET_GRABBER_HEIGHT = 5;
+const SHEET_GRABBER_HEIGHT = 5;
 
 /** A bottom sheet's grabber: a pill centered at its top edge in the theme's border color. */
 export function sheetGrabber(): ViewStyle {

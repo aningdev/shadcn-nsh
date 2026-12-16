@@ -87,7 +87,7 @@ export function buttonStateTransition(): ViewStyle {
 }
 
 /** Options of `pressSink`. */
-export interface PressSinkOptions {
+interface PressSinkOptions {
   /** How far this press sinks, over the theme's: an app's own depth (a big picture at 80%). */
   readonly scale?: Live<number | undefined>;
   /** Use the theme's `press.compactScale`: a small control sinks deeper than a button. */
@@ -283,7 +283,7 @@ export function ThemeTransition(props: ThemeTransitionProps) {
 }
 
 /** A theme enter preset's blur on one surface. */
-export interface BlurEnter {
+interface BlurEnter {
   /** Starts the entrance over: blurred at once, sharp over the preset's timing. */
   readonly play: () => void;
   /** The `filter` and its transition, to lay on the surface; empty where the preset has no blur. */

@@ -22,8 +22,8 @@ import {
   type ItemRegistry,
   type RegisteredItem,
 } from "./lib/state";
-import { createSwipeGroup, SwipeGroupProvider } from "./lib/swipe-group";
 import { read } from "./lib/utils";
+import { createSwipeGroup, SwipeGroupProvider } from "./swipe-actions";
 
 /**
  * Why the list's value changed: `"itemPress"` for a press on a row or Space/Return choosing one
