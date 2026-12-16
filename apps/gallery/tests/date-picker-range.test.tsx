@@ -16,14 +16,14 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   expect(app.texts()).toContain("start=2026-05-10..");
   expect(app.texts()).toContain("stay=none");
   // The picker shows the start while the end is to pick, as its calendar's band does.
-  expect(app.shows("text:2026-05-10 – …")).toBe(true);
+  expect(app.shows("text:5/10/26 – …")).toBe(true);
 
   await app.keyboard.press("escape");
   await app.waitUntil(() => app.texts().includes("stay=none"));
   // Nothing was committed, and the value the app knows did not change: the half range is gone,
   // and the trigger is back to the default range.
   expect(app.texts()).toContain("stay=none");
-  expect(app.shows("text:2026-05-01 – 2026-05-07")).toBe(true);
+  expect(app.shows("text:5/1/26 – 5/7/26")).toBe(true);
 
   await app.press("id:stay-date");
   await app.waitFor("role:button[2026-05-12]");
@@ -65,14 +65,14 @@ test("Dates: a controlled range returns to its last complete value when the popu
   // The app wrote the start as its value, so the picker shows it; nothing is committed yet.
   expect(app.texts()).toContain("held=2026-06-10..");
   expect(app.texts()).toContain("heldChanges=0");
-  expect(app.shows("text:2026-06-10 – …")).toBe(true);
+  expect(app.shows("text:6/10/26 – …")).toBe(true);
 
   await app.keyboard.press("escape");
   await app.waitUntil(() => app.texts().includes("held=2026-06-01..2026-06-04"));
   // The last complete range came back through `onChange`.
   expect(app.texts()).toContain("held=2026-06-01..2026-06-04");
   expect(app.texts()).toContain("heldChanges=1");
-  expect(app.shows("text:2026-06-01 – 2026-06-04")).toBe(true);
+  expect(app.shows("text:6/1/26 – 6/4/26")).toBe(true);
 });
 
 // The touch sheet draws the app's own header and footer, as the pointer popup does.

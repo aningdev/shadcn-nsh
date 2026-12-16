@@ -11,6 +11,7 @@ import {
 } from "nsh/base";
 
 import { colors, control, feedback, stroke } from "../theme";
+import { focusRingClass } from "./lib/feedback";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 
@@ -101,7 +102,10 @@ function resizableHandleLook(axis: () => "horizontal" | "vertical") {
   return {
     get handleClass(): string {
       const line = dividerLine(thickness());
-      return joinClass(horizontal() ? "h-full" : "w-full", line.class);
+      return joinClass(
+        joinClass(horizontal() ? "h-full" : "w-full", line.class),
+        focusRingClass("group-focus-visible"),
+      );
     },
     get handleStyle(): ViewStyle {
       return dividerLine(thickness()).style;

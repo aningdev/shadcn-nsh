@@ -144,6 +144,7 @@ export function AttachmentGroup(props: AttachmentGroupProps) {
   return (
     <Scroll
       {...rest}
+      scrollsToTop={false}
       horizontal
       scrollbar={false}
       class={props.class}

@@ -1,0 +1,147 @@
+// Locale-aware date and month words, from `Intl` and the user's locale settings. The short date
+// pattern is ICU's (Unicode TR 35's field letters), so a trigger can write dates in the order and
+// form the user set (for example `y-MM-dd` or `dd.MM.y`); a 12/24-hour clock follows the user's
+// `hourCycle`. Month and weekday names follow `locale()`.
+// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
+
+import { locale, localeSettings } from "nsh";
+
+type DateField = "year" | "month" | "day";
+type PatternToken =
+  | { kind: "literal"; text: string }
+  | { kind: "field"; field: DateField; length: number };
+
+const isLetter = (char: string) => (char >= "a" && char <= "z") || (char >= "A" && char <= "Z");
+
+/** Splits an ICU date pattern into its date fields and literal text. Quoted text is literal; a
+ * repeated letter is one field whose length chooses its width (`M` month number, `MM` padded,
+ * `MMM` short name, `MMMM` long name; `y` year, `yy` two digits). */
+function parsePattern(pattern: string): PatternToken[] {
+  const tokens: PatternToken[] = [];
+  let literal = "";
+  let i = 0;
+  const flush = () => {
+    if (literal) tokens.push({ kind: "literal", text: literal });
+    literal = "";
+  };
+  while (i < pattern.length) {
+    const char = pattern[i]!;
+    if (char === "'") {
+      if (pattern[i + 1] === "'") {
+        literal += "'";
+        i += 2;
+        continue;
+      }
+      i += 1;
+      while (i < pattern.length) {
+        if (pattern[i] === "'") {
+          if (pattern[i + 1] === "'") {
+            literal += "'";
+            i += 2;
+            continue;
+          }
+          i += 1;
+          break;
+        }
+        literal += pattern[i]!;
+        i += 1;
+      }
+      continue;
+    }
+    if (isLetter(char)) {
+      flush();
+      const start = i;
+      while (i < pattern.length && isLetter(pattern[i]!)) i += 1;
+      const field = pattern.slice(start, i);
+      if (/^[yMd]+$/.test(field)) {
+        tokens.push({
+          kind: "field",
+          field: field[0] === "y" ? "year" : field[0] === "M" ? "month" : "day",
+          length: field.length,
+        });
+      } else {
+        // Other pattern letters (weekday, era) are not part of a short date pattern: keep the
+        // text as it was written rather than dropping it.
+        literal += field;
+      }
+      continue;
+    }
+    literal += char;
+    i += 1;
+  }
+  flush();
+  return tokens;
+}
+
+/** Formats the date parts of `date` in `shortDatePattern`, in the user's locale and digits. */
+function formatDatePattern(date: Date): string {
+  const pattern = localeSettings().shortDatePattern || "y-MM-dd";
+  const tokens = parsePattern(pattern);
+  const options: Intl.DateTimeFormatOptions = { timeZone: "UTC" };
+  for (const token of tokens) {
+    if (token.kind !== "field") continue;
+    if (token.field === "year") options.year = token.length === 2 ? "2-digit" : "numeric";
+    if (token.field === "month")
+      options.month =
+        token.length >= 4
+          ? "long"
+          : token.length === 3
+            ? "short"
+            : token.length === 2
+              ? "2-digit"
+              : "numeric";
+    if (token.field === "day") options.day = token.length >= 2 ? "2-digit" : "numeric";
+  }
+  const formatter = new Intl.DateTimeFormat(locale(), options);
+  const parts = formatter.formatToParts(date);
+  const values: Partial<Record<DateField, string>> = {};
+  for (const part of parts) {
+    if (part.type === "year" || part.type === "month" || part.type === "day")
+      values[part.type] = part.value;
+  }
+  return tokens
+    .map((token) => {
+      if (token.kind === "literal") return token.text;
+      return values[token.field] ?? "";
+    })
+    .join("");
+}
+
+/** A date picker value (`YYYY-MM-DD` or `YYYY-MM-DDTHH:mm[:ss]`) as the trigger writes it: its
+ * date in the user's `shortDatePattern`, and its time in the locale's clock (`hourCycle`). A
+ * value that is not an ISO date is returned as it was given. */
+export function formatDateValue(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(value);
+  if (!match) return value;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = match[4] === undefined ? undefined : Number(match[4]);
+  const minute = match[5] === undefined ? undefined : Number(match[5]);
+  const second = match[6] === undefined ? undefined : Number(match[6]);
+  const date = new Date(Date.UTC(year, month - 1, day, hour ?? 12, minute ?? 0, second ?? 0));
+  const dateText = formatDatePattern(date);
+  if (hour === undefined || minute === undefined) return dateText;
+  const time = new Intl.DateTimeFormat(locale(), {
+    ...(second === undefined
+      ? { timeStyle: "short" }
+      : { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    hourCycle: localeSettings().hourCycle,
+    timeZone: "UTC",
+  } as Intl.DateTimeFormatOptions).format(date);
+  return `${dateText} ${time}`;
+}
+
+/** A month's name (`month` 1 is January) in the user's `locale()`, long (`January`) or short
+ * (`Jan`). */
+export function formatMonthName(month: number, width: "long" | "short" = "long"): string {
+  const safe = Math.min(12, Math.max(1, Math.round(month)));
+  return new Intl.DateTimeFormat(locale(), { month: width, timeZone: "UTC" }).format(
+    new Date(Date.UTC(2024, safe - 1, 15, 12)),
+  );
+}
+
+/** The twelve month names in the user's `locale()`, from January. */
+export function monthNames(width: "long" | "short" = "short"): string[] {
+  return Array.from({ length: 12 }, (_, index) => formatMonthName(index + 1, width));
+}

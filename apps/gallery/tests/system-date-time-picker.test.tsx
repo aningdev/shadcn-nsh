@@ -23,7 +23,7 @@ test("a time is its own field, and the value is a `HH:mm` string", async () => {
 test("a date and a time is one string, and its popup carries a time row", async () => {
   const app = await open("./system-date-time-picker.fixture.tsx", { platform: "macos" });
   expect(app.accessibility("id:system-date-time-picker-meeting")).toBeDefined();
-  expect(app.texts()).toContain("2026-11-17 09:30");
+  expect(app.texts()).toContain("11/17/26 9:30 AM");
 });
 
 test("a disabled picker cannot be opened", async () => {

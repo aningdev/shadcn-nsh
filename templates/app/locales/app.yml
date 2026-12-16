@@ -272,3 +272,33 @@ app.sidebar.label:
   de: Bereiche
   fr: Sections
   es: Secciones
+
+app.error.title:
+  en: Something went wrong
+  zh: 出了点问题
+  zh-Hant: 出了點問題
+  ja: 問題が発生しました
+  ko: 문제가 발생했습니다
+  de: Etwas ist schiefgelaufen
+  fr: Un problème est survenu
+  es: Algo salió mal
+
+app.error.description:
+  en: This screen could not be shown.
+  zh: 这个页面无法显示。
+  zh-Hant: 這個頁面無法顯示。
+  ja: この画面を表示できませんでした。
+  ko: 이 화면을 표시할 수 없습니다.
+  de: Dieser Bildschirm konnte nicht angezeigt werden.
+  fr: Cet écran n’a pas pu être affiché.
+  es: No se pudo mostrar esta pantalla.
+
+app.error.retry:
+  en: Try again
+  zh: 重试
+  zh-Hant: 重試
+  ja: 再試行
+  ko: 다시 시도
+  de: Erneut versuchen
+  fr: Réessayer
+  es: Reintentar

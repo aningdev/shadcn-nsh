@@ -108,12 +108,17 @@ export interface MenuItemTextOptions {
   destructive?: boolean;
 }
 
+/** How a menu presents itself: `nsh/base`'s `presentation`. */
+export type MenuPresentation = "auto" | "popover" | "sheet";
+
 /** Options of `menuPopup`. */
 export interface MenuPopupOptions {
   /** The side of its trigger it opens on (its `placement`), which it comes in from: `"bottom"` unless set. */
   side?: PopupSide;
   /** With a pointer, its least width in points: 200 unless set. */
   minWidth?: number;
+  /** How the list presents itself; `"auto"` follows the platform and the window. */
+  presentation?: MenuPresentation;
 }
 
 /** The props of `MenuLabel`: the title, plus every text prop (`style`, `numberOfLines`, …), spread after the label's own. */
@@ -172,6 +177,21 @@ export type MenuContentProps = Omit<
   | "margin"
 > &
   PopupPositioning & {
+    /** How the list presents itself: `"auto"` (a popup at the trigger on the desktops, a sheet at
+     * the bottom on phones and tablets), `"popover"` or `"sheet"`; on the desktops a sheet shows
+     * the top band and the grabber. A change while open applies at the next opening. */
+    presentation?: MenuPresentation;
+    /** Show the grabber at the top of a sheet (`"auto"` / `"sheet"`; a popup ignores it). The
+     * default shows it on the desktop sheet; pass `false` for a sheet the app drags another way. */
+    grabber?: boolean;
+    /** The grabber's classes, over the theme's sheet look. */
+    grabberClass?: string | null;
+    /** The grabber's inline style, over the theme's sheet look. */
+    grabberStyle?: StyleProp<ViewStyle>;
+    /** Decoration inside the grabber, above the scrolling rows. */
+    grabberContent?: JSX.Element;
+    /** What screen readers call the grabber (default `ui.sheet.grabber`). */
+    grabberAccessibilityLabel?: string | null;
     /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
     minWidth?: number;
     /** A row with a `value` was chosen: one handler for the whole menu, the way UI SDK reports
@@ -524,6 +544,9 @@ export function MenuContent(props: MenuContentProps) {
     get minWidth() {
       return props.minWidth;
     },
+    get presentation() {
+      return props.presentation;
+    },
   });
   return (
     <BaseMenu
@@ -546,9 +569,9 @@ export function MenuContent(props: MenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
-      grabber={!menuIsPopup()}
-      grabberStyle={sheetGrabber()}
-      grabberAccessibilityLabel={t("ui.sheet.grabber")}
+      grabber={props.grabber ?? !menuPresentsPopup(props.presentation)}
+      grabberStyle={props.grabberStyle ?? sheetGrabber()}
+      grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
     >
       <MenuActionContext.Provider
         // Read where a row is pressed, not where the menu was written.
@@ -916,6 +939,12 @@ export function menuIsPopup(): boolean {
   );
 }
 
+/** Whether a menu with this `presentation` is a popup: an explicit choice wins, `"auto"` asks
+ * `menuIsPopup`. */
+export function menuPresentsPopup(presentation?: MenuPresentation): boolean {
+  return presentation === "popover" || (presentation !== "sheet" && menuIsPopup());
+}
+
 /**
  * A menu row's least height and type, from the theme in use: the height step under a row
  * (`controlHeight.md`), the label a type role (`body`), a note the next one down (`detail`), a
@@ -1053,9 +1082,10 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
  * Its values are getters, so they follow the appearance.
  */
 export function menuPopup(o?: MenuPopupOptions) {
+  const popup = () => menuPresentsPopup(o?.presentation);
   return {
     get popupStyle(): ViewStyle {
-      if (menuIsPopup()) {
+      if (popup()) {
         return {
           ...popupSurface(),
           ...listPadding(),
@@ -1081,7 +1111,7 @@ export function menuPopup(o?: MenuPopupOptions) {
       };
     },
     get popupStartingStyle(): ViewStyle | undefined {
-      return menuIsPopup() ? popInStyles(o?.side).starting : undefined;
+      return popup() ? popInStyles(o?.side).starting : undefined;
     },
     get backdropStyle(): ViewStyle {
       return backdrop();

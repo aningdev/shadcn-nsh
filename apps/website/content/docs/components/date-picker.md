@@ -40,6 +40,11 @@ date control on iOS or Android, add
 (`nsh add nsh-system-controls`) and pick it by platform. An always-visible calendar is
 [Calendar](/docs/components/calendar).
 
+Month and weekday names, and the trigger's date, come from `Intl` in the user's locale. List the
+languages the app offers in `nsh.json`'s `locales` (for example
+`["en-US", "zh-CN", "zh-Hant-TW", "ja-JP", "ko-KR", "de-DE", "fr-FR", "es-ES"]`, matching
+`locales/ui.yml`) so the runtime carries `Intl`'s data; without them the names stay English.
+
 ## Composition
 
 Use the following composition to build a `DatePicker`:
@@ -127,6 +132,12 @@ const open = signal(false);
 <DatePickerContent numberOfMonths={2} />
 ```
 
+### Default month
+
+```tsx
+<DatePickerContent defaultMonth="2026-03-01" />
+```
+
 ### Clearable, and a placeholder
 
 ```tsx
@@ -180,9 +191,10 @@ state comes back to one.
 
 <!-- api:DatePickerContent -->
 
-| Prop       | Type          | Default |
-| ---------- | ------------- | ------- |
-| `children` | `JSX.Element` |         |
+| Prop           | Type             | Default |
+| -------------- | ---------------- | ------- |
+| `defaultMonth` | `string \| null` |         |
+| `children`     | `JSX.Element`    |         |
 
 <!-- /api -->
 

@@ -65,3 +65,13 @@ test("the language setting switches the app's words", async () => {
   await app.waitFor("text:外观");
   await app.waitFor("text:设置");
 });
+
+test("the root ErrorBoundary shows the app's empty-state fallback and retries", async () => {
+  const app = await open("./error-boundary.fixture.tsx", { ...desktop, locale: "en" });
+  await app.waitFor("text:Something went wrong");
+  expect(app.shows("text:Recovered screen")).toBe(false);
+  expect(app.shows("id:app-error")).toBe(true);
+  await app.press("id:app-error-retry");
+  await app.waitFor("text:Recovered screen");
+  expect(app.shows("text:Something went wrong")).toBe(false);
+});

@@ -40,6 +40,31 @@ A bar the app draws for a scroll view or list whose own indicator is off (`scrol
 by its ref. Use it when the bar has to wear the theme's look; otherwise leave the platform's
 indicator on.
 
+### Scroll preferences
+
+`Scrollbar` only draws the indicator. The scrolling preferences are `nsh`'s `Scroll` props, set
+directly on the scroll view:
+
+```tsx
+import { Scroll } from "nsh";
+
+<Scroll scrollsToTop={false} smoothWheel wheelLineHeight={24}>
+  …
+</Scroll>;
+```
+
+- `scrollsToTop` (default `true`, iOS and Mac Catalyst): a status-bar tap scrolls this view to its
+  top. Turn it off for a view that is not the window's main content.
+- `smoothWheel` (default `false`, desktops): mouse-wheel notches glide to where they point.
+- `wheelLineHeight` (default `0`: the platform's own; ignored with `smoothWheel`): how far one
+  mouse-wheel line scrolls, in points.
+
+The library's own scroll views: `DialogContent`'s body and `AttachmentGroup` set
+`scrollsToTop={false}`; `CodeBlockContent` defaults `scrollsToTop={false}` and passes every other
+`Scroll` prop through; `MessageScrollerViewport` takes every `List` prop, including these, and
+passes them to its list. A `Listbox` is a plain view: wrap it in an `nsh` `Scroll` (or `List`) and
+set the preferences there.
+
 ## Examples
 
 ### A list

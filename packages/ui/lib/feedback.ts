@@ -49,7 +49,7 @@ const ringOffset = (ring: FocusRingValues, o?: { offset?: number; inset?: boolea
  * its separator. `rest` keeps the ring invisible at rest (a field whose edge fades into it).
  */
 export function focusRingClass(
-  state: FocusState = "focus-visible",
+  state: FocusState | `group-${FocusState}` = "focus-visible",
   o?: FocusRingClassOptions,
 ): string {
   const ring = activeRing(o?.values);

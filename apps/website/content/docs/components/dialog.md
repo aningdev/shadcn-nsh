@@ -117,6 +117,12 @@ is [Sheet](/docs/components/sheet), not a dialog.
 <DialogContent scroll={false}>…</DialogContent>
 ```
 
+### Focus
+
+```tsx
+<DialogContent autoFocus={false}>…</DialogContent>
+```
+
 ### Closing
 
 ```tsx
@@ -197,6 +203,7 @@ with no scroll of the shell's.
 | Prop                 | Type                   | Default |
 | -------------------- | ---------------------- | ------- |
 | `systemPresentation` | `"fullScreen"`         |         |
+| `autoFocus`          | `boolean`              |         |
 | `width`              | `number`               |         |
 | `scroll`             | `boolean`              |         |
 | `class`              | `string`               |         |

@@ -101,6 +101,9 @@ export type DialogContentProps = Omit<
    * edge, with heights it rests at — is `Sheet`.
    */
   systemPresentation?: "fullScreen";
+  /** The first control takes the keyboard focus once the card is shown, on the desktops and the
+   * web (default: the base's, first focusable in the panel). Leave it unset on a phone. */
+  autoFocus?: boolean;
   /** The card's width, never wider than 90% of the window. Default 360 with a pointer, 320 on a touch
    * screen. */
   width?: number;
@@ -288,6 +291,7 @@ export function DialogContent(props: DialogContentProps) {
         // A drag on the body puts the keyboard away (a form's fields come and go in a dialog; the
         // body is where a finger lands when the reader wants to see what is under it).
         <Scroll
+          scrollsToTop={false}
           style={{ ...CARD_BODY_FILL, margin: -BODY_BLEED }}
           contentStyle={{ gap: 12, padding: BODY_BLEED }}
           keyboardDismissMode="on-drag"

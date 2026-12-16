@@ -331,6 +331,7 @@ const LAYERS: Record<string, number> = {
   look: 0,
   numerals: 0,
   state: 0,
+  "date-format": 0,
   collection: 0,
   selection: 0,
   measure: 0,
