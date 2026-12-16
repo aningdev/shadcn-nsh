@@ -35,7 +35,7 @@ import { SystemSwitch } from "@/components/ui/system-switch";
 ```
 
 The platform's own switch on iOS and Android, this library's [`Switch`](/docs/components/switch)
-everywhere else, behind one set of props. Which one is drawn is decided once, when the module is
+everywhere else (a terminal on iOS or Android included), behind one set of props. Which one is drawn is decided once, when the module is
 read, so an app writes one import and keeps its code.
 
 It takes no children: a switch draws no label of its own. Its words go in a `FieldLabel` beside it

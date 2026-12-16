@@ -20,7 +20,7 @@ install carries no `nshm` for the platform's control to draw. Copy the file in w
 ## Usage
 
 A day, a time of day, or both, from the platform's own picker on iOS and Android and this library's
-controls elsewhere, behind one set of props. One string carries the value in every mode —
+controls elsewhere (a terminal on iOS or Android included), behind one set of props. One string carries the value in every mode —
 `"2026-11-17"`, `"09:30"`, `"2026-11-17T09:30"` — wall-clock, and the form
 [`DatePicker`](/docs/components/date-picker) and [`TimeField`](/docs/components/time-field) write.
 

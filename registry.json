@@ -2148,7 +2148,7 @@
       ],
       "nshDependencies": [
         {
-          "name": "nsh-system-controls@^0.2",
+          "name": "nsh-system-controls@^0.3",
           "targets": ["ios", "android"],
           "alias": "lib/ui/nsh-system-controls.tsx"
         }
@@ -2174,7 +2174,7 @@
       ],
       "nshDependencies": [
         {
-          "name": "nsh-system-controls@^0.2",
+          "name": "nsh-system-controls@^0.3",
           "targets": ["ios"],
           "alias": "lib/ui/nsh-system-controls.tsx"
         }
@@ -2200,7 +2200,7 @@
       ],
       "nshDependencies": [
         {
-          "name": "nsh-system-controls@^0.2",
+          "name": "nsh-system-controls@^0.3",
           "targets": ["ios", "android"],
           "alias": "lib/ui/nsh-system-controls.tsx"
         }

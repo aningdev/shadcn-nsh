@@ -9,7 +9,7 @@ export type RegistryFile = {
 
 /**
  * One native NSH module (`nshm`) declared by a registry item: either a bare version spec
- * (`"nsh-system-controls@^0.2"`) or an object scoping native Cargo linking to `targets` and
+ * (`"nsh-system-controls@^0.3"`) or an object scoping native Cargo linking to `targets` and
  * aliasing other targets to a shipped JS/TSX stand-in (`alias`).
  */
 export type NshDependencySpec = {
@@ -39,7 +39,7 @@ export type RegistryItem = {
   dependencies?: string[];
   /**
    * The NSH modules (`nshm`) its files import, installed with `nsh add` into the app's
-   * `nsh.json` (`nsh-system-controls@^0.2`). An item that declares one is not a TypeScript
+   * `nsh.json` (`nsh-system-controls@^0.3`). An item that declares one is not a TypeScript
    * module: `shadcn-nsh add` copies its files and the app builds it with Rust on the declared
    * targets from then on, so the library's own manifest (`nsh.json`) never exports it.
    */

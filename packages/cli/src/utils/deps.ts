@@ -212,7 +212,7 @@ export async function installDependencies(
 export type NshDependencyInstall = {
   /** The app whose `nsh.json` `nsh add` writes, and the directory it runs in. */
   root: string;
-  /** The command as the user would type it: `nsh add nsh-system-controls@^0.2`. */
+  /** The command as the user would type it: `nsh add nsh-system-controls@^0.3`. */
   command: string;
   /** False when `nsh` could not start, or exited non-zero: the command is then the fix. */
   ok: boolean;

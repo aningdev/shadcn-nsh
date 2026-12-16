@@ -68,8 +68,11 @@ export type SystemSegmentedControlProps = {
   testID?: string;
 };
 
-/** The platforms whose segmented control `nsh-system-controls` draws, decided once for the module. */
-const system = platform.os === "ios";
+/**
+ * The platforms whose segmented control `nsh-system-controls` draws, decided once for the module:
+ * iOS, outside a terminal (where the system draws nothing and the module's control takes no room).
+ */
+const system = platform.os === "ios" && platform.idiom !== "terminal";
 
 /** A segmented control: the system's on iOS, this library's everywhere else. */
 export function SystemSegmentedControl(props: SystemSegmentedControlProps) {

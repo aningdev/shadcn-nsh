@@ -91,8 +91,12 @@ export interface SystemDateTimePickerProps extends PopupPositioning {
   hourCycle?: HourCycle;
 }
 
-/** The platforms whose picker `nsh-system-controls` draws, decided once for the module. */
-const system = platform.os === "ios" || platform.os === "android";
+/**
+ * The platforms whose picker `nsh-system-controls` draws, decided once for the module: iOS and
+ * Android, outside a terminal (where the system draws nothing and the module's control takes no room).
+ */
+const system =
+  (platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal";
 
 /**
  * The value a picker reports and what it does with it: the branches read the value here, so both
