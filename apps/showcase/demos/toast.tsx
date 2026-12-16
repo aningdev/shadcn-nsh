@@ -9,10 +9,10 @@ import { LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
-import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";
 import { createEvents, createToastHost, pointer, type ToastContent } from "./overlays-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 type Log = (line: string) => void;
 type ShowToast = (content: ToastContent) => Promise<string | null>;
@@ -27,6 +27,7 @@ export function ToastDemo() {
 
   return (
     <DemoPage title="Toast">
+      <SystemNote />
       <Kinds log={log} toast={toast} updateToast={updateToast} />
       <Upload log={log} toast={toast} updateToast={updateToast} />
       <Undo log={log} toast={toast} />
@@ -174,7 +175,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         <Text style={{ flex: 1, fontSize: pointer ? 13 : 15, color: colors.foreground }}>
           Fail the last one
         </Text>
-        <Switch
+        <ThemedSwitch
           accessibilityLabel="Fail the last one"
           checked={failing()}
           onCheckedChange={(checked) => failing.set(checked)}

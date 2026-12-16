@@ -32,7 +32,6 @@ import {
   type SheetSide,
   type SheetDetent,
 } from "@/packages/ui/sheet";
-import { Switch } from "@/packages/ui/switch";
 import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoRow } from "../kit";
@@ -47,6 +46,7 @@ import {
   Trigger,
   type ToastContent,
 } from "./overlays-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 type Side = "left" | "right" | "bottom";
 type Price = "any" | "under50" | "mid" | "over200";
@@ -222,6 +222,7 @@ export function SheetDemo() {
 
   return (
     <DemoPage title="Sheet">
+      <SystemNote />
       <FilterSheet wide={wide} log={log} changed={changed} />
       <ProfileSheet wide={wide} log={log} toast={toast} changed={changed} />
       <CommentsSheet log={log} changed={changed} />
@@ -331,7 +332,7 @@ function FilterSheet(props: {
                       >
                         {row()[1]}
                       </Text>
-                      <Switch
+                      <ThemedSwitch
                         accessibilityLabel={row()[1]}
                         checked={draft()[row()[0]]}
                         onCheckedChange={(checked) => edit({ [row()[0]]: checked })}

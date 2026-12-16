@@ -19,10 +19,12 @@ import {
 } from "@/packages/ui/date-picker";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { Separator } from "@/packages/ui/separator";
+import { SystemDateTimePicker } from "@/packages/ui/system-date-time-picker";
 import { TimeField } from "@/packages/ui/time-field";
 
 import { Caption, DemoCard, DemoPage, plainRow, RowLabel } from "../kit";
 import { controlSize, density, sectionSurface } from "../look";
+import { drawnCaption, systemCaption, SystemNote, ThemedDateTimePicker } from "./system-controls";
 
 const pointer = platform.desktop;
 
@@ -144,6 +146,9 @@ export function DatePickerDemo() {
     default: "09:00",
     lg: "09:00",
   });
+  const compareDate = signal<string | null>(iso(today));
+  const compareTime = signal("10:30");
+  const compareDateTime = signal<string | null>(`${iso(today)}T10:30`);
 
   // Dates card state
   const dueBasic = signal<string | null>(null);
@@ -231,6 +236,7 @@ export function DatePickerDemo() {
 
   return (
     <DemoPage title="DatePicker" note={() => last()}>
+      <SystemNote />
       <SectionCard title="DatePicker" subtitle="A date, a range, or a date and time">
         <View>
           <View style={plainRow({ first: true })}>
@@ -400,12 +406,12 @@ export function DatePickerDemo() {
           </View>
           <View style={plainRow({ first: false })}>
             <RowLabel label="Sprint start" detail="Locked once the sprint began" />
-            <DatePicker value={iso(addDays(today, -9))} disabled>
-              <DatePickerTrigger accessibilityLabel="Sprint start">
-                {dayTitle(iso(addDays(today, -9)))}
-              </DatePickerTrigger>
-              <DatePickerContent accessibilityLabel="Sprint start" />
-            </DatePicker>
+            <ThemedDateTimePicker
+              mode="date"
+              value={iso(addDays(today, -9))}
+              disabled
+              accessibilityLabel="Sprint start"
+            />
           </View>
         </View>
       </SectionCard>
@@ -486,6 +492,76 @@ export function DatePickerDemo() {
           </Button>
         </View>
       </SectionCard>
+
+      <DemoCard
+        title="System and drawn"
+        subtitle="One value per row; either column changes the other"
+      >
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>System</Text>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>DatePicker</Text>
+            <SystemDateTimePicker
+              mode="date"
+              value={compareDate()}
+              onValueChange={(value) => compareDate.set(value)}
+              accessibilityLabel="System date"
+            />
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>TimeField</Text>
+            <SystemDateTimePicker
+              mode="time"
+              value={compareTime()}
+              onValueChange={(value) => compareTime.set(value ?? "10:30")}
+              accessibilityLabel="System time"
+            />
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+              DatePicker (date + time)
+            </Text>
+            <SystemDateTimePicker
+              mode="dateTime"
+              value={compareDateTime()}
+              onValueChange={(value) => compareDateTime.set(value)}
+              accessibilityLabel="System date and time"
+            />
+            <Caption>{systemCaption()}</Caption>
+          </View>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Drawn</Text>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>DatePicker</Text>
+            <DatePicker
+              value={compareDate()}
+              onValueChange={(value) => compareDate.set(typeof value === "string" ? value : null)}
+            >
+              <DatePickerTrigger accessibilityLabel="Drawn date" />
+              <DatePickerContent accessibilityLabel="Drawn date" />
+            </DatePicker>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>TimeField</Text>
+            <TimeField
+              value={compareTime()}
+              accessibilityLabel="Drawn time"
+              onValueChange={(value) => compareTime.set(value)}
+            />
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+              DatePicker (date + time)
+            </Text>
+            <DatePicker
+              value={compareDateTime()}
+              onValueChange={(value) =>
+                compareDateTime.set(typeof value === "string" ? value : null)
+              }
+            >
+              <DatePickerTrigger accessibilityLabel="Drawn date and time" />
+              <DatePickerContent
+                accessibilityLabel="Drawn date and time"
+                timePrecision="minute"
+                hourCycle="h23"
+                defaultTime="10:30"
+              />
+            </DatePicker>
+            <Caption>{drawnCaption()}</Caption>
+          </View>
+        </View>
+      </DemoCard>
 
       <DemoCard title="Sizes" subtitle="The trigger and the time field at each step" testID="sizes">
         <View style={{ gap: 16 }}>

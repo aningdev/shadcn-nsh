@@ -19,6 +19,7 @@ import {
 } from "@/packages/ui/diff-view";
 
 import { Choice } from "./data-shared";
+import { SystemNote } from "./system-controls";
 
 const OLD = `import { signal, Text, View } from "nsh";
 
@@ -146,6 +147,7 @@ export function DiffViewDemo() {
 
   return (
     <View class="flex-1 gap-3 p-4">
+      <SystemNote />
       <View class="flex-row flex-wrap items-center gap-3">
         <Choice
           options={[

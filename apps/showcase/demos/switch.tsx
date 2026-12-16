@@ -8,9 +8,17 @@ import { platform, signal, Text, View } from "nsh";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
+import { SystemSwitch } from "@/packages/ui/system-switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
 import { IconTile } from "./apps-shared";
+import {
+  drawnCaption,
+  systemCaption,
+  systemLook,
+  SystemNote,
+  ThemedSwitch,
+} from "./system-controls";
 
 const SIZES = ["sm", "default", "lg"] as const;
 
@@ -32,7 +40,7 @@ function SettingRow(props: {
         <FieldLabel>{props.label}</FieldLabel>
         <FieldDescription>{props.detail}</FieldDescription>
       </FieldContent>
-      <Switch
+      <ThemedSwitch
         accessibilityLabel={props.label}
         checked={props.checked}
         disabled={props.disabled}
@@ -51,6 +59,9 @@ export function SwitchDemo() {
   const usage = signal(false);
   const last = signal("—");
   const switchOn = SIZES.map(() => signal(true));
+  const compareOn = signal(true);
+  const compareOff = signal(false);
+  const compareDisabled = signal(true);
 
   const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
     set(checked);
@@ -60,6 +71,7 @@ export function SwitchDemo() {
 
   return (
     <DemoPage title="Switch" note={() => `Last event: ${last()}`}>
+      <SystemNote />
       <DemoCard title="Settings" subtitle="Two groups; two settings need another on">
         {/* Each row is the switch itself, straight in the card's padding, which the
             hover fill reaches into: its icon leads, its track at the trailing edge. */}
@@ -146,6 +158,72 @@ export function SwitchDemo() {
         </FieldGroup>
       </DemoCard>
 
+      <DemoCard
+        title="System and drawn"
+        subtitle="One value per row; either column changes the other"
+      >
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>System</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>On</Text>
+              <SystemSwitch
+                accessibilityLabel="System on"
+                checked={compareOn()}
+                onCheckedChange={(checked) => compareOn.set(checked)}
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>Off</Text>
+              <SystemSwitch
+                accessibilityLabel="System off"
+                checked={compareOff()}
+                onCheckedChange={(checked) => compareOff.set(checked)}
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>Disabled</Text>
+              <SystemSwitch
+                accessibilityLabel="System disabled"
+                checked={compareDisabled()}
+                disabled
+                onCheckedChange={(checked) => compareDisabled.set(checked)}
+              />
+            </View>
+            <Caption>{systemCaption()}</Caption>
+          </View>
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Drawn</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>On</Text>
+              <Switch
+                accessibilityLabel="Drawn on"
+                checked={compareOn()}
+                onCheckedChange={(checked) => compareOn.set(checked)}
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>Off</Text>
+              <Switch
+                accessibilityLabel="Drawn off"
+                checked={compareOff()}
+                onCheckedChange={(checked) => compareOff.set(checked)}
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>Disabled</Text>
+              <Switch
+                accessibilityLabel="Drawn disabled"
+                checked={compareDisabled()}
+                disabled
+                onCheckedChange={(checked) => compareDisabled.set(checked)}
+              />
+            </View>
+            <Caption>{drawnCaption()}</Caption>
+          </View>
+        </View>
+      </DemoCard>
+
       <DemoCard title="Sizes" subtitle="sm, default and lg, the track all of the switch">
         <DemoRow>
           <Each of={SIZES}>
@@ -187,13 +265,8 @@ function Setting(props: {
     disabled: () => props.disabled,
     style: { flexDirection: "row-reverse" },
   });
-  return (
-    <Switch
-      checked={props.on}
-      disabled={props.disabled}
-      onCheckedChange={props.onCheckedChange}
-      {...row}
-    >
+  const detail = () => (
+    <>
       <RowDivider row={row} />
       <RowLabel column="terminal" label={props.label} detail={props.detail} />
       <IconTile
@@ -201,7 +274,41 @@ function Setting(props: {
         size={platform.desktop ? 26 : 32}
         tint={props.on ? colors.primaryInk : colors.mutedForeground}
       />
-    </Switch>
+    </>
+  );
+  return (
+    <If
+      when={systemLook()}
+      else={
+        <Switch
+          checked={props.on}
+          disabled={props.disabled}
+          accessibilityLabel={props.label}
+          onCheckedChange={props.onCheckedChange}
+          {...row}
+        >
+          {detail()}
+        </Switch>
+      }
+    >
+      <View
+        class={row.class}
+        style={{ ...row.style, flexDirection: "row", alignItems: "center", gap: 8 }}
+      >
+        <IconTile
+          icon={props.icon}
+          size={platform.desktop ? 26 : 32}
+          tint={props.on ? colors.primaryInk : colors.mutedForeground}
+        />
+        <RowLabel column="terminal" label={props.label} detail={props.detail} />
+        <SystemSwitch
+          checked={props.on}
+          disabled={props.disabled}
+          accessibilityLabel={props.label}
+          onCheckedChange={props.onCheckedChange}
+        />
+      </View>
+    </If>
   );
 }
 

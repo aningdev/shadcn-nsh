@@ -82,6 +82,7 @@ import {
   signed,
   ticks,
 } from "./data-shared";
+import { SystemNote } from "./system-controls";
 
 const pointer = platform.desktop;
 /** The gap a card leaves between its blocks, and the segmented control's size. */
@@ -5372,6 +5373,7 @@ export function PlotDemo() {
       title="Plot"
       note="The gallery's charts, each Plot composed of marks, axes and a header that reads the band under the pointer."
     >
+      <SystemNote />
       <View style={{ flexDirection: "column", gap: 24 }}>
         <Live />
         <Depth />

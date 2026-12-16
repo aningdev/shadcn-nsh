@@ -28,11 +28,11 @@ import {
 import { Button } from "@/packages/ui/button";
 import { ItemMedia } from "@/packages/ui/item";
 import { Status } from "@/packages/ui/status";
-import { Switch } from "@/packages/ui/switch";
 
 import star from "../assets/star.svg";
 import { DemoPage } from "../kit";
 import { Caption, Card, Note, Row } from "./platform-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 /**
  * The tray panel's size, in points: its rows (the header's 36, the setting's 31, the button's 28,
@@ -107,6 +107,7 @@ export function TrayDemo() {
   cleanup(() => Tray.set(null));
   return (
     <DemoPage title="Tray">
+      <SystemNote />
       <Card
         title="Tray icon"
         subtitle={isAvailable ? "Click it, or open its menu" : "Desktops only"}
@@ -242,7 +243,7 @@ function TrayPanel(props: {
         <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: colors.foreground }}>
           Mute sounds
         </Text>
-        <Switch
+        <ThemedSwitch
           checked={props.muted}
           onCheckedChange={() => props.onMute()}
           accessibilityLabel="Mute sounds"

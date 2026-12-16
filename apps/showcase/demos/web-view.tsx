@@ -11,6 +11,7 @@ import { Button, IconButton } from "@/packages/ui/button";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choice } from "./primitives-shared";
+import { SystemNote } from "./system-controls";
 
 /** The page's button edge: a highlight, the light itself, so it follows no theme role. */
 const buttonEdge = () => `rgba(255,255,255,${isDark() ? 0.45 : 0.6})`; // color: a highlight edge, the light itself
@@ -162,6 +163,7 @@ export function WebViewDemo() {
   const tab = signal<"page" | "site">("page");
   return (
     <DemoPage title="Web view">
+      <SystemNote />
       <DemoCard
         style={{ flexGrow: 1 }}
         title="Web views"

@@ -10,10 +10,10 @@ import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
 import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
+import { SystemNote, ThemedSegmentedControl } from "./system-controls";
 
 const pointer = platform.desktop;
 const SIZES = ["sm", "default", "lg"] as const;
@@ -148,21 +148,18 @@ function TableFooter() {
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Rows per page</Text>
-          <SegmentedControl
+          <ThemedSegmentedControl
             accessibilityLabel="Rows per page"
             size="sm"
             value={size()}
+            items={sizes.map((s) => ({ value: s, label: s }))}
             onValueChange={(next) => {
               // The row at the top stays on the page shown.
               const row = first();
               size.set(next as (typeof sizes)[number]);
               page.set(Math.floor((row - 1) / Number(next)) + 1);
             }}
-          >
-            <Each of={sizes}>
-              {(s) => <SegmentedControlItem value={s()}>{s()}</SegmentedControlItem>}
-            </Each>
-          </SegmentedControl>
+          />
         </View>
         <Pagination
           page={page()}
@@ -279,16 +276,17 @@ function Archive() {
       <If when={pointer}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Pages shown</Text>
-          <SegmentedControl
+          <ThemedSegmentedControl
             accessibilityLabel="Pages shown"
             size="sm"
             value={visible()}
+            items={[
+              { value: "5", label: "5" },
+              { value: "7", label: "7" },
+              { value: "9", label: "9" },
+            ]}
             onValueChange={(v) => visible.set(v as "5" | "7" | "9")}
-          >
-            <SegmentedControlItem value="5">5</SegmentedControlItem>
-            <SegmentedControlItem value="7">7</SegmentedControlItem>
-            <SegmentedControlItem value="9">9</SegmentedControlItem>
-          </SegmentedControl>
+          />
         </View>
       </If>
       <Pagination
@@ -386,6 +384,7 @@ export function PaginationDemo() {
       title="Pagination"
       note={hint("Swipe or tap the pages", "Click the pages, or focus them and use the arrows")}
     >
+      <SystemNote />
       <Results />
       <TableFooter />
       <Compact />

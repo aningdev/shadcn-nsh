@@ -62,13 +62,13 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/inpu
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Spinner, type SpinnerSize } from "@/packages/ui/spinner";
-import { Switch } from "@/packages/ui/switch";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, DemoRow, timers } from "../kit";
 import { LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 import { Card } from "./platform-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 const pointer = platform.desktop;
 const SPINNER_SIZES: SpinnerSize[] = ["sm", "default", "lg"];
@@ -766,7 +766,7 @@ function Disabled(props: Ctx) {
       }}
     >
       <Text style={{ flex: 1, fontSize: small, color: colors.foreground }}>{text}</Text>
-      <Switch
+      <ThemedSwitch
         accessibilityLabel={text}
         checked={value()}
         onCheckedChange={(checked) => {
@@ -846,6 +846,7 @@ export function ButtonDemo() {
   const ctx: Ctx = { last: signal("—"), after: timers() };
   return (
     <DemoPage title="Button">
+      <SystemNote />
       <Kinds {...ctx} />
       <Split {...ctx} />
       <Loading {...ctx} />

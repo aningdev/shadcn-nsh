@@ -27,6 +27,7 @@ import { Toggle } from "@/packages/ui/toggle";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Api, Choice, FigureBar } from "./primitives-shared";
+import { SystemNote } from "./system-controls";
 
 const desk = platform.desktop;
 
@@ -979,6 +980,7 @@ export function ListDemo() {
   const width = signal(0);
   return (
     <DemoPage title="List">
+      <SystemNote />
       <DemoCard
         style={{ flexGrow: 1 }}
         title="Lists"

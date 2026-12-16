@@ -55,7 +55,6 @@ import { Pressable } from "@/packages/ui/pressable";
 import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
 import { Stat } from "@/packages/ui/stat";
 import { Status } from "@/packages/ui/status";
-import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { TitleBar, WindowControls, WindowResizeEdges } from "@/packages/ui/title-bar";
 import { toast, Toaster } from "@/packages/ui/toast";
@@ -66,6 +65,7 @@ import { DemoPage, plainRow } from "../kit";
 import { Tip } from "./actions-shared";
 import { CaptionLine, DeskCard } from "./desktop-shared";
 import { Appear } from "./motion-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 /** Windows of the app's own: macOS, Windows and Linux. */
 const supported = isAvailable && platform.desktop;
@@ -276,7 +276,7 @@ function WindowControlsCard() {
       title="Window controls"
       subtitle="titleBar.controls: app or system"
       right={
-        <Switch
+        <ThemedSwitch
           checked={controlsApp()}
           onCheckedChange={(checked) => controlsApp.set(checked)}
           accessibilityLabel="App-drawn window controls"
@@ -666,6 +666,7 @@ export function WindowsDemo() {
     });
   return (
     <DemoPage title="Windows">
+      <SystemNote />
       {supported ? (
         <>
           <Draft />
@@ -740,7 +741,7 @@ function Inspector() {
         </Labeled>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 }}>
           <Text style={{ flex: 1, fontSize: size.body, color: colors.foreground }}>Monospace</Text>
-          <Switch
+          <ThemedSwitch
             checked={doc.mono()}
             onCheckedChange={(checked) => doc.mono.set(checked)}
             accessibilityLabel="Monospace"
@@ -784,7 +785,7 @@ function Preference(props: {
         <Text style={{ fontSize: size.body, color: colors.foreground }}>{props.title}</Text>
         <Text style={{ fontSize: size.note, color: colors.mutedForeground }}>{props.detail}</Text>
       </View>
-      <Switch
+      <ThemedSwitch
         checked={props.value}
         onCheckedChange={(checked) => props.onChange(checked)}
         accessibilityLabel={props.title}

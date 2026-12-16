@@ -5,8 +5,8 @@ import { colors, type Tone, toneColor, font } from "@shadcn-nsh/theme";
 import { Text, View } from "nsh";
 
 import { Progress } from "@/packages/ui/progress";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
-import { Switch } from "@/packages/ui/switch";
+
+import { ThemedSegmentedControl, ThemedSwitch } from "./system-controls";
 
 /** A figure: the value large, its unit quieter beside it, an optional note under both. */
 export function Figure(props: { value: string; unit?: string; note?: string; tone?: Tone }) {
@@ -72,18 +72,16 @@ export function Choice<T extends string>(props: {
   fill?: boolean;
 }) {
   return (
-    <SegmentedControl
+    <ThemedSegmentedControl
       value={props.value}
       onValueChange={(v) => props.onChange(v as T)}
       fill={props.fill}
       accessibilityLabel="Choice"
-    >
-      <Each of={props.options}>
-        {(option) => (
-          <SegmentedControlItem value={valueOf(option())}>{labelOf(option())}</SegmentedControlItem>
-        )}
-      </Each>
-    </SegmentedControl>
+      items={props.options.map((option) => ({
+        value: valueOf(option),
+        label: labelOf(option),
+      }))}
+    />
   );
 }
 
@@ -108,7 +106,7 @@ export function SwitchRow(props: {
           <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{props.note}</Text>
         </If>
       </View>
-      <Switch
+      <ThemedSwitch
         accessibilityLabel={props.label}
         checked={props.value}
         onCheckedChange={(event) => props.onChange(event)}

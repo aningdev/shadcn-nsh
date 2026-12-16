@@ -23,6 +23,7 @@ import { Input } from "@/packages/ui/input";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Api, Choice, Figure, FigureBar, SwitchRow } from "./primitives-shared";
+import { SystemNote } from "./system-controls";
 
 const desk = platform.desktop;
 
@@ -691,6 +692,7 @@ export function ScrollDemo() {
         : "Taps never hide the keyboard.";
   return (
     <DemoPage title="Scroll">
+      <SystemNote />
       <DemoCard title="Paging" subtitle="5 pages">
         <Api names="pagingEnabled · scrollValue" />
         <Pager />
