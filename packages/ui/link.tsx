@@ -132,7 +132,7 @@ function linkLook(o: LinkState & { inline?: boolean }) {
         .join(" ");
     },
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing({ offset: 2 });
+      return feedback.focusRing();
     },
   };
 }

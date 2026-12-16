@@ -33,6 +33,33 @@ test("opening one row of a list closes the row open before it", async () => {
   await app.waitFor("rowA=closed group");
 });
 
+test("on a touch screen a row takes keyboard focus without opening on focus", async () => {
+  const app = await open("./swipe-actions-keyboard.fixture.tsx", { platform: "ios" });
+  await app.waitFor("ready=true");
+  expect(app.texts()).toContain("side=closed");
+  expect(app.texts()).toContain("why=none");
+});
+
+test("with a keyboard a row opens and closes with the arrow keys and Escape", async () => {
+  // Headless Linux is the engine that delivers arrow and Escape keys to a view; the same
+  // handlers run on every platform, including the touch platforms.
+  const app = await open("./swipe-actions-keyboard.fixture.tsx", { platform: "linux" });
+  await app.waitFor("ready=false");
+  await app.keyboard.press("tab");
+  await app.waitFor("side=trailing");
+  expect(app.texts()).toContain("why=keyboard");
+  await app.keyboard.press("escape");
+  await app.waitFor("side=closed");
+  await app.keyboard.press("right");
+  await app.waitFor("side=leading");
+  await app.keyboard.press("right");
+  await app.waitFor("side=closed");
+  await app.keyboard.press("left");
+  await app.waitFor("side=trailing");
+  await app.keyboard.press("escape");
+  await app.waitFor("side=closed");
+});
+
 test("on a desktop the actions show on hover and are buttons to assistive technologies", async () => {
   const app = await open("./swipe-actions.fixture.tsx", { platform: "macos" });
   expect(app.accessibility("id:controlled-row")?.role).toBe("group");

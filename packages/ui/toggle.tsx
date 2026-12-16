@@ -441,7 +441,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * theme's tint (`control("button").tint.style`, the `primary` at two alpha shares) and keeps
  * the text's ink in both states, so a colour emoji in its label stays a picture; its glyph takes
  * the `primary` while on. Pressed it sinks by `press.compactScale`
- * (none with reduced motion). Keyboard focus: `feedback.focusRing({ offset: 1 })`. Disabled: the
+ * (none with reduced motion). Keyboard focus: `feedback.focusRing()`. Disabled: the
  * theme's face where it replaces one, dimmed otherwise, no hover or press. The ground and the
  * label's ink and weight are classes on the toggle (`aria-pressed:` while on), so a label or an
  * icon drawn inside inherits them and an app's `class` overrides them.
@@ -554,7 +554,7 @@ function toggleLook(o?: ToggleLookOptions) {
       return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing({ offset: 1 });
+      return feedback.focusRing();
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(dimensions(o).side);

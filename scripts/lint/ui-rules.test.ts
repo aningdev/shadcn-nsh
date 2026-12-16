@@ -66,6 +66,9 @@ const btn = control("button");`),
 
   test("flags a disabled fade or a focus-visible ring written as a fixed number", () => {
     expect(rules(`class="disabled:opacity-50"`)).toEqual(["state-look"]);
+    expect(rules(`return feedback.focusRing({ offset: 2 });`)).toEqual(["state-look"]);
+    expect(rules(`focusRingClass("focus-visible", { offset: 1 })`)).toEqual(["state-look"]);
+    expect(rules(`return feedback.focusRing();`)).toEqual([]);
     expect(rules(`class="focus-visible:outline-3 focus-visible:outline-ring"`)).toEqual([
       "state-look",
     ]);

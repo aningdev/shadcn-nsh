@@ -107,8 +107,9 @@ export type SwipeActionProps = Omit<ViewProps, "children" | "onPress"> & {
  * `SwipeActionsTrailing` rail (swipe left), or both, each holding `SwipeAction`s. It wraps an `Item`
  * or a `ListboxItem`. A drag past half a rail's width (or a flick) opens that rail; dragging further
  * than 60% of the row runs the first action on that side. Only one row of a list is open at a time.
- * The actions are also accessibility actions on the row, and on a desktop they open on hover, on
- * focus, and with the left and right arrows.
+ * The actions are also accessibility actions on the row, and on a desktop they open on hover and
+ * focus; a hardware keyboard opens either rail with the left and right arrows and closes it with
+ * Escape on every platform.
  */
 export function SwipeActions(props: SwipeActionsProps) {
   const [own, rest] = split(props, [
@@ -402,7 +403,7 @@ export function SwipeActions(props: SwipeActionsProps) {
         {...pan.panHandlers}
         testID={read(own.testID)}
         role="group"
-        focusable={!disabled() && pointer}
+        focusable={!disabled()}
         ref={(view) => {
           if (typeof own.ref === "function") own.ref(view);
         }}
@@ -443,7 +444,6 @@ export function SwipeActions(props: SwipeActionsProps) {
             openSide(null, { reason: "keyboard", source: "keyboard" });
             return;
           }
-          if (!pointer) return;
           if (key === "arrowright" || key === "right") {
             if (leadingWidth() <= 0) return;
             openSide(state.value() === "leading" ? null : "leading", {
