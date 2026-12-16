@@ -311,7 +311,7 @@ export const baseSpec: ThemeSpec = {
       },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, color: "primary-ink", face: "none" },
+      focus: { line: false, width: 3, shape: "edge", face: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },

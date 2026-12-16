@@ -64,7 +64,7 @@ describe("schema & compilation", () => {
   test("preserves scalar fields in controls patches that declare `color`", () => {
     expect(shadcn.spec.controls.field.focus.line).toBe(false);
     expect(shadcn.spec.controls.field.focus.width).toBe(3);
-    expect(shadcn.spec.controls.field.focus.color).toBe("ring");
+    expect(shadcn.spec.controls.field.focus.shape).toBe("ring");
   });
 });
 

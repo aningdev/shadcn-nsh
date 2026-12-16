@@ -285,6 +285,17 @@ test("a field's size and a time well's fill come from the control it dresses", (
   expect(timeFieldStyle().backgroundColor).toBe(control("field").face);
 });
 
+test("a field's focus is primary-ink in every theme, never the controls' ring", () => {
+  for (const theme of [null, apple, material, shadcn, winui] as const) {
+    withTheme(theme, () => {
+      const edge = wellEdgeClasses({ rest: "border-input" });
+      expect(edge).toContain("primary-ink");
+      expect(edge).not.toMatch(/(?:focus|focus-within):(?:border|outline)-ring\b/);
+      expect(wellEdgeClasses({ rest: "border-input", invalid: true })).toContain("destructive");
+    });
+  }
+});
+
 test("a divided field names its side and bottom colors; a single line names its bottom", () => {
   withTheme(winui, () => {
     const divided = wellEdgeClasses({ rest: "border-input" });
