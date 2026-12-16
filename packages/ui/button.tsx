@@ -433,44 +433,41 @@ export function Action(props: ActionProps) {
     "role",
     "focusVisibleStyle",
   ]);
+  // Read where drawn (`marker.tsx` reads in the same shape): a string wears a `Button`, anything
+  // else presses where it lies. No root fragment around the chosen host: it would remount the
+  // host when the action redraws, dropping the focus a dialog gives back.
+  const readKids = () => own.children;
   return (
-    <>
-      {(() => {
-        // Read once, here where the action is drawn (`marker.tsx` reads in the same shape): a
-        // string wears a `Button`, anything else presses where it lies.
-        const kids = own.children;
-        if (typeof kids === "string") {
-          return (
-            <Button
-              {...rest}
-              variant={own.variant ?? "secondary"}
-              disabled={own.disabled}
-              accessibilityLabel={own.accessibilityLabel ?? undefined}
-              accessibilityHint={own.accessibilityHint ?? undefined}
-              role={own.role ?? undefined}
-              focusVisibleStyle={own.focusVisibleStyle}
-              onPress={own.onPress}
-            >
-              {kids}
-            </Button>
-          );
-        }
-        return (
-          <View
-            {...rest}
-            accessible
-            accessibilityLabel={own.accessibilityLabel ?? undefined}
-            accessibilityHint={own.accessibilityHint ?? undefined}
-            role={own.role ?? "button"}
-            {...stateProps(() => ({ disabled: own.disabled }))}
-            focusVisibleStyle={[feedback.focusRing(), own.focusVisibleStyle ?? null]}
-            onPress={own.disabled ? undefined : own.onPress}
-          >
-            {kids}
-          </View>
-        );
-      })()}
-    </>
+    <If
+      when={typeof readKids() === "string"}
+      else={
+        <View
+          {...rest}
+          accessible
+          accessibilityLabel={own.accessibilityLabel ?? undefined}
+          accessibilityHint={own.accessibilityHint ?? undefined}
+          role={own.role ?? "button"}
+          {...stateProps(() => ({ disabled: own.disabled }))}
+          focusVisibleStyle={[feedback.focusRing(), own.focusVisibleStyle ?? null]}
+          onPress={own.disabled ? undefined : own.onPress}
+        >
+          {readKids()}
+        </View>
+      }
+    >
+      <Button
+        {...rest}
+        variant={own.variant ?? "secondary"}
+        disabled={own.disabled}
+        accessibilityLabel={own.accessibilityLabel ?? undefined}
+        accessibilityHint={own.accessibilityHint ?? undefined}
+        role={own.role ?? undefined}
+        focusVisibleStyle={own.focusVisibleStyle}
+        onPress={own.onPress}
+      >
+        {readKids()}
+      </Button>
+    </If>
   );
 }
 
