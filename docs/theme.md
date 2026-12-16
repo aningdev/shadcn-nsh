@@ -346,6 +346,8 @@ flowchart LR
 
 每个槽的边是一个 `EdgeSpec`：`{ color, width }`。`switch.edge` 每态各一个宽度（`off` / `on`），`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`，`choice.edge` 另有 `disabled`，`dot.edge` 是圆点内的那一圈（WinUI 的 glyph 边），轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。`color: "none"` 是“不画边”，此时 `width` 不读；`switch.edge` 的每态宽度写 `0` 也会在那一态收起描边（Material 与 WinUI 的开启态如此）。`choice.edge.disabled` 省略时沿用启用态的边色，写 `"none"` 则是禁用时无边。解析后的边放在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时没有边。字段的边按解析后的颜色拼类名，调色板 token 与 `oklch()` 字面量、按明暗写的值都得到有效的边框类。
 
+`field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-ink`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
+
 `field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：

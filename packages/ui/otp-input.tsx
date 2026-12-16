@@ -158,9 +158,8 @@ interface OtpCellOptions {
 }
 
 const FILLED_FOCUS_CLASS = {
-  ring: "data-filled:focus:border-ring",
   line: "data-filled:focus:border-b-primary-ink",
-  "primary-ink": "data-filled:focus:border-primary-ink",
+  edge: "data-filled:focus:border-primary-ink",
 } as const;
 
 /**
@@ -197,9 +196,7 @@ function otpCellLook(o?: OtpCellOptions) {
       const filledFocus =
         field.focusLine && field.edges === "bottom"
           ? FILLED_FOCUS_CLASS.line
-          : field.focusUsesRing
-            ? FILLED_FOCUS_CLASS.ring
-            : FILLED_FOCUS_CLASS["primary-ink"];
+          : FILLED_FOCUS_CLASS.edge;
       const tone = read(o?.tone);
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`

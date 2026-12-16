@@ -433,7 +433,7 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
       controls: {
         field: {
           edge: { sides: false, bottom: "primary-ink" },
-          focus: { line: true, width: 2, color: "primary-ink" },
+          focus: { line: true, width: 2, shape: "edge" },
         },
       },
     };
@@ -448,7 +448,7 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
   }
   return {
     feedback: { focus: { style: "outline", width: 2, offset: 2 } },
-    controls: { field: { focus: { line: false, width: 2, color: "ring" } } },
+    controls: { field: { focus: { line: false, width: 2, shape: "ring" } } },
   };
 }
 

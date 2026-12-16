@@ -221,7 +221,7 @@ const RESOLVERS: ResolverMap = {
       shadow: f.shade === "none" ? "none" : (surfaceShadow(f.shade) ?? "none"),
       focusLine: f.focus.line,
       focusWidth: f.focus.width,
-      focusUsesRing: f.focus.color === "ring",
+      focusRing: f.focus.shape === "ring",
     };
   },
   choice(c) {
@@ -524,7 +524,8 @@ export interface ResolvedControlMap {
     readonly shadow: ViewStyle["boxShadow"];
     readonly focusLine: boolean;
     readonly focusWidth: number;
-    readonly focusUsesRing: boolean;
+    /** The keys show as the theme's focus ring (in `primary-ink`), not the two-stroke edge. */
+    readonly focusRing: boolean;
   };
   choice: {
     readonly size: number;

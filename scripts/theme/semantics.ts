@@ -481,7 +481,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.field.edge.bottom": "输入框底边颜色",
   "controls.field.focus.line": "输入框获焦时是否加粗底线",
   "controls.field.focus.width": "输入框获焦线宽",
-  "controls.field.focus.color": "输入框获焦高亮角色",
+  "controls.field.focus.shape":
+    "输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-ink",
   "controls.field.focus.face": "输入框获焦时底色；none 沿用静止底色",
   "controls.choice.size": "选择控件命中或视觉方框外尺寸",
   "controls.choice.box": "选择控件框体尺寸",

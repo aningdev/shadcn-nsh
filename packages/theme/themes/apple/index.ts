@@ -201,7 +201,7 @@ export const apple = defineTheme({
         bottom: { light: "border", dark: "input" },
       },
       hover: { edge: "muted-foreground" },
-      focus: { color: "ring" },
+      focus: { shape: "ring" },
     },
     choice: {
       corner: { pointer: 4 },

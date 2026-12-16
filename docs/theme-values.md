@@ -306,7 +306,7 @@
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `muted-foreground` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
-| `controls.field.focus.color` | 输入框获焦高亮角色 | `primary-ink` | `ring` | `ring` | `primary-ink` | `primary-ink` |
+| `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-ink | `edge` | `ring` | `ring` | `edge` | `edge` |
 | `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.285 0 0)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |

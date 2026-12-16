@@ -135,7 +135,7 @@ export const shadcn = defineTheme({
     field: {
       face: { light: "background", dark: "input" },
       hover: { edge: "muted-foreground" },
-      focus: { color: "ring" },
+      focus: { shape: "ring" },
     },
     choice: {
       corner: { pointer: 4, touch: 6 },

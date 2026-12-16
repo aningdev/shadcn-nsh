@@ -571,7 +571,12 @@ export interface ControlsSpec {
     readonly focus: {
       readonly line: boolean;
       readonly width: number;
-      readonly color: "primary-ink" | "ring";
+      /**
+       * How the edge shows the keys, always in `primary-ink` (`destructive` while invalid):
+       * `"edge"`, the edge and an outline two control strokes wide; `"ring"`, the theme's focus ring
+       * (`feedback.focus`). A `line` field draws its bottom line instead.
+       */
+      readonly shape: "edge" | "ring";
       /** The face while the field has the keys; `"none"` keeps the resting one. */
       readonly face: ModeOrFlat<ColorExpr | "none">;
     };
