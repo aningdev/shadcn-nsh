@@ -158,7 +158,7 @@ function App() {
                 }
               </DialogDescription>
               <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-                <DialogClose size="icon" icon={X} accessibilityLabel="Close" />
+                <DialogClose icon={X} accessibilityLabel="Close" />
               </View>
             </DialogContent>
           </Dialog>

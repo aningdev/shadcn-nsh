@@ -1,3 +1,4 @@
+import { Ellipsis } from "lucide";
 import { mount, signal, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
@@ -69,11 +70,13 @@ function App() {
       </BaseButton>
       <Popover>
         <PopoverTrigger
-          size={square() ? "icon" : "lg"}
+          size={square() ? undefined : "lg"}
+          icon={square() ? Ellipsis : undefined}
           variant={loud() ? "default" : "secondary"}
+          accessibilityLabel={square() ? "Shapes" : undefined}
           testID="shape-trigger"
         >
-          Shapes
+          {square() ? undefined : "Shapes"}
         </PopoverTrigger>
         <PopoverContent>
           <Text>Shape body</Text>

@@ -193,7 +193,7 @@ export type IconButtonProps = Omit<
    * @default "ghost"
    */
   variant?: IconButtonVariant;
-  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` 20, `sm` 24, `lg` 32 with a pointer).
+  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`sm` 24, `lg` 32 with a pointer).
    * @default "default"
    */
   size?: IconButtonSize;
@@ -321,11 +321,12 @@ export function RoundButton(props: RoundButtonProps) {
 }
 
 /**
- * The props of a popup's trigger part (`MenuTrigger`, `PopoverTrigger`): a button's, with
- * `size="icon"` for a square one and a string child as its label.
+ * The props of a popup's trigger part (`MenuTrigger`, `PopoverTrigger`): a button's, with an
+ * `icon` and no children making it a square icon button named by `accessibilityLabel`, a string
+ * child as its label, and an element child as the trigger itself.
  */
 type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
-  size?: ButtonSize | "icon";
+  size?: ButtonSize;
   children?: string | JSX.Element;
 };
 
@@ -334,25 +335,23 @@ type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
  * placed by the popup without building it again on every layout. A single element is the trigger
  * itself — `nsh/base` hands its press, focus and open state to that element, and its own look,
  * test id and name stay — so no view goes between them. Which host it is follows the props: the
- * `If`s pick the square button (`size="icon"`), the button of a string child or an `icon`, or the
- * element child, so a `size` or an `icon` that arrives later draws the other host. Everything
- * else is a JSX attribute or the spread's getter, read where the button draws it, so it too
- * follows; the child's kind is read there too, so a string and an element switch hosts live.
- * `open` is the popup's open state, the button's `expanded` fill.
+ * `If`s pick the square icon button (`icon` and no children), the button of a string child, or
+ * the element child, so a `size`, `icon` or children that arrives later draws the other host.
+ * Everything else is a JSX attribute or the spread's getter, read where the button draws it, so
+ * it too follows; the child's kind is read there too, so a string and an element switch hosts
+ * live. `open` is the popup's open state, the button's `expanded` fill.
  */
 export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
   // children-lint: a string label and its kind; the host and name are re-read when it changes.
   const readKids = () => props.children;
-  // `size` is the trigger's (it adds `"icon"`); the buttons below narrow it to a button's.
-  const button = props as Omit<PopupTrigger, "size"> & { size?: ButtonSize };
+  const button = props as Omit<PopupTrigger, "children"> & { children?: string | JSX.Element };
+  const size = () => props.size ?? "default";
+  const side = () => iconButtonDimensions({ size }).side;
   return (
     <If
-      when={props.size === "icon"}
+      when={props.icon != null && readKids() == null}
       else={
-        <If
-          when={typeof readKids() === "string" || props.icon != null}
-          else={readKids() ?? <View />}
-        >
+        <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
           <Button {...button} variant={props.variant ?? "secondary"} expanded={open()} />
         </If>
       }
@@ -360,27 +359,29 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
       <Button
         {...button}
         variant={props.variant ?? "secondary"}
-        size="default"
-        accessibilityLabel={
-          props.accessibilityLabel ??
-          (typeof readKids() === "string" ? (readKids() as string) : undefined)
-        }
+        size={size()}
+        accessibilityLabel={props.accessibilityLabel}
         expanded={open()}
-        style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
+        style={[{ width: side(), paddingHorizontal: 0 }, props.style ?? null]}
       />
     </If>
   );
 }
 
 /**
- * The element an overlay's trigger or close part draws: the square `size="icon"` builds (named by
- * its string child), and otherwise `Action` — a string child's `Button`, or the child itself, pressed
+ * The element an overlay's trigger or close part draws: the square icon button for an `icon` and
+ * no children, and otherwise `Action` — a string child's `Button`, or the child itself, pressed
  * where it lies. `nsh/base` hands its own popovers' trigger element their press; the overlays of this
  * library own their open state, so the part passes the press here.
  */
 export function triggerAction(props: PopupTrigger, press: () => void, open: () => boolean) {
+  // children-lint: whether an icon stands alone; re-read when its children change.
+  const readKids = () => props.children;
   return (
-    <If when={props.size === "icon"} else={<Action {...(props as ActionProps)} onPress={press} />}>
+    <If
+      when={props.icon != null && readKids() == null}
+      else={<Action {...(props as ActionProps)} onPress={press} />}
+    >
       {popupTriggerButton({ ...props, onPress: press }, open)}
     </If>
   );
@@ -716,15 +717,15 @@ export type IconButtonVariant = "ghost" | "secondary" | "outline" | "destructive
 /**
  * An icon-only button's size: the theme's three control heights, `default` the middle (`sm` and
  * `lg` the steps under and over it, so an icon button and a `Button` of the same size stand the
- * same height), and `xs` 4 points under `sm` for a tighter row. shadcn's `icon-xs` … `icon-lg`.
+ * same height).
  */
-export type IconButtonSize = "xs" | "sm" | "default" | "lg";
+export type IconButtonSize = "sm" | "default" | "lg";
 
 /** Options of `iconButtonLook` and `iconButtonGlyph`. */
 export interface IconButtonLookOptions {
   /** `ghost` (default): bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
   variant?: Live<IconButtonVariant | undefined>;
-  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` … `lg` a step either side). */
+  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`sm` and `lg` a step either side). */
   size?: Live<IconButtonSize | undefined>;
   /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
@@ -736,7 +737,7 @@ export interface IconButtonLookOptions {
  * An icon-only button's props (spread them on a `Button` or a `View` with
  * `onPress`): a square of the theme's `controlHeight.md` (28 with a pointer,
  * 40 on a touch screen, 44 in Apple's metrics; a hit slop makes 44),
- * `buttonCorner(size)`; `size` reads the control heights (20 / 24 / 28 / 32
+ * `buttonCorner(size)`; `size` reads the control heights (24 / 28 / 32
  * with a pointer). A ghost by default, raised as
  * `secondary`, the danger tone's under the pointer as `destructive`. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). The terminal sizes it to its label.
@@ -843,7 +844,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
   };
 }
 
-/** The icon of an `iconButtonLook` of the same options: 15 points with a pointer, 18 on a touch screen (`xs` and `lg` a step either side); the variant's ink (the danger tone's, the text's raised, muted bare). */
+/** The icon of an `iconButtonLook` of the same options: 15 points with a pointer, 18 on a touch screen (`sm` and `lg` a step either side); the variant's ink (the danger tone's, the text's raised, muted bare). */
 export function iconButtonGlyph(o: IconButtonLookOptions = {}) {
   return {
     get size() {
@@ -1259,20 +1260,13 @@ function ink(live: Live<ButtonVariant>, o?: ButtonLookOptions) {
 
 /**
  * An icon-only button's side and glyph size, by size: the side is the theme's control height at
- * that step (`xs` has no step of its own, so it sits 4 points under `sm`); the glyph is the
- * button's own, compact with a pointer and roomier on a touch screen.
+ * that step; the glyph is the button's own, compact with a pointer and roomier on a touch screen.
  *
- * density: no `iconSize` step is 12/16, 13/16, 15/18 or 16/18 in both tiers (`sm` is 12/16 but
- * `sm`'s button glyph is 13 on a pointer; `md` is 16/20, `lg` 20/24), so each glyph stays the
- * button's own.
+ * density: no `iconSize` step is 13/16, 15/18 or 16/18 in both tiers (`sm` is 12/16 but `sm`'s
+ * button glyph is 13 on a pointer; `md` is 16/20, `lg` 20/24), so each glyph stays the button's
+ * own.
  */
 const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: number }> = {
-  xs: {
-    get side() {
-      return controlHeight.sm - 4;
-    },
-    glyph: pointer ? 12 : 16,
-  },
   sm: {
     get side() {
       return controlHeight.sm;
@@ -1297,11 +1291,8 @@ const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: numbe
 const iconButtonDimensions = (o?: IconButtonLookOptions) =>
   iconButtonSizes[read(o?.size) ?? "default"];
 
-/** Corner radius of an icon-only button: follows the theme's `button.corner.*` scale (`xs` shares `sm`). */
-const iconButtonCorner = (o?: IconButtonLookOptions) => {
-  const size = read(o?.size);
-  return buttonCorner(size === "xs" ? "sm" : (size ?? "default"));
-};
+/** Corner radius of an icon-only button: follows the theme's `button.corner.*` scale. */
+const iconButtonCorner = (o?: IconButtonLookOptions) => buttonCorner(read(o?.size) ?? "default");
 
 /** The diameter of a round button: `diameter` if given, else a button's height at `size`. */
 const roundDiameter = (o?: RoundButtonLookOptions) =>

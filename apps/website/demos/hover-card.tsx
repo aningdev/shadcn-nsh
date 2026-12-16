@@ -181,9 +181,7 @@ function App() {
   // A pin: the trigger is an icon button of its own, the card the place it marks.
   const pin = () => (
     <HoverCard openDelay={openDelay()} closeDelay={closeDelay()} onOpenChange={log("taffy hq")}>
-      <HoverCardTrigger size="icon" accessibilityLabel="Taffy HQ">
-        <Icon icon={MapPin} size={14} tint={ui().accent} />
-      </HoverCardTrigger>
+      <HoverCardTrigger variant="ghost" icon={MapPin} accessibilityLabel="Taffy HQ" />
       <HoverCardContent side={placement()} sideOffset={8} collisionPadding={12} width={220}>
         <Text style={{ fontSize: 13, fontWeight: "600", color: ui().text }}>Taffy HQ</Text>
         <Text style={{ fontSize: 12, color: ui().muted }}>1 Dock Walk · 2 min from the bridge</Text>

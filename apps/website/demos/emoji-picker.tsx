@@ -148,7 +148,7 @@ function App() {
                 >
                   <PopoverTrigger>
                     <InputGroupButton
-                      size="icon-sm"
+                      size="lg"
                       variant="ghost"
                       expanded={picking() === "draft"}
                       accessibilityLabel="Emoji"

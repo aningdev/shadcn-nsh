@@ -50,13 +50,13 @@ mount(() => (
       </Row>
       <Row label="icon">
         <Flow>
-          <IconButton variant="secondary" accessibilityLabel="xs">
-            +
-          </IconButton>
           <IconButton variant="secondary" accessibilityLabel="sm">
             +
           </IconButton>
-          <IconButton variant="secondary" accessibilityLabel="md">
+          <IconButton variant="secondary" accessibilityLabel="default">
+            +
+          </IconButton>
+          <IconButton variant="secondary" accessibilityLabel="lg">
             +
           </IconButton>
         </Flow>

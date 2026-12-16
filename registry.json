@@ -1615,7 +1615,6 @@
       "title": "Editor",
       "description": "An editor on the field's well, with line numbers, diagnostics and a find bar.",
       "registryDependencies": [
-        "button",
         "field-edge",
         "i18n",
         "icons",

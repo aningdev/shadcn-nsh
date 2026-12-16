@@ -691,7 +691,6 @@ function Rows(props: {
                     <Menu onOpenChange={changed(`${file().name} ⋯`)}>
                       <MenuTrigger
                         variant="ghost"
-                        size="icon"
                         icon={Ellipsis}
                         hitSlop={8}
                         accessibilityLabel={`Actions for ${file().name}`}

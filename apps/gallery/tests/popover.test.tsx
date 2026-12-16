@@ -72,9 +72,9 @@ test("an element trigger receives the open state from the popover itself", async
   expect(app.viewStyle("role:button[Open B]")?.backgroundColor ?? null).toBe(resting);
 });
 
-// The trigger follows a size and a variant that arrive after mount: the square button, the label's
-// button and the element are each an `If` host, so a later `size="icon"` no longer reaches the
-// label's button (which threw in its hit slop).
+// The trigger follows an icon and a variant that arrive after mount: the square button, the label's
+// button and the element are each an `If` host, so a later `icon` no longer reaches the label's
+// button (which threw in its hit slop).
 test("a trigger follows a later size and variant", async () => {
   const app = await open("./popover.fixture.tsx", desktop);
 

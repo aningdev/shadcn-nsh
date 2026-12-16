@@ -148,7 +148,6 @@ function App() {
       <Menu>
         <MenuTrigger
           variant="ghost"
-          size="icon"
           icon={Ellipsis}
           accessibilityLabel="More"
           testID="more-trigger"
@@ -184,12 +183,13 @@ function App() {
           changes later draws the other one. */}
       <Menu>
         <MenuTrigger
-          size={square() ? "icon" : "lg"}
+          size={square() ? undefined : "lg"}
+          icon={square() ? Ellipsis : undefined}
           variant={loud() ? "default" : "secondary"}
-          accessibilityLabel="Shapes"
+          accessibilityLabel={square() ? "Shapes" : undefined}
           testID="shape-trigger"
         >
-          Shapes
+          {square() ? undefined : "Shapes"}
         </MenuTrigger>
         <MenuContent>
           <MenuItem>

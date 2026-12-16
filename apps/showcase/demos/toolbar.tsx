@@ -491,7 +491,6 @@ function Formatting() {
           >
             <PopoverTrigger
               variant="ghost"
-              size="icon"
               expanded={linkOpen()}
               icon={LinkIcon}
               accessibilityLabel="Link"

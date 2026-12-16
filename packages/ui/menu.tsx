@@ -196,21 +196,22 @@ export type MenuAnchorProps = {
 };
 
 /**
- * What opens the menu: a button drawn by the trigger (a string is its label, `size="icon"` a
- * square one), or any other single element as the trigger itself (its press, focus, hover and
- * open state land on it, no view in between). An element child keeps its own look and press, so
- * the button props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it;
- * `class`, `classList`, `style`, `testID` and the accessibility props stay on it as given.
+ * What opens the menu: a button drawn by the trigger (a string is its label, and an `icon` with
+ * no children a square icon button), or any other single element as the trigger itself (its
+ * press, focus, hover and open state land on it, no view in between). An element child keeps its
+ * own look and press, so the button props (`variant`, `size`, `icon`, `pending`, `disabled`,
+ * `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the accessibility
+ * props stay on it as given.
  */
 export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
-  /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an
-   * element child) and named by `accessibilityLabel` or a string child; `sm` … `lg`: a `Button`,
-   * its string child the label. Default `default`. It follows a later change: another `size` draws
+  /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
+   * `IconButton`'s heights). Default `default`. It follows a later change: another `size` draws
    * the trigger of that kind.
    * @default "default"
    */
-  size?: ButtonSize | "icon";
-  /** The string child's button (or, at `size="icon"`, its name), or the trigger element itself. */
+  size?: ButtonSize;
+  /** The string child's button (or, for an icon with no children, `accessibilityLabel` names
+   * it), or the trigger element itself. */
   children?: string | JSX.Element;
 };
 

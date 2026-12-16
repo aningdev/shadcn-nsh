@@ -123,26 +123,26 @@ export type DialogContentProps = Omit<
 };
 
 /**
- * What opens the dialog: a `Button` the trigger draws (a string child is its label, `size="icon"` a
- * square one, `icon` the glyph in it), or any other single element as the trigger itself (its own
- * press, no view in between). An element child keeps its own look and press, so the button props
- * (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it; `class`,
- * `classList`, `style`, `testID` and the accessibility props stay on it as given.
+ * What opens the dialog: a `Button` the trigger draws (a string child is its label, `icon` its
+ * glyph, and an `icon` with no children a square icon button), or any other single element as the
+ * trigger itself (its own press, no view in between). An element child keeps its own look and
+ * press, so the button props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do
+ * not reach it; `class`, `classList`, `style`, `testID` and the accessibility props stay on it
+ * as given.
  */
 export type DialogTriggerProps = Omit<ButtonProps, "children" | "size"> & {
-  /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an element
-   * child) and named by `accessibilityLabel` or a string child; `sm` … `lg`: a `Button`, its
-   * string child the label. Default `default`.
+  /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
+   * `IconButton`'s heights). Default `default`.
    * @default "default"
    */
-  size?: ButtonSize | "icon";
-  /** A string is the button's label (or, at `size="icon"`, its name); any other single element
-   * is the trigger itself. */
+  size?: ButtonSize;
+  /** A string is the button's label (or, for an icon with no children, `accessibilityLabel`
+   * names it); any other single element is the trigger itself. */
   children?: string | JSX.Element;
 };
 
-/** What closes the dialog: as `DialogTrigger` (`size="icon"` closes it with a glyph); `onPress`
- * runs before it closes. */
+/** What closes the dialog: as `DialogTrigger` (an `icon` with no children closes it with a
+ * square button); `onPress` runs before it closes. */
 export type DialogCloseProps = DialogTriggerProps & {
   /** Runs before the dialog closes. */
   onPress?: () => void;
@@ -168,8 +168,8 @@ export type DialogDescriptionProps = Omit<TextProps, "children"> & {
 
 /** The heading block of the card, above the body: a title and its description, and an action. */
 export type DialogHeaderProps = Omit<ViewProps, "children"> & {
-  /** Drawn at the heading's trailing edge, level with the title: a `DialogClose` at `size="icon"`,
-   * a switch. */
+  /** Drawn at the heading's trailing edge, level with the title: a `DialogClose` with an `icon`
+   * and no children, a switch. */
   action?: JSX.Element;
   children?: JSX.Element;
 };
@@ -346,8 +346,9 @@ export function DialogContent(props: DialogContentProps) {
 
 /**
  * The heading block above the card's body: the title and its description, 2 points apart, and an
- * `action` at its trailing edge (a `DialogClose` given `size="icon"`, a switch). It registers with
- * `DialogContent`, which draws it above the scrolling body, so the heading stays where it is.
+ * `action` at its trailing edge (a `DialogClose` given an `icon` and no children, a switch). It
+ * registers with `DialogContent`, which draws it above the scrolling body, so the heading stays
+ * where it is.
  */
 export function DialogHeader(props: DialogHeaderProps) {
   const ctx = useDialog();

@@ -93,7 +93,7 @@ Popover
 
 ```tsx
 <PopoverTrigger variant="outline">Filters</PopoverTrigger>
-<PopoverTrigger variant="ghost" size="icon" icon={SlidersHorizontal} accessibilityLabel="Filters" />
+<PopoverTrigger variant="ghost" icon={SlidersHorizontal} accessibilityLabel="Filters" />
 <PopoverTrigger>
   <Badge>New</Badge>
 </PopoverTrigger>
@@ -113,14 +113,14 @@ Popover
 
 The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it. A panel the pointer opens on its own is a [`HoverCard`](/docs/components/hover-card).
 
-| Part                 | Props                                                                                                                           | Description                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Popover`            | `open`, `defaultOpen`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                                                          | The root owns the open flag                                                            |
-| `PopoverTrigger`     | every `Button` prop but `children`; `size` adds `"icon"`                                                                        | A string child's `Button`, `size="icon"` a square one; an element child is the trigger |
-| `PopoverContent`     | `compact`, `width`, `class`, `style`, `side`, `align`, `sideOffset`, `collisionPadding`, `closeOnEscape`, `closeOnPressOutside` | The panel; `side` through `closeOnPressOutside` are base's                             |
-| `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A `View` around a title and its description                                            |
-| `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A string is `Text`                                                                     |
-| `PopoverDescription` | As `PopoverTitle`                                                                                                               | As `PopoverTitle`                                                                      |
+| Part                 | Props                                                                                                                           | Description                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Popover`            | `open`, `defaultOpen`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                                                          | The root owns the open flag                                                                                          |
+| `PopoverTrigger`     | every `Button` prop but `children`                                                                                              | Registers the trigger; a string child is a `Button`, `icon` with no children a square one, an element is the trigger |
+| `PopoverContent`     | `compact`, `width`, `class`, `style`, `side`, `align`, `sideOffset`, `collisionPadding`, `closeOnEscape`, `closeOnPressOutside` | The panel; `side` through `closeOnPressOutside` are base's                                                           |
+| `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A `View` around a title and its description                                                                          |
+| `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A string is `Text`                                                                                                   |
+| `PopoverDescription` | As `PopoverTitle`                                                                                                               | As `PopoverTitle`                                                                                                    |
 
 ### Popover
 
@@ -161,18 +161,17 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- api:PopoverTrigger -->
 
-| Prop       | Type                                  | Default     |
-| ---------- | ------------------------------------- | ----------- |
-| `size`     | `"sm" \| "default" \| "lg" \| "icon"` | `"default"` |
-| `children` | `string \| JSX.Element`               |             |
+| Prop       | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
+| `children` | `string \| JSX.Element`     |             |
 
 <!-- /api -->
 
 A string child is a `Button`, `variant` `secondary` by default, filled while open for `secondary`,
 `outline` and `ghost` and keeping its rest look for `default` and `destructive`, reporting
-`aria-expanded` while the popover is open; `size="icon"` draws a square one from `icon` or an element
-child, named by `accessibilityLabel` or a string child. Any other single element is the trigger
-itself, no view
+`aria-expanded` while the popover is open; an `icon` with no children draws a square one at `size`,
+named by `accessibilityLabel`. Any other single element is the trigger itself, no view
 between: its look, name and press stay, the button props do not reach it, and the open state lands on
 it for `expandedStyle` and `expanded:` classes.
 
