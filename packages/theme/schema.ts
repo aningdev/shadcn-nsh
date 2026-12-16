@@ -14,6 +14,13 @@
 
 import type { BackdropMaterial } from "nsh";
 
+import {
+  MATERIAL_PRESETS,
+  fallbackOf,
+  isMaterialRecipe,
+  isPairedPreset,
+  isPresetMaterial,
+} from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 import { applySeeds, type ThemeSeeds } from "./seeds";
@@ -175,15 +182,45 @@ export interface SheenSpec {
   readonly color: ColorExpr;
 }
 
-/** The material a surface draws: system glass where the platform has it, a blur material otherwise. */
-export interface MaterialSpec {
-  /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
-  readonly glass?: GlassEffectName;
-  /** Without glass (or when omitted), the blur tier; it also decides the CSS blur radius and fill alpha. */
-  readonly blur: BlurMaterial;
-  /** Tint; defaults to the role's own opaque fill. */
-  readonly tint?: ColorExpr;
+/** One CSS material recipe: what a preset draws where the system material is not used. */
+export interface MaterialRecipe {
+  /** Background colour, alpha included. */
+  readonly fill?: ColorExpr;
+  /** `backgroundImage`, drawn over `fill` (CSS gradient list). */
+  readonly gradient?: string;
+  /** Backdrop blur radius in points; 0 draws no blur. */
+  readonly blur: number;
+  /** Backdrop saturation multiplier; omitted draws none. */
+  readonly saturate?: number;
+  /** 1px border colour. */
+  readonly edge?: ColorExpr;
+  /** Inset highlights. */
+  readonly sheen?: readonly SheenSpec[];
+  /** Text colour on the material; omitted keeps the role's ink. */
+  readonly ink?: ColorExpr;
 }
+
+/** A material preset, either one recipe for both appearances or one per appearance. */
+export type MaterialPreset =
+  | MaterialRecipe
+  | { readonly light: MaterialRecipe; readonly dark: MaterialRecipe };
+
+/**
+ * The material a surface draws: either the system material (system first, with a CSS fallback
+ * preset) or one named preset the user chose to draw everywhere.
+ */
+export type MaterialSpec =
+  | {
+      /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
+      readonly glass?: GlassEffectName;
+      /** The blur tier; the system material's thickness and the default fallback. */
+      readonly blur: BlurMaterial;
+      /** Native tint; omitted lets the system material tint itself. */
+      readonly tint?: ColorExpr;
+      /** CSS fallback preset; defaults from the blur tier. */
+      readonly fallback?: string;
+    }
+  | { readonly preset: string };
 
 /** One colour stop of a gradient fill; `at` is a fraction of the gradient line, or a `[start, end]` pair in points. */
 export interface GradientStop {
@@ -794,6 +831,8 @@ export interface ThemeSpec {
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
+  /** Material presets a theme adds or replaces by name. */
+  readonly materials?: Record<string, MaterialPreset>;
   readonly meta?: ThemeMeta;
 }
 
@@ -809,11 +848,13 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
       ? T
-      : T extends MaterialSpec
+      : T extends MaterialPreset
         ? T
-        : T extends object
-          ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
-          : T;
+        : T extends MaterialSpec
+          ? T
+          : T extends object
+            ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
+            : T;
 
 export interface ThemePatch extends Omit<DeepPartial<ThemeSpec>, "id" | "label" | "meta"> {
   readonly id: string;
@@ -1007,6 +1048,29 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
   };
 }
 
+/** Every preset name a spec references must exist among the built-ins or its own `materials`. */
+function validateMaterialReferences(spec: ThemeSpec): void {
+  for (const [name, preset] of Object.entries(spec.materials ?? {})) {
+    if (!isMaterialRecipe(preset) && !isPairedPreset(preset)) {
+      throw new Error(`theme(${spec.id}): material preset "${name}" is not a recipe`);
+    }
+  }
+  const names = new Set([...Object.keys(MATERIAL_PRESETS), ...Object.keys(spec.materials ?? {})]);
+  for (const surface of Object.values(spec.surfaces)) {
+    const layers = [surface, surface.light, surface.dark];
+    for (const layer of layers) {
+      const material = (layer as { material?: MaterialSpec | null } | undefined)?.material;
+      if (material === undefined || material === null) continue;
+      const reference = isPresetMaterial(material)
+        ? material.preset
+        : (material.fallback ?? fallbackOf(material.blur));
+      if (!names.has(reference)) {
+        throw new Error(`theme(${spec.id}): unknown material preset "${reference}"`);
+      }
+    }
+  }
+}
+
 /** Source patch of each theme built with `extends`, for tooling (`themePatch`). */
 const patches = new WeakMap<AppTheme, ThemePatch>();
 
@@ -1020,6 +1084,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
   let spec: ThemeSpec;
   if ("extends" in input) {
     const base = patchBase(input);
+    const materials = mergeSpec(base.materials ?? {}, input.materials);
     spec = {
       id: input.id,
       label: input.label,
@@ -1037,11 +1102,13 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
       feedback: mergeSpec(base.feedback, input.feedback),
       motion: mergeSpec(base.motion, input.motion),
       controls: mergeSpec(base.controls, input.controls),
+      ...(Object.keys(materials).length > 0 ? { materials } : {}),
       meta: input.meta,
     };
   } else {
     spec = input;
   }
+  validateMaterialReferences(spec);
   const theme: AppTheme = {
     id: spec.id,
     label: spec.label,

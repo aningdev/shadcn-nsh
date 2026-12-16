@@ -7,7 +7,8 @@ import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsProps } from "n
 import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
-import { MATERIAL_BLUR } from "../materials";
+import { resolveMaterialPreset, rgbCss } from "../material-resolve";
+import { fallbackOf, isPresetMaterial } from "../materials";
 import type {
   AnyColorKey,
   ControlsSpec,
@@ -24,7 +25,7 @@ import type {
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { snapStroke, stroke } from "./metrics";
-import { activeSpec, cache, isDark, readMode, terminal } from "./state";
+import { activeSpec, activeTheme, cache, isDark, readMode, terminal } from "./state";
 
 /** Default edge width in points for the track/thumb edge shadow helpers: one point, on whole device pixels. */
 export const EDGE_WIDTH = 1;
@@ -73,6 +74,18 @@ export function materialMode(
   options: MaterialModeOptions = {},
 ): MaterialMode {
   if (nested || options.terminal || spec == null) return "opaque";
+  if (isPresetMaterial(spec)) {
+    const base = materialMode(
+      platformOs,
+      version,
+      host,
+      nested,
+      windowLevel,
+      { blur: "regular" },
+      options,
+    );
+    return base === "opaque" ? "opaque" : "css";
+  }
   const role = options.role;
   const glassAllowed = role === undefined || role === "chrome" || role === "glass";
   if (spec.glass !== undefined && glassAllowed && supportsGlassEffect(platformOs, version)) {
@@ -95,8 +108,6 @@ export function materialMode(
       return "opaque";
   }
 }
-
-const CSS_SATURATE = 1.5;
 
 /** Active appearance shadow scale. */
 function elevationScale(): ElevationScale {
@@ -167,9 +178,10 @@ function macosMaterialName(
 }
 
 function macosMaterial(role: SurfaceRole | undefined, host: MaterialHost): MacOsBackdrop {
+  const behindWindow = host === "popup" || role === "chrome";
   return {
     material: macosMaterialName(role, host),
-    blending: host === "popup" ? "behindWindow" : "withinWindow",
+    blending: behindWindow ? "behindWindow" : "withinWindow",
   };
 }
 
@@ -260,56 +272,101 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     { role, terminal },
   );
 
-  if (material !== null && mode !== "opaque") {
-    const level = MATERIAL_BLUR[material.blur];
-    const tintColor = resolveColor(material.tint ?? layer.background);
-    if (tintColor !== null) {
-      const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
-      const alpha = Math.min(1, own * level.alpha);
-      style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+  const scheme = isDark() ? "dark" : "light";
+  const presetName =
+    material === null || mode === "opaque"
+      ? undefined
+      : isPresetMaterial(material)
+        ? material.preset
+        : mode === "css"
+          ? (material.fallback ?? fallbackOf(material.blur))
+          : undefined;
+  const preset =
+    presetName === undefined
+      ? undefined
+      : role !== undefined
+        ? resolveMaterialPreset(activeTheme(), scheme, presetName, role)
+        : resolveMaterialPreset(activeTheme(), scheme, presetName, undefined, layer);
+
+  if (preset !== undefined) {
+    if (preset.underlay !== undefined) {
+      // The role background sits under the preset face: a gradient draws straight over it; a
+      // solid fill becomes the top background layer so its alpha still composites over the underlay.
+      style.backgroundColor = rgbCss(preset.underlay);
+      if (preset.gradient !== undefined) {
+        style.backgroundImage =
+          preset.fill !== undefined
+            ? `linear-gradient(${rgbCss(preset.fill)}, ${rgbCss(preset.fill)}), ${preset.gradient}`
+            : preset.gradient;
+      } else if (preset.fill !== undefined) {
+        style.backgroundImage = `linear-gradient(${rgbCss(preset.fill)}, ${rgbCss(preset.fill)})`;
+      }
+    } else {
+      if (preset.fill !== undefined) style.backgroundColor = rgbCss(preset.fill);
+      if (preset.gradient !== undefined) style.backgroundImage = preset.gradient;
+    }
+    const filters: string[] = [];
+    if (preset.recipe.blur > 0) filters.push(`blur(${preset.recipe.blur}px)`);
+    if (preset.recipe.saturate !== undefined) {
+      filters.push(`saturate(${Math.round(preset.recipe.saturate * 100)}%)`);
+    }
+    if (filters.length > 0) style.backdropFilter = filters.join(" ");
+    if (preset.edge !== undefined) style.borderColor = rgbCss(preset.edge);
+  } else if (material !== null && (mode === "glass" || mode === "native")) {
+    if (!isPresetMaterial(material) && material.tint !== undefined) {
+      const tintColor = resolveColor(material.tint);
+      if (tintColor !== null) {
+        const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
+        style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
+      }
     }
   } else {
     const bg = resolveColor(layer.background);
     if (bg !== null) style.backgroundColor = bg;
   }
-  if (layer.gradient) style.backgroundImage = resolveTokenAliases(layer.gradient);
+  if (preset === undefined && layer.gradient) {
+    style.backgroundImage = resolveTokenAliases(layer.gradient);
+  }
   const boxShadow = elevation ? resolveShadow(layer.shadow) : undefined;
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
-  const border = resolveColor(layer.border);
-  if (border !== null) style.borderColor = border;
+  if (preset === undefined || preset.edge === undefined) {
+    const border = resolveColor(layer.border);
+    if (border !== null) style.borderColor = border;
+  }
   if (sides) Object.assign(style, edgeSides(layer));
 
   const platformProps: PlatformMaterialProps = {};
   if (elevation && typeof layer.elevation === "number") {
     platformProps.android = { elevation: layer.elevation };
   }
-  if (material !== null && mode === "css") {
-    const level = MATERIAL_BLUR[material.blur];
-    style.backdropFilter = `blur(${level.blur}px) saturate(${Math.round(CSS_SATURATE * 100)}%)`;
-  } else if (material !== null && mode === "glass") {
-    style.glassEffect = material.glass;
-    if (material.tint !== undefined) {
-      const tint = resolveColor(material.tint);
-      if (tint !== null) style.glassTintColor = tint;
+  if (material !== null && mode === "glass") {
+    if (!isPresetMaterial(material)) {
+      style.glassEffect = material.glass;
+      if (material.tint !== undefined) {
+        const tint = resolveColor(material.tint);
+        if (tint !== null) style.glassTintColor = tint;
+      }
     }
   } else if (material !== null && mode === "native") {
-    switch (platform.os) {
-      case "ios":
-        platformProps.ios = { backdropMaterial: material.blur };
-        break;
-      case "macos":
-        platformProps.macos = {
-          backdrop: macosMaterial(role, host),
-        };
-        break;
-      case "windows":
-        platformProps.windows = { backdrop: { material: "blur" } };
-        break;
+    if (!isPresetMaterial(material)) {
+      switch (platform.os) {
+        case "ios":
+          platformProps.ios = { backdropMaterial: material.blur };
+          break;
+        case "macos":
+          platformProps.macos = {
+            backdrop: macosMaterial(role, host),
+          };
+          break;
+        case "windows":
+          platformProps.windows = { backdrop: { material: "blur" } };
+          break;
+      }
     }
   }
 
   // Inner light.
-  const sheens = layer.sheen ?? [];
+  const sheens = [...(layer.sheen ?? []), ...(preset?.sheen ?? [])];
   const lights = sheens.flatMap((s) => {
     const color = resolveColor(s.color);
     return color ? [{ s, color }] : [];
@@ -324,7 +381,9 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     }
   }
 
-  const ink = resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
+  const presetInk = preset?.ownInk ? rgbCss(preset.ink) : undefined;
+  const ink =
+    presetInk ?? resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
   return {
     style,
     ink,

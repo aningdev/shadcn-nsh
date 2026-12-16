@@ -250,8 +250,10 @@ const splitViewLook = {
 
 /**
  * A column's page: the sidebar on the window's frame (`surface("chrome")`), the other columns on the
- * page's fill. The page itself is `nsh/base`'s, which paints its content over the page view, so the
- * look states the layout there and the fill on the content view the page draws.
+ * page's fill. A native chrome material paints no fill, so the sidebar leaves the background absent
+ * rather than covering the system material with the page colour. The page itself is `nsh/base`'s,
+ * which paints its content over the page view, so the look states the layout there and the fill on
+ * the content view the page draws.
  */
 function splitViewColumnLook(column: SplitViewColumn) {
   const framed = column === "sidebar";
@@ -263,7 +265,11 @@ function splitViewColumnLook(column: SplitViewColumn) {
       return {
         flex: 1,
         minWidth: 0,
-        backgroundColor: framed ? (fill ?? colors.background) : colors.background,
+        ...(framed
+          ? fill === undefined
+            ? {}
+            : { backgroundColor: fill }
+          : { backgroundColor: colors.background }),
         ...(platform.os === "ios" || column === "detail"
           ? {}
           : framed
@@ -296,9 +302,11 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       alignItems: "center",
       gap: 8,
       paddingHorizontal: 12,
-      backgroundColor: sidebar
-        ? (surface("chrome").style.backgroundColor ?? colors.background)
-        : colors.background,
+      ...(sidebar
+        ? surface("chrome").style.backgroundColor === undefined
+          ? {}
+          : { backgroundColor: surface("chrome").style.backgroundColor }
+        : { backgroundColor: colors.background }),
       borderBottomWidth: sidebar ? 0 : stroke.hairline,
       borderBottomColor: colors.line,
     }),
@@ -387,7 +395,12 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
           look={surface("chrome")}
           style={[
             terminal ? null : surface("chrome").style,
-            { flex: 1, backgroundColor: look.page().backgroundColor },
+            {
+              flex: 1,
+              ...(look.page().backgroundColor === undefined
+                ? {}
+                : { backgroundColor: look.page().backgroundColor }),
+            },
           ]}
         >
           {readKids()}

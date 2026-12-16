@@ -185,7 +185,7 @@ export const baseSpec: ThemeSpec = {
       foreground: "foreground",
       border: "border",
       shadow: ["edgeSurface", "sm"],
-      material: { glass: "regular", blur: "regular" },
+      material: { glass: "regular", blur: "regular", fallback: "liquid" },
       light: { background: "popover", border: GLASS_EDGE.light },
       dark: { background: "card", border: GLASS_EDGE.dark },
     },

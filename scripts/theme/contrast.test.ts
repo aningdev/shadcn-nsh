@@ -219,21 +219,46 @@ describe("themeFills", () => {
 });
 
 describe("glassReadability", () => {
-  test("ink on a dark glass tint is unreadable; shipped glass surfaces pass", () => {
-    const darkTint = patchTheme({
-      surfaces: {
-        overlay: {
-          foreground: "foreground",
-          material: { blur: "regular", tint: "foreground" },
+  test("preset readability checks the scheme backdrop and resolution raises the fill", () => {
+    const dim = patchTheme({
+      materials: { dim: { fill: "#FFFFFF1A", blur: 8 } },
+      surfaces: { overlay: { material: { preset: "dim" } } },
+    });
+    const overlay = glassReadability(dim, "light").find((m) => m.role === "overlay")!;
+    expect(overlay.foreground).toBeGreaterThanOrEqual(4.5);
+    expect(overlay.muted).toBeGreaterThanOrEqual(4.5);
+    expect(overlay.readable).toBe(true);
+    expect(overlay.raised).toBe(true);
+
+    // An opaque gradient whose own ink is dark can never pass: it stays flagged.
+    const unreadable = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-unreadable-glass",
+      label: "Test Unreadable Glass",
+      materials: {
+        unreadable: {
+          gradient: "linear-gradient(180deg, #000000, #000000)",
+          blur: 0,
+          ink: "#000000",
         },
       },
+      surfaces: { overlay: { material: { preset: "unreadable" } } },
     });
-    const overlay = glassReadability(darkTint, "light").find((m) => m.role === "overlay")!;
-    expect(overlay.ratio).toBeLessThan(4.5);
-    expect(overlay.readable).toBe(false);
+    const row = glassReadability(unreadable, "light").find((m) => m.role === "overlay")!;
+    expect(row.ratio).toBeLessThan(4.5);
+    expect(row.readable).toBe(false);
   });
 
-  test("every glass surface in every shipped theme is readable over black and white", () => {
+  test("dark liquid glass falls back with an underlay so muted ink still passes", () => {
+    const row = glassReadability(nshGallery, "dark").find((m) => m.role === "glass")!;
+    expect(row.blur).toBe("liquid");
+    expect(row.underlay).toBe(true);
+    expect(row.readable).toBe(true);
+    expect(row.foreground).toBeGreaterThanOrEqual(4.5);
+    expect(row.muted).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("every glass surface in every shipped theme is readable over the scheme backdrop", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
         for (const m of glassReadability(entry, mode)) {

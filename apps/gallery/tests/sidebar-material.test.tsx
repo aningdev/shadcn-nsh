@@ -29,19 +29,16 @@ test("Windows sidebar draws an opaque fill that follows light and dark", async (
   expect(rgb(darkThemed)).not.toBe(rgb(lightThemed));
 });
 
-test("ThemedSurface follows the color scheme on macOS", async () => {
+test("macOS chrome takes the sidebar system material with no painted fill", async () => {
   const app = await open("./sidebar-material.fixture.tsx", {
     platform: "macos",
     width: 1024,
     height: 700,
   });
-  await app.setColorScheme("light");
-  await app.waitFor("text:Sidebar body");
-  const lightSidebar = fill(app, "id:sidebar");
-  const lightThemed = fill(app, "id:themed-chrome");
-
-  await app.setColorScheme("dark");
-  await app.waitUntil(() => fill(app, "id:themed-chrome") !== lightThemed);
-  expect(fill(app, "id:themed-chrome")).not.toBe(lightThemed);
-  expect(fill(app, "id:sidebar")).not.toBe(lightSidebar);
+  for (const scheme of ["light", "dark"] as const) {
+    await app.setColorScheme(scheme);
+    await app.waitFor("text:Sidebar body");
+    expect(app.viewStyle("id:sidebar")?.backgroundColor).toBeUndefined();
+    expect(app.viewStyle("id:themed-chrome")?.backgroundColor).toBeUndefined();
+  }
 });

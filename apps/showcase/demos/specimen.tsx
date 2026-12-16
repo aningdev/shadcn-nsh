@@ -7,6 +7,9 @@ import {
   defineTheme,
   font,
   isDark,
+  MATERIAL_PRESETS,
+  resolveMaterialPreset,
+  rgbCss,
   selectTheme,
   shape,
   type SurfaceRole,
@@ -62,7 +65,9 @@ function layerOf(role: SurfaceRole) {
 }
 
 function glassLabel(role: SurfaceRole): string {
-  return layerOf(role).material?.blur ?? "none";
+  const material = layerOf(role).material;
+  if (!material) return "none";
+  return "preset" in material ? `preset:${material.preset}` : material.blur;
 }
 
 /** The L1 axes a paradigm theme states; the built-in themes are written in L2. */
@@ -140,119 +145,96 @@ function PatternBackdrop() {
  * A busy picture for glass to sit on: a gradient, a circle and bars that cross the glass's edge and a
  * line of real text behind it, so blur, tint, refraction and the edge each read.
  */
-/**
- * Material presets to weigh for the theme contract: each one a CSS recipe, drawn over the
- * saturated stage with the declaration it is made of written below it.
- */
-interface MaterialPreset {
-  readonly name: string;
-  readonly summary: string;
-  /** `background`: a colour, or gradients drawn as `backgroundImage`. */
-  readonly background: string;
-  readonly backdrop?: string;
-  readonly border?: string;
-  readonly shadow?: readonly string[];
-  /** The text colour the preset is read with. */
-  readonly ink: string;
+/** The display labels and one-line summaries of the built-in presets. */
+const PRESET_LABELS: Readonly<Record<string, { label: string; summary: string }>> = {
+  frosted: { label: "Frosted", summary: "Glass · blur 24 · tint 35%" },
+  liquid: { label: "Liquid", summary: "Glass · blur 4 · saturate 180%" },
+  satin: { label: "Satin", summary: "Glass · blur 48 · tint 55%" },
+  smoked: { label: "Smoked", summary: "Glass · blur 16 · tint 45%" },
+  amber: { label: "Amber", summary: "Glass · blur 18 · tint 22%" },
+  pearl: { label: "Pearl", summary: "Glass · blur 28 · soft sheen" },
+  obsidian: { label: "Obsidian", summary: "Glass · blur 10 · dark gloss" },
+  aluminium: { label: "Aluminium", summary: "Metal · brushed · anodised" },
+  clear: { label: "Clear", summary: "Glass · blur 2 · tint 4%" },
+};
+
+const PRESET_NAMES = Object.keys(MATERIAL_PRESETS);
+
+interface ResolvedTile {
+  label: string;
+  summary: string;
+  style: Record<string, unknown>;
+  css: string;
+  ink: string;
 }
 
-const LIGHT_INK = "#1C1C1E"; // color: a candidate preset as specified
-const DARK_INK = "#FFFFFF"; // color: a candidate preset as specified
+/** A preset as the CSS it resolves to for the active theme and scheme. */
+function resolveTile(name: string): ResolvedTile {
+  const meta = PRESET_LABELS[name] ?? { label: name, summary: name };
+  const mode = isDark() ? "dark" : "light";
+  const resolved = resolveMaterialPreset(activeTheme(), mode, name, "glass");
+  const { recipe } = resolved;
+  const ink = rgbCss(resolved.ink);
+  const style: Record<string, string | number> = {};
 
-const MATERIAL_PRESETS: readonly MaterialPreset[] = [
-  {
-    name: "Frosted",
-    summary: "Glass · blur 24 · tint 35%",
-    background: "#FFFFFF59", // color: a candidate preset as specified
-    backdrop: "blur(24px) saturate(140%)",
-    border: "#FFFFFF8C", // color: a candidate preset as specified
-    ink: LIGHT_INK,
-  },
-  {
-    name: "Liquid",
-    summary: "Glass · blur 4 · saturate 180%",
-    background: "#FFFFFF0F", // color: a candidate preset as specified
-    backdrop: "blur(4px) saturate(180%)",
-    shadow: ["inset 0 2px 1px #FFFFFFE6", "inset 0 -2px 1px #FFFFFF59", "inset 0 0 28px #FFFFFF59"], // color: a candidate preset as specified
-    ink: DARK_INK,
-  },
-  {
-    name: "Satin",
-    summary: "Glass · blur 48 · tint 55%",
-    background: "#FAF9F68C", // color: a candidate preset as specified
-    backdrop: "blur(48px)",
-    border: "#FFFFFF66", // color: a candidate preset as specified
-    ink: LIGHT_INK,
-  },
-  {
-    name: "Smoked",
-    summary: "Glass · blur 16 · tint 45%",
-    background: "#14141373", // color: a candidate preset as specified
-    backdrop: "blur(16px) saturate(120%)",
-    border: "#FFFFFF24", // color: a candidate preset as specified
-    ink: DARK_INK,
-  },
-  {
-    name: "Amber",
-    summary: "Glass · blur 18 · tint 22%",
-    background: "#E5522B38", // color: a candidate preset as specified
-    backdrop: "blur(18px) saturate(160%)",
-    border: "#FFFFFF59", // color: a candidate preset as specified
-    ink: DARK_INK,
-  },
-  {
-    name: "Pearl",
-    summary: "Glass · blur 28 · soft sheen",
-    background: "linear-gradient(140deg, #FFFFFFA6, #ECE8F459 45%, #E8F2EE73)", // color: a candidate preset as specified
-    backdrop: "blur(28px)",
-    ink: LIGHT_INK,
-  },
-  {
-    name: "Obsidian",
-    summary: "Glass · blur 10 · dark gloss",
-    background: "linear-gradient(165deg, #FFFFFF29, #0A0A0AB8 40%)", // color: a candidate preset as specified
-    backdrop: "blur(10px)",
-    shadow: ["inset 0 1px 0 #FFFFFF59"], // color: a candidate preset as specified
-    ink: DARK_INK,
-  },
-  {
-    name: "Aluminium",
-    summary: "Metal · brushed · anodised",
-    background:
-      "repeating-linear-gradient(90deg, #FFFFFF14 0 1px, transparent 1px 3px), linear-gradient(180deg, #D9D9D6, #B7B6B2 55%, #CFCECA)", // color: a candidate preset as specified
-    ink: LIGHT_INK,
-  },
-  {
-    name: "Clear",
-    summary: "Glass · blur 2 · tint 4%",
-    background: "#FFFFFF0A", // color: a candidate preset as specified
-    backdrop: "blur(2px)",
-    border: "#FFFFFFB3", // color: a candidate preset as specified
-    shadow: ["inset 0 1px 0 #FFF"], // color: a candidate preset as specified
-    ink: DARK_INK,
-  },
-];
+  if (resolved.underlay !== undefined && resolved.gradient !== undefined) {
+    style.backgroundColor = rgbCss(resolved.underlay);
+    style.backgroundImage =
+      resolved.fill !== undefined
+        ? `linear-gradient(${rgbCss(resolved.fill)}, ${rgbCss(resolved.fill)}), ${resolved.gradient}`
+        : resolved.gradient;
+  } else if (resolved.underlay !== undefined && resolved.fill !== undefined) {
+    style.backgroundColor = rgbCss(resolved.underlay);
+    const fill = rgbCss(resolved.fill);
+    style.backgroundImage = `linear-gradient(${fill}, ${fill})`;
+  } else if (resolved.gradient !== undefined) {
+    if (resolved.fill !== undefined) style.backgroundColor = rgbCss(resolved.fill);
+    style.backgroundImage = resolved.gradient;
+  } else if (resolved.fill !== undefined) {
+    style.backgroundColor = rgbCss(resolved.fill);
+  }
+  if (recipe.blur > 0 || recipe.saturate !== undefined) {
+    const filters = [
+      ...(recipe.blur > 0 ? [`blur(${recipe.blur}px)`] : []),
+      ...(recipe.saturate !== undefined && recipe.saturate !== 1
+        ? [`saturate(${Math.round(recipe.saturate * 100)}%)`]
+        : []),
+    ];
+    if (filters.length > 0) {
+      style.backdropFilter = filters.join(" ");
+    }
+  }
+  if (resolved.edge) {
+    style.borderWidth = 1;
+    style.borderColor = rgbCss(resolved.edge);
+  }
+  const shadows = resolved.sheen.map((sheen) => {
+    const color = typeof sheen.color === "string" ? sheen.color : ink;
+    return `inset ${sheen.x}px ${sheen.y}px ${sheen.blur}px ${sheen.spread ?? 0}px ${color}`;
+  });
+  if (shadows.length > 0) style.boxShadow = shadows.join(", ");
 
-function presetStyle(preset: MaterialPreset) {
-  const gradient = preset.background.includes("gradient(");
-  return {
-    ...(gradient ? { backgroundImage: preset.background } : { backgroundColor: preset.background }),
-    ...(preset.backdrop ? { backdropFilter: preset.backdrop } : {}),
-    ...(preset.border ? { borderWidth: 1, borderColor: preset.border } : {}),
-    ...(preset.shadow ? { boxShadow: preset.shadow.join(", ") } : {}),
-  };
+  const declarations: string[] = [];
+  if (style.backgroundColor !== undefined) {
+    declarations.push(`background-color: ${style.backgroundColor};`);
+  }
+  if (style.backgroundImage !== undefined) {
+    declarations.push(`background-image: ${style.backgroundImage};`);
+  }
+  if (style.backdropFilter !== undefined) {
+    declarations.push(`backdrop-filter: ${style.backdropFilter};`);
+  }
+  if (style.borderColor !== undefined) {
+    declarations.push(`border: 1px solid ${style.borderColor};`);
+  }
+  if (style.boxShadow !== undefined) {
+    declarations.push(`box-shadow: ${style.boxShadow};`);
+  }
+  return { ...meta, style, css: declarations.join("\n"), ink };
 }
 
-/** The preset written as the CSS it stands for, one declaration a line, long values wrapped. */
-function presetCss(preset: MaterialPreset): string {
-  const lines = [`background: ${preset.background.replaceAll("), ", "),\n  ")};`];
-  if (preset.backdrop) lines.push(`backdrop-filter: ${preset.backdrop};`);
-  if (preset.border) lines.push(`border: 1px solid ${preset.border};`);
-  if (preset.shadow) lines.push(`box-shadow:\n  ${preset.shadow.join(",\n  ")};`);
-  return lines.join("\n");
-}
-
-function MaterialPresetTile(props: { readonly preset: MaterialPreset }) {
+function MaterialPresetTile(props: { readonly name: string }) {
+  const tile = resolveTile(props.name);
   return (
     <View style={{ gap: 8, flexGrow: 1, flexBasis: 220, maxWidth: 320 }}>
       <View
@@ -266,25 +248,21 @@ function MaterialPresetTile(props: { readonly preset: MaterialPreset }) {
       >
         <PatternBackdrop />
         <View
-          accessibilityLabel={`Material ${props.preset.name}`}
+          accessibilityLabel={`Material ${tile.label}`}
           style={[
             { flex: 1, padding: 14, gap: 4, borderRadius: shape.control, justifyContent: "center" },
-            presetStyle(props.preset),
+            tile.style,
           ]}
         >
-          <Text style={{ color: props.preset.ink, fontSize: 28, fontWeight: "300" }}>
-            {props.preset.name}
-          </Text>
-          <Text style={{ color: props.preset.ink, fontSize: 12, opacity: 0.8 }}>
-            {props.preset.summary}
-          </Text>
+          <Text style={{ color: tile.ink, fontSize: 28, fontWeight: "300" }}>{tile.label}</Text>
+          <Text style={{ color: tile.ink, fontSize: 12, opacity: 0.8 }}>{tile.summary}</Text>
         </View>
       </View>
       <Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: "600" }}>css</Text>
       <Text
         style={{ color: colors.foreground, fontSize: 12, lineHeight: 18, fontFamily: font.mono }}
       >
-        {presetCss(props.preset)}
+        {tile.css}
       </Text>
     </View>
   );
@@ -439,9 +417,7 @@ export function SpecimenDemo() {
           <View
             style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}
           >
-            <Each of={MATERIAL_PRESETS} key="index">
-              {(preset) => <MaterialPresetTile preset={preset()} />}
-            </Each>
+            <Each of={PRESET_NAMES}>{(name) => <MaterialPresetTile name={name()} />}</Each>
           </View>
         </DemoCard>
         <DemoCard title="Theme contract" subtitle="Resolved from the active theme">

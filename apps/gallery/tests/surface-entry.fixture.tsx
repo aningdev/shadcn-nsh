@@ -57,6 +57,10 @@ function App() {
         </Each>
       </View>
       <View
+        testID="probe-view-overlay"
+        style={{ width: 2, height: 2, ...surface("overlay", { host: "view" }).style }}
+      />
+      <View
         testID="probe-overlay"
         style={{ width: 2, height: 2, ...surface("overlay", { host: "popup" }).style }}
       />

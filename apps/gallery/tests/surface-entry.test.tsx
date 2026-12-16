@@ -8,13 +8,16 @@ const themes = ["Default", "Apple", "WinUI", "Material", "Shadcn", "Gallery"] as
 /**
  * The fill the theme resolves for one surface. `app.viewStyle` reports the drawn fill, not the
  * theme's edge, blur or shadow; those live on `surface()` and are checked with the theme's own
- * tests. A host that takes only a style (`popupSurface`, a touch sheet) is read from the view that
- * carries it — where `nsh/base` owns the popup, that is the popup's role.
+ * tests. A native system material draws no fill (unless the layer carries its own tint), so both
+ * sides are undefined there; a CSS face draws the resolved preset fill.
  */
-function sameFill(app: App, selector: string, probe: "probe-overlay" | "probe-modal") {
+function sameFill(
+  app: App,
+  selector: string,
+  probe: "probe-view-overlay" | "probe-overlay" | "probe-modal",
+) {
   const actual = app.viewStyle(selector)?.backgroundColor;
   const expected = app.viewStyle(`id:${probe}`)?.backgroundColor;
-  expect(actual).toBeDefined();
   expect(actual).toBe(expected);
 }
 
@@ -35,8 +38,9 @@ for (const platform of ["macos", "ios"] as const) {
       });
       await app.press(`text:${theme}`);
 
-      // The inline palette is the popup host's overlay at rest (no elevation).
-      sameFill(app, "id:command-popup", "probe-overlay");
+      // The inline palette is the overlay face at rest in a view host (no elevation); popups
+      // carry the popup host's system material on desktop and CSS fallback on touch.
+      sameFill(app, "id:command-popup", "probe-view-overlay");
 
       await app.press("id:menu-toggle");
       await app.waitFor("text:Menu row");

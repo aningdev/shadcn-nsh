@@ -3,7 +3,7 @@
  */
 import { describe, expect, test } from "bun:test";
 
-import { MATERIAL_BLUR } from "../../packages/theme/materials";
+import { MATERIAL_FALLBACK } from "../../packages/theme/materials";
 import { renderPage } from "./materials";
 import { MATRIX_THEMES, materialLabel, materialMatrix, NONE } from "./materials-matrix";
 
@@ -66,9 +66,15 @@ describe("materialMatrix", () => {
   test("the page renders the surface table and the blur tier table", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
-    expect(page).toContain("## 2 模糊档位");
+    expect(page).toContain("## 2 模糊档位与默认回退");
     expect(page).toContain("## 3 平台 × host");
-    expect(Object.keys(MATERIAL_BLUR)).toEqual(["ultraThin", "thin", "regular", "thick", "chrome"]);
+    expect(Object.keys(MATERIAL_FALLBACK)).toEqual([
+      "ultraThin",
+      "thin",
+      "regular",
+      "thick",
+      "chrome",
+    ]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
       "| `glass` | regular | — | regular | — | regular |",

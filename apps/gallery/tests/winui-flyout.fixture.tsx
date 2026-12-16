@@ -57,6 +57,10 @@ function App() {
         style={{ width: 32, height: 32, ...surfaceBody("overlay").style }}
       />
       <View
+        testID="overlay-popup-face"
+        style={{ width: 32, height: 32, ...surfaceBody("overlay", { host: "popup" }).style }}
+      />
+      <View
         testID="accent-swatch"
         style={{ width: 32, height: 32, backgroundColor: colors.accent }}
       />

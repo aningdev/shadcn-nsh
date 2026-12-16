@@ -235,17 +235,17 @@
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.material` | 玻璃面的材质 | `{"glass":"regular","blur":"regular"}` | — | `{"glass":"regular","blur":"regular"}` | — | `{"blur":"regular"}` |
+| `surfaces.glass.material` | 玻璃面的材质 | `{"glass":"regular","blur":"regular","fallback":"liquid"}` | — | `{"glass":"regular","blur":"regular","fallback":"liquid"}` | — | `{"glass":"regular","blur":"regular","fallback":"clear"}` |
 | `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
 | `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
 | `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
 | `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
-| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
-| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
-| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"blur":"thick"}` | — | `{"blur":"thick"}` |
-| `surfaces.hint.material` | 提示面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
+| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"blur":"regular","fallback":"frosted"}` | — | `{"blur":"regular","fallback":"satin"}` |
+| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"blur":"regular","fallback":"frosted"}` | — | `{"blur":"regular","fallback":"frosted"}` |
+| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"blur":"thick","fallback":"satin"}` | — | `{"blur":"thick","fallback":"satin"}` |
+| `surfaces.hint.material` | 提示面的材质 | — | — | `{"blur":"regular","fallback":"frosted"}` | — | `{"blur":"regular","fallback":"frosted"}` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |

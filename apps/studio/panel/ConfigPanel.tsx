@@ -12,6 +12,7 @@ import { config, error, updateConfig } from "../state";
 import { ColorPanel } from "./ColorPanel";
 import { FieldLabel, Hint, Section } from "./common";
 import { FontPanel } from "./FontPanel";
+import { MaterialPanel } from "./MaterialPanel";
 import { ParadigmPanel } from "./ParadigmPanel";
 import { SeedsPanel } from "./SeedsPanel";
 
@@ -91,6 +92,9 @@ export function ConfigPanel() {
       </Section>
       <Section title="Colors">
         <ColorPanel />
+      </Section>
+      <Section title="Materials">
+        <MaterialPanel />
       </Section>
       <Section title="Paradigm">
         <ParadigmPanel />

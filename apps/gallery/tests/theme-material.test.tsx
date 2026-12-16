@@ -44,11 +44,13 @@ test("themes paint material on the platform's terms and never a shader", async (
   expect(role(app, "overlay")).toMatchObject({
     material: "regular",
     mode: "native",
+    background: null,
     filter: null,
     props: { macos: { backdrop: { material: "popover", blending: "withinWindow" } } },
   });
-  expect(role(app, "chrome").props).toEqual({
-    macos: { backdrop: { material: "sidebar", blending: "withinWindow" } },
+  expect(role(app, "chrome")).toMatchObject({
+    background: null,
+    props: { macos: { backdrop: { material: "sidebar", blending: "behindWindow" } } },
   });
   expect(role(app, "raised")).toMatchObject({ material: null, mode: "opaque" });
   expect(findRequired(app, "sw=")).toBe("dissolve:shader");
@@ -56,9 +58,14 @@ test("themes paint material on the platform's terms and never a shader", async (
 
   // WinUI 3 also draws material on macOS, while its opaque roles stay flat.
   await app.press("text:WinUI");
-  expect(role(app, "glass")).toMatchObject({ material: "regular", mode: "native" });
-  expect(role(app, "overlay").props).toEqual({
-    macos: { backdrop: { material: "popover", blending: "withinWindow" } },
+  expect(role(app, "glass")).toMatchObject({
+    material: "regular",
+    mode: "glass",
+    effect: "regular",
+  });
+  expect(role(app, "overlay")).toMatchObject({
+    background: null,
+    props: { macos: { backdrop: { material: "popover", blending: "withinWindow" } } },
   });
   expect(findRequired(app, "sw=")).toBe("fade:none");
 
