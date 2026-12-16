@@ -13,11 +13,11 @@ import {
 import { t } from "nsh/i18n";
 
 import { colors, header, font, stroke, surface, surfaceBorderWidth, terminal } from "../theme";
+import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { Toggle, type ToggleProps } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -179,13 +179,13 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
 }
 
 /**
- * The sidebar button: a `Toggle` that is on while the sidebar shows. Its press changes the split's
- * `columnVisibility` through the split: `"all"` to show the sidebar, `"doubleColumn"` in three
- * columns or `"detailOnly"` in two to hide it.
+ * The sidebar button: an `IconButton` that reports whether the sidebar is expanded. Its press
+ * changes the split's `columnVisibility` through the split: `"all"` to show the sidebar,
+ * `"doubleColumn"` in three columns or `"detailOnly"` in two to hide it.
  */
 export type SplitViewTriggerProps = Omit<
-  ToggleProps,
-  "children" | "icon" | "text" | "pressed" | "onPressedChange"
+  IconButtonProps,
+  "children" | "icon" | "onPress" | "accessibilityLabel"
 > & {
   /** What screen readers say: the sidebar's name ("Sidebar"). */
   accessibilityLabel?: string | null;
@@ -202,13 +202,14 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
   const ctx = useSplitView();
   const [, rest] = split(props, ["accessibilityLabel", "tooltip"]);
   const label = () => props.accessibilityLabel ?? t("ui.splitView.sidebar");
+  const shown = () => sidebarShown(ctx.columnVisibility(), ctx.threeColumns());
   return (
-    <Toggle
+    <IconButton
       {...rest}
-      pressed={sidebarShown(ctx.columnVisibility(), ctx.threeColumns())}
-      onPressedChange={(pressed) =>
+      accessibilityState={{ expanded: shown() }}
+      onPress={() =>
         ctx.setColumnVisibility(
-          pressed ? "all" : ctx.threeColumns() ? "doubleColumn" : "detailOnly",
+          shown() ? (ctx.threeColumns() ? "doubleColumn" : "detailOnly") : "all",
           { reason: "triggerPress", source: inputSource() },
         )
       }

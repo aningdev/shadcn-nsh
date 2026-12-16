@@ -137,14 +137,14 @@ const visibility = signal<ColumnVisibility>("all");
 
 `SplitView` takes every prop of [`nsh/base`'s SplitView](https://nsh.dev/elements/split-view); `style` goes over the look's. A column page takes every prop of [`nsh/base`'s NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the column's. `ColumnVisibility` is `nsh/base`'s, re-exported.
 
-| Part               | Props                                                                                                                    | Description                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                                                       | The columns. `content` is optional: without it the view has two                                                       |
-| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                                                 | The sidebar's page: its fill, a hairline after it                                                                     |
-| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                                                 | The middle page: the page's fill, a hairline after it                                                                 |
-| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                                                 | The detail's page: the page's fill                                                                                    |
-| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                                                            | The bar a desktop draws. `header` on a column page replaces it                                                        |
-| `SplitViewTrigger` | `accessibilityLabel`, `tooltip`, and every [`Toggle`](/docs/components/toggle) prop but `pressed`, `icon` and `children` | The sidebar button. Its `pressed` is whether the sidebar shows; a press switches it, and the split reports the change |
+| Part               | Props                                                                                                                        | Description                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                                                           | The columns. `content` is optional: without it the view has two                                                          |
+| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                                                     | The sidebar's page: its fill, a hairline after it                                                                        |
+| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                                                     | The middle page: the page's fill, a hairline after it                                                                    |
+| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                                                     | The detail's page: the page's fill                                                                                       |
+| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                                                                | The bar a desktop draws. `header` on a column page replaces it                                                           |
+| `SplitViewTrigger` | `accessibilityLabel`, `tooltip`, and every [`IconButton`](/docs/components/button) prop but `icon`, `onPress` and `children` | The sidebar button. It reports `expanded` while the sidebar shows; a press switches it, and the split reports the change |
 
 ### SplitView
 
@@ -211,8 +211,7 @@ itself, so a column page does not draw this bar there.
 
 It changes the columns of the split it sits in, so it takes no value of its own and works whether
 that split is controlled or not; the change comes back through the split's
-`onColumnVisibilityChange`. `pressed` is whether the sidebar shows: it turns `"all"` into
+`onColumnVisibilityChange`. It is a plain button, not a toggle: screen readers hear `expanded` while the sidebar shows. A press turns `"all"` into
 `"detailOnly"` in two columns and `"doubleColumn"` in three, and any of them into `"all"`. iOS draws
 the system's sidebar button, so leave this one out there; `accessibilityLabel` defaults to "Sidebar".
-The button is selected while the sidebar shows, and its glyph stays `colors.mutedForeground` either
-way.
+Its look does not change with the sidebar: it is a ghost button whichever columns show.

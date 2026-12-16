@@ -2015,12 +2015,12 @@
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
       "registryDependencies": [
+        "button",
         "i18n",
         "icons",
         "state",
         "surface",
         "theme",
-        "toggle",
         "tooltip",
         "look"
       ],
