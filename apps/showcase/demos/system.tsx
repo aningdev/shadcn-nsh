@@ -32,11 +32,18 @@ import { RowGroup } from "@/packages/ui/lib/rows";
 import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Stat } from "@/packages/ui/stat";
-import { Switch } from "@/packages/ui/switch";
+import { SystemSegmentedControl } from "@/packages/ui/system-segmented-control";
 import { toast, Toaster } from "@/packages/ui/toast";
 
 import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { ActionRow, Caption, Card, Figure, Legend, Note, Row, monoText } from "./platform-shared";
+import {
+  drawnCaption,
+  systemCaption,
+  SystemNote,
+  ThemedSegmentedControl,
+  ThemedSwitch,
+} from "./system-controls";
 
 /** The window drawn to scale, with the safe area insets shaded. */
 function SafeAreaDiagram() {
@@ -171,15 +178,16 @@ function StatusBarCard() {
         : colors.foreground;
   return (
     <Card title="Status bar" subtitle="A dialog's statusBar: over the page's while it is open">
-      <SegmentedControl
+      <ThemedSegmentedControl
         accessibilityLabel="Status bar foreground"
         value={foreground()}
         onValueChange={(value) => picked.set(value as StatusBarForeground)}
-      >
-        <SegmentedControlItem value="light">Light</SegmentedControlItem>
-        <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-        <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-      </SegmentedControl>
+        items={[
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
+          { value: "auto", label: "Auto" },
+        ]}
+      />
       <Row>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 15, color: colors.foreground }}>Hidden</Text>
@@ -187,7 +195,7 @@ function StatusBarCard() {
             style={monoText(12, colors.mutedForeground)}
           >{`foreground: "${foreground()}"`}</Text>
         </View>
-        <Switch
+        <ThemedSwitch
           checked={barHidden()}
           onCheckedChange={(checked) => barHidden.set(checked)}
           accessibilityLabel="Hide the status bar"
@@ -455,7 +463,7 @@ function FramesAndTimers() {
               : "Frame and commit costs in the log"}
           </Text>
         </View>
-        <Switch
+        <ThemedSwitch
           checked={fpsEnabled()}
           onCheckedChange={(checked) => setFpsEnabled(checked)}
           accessibilityLabel="Performance monitor"
@@ -644,6 +652,44 @@ function Network() {
 
 const SIZE_VALUES = ["sm", "default", "lg"] as const;
 
+/** The system's segmented control and the drawn one, bound to one value. */
+function SystemAndDrawn() {
+  const picked = signal("Day");
+  return (
+    <DemoCard title="System and drawn" subtitle="One value; either column changes the other">
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>System</Text>
+          <SystemSegmentedControl
+            accessibilityLabel="System compare"
+            value={picked()}
+            onValueChange={(value) => picked.set(value)}
+            items={[
+              { value: "Day", label: "Day" },
+              { value: "Week", label: "Week" },
+              { value: "Month", label: "Month" },
+            ]}
+          />
+          <Caption label={systemCaption(true)} />
+        </View>
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Drawn</Text>
+          <SegmentedControl
+            accessibilityLabel="Drawn compare"
+            value={picked()}
+            onValueChange={(value) => picked.set(value)}
+          >
+            <SegmentedControlItem value="Day">Day</SegmentedControlItem>
+            <SegmentedControlItem value="Week">Week</SegmentedControlItem>
+            <SegmentedControlItem value="Month">Month</SegmentedControlItem>
+          </SegmentedControl>
+          <Caption label={drawnCaption(true)} />
+        </View>
+      </View>
+    </DemoCard>
+  );
+}
+
 /** SegmentedControl at each size, side by side. */
 function Sizes() {
   const picked = SIZE_VALUES.map(() => signal("Day"));
@@ -676,8 +722,10 @@ function Sizes() {
 export function SystemDemo() {
   return (
     <DemoPage title="System">
+      <SystemNote />
       <Environment />
       <StatusBarCard />
+      <SystemAndDrawn />
       <Sizes />
       <Dialogs />
       <FramesAndTimers />

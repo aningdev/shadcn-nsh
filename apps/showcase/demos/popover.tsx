@@ -32,7 +32,6 @@ import {
   type PopoverOpenChangeReason,
 } from "@/packages/ui/popover";
 import { Stat } from "@/packages/ui/stat";
-import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import {
@@ -47,6 +46,7 @@ import {
   Trigger,
   type ToastContent,
 } from "./overlays-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 type Role = "Owner" | "Can edit" | "Can view";
 type Person = { name: string; email: string; role: Role };
@@ -104,6 +104,7 @@ export function PopoverDemo() {
 
   return (
     <DemoPage title="Popover">
+      <SystemNote />
       <Share log={log} toast={toast} changed={changed} />
       <Profile log={log} changed={changed} />
       <Reminder log={log} toast={toast} dismissToast={dismissToast} changed={changed} />
@@ -290,7 +291,7 @@ function Share(props: {
                   {anyone() ? "Can view, no sign-in" : "Only the people above"}
                 </Text>
               </View>
-              <Switch
+              <ThemedSwitch
                 accessibilityLabel="Anyone with the link"
                 checked={anyone()}
                 onCheckedChange={(checked) => anyone.set(checked)}

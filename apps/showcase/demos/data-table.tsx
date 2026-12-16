@@ -25,6 +25,7 @@ import {
 } from "@/packages/ui/data-table";
 
 import { Choice, ToggleButton, random } from "./data-shared";
+import { SystemNote } from "./system-controls";
 
 const ROWS = 1_000_000;
 const TICK_MS = 33;
@@ -416,6 +417,7 @@ export function DataTableDemo() {
 
   return (
     <View class="flex-1 gap-3 p-4">
+      <SystemNote />
       <View class="flex-row flex-wrap items-center gap-3">
         <Choice
           options={[

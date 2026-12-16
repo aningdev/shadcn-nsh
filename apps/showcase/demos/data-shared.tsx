@@ -9,10 +9,10 @@ import { Text, View, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
 import { plotAxisText } from "@/packages/ui/plot";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { density, sectionSurface } from "../look";
+import { ThemedSegmentedControl } from "./system-controls";
 
 /** The type of an axis' labels (d3's default family and size). */
 export const axis = plotAxisText;
@@ -107,18 +107,13 @@ export function Choice<T extends string>(props: {
 }) {
   return (
     <View style={{ alignSelf: "flex-start", width: props.width }}>
-      <SegmentedControl
+      <ThemedSegmentedControl
         value={props.value}
         onValueChange={(next) => props.onChange(next as T)}
         size={props.size}
         accessibilityLabel="Choice"
-      >
-        <Each of={props.options}>
-          {(option) => (
-            <SegmentedControlItem value={option().value}>{option().label}</SegmentedControlItem>
-          )}
-        </Each>
-      </SegmentedControl>
+        items={props.options.map((option) => ({ value: option.value, label: option.label }))}
+      />
     </View>
   );
 }

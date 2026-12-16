@@ -31,11 +31,11 @@ import {
   type HoverCardOpenChangeReason,
 } from "@/packages/ui/hover-card";
 import { Stat } from "@/packages/ui/stat";
-import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { motionClass } from "../look";
 import { Choices, createEvents, hint, pointer } from "./overlays-shared";
+import { SystemNote, ThemedSwitch } from "./system-controls";
 
 /** The side of its trigger a popup opens on. */
 type PopupSide = "top" | "bottom" | "left" | "right";
@@ -233,6 +233,7 @@ export function HoverCardDemo() {
 
   return (
     <DemoPage title="HoverCard">
+      <SystemNote />
       <Thread log={log} changed={changed} />
       <Links log={log} changed={changed} />
       <Tickers changed={changed} />
@@ -859,7 +860,7 @@ function Pinned(props: {
         </HoverCard>
         <View style={{ flex: 1 }} />
         <Text style={{ fontSize: small, color: colors.foreground }}>Pin open</Text>
-        <Switch
+        <ThemedSwitch
           accessibilityLabel="Pin open"
           checked={pinned()}
           onCheckedChange={(checked) => pinned.set(checked)}

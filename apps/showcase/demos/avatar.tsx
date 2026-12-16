@@ -17,6 +17,7 @@ import { DemoPage } from "../kit";
 import { motionClass } from "../look";
 import { photoUrl } from "./graphics-shared";
 import { Choices, pointer, SceneCard } from "./overlays-shared";
+import { SystemNote } from "./system-controls";
 
 /** NSH's maintainers, by name: their GitHub logins and account ids. */
 const MAINTAINERS = [
@@ -158,6 +159,7 @@ export function AvatarDemo() {
 
   return (
     <DemoPage title="Avatar">
+      <SystemNote />
       <Team last={last} />
       <Stacked last={last} />
       <Thread />

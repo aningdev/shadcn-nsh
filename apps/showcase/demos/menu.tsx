@@ -86,6 +86,7 @@ import {
   SceneCard,
   type ToastContent,
 } from "./overlays-shared";
+import { SystemNote } from "./system-controls";
 
 const ZONES = [
   "UTC−10 Honolulu",
@@ -397,6 +398,7 @@ export function MenuDemo() {
 
   return (
     <DemoPage title="Menu">
+      <SystemNote />
       <MenuBar log={log} changed={changed} isOpen={isOpen} />
       <Rows log={log} changed={changed} isOpen={isOpen} />
       <Placement log={log} changed={changed} isOpen={isOpen} />

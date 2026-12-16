@@ -14,7 +14,8 @@
       "@shadcn-nsh/theme-shadcn": "../../../packages/theme/themes/shadcn/index.ts",
       "@shadcn-nsh/theme-apple": "../../../packages/theme/themes/apple/index.ts",
       "@shadcn-nsh/theme-material": "../../../packages/theme/themes/material/index.ts",
-      "@shadcn-nsh/theme-winui": "../../../packages/theme/themes/winui/index.ts"
+      "@shadcn-nsh/theme-winui": "../../../packages/theme/themes/winui/index.ts",
+      "nsh-system-controls": "../../../packages/ui/types/nsh-system-controls.tsx"
     }
   }
 }

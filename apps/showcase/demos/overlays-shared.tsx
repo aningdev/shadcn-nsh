@@ -16,11 +16,11 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { Input, type InputProps } from "@/packages/ui/input";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Separator } from "@/packages/ui/separator";
 import { toast as raiseToast, Toaster as ToastHost } from "@/packages/ui/toast";
 
 import { Caption, DemoCard } from "../kit";
+import { ThemedSegmentedControl } from "./system-controls";
 
 /** A pointer and a keyboard: desktop density. */
 export const pointer = platform.desktop;
@@ -201,18 +201,13 @@ export function Choices(props: {
   label: string;
 }) {
   return (
-    <SegmentedControl
+    <ThemedSegmentedControl
       value={props.value}
       onValueChange={(value) => props.onChange(value)}
       size="sm"
       accessibilityLabel={props.label}
-    >
-      <Each of={props.options}>
-        {(option) => (
-          <SegmentedControlItem value={option().value}>{option().label}</SegmentedControlItem>
-        )}
-      </Each>
-    </SegmentedControl>
+      items={props.options.map((option) => ({ value: option.value, label: option.label }))}
+    />
   );
 }
 

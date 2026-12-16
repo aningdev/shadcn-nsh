@@ -12,6 +12,7 @@ import { Button, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choice, FigureBar } from "./primitives-shared";
+import { SystemNote } from "./system-controls";
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -25,6 +26,7 @@ export function VideoDemo() {
   const video = signal<VideoRef | null>(null);
   return (
     <DemoPage title="Video">
+      <SystemNote />
       <DemoCard title="Video" subtitle="AVPlayer / MediaPlayer">
         <View
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
