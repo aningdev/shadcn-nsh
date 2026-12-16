@@ -129,10 +129,21 @@ const motionMod = await import("../runtime/motion");
 const feedbackMod = await import("../runtime/feedback");
 
 const { selectTheme } = stateMod;
-const { alpha, colors, pairedInk, readToken, resolveColor, resolveTokenAliases, tints } = colorsMod;
 const {
+  alpha,
+  colors,
+  identityColor,
+  pairedInk,
+  readToken,
+  resolveColor,
+  resolveTokenAliases,
+  tints,
+} = colorsMod;
+const {
+  fillStyle,
   glassMode,
   resolveEdge,
+  resolveFill,
   surface,
   surfaceBody,
   surfaceHasEdgeLine,
@@ -648,7 +659,7 @@ describe("paired foregrounds", () => {
     expect(control("list").selectedInk).toBe(colors.foreground);
     selectTheme(material);
     expect(control("list").highlightInk).toBe(colors.foreground);
-    expect(control("list").selectedInk).toBe(colors.foreground);
+    expect(control("list").selectedInk).toBe(colors.accentForeground);
     for (const theme of [null, apple, winui] as const) {
       selectTheme(theme);
       const highlightInk = theme?.id === "winui" ? colors.foreground : colors.accentForeground;
@@ -675,6 +686,126 @@ describe("paired foregrounds", () => {
         }).toEqual({ theme: theme?.id ?? "nsh-gallery", mode, same: false });
       }
     }
+  });
+
+  test("enterSpec and exitSpec honor distance over fromY, side sign and reduceMotion", () => {
+    const fromYTheme = defineTheme({
+      extends: nshGallery.spec,
+      id: "from-y-motion",
+      label: "FromY Motion",
+      motion: {
+        presets: {
+          popoverEnter: { ...nshGallery.spec.motion.presets.popoverEnter, fromY: -6 },
+          dialogEnter: { ...nshGallery.spec.motion.presets.dialogEnter, fromY: 8 },
+        },
+      },
+    });
+    selectTheme(fromYTheme);
+    expect(motion.enterSpec("popoverEnter")).toMatchObject({
+      keyframes: { translateY: [-6, 0], opacity: [0, 1] },
+    });
+    expect(motion.enterSpec("popoverEnter", { distance: 20 })).toMatchObject({
+      keyframes: { translateY: [-20, 0] },
+    });
+    expect(motion.enterSpec("popoverEnter", { distance: 20, fromScale: 0.8 })).toMatchObject({
+      keyframes: { translateY: [-20, 0], scale: [0.8, 1] },
+    });
+    expect(motion.enterSpec("dialogEnter", { side: "bottom", distance: 12 })).toMatchObject({
+      keyframes: { translateY: [-12, 0] },
+    });
+    expect(motion.enterSpec("dialogEnter", { side: "left", distance: 12 })).toMatchObject({
+      keyframes: { translateX: [12, 0] },
+    });
+    expect(motion.exitSpec("popoverEnter", { distance: 20 })).toMatchObject({
+      keyframes: { opacity: [1, 0], translateY: [0, -20] },
+    });
+    reduceMotionSig.set(true);
+    expect(motion.enterSpec("popoverEnter", { distance: 20 })).toEqual({
+      duration: 0,
+      keyframes: { opacity: [1, 1] },
+    });
+    reduceMotionSig.set(false);
+  });
+
+  test("motion.transition and springCss expose spring physics and timing roles", () => {
+    selectTheme(null);
+    expect(
+      motion.transition("transform", "state", { stiffness: 420, damping: 38, mass: 1 }),
+    ).toEqual({
+      transitionProperty: "transform",
+      transitionTimingFunction: "spring(420, 38)",
+    });
+    expect(motion.springCss({ stiffness: 420, damping: 30, mass: 1.5 })).toBe(
+      "spring(420, 30, 1.5)",
+    );
+    const timed = motion.transition("transform", "fast");
+    expect(timed.transitionProperty).toBe("transform");
+    expect(timed.transitionDuration).toBe(nshGallery.spec.motion.fast.duration);
+    reduceMotionSig.set(true);
+    expect(motion.transition("transform", "fast")).toEqual({ transitionProperty: "none" });
+    reduceMotionSig.set(false);
+  });
+
+  test("feedback focus rings, disabled face and destructive press follow the active theme", () => {
+    selectTheme(null);
+    expect(feedback.focusRing()).toMatchObject({
+      borderColor: colors.ring,
+      outlineColor: alpha(colors.ring, 0.3),
+      outlineOffset: nshGallery.spec.feedback.focus.offset,
+    });
+    expect(feedback.focusRing().boxShadow).toBeUndefined();
+    selectTheme(winui);
+    const winuiFocus = winui.spec.feedback.focus;
+    expect(feedback.focusRing().boxShadow).toBe(`0 0 0 1px ${resolveColor(winuiFocus.innerColor)}`);
+    expect(feedback.focusRing({ inset: true }).outlineOffset).toBe(-winuiFocus.width + 1);
+    selectTheme(material);
+    expect(feedback.focusRing().outlineColor).toBe(colors.ring);
+    expect(feedback.focusRing({ values: { style: "outline", width: 2, offset: 1 } })).toMatchObject(
+      {
+        outlineWidth: 2,
+        outlineColor: colors.ring,
+        outlineOffset: 1,
+      },
+    );
+    selectTheme(null);
+    const disabled = feedback.disabled;
+    expect(disabled.replaceFace).toBe(nshGallery.spec.feedback.disabled.replaceFace);
+    expect(disabled.contentOpacity).toBe(nshGallery.spec.feedback.disabled.contentOpacity);
+    expect(disabled.style).toBeDefined();
+    expect(feedback.press("destructive").activeStyle.backgroundColor).toBe(
+      alpha(colors.destructive, nshGallery.spec.feedback.press.destructiveTint),
+    );
+  });
+
+  test("identity colors are stable per key and follow the appearance", () => {
+    const alice = identityColor("alice");
+    expect(identityColor("alice")).toEqual(alice);
+    expect(alice.background).toMatch(/^#[0-9a-f]{6}$/);
+    expect(alice.foreground).toMatch(/^#[0-9a-f]{6}$/);
+    expect(alice.border).toMatch(/^#[0-9a-f]{6}$/);
+    const keys = ["alice", "bob", "carol", "dave", "erin"];
+    expect(new Set(keys.map((key) => identityColor(key).background)).size).toBeGreaterThan(1);
+    colorSchemeSig.set("dark");
+    expect(identityColor("alice")).not.toEqual(alice);
+  });
+
+  test("fill recipes resolve gradient, edge, highlight and fall back without a gradient", () => {
+    selectTheme(null);
+    const fill = resolveFill(nshGallery.spec.controls.fill);
+    expect(fill.gradient).not.toBeNull();
+    expect(fill.style.backgroundImage).toBe(fill.gradient);
+    expect(fill.edge).not.toBeNull();
+    expect(fill.style.borderColor).toBe(fill.edge);
+    expect(fill.highlight).not.toBeNull();
+    expect(fill.style.boxShadow).toBe(fill.highlight);
+    expect(fillStyle()).toEqual(fill.style);
+    expect(control("fill").style).toEqual(fill.style);
+
+    const fallback = resolveFill({ gradient: null, edge: "none", highlight: "none" });
+    expect(fallback.gradient).toBeTruthy();
+    expect(fallback.edge).toBeNull();
+    expect(fallback.highlight).toBeNull();
+    expect(fallback.style.borderWidth).toBe(0);
   });
 
   test("a secondary button's content takes its face's ink", () => {

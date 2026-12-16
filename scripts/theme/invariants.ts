@@ -21,7 +21,7 @@ export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 /** Stiffness, damping, mass, and damping ratio shared by `motion.spring` and each named spring. */
 function checkSpring(
   path: string,
-  spring: MotionSpringSpec | undefined,
+  spring: MotionSpringSpec | null | undefined,
   fail: (message: string) => void,
 ) {
   if (!spring) return;

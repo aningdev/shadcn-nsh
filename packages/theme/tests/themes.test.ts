@@ -99,7 +99,9 @@ describe("theme definitions & exported theme.json", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
     // Material grows switch thumb on checked; others degenerate to "same"
     expect(byId.material!.spec.controls.switch.thumb.on).not.toBe("same");
-    expect(byId.shadcn!.spec.controls.switch.thumb.on).toBe("same");
+    for (const id of ["nsh-gallery", "shadcn", "apple", "winui"]) {
+      expect(byId[id]!.spec.controls.switch.thumb.on, id).toBe("same");
+    }
     // WinUI's slider thumb is a disc around the shared indicator dot; others keep one disc
     expect(byId.winui!.spec.controls.dot).toMatchObject({
       inset: { pointer: 4, touch: 5 },
@@ -109,6 +111,8 @@ describe("theme definitions & exported theme.json", () => {
     });
     expect(byId.shadcn!.spec.controls.dot.color).toBeUndefined();
     // Double focus style uses innerColor only on WinUI
-    expect(byId.winui!.spec.feedback.focus.style).toBe("double");
+    const winuiFocus = byId.winui!.spec.feedback.focus;
+    expect(winuiFocus.style).toBe("double");
+    expect(winuiFocus.innerColor).toEqual({ light: "oklch(1 0 0)", dark: "oklch(0.14479 0 0)" });
   });
 });

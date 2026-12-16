@@ -10,17 +10,10 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
- * Objects carrying `preset`, `backdrop`, or `sheen` replace as a whole rather than descending into.
- */
-const isMaterialOrEffect = (v: Record<string, unknown>): boolean =>
-  ("preset" in v && typeof v.preset === "string") || "backdrop" in v || "sheen" in v;
-
-/**
  * A value `mergeSpec` replaces as a whole rather than descending into: a colour reference, a tint,
- * a surface face, a timing pair, a spring, or an object with `preset` / `backdrop` / `sheen`.
+ * a surface face, a timing pair, or a spring.
  */
 export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
-  isMaterialOrEffect(v) ||
   ("color" in v &&
     typeof v.color === "string" &&
     "alpha" in v &&

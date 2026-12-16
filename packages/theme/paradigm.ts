@@ -199,10 +199,12 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
   }
   if (physics === "smooth") {
     // zeta = 38 / 40.99 ≈ 0.93: nearly critical, smooth.
+    const smooth = { stiffness: 420, damping: 38, mass: 1 };
     return {
       feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0, overlay: 0.08 } },
       motion: {
-        springs: { smooth: { stiffness: 420, damping: 38, mass: 1 } },
+        spring: smooth,
+        springs: { snappy: null, smooth, bouncy: null },
         presets: {
           popoverEnter: {
             fromScale: 0.96,
@@ -219,6 +221,8 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
             spring: "smooth",
           },
           indicatorGlide: { spring: "smooth" },
+          press: { spring: false },
+          reveal: { spring: false },
         },
       },
     };
@@ -254,14 +258,17 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
     motion: {
       state: timing(80, "out-cubic"),
       fast: timing(100, "out-cubic"),
+      spring: null,
+      springs: { snappy: null, smooth: null, bouncy: null },
       presets: {
-        press: { timing: timing(180, "soft-settle") },
+        press: { timing: timing(180, "soft-settle"), spring: false },
         popoverEnter: {
           fromScale: 0.96,
           fromY: 0,
           fromBlur: 0,
           exitTiming: "state",
           timing: "fast",
+          spring: false,
         },
         dialogEnter: {
           fromScale: 0.96,
@@ -269,7 +276,10 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
           fromBlur: 0,
           exitTiming: "state",
           timing: "fast",
+          spring: false,
         },
+        indicatorGlide: { spring: false },
+        reveal: { spring: false },
       },
     },
   };

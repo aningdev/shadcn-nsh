@@ -94,6 +94,7 @@ describe("expandParadigm", () => {
     });
     expect(plain.spec.motion.presets.press).toEqual({
       timing: { duration: 180, easing: "soft-settle" },
+      spring: false,
     });
     expect(plain.spec.motion.state).toEqual({ duration: 80, easing: "out-cubic" });
     expect(plain.spec.motion.fast).toEqual({ duration: 100, easing: "out-cubic" });
@@ -107,6 +108,68 @@ describe("expandParadigm", () => {
 
     // Physics is motion and feedback only.
     expect(expandParadigm({ physics: "droplet" }).surfaces).toBeUndefined();
+  });
+
+  test("plain and smooth clear springs inherited from an extended theme", () => {
+    const spring = { stiffness: 300, damping: 24, mass: 1 };
+    const presets = base.motion.presets;
+    const springy = defineTheme({
+      ...base,
+      id: "springy-base",
+      label: "Springy Base",
+      motion: {
+        ...base.motion,
+        spring,
+        springs: {
+          snappy: { stiffness: 500, damping: 30, mass: 1 },
+          smooth: { stiffness: 400, damping: 36, mass: 1 },
+          bouncy: { stiffness: 350, damping: 22, mass: 1 },
+        },
+        presets: {
+          ...presets,
+          popoverEnter: { ...presets.popoverEnter, fromBlur: 0, spring: true },
+          dialogEnter: { ...presets.dialogEnter, fromBlur: 0, spring: "bouncy" },
+          indicatorGlide: { timing: "default", spring: "snappy" },
+          reveal: { spring: "bouncy" },
+          press: { timing: { duration: 180, easing: "soft-settle" }, spring: true },
+        },
+      },
+    });
+
+    const plain = defineTheme({
+      id: "plain-ext",
+      label: "Plain Ext",
+      extends: springy.spec,
+      paradigm: { physics: "plain" },
+    });
+    expect(plain.spec.motion.spring).toBeNull();
+    expect(plain.spec.motion.springs).toEqual({ snappy: null, smooth: null, bouncy: null });
+    expect(plain.spec.motion.presets.popoverEnter.spring).toBe(false);
+    expect(plain.spec.motion.presets.dialogEnter.spring).toBe(false);
+    expect(plain.spec.motion.presets.indicatorGlide.spring).toBe(false);
+    expect(plain.spec.motion.presets.press?.spring).toBe(false);
+    expect(plain.spec.motion.presets.reveal?.spring).toBe(false);
+    expect(validateThemeInvariants(plain)).toEqual([]);
+
+    const smooth = defineTheme({
+      id: "smooth-ext",
+      label: "Smooth Ext",
+      extends: springy.spec,
+      paradigm: { physics: "smooth" },
+    });
+    const smoothSpring = { stiffness: 420, damping: 38, mass: 1 };
+    expect(smooth.spec.motion.spring).toEqual(smoothSpring);
+    expect(smooth.spec.motion.springs).toEqual({
+      snappy: null,
+      smooth: smoothSpring,
+      bouncy: null,
+    });
+    expect(smooth.spec.motion.presets.popoverEnter.spring).toBe("smooth");
+    expect(smooth.spec.motion.presets.dialogEnter.spring).toBe("smooth");
+    expect(smooth.spec.motion.presets.indicatorGlide.spring).toBe("smooth");
+    expect(smooth.spec.motion.presets.press?.spring).toBe(false);
+    expect(smooth.spec.motion.presets.reveal?.spring).toBe(false);
+    expect(validateThemeInvariants(smooth)).toEqual([]);
   });
 
   test("maps the other axes onto the L2 fields they own", () => {

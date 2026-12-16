@@ -93,9 +93,9 @@ flowchart TB
 | `controls`  | 19 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
-**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
-`tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `tints` 与未写出的 `primary-ink` 不再继承，`primary-ink` 回到 `var(--primary)`；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
+`tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
 **运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。`surfaceBody(role)` 是同一个面去掉高度（阴影刻度与 Android elevation）后的填充、边、圆角与材质，材质自带的高光仍在。内联在页面上的 `Command` 这样画；浮起它的对话框或弹出层画完整的 `surface(role)`，阴影只出现一次。
 
@@ -244,16 +244,16 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 
 ## 材质 × 动效协同与交互反馈
 
-**时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.state`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`）。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+**时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.state`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
 **`physics` 轴是物理性格，与表面材质正交。** `paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。主题只写 `physics: "smooth"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。四档各写一个弹簧，刻度在 stiffness 420、mass 1 上，`ζ` 如下表；主题另写的 `motion.spring` 与 `motion.springs.*` 各有自己的数值，只受 `[0.55, 1.5]` 的区间约束。
 
-| `paradigm.physics` | 性格         | `ζ`    | 按压                                                  | 浮层入场                              |
-| ------------------ | ------------ | ------ | ----------------------------------------------------- | ------------------------------------- |
-| `droplet`          | 液态、体积感 | 0.73   | `scale 0.98` + 体积守恒拉伸                           | `fromScale 0.94` + `fromBlur 4`，弹簧 |
-| `smooth`           | 平顺、柔和   | 0.93   | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
-| `settled`          | 稳重、无过冲 | 1.02   | 刚体 `scale 1`，不形变                                | `fromScale 0.98`、`fromY -6`，无过冲  |
-| `plain`            | 干脆、即时   | 无弹簧 | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
+| `paradigm.physics` | 性格         | `ζ`                      | 按压                                                  | 浮层入场                              |
+| ------------------ | ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------- |
+| `droplet`          | 液态、体积感 | 0.73                     | `scale 0.98` + 体积守恒拉伸                           | `fromScale 0.94` + `fromBlur 4`，弹簧 |
+| `smooth`           | 平顺、柔和   | 0.93                     | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
+| `settled`          | 稳重、无过冲 | 1.02                     | 刚体 `scale 1`，不形变                                | `fromScale 0.98`、`fromY -6`，无过冲  |
+| `plain`            | 干脆、即时   | 无弹簧（清空继承的弹簧） | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
 
 `motion` 轴的 `springy` 是它自己的弹簧（`ζ ≈ 0.83`），不属于 `physics`。
 
