@@ -65,6 +65,16 @@ const nsh = {
     };
   },
   createMotion: () => ({}),
+  motions: {
+    shake: {
+      kind: "attention",
+      keyframes: {},
+      duration: 400,
+      easing: "easeOut",
+      iterations: 1,
+      direction: "normal",
+    },
+  },
   token: (value: unknown) => value,
   setTheme: () => {},
   theme: () => "light",

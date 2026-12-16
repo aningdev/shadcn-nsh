@@ -116,7 +116,7 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "state-look":
     "read `feedback.focus` / `feedback.disabled` through `feedback.focusRing()` and `lib/feedback` (`focusRingClass`, `disabledClass` / `disabledFadeClass` / `disabledFaceClass`; a ring keeps the theme's offset)",
   "motion-class":
-    "read `motion.*` through `motionClass(...)` and the press through `feedback.press` / `pressSink` / `pressedClass`, or an arbitrary value carrying a theme value (`duration-[120ms]`)",
+    'read `motion.*` through `motionClass(...)` / `loopMotionStyle(...)` and the press through `feedback.press` / `pressSink` / `pressedClass`; never write `transition-all`, `motionClass("all")`, a fixed duration, or `animate-pulse` / `animate-spin`; arbitrary value carrying a theme value (`duration-[120ms]`) is fine, or mark the line `// motion: <why>` (see docs/theme.md, motion)',
   "font-literal":
     "read `font.mono` / `font.sans` from the theme entry, or a `font-mono` / `font-sans` class, or mark the line `// font: <why>`",
   "font-size":

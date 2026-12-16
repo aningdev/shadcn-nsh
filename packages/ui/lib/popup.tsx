@@ -351,11 +351,11 @@ export const menuIndicator = "group";
 
 /**
  * A mark's classes: it fades and grows in from 75 % as the item around it is checked and goes the
- * same way, over the theme's `motion.state` (at once with reduced motion); its `group-checked:`
+ * same way, over the theme's `motion.instant` (at once with reduced motion); its `group-checked:`
  * classes follow the indicator part around it (`menuIndicator`).
  */
 function menuMarkClass(): string {
-  return `scale-75 items-center justify-center opacity-0 ${motionClass("all")} group-checked:scale-100 group-checked:opacity-100`;
+  return `scale-75 items-center justify-center opacity-0 ${motionClass("[opacity,transform,translate,scale,rotate]")} group-checked:scale-100 group-checked:opacity-100`;
 }
 
 /**

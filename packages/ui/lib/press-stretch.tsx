@@ -222,7 +222,7 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
           { scaleY: v.scaleY },
         ],
         // The animated values own the transform; the rest of a press still eases over
-        // `motion.state` as the look states it.
+        // `motion.instant` as the look states it.
         transitionProperty: "background-color, border-color, box-shadow, opacity",
       };
     },

@@ -229,7 +229,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
       : field.hoverFace || field.focusFace
         ? "border-color, background-color, opacity"
         : "border-color, opacity",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   };
 }
 

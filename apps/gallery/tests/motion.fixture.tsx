@@ -11,7 +11,7 @@ function App() {
   const dimmed = signal(false);
   return (
     <View>
-      <Text>{`motion=${reduceMotion()}|${describeMotion(motion.fast)}|${describeMotion(motion.default)}|${describeMotion(motion.slow)}`}</Text>
+      <Text>{`motion=${reduceMotion()}|${describeMotion(motion.fast)}|${describeMotion(motion.base)}|${describeMotion(motion.slow)}`}</Text>
       {/* A slider's parts fade with their state: disabled, the track dims and the thumb with it. */}
       <Slider accessibilityLabel="Motion" value={40} disabled={dimmed()} style={{ width: 160 }} />
       <Button testID="motion-button" onPress={() => dimmed.set(!dimmed())}>

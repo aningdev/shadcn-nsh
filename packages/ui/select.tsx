@@ -812,7 +812,7 @@ function pickerLook(o?: PickerLookOptions) {
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
-        ...cssMotion(motion.state),
+        ...cssMotion(motion.instant),
         // The look is one object (it is spread on the trigger's view), so a list of styles is
         // flattened into it: the app's style still lands last, over the look's.
         ...flatStyle(read(o?.style) ?? {}),

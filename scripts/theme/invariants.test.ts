@@ -196,7 +196,7 @@ describe("validateThemeInvariants", () => {
     const invertedDurations = patch({
       motion: {
         fast: { duration: 250, easing: "out-cubic" },
-        default: { duration: 150, easing: "out-cubic" },
+        base: { duration: 150, easing: "out-cubic" },
       },
     });
     expect(validateThemeInvariants(invertedDurations)).toContainEqual(

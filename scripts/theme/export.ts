@@ -179,7 +179,7 @@ export function exportDtcgTokens(entry: AppTheme, mode: Mode): Record<string, un
   };
 
   const motionEntries: Record<string, unknown> = { $type: "transition" };
-  for (const role of ["fast", "default", "slow", "state"] as const) {
+  for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
     const t = spec.motion[role];
     motionEntries[role] = {
       $value: {
@@ -301,7 +301,7 @@ export function exportDesignMd(entry: AppTheme): string {
   };
 
   const motionYaml: Record<string, Record<string, string>> = {};
-  for (const role of ["fast", "default", "slow", "state"] as const) {
+  for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
     const t = spec.motion[role];
     motionYaml[role] = {
       duration: `${t.duration}ms`,
@@ -474,7 +474,7 @@ export function exportDesignMd(entry: AppTheme): string {
       ? `, stretch \`${spec.feedback.press.stretch}\` at full reach under a mouse, follow \`${spec.feedback.press.follow}\`pt`
       : "";
   lines.push(
-    `- Press scale: \`${spec.feedback.press.scale}\`${stretchLine}, state transition: ${spec.motion.state.duration}ms \`${spec.motion.state.easing}\`${springLine}, theme switch: \`${spec.motion.presets.themeSwitch.kind}\` (${spec.motion.presets.themeSwitch.duration}ms).`,
+    `- Press scale: \`${spec.feedback.press.scale}\`${stretchLine}, instant transition: ${spec.motion.instant.duration}ms \`${spec.motion.instant.easing}\`${springLine}, theme switch: \`${spec.motion.presets.themeSwitch.kind}\` (${spec.motion.presets.themeSwitch.duration}ms).`,
   );
   lines.push("");
   lines.push("## Voice & Content Strategy");

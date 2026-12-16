@@ -94,7 +94,7 @@ export const controlSize = {
 
 /** A theme motion role as a transition class, off while the user asks for less motion. */
 export function motionClass(property = "all"): string {
-  const timing = motion.state;
+  const timing = motion.instant;
   const curve = timing.timingFunction;
   const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
   return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;

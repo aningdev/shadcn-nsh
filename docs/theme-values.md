@@ -155,25 +155,42 @@
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
-| `motion.state.duration` | 状态淡变的时长（ms） | 120 | 120 | 120 | 100 | 83 |
-| `motion.state.easing` | 状态淡变的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `standard` | `decelerate` |
-| `motion.fast.duration` | 微交互的时长（ms） | 150 | 150 | 150 | 150 | 167 |
+| `motion.springs.snappy.stiffness` | 灵敏弹簧刚度 | 420 | 420 | 520 | 520 | 650 |
+| `motion.springs.snappy.damping` | 灵敏弹簧阻尼 | 34 | 34 | 34 | 32 | 52 |
+| `motion.springs.snappy.mass` | 灵敏弹簧质量 | 1 | 1 | — | — | — |
+| `motion.instant.duration` | 状态淡变的时长（ms） | 120 | 120 | 120 | 100 | 83 |
+| `motion.instant.easing` | 状态淡变的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `standard` | `decelerate` |
+| `motion.fast.duration` | 微交互的时长（ms） | 180 | 180 | 180 | 150 | 167 |
 | `motion.fast.easing` | 微交互的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `standard` | `point-to-point` |
-| `motion.default.duration` | 日常反馈的时长（ms） | 250 | 250 | 250 | 250 | 250 |
-| `motion.default.easing` | 日常反馈的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `standard` | `decelerate` |
-| `motion.slow.duration` | 大面过渡的时长（ms） | 350 | 350 | 350 | 400 | 333 |
+| `motion.base.duration` | 日常反馈的时长（ms） | 240 | 240 | 240 | 250 | 250 |
+| `motion.base.easing` | 日常反馈的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `standard` | `decelerate` |
+| `motion.slow.duration` | 大面过渡的时长（ms） | 360 | 360 | 360 | 400 | 333 |
 | `motion.slow.easing` | 大面过渡的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `emphasized-decelerate` | `decelerate` |
+| `motion.slower.duration` | 大面与主题过渡的时长（ms） | 500 | 500 | 500 | 500 | 500 |
+| `motion.slower.easing` | 大面与主题过渡的缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `emphasized-decelerate` | `decelerate` |
 | `motion.presets.popoverEnter.fromScale` | 弹出层入场初始缩放 | 0.96 | 0.96 | 0.94 | 0.96 | 0.98 |
 | `motion.presets.popoverEnter.fromY` | 弹出层入场初始 Y 偏移 | 0 | 0 | -4 | -4 | -6 |
 | `motion.presets.popoverEnter.timing` | 弹出层入场使用的时序档位 | `fast` | `fast` | `fast` | `fast` | `fast` |
 | `motion.presets.dialogEnter.fromScale` | 对话框入场初始缩放 | 0.96 | 0.96 | 0.94 | 0.94 | 1.05 |
 | `motion.presets.dialogEnter.fromY` | 对话框入场初始 Y 偏移 | 0 | 0 | 8 | 8 | 0 |
-| `motion.presets.dialogEnter.timing` | 对话框入场使用的时序档位 | `default` | `default` | `default` | `slow` | `default` |
+| `motion.presets.dialogEnter.timing` | 对话框入场使用的时序档位 | `base` | `base` | `base` | `slow` | `base` |
 | `motion.presets.indicatorGlide.timing` | 指示器/滑块滑动使用的时序档位 | `fast` | `fast` | `fast` | `fast` | `fast` |
+| `motion.presets.spin.duration` | 加载旋转循环时长（ms） | 800 | 800 | 900 | 1000 | 1200 |
+| `motion.presets.spin.easing` | 加载旋转循环缓动曲线 | `linear` | `linear` | `linear` | `linear` | `linear` |
+| `motion.presets.pulse.duration` | 脉冲循环时长（ms） | 2000 | 2000 | 1800 | 1600 | 1600 |
+| `motion.presets.pulse.easing` | 脉冲循环缓动曲线 | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` |
+| `motion.presets.sweep.duration` | 不确定进度条扫动周期（ms） | 800 | 800 | 900 | 1000 | 1200 |
+| `motion.presets.sweep.easing` | 不确定进度条扫动缓动曲线 | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` | `in-out-cubic` |
+| `motion.presets.shake.duration` | 拒绝抖动时长（ms） | 400 | 400 | 350 | 300 | 380 |
+| `motion.presets.shake.easing` | 拒绝抖动缓动曲线 | `out-cubic` | `out-cubic` | `out-cubic` | `out-cubic` | `out-cubic` |
 | `motion.presets.themeSwitch.kind` | 运行时切换主题的屏幕过渡方式 | `fade` | `none` | `dissolve` | `radial-wipe` | `fade` |
 | `motion.presets.themeSwitch.duration` | 运行时切换主题过渡时长 | 200 | 0 | 240 | 320 | 167 |
 | `motion.presets.press.timing.duration` | 按压下沉的时长（ms） | 180 | — | — | — | — |
 | `motion.presets.press.timing.easing` | 按压下沉的缓动曲线 | `soft-settle` | — | — | — | — |
+| `motion.springs.smooth.stiffness` | 顺滑弹簧刚度 | — | — | 340 | 360 | 420 |
+| `motion.springs.smooth.damping` | 顺滑弹簧阻尼 | — | — | 34 | 38 | 42 |
+| `motion.springs.bouncy.stiffness` | 回弹弹簧刚度 | — | — | 380 | 320 | 360 |
+| `motion.springs.bouncy.damping` | 回弹弹簧阻尼 | — | — | 26 | 22 | 40 |
 | `motion.presets.popoverEnter.spring` | 弹出层入场弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `smooth` | `smooth` | `smooth` |
 | `motion.presets.dialogEnter.spring` | 对话框入场弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `bouncy` | `bouncy` | `bouncy` |
 | `motion.presets.indicatorGlide.spring` | 指示器滑动弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `snappy` | `snappy` | `snappy` |
@@ -181,12 +198,6 @@
 | `motion.presets.press.spring` | 按压过渡的弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `snappy` | — | — |
 | `motion.spring.stiffness` | 物理弹性刚度 | — | — | 360 | 380 | 500 |
 | `motion.spring.damping` | 物理弹性阻尼 | — | — | 30 | 32 | 46 |
-| `motion.springs.snappy.stiffness` | 灵敏弹簧刚度 | — | — | 520 | 520 | 650 |
-| `motion.springs.snappy.damping` | 灵敏弹簧阻尼 | — | — | 34 | 32 | 52 |
-| `motion.springs.smooth.stiffness` | 顺滑弹簧刚度 | — | — | 340 | 360 | 420 |
-| `motion.springs.smooth.damping` | 顺滑弹簧阻尼 | — | — | 34 | 38 | 42 |
-| `motion.springs.bouncy.stiffness` | 回弹弹簧刚度 | — | — | 380 | 320 | 360 |
-| `motion.springs.bouncy.damping` | 回弹弹簧阻尼 | — | — | 26 | 22 | 40 |
 
 ## 7 surfaces
 

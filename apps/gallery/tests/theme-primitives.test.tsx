@@ -21,8 +21,8 @@ test("double focus, timing motion, state-layer inks and platform material follow
   const initialFocus = readJson<Record<string, unknown>>("focus");
   expect(initialFocus.borderColor).toBeDefined();
   expect(initialFocus.boxShadow).toBeUndefined();
-  expect(read("motionFast")).toMatch(/^timing:150:/);
-  expect(read("motionDefault")).toMatch(/^timing:250:/);
+  expect(read("motionFast")).toMatch(/^timing:180:/);
+  expect(read("motionDefault")).toMatch(/^timing:240:/);
   expect(app.viewStyle("id:hover-button")?.opacity).toBe(1);
   await app.hover("id:hover-button");
   expect(app.viewStyle("id:hover-button")?.opacity).toBeLessThan(1);
@@ -105,7 +105,7 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(readJson("motionPresets")).toEqual({
     pop: { scale: 0.94, y: -4, spring: { stiffness: 340, damping: 34 } },
     dlg: { scale: 0.94, y: 8, spring: { stiffness: 380, damping: 26 } },
-    glide: { dur: 150, spring: { stiffness: 520, damping: 34 } },
+    glide: { dur: 180, spring: { stiffness: 520, damping: 34 } },
     switch: { kind: "dissolve", duration: 240, shader: "shader" },
   });
 
@@ -128,6 +128,6 @@ test("double focus, timing motion, state-layer inks and platform material follow
   // Switch back to the build-time theme cleanly.
   await app.press("text:Reset");
   expect(readJson("focus")).toEqual(initialFocus);
-  expect(read("motionFast")).toMatch(/^timing:150:/);
+  expect(read("motionFast")).toMatch(/^timing:180:/);
   expect(readJson("menuMaterial")).toEqual({});
 });

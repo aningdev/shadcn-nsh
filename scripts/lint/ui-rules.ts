@@ -188,12 +188,13 @@ const fixedStateLook = /\bdisabled:opacity-\d|\bfocus-visible:outline-\d|outline
 const fixedRingOffset = /\bfocusRing(?:Class)?\([^)]*\boffset\s*:\s*\d/;
 
 /**
- * A motion written as a fixed class instead of read from `motion.*` / `feedback`: a duration, or
- * a state's scale or fade. An arbitrary value (`duration-[120ms]`, `hover:scale-x-[1.2]`) is how a
- * look carries a theme value into a class, so it is not a literal.
+ * A motion written as a fixed class instead of read from `motion.*` / `feedback`: a duration, an all
+ * transition, a looping animation, or a state's scale or fade. An arbitrary value
+ * (`duration-[120ms]`, `hover:scale-x-[1.2]`) is how a look carries a theme value into a class, so
+ * it is not a literal.
  */
 const fixedMotionClass =
-  /\bduration-\d|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
+  /\btransition-all\b|\bmotionClass\(\s*["']all["']|\bduration-\d|\banimate-(?:pulse|spin)\b|\banimationDuration\s*:\s*\d|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
 
 /** A font family written out (`fontFamily: "monospace"`). Read `font.mono` / `font.sans` instead. */
 export const fontLiteral = /fontFamily\s*:\s*["']/;
@@ -1138,7 +1139,7 @@ function classFindings(
     if (stateHit) report("state", stateHit.index + 1);
     const lookHit = fixedStateLook.exec(code);
     if (lookHit) report("state-look", lookHit.index + 1);
-    const motionHit = fixedMotionClass.exec(code);
+    const motionHit = marked(lines, index, "// motion:") ? null : fixedMotionClass.exec(code);
     if (motionHit) report("motion-class", motionHit.index + 1);
     const ringHit = radius ? fixedRingOffset.exec(code) : null;
     if (ringHit) report("state-look", ringHit.index + 1);

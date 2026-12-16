@@ -730,7 +730,7 @@ describe("paired foregrounds", () => {
   test("motion.transition and springCss expose spring physics and timing roles", () => {
     selectTheme(null);
     expect(
-      motion.transition("transform", "state", { stiffness: 420, damping: 38, mass: 1 }),
+      motion.transition("transform", "instant", { stiffness: 420, damping: 38, mass: 1 }),
     ).toEqual({
       transitionProperty: "transform",
       transitionTimingFunction: "spring(420, 38)",

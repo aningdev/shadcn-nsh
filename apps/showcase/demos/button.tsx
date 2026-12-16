@@ -98,7 +98,7 @@ function popOn(key: () => unknown): AnimatedValue {
     shown = next;
     if (reduceMotion()) return;
     s.set(1.08);
-    void animate(s, 1, motion.default);
+    void animate(s, 1, motion.base);
   });
   return s;
 }

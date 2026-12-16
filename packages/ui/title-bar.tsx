@@ -279,13 +279,13 @@ const titleBarLook: TitleBarLook = {
     borderWidth: stroke.hairline,
     borderColor: windowChrome.edge,
     transitionProperty: reduceMotion() ? "none" : "background-color, border-color",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   }),
   glyph: (): ViewStyle => ({
     alignItems: "center",
     justifyContent: "center",
     transitionProperty: reduceMotion() ? "none" : "opacity",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   }),
   cell: (): ViewStyle => ({
     width: CAPTION_BUTTON,
@@ -293,7 +293,7 @@ const titleBarLook: TitleBarLook = {
     alignItems: "center",
     justifyContent: "center",
     transitionProperty: reduceMotion() ? "none" : "background-color",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   }),
   resize: (edge: ResizeEdge): ViewStyle => ({ position: "absolute", ...resizeBoxes[edge] }),
 };

@@ -81,10 +81,10 @@ export function Link(props: LinkProps) {
 
 // Private helpers
 
-/** The text's color, eased over the theme's `motion.state`; none with reduced motion. */
+/** The text's color, eased over the theme's `motion.instant`; none with reduced motion. */
 const colorTransition = () => motionClass("colors");
 
-/** The underline's bar and the arrow, eased over the theme's `motion.state`; none with reduced motion. */
+/** The underline's bar and the arrow, eased over the theme's `motion.instant`; none with reduced motion. */
 const slideTransition = () => motionClass("transform");
 
 /** How much of the label's size the arrow outside the app takes. */

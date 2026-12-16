@@ -44,7 +44,7 @@ const expressive = defineTheme({
   },
   motion: {
     fast: { duration: 150, easing: "emphasized-decelerate" },
-    default: { duration: 250, easing: "decelerate" },
+    base: { duration: 250, easing: "decelerate" },
     slow: { duration: 167, easing: "accelerate" },
   },
   surfaces: {
@@ -141,7 +141,7 @@ function App() {
       <Text>{`focus=${JSON.stringify(feedback.focusRing())}`}</Text>
       <Text>{`ringTokens=${String(token("ring"))}|${String(token("card"))}`}</Text>
       <Text>{`motionFast=${showMotion(motion.fast)}`}</Text>
-      <Text>{`motionDefault=${showMotion(motion.default)}`}</Text>
+      <Text>{`motionDefault=${showMotion(motion.base)}`}</Text>
       <Text>{`motionSlow=${showMotion(motion.slow)}`}</Text>
       <Text>{`motionPresets=${showPresets()}`}</Text>
       <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>

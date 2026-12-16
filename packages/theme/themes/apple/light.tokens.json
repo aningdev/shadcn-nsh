@@ -584,10 +584,10 @@
   },
   "motion": {
     "$type": "transition",
-    "fast": {
+    "instant": {
       "$value": {
         "duration": {
-          "value": 150,
+          "value": 120,
           "unit": "ms"
         },
         "delay": {
@@ -602,10 +602,28 @@
         ]
       }
     },
-    "default": {
+    "fast": {
       "$value": {
         "duration": {
-          "value": 250,
+          "value": 180,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.333333,
+          1,
+          0.666667,
+          1
+        ]
+      }
+    },
+    "base": {
+      "$value": {
+        "duration": {
+          "value": 240,
           "unit": "ms"
         },
         "delay": {
@@ -623,7 +641,7 @@
     "slow": {
       "$value": {
         "duration": {
-          "value": 350,
+          "value": 360,
           "unit": "ms"
         },
         "delay": {
@@ -638,10 +656,10 @@
         ]
       }
     },
-    "state": {
+    "slower": {
       "$value": {
         "duration": {
-          "value": 120,
+          "value": 500,
           "unit": "ms"
         },
         "delay": {

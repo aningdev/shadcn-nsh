@@ -873,7 +873,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
           : button
             ? "border-color, background-color, outline-color, opacity"
             : "border-color, outline-color, opacity",
-        ...cssMotion(motion.state),
+        ...cssMotion(motion.instant),
         // A list of styles is flattened into the look's one object: the app's still lands last.
         ...read(o?.style),
       };
@@ -1128,11 +1128,11 @@ function terminalChipRemove(tint: string) {
   return <Text style={{ color: tint }}>×</Text>;
 }
 
-/** A chip's entrance: it pops in on the theme's `motion.default`, a popup's pace; a terminal draws
+/** A chip's entrance: it pops in on the theme's `motion.base`, a popup's pace; a terminal draws
  * no transitions, so a chip appears still. */
 function chipPop() {
   if (terminal || reduceMotion()) return null;
-  return createMotion({ enter: "popIn", duration: motion.default.duration });
+  return createMotion({ enter: "popIn", duration: motion.base.duration });
 }
 
 /** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */

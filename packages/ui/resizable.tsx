@@ -65,7 +65,7 @@ export function ResizablePanel(props: ResizablePanelProps) {
  * width reads `splitter.handleWidth` (`handleThumbStyle`).
  */
 export const handleThumb = (): string =>
-  `h-11 rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("all")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
+  `h-11 rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("[opacity,transform,translate,scale,rotate]")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
 
 /** The thumb's width: the theme's `splitter` slot. */
 export const handleThumbStyle = (): ViewStyle => ({ width: control("splitter").handleWidth });

@@ -270,6 +270,7 @@ export interface TypographyMetric {
 }
 
 export type EasingName =
+  | "linear"
   | "out-cubic"
   | "in-cubic"
   | "in-out-cubic"
@@ -431,10 +432,16 @@ export interface MotionSpringsSpec {
 export type ThemeSwitchKind = "none" | "fade" | "dissolve" | "radial-wipe";
 
 export interface MotionSpec {
-  readonly state: TimingSpec;
+  /** State color/opacity feedback: the quickest step. */
+  readonly instant: TimingSpec;
+  /** Press and control state feedback. */
   readonly fast: TimingSpec;
-  readonly default: TimingSpec;
+  /** Moving into place, resolves, menu leaving. */
+  readonly base: TimingSpec;
+  /** Reveals, menus and dialogs playing in. */
   readonly slow: TimingSpec;
+  /** Large surfaces and theme washes. */
+  readonly slower: TimingSpec;
   /** Base spring. `null` clears one inherited from the extended theme. */
   readonly spring?: MotionSpringSpec | null;
   /** Named springs. Each role replaces as a whole (`MotionSpringSpec` is atomic); `null` clears that role. */
@@ -445,9 +452,7 @@ export interface MotionSpec {
       readonly fromY: number;
       /** Backdrop blur the surface enters from, in points. */
       readonly fromBlur?: number;
-      /** Exit pace: `state` reuses the enter timing, `fast` leaves at the fast one. */
-      readonly exitTiming?: "state" | "fast";
-      readonly timing: "fast" | "default";
+      readonly timing: "fast" | "base";
       /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
@@ -456,14 +461,12 @@ export interface MotionSpec {
       readonly fromY: number;
       /** Backdrop blur the surface enters from, in points. */
       readonly fromBlur?: number;
-      /** Exit pace: `state` reuses the enter timing, `fast` leaves at the fast one. */
-      readonly exitTiming?: "state" | "fast";
-      readonly timing: "fast" | "default" | "slow";
+      readonly timing: "fast" | "base" | "slow";
       /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
     readonly indicatorGlide: {
-      readonly timing: "fast" | "default";
+      readonly timing: "fast" | "base";
       /** `true` uses `motion.spring`; a role uses `motion.springs`; `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
@@ -472,12 +475,20 @@ export interface MotionSpec {
       /** `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
-    /** Press feedback. Omitted timing falls back to `motion.state`; omitted spring keeps the CSS transition. */
+    /** Press feedback. Omitted timing falls back to `motion.fast`; omitted spring keeps the CSS transition. */
     readonly press?: {
       readonly timing?: TimingSpec;
       /** `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
+    /** Looping spinner rotation. */
+    readonly spin: TimingSpec;
+    /** Looping pulse (skeletons, pending titles, streaming carets). */
+    readonly pulse: TimingSpec;
+    /** Indeterminate bar sweep, back and forth across the track. */
+    readonly sweep: TimingSpec;
+    /** Attention shake for rejected input. */
+    readonly shake: TimingSpec;
     readonly themeSwitch: {
       readonly kind: ThemeSwitchKind;
       readonly duration: number;
@@ -916,6 +927,7 @@ export const SHARED_TYPE_SCALE: Record<
 };
 
 export const EASING_BEZIERS: Record<EasingName, readonly [number, number, number, number]> = {
+  linear: [0, 0, 1, 1],
   "out-cubic": [0.333333, 1, 0.666667, 1],
   "in-cubic": [0.333333, 0, 0.666667, 0],
   "in-out-cubic": [0.65, 0, 0.35, 1],

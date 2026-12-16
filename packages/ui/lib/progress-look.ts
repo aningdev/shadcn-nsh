@@ -107,9 +107,10 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
 /**
  * A determinate fill's classes: the whole track's width, slid back by what
  * is left to do (`barRemaining`), so a new value glides there over the theme's
- * `motion.state` (and a new tone fades in); the track clips it. At once with reduced motion.
+ * `motion.instant` (and a new tone fades in); the track clips it. At once with reduced motion.
  */
-const glide = (): string => `w-full ${motionClass("all")}`;
+const glide = (): string =>
+  `w-full ${motionClass("[translate,background-color,border-color,color]")}`;
 
 /** A determinate fill's `translate` for `value` percent (0 to 100). */
 const remaining = (value: number): string => `${clamp(value) - 100}% 0`;

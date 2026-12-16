@@ -326,7 +326,7 @@ function SegmentLabel(props: {
   iconSide: number;
   testID?: string;
 }) {
-  const on = follow(() => (props.selected ? 1 : 0), motion.default);
+  const on = follow(() => (props.selected ? 1 : 0), motion.base);
   const away = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
     <View

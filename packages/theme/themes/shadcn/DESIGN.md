@@ -129,20 +129,24 @@ spacing:
     md: 16px
     lg: 20px
 motion:
-  fast:
-    duration: 150ms
+  instant:
+    duration: 120ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
-  default:
-    duration: 250ms
+  fast:
+    duration: 180ms
+    delay: 0ms
+    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+  base:
+    duration: 240ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   slow:
-    duration: 350ms
+    duration: 360ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
-  state:
-    duration: 120ms
+  slower:
+    duration: 500ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
 components:
@@ -254,7 +258,7 @@ Flat elevation model: cards and floating surfaces sit on neutral background step
 
 ## Motion & Micro-interaction
 
-- Press scale: `1`, state transition: 120ms `out-cubic`, theme switch: `none` (0ms).
+- Press scale: `1`, instant transition: 120ms `out-cubic`, theme switch: `none` (0ms).
 
 ## Voice & Content Strategy
 

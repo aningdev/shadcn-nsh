@@ -12,6 +12,7 @@ import {
   toneTint,
   shape,
   font,
+  motion,
   press,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
@@ -60,9 +61,9 @@ export function Spinner(props: { size?: number; tint?: string }) {
         borderWidth: 2,
         borderColor: colors.border,
         borderTopColor: props.tint ?? colors.primaryInk,
-        animationName: "spin",
-        animationDuration: 800,
-        animationTimingFunction: "linear",
+        animationName: reduceMotion() ? undefined : "spin",
+        animationDuration: motion.spin.duration,
+        animationTimingFunction: motion.spin.cssTimingFunction ?? "linear",
         animationIterationCount: "infinite",
       }}
     />
@@ -79,8 +80,9 @@ export function Caret() {
         marginLeft: 2,
         borderRadius: 2,
         backgroundColor: colors.primary,
-        animationName: "pulse",
-        animationDuration: 900,
+        animationName: reduceMotion() ? undefined : "pulse",
+        animationDuration: motion.pulse.duration,
+        animationTimingFunction: motion.pulse.cssTimingFunction ?? "linear",
         animationIterationCount: "infinite",
       }}
     />

@@ -75,7 +75,7 @@ export function Badge(props: BadgeProps) {
       borderColor: outline() ? toneColor(tone()) : "transparent",
       // A change of tone (a window turning active) crosses over.
       transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
-      ...cssMotion(motion.state),
+      ...cssMotion(motion.instant),
     });
   // The word's ink rides the host, so an app's `text-*` wins over the look's. A neutral badge's
   // word is the text's, over a wash of grey that reads on a card and in a well alike.

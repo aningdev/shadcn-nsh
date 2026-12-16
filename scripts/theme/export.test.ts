@@ -128,7 +128,7 @@ describe("exportDtcgTokens", () => {
       const motion = tokens.motion as Node;
       expect(motion.$type).toBe("transition");
       const transitions = leaves(motion);
-      expect([...transitions.keys()]).toEqual(["fast", "default", "slow", "state"]);
+      expect([...transitions.keys()]).toEqual(["instant", "fast", "base", "slow", "slower"]);
       for (const [role, token] of transitions) {
         const value = token.$value as Node;
         expect({ role, duration: value.duration }).toEqual({
@@ -174,7 +174,7 @@ describe("exportDesignMd", () => {
         `${entry.spec.metrics.height.pointer.md}px`,
       );
       const motion = frontmatter.motion as Node;
-      expect((motion.default as Record<string, string>).timingFunction).toMatch(
+      expect((motion.base as Record<string, string>).timingFunction).toMatch(
         /^cubic-bezier\([-\d.]+, [-\d.]+, [-\d.]+, [-\d.]+\)$/,
       );
       const typography = frontmatter.typography as Node;

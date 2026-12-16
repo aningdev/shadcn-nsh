@@ -129,11 +129,15 @@ spacing:
     md: 16px
     lg: 20px
 motion:
+  instant:
+    duration: 100ms
+    delay: 0ms
+    timingFunction: "cubic-bezier(0.2, 0, 0, 1)"
   fast:
     duration: 150ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.2, 0, 0, 1)"
-  default:
+  base:
     duration: 250ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.2, 0, 0, 1)"
@@ -141,10 +145,10 @@ motion:
     duration: 400ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.05, 0.7, 0.1, 1)"
-  state:
-    duration: 100ms
+  slower:
+    duration: 500ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.2, 0, 0, 1)"
+    timingFunction: "cubic-bezier(0.05, 0.7, 0.1, 1)"
 components:
   button-primary:
     backgroundColor: "{colors.light.primary}"
@@ -254,7 +258,7 @@ Tonal surface stepping plus Material Web Level 1–3 shadows and Android elevati
 
 ## Motion & Micro-interaction
 
-- Press scale: `1`, state transition: 100ms `standard`, spring `380/32/1`, theme switch: `radial-wipe` (320ms).
+- Press scale: `1`, instant transition: 100ms `standard`, spring `380/32/1`, theme switch: `radial-wipe` (320ms).
 
 ## Voice & Content Strategy
 

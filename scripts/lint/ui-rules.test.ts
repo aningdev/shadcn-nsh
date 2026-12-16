@@ -76,12 +76,28 @@ const btn = control("button");`),
     expect(rules(`class="disabled:opacity-[0.38] focus-visible:outline-ring"`)).toEqual([]);
   });
 
-  test("flags a duration or a state's scale and fade written as a fixed class", () => {
+  test("flags a duration, transition-all, or a state's scale and fade written as a fixed class", () => {
     expect(rules(`class="duration-150"`)).toEqual(["motion-class"]);
+    expect(rules(`class="transition-all"`)).toEqual(["motion-class"]);
+    expect(rules(`motionClass("all")`)).toEqual(["motion-class"]);
+    expect(rules(`motionClass('all', motion.fast)`)).toEqual(["motion-class"]);
+    expect(rules(`class="animate-pulse"`)).toEqual(["motion-class"]);
+    expect(rules(`class="animate-spin"`)).toEqual(["motion-class"]);
+    expect(rules(`style={{ animationDuration: 800 }}`)).toEqual(["motion-class"]);
     expect(rules(`class="hover:scale-110"`)).toEqual(["motion-class"]);
     expect(rules(`class="active:scale-90"`)).toEqual(["motion-class"]);
     expect(rules(`class="group-active:opacity-70"`)).toEqual(["motion-class"]);
     expect(rules(`class="duration-[120ms] hover:scale-x-[1.2] active:opacity-[0.7]"`)).toEqual([]);
+    expect(rules(`motionClass("[opacity,transform,translate,scale,rotate]")`)).toEqual([]);
+    expect(rules(`style={{ animationDuration: motion.spin.duration }}`)).toEqual([]);
+    expect(
+      rules(
+        `// motion: the track clips and the fill translates over the theme's instant\nclass="transition-all"`,
+      ),
+    ).toEqual([]);
+    expect(
+      rules(`// motion: the cue is the design's own loop\nstyle={{ animationDuration: 800 }}`),
+    ).toEqual([]);
   });
 
   test("leaves a state that names a theme role, and takes the marker", () => {
@@ -597,7 +613,7 @@ describe("the rules a component's look and copy are held to", () => {
     expect(
       rules(`const cardLook = {\n  get height() {\n    return controlHeight.md;\n  },\n};`),
     ).toEqual([]);
-    expect(rules(`const t = motion.default;`)).toEqual([]);
+    expect(rules(`const t = motion.base;`)).toEqual([]);
     expect(rules(`const a = <Text style={{ color: colors.foreground }} />;`)).toEqual([]);
     expect(
       rules(

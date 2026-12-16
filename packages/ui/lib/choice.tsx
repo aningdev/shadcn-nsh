@@ -59,7 +59,7 @@ export const choiceWell = (o?: { disabled?: boolean; look?: ChoiceLook }): ViewS
 /**
  * The press feedback of a box or a ring: it sinks to the theme's `press.compactScale` while its
  * row is pressed (the row is the `group`: give it `class="group"`), and eases back over
- * `motion.presets.press.timing` (falling back to `motion.state`); still with reduced motion, and
+ * `motion.presets.press.timing` (falling back to `motion.instant`); still with reduced motion, and
  * still at all on a theme that draws no press.
  */
 export const choiceSink = (): string =>
@@ -233,7 +233,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
     const timed =
       glide.spring && !reduceMotion()
         ? cssMotion(glide.timing, glide.spring)
-        : cssMotion(motion.state);
+        : cssMotion(motion.instant);
     return {
       flex: 1,
       minWidth: 0,

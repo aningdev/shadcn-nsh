@@ -1562,7 +1562,7 @@
       "type": "registry:ui",
       "title": "TextView",
       "description": "Brand links and a streaming caret for Markdown documents.",
-      "registryDependencies": ["utils", "look", "theme"],
+      "registryDependencies": ["utils", "look", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/text-view.tsx",
@@ -1910,7 +1910,16 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "icons", "sizes", "spinner", "surface", "theme", "look"],
+      "registryDependencies": [
+        "button",
+        "icons",
+        "sizes",
+        "spinner",
+        "surface",
+        "theme",
+        "look",
+        "motion"
+      ],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",

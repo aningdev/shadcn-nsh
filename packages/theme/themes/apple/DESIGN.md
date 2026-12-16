@@ -129,20 +129,24 @@ spacing:
     md: 16px
     lg: 20px
 motion:
-  fast:
-    duration: 150ms
+  instant:
+    duration: 120ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
-  default:
-    duration: 250ms
+  fast:
+    duration: 180ms
+    delay: 0ms
+    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+  base:
+    duration: 240ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   slow:
-    duration: 350ms
+    duration: 360ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
-  state:
-    duration: 120ms
+  slower:
+    duration: 500ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
 components:
@@ -254,7 +258,7 @@ Apple glass: `chrome`, `overlay` and `hint` use `regular`, `modal` uses `thick`,
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, stretch `0.12` at full reach under a mouse, follow `6`pt, state transition: 120ms `out-cubic`, spring `360/30/1`, theme switch: `dissolve` (240ms).
+- Press scale: `0.97`, stretch `0.12` at full reach under a mouse, follow `6`pt, instant transition: 120ms `out-cubic`, spring `360/30/1`, theme switch: `dissolve` (240ms).
 
 ## Voice & Content Strategy
 

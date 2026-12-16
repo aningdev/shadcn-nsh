@@ -242,7 +242,7 @@ interface SliderLookOptions {
  * groove from the shared `track` (thickness, band, fill and edge).
  */
 function sliderLook(o: SliderLookOptions) {
-  const fade = () => motionClass("all");
+  const fade = () => motionClass("[opacity,transform,translate,scale,rotate]");
 
   /**
    * The thumb's own paint: its fill, edge and radius as classes (`thumbClass`), its size and its

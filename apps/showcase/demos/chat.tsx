@@ -524,8 +524,8 @@ export function ChatDemo() {
     };
 
     // Motion, sprung natively when the state changes.
-    const menuValue = follow(() => (menu() ? 1 : 0), motion.default);
-    const bannerValue = follow(() => (banner() ? 1 : 0), motion.default);
+    const menuValue = follow(() => (menu() ? 1 : 0), motion.base);
+    const bannerValue = follow(() => (banner() ? 1 : 0), motion.base);
 
     const streaming = () => liveId() !== null;
     const canSend = () => !!draft().trim() || !!attachment();
