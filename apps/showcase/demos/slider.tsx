@@ -8,10 +8,11 @@ import { Volume1, Volume2 } from "lucide";
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { Rating } from "@/packages/ui/rating";
 import { Slider, SliderValue, sliderFill } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
 import { controlSize } from "../look";
 
 const HISTOGRAM = [3, 6, 11, 18, 26, 31, 34, 29, 24, 22, 19, 15, 12, 10, 8, 6, 5, 3, 2, 1];
@@ -22,6 +23,7 @@ const listings = (range: [number, number]) =>
   HISTOGRAM.reduce((n, c, i) => (inRange(i, range) ? n + c : n), 0);
 
 const BANDS = ["60", "250", "1k", "4k", "16k"];
+const RATING_SIZES = ["sm", "default", "lg"] as const;
 const PRESETS = {
   Flat: [0, 0, 0, 0, 0],
   Bass: [8, 5, 0, -2, -1],
@@ -46,6 +48,7 @@ export function SliderDemo() {
   const price = signal<[number, number]>([100, 400]);
   const bands = BANDS.map(() => signal(0));
   const preset = signal<Preset>("Flat");
+  const scores = RATING_SIZES.map(() => signal(3));
 
   return (
     <DemoPage title="Slider" note={() => last()}>
@@ -224,6 +227,29 @@ export function SliderDemo() {
           </Each>
         </View>
         <Caption>A band set by hand leaves the preset at Flat</Caption>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="sm, default and lg stars">
+        <DemoRow>
+          <Each of={RATING_SIZES}>
+            {(size, i) => (
+              <View style={{ alignItems: "center", gap: 6 }}>
+                <Rating
+                  size={size()}
+                  value={scores[i()]()}
+                  accessibilityLabel={`Rating ${size()}`}
+                  onValueChange={(value) => {
+                    scores[i()].set(value);
+                    last.set(`Rating ${size()}: ${value}`);
+                  }}
+                />
+                <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
+                  {size()}
+                </Text>
+              </View>
+            )}
+          </Each>
+        </DemoRow>
       </DemoCard>
     </DemoPage>
   );

@@ -37,6 +37,13 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   await app.press("label:Disable all");
   expect(app.enabled("text:Publish")).toBe(false);
   expect(app.enabled("text:Archive")).toBe(false);
+  await app.setViewport(1024, 3200);
+  await app.waitFor("text:Spinner rings at each icon tier");
+  const texts = app.texts();
+  expect(texts).toContain("Sizes");
+  expect(texts).toContain("sm");
+  expect(texts).toContain("default");
+  expect(texts).toContain("lg");
 });
 
 test("Button on a phone: the done split pair keeps its strength and its menu half closes the capsule", async () => {

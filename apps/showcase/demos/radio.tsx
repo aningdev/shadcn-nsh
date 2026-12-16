@@ -8,8 +8,10 @@ import { Button } from "@/packages/ui/button";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
-import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
+
+const SIZES = ["sm", "default", "lg"] as const;
 
 const PLANS = [
   { name: "Free", detail: "One device, 5 GB", price: "$0" },
@@ -50,6 +52,7 @@ export function RadioDemo() {
   const last = signal("—");
   const plan = signal("Plus");
   const speed = signal("Standard");
+  const size = signal("default");
   const chosen = () => PLANS.find((p) => p.name === plan())!;
 
   return (
@@ -140,6 +143,28 @@ export function RadioDemo() {
             ? "Not in your area: that option takes no press"
             : `${speed()} arrives ${SPEEDS.find((s) => s.name === speed())!.detail.toLowerCase()}`}
         </Caption>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="sm, default and lg radios">
+        <DemoRow>
+          <RadioGroup
+            accessibilityLabel="Radio sizes"
+            value={size()}
+            onValueChange={(value) => {
+              size.set(value);
+              last.set(`Size: ${value}`);
+            }}
+            style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 }}
+          >
+            <Each of={SIZES}>
+              {(s) => (
+                <RadioGroupItem value={s()} size={s()}>
+                  {s()}
+                </RadioGroupItem>
+              )}
+            </Each>
+          </RadioGroup>
+        </DemoRow>
       </DemoCard>
     </DemoPage>
   );

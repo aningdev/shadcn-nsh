@@ -85,6 +85,14 @@ test("Radio: a plan is chosen and priced", async () => {
   await show(app, "Radio", "Plans");
   await app.press("text:Team");
   await app.waitFor("text:$12 / mo");
+  await app.setViewport(1024, 2400);
+  await app.waitFor("text:Sizes");
+  const texts = app.texts();
+  expect(texts).toContain("sm");
+  expect(texts).toContain("default");
+  expect(texts).toContain("lg");
+  await app.press("text:lg");
+  await app.waitFor("text:Size: lg");
 });
 
 test("Slider: the mute button takes the volume away", async () => {
@@ -94,6 +102,12 @@ test("Slider: the mute button takes the volume away", async () => {
   await app.press("text:Mute");
   await app.waitFor("text:Volume: muted");
   expect(app.texts()).toContain("Unmute");
+  await app.setViewport(1024, 2400);
+  await app.waitFor("text:Sizes");
+  const texts = app.texts();
+  expect(texts).toContain("sm");
+  expect(texts).toContain("default");
+  expect(texts).toContain("lg");
 });
 
 test("Select: a sort order is chosen from the list", async () => {

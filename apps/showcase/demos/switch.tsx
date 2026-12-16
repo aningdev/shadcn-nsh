@@ -1,7 +1,7 @@
 import { colors } from "@shadcn-nsh/theme";
 // Switch: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`)
 // with this library's parts — settings that take effect at once, two of them needing another on,
-// the settings row shadcn composes (a Field in a row with the control), and the two sizes.
+// the settings row shadcn composes (a Field in a row with the control), and the sizes.
 import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
@@ -9,8 +9,10 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { Caption, DemoCard, DemoPage, DemoSection, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
 import { IconTile } from "./apps-shared";
+
+const SIZES = ["sm", "default", "lg"] as const;
 
 /**
  * A settings row at the call site, as shadcn composes it: a `Field` in a row, its title and its
@@ -48,6 +50,7 @@ export function SwitchDemo() {
   const extract = signal(true);
   const usage = signal(false);
   const last = signal("—");
+  const switchOn = SIZES.map(() => signal(true));
 
   const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
     set(checked);
@@ -143,23 +146,25 @@ export function SwitchDemo() {
         </FieldGroup>
       </DemoCard>
 
-      <DemoCard title="Size" subtitle="sm and default, the track all of the switch">
-        <DemoSection title="Size">
-          <Switch
-            accessibilityLabel="Notifications, small"
-            size="sm"
-            checked={extract()}
-            onCheckedChange={change("Notifications", (next) => extract.set(next))}
-          />
-          <Switch
-            accessibilityLabel="Notifications"
-            checked={extract()}
-            onCheckedChange={change("Notifications", (next) => extract.set(next))}
-          />
-          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-            {`Notifications ${extract() ? "on" : "off"}`}
-          </Text>
-        </DemoSection>
+      <DemoCard title="Sizes" subtitle="sm, default and lg, the track all of the switch">
+        <DemoRow>
+          <Each of={SIZES}>
+            {(size, i) => (
+              <View style={{ alignItems: "center", gap: 8 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <Switch
+                  accessibilityLabel={`Switch ${size()}`}
+                  size={size()}
+                  checked={switchOn[i()]()}
+                  onCheckedChange={(checked) => {
+                    switchOn[i()].set(checked);
+                    last.set(`Switch ${size()}: ${checked ? "on" : "off"}`);
+                  }}
+                />
+              </View>
+            )}
+          </Each>
+        </DemoRow>
       </DemoCard>
     </DemoPage>
   );
