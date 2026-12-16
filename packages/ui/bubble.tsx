@@ -471,7 +471,7 @@ const bubbleLook: BubbleLook = {
     return pressedClass();
   },
   get focusVisible(): ViewStyle {
-    return feedback.focusRing({ offset: 2 });
+    return feedback.focusRing();
   },
   content: (variant: BubbleVariant, tail: boolean, align: BubbleAlign): ViewStyle => ({
     minWidth: 0,

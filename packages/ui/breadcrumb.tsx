@@ -288,7 +288,7 @@ const breadcrumbLook: BreadcrumbLook = {
     );
   },
   get focusVisible(): ViewStyle {
-    return feedback.focusRing({ offset: 2 });
+    return feedback.focusRing();
   },
   get linkTextClass(): string {
     return `group-hover:text-foreground ${motionClass("colors")}`;

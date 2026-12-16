@@ -179,6 +179,12 @@ const stateComposed = /\b(?:hover|group-hover|active|group-active|focus|focus-wi
 const fixedStateLook = /\bdisabled:opacity-\d|\bfocus-visible:outline-\d|outline-ring\//;
 
 /**
+ * A component's focus ring with its own offset: the theme states it (`feedback.focus.offset`).
+ * A component rule only: a demo's own focusable drawing may pick its gap.
+ */
+const fixedRingOffset = /\bfocusRing(?:Class)?\([^)]*\boffset\s*:\s*\d/;
+
+/**
  * A motion written as a fixed class instead of read from `motion.*` / `feedback`: a duration, or
  * a state's scale or fade. An arbitrary value (`duration-[120ms]`, `hover:scale-x-[1.2]`) is how a
  * look carries a theme value into a class, so it is not a literal.
@@ -1128,6 +1134,8 @@ function classFindings(
     if (lookHit) report("state-look", lookHit.index + 1);
     const motionHit = fixedMotionClass.exec(code);
     if (motionHit) report("motion-class", motionHit.index + 1);
+    const ringHit = radius ? fixedRingOffset.exec(code) : null;
+    if (ringHit) report("state-look", ringHit.index + 1);
     if (radius && !marked(lines, index, "// radius:")) {
       const radiusHit = fixedScaleRadius.exec(code);
       if (radiusHit) report("radius-class", radiusHit.index + 1);

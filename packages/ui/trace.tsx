@@ -499,7 +499,7 @@ const traceLook: TraceLook = {
   pendingClass: (status) =>
     status === "pending" ? `opacity-[${feedback.passive.valueOpacity}]` : "",
   get focusVisible(): ViewStyle {
-    return feedback.focusRing({ offset: 2 });
+    return feedback.focusRing();
   },
   get icon(): ViewStyle {
     return {
