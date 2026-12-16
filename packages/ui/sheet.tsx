@@ -34,7 +34,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { titleBarInset } from "./lib/surface";
+import { BODY_BLEED, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
@@ -282,8 +282,8 @@ export function SheetContent(props: SheetContentProps) {
       {/* One position draws the body, scrolling or not, so the children are made inside it and
           the panel's ink reaches their text. */}
       <Body
-        style={{ flexGrow: 1, flexShrink: 1 }}
-        contentStyle={{ gap: 14 }}
+        style={{ flexGrow: 1, flexShrink: 1, margin: -BODY_BLEED }}
+        contentStyle={{ gap: 14, padding: BODY_BLEED }}
         keyboardDismissMode="on-drag"
       >
         {props.children}

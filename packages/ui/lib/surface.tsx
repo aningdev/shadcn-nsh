@@ -27,6 +27,15 @@ import { lookClasses } from "./look";
 import { density } from "./sizes";
 
 /**
+ * How far a panel's scrolling body reaches past its content on every side: the scroll view's clip
+ * edge sits this far outside the content, so a control at the edge keeps its shadow, its border and
+ * its focus ring (a raised stepper button at a sheet's side). The content stays where it was: the
+ * body's margin takes the room back and its content's padding gives it again. 0 in the terminal,
+ * whose cells draw no shadows.
+ */
+export const BODY_BLEED = terminal ? 0 : 8;
+
+/**
  * How many points content pinned to a window edge clears the hidden title bar's area: the bar's
  * height on `top` and `bottom` whenever it has one, and on `left` or `right` only when the
  * window's controls sit at that end. All 0 off the desktops, with a system title bar, in full

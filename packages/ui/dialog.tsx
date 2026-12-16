@@ -38,7 +38,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { dialogPage, hostMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, dialogPage, hostMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -287,7 +287,11 @@ export function DialogContent(props: DialogContentProps) {
       ) : (
         // A drag on the body puts the keyboard away (a form's fields come and go in a dialog; the
         // body is where a finger lands when the reader wants to see what is under it).
-        <Scroll style={CARD_BODY_FILL} contentStyle={{ gap: 12 }} keyboardDismissMode="on-drag">
+        <Scroll
+          style={{ ...CARD_BODY_FILL, margin: -BODY_BLEED }}
+          contentStyle={{ gap: 12, padding: BODY_BLEED }}
+          keyboardDismissMode="on-drag"
+        >
           {readBody()}
         </Scroll>
       )}
