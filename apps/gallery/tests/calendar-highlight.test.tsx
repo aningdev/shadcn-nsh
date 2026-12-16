@@ -1,6 +1,8 @@
 import { inflateSync } from "zlib";
 
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // A calendar day's square is a view inside `nsh/base`'s item, with no role and no testID: `viewStyle`
 // reports the item, not the square, so the fill is read from the drawn window instead. Only a real
@@ -69,10 +71,7 @@ const rgb = (image: Picture, x: number, y: number) => {
 };
 
 test("a focused calendar day takes the list's highlight fill", async () => {
-  const app = await open("./calendar-highlight.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./calendar-highlight.fixture.tsx");
   // The header's two arrows and two toggles, then the grid, which lands on the selected day.
   for (let i = 0; i < 5; i++) await app.keyboard.press("tab");
   // Two days to the right: the keys move the day without choosing it, off the selected day's

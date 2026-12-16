@@ -1,13 +1,13 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // `nsh/base`'s DatePicker takes the well's ground as the theme's field ground, which a `TimeField`
 // rests on — not a token class (`bg-card dark:bg-input/30`).
 for (const colorScheme of ["light", "dark"] as const) {
   test(`Dates: the date picker's time well wears the theme's field ground, ${colorScheme}`, async () => {
-    const app = await open("./date-time-well.fixture.tsx", {
-      platform: "macos",
+    const app = await openGallery("./date-time-well.fixture.tsx", {
       colorScheme,
-      reducedMotion: true,
     });
     const field = app.viewStyle("id:alone")?.backgroundColor;
     expect(field).toBeDefined();

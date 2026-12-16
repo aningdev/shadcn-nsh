@@ -1,4 +1,6 @@
-import { expect, open, test } from "nsh/test";
+import { type App, expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 /**
  * A button, an icon button and a field stand the same height at each size: all three read the
@@ -6,8 +8,6 @@ import { expect, open, test } from "nsh/test";
  */
 const sizes = ["sm", "default", "lg"] as const;
 const themes = ["build-time", "shadcn", "apple", "material", "winui"] as const;
-
-type App = Awaited<ReturnType<typeof open>>;
 
 function height(app: App, part: string, size: string): number {
   const box = app.layout(`id:${part}-${size}`);
@@ -31,17 +31,13 @@ async function eachTheme(app: App): Promise<void> {
 }
 
 test("a button, an icon button and a field match per size with a pointer", async () => {
-  const app = await open("./control-heights.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./control-heights.fixture.tsx");
   await eachTheme(app);
 });
 
 test("a button, an icon button and a field match per size on a touch screen", async () => {
-  const app = await open("./control-heights.fixture.tsx", {
+  const app = await openGallery("./control-heights.fixture.tsx", {
     platform: "ios",
-    reducedMotion: true,
   });
   await eachTheme(app);
 });

@@ -1,17 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // The dates family's look is classes: the app's `class` after them wins, a state variant of the
 // app's wins only in that state, and `style` wins over every class.
-const openDates = () =>
-  open("./dates-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-    width: 760,
-    height: 1500,
-  });
-
 test("an app's class restyles a calendar day, a table row and cell, and a trigger", async () => {
-  const app = await openDates();
+  const app = await openGallery("./dates-class.fixture.tsx", { width: 760, height: 1500 });
   const fill = (selector: string) => app.viewStyle(selector)?.backgroundColor;
   const destructive = fill("id:ref-destructive");
   // A day's fill: the look paints its chosen day, the app's class over it.
@@ -31,7 +25,7 @@ test("an app's class restyles a calendar day, a table row and cell, and a trigge
 });
 
 test("an app's state class wins only in that state", async () => {
-  const app = await openDates();
+  const app = await openGallery("./dates-class.fixture.tsx", { width: 760, height: 1500 });
   const fill = (selector: string) => app.viewStyle(selector)?.backgroundColor;
   const destructive = fill("id:ref-destructive");
   // `selected:` paints the chosen day of the calendar that asked for it, and no other day.
@@ -40,7 +34,7 @@ test("an app's state class wins only in that state", async () => {
 });
 
 test("style still wins over an app's class", async () => {
-  const app = await openDates();
+  const app = await openGallery("./dates-class.fixture.tsx", { width: 760, height: 1500 });
   const fill = (selector: string) => app.viewStyle(selector)?.backgroundColor;
   const accent = fill("id:ref-accent");
   // A day's `itemStyle` over its `itemClass`; the app's own style over its own class.

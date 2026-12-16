@@ -1,10 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 test("Select and DatePicker triggers keep hearing presses, label lookup and keyboard after selectTheme changes the row height", async () => {
-  const app = await open("./theme-row-height.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./theme-row-height.fixture.tsx");
 
   expect(app.texts()).toContain("height=32");
   await app.press("text:Apply Material");
@@ -45,10 +44,7 @@ test("Select and DatePicker triggers keep hearing presses, label lookup and keyb
 });
 
 test("a Select that switches the row height inside onChange opens again on the next press", async () => {
-  const app = await open("./theme-row-height.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./theme-row-height.fixture.tsx");
 
   await app.press("label:Theme picker");
   await app.waitFor("text:Material");
@@ -60,10 +56,7 @@ test("a Select that switches the row height inside onChange opens again on the n
 });
 
 test("a DatePicker that switches the row height inside onChange opens again on the next press", async () => {
-  const app = await open("./theme-row-height.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./theme-row-height.fixture.tsx");
 
   await app.press("label:Switch via date");
   await app.waitFor("text:15");

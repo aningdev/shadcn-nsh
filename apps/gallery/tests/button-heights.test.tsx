@@ -1,4 +1,6 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // Every variant at one size draws the same height, in every built-in theme: the size, not the
 // variant, sets a button's height.
@@ -7,9 +9,7 @@ const variants = ["default", "secondary", "outline", "ghost", "destructive"];
 const sizes = ["sm", "default", "lg"];
 
 test("every button variant at a size is the same height, in every theme", async () => {
-  const app = await open("./button-heights.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./button-heights.fixture.tsx", {
     colorScheme: "light",
   });
   for (const mode of ["light", "dark"] as const) {

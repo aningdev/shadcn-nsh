@@ -1,13 +1,7 @@
 import { expect, open, test } from "nsh/test";
-import type { App } from "nsh/test";
 
 import { parseCssColorToRgba } from "../../../packages/theme/effects";
-
-const text = (app: App, prefix: string) =>
-  app
-    .texts()
-    .find((line) => line.startsWith(prefix))!
-    .slice(prefix.length);
+import { findRequired } from "./kit";
 
 test("a glass frame inside a glass frame draws its opaque fill only", async () => {
   const app = await open("./nested-material.fixture.tsx", {
@@ -18,11 +12,11 @@ test("a glass frame inside a glass frame draws its opaque fill only", async () =
   });
 
   // On the page the surfaces blur; even a floating role inside glass is nested and opaques.
-  expect(text(app, "page-filter=")).toContain("blur(");
-  expect(text(app, "nested-filter=")).toBe("none");
-  expect(text(app, "overlay-filter=")).toContain("blur(");
-  expect(text(app, "nested-overlay-filter=")).toBe("none");
-  const fill = text(app, "nested-fill=");
+  expect(findRequired(app, "page-filter=")).toContain("blur(");
+  expect(findRequired(app, "nested-filter=")).toBe("none");
+  expect(findRequired(app, "overlay-filter=")).toContain("blur(");
+  expect(findRequired(app, "nested-overlay-filter=")).toBe("none");
+  const fill = findRequired(app, "nested-fill=");
   expect(fill).not.toBe("none");
 
   // The nested frame paints its opaque face on screen, so it still reads as its own face.

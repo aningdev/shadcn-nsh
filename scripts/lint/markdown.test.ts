@@ -10,10 +10,12 @@ import {
   checkCredits,
   checkLinks,
   checkReadmes,
+  checkThemes,
   deletedCreditLines,
   exportedNames,
   headingSlug,
   headingSlugs,
+  readThemeFacts,
 } from "./markdown";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
@@ -119,6 +121,77 @@ describe("READMEs", () => {
         { file: "README.zh.md", source: read("README.zh.md") },
       ),
     ).toEqual([]);
+  });
+});
+
+describe("theme sets", () => {
+  const themes = [
+    { id: "nsh-gallery", name: "NSH Gallery" },
+    { id: "shadcn", name: "shadcn neutral" },
+    { id: "apple", name: "Apple" },
+  ];
+
+  test("counts and lists agree with the themes directory", () => {
+    const source = [
+      "Three themes ship.",
+      "内置三套主题（NSH Gallery、shadcn/ui、Apple）。",
+      "The theme switch offers (NSH Gallery, shadcn/ui or Apple).",
+      "## Built-in themes",
+      "| Theme | Look |",
+      "| --- | --- |",
+      "| `nsh-gallery` | Gallery |",
+      "| `shadcn` | shadcn |",
+      "| `apple` | Apple |",
+    ].join("\n");
+    expect(checkThemes([{ file: "README.md", source }], themes)).toEqual([]);
+  });
+
+  test("a wrong count or a deleted theme name is reported", () => {
+    const source = ["Four themes ship.", "五套主题（NSH Gallery、shadcn/ui、Solid Glass）。"].join(
+      "\n",
+    );
+    expect(checkThemes([{ file: "docs/theme.md", source }], themes)).toEqual([
+      "docs/theme.md:1: 4 themes claimed, built-in themes are 3",
+      "docs/theme.md:2: 5 themes claimed, built-in themes are 3",
+      'docs/theme.md:2: theme list names "Solid Glass", which is not a built-in theme',
+      "docs/theme.md:2: theme list is nsh-gallery, shadcn, built-in themes are apple, nsh-gallery, shadcn",
+    ]);
+  });
+
+  test("a missing theme in a list or README table is reported", () => {
+    const source = [
+      "三套主题（NSH Gallery、Apple）。",
+      "## 内置主题",
+      "| 主题 | 外观 |",
+      "| --- | --- |",
+      "| `nsh-gallery` | Gallery |",
+      "| `shadcn` | shadcn |",
+    ].join("\n");
+    expect(checkThemes([{ file: "README.zh.md", source }], themes)).toEqual([
+      "README.zh.md:1: theme list is apple, nsh-gallery, built-in themes are apple, nsh-gallery, shadcn",
+      "README.zh.md: built-in theme table is nsh-gallery, shadcn, built-in themes are apple, nsh-gallery, shadcn",
+    ]);
+  });
+
+  test("the repository's docs agree with packages/theme/themes", () => {
+    const files = [
+      read("README.md"),
+      read("README.zh.md"),
+      read("docs/theme.md"),
+      read("docs/theme-values.md"),
+      read("apps/website/content/docs/theme.mdx"),
+    ].map((source, index) => ({
+      file: [
+        "README.md",
+        "README.zh.md",
+        "docs/theme.md",
+        "docs/theme-values.md",
+        "apps/website/content/docs/theme.mdx",
+      ][index]!,
+      source,
+    }));
+    const facts = readThemeFacts(new URL("../../packages/theme/themes", import.meta.url).pathname);
+    expect(checkThemes(files, facts)).toEqual([]);
   });
 });
 

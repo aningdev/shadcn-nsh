@@ -1,7 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 test("streamingCaret draws the library's caret at the end of the text, and none for false or absent", async () => {
-  const app = await open("./text-view.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./text-view.fixture.tsx");
   const caret = app.layout("id:streaming-caret");
   expect(caret).not.toBeNull();
   expect(caret?.width).toBe(8);
@@ -12,7 +14,7 @@ test("streamingCaret draws the library's caret at the end of the text, and none 
 });
 
 test("TextViewCaret is the same caret on its own", async () => {
-  const app = await open("./text-view.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./text-view.fixture.tsx");
   const alone = app.layout("id:alone");
   expect(alone?.width).toBe(8);
   expect(alone?.height).toBe(16);

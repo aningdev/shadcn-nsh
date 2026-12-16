@@ -1,12 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // A disclosure-family look is classes: the app's `class` after them wins, a state variant of the
 // app's wins only in that state, and `style` wins over every class.
 test("an app's class restyles a trigger, a separator, a tree and a carousel control", async () => {
-  const app = await open("./disclosure-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./disclosure-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("acc-over")).not.toBe(fill("acc-plain"));
   expect(fill("col-over")).not.toBe(fill("col-plain"));
@@ -19,10 +18,7 @@ test("an app's class restyles a trigger, a separator, a tree and a carousel cont
 });
 
 test("an app's state class wins over the look's state, and only in that state", async () => {
-  const app = await open("./disclosure-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./disclosure-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   const opacity = (id: string) => app.viewStyle(`id:${id}`)?.opacity;
   expect(fill("col-rule-on")).toBe(fill("col-over"));
@@ -38,10 +34,7 @@ test("an app's state class wins over the look's state, and only in that state", 
 });
 
 test("style still wins over an app's class", async () => {
-  const app = await open("./disclosure-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./disclosure-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("acc-styled")).toBe(fill("accent-ref"));
   expect(fill("acc-styled")).not.toBe(fill("acc-over"));

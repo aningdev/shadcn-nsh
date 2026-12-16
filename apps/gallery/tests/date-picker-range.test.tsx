@@ -1,12 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // `onChangeStart` is a range's start while the end is still to pick; the value follows only a
 // complete range, and a start the app did not write as its value goes when the popup closes.
 test("Dates: a range reports its start, and a half range goes when the popup closes", async () => {
-  const app = await open("./date-picker-range.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./date-picker-range.fixture.tsx");
   await app.press("id:stay-date");
   await app.waitFor("role:button[2026-05-10]");
   // The app's header and footer around the calendar.
@@ -42,10 +41,7 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
 // A controlled picker whose app writes the start as its value: closing on the half reports the
 // last complete range through `onChange`, so the app's state returns to a complete range.
 test("Dates: a controlled range returns to its last complete value when the popup closes on a half", async () => {
-  const app = await open("./date-picker-range.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./date-picker-range.fixture.tsx");
   await app.press("id:held-date");
   await app.waitFor("role:button[2026-06-10]");
   await app.press("role:button[2026-06-10]");
@@ -65,9 +61,8 @@ test("Dates: a controlled range returns to its last complete value when the popu
 
 // The touch sheet draws the app's own header and footer, as the pointer popup does.
 test("Dates: the touch sheet draws the app's header and footer", async () => {
-  const app = await open("./date-picker-range.fixture.tsx", {
+  const app = await openGallery("./date-picker-range.fixture.tsx", {
     platform: "ios",
-    reducedMotion: true,
   });
   await app.press("id:stay-date");
   await app.waitFor("role:button[2026-05-10]");
@@ -79,10 +74,7 @@ test("Dates: the touch sheet draws the app's header and footer", async () => {
 // A picker that opens on a range: its middle days are selected but sit on the band, not the start's
 // fill, so they keep a day's own ink rather than the fill's.
 test("Dates: a range's middle days keep their ink when the picker opens on it", async () => {
-  const app = await open("./date-picker-range.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./date-picker-range.fixture.tsx");
   await app.press("id:held-date");
   await app.waitFor("role:button[2026-06-10]");
   expect(app.spanStyle("role:button[2026-06-03] >> text:3").color).toBe(

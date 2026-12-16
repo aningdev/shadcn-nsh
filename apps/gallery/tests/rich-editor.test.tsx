@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { find } from "./kit";
+import { find, openGallery } from "./kit";
 
 test("a RichEditor merges the app's node classes into the look's, name by name", async () => {
-  const app = await open("./rich-editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./rich-editor.fixture.tsx");
   expect(app.shows("label:Document")).toBe(true);
   // `text-xl` (20): the app's paragraph class, applied after the look's `leading-relaxed`.
   expect(app.spanStyle("text:A plain paragraph.").fontSize).toBe(20);
@@ -14,10 +14,7 @@ test("a RichEditor merges the app's node classes into the look's, name by name",
 });
 
 test("typing in a RichEditor writes the session's document", async () => {
-  const app = await open("./rich-editor-edit.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./rich-editor-edit.fixture.tsx");
   expect(find(app.texts(), "md=")).toContain("Plain");
   await app.type("label:Document", "Z");
   await app.waitUntil(() => find(app.texts(), "md=").includes("Z"));
@@ -25,10 +22,7 @@ test("typing in a RichEditor writes the session's document", async () => {
 });
 
 test("a toggle runs a command on the session, and reads the caret's block back", async () => {
-  const app = await open("./rich-editor-edit.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./rich-editor-edit.fixture.tsx");
   await app.type("label:Document", "Z");
   expect(app.texts()).toContain("h2=false");
   await app.press("text:Heading");
@@ -40,20 +34,14 @@ test("a toggle runs a command on the session, and reads the caret's block back",
 });
 
 test("a command over the whole selection marks the document", async () => {
-  const app = await open("./rich-editor-edit.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./rich-editor-edit.fixture.tsx");
   await app.press("text:Bold all");
   await app.waitUntil(() => find(app.texts(), "md=").includes("**"));
   expect(find(app.texts(), "md=")).toContain("**Plain**");
 });
 
 test("a read-only RichEditor shows the document and takes no edit", async () => {
-  const app = await open("./rich-editor-readonly.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./rich-editor-readonly.fixture.tsx");
   expect(app.shows("label:Locked document")).toBe(true);
   expect(find(app.texts(), "md=")).toContain("Plain");
   // The document is base's `editable: false`, which `enabled` reads: since 0.9 `type` refuses an

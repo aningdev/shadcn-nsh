@@ -1,5 +1,7 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 import type { App } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 const themes = ["Default", "Apple", "WinUI", "Material", "Shadcn", "Gallery"] as const;
 
@@ -25,10 +27,9 @@ for (const platform of ["macos", "ios"] as const) {
   const touch = platform === "ios";
   for (const theme of themes) {
     test(`${theme} on ${platform}: every popup and sheet wears its one surface`, async () => {
-      const app = await open("./surface-entry.fixture.tsx", {
+      const app = await openGallery("./surface-entry.fixture.tsx", {
         platform,
         colorScheme: "light",
-        reducedMotion: true,
         width: 520,
         height: 820,
       });

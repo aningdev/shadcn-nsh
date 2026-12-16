@@ -1,9 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
-import { has } from "./kit";
+import { has, openGallery } from "./kit";
 
 test("a Tree expands from a press, skips a disabled row, and acts on a leaf", async () => {
-  const app = await open("./tree.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./tree.fixture.tsx");
   expect(has(app.texts(), "expanded=")).toBe(true);
   await app.press("text:src");
   await app.waitFor("text:main.rs");
@@ -21,7 +21,7 @@ test("a Tree expands from a press, skips a disabled row, and acts on a leaf", as
 });
 
 test("Right expands a Tree folder, and a disabled Tree takes no press", async () => {
-  const app = await open("./tree.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./tree.fixture.tsx");
   await app.press("text:notes.txt");
   await app.waitUntil(() => has(app.texts(), "selected=notes"));
   expect(has(app.texts(), "selected=notes")).toBe(true);

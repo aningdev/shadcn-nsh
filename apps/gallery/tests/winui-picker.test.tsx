@@ -1,4 +1,6 @@
-import { type App, expect, open, test } from "nsh/test";
+import { type App, expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 const triggers = ["select", "select-outline", "date", "time", "combobox"];
 
@@ -6,10 +8,9 @@ const faces = (app: App) => triggers.map((id) => app.viewStyle(`id:${id}`)?.back
 
 for (const scheme of ["light", "dark"] as const) {
   test(`WinUI picker triggers rest as the standard button, ${scheme}`, async () => {
-    const app = await open("./winui-picker.fixture.tsx", {
+    const app = await openGallery("./winui-picker.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
-      reducedMotion: true,
     });
     // texts() reads what is on screen: the fixture's lines sit below the triggers.
     await app.setViewport(900, 1400);

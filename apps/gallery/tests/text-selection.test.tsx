@@ -1,19 +1,13 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 import type { App } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 /**
  * A window tall enough for the whole fixture: every block is laid out at once, so each can be
  * selected whole. At a phone's height the blocks below the fold are not laid out, and a press on
  * their select button does nothing.
  */
-const openFixture = () =>
-  open("./text-selection.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-    width: 720,
-    height: 1600,
-  });
-
 /** The reported selection, as the fixture prints it: `key=text`. */
 const reported = (app: App, key: string): string =>
   app
@@ -27,7 +21,7 @@ const reported = (app: App, key: string): string =>
  * so the test selects all of it instead — the same selection, reproducibly.
  */
 test("content selects and chrome stays out of the copy, in every family", async () => {
-  const app = await openFixture();
+  const app = await openGallery("./text-selection.fixture.tsx", { width: 720, height: 1600 });
 
   await app.press("id:select-notice");
   await app.waitUntil(() => reported(app, "notice").includes("Heads up"));
@@ -58,7 +52,7 @@ test("content selects and chrome stays out of the copy, in every family", async 
 });
 
 test("a selectable block leaves its controls pressable", async () => {
-  const app = await openFixture();
+  const app = await openGallery("./text-selection.fixture.tsx", { width: 720, height: 1600 });
   await app.press("id:new");
   await app.waitUntil(() => reported(app, "picked") === "true");
 });

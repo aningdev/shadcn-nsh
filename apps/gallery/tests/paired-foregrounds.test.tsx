@@ -1,14 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { ink } from "./kit";
+import { ink, openGallery } from "./kit";
 
 const PLACES = ["Card ink", "Alert ink", "Cell ink", "Attachment ink"] as const;
 
 test("a card's, an alert's, a cell's and an attachment's content take the card's ink", async () => {
-  const app = await open("./paired-foregrounds.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./paired-foregrounds.fixture.tsx");
   // A theme switch outlives the app it was made in, so every test starts from the build-time theme.
   await app.press("text:Build-time");
   // The build-time theme pairs every face with the text colour, so nothing stands out yet.
@@ -22,10 +19,7 @@ test("a card's, an alert's, a cell's and an attachment's content take the card's
 });
 
 test("a popup's rows take the popover's ink", async () => {
-  const app = await open("./paired-foregrounds.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./paired-foregrounds.fixture.tsx");
   // A theme switch outlives the app it was made in, so every test starts from the build-time theme.
   await app.press("text:Build-time");
   await app.press("text:Pairs");
@@ -41,10 +35,7 @@ test("a popup's rows take the popover's ink", async () => {
 });
 
 test("a popup row takes the accent's ink only where the pointer's fill is the accent", async () => {
-  const app = await open("./paired-foregrounds.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./paired-foregrounds.fixture.tsx");
   // A theme switch outlives the app it was made in, so every test starts from the build-time theme.
   await app.press("text:Build-time");
   // `Pairs` washes the pointer with the accent itself, so that row's ink is the accent's own pair.
@@ -67,10 +58,7 @@ test("a popup row takes the accent's ink only where the pointer's fill is the ac
 });
 
 test("a destructive button and badge keep the danger ink on their tint", async () => {
-  const app = await open("./paired-foregrounds.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./paired-foregrounds.fixture.tsx");
   // Every theme draws a status face as a tint of the tone with the tone's own ink.
   for (const theme of ["Build-time", "Apple"] as const) {
     await app.press(`text:${theme}`);
@@ -84,10 +72,7 @@ test("a destructive button and badge keep the danger ink on their tint", async (
 });
 
 test("a page number follows the accent fill the pointer puts under it", async () => {
-  const app = await open("./paired-foregrounds.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-  });
+  const app = await openGallery("./paired-foregrounds.fixture.tsx");
   await app.press("text:Build-time");
   await app.press("text:Pairs");
   await app.waitUntil(() => ink(app, "Card ink") === ink(app, "Card pair"));

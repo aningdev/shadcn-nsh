@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 // The gallery's platform is iOS, where only the Apple theme hands a list to the system; this
 // fixture keeps the build-time theme, so its strip is drawn. A press reports the chosen value
 // once, and a trigger that `If` brings back is still registered.
@@ -73,7 +75,7 @@ test("an icon with no children is a segment without a label's room", async () =>
 // A label's weight is the tab's, as a class: the app's `selected:font-bold` under it wins, and
 // only while the tab is selected.
 test("an app's selected: class restyles a tab's label weight", async () => {
-  const app = await open("./tabs.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./tabs.fixture.tsx");
   const weight = (label: string) => app.spanStyle(`text:${label}`).fontWeight;
   expect(weight("Yearly")).toBe(weight("bold"));
   expect(weight("Yearly")).not.toBe(weight("Monthly"));

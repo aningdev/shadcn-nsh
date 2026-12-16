@@ -1,14 +1,12 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { fill, ink } from "./kit";
+import { fill, ink, openGallery } from "./kit";
 
 // A tab strip's look is classes: the app's `class` after them wins, a state variant of the app's
 // wins only in that state, and `style` wins over every class.
 
 test("an app's class restyles a tab list's track", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });
@@ -17,9 +15,7 @@ test("an app's class restyles a tab list's track", async () => {
 });
 
 test("style still wins over an app's class", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });
@@ -28,9 +24,7 @@ test("style still wins over an app's class", async () => {
 });
 
 test("an app's class restyles a tab's ink", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });
@@ -39,9 +33,7 @@ test("an app's class restyles a tab's ink", async () => {
 });
 
 test("an app's selected: class restyles the selected tab's ink, and only that one", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });
@@ -50,9 +42,7 @@ test("an app's selected: class restyles the selected tab's ink, and only that on
 });
 
 test("a trigger's words stay its label beside an app's Badge", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });
@@ -62,9 +52,7 @@ test("a trigger's words stay its label beside an app's Badge", async () => {
 });
 
 test("an app's ruleClass restyles an underlined strip's hairline", async () => {
-  const app = await open("./tabs-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./tabs-class.fixture.tsx", {
     width: 900,
     height: 760,
   });

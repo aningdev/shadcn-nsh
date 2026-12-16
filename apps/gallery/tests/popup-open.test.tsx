@@ -1,12 +1,14 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 const platforms = ["windows", "macos"] as const;
 
 const right = (rect: { x: number; width: number }) => rect.x + rect.width;
 
 for (const platform of platforms) {
   test(`${platform}: rich popup rows put their trailing note at the popup's trailing edge`, async () => {
-    const app = await open("./popup-open.fixture.tsx", { platform, reducedMotion: true });
+    const app = await openGallery("./popup-open.fixture.tsx", { platform });
     await app.press("id:command-toggle");
     await app.waitFor("role:option[New file]");
     const commandPopup = app.layout("role:listbox")!;

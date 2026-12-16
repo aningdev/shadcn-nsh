@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 test("copy writes the value to the clipboard, flips to Copied, and flips back after two seconds", async () => {
-  const app = await open("./code-block.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./code-block.fixture.tsx", {
     clock: {},
   });
   expect(app.count("label:Copy")).toBe(1);
@@ -18,9 +18,7 @@ test("copy writes the value to the clipboard, flips to Copied, and flips back af
 });
 
 test("lines are numbered from startLine, and lines of your own count in the order they are drawn", async () => {
-  const app = await open("./code-block.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./code-block.fixture.tsx", {
     clock: {},
   });
   expect(app.shows("text:8")).toBe(true);
@@ -33,9 +31,7 @@ test("lines are numbered from startLine, and lines of your own count in the orde
 });
 
 test("a language draws read-only highlighted code that grows and numbers from 1", async () => {
-  const app = await open("./code-block.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./code-block.fixture.tsx", {
     clock: {},
   });
   const tallEditor = "id:highlighted-tall >> label:Code";
@@ -55,9 +51,7 @@ test("a language draws read-only highlighted code that grows and numbers from 1"
 });
 
 test("a highlighted block follows a new string child", async () => {
-  const app = await open("./code-block.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./code-block.fixture.tsx", {
     clock: {},
   });
   const before = app.layout("id:highlighted-short")?.height ?? 0;
@@ -67,9 +61,7 @@ test("a highlighted block follows a new string child", async () => {
 });
 
 test("Select All takes the whole block through the content's ref", async () => {
-  const app = await open("./code-block.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./code-block.fixture.tsx", {
     clock: {},
   });
   await app.press("id:select-all");

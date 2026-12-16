@@ -1,9 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // A button's look is classes: the app's `class` after them wins, a state variant of the app's
 // wins only in that state, and `style` wins over every class.
 test("an app's class restyles a button's fill", async () => {
-  const app = await open("./button-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./button-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("over")).not.toBe(fill("plain"));
   expect(fill("icon-over")).toBe(fill("over"));
@@ -13,7 +15,7 @@ test("an app's class restyles a button's fill", async () => {
 });
 
 test("a disabled filled button takes the secondary face, and its content dims", async () => {
-  const app = await open("./button-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./button-class.fixture.tsx");
   const view = (id: string) => app.viewStyle(`id:${id}`);
   // The build-time theme has no disabled face of its own: the accent a filled button wears at
   // rest must not show through the disabled one, its paint (a gradient) included.
@@ -25,14 +27,14 @@ test("a disabled filled button takes the secondary face, and its content dims", 
 });
 
 test("an app's aria-pressed: class wins while a toggle is on", async () => {
-  const app = await open("./button-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./button-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("toggle-on-over")).toBe(fill("over"));
   expect(fill("toggle-on-over")).not.toBe(fill("toggle-on"));
 });
 
 test("style still wins over an app's class", async () => {
-  const app = await open("./button-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./button-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("styled")).toBe(fill("styled-ref"));
   expect(fill("styled")).not.toBe(fill("over"));

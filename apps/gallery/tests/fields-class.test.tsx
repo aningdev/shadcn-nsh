@@ -1,17 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // The field family's look is classes: the app's `class` after them wins, a state variant of the
 // app's wins only in that state, and `style` wins over every class.
-const openFields = () =>
-  open("./fields-class.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
-    width: 700,
-    height: 1400,
-  });
-
 test("an app's class restyles a field's fill and its ink", async () => {
-  const app = await openFields();
+  const app = await openGallery("./fields-class.fixture.tsx", { width: 700, height: 1400 });
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   // The look's ground, the app's class over it, `style` over both.
   expect(fill("input-over")).not.toBe(fill("input"));
@@ -32,7 +26,7 @@ test("an app's class restyles a field's fill and its ink", async () => {
 });
 
 test("an app's state class wins only in that state", async () => {
-  const app = await openFields();
+  const app = await openGallery("./fields-class.fixture.tsx", { width: 700, height: 1400 });
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   // `aria-invalid:` applies to the invalid field alone.
   expect(fill("invalid-over")).toBe(fill("primary-ref"));
@@ -45,7 +39,7 @@ test("an app's state class wins only in that state", async () => {
 });
 
 test("style still wins over an app's class", async () => {
-  const app = await openFields();
+  const app = await openGallery("./fields-class.fixture.tsx", { width: 700, height: 1400 });
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   expect(fill("input-styled")).toBe(fill("input-styled-ref"));
   expect(fill("input-styled")).not.toBe(fill("input-over"));

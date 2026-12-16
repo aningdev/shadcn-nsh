@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-const wide = { platform: "macos", width: 1024, height: 700, reducedMotion: true } as const;
+import { openGallery } from "./kit";
 
 test("two columns: the trigger is pressed while the sidebar shows, and hides it itself", async () => {
-  const app = await open("./split-view.fixture.tsx", wide);
+  const app = await openGallery("./split-view.fixture.tsx", { width: 1024, height: 700 });
   await app.waitFor("text:Sidebar body");
   // The split keeps its own columns: the app passed no `columnVisibility`.
   expect(app.accessibility("label:Sidebar")?.pressed).toBe("true");
@@ -19,7 +19,7 @@ test("two columns: the trigger is pressed while the sidebar shows, and hides it 
 });
 
 test("three columns: the trigger hides the sidebar with doubleColumn", async () => {
-  const app = await open("./split-view-three.fixture.tsx", wide);
+  const app = await openGallery("./split-view-three.fixture.tsx", { width: 1024, height: 700 });
   await app.waitFor("text:Sidebar body");
   await app.press("label:Sidebar");
   await app.waitFor("text:Visibility: doubleColumn");
@@ -31,7 +31,7 @@ test("three columns: the trigger hides the sidebar with doubleColumn", async () 
 });
 
 test("a cancelled press keeps the columns the app gave", async () => {
-  const app = await open("./split-view-cancel.fixture.tsx", wide);
+  const app = await openGallery("./split-view-cancel.fixture.tsx", { width: 1024, height: 700 });
   await app.waitFor("text:Sidebar body");
   // The app cancels the trigger's first press: the split keeps its columns and the sidebar stays.
   await app.press("label:Sidebar");

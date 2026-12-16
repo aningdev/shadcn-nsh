@@ -7,6 +7,7 @@ import {
   COLUMNS,
   MISSING,
   SECTIONS,
+  chineseCount,
   colourCells,
   elevationCells,
   fold,
@@ -148,6 +149,16 @@ describe("rendered page", () => {
       expect(field).toMatch(/^\s`[^`]+`\s$/);
       expect(described?.trim()).not.toBe("");
     }
+  });
+
+  test("the intro's theme count and names follow the themes passed to renderPage", () => {
+    const two = readThemes().slice(0, 2);
+    const custom = renderPage(two);
+    expect(custom).toContain(
+      `本页列出 Theme v7 下两套主题（${two.map((theme) => theme.label).join("、")}）解析后的语义字段。`,
+    );
+    expect(chineseCount(10)).toBe("十");
+    expect(chineseCount(12)).toBe("十二");
   });
 
   test("sections match SECTIONS order and unknown paths throw", () => {

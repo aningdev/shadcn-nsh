@@ -1,7 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 test("a DatePickerTrigger takes the test id and the name it is given", async () => {
-  const app = await open("./date-trigger.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date-trigger.fixture.tsx");
   expect(app.count("id:due-date")).toBe(1);
   expect(app.count("label:Due date")).toBe(1);
   await app.press("id:due-date");
@@ -9,7 +11,7 @@ test("a DatePickerTrigger takes the test id and the name it is given", async () 
 });
 
 test("a DatePickerTrigger's string child follows the value it is built from", async () => {
-  const app = await open("./date-trigger.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date-trigger.fixture.tsx");
   await app.waitFor("text:No date");
   await app.press("text:Pick");
   await app.waitFor("text:On 2031-06-12");

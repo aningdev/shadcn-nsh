@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { find } from "./kit";
+import { find, openGallery } from "./kit";
 
 test("an Editor reports typing, and its accessible name finds it", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   expect(app.shows("label:Code sample")).toBe(true);
   await app.type("id:code", "Z");
   await app.waitUntil(() => find(app.texts(), "focus=") === "typescript");
@@ -13,7 +13,7 @@ test("an Editor reports typing, and its accessible name finds it", async () => {
 });
 
 test("a read-only Editor takes no text", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   expect(app.shows("label:Locked source")).toBe(true);
   await app.type("id:locked", "NO").catch(() => {});
   await app.wait(50);
@@ -21,7 +21,7 @@ test("a read-only Editor takes no text", async () => {
 });
 
 test("a controlled Editor shows a new value the app sets", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   await app.press("label:Load a file");
   await app.waitUntil(() => (find(app.texts(), "typescript=") ?? "").includes("43"));
   expect(find(app.texts(), "typescript=")).toContain("43");
@@ -33,7 +33,7 @@ test("a controlled Editor shows a new value the app sets", async () => {
 });
 
 test("an Editor keeps each file's text when the language switches", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   await app.type("id:code", "X");
   await app.press("label:Switch language");
   await app.waitUntil(() => (find(app.texts(), "value=") ?? "").includes('"answer"'));
@@ -48,7 +48,7 @@ test("an Editor keeps each file's text when the language switches", async () => 
 });
 
 test("an EditorFindBar finds what is typed, and steps the matches", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   expect(app.shows("label:Find")).toBe(true);
   await app.type("label:Find", "const");
   await app.waitUntil(() => find(app.texts(), "count=") === "2");
@@ -61,7 +61,7 @@ test("an EditorFindBar finds what is typed, and steps the matches", async () => 
 });
 
 test("an EditorFindBar replaces every match, and its close button hides it", async () => {
-  const app = await open("./editor.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./editor.fixture.tsx");
   await app.type("label:Find", "const");
   await app.type("label:Replace", "let");
   await app.press("label:Replace all matches");
