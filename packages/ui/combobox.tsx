@@ -5,7 +5,7 @@ import type { InputStyle, JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from
 import {
   cleanup,
   context,
-  createMotion,
+  createAnimatedValue,
   effect,
   platform,
   reduceMotion,
@@ -27,6 +27,7 @@ import {
 import { t } from "nsh/i18n";
 
 import {
+  animate,
   colors,
   control,
   feedback,
@@ -481,7 +482,6 @@ export function ComboboxChip(props: ComboboxChipProps) {
     removable: showRemove,
   });
   const pop = chipPop();
-  cleanup(() => pop?.stop());
   const remove = () =>
     ctx.change(
       ctx.value().filter((value) => value !== props.value),
@@ -495,7 +495,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
       {...rest}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
-      style={[look.style, pop?.style ?? null, props.style ?? null]}
+      style={[look.style, pop, props.style ?? null]}
     >
       {props.lead ?? null}
       <Text style={look.textStyle} maxFontSizeMultiplier={BAR_TEXT_CAP}>
@@ -1227,10 +1227,21 @@ function terminalChipRemove(tint: string) {
 }
 
 /** A chip's entrance: it pops in on the theme's `motion.base`, a popup's pace; a terminal draws
- * no transitions, so a chip appears still. */
-function chipPop() {
+ * no transitions, so a chip appears still. The animation is an `AnimatedValue` moving from
+ * wherever it is, so an interrupted entrance continues instead of restarting from zero. */
+function chipPop(): ViewStyle | null {
   if (terminal || reduceMotion()) return null;
-  return createMotion({ enter: "popIn", duration: motion.base.duration });
+  const progress = createAnimatedValue(0);
+  cleanup(() => {
+    void progress.stop();
+  });
+  effect(() => {
+    void animate(progress, 1, motion.base);
+  });
+  return {
+    opacity: progress,
+    transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
+  };
 }
 
 /** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */

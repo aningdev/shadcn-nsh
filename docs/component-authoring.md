@@ -81,6 +81,24 @@ bun run new:component <id> --view [--family]
 
 **写法。** 状态过渡用 `motion.instant`（按压等反馈用 `motion.fast`）。浮层进场与退场统一读主题的入场预设（`dialogEnter` / `popoverEnter`）：模态用 `presetFrameStyles("dialogEnter")`，挂载在 `nsh/base` popup 上的面板用 `popInStyles(...)` 交给 `popupStartingStyle` / `popupEndingStyle`；两者都用 CSS transition（退场是低一档的角色时序与加速曲线，不用弹簧），打断时浏览器从当前值反向，不手写关键帧或起始 style。样式路径展开 `cssMotion(motion.instant)`，`cssMotion` / `pressTransition` 在减弱动态时把 `transitionProperty` 设为 `"none"` 并把 `transitionDuration` 设为 `0`（只留瞬时透明度变化）；类路径用 `motionClass("colors" | "transform" | "opacity" | "shadow")`（多个属性组用数组，由调用合成一个 `transition`）。循环动画走主题角色：spinner 用 `motion.spin`（`motion.presets.spin`），骨架、等待中的标题与流式光标用 `motion.pulse`，不确定进度条用 `motion.sweep`，拒绝抖动用 `motion.shake`；样式内用 `loopMotionStyle("spin" | "pulse")` 或读取角色的 `duration` 与 `cssTimingFunction`，并由 `reduceMotion()` 停掉动画（spinner 留一圈静止的环，进度条停在中点，不是什么都不画）。
 
+**共享部件。** 字形、标签或状态词互换统一用 `lib/motion.tsx` 的 `Swap`（交叉淡入加轻微缩放，默认 `motion.fast`）：Checkbox 勾/横线、复制按钮 ✓、Button pending、色值复制都走它；`Swap` 以 `progress` 为单一进度，被打断时从当前进度反向。展开箭头仍按平台惯例旋转，不换成交叉淡入；圆角填充（SegmentedControl 选中板、Progress 填充）只平移不缩放，避免圆角被拉伸。`fromScale={1}` 用于只要 opacity 的骨架→内容交叉淡出。`mountEnter` 给列表挂载之后新增的行用：列表首帧画出的行直接显示、不持有动画值，新行同时开始，只动 opacity 与 4–8pt 位移（默认 6pt），时长不超过 `motion.base`；`ItemGroup`、`Listbox`（经 `ItemEnterContext` 与 `listDrawn()`）与 `Toast` 已经自动套用，不需要逐项延迟。
+
+**加载边界。** `nsh` 已提供 `<Loading>` 与 `resource()`（`Resource.state()/loading()`）：资源边界直接写 `<Loading fallback={<Skeleton style={{ width: 240, height: 14 }} />}>…</Loading>`，不要另造 Suspense；骨架→内容用 `Swap` 配 `fromScale={1}`，以 `resource.state()`（或 `loading()`）在 `skeleton` / `content` 两层间切换，骨架淡出、内容淡入且不缩放跳动。示例：
+
+```tsx
+const rows = resource(() => fetchRows());
+<Swap
+  value={rows.state() === "ready" ? "content" : "skeleton"}
+  fromScale={1}
+  items={{
+    skeleton: <Skeleton style={{ width: 240, height: 14 }} />,
+    content: <RowsView rows={rows} />,
+  }}
+/>;
+```
+
+`Loading` 保持挂载后续刷新不闪回骨架；只有首次加载的边界需要 `Loading` 时直接包住内容与资源。
+
 ## 文字大小与截断
 
 要做到什么见 [`baseline.md`](baseline.md#文字)；这里是写法。`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎的自动行盒约 1.26 × 字号。四条：

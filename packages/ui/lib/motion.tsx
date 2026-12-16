@@ -2,8 +2,9 @@
 // rolling counters, press sink transforms, and touch hit-target expansion.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
 import {
+  cleanup,
   createAnimatedValue,
   effect,
   reduceMotion,
@@ -11,6 +12,8 @@ import {
   shadersAvailable,
   signal,
   Text,
+  untracked,
+  View,
 } from "nsh";
 
 import {
@@ -340,6 +343,128 @@ export function Roll(props: { value: number; style?: StyleProp<TextStyle>; child
       {props.children}
     </Text>
   );
+}
+
+/**
+ * A cross-fade between two mutually exclusive marks (a check and a dash, a chip and a spinner):
+ * the old one fades out dipping slightly in scale while the new one fades in from the same dip.
+ * Both layers share one cell, so the layout keeps the union of their sizes. A change during a
+ * transition continues from the current progress instead of restarting. Reduce motion and the
+ * terminal replace the mark at once.
+ */
+export function Swap(props: {
+  /** The current mark's key in `items`. */
+  value: string | number | boolean | null;
+  /** The marks by key; the current one and the outgoing one are drawn, each in its own layer. */
+  items: Readonly<Record<string, JSX.Element | null>>;
+  /** Over `motion.fast`. */
+  timing?: Timing;
+  /** Scale the outgoing layer dips to and the incoming one starts from. Default 0.86; use 1 for a
+   * pure opacity cross-fade (a skeleton giving way to content). */
+  fromScale?: number;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const key = () => (props.value === null ? "null" : String(props.value));
+  const timing = props.timing ?? themeMotion.fast;
+  const progress = createAnimatedValue(1);
+  const shown = signal(key());
+  const outgoing = signal<string | undefined>(undefined);
+  let seen = key();
+  let active = false;
+  let generation = 0;
+  cleanup(() => {
+    void progress.stop();
+  });
+  effect(() => {
+    const next = key();
+    if (next === seen) return;
+    const previous = shown();
+    seen = next;
+    if (next === previous) return;
+    if (terminal || reduceMotion()) {
+      generation++;
+      active = false;
+      progress.set(1);
+      outgoing.set(undefined);
+      shown.set(next);
+      return;
+    }
+    // Mid-transition the old incoming mark becomes the outgoing one; progress stays where it is
+    // so the new mark enters from the current mix instead of jumping to its first frame.
+    if (!active) progress.set(0);
+    active = true;
+    outgoing.set(previous);
+    shown.set(next);
+    const mine = ++generation;
+    void animateValue(progress, 1, timing).then((result) => {
+      if (mine === generation && result.finished) {
+        active = false;
+        outgoing.set(undefined);
+      }
+    });
+  });
+  const dip = props.fromScale ?? 0.86;
+  const outOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+  const inOpacity = progress;
+  const outScale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, dip] });
+  const inScale = progress.interpolate({ inputRange: [0, 1], outputRange: [dip, 1] });
+  const layer: ViewStyle = { gridColumnStart: 1, gridRowStart: 1 };
+  return (
+    <View
+      testID={props.testID}
+      style={[
+        { display: "grid", alignItems: "center", justifyContent: "center" },
+        props.style ?? null,
+      ]}
+    >
+      <If when={outgoing() !== undefined}>
+        <View
+          testID={props.testID ? `${props.testID}-out` : undefined}
+          style={[{ ...layer, opacity: outOpacity, transform: [{ scale: outScale }] }]}
+        >
+          {() => (outgoing() === undefined ? null : (props.items[outgoing()!] ?? null))}
+        </View>
+      </If>
+      <View
+        testID={props.testID ? `${props.testID}-in` : undefined}
+        style={[{ ...layer, opacity: inOpacity, transform: [{ scale: inScale }] }]}
+      >
+        {() => props.items[key()] ?? null}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The entrance of a row added to a list that is already on screen: it fades in rising a few
+ * points, over `motion.base`. Rows drawn with the list, and every row under reduced motion or in
+ * the terminal, show at once and hold no animated values. `enabled` is read once, as the row is
+ * made: the list says whether it has been drawn yet.
+ */
+export function mountEnter(o?: {
+  /** Vertical travel in points; positive rises from below. Default 6. */
+  readonly offsetY?: number;
+  /** Over `motion.base`. */
+  readonly timing?: Timing;
+  /** Whether this row is new to a list already drawn. */
+  readonly enabled?: () => boolean;
+}): () => ViewStyle | null {
+  const run = !terminal && !reduceMotion() && untracked(() => o?.enabled?.() ?? true);
+  if (!run) return () => null;
+  const opacity = createAnimatedValue(0);
+  const offsetY = createAnimatedValue(o?.offsetY ?? 6);
+  const timing = o?.timing ?? themeMotion.base;
+  cleanup(() => {
+    void opacity.stop();
+    void offsetY.stop();
+  });
+  effect(() => {
+    untracked(() => {
+      void Promise.all([animateValue(opacity, 1, timing), animateValue(offsetY, 0, timing)]);
+    });
+  });
+  return () => ({ opacity, transform: [{ translateY: offsetY }] });
 }
 
 /**

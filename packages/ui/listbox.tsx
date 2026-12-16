@@ -15,7 +15,7 @@ import {
 } from "nsh";
 
 import { colors, control, feedback, font, stroke } from "../theme";
-import { Item, type ItemProps } from "./item";
+import { Item, ItemEnterContext, type ItemProps, listDrawn } from "./item";
 import { createCollection, type CollectionKeyDetails } from "./lib/collection";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
@@ -115,6 +115,7 @@ export type ListboxProps = Omit<ViewProps, "children" | "role"> & {
 
 /** A listbox: `ListboxItem` rows, in `ListboxGroup` sections. */
 export function Listbox(props: ListboxProps) {
+  const drawn = listDrawn();
   const [own, rest] = split(props, [
     "value",
     "defaultValue",
@@ -300,7 +301,7 @@ export function Listbox(props: ListboxProps) {
             classList={props.classList}
             style={[look().rest, props.style ?? null]}
           >
-            {props.children}
+            <ItemEnterContext.Provider value={drawn}>{props.children}</ItemEnterContext.Provider>
           </View>
         </SwipeGroupProvider>
       </ListboxContext.Provider>

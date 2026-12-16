@@ -1,14 +1,13 @@
 // What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { AnimatedValue, ViewStyle } from "nsh";
+import type { ViewStyle } from "nsh";
 import { reduceMotion, View } from "nsh";
 
 import {
   colors,
   control,
   feedback,
-  follow,
   metrics,
   motion,
   rounded,
@@ -24,7 +23,7 @@ import type { ResolvedControlMap } from "../../theme";
 import { disabledClass } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
 import { lookClasses } from "./look";
-import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
+import { compactSinkClass, cssMotion, motionClass, pressSink, Swap } from "./motion";
 import { type Live, read } from "./utils";
 
 /** A choice control resolved recipe (`control("choice")`). */
@@ -160,57 +159,31 @@ export const choiceDims = (scale = 1) => ({
 export const choiceHitSlop = (scale = 1): number | undefined =>
   feedback.touchSlop(choiceDims(scale).control);
 
-/** A layer over the whole of its parent, its content centered: layers that cross over in place. */
-const centered = {
-  position: "absolute",
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  alignItems: "center",
-  justifyContent: "center",
-} as const;
-
 /** The stroke of a checkbox's check and dash (about 2 points at the desktop
  * size): the bold pen of every check that marks something done. */
 const MARK_WEIGHT = 3.84;
 
 /**
  * What a checkbox's box shows (its `indicator`): citrus with a check or a
- * dash, drawn with the same bold pen. Each part follows the value on a
- * timing of its own (`motion.fast`) and grows in from 75%, so a check
- * turning into a dash crosses over on a fill that stays; at once with
- * reduced motion.
+ * dash, drawn with the same bold pen. The glyphs cross over through `Swap`:
+ * opacity with a slight scale, over `motion.fast`, at once with reduced motion.
  */
 export function CheckboxMark(props: { mark: CheckboxMarkKind; testID?: string } & ChoiceOptions) {
   const look = () => choiceLook();
   const d = () => choiceDims(read(props.scale));
   const innerW = () => d().control - 2 * look().edge.width;
   const innerH = () => d().height - 2 * look().edge.width;
-  // Each part stays mounted while it fades out (unmounting it on the value
-  // showed only the fade in).
-  const check = follow(() => (props.mark === "check" ? 1 : 0));
-  const dash = follow(() => (props.mark === "dash" ? 1 : 0));
-  /** A mark: centered in the box, growing a little as it fades in. */
-  const glyph = (amount: AnimatedValue, icon: IconNode) => (
-    <View
-      style={{
-        ...centered,
-        pointerEvents: "none",
-        opacity: amount,
-        transform: [{ scale: amount.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }) }],
-      }}
-    >
-      <Icon icon={icon} size={d().check} tint={surface("primary").ink} weight={MARK_WEIGHT} />
-    </View>
+  const glyph = (icon: IconNode) => (
+    <Icon icon={icon} size={d().check} tint={surface("primary").ink} weight={MARK_WEIGHT} />
   );
-  // One view as large as the box inside its border holds the layers: the
-  // slot's content sits in a holder view sized to it, so layers placed only
-  // absolutely made it 0 × 0 and the fill a speck at the box's middle.
   return (
     <View testID={props.testID} style={{ width: innerW(), height: innerH() }}>
-      {glyph(check, Check)}
-      {glyph(dash, Minus)}
+      <Swap
+        testID={props.testID === undefined ? undefined : `${props.testID}-swap`}
+        value={props.mark}
+        items={{ check: glyph(Check), dash: glyph(Minus), null: null }}
+        style={{ width: innerW(), height: innerH() }}
+      />
     </View>
   );
 }

@@ -55,6 +55,46 @@ import { Skeleton } from "@/components/ui/skeleton";
 </View>
 ```
 
+### While a resource loads
+
+`nsh` already ships `<Loading>` with `resource()`; use it as the boundary and let `Skeleton` draw the fallback. Do not build a second Suspense wrapper.
+
+```tsx
+import { resource } from "nsh";
+
+import { Skeleton } from "@/components/ui/skeleton";
+import { Swap } from "@/lib/ui/motion";
+
+const rows = resource(() => fetchRows());
+
+<Swap
+  value={rows.state() === "ready" ? "content" : "skeleton"}
+  fromScale={1}
+  items={{
+    skeleton: <Skeleton style={{ width: 240, height: 14 }} />,
+    content: <Rows rows={rows} />,
+  }}
+/>;
+```
+
+Use the `Loading` boundary when a subtree owns one or more resources and should stay mounted after
+its first load (later refreshes keep the content shown):
+
+```tsx
+import { Loading, resource } from "nsh";
+
+import { Skeleton } from "@/components/ui/skeleton";
+
+const rows = resource(() => fetchRows());
+
+<Loading fallback={<Skeleton style={{ width: 240, height: 14 }} />}>
+  <Rows rows={rows} />
+</Loading>;
+```
+
+`Swap` with `fromScale={1}` fades the skeleton out and the content in with opacity only, so
+nothing jumps.
+
 ## API
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`,

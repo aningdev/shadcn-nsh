@@ -1,7 +1,7 @@
 // An item: the look (`itemLook`) and the ten parts that wear it.
 
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, split, Text, View } from "nsh";
+import { context, effect, signal, split, Text, View } from "nsh";
 
 import {
   colors,
@@ -17,6 +17,7 @@ import {
 } from "../theme";
 import { fillInkClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { mountEnter } from "./lib/motion";
 import {
   createReorder,
   ReorderContext,
@@ -40,6 +41,19 @@ export type ItemSize = "sm" | "default" | "lg";
 
 /** The size a row's parts take from the `Item` around them (default when drawn alone). */
 const ItemSizeContext = context<() => ItemSize>(() => "default");
+
+/**
+ * Whether the list around an `Item` (an `ItemGroup`, a `Listbox`) has been drawn: a row made after
+ * that is new and enters (`mountEnter`); the rows drawn with the list show at once.
+ */
+export const ItemEnterContext = context<() => boolean>(() => false);
+
+/** The `ItemEnterContext` value of a list: false while it draws its first rows, true after. */
+export function listDrawn(): () => boolean {
+  const drawn = signal(false);
+  effect(() => drawn.set(true));
+  return drawn;
+}
 
 /**
  * What sits before an item's content: `default` (anything the app draws — an avatar, a status
@@ -117,6 +131,7 @@ export type ItemFooterProps = ViewProps;
 
 /** A list of items, a `ul` on the web. */
 export function ItemGroup(props: ItemGroupProps) {
+  const drawn = listDrawn();
   const [own, rest] = split(props, [
     "web",
     "class",
@@ -141,7 +156,7 @@ export function ItemGroup(props: ItemGroupProps) {
           own.onLayout?.(event);
         }}
       >
-        {props.children}
+        <ItemEnterContext.Provider value={drawn}>{props.children}</ItemEnterContext.Provider>
       </View>
     </ReorderContext.Provider>
   );
@@ -191,6 +206,8 @@ export function Item(props: ItemProps) {
     "ref",
   ]);
   const size = (): ItemSize => props.size ?? "default";
+  const animate = ItemEnterContext();
+  const enter = mountEnter({ enabled: animate });
   // The row's surface, edge and corners are classes, so an app's `class` restyles them.
   const look = () => lookClasses(itemLook.item(props.variant ?? "default", size()));
   const reorder = ReorderContext();
@@ -218,6 +235,7 @@ export function Item(props: ItemProps) {
         look().rest,
         reorder && row && reorder.active() ? { position: "relative" } : null,
         props.style ?? null,
+        enter(),
       ]}
       onLayout={(event) => {
         row?.setLayout(event.bounds);
