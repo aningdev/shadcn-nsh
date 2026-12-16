@@ -635,13 +635,7 @@ export function StockView(props: {
         when={props.wide}
         else={
           <Sheet open={ticket()} onOpenChange={(open) => ticket.set(open)}>
-            {/* `scroll={false}`: the ticket scrolls on its own, and a drag on it is the
-                ticket's, not the panel's. */}
-            <SheetContent side="bottom" scroll={false}>
-              <Scroll style={{ flexGrow: 1, flexShrink: 1 }} keyboardDismissMode="on-drag">
-                {ticketView}
-              </Scroll>
-            </SheetContent>
+            <SheetContent side="bottom">{ticketView}</SheetContent>
           </Sheet>
         }
       >
