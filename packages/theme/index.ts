@@ -1,6 +1,7 @@
 /**
  * Public entry of the theme package: the authoring types (`ThemeSpec` and everything it is built
- * from), the L1 paradigm axes, `defineTheme`, and the runtime reader apps and components use
+ * from), the L1 paradigm axes, the L1 seeds, `defineTheme`, and the runtime reader apps and
+ * components use
  * (`docs/theme.md`). Internal machinery (compilers, shader tables, invariant helpers) stays in its
  * own module and is imported from there by scripts and tests.
  *
@@ -73,6 +74,9 @@ export type {
   ParadigmStroke,
   ThemeParadigm,
 } from "./paradigm";
+
+/* Continuous knobs a sparse patch turns instead of restating its L2 fields. */
+export type { ThemeSeeds } from "./seeds";
 
 /* Resolved shapes handed back by the runtime reader, and the values it exposes. */
 export type {

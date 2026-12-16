@@ -34,6 +34,17 @@ selectTheme(blueTheme);
 
 `extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `tints` uses the derived tints. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
 
+For a brand tweak that moves a whole family at once, pass `seeds`: `radius` sets the control radius and shifts `container`, `modal` and every control corner by the same delta; `controlHeight` sets the `md` control height (a number for the pointer tier, or `{ pointer, touch }`); `duration` sets `motion.base.duration` in ms and scales every timing and the theme switch by the same ratio. Seeds derive from the expanded `extends` spec, and fields you state explicitly still win.
+
+```tsx
+const squareTheme = defineTheme({
+  id: "square",
+  label: "Square",
+  extends: shadcnTheme.spec,
+  seeds: { radius: 4, controlHeight: 32, duration: 200 },
+});
+```
+
 With the CLI, the same call lives in a file the app owns: `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 
 `nativeTheme()` from `shadcn-nsh/themes/native` returns Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery elsewhere:
