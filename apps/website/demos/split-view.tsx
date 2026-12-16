@@ -2,11 +2,13 @@
 // each a NavStack — the folders, a folder's notes, the note. The columns, their headers and the
 // sidebar button are this library's. Where the window is compact one column shows, and choosing a
 // row brings the next column in front. A window too narrow for three columns starts on two.
-import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
+import { colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 import { ChevronLeft } from "lucide";
 import { horizontalSizeClass, mount, Scroll, signal, Text, View, windowSize } from "nsh";
 
 import { Icon } from "@/packages/ui";
+import { ItemContent, ItemTitle } from "@/packages/ui/item";
+import { Listbox, ListboxItem } from "@/packages/ui/listbox";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
   SplitView,
@@ -76,36 +78,6 @@ function BackButton(props: { title: string; onPress: () => void }) {
   );
 }
 
-/** A row of a column: its title, its selection in the primary's tint. */
-function Row(props: { title: string; selected: boolean; onPress: () => void }) {
-  return (
-    <View
-      onPress={props.onPress}
-      role="button"
-      accessibilityLabel={props.title}
-      accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
-      focusVisibleStyle={feedback.focusRing()}
-      style={{
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        ...rounded(shape.control),
-        backgroundColor: props.selected ? alpha(colors.primary, 0.12) : "transparent",
-      }}
-    >
-      <Text
-        style={{
-          fontSize: 14,
-          color: colors.foreground,
-          fontWeight: props.selected ? "600" : "400",
-        }}
-      >
-        {props.title}
-      </Text>
-    </View>
-  );
-}
-
 function App() {
   const visibility = signal<ColumnVisibility>(initialVisibility());
   const folder = signal<Folder>(folders[0]);
@@ -159,18 +131,26 @@ function App() {
               <NavStack state={sidebar}>
                 {() => (
                   <SplitViewSidebar title="Folders">
-                    <Scroll style={{ flex: 1 }} contentStyle={{ padding: 6, gap: 2 }}>
-                      {folders.map((name) => (
-                        <Row
-                          title={name}
-                          selected={!compact() && folder() === name}
-                          onPress={() => {
-                            folder.set(name);
-                            note.set(notes[name][0]!);
-                            if (compact()) setVisibility("doubleColumn");
-                          }}
-                        />
-                      ))}
+                    <Scroll style={{ flex: 1 }}>
+                      <Listbox
+                        accessibilityLabel="Folders"
+                        value={compact() ? null : folder()}
+                        onValueChange={(next) => {
+                          if (typeof next !== "string") return;
+                          folder.set(next as Folder);
+                          note.set(notes[next as Folder][0]!);
+                          if (compact()) setVisibility("doubleColumn");
+                        }}
+                        style={{ padding: 6, gap: 2 }}
+                      >
+                        {folders.map((name) => (
+                          <ListboxItem value={name} textValue={name}>
+                            <ItemContent>
+                              <ItemTitle>{name}</ItemTitle>
+                            </ItemContent>
+                          </ListboxItem>
+                        ))}
+                      </Listbox>
                     </Scroll>
                   </SplitViewSidebar>
                 )}
@@ -187,19 +167,27 @@ function App() {
                       </If>
                     }
                   >
-                    <Scroll style={{ flex: 1 }} contentStyle={{ padding: 6, gap: 2 }}>
-                      <Each of={notes[folder()]}>
-                        {(name) => (
-                          <Row
-                            title={name()}
-                            selected={!compact() && note() === name()}
-                            onPress={() => {
-                              note.set(name());
-                              if (compact()) setVisibility("detailOnly");
-                            }}
-                          />
-                        )}
-                      </Each>
+                    <Scroll style={{ flex: 1 }}>
+                      <Listbox
+                        accessibilityLabel={folder()}
+                        value={compact() ? null : note()}
+                        onValueChange={(next) => {
+                          if (typeof next !== "string") return;
+                          note.set(next);
+                          if (compact()) setVisibility("detailOnly");
+                        }}
+                        style={{ padding: 6, gap: 2 }}
+                      >
+                        <Each of={notes[folder()]}>
+                          {(name) => (
+                            <ListboxItem value={name()} textValue={name()}>
+                              <ItemContent>
+                                <ItemTitle>{name()}</ItemTitle>
+                              </ItemContent>
+                            </ListboxItem>
+                          )}
+                        </Each>
+                      </Listbox>
                     </Scroll>
                   </SplitViewContent>
                 )}
