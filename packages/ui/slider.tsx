@@ -1,11 +1,12 @@
 // A slider: `Slider`, wearing the private `sliderLook`, with `sliderFill` for a run of your own.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { TextStyle, ViewRef, ViewStyle } from "nsh";
+import type { TextStyle, ViewStyle } from "nsh";
 import { context, effect, signal, split, Text, View } from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
+  type SliderRef,
   type SliderValue as BaseSliderValue,
 } from "nsh/base";
 
@@ -89,7 +90,7 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
   ]);
   const vertical = () => props.axis === "vertical";
   const field = joinFieldState({ disabled: () => !!props.disabled });
-  const fieldRef = signal<ViewRef | undefined>(undefined);
+  const fieldRef = signal<SliderRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
   const control = useFieldControl(props, {
     focus: () => {

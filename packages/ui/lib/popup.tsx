@@ -251,13 +251,6 @@ const origins: Record<PopupSide, string> = {
   right: "left",
 };
 
-/** A popup's initial scale, or none on Windows: the Windows host sizes a popup's window to its
- * drawn area every frame (12 points of motion room); a tall popup's scale changes that area past
- * the room, so the card resizes once. Fade and slide stay inside it. */
-function popupFromScale(fromScale: number): number {
-  return platform.os === "windows" ? 1 : fromScale;
-}
-
 /**
  * How a popup comes in, driven by the active theme's `popoverEnter` preset (duration, easing,
  * optional spring, and scale) while sliding `distance` points out of its trigger's edge. Reduced
@@ -269,7 +262,7 @@ function popIn(side: PopupSide = "bottom", distance?: number): MotionSpec {
   return motion.enterSpec("popoverEnter", {
     side,
     distance: resolved,
-    fromScale: popupFromScale(preset.fromScale),
+    fromScale: preset.fromScale,
   });
 }
 
@@ -301,7 +294,7 @@ export function popInStyles(
     },
     starting: {
       opacity: 0,
-      transform: [{ scale: popupFromScale(preset.fromScale) }, slide],
+      transform: [{ scale: preset.fromScale }, slide],
       ...(blurred ? { filter: `blur(${preset.fromBlur}px)` } : {}),
     },
   };

@@ -169,7 +169,8 @@ export function Chart(props: { stock: Stock; height?: number }) {
       const fit = intradayNow
         ? { lo: lo - margin, hi: hi + margin }
         : range.fit(lo - margin, hi + margin);
-      return [fit.lo, fit.hi];
+      const pair: [number, number] = [fit.lo, fit.hi];
+      return pair;
     },
     { equals: false },
   );

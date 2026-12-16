@@ -38,6 +38,22 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   expect(app.texts()).toContain("stayWhy=itemPress pointer");
 });
 
+// The presets' column is one Tab stop: Down moves to the next preset and Return chooses it.
+test("Dates: the presets are one keyboard stop and the arrows choose between them", async () => {
+  const app = await openGallery("./date-picker-range.fixture.tsx");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("role:button[2026-05-10]");
+  for (let i = 0; i < 5; i++) await app.keyboard.press("shift+tab");
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => app.texts().includes("stay=2026-05-08..2026-05-14"));
+  expect(app.texts()).toContain("stay=2026-05-08..2026-05-14");
+  expect(app.texts()).toContain("stayWhy=itemPress keyboard");
+  expect(app.texts()).toContain("open=false");
+  expect(app.shows("role:button[2026-05-10]")).toBe(false);
+});
+
 // A controlled picker whose app writes the start as its value: closing on the half reports the
 // last complete range through `onChange`, so the app's state returns to a complete range.
 test("Dates: a controlled range returns to its last complete value when the popup closes on a half", async () => {

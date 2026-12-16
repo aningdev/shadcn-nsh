@@ -7,8 +7,8 @@
  * is `font.sans` / `font.mono` (or a `font-sans` / `font-mono` class), never a `fontFamily` string,
  * and a caller's `class` is appended with `joinClass`, never written over by hand. A width is the
  * container's to cap: a fixed one of 120 points or more carries a max width on its line. A class
- * radius names one of the theme's tiers (`rounded-(--radius-md)`), never a fixed Tailwind step, so a
- * corner follows the theme. The markers `// color: <why>`, `// state: <why>`, `// font: <why>`,
+ * radius names one of the theme's tiers (`rounded-(--radius-md)`), never a Tailwind step, so the
+ * corner names its layer directly. The markers `// color: <why>`, `// state: <why>`, `// font: <why>`,
  * `// radius: <why>` and `// fixed: <why>` say why one line departs (on the line or the line above);
  * an import or an export that departs is on `allowlist` with its reason. A component's `*Look` /
  * `*Sizes` / `*Classes` stays private unless a whole style API an app or another component composes
@@ -262,8 +262,8 @@ const colourLiteral = [
 ];
 
 /**
- * A class radius on a fixed Tailwind step: it ignores `radius*`, so a control that wore one kept
- * its corners through a theme change (#53). `rounded-full`, `rounded-[Npx]` and the theme's tiers
+ * A class radius on a Tailwind step instead of a theme tier: the control/container/modal layer is
+ * what a component's corner names (#53). `rounded-full`, `rounded-[Npx]` and the theme's tiers
  * are the radius a class may name.
  */
 const fixedScaleRadius =

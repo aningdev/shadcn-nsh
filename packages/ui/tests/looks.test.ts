@@ -775,6 +775,27 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
   });
 });
 
+test("a frame's md, lg and xl radius steps read the theme's radius tokens", () => {
+  const corners = (radius: number) => ({
+    borderTopLeftRadius: radius,
+    borderTopRightRadius: radius,
+    borderBottomRightRadius: radius,
+    borderBottomLeftRadius: radius,
+  });
+  for (const theme of [null, apple, material, winui] as const) {
+    withTheme(theme, () => {
+      expect(classCornerStyle("rounded-md")).toEqual(corners(shape.control));
+      expect(classCornerStyle("rounded-lg")).toEqual(corners(shape.container));
+      expect(classCornerStyle("rounded-xl")).toEqual(corners(shape.modal));
+    });
+  }
+  expect(classCornerStyle("rounded-xs")).toEqual(corners(2));
+  expect(classCornerStyle("rounded-sm")).toEqual(corners(4));
+  expect(classCornerStyle("rounded-2xl")).toEqual(corners(16));
+  expect(classCornerStyle("rounded-3xl")).toEqual(corners(24));
+  expect(classCornerStyle("rounded-none")).toEqual(corners(0));
+});
+
 test("a type role writes size, line, tracking and weight as one class string", () => {
   expect(typeClass("body")).toBe("text-[13px] leading-[20px] tracking-[0px] font-[400]");
   expect(typeClass("label", "title")).toBe("text-[14px] leading-[20px] tracking-[0px] font-[600]");

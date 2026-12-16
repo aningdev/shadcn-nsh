@@ -60,6 +60,11 @@ function App() {
               value: ["2026-05-01", "2026-05-07"],
               description: "May 1 – May 7",
             },
+            {
+              label: "Next week",
+              value: ["2026-05-08", "2026-05-14"],
+              description: "May 8 – May 14",
+            },
           ]}
         />
       </DatePicker>
