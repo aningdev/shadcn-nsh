@@ -20,7 +20,7 @@ import { signal, Scroll, Text, View } from "nsh";
 import { Badge } from "@/packages/ui/badge";
 import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoCard, DemoPage, plainRow } from "../kit";
+import { DemoCard, DemoPage, DemoRow, plainRow } from "../kit";
 import { settle, settleOn } from "./navigation-shared";
 
 const SECTIONS: { name: string; icon: IconNode; rows: [string, string][]; disabled?: boolean }[] = [
@@ -53,6 +53,8 @@ const SECTIONS: { name: string; icon: IconNode; rows: [string, string][]; disabl
   },
   { name: "Billing", icon: FileText, rows: [], disabled: true },
 ];
+
+const SIZES = ["sm", "default", "lg"] as const;
 
 const PROJECT: {
   name: string;
@@ -262,6 +264,35 @@ function Project(props: { log: (text: string) => void }) {
   );
 }
 
+function Sizes(props: { log: (text: string) => void }) {
+  const tabs = SIZES.map(() => signal("One"));
+  return (
+    <DemoCard title="Sizes" subtitle="sm, default and lg pill tabs">
+      <DemoRow>
+        <Each of={SIZES}>
+          {(size, i) => (
+            <View style={{ alignItems: "flex-start", gap: 6 }}>
+              <Tabs
+                value={tabs[i()]()}
+                onValueChange={(next) => {
+                  tabs[i()].set(next);
+                  props.log(`Tabs ${size()}: ${next}`);
+                }}
+              >
+                <TabsList size={size()}>
+                  <TabsTrigger value="One">One</TabsTrigger>
+                  <TabsTrigger value="Two">Two</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 export function TabsDemo() {
   const last = signal("—");
   const log = (text: string) => last.set(text);
@@ -269,6 +300,7 @@ export function TabsDemo() {
     <DemoPage title="Tabs" note={() => `Last event: ${last()}`}>
       <Sections log={log} />
       <Project log={log} />
+      <Sizes log={log} />
     </DemoPage>
   );
 }

@@ -60,6 +60,12 @@ test("Tabs: a tab shows its rows, and a disabled one takes no press", async () =
   await app.waitFor("text:Deployed to production");
   expect(app.texts()).not.toContain("Visitors");
   expect(app.enabled("role:tab[Billing]")).toBe(false);
+  await app.setViewport(1024, 3200);
+  await app.waitFor("text:Sizes");
+  const texts = app.texts();
+  expect(texts).toContain("sm");
+  expect(texts).toContain("default");
+  expect(texts).toContain("lg");
 });
 
 test("Pagination: the results page, a chapter, and the archive's last page", async () => {
@@ -80,6 +86,12 @@ test("Pagination: the results page, a chapter, and the archive's last page", asy
   await app.press("label:Offline");
   await app.waitFor("text:Offline: no presses, no focus, dimmed for screen readers");
   expect(app.enabled("label:Previous archive page")).toBe(false);
+  await app.setViewport(1024, 3600);
+  await app.waitFor("text:Sizes");
+  const texts = app.texts();
+  expect(texts).toContain("sm");
+  expect(texts).toContain("default");
+  expect(texts).toContain("lg");
 });
 
 test("Accordion: the FAQ opens one answer, and the settings open together", async () => {

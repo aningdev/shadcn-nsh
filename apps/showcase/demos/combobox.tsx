@@ -36,6 +36,10 @@ import {
 import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
+/** The field sizes this combobox takes, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 const TOPICS = [
   { value: "layout", title: "Layout", group: "Core" },
   { value: "text", title: "Text", group: "Core" },
@@ -183,6 +187,7 @@ function Row(props: { label: string; detail: string; first?: boolean; children: 
 
 export function ComboboxDemo() {
   const last = signal("—");
+  const sizes = signal<Record<SizeValue, string | null>>({ sm: null, default: null, lg: null });
   const topics = signal<string[]>(["layout", "ios"]);
   const reviewer = signal<string | null>(null);
   const people = signal<string[]>([]);
@@ -500,6 +505,38 @@ export function ComboboxDemo() {
               </>
             )}
           </If>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="The field at each step" testID="sizes">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+          <Each of={SIZE_VALUES}>
+            {(size) => (
+              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <Combobox
+                  size={size()}
+                  value={sizes()[size()] ?? null}
+                  placeholder="Pick a reviewer"
+                  onValueChange={(value) => {
+                    sizes.update((current) => ({ ...current, [size()]: value }));
+                    last.set(`Reviewer: ${titleOf(REVIEWERS, value)}`);
+                  }}
+                >
+                  <ComboboxTrigger accessibilityLabel={`Reviewer ${size()}`} />
+                  <ComboboxContent
+                    accessibilityLabel={`Reviewer ${size()}`}
+                    minWidth={180}
+                    empty={<ComboboxEmpty>Nobody by that name</ComboboxEmpty>}
+                  >
+                    <Each of={REVIEWERS}>
+                      {(item) => <ComboboxItem value={item().value}>{item().title}</ComboboxItem>}
+                    </Each>
+                  </ComboboxContent>
+                </Combobox>
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
     </DemoPage>

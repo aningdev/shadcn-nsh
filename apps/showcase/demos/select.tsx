@@ -22,6 +22,10 @@ import {
 import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
+/** The trigger's sizes, read from the select's `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 const SORTS = [
   { value: "newest", title: "Newest first" },
   { value: "oldest", title: "Oldest first" },
@@ -237,6 +241,11 @@ function Flag(props: { country: (typeof COUNTRIES)[number] }) {
 
 export function SelectDemo() {
   const last = signal("—");
+  const sizes = signal<Record<SizeValue, string | null>>({
+    sm: "name",
+    default: "name",
+    lg: "name",
+  });
   const sort = signal<string | null>("newest");
   const font = signal<string | null>("inter");
   const sortOpen = signal(false);
@@ -672,6 +681,36 @@ export function SelectDemo() {
               </Text>
             </View>
           </If>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="The trigger at each step" testID="sizes">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+          <Each of={SIZE_VALUES}>
+            {(size) => (
+              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <Select
+                  value={sizes()[size()] ?? null}
+                  onValueChange={(value) => {
+                    sizes.update((current) => ({ ...current, [size()]: value }));
+                    last.set(`Sort: ${titleOf(SORTS, value)}`);
+                  }}
+                >
+                  <SelectTrigger
+                    size={size()}
+                    accessibilityLabel={`Sort order ${size()}`}
+                    style={{ width: "100%" }}
+                  />
+                  <SelectContent listAccessibilityLabel={`Sort order ${size()}`}>
+                    <Each of={SORTS}>
+                      {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
+                    </Each>
+                  </SelectContent>
+                </Select>
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
     </DemoPage>

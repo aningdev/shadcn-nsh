@@ -20,6 +20,12 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import {
+  FileInput,
+  FileInputDropzone,
+  FileInputTrigger,
+  type FileInputFile,
+} from "@/packages/ui/file-input";
 import { Input } from "@/packages/ui/input";
 import {
   InputClear,
@@ -29,6 +35,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
+import { PasswordInput } from "@/packages/ui/password-input";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -108,6 +115,10 @@ const places = [
   { name: "Tokyo", country: "Japan", zone: "UTC+9" },
 ];
 const DEBOUNCE = 300;
+
+/** The field sizes every input on this page takes, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
 
 /** A field's label above it, what describes it below: a hint, an error, or its count. */
 function Field(props: {
@@ -244,6 +255,10 @@ function Strength(props: { password: string }) {
 
 export function InputDemo() {
   const last = signal("—");
+  const inputSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
+  const groupSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
+  const passwordSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
+  const fileSizes = signal<Record<SizeValue, FileInputFile[]>>({ sm: [], default: [], lg: [] });
 
   const name = signal("");
   const email = signal("");
@@ -792,6 +807,139 @@ export function InputDemo() {
               }}
             />
           </Field>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="Every field at each step" testID="sizes">
+        <View style={{ gap: 16 }}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              Input
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <Input
+                      size={size()}
+                      value={inputSizes()[size()] ?? ""}
+                      placeholder="Type here"
+                      accessibilityLabel={`Input ${size()}`}
+                      onValueChange={(value) =>
+                        inputSizes.update((current) => ({ ...current, [size()]: value }))
+                      }
+                    />
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              Input group
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <InputGroup size={size()}>
+                      <InputGroupAddon align="inline-start">
+                        <InputGroupText>https://</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        value={groupSizes()[size()] ?? ""}
+                        placeholder="example.com"
+                        accessibilityLabel={`Input group ${size()}`}
+                        onValueChange={(value) =>
+                          groupSizes.update((current) => ({ ...current, [size()]: value }))
+                        }
+                      />
+                    </InputGroup>
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              Password
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <PasswordInput
+                      size={size()}
+                      value={passwordSizes()[size()] ?? ""}
+                      placeholder="Password"
+                      accessibilityLabel={`Password ${size()}`}
+                      onValueChange={(value) =>
+                        passwordSizes.update((current) => ({ ...current, [size()]: value }))
+                      }
+                    />
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+              File input
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "flex-end",
+              }}
+            >
+              <Each of={SIZE_VALUES}>
+                {(size) => (
+                  <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                    <FileInput
+                      size={size()}
+                      value={fileSizes()[size()] ?? []}
+                      onValueChange={(value) =>
+                        fileSizes.update((current) => ({ ...current, [size()]: value }))
+                      }
+                    >
+                      <FileInputTrigger accessibilityLabel={`Choose file ${size()}`} />
+                      <FileInputDropzone />
+                    </FileInput>
+                  </View>
+                )}
+              </Each>
+            </View>
+          </View>
         </View>
       </DemoCard>
     </DemoPage>

@@ -16,6 +16,10 @@ import { controlSize } from "../look";
 const CODE = "246810";
 const SIGN_IN_CODE = "135790";
 
+/** The field sizes this input takes, read from `FieldSize`. */
+type SizeValue = "sm" | "default" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+
 /** The code's message: a verdict in its tone once complete, the count so far before. */
 function Message(props: { text: string; tone?: Tone }) {
   return (
@@ -46,6 +50,7 @@ function Action(props: { label: string; disabled?: boolean; onPress: () => void 
 
 export function OtpInputDemo() {
   const last = signal("—");
+  const sizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
 
   // Verify: a code checked the moment it is complete.
   const code = signal("");
@@ -379,6 +384,30 @@ export function OtpInputDemo() {
               </Text>
             </View>
           </If>
+        </View>
+      </DemoCard>
+
+      <DemoCard title="Sizes" subtitle="The cells at each step" testID="sizes">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
+          <Each of={SIZE_VALUES}>
+            {(size) => (
+              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+                <OtpInput
+                  size={size()}
+                  maxLength={4}
+                  groups={2}
+                  value={sizes()[size()] ?? ""}
+                  accessibilityLabel={`One-time code ${size()}`}
+                  class="flex-row items-center gap-2"
+                  groupClass="flex-row gap-1"
+                  onValueChange={(value) =>
+                    sizes.update((current) => ({ ...current, [size()]: value }))
+                  }
+                />
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
     </DemoPage>

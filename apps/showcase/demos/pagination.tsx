@@ -12,10 +12,11 @@ import { Button } from "@/packages/ui/button";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
-import { DemoCard, DemoPage } from "../kit";
+import { DemoCard, DemoPage, DemoRow } from "../kit";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
+const SIZES = ["sm", "default", "lg"] as const;
 
 /** `n` with thousands separators, the same on every platform. */
 const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -355,6 +356,30 @@ function Archive() {
   );
 }
 
+function Sizes() {
+  const pages = SIZES.map(() => signal(1));
+  return (
+    <DemoCard title="Sizes" subtitle="sm, default and lg pagers">
+      <DemoRow>
+        <Each of={SIZES}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+              <Pagination
+                page={pages[i()]()}
+                totalPages={3}
+                size={size()}
+                accessibilityLabel={`Pagination sizes ${size()}`}
+                onPageChange={(next) => pages[i()].set(next)}
+              />
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
 export function PaginationDemo() {
   return (
     <DemoPage
@@ -365,6 +390,7 @@ export function PaginationDemo() {
       <TableFooter />
       <Compact />
       <Archive />
+      <Sizes />
     </DemoPage>
   );
 }

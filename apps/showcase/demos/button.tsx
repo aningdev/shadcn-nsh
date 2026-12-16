@@ -61,16 +61,17 @@ import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/u
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
-import { Spinner } from "@/packages/ui/spinner";
+import { Spinner, type SpinnerSize } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
-import { DemoPage, timers } from "../kit";
+import { DemoPage, DemoRow, timers } from "../kit";
 import { LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 import { Card } from "./platform-shared";
 
 const pointer = platform.desktop;
+const SPINNER_SIZES: SpinnerSize[] = ["sm", "default", "lg"];
 
 /** The scene's own ink on a button it re-tints, in every state the scene shows (a done pair stays
  * at full strength while disabled). */
@@ -814,6 +815,25 @@ function Disabled(props: Ctx) {
   );
 }
 
+function SpinnerSizes() {
+  return (
+    <Card title="Sizes" subtitle="Spinner rings at each icon tier">
+      <DemoRow>
+        <Each of={SPINNER_SIZES}>
+          {(size) => (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Spinner size={size()} tint={colors.primary} />
+              <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
+                {size()}
+              </Text>
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </Card>
+  );
+}
+
 type Ctx = { last: Signal<string>; after: ReturnType<typeof timers> };
 
 /**
@@ -829,6 +849,7 @@ export function ButtonDemo() {
       <Kinds {...ctx} />
       <Split {...ctx} />
       <Loading {...ctx} />
+      <SpinnerSizes />
       <Icons {...ctx} />
       <Hold {...ctx} />
       <CopyCard {...ctx} />
