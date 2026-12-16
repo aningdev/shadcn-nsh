@@ -57,7 +57,7 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
+import { MenuMark, menuIndicator, PopIn, popInStyles, popoverSurface } from "./lib/popup";
 import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
 import { popupMaterial } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
@@ -844,6 +844,9 @@ function FieldPopover(props: {
       margin={8}
       popupMacos={popupMaterial("overlay").popupMacos}
       popupWindows={popupMaterial("overlay").popupWindows}
+      popupStyle={popInStyles("bottom").style}
+      popupStartingStyle={popInStyles("bottom").starting}
+      popupEndingStyle={popInStyles("bottom").ending}
       onOpenChange={({ open: next }) => open.set(next)}
       trigger={
         <View
@@ -869,7 +872,7 @@ function FieldPopover(props: {
         </View>
       }
     >
-      <PopIn side="bottom" style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
+      <PopIn style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
         <ColorPanel name={props.name} alpha={props.alpha} swatches={props.swatches} />
       </PopIn>
     </Popover>

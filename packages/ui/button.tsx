@@ -1417,13 +1417,25 @@ const ROUND_GLYPH_RATIO = 0.42;
 function growOn(key: () => unknown) {
   const grow = createAnimatedValue(1);
   let shown = key();
+  let active = false;
+  let generation = 0;
   effect(() => {
     const next = key();
     if (next === shown) return;
     shown = next;
-    if (reduceMotion()) return;
-    grow.set(0);
-    void animate(grow, 1, motion.fast);
+    if (reduceMotion()) {
+      generation++;
+      active = false;
+      grow.set(1);
+      return;
+    }
+    // A settled glyph grows from nothing; an interrupted one continues from where it is.
+    if (!active) grow.set(0);
+    active = true;
+    const mine = ++generation;
+    void animate(grow, 1, motion.fast).then((result) => {
+      if (mine === generation && result.finished) active = false;
+    });
   });
   return {
     opacity: grow,

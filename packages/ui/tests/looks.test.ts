@@ -138,7 +138,7 @@ const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
 const { focusRingClass } = await import("../lib/feedback");
-const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
+const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
 const { dividerShown, listRow } = await import("../lib/rows");
@@ -714,18 +714,20 @@ test("a mouse press stretches along the drag and keeps the volume", async () => 
   selectTheme(null);
 });
 
-test("an entrance with a blur eases the filter in, and none is written where motion is reduced", () => {
+test("an entrance with a blur eases the filter in and out, and none is written where motion is reduced", () => {
   const themes = [null, apple, material, winui] as const;
   for (const theme of themes) {
     withTheme(theme, () => {
       const blur = motion.preset("popoverEnter").fromBlur;
       const styles = popInStyles("bottom", 4);
       expect(styles.starting?.filter).toBe(blur > 0 ? `blur(${blur}px)` : undefined);
+      expect(styles.ending?.filter).toBe(blur > 0 ? `blur(${blur}px)` : undefined);
       expect(String(styles.style.transitionProperty).includes("filter")).toBe(blur > 0);
       calm = true;
-      const enter = createBlurEnter("popoverEnter");
-      enter.play();
-      expect(enter.style.filter).toBeUndefined();
+      const still = popInStyles("bottom", 4);
+      expect(still.style).toEqual({});
+      expect(still.starting).toBeUndefined();
+      expect(still.ending).toBeUndefined();
       calm = false;
     });
   }

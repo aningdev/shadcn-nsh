@@ -4,9 +4,8 @@
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import {
-  createMotion,
+  createAnimatedValue,
   effect,
-  motions,
   reduceMotion,
   ScreenTransition,
   shadersAvailable,
@@ -15,6 +14,7 @@ import {
 } from "nsh";
 
 import {
+  animate as animateValue,
   colors,
   motion as themeMotion,
   press,
@@ -53,6 +53,58 @@ export function cssMotion(
     transitionTimingFunction: Array.isArray(curve)
       ? `cubic-bezier(${curve.join(", ")})`
       : "ease-out",
+  };
+}
+
+/** A preset's enter/leave as CSS transitions and frame looks: `style` runs the enter timing, `starting` is the first frame from `motion.enterSpec`, `ending` the exit look with `motion.exitSpec`'s timing. */
+export function presetFrameStyles(
+  name: Parameters<typeof themeMotion.preset>[0],
+  options?: {
+    readonly side?: "top" | "bottom" | "left" | "right";
+    readonly distance?: number;
+    readonly fromScale?: number;
+  },
+): { style: ViewStyle; starting?: ViewStyle; ending?: ViewStyle } {
+  if (terminal || reduceMotion()) return { style: {} };
+  const preset = themeMotion.preset(name);
+  const enter = themeMotion.enterSpec(name, options);
+  const exit = themeMotion.exitSpec(
+    name,
+    options ? { side: options.side, distance: options.distance } : undefined,
+  );
+  const enterFrames = enter.keyframes;
+  const exitFrames = exit.keyframes;
+  if (!enterFrames || !exitFrames || Array.isArray(enterFrames) || Array.isArray(exitFrames)) {
+    return { style: {} };
+  }
+  const num = (value: unknown): number | undefined => {
+    if (typeof value === "number") return value;
+    if (typeof value === "string") return Number(value);
+    return undefined;
+  };
+  const frame = (frames: typeof enterFrames, at: 0 | 1): ViewStyle => {
+    const transform: NonNullable<ViewStyle["transform"]> = [];
+    const scale = num(frames.scale?.[at]);
+    const translateX = num(frames.translateX?.[at]);
+    const translateY = num(frames.translateY?.[at]);
+    if (scale !== undefined) transform.push({ scale });
+    if (translateX !== undefined) transform.push({ translateX });
+    if (translateY !== undefined) transform.push({ translateY });
+    const opacity = num(frames.opacity?.[at]);
+    return {
+      ...(opacity !== undefined ? { opacity } : {}),
+      ...(transform.length > 0 ? { transform } : {}),
+      ...(preset.fromBlur > 0 ? { filter: `blur(${preset.fromBlur}px)` } : {}),
+    };
+  };
+  const properties = preset.fromBlur > 0 ? "opacity, transform, filter" : "opacity, transform";
+  return {
+    style: themeMotion.presetTransition(name, properties),
+    starting: frame(enterFrames, 0),
+    ending: {
+      ...frame(exitFrames, 1),
+      ...themeMotion.presetTransition(name, properties, true),
+    },
   };
 }
 
@@ -188,14 +240,30 @@ export function createRejectShake(tick: () => number | undefined): {
   playing: () => boolean;
   plays: () => number;
 } {
-  const motion = createMotion();
+  const offset = createAnimatedValue(0);
   const shaking = signal(false);
   const played = signal(0);
   let seen: number | undefined;
   let ready = false;
   // Each shake owns the flag until a newer one starts: a fast second rejection must not be
-  // cleared by the first shake finishing.
+  // cleared by the first shake finishing. A newer shake starts from wherever the offset is.
   let generation = 0;
+  const weights = [0.1, 0.2, 0.2, 0.2, 0.2, 0.1] as const;
+  async function run(gen: number) {
+    const timing = themeMotion.shake;
+    const current = (await offset.stop()).value;
+    if (gen !== generation) return;
+    // `nsh`'s Shake shape, mirrored to reverse first when interrupted on the other side.
+    const targets = current > 0 ? [8, -8, 8, -8, 4, 0] : [-8, 8, -8, 8, -4, 0];
+    for (let i = 0; i < targets.length; i++) {
+      const result = await animateValue(offset, targets[i], {
+        duration: timing.duration * weights[i],
+        timingFunction: timing.timingFunction,
+      });
+      if (!result.finished || gen !== generation) return;
+    }
+    if (gen === generation) shaking.set(false);
+  }
   effect(() => {
     const next = tick();
     if (!ready) {
@@ -212,23 +280,10 @@ export function createRejectShake(tick: () => number | undefined): {
     const current = ++generation;
     shaking.set(true);
     played.update((count) => count + 1);
-    void Promise.resolve(
-      motion.play({
-        ...motions.shake,
-        duration: themeMotion.shake.duration,
-        easing: themeMotion.shake.timingFunction,
-      }),
-    ).then(
-      () => {
-        if (current === generation) shaking.set(false);
-      },
-      () => {
-        if (current === generation) shaking.set(false);
-      },
-    );
+    void run(current);
   });
   return {
-    style: () => (shaking() ? { transform: motion.transform } : null),
+    style: () => (shaking() ? { transform: [{ translateX: offset }] } : null),
     playing: () => shaking(),
     plays: () => played(),
   };
@@ -241,33 +296,45 @@ export function createRejectShake(tick: () => number | undefined): {
  * With reduced motion the next value replaces this one in place.
  */
 export function Roll(props: { value: number; style?: StyleProp<TextStyle>; children: string }) {
-  const motion = createMotion({ initial: { translateY: 0, opacity: 1 } });
+  const offset = createAnimatedValue(0);
+  const opacity = createAnimatedValue(1);
   const shown = signal(props.value);
+  let active = false;
+  let generation = 0;
   effect(() => {
     const next = props.value;
     const at = shown();
     if (next === at) return;
     shown.set(next);
     if (reduceMotion()) {
-      motion.translateY.set(0);
-      motion.opacity.set(1);
+      generation++;
+      active = false;
+      offset.set(0);
+      opacity.set(1);
       return;
     }
-    const away = next > at ? 10 : -10;
-    motion.translateY.set(away);
-    motion.opacity.set(0);
-    void motion.play({
-      keyframes: { translateY: [away, 0], opacity: [0, 1] },
-      duration: themeMotion.fast.duration,
-      easing: themeMotion.fast.timingFunction,
-    });
+    // A settled value enters from `away`; an interrupted roll continues from where it is and
+    // reverses toward the resting value instead of snapping back to `away`.
+    if (!active) {
+      const away = next > at ? 10 : -10;
+      offset.set(away);
+      opacity.set(0);
+    }
+    const mine = ++generation;
+    active = true;
+    const timing = themeMotion.fast;
+    void Promise.all([animateValue(offset, 0, timing), animateValue(opacity, 1, timing)]).then(
+      (results) => {
+        if (mine === generation && results.every((result) => result.finished)) active = false;
+      },
+    );
   });
   return (
     <Text
       style={[
         { color: colors.foreground },
         props.style ?? null,
-        { transform: motion.transform, opacity: motion.opacity },
+        { transform: [{ translateY: offset }], opacity },
       ]}
     >
       {props.children}
@@ -317,43 +384,4 @@ export function ThemeTransition(props: ThemeTransitionProps) {
       }}
     </>
   );
-}
-
-/** A theme enter preset's blur on one surface. */
-interface BlurEnter {
-  /** Starts the entrance over: blurred at once, sharp over the preset's timing. */
-  readonly play: () => void;
-  /** The `filter` and its transition, to lay on the surface; empty where the preset has no blur. */
-  readonly style: ViewStyle;
-}
-
-/**
- * The blur a theme's enter preset starts from (`fromBlur`). A motion has no blur channel, so it
- * is a `filter` that a transition sharpens once the first, blurred frame is up. The terminal and
- * reduced motion draw none.
- */
-export function createBlurEnter(name: Parameters<typeof themeMotion.preset>[0]): BlurEnter {
-  const radius = signal<number | null>(null);
-  return {
-    play() {
-      const { fromBlur } = themeMotion.preset(name);
-      if (terminal || reduceMotion() || fromBlur <= 0) {
-        radius.set(null);
-        return;
-      }
-      radius.set(fromBlur);
-      requestAnimationFrame(() => requestAnimationFrame(() => radius.set(0)));
-    },
-    get style(): ViewStyle {
-      const now = radius();
-      if (now === null) return {};
-      const preset = themeMotion.preset(name);
-      return {
-        filter: `blur(${now}px)`,
-        ...(now === 0
-          ? themeMotion.transition("filter", preset.role)
-          : { transitionProperty: "none" }),
-      };
-    },
-  };
 }

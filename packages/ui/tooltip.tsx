@@ -13,7 +13,7 @@ import {
 import { alpha, font, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
-import { type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
+import { popInStyles, type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
   createOpenState,
   createSlot,
@@ -378,18 +378,21 @@ function Bubble(props: BubbleProps) {
   ]);
   const material = computed(() => popupMaterial("hint"));
   const look = computed(() => tooltipLook({ rich: props.rich }, material().style));
+  const placement = () => props.placement ?? props.side ?? "top";
   return (
     <BaseTooltip
       {...(material().popupMacos ? { macos: material().popupMacos } : {})}
       {...(material().popupWindows ? { windows: material().popupWindows } : {})}
       {...rest}
       // The same props mean the same thing here and in the parts: the parts' names, or the base's.
-      placement={props.placement ?? props.side ?? "top"}
+      placement={placement()}
       align={props.align ?? "center"}
       offset={props.offset ?? props.sideOffset}
       margin={props.margin ?? props.collisionPadding}
       class={joinClass(look().class, props.class)}
-      style={[look().style, props.style ?? null]}
+      style={[look().style, props.style ?? null, popInStyles(placement()).style]}
+      startingStyle={popInStyles(placement()).starting}
+      endingStyle={popInStyles(placement()).ending}
     >
       {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
       <AsText style={tooltipLabel()}>{props.children}</AsText>

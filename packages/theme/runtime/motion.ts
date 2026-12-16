@@ -273,6 +273,24 @@ export const motion = {
       shader: resolveTransitionShader(sw.kind),
     };
   },
+  /**
+   * CSS transition for a named enter preset: enter runs on the preset's timing (and spring, when
+   * it asks for one); exit runs one role faster on the accelerating twin curve, with no spring.
+   */
+  presetTransition(name: MotionPresetName, properties: string, exit = false): ViewStyle {
+    if (reduceMotion()) return { transitionProperty: "none" };
+    const preset = motion.preset(name);
+    if (exit) {
+      const timing = activeSpec().motion[preset.exitRole];
+      const [x1, y1, x2, y2] = EASING_BEZIERS[EXIT_EASING[timing.easing]];
+      return {
+        transitionProperty: properties,
+        transitionDuration: timing.duration,
+        transitionTimingFunction: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
+      };
+    }
+    return motion.transition(properties, preset.role, preset.spring);
+  },
   transition(
     properties: string,
     role: MotionTimingRole | "press" = "instant",

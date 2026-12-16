@@ -85,7 +85,7 @@ Dialog
 ### Motion
 
 ```tsx
-<DialogContent animation="slide">…</DialogContent>
+<DialogContent animation="none">…</DialogContent>
 ```
 
 ### Presentation
@@ -219,7 +219,7 @@ with no scroll of the shell's.
 
 `systemPresentation="fullScreen"` hands the dialog to the system on iOS and Android, which draws it
 itself as a page, in the page's look (the shell's: it fills the window, no card's edge or corners);
-`class`, `style` and `boxStyle` go over that look, and desktops and the web draw the card. `animation` is `fade`, `slide` or `none`, and `closeOnEscape` and
+`class`, `style` and `boxStyle` go over that look, and desktops and the web draw the card. The card and its backdrop enter and leave on the theme's `dialogEnter` preset, and `animation="none"` shows them at once; the system's page takes `animation` as `fade`, `slide` or `none`. `closeOnEscape` and
 `closeOnBackdropPress` each turn off one way out.
 
 `boxStyle` places and sizes the box the card sits in (`width`, `maxWidth`, `margin`, `flex`), and
