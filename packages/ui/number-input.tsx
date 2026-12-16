@@ -133,13 +133,13 @@ export function NumberInput(props: NumberInputProps) {
         props.onBlur?.();
       }}
       class={joinClass(
-        joinClass(look.class, invalid() ? numberInputInvalidClass() : null),
+        joinClass(look.class, invalid() && !field.disabled() ? numberInputInvalidClass() : null),
         props.class,
       )}
       style={[look.style ?? null, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
-      disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
       inputClass={joinClass(numberInputTextClass(), props.inputClass)}
       inputStyle={[numberInputText(), props.inputStyle ?? null]}
       controlsRight={props.controlsRight ?? buttons.controlsRight}
@@ -166,13 +166,13 @@ export function NumberInput(props: NumberInputProps) {
 const stepPress = () =>
   terminal
     ? `justify-center ${disabledClass()}`
-    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-muted active:bg-secondary ${disabledClass()}`;
+    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-muted enabled:active:bg-secondary ${disabledClass()}`;
 
 /**
  * A number input's parts as classes (`NumberInput`'s `class` and its
- * buttons'): `frame` the well (32 high with a pointer, 44 on a touch
- * screen; a stronger edge under the pointer, the focus edge while its field
- * edits), `stepBefore` / `stepAfter` − before the field and + after it,
+ * buttons'): `frame` the well (the theme's field height; a stronger edge under
+ * the pointer, the focus edge while its field edits), `stepBefore` / `stepAfter` − before the
+ * field and + after it,
  * `pair` / `pairButton` the increment over the decrement at the well's end.
  * `width` is a button's width class (`w-8`). In a terminal the input is one band
  * a row high, its steppers at the band's end.
@@ -183,8 +183,7 @@ const numberInputClasses = {
     if (terminal) return numberInputTerminalFrame();
     const field = fieldDrawn(control("field"));
     return [
-      // density: the field's well, 32 points high with a pointer and 44 on touch (`fieldSize`).
-      pointer ? "h-8" : "h-11",
+      `h-[${fieldSize.height}px]`,
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
@@ -348,7 +347,6 @@ function terminalNumberLook() {
     },
     hoverStyle: undefined as ViewStyle | undefined,
     focusWithinStyle: undefined as ViewStyle | undefined,
-    disabledStyle: undefined as ViewStyle | undefined,
   };
 }
 

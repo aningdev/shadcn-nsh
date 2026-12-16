@@ -155,7 +155,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       <RowDivider row={look.row} testID={partTestID(props.testID, "divider")} />
       <View style={{ flexDirection: "row", alignItems: "center", flexGrow: 1 }}>

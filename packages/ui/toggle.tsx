@@ -24,7 +24,7 @@ import {
   stroke,
   terminal,
 } from "../theme";
-import { disabledFade } from "./lib/feedback";
+import { disabledFadeClass, enabledStateClass } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
@@ -67,7 +67,7 @@ export interface ToggleLookOptions {
    * follows its `pressed`. */
   on?: Live<boolean | undefined>;
   /** No hover and no press feedback; the theme's disabled face, or dimmed
-   * by the theme's disabled content opacity (`disabledFade`). */
+   * by the theme's disabled content opacity (`disabledFadeClass`). */
   disabled?: Live<boolean | undefined>;
   /** Its icon draws filled (in the glyph's ink) while pressed, stroked while
    * off (`Toggle`'s `iconFill`). */
@@ -517,8 +517,11 @@ function toggleLook(o?: ToggleLookOptions) {
             : { backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" };
         classes.push(lookClasses(replaced, "disabled").class);
       }
-      classes.push(lookClasses(hover(), "hover").class, lookClasses(active(), "active").class);
-      classes.push(lookClasses(disabledFade(), "disabled").class);
+      classes.push(
+        enabledStateClass(disabled, hover(), "hover") ?? "",
+        enabledStateClass(disabled, active(), "active") ?? "",
+      );
+      classes.push(disabledFadeClass());
       return classes.filter(Boolean).join(" ");
     },
     get style(): ViewStyle {
@@ -552,9 +555,6 @@ function toggleLook(o?: ToggleLookOptions) {
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 1 });
-    },
-    get disabledStyle(): ViewStyle {
-      return disabledFade();
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(dimensions(o).side);

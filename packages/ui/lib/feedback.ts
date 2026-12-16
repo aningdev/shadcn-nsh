@@ -13,7 +13,7 @@ import {
   RING_SEPARATOR,
   type FocusRingValues,
 } from "../../theme";
-import { arbitraryValue, lookClasses, stateClass, type LookVariant } from "./look";
+import { arbitraryValue, lookClasses, stateClass, type LookState, type LookVariant } from "./look";
 
 /** The states a focus ring can hang on. */
 type FocusState = "focus" | "focus-within" | "focus-visible";
@@ -79,19 +79,6 @@ export function focusRingClass(
 }
 
 /**
- * A disabled control's content fade: `feedback.disabled.contentOpacity` (50%, 40%, 38% or 36%,
- * whichever the theme states), for a control that keeps its face.
- */
-export function disabledStyle(): ViewStyle {
-  return { opacity: feedback.disabled.contentOpacity };
-}
-
-/** The fade where the theme keeps the face, nothing where `disabledFace()` replaces it. */
-export function disabledFade(): ViewStyle {
-  return feedback.disabled.replaceFace ? {} : disabledStyle();
-}
-
-/**
  * The face a disabled control turns over to where the theme states one (`feedback.disabled.
  * replaceFace`), else `null`: a filled button's or a field's box becomes the theme's disabled
  * surface instead of fading its content.
@@ -105,15 +92,46 @@ export function disabledFace(): ViewStyle | null {
  * node that takes only classes.
  */
 export function disabledClass(state = "disabled"): string {
-  return `${state}:opacity-[${feedback.disabled.contentOpacity}]`;
+  const fade = `opacity-[${feedback.disabled.contentOpacity}]`;
+  return state ? `${state}:${fade}` : fade;
+}
+
+/** The disabled fade as a class where the theme keeps the face, nothing where `disabledFace()` replaces it. */
+export function disabledFadeClass(state = "disabled"): string {
+  return feedback.disabled.replaceFace ? "" : disabledClass(state);
 }
 
 /**
- * A pressed row's dim as a class in `state` (`active`, or `group-active` for a mark inside a
- * pressed row), at `feedback.passive.pressedOpacity`, for a node that takes only classes.
+ * The whole disabled look as classes: the theme's replacing face, where the component has one,
+ * plus the shared content fade where the theme dims instead of replacing the face.
  */
-export function pressedClass(state = "active"): string {
+export function disabledFaceClass(
+  face: ViewStyle | null | undefined,
+  state: LookState = "disabled",
+): string {
+  const faceClass = face ? lookClasses(face, state).class : "";
+  return [faceClass, disabledFadeClass(state)].filter(Boolean).join(" ");
+}
+
+/**
+ * A pressed row's dim as a class, at `feedback.passive.pressedOpacity`, for a node that takes only
+ * classes. The `enabled:` variant keeps it off while disabled, so disabled wins over pressed even
+ * when a static item class carries both states.
+ */
+export function pressedClass(state = "enabled:active"): string {
   return `${state}:opacity-[${feedback.passive.pressedOpacity}]`;
+}
+
+/**
+ * A state class while the control is enabled, and none while it is disabled: disabled wins over
+ * hover, active and the other lower states that would otherwise stack another state class on it.
+ */
+export function enabledStateClass(
+  disabled: boolean,
+  style: ViewStyle | null | undefined,
+  state: LookState,
+): string | undefined {
+  return disabled ? undefined : lookClasses(style, state).class;
 }
 
 /**

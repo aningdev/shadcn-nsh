@@ -38,7 +38,7 @@ import {
   stroke,
 } from "../theme";
 import { Button, type ButtonProps } from "./button";
-import { disabledFade, disabledStyle } from "./lib/feedback";
+import { disabledFadeClass } from "./lib/feedback";
 import {
   fieldHoverEdgeClass,
   wellEdgeClasses,
@@ -834,18 +834,25 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   return {
     get class(): string {
       // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
+      // `nsh/base`'s root does not take the disabled state, so the fade is written while the box is
+      // disabled instead of under a `disabled:` variant; the app's class comes after and wins.
+      const fade = read(o?.disabled) ? disabledFadeClass("") : "";
       if (terminal)
-        return wellEdgeClasses({
-          rest:
-            read(open) && fieldDrawn(control("field")).hoverEdge !== null
-              ? fieldHoverEdgeClass("")
-              : "border-input",
-          hover: true,
-        });
+        return joinClass(
+          wellEdgeClasses({
+            rest:
+              read(open) && fieldDrawn(control("field")).hoverEdge !== null
+                ? fieldHoverEdgeClass("")
+                : "border-input",
+            hover: true,
+          }),
+          fade,
+        );
       return [
         splitLook(comboboxFrame(open, o)).class,
         splitLook(hover(), "hover").class,
         splitLook(comboboxFocusWithin(o), "focus-within").class,
+        fade,
       ]
         .filter(Boolean)
         .join(" ");
@@ -855,16 +862,12 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       const button = triggerIsButton();
       return {
         ...(terminal
-          ? { ...comboboxFrame(open, o), ...comboboxFocusWithin(o), ...disabledFade() }
+          ? { ...comboboxFrame(open, o), ...comboboxFocusWithin(o) }
           : {
               ...splitLook(comboboxFrame(open, o)).rest,
               ...splitLook(comboboxFocusWithin(o)).rest,
             }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
-        // The fade is the look's, over the whole field (the prompt and the chips too): the root is
-        // `nsh/base`'s view, whose `disabled` state is not ours to set, so a `disabled:` class in it
-        // would never apply.
-        ...(read(o?.disabled) && !feedback.disabled.replaceFace ? disabledStyle() : {}),
         transitionProperty: reduceMotion()
           ? "none"
           : button

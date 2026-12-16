@@ -25,7 +25,7 @@ import {
   stroke,
   terminal,
 } from "../theme";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass, enabledStateClass } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
@@ -596,8 +596,8 @@ function tabsLook(o?: TabsLookOptions) {
             inkClass(colors.foreground, "selected"),
             weightClass(font.weight("label")),
             selectedWeightClass(),
-            lookClasses(hoverOf(state), "hover").class,
-            lookClasses(disabledStyle(), "disabled").class,
+            enabledStateClass(read(state.disabled) ?? false, hoverOf(state), "hover"),
+            disabledClass(),
           ]
             .filter(Boolean)
             .join(" ");
@@ -633,7 +633,7 @@ function tabsLook(o?: TabsLookOptions) {
           return slop === undefined ? undefined : { top: slop, bottom: slop };
         },
         get hoverStyle() {
-          return lookClasses(hoverOf(state)).rest;
+          return read(state.disabled) ? undefined : lookClasses(hoverOf(state)).rest;
         },
         get focusVisibleStyle() {
           return feedback.focusRing();
@@ -718,9 +718,9 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
             inkClass(colors.primaryInk, "selected"),
             weightClass(font.weight("label")),
             selectedWeightClass(),
-            lookClasses(hoverOf(state), "hover").class,
-            lookClasses(pressed(), "active").class,
-            lookClasses(disabledStyle(), "disabled").class,
+            enabledStateClass(read(state.disabled) ?? false, hoverOf(state), "hover"),
+            enabledStateClass(read(state.disabled) ?? false, pressed(), "active"),
+            disabledClass(),
           ]
             .filter(Boolean)
             .join(" ");
@@ -739,10 +739,10 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
           };
         },
         get hoverStyle() {
-          return lookClasses(hoverOf(state)).rest;
+          return read(state.disabled) ? undefined : lookClasses(hoverOf(state)).rest;
         },
         get activeStyle(): ViewStyle | undefined {
-          return lookClasses(pressed()).rest;
+          return read(state.disabled) ? undefined : lookClasses(pressed()).rest;
         },
         get focusVisibleStyle() {
           return feedback.focusRing();

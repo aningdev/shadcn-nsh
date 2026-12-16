@@ -253,6 +253,21 @@ test("a field has no black outline flash, and focuses through its theme's line",
   });
 });
 
+test("a field's disabled and invalid states follow their priority in edge and focus", () => {
+  for (const theme of [null, apple, material, winui] as const) {
+    withTheme(theme, () => {
+      // Invalid outlines the resting field and its focus line/ring in the danger tone.
+      expect(fieldLook({ invalid: true }).class).toContain("destructive");
+      expect(fieldLook({ focused: true, invalid: true }).class).toContain("destructive");
+      // Disabled wins over invalid: the same quiet edge and focus classes as disabled alone, with no
+      // danger tone anywhere.
+      const disabled = fieldLook({ disabled: true }).class;
+      const disabledInvalid = fieldLook({ disabled: true, invalid: true }).class;
+      expect(disabledInvalid).toBe(disabled);
+      expect(disabledInvalid).not.toContain("destructive");
+    });
+  }
+});
 test("a field's size and a time well's fill come from the control it dresses", () => {
   expect(fieldSize.height).toBe(28);
   expect(fieldSize.font).toBe(14);

@@ -11,7 +11,7 @@ import {
 } from "nsh/base";
 
 import { CAPSULE_RADIUS, colors, feedback, rounded, tints, shape, stroke } from "../theme";
-import { disabledStyle, pressedClass } from "./lib/feedback";
+import { disabledClass, pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { MessageContext } from "./lib/message";
 import { density } from "./lib/sizes";
@@ -197,11 +197,14 @@ export function BubbleButton(props: BubbleButtonProps) {
     <BaseButton
       {...rest}
       accessibilityLabel={props.accessibilityLabel}
-      class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
+      class={joinClass(
+        frame().class,
+        joinClass(joinClass(bubbleLook.actClass, disabledClass()), props.class),
+      )}
       classList={props.classList}
       style={[frame().rest, props.style ?? null]}
       focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
-      disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       {turn(props.children)}
     </BaseButton>
@@ -226,11 +229,14 @@ export function BubbleLink(props: BubbleLinkProps) {
     <BaseLink
       {...rest}
       accessibilityLabel={props.accessibilityLabel}
-      class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
+      class={joinClass(
+        frame().class,
+        joinClass(joinClass(bubbleLook.actClass, disabledClass()), props.class),
+      )}
       classList={props.classList}
       style={[frame().rest, props.style ?? null]}
       focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
-      disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       {turn(props.children)}
     </BaseLink>

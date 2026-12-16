@@ -35,7 +35,7 @@ import {
   tints,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
-import { disabledFade } from "./lib/feedback";
+import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
@@ -679,8 +679,8 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
       return feedback.focusRing();
     },
     /** The face a disabled button turns over to, the theme's where it replaces one: `disabled:` classes. */
-    get disabledStyle(): ViewStyle {
-      return { ...disabledFace(v()), ...disabledFade() };
+    get disabledClass(): string {
+      return disabledFaceClass(disabledFace(v()));
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(dimensions(o).height);
@@ -827,14 +827,18 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       return feedback.focusRing();
     },
     /** The face a disabled icon button turns over to where the theme states one, else the content's fade. */
-    get disabledStyle(): ViewStyle {
+    get disabledClass(): string {
       const disabled = feedback.disabled;
-      if (!disabled.replaceFace) return disabledFade();
+      if (!disabled.replaceFace) return disabledFaceClass(null);
       if (raised() || (outline() && control("button").outline.face)) {
-        return replacedFace(disabled.style);
+        return disabledFaceClass(replacedFace(disabled.style));
       }
-      if (outline()) return outlineStyle();
-      return { borderColor: "transparent", backgroundColor: ghostFill(), boxShadow: "none" };
+      if (outline()) return disabledFaceClass(outlineStyle());
+      return disabledFaceClass({
+        borderColor: "transparent",
+        backgroundColor: ghostFill(),
+        boxShadow: "none",
+      });
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(iconButtonDimensions(o).side);
@@ -951,7 +955,9 @@ function lookAsClasses(
   const focusVisible = computed(() => lookClasses(looks.focusVisibleStyle));
   const focusVisibleClass = computed(() => lookClasses(looks.focusVisibleStyle, "focus-visible"));
   const disabled = computed(() => lookClasses(looks.disabledStyle));
-  const disabledClass = computed(() => lookClasses(looks.disabledStyle, "disabled"));
+  const disabledClass = computed(
+    () => looks.disabledClass ?? lookClasses(looks.disabledStyle, "disabled").class,
+  );
   return {
     get class(): string {
       return [
@@ -960,7 +966,7 @@ function lookAsClasses(
         hoverClass().class,
         activeClass().class,
         focusVisibleClass().class,
-        disabledClass().class,
+        disabledClass(),
       ]
         .filter(Boolean)
         .join(" ");
@@ -1348,8 +1354,10 @@ function roundButtonStyles(
       };
     },
     /** The face a disabled round button turns over to where the theme states one, else the content's fade. */
-    get disabledStyle(): ViewStyle {
-      return feedback.disabled.replaceFace ? replacedFace(feedback.disabled.style) : disabledFade();
+    get disabledClass(): string {
+      return disabledFaceClass(
+        feedback.disabled.replaceFace ? replacedFace(feedback.disabled.style) : null,
+      );
     },
     get hoverStyle(): ViewStyle | undefined {
       if (idle()) return undefined;

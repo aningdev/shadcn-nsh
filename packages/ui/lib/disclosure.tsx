@@ -65,9 +65,6 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
     get focusVisibleStyle(): ViewStyle {
       return row.focusVisibleStyle;
     },
-    get disabledStyle(): ViewStyle | undefined {
-      return row.disabledStyle;
-    },
   };
 }
 

@@ -16,7 +16,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
 } from "../../theme";
-import { disabledStyle } from "./feedback";
+import { disabledClass, enabledStateClass } from "./feedback";
 import { inkClass, lookClasses } from "./look";
 import { controlSize } from "./sizes";
 import { type Live, pointer, read } from "./utils";
@@ -74,7 +74,7 @@ export interface ListRowOptions {
   first?: boolean;
   /** More room before the content (a child row under a "Select all"). */
   start?: number;
-  /** No hover; dimmed to 50% (`disabledStyle`). Pass the same value to the control's `disabled`. */
+  /** No hover; dimmed to 50% (`disabledClass`). Pass the same value to the control's `disabled`. */
   disabled?: Live<boolean | undefined>;
   /** More style (`flexDirection: "row-reverse"` for a switch at the trailing edge, `alignItems`), over the row's. */
   style?: Live<ViewStyle | undefined>;
@@ -93,7 +93,6 @@ interface ListRowLook {
   readonly hoverStyle: ViewStyle | undefined;
   readonly activeStyle: ViewStyle | undefined;
   readonly focusVisibleStyle: ViewStyle;
-  readonly disabledStyle: ViewStyle | undefined;
   /** Report the row under the pointer to its `RowGroup`. */
   readonly onMouseEnter: () => void;
   /** Report the row leaving the pointer to its `RowGroup`. */
@@ -147,10 +146,10 @@ export function listRow(o?: ListRowOptions): ListRowLook {
       return [
         "text-foreground",
         lookClasses(listRowStyle(o, first())).class,
-        read(o?.disabled) ? undefined : lookClasses(listRowHover(), "hover").class,
+        enabledStateClass(!!read(o?.disabled), listRowHover(), "hover"),
         read(o?.disabled) ? undefined : listRowHoverInk(),
-        lookClasses(listRowActive(), "active").class,
-        lookClasses(listRowDisabled(), "disabled").class,
+        enabledStateClass(!!read(o?.disabled), listRowActive(), "active"),
+        disabledClass(),
       ]
         .filter(Boolean)
         .join(" ");
@@ -162,13 +161,10 @@ export function listRow(o?: ListRowOptions): ListRowLook {
       return read(o?.disabled) ? undefined : lookClasses(listRowHover()).rest;
     },
     get activeStyle(): ViewStyle | undefined {
-      return lookClasses(listRowActive()).rest;
+      return read(o?.disabled) ? undefined : lookClasses(listRowActive()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
-    },
-    get disabledStyle(): ViewStyle | undefined {
-      return lookClasses(listRowDisabled()).rest;
     },
     onMouseEnter() {
       if (!read(o?.disabled)) hovered.set(true);
@@ -233,11 +229,6 @@ function listRowHoverInk(): string {
 /** The face while pressed. */
 function listRowActive(): ViewStyle {
   return { opacity: feedback.passive.pressedOpacity };
-}
-
-/** The face while disabled. */
-function listRowDisabled(): ViewStyle {
-  return disabledStyle();
 }
 
 /**
