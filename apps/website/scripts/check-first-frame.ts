@@ -13,6 +13,10 @@
  * recorder counts, frame by frame, the draws the page makes on its canvases and the views it has
  * put on screen; the first frame with either is the first frame.
  *
+ * A demo over budget is measured once more before it fails: the first page a fresh browser opens
+ * can stall on the runner for reasons of its own (a cold cache, a busy CI machine), and a
+ * component that really slows every page is still over on the second try.
+ *
  * `--deadline <ms>` is how long a demo may take to show that frame at all (20000 by default): a
  * demo slower than that is reported as over budget, unnamed by a number.
  * `--json <file>` also writes every demo's first frame, for a before-and-after beside it.
@@ -65,7 +69,9 @@ const results: Result[] = [];
 let failed = 0;
 
 for (const demo of demos) {
-  const result = { demo, ...(await measure(demo)) };
+  const over = (ms: number | null) => ms === null || ms > budget;
+  const first = await measure(demo);
+  const result = { demo, ...(over(first.ms) ? await measure(demo) : first) };
   results.push(result);
   const timed = result.ms === null ? `over ${deadline} ms` : `${result.ms} ms`;
   const line = `${timed}\t${result.views} views\t${demo}`;
