@@ -597,6 +597,19 @@
       ]
     },
     {
+      "name": "date-format",
+      "type": "registry:lib",
+      "title": "Date format",
+      "description": "Locale-aware date and month words from `Intl` and the user's locale settings.",
+      "files": [
+        {
+          "path": "packages/ui/lib/date-format.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/date-format.ts"
+        }
+      ]
+    },
+    {
       "name": "disclosure",
       "type": "registry:lib",
       "title": "Disclosure",
@@ -1720,6 +1733,11 @@
           "target": "README.md"
         },
         {
+          "path": "templates/app/components/layout/app-error.tsx",
+          "type": "registry:file",
+          "target": "components/layout/app-error.tsx"
+        },
+        {
           "path": "templates/app/components/layout/app-shell.tsx",
           "type": "registry:file",
           "target": "components/layout/app-shell.tsx"
@@ -1828,6 +1846,11 @@
           "path": "templates/app/tests/app.test.tsx",
           "type": "registry:file",
           "target": "tests/app.test.tsx"
+        },
+        {
+          "path": "templates/app/tests/error-boundary.fixture.tsx",
+          "type": "registry:file",
+          "target": "tests/error-boundary.fixture.tsx"
         }
       ]
     },

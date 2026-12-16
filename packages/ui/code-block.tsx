@@ -292,6 +292,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
   return (
     <Scroll
       {...rest}
+      scrollsToTop={props.scrollsToTop ?? false}
       class={props.class}
       classList={props.classList}
       horizontal={!wrap()}

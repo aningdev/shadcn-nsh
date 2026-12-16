@@ -26,6 +26,11 @@ import { Calendar } from "shadcn-nsh/calendar";
 A calendar picks a date, or a range of dates with `range`, from a month of days. A date in a form is
 a [Date picker](/docs/components/date-picker), which puts this calendar behind a button.
 
+Month and weekday names come from `Intl` in the user's locale. List the languages the app offers in
+`nsh.json`'s `locales` (for example
+`["en-US", "zh-CN", "zh-Hant-TW", "ja-JP", "ko-KR", "de-DE", "fr-FR", "es-ES"]`, matching
+`locales/ui.yml`) so the runtime carries `Intl`'s data; without them the names stay English.
+
 ```tsx
 import { Calendar } from "@/components/ui/calendar";
 ```
@@ -40,6 +45,12 @@ import { Calendar } from "@/components/ui/calendar";
 
 ```tsx
 <Calendar range value={range()} onValueChange={(value) => range.set(value)} />
+```
+
+### Default month
+
+```tsx
+<Calendar defaultMonth="2026-03-01" />
 ```
 
 ### Controlled
@@ -72,6 +83,7 @@ drawing a `CalendarItem` by default.
 | -------------------- | -------------------------------------------------------- | ------- |
 | `onValueChange`      | `(value: CalendarValue, details: ChangeDetails) => void` |         |
 | `onValueChangeStart` | `(value: CalendarValue, details: ChangeDetails) => void` |         |
+| `defaultMonth`       | `string \| null`                                         |         |
 
 <!-- /api -->
 

@@ -149,6 +149,18 @@ so give the view the trigger wraps a `focusable`:
 `onSelect(id, details)` reports the row it chose. Written as parts, the rows are the library's on
 every platform — one family, two homes for its rows, and `items` the one that follows the system.
 
+### A sheet and its grabber
+
+```tsx
+<ContextMenuContent
+  presentation="sheet"
+  grabberContent={<Text>Drag down</Text>}
+  grabberAccessibilityLabel="Resize menu"
+>
+  <MenuItem onSelect={copy}>Copy</MenuItem>
+</ContextMenuContent>
+```
+
 ### Open change
 
 ```tsx
@@ -196,11 +208,17 @@ its press alone through `onSelect(details)`.
 
 <!-- api:ContextMenuContent -->
 
-| Prop       | Type                                              | Default |
-| ---------- | ------------------------------------------------- | ------- |
-| `onSelect` | `(id: string, details: ChangeDetails) => void`    |         |
-| `onAction` | `(value: string, details: ChangeDetails) => void` |         |
-| `children` | `JSX.Element`                                     |         |
+| Prop                        | Type                                              | Default |
+| --------------------------- | ------------------------------------------------- | ------- |
+| `presentation`              | `"auto" \| "popover" \| "sheet"`                  |         |
+| `grabber`                   | `boolean`                                         |         |
+| `grabberClass`              | `string \| null`                                  |         |
+| `grabberStyle`              | `StyleProp<ViewStyle>`                            |         |
+| `grabberContent`            | `JSX.Element`                                     |         |
+| `grabberAccessibilityLabel` | `string \| null`                                  |         |
+| `onSelect`                  | `(id: string, details: ChangeDetails) => void`    |         |
+| `onAction`                  | `(value: string, details: ChangeDetails) => void` |         |
+| `children`                  | `JSX.Element`                                     |         |
 
 <!-- /api -->
 

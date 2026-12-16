@@ -96,6 +96,7 @@ import {
 } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
+import { Spinner } from "./spinner";
 
 /** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
@@ -200,6 +201,16 @@ export type ComboboxContentProps = Omit<
     minWidth?: number;
     /** The field's step: `sm`, `default` or `lg`, over the root's. */
     size?: FieldSize;
+    /** The query filters the items (default `true`). Off, every item shows whatever the query:
+     * for a search the app answers itself (a server's, set as `items`), which `onQueryChange`
+     * tells it of; a new query still highlights the first item. */
+    filterable?: boolean;
+    /** A search is under way: the list shows a spinner with the loading text below the rows,
+     * instead of `empty`, and is busy for screen readers. */
+    loading?: boolean;
+    /** The input takes the keyboard focus once shown (`Input`'s `autoFocus`), on the desktops
+     * and the web; leave it unset on a phone, where focusing opens the list over the keyboard. */
+    autoFocus?: boolean;
     children?: JSX.Element;
   };
 
@@ -614,6 +625,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         footerClass={joinClass(comboboxFooterLook.class, props.footerClass)}
         footerStyle={[comboboxFooterLook.style, props.footerStyle ?? null]}
+        footer={loadingFooter(props.loading, props.footer)}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListPopupHeader group={group} />)}
         empty={ctx.empty.get()?.() ?? props.empty ?? <ListPopupEmpty label={t("ui.noResults")} />}
@@ -1004,6 +1016,30 @@ function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
     ...edge,
     ...fieldFocusEdge(field, tone),
   };
+}
+
+/** While a search is under way, the list's footer: a spinner and the loading words, above any
+ * footer the app gave it. */
+function loadingFooter(loading: boolean | undefined, footer: JSX.Element | undefined) {
+  if (!loading) return footer;
+  const busy = (
+    <View
+      style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}
+      accessibilityLabel={t("ui.combobox.loading")}
+    >
+      <Spinner size="sm" tint={colors.mutedForeground} />
+      <Text class="text-muted-foreground" style={{ fontSize: font.size("label") }}>
+        {t("ui.combobox.loading")}
+      </Text>
+    </View>
+  );
+  if (!footer) return busy;
+  return (
+    <View style={{ gap: 6 }}>
+      {busy}
+      {footer}
+    </View>
+  );
 }
 
 /** The popup's footer (`footer`): the room the field's list gives it, a hairline above its content. */

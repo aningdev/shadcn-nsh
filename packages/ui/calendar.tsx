@@ -30,6 +30,7 @@ import {
   listHighlightFill,
   weekStart,
 } from "./lib/calendar-look";
+import { formatMonthName } from "./lib/date-format";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
@@ -60,6 +61,9 @@ export type CalendarProps = Omit<BaseCalendarProps, "onChange" | "onChangeStart"
   /** A range started (`[start, null]`): the first press, or a press that starts it again;
    * `details.reason` is `"none"`. */
   onValueChangeStart?: (value: CalendarValue, details: ChangeDetails) => void;
+  /** The month the grid opens on while there is no value, as a date in it (an ISO date such as
+   * `"2026-12-01"`); default today's month. */
+  defaultMonth?: string | null;
 };
 
 /** A day as the calendar hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -169,38 +173,6 @@ function columnOf(date: string, firstDay: number) {
 // (the keys are read where a cell draws, not once at load). Keys rather than
 // `Intl` calls, which the runtime has not.
 
-/** The months' names, from January. Thunks: `t` reads the language where a cell draws. */
-const monthWords: readonly (() => string)[] = [
-  () => t("ui.calendar.month1"),
-  () => t("ui.calendar.month2"),
-  () => t("ui.calendar.month3"),
-  () => t("ui.calendar.month4"),
-  () => t("ui.calendar.month5"),
-  () => t("ui.calendar.month6"),
-  () => t("ui.calendar.month7"),
-  () => t("ui.calendar.month8"),
-  () => t("ui.calendar.month9"),
-  () => t("ui.calendar.month10"),
-  () => t("ui.calendar.month11"),
-  () => t("ui.calendar.month12"),
-];
-
-/** The months' short names, a key of its own in each language (no `slice(0, 3)`). */
-const monthShortWords: readonly (() => string)[] = [
-  () => t("ui.calendar.monthShort1"),
-  () => t("ui.calendar.monthShort2"),
-  () => t("ui.calendar.monthShort3"),
-  () => t("ui.calendar.monthShort4"),
-  () => t("ui.calendar.monthShort5"),
-  () => t("ui.calendar.monthShort6"),
-  () => t("ui.calendar.monthShort7"),
-  () => t("ui.calendar.monthShort8"),
-  () => t("ui.calendar.monthShort9"),
-  () => t("ui.calendar.monthShort10"),
-  () => t("ui.calendar.monthShort11"),
-  () => t("ui.calendar.monthShort12"),
-];
-
 /** The weekdays' full names, for screen readers; the days show `weekdayWords`' two letters. */
 const weekdayNameWords: readonly (() => string)[] = [
   () => t("ui.calendar.weekday0"),
@@ -223,14 +195,14 @@ const weekdayWords: readonly (() => string)[] = [
   () => t("ui.calendar.weekdayShort6"),
 ];
 
-/** A month's name (the header's title): `1` is January. */
+/** A month's name (the header's title), from `Intl`: `1` is January in the user's locale. */
 function month(value: number): string {
-  return (monthWords[value - 1] ?? monthWords[0])();
+  return formatMonthName(value, "long");
 }
 
-/** A month's short name: `1` is Jan. */
+/** A month's short name, from `Intl`: `1` is Jan (or the locale's short form). */
 function monthShort(value: number): string {
-  return (monthShortWords[value - 1] ?? monthShortWords[0])();
+  return formatMonthName(value, "short");
 }
 
 /** A weekday's two letters over the days: `0` is Sunday. */

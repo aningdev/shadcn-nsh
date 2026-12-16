@@ -1,7 +1,7 @@
 // A context menu: `nsh/base`'s ContextMenu with the shared menu look from `menu.tsx`.
 // This file is the shell only; row and popup looks live in `menu.tsx`.
 
-import type { JSX, ViewProps } from "nsh";
+import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
@@ -23,7 +23,7 @@ import {
   type ChangeDetails,
 } from "./lib/state";
 import { AsText } from "./lib/utils";
-import { MenuActionContext, menuIsPopup, menuPopup } from "./menu";
+import { MenuActionContext, menuPopup, menuPresentsPopup, type MenuPresentation } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
@@ -56,6 +56,19 @@ export type ContextMenuContentProps = Omit<
   | "onSelect"
 > &
   Pick<PopupPositioning, "sideOffset" | "collisionPadding"> & {
+    /** How the list presents itself: `"auto"`, `"popover"` or `"sheet"`; on the desktops a sheet
+     * shows the top band and the grabber. A change while open applies at the next opening. */
+    presentation?: MenuPresentation;
+    /** Show the grabber at the top of a sheet (default on the desktop sheet; ignored by a popup). */
+    grabber?: boolean;
+    /** The grabber's classes, over the theme's sheet look. */
+    grabberClass?: string | null;
+    /** The grabber's inline style, over the theme's sheet look. */
+    grabberStyle?: StyleProp<ViewStyle>;
+    /** Decoration inside the grabber, above the scrolling rows. */
+    grabberContent?: JSX.Element;
+    /** What screen readers call the grabber (default `ui.sheet.grabber`). */
+    grabberAccessibilityLabel?: string | null;
     /** A row the user chose, from the `items` it was given: its id; `details` says how
      * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
     onSelect?: (id: string, details: ChangeDetails) => void;
@@ -159,7 +172,11 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "onSelect",
     "onAction",
   ]);
-  const chrome = menuPopup();
+  const chrome = menuPopup({
+    get presentation() {
+      return props.presentation;
+    },
+  });
   return (
     <BaseContextMenu
       {...rest}
@@ -181,9 +198,9 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           ? props.popupStartingStyle
           : chrome.popupStartingStyle
       }
-      grabber={!menuIsPopup()}
-      grabberStyle={sheetGrabber()}
-      grabberAccessibilityLabel={t("ui.sheet.grabber")}
+      grabber={props.grabber ?? !menuPresentsPopup(props.presentation)}
+      grabberStyle={props.grabberStyle ?? sheetGrabber()}
+      grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
     >
       <MenuActionContext.Provider
         // Read where a row is pressed, not where the menu was written.

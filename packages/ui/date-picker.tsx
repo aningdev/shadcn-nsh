@@ -15,6 +15,7 @@ import { t } from "nsh/i18n";
 import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
+import { formatDateValue } from "./lib/date-format";
 import { type FieldSize, timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
@@ -115,6 +116,9 @@ export type DatePickerContentProps = Omit<
   | "margin"
 > &
   PopupPositioning & {
+    /** The month the calendar opens on while there is no value, as a date in it (an ISO date such
+     * as `"2026-12-01"`); default today's month. */
+    defaultMonth?: string | null;
     children?: JSX.Element;
   };
 
@@ -424,11 +428,13 @@ function useDatePicker() {
   return ctx;
 }
 
-/** The trigger's words: a date as it is (the time space-separated), a range's two ends, else the placeholder. */
+/** The trigger's words: a date in the user's short date pattern (a time after it in the locale's
+ * clock), a range's two ends, else the placeholder. */
 function titleOf(ctx: DatePickerContextValue): string {
   const value = ctx.value();
-  if (typeof value === "string") return value.replace("T", " ");
-  if (Array.isArray(value)) return `${value[0] ?? "…"} – ${value[1] ?? "…"}`;
+  if (typeof value === "string") return formatDateValue(value);
+  if (Array.isArray(value))
+    return `${value[0] ? formatDateValue(value[0]) : "…"} – ${value[1] ? formatDateValue(value[1]) : "…"}`;
   return ctx.root.placeholder ?? t("ui.datePicker.placeholder");
 }
 

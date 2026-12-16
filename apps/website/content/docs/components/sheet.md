@@ -130,6 +130,26 @@ Sheet
 </SheetContent>
 ```
 
+`grabberContent` replaces the handle's glyph, and `grabberClass` / `grabberStyle` dress the handle
+itself:
+
+```tsx
+<SheetContent
+  side="bottom"
+  grabberContent={<Text>Drag down</Text>}
+  grabberAccessibilityLabel="Resize comments"
+  grabberStyle={{ backgroundColor: colors.primary }}
+>
+  …
+</SheetContent>
+```
+
+### Focus
+
+```tsx
+<SheetContent autoFocus={false}>…</SheetContent>
+```
+
 ### Detents
 
 ```tsx
@@ -239,13 +259,17 @@ dialog on every platform: screen readers keep to it, named by its title or `acce
 
 <!-- api:SheetContent -->
 
-| Prop       | Type                                     | Default    |
-| ---------- | ---------------------------------------- | ---------- |
-| `side`     | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
-| `scroll`   | `boolean`                                | `true`     |
-| `class`    | `string`                                 |            |
-| `style`    | `StyleProp<ViewStyle>`                   |            |
-| `children` | `JSX.Element`                            |            |
+| Prop             | Type                                     | Default    |
+| ---------------- | ---------------------------------------- | ---------- |
+| `autoFocus`      | `boolean`                                |            |
+| `grabberClass`   | `string \| null`                         |            |
+| `grabberStyle`   | `StyleProp<ViewStyle>`                   |            |
+| `grabberContent` | `JSX.Element`                            |            |
+| `side`           | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
+| `scroll`         | `boolean`                                | `true`     |
+| `class`          | `string`                                 |            |
+| `style`          | `StyleProp<ViewStyle>`                   |            |
+| `children`       | `JSX.Element`                            |            |
 
 <!-- /api -->
 

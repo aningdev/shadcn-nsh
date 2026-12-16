@@ -7,8 +7,9 @@
 //   routes/         the route table (index.ts) and one file per page
 //   lib/            the app's helpers (layout, preferences, icons); lib/ui/ is the library's
 //   locales/        the app's words (app.yml) and the components' (ui.yml)
-import { mount, View } from "nsh";
+import { ErrorBoundary, mount, View } from "nsh";
 
+import { AppErrorFallback } from "@/components/layout/app-error";
 import { AppShell } from "@/components/layout/app-shell";
 import { applyPreferences } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
@@ -16,13 +17,15 @@ import { activeTheme, colors } from "@/lib/ui/theme";
 
 applyPreferences();
 
-/** The app. */
+/** The app, with a failed screen replaced by the app's empty-state fallback. */
 function App() {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <AppShell />
-      <ThemeTransition value={activeTheme().id} />
-    </View>
+    <ErrorBoundary fallback={(_error, reset) => <AppErrorFallback reset={reset} />}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <AppShell />
+        <ThemeTransition value={activeTheme().id} />
+      </View>
+    </ErrorBoundary>
   );
 }
 

@@ -75,10 +75,17 @@ export type SheetContentProps = Omit<
   | "footer"
   | "footerClass"
   | "footerStyle"
-  | "grabberClass"
-  | "grabberStyle"
-  | "grabberContent"
 > & {
+  /** The first control takes the keyboard focus once the panel is shown (default true; the base's
+   * behavior). A sheet that opens for reading rather than typing can pass `false`. */
+  autoFocus?: boolean;
+  /** The grabber's classes, over the theme's sheet look. */
+  grabberClass?: string | null;
+  /** The grabber's inline style, over the theme's sheet look. */
+  grabberStyle?: StyleProp<ViewStyle>;
+  /** Decoration inside the grabber, above the scrolling items: acts as a drag handle for the
+   * sheet's detents; the theme's look draws the pill by default. */
+  grabberContent?: JSX.Element;
   /** The edge it comes from (default `bottom`).
    * @default "bottom"
    */
@@ -263,8 +270,9 @@ export function SheetContent(props: SheetContentProps) {
       side={side()}
       grabber={props.grabber ?? (props.detents !== undefined && side() === "bottom")}
       grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
-      grabberClass={grabber().class}
-      grabberStyle={grabber().rest}
+      grabberClass={joinClass(grabber().class, props.grabberClass)}
+      grabberStyle={[grabber().rest, props.grabberStyle ?? null]}
+      grabberContent={props.grabberContent}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
       open={ctx.open()}

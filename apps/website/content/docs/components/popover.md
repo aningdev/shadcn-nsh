@@ -89,6 +89,23 @@ Popover
 </PopoverContent>
 ```
 
+### Anchored to another view
+
+`anchor` takes a `ViewRef` (from the view's `ref`) and places the panel against that view instead
+of the trigger:
+
+```tsx
+const anchor = signal<ViewRef | null>(null);
+
+<View ref={(view) => anchor.set(view)}>Anchor target</View>
+<Popover>
+  <PopoverTrigger>More</PopoverTrigger>
+  <PopoverContent anchor={anchor()} side="bottom" align="start" sideOffset={8}>
+    …
+  </PopoverContent>
+</Popover>;
+```
+
 ### A trigger of your own
 
 ```tsx
@@ -146,6 +163,7 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 | Prop        | Type                                           | Default |
 | ----------- | ---------------------------------------------- | ------- |
+| `anchor`    | `ViewRef \| null`                              |         |
 | `compact`   | `boolean`                                      |         |
 | `width`     | `number`                                       |         |
 | `class`     | `string`                                       |         |

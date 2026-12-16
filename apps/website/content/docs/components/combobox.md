@@ -116,6 +116,37 @@ const assignee = signal<string | null>(null);
 </ComboboxChips>
 ```
 
+### Remote search
+
+`filterable={false}` leaves the filtering to the app: `onQueryChange` reports each query and
+`items` holds the rows that answer it. While the request is out, `loading` keeps `empty` off the
+list, marks it busy and draws the `ui.combobox.loading` row; `autoFocus` focuses the field once
+the list shows.
+
+```tsx
+const query = signal("");
+const loading = signal(false);
+const results = signal<ComboboxSelectItem[]>([]);
+
+<Combobox value={value()} onValueChange={(value) => value.set(value)}>
+  <ComboboxTrigger accessibilityLabel="Assignee" />
+  <ComboboxContent
+    filterable={false}
+    loading={loading()}
+    autoFocus
+    items={results()}
+    onQueryChange={({ query: next }) => {
+      query.set(next);
+      loading.set(true);
+      search(next).then((rows) => {
+        results.set(rows);
+        loading.set(false);
+      });
+    }}
+  />
+</Combobox>;
+```
+
 ### Groups and an empty list
 
 ```tsx
@@ -196,12 +227,15 @@ is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"`
 
 <!-- api:ComboboxContent -->
 
-| Prop       | Type                   | Default |
-| ---------- | ---------------------- | ------- |
-| `items`    | `ComboboxSelectItem[]` |         |
-| `minWidth` | `number`               |         |
-| `size`     | `FieldSize`            |         |
-| `children` | `JSX.Element`          |         |
+| Prop         | Type                   | Default |
+| ------------ | ---------------------- | ------- |
+| `items`      | `ComboboxSelectItem[]` |         |
+| `minWidth`   | `number`               |         |
+| `size`       | `FieldSize`            |         |
+| `filterable` | `boolean`              |         |
+| `loading`    | `boolean`              |         |
+| `autoFocus`  | `boolean`              |         |
+| `children`   | `JSX.Element`          |         |
 
 <!-- /api -->
 

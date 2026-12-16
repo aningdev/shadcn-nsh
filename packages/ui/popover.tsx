@@ -2,7 +2,7 @@
 // a hover card and a color picker.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextProps, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {
   Popover as BasePopover,
@@ -62,6 +62,9 @@ export type PopoverContentProps = Omit<
   | "margin"
 > &
   PopupPositioning & {
+    /** The element the panel hangs on, when it is not the trigger (a toolbar button, a search
+     * field, any view with a ref); same root, mounted while open. */
+    anchor?: ViewRef | null;
     /** A line or two: 12 points of padding and 4 between rows. */
     compact?: boolean;
     /** The panel's width; unset, as wide as its content. */

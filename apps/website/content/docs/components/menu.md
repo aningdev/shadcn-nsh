@@ -130,6 +130,22 @@ Menu
 </MenuSub>
 ```
 
+### A sheet and its grabber
+
+`presentation="sheet"` shows the rows as a bottom sheet. `grabberContent` replaces the handle's
+glyph; `grabberClass` and `grabberStyle` dress the handle itself.
+
+```tsx
+<MenuContent
+  presentation="sheet"
+  grabberContent={<Text>Drag down</Text>}
+  grabberAccessibilityLabel="Resize menu"
+  grabberStyle={{ backgroundColor: colors.primary }}
+>
+  <MenuItem onSelect={archive}>Archive</MenuItem>
+</MenuContent>
+```
+
 ### The system's menu
 
 ```tsx
@@ -233,11 +249,17 @@ Menu
 
 <!-- api:MenuContent -->
 
-| Prop       | Type                                              | Default |
-| ---------- | ------------------------------------------------- | ------- |
-| `minWidth` | `number`                                          |         |
-| `onAction` | `(value: string, details: ChangeDetails) => void` |         |
-| `children` | `JSX.Element`                                     |         |
+| Prop                        | Type                                              | Default |
+| --------------------------- | ------------------------------------------------- | ------- |
+| `presentation`              | `"auto" \| "popover" \| "sheet"`                  |         |
+| `grabber`                   | `boolean`                                         |         |
+| `grabberClass`              | `string \| null`                                  |         |
+| `grabberStyle`              | `StyleProp<ViewStyle>`                            |         |
+| `grabberContent`            | `JSX.Element`                                     |         |
+| `grabberAccessibilityLabel` | `string \| null`                                  |         |
+| `minWidth`                  | `number`                                          |         |
+| `onAction`                  | `(value: string, details: ChangeDetails) => void` |         |
+| `children`                  | `JSX.Element`                                     |         |
 
 <!-- /api -->
 
