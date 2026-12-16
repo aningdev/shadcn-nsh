@@ -87,7 +87,9 @@ const btn = control("button");`),
     expect(rules(`class="hover:scale-110"`)).toEqual(["motion-class"]);
     expect(rules(`class="active:scale-90"`)).toEqual(["motion-class"]);
     expect(rules(`class="group-active:opacity-70"`)).toEqual(["motion-class"]);
-    expect(rules(`class="duration-[120ms] hover:scale-x-[1.2] active:opacity-[0.7]"`)).toEqual([]);
+    expect(rules(`class="duration-[120ms] hover:scale-x-[1.2] active:opacity-[0.7]"`)).toEqual([
+      "motion-class",
+    ]);
     expect(rules(`motionClass("[opacity,transform,translate,scale,rotate]")`)).toEqual([]);
     expect(rules(`style={{ animationDuration: motion.spin.duration }}`)).toEqual([]);
     expect(
@@ -97,6 +99,16 @@ const btn = control("button");`),
     ).toEqual([]);
     expect(
       rules(`// motion: the cue is the design's own loop\nstyle={{ animationDuration: 800 }}`),
+    ).toEqual(["motion-class"]);
+    expect(rules(`style={{ transitionDuration: 200 }}`)).toEqual(["motion-class"]);
+    expect(rules(`style={{ transitionTimingFunction: "cubic-bezier(0.2, 0, 0, 1)" }}`)).toEqual([
+      "motion-class",
+    ]);
+    expect(rules(`class="duration-[0.2s]"`)).toEqual(["motion-class"]);
+    expect(rules(`const ms = "200ms";`)).toEqual(["motion-class"]);
+    expect(rules(`style={{ transitionDuration: 200 }}`, "packages/ui/lib/motion.tsx")).toEqual([]);
+    expect(
+      rules(`const curve = "cubic-bezier(0.2, 0, 0, 1)";`, "packages/theme/themes/x.ts"),
     ).toEqual([]);
   });
 

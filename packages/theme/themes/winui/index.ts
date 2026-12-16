@@ -276,6 +276,9 @@ export const winui = defineTheme({
     passive: { pressedOpacity: 1 },
   },
   motion: {
+    // WinUI 3 / Fluent motion: duration Faster 83ms, Fast 167ms, Normal 250ms, Slow 333ms,
+    // Slower 500ms; curves decelerate and point-to-point.
+    // Source: learn.microsoft.com/windows/apps/design/motion/timing-and-easing.
     instant: { duration: 83, easing: "decelerate" },
     fast: { duration: 167, easing: "point-to-point" },
     base: { duration: 250, easing: "decelerate" },

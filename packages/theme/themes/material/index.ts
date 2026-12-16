@@ -228,6 +228,9 @@ export const material = defineTheme({
     passive: { restOpacity: 0.38, pressedOpacity: 1 },
   },
   motion: {
+    // Material 3 motion tokens: duration short2 100, short3 150, medium1 250, medium4 400, long2 500;
+    // easing standard cubic-bezier(0.2, 0, 0, 1), emphasized-decelerate cubic-bezier(0.05, 0.7, 0.1, 1).
+    // Source: m3.material.io/styles/motion/easing-and-duration/tokens-specs.
     instant: { duration: 100, easing: "standard" },
     fast: { duration: 150, easing: "standard" },
     base: { duration: 250, easing: "standard" },

@@ -32,7 +32,8 @@ import { type Live, read } from "./utils";
  * A role gives its own duration and its curve as `cubic-bezier`. A named curve
  * (`Easing.out(Easing.cubic)`) has no CSS spelling, so it falls back to `ease-out`.
  * A spring uses NSH's `spring()` timing, which settles on its own, so it sets no duration.
- * Under reduced motion the transition is switched off outright.
+ * Under reduced motion every transition is instant: the property is switched off and the duration
+ * is explicitly zero, leaving only instant opacity changes.
  */
 export function cssMotion(
   m: Timing,
@@ -42,7 +43,7 @@ export function cssMotion(
   transitionDuration?: number;
   transitionTimingFunction?: ViewStyle["transitionTimingFunction"];
 } {
-  if (reduceMotion()) return { transitionProperty: "none" };
+  if (reduceMotion()) return { transitionProperty: "none", transitionDuration: 0 };
   if (spring) {
     return { transitionTimingFunction: themeMotion.springCss(spring) };
   }
@@ -172,8 +173,8 @@ export function compactSinkClass(state: "active" | "group-active" = "active"): s
  * becomes valid stays still. `play("shake")` already does nothing when the user asks for less
  * motion.
  *
- * The shake is `nsh`'s own preset: how hard and how long a rejected field shakes is the platform's
- * feedback, not a theme's.
+ * The shake's shape is `nsh`'s own preset; its duration and easing come from the theme's
+ * `motion.shake`.
  *
  * It returns the style to call where the field draws it (`style={shake.style()}`): a component's
  * body runs once, so only the style an expression builds is read again when the shake starts and

@@ -162,6 +162,8 @@ export const apple = defineTheme({
     },
   },
   motion: {
+    // Apple keeps the shared NSH guide timing roles (120/180/240/360/500, out-cubic) and refines
+    // continuous spring motion through its own springs and presets (Apple HIG Motion).
     spring: { stiffness: 360, damping: 30 },
     springs: {
       snappy: { stiffness: 520, damping: 34 },
