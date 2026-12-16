@@ -144,6 +144,19 @@ test("EmojiPicker: a recent emoji lands in the message", async () => {
   await app.waitFor("id:emoji-panel");
   await app.press("id:emoji-panel >> text:🎉");
   await app.waitFor("text:Recent: 🎉 👍 😂 ❤️ 🙏 🔥");
+  expect(app.layout("label:React 👀")).not.toBeNull();
+});
+
+test("EmojiPicker: the quick reactions bar fits the card on a 390-point phone", async () => {
+  const app = await open("../App.tsx", { platform: "ios", width: 390, height: 844, clock: {} });
+  await app.setColorScheme("light");
+  await show(app, "EmojiPicker", "Message composer");
+  await app.waitUntil(() => (app.layout("id:emoji-quick-reactions")?.width ?? 0) > 0);
+  const card = app.layout("id:emoji-reactions-card")!;
+  const chips = app.layout("id:emoji-reaction-chips")!;
+  const bar = app.layout("id:emoji-quick-reactions")!;
+  expect(bar.x).toBe(chips.x + 42);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(card.x + card.width);
 });
 
 test("a phone pushes the Inputs demos onto its stack", async () => {

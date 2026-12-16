@@ -28,6 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { catalog, PAGE_DEMOS } from "../../../scripts/registry/catalog";
+import type { PaletteId } from "../demos/palettes";
 import {
   ensureWebRuntime,
   PACKAGE_CONCURRENCY,
@@ -41,7 +42,32 @@ import { sharePackaged } from "./share-packaged";
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(docsRoot, "../..");
 
+/** An app's `nsh.json` id: its NSH Storage keys are `nsh:<id>:<key>`. */
+function appId(cwd: string): string {
+  return (JSON.parse(fs.readFileSync(path.join(cwd, "nsh.json"), "utf8")) as { id: string }).id;
+}
+
 const cat = catalog();
+const paletteKey = (id: string) => `nsh:${id}:palette`;
+const docsId = appId(cat.paths.demos);
+const showcaseId = appId(path.join(repoRoot, "apps/showcase"));
+const studioId = appId(path.join(repoRoot, "apps/studio"));
+
+const demosPlayer = {
+  base: "nsh-gallery" as PaletteId,
+  palettes: [paletteKey(docsId)],
+};
+const showcasePlayer = {
+  base: "nsh-gallery" as PaletteId,
+  palettes: [paletteKey(showcaseId), paletteKey(docsId)],
+  appearance: `nsh:${showcaseId}:appearance`,
+};
+const studioPlayer = {
+  base: "nsh-gallery" as PaletteId,
+  appearance: `nsh:${studioId}:appearance`,
+  studio: `nsh:${studioId}:config`,
+};
+
 const args = process.argv.slice(2);
 const onlyAt = args.indexOf("--only");
 /** `--only <id>,<id>`: just those demos (the whole set otherwise). */
@@ -64,7 +90,7 @@ const apps: WebPackage[] = [
   entry,
   cwd: cat.paths.demos,
   outDir: path.join(docsRoot, "public", "demos", path.basename(entry, ".tsx")),
-  after: addPlayerOptions,
+  after: (outDir: string, name: string) => addPlayerOptions(outDir, name, demosPlayer),
 }));
 
 // The showcase app is an app of its own (`nsh.json`, `theme.ts`, `tests/`), not a demo file: its
@@ -75,7 +101,7 @@ apps.push({
   entry: "App.tsx",
   cwd: path.join(repoRoot, "apps/showcase"),
   outDir: path.join(docsRoot, "public", "showcase"),
-  after: addPlayerOptions,
+  after: (outDir: string, name: string) => addPlayerOptions(outDir, name, showcasePlayer),
 });
 
 // The Theme Studio is an app too: its package goes to `public/studio/`, framed on `/studio`.
@@ -84,7 +110,7 @@ apps.push({
   entry: "App.tsx",
   cwd: path.join(repoRoot, "apps/studio"),
   outDir: path.join(docsRoot, "public", "studio"),
-  after: addPlayerOptions,
+  after: (outDir: string, name: string) => addPlayerOptions(outDir, name, studioPlayer),
 });
 
 const entries = apps

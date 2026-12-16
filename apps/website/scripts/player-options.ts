@@ -5,32 +5,131 @@
  * (`?theme=light|dark`, and a `postMessage({ theme })` when it changes), as the website's player
  * page takes them (the player page on nsh.dev). The release template the installed CLI writes
  * has no entry for either, so this module adds them to the page after packaging.
+ *
+ * The page's own chrome — `theme-color` and the html/body background — is painted from the theme
+ * data at build time, before the app's first frame: the chosen palette's `background` for the
+ * appearance the page starts in. A running app has no event for its palette or `setColorScheme`,
+ * so later switches inside an app are left to a fresh load (the site reloads a demo for a palette
+ * and messages it for an appearance).
  */
 import fs from "node:fs";
 import path from "node:path";
 
+import { parseColor } from "../../../packages/theme/relative-color";
+import { ALL_THEMES } from "../../../packages/theme/themes/index";
+import type { PaletteId } from "../demos/palettes";
+
+/** Where a packaged page's palette and appearance come from, from the app's `nsh.json` side. */
+export interface PlayerTheme {
+  /** The build-time theme, used when no stored palette answers. */
+  readonly base: PaletteId;
+  /** Palette keys to read from localStorage, highest priority first. */
+  readonly palettes?: readonly string[];
+  /** Where the app keeps its appearance (`system|light|dark`), if it keeps one. */
+  readonly appearance?: string;
+  /** Theme Studio's saved configuration, which can override the base palette and background. */
+  readonly studio?: string;
+}
+
+/** A theme's background per appearance, as the 8-bit sRGB hex a meta and CSS can both carry. */
+function backgroundHex(value: string): string {
+  const { r, g, b } = parseColor(value);
+  return `#${[r, g, b]
+    .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+const BACKGROUNDS: Record<string, { light: string; dark: string }> = Object.fromEntries(
+  ALL_THEMES.map((theme) => [
+    theme.id,
+    {
+      light: backgroundHex(theme.theme.cssVars.light.background),
+      dark: backgroundHex(theme.theme.cssVars.dark.background),
+    },
+  ]),
+);
+
+/** JSON safe to place in an inline script. */
+function scriptData(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
 /**
- * Before the first paint: `?theme=` applied to the page's own background, and both parameters
- * kept where the player options below read them.
+ * Before the first paint: the page's theme-color and background from the palette and appearance
+ * it starts in, and the panel's parameters kept where the player options below read them.
  */
-const HEAD_SCRIPT = `  <script>
+function headScript(theme: PlayerTheme): string {
+  const data = scriptData({ backgrounds: BACKGROUNDS, ...theme });
+  return `  <script>
     // The docs panel's layout and theme (see player-options.ts): the idiom the app believes it
-    // runs on, and the appearance it is drawn in. Nothing here when the page is opened on its own.
+    // runs on, the appearance it is drawn in, and the page's own chrome from the theme it starts
+    // in. The backgrounds are compiled from packages/theme's themes at build time.
     (() => {
+      const DATA = ${data};
       const params = new URLSearchParams(location.search);
       const theme = params.get("theme");
       const forced = theme === "dark" || theme === "light" ? theme : undefined;
       window.nshDemo = { idiom: params.get("idiom") || undefined, theme: forced };
-      if (!forced) return;
-      // System colors follow \`color-scheme\`, so the page behind the app is the theme's too,
-      // without a color of ours: the packaged page paints white before the app's first frame.
-      document.documentElement.style.colorScheme = forced;
+      const read = (key) => {
+        try {
+          return localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      };
+      let studio;
+      if (DATA.studio) {
+        try {
+          const stored = JSON.parse(read(DATA.studio) || "null");
+          if (stored && typeof stored === "object" && (stored.v === undefined || stored.v === 1)) studio = stored;
+        } catch {}
+      }
+      const palette = DATA.palettes?.map((key) => read(key)).find((id) => id && DATA.backgrounds[id]) ||
+        (studio && typeof studio.base === "string" && DATA.backgrounds[studio.base] ? studio.base : DATA.base);
+      const media = matchMedia("(prefers-color-scheme: dark)");
+      let messageMode;
+      const mode = () => {
+        if (messageMode) return messageMode;
+        if (forced) return forced;
+        if (DATA.appearance) {
+          const chosen = read(DATA.appearance);
+          if (chosen === "light" || chosen === "dark") return chosen;
+        }
+        return media.matches ? "dark" : "light";
+      };
+      const color = (next) => {
+        const override = studio?.colors?.[next]?.background;
+        if (typeof override === "string" && override && !/[;{}<>]/.test(override)) return override;
+        return DATA.backgrounds[palette][next];
+      };
+      for (const stale of document.querySelectorAll('meta[name="theme-color"]')) stale.remove();
+      const meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.append(meta);
       const style = document.createElement("style");
-      style.textContent = "html, body { background: Canvas; color: CanvasText; }";
       document.head.append(style);
+      const root = document.documentElement;
+      const paint = () => {
+        const next = mode();
+        const background = color(next);
+        meta.content = background;
+        style.textContent = \`html, body { background-color: \${background}; color-scheme: \${next}; }\`;
+        root.style.colorScheme = next;
+        root.style.backgroundColor = background;
+      };
+      paint();
+      media.addEventListener("change", paint);
+      addEventListener("message", (event) => {
+        if (event.origin !== location.origin) return;
+        const next = event.data?.theme;
+        if (next !== "dark" && next !== "light") return;
+        messageMode = next;
+        paint();
+      });
     })();
   </script>
 `;
+}
 
 /** The runtime's idiom and appearance options: absent, it measures both itself. */
 const OPTIONS = [
@@ -40,7 +139,7 @@ const OPTIONS = [
 
 /**
  * The panel's theme switch for a running app: a message from this page (its own origin), so the
- * app changes appearance without a reload.
+ * app changes appearance without a reload. The page chrome's own listener is in the head script.
  */
 const LISTENER = `  addEventListener("message", (event) => {
     if (event.origin !== location.origin) return;
@@ -79,7 +178,7 @@ const START_THEME = '  if (window.nshDemo.theme) player.setDark(window.nshDemo.t
  * loudly instead of shipping demos that ignore the panel. A CLI whose template no longer
  * matches these markers needs this file updated in the same change.
  */
-export function addPlayerOptions(outDir: string, name: string) {
+export function addPlayerOptions(outDir: string, name: string, theme: PlayerTheme) {
   const index = path.join(outDir, "index.html");
   const html = fs.readFileSync(index, "utf8");
   const head = "</head>";
@@ -115,9 +214,11 @@ export function addPlayerOptions(outDir: string, name: string) {
       // Once the app runs: its engine's environment is the one `setDark` writes.
       .replace(ran, `${START_THEME}\n${ran}`),
   );
-  // The page: the parameters' reader, before the first paint; and no zoom on focus, which iOS
-  // Safari does for an input under 16 points (NSH's are 14) — pinching still zooms.
+  // The page: the parameters' reader and the page's starting chrome, before the first paint; and
+  // no zoom on focus, which iOS Safari does for an input under 16 points (NSH's are 14) — pinching
+  // still zooms.
   const viewport = /<meta name="viewport" content="([^"]*)">/;
+  const headScriptHtml = headScript(theme);
   fs.writeFileSync(
     index,
     html
@@ -126,6 +227,6 @@ export function addPlayerOptions(outDir: string, name: string) {
           ? tag
           : tag.replace(content, `${content}, maximum-scale=1`),
       )
-      .replace(head, `${HEAD_SCRIPT}${head}`),
+      .replace(head, `${headScriptHtml}${head}`),
   );
 }
