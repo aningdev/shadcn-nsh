@@ -11,7 +11,7 @@ import {
 
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
-import { PopIn, popoverSurface, type PopupPositioning } from "./lib/popup";
+import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
   type ChangeDetails,
   createOpenState,
@@ -174,9 +174,11 @@ export function HoverCardContent(props: HoverCardContentProps) {
       onClose={ctx.onClose}
       popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
       popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
+      popupStyle={popInStyles(side()).style}
+      popupStartingStyle={popInStyles(side()).starting}
+      popupEndingStyle={popInStyles(side()).ending}
     >
       <PopIn
-        side={side()}
         testID={props.testID}
         class={joinClass(look().class, props.class)}
         classList={props.classList}

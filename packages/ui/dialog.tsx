@@ -6,7 +6,6 @@ import type { JSX, ScrollingHostProps, StyleProp, TextProps, ViewProps, ViewStyl
 import {
   cleanup,
   context,
-  createMotion,
   effect,
   keyboardFrame,
   platform,
@@ -15,7 +14,6 @@ import {
   Scroll,
   signal,
   split,
-  untracked,
   View,
   windowSize,
 } from "nsh";
@@ -35,7 +33,7 @@ import {
 } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
-import { createBlurEnter } from "./lib/motion";
+import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { BODY_BLEED, dialogPage, popupMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
@@ -71,7 +69,9 @@ export type DialogProps = {
  * a sheet rests at (`detents`, `detent`, `defaultDetent`, `onDetentChange`,
  * `largestUndimmedDetent`), its `grabber` and its `closeOnSwipe` are `Sheet`'s — a card in the
  * middle of the window rests nowhere and never follows a drag. `backdropStyle` goes over the look's.
- * `animation` defaults to `fade`, a card's.
+ * The card and its backdrop enter and leave on the theme's `dialogEnter` preset; `animation="none"`
+ * shows and hides them at once. The system's page (`systemPresentation` on a phone or tablet) comes
+ * in as `animation` says, `fade` unless set.
  *
  * The card is the theme's modal surface (its material included) inside the dialog's box: `boxStyle`
  * places and sizes the box, `style` and `class` go on the card, and a `backgroundColor` in `style`
@@ -270,21 +270,68 @@ export function DialogContent(props: DialogContentProps) {
   // The system presents it itself as a page on a phone or a tablet, when `systemPresentation` says
   // which; anywhere else (a desktop, or with none set) the card stands.
   const presented = () => props.systemPresentation !== undefined && !platform.desktop;
-  // The card's own entrance, played on each opening.
-  const entrance = createMotion();
-  const blur = createBlurEnter("dialogEnter");
-  effect(() => {
-    if (!ctx.open()) return;
-    untracked(() => {
-      if (terminal || reduceMotion()) return;
-      const preset = motion.preset("dialogEnter");
-      entrance.opacity.set(0);
-      entrance.scale.set(preset.fromScale);
-      entrance.translateY.set(preset.fromY);
-      void entrance.play(motion.enterSpec("dialogEnter"));
-      blur.play();
-    });
+  // The card enters and leaves over the theme's `dialogEnter` preset, held mounted through its CSS
+  // exit so closing mid-entrance reverses it from the current opacity/transform.
+  const phase = signal<"closed" | "starting" | "open" | "ending">("closed");
+  const instant = () => props.animation === "none" || presented() || terminal || reduceMotion();
+  let openSeen = false;
+  let enterFrame: number | undefined;
+  let exitTimer: ReturnType<typeof setTimeout> | undefined;
+  cleanup(() => {
+    cancelAnimationFrame(enterFrame);
+    clearTimeout(exitTimer);
   });
+  effect(() => {
+    const open = ctx.open();
+    if (open === openSeen) return;
+    openSeen = open;
+    cancelAnimationFrame(enterFrame);
+    enterFrame = undefined;
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    if (open) {
+      if (instant()) {
+        phase.set("open");
+        return;
+      }
+      phase.set("starting");
+      enterFrame = requestAnimationFrame(() => {
+        enterFrame = requestAnimationFrame(() => {
+          enterFrame = undefined;
+          if (phase() === "starting") phase.set("open");
+        });
+      });
+      return;
+    }
+    if (instant() || (phase() !== "starting" && phase() !== "open")) {
+      phase.set("closed");
+      return;
+    }
+    phase.set("ending");
+    const exit = motion.exitSpec("dialogEnter");
+    exitTimer = setTimeout(() => {
+      exitTimer = undefined;
+      if (phase() === "ending") phase.set("closed");
+    }, exit.duration);
+  });
+  const frames = () => presetFrameStyles("dialogEnter");
+  // The scrim fades with the card: in on `fast`, out on `instant`, so it is gone by the time the
+  // card's exit ends.
+  const backdropPhase = (): ViewStyle | null => {
+    const current = phase();
+    if (current === "closed" || instant()) return null;
+    return {
+      ...cssMotion(current === "ending" ? motion.instant : motion.fast),
+      transitionProperty: "opacity",
+      opacity: current === "open" ? 1 : 0,
+    };
+  };
+  const phaseStyle = (): ViewStyle | null => {
+    const current = phase();
+    if (current === "starting") return frames().starting ?? null;
+    if (current === "ending") return frames().ending ?? null;
+    return null;
+  };
   // The header and the footer stay where they are while the body scrolls under them.
   // children-lint: the branches below place the same child, re-read when it changes.
   const readBody = () => props.children;
@@ -319,14 +366,14 @@ export function DialogContent(props: DialogContentProps) {
       presentation={props.systemPresentation}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
-      open={ctx.open()}
-      animation={props.animation ?? "fade"}
+      open={phase() !== "closed"}
+      animation={presented() ? (props.animation ?? "fade") : "none"}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
       backdropClass={joinClass(lookClasses(backdrop()).class, props.backdropClass)}
-      backdropStyle={props.backdropStyle}
+      backdropStyle={[backdropPhase(), props.backdropStyle ?? null]}
       // A page is the system's surface: its look is worn inside, by the frame below, not by a
       // `class` or a `style` the system box would ignore.
       style={
@@ -341,7 +388,7 @@ export function DialogContent(props: DialogContentProps) {
           <SurfaceFrame
             look={cardSurface(surface("modal"), flattened(props.style ?? null))}
             class={joinClass(card().class, props.class)}
-            style={[card().rest, props.style ?? null, terminal ? null : entrance.style, blur.style]}
+            style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
           >
             {content}
           </SurfaceFrame>

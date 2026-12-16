@@ -2,8 +2,8 @@
 // list, and the mark of a checkable menu item and the scrim behind what is modal.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, MotionSpec, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { createMotion, horizontalSizeClass, platform, reduceMotion, View } from "nsh";
+import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import { horizontalSizeClass, platform, reduceMotion, View } from "nsh";
 
 import {
   colors,
@@ -20,7 +20,7 @@ import {
 } from "../../theme";
 import { CheckMark } from "./icons";
 import { joinClass, lookClasses } from "./look";
-import { createBlurEnter, motionClass } from "./motion";
+import { motionClass, presetFrameStyles } from "./motion";
 import { popupFrameLook, popupMaterial, SurfaceFrame } from "./surface";
 import { pointer } from "./utils";
 
@@ -272,62 +272,34 @@ const origins: Record<PopupSide, string> = {
 };
 
 /**
- * How a popup comes in, driven by the active theme's `popoverEnter` preset (duration, easing,
- * optional spring, and scale) while sliding `distance` points out of its trigger's edge. Reduced
- * motion lands it at once.
- */
-function popIn(side: PopupSide = "bottom", distance?: number): MotionSpec {
-  const preset = motion.preset("popoverEnter");
-  const resolved = popInDistance(preset.fromY, distance);
-  return motion.enterSpec("popoverEnter", {
-    side,
-    distance: resolved,
-    fromScale: preset.fromScale,
-  });
-}
-
-/**
- * `popIn` on a popup's own box, which `nsh/base` makes on each opening (a `Menu`'s and its
- * submenus', whose surface is that box so it stays put around the items scrolling in it): `style`
- * the theme's `popoverEnter` transition and edge origin, `starting` its first frame's look from
- * the theme's `fromScale`, `fromBlur` and `distance`. Reduced motion, and a terminal, land it at
- * once.
+ * A popup's enter and leave on its own box, which `nsh/base` makes on each opening: `style` runs
+ * the active theme's `popoverEnter` transition and edge origin, `starting` is the entrance's first
+ * frame (from `motion.enterSpec`), and `ending` is the exit's look with the exit timing (from
+ * `motion.exitSpec`: one role faster, accelerating curve, no spring). Because they are CSS
+ * transitions over the theme's presets, closing mid-entrance reverses from where the box is.
+ * Reduced motion, and a terminal, land it at once.
  */
 export function popInStyles(
   side: PopupSide = "bottom",
   distance?: number,
-): { style: ViewStyle; starting?: ViewStyle } {
+): { style: ViewStyle; starting?: ViewStyle; ending?: ViewStyle } {
   if (terminal || reduceMotion()) return { style: {} };
   const preset = motion.preset("popoverEnter");
   const resolved = popInDistance(preset.fromY, distance);
-  const away = side === "top" || side === "left" ? resolved : -resolved;
-  const slide = side === "top" || side === "bottom" ? { translateY: away } : { translateX: away };
-  const blurred = preset.fromBlur > 0;
-  return {
-    style: {
-      transformOrigin: origins[side],
-      ...motion.transition(
-        blurred ? "opacity, transform, filter" : "opacity, transform",
-        preset.role,
-        preset.spring,
-      ),
-    },
-    starting: {
-      opacity: 0,
-      transform: [{ scale: preset.fromScale }, slide],
-      ...(blurred ? { filter: `blur(${preset.fromBlur}px)` } : {}),
-    },
-  };
+  const frames = presetFrameStyles("popoverEnter", {
+    side,
+    distance: resolved,
+    fromScale: preset.fromScale,
+  });
+  return { ...frames, style: { transformOrigin: origins[side], ...frames.style } };
 }
 
 /**
- * A popup's surface that comes in with `popIn` each time it is made: the
- * content of a `Popover`, which makes it on every opening. The look is `class` and `style` (the popup's own box keeps
- * none, so the shadow stays in register with the moving panel); `side` is
- * the trigger's side it opens on.
+ * A popup's surface for a `Popover`, `HoverCard` and color picker: the look is `class` and `style`
+ * on the overlay surface. Its enter and leave are `popInStyles` on the base popup's own box, so
+ * the panel and its shadow move together.
  */
 export function PopIn(props: {
-  side?: PopupSide;
   class?: string;
   /** Tailwind classes toggled on the surface. */
   classList?: Record<string, boolean | null | undefined>;
@@ -335,9 +307,6 @@ export function PopIn(props: {
   testID?: string;
   children: JSX.Element;
 }) {
-  const m = createMotion({ enter: popIn(props.side) });
-  const blur = createBlurEnter("popoverEnter");
-  blur.play();
   const base = lookClasses(popupSurface());
   // The frame follows the popup host's overlay surface across theme switches.
   return (
@@ -346,12 +315,7 @@ export function PopIn(props: {
       testID={props.testID}
       class={joinClass(base.class, props.class)}
       classList={props.classList}
-      style={[
-        base.rest,
-        props.style ?? null,
-        { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
-        blur.style,
-      ]}
+      style={[base.rest, props.style ?? null]}
     >
       {props.children}
     </SurfaceFrame>

@@ -293,13 +293,24 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
   const current = follow(() => (state() === "current" ? 1 : 0));
   const pop = createAnimatedValue(1);
   let shown = state();
+  let generation = 0;
   effect(() => {
     const next = state();
     if (next === shown) return;
     shown = next;
-    if (reduceMotion()) return;
-    pop.set(1.08);
-    void animate(pop, 1, motion.base);
+    generation++;
+    if (reduceMotion()) {
+      pop.set(1);
+      return;
+    }
+    // Swell toward the peak from wherever the ring is, then settle; a newer change interrupts
+    // the swell/settle from its current scale.
+    const mine = generation;
+    void (async () => {
+      const up = await animate(pop, 1.08, motion.fast);
+      if (!up.finished || mine !== generation) return;
+      await animate(pop, 1, motion.base);
+    })();
   });
   // The ring's ground, edge and corners are classes (`current` picks the accent edge); the dot's
   // too. The scale the ring pops by stays a style.

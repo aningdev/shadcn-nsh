@@ -53,7 +53,26 @@ const nsh = {
   signal: (value: unknown) => makeSignal(value),
   computed: (fn: unknown) => fn,
   untracked: (fn: () => unknown) => fn(),
-  createAnimatedValue: () => ({ set: () => {}, get: () => 0, keyframes: () => {}, stop: () => {} }),
+  createAnimatedValue: (initial = 0) => {
+    let current = initial;
+    return {
+      get: () => current,
+      set: (next: number) => {
+        current = next;
+      },
+      timing: (to: number) => {
+        current = to;
+        return Promise.resolve({ finished: true });
+      },
+      spring: (to: number) => {
+        current = to;
+        return Promise.resolve({ finished: true });
+      },
+      keyframes: () => {},
+      stop: () => Promise.resolve({ value: current }),
+      interpolate: () => (value: number) => value,
+    };
+  },
   createMotion: () => ({ play: () => Promise.resolve() }),
   motions: {
     shake: {
@@ -112,7 +131,11 @@ await mock.module("nsh/mobile", () => ({
 await mock.module("nsh/base", () => ({}));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { createRejectShake } = await import("../lib/motion");
+const { createRejectShake, presetFrameStyles } = await import("../lib/motion");
+const { selectTheme } = await import("../../theme");
+const apple = (await import("../../theme/themes/apple/index")).default;
+const material = (await import("../../theme/themes/material/index")).default;
+const winui = (await import("../../theme/themes/winui/index")).default;
 
 /** Run what an effect would rerun when its sources change. */
 const rerun = () => {
@@ -132,8 +155,7 @@ test("a rejected field shakes once per rejection and clears when the shake is do
   // A frame that reads the same rejection again does not play a second shake.
   rerun();
   expect(shake.plays()).toBe(1);
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let i = 0; i < 20; i++) await Promise.resolve();
   expect(shake.playing()).toBe(false);
   rejections = 2;
   rerun();
@@ -148,5 +170,47 @@ test("less motion leaves a rejected field where it is", () => {
   rerun();
   expect(shake.plays()).toBe(0);
   expect(shake.playing()).toBe(false);
+  reduceMotion = false;
+});
+
+test("dialog and popover presets enter on their theme role and leave one step faster", () => {
+  // The default theme has no spring: the enter is a CSS transition at base/fast, the exit one role
+  // faster (fast/instant), and both starting and ending frames are opacity 0.
+  selectTheme(null);
+  const dialog = presetFrameStyles("dialogEnter");
+  const popover = presetFrameStyles("popoverEnter");
+  expect(dialog.style.transitionDuration).toBe(240);
+  expect(dialog.ending?.transitionDuration).toBe(180);
+  expect(popover.style.transitionDuration).toBe(180);
+  expect(popover.ending?.transitionDuration).toBe(120);
+  expect(dialog.starting?.opacity).toBe(0);
+  expect(dialog.ending?.opacity).toBe(0);
+  expect(popover.starting?.opacity).toBe(0);
+  expect(popover.ending?.opacity).toBe(0);
+
+  // A theme with a spring enters on the spring (no duration) and still leaves on the shorter role.
+  for (const [theme, dialogExit, popoverExit] of [
+    [apple, 180, 120],
+    [material, 250, 100],
+    [winui, 167, 83],
+  ] as const) {
+    selectTheme(theme);
+    const d = presetFrameStyles("dialogEnter");
+    const p = presetFrameStyles("popoverEnter");
+    expect(d.style.transitionTimingFunction).toContain("spring(");
+    expect(p.style.transitionTimingFunction).toContain("spring(");
+    expect(d.ending?.transitionDuration).toBe(dialogExit);
+    expect(p.ending?.transitionDuration).toBe(popoverExit);
+    expect(d.starting?.opacity).toBe(0);
+    expect(d.ending?.opacity).toBe(0);
+  }
+  selectTheme(null);
+});
+
+test("less motion gives the presets no frames and no transition", () => {
+  selectTheme(null);
+  reduceMotion = true;
+  expect(presetFrameStyles("dialogEnter")).toEqual({ style: {} });
+  expect(presetFrameStyles("popoverEnter")).toEqual({ style: {} });
   reduceMotion = false;
 });

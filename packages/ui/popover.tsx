@@ -12,7 +12,7 @@ import {
 
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
-import { PopIn, popoverSurface, type PopupPositioning } from "./lib/popup";
+import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
   createSlot,
@@ -182,7 +182,6 @@ export function PopoverContent(props: PopoverContentProps) {
   const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   const panel = () => (
     <PopIn
-      side={side()}
       testID={props.testID}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
@@ -213,6 +212,9 @@ export function PopoverContent(props: PopoverContentProps) {
       onCancel={ctx.onCancel}
       popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
       popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
+      popupStyle={popInStyles(side()).style}
+      popupStartingStyle={popInStyles(side()).starting}
+      popupEndingStyle={popInStyles(side()).ending}
     >
       {panel}
     </BasePopover>

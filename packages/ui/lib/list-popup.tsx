@@ -55,8 +55,8 @@ interface ListboxPopupOptions {
 /**
  * The list's surface: with a pointer a popup at the trigger that extends
  * it (the floating finish every popup wears, the theme's container corners, the
- * list's padding: `listPadding`) and comes in as a menu does (`popInStyles`: a fade,
- * 96% to full size, 4 points of slide, 150 ms); on a touch screen a sheet
+ * list's padding: `listPadding`) and comes in as a menu does (`popInStyles`: the theme's
+ * `popoverEnter` preset); on a touch screen a sheet
  * at the bottom, its top corners rounded, at most 70% of the window high,
  * which slides up on its own. Not the raised finish: that is a control's,
  * and a theme may make it a tint over what is behind it, which a list floating over the page cannot be.
@@ -90,6 +90,11 @@ export function listPopup(o?: ListboxPopupOptions): ViewStyle {
 /** The list's popup in its first frame (its `popupStartingStyle`), from which `listPopup`'s transition brings it in; none on a touch screen. */
 export function listPopupStarting(o?: ListboxPopupOptions): ViewStyle | undefined {
   return menuPresentsPopup(o?.presentation) ? popInStyles().starting : undefined;
+}
+
+/** The list's popup while it leaves (its `popupEndingStyle`), with the theme's exit timing; none on a touch screen. */
+export function listPopupEnding(): ViewStyle | undefined {
+  return pointer ? popInStyles().ending : undefined;
 }
 
 /**
@@ -137,6 +142,9 @@ export function listPopupProps(o?: ListboxPopupOptions) {
     },
     get popupStartingStyle() {
       return listPopupStarting(o);
+    },
+    get popupEndingStyle() {
+      return listPopupEnding();
     },
     get backdropClass(): string {
       return lookClasses(backdrop()).class;
