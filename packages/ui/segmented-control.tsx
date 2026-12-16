@@ -349,8 +349,6 @@ function SegmentLabel(props: {
           // inherits both and an app's `class` on the segment reaches it. Its own transition eases
           // that inherited ink between the resting and the chosen one.
           class={motionClass("colors")}
-          // The track is a fixed height: the text follows the system size, but only so far.
-          maxFontSizeMultiplier={1.2}
           style={{ numberOfLines: 1, fontSize: props.fontSize }}
         >
           {props.name}
@@ -422,7 +420,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
     },
     get style(): ViewStyle {
       return {
-        height: height(),
+        minHeight: height(),
         flexDirection: "row",
         alignSelf: spread() ? "stretch" : "flex-start",
         gap: 2,
