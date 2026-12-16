@@ -144,7 +144,14 @@ export type ToastProps = BaseToastProps & {
 
 /** A toast. Its children are its parts; it draws the surface they sit on. */
 export function Toast(props: ToastProps) {
-  const [, rest] = split(props, ["type", "children", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "type",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "accessibilityLiveRegion",
+  ]);
   const hasIcon = () => props.type !== undefined;
   const material = computed(() => hostMaterial(surface("overlay")));
   // Each look is split once per read, and its class and rest both come from that one split.
@@ -155,6 +162,9 @@ export function Toast(props: ToastProps) {
       <BaseToast
         {...rest}
         {...material().props}
+        accessibilityLiveRegion={
+          props.accessibilityLiveRegion ?? (props.type === "error" ? "assertive" : "polite")
+        }
         class={joinClass(joinClass(frame().class, ink().class), props.class)}
         classList={props.classList}
         style={[frame().rest, props.style ?? null]}

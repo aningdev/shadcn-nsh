@@ -139,6 +139,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
     "accessible",
     "focusable",
     "focusVisibleStyle",
+    "accessibilityState",
   ]);
   ctx.trigger.set(
     <View
@@ -149,6 +150,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
       accessible={props.accessible ?? true}
       focusable={props.focusable ?? true}
       role={props.role ?? "button"}
+      accessibilityState={{ expanded: ctx.open(), hasPopup: true, ...props.accessibilityState }}
       focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
     >
       <AsText>{readKids() ?? <View />}</AsText>

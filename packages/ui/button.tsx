@@ -349,7 +349,7 @@ type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
  * the element child, so a `size`, `icon` or children that arrives later draws the other host.
  * Everything else is a JSX attribute or the spread's getter, read where the button draws it, so
  * it too follows; the child's kind is read there too, so a string and an element switch hosts
- * live. `open` is the popup's open state, the button's `expanded` fill.
+ * live. `open` is the popup's open state, the button's `expanded` fill; `hasPopup` defaults on.
  */
 export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
   // children-lint: a string label and its kind; the host and name are re-read when it changes.
@@ -362,7 +362,12 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
       when={props.icon != null && readKids() == null}
       else={
         <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
-          <Button {...button} variant={props.variant ?? "secondary"} expanded={open()} />
+          <Button
+            {...button}
+            variant={props.variant ?? "secondary"}
+            expanded={open()}
+            hasPopup={props.hasPopup ?? true}
+          />
         </If>
       }
     >
@@ -372,6 +377,7 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
         size={size()}
         accessibilityLabel={props.accessibilityLabel}
         expanded={open()}
+        hasPopup={props.hasPopup ?? true}
         style={[{ width: side(), paddingHorizontal: 0 }, props.style ?? null]}
       />
     </If>

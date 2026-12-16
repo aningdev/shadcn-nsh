@@ -45,11 +45,12 @@ export type { TerminalRef } from "nsh/base";
  * and what a program colors comes from its own escape sequences.
  */
 export function Terminal(props: TerminalProps) {
-  const [, rest] = split(props, ["variant", "class", "classList", "style", "cursorStyle"]);
+  const [, rest] = split(props, ["variant", "class", "classList", "style", "cursorStyle", "role"]);
   const look = terminalLook({ variant: () => props.variant });
   return (
     <BaseTerminal
       {...rest}
+      role={props.role ?? "textbox"}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}

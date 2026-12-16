@@ -21,7 +21,13 @@ export type SkeletonProps = ViewProps;
  * text and takes no presses; its size is the caller's `style`, and `style` goes over the look's.
  */
 export function Skeleton(props: SkeletonProps) {
-  const [, rest] = split(props, ["class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "accessibilityLiveRegion",
+    "accessibilityState",
+  ]);
   // The breathing runs only while motion is allowed, read where the style is applied: a system
   // setting turned on after mount stills it.
   const pulse = terminal
@@ -38,6 +44,8 @@ export function Skeleton(props: SkeletonProps) {
   return (
     <View
       {...rest}
+      accessibilityLiveRegion={props.accessibilityLiveRegion ?? "polite"}
+      accessibilityState={{ busy: true, ...props.accessibilityState }}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={[look().rest, pulseStyle(), props.style ?? null]}

@@ -3,6 +3,7 @@
 
 import type { AnimatedValue, JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
+  announce,
   cleanup,
   context,
   createAnimatedValue,
@@ -157,6 +158,11 @@ export function Progress(props: ProgressProps) {
             {valueNode()}
           </View>
         </If>
+        <ProgressAnnouncement
+          value={() => props.value}
+          indeterminate={() => props.indeterminate}
+          label={() => props.accessibilityLabel ?? labelString()}
+        />
         <BaseProgress
           {...rest}
           class={heading() ? undefined : props.class}
@@ -179,6 +185,38 @@ export function Progress(props: ProgressProps) {
       </View>
     </ProgressContext.Provider>
   );
+}
+
+/**
+ * Announces meaningful steps (each 10 points and the end), never every animation frame.
+ */
+function ProgressAnnouncement(props: {
+  value: () => number | undefined;
+  indeterminate: () => boolean | undefined;
+  label: () => string | null | undefined;
+}) {
+  let announced = false;
+  let announcedStep = -1;
+  effect(() => {
+    if (props.indeterminate()) {
+      announced = false;
+      announcedStep = -1;
+      return;
+    }
+    const value = Math.max(0, Math.min(100, props.value() ?? 0));
+    const step = Math.floor(value / 10);
+    if (!announced) {
+      announced = true;
+      announcedStep = step;
+      return;
+    }
+    if (step === announcedStep) return;
+    announcedStep = step;
+    const name = props.label();
+    const percent = Math.round(value);
+    announce(name ? `${name}: ${percent}%` : `${percent}%`);
+  });
+  return null;
 }
 
 /**

@@ -125,11 +125,13 @@ export function Editor(props: EditorProps) {
     "classes",
     "styles",
     "onValueChange",
+    "role",
   ]);
   const frame = () => editorFrame();
   return (
     <BaseEditor
       {...rest}
+      role={props.role ?? "textbox"}
       onChange={(event) => props.onValueChange?.(event.value, baseChange())}
       class={joinClass(frame().class, props.class)}
       classList={props.classList}

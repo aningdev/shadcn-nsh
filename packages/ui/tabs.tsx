@@ -2,8 +2,8 @@
 // `TabTitle` a tab's label is drawn with.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { cleanup, computed, context, signal, split, Text, View } from "nsh";
+import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
+import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
@@ -129,6 +129,7 @@ export function Tabs(props: TabsProps) {
   // The triggers mounted in this root, in mount order, so a selected tab that leaves can hand
   // the selection to the next enabled one, or the previous when there is no next.
   const triggers = signal<{ value: string; disabled: () => boolean }[]>([]);
+  const panels = signal<{ value: string; view: ViewRef }[]>([]);
   let alive = true;
   cleanup(() => {
     alive = false;
@@ -162,6 +163,17 @@ export function Tabs(props: TabsProps) {
     };
   };
 
+  const registerPanel = (panel: { value: string; view: ViewRef }) => {
+    panels.update((list) => [...list, panel]);
+    return () => panels.update((list) => list.filter((item) => item !== panel));
+  };
+  const controls = (target: string) => {
+    const views = panels()
+      .filter((panel) => panel.value === target)
+      .map((panel) => panel.view);
+    return views.length === 0 ? undefined : views.length === 1 ? views[0] : views;
+  };
+
   return (
     <TabsContext.Provider
       value={{
@@ -169,6 +181,8 @@ export function Tabs(props: TabsProps) {
         orientation,
         change: state.setValue,
         register,
+        registerPanel,
+        controls,
       }}
     >
       <View
@@ -275,6 +289,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "selectedStyle",
     "hitSlop",
     "onPress",
+    "accessibilityControls",
   ]);
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
   // The words among the children are the label; the elements after them (a `Badge`) follow it.
@@ -310,6 +325,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     <TabWeightContext.Provider value={true}>
       <BaseTab
         {...rest}
+        accessibilityControls={props.accessibilityControls ?? ctx?.controls(props.value)}
         selected={selected()}
         onPress={() => {
           // A press on the already selected tab is not a change: it does not tick.
@@ -348,9 +364,18 @@ export function TabsContent(props: TabsContentProps) {
   const ctx = useTabs();
   const [, rest] = split(props, ["value", "children", "class", "classList", "style"]);
   const shown = () => (ctx ? ctx.value() === props.value : false);
+  const panel = signal<ViewRef | null>(null);
+  effect(() => {
+    const view = panel();
+    if (!view || !ctx) return;
+    return ctx.registerPanel({ value: props.value, view });
+  });
+  const attach = (view: ViewRef | null) => panel.set(view);
   return (
     <View
       {...rest}
+      ref={attach}
+      role="tabpanel"
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={[{ display: shown() ? "flex" : "none" }, props.style ?? null]}
@@ -811,6 +836,10 @@ type TabsContextValue = {
   orientation: () => "horizontal" | "vertical";
   /** Registers a trigger while it is mounted; the returned cleanup takes it out. */
   register: (trigger: { value: string; disabled: () => boolean }) => () => void;
+  /** Registers a panel while it is mounted; the returned cleanup takes it out. */
+  registerPanel: (panel: { value: string; view: ViewRef }) => () => void;
+  /** The panels linked to a tab value, for `accessibilityControls`. */
+  controls: (value: string) => ViewRef | ViewRef[] | undefined;
 };
 
 const TabsContext = context<TabsContextValue | null>(null);
