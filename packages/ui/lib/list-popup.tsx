@@ -27,6 +27,8 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
+  menuPresentsPopup,
+  type MenuPresentation,
   popInStyles,
   popupSurface,
   rowVerticalPad,
@@ -38,6 +40,8 @@ import { type Live, pointer, read } from "./utils";
 
 /** Options of `listPopup` and `listPopupProps`. */
 interface ListboxPopupOptions {
+  /** How the list presents itself; `"auto"` follows the platform and the window. */
+  presentation?: MenuPresentation;
   /** With a pointer, at least this wide (the titles whole); a sheet spans the window anyway. */
   minWidth?: number;
   /** The room around what the popup holds, in place of a list's (`listPadding`): a calendar's. */
@@ -58,7 +62,7 @@ interface ListboxPopupOptions {
  * and a theme may make it a tint over what is behind it, which a list floating over the page cannot be.
  */
 export function listPopup(o?: ListboxPopupOptions): ViewStyle {
-  if (pointer) {
+  if (menuPresentsPopup(o?.presentation)) {
     return {
       ...popupSurface(),
       ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
@@ -84,8 +88,8 @@ export function listPopup(o?: ListboxPopupOptions): ViewStyle {
 }
 
 /** The list's popup in its first frame (its `popupStartingStyle`), from which `listPopup`'s transition brings it in; none on a touch screen. */
-export function listPopupStarting(): ViewStyle | undefined {
-  return pointer ? popInStyles().starting : undefined;
+export function listPopupStarting(o?: ListboxPopupOptions): ViewStyle | undefined {
+  return menuPresentsPopup(o?.presentation) ? popInStyles().starting : undefined;
 }
 
 /**
@@ -99,8 +103,8 @@ export function listPopupStarting(): ViewStyle | undefined {
  * The row's ink is the ink of the face it lies on: the popup's with a pointer (`popover-foreground`),
  * the card's where a touch screen turns the list into a sheet.
  */
-const optionBase = () =>
-  `group ${strokeWidthClass("all", stroke.hairline)} border-transparent ${pointer ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
+const optionBase = (o?: ListboxPopupOptions) =>
+  `group ${strokeWidthClass("all", stroke.hairline)} border-transparent ${menuPresentsPopup(o?.presentation) ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):
@@ -108,8 +112,8 @@ const optionBase = () =>
  * the scrim behind a sheet, the rows' look and corners (`itemRadius`).
  */
 /** The material of a list popup: the popup on a pointer, the sheet's modal surface on touch. */
-export function listPopupMaterial() {
-  return popupMaterial(pointer ? "overlay" : "modal");
+export function listPopupMaterial(o?: ListboxPopupOptions) {
+  return popupMaterial(menuPresentsPopup(o?.presentation) ? "overlay" : "modal");
 }
 /**
  * Base listbox popup props for selects and comboboxes: placement, the popup material
@@ -120,10 +124,10 @@ export function listPopupProps(o?: ListboxPopupOptions) {
     offset: 4,
     margin: 8,
     get popupMacos() {
-      return listPopupMaterial().popupMacos;
+      return listPopupMaterial(o).popupMacos;
     },
     get popupWindows() {
-      return listPopupMaterial().popupWindows;
+      return listPopupMaterial(o).popupWindows;
     },
     get popupClass(): string {
       return lookClasses(listPopup(o)).class;
@@ -132,7 +136,7 @@ export function listPopupProps(o?: ListboxPopupOptions) {
       return lookClasses(listPopup(o)).rest ?? {};
     },
     get popupStartingStyle() {
-      return listPopupStarting();
+      return listPopupStarting(o);
     },
     get backdropClass(): string {
       return lookClasses(backdrop()).class;
@@ -144,8 +148,8 @@ export function listPopupProps(o?: ListboxPopupOptions) {
       const option = control("list").option;
       const row =
         read(o?.highlight) === false
-          ? optionBase()
-          : `${optionBase()} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
+          ? optionBase(o)
+          : `${optionBase(o)} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
       return `${row} ${lookClasses(rounded(itemRadius())).class}`;
     },
     get itemStyle(): ViewStyle {

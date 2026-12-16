@@ -249,12 +249,12 @@ function CommandBar(props: { scroller: () => MessageScrollerRef | undefined }) {
 
 One root: a scroller is the frame, its viewport and its buttons. A viewport's `ref` is the `List` that holds the turns; a control beside the scroller takes the scroller's own commands through `ref` (`MessageScrollerRef`: `scrollToMessage`, `scrollToStart`, `scrollToEnd`, `atStart`, `atEnd`). There is no provider to wrap and no hook to call.
 
-| Part                      | Props                                                                                              | Description                                                       |
-| ------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `MessageScroller`         | `defaultScrollPosition`, `autoScroll`, `scrollPreviousItemPeek`, `ref`                             | Renders `View`: a column that fills its parent and clips          |
-| `MessageScrollerViewport` | `each`, `children`, `keyExtractor`, `alignment`, `onLoadMoreAtStart`, `keyboardDismissMode`, `ref` | Renders `List`; `ref` is a `ListRef`                              |
-| `MessageScrollerItem`     | `messageId`                                                                                        | Renders `View`: the box one turn sits in                          |
-| `MessageScrollerButton`   | `direction`, `variant`, `size`, `indicator`                                                        | Renders `Button`, floating 16 points from the edge it points past |
+| Part                      | Props                                                                                                                  | Description                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `MessageScroller`         | `defaultScrollPosition`, `autoScroll`, `scrollPreviousItemPeek`, `fadingEdgeLength`, `ref`                             | Renders `View`: a column that fills its parent and clips          |
+| `MessageScrollerViewport` | `each`, `children`, `keyExtractor`, `alignment`, `onLoadMoreAtStart`, `keyboardDismissMode`, `fadingEdgeLength`, `ref` | Renders `List`; `ref` is a `ListRef`                              |
+| `MessageScrollerItem`     | `messageId`                                                                                                            | Renders `View`: the box one turn sits in                          |
+| `MessageScrollerButton`   | `direction`, `variant`, `size`, `indicator`                                                                            | Renders `Button`, floating 16 points from the edge it points past |
 
 ### MessageScroller
 
@@ -265,6 +265,7 @@ One root: a scroller is the frame, its viewport and its buttons. A viewport's `r
 | `defaultScrollPosition`  | `"start" \| "end"`                       | `"end"` |
 | `autoScroll`             | `boolean`                                | `true`  |
 | `scrollPreviousItemPeek` | `number`                                 | `0`     |
+| `fadingEdgeLength`       | `ScrollingHostProps["fadingEdgeLength"]` | `0`     |
 | `ref`                    | `(scroller: MessageScrollerRef) => void` |         |
 
 <!-- /api -->
@@ -295,11 +296,16 @@ One root: a scroller is the frame, its viewport and its buttons. A viewport's `r
 | `onScroll`                | `(e: ScrollEvent) => void`                            |                 |
 | `keyboardDismissMode`     | `KeyboardDismissMode`                                 | `"interactive"` |
 | `accessibilityLiveRegion` | `"none" \| "polite" \| "assertive"`                   | `"polite"`      |
+| `fadingEdgeLength`        | `ScrollingHostProps["fadingEdgeLength"]`              | `0`             |
 | `ref`                     | `(view: ListRef) => void`                             |                 |
 
 <!-- /api -->
 
 A drag on the turns puts the composer's keyboard away: `interactive` (the default; `nsh`'s own is `none`) brings it back as the drag is undone, `on-drag` puts it away for good, and `none` leaves it.
+
+`fadingEdgeLength` fades the viewport's edge where more turns continue: a number for both ends,
+`{ start, end }` for each side, or `0` (the default) for crisp edges; on the viewport it overrides
+the frame's value.
 
 `keyExtractor` names a row — its cell and size stay with the turn. `MessageScrollerItem` names the same turn to `scrollToMessage` with `messageId`: a turn can be found by what it says it is, not only by how its key is spelled, and the row says so from where it is drawn. Without one, the row's key is its id — and `scrollToMessage` falls back to the turn's `key`, then `id`, then its index.
 

@@ -153,7 +153,7 @@ const open = signal(false);
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onValueChangeStart`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                                   |
 | `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                                                  | A `DateTrigger`, the pressed field that opens the calendar |
-| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, …                                                                                  | The calendar in the popup                                  |
+| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, `presentation` (`"auto" \| "popover" \| "sheet"`), …                               | The calendar in the popup or bottom sheet                  |
 
 ### DatePicker
 
@@ -191,14 +191,15 @@ state comes back to one.
 
 <!-- api:DatePickerContent -->
 
-| Prop           | Type             | Default |
-| -------------- | ---------------- | ------- |
-| `defaultMonth` | `string \| null` |         |
-| `children`     | `JSX.Element`    |         |
+| Prop           | Type               | Default |
+| -------------- | ------------------ | ------- |
+| `presentation` | `MenuPresentation` |         |
+| `defaultMonth` | `string \| null`   |         |
+| `children`     | `JSX.Element`      |         |
 
 <!-- /api -->
 
-`range` draws both ends on the trigger, and after the first pick the band previews the range to the
+`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a bottom sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. `range` draws both ends on the trigger, and after the first pick the band previews the range to the
 day under the pointer or the keyboard. A preset's `description` is a second, quieter line inside its
 button — the dates a label stands for, spelled by the app, and read by screen readers after the
 label — that the button grows by, while a preset without one keeps the row's height. `header` is content above the presets and the calendar, and

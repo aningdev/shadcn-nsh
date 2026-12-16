@@ -591,7 +591,7 @@
       "title": "Popup",
       "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "surface", "theme", "look"],
+      "registryDependencies": ["icons", "motion", "surface", "theme", "look", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",
@@ -876,7 +876,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "feedback",
@@ -925,7 +925,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
         "state",
         "field-edge",
@@ -948,7 +948,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
+      "description": "A sunk number field with − / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
         "field-edge",
@@ -1084,7 +1084,8 @@
         "theme",
         "utils",
         "look",
-        "numerals"
+        "numerals",
+        "haptics"
       ],
       "files": [
         {
@@ -1814,7 +1815,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
       "registryDependencies": ["theme", "look"],
       "files": [
         {
@@ -1842,7 +1843,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
+      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
       "registryDependencies": ["field-state", "sizes", "theme", "utils", "look"],
       "files": [
         {
@@ -1898,7 +1899,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
+      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
       "registryDependencies": [
         "button",
         "field-look",
@@ -2543,7 +2544,16 @@
       "type": "registry:ui",
       "title": "SwipeActions",
       "description": "A row with actions behind its leading and trailing edges, revealed by a swipe, a mouse hover or a key, with one open row per list and a full swipe that runs the first action.",
-      "registryDependencies": ["feedback", "icons", "look", "sizes", "state", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "icons",
+        "look",
+        "sizes",
+        "state",
+        "theme",
+        "utils",
+        "haptics"
+      ],
       "files": [
         {
           "path": "packages/ui/swipe-actions.tsx",
@@ -2556,7 +2566,7 @@
       "name": "rating",
       "type": "registry:ui",
       "title": "Rating",
-      "description": "A row of stars, filled up to a score \u2014 a radio each, or a score shown and not taken.",
+      "description": "A row of stars, filled up to a score — a radio each, or a score shown and not taken.",
       "registryDependencies": [
         "feedback",
         "field-state",

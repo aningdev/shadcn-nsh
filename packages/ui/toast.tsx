@@ -25,6 +25,7 @@ import {
   shape,
 } from "../theme";
 import { Button } from "./button";
+import { notificationHaptic } from "./lib/haptics";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
@@ -150,6 +151,7 @@ export function Toast(props: ToastProps) {
     "class",
     "classList",
     "style",
+    "role",
     "accessibilityLiveRegion",
   ]);
   const hasIcon = () => props.type !== undefined;
@@ -162,6 +164,7 @@ export function Toast(props: ToastProps) {
       <BaseToast
         {...rest}
         {...material().props}
+        role={props.role ?? (props.type === "error" ? "alert" : "status")}
         accessibilityLiveRegion={
           props.accessibilityLiveRegion ?? (props.type === "error" ? "assertive" : "polite")
         }
@@ -630,6 +633,8 @@ function raise(store: ToasterStore, title: string, options?: ToastOptions): stri
   if (typeof options?.progress === "number") record.progress = options.progress;
   if (typeof options?.duration === "number") record.timeout = options.duration;
   remember(store, id, record);
+  if (record.type === "success") notificationHaptic("success");
+  else if (record.type === "error") notificationHaptic("error");
   emit(store, { phase: "push", id });
   if (store.active.has(id)) {
     // The same id replaces it where it shows, and the manager starts its wait again.

@@ -97,6 +97,16 @@ function App() {
           </CodeBlock>
         </DemoSection>
 
+        <DemoSection title="Fading edges" axis="block">
+          <CodeBlock>
+            <CodeBlockContent language="typescript" fadingEdgeLength={16} style={{ maxHeight: 96 }}>
+              {
+                'export type Theme = {\n  name: string;\n  radius: number;\n};\nexport const dark: Theme = {\n  name: "dark",\n  radius: 8,\n};'
+              }
+            </CodeBlockContent>
+          </CodeBlock>
+        </DemoSection>
+
         <DemoSection title="Destructive" axis="block">
           <CodeBlock variant="destructive">
             <CodeBlockHeader>

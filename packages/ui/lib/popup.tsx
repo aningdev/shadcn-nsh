@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, MotionSpec, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { createMotion, platform, reduceMotion, View } from "nsh";
+import { createMotion, horizontalSizeClass, platform, reduceMotion, View } from "nsh";
 
 import {
   colors,
@@ -22,6 +22,31 @@ import { CheckMark } from "./icons";
 import { joinClass, lookClasses } from "./look";
 import { createBlurEnter, motionClass } from "./motion";
 import { popupFrameLook, popupMaterial, SurfaceFrame } from "./surface";
+import { pointer } from "./utils";
+
+/** How a menu, list or picker presents itself: `nsh/base`'s `presentation`. */
+export type MenuPresentation = "auto" | "popover" | "sheet";
+
+/**
+ * Whether a popup is presented at its trigger, as `nsh/base` presents it: on the desktops, and
+ * on an iPad while its window is regular in width (UIKit's horizontal size class); a sheet
+ * elsewhere. Read it in a getter or a binding: an iPad's window can be resized across it.
+ */
+export function menuIsPopup(): boolean {
+  return (
+    pointer ||
+    (platform.os === "ios" &&
+      platform.idiom === "pad" &&
+      !platform.catalyst &&
+      horizontalSizeClass() === "regular")
+  );
+}
+
+/** Whether a popup with this `presentation` is a popup at its trigger: an explicit choice wins,
+ * `"auto"` asks `menuIsPopup`. */
+export function menuPresentsPopup(presentation?: MenuPresentation): boolean {
+  return presentation === "popover" || (presentation !== "sheet" && menuIsPopup());
+}
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
 interface DialogTextLook {

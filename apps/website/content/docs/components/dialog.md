@@ -117,6 +117,9 @@ is [Sheet](/docs/components/sheet), not a dialog.
 <DialogContent scroll={false}>…</DialogContent>
 ```
 
+`fadingEdgeLength` fades the scrolling body where it has more content: a number for both ends,
+`{ start, end }` for each side, or `0` (the default) for crisp edges.
+
 ### Focus
 
 ```tsx
@@ -162,16 +165,16 @@ every base prop passes through it but the ones a card has no use for — the hei
 its `closeOnSwipe` are `Sheet`'s — and base owns the backdrop, the popup host and Escape and back.
 `width` is 360 points with a pointer and 320 on a touch screen, never past 90% of the window.
 
-| Part                | Props                                                                                                                                                    | Description                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `Dialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                    | Open state                                                       |
-| `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)       | What opens the dialog                                            |
-| `DialogContent`     | `width`, `scroll`, `systemPresentation`, `animation`, `class`, `style` and `boxStyle`, `backdropClass` and `backdropStyle`, every `nsh/base` Dialog prop | The card, or the system's page                                   |
-| `DialogHeader`      | `children`, `action`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                              | The heading block above the body, an action at its trailing edge |
-| `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                        | The card's title, a heading at level 2                           |
-| `DialogDescription` | `children`; a string takes `dialogText`, and every `Text` prop                                                                                           | The muted line under the title                                   |
-| `DialogFooter`      | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | The row of actions at the card's end, under the scrolling body   |
-| `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                      | What closes the dialog                                           |
+| Part                | Props                                                                                                                                                                        | Description                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `Dialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                        | Open state                                                       |
+| `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                           | What opens the dialog                                            |
+| `DialogContent`     | `width`, `scroll`, `fadingEdgeLength`, `systemPresentation`, `animation`, `class`, `style` and `boxStyle`, `backdropClass` and `backdropStyle`, every `nsh/base` Dialog prop | The card, or the system's page                                   |
+| `DialogHeader`      | `children`, `action`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                  | The heading block above the body, an action at its trailing edge |
+| `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                            | The card's title, a heading at level 2                           |
+| `DialogDescription` | `children`; a string takes `dialogText`, and every `Text` prop                                                                                                               | The muted line under the title                                   |
+| `DialogFooter`      | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                            | The row of actions at the card's end, under the scrolling body   |
+| `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                                          | What closes the dialog                                           |
 
 ### Dialog
 
@@ -200,16 +203,17 @@ with no scroll of the shell's.
 
 <!-- api:DialogContent -->
 
-| Prop                 | Type                   | Default |
-| -------------------- | ---------------------- | ------- |
-| `systemPresentation` | `"fullScreen"`         |         |
-| `autoFocus`          | `boolean`              |         |
-| `width`              | `number`               |         |
-| `scroll`             | `boolean`              |         |
-| `class`              | `string`               |         |
-| `style`              | `StyleProp<ViewStyle>` |         |
-| `boxStyle`           | `StyleProp<ViewStyle>` |         |
-| `children`           | `JSX.Element`          |         |
+| Prop                 | Type                                     | Default |
+| -------------------- | ---------------------------------------- | ------- |
+| `systemPresentation` | `"fullScreen"`                           |         |
+| `autoFocus`          | `boolean`                                |         |
+| `width`              | `number`                                 |         |
+| `scroll`             | `boolean`                                |         |
+| `fadingEdgeLength`   | `ScrollingHostProps["fadingEdgeLength"]` | `0`     |
+| `class`              | `string`                                 |         |
+| `style`              | `StyleProp<ViewStyle>`                   |         |
+| `boxStyle`           | `StyleProp<ViewStyle>`                   |         |
+| `children`           | `JSX.Element`                            |         |
 
 <!-- /api -->
 

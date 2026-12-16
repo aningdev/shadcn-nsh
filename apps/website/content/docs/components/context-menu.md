@@ -167,8 +167,10 @@ every platform — one family, two homes for its rows, and `items` the one that 
 <ContextMenu onOpenChange={(open, { reason }) => log(open, reason)}>…</ContextMenu>
 ```
 
-`ContextMenuShortcut` (the same `MenuShortcut`) only shows the keys; the app binds them to the action
-itself.
+`ContextMenuShortcut` (the same `MenuShortcut`) and a row's `command` draw the shortcut from the
+app's `keymap`; `shortcut` overrides it. They only show the keys; the app binds the action itself.
+`closeOnPressOutside` defaults to `true`, so a press outside closes the content; `false` keeps it
+open and reports the press to `onCancel`.
 
 ## API
 
@@ -210,7 +212,7 @@ its press alone through `onSelect(details)`.
 
 | Prop                        | Type                                              | Default |
 | --------------------------- | ------------------------------------------------- | ------- |
-| `presentation`              | `"auto" \| "popover" \| "sheet"`                  |         |
+| `presentation`              | `MenuPresentation`                                |         |
 | `grabber`                   | `boolean`                                         |         |
 | `grabberClass`              | `string \| null`                                  |         |
 | `grabberStyle`              | `StyleProp<ViewStyle>`                            |         |

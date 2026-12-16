@@ -166,7 +166,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                         | The root owns the open flag and the value                                                                                                                                                                                          |
 | `SelectTrigger`    | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; `outline` is the raised surface, a button where the theme rests its picker as one, and `filled` the secondary fill alone for a trigger among quiet controls |
 | `SelectValue`      | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                                                                                                                            |
-| `SelectContent`    | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                                                                                                                                 |
+| `SelectContent`    | `items`, `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`); every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                              | The list; `items` instead of `SelectItem` children; `presentation` picks a popup at the trigger or a bottom sheet (same resolution as Menu)                                                                                        |
 | `SelectItem`       | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                                                                                                                                        |
 | `SelectGroup`      |                                                                                                                                                                                  | A section                                                                                                                                                                                                                          |
 | `SelectLabel`      |                                                                                                                                                                                  | The section's name                                                                                                                                                                                                                 |
@@ -207,6 +207,7 @@ input modality; a change whose cause the layer cannot tell keeps `reason: "none"
 
 | Prop                     | Type               | Default |
 | ------------------------ | ------------------ | ------- |
+| `presentation`           | `MenuPresentation` |         |
 | `items`                  | `SelectItemData[]` |         |
 | `minWidth`               | `number`           |         |
 | `listAccessibilityLabel` | `string`           |         |
@@ -214,7 +215,7 @@ input modality; a change whose cause the layer cannot tell keeps `reason: "none"
 
 <!-- /api -->
 
-`itemClass` and `itemStyle` go over the listbox look; the highlight a pointer or the keyboard puts
+`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. `itemClass` and `itemStyle` go over the listbox look; the highlight a pointer or the keyboard puts
 on a row is the row's own `focus:` class, so an app's `focus:` class after it wins where it lights
 up, a plain `bg-…` fills the resting row, and `style` beats both. The chosen row's ink takes
 `selected:text-*`. `searchable` puts a search field in the popup, drawn as the theme's field recess

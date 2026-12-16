@@ -212,16 +212,17 @@ check for two seconds, its label reading "Copy", then "Copied".
 
 <!-- api:CodeBlockContent -->
 
-| Prop                | Type                                    | Default |
-| ------------------- | --------------------------------------- | ------- |
-| `ref`               | `ViewRef \| ((view: ViewRef) => void)`  |         |
-| `selectable`        | `boolean`                               |         |
-| `onSelectionChange` | `(event: SelectionChangeEvent) => void` |         |
-| `children`          | `string \| JSX.Element`                 |         |
-| `language`          | `string \| null`                        |         |
-| `lineNumbers`       | `boolean`                               | `false` |
-| `startLine`         | `number`                                | `1`     |
-| `wrap`              | `boolean`                               | `false` |
+| Prop                | Type                                     | Default |
+| ------------------- | ---------------------------------------- | ------- |
+| `ref`               | `ViewRef \| ((view: ViewRef) => void)`   |         |
+| `selectable`        | `boolean`                                |         |
+| `onSelectionChange` | `(event: SelectionChangeEvent) => void`  |         |
+| `children`          | `string \| JSX.Element`                  |         |
+| `language`          | `string \| null`                         |         |
+| `lineNumbers`       | `boolean`                                | `false` |
+| `startLine`         | `number`                                 | `1`     |
+| `wrap`              | `boolean`                                | `false` |
+| `fadingEdgeLength`  | `ScrollingHostProps["fadingEdgeLength"]` | `0`     |
 
 <!-- /api -->
 
@@ -231,7 +232,9 @@ code is then one colour in the theme's monospaced family. `language` takes a lan
 (`"typescript"`), an extension (`"tsx"`) or a file name (`"main.go"`), highlights a string child
 only, numbers it from 1 (`startLine` does not apply), and the read-only Editor selects inside
 itself, its token colours `nsh/base` Editor's. One trailing newline does not make a line.
-`maxHeight` in `style` caps the block, and the code scrolls inside it.
+`maxHeight` in `style` caps the block, and the code scrolls inside it. `fadingEdgeLength` is the
+scroll host's fading edge: a number fades both ends, or `{ start, end }` fades each side; `0`, the
+default, leaves the edges crisp.
 
 ### CodeBlockLine
 
