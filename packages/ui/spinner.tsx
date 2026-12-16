@@ -33,7 +33,16 @@ export type SpinnerProps = Omit<ViewProps, "children"> & {
  * `trackOpacity` to say. It stands still when the user asks for less motion.
  */
 export function Spinner(props: SpinnerProps) {
-  const [, rest] = split(props, ["size", "diameter", "tint", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "size",
+    "diameter",
+    "tint",
+    "class",
+    "classList",
+    "style",
+    "accessibilityLiveRegion",
+    "accessibilityState",
+  ]);
   const diameter = () =>
     props.diameter ??
     (props.size === "sm" ? iconSize.sm : props.size === "lg" ? iconSize.lg : iconSize.md);
@@ -44,6 +53,8 @@ export function Spinner(props: SpinnerProps) {
   return (
     <View
       {...rest}
+      accessibilityLiveRegion={props.accessibilityLiveRegion ?? "polite"}
+      accessibilityState={{ busy: true, ...props.accessibilityState }}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}

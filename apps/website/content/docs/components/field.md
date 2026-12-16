@@ -164,18 +164,18 @@ A field's `FieldDescription` and `FieldError` describe every control in it that 
 `DatePicker` and `TimeField` — the error while the field is invalid and shows one, the description
 otherwise; `ToggleGroup` and `ColorPopover` take neither.
 
-| Part               | Props                                                         | Description                                       |
-| ------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
-| `FieldSet`         | every view prop                                               | `role="group"`, named by its legend               |
-| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop | The set's legend, one step smaller as a label     |
-| `FieldGroup`       | every view prop                                               | A column of fields, 16 points apart               |
-| `Field`            | `orientation`, `invalid`, `disabled`; every view prop         | One label and its control, `role="group"`         |
-| `FieldContent`     | every view prop                                               | A column that takes the room left                 |
-| `FieldLabel`       | `htmlFor`: `string`; every text prop                          | The control's visible name; a press activates it  |
-| `FieldTitle`       | every text prop                                               | A label over a group of choices                   |
-| `FieldDescription` | every text prop                                               | The word under the label (`density.note`, muted)  |
-| `FieldSeparator`   | `children`: the word between the hairlines; every view prop   | A hairline between fields                         |
-| `FieldError`       | `errors`, `role="alert"`; every view prop                     | The messages, read out where the platform does it |
+| Part               | Props                                                          | Description                                      |
+| ------------------ | -------------------------------------------------------------- | ------------------------------------------------ |
+| `FieldSet`         | every view prop                                                | `role="group"`, named by its legend              |
+| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop  | The set's legend, one step smaller as a label    |
+| `FieldGroup`       | every view prop                                                | A column of fields, 16 points apart              |
+| `Field`            | `orientation`, `invalid`, `disabled`; every view prop          | One label and its control, `role="group"`        |
+| `FieldContent`     | every view prop                                                | A column that takes the room left                |
+| `FieldLabel`       | `htmlFor`: `string`; every text prop                           | The control's visible name; a press activates it |
+| `FieldTitle`       | every text prop                                                | A label over a group of choices                  |
+| `FieldDescription` | every text prop                                                | The word under the label (`density.note`, muted) |
+| `FieldSeparator`   | `children`: the word between the hairlines; every view prop    | A hairline between fields                        |
+| `FieldError`       | `errors`, `role="alert"`, `accessibilityLiveRegion` (`polite`) | The messages, announced once as they change      |
 
 ### FieldLabel
 

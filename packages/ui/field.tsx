@@ -306,7 +306,15 @@ export function FieldSeparator(props: FieldSeparatorProps) {
 
 /** A field's error: `errors`' messages, or `children`; read out by the platform where it can. */
 export function FieldError(props: FieldErrorProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children", "errors", "ref"]);
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "children",
+    "errors",
+    "ref",
+    "accessibilityLiveRegion",
+  ]);
   const describe = useFieldDescribe("error");
   /** The distinct messages, in the order they came. */
   const messages = () => {
@@ -342,12 +350,10 @@ export function FieldError(props: FieldErrorProps) {
           if (typeof props.ref === "function") props.ref(view);
         }}
         role="alert"
+        accessibilityLiveRegion={props.accessibilityLiveRegion ?? "polite"}
         // The ink on the box, so every line inherits it and the app's class over it wins.
         class={joinClass(inkClass(colors.destructive), props.class)}
         classList={props.classList}
-        // macOS and the web read a `role="alert"` by themselves; TalkBack reads
-        // this change through the live region (`docs` of the field page).
-        android={{ accessibilityLiveRegion: "assertive" }}
         style={[fieldFamilyLook.error, props.style ?? null]}
       >
         {content()}

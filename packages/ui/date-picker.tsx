@@ -406,7 +406,14 @@ export function DatePickerContent(props: DatePickerContentProps) {
  */
 export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead">) {
   // The calendar and the missing chevron are the trigger's own: every other prop is `Picker`'s.
-  return <Picker {...props} icon={Calendar} chevron={false} />;
+  return (
+    <Picker
+      {...props}
+      icon={Calendar}
+      chevron={false}
+      accessibilityState={{ expanded: props.open, hasPopup: true, ...props.accessibilityState }}
+    />
+  );
 }
 
 // Private helpers

@@ -292,6 +292,10 @@ export function ComboToggle(props: {
     <View
       testID={props.id}
       accessibilityLabel={props.label}
+      role="button"
+      accessible
+      focusable
+      accessibilityState={{ expanded: props.open, hasPopup: true }}
       class={joinClass(
         joinClass(toggleLook().class, splitLook(feedback.hoverStyle(), "hover").class),
         props.class,
@@ -417,6 +421,8 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
         size={props.size ?? ctx.root.size}
         variant={props.variant ?? "secondary"}
         disabled={props.disabled ?? ctx.field.disabled()}
+        expanded={ctx.open()}
+        hasPopup={props.hasPopup ?? true}
       />
     </If>,
   );
@@ -591,7 +597,11 @@ export function ComboboxContent(props: ComboboxContentProps) {
         {...rest}
         accessibilityLabel={control.label()}
         accessibilityDescribedBy={control.describedBy()}
-        accessibilityState={controlAccessibilityState(ctx.field, props)}
+        accessibilityState={{
+          ...(props.loading ? { busy: true } : {}),
+          hasPopup: true,
+          ...controlAccessibilityState(ctx.field, props),
+        }}
         items={props.items ?? ctx.items.items()}
         multiple={ctx.root.multiple === true}
         value={ctx.value()}
@@ -1031,6 +1041,9 @@ function loadingFooter(loading: boolean | undefined, footer: JSX.Element | undef
   if (!loading) return footer;
   const busy = (
     <View
+      role="status"
+      accessibilityLiveRegion="polite"
+      accessibilityState={{ busy: true }}
       style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}
       accessibilityLabel={t("ui.combobox.loading")}
     >
