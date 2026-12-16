@@ -332,6 +332,19 @@
       ]
     },
     {
+      "name": "numerals",
+      "type": "registry:lib",
+      "title": "Tabular numerals",
+      "description": "The `tabular-nums` class for figures that line up in columns or change in place.",
+      "files": [
+        {
+          "path": "packages/ui/lib/numerals.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/numerals.ts"
+        }
+      ]
+    },
+    {
       "name": "state",
       "type": "registry:lib",
       "title": "Composition state",

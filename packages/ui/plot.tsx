@@ -5,7 +5,12 @@
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
-import { Plot as BasePlot, type PlotProps as BasePlotProps } from "nsh/base/plot";
+import {
+  Plot as BasePlot,
+  PlotAxis as BasePlotAxis,
+  type PlotAxisProps,
+  type PlotProps as BasePlotProps,
+} from "nsh/base/plot";
 
 import {
   alpha,
@@ -20,6 +25,7 @@ import {
   font,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -32,7 +38,6 @@ export {
   Line,
   Pie,
   PlotAppearScope,
-  PlotAxis,
   PlotLabel,
   RadialGrid,
   RadialLine,
@@ -40,6 +45,14 @@ export {
   Sankey,
   Treemap,
 } from "nsh/base/plot";
+
+/**
+ * A plot's axis whose labels wear tabular figures: values that change or sit in a column do not
+ * jump. `labelClass` and `labelStyle` still go over the look.
+ */
+export function PlotAxis(props: PlotAxisProps) {
+  return <BasePlotAxis {...props} labelClass={joinClass(tabularNumerals, props.labelClass)} />;
+}
 
 /**
  * How a plot shows the row under the pointer: `"line"` (default) a hairline over a line or an
@@ -125,10 +138,7 @@ export function Legend(props: {
       <Text class="text-muted-foreground" style={{ fontSize: font.size("body") }}>
         {props.label}
         <If when={props.value}>
-          <Text class="text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {" "}
-            {props.value}
-          </Text>
+          <Text class={joinClass("text-foreground", tabularNumerals)}> {props.value}</Text>
         </If>
       </Text>
     </View>
@@ -248,7 +258,6 @@ export const plotAxisText = (): TextStyle => ({
   fontSize: font.size("micro"),
   fontFamily: font.mono,
   color: colors.mutedForeground,
-  fontVariant: ["tabular-nums"],
 });
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */

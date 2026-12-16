@@ -18,6 +18,7 @@ import {
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
 import { type Live, read } from "./lib/utils";
 
@@ -90,12 +91,12 @@ export function Badge(props: BadgeProps) {
       <Text
         // The pill cannot grow far: the label follows the system size, but only so far, and the
         // capsule takes the same step so the word is never cut.
+        class={tabularNumerals}
         maxFontSizeMultiplier={CAPSULE_TEXT_CAP}
         style={{
           fontSize: size().font,
           fontWeight: font.weight("label"),
           numberOfLines: 1,
-          fontVariant: ["tabular-nums"],
         }}
       >
         {props.children}

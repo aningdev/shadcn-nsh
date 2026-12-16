@@ -12,6 +12,7 @@ import {
 
 import { colors, font, identityColor, stroke } from "../theme";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 
 /**
  * `nsh/base`'s Avatar with identity colors for a named fallback. Every base prop passes through.
@@ -131,13 +132,12 @@ export function AvatarGroupCount(props: AvatarGroupCountProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(ink().class, props.class)}
+      class={joinClass(joinClass(ink().class, tabularNumerals), props.class)}
       classList={props.classList}
       style={[
         {
           fontSize: font.size("detail"),
           fontWeight: font.weight("title"),
-          fontVariant: ["tabular-nums"],
         },
         props.style ?? null,
       ]}

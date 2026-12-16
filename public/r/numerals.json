@@ -1,0 +1,16 @@
+{
+  "name": "numerals",
+  "type": "registry:lib",
+  "title": "Tabular numerals",
+  "description": "The `tabular-nums` class for figures that line up in columns or change in place.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/lib/numerals.ts",
+      "type": "registry:lib",
+      "target": "lib/ui/numerals.ts",
+      "content": "// Tabular numerals: digits of one width, so counts, values and figures that change or\n// line up in columns do not jump or drift.\n\n/** Tailwind's `tabular-nums` utility, the one class every component's figures wear. */\nexport const tabularNumerals = \"tabular-nums\";\n"
+    }
+  ]
+}

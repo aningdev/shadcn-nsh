@@ -23,6 +23,7 @@ import {
 
 import { joinClass, selectionClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { dataTableClasses, tableFooterClass, tableFrame, tableRowClass } from "./lib/table-look";
 import { typeClass } from "./lib/typography";
 import { AsText } from "./lib/utils";
@@ -140,7 +141,7 @@ export function TableHead(props: TableHeadProps) {
       classList={props.classList}
       style={props.style}
     >
-      <AsText style={cellText} class={textSize.head}>
+      <AsText style={cellText} class={joinClass(textSize.head, tabularNumerals)}>
         {props.children}
       </AsText>
     </BaseTableHead>
@@ -159,7 +160,7 @@ export function TableCell(props: TableCellProps) {
       classList={props.classList}
       style={props.style}
     >
-      <AsText style={cellText} class={textSize.cell}>
+      <AsText style={cellText} class={joinClass(textSize.cell, tabularNumerals)}>
         {props.children}
       </AsText>
     </BaseTableCell>

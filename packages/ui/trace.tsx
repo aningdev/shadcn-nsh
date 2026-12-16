@@ -28,6 +28,7 @@ import { disabledFadeClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, loopMotionStyle, motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import {
   createOpenState,
   createReactiveSlot,
@@ -540,11 +541,10 @@ const traceLook: TraceLook = {
       fontSize: font.size("body"),
       lineHeight: font.lineHeight("body"),
       fontWeight: font.weight("body"),
-      fontVariant: ["tabular-nums"],
     };
   },
   get descriptionClass(): string {
-    return "text-muted-foreground";
+    return joinClass("text-muted-foreground", tabularNumerals);
   },
   get collapsible(): ViewStyle {
     return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };

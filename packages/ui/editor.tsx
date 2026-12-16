@@ -17,6 +17,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
 import { mergeClasses, joinClass, lookClasses } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 import { popupSurface } from "./lib/popup";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { Toggle } from "./toggle";
@@ -205,13 +206,12 @@ export function EditorFindBar(props: EditorFindBarProps) {
         />
         <InputGroupAddon align="inline-end">
           <Text
-            class="text-muted-foreground"
+            class={joinClass("text-muted-foreground", tabularNumerals)}
             style={{
               numberOfLines: 1,
               paddingHorizontal: 4,
               fontFamily: font.mono,
               fontSize: font.size("caption"),
-              fontVariant: ["tabular-nums"],
             }}
           >
             {count()}
@@ -323,8 +323,8 @@ function matchLabel(search: EditorSearch, result: EditorSearchResult | null | un
  */
 const editorClasses: EditorClasses = {
   gutter: "bg-muted/40",
-  lineNumber: "text-muted-foreground",
-  activeLineNumber: "text-foreground",
+  lineNumber: `text-muted-foreground ${tabularNumerals}`,
+  activeLineNumber: `text-foreground ${tabularNumerals}`,
   foldMarker: "text-muted-foreground",
   activeLine: "bg-muted/50",
   selection: "bg-primary/25",

@@ -23,6 +23,7 @@ import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib
 import { ChevronRight, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { createControllable, type ChangeDetails } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
@@ -179,8 +180,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
  * are glyphs.
  */
 export function paginationArrows(item: PaginationItemState): JSX.Element {
-  if (item.kind === "page")
-    return <Text style={{ fontVariant: ["tabular-nums"] }}>{String(item.page)}</Text>;
+  if (item.kind === "page") return <Text class={tabularNumerals}>{String(item.page)}</Text>;
   if (item.kind === "ellipsis") return <Text>…</Text>;
   if (terminal) return terminalArrow(item.kind === "previous");
   return (

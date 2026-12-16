@@ -9,7 +9,8 @@ import {
   type DataTableSelection,
 } from "nsh/base";
 
-import { mergeClasses } from "./lib/look";
+import { joinClass, mergeClasses } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { dataTableClasses, tableFrame } from "./lib/table-look";
 
@@ -49,11 +50,27 @@ export type { DataTableClasses };
  * both idioms (the table has no size axis): nine of a phone's fit, where six finger-sized rows
  * would.
  */
+/** A value column's figures are tabular: an end-aligned column reads as a column of numbers. */
+function withTabularNumericColumns<T>(columns: DataTableProps<T>["columns"]) {
+  if (!columns) return columns;
+  return columns.map((column) =>
+    column.align === "end"
+      ? {
+          ...column,
+          cellClass: joinClass(tabularNumerals, column.cellClass),
+          headerClass: joinClass(tabularNumerals, column.headerClass),
+        }
+      : column,
+  );
+}
+
+/** A `DataTable` whose value columns wear tabular numerals. */
 export function DataTable<T>(props: DataTableProps<T>) {
   const [, rest] = split(props, ["classes", "class", "classList", "style", "onSelectionChange"]);
   return (
     <BaseDataTable
       {...rest}
+      columns={withTabularNumericColumns(props.columns)}
       onSelectionChange={(event) => props.onSelectionChange?.(event.selection, baseChange())}
       classes={mergeClasses(dataTableClasses, props.classes)}
       class={props.class}

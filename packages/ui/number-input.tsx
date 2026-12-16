@@ -22,6 +22,7 @@ import { controlAccessibilityState, joinFieldState, useFieldControl } from "./li
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { inkClass, joinClass, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -262,14 +263,13 @@ function numberInputText(size?: FieldSize): InputStyle {
     paddingHorizontal: 8 + fieldPadStep(size),
     fontSize: metrics.font,
     placeholderColor: colors.mutedForeground,
-    fontVariant: ["tabular-nums"],
     ...terminalNumberAlign(),
   };
 }
 
 /** A number input's ink as a class, on the input's own text (`inputClass`), so an app's class restyles it. */
 function numberInputTextClass(): string {
-  return inkClass(colors.foreground);
+  return joinClass(inkClass(colors.foreground), tabularNumerals);
 }
 
 /** A step glyph's ink as a class, on the text. */

@@ -22,6 +22,7 @@ import { fieldSize, type FieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
 import { motionClass } from "./motion";
+import { tabularNumerals } from "./numerals";
 import {
   backdrop,
   itemRadius,
@@ -272,10 +273,9 @@ export function OptionRow(props: {
       </View>
       <If when={props.note}>
         <Text
-          class="text-muted-foreground"
+          class={joinClass("text-muted-foreground", tabularNumerals)}
           style={{
             fontSize: font.size("detail"),
-            fontVariant: ["tabular-nums"],
           }}
         >
           {props.note}
