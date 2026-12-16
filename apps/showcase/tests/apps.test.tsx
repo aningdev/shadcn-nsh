@@ -50,7 +50,11 @@ test("Stocks: a stock opens, and its ticket places an order", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await show(app, "Stocks", "Composite");
-  // The active row wears the neutral accent fill; inactive rows are transparent.
+  // The listbox owns the rows and marks the chosen one; its fill is the theme's selected fill.
+  expect(app.accessibility("role:listbox[Watchlist]")?.role).toBe("listbox");
+  expect(app.accessibility("label:Orbex Freight")?.role).toBe("option");
+  expect(app.accessibility("label:Orbex Freight")?.selected).toBe(true);
+  expect(app.accessibility("label:Halo Robotics")?.selected).toBe(false);
   const activeFill = app.viewStyle("label:Orbex Freight")?.backgroundColor;
   expect(activeFill).toBeTruthy();
   expect(app.viewStyle("label:Halo Robotics")?.backgroundColor).toBeUndefined();
@@ -58,8 +62,15 @@ test("Stocks: a stock opens, and its ticket places an order", async () => {
   await app.press("label:Halo Robotics");
   await app.waitUntil(() => app.texts().filter((text) => text === "HLRB").length >= 2);
   await app.waitFor("text:Order book");
+  expect(app.accessibility("label:Halo Robotics")?.selected).toBe(true);
+  expect(app.accessibility("label:Orbex Freight")?.selected).toBe(false);
   expect(app.viewStyle("label:Halo Robotics")?.backgroundColor).toBe(activeFill);
   expect(app.viewStyle("label:Orbex Freight")?.backgroundColor).toBeUndefined();
+  // The keys walk the listbox's rows and choose the one under them.
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => app.accessibility("label:Halo Robotics")?.selected === false);
+  expect(app.accessibility("label:Mintpath Payments")?.selected).toBe(true);
   // The trade bar opens the ticket; a limit order is placed, and the banner says so.
   await app.press("text:Buy");
   await app.waitFor("text:Limit price");
@@ -109,6 +120,16 @@ test("AI Chat: a reasoning line counts, then reads what it took and opens onto i
   // Once the reply is done the line reads what it took, closed; a press opens it and a press closes it.
   await app.waitFor("label:Regenerate", { timeout: 40000 });
   expect(app.texts().some((text) => text.startsWith("Thought for"))).toBe(true);
+  // The reply's actions: Regenerate is a plain icon button, the ratings are toggles of the theme.
+  expect(app.accessibility("label:Regenerate")?.role).toBe("button");
+  expect(app.accessibility("label:Regenerate")?.pressed).toBeFalsy();
+  expect(app.accessibility("label:Good reply")?.pressed).toBe("false");
+  await app.press("label:Good reply");
+  await app.waitUntil(() => app.accessibility("label:Good reply")?.pressed === "true");
+  expect(app.accessibility("label:Good reply")?.pressed).toBe("true");
+  expect(app.accessibility("label:Bad reply")?.pressed).toBe("false");
+  await app.press("label:Good reply");
+  await app.waitUntil(() => app.accessibility("label:Good reply")?.pressed === "false");
   const wasOpen = reads();
   await app.press("label:Reasoning");
   await app.waitUntil(() => reads() === !wasOpen);

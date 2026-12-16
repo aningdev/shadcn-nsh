@@ -54,7 +54,7 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
-import { Button, RoundButton } from "@/packages/ui/button";
+import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@/packages/ui/input-group";
 import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
 import { MessageActions } from "@/packages/ui/message";
@@ -65,6 +65,7 @@ import {
 } from "@/packages/ui/message-scroller";
 import { Pressable } from "@/packages/ui/pressable";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Toggle } from "@/packages/ui/toggle";
 import {
   Trace,
   TraceCollapsible,
@@ -77,19 +78,10 @@ import {
 
 import { desktop, paneWidth } from "../layout";
 import { IconTile } from "./apps-shared";
-import { Glyph, type GlyphName } from "./chat/glyphs";
+import { Glyph, glyphIcon, type GlyphName } from "./chat/glyphs";
 import { localReply, type Provider } from "./chat/local";
 import { Markdown } from "./chat/markdown";
-import {
-  ActionButton,
-  Avatar,
-  Caret,
-  ErrorRow,
-  FileChip,
-  Photo,
-  Spinner,
-  ToolCard,
-} from "./chat/parts";
+import { Avatar, Caret, ErrorRow, FileChip, Photo, Spinner, ToolCard } from "./chat/parts";
 import {
   type FileRef,
   freeform,
@@ -680,30 +672,42 @@ export function ChatDemo() {
         </If>
         <If when={!live() && m().status !== "error"}>
           <MessageActions>
-            <ActionButton
-              glyph={copied() === m().id ? "check" : "copy"}
-              label="Copy"
-              active={copied() === m().id}
-              tone="success"
-              onPress={() => copy(m().id, m().md)}
+            <Toggle
+              icon={glyphIcon(copied() === m().id ? "check" : "copy")}
+              accessibilityLabel="Copy"
+              pressed={copied() === m().id}
+              onPressedChange={() => copy(m().id, m().md)}
+              size="lg"
+              class="rounded-full"
             />
-            <ActionButton glyph="regenerate" label="Regenerate" onPress={() => regenerate(m())} />
-            <ActionButton
-              glyph="thumb-up"
-              label="Good reply"
-              active={m().rating === "up"}
-              onPress={() =>
-                update(m().id, (x) => ({ ...x, rating: x.rating === "up" ? undefined : "up" }))
-              }
+            <IconButton
+              icon={glyphIcon("regenerate")}
+              accessibilityLabel="Regenerate"
+              onPress={() => regenerate(m())}
+              size="lg"
+              class="rounded-full"
             />
-            <ActionButton
-              glyph="thumb-down"
-              label="Bad reply"
-              active={m().rating === "down"}
-              tone="destructive"
-              onPress={() =>
-                update(m().id, (x) => ({ ...x, rating: x.rating === "down" ? undefined : "down" }))
+            <Toggle
+              icon={glyphIcon("thumb-up")}
+              iconFill
+              accessibilityLabel="Good reply"
+              pressed={m().rating === "up"}
+              onPressedChange={(pressed) =>
+                update(m().id, (x) => ({ ...x, rating: pressed ? "up" : undefined }))
               }
+              size="lg"
+              class="rounded-full"
+            />
+            <Toggle
+              icon={glyphIcon("thumb-down")}
+              iconFill
+              accessibilityLabel="Bad reply"
+              pressed={m().rating === "down"}
+              onPressedChange={(pressed) =>
+                update(m().id, (x) => ({ ...x, rating: pressed ? "down" : undefined }))
+              }
+              size="lg"
+              class="rounded-full"
             />
           </MessageActions>
         </If>

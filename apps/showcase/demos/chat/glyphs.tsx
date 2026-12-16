@@ -69,6 +69,11 @@ const glyphs: Record<GlyphName, IconNode> = {
   file: File,
 };
 
+/** The icon source of a chat glyph, for a component's `icon`. */
+export function glyphIcon(name: GlyphName): IconNode {
+  return glyphs[name];
+}
+
 /** A chat glyph, stroked with `tint`. */
 export function Glyph(props: { name: GlyphName; size?: number; tint: string }) {
   return <Icon icon={glyphs[props.name]} size={props.size ?? 20} tint={props.tint} />;

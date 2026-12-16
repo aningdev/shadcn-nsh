@@ -8,6 +8,8 @@ import { alpha } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
+import { ItemContent } from "@/packages/ui/item";
+import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
 import {
   Arc,
   Area,
@@ -30,7 +32,6 @@ import {
   plotWash,
   seriesColor,
 } from "@/packages/ui/plot";
-import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "./kit";
 import { controlSize, motionClass, sectionSurface } from "./look";
@@ -548,49 +549,39 @@ function Sparkline(props: { rows: Row[]; prev: number; label: string }) {
 }
 
 /** A watchlist row: the code and name, its sparkline, the price and the change since yesterday. */
-function TickerRow(props: { ticker: Ticker; selected: boolean; onPress: () => void }) {
+function TickerRow(props: { ticker: Ticker; value: string }) {
   const last = () => props.ticker.rows[props.ticker.rows.length - 1].price;
   const change = () => last() - props.ticker.prev;
   const color = () => (change() >= 0 ? ui().up : ui().down);
   const pct = () =>
     (change() >= 0 ? "+" : "−") + Math.abs((change() / props.ticker.prev) * 100).toFixed(2) + "%";
   return (
-    <Pressable
-      onPress={props.onPress}
+    <ListboxItem
+      value={props.value}
+      textValue={`${props.ticker.code}, ${props.ticker.name}`}
       accessibilityLabel={`${props.ticker.code}, ${props.ticker.name}, ${last().toFixed(2)}`}
+      style={{ paddingHorizontal: 6, paddingVertical: 7, gap: 10 }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          paddingVertical: 7,
-          paddingHorizontal: 6,
-          borderRadius: 8,
-          backgroundColor: props.selected ? alpha(ui().text, 0.05) : undefined,
-        }}
-      >
-        <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-          <Text class="text-foreground" style={{ fontSize: 12.5, fontWeight: 600 }}>
-            {props.ticker.code}
-          </Text>
-          <Text class="text-muted-foreground" style={{ fontSize: 11, numberOfLines: 1 }}>
-            {props.ticker.name}
-          </Text>
-        </View>
-        <Sparkline
-          rows={props.ticker.rows}
-          prev={props.ticker.prev}
-          label={`${props.ticker.name} today, previous close ${props.ticker.prev.toFixed(2)}`}
-        />
-        <View style={{ width: 72, alignItems: "flex-end", gap: 1 }}>
-          <Text class="text-foreground" style={{ fontSize: 12.5, ...num }}>
-            {last().toFixed(2)}
-          </Text>
-          <Text style={{ fontSize: 11, color: color(), ...num }}>{pct()}</Text>
-        </View>
+      <ItemContent style={{ gap: 1, minWidth: 0 }}>
+        <Text class="text-foreground" style={{ fontSize: 12.5, fontWeight: 600 }}>
+          {props.ticker.code}
+        </Text>
+        <Text class="text-muted-foreground" style={{ fontSize: 11, numberOfLines: 1 }}>
+          {props.ticker.name}
+        </Text>
+      </ItemContent>
+      <Sparkline
+        rows={props.ticker.rows}
+        prev={props.ticker.prev}
+        label={`${props.ticker.name} today, previous close ${props.ticker.prev.toFixed(2)}`}
+      />
+      <View style={{ width: 72, alignItems: "flex-end", gap: 1 }}>
+        <Text class="text-foreground" style={{ fontSize: 12.5, ...num }}>
+          {last().toFixed(2)}
+        </Text>
+        <Text style={{ fontSize: 11, color: color(), ...num }}>{pct()}</Text>
       </View>
-    </Pressable>
+    </ListboxItem>
   );
 }
 
@@ -631,30 +622,32 @@ function SparklineScene() {
             Today
           </Text>
         </View>
-        <View>
+        <Listbox
+          accessibilityLabel="Watchlist"
+          value={String(selected())}
+          onValueChange={(next) => {
+            if (typeof next !== "string") return;
+            const index = Number(next);
+            selected.set(index);
+            const row = TICKERS[index]!;
+            events.set(
+              [`${row.code}: ${row.rows[row.rows.length - 1].price.toFixed(2)}`, ...events()].slice(
+                0,
+                5,
+              ),
+            );
+          }}
+          style={{ gap: 0 }}
+        >
           {TICKERS.map((row, index) => (
-            <View
-              style={{
-                borderTopWidth: index === 0 ? 0 : 1,
-                borderColor: ui().line,
-              }}
-            >
-              <TickerRow
-                ticker={row}
-                selected={selected() === index}
-                onPress={() => {
-                  selected.set(index);
-                  events.set(
-                    [
-                      `${row.code}: ${row.rows[row.rows.length - 1].price.toFixed(2)}`,
-                      ...events(),
-                    ].slice(0, 5),
-                  );
-                }}
-              />
-            </View>
+            <>
+              <If when={index > 0}>
+                <ListboxSeparator style={{ marginVertical: 0 }} />
+              </If>
+              <TickerRow ticker={row} value={String(index)} />
+            </>
           ))}
-        </View>
+        </Listbox>
         <Text class="text-muted-foreground" style={{ fontSize: 11 }}>
           A wash under the line · yesterday's close dotted · the newest point ringed
         </Text>

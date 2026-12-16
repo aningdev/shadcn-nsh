@@ -8,7 +8,6 @@ import {
   surface,
   feedback,
   rounded,
-  type Tone,
   toneColor,
   toneTint,
   shape,
@@ -46,7 +45,7 @@ import {
 const sink = (scale?: number): ViewStyle =>
   reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: scale ?? press.scale }] };
 
-import { Glyph, type GlyphName } from "./glyphs";
+import { Glyph } from "./glyphs";
 import type { FileRef, Source, Tool, ToolState } from "./scripts";
 
 /** A ring that spins natively (the built-in `spin` keyframes). */
@@ -85,44 +84,6 @@ export function Caret() {
         animationIterationCount: "infinite",
       }}
     />
-  );
-}
-
-/** A small icon button under a reply: 36 points, tinted while it is on. */
-export function ActionButton(props: {
-  glyph: GlyphName;
-  label: string;
-  active?: boolean;
-  tone?: Tone;
-  onPress: () => void;
-}) {
-  const tone = () => props.tone ?? "primary";
-  return (
-    <View
-      onPress={props.onPress}
-      role="button"
-      accessibilityLabel={props.label}
-      accessibilityState={props.active === undefined ? undefined : { selected: props.active }}
-      style={{
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: props.active ? toneTint(tone()) : "transparent",
-        transitionProperty: "colors",
-        transitionDuration: 180,
-      }}
-      hoverStyle={{ opacity: 0.72 }}
-      activeStyle={sink(0.85)}
-      focusVisibleStyle={feedback.focusRing()}
-    >
-      <Glyph
-        name={props.glyph}
-        size={17}
-        tint={props.active ? toneColor(tone()) : colors.mutedForeground}
-      />
-    </View>
   );
 }
 

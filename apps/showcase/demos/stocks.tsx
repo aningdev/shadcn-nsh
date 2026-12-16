@@ -23,14 +23,13 @@ import {
   Scroll,
   signal,
   Text,
-  token,
   untracked,
   View,
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { RoundButton } from "@/packages/ui/button";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
+import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { desktop, paneWidth } from "../layout";
@@ -459,33 +458,25 @@ function Sparkline(props: { stock: Stock }) {
 
 /**
  * A watchlist row: code and name, today's sparkline, the price and its change, plain text on a flat
- * row. In the desktop layout the row shown beside the list is `active`, and the others light up
- * under the pointer.
+ * full-bleed row chosen by the list. In the desktop layout the row shown beside the list is the
+ * list's value; elsewhere pressing a row opens it over the list.
  */
-function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; active?: boolean }) {
+function StockRow(props: { stock: Stock; wide?: boolean }) {
   const q = () => props.stock.quote();
   const change = () => percent(q());
-  const row = listRow({
-    lit: () => Boolean(props.active),
-    style: () => ({
-      height: 64,
-      // Full-bleed: the fill runs edge to edge, the text keeps the list's 16 inset.
-      marginHorizontal: 0,
-      borderRadius: 0,
-      paddingHorizontal: 16,
-      cursor: props.wide ? "pointer" : undefined,
-      ...(props.active ? { backgroundColor: token("accent") } : {}),
-    }),
-  });
   return (
-    <View
-      {...row}
-      onPress={props.onPress}
-      role="button"
+    <ListboxItem
+      value={props.stock.code}
+      textValue={props.stock.name}
       accessibilityLabel={props.stock.name}
-      accessibilityState={props.wide ? { selected: !!props.active } : undefined}
+      class="mx-0 rounded-none"
+      style={{
+        height: 64,
+        // Full-bleed: the fill runs edge to edge, the text keeps the list's 16 inset.
+        paddingHorizontal: 16,
+        cursor: props.wide ? "pointer" : undefined,
+      }}
     >
-      <RowDivider row={row} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text
           style={{ numberOfLines: 1, fontSize: 16, fontWeight: "600", color: colors.foreground }}
@@ -521,31 +512,27 @@ function StockRow(props: { stock: Stock; onPress: () => void; wide?: boolean; ac
           {signed(change())}%
         </Text>
       </View>
-    </View>
+    </ListboxItem>
   );
 }
 
 /** A watchlist row in the terminal, on one row: code, name, price and change in columns. */
-function TerminalStockRow(props: {
-  stock: Stock;
-  onPress: () => void;
-  wide?: boolean;
-  active?: boolean;
-}) {
+function TerminalStockRow(props: { stock: Stock }) {
   const q = () => props.stock.quote();
   const change = () => percent(q());
   return (
-    <View
-      onPress={props.onPress}
-      role="button"
+    <ListboxItem
+      value={props.stock.code}
+      textValue={props.stock.name}
       accessibilityLabel={props.stock.name}
-      accessibilityState={props.wide ? { selected: !!props.active } : undefined}
+      class="mx-0 rounded-none"
       style={{
         height: TERMINAL_ROW,
         flexDirection: "row",
         alignItems: "center",
         gap: TERMINAL_GAP,
         paddingHorizontal: TERMINAL_COLUMN,
+        paddingVertical: 0,
       }}
     >
       <Text
@@ -588,7 +575,7 @@ function TerminalStockRow(props: {
       >
         {signed(change())}%
       </Text>
-    </View>
+    </ListboxItem>
   );
 }
 
@@ -682,27 +669,33 @@ export function StocksDemo() {
       </View>
       <Scroll style={{ flex: 1 }}>
         <View>
-          <RowGroup>
+          <Listbox
+            accessibilityLabel="Watchlist"
+            value={wide() ? shown().code : null}
+            onValueChange={(next) => {
+              if (typeof next !== "string") return;
+              const stock = stocks.find((s) => s.code === next);
+              if (!stock) return;
+              if (wide()) shown.set(stock);
+              else opened.set(stock);
+            }}
+            style={{ gap: 0 }}
+          >
             <Each of={rows()}>
-              {(stock) =>
-                terminal ? (
-                  <TerminalStockRow
-                    stock={stock()}
-                    onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
-                    wide={wide()}
-                    active={wide() && shown() === stock()}
-                  />
-                ) : (
-                  <StockRow
-                    stock={stock()}
-                    onPress={() => (wide() ? shown.set(stock()) : opened.set(stock()))}
-                    wide={wide()}
-                    active={wide() && shown() === stock()}
-                  />
-                )
-              }
+              {(stock, i) => (
+                <>
+                  <If when={i() > 0}>
+                    <ListboxSeparator style={{ marginVertical: 0 }} />
+                  </If>
+                  {terminal ? (
+                    <TerminalStockRow stock={stock()} />
+                  ) : (
+                    <StockRow stock={stock()} wide={wide()} />
+                  )}
+                </>
+              )}
             </Each>
-          </RowGroup>
+          </Listbox>
           <If when={!rows().length}>
             <Text
               style={{
