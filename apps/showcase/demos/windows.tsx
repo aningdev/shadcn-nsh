@@ -902,7 +902,7 @@ const actions = (): Action[] => [
  * material, the transparent palette window is blurred behind and nothing else. A window's
  * backdrop belongs to the app, so it is asked for here. Read where the window is drawn. */
 function paletteBackdrop() {
-  return surface("overlay").glass !== null
+  return surface("overlay").material !== null
     ? ({ backdrop: { material: "blur" } } as const)
     : undefined;
 }

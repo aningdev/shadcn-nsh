@@ -38,7 +38,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, dialogPage, hostMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, dialogPage, popupMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -547,7 +547,7 @@ function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
  * the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
-  const modal = terminal ? null : hostMaterial(surface("modal")).style;
+  const modal = terminal ? null : popupMaterial("modal").style;
   const edge = modal?.borderColor;
   return {
     flexGrow: 1,

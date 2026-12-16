@@ -1,4 +1,4 @@
-import { GLASS_LEVEL } from "../../../../packages/theme/materials";
+import { MATERIAL_BLUR } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -254,7 +254,7 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
 function isTranslucentSurface(surface: SurfaceSpec): boolean {
   for (const scheme of ["light", "dark"] as const) {
     const layer = layerOf(surface, scheme);
-    if (layer.glass) return true;
+    if (layer.material) return true;
   }
   return false;
 }
@@ -364,9 +364,9 @@ export function surfaceSampleCss(): string {
             declarations.push(`${name}:${value};`);
           }
         };
-        const glass = layer.glass;
-        const level = glass ? GLASS_LEVEL[glass.level] : null;
-        const fill = glass ? (glass.tint ?? layer.background) : layer.background;
+        const material = layer.material;
+        const level = material ? MATERIAL_BLUR[material.blur] : null;
+        const fill = material ? (material.tint ?? layer.background) : layer.background;
         const fillCss = fill && colorCss(theme, scheme, fill);
         const tinted =
           fillCss && level

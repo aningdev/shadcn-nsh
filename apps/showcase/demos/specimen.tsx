@@ -61,8 +61,7 @@ function layerOf(role: SurfaceRole) {
 }
 
 function glassLabel(role: SurfaceRole): string {
-  const glass = layerOf(role).glass;
-  return glass ? glass.level : "none";
+  return layerOf(role).material?.blur ?? "none";
 }
 
 /** The L1 axes a paradigm theme states; the built-in themes are written in L2. */

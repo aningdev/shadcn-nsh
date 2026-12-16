@@ -30,7 +30,6 @@ import {
   font,
   shape,
   stroke,
-  surface,
   surfaceBorderWidth,
 } from "../theme";
 import {
@@ -70,6 +69,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
+import { popupMaterial } from "./lib/surface";
 import { AsText, pointer } from "./lib/utils";
 
 // The channel a menu row reports its `value` through. `MenuContent` and `ContextMenuContent` draw
@@ -563,6 +563,8 @@ export function MenuContent(props: MenuContentProps) {
       onCancel={ctx.onCancel}
       popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+      popupMacos={props.popupMacos ?? chrome.popupMacos}
+      popupWindows={props.popupWindows ?? chrome.popupWindows}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={
         props.popupStartingStyle !== undefined
@@ -1093,7 +1095,7 @@ export function menuPopup(o?: MenuPopupOptions) {
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = surface("modal", { host: "popup" }).style;
+      const modal = popupMaterial("modal").style;
       return {
         ...modal,
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
@@ -1115,6 +1117,12 @@ export function menuPopup(o?: MenuPopupOptions) {
     },
     get backdropStyle(): ViewStyle {
       return backdrop();
+    },
+    get popupMacos() {
+      return popupMaterial(popup() ? "overlay" : "modal").popupMacos;
+    },
+    get popupWindows() {
+      return popupMaterial(popup() ? "overlay" : "modal").popupWindows;
     },
   };
 }

@@ -12,14 +12,14 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { control, font, surfaceShadow } from "../theme";
+import { control, font, rounded, surfaceBody, surfaceShadow } from "../theme";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
 import { mergeClasses, joinClass, lookClasses } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
-import { popupSurface } from "./lib/popup";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { hostMaterial } from "./lib/surface";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
@@ -178,13 +178,22 @@ export function EditorFindBar(props: EditorFindBarProps) {
       ? matchLabel(search(), props.result)
       : t("ui.editor.replaced", { count: replaces });
   };
-  const material = popupSurface({ elevation: false });
+  const material = hostMaterial(surfaceBody("overlay"));
   return (
     <View
+      {...material.props}
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[{ ...material, gap: 4 }, props.style ?? null]}
+      style={[
+        {
+          ...rounded(control("popup").corner),
+          padding: 4,
+          ...material.style,
+          gap: 4,
+        },
+        props.style ?? null,
+      ]}
     >
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput

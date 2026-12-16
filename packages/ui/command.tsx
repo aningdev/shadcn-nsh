@@ -14,16 +14,17 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, rounded, stroke, terminal, font } from "../theme";
+import { colors, control, rounded, stroke, surfaceBody, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { hairlineSize, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
+import { itemRadius, itemSpacing, listPadding, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { hostMaterial } from "./lib/surface";
 import { typeClass } from "./lib/typography";
 
 /** Every prop of `nsh/base` Command, its row choice in the standard's form. */
@@ -209,13 +210,20 @@ export function Command(props: CommandProps) {
   ]);
   // The overlay's look, read where it is applied: fill, edge, corner and ink are classes, the
   // shadow and the material's blur stay style.
-  const material = computed(() => popupSurface({ elevation: false }));
-  const overlay = () => {
-    const { padding: _padding, ...body } = material();
-    return lookClasses(body);
-  };
+  const material = computed(() => {
+    const body = hostMaterial(surfaceBody("overlay"));
+    return {
+      ...body,
+      style: {
+        ...rounded(control("popup").corner),
+        ...body.style,
+      },
+    };
+  });
+  const overlay = () => lookClasses(material().style);
   return (
     <BaseCommand
+      {...material().props}
       {...rest}
       ref={(r) => {
         cmd.set(r);

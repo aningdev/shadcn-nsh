@@ -167,7 +167,7 @@ export const material = defineTheme({
       },
     },
     glass: {
-      glass: null,
+      material: null,
       shadow: "lg",
       elevation: 3,
       dark: {

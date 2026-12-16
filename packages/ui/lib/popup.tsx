@@ -14,8 +14,6 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
-  surfaceBody,
   surfaceBorderWidth,
   terminal,
   TERMINAL_COLUMN,
@@ -23,7 +21,7 @@ import {
 import { CheckMark } from "./icons";
 import { joinClass, lookClasses } from "./look";
 import { createBlurEnter, motionClass } from "./motion";
-import { SurfaceFrame } from "./surface";
+import { popupFrameLook, popupMaterial, SurfaceFrame } from "./surface";
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
 interface DialogTextLook {
@@ -110,28 +108,25 @@ interface PopupSurfaceOptions {
  * box there is its line or its fill. `{ elevation: false }` leaves the shadow
  * and Android elevation to the container that floats it.
  *
- * Style only: the host takes it as a style (a base-owned popup box or a
- * `SurfaceFrame` look), so platform material props stay out of popup hosts.
+ * Style only: callers that float a host reading `popupMaterial(role)` pass its
+ * style and spread its platform props separately; inline hosts take this style.
  */
 export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
-  const overlay =
-    o?.elevation === false
-      ? surfaceBody("overlay", { host: "popup" })
-      : surface("overlay", { host: "popup" });
+  const overlay = popupMaterial("overlay", o).style;
   // A terminal draws a popup as its line alone, over no fill of its own.
   if (terminal) {
     return {
       ...rounded(control("popup").corner),
       borderWidth: stroke.hairline,
       padding: POPUP_PAD,
-      borderColor: overlay.style.borderColor as string | undefined,
+      borderColor: overlay.borderColor as string | undefined,
     };
   }
   return {
     ...rounded(control("popup").corner),
-    borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+    borderWidth: surfaceBorderWidth(overlay.borderColor as string | undefined),
     padding: POPUP_PAD,
-    ...overlay.style,
+    ...overlay,
   };
 }
 
@@ -322,7 +317,7 @@ export function PopIn(props: {
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
-      look={surface("overlay", { host: "popup" })}
+      look={popupFrameLook("overlay")}
       testID={props.testID}
       class={joinClass(base.class, props.class)}
       classList={props.classList}

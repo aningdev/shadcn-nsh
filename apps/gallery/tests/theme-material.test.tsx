@@ -4,8 +4,8 @@ import type { App } from "nsh/test";
 import { findRequired } from "./kit";
 
 type Line = {
-  glass: string | null;
-  mode: "native" | "css" | "opaque";
+  material: string | null;
+  mode: "glass" | "native" | "css" | "opaque";
   background: string | null;
   filter: string | null;
   effect: string | null;
@@ -29,20 +29,20 @@ const launch = (
     ...options,
   });
 
-test("themes paint glass on the platform's terms and never a shader", async () => {
+test("themes paint material on the platform's terms and never a shader", async () => {
   const app = await launch();
-  expect(role(app, "overlay")).toMatchObject({ glass: null, mode: "opaque", filter: null });
+  expect(role(app, "overlay")).toMatchObject({ material: null, mode: "opaque", filter: null });
   expect(role(app, "glass").effect).toBe("regular");
 
-  // Apple's glass roles reach macOS as native backdrop materials; `glass` on macOS 26+ is Liquid Glass.
+  // Apple's material roles reach macOS as native backdrop materials; `glass` on macOS 26+ is Liquid Glass.
   await app.press("text:Apple");
   expect(role(app, "glass")).toMatchObject({
-    glass: "regular",
-    mode: "native",
+    material: "regular",
+    mode: "glass",
     effect: "regular",
   });
   expect(role(app, "overlay")).toMatchObject({
-    glass: "regular",
+    material: "regular",
     mode: "native",
     filter: null,
     props: { macos: { backdrop: { material: "popover", blending: "withinWindow" } } },
@@ -50,13 +50,13 @@ test("themes paint glass on the platform's terms and never a shader", async () =
   expect(role(app, "chrome").props).toEqual({
     macos: { backdrop: { material: "sidebar", blending: "withinWindow" } },
   });
-  expect(role(app, "raised")).toMatchObject({ glass: null, mode: "opaque" });
+  expect(role(app, "raised")).toMatchObject({ material: null, mode: "opaque" });
   expect(findRequired(app, "sw=")).toBe("dissolve:shader");
   expect(app.texts()).toContain("live");
 
-  // WinUI 3 also draws glass on macOS, while its opaque roles stay flat.
+  // WinUI 3 also draws material on macOS, while its opaque roles stay flat.
   await app.press("text:WinUI");
-  expect(role(app, "glass")).toMatchObject({ glass: "regular", mode: "native" });
+  expect(role(app, "glass")).toMatchObject({ material: "regular", mode: "native" });
   expect(role(app, "overlay").props).toEqual({
     macos: { backdrop: { material: "popover", blending: "withinWindow" } },
   });
@@ -64,17 +64,17 @@ test("themes paint glass on the platform's terms and never a shader", async () =
 
   // Material 3 keeps opaque surfaces; its elevation rides in the Android platform props.
   await app.press("text:Material");
-  expect(role(app, "glass")).toMatchObject({ glass: null, mode: "opaque", filter: null });
+  expect(role(app, "glass")).toMatchObject({ material: null, mode: "opaque", filter: null });
   expect(role(app, "overlay").props).toEqual({ android: { elevation: 3 } });
   expect(findRequired(app, "sw=")).toBe("radial-wipe:shader");
   expect(app.texts()).toContain("live");
 });
 
-test("glass on the web is a CSS blur that blends the role's fill", async () => {
+test("material on the web is a CSS blur that blends the role's fill", async () => {
   const app = await launch({ platform: "web" });
   await app.press("text:Apple");
   expect(role(app, "overlay")).toMatchObject({
-    glass: "regular",
+    material: "regular",
     mode: "css",
     props: {},
   });
@@ -86,8 +86,8 @@ test("glass on the web is a CSS blur that blends the role's fill", async () => {
     expect(role(app, name).filter?.includes("blur(")).toBe(true);
   }
 
-  // Material has no glass: its surfaces are opaque with no blur anywhere.
+  // Material has no material: its surfaces are opaque with no blur anywhere.
   await app.press("text:Material");
-  expect(role(app, "glass")).toMatchObject({ glass: null, mode: "opaque", filter: null });
+  expect(role(app, "glass")).toMatchObject({ material: null, mode: "opaque", filter: null });
   expect(role(app, "overlay").filter).toBeNull();
 });

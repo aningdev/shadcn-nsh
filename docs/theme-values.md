@@ -18,7 +18,7 @@
 | `popover` | 浮层与菜单的底 | `oklch(0.97997 0.00397 286.326)` / `oklch(0.25145 0.01219 264.328)` | `oklch(1 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` / `oklch(0.2939 0.00358 286.177)` | `oklch(0.95363 0.01471 312.243)` / `oklch(0.24451 0.01344 298.463)` | `oklch(0.98212 0 0)` / `oklch(0.29313 0 0)` |
 | `muted` | 弱化容器的底与浅底 | `oklch(0.95222 0.00415 271.369)` / `oklch(0.29661 0.01168 264.381)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.93459 0.00268 286.348)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91401 0.01366 314.754)` / `oklch(0.32979 0.01247 298.761)` | `oklch(0.94912 0 0)` / `oklch(0.22645 0 0)` |
 | `foreground` | 页面与各类面上的默认正文及图标墨色 | `oklch(0.18636 0.01318 264.182)` / `oklch(0.95193 0.00289 264.542)` | `oklch(0.145 0 0)` / `oklch(0.985 0 0)` | `oklch(0 0 0)` / `oklch(1 0 0)` | `oklch(0.22652 0.00999 303.714)` / `oklch(0.91401 0.01366 314.754)` | `oklch(0.21779 0 0)` / `oklch(1 0 0)` |
-| `muted-foreground` | 次要文字与图标 | `oklch(0.49859 0.01219 261.766)` / `oklch(0.69819 0.01118 261.782)` | `oklch(0.556 0 0)` / `oklch(0.708 0 0)` | `oklch(0.6347 0.0059 286.23)` / `oklch(0.68188 0.01016 286.127)` | `oklch(0.39805 0.01736 303.721)` / `oklch(0.82875 0.01776 308.223)` | `oklch(0.47478 0 0)` / `oklch(0.84522 0 0)` |
+| `muted-foreground` | 次要文字与图标 | `oklch(0.49859 0.01219 261.766)` / `oklch(0.69819 0.01118 261.782)` | `oklch(0.556 0 0)` / `oklch(0.708 0 0)` | `oklch(0.53 0.0059 286.23)` / `oklch(0.68188 0.01016 286.127)` | `oklch(0.39805 0.01736 303.721)` / `oklch(0.82875 0.01776 308.223)` | `oklch(0.47478 0 0)` / `oklch(0.84522 0 0)` |
 | `primary` | 主操作与强调色的填充 | `oklch(0.84755 0.18012 124.318)` / `oklch(0.88837 0.16324 123.959)` | `oklch(0.205 0 0)` / `oklch(0.922 0 0)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `oklch(0.49552 0.13046 293.709)` / `oklch(0.83493 0.09457 298.018)` | `oklch(0.49147 0.15959 254.594)` / `oklch(0.80403 0.12199 230.822)` |
 | `primary-foreground` | 主操作填充上的字与图标 | `oklch(0.19339 0.0197 121.819)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` / `oklch(0.3251 0.13529 291.152)` | `oklch(1 0 0)` / `oklch(0 0 0)` |
 | `secondary` | 次操作控件的填充 | `oklch(0.96724 0.00414 271.369)` / `oklch(0.32935 0.01092 271.072)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
@@ -235,17 +235,17 @@
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.glass` | 玻璃面的玻璃档位 | `{"level":"regular"}` | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
+| `surfaces.glass.material` | 玻璃面的材质 | `{"glass":"regular","blur":"regular"}` | — | `{"glass":"regular","blur":"regular"}` | — | `{"blur":"regular"}` |
 | `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
 | `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
 | `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
 | `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
-| `surfaces.chrome.glass` | 窗口边框面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
-| `surfaces.overlay.glass` | 菜单与浮层面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
-| `surfaces.modal.glass` | 对话框与抽屉面的玻璃档位 | — | — | `{"level":"thick"}` | — | `{"level":"thick"}` |
-| `surfaces.hint.glass` | 提示面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
+| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
+| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
+| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"blur":"thick"}` | — | `{"blur":"thick"}` |
+| `surfaces.hint.material` | 提示面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |

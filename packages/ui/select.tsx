@@ -419,6 +419,8 @@ export function SelectContent(props: SelectContentProps) {
         margin={props.collisionPadding ?? chrome.margin}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+        popupMacos={props.popupMacos ?? chrome.popupMacos}
+        popupWindows={props.popupWindows ?? chrome.popupWindows}
         popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}
         backdropClass={joinClass(chrome.backdropClass, props.backdropClass)}
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}

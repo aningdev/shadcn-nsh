@@ -22,7 +22,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
+import { popupMaterial } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -376,11 +376,12 @@ function Bubble(props: BubbleProps) {
     "offset",
     "margin",
   ]);
-  const material = computed(() => hostMaterial(surface("hint")));
+  const material = computed(() => popupMaterial("hint"));
   const look = computed(() => tooltipLook({ rich: props.rich }, material().style));
   return (
     <BaseTooltip
-      {...material().props}
+      {...(material().popupMacos ? { macos: material().popupMacos } : {})}
+      {...(material().popupWindows ? { windows: material().popupWindows } : {})}
       {...rest}
       // The same props mean the same thing here and in the parts: the parts' names, or the base's.
       placement={props.placement ?? props.side ?? "top"}

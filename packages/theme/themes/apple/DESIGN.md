@@ -10,7 +10,7 @@ colors:
     popover: "#ffffff"
     muted: "#e9e9eb"
     foreground: "#000000"
-    muted-foreground: "#8a8a8e"
+    muted-foreground: "#6b6b6f"
     primary: "#007aff"
     primary-foreground: "#ffffff"
     secondary: "#efeff0"
@@ -209,7 +209,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`popover`**: light `#ffffff`, dark `#2c2c2e`
 - **`muted`**: light `#e9e9eb`, dark `#323236`
 - **`foreground`**: light `#000000`, dark `#ffffff`
-- **`muted-foreground`**: light `#8a8a8e`, dark `#98989f`
+- **`muted-foreground`**: light `#6b6b6f`, dark `#98989f`
 - **`primary`**: light `#007aff`, dark `#0a84ff`
 - **`primary-foreground`**: light `#ffffff`, dark `#ffffff`
 - **`secondary`**: light `#efeff0`, dark `#323236`

@@ -1,6 +1,6 @@
 /**
- * The glass matrix: which glass level each theme's surface roles use, read from the compiled theme
- * specs. Pure data, no file system, so the docs site can render it too.
+ * The material matrix: which blur tier each theme's surface roles use, read from the compiled
+ * theme specs. Pure data, no file system, so the docs site can render it too.
  *
  * `scripts/theme/materials.ts` writes it as `docs/theme-materials.md` (`bun run docs:materials`);
  * `check:theme` fails when that page is stale. The site's `ThemeMaterialMatrix` reads this module.
@@ -48,12 +48,10 @@ export interface MaterialMatrix {
   readonly surfaces: readonly MatrixRow[];
 }
 
-/** A glass spec as a cell: its level, or `—` for an opaque surface. */
-export function materialLabel(glass: unknown): string {
-  if (glass === undefined || glass === null) return NONE;
-  if (typeof glass === "string") return glass;
-  if (!isObject(glass)) return NONE;
-  return typeof glass.level === "string" ? glass.level : NONE;
+/** A material spec as a cell: its NSH blur tier, or `—` for an opaque surface. */
+export function materialLabel(material: unknown): string {
+  if (!isObject(material)) return NONE;
+  return typeof material.blur === "string" ? material.blur : NONE;
 }
 
 /** Fold two appearance values into one cell: `a` if equal, `a / b` if not. */
@@ -86,7 +84,7 @@ export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): Material
     name: role,
     cells: specs.map(({ surfaces }) => {
       const layers = layersOf(surfaces[role]);
-      return foldModes(materialLabel(layers.light.glass), materialLabel(layers.dark.glass));
+      return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
     }),
   }));
 

@@ -2,7 +2,7 @@
 // renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
+import type { JSX, MacOSProps, StyleProp, ViewProps, ViewStyle, WindowsProps } from "nsh";
 import { context, split, untracked, View } from "nsh";
 import { titleBar } from "nsh/desktop";
 
@@ -184,11 +184,11 @@ export function classCornerStyle(
 const GlassContext = context<() => boolean>(() => false);
 
 /** The look a frame actually draws. Glass is drawn once: a frame inside another glass frame keeps
- * its fill, gradient, edge, corner and shadow, and its glass drops to opaque (`glassMode` with
+ * its fill, gradient, edge, corner and shadow, and its glass drops to opaque (`materialMode` with
  * `nested`).
  */
 function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
-  if (!nested || look.glass === null || look.role === undefined) return look;
+  if (!nested || look.material === null || look.role === undefined) return look;
   return surface(look.role, { nested: true });
 }
 
@@ -196,8 +196,44 @@ function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
 interface HostMaterial {
   /** Fill, edge, shadow, corners and backdrop. */
   readonly style: ViewStyle;
-  /** Platform props to spread on the host view (`ios`, `macos`, `android`). */
+  /** Platform props to spread on the host view (`ios`, `macos`, `windows`, `android`). */
   readonly props: ResolvedSurface["platformProps"];
+}
+
+/** What a base popup host takes for its surface: its popup platform props and its style. */
+export interface PopupMaterial {
+  readonly popupMacos?: MacOSProps;
+  readonly popupWindows?: WindowsProps;
+  readonly style: ViewStyle;
+}
+
+/**
+ * The material of a base popup (Select, Combobox, Menu, Popover, HoverCard, ...): the style of
+ * `surface(role, { host: "popup" })` plus the platform popup props (`popupMacos` / `popupWindows`)
+ * its host spreads on the popup box.
+ */
+export function popupMaterial(
+  role: SurfaceRole,
+  options?: { readonly elevation?: boolean },
+): PopupMaterial {
+  const look =
+    options?.elevation === false
+      ? surfaceBody(role, { host: "popup" })
+      : surface(role, { host: "popup" });
+  return {
+    ...(look.platformProps.macos ? { popupMacos: look.platformProps.macos } : {}),
+    ...(look.platformProps.windows ? { popupWindows: look.platformProps.windows } : {}),
+    style: { ...look.style },
+  };
+}
+
+/**
+ * The resolved surface for a content frame inside a base popup (a popover's `PopIn`): the popup
+ * host carries the native popup material (`popupMaterial`), so the inner frame keeps the style and
+ * glass nesting without repeating the platform props.
+ */
+export function popupFrameLook(role: SurfaceRole): ResolvedSurface {
+  return { ...surface(role, { host: "popup" }), platformProps: {} };
 }
 
 /**
@@ -221,7 +257,7 @@ interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
 
 /**
  * The one renderer of a resolved surface. The fill, edge, blur, platform material and outer shadow
- * sit on the frame. A frame inside another glass frame draws its opaque fill only (`glassMode`). The
+ * sit on the frame. A frame inside another glass frame draws its opaque fill only (`materialMode`). The
  * outer node and the children's parent stay put when the theme changes.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
@@ -229,13 +265,13 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   // Whether the frame around this one is glass; read before this frame provides its own.
   const parent = GlassContext();
   const look = () => drawnSurface(props.look, parent());
-  const ownsGlass = untracked(() => props.look.glass !== null);
+  const ownsGlass = untracked(() => props.look.material !== null);
   const inside = () => ownsGlass || parent();
   // A nested glass frame draws the opaque fill instead of the outer tinted one, even when the
   // caller passed the surface's own style (which still carries the glass tint and blur). Read
   // when the frame draws, not in the body: the parent frame's provider is set only then.
   const frameStyle = () => {
-    if (props.look.glass === null || !parent()) return rest.style;
+    if (props.look.material === null || !parent()) return rest.style;
     const resolved = look();
     const baseStyle = Array.isArray(rest.style)
       ? [...rest.style]
@@ -248,6 +284,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         backgroundColor: resolved.style.backgroundColor,
         backdropFilter: resolved.style.backdropFilter,
         glassEffect: resolved.style.glassEffect,
+        glassTintColor: resolved.style.glassTintColor,
       },
     ];
   };
@@ -256,6 +293,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       <View
         ios={look().platformProps.ios}
         macos={look().platformProps.macos}
+        windows={look().platformProps.windows}
         android={look().platformProps.android}
         {...rest}
         style={frameStyle()}
