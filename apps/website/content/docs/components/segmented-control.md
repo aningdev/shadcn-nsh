@@ -114,15 +114,15 @@ state for the field.
 
 <!-- api:SegmentedControl -->
 
-| Prop            | Type                                                                            | Default     |
-| --------------- | ------------------------------------------------------------------------------- | ----------- |
-| `value`         | `string \| null`                                                                |             |
-| `defaultValue`  | `string`                                                                        |             |
-| `onValueChange` | `(value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void` |             |
-| `size`          | `Live<SegmentedControlSize>`                                                    | `"default"` |
-| `fill`          | `Live<boolean>`                                                                 | `false`     |
-| `disabled`      | `boolean`                                                                       | `false`     |
-| `children`      | `JSX.Element`                                                                   |             |
+| Prop            | Type                                              | Default     |
+| --------------- | ------------------------------------------------- | ----------- |
+| `value`         | `string \| null`                                  |             |
+| `defaultValue`  | `string`                                          |             |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
+| `size`          | `Live<SegmentedControlSize>`                      | `"default"` |
+| `fill`          | `Live<boolean>`                                   | `false`     |
+| `disabled`      | `boolean`                                         | `false`     |
+| `children`      | `JSX.Element`                                     |             |
 
 <!-- /api -->
 

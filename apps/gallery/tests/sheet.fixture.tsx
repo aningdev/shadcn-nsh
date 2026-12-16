@@ -5,6 +5,7 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetTitle,
   SheetTrigger,
@@ -15,6 +16,7 @@ function App() {
   const last = signal("");
   const off = signal(false);
   const detentNow = signal("unset");
+  const textKind = signal<"element" | "string">("element");
   return (
     <View>
       <Text>changes {() => changes()}</Text>
@@ -75,6 +77,24 @@ function App() {
           <SheetFooter>
             <SheetClose>Send</SheetClose>
           </SheetFooter>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger>Open Reactive</SheetTrigger>
+        <SheetContent accessibilityLabel="Reactive sheet">
+          <SheetTitle>
+            {textKind() === "element" ? <Text>Title element</Text> : "Title string"}
+          </SheetTitle>
+          <SheetDescription>
+            {textKind() === "element" ? <Text>Description element</Text> : "Description string"}
+          </SheetDescription>
+          <Text>Body reactive</Text>
+          <BaseButton
+            testID="swap-sheet-text"
+            onPress={() => textKind.set(textKind() === "element" ? "string" : "element")}
+          >
+            <Text>Swap Sheet Text</Text>
+          </BaseButton>
         </SheetContent>
       </Sheet>
       <Sheet>

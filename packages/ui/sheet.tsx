@@ -353,7 +353,6 @@ export function SheetTitle(props: SheetTitleProps) {
   ]);
   // children-lint: a string title and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   syncSheetText(() => ctx.title(), ctx.setTitle, readKids);
   return (
     <AsText
@@ -364,7 +363,7 @@ export function SheetTitle(props: SheetTitleProps) {
       classList={props.classList}
       style={[dialogTitle().rest, props.style ?? null]}
     >
-      {typeof kids === "string" ? readKids() : kids}
+      {readKids()}
     </AsText>
   );
 }
@@ -376,7 +375,6 @@ export function SheetDescription(props: SheetDescriptionProps) {
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   // children-lint: a string description and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   syncSheetText(() => ctx.description(), ctx.setDescription, readKids);
   return (
     <AsText
@@ -385,7 +383,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >
-      {typeof kids === "string" ? readKids() : kids}
+      {readKids()}
     </AsText>
   );
 }

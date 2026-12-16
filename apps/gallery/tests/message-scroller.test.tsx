@@ -41,6 +41,15 @@ test("the button takes a reader back to the end", async () => {
   expect(app.texts()).toContain("Turn 8");
 });
 
+test("the button's label follows its direction", async () => {
+  const app = await open("./message-scroller.fixture.tsx");
+  await app.scroll("label:Conversation", -240);
+  expect(app.accessibility("label:Scroll to end")).not.toBeNull();
+  await app.press("role:button[Reverse]");
+  await app.waitUntil(() => app.accessibility("label:Scroll to start") !== null);
+  expect(app.accessibility("label:Scroll to end")).toBeNull();
+});
+
 test("a command scrolls to a message by its key", async () => {
   const app = await open("./message-scroller.fixture.tsx");
   await app.waitUntil(() => offset(app) > 240);

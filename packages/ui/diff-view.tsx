@@ -196,8 +196,8 @@ function diffViewStyles(): DiffViewStyles {
  * same mix would read quieter. */
 const SOLID_TINT = { light: 10, dark: 16 } as const;
 
-/** How much of a tone a changed word's fill carries, on the card: the strength the word had as 28 %
- * of the tone over its row's tint, so a word stands clear of its row. */
+/** How much of a tone a changed word's fill carries, on the card: 35 % of the tone in the light theme,
+ * 40 % in the dark, so a word stands clear of its row. */
 const WORD_TINT = { light: 35, dark: 40 } as const;
 
 /** A tone's tint as `toneTint` shows it on `base` (default the card), but

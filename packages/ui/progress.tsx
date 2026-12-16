@@ -210,7 +210,7 @@ export function ProgressLabel(props: ProgressLabelProps) {
       classList={props.classList}
       style={[look.rest, progressLabelStyle(), props.style ?? null]}
     >
-      {typeof kids === "string" ? readKids() : kids}
+      {readKids()}
     </AsText>,
   );
   return null;
@@ -341,13 +341,12 @@ export function ProgressStep(props: ProgressStepProps) {
   };
   // children-lint: a string label and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
-  const isLabel = typeof kids === "string";
   return (
     <View
       role="group"
       accessibilityLabel={
-        props.accessibilityLabel ?? (isLabel ? `${readKids() as string}, ${state()}` : undefined)
+        props.accessibilityLabel ??
+        (typeof readKids() === "string" ? `${readKids() as string}, ${state()}` : undefined)
       }
       {...rest}
       class={joinClass(ink().class, props.class)}
@@ -355,13 +354,11 @@ export function ProgressStep(props: ProgressStepProps) {
       style={[look.step, props.style ?? null]}
     >
       <ProgressStepMark state={state} />
-      {isLabel ? (
+      <If when={typeof readKids() === "string"} else={readKids()}>
         <View style={look.labelBox(place())}>
           <Text style={look.label(state())}>{readKids() as string}</Text>
         </View>
-      ) : (
-        kids
-      )}
+      </If>
     </View>
   );
 }

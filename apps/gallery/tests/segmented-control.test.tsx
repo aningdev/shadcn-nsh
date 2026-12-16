@@ -48,8 +48,10 @@ test("a control with a default holds it, and its callback may refuse a press", a
   expect(app.accessibility("id:held-day")?.checked).toBe("true");
   expect(app.texts()).toContain("asked=none");
   await app.press("id:keep-month");
-  // The callback saw the requested value and cancelled: the control still holds `day`.
+  // The callback saw the requested value and cancelled: the control still holds `day`. Its reason
+  // is the base change's `none`, like every other control that reports no reason of its own.
   await app.waitFor("asked=month");
+  expect(app.texts()).toContain("why=none");
   expect(app.accessibility("id:keep-day")?.checked).toBe("true");
   expect(app.accessibility("id:keep-month")?.checked).toBe("false");
 });
@@ -91,6 +93,24 @@ test("a touch screen shares the width between its segments without `fill`", asyn
   expect(Math.abs(one.width - other.width)).toBeLessThan(1);
   await app.press("id:one-week");
   await app.waitFor("controlled=week");
+});
+
+test("a live size and fill restyle the track", async () => {
+  const app = await open("./segmented-control.fixture.tsx", { platform: "macos" });
+  const track = app.layout("id:live")!;
+  const item = app.layout("id:live-a")!;
+  // Without `fill`, two short labels take less than half the track's width.
+  expect(item.width).toBeLessThan(track.width * 0.6);
+  await app.press("id:live-size");
+  await app.waitFor("live=sm/false");
+  await app.wait(50);
+  const smaller = app.layout("id:live")!;
+  expect(smaller.height).toBeLessThan(track.height);
+  await app.press("id:live-fill");
+  await app.waitFor("live=sm/true");
+  await app.wait(50);
+  const filled = app.layout("id:live-a")!;
+  expect(filled.width).toBeGreaterThan(item.width);
 });
 
 test("a disabled control takes no press", async () => {

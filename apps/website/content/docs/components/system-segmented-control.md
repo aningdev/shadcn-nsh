@@ -107,19 +107,19 @@ segments; where the library's control is drawn it is `SegmentedControl`, so the 
 
 <!-- api:SystemSegmentedControl -->
 
-| Prop                 | Type                                                                            | Default     |
-| -------------------- | ------------------------------------------------------------------------------- | ----------- |
-| `items`              | `readonly SystemSegmentedItem[]`                                                |             |
-| `value`              | `string`                                                                        |             |
-| `defaultValue`       | `string`                                                                        |             |
-| `onValueChange`      | `(value: string, details: ChangeDetails<SegmentedControlChangeReason>) => void` |             |
-| `disabled`           | `boolean`                                                                       |             |
-| `size`               | `"sm" \| "default"`                                                             | `"default"` |
-| `fill`               | `boolean`                                                                       |             |
-| `accessibilityLabel` | `string \| null`                                                                |             |
-| `class`              | `string`                                                                        |             |
-| `classList`          | `Record<string, boolean \| null \| undefined>`                                  |             |
-| `style`              | `StyleProp<ViewStyle>`                                                          |             |
-| `testID`             | `string`                                                                        |             |
+| Prop                 | Type                                              | Default     |
+| -------------------- | ------------------------------------------------- | ----------- |
+| `items`              | `readonly SystemSegmentedItem[]`                  |             |
+| `value`              | `string`                                          |             |
+| `defaultValue`       | `string`                                          |             |
+| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |             |
+| `disabled`           | `boolean`                                         |             |
+| `size`               | `"sm" \| "default"`                               | `"default"` |
+| `fill`               | `boolean`                                         |             |
+| `accessibilityLabel` | `string \| null`                                  |             |
+| `class`              | `string`                                          |             |
+| `classList`          | `Record<string, boolean \| null \| undefined>`    |             |
+| `style`              | `StyleProp<ViewStyle>`                            |             |
+| `testID`             | `string`                                          |             |
 
 <!-- /api -->

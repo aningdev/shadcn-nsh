@@ -197,7 +197,7 @@ with no scroll of the shell's.
 | Prop                 | Type                   | Default |
 | -------------------- | ---------------------- | ------- |
 | `systemPresentation` | `"fullScreen"`         |         |
-| `width`              | `number`               | `360`   |
+| `width`              | `number`               |         |
 | `scroll`             | `boolean`              |         |
 | `class`              | `string`               |         |
 | `style`              | `StyleProp<ViewStyle>` |         |

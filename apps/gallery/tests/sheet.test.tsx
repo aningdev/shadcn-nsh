@@ -46,6 +46,21 @@ test("a bottom sheet's grabber is the one that drags, and it is labelled", async
   expect(app.texts()).toContain("detent large");
 });
 
+test("a sheet's title and description swap between elements and strings while open", async () => {
+  const app = await open("./sheet.fixture.tsx");
+  await app.press("text:Open Reactive");
+  await app.waitFor("text:Title element");
+  expect(app.shows("Description element")).toBe(true);
+  await app.press("text:Swap Sheet Text");
+  await app.waitUntil(() => app.shows("Title string"));
+  expect(app.shows("Description string")).toBe(true);
+  expect(app.shows("Title element")).toBe(false);
+  await app.press("text:Swap Sheet Text");
+  await app.waitUntil(() => app.shows("Title element"));
+  expect(app.shows("Description element")).toBe(true);
+  expect(app.shows("Title string")).toBe(false);
+});
+
 test("a sheet's title is a heading, at level 2", async () => {
   for (const platform of ["macos", "ios"] as const) {
     const app = await open("./sheet.fixture.tsx", { platform });

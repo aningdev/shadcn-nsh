@@ -101,9 +101,8 @@ export type DialogContentProps = Omit<
    * edge, with heights it rests at — is `Sheet`.
    */
   systemPresentation?: "fullScreen";
-  /** The card's width, never wider than 90% of the window (default 360 with a pointer, 320 on a touch screen).
-   * @default 360
-   */
+  /** The card's width, never wider than 90% of the window. Default 360 with a pointer, 320 on a touch
+   * screen. */
   width?: number;
   /**
    * The body scrolls inside the card's height cap (default), between the header and the footer.
