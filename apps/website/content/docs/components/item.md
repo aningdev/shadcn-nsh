@@ -202,6 +202,42 @@ keyboard's ring; the item draws the row's parts.
 </Pressable>
 ```
 
+### Reordering
+
+Give an `ItemGroup` `onReorder` to move its rows with a drag, Alt+Up / Alt+Down (Option on macOS),
+or the “Move up” / “Move down” accessibility actions. The app owns the order: `to` is the index
+to insert the row at after taking it out at `from`.
+
+```tsx
+const move = <T,>(list: readonly T[], from: number, to: number): T[] => {
+  const next = [...list];
+  const [row] = next.splice(from, 1);
+  next.splice(to, 0, row);
+  return next;
+};
+
+<ItemGroup
+  onReorder={({ from, to }) => {
+    rows.set(move(rows(), from, to));
+  }}
+>
+  <Each of={rows()} key={(id) => id}>
+    {(id) => (
+      <Item>
+        <ItemContent>
+          <ItemTitle>{title(id())}</ItemTitle>
+        </ItemContent>
+      </Item>
+    )}
+  </Each>
+</ItemGroup>;
+```
+
+Rows register by their position in the group; the drag preview keeps the row's own look, the
+insertion line uses the theme's primary colour, and dropping a row where it started reports
+nothing. Reordering works only within one group and does not auto-scroll at its edge; on touch
+screens a long press starts the drag.
+
 ### A long list
 
 ```tsx
@@ -216,7 +252,7 @@ keyboard's ring; the item draws the row's parts.
 
 | Part              | Props                                                                                                  | Description                                                                             |
 | ----------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop                                                                                        | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
+| `ItemGroup`       | every view prop, `onReorder({ from, to })`                                                             | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
 | `ItemSeparator`   | every view prop                                                                                        | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
 | `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"sm"`, `"default"`, or `"lg"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
 | `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                          | What sits before the content                                                            |
@@ -226,6 +262,16 @@ keyboard's ring; the item draws the row's parts.
 | `ItemActions`     | every view prop                                                                                        | A row, 8 points apart                                                                   |
 | `ItemHeader`      | every view prop                                                                                        | A line across the row, above the content                                                |
 | `ItemFooter`      | every view prop                                                                                        | A line across the row, under the content                                                |
+
+### ItemGroup
+
+<!-- api:ItemGroup -->
+
+| Prop        | Type                            | Default |
+| ----------- | ------------------------------- | ------- |
+| `onReorder` | `(event: ReorderEvent) => void` |         |
+
+<!-- /api -->
 
 ### Item
 

@@ -58,6 +58,26 @@ ui.noResults:
   fr: Aucun résultat
   es: Sin resultados
 
+ui.moveUp:
+  en: Move up
+  zh: 上移
+  zh-Hant: 上移
+  ja: 上へ移動
+  ko: 위로 이동
+  de: Nach oben
+  fr: Monter
+  es: Subir
+
+ui.moveDown:
+  en: Move down
+  zh: 下移
+  zh-Hant: 下移
+  ja: 下へ移動
+  ko: 아래로 이동
+  de: Nach unten
+  fr: Descendre
+  es: Bajar
+
 ui.copy:
   en: Copy
   zh: 拷贝
