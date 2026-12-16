@@ -20,7 +20,6 @@ on:
       - "README*.md"
       - "NOTICE"
       - "cliff.toml"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -61,7 +60,7 @@ jobs:
             echo "::error::No v* tag to publish at the root."
             exit 1
           fi
-          # A `main` push documents its own commit; a tag or a dispatch documents `main` as it is.
+          # A `main` push documents its own commit; a tag documents `main` as it is.
           if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
             dev="$GITHUB_SHA"
           else
@@ -113,7 +112,6 @@ jobs:
         id: nsh
         uses: ./.github/actions/setup
         with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
           # `build:docs` packages the demos with `nsh package --target web`.
           web: true
 

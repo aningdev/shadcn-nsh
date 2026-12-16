@@ -1,17 +1,24 @@
 name: Cache packaged demos
 description: >-
   Cache the packaged website demos and the shared NSH web runtime (`_nsh`) they
-  read. The key is the same in every caller so one build serves all of them.
+  read. Docs callers share one key; a matrix shard caches its own slice under a
+  key of its own.
 
 inputs:
   nsh-version:
     description: The NSH version (setup's `nsh-version` output) the cache key is scoped to.
     required: true
+  shard:
+    description: >-
+      Shard id when one matrix job caches only its own slice of packaged demos. Empty for the
+      full set (docs deploy), which also caches the shared `_nsh` runtime.
+    required: false
+    default: ""
 
 outputs:
   cache-hit:
     description: True when all cached paths matched the key exactly.
-    value: ${{ steps.cache.outputs.cache-hit }}
+    value: ${{ steps.cache.outputs.cache-hit || steps.cache-shard.outputs.cache-hit }}
 
 runs:
   using: composite
@@ -20,6 +27,7 @@ runs:
     # runtime they share (`share-packaged.ts`), so it is cached with them.
     - name: Cache packaged demos
       id: cache
+      if: inputs.shard == ''
       uses: actions/cache@v6
       with:
         path: |
@@ -27,3 +35,15 @@ runs:
           apps/website/public/showcase
           apps/website/public/_nsh
         key: demos-showcase-${{ runner.os }}-${{ inputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock') }}
+
+    # A frames shard packages only its slice and skips `_nsh` sharing, so it caches only the
+    # directories it writes, under a key of its own.
+    - name: Cache packaged demo shard
+      id: cache-shard
+      if: inputs.shard != ''
+      uses: actions/cache@v6
+      with:
+        path: |
+          apps/website/public/demos
+          apps/website/public/showcase
+        key: demos-showcase-shard-${{ inputs.shard }}-${{ runner.os }}-${{ inputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock', '.github/workflows/check.yml') }}

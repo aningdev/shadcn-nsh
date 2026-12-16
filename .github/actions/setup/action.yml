@@ -3,12 +3,6 @@ description: >-
   Bun, the dependencies and the NSH CLI: what every check job runs on, after its checkout.
 
 inputs:
-  nsh-channel:
-    description: >-
-      Passed to native-shell/setup-nsh as `version`: `stable`, `nightly`, a release
-      tag such as `v0.9.0`. Empty installs `engines.nsh` from the root package.json.
-    required: false
-    default: ""
   web:
     description: >-
       Also install and cache the web runtime (setup-nsh's `components: web`),
@@ -58,18 +52,20 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       run: bun install --frozen-lockfile
 
-    # The CLI is installed, never built. The version is engines.nsh unless the
-    # repository's NSH_CHANNEL variable picks another.
-    - name: Choose the NSH version
+    # The CLI is installed, never built. The version is always engines.nsh in the root package.json.
+    - name: Read the NSH version
       id: nsh-pick
       if: ${{ inputs.nsh == 'true' }}
       shell: bash
       env:
-        NSH_CHANNEL: ${{ inputs.nsh-channel }}
         WEB: ${{ inputs.web }}
       run: |
         set -euo pipefail
-        version="${NSH_CHANNEL:-$(bun -p "require('./package.json').engines?.nsh || 'stable'")}"
+        version="$(bun -p "require('./package.json').engines?.nsh ?? ''")"
+        if [ -z "$version" ]; then
+          echo "::error::package.json has no engines.nsh" >&2
+          exit 1
+        fi
         echo "version=$version" >> "$GITHUB_OUTPUT"
         if [ "$WEB" = "true" ]; then echo "components=web" >> "$GITHUB_OUTPUT"; else echo "components=" >> "$GITHUB_OUTPUT"; fi
 

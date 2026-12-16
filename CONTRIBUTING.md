@@ -45,6 +45,7 @@ bun run prepare:types
 - Branch names: `<type>/<short-description>` (for example `fix/field-label-wrap`, `feat/combobox-chips`).
 - PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `refactor`, `perf`, `chore`, `test`, `ci`); `pr-title.yml` checks them. Mark a breaking change with `!` after the type (`feat(ui)!: …`) and put the migration in the PR body.
 - Keep one concern per PR (one component family, or one bug/fix with `Closes #N`).
+- CI has no manual dispatch triggers; re-run a workflow with `gh run rerun <run-id>` (add `--failed` to retry only failed jobs).
 - There is no hand-written changelog: the PR title is the release-notes line, so write it for the people who use the library. At release, [`cliff.toml`](cliff.toml) groups the titles merged since the previous tag (breaking first, then `feat` → Added, `fix` → Fixed, `refactor`/`perf` → Changed, `docs` → Docs; `chore`, `test`, `ci` and agent docs are left out). `bun run release:notes` prints what the next tag would publish.
 
 Open an issue first only for work that needs discussion, is waiting on upstream, or spans several PRs (link it with `Closes #N` from the PR); otherwise open the PR directly with the problem and acceptance criteria in its body.
@@ -57,6 +58,17 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 - Component behaviour changed → `bun run test:gallery`; Showcase changed → `nsh test apps/showcase`
 - Registry items or CLI changed → `bun run test:install`
 - `registry.json` or component files (`packages/ui` / `packages/theme`) changed → `bun run registry:build` and commit `public/r`; `bun run check` runs `registry:build --check`, which fails when the build is stale
+
+CI jobs in `check.yml` run by changed paths:
+
+| Job                | Runs when                                                                                                                                                                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `changes`          | Every run; matches the changed files                                                                                                                                                                                                                                                   |
+| `fast`             | Every change: every pull request, pushes to `main`, the nightly schedule, tag and release runs                                                                                                                                                                                         |
+| `gallery`          | PR touching `packages/ui`, `packages/theme`, `apps/gallery`, `apps/showcase`, a global CI/script/dependency file, or `chore/release-*`; nightly/tag runs                                                                                                                               |
+| `install`          | PR touching `packages/cli`, `packages/ui`, `packages/theme`, `registry.json`, `public/r`, `nsh.json`, a global file, or `chore/release-*`; nightly/tag runs                                                                                                                            |
+| `narrow`, `frames` | PR touching `packages/ui`, `packages/theme`, `apps/website/demos`, `apps/website/scripts`, `apps/showcase`, `nsh.json`, a global file, or `chore/release-*`; nightly/tag runs. Docs-only (`docs/`, `apps/website/content/docs/`) and `apps/gallery/tests`-only changes do not run them |
+| `check`            | Always; the one required status; a skipped job counts as passed                                                                                                                                                                                                                        |
 
 ## Adding a Component
 
@@ -77,13 +89,15 @@ The template's file list and dependency record live in the `template-app` item i
 `shadcn-nsh` on npm and the static docs root (`/`) are published from `v*` git tags matching `packages/cli/package.json`.
 
 - **Versioning**: Before `1.0`, bump `minor` for breaking component/registry/theme changes or new components/themes; bump `patch` for fixes, look refinements, and docs.
-- **Prepare release PR** (`chore/release-vX.Y.Z`, commit `chore(release): vX.Y.Z`):
-  1. Run `bun run release:notes` and read what the tag will publish.
-  2. Update `version` in `packages/cli/package.json` to `X.Y.Z`, then run `bun install` so `bun.lock` records it.
-  3. Run `bun run catalog` so the root `nsh.json` version matches the CLI.
-  4. Update the compatibility line in `README.md` and `README.zh.md` to the new minor and its NSH CLI version (only the latest release is listed).
-  5. Run `bun run registry:build`, and verify `bun run check` and `bun run test:install`. CI runs the gallery and install jobs on every `chore/release-*` pull request, so the tag gate does not run them for the first time.
-- **Tag & publish**: After merging to `main`, push `git tag vX.Y.Z`. `publish-cli.yml` publishes npm and creates the GitHub release with the notes `cliff.toml` builds from the PR titles since the previous tag; `deploy-docs.yml` deploys the tag's docs root at `/`. Every docs run (a tag, a push to `main`, or a dispatch) builds both sites from source — `/` from the latest `v*` tag, `/dev/` from `main` with `DOCS_BASE=/dev/` and `sitePath()` — and deploys them as one Pages artifact. No build output is kept in git.
+- **Release runbook** (Agent-run; no manual input):
+  1. `git switch -c chore/release-vX.Y.Z origin/main`
+  2. `bun run release:prepare X.Y.Z` — rejects a bad or non-increasing version and a dirty tree, bumps `packages/cli/package.json`, runs `bun install` and `bun run catalog`, updates the compatibility line in `README.md` and `README.zh.md` (new minor and `engines.nsh`), runs `bun run registry:build`, and prints `bun run release:notes` plus these next commands. It does not branch, commit or push.
+  3. `bun run check && bun run test:install`
+  4. `git add -A && git commit -m "chore(release): vX.Y.Z" && git push -u origin chore/release-vX.Y.Z && gh pr create --fill`
+  5. Once CI is green, squash-merge the PR: `gh pr merge --squash --delete-branch`
+  6. `git switch main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`
+  7. `bun run release:verify vX.Y.Z`
+- **Tag & publish**: After merging to `main`, push `git tag vX.Y.Z`. `publish-cli.yml` publishes npm and creates the GitHub release with the notes `cliff.toml` builds from the PR titles since the previous tag; `deploy-docs.yml` deploys the tag's docs root at `/`. Every docs run (a tag or a push to `main`) builds both sites from source — `/` from the latest `v*` tag, `/dev/` from `main` with `DOCS_BASE=/dev/` and `sitePath()` — and deploys them as one Pages artifact. No build output is kept in git.
 - **Verify**: Run `bun run release:verify vX.Y.Z`. It waits (up to 20 minutes; `--wait <minutes>` changes that) until the tag's workflow runs succeeded, npm has the version, the GitHub release exists, the docs root shows `vX.Y.Z` and `/dev/` answers, and it names whatever is still missing. Prefer it to polling `gh run view` by hand.
 - **One deployment per release commit.** Pages serves one deployment per commit: the `main` run of a release commit (one that changes `packages/cli/package.json`'s version) deploys nothing, and the tag run deploys both sites. Until the tag is pushed, live `/dev/` still shows the commit before the release; a run fails if the live root does not show the latest tag within five minutes of deploying.
 - **`github-pages` environment**: the deployment branch policy must allow both `branch: main` and `tag: v*` (each run deploys both sites), otherwise the tag run fails with `Tag "vX.Y.Z" is not allowed to deploy to github-pages due to environment protection rules`. Check with `gh api repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies`; add the tag rule with `gh api -X POST repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies -f name='v*' -f type='tag'`, then `gh run rerun <run-id> --failed`.

@@ -47,6 +47,7 @@
     "theme:build": "bun scripts/theme/build.ts",
     "theme:diff": "bun scripts/theme/diff.ts",
     "theme:contrast": "bun scripts/theme/contrast.ts",
+    "release:prepare": "bun scripts/release/prepare.ts",
     "release:notes": "bunx git-cliff --unreleased --strip all",
     "release:verify": "bun scripts/release/verify.ts"
   },
