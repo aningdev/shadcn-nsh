@@ -915,8 +915,10 @@ describe("paired foregrounds", () => {
       keyframes: { translateX: [12, 0] },
     });
     expect(motion.exitSpec("popoverEnter", { distance: 20 })).toMatchObject({
+      duration: motion.instant.duration,
       keyframes: { opacity: [1, 0], translateY: [0, -20] },
     });
+    expect(motion.exitSpec("dialogEnter")).toMatchObject({ duration: motion.fast.duration });
     reduceMotionSig.set(true);
     expect(motion.enterSpec("popoverEnter", { distance: 20 })).toEqual({
       duration: 0,

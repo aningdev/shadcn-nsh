@@ -262,13 +262,13 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 
 | 角色      | 默认  | 用途                                 |
 | --------- | ----- | ------------------------------------ |
-| `instant` | 120ms | 状态颜色、按压下沉、指示器的即时反馈 |
-| `fast`    | 180ms | 微交互、弹出层入场、指示器滑动       |
-| `base`    | 240ms | 日常反馈、对话框入场                 |
-| `slow`    | 360ms | 大面过渡                             |
+| `instant` | 120ms | 状态颜色与透明度的即时反馈           |
+| `fast`    | 180ms | 按压、控件状态反馈与指示器滑动       |
+| `base`    | 240ms | 入场、移动就位、日常反馈与对话框入场 |
+| `slow`    | 360ms | 揭示（reveal）、菜单与对话框入场     |
 | `slower`  | 500ms | 大面与主题过渡                       |
 
-**时序与弹簧约束。** 时长满足 `instant ≤ fast ≤ base ≤ slow ≤ slower`。循环动画有独立角色：`motion.presets.spin`（spinner）、`motion.presets.pulse`（骨架、等待标题、流式光标）、`motion.presets.sweep`（不确定进度条，`Progress` 读取 `motion.sweep`）与 `motion.presets.shake`（拒绝抖动）；组件不再写死这些时长。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.instant`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+**时序与弹簧约束。** 时长满足 `instant ≤ fast ≤ base ≤ slow ≤ slower`。循环动画有独立角色：`motion.presets.spin`（spinner）、`motion.presets.pulse`（骨架、等待标题、流式光标）、`motion.presets.sweep`（不确定进度条，`Progress` 读取 `motion.sweep`）与 `motion.presets.shake`（拒绝抖动）；组件不再写死这些时长。缓动语义固定为四类具名缓动：**入场用 out**（`out-cubic`），**移动用 in-out**（`in-out-cubic`），**离场用 in**（离场角色曲线的加速孪生：`out-cubic` 等 → `in-cubic`，Material 的 `standard` / `emphasized-decelerate` → `emphasized-accelerate`，WinUI 的 `decelerate` / `point-to-point` → `accelerate`），**按压用 soft-settle**（`soft-settle`）；组件读具名缓动，不写字面曲线。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.instant`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
 **`physics` 轴是物理性格，与表面材质正交。** `paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。主题只写 `physics: "smooth"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。四档各写一个弹簧，刻度在 stiffness 420、mass 1 上，`ζ` 如下表；主题另写的 `motion.spring` 与 `motion.springs.*` 各有自己的数值，只受 `[0.55, 1.5]` 的区间约束。
 
@@ -283,11 +283,18 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 
 **体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式就在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
 
-**浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长取进场角色低一档（`base → fast`、`fast → instant`，其余依次降一档，`instant` 保持）。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`）。Windows 上弹出层入场的缩放取 `1`，只做淡入与滑动：宿主按弹窗当前画面（含变换）调整窗口大小，只有 12pt 余量，高列表的缩放会逐帧改变窗口尺寸。
+**浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`，缓动以 `out` 为主。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长取进场角色低一档（`base → fast`、`fast → instant`，其余依次降一档，`instant` 保持），缓动改用该角色曲线的加速孪生（见上）。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`）。Windows 上弹出层入场的缩放取 `1`，只做淡入与滑动：宿主按弹窗当前画面（含变换）调整窗口大小，只有 12pt 余量，高列表的缩放会逐帧改变窗口尺寸。
 
-**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切，状态过渡不设 `transitionProperty`，循环动画停掉并留住静止的一笔（spinner 的环、进度条中点、骨架/等待标题/流式光标不脉冲、拒绝不抖动）；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）不属于契约。
+**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切，状态过渡不设 `transitionProperty` 且显式 `transitionDuration: 0`，循环动画停掉并留住静止的一笔（spinner 的环、进度条中点、骨架/等待标题/流式光标不脉冲、拒绝不抖动）；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）不属于契约。
 
-**动效规则。** 进退场与位移只动 `opacity` / `transform`（含 `translate`、`scale`）；状态颜色可以过渡。退场低一档。组件不写字面量时长或 `animate-pulse` / `animate-spin`，也不写 `transition-all` / `motionClass("all")`；确实需要例外时在该行或上一行标 `// motion: <原因>`（`scripts/lint/ui-rules.ts` 检查）。弹簧只用于甩动和拖拽（拉伸、跟随），不用于普通进退场。弱动效时全部瞬时、只留透明度（循环动画静止，状态改变不走颜色或透明度过渡）；动画被打断时从当前值反向，不跳回起点。
+**动效规则。**
+
+- 进退场与位移只动 `opacity` / `transform`（含 `translate`、`scale`）；状态颜色可以过渡。
+- 不写 `transition-all` / `motionClass("all")`；需要过渡的属性列全，确实需要例外时在该行或上一行标 `// motion: <原因>`（`scripts/lint/ui-rules.ts` 检查）。
+- 组件不写字面量时长或缓动，包括循环动画（spinner、pulse、skeleton）：不写 `duration-[Nms]`、`animationDuration: N`、`200ms`、`cubic-bezier(...)`。时长读 `motion.*`，循环读 `motion.presets.*`（`loopMotionStyle` / 角色字段），曲线只由主题给出；字面量不受 `// motion:` 豁免，检查只放行 `packages/ui/lib/motion.tsx` 与 `packages/theme`。
+- 弹簧只用于甩动和拖拽（拉伸、跟随），不用于普通进退场。
+- 减弱动效时所有过渡瞬时，只保留透明度的瞬时变化；循环动画静止。
+- 动画被打断时从当前值反向，不跳回起点。
 
 **工程边界。** 为保持 Copy-into-app 的封装与原生焦点、读屏树，库不引入跨组件的距离场粘连（Metaball），也不引入破坏 `nsh/base` 弹层定位与移动端 Sheet 降级的拉丝断颈（Gooey Neck）。
 

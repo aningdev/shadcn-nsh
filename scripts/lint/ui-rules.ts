@@ -190,11 +190,23 @@ const fixedRingOffset = /\bfocusRing(?:Class)?\([^)]*\boffset\s*:\s*\d/;
 /**
  * A motion written as a fixed class instead of read from `motion.*` / `feedback`: a duration, an all
  * transition, a looping animation, or a state's scale or fade. An arbitrary value
- * (`duration-[120ms]`, `hover:scale-x-[1.2]`) is how a look carries a theme value into a class, so
- * it is not a literal.
+ * (`hover:scale-x-[1.2]`) is how a look carries a theme value into a class, so it is not a literal.
  */
 const fixedMotionClass =
-  /\btransition-all\b|\bmotionClass\(\s*["']all["']|\bduration-\d|\banimate-(?:pulse|spin)\b|\banimationDuration\s*:\s*\d|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
+  /\btransition-all\b|\bmotionClass\(\s*["']all["']|\bduration-\d|\banimate-(?:pulse|spin)\b|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
+
+/**
+ * A literal duration or easing in a component: a numeric or `ms` duration, a Tailwind arbitrary
+ * duration, a seconds duration or a `cubic-bezier(...)` curve. Timing comes from the theme
+ * (`motion.*`, `loopMotionStyle`, `cssMotion`); `packages/ui/lib/motion.tsx` and the theme are the
+ * only places a curve is spelled. `// motion: <why>` does not excuse a literal.
+ */
+const literalMotion =
+  /\b\d+(?:\.\d+)?ms\b|\b(?:animation|transition)(?:Duration|Delay)\s*:\s*["']?\d|\bduration-\[[^\]]*\d+(?:ms|s)\b|\bcubic-bezier\s*\(/;
+
+/** Whether a file may spell a literal easing or duration (the theme and the shared motion lib). */
+const motionLiteralExempt = (file: string): boolean =>
+  file === "packages/ui/lib/motion.tsx" || file.startsWith("packages/theme/");
 
 /** A font family written out (`fontFamily: "monospace"`). Read `font.mono` / `font.sans` instead. */
 export const fontLiteral = /fontFamily\s*:\s*["']/;
@@ -1143,6 +1155,10 @@ function classFindings(
     if (lookHit) report("state-look", lookHit.index + 1);
     const motionHit = marked(lines, index, "// motion:") ? null : fixedMotionClass.exec(code);
     if (motionHit) report("motion-class", motionHit.index + 1);
+    if (radius && !motionLiteralExempt(file)) {
+      const literalHit = literalMotion.exec(code);
+      if (literalHit) report("motion-class", literalHit.index + 1);
+    }
     const ringHit = radius ? fixedRingOffset.exec(code) : null;
     if (ringHit) report("state-look", ringHit.index + 1);
     if (radius && !marked(lines, index, "// radius:")) {
