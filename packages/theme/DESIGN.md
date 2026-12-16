@@ -45,7 +45,7 @@ colors:
     secondary: "#33353b"
     accent: "#303339"
     border: "#31343a"
-    line: "#34373d"
+    line: "#2d3036"
     input: "#393c42"
     ring: "#5d636e"
     info: "#7ea8ff"
@@ -215,7 +215,7 @@ NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04
 - **`secondary`**: light `#f3f4f7`, dark `#33353b`
 - **`accent`**: light `#e8eaec`, dark `#303339`
 - **`border`**: light `#cacbcd`, dark `#31343a`
-- **`line`**: light `#dadadd`, dark `#34373d`
+- **`line`**: light `#dadadd`, dark `#2d3036`
 - **`input`**: light `#c1c2c4`, dark `#393c42`
 - **`ring`**: light `#a3a8b2`, dark `#5d636e`
 - **`info`**: light `#3d63d1`, dark `#7ea8ff`
