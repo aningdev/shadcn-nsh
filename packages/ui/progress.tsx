@@ -56,7 +56,8 @@ export type ProgressProps = BaseProgressProps & {
   height?: number;
   /** Fill tone; default citrus run. A function is read where the fill is drawn. */
   tone?: Live<Tone>;
-  /** Shared sweep for indeterminate bars. */
+  /** Shared sweep for several indeterminate bars moving in lockstep. A single indeterminate
+   * bar runs its own sweep without one. */
   sweep?: ProgressSweep;
 };
 
@@ -122,11 +123,19 @@ export function Progress(props: ProgressProps) {
   // With a heading row the app's class and style dress the whole component; without one they
   // stay on the bar, as before. Never both, so a margin or padding is not applied twice.
   const heading = () => labelNode() != null || valueNode() != null;
+  // An indeterminate bar with no shared sweep runs its own while it is indeterminate. The loop
+  // stops when the bar turns determinate, when an external sweep arrives, and on cleanup.
+  const ownSweep = sweepLoop(() => {
+    const indeterminate = !!props.indeterminate;
+    const shared = props.sweep !== undefined;
+    return indeterminate && !shared;
+  });
+  const sweep = () => props.sweep ?? ownSweep;
   const look = barLook(() => props.value ?? 0, {
     height: props.height,
     tone: () => read(props.tone),
     indeterminate: () => props.indeterminate,
-    sweep: props.sweep,
+    sweep,
   });
   return (
     <ProgressContext.Provider
@@ -168,7 +177,10 @@ export function Progress(props: ProgressProps) {
           value={props.value}
           indeterminate={props.indeterminate}
           accessibilityLabel={props.accessibilityLabel ?? labelString() ?? undefined}
-          onLayout={props.onLayout ?? props.sweep?.onLayout}
+          onLayout={(event) => {
+            props.onLayout?.(event);
+            sweep().onLayout(event);
+          }}
           trackClass={joinClass(look.trackClass, props.trackClass)}
           trackStyle={[look.trackStyle, props.trackStyle ?? null]}
           indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
@@ -368,14 +380,23 @@ export function ProgressStep(props: ProgressStepProps) {
 /**
  * The sweep of indeterminate bars: a third of the track crossing it and
  * back every 800 ms, eased in and out, looped natively, so no JS runs per
- * crossing; it rests in the middle with reduced motion. Make one in a
- * component (it stops with it) and pass it to the `Progress` of every bar that may be
- * indeterminate; spread its `onLayout` on one of them.
+ * crossing; it rests in the middle with reduced motion. A single indeterminate
+ * `Progress` runs one on its own; make one in a component (it stops with it) to move
+ * several bars in lockstep, and pass it to the `Progress` of each such bar.
  */
 export function progressSweep(): ProgressSweep {
+  return sweepLoop(() => true);
+}
+
+/** A sweep that loops while `active` holds; it rests in the middle with reduced motion. */
+function sweepLoop(active: () => boolean): ProgressSweep {
   const sweep = createAnimatedValue(0);
   const travel = createAnimatedValue(0);
   effect(() => {
+    if (!active()) {
+      void sweep.stop();
+      return;
+    }
     if (reduceMotion()) sweep.set(0.5);
     else void sweep.keyframes([0, 1], progressSweepCycle);
   });
