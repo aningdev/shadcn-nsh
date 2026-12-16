@@ -14,6 +14,7 @@
 
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
+import { applySeeds, type ThemeSeeds } from "./seeds";
 
 /** Both appearances. */
 export type Mode = "light" | "dark";
@@ -810,6 +811,11 @@ export interface ThemePatch extends Omit<DeepPartial<ThemeSpec>, "id" | "label" 
    * Stripped from the resolved `ThemeSpec`.
    */
   readonly paradigm?: ThemeParadigm;
+  /**
+   * Continuous knobs (radius, control height, duration) derived from `extends` after `paradigm`
+   * and before this patch's own L2 fields, which win. Stripped from the resolved `ThemeSpec`.
+   */
+  readonly seeds?: ThemeSeeds;
   readonly meta?: ThemeMeta;
 }
 
@@ -993,31 +999,29 @@ const patches = new WeakMap<AppTheme, ThemePatch>();
 
 /**
  * Create a complete `ThemeSpec` and runtime `AppTheme` from either a full `ThemeSpec` or a sparse
- * patch extending another theme. When `paradigm` is set, the merge order is the extended theme,
- * then `expandParadigm`, then the patch's own L2 fields. Omitting `paradigm` keeps the previous merge.
+ * patch extending another theme. For a patch the merge order is the extended theme, then
+ * `expandParadigm` when `paradigm` is set, then the `seeds` derivation, then the patch's own L2
+ * fields. Omitting both keeps the previous merge.
  */
 export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
-  const base =
-    "extends" in input
-      ? input.paradigm
-        ? withParadigm(input.extends, expandParadigm(input.paradigm))
-        : input.extends
-      : undefined;
-  const spec: ThemeSpec =
-    base !== undefined && "extends" in input
-      ? {
-          id: input.id,
-          label: input.label,
-          tokens: mergeTokens(base.tokens, input.tokens),
-          metrics: mergeSpec(base.metrics, input.metrics),
-          elevation: mergeSpec(base.elevation, input.elevation),
-          surfaces: mergeSpec(base.surfaces, input.surfaces),
-          feedback: mergeSpec(base.feedback, input.feedback),
-          motion: mergeSpec(base.motion, input.motion),
-          controls: mergeSpec(base.controls, input.controls),
-          meta: input.meta,
-        }
-      : (input as ThemeSpec);
+  let spec: ThemeSpec;
+  if ("extends" in input) {
+    const base = patchBase(input);
+    spec = {
+      id: input.id,
+      label: input.label,
+      tokens: mergeTokens(base.tokens, input.tokens),
+      metrics: mergeSpec(base.metrics, input.metrics),
+      elevation: mergeSpec(base.elevation, input.elevation),
+      surfaces: mergeSpec(base.surfaces, input.surfaces),
+      feedback: mergeSpec(base.feedback, input.feedback),
+      motion: mergeSpec(base.motion, input.motion),
+      controls: mergeSpec(base.controls, input.controls),
+      meta: input.meta,
+    };
+  } else {
+    spec = input;
+  }
   const theme: AppTheme = {
     id: spec.id,
     label: spec.label,
@@ -1033,11 +1037,16 @@ export function themePatch(theme: AppTheme): ThemePatch | undefined {
   return patches.get(theme);
 }
 
-/** What a theme's patch overrides: its parent spec after any paradigm expansion. */
+/** What a theme's patch overrides: its parent spec after paradigm expansion and seeds. */
 export function inheritedSpec(theme: AppTheme): ThemeSpec | undefined {
   const patch = patches.get(theme);
-  if (patch === undefined) return undefined;
-  return patch.paradigm
+  return patch === undefined ? undefined : patchBase(patch);
+}
+
+/** The spec a patch starts from: `extends`, expanded by `paradigm`, then adjusted by `seeds`. */
+function patchBase(patch: ThemePatch): ThemeSpec {
+  const expanded = patch.paradigm
     ? withParadigm(patch.extends, expandParadigm(patch.paradigm))
     : patch.extends;
+  return applySeeds(expanded, patch.seeds);
 }

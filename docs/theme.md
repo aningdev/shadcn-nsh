@@ -52,13 +52,13 @@ flowchart TB
   L2 --> L3 --> Out_Space & Out_Time
 ```
 
-| 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                         |
-| ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                 |
-| **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 7 个正交的创作轴：`elevation`（只管几何与投影）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上      |
-| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                      |
-| **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform |
-| **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                     |
+| 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                                              |
+| ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                      |
+| **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`     | 7 个正交的创作轴：`elevation`（只管几何与投影）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
+| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                           |
+| **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                      |
+| **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                                                                                          |
 
 ## 两层数据契约与稀疏合并
 
@@ -93,7 +93,9 @@ flowchart TB
 | `controls`  | 19 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
-**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+
+**`seeds` 旋钮。** 只写想动的旋钮，按差值派生，保留主题自己的比例（`packages/theme/seeds.ts`）：`radius` 取与 `tokens.radius.control` 的差 Δ，`control`、`container`、`modal` 与 `controls` 里每个数字 `SlotCorner`（`Tiered` 两档、`sm` / `md` / `lg` 各档都算）同加 Δ 并下限 0，`curve` 与 `"control"` / `"container"` / `"full"` 引用不动；`controlHeight` 给 `md`（数字只动 `pointer`，或 `{ pointer, touch }` 分档），`sm` / `lg` 保持原距 `md` 的步长，结果不在 4pt 网格、`sm < 16` 或 `touch < pointer` 时 `defineTheme` 抛 `RangeError`；`duration` 取与 `motion.base.duration` 的比 k，把 `instant` / `fast` / `base` / `slow` / `slower` 与 `presets.themeSwitch.duration` 的时长乘 k 后四舍五入到整毫秒（`themeSwitch` 为 0 仍是 0），easing 与弹簧不动。`inheritedSpec` 返回的是已应用 `seeds` 的基座，所以重复行检查仍按派生后的值判定。
 
 `tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
@@ -308,7 +310,7 @@ flowchart LR
 
 ### 三方角色使用范式
 
-- **主题作者**：L1 写 `paradigm: { elevation: "soft-shadow", physics: "smooth" }`；L2 在 `surfaces.<role>` 里给角色不透明底色，并在允许的角色上按需写 `glass: { level }`。
+- **主题作者**：L1 写 `paradigm: { elevation: "soft-shadow", physics: "smooth" }` 与可选的 `seeds: { radius, controlHeight, duration }`；L2 在 `surfaces.<role>` 里给角色不透明底色，并在允许的角色上按需写 `glass: { level }`。
 - **组件作者**：按视觉语义只读 `surface(role)` 或 `control(name)`，容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
 - **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `<ThemedSurface role="glass">` 取该角色的面。
 
@@ -378,4 +380,4 @@ bun run docs:semantics        # 重写 docs/theme-values.md
 bun run theme:diff            # 与 origin/main 比解析后的值；--same 不许已有键变
 ```
 
-只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`schema.ts`、`theme.ts`、`paradigm.ts`、`materials.ts`、`effects.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。
+只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`schema.ts`、`seeds.ts`、`theme.ts`、`paradigm.ts`、`materials.ts`、`effects.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。

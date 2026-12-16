@@ -13,11 +13,11 @@ Do not branch on `theme.id`. Do not put color literals in `packages/ui` or demos
 
 | Layer | What you write | Where it goes |
 | --- | --- | --- |
-| L1 | `ThemeParadigm`: up to eight axes | `expandParadigm()` → sparse L2 patch. `defineTheme` merges it after `extends` and drops `paradigm` from `ThemeSpec` |
+| L1 | `ThemeParadigm`: up to eight axes; `seeds`: `radius`, `controlHeight`, `duration` | `expandParadigm()` → sparse L2 patch, then `seeds` derives from that spec. `defineTheme` merges both after `extends` and drops `paradigm` and `seeds` from `ThemeSpec` |
 | L2 | Sparse `tokens`, `metrics`, `elevation`, `surfaces`, `feedback`, `motion`, `controls` | Same `defineTheme` call. These fields win over the paradigm |
 | L3 | `material` (a preset id or a `MaterialSpec`) and `texture: { kind }` | `surfaces.<role>`. Drawn by `<ThemedSurface>`. Theme switches use `motion.presets.themeSwitch` and `<ThemeTransition>` |
 
-Merge order: extended theme, then `expandParadigm(paradigm)`, then the call's own L2 fields.
+Merge order: extended theme, then `expandParadigm(paradigm)`, then the `seeds` derivation, then the call's own L2 fields.
 
 ## Eight axes
 
