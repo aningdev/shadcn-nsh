@@ -7,7 +7,7 @@ Two kinds of change. A theme reaches every component; a copied file reaches that
 
 ## Custom themes
 
-A theme is a `ThemeSpec` compiled by `defineTheme()`. Pass another theme's `spec` as `extends` and state only what you change. `selectTheme()` applies the result while the app runs. `selectTheme(null)` returns to the theme the app was built with.
+A theme is a `ThemeSpec` compiled by `defineTheme()`. Pass another theme's `spec` as `extends` and state only what you change. `selectTheme()` applies the result while the app runs. `selectTheme(null)` returns to the theme the app was built with. To tune a theme live and copy its `defineTheme()` source, use the [Theme Studio](/studio).
 
 ```tsx
 import { defineTheme, selectTheme } from "shadcn-nsh/theme";

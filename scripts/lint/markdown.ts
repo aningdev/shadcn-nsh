@@ -578,7 +578,7 @@ function main(): void {
       .filter((file) => file.endsWith(".md"))
       .map((file) => `docs/${file}`),
     ...["packages/theme", "packages/cli", "packages/ui"].map((dir) => `${dir}/README.md`),
-    ...["gallery", "showcase", "website"].map((app) => `apps/${app}/README.md`),
+    ...["gallery", "showcase", "studio", "website"].map((app) => `apps/${app}/README.md`),
     ".agents/skills/theme-designer/SKILL.md",
   ]
     .filter(present)
