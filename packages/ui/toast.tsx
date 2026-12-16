@@ -862,7 +862,7 @@ function ToastItem(props: {
       onDismissRequest={() => dismiss(props.store, props.entry.id, { reason: "swipe" })}
       swipeDirection={props.swipeDirection}
       class={motionClass(["opacity", "transform"], motion.fast)}
-      startingClass="opacity-0 translate-y-4"
+      startingClass="opacity-0 translate-y-2"
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"
     >

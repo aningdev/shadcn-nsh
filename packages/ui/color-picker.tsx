@@ -55,7 +55,7 @@ import {
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
-import { cssMotion } from "./lib/motion";
+import { cssMotion, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { MenuMark, menuIndicator, PopIn, popInStyles, popoverSurface } from "./lib/popup";
 import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
@@ -478,18 +478,22 @@ export function ColorCopy(props: ColorCopyProps) {
         mark();
       }}
     >
-      {terminal ? (
-        // structural: a terminal draws its mark as text, no icons.
-        <Text class={inkClass(colors.mutedForeground)}>
-          {copied() ? t("ui.copied") : t("ui.copy")}
-        </Text>
-      ) : (
-        <Icon
-          icon={copied() ? Check : Copy}
-          size={16}
-          tint={copied() ? colors.primaryInk : colors.mutedForeground}
-        />
-      )}
+      <Swap
+        value={copied() ? "copied" : "copy"}
+        items={{
+          copy: terminal ? (
+            // structural: a terminal draws its mark as text, no icons.
+            <Text class={inkClass(colors.mutedForeground)}>{t("ui.copy")}</Text>
+          ) : (
+            <Icon icon={Copy} size={16} tint={colors.mutedForeground} />
+          ),
+          copied: terminal ? (
+            <Text class={inkClass(colors.mutedForeground)}>{t("ui.copied")}</Text>
+          ) : (
+            <Icon icon={Check} size={16} tint={colors.primaryInk} />
+          ),
+        }}
+      />
     </IconButton>
   );
 }

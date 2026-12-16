@@ -87,8 +87,9 @@ show the error yourself.
 </Button>
 ```
 
-An explicit `pending` still wins (`pending={false}` forces it off) for work the button does not
-start.
+The leading icon and spinner cross-fade through `Swap`, so an interrupted pending state continues
+from where it is instead of restarting. An explicit `pending` still wins (`pending={false}` forces
+it off) for work the button does not start.
 
 ### Stays on? Use a Toggle
 

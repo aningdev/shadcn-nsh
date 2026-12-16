@@ -37,7 +37,7 @@ import type { AnyColorKey } from "../theme";
 import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
-import { buttonStateTransition } from "./lib/motion";
+import { buttonStateTransition, Swap } from "./lib/motion";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -134,20 +134,19 @@ export function Button(props: ButtonProps) {
   const hidden = (): ViewStyle | undefined => (pending() ? { opacity: 0 } : undefined);
   // Read once, here where the button is made: the icon and the label are the content the
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks. Pending,
-  // the label stays in place unseen and the spinner replaces the leading icon, or sits centred
-  // over the unseen label when there is none, so its width never changes.
+  // the label stays in place unseen and the spinner swaps with the leading icon through `Swap`,
+  // or sits centred over the unseen label when there is none, so its width never changes.
   const hasIcon = () => !!props.icon && !terminal;
   const content = (
     <>
       <If when={hasIcon()}>
-        <View style={grow}>
-          <If
-            when={pending()}
-            else={<Icon icon={props.icon!} {...glyph} class={tintClass(props.class)} />}
-          >
-            <Spinner diameter={glyph.size} tint={glyph.tint} />
-          </If>
-        </View>
+        <Swap
+          value={pending() ? "pending" : "idle"}
+          items={{
+            idle: <Icon icon={props.icon!} {...glyph} class={tintClass(props.class)} />,
+            pending: <Spinner diameter={glyph.size} tint={glyph.tint} />,
+          }}
+        />
       </If>
       <AsText style={[buttonLabel(options), hidden()]}>{props.children}</AsText>
       <If when={pending() && !hasIcon()}>
@@ -1133,10 +1132,10 @@ function stretchButton(
   const content = (
     <>
       <If when={props.icon}>
-        <View style={grow}>
-          <If
-            when={pending()}
-            else={
+        <Swap
+          value={pending() ? "pending" : "idle"}
+          items={{
+            idle: (
               <IconLabel
                 icon={props.icon!}
                 label={props.accessibilityLabel}
@@ -1144,11 +1143,10 @@ function stretchButton(
                 tint={glyph.tint}
                 class={tintClass(props.class)}
               />
-            }
-          >
-            <Spinner diameter={glyph.size} tint={glyph.tint} />
-          </If>
-        </View>
+            ),
+            pending: <Spinner diameter={glyph.size} tint={glyph.tint} />,
+          }}
+        />
       </If>
       <If when={kids != null}>
         <View style={[ICON_CHILD, hidden()]}>{kids}</View>

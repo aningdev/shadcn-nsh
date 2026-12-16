@@ -84,7 +84,8 @@ needs no bookkeeping: the list resolves where the keys are each time it is asked
 A row is an [Item](/docs/components/item): its `ItemMedia`, `ItemContent` and `ItemActions` wear
 the row's look, and its `ItemTitle` and `ItemDescription` the selection's ink. A
 `ListboxItemIndicator` beside them is the check on a chosen row; it is the only mark a chosen row
-adds beyond the selected fill.
+adds beyond the selected fill. Rows enter on mount with a shared fade and short rise over
+`motion.base` at most (no stagger); with reduced motion they appear at once.
 
 ## Composition
 

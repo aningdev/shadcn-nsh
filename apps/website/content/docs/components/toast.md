@@ -134,7 +134,8 @@ own.
 
 A toast raised beyond `maxVisible` waits outside `nsh/base`'s manager, with its time stopped, and
 enters when a slot frees, its wait starting then — it is not a toast that arrived and expired
-unseen. `createToaster()` returns `{ toast, toaster }` with a queue of its own, so a second
+unseen. A new toast enters with a short fade and 8pt rise, and leaves through the theme's exit
+transition; reduced motion makes both instant. `createToaster()` returns `{ toast, toaster }` with a queue of its own, so a second
 `<Toaster />` in an app shows only what its own `toast` raised; the module's `toast` and `Toaster`
 are the default instance of it.
 

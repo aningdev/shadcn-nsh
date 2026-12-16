@@ -29,6 +29,7 @@ import {
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
@@ -254,17 +255,26 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
         );
       }}
     >
-      <IconLabel
-        label={copied() ? t("ui.copied") : t("ui.copy")}
-        icon={copied() ? Check : Copy}
-        size={glyph.size}
-        tint={
-          copied()
-            ? colors.primaryInk
-            : block.variant === "destructive"
-              ? colors.destructive
-              : glyph.tint
-        }
+      <Swap
+        value={copied() ? "copied" : "copy"}
+        items={{
+          copy: (
+            <IconLabel
+              label={t("ui.copy")}
+              icon={Copy}
+              size={glyph.size}
+              tint={block.variant === "destructive" ? colors.destructive : glyph.tint}
+            />
+          ),
+          copied: (
+            <IconLabel
+              label={t("ui.copied")}
+              icon={Check}
+              size={glyph.size}
+              tint={colors.primaryInk}
+            />
+          ),
+        }}
       />
     </IconButton>
   );
