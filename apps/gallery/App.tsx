@@ -73,6 +73,7 @@ import {
   plotGrid,
   seriesColor,
 } from "../../packages/ui";
+import { StateBoard } from "./states";
 
 /** The gallery plot's rows: three months of sales, in thousands. */
 const PLOT_ROWS = [
@@ -350,6 +351,10 @@ function App() {
               <Bar value="online" style={{ fill: seriesColor(0) }} />
             </Plot>
           </View>
+        </Section>
+
+        <Section title="State matrix">
+          <StateBoard />
         </Section>
 
         <Section title="Toast">
