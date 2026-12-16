@@ -1,14 +1,14 @@
 import { colors } from "@shadcn-nsh/theme";
-// Radio: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Plans`, `Delivery`, `Reading`) with this library's parts — a plan picker of rows, delivery options
-// as choice cards whose whole surface is the radio, and a reading size that a preview follows.
+// Radio: the official gallery's scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
+// `Plans`, `Delivery`) with this library's parts — a plan picker of rows, and delivery options as
+// choice cards whose whole surface is the radio.
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
-import { Caption, DemoCard, DemoPage, insetSurface, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 const PLANS = [
@@ -22,18 +22,6 @@ const SPEEDS: { name: string; detail: string; price: string; disabled?: boolean 
   { name: "Standard", detail: "In 3 to 5 days", price: "Included" },
   { name: "Express", detail: "Tomorrow", price: "$9" },
   { name: "Same day", detail: "Not in your area", price: "$19", disabled: true },
-];
-
-const TEXT_SIZES: {
-  name: string;
-  scale: number;
-  text: number;
-  disabled?: boolean;
-}[] = [
-  { name: "Small", scale: 0.8, text: 13 },
-  { name: "Medium", scale: 1, text: 15 },
-  { name: "Large", scale: 1.25, text: 18 },
-  { name: "Huge", scale: 1.25, text: 22, disabled: true },
 ];
 
 function PlanRow(props: { plan: (typeof PLANS)[number]; selected: boolean }) {
@@ -62,9 +50,7 @@ export function RadioDemo() {
   const last = signal("—");
   const plan = signal("Plus");
   const speed = signal("Standard");
-  const reading = signal("Medium");
   const chosen = () => PLANS.find((p) => p.name === plan())!;
-  const textOf = () => TEXT_SIZES.find((t) => t.name === reading())!;
 
   return (
     <DemoPage title="Radio" note={() => last()}>
@@ -154,51 +140,6 @@ export function RadioDemo() {
             ? "Not in your area: that option takes no press"
             : `${speed()} arrives ${SPEEDS.find((s) => s.name === speed())!.detail.toLowerCase()}`}
         </Caption>
-      </DemoCard>
-
-      <DemoCard title="Sizes" subtitle="Three sizes, one locked; the preview follows">
-        <RadioGroup
-          accessibilityLabel="Text size"
-          value={reading()}
-          onValueChange={(value) => {
-            reading.set(value);
-            last.set(`Text size: ${value}`);
-          }}
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            columnGap: 20,
-            rowGap: 6,
-          }}
-        >
-          <Each of={TEXT_SIZES}>
-            {(t) => (
-              <RadioGroupItem
-                value={t().name}
-                indicator={false}
-                disabled={t().disabled}
-                style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}
-              >
-                <RadioRing on={reading() === t().name} scale={t().scale} disabled={t().disabled} />
-                <Text style={{ fontSize: controlSize.label, color: colors.foreground }}>
-                  {t().name}
-                </Text>
-              </RadioGroupItem>
-            )}
-          </Each>
-        </RadioGroup>
-        <View style={{ ...insetSurface(), padding: 12 }}>
-          <Text
-            style={{
-              fontSize: textOf().text,
-              lineHeight: Math.round(textOf().text * 1.45),
-              color: colors.foreground,
-            }}
-          >
-            Native views, styled by the app: every state and every motion is the gallery's own.
-          </Text>
-        </View>
       </DemoCard>
     </DemoPage>
   );

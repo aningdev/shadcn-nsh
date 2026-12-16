@@ -102,7 +102,7 @@ export function Choice<T extends string>(props: {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
-  size?: "small" | "regular";
+  size?: "sm" | "default";
   width?: number;
 }) {
   return (
@@ -110,7 +110,7 @@ export function Choice<T extends string>(props: {
       <SegmentedControl
         value={props.value}
         onValueChange={(next) => props.onChange(next as T)}
-        size={props.size === "small" ? "sm" : "default"}
+        size={props.size}
         accessibilityLabel="Choice"
       >
         <Each of={props.options}>

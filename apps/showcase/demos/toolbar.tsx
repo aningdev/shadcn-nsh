@@ -368,22 +368,25 @@ function Formatting() {
         </ToolbarGroup>
         <ToolbarItem foldable={false}>
           <Menu onOpenChange={(open) => blockOpen.set(open)}>
-            <MenuTrigger
-              variant="ghost"
-              icon={BLOCKS.find((b) => b.value === block())!.icon}
-              accessibilityLabel={`Block: ${block()}`}
-            >
-              <If when={pointer || terminal}>
-                <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
-              </If>
-              <View
-                style={{
-                  transform: [{ rotate: blockOpen() ? "180deg" : "0deg" }],
-                  ...transition(),
-                }}
+            <MenuTrigger>
+              <Button
+                variant="ghost"
+                icon={BLOCKS.find((b) => b.value === block())!.icon}
+                expanded={blockOpen()}
+                accessibilityLabel={`Block: ${block()}`}
               >
-                <Text style={{ fontSize: 9, color: colors.mutedForeground }}>▾</Text>
-              </View>
+                <If when={pointer || terminal}>
+                  <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
+                </If>
+                <View
+                  style={{
+                    transform: [{ rotate: blockOpen() ? "180deg" : "0deg" }],
+                    ...transition(),
+                  }}
+                >
+                  <Text style={{ fontSize: 9, color: colors.mutedForeground }}>▾</Text>
+                </View>
+              </Button>
             </MenuTrigger>
             <MenuContent sideOffset={6} collisionPadding={8} minWidth={190}>
               {/* One choice of a group: the group says which block is on, a press closes the menu. */}
