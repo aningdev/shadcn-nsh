@@ -103,7 +103,7 @@ flowchart TB
 
 ## 颜色、对比度、圆角、线宽与刻度
 
-颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
+颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。由某个角色推导的颜色写成相对该角色的表达式，不写死：`oklch(from {primary} calc(l + 0.03) c h / 0.12)`，每个通道是关键字（`l` / `c` / `h`，alpha 为 `alpha`）、数字或 `calc(<关键字> +|-|* <数>)`；运行时解析 token 的值后求值成 `oklch(…)`，token 解析不了时保留原表达式。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
 
 **组件不自己调透明度。** 颜色分量只在主题里有一个来源：状态底用 `tints.<tone>`，中性叠层用 `accent` / `border` / `line` / `feedback`（悬停、按下、禁用）。已由 `feedback` 给出的不透明度（按钮与填充面的悬停洗色、滑块的被动墨色、开关的禁用边、spinner 的轨道）照旧读它；例外还有照片上的 `MEDIA_INK` 常量、渐隐到 0 的渐变、图表里数据系列自己的颜色，以及 `field-edge` 那个只为保持 `outlineStyle: solid` 才非零的 `0.004`。`code-block` 的高亮行仍是 8% 的 `foreground`：shadcn 的 `accent` 与 `muted` 同值，而 `inset` 的底就是 `muted`，读 `colors.accent` 在那里看不见（#889）。
 

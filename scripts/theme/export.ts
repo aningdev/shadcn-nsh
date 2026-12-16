@@ -1,3 +1,12 @@
+import {
+  oklchToHex6,
+  parseColor,
+  resolveColour,
+  rgbToOklch,
+  srgbToHex6,
+  varsOf,
+  type Rgb,
+} from "../../packages/theme/relative-color";
 /**
  * One-way exporters from TypeScript specs (`ThemeSpec` / `AppTheme`) to:
  * 1. `theme.json` (`AppTheme.theme`: NSH CSS variables, always including `font-sans` / `font-mono`)
@@ -15,15 +24,6 @@ import {
   type SurfaceLayer,
   type TypeRole,
 } from "../../packages/theme/schema";
-import {
-  oklchToHex6,
-  parseColor,
-  resolveColour,
-  rgbToOklch,
-  srgbToHex6,
-  varsOf,
-  type Rgb,
-} from "./color";
 
 const FORMAT_SCHEMA = "https://www.designtokens.org/schemas/2025.10/format.json";
 const TYPE_ROLES: readonly TypeRole[] = [

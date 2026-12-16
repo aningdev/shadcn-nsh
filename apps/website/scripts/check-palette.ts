@@ -37,8 +37,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import { parseColor } from "../../../scripts/theme/color";
 import { PALETTES, PALETTE_KEY, type PaletteId } from "../demos/palettes";
 import { openBrowser, packagedDemo, servePackagedDemos } from "./demo-frames";
 
@@ -69,8 +69,8 @@ export function strings(value: unknown): string[] {
  * that is no single color this can compare: a `var()`, a `color-mix()`, a gradient, a name. Those
  * are reported as skipped rather than dropped in silence; the checks below only compare colors.
  *
- * The conversion is `scripts/theme/color.ts`'s (`parseColor`, 8-bit sRGB, the same rounding the
- * theme build uses), so a color here and a color in the theme are the same number.
+ * The conversion is `packages/theme/relative-color.ts`'s (`parseColor`, 8-bit sRGB, the same
+ * rounding the theme build uses), so a color here and a color in the theme are the same number.
  */
 export function rgb(value: string): string | null {
   try {

@@ -2,6 +2,7 @@
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
+import { resolveColour, sameColour, varsOf, type Rgb } from "../../packages/theme/relative-color";
 import {
   SHARED_TYPE_SCALE,
   inheritedSpec,
@@ -13,7 +14,6 @@ import {
   type TieredOrFlat,
   type TypeRole,
 } from "../../packages/theme/schema";
-import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
 import { DIVIDER_BAND, dividerContrasts, glassEdges } from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
