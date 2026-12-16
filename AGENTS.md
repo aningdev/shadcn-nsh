@@ -2,7 +2,7 @@
 
 本仓库是 NSH 的 shadcn 模式组件库：一个组件一个文件，经 registry 和 CLI 复制进应用（Copy-into-app），复制后归应用所有。外观、状态、几何和对外 API 由本库决定。行为与无障碍来自 `nsh/base`（不改）。分发方式（registry 与 CLI）与目录参照 shadcn；组件的 API 形态（部件与命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`docs/component-authoring.md`](docs/component-authoring.md#api-形态)。
 
-**动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/component-authoring.md`](docs/component-authoring.md)、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就这五篇：上面三篇，加上生成的两篇 —— [`docs/theme-values.md`](docs/theme-values.md)（`docs:semantics`）与 [`docs/theme-materials.md`](docs/theme-materials.md)（`docs:materials`）。
+**动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/baseline.md`](docs/baseline.md)（所有主题共用的交互基线：组件必须做到什么）、[`docs/component-authoring.md`](docs/component-authoring.md)（怎么写出来）、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就这六篇：上面四篇，加上生成的两篇 —— [`docs/theme-values.md`](docs/theme-values.md)（`docs:semantics`）与 [`docs/theme-materials.md`](docs/theme-materials.md)（`docs:materials`）。
 
 **产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
 

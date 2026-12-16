@@ -1,6 +1,6 @@
 # shadcn-nsh Architecture
 
-一个文件一个**组件**，经 registry 与 CLI 以 **Copy-into-app** 交付，复制进应用后归应用所有。外观、状态、几何与对外 API 由本库决定；行为与无障碍来自 `nsh/base`（不改）。分发（registry 与 CLI）与目录参照 shadcn；API 形态（组合角色 `Trigger` / `Content` / `Item`、部件命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`component-authoring.md`](component-authoring.md#api-形态)。组件怎么写见 [`component-authoring.md`](component-authoring.md)，主题见 [`theme.md`](theme.md)，词汇在文末。
+一个文件一个**组件**，经 registry 与 CLI 以 **Copy-into-app** 交付，复制进应用后归应用所有。外观、状态、几何与对外 API 由本库决定；行为与无障碍来自 `nsh/base`（不改）。分发（registry 与 CLI）与目录参照 shadcn；API 形态（组合角色 `Trigger` / `Content` / `Item`、部件命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`component-authoring.md`](component-authoring.md#api-形态)。组件必须做到什么见 [`baseline.md`](baseline.md)（与主题无关的交互基线），怎么写见 [`component-authoring.md`](component-authoring.md)，主题见 [`theme.md`](theme.md)，词汇在文末。
 
 ## Stack
 

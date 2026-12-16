@@ -1,6 +1,6 @@
 # 组件编写
 
-动手前读 [`ARCHITECTURE.md`](ARCHITECTURE.md)（目录、分层、规则、词汇）和 [`theme.md`](theme.md)。本文写脚手架、文件怎么排、外壳与演示怎么写、文档页的章节，以及提交前跑什么。
+动手前读 [`ARCHITECTURE.md`](ARCHITECTURE.md)（目录、分层、规则、词汇）、[`baseline.md`](baseline.md)（组件必须做到什么）和 [`theme.md`](theme.md)。本文写怎么用本库的辅助把基线写出来：脚手架、文件怎么排、外壳与演示怎么写、文档页的章节，以及提交前跑什么。
 
 ## 新增组件
 
@@ -13,7 +13,7 @@ bun run new:component <id> --view [--family]
 
 脚手架写入 `packages/ui/<id>.tsx`、`apps/website/demos/<id>.tsx`、`apps/website/content/docs/components/<id>.md`、`apps/gallery/tests/<id>.fixture.tsx` 与 `<id>.test.tsx`，在 `registry.json` 加条目，在 `packages/ui/index.ts` 加导出，然后格式化这些文件。组件 id 用 kebab-case。已有同名条目或文件时脚本退出，不覆盖。
 
-然后按[交互基线](#交互基线)补外观与状态，再补演示、文档和 gallery 测试，最后跑文末的检查。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要上冒烟页时再在 `apps/gallery/App.tsx` 加一节。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 拦下没有引用的组件，覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`，过期时 `catalog --check` 失败。
+然后按[交互基线](baseline.md)补外观与状态，再补演示、文档和 gallery 测试，最后跑文末的检查。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要上冒烟页时再在 `apps/gallery/App.tsx` 加一节。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 拦下没有引用的组件，覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`，过期时 `catalog --check` 失败。
 
 ## API 形态
 
@@ -77,7 +77,7 @@ bun run new:component <id> --view [--family]
 
 ## 文字大小与截断
 
-`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎的自动行盒约 1.26 × 字号。四条：
+要做到什么见 [`baseline.md`](baseline.md#文字)；这里是写法。`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎的自动行盒约 1.26 × 字号。四条：
 
 - **容器随字长。** 能长的容器写 `minHeight`，不写 `height`：`minHeight: controlHeight.md`，行本身把它撑高；有纵向内边距的就在其外再加。行盒自带约 1.26 × 字号的余量，所以盒高等于行盒时字仍不贴边。只有字形网格与不随字长变的条是固定高度。
 - **固定盒按倍率算。** 单行固定盒（胶囊、`kbd`、chip）的高取 `capsuleHeight(rest, cap)`（`lib/sizes.ts`），文字上的 `maxFontSizeMultiplier` 取同一个 `cap`，否则一侧先停、另一侧继续，必然切字。正文、标题、描述与列表内容不设 `maxFontSizeMultiplier`。
@@ -119,7 +119,7 @@ bun run new:component <id> --view [--family]
 
 ## 文字选择
 
-**内容可选，chrome 不可选。** 读一段文字的部件，其文字是一块可选择的内容：根或内容子节点上 `selectable`（默认 `true`），外壳、操作与元数据标 `userSelect: "none"`。
+**内容可选，chrome 不可选**（[`baseline.md`](baseline.md#文字)）。读一段文字的部件，其文字是一块可选择的内容：根或内容子节点上 `selectable`（默认 `true`），外壳、操作与元数据标 `userSelect: "none"`。
 
 - 选中的强调色只有一处：`lib/look` 的 `selectionClass`（`selection:bg-primary/25`），与 `editorClasses.selection` 同值，与 `fieldText` 的 `selectionColor` 同取 `primary`。不要为某个组件另取一个色。主题没有单独的选中色角色是有意的（`docs/theme.md` 的加槽门槛）。
 - `selectable` 的写法照 `code-block.tsx`：布尔 prop、默认 `true`、在 `split` 里取走；应用可以把整块关掉（那块自己按下或拖拽时）。
@@ -130,14 +130,12 @@ bun run new:component <id> --view [--family]
 
 ## 键盘
 
-软件键盘只影响这几件事，都在这里定死：
+软件键盘的行为要求（让开、收起、自动大写、Return 链）见 [`baseline.md`](baseline.md#软件键盘)；这里是写法：
 
 - **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么把它并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。
 - **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。`DialogContent` 与 `SheetContent` 各自把 body 包进这样一个 `Scroll`（`scroll={false}` 让应用自己管），弹层里就不必再套一层。
 - **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。`keyboardType` / `returnKeyType` / `autoCapitalize` / `autoCorrect` / `autoComplete` 是应用的事，本库不猜，也不在 `onChange` 里改写值、不拦按键：受控转换只交给 base（`NumberInput` / `OtpInput` / `ColorField` 已经这么做）。只有本库自己的固定用途字段（查找框、搜索）才设一个，并在注释里写为什么。
-- **标识符与搜索没有自动大写。** 邮箱、用户名、URL、代码、搜索一律 `autoCapitalize="none"`；邮箱、URL、代码再 `autoCorrect={false}`（base 默认 `"sentences"` 与 `true`，手机端会把 `ada` 变成 `Ada`）。自动填充用 `autoComplete` 说明字段是什么（`email` / `username` / `tel` / `url` / `one-time-code` / `current-password`），不要用 `off` 挡掉正当的自动填充。`apps/website/demos/input.tsx` 的「Autofill and the Return chain」卡是这一条的示范。
-- **Return 走一条链。** 一串字段用 `returnKeyType="next"`，`onSubmit` 里 `ref.focus()` 下一个；最后一个用 `done`（收键盘）或 `submit`（提交且留着键盘）。多行提交用 `submitBehavior="submit"`，桌面与触屏的差异由应用判断。没有隐式提交，也不监听全局回车：Enter 提交就挂在最后一个字段的 `onSubmit` 上。
-- **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`——只画红边不上报状态视为没做完。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已经接上；`InputGroup` 的容器另外保留自己的 group 状态）。`AccessibilityState` 没有 `required`，必填只能靠可见标签说明，不要用 `accessibilityLabel` 后缀冒充。
+- **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已经接上；`InputGroup` 的容器另外保留自己的 group 状态）。
 - **弹层的键位归 base。** 复合控件（`Select` / `Combobox` / `Command` / `DatePicker` / `EmojiPicker`）的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor`，都不接受键盘参数（`autoCorrect`、`keyboardAppearance`）：这是 base 的缺口，本库先在注释与文档页写明，不要在前面加一层自己的输入框去补。
 
 ## 测试 id
@@ -155,27 +153,13 @@ bun run new:component <id> --view [--family]
 - **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。
 - **只放组件自己说的话。** 演示、showcase、gallery 或用户应用的文案不进 `ui.yml`，哪怕两个应用说同一句；应用放它自己的 `locales/app.yml`，键另起前缀（`shop.…`、`showcase.…`），不用 `ui.`。`scripts/lint/boundary.test.ts` 判定键名、应用的 `ui.yml` 与真源一致、键前缀。
 
-上面的键管文字从哪来，下面管这句字怎么写——演示与文档页的示例同样遵守：
-
-- **句子式大写，菜单元件例外。** 句子式大写（sentence case）是默认写法，按钮、标签、占位符、标题都如此；菜单项照 macOS 用标题大写（Title Case），平台既有的词（`Zoom`、`Maximize`）照平台写。
-- **标点按角色定。** 按钮、占位符、标题、导航、提示气泡、空状态标题、单行 toast 结尾不加句号；进行中的动作与还要再开一层输入的控件（选择、更多输入、面板）用 `…`；只有真问题才用 `?`；不用 `!`，句中不用 `;`。
-- **按钮先动词后名词。** 上下文已经说清对象时只留动词，不复述标题里的名词；`Done`、`Close`、`Cancel` 照约定写。
-- **提示说发生了什么。** 通知与 toast 写实际发生的事，不写 `successfully` 这类副词，不加 `Please`；正文不复述标题；只给一个动作，不给 `OK` / `Got it`。
-- **空状态说这里没有什么。** 标题说清缺什么，正文一到两句说为什么、下一步做什么。
-- **确认框复用标题的动词。** 标题写成「动词 + 名词」或一个真问题，按钮用标题里的动词（标题 `Delete account`，按钮 `Delete`），取消永远是 `Cancel`。
-- **错误先说问题再说怎么办。** 一句话说完，不道歉、不怪用户，不写没主语的 `It`；一个字段只挂一条错误；引用户输入时原样引。
-- **提示气泡只有一行。** 不写句末标点，不放链接与按钮。
-- **一个动作一个词。** `Create` / `Add` / `Delete` / `Remove` / `Copy` / `Select` 各管各的；中文用「你」不用「您」，「账号」「登录」「退出登录」「时区」「其他」；`Create account` 不写成 Register / Sign up；平台既有的词（macOS 的 `Trash`）照平台写。
-- **日期与数字只给词，不给格式。** 月份给两个键：全名（`January`）与日期里的短名（`Sep`），月视图用短名；星期给两个键：表头两字母（`Su`）与读屏用的全名（`Sunday`）。12/24 小时由 `hourCycle` 决定，12 小时制必须带 AM/PM；没有复数（写 `Matches: %{count}`）；千分位与日期的本地化格式归应用；运行时不保证有 `Intl`，所以月份、星期与其它名字都必须是 `ui.yml` 的键。
-- **无障碍标签是可执行的动作或名字。** 用句子式大写写动作（`Close the find bar`），不用符号（`✓`），也不写「这是什么」（`Image`、`Sheet`）；播报可以把标题与正文用句号连起来，可见文字不必；`%{name}` 原样插入，不改大小写。
-
-`en` 的这些写法由 `check:ui` 读 `ui.yml` 判定：`!`、句中的 `;`、标签或标题结尾的句号、`successfully` / `Please` / `OK` / `Got it`。
+这句话怎么写（大小写、标点、按钮与提示的措辞、无障碍标签）见 [`baseline.md`](baseline.md#文案写法)；`en` 的写法由 `check:ui` 读 `ui.yml` 判定。
 
 调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`：那句话的译文由该条目分发。`registry:build` 会拦下没声明的组件。
 
 ## 设备与环境
 
-设备与系统偏好只在读取它的那一层决定，组件不自带平台分支：
+设备与系统偏好只在读取它的那一层决定，组件不自带平台分支。要做到什么见 [`baseline.md`](baseline.md#环境)；这里是写法：
 
 - **语言偏好从 `localeSettings()` 来。** 周首 `localeSettings().firstDayOfWeek % 7`（ISO 1..7，周日是 0），`hourCycle` 在 `"h11"` / `"h12"` 时为 `"h12"`，否则 `"h23"`。组件给这两个默认值，显式 prop 仍能覆盖。`timeZone`、`measurementSystem`、`temperatureUnit` 只在该组件显示它时读，不猜。
 - **安全区四面都要让。** 贴哪条边就让哪条边：`env(safe-area-inset-top|right|bottom|left)`，纯 `padding*` / `margin*` 写成 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。`env()` 一项只能写一个值，所以左右两侧各写一项（`paddingStart` / `paddingEnd`），或用 `calc` 合成 `paddingHorizontal`。只有拿数值做算术或定位时才读 `safeArea()`，它只有物理四面。
@@ -185,83 +169,6 @@ bun run new:component <id> --view [--family]
 - **方向只走逻辑与类。** `start` / `end`、`marginStart` / `marginEnd`、`paddingStart` / `paddingEnd`、`textAlign: "start"`，镜像的图形用 `rtl:` 类（`rtl:-scale-x-100`、`origin-left rtl:origin-right`）。JS 读不到阅读方向，带方向的定位写成 class，不写成 `left: 数值`。
 - **代码与数字固定 LTR。** 代码块、diff、终端、OTP、行号这些“数字即内容”的块写 `direction: "ltr"`，不随界面翻转；行号靠哪一侧由外层 `marginStart` 决定。
 - **折叠与挖孔只在对被挡住时让。** 铺满窗口的画布（看图、全屏表单、整幅图）读 `reservedRegions()`，把 `division` / `occlusion` 的 bounds 让出来；不铺满的浮层不用读，系统自己的控件会自己让。
-
-## 交互基线
-
-所有交互组件共同遵守的行为规范，与主题无关：主题决定看起来怎样（颜色、圆角、材质、具体时长），基线决定每个组件必须表达什么、什么时候表达。值的来源依次是 NSH 指南、[Tone UI](https://tonenote.chendahuang.com/zh/system) 设计系统、平台 HIG（只作为主题值）。新组件按这一节写，审查按这一节验；现有组件的差距在 #1107 跟踪。
-
-**原则**
-
-- **内容是主角。** 状态反馈克制，同一时刻只有一个视觉焦点；用留白与层次分组，不靠多加边框。
-- **一个状态一种画法。** 同一状态在所有组件里经同一个共享辅助、同一个主题角色画出，组件不各写一套。
-- **画出来就要上报。** 每个画出的状态同时出现在无障碍状态里（见[外观与覆盖](#外观与覆盖)）。
-- **键盘、读屏、触控与指针同样完整。** 只有指针能走通的交互不算做完。
-- **主题给值，基线给关系。** 基线只规定次序与比例（退出比进入快、键盘高亮不带动画），具体数值归主题。
-
-### 状态与优先级
-
-交互组件有八个状态。两个状态同时成立时，优先级高的决定底色、边与墨色；优先级低的只保留不冲突的标记（如选中的勾）。
-
-| 优先级 | 状态     | 规则                                                                                              |
-| ------ | -------- | ------------------------------------------------------------------------------------------------- |
-| 1      | 禁用     | 整体淡出，只用一种写法，并且可以被应用的 `disabled:` class 覆盖；不响应悬停与按下；不显示报错的边 |
-| 2      | 加载     | 锁定宽度，内容换成指示器而不改尺寸；不接受再次触发；上报 `busy`                                   |
-| 3      | 报错     | 危险色的边加 `FieldError` 文案，并上报 `invalid`；失焦或提交后才出现，输入时不出现                |
-| 4      | 按下     | 按 NSH 指南的按压值下沉或缩放；松开比按下慢                                                       |
-| 5      | 键盘焦点 | 只在键盘操作时出现（`focus-visible:`），指针按下不出现；与选中同时成立时两者都要看得见            |
-| 6      | 选中     | 列表与菜单：灰色是高亮，强调色是选中，不加粗                                                      |
-| 7      | 悬停     | 只在有悬停能力的指针设备上出现，触屏点过后不留悬停态                                              |
-| 8      | 静息     | 默认外观                                                                                          |
-
-### 同族齐整
-
-- **字段类控件**（`Input`、`Select`、`Combobox`、`NumberInput`、`OtpInput`、`DatePicker` 的触发件……）：同一个 `size` 下高度、圆角、底色、边与阴影逐像素一致。高度只从 `fieldSize` / `controlHeight` 读，不写死。
-- **操作按钮**：`Button`、`IconButton` 与弹层触发件同一个 `variant` 共用同一份底色、边与圆角；同一个 `size` 的字段与按钮等高。
-
-### 指针、焦点与触控
-
-- 可点区域至少 44×44：图形本身不放大，用透明的点击区扩出去。
-- 光标说明能做什么：可点、可编辑文字、可拖、不可用，各用对应的光标。
-- 弹层里的滚动不带动底下的页面；贴边的栏让开安全区（见[设备与环境](#设备与环境)）。
-
-### 硬件键盘与输入法
-
-- 输入法正在选字时，Return 不提交、不执行。
-- Esc 一次只关最上面一层。
-- ↑↓ 移动列表高亮时不带动画；↵ 执行高亮项。
-- 模态层打开时锁住焦点，关闭后把焦点还给打开它的触发件。
-- 弹层与复合控件的键位归 `nsh/base`（见[键盘](#键盘)）；本库自建的控件照这几条补齐。
-
-### 层级与弹层
-
-- 用够用的最轻一层：就地调整用 popover（不打断），要保留上下文用 sheet，要用户做决定用 dialog（锁焦点），长时间专注编辑才用全屏。
-- 叠放次序只有一份：文档 < 吸顶 < 顶栏 < 底栏 < 模态 < popover / 菜单 < toast < tooltip。从对话框里打开的菜单压在对话框上面。
-- toast 不抢焦点。
-
-### 加载与反馈
-
-- **按时长分级。** 150 ms 以内先乐观更新，失败再回滚；150 ms 到 3 s 用锁宽的忙碌态；首次加载用与真实内容等高的骨架；超过 3 s 给出百分比、当前步骤和取消。
-- **按范围选位置。** 字段的错误就地显示，改好前一直在；整页的状态用页顶横幅，常驻、可以关；操作结果用 toast，几秒后消失，可以带撤销。
-- **按紧急程度播报。** 常规结果用 polite，只有阻断性错误才用 alert。
-
-### 危险操作
-
-分三级，后果越重，确认越重：
-
-1. **可撤销的**：直接执行，并给出撤销。
-2. **单项删除**：弹确认框（`AlertDialog`）。按钮用标题里的动词，默认焦点放在取消上。
-3. **全局销毁**：要求输入完整名称，或滑动确认。
-
-### 动效与系统偏好
-
-- 退出比进入快，键盘高亮不带动画；同级切换只淡入淡出，层级下钻和返回带一点位移；高频筛选不做动画。
-- 减弱动效时不位移、不用弹簧，只保留透明度变化。
-- 减弱透明度时材质改为实色；增强对比度时边与焦点环加粗加强。
-
-### 数字
-
-- 负数用真正的减号 `−`（U+2212），空值显示 `—`，会变化的数字用等宽数字。
-- 万/亿与 K/M 跟着语言切换；格式化归应用（见[文案](#文案)），组件只负责不把数字截断、不让它撑破布局。
 
 ## 外观与覆盖
 
