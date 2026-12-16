@@ -2,9 +2,19 @@
 // the library's `Item`s; the list is the single tab stop and owns the keyboard.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { cleanup, context, effect, signal, split, Text, View, type Signal } from "nsh";
+import {
+  cleanup,
+  context,
+  effect,
+  inputModality,
+  signal,
+  split,
+  Text,
+  View,
+  type Signal,
+} from "nsh";
 
-import { colors, control, font, stroke } from "../theme";
+import { colors, control, feedback, font, stroke } from "../theme";
 import { Item, type ItemProps } from "./item";
 import { createCollection, type CollectionKeyDetails } from "./lib/collection";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
@@ -211,7 +221,9 @@ export function Listbox(props: ListboxProps) {
         selection.choose(value, { reason: details.reason, source: details.source });
       }
     }
-    // The press took the focus from the list; the keys are the list's, so it takes it back.
+    // The keys go on from the pressed row, not from where they last were; the press took the
+    // focus from the list, and the keys are the list's, so it takes it back.
+    collection.highlight(value);
     root()?.focus();
   };
   const look = () => listLook(orientation());
@@ -222,7 +234,9 @@ export function Listbox(props: ListboxProps) {
         disabled,
         chosen: selection.keys,
         press,
-        highlighted: collection.highlighted,
+        // The keys' highlight shows only while the keys drive the list (what `focus-visible:`
+        // follows): a press moves it, but draws none.
+        highlighted: () => (inputModality() === "pointer" ? null : collection.highlighted()),
       }}
     >
       <SwipeGroupProvider group={swipeGroup}>
@@ -252,7 +266,8 @@ export function Listbox(props: ListboxProps) {
             own.onKeyDown?.(event);
           }}
           class={joinClass(
-            `${look().class} ${focusRingClass("focus-visible")} ${disabledClass()}`,
+            // The ring is on the row the keys are on; the list draws it only while it has no row.
+            `${look().class} ${collection.current() === null ? focusRingClass("focus-visible") : ""} ${disabledClass()}`,
             props.class,
           )}
           classList={props.classList}
@@ -314,7 +329,11 @@ export function ListboxItem(props: ListboxItemProps) {
       selectable={props.selectable ?? false}
       class={joinClass(rowClass(owner.highlighted() === value, chosen()), props.class)}
       classList={props.classList}
-      style={props.style ?? null}
+      // The keys' row wears the focus ring, inside it so a scroll or the next row never cuts it.
+      style={[
+        owner.highlighted() === value ? feedback.focusRing({ inset: true }) : null,
+        props.style ?? null,
+      ]}
       onPress={(event) => {
         if (disabled()) return;
         owner.press(value, {
@@ -463,9 +482,9 @@ function groupLook() {
 /**
  * A row's classes: the list's wash under a pointer and under a press, the selected fill while chosen
  * (`selected:`), the transient highlight fill and edge while the keys are on it, and what a
- * disabled row keeps. The highlight is drawn directly: the row under the keys is not the focused
- * one (the list keeps the focus), so no `focus:` variant can say it. A chosen row keeps its selected
- * fill when highlighted; the highlight only adds its focus edge.
+ * disabled row keeps. The highlight (and the focus ring `ListboxItem` adds) is drawn directly: the
+ * row under the keys is not the focused one (the list keeps the focus), so no `focus:` variant can
+ * say it. A chosen row keeps its selected fill when highlighted; the highlight only adds its edge.
  */
 function rowClass(highlighted: boolean, chosen: boolean): string {
   const row = control("list");
