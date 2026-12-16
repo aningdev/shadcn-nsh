@@ -45,8 +45,8 @@ import { AsText, read, type Live } from "./lib/utils";
  */
 export type InputGroupAddonAlign = "inline-start" | "inline-end" | "block-start" | "block-end";
 
-/** shadcn's sizes for a button inside a group: `xs`, `sm`, and the same two as a square. */
-export type InputGroupButtonSize = "xs" | "sm" | "icon-xs" | "icon-sm";
+/** A group button's size: `default` the middle, `sm` and `lg` the steps under and over it. */
+export type InputGroupButtonSize = "sm" | "default" | "lg";
 
 /**
  * A group's frame: a field around a control and its addons, as `InputGroup` draws it. Every
@@ -119,16 +119,16 @@ export type InputGroupTextProps = Omit<ViewProps, "children"> & {
 };
 
 /**
- * A `Button` for a group. Every button prop passes through but `size`, which takes shadcn's sizes
- * for a group's button on this library's scale: `xs` is a `sm` button (24 points high with a
- * pointer, 36 on a touch screen), `sm` a `default` one (28 / 40), and `icon-xs` / `icon-sm` a
- * square of that height with no side padding. `variant` is a button's, `ghost` unless set, and the
- * style props go over the look's. A string child is the label; an icon alone needs an
- * `accessibilityLabel`.
+ * A `Button` for a group. Every button prop passes through but `size`, which takes the group's
+ * three tiers: `default` is a `sm` button (24 points high with a pointer, 36 on a touch screen),
+ * `lg` a `default` one (28 / 40), and `sm` sits one step under `default` by the same difference
+ * (20 / 32). With an `icon` and no children it is a square of that height with no side padding.
+ * `variant` is a button's, `ghost` unless set, and the style props go over the look's. A string
+ * child is the label; an icon alone needs an `accessibilityLabel`.
  */
 export type InputGroupButtonProps = Omit<ButtonProps, "size" | "variant"> & {
-  /** Default `xs`.
-   * @default "xs"
+  /** Default `default`.
+   * @default "default"
    */
   size?: InputGroupButtonSize;
   /** Default `ghost`: the button sits inside the field's frame.
@@ -138,7 +138,7 @@ export type InputGroupButtonProps = Omit<ButtonProps, "size" | "variant"> & {
 };
 
 /**
- * The clear button of a group: an `icon-xs` ghost button with the X glyph, in an
+ * The clear button of a group: a square ghost button with the X glyph, in an
  * `InputGroupAddon`. It shows only while the group's control has text; a press empties the control
  * through its `onValueChange` (`reason: "clearPress"`) and puts the keys back in it. While it is
  * in the group, Escape in a filled control empties it the same way (`reason: "escapeKey"`).
@@ -383,8 +383,11 @@ export function InputGroupText(props: InputGroupTextProps) {
 /** A button in a group: a trailing clear, a send. */
 export function InputGroupButton(props: InputGroupButtonProps) {
   const [, rest] = split(props, ["size", "class", "classList", "style", "children"]);
-  // Read where it is drawn, so the button follows `size`.
-  const size = () => props.size ?? "xs";
+  // Read where it is drawn, so the button follows `size` and an icon without a label.
+  const size = () => props.size ?? "default";
+  // children-lint: whether the button has a label; re-read when its children change.
+  const readKids = () => props.children;
+  const iconOnly = () => props.icon != null && readKids() == null;
   return (
     <Button
       {...rest}
@@ -392,9 +395,9 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       size={groupButtonSize(size())}
       class={props.class}
       classList={props.classList}
-      style={[squareStyle(size()), props.style ?? null]}
+      style={[groupButtonStyle(size(), iconOnly()), props.style ?? null]}
     >
-      {props.children}
+      {readKids()}
     </Button>
   );
 }
@@ -409,7 +412,6 @@ export function InputClear(props: InputClearProps) {
     <If when={group.hasText() && !group.locked()}>
       <InputGroupButton
         {...props}
-        size="icon-xs"
         variant="ghost"
         icon={X}
         accessibilityLabel={props.accessibilityLabel ?? t("ui.input.clear")}
@@ -546,21 +548,32 @@ function useGroupControl(
   return { ...control, state: () => controlAccessibilityState(field, props) };
 }
 
-/** What a group-button size takes from this library's scale: `xs` and `icon-xs` are a `sm`
- * button's height (24 points with a pointer, 36 on a touch screen), `sm` and `icon-sm` a
- * `default` one's (28 / 40). */
+/** What a group-button size takes from this library's scale: `default` is a `sm` button's
+ * height (24 points with a pointer, 36 on a touch screen) and `lg` a `default` one's (28 / 40). */
 function groupButtonSize(size: InputGroupButtonSize): ButtonSize {
-  return size === "sm" || size === "icon-sm" ? "default" : "sm";
+  return size === "lg" ? "default" : "sm";
 }
 
-/** A square group button (`icon-xs`, `icon-sm`): the height of the button it takes, no side padding. */
-function squareStyle(size: InputGroupButtonSize): ViewStyle | null {
-  return size.startsWith("icon")
-    ? {
-        width: groupButtonSize(size) === "default" ? controlHeight.md : controlHeight.sm,
-        paddingHorizontal: 0,
-      }
-    : null;
+/** A group button's height: `default` and `lg` are the button heights they map to, and `sm`
+ * sits one symmetric step under `default` by the `default` → `lg` difference (20 / 32 from
+ * 24 / 36 and 28 / 40).
+ *
+ * density: the step under `sm` has no button size of its own, so the difference is extrapolated.
+ */
+function groupButtonHeight(size: InputGroupButtonSize): number {
+  if (size === "sm") return 2 * controlHeight.sm - controlHeight.md;
+  return groupButtonSize(size) === "default" ? controlHeight.md : controlHeight.sm;
+}
+
+/** A group button's geometry over the button look: the extrapolated `sm` height, and a square
+ * with no side padding for an icon without a label. */
+function groupButtonStyle(size: InputGroupButtonSize, iconOnly: boolean): ViewStyle | null {
+  const height = groupButtonHeight(size);
+  const style: ViewStyle = {
+    ...(size === "sm" ? { minHeight: height } : null),
+    ...(iconOnly ? { width: height, paddingHorizontal: 0 } : null),
+  };
+  return Object.keys(style).length === 0 ? null : style;
 }
 
 /** What a group's parts share: its control, so a press on an addon puts the keys in it. */

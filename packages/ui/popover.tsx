@@ -76,21 +76,21 @@ export type PopoverContentProps = Omit<
   };
 
 /**
- * What opens the popover: a button drawn by the trigger (a string is its label, `size="icon"` a
- * square one), or any other single element as the trigger itself (its press, focus, hover and
- * open state land on it, no view in between). An element child keeps its own look and press, so
- * the button props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it;
- * `class`, `classList`, `style`, `testID` and the accessibility props stay on it as given.
+ * What opens the popover: a button drawn by the trigger (a string is its label, and an `icon`
+ * with no children a square icon button), or any other single element as the trigger itself (its
+ * press, focus, hover and open state land on it, no view in between). An element child keeps its
+ * own look and press, so the button props (`variant`, `size`, `icon`, `pending`, `disabled`,
+ * `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the accessibility
+ * props stay on it as given.
  */
 export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {
-  /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an
-   * element child) and named by `accessibilityLabel` or a string child; `sm` … `lg`: a `Button`,
-   * its string child the label. Default `default`.
+  /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
+   * `IconButton`'s heights). Default `default`.
    * @default "default"
    */
-  size?: ButtonSize | "icon";
-  /** A string is the button's label (or, at `size="icon"`, its name); any other single element
-   * is the trigger itself. */
+  size?: ButtonSize;
+  /** A string is the button's label (or, for an icon with no children, `accessibilityLabel`
+   * names it); any other single element is the trigger itself. */
   children?: string | JSX.Element;
 };
 

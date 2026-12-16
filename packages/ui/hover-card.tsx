@@ -46,10 +46,12 @@ export type HoverCardProps = {
   onClose?: () => void;
 };
 
-/** What opens the card: a string is a `Button`'s label, anything else a pressable of its own. */
+/** What opens the card: a string is a `Button`'s label, an `icon` with no children a square icon
+ * button named by `accessibilityLabel`, anything else a pressable of its own. */
 export type HoverCardTriggerProps = Omit<ButtonProps, "children" | "size"> & {
-  /** `"icon"` for a square one, for a string child or an `icon`. */
-  size?: ButtonSize | "icon";
+  /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
+   * `IconButton`'s heights). */
+  size?: ButtonSize;
   children?: string | JSX.Element;
 };
 

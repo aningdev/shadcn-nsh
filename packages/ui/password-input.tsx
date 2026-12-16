@@ -174,7 +174,6 @@ export function PasswordInputToggle(props: PasswordInputToggleProps) {
   return (
     <InputGroupButton
       {...rest}
-      size="icon-xs"
       variant="ghost"
       icon={shown() ? EyeOff : Eye}
       accessibilityLabel={

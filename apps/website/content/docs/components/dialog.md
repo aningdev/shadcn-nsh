@@ -221,10 +221,10 @@ through as given. `backdropStyle` goes over the scrim.
 
 <!-- api:DialogTrigger -->
 
-| Prop       | Type                                  | Default     |
-| ---------- | ------------------------------------- | ----------- |
-| `size`     | `"sm" \| "default" \| "lg" \| "icon"` | `"default"` |
-| `children` | `string \| JSX.Element`               |             |
+| Prop       | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
+| `children` | `string \| JSX.Element`     |             |
 
 <!-- /api -->
 

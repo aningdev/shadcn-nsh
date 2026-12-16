@@ -459,14 +459,10 @@ function App() {
           <InputGroup>
             <InputGroupInput placeholder="Filter the list" accessibilityLabel="Filter the list" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton size="xs" accessibilityLabel="Apply the filter" icon={Search} />
-              <InputGroupButton size="sm" accessibilityLabel="Clear the filter" icon={X} />
-              <InputGroupButton
-                size="icon-xs"
-                accessibilityLabel="Copy the filter"
-                icon={CircleX}
-              />
-              <InputGroupButton size="icon-sm" accessibilityLabel="Save the filter" icon={Send} />
+              <InputGroupButton accessibilityLabel="Apply the filter" icon={Search} />
+              <InputGroupButton size="lg" accessibilityLabel="Clear the filter" icon={X} />
+              <InputGroupButton accessibilityLabel="Copy the filter" icon={CircleX} />
+              <InputGroupButton size="lg" accessibilityLabel="Save the filter" icon={Send} />
             </InputGroupAddon>
           </InputGroup>
         </DemoSection>
@@ -587,7 +583,6 @@ function App() {
                 script.js
               </InputGroupText>
               <InputGroupButton
-                size="icon-xs"
                 accessibilityLabel="Copy the code"
                 onPress={() => log("code copied")}
                 icon={Copy}

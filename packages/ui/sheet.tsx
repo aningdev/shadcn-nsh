@@ -97,15 +97,16 @@ export type SheetContentProps = Omit<
 };
 
 /**
- * What opens the sheet: a string is a `Button`'s label, anything else a pressable of its own.
- * An element child keeps its own look and press, so the button props (`variant`, `size`, `icon`,
- * `pending`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
+ * What opens the sheet: a string is a `Button`'s label, an `icon` with no children a square icon
+ * button named by `accessibilityLabel`, anything else a pressable of its own. An element child
+ * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `pending`,
+ * `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
  * accessibility props land on whichever node the child is.
  */
 export type SheetTriggerProps = Omit<ButtonProps, "children" | "size"> & {
-  /** A `Button`'s size; `icon` is the square the panel's heading holds (drawn from a string child,
-   * which becomes its accessible name). */
-  size?: ButtonSize | "icon";
+  /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
+   * `IconButton`'s heights). */
+  size?: ButtonSize;
   children?: string | JSX.Element;
 };
 

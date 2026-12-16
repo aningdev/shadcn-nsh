@@ -192,7 +192,7 @@ as `aria-expanded`.
 | -------------------- | ------------------------------------------------------ | ----------- |
 | `onPress`            | `() => unknown`                                        |             |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
-| `size`               | `"xs" \| "sm" \| "default" \| "lg"`                    | `"default"` |
+| `size`               | `"sm" \| "default" \| "lg"`                            | `"default"` |
 | `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
 | `icon`               | `IconSource` (`IconNode` or an image source)           |             |
 | `pending`            | `boolean`                                              | `false`     |
@@ -202,10 +202,10 @@ as `aria-expanded`.
 
 `icon` is drawn in the look's size and tint: the danger tone as `destructive`, the text's ink
 otherwise. Pass an icon of your own as `children` and spread `iconButtonGlyph` on it; the
-square is the theme's control height at `size` — 20 / 24 / 28 / 32 across with a pointer and 28 / 32
-/ 40 / 48 on a touch screen, where a hit slop makes the target 44. A bare square is `IconButton` at
-`size="xs"` and a bare text button at `size="sm"`; there is no separate bare variant, and in the
-terminal the `accessibilityLabel` is its text.
+square is the theme's control height at `size` — 24 / 28 / 32 across with a pointer and 32 / 40
+/ 48 on a touch screen, where a hit slop makes the target 44. A bare square is `IconButton` at
+`size="sm"` and a bare text button is `Button` at `size="sm"`; there is no separate bare variant,
+and in the terminal the `accessibilityLabel` is its text.
 
 ### RoundButton
 

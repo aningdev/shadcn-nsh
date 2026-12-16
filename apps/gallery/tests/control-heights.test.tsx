@@ -23,7 +23,7 @@ async function eachTheme(app: App): Promise<void> {
     const field = height(app, "input", "default");
     for (const size of sizes) {
       const button = height(app, "button", size);
-      expect(height(app, "icon", size)).toBe(button);
+      expect(height(app, "icon-size", size)).toBe(button);
       // A field has one size, the default button's.
       expect(field).toBe(height(app, "button", "default"));
     }

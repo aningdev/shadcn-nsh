@@ -288,7 +288,6 @@ function App() {
           <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
             <SheetClose
               variant="default"
-              size="icon"
               icon={Check}
               accessibilityLabel="Done"
               onPress={() => log("Done pressed")}

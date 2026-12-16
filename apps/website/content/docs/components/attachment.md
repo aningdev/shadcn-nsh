@@ -87,7 +87,7 @@ Attachment
 ```
 
 ```tsx
-<Attachment size="xs">
+<Attachment size="lg">
   <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -211,13 +211,13 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | Prop          | Type                                                         | Default        |
 | ------------- | ------------------------------------------------------------ | -------------- |
 | `state`       | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"`       |
-| `size`        | `"default" \| "sm" \| "xs"`                                  | `"default"`    |
+| `size`        | `"sm" \| "default" \| "lg"`                                  | `"default"`    |
 | `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` |
 | `progress`    | `number`                                                     |                |
 
 <!-- /api -->
 
-`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `default`, with a 40-point media, `sm` with 32, `xs` with 28 in a chip's corners; the frame is at least 160 points wide at `default`. `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
+`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `sm` with a 32-point media, `default` with 40 (its frame at least 160 points wide), or `lg` with 48 (at least 320 points wide). `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
 
 ### AttachmentMedia
 
@@ -229,7 +229,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 <!-- /api -->
 
-It takes the file's glyph as `icon`, drawn at the size the frame sets — 16 points in a `default` or an `sm` frame, 14 in an `xs` one, 24 in a standing one — in the muted ink, as a spinner while the file uploads; or the picture itself as its children, which fades until the file is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
+It takes the file's glyph as `icon`, drawn at the size the frame sets — 16 points in a horizontal frame, 24 in a standing one — in the muted ink, as a spinner while the file uploads; or the picture itself as its children, which fades until the file is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
 
 ### AttachmentTitle
 

@@ -17,8 +17,8 @@ import { Spinner } from "./spinner";
 export type AttachmentState = "idle" | "uploading" | "processing" | "error" | "done";
 
 /** How big an attachment is: `default` (40-point media, the body's type), `sm` (32, the note's),
- * `xs` (28, the note's, in a chip). */
-export type AttachmentSize = "default" | "sm" | "xs";
+ * `lg` (48, the body's type, one step over). */
+export type AttachmentSize = "sm" | "default" | "lg";
 
 /** Which way an attachment runs: `horizontal`, media beside its text (a file in a row);
  * `vertical`, media above it (a picture in a strip). */
@@ -298,7 +298,11 @@ const sizes = {
   // fixed: a card's least width at the default size, inside what a 320-point window leaves.
   default: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, minWidth: 160 },
   sm: { gap: 10, padX: 8, padY: 6, media: 32, glyph: 16, minWidth: 0 },
-  xs: { gap: 6, padX: 6, padY: 4, media: 28, glyph: 14, minWidth: 0 },
+  // The step over `default` by the `sm` → `default` difference in media and padding (no theme step
+  // above the default card). The gap and the least width stay the default's: a least width is not a
+  // size step, and a larger card does not sit tighter.
+  // fixed: the default's least width, inside what a 320-point window leaves.
+  lg: { gap: 8, padX: 12, padY: 10, media: 48, glyph: 16, minWidth: 160 },
 } as const;
 
 /** The side of a media's glyph, by size and orientation. */
@@ -311,9 +315,8 @@ const shareOf = (progress: number): number => Math.min(1, Math.max(0, progress))
 /** Whether an attachment is on its way: `uploading` or `processing`. */
 const busy = (state: AttachmentState): boolean => state === "uploading" || state === "processing";
 
-/** The frame's corners at a size: container, and control at `xs`. Read where the frame is
- * drawn — `radius` is the theme's. */
-const corners = (size: AttachmentSize): number => (size === "xs" ? shape.control : shape.container);
+/** The frame's corners: the container's. Read where the frame is drawn — `radius` is the theme's. */
+const corners = (): number => shape.container;
 
 /** The width of a vertical attachment, and of the row that groups attachments. */
 const verticalWidth = 120; // fixed: a tile, a third of a phone's row
@@ -346,10 +349,10 @@ interface AttachmentLook {
   /** Its content: the same row, as a scroll view's. */
   readonly groupContent: ViewStyle;
   /** The attachment (`Attachment`): a frame in the card's fill with a hairline edge, the card's
-   * corners (`inset`'s at `xs`), as wide as what it holds, 160 points wide at least at `default`,
-   * and 120 when `vertical`. `idle`'s edge is dashed, `error`'s in the danger tone. */
+   * corners, as wide as what it holds, 160 points wide at least at `default` and `lg`, and 120
+   * when `vertical`. `idle`'s edge is dashed, `error`'s in the danger tone. */
   root(state: AttachmentState, size: AttachmentSize, orientation: AttachmentOrientation): ViewStyle;
-  /** Its media (`AttachmentMedia`): the muted fill, a square of 40 / 32 / 28 points — the full width
+  /** Its media (`AttachmentMedia`): the muted fill, a square of 48 / 40 / 32 points — the full width
    * of a vertical attachment, where the glyph is 24. In the danger tone when the attachment failed,
    * and faded while the attachment is on its way, whatever it holds. */
   media(
@@ -382,11 +385,11 @@ interface AttachmentLook {
 
 /**
  * An attachment's look, after shadcn/ui's: a frame as wide as it holds in the card's fill with a
- * hairline edge — dashed when `idle`, in the danger tone when failed — the card's corners (the
- * inset's at `xs`); its media a square of the muted fill 40 / 32 / 28 points across (the full width
- * of a vertical attachment); its text a column that takes the room left, the title medium in one
- * line and the description the note's size under it in the muted ink, 10 / 8 / 6 points in from the
- * frame's edge and 8 / 6 / 4 above and below.
+ * hairline edge — dashed when `idle`, in the danger tone when failed — the card's corners; its
+ * media a square of the muted fill 48 / 40 / 32 points across (the full width of a vertical
+ * attachment); its text a column that takes the room left, the title medium in one line and the
+ * description the note's size under it in the muted ink, 12 / 10 / 8 points in from the frame's
+ * edge and 10 / 8 / 6 above and below.
  */
 const attachmentLook: AttachmentLook = {
   get group(): ViewStyle {
@@ -408,7 +411,7 @@ const attachmentLook: AttachmentLook = {
     maxWidth: "100%",
     minHeight: 0,
     ...cardSurface({ terminalBox: false }),
-    ...rounded(corners(size)),
+    ...rounded(corners()),
     borderStyle: state === "idle" ? "dashed" : "solid",
     ...(state === "error" ? { borderColor: colors.destructive } : null),
     ...(orientation === "horizontal"
@@ -427,7 +430,7 @@ const attachmentLook: AttachmentLook = {
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
-    ...rounded(corners(size), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
+    ...rounded(corners(), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
     backgroundColor: state === "error" ? tints.destructive : token("muted"),
     ...(busy(state) ? { opacity: feedback.passive.valueOpacity } : {}),
   }),
@@ -448,7 +451,7 @@ const attachmentLook: AttachmentLook = {
     ...(orientation === "vertical" ? { paddingHorizontal: 4 } : {}),
   }),
   title: (size: AttachmentSize): TextStyle => ({
-    fontSize: size === "default" ? density.body : density.note,
+    fontSize: size === "sm" ? density.note : density.body,
     fontWeight: font.weight("label"),
     numberOfLines: 1,
   }),

@@ -111,7 +111,7 @@ function App() {
           </Menu>
 
           <Menu onOpenChange={(open, { reason }) => changed("More")(open, { reason })}>
-            <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
+            <MenuTrigger variant="ghost" icon={Ellipsis} accessibilityLabel="More" />
             <MenuContent collisionPadding={8}>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
               <MenuItem destructive onSelect={() => choose("Remove")}>

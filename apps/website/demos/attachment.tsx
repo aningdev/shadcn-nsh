@@ -129,7 +129,7 @@ function App() {
                 <AttachmentDescription>8 KB</AttachmentDescription>
               </AttachmentContent>
             </Attachment>
-            <Attachment size="xs" state="done">
+            <Attachment size="lg" state="done">
               <AttachmentMedia icon={FileText} />
               <AttachmentContent>
                 <AttachmentTitle>changelog.md</AttachmentTitle>

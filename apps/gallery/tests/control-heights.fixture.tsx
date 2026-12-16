@@ -24,7 +24,7 @@ function App() {
         <Button testID="button-sm" size="sm">
           Button
         </Button>
-        <IconButton testID="icon-sm" size="sm" icon={Heart} accessibilityLabel="Icon sm" />
+        <IconButton testID="icon-size-sm" size="sm" icon={Heart} accessibilityLabel="Icon sm" />
         <Input testID="input-sm" placeholder="Field" style={{ width: 160 }} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -32,7 +32,7 @@ function App() {
           Button
         </Button>
         <IconButton
-          testID="icon-default"
+          testID="icon-size-default"
           size="default"
           icon={Heart}
           accessibilityLabel="Icon default"
@@ -43,7 +43,7 @@ function App() {
         <Button testID="button-lg" size="lg">
           Button
         </Button>
-        <IconButton testID="icon-lg" size="lg" icon={Heart} accessibilityLabel="Icon lg" />
+        <IconButton testID="icon-size-lg" size="lg" icon={Heart} accessibilityLabel="Icon lg" />
         <Input testID="input-lg" placeholder="Field" style={{ width: 160 }} />
       </View>
     </View>

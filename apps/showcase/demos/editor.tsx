@@ -658,12 +658,7 @@ function EditorToolbar() {
         icon={Search}
       />
       <Menu onOpenChange={(open) => m.setMenuOpen(open ? "options" : null)}>
-        <MenuTrigger
-          variant="ghost"
-          size="icon"
-          icon={SlidersHorizontal}
-          accessibilityLabel="Editor options"
-        />
+        <MenuTrigger variant="ghost" icon={SlidersHorizontal} accessibilityLabel="Editor options" />
         <MenuContent align="end" sideOffset={4} collisionPadding={8} minWidth={256}>
           <MenuCheckboxItem checked={m.softWrap()} onCheckedChange={(next) => m.setSoftWrap(next)}>
             Soft wrap

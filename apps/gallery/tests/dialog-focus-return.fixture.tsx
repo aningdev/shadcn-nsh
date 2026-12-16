@@ -30,7 +30,7 @@ function App() {
         </DialogContent>
       </Dialog>
       <Dialog>
-        <DialogTrigger size="icon" icon={Plus} accessibilityLabel="Open icon" />
+        <DialogTrigger icon={Plus} accessibilityLabel="Open icon" />
         <DialogContent animation="none">
           <Text>Icon body</Text>
         </DialogContent>

@@ -131,12 +131,12 @@ function App() {
             Delete
           </Button>
         </DemoSection>
-        {/* The icon button's own scale: 20, 24, 28 and 32 points across. */}
+        {/* The icon button's own scale: 24, 28 and 32 points across. */}
         <DemoSection title="Icon sizes">
           <IconButton
-            accessibilityLabel="Search, smallest"
-            size="xs"
-            onPress={() => press("xs")}
+            accessibilityLabel="Search, sm"
+            size="sm"
+            onPress={() => press("sm")}
             icon={Search}
           />
           <IconButton

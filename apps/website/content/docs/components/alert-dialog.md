@@ -217,10 +217,10 @@ alert takes at most three buttons, a fourth is dropped; for more, use a `Dialog`
 
 <!-- api:AlertDialogTrigger -->
 
-| Prop       | Type                                  | Default |
-| ---------- | ------------------------------------- | ------- |
-| `size`     | `"sm" \| "default" \| "lg" \| "icon"` |         |
-| `children` | `string \| JSX.Element`               |         |
+| Prop       | Type                        | Default |
+| ---------- | --------------------------- | ------- |
+| `size`     | `"sm" \| "default" \| "lg"` |         |
+| `children` | `string \| JSX.Element`     |         |
 
 <!-- /api -->
 

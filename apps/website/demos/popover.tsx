@@ -99,7 +99,6 @@ function App() {
           <Popover>
             <PopoverTrigger
               variant="ghost"
-              size="icon"
               icon={Ellipsis}
               accessibilityLabel="More about the order"
             />

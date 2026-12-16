@@ -13,10 +13,9 @@ import {
 import { t } from "nsh/i18n";
 
 import { control, font, surfaceShadow } from "../theme";
-import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
-import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
+import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
 import { mergeClasses, joinClass, lookClasses } from "./lib/look";
 import { popupSurface } from "./lib/popup";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -178,7 +177,6 @@ export function EditorFindBar(props: EditorFindBarProps) {
       ? matchLabel(search(), props.result)
       : t("ui.editor.replaced", { count: replaces });
   };
-  const glyph = buttonGlyph("ghost", { size: "sm" });
   const material = popupSurface({ elevation: false });
   return (
     <View
@@ -249,26 +247,20 @@ export function EditorFindBar(props: EditorFindBarProps) {
             .*
           </Toggle>
           <InputGroupButton
-            size="icon-xs"
             accessibilityLabel={t("ui.editor.previous")}
             onPress={() => props.editor?.run("findPrevious")}
-          >
-            <Icon icon={ArrowUp} {...glyph} />
-          </InputGroupButton>
+            icon={ArrowUp}
+          />
           <InputGroupButton
-            size="icon-xs"
             accessibilityLabel={t("ui.editor.next")}
             onPress={() => props.editor?.run("findNext")}
-          >
-            <Icon icon={ArrowDown} {...glyph} />
-          </InputGroupButton>
+            icon={ArrowDown}
+          />
           <InputGroupButton
-            size="icon-xs"
             accessibilityLabel={t("ui.editor.close")}
             onPress={() => props.onClose?.()}
-          >
-            <Icon icon={X} {...glyph} />
-          </InputGroupButton>
+            icon={X}
+          />
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
@@ -284,21 +276,17 @@ export function EditorFindBar(props: EditorFindBarProps) {
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
-            size="icon-xs"
             accessibilityLabel={t("ui.editor.replaceThis")}
             tooltip={tooltipBubble(t("ui.editor.replaceThis"))}
             onPress={replace}
-          >
-            <Icon icon={Replace} {...glyph} />
-          </InputGroupButton>
+            icon={Replace}
+          />
           <InputGroupButton
-            size="icon-xs"
             accessibilityLabel={t("ui.editor.replaceAll")}
             tooltip={tooltipBubble(t("ui.editor.replaceAll"))}
             onPress={replaceAll}
-          >
-            <Icon icon={ReplaceAll} {...glyph} />
-          </InputGroupButton>
+            icon={ReplaceAll}
+          />
         </InputGroupAddon>
       </InputGroup>
     </View>

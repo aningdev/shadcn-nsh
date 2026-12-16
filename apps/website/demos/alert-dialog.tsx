@@ -151,7 +151,6 @@ function App() {
                   >
                     <AlertDialogTrigger
                       variant="destructive"
-                      size="icon"
                       icon={Trash}
                       accessibilityLabel={alert.label}
                     />

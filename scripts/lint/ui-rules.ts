@@ -28,6 +28,8 @@
  * and a notification without `Please` / `successfully` / `OK` / `Got it` (`copyViolations`).
  * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
  * by the caller (`scripts/theme/theme-ids.ts`), so a new theme is covered without editing a list.
+ * Every exported `*Size` type is exactly the three size words `sm`, `default`, `lg`, and a `size`
+ * prop is never `"icon"` (an icon is a shape, not a size; `docs/component-authoring.md`, API 形态).
  *
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
  */
@@ -66,7 +68,8 @@ export interface Violation {
     | "theme-read"
     | "stroke-width"
     | "stroke-class"
-    | "size-height";
+    | "size-height"
+    | "size-vocabulary";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -674,6 +677,9 @@ interface Shape {
   init?: unknown;
   id?: Shape;
   declarations?: { id?: Shape; init?: unknown }[];
+  literal?: unknown;
+  types?: unknown[];
+  typeAnnotation?: unknown;
 }
 
 const shape = (node: unknown): Shape | null =>
@@ -1147,6 +1153,74 @@ function classFindings(
   return found;
 }
 
+/** The three size words every `*Size` type and `size` prop uses. */
+const SIZE_WORDS = ["sm", "default", "lg"] as const;
+
+/** A type node's literal string, when it is one (`"sm"`), else null. */
+const literalString = (node: unknown): string | null => {
+  const value = shape(node);
+  if (value?.type !== "TSLiteralType") return null;
+  const literal = shape(value.literal);
+  return typeof literal?.value === "string" ? literal.value : null;
+};
+
+/** Whether a type node is, or contains in a union, the literal `word`. */
+const typeHasWord = (node: unknown, word: string): boolean => {
+  const value = shape(node);
+  if (value === null) return false;
+  if (literalString(node) === word) return true;
+  if (value.type !== "TSUnionType") return false;
+  const types = (value.types as unknown[] | undefined) ?? [];
+  return types.some((type) => typeHasWord(type, word));
+};
+
+/**
+ * A `*Size` type's vocabulary, and a `size` prop's: every exported `*Size` alias in `packages/ui`
+ * is exactly `"sm" | "default" | "lg"` (any order, though the library writes this one), and a
+ * `size` property never has `"icon"` in its type. An icon is a shape, not a size; a square button
+ * is the `icon` prop with no children (`docs/component-authoring.md`, API 形态).
+ */
+const sizeVocabulary = (source: string, file: string, program: Program): Violation[] => {
+  const found: Violation[] = [];
+  for (const statement of program.body) {
+    if (statement.type !== "ExportNamedDeclaration") continue;
+    const declaration = statement.declaration;
+    if (declaration?.type !== "TSTypeAliasDeclaration") continue;
+    const name = identifier(declaration.id);
+    if (name === null || !/^\w*Size$/.test(name)) continue;
+    const type = shape(declaration.typeAnnotation);
+    const members = type?.type === "TSUnionType" ? ((type.types as unknown[]) ?? []) : [];
+    const words = members.map((member) => literalString(member));
+    const valid =
+      members.length === SIZE_WORDS.length &&
+      words.every((word): word is string => word !== null) &&
+      new Set(words).size === SIZE_WORDS.length &&
+      SIZE_WORDS.every((word) => words.includes(word));
+    if (!valid) {
+      found.push({
+        file,
+        ...at(source, declaration.start),
+        rule: "size-vocabulary",
+        text: `"${name}" must be exactly "sm" | "default" | "lg" (docs/component-authoring.md, API 形态)`,
+      });
+    }
+  }
+  for (const node of nodes(program)) {
+    if (node.type !== "TSPropertySignature") continue;
+    const property = shape(node);
+    if (property?.key?.name !== "size") continue;
+    const annotation = shape(property.typeAnnotation);
+    if (!typeHasWord(annotation?.typeAnnotation, "icon")) continue;
+    found.push({
+      file,
+      ...at(source, property.start ?? 0),
+      rule: "size-vocabulary",
+      text: `a size prop is "sm" | "default" | "lg"; an icon is a shape, not a size (docs/component-authoring.md, API 形态)`,
+    });
+  }
+  return found;
+};
+
 /** The violations of one file's source, in line order. `ids` are the theme ids a component cannot name. */
 export function violations(
   source: string,
@@ -1213,6 +1287,7 @@ export function violations(
     ...strokeWidths(source, file, program),
     ...strokeClasses(codeLines, lines, file),
     ...sizeHeights(source, file, program, comments),
+    ...sizeVocabulary(source, file, program),
   );
   return found
     .filter((violation) => !excused(violation))

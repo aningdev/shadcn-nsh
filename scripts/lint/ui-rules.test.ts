@@ -675,6 +675,32 @@ describe("the rules a component's look and copy are held to", () => {
     ).toEqual([]);
     expect(rules(`const cardHeights = { height: 40 };`)).toEqual([]);
   });
+
+  test("flags a size type that is not exactly sm, default and lg", () => {
+    expect(rules(`/** A size. */\nexport type BadgeSize = "sm" | "md";`)).toEqual([
+      "size-vocabulary",
+    ]);
+    expect(
+      rules(`/** A size. */\nexport type BadgeSize = "xs" | "sm" | "default" | "lg";`),
+    ).toEqual(["size-vocabulary"]);
+    expect(
+      rules(`/** A size. */\nexport type BadgeSize = "sm" | "default" | "lg" | "icon-sm";`),
+    ).toEqual(["size-vocabulary"]);
+    expect(rules(`/** A size. */\nexport type BadgeSize = string;`)).toEqual(["size-vocabulary"]);
+  });
+
+  test("leaves a size type with the three words in any order", () => {
+    expect(rules(`/** A size. */\nexport type BadgeSize = "sm" | "default" | "lg";`)).toEqual([]);
+    expect(rules(`/** A size. */\nexport type BadgeSize = "lg" | "sm" | "default";`)).toEqual([]);
+    expect(rules(`type BadgeSize = "sm" | "md";`)).toEqual([]);
+  });
+
+  test("flags a size prop that carries icon", () => {
+    expect(rules(`interface TriggerProps {\n  size?: ButtonSize | "icon";\n}`)).toEqual([
+      "size-vocabulary",
+    ]);
+    expect(rules(`type Props = { size?: "icon" | "lg" };`)).toEqual(["size-vocabulary"]);
+  });
 });
 
 describe("the demo sources the colour rule reads", () => {
