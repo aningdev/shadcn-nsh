@@ -47,6 +47,8 @@ bun run prepare:types
 - Keep one concern per PR (one component family, or one bug/fix with `Closes #N`).
 - There is no hand-written changelog: the PR title is the release-notes line, so write it for the people who use the library. At release, [`cliff.toml`](cliff.toml) groups the titles merged since the previous tag (breaking first, then `feat` → Added, `fix` → Fixed, `refactor`/`perf` → Changed, `docs` → Docs; `chore`, `test`, `ci` and agent docs are left out). `bun run release:notes` prints what the next tag would publish.
 
+Open an issue first only for work that needs discussion, is waiting on upstream, or spans several PRs (link it with `Closes #N` from the PR); otherwise open the PR directly with the problem and acceptance criteria in its body.
+
 Before opening a PR, run `bun run check` and supplement based on scope:
 
 - Demo layout changed → `bun run check:narrow`
@@ -54,7 +56,7 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 - Theme data changed → `bun run theme:build`, then `bun run theme:diff`
 - Component behaviour changed → `bun run test:gallery`; Showcase changed → `nsh test apps/showcase`
 - Registry items or CLI changed → `bun run test:install`
-- `registry.json` or `packages/ui` / `packages/theme` files changed → `bun run registry:build` and commit `public/r`
+- `registry.json` or component files (`packages/ui` / `packages/theme`) changed → `bun run registry:build` and commit `public/r`; `bun run check` runs `registry:build --check`, which fails when the build is stale
 
 ## Adding a Component
 
@@ -63,6 +65,12 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 3. Add `@default` / `@note` JSDoc tags to the shell's exported `<Part>Props` so the API table can show them; see [`docs/component-authoring.md`](docs/component-authoring.md#文档页).
 4. Fill the gallery fixture and test the scaffold wrote (`apps/gallery/tests/<id>.fixture.tsx` and `.test.tsx`), add phone and desktop scenarios in `apps/website/demos/<id>.tsx`, and register official parity in `apps/website/src/lib/official.ts` where it applies.
 5. Run `bun run docs:api`, then `bun run catalog --check` (it requires a gallery reference for every component), `bun run check:demos`, `bun run registry:build`, and `bun run check`.
+
+## App Template
+
+The app template lives in `templates/app/`. Commit only the template's own files; `components/ui/`, `lib/ui/`, `themes/` and the like are installed from `public/r` by `bun run template:prepare` and are ignored.
+
+The template's file list and dependency record live in the `template-app` item in `registry.json` (`registry:template`, read by `shadcn-nsh create`): after adding or removing a template file, or changing a component it imports, update that item and run `bun run registry:build`. Run `bun run test:template` after changing the template.
 
 ## Releasing
 

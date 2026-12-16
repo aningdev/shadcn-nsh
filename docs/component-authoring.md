@@ -13,7 +13,7 @@ bun run new:component <id> --view [--family]
 
 脚手架写入 `packages/ui/<id>.tsx`、`apps/website/demos/<id>.tsx`、`apps/website/content/docs/components/<id>.md`、`apps/gallery/tests/<id>.fixture.tsx` 与 `<id>.test.tsx`，在 `registry.json` 加条目，在 `packages/ui/index.ts` 加导出，然后格式化这些文件。组件 id 用 kebab-case。已有同名条目或文件时脚本退出，不覆盖。
 
-然后补外观、演示、文档和 gallery 测试，再跑文末的检查。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 拦下没有引用的组件，覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`，过期时 `catalog --check` 失败。
+然后补外观、演示、文档和 gallery 测试，再跑文末的检查。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要上冒烟页时再在 `apps/gallery/App.tsx` 加一节。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 拦下没有引用的组件，覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`，过期时 `catalog --check` 失败。
 
 ## API 形态
 
@@ -203,6 +203,8 @@ bun run new:component <id> --view [--family]
 - **墨色挂在宿主上，内层 `Text` 不写颜色**：View 上的 `text-*`（含 `selected:text-*` 这类状态 class）会继承给里面的文字，内层 `Text` 的 `style.color` 却压过继承来的颜色。所以 look 的墨色作为 class 放在部件宿主上，应用在组件上写 `text-…` 就能改字色。子部件跟着父部件的状态变时用 `group` 与 `group-selected:`、`group-aria-pressed:`、`group-aria-busy:` 等。
 - **状态从 `accessibilityState` 来**：自建 View 设 `accessibilityState` 的 `busy` / `invalid` / `expanded` / `selected` / `checked` / `pressed` / `disabled`，就能被 `aria-busy:`、`aria-invalid:`、`aria-expanded:`、`selected:`、`checked:`、`aria-pressed:`、`disabled:` 选中（只给语义上确实是这个状态的部件设）。`current`、`readonly`、`required`、`highlighted`、方向等没有变体，`data-<name>:` 只有 `nsh/base` 的部件能带（如日历的 `data-range-start:`），这些状态由组件按 JS 换 class。
 - **用 `bg-destructive` 这样的主题 class，不写颜色字面量。** 覆盖的行为在 `apps/gallery/tests/button-class.test.tsx`（底色）与 `button-ink.test.tsx`（墨色、字重、展开态）里守着。
+
+应用（演示、showcase、gallery fixture 以外）里不给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道都交给组件（如 `IconButton icon={…}`、`Button` 的字符串标签、`toggleLabel` / `toggleGlyph`）。在用的地方用 `class` / `style` 覆盖组件自己的外观（`Button` 的 `class="bg-destructive"`、`selected:bg-…`）是允许的；从外面画组件内容的一部分（图标墨色、用单独的视图画选中底色）仍然不行。组件给不了的外观先提出来，由组件补上，不在应用里手画。
 
 ## 能力缺口
 

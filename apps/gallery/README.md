@@ -8,4 +8,4 @@ nsh check apps/gallery
 bun run test:gallery
 ```
 
-一族增加：`packages/ui` 里的组件、`tests/<family>.fixture.tsx`、`tests/<family>.test.tsx`；需要上冒烟页时再在 `App.tsx` 加一节。多个测试共用的读文本与取样式 helper 收在 `tests/kit.ts`。约定见根 [`AGENTS.md`](../../AGENTS.md)。
+一族增加：`packages/ui` 里的组件、`tests/<family>.fixture.tsx`、`tests/<family>.test.tsx`；需要上冒烟页时再在 `App.tsx` 加一节。多个测试共用的读文本与取样式 helper 收在 `tests/kit.ts`。约定见 [`docs/component-authoring.md`](../../docs/component-authoring.md#新增组件)。
