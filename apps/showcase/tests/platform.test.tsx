@@ -18,6 +18,8 @@ const TOURS: [name: string, marker: string][] = [
   ["Updater", "App update"],
   ["Notifications", "Allow notifications"],
   ["URL scheme", "Open a link"],
+  ["Dock menu", "Dock icon"],
+  ["File actions", "Temporary file"],
   ["Tray", "Tray icon"],
   ["Global shortcut", "Ctrl+Alt+K"],
   ["Standard APIs", "Utilities"],
