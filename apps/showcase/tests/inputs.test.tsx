@@ -33,6 +33,17 @@ async function show(app: App, name: string, marker: string) {
   await app.waitFor(`text:${marker}`);
 }
 
+/** Opens a demo, scrolls to its Sizes card, and checks each value's label appears `each` times. */
+async function checkSizes(app: App, name: string, marker: string, each: number) {
+  await show(app, name, marker);
+  await app.scroll("id:page", 8000);
+  await app.waitFor("id:sizes");
+  const texts = app.texts();
+  for (const size of ["sm", "default", "lg"]) {
+    expect(texts.filter((text) => text === size)).toHaveLength(each);
+  }
+}
+
 test("Input: typing checks the field as it goes", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
@@ -157,6 +168,48 @@ test("EmojiPicker: the quick reactions bar fits the card on a 390-point phone", 
   const bar = app.layout("id:emoji-quick-reactions")!;
   expect(bar.x).toBe(chips.x + 42);
   expect(bar.x + bar.width).toBeLessThanOrEqual(card.x + card.width);
+});
+
+test("Input: the Sizes card shows each field at every step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "Input", "Account", 4);
+});
+
+test("NumberInput: the Sizes card shows each step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "NumberInput", "Number input", 1);
+});
+
+test("OtpInput: the Sizes card shows each step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "OtpInput", "Verify", 1);
+});
+
+test("Select: the Sizes card shows each trigger step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "Select", "Sort by", 1);
+});
+
+test("Combobox: the Sizes card shows each step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "Combobox", "Topics", 1);
+});
+
+test("DatePicker: the Sizes card shows the trigger and time field steps", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "DatePicker", "Deadline", 2);
+});
+
+test("ColorPicker: the Sizes card shows each step", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await checkSizes(app, "ColorPicker", "Fill", 1);
 });
 
 test("a phone pushes the Inputs demos onto its stack", async () => {
