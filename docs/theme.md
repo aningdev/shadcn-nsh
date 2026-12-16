@@ -154,7 +154,7 @@ flowchart TB
 | 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边 |
 | 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                   |
 
-组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者留 check 标记，后者只报语义；临时高亮铺 `list.option.highlight` 与 `list.option.edge`，官方画廊里是品牌着色 wash 加 30% 品牌墨边。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者留 check 标记，后者只报语义；临时高亮铺 `list.option.highlight`，官方画廊里是品牌着色 wash。持续列表的选中、悬停与临时高亮都是主题的中性灰（多数主题为 `accent`），选中行靠 check 标记与悬停行区分；要彩色选中由应用在行上设置。五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：列表里的行不描边，描一圈会像多出来的框。
 
 ## 材质
 

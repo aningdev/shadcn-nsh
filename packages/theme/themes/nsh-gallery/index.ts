@@ -420,19 +420,22 @@ export const baseSpec: ThemeSpec = {
     popup: { corner: "container" },
     list: {
       item: {
-        // Selected keeps the official gallery's brand tint; the transient highlight uses a neutral
-        // grey wash with the focus edge instead, separating where you are from what you chose
-        // (deliberate departure from the official gallery, which paints both with the brand tint).
-        highlight: "accent",
-        selected: { tint: "primary" },
+        // Every wash a persistent list paints is neutral: a chosen row is told from the one under the
+        // pointer by its check (`ListboxItemIndicator`), as shadcn's and
+        // WinUI's lists do, and an app that wants a coloured selection sets it on the row. No edge:
+        // a rim on a row inside a list reads as a stray frame (a departure from the official
+        // gallery, which tints both and rims them in the brand ink).
+        // The keys' transient highlight is a lighter state layer on the foreground, so it stays apart
+        // from the chosen rows' grey (the baseline keeps both visible).
+        highlight: { color: "foreground", alpha: 0.05 },
+        selected: "accent",
         hover: "accent",
-        edge: { color: "primary-ink", alpha: 0.3 },
+        edge: "none",
       },
-      // Popup option rows paint the official brand tint and its edge; persistent lists keep the
-      // neutral highlight above.
+      // Popup option rows keep the official brand tint, without its rim.
       option: {
         highlight: { tint: "primary" },
-        edge: { color: "primary-ink", alpha: 0.3 },
+        edge: "none",
       },
     },
     // The official gallery's flat strip: a bare capsule track and a borderless pill on it. The

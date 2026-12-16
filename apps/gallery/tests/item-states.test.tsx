@@ -21,12 +21,12 @@ test("a chosen listbox row keeps its selected fill while a combobox option highl
   const galleryOption = option();
   expect(galleryRow).not.toBe("");
   expect(galleryOption).not.toBe("");
-  // nsh-gallery's persistent selected tint and its popup brand tint are both `tint: primary`.
-  expect(galleryRow).toBe(galleryOption);
+  // nsh-gallery's persistent selection is the neutral grey; its popup option keeps the brand tint.
+  expect(galleryRow).not.toBe(galleryOption);
   expect(fill(app, "id:list-plain")).toBe("");
   expect(fill(app, "id:item-plain")).toBe("");
 
-  // Apple keeps its own selected tint apart from its neutral popup option wash.
+  // Apple's persistent selection and its popup option wash are the same neutral `accent`.
   await app.press("text:Apple palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");
@@ -34,7 +34,7 @@ test("a chosen listbox row keeps its selected fill while a combobox option highl
   const appleOption = option();
   expect(appleRow).not.toBe(galleryRow);
   expect(appleOption).not.toBe(galleryOption);
-  expect(appleRow).not.toBe(appleOption);
+  expect(appleRow).toBe(appleOption);
 
   await app.press("text:Gallery palette");
   await app.press("id:combo");

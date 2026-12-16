@@ -61,17 +61,17 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   expect(gallery).not.toBe("");
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  // In nsh-gallery the selected tint and the popup option's brand tint both resolve to
-  // `tint: primary`; the Apple palette below keeps its selected tint and neutral option wash apart.
-  expect(treeFill(app)).toBe(gallery);
+  // In nsh-gallery the selection is the neutral grey and the popup option the brand tint; the Apple
+  // palette below paints both in its neutral `accent`.
+  expect(treeFill(app)).not.toBe(gallery);
   expect(app.viewStyle("role:treeitem[notes.txt]")?.backgroundColor ?? "").toBe("");
 
-  // The combo's highlighted option is transient, but in nsh-gallery it resolves to the same
-  // `tint: primary` as the tree's persistent selection (the edge is what differs).
+  // The combo's highlighted option is transient: in nsh-gallery its brand tint differs from the
+  // tree's neutral selection.
   await app.press("id:combo");
   await app.waitFor("text:React");
   expect(fill(app, "role:option[React]")).not.toBe("");
-  expect(treeFill(app)).toBe(fill(app, "role:option[React]"));
+  expect(treeFill(app)).not.toBe(fill(app, "role:option[React]"));
   expect(treeFill(app)).toBe(listFill(app));
   await app.keyboard.press("escape");
 
@@ -80,7 +80,7 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
+  expect(treeFill(app)).toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);
