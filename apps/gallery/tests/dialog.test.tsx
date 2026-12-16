@@ -95,6 +95,29 @@ test("a phone presents the dialog itself, and its body is the page's", async () 
   expect(app.viewStyle("id:presented-popup-page")?.backgroundColor).toBe(colors.background);
 });
 
+test("a scroll={false} body in a fixed-height dialog shrinks and scrolls inside the card", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open Fixed");
+  await app.waitFor("text:Line 1");
+  // The card is 320 tall: its 20-point padding and 1-point edge on each side leave 278 for the
+  // body. The body wrapper gets `minHeight: 0`, so the inner Scroll takes that room and scrolls
+  // instead of stretching the card past its fixed height.
+  expect(app.layout("id:fixed-scroll")!.height).toBe(278);
+  const line = app.layout("text:Line 1")!;
+  await app.scroll("text:Line 1", 300);
+  await app.waitUntil(() => (app.layout("text:Line 1")?.y ?? 0) !== line.y);
+  expect(app.layout("id:fixed-scroll")!.height).toBe(278);
+});
+
+test("a boxStyle height taller than the window is clamped to the window", async () => {
+  const app = await open("./dialog.fixture.tsx", { platform: "macos", width: 480, height: 400 });
+  await app.press("text:Open Tall");
+  await app.waitFor("text:Tall body");
+  // A 400-point window inside the safe areas, 24 points clear of either edge: the card is 352
+  // tall, minus its 20-point padding and 1-point edge on each side, leaving 310 for the body.
+  expect(app.layout("id:tall-fill")!.height).toBe(310);
+});
+
 test("a dialog's title is a heading, at level 2", async () => {
   for (const platform of ["macos", "ios"] as const) {
     const app = await open("./dialog.fixture.tsx", { platform });
