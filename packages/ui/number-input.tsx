@@ -180,7 +180,7 @@ const stepPress = () =>
 const numberInputClasses = {
   /** The well: its corners and edge are the theme's field, read where it is drawn. */
   get frame(): string {
-    if (terminal) return numberInputInvalidFrame(true);
+    if (terminal) return numberInputTerminalFrame();
     const field = fieldDrawn(control("field"));
     return [
       // density: the field's well, 32 points high with a pointer and 44 on touch (`fieldSize`).
@@ -221,10 +221,15 @@ function numberInputLook(o?: {
   });
 }
 
+/** A number input's ordinary terminal frame: one band a row high. */
+function numberInputTerminalFrame(): string {
+  return `h-4 flex-row items-stretch pl-2 ${disabledClass()}`;
+}
+
 /** A number input's danger frame: its rest edge in the theme's destructive role, its focus ring destructive too. */
 function numberInputInvalidFrame(term: boolean): string {
   return term
-    ? `h-4 flex-row items-stretch pl-2 border-destructive ${disabledClass()}`
+    ? `${numberInputTerminalFrame()} border-destructive`
     : wellEdgeClasses({ rest: "border-destructive", invalid: true });
 }
 

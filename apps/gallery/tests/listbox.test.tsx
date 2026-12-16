@@ -17,6 +17,17 @@ test("a list is a listbox of options, each saying whether it is chosen, in named
   expect(app.accessibility("id:sectioned-separator")).toBe(null);
 });
 
+test("an app's accessibilityState rides along while selected and disabled stay the list's", async () => {
+  const app = await open("./listbox.fixture.tsx");
+  const nearby = app.accessibility("id:held-nearby");
+  expect(nearby?.busy).toBe(true);
+  expect(nearby?.expanded).toBe(true);
+  expect(nearby?.selected).toBe(true);
+  const gap = app.accessibility("id:gap");
+  expect(gap?.busy).toBe(true);
+  expect(gap?.disabled).toBe(true);
+});
+
 test("the chosen row is the selected one, the others are not", async () => {
   const app = await open("./listbox.fixture.tsx");
   // Controlled: the app's value, `nearby`.

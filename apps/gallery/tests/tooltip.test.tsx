@@ -38,6 +38,17 @@ test("a rich tooltip shows its title, a row per item and their notes", async () 
   );
 });
 
+test("a tooltip forwards its side, offset and style to the bubble", async () => {
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
+  await app.waitFor("text:Tip E");
+  const trigger = app.layout("text:Hover E");
+  const bubble = app.layout("id:tip-e");
+  if (!trigger || !bubble) throw new Error("the trigger and the bubble are on screen");
+  expect(bubble.width).toBe(120);
+  expect(bubble.y).toBeGreaterThan(trigger.y + trigger.height + 18);
+  expect(bubble.x).toBeGreaterThanOrEqual(0);
+});
+
 test("trigger follows a disabled that changes after mount", async () => {
   const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.press("text:Flip");

@@ -67,12 +67,7 @@ export function Marker(props: MarkerProps) {
         {...rest}
         class={joinClass(root().class, props.class)}
         classList={props.classList}
-        style={[
-          root().rest,
-          markerLook.root(variant()),
-          interactive() ? markerLook.pressable : null,
-          props.style ?? null,
-        ]}
+        style={[root().rest, interactive() ? markerLook.pressable : null, props.style ?? null]}
       >
         <If when={variant() === "separator"}>
           <View class={rule().class} style={rule().rest} />

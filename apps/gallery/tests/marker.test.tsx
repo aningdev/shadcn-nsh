@@ -10,6 +10,13 @@ test("a marker's three layouts render on a pointer and on a touch screen", async
   }
 });
 
+test("an app's class overrides a marker's border", async () => {
+  const app = await open("./marker.fixture.tsx", { platform: "macos" });
+  const border = app.layout("id:border")?.height ?? 0;
+  const override = app.layout("id:override")?.height ?? 0;
+  expect(override - border).toBeGreaterThan(2);
+});
+
 test("a marker is named for screen readers, and a press on one that acts reports", async () => {
   const app = await open("./marker.fixture.tsx", { platform: "macos" });
   expect(app.accessibility("id:status")?.name).toBe("Compacted");
