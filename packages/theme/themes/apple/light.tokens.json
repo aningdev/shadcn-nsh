@@ -63,11 +63,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.6347,
-          0.0059,
-          286.23
+          0.52913,
+          0.00618,
+          286.187
         ],
-        "hex": "#8a8a8e"
+        "hex": "#6b6b6f"
       }
     },
     "primary": {

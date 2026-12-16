@@ -345,7 +345,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI's acrylic blurs and saturates on the web, and asks Windows for no backdrop of its own", () => {
+test("WinUI carries its blur tiers without system glass, and blurs and saturates on the web", () => {
   withTheme(winui, () => {
     for (const role of ["overlay", "hint", "modal", "chrome"] as const) {
       const layer = surface(role);
@@ -359,8 +359,8 @@ test("WinUI's acrylic blurs and saturates on the web, and asks Windows for no ba
     for (const role of ["overlay", "hint", "modal"] as const) {
       expect(JSON.stringify(surface(role).style.boxShadow ?? null)).not.toContain("inset 0 1px 0");
     }
-    expect(surface("glass").style.glassEffect).toBe("regular");
-    expect(surface("glass").platformProps.macos).toBeUndefined();
+    expect(surface("glass").style.glassEffect).toBeUndefined();
+    expect(surface("glass").platformProps.macos).toBeDefined();
     const desktop = { ...nsh.platform };
     Object.assign(nsh.platform, { os: "web", desktop: true });
     selectTheme(null);
@@ -537,7 +537,7 @@ test("a floating popup casts a shadow, and its inline body casts none", () => {
   expect(popupSurface({ elevation: false }).boxShadow).toBeUndefined();
 });
 
-test("a material popup is a style-only host, with CSS blur and no platform props", () => {
+test("a material popup keeps its style separate from its platform props", () => {
   withTheme(material, () => {
     const popup = popupSurface();
     expect(popup.boxShadow).toBeTruthy();
@@ -546,10 +546,14 @@ test("a material popup is a style-only host, with CSS blur and no platform props
     expect(inline.boxShadow).toBeUndefined();
   });
   withTheme(apple, () => {
-    // A popup is a style-only host: CSS blur, no native macOS backdrop props.
+    // On macOS the popup host carries the native popup backdrop; the style stays style-only.
     const popup = popupSurface();
-    expect(String(popup.backdropFilter)).toContain("blur(");
-    // The modal panel read as a view still wears the platform's sheet backdrop.
+    expect(popup.backdropFilter).toBeUndefined();
+    expect(surface("overlay", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
+      material: "menu",
+      blending: "behindWindow",
+    });
+    // The modal panel read as a view wears the platform's sheet backdrop.
     expect(hostMaterial(surface("modal")).props.macos?.backdrop).toEqual({
       material: "sheet",
       blending: "withinWindow",

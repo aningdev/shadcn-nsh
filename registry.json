@@ -657,6 +657,7 @@
         "motion",
         "popup",
         "sizes",
+        "surface",
         "theme",
         "utils",
         "look",
@@ -875,7 +876,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "feedback",
@@ -924,7 +925,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
         "state",
         "field-edge",
@@ -947,7 +948,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with − / + or stacked chevron steppers.",
+      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
         "field-edge",
@@ -1036,7 +1037,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A popup panel that grows from its trigger, on the shared menu surface.",
-      "registryDependencies": ["button", "popup", "state", "utils", "look"],
+      "registryDependencies": ["button", "popup", "state", "utils", "surface", "look"],
       "files": [
         {
           "path": "packages/ui/popover.tsx",
@@ -1119,6 +1120,7 @@
         "icons",
         "popup",
         "state",
+        "surface",
         "theme",
         "utils",
         "look"
@@ -1546,6 +1548,7 @@
         "popup",
         "sizes",
         "state",
+        "surface",
         "theme",
         "look",
         "typography",
@@ -1578,7 +1581,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["theme", "look", "numerals"],
+      "registryDependencies": ["surface", "theme", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",
@@ -1691,8 +1694,8 @@
         "i18n",
         "icons",
         "input-group",
-        "popup",
         "state",
+        "surface",
         "theme",
         "toggle",
         "tooltip",
@@ -1723,6 +1726,7 @@
         "popup",
         "select",
         "state",
+        "surface",
         "theme",
         "utils",
         "look",
@@ -1810,7 +1814,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
       "registryDependencies": ["theme", "look"],
       "files": [
         {
@@ -1838,7 +1842,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
+      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
       "registryDependencies": ["field-state", "sizes", "theme", "utils", "look"],
       "files": [
         {
@@ -1894,7 +1898,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
+      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
       "registryDependencies": [
         "button",
         "field-look",
@@ -2287,7 +2291,7 @@
       "type": "registry:ui",
       "title": "HoverCard",
       "description": "A preview panel that opens while the pointer rests on its trigger.",
-      "registryDependencies": ["button", "look", "popup", "state"],
+      "registryDependencies": ["button", "surface", "look", "popup", "state"],
       "files": [
         {
           "path": "packages/ui/hover-card.tsx",
@@ -2552,7 +2556,7 @@
       "name": "rating",
       "type": "registry:ui",
       "title": "Rating",
-      "description": "A row of stars, filled up to a score — a radio each, or a score shown and not taken.",
+      "description": "A row of stars, filled up to a score \u2014 a radio each, or a score shown and not taken.",
       "registryDependencies": [
         "feedback",
         "field-state",

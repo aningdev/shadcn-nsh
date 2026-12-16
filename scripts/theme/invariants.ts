@@ -480,9 +480,9 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     for (const mode of ["light", "dark"] as const) {
       const merged = { ...s, ...s[mode] };
       const at = `surfaces.${role}.${mode}`;
-      if ("material" in merged) fail(`${at} has removed field material; use glass`);
+      if ("glass" in merged) fail(`${at} has removed field glass; use material`);
       if ("backdropFilter" in merged) {
-        fail(`${at} has removed field backdropFilter; use glass`);
+        fail(`${at} has removed field backdropFilter; use material`);
       }
       const fill = layerColor(merged.background, entry, mode);
       if (!fill) {
@@ -492,18 +492,27 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           `${at} background fill has alpha ${(fill.a ?? 1).toFixed(3)}; surface fills must be opaque`,
         );
       }
-      if (merged.glass) {
+      if (merged.material) {
+        const material = merged.material;
         if (!GLASS_ROLES.has(role)) {
-          fail(`${at} glass is only allowed on chrome, overlay, modal, hint and glass`);
-        }
-        if (merged.glass.level === "clear" && role !== "glass") {
-          fail(`${at} glass level clear is only allowed on glass`);
+          fail(`${at} material is only allowed on chrome, overlay, modal, hint and glass`);
         }
         if (
-          merged.glass.tint !== undefined &&
-          layerColor(merged.glass.tint as never, entry, mode) === undefined
+          role !== "chrome" &&
+          role !== "glass" &&
+          (material.blur === "ultraThin" || material.blur === "thin")
         ) {
-          fail(`${at} glass tint must resolve to a colour`);
+          fail(
+            `${at} blur ${material.blur} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
+          );
+        }
+        if (material.glass === "clear" && role !== "glass") {
+          fail(`${at} material glass clear is only allowed on glass`);
+        }
+        if (material.tint !== undefined) {
+          const tint = layerColor(material.tint as never, entry, mode);
+          if (tint === undefined) fail(`${at} material tint must resolve to a colour`);
+          else if ((tint.a ?? 1) < 0.999) fail(`${at} material tint must be opaque`);
         }
       }
     }

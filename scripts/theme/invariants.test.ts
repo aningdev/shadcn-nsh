@@ -15,7 +15,7 @@ describe("validateThemeInvariants", () => {
     }
   });
 
-  test("rejects a glass edge darker than the glass face", () => {
+  test("rejects a material edge darker than the material face", () => {
     const dark = patch({
       surfaces: {
         glass: { light: { border: "foreground" }, dark: { border: "foreground" } },
@@ -215,7 +215,7 @@ describe("validateThemeInvariants", () => {
     expect(fbOut.some((m) => m.includes("feedback.disabled.contentOpacity=0.1"))).toBe(true);
   });
 
-  test("rejects translucent fills, glass on unsupported roles, and clear off glass", () => {
+  test("rejects translucent fills, material on unsupported roles, thin tiers off chrome, and clear off glass", () => {
     const translucent = patch({
       surfaces: { card: { background: { color: "card", alpha: 0.6 } } },
     });
@@ -224,17 +224,31 @@ describe("validateThemeInvariants", () => {
     );
 
     const onCard = patch({
-      surfaces: { card: { glass: { level: "regular" } } },
+      surfaces: { card: { material: { blur: "regular" } } },
     } as never);
     expect(validateThemeInvariants(onCard)).toContainEqual(
-      expect.stringContaining("glass is only allowed on chrome, overlay, modal, hint and glass"),
+      expect.stringContaining("material is only allowed on chrome, overlay, modal, hint and glass"),
+    );
+
+    const thinOnOverlay = patch({
+      surfaces: { overlay: { material: { blur: "thin" } } },
+    } as never);
+    expect(validateThemeInvariants(thinOnOverlay)).toContainEqual(
+      expect.stringContaining("blur thin is only allowed on chrome and glass"),
     );
 
     const clearOnOverlay = patch({
-      surfaces: { overlay: { glass: { level: "clear" } } },
+      surfaces: { overlay: { material: { glass: "clear", blur: "regular" } } },
     } as never);
     expect(validateThemeInvariants(clearOnOverlay)).toContainEqual(
-      expect.stringContaining("glass level clear is only allowed on glass"),
+      expect.stringContaining("material glass clear is only allowed on glass"),
+    );
+
+    const removed = patch({
+      surfaces: { overlay: { glass: { level: "regular" } } },
+    } as never);
+    expect(validateThemeInvariants(removed)).toContainEqual(
+      expect.stringContaining("has removed field glass; use material"),
     );
   });
 });

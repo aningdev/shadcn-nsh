@@ -28,9 +28,10 @@ export type {
   FixedColorKey,
   GradientSpec,
   GradientStop,
-  GlassLevel,
+  GlassEffectName,
   GlassRole,
-  GlassSpec,
+  BlurMaterial,
+  MaterialSpec,
   RoleSurfaceSpec,
   MetricsSpec,
   Mode,
@@ -95,7 +96,7 @@ export type { Vec4 } from "./effects";
 export { defineTheme } from "./schema";
 export { chooseSystemAccent, withSystemAccent } from "./accent";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
-export { GLASS_EDGE } from "./materials";
+export { GLASS_EDGE, MATERIAL_BLUR } from "./materials";
 
 export {
   CAPSULE_RADIUS,
@@ -126,7 +127,7 @@ export {
   iconSize,
   identityColor,
   isDark,
-  glassMode,
+  materialMode,
   metrics,
   motion,
   outerEdge,
@@ -143,8 +144,8 @@ export {
   surfaceHasEdgeLine,
   surfaceIsTranslucent,
   surfaceShadow,
-  type GlassHost,
-  type GlassMode,
+  type MaterialHost,
+  type MaterialMode,
   terminal,
   tier,
   tints,

@@ -27,7 +27,7 @@ export const apple = defineTheme({
       popover: "oklch(1 0 0)",
       muted: "oklch(0.93459 0.00268 286.348)",
       foreground: "oklch(0 0 0)",
-      "muted-foreground": "oklch(0.6347 0.0059 286.23)",
+      "muted-foreground": "oklch(0.53 0.0059 286.23)",
       primary: "oklch(0.60276 0.21771 257.424)",
       "primary-foreground": "oklch(1 0 0)",
       secondary: "oklch(0.95241 0.00133 286.375)",
@@ -95,7 +95,7 @@ export const apple = defineTheme({
   surfaces: {
     card: { shadow: null },
     chrome: {
-      glass: { level: "regular" },
+      material: { blur: "regular" },
       light: { background: "oklch(0.96257 0.00665 286.274)", border: GLASS_EDGE.light },
       dark: { background: "oklch(0.22728 0.00382 286.092)", border: GLASS_EDGE.dark },
     },
@@ -109,20 +109,20 @@ export const apple = defineTheme({
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
-    // Reading panels (menus, popovers, dialogs, tooltips) are glass on the allowed roles; the fill
-    // is opaque and the runtime tints it by the glass level.
+    // Reading panels (menus, popovers, dialogs, tooltips) carry material on the allowed roles; the
+    // fill is opaque and the runtime tints it by the blur tier.
     overlay: {
-      glass: { level: "regular" },
+      material: { blur: "regular" },
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
     modal: {
-      glass: { level: "thick" },
+      material: { blur: "thick" },
       light: { border: "transparent" },
       dark: { background: "popover", border: "transparent" },
     },
     hint: {
-      glass: { level: "regular" },
+      material: { blur: "regular" },
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
@@ -310,13 +310,7 @@ export const apple = defineTheme({
         source:
           "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
       },
-      {
-        fg: "muted-foreground",
-        bg: "background",
-        source: "Apple secondaryLabel (#3C3C43 at 60%)",
-      },
       { fg: "muted-foreground", bg: "muted", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
-      { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
       { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
       { fg: "primary-ink", bg: "background", source: APPLE_ACCENT_INK },

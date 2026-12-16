@@ -36,7 +36,7 @@ async function closeMenu(app: App): Promise<string> {
   return row;
 }
 
-test("WinUI popups share one opaque face, with focus and pointer fills apart", async () => {
+test("WinUI popups share one Acrylic face, with focus and pointer fills apart", async () => {
   const app = await openGallery("./winui-flyout.fixture.tsx", {
     platform: "windows",
     width: 880,
@@ -45,8 +45,8 @@ test("WinUI popups share one opaque face, with focus and pointer fills apart", a
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
-    // A Windows popup draws the overlay's fill opaque (no backdrop blurs under it).
-    const face = `${background(app, "id:overlay-face").slice(0, 7)}ff`;
+    // A Windows popup draws Acrylic over the overlay's fill at the blur tier's alpha.
+    const face = background(app, "id:overlay-face");
     const commandRow = background(app, "role:option[Alpha command]");
     expect(background(app, "id:cmd")).toBe(face);
     expect(background(app, "role:listbox[Commands]")).toBe("");

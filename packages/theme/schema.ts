@@ -12,6 +12,8 @@
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
  */
 
+import type { BackdropMaterial } from "nsh";
+
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 import { applySeeds, type ThemeSeeds } from "./seeds";
@@ -158,8 +160,11 @@ export interface ElevationScale {
 export type ShadowPart = keyof ElevationScale;
 export type ShadowExpr = ShadowPart | readonly ShadowPart[] | (string & {}) | null;
 
-/** A glass depth: how strong the blur and tint are. `clear` is only valid on the `glass` role. */
-export type GlassLevel = "thin" | "regular" | "thick" | "clear";
+/** NSH `glassEffect`'s non-`none` values (without `interactive`). */
+export type GlassEffectName = "regular" | "clear";
+
+/** NSH iOS `BackdropMaterial`, as it is. */
+export type BlurMaterial = BackdropMaterial;
 
 /** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
 export interface SheenSpec {
@@ -170,10 +175,13 @@ export interface SheenSpec {
   readonly color: ColorExpr;
 }
 
-/** Transitional glass on a surface: a depth and an optional tint colour. */
-export interface GlassSpec {
-  readonly level: GlassLevel;
-  /** Optional tint colour; defaults to the role's own fill. */
+/** The material a surface draws: system glass where the platform has it, a blur material otherwise. */
+export interface MaterialSpec {
+  /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
+  readonly glass?: GlassEffectName;
+  /** Without glass (or when omitted), the blur tier; it also decides the CSS blur radius and fill alpha. */
+  readonly blur: BlurMaterial;
+  /** Tint; defaults to the role's own opaque fill. */
   readonly tint?: ColorExpr;
 }
 
@@ -224,8 +232,8 @@ export interface SurfaceLayer {
   readonly shadow?: ShadowExpr;
   /** Inner light layers, drawn as inset `boxShadow` before the layer's own shadow. */
   readonly sheen?: readonly SheenSpec[];
-  /** Glass on this surface (`chrome`, `overlay`, `modal`, `hint`, `glass`). */
-  readonly glass?: GlassSpec | null;
+  /** Material on this surface (`chrome`, `overlay`, `modal`, `hint`, `glass`). */
+  readonly material?: MaterialSpec | null;
   /** Android elevation (points). */
   readonly elevation?: number | null;
 }
@@ -235,19 +243,15 @@ export interface SurfaceSpec extends SurfaceLayer {
   readonly dark?: Partial<SurfaceLayer>;
 }
 
-/** The roles that may carry glass. */
+/** The roles that may carry material. */
 export type GlassRole = "chrome" | "overlay" | "modal" | "hint" | "glass";
 
-type GlassLevelFor<R extends SurfaceRole> = R extends "glass"
-  ? GlassLevel
-  : Exclude<GlassLevel, "clear">;
-
-type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "glass"> &
+type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "material"> &
   (R extends GlassRole
-    ? { readonly glass?: { readonly level: GlassLevelFor<R>; readonly tint?: ColorExpr } | null }
-    : { readonly glass?: never });
+    ? { readonly material?: MaterialSpec | null }
+    : { readonly material?: never });
 
-/** A surface role's spec: glass only on the roles that allow it, and `clear` only on `glass`. */
+/** A surface role's spec: material only on the roles that allow it. */
 export type RoleSurfaceSpec<R extends SurfaceRole> = SurfaceLayerFor<R> & {
   readonly light?: Partial<SurfaceLayerFor<R>>;
   readonly dark?: Partial<SurfaceLayerFor<R>>;
@@ -805,7 +809,7 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
       ? T
-      : T extends { readonly level: GlassLevel }
+      : T extends MaterialSpec
         ? T
         : T extends object
           ? { readonly [K in keyof T]?: DeepPartial<T[K]> }

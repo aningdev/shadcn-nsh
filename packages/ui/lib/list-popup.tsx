@@ -11,7 +11,6 @@ import {
   cornerCurve,
   rounded,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
   font,
@@ -34,6 +33,7 @@ import {
   sheetTopBand,
 } from "./popup";
 import { controlSize } from "./sizes";
+import { popupMaterial } from "./surface";
 import { type Live, pointer, read } from "./utils";
 
 /** Options of `listPopup` and `listPopupProps`. */
@@ -66,7 +66,7 @@ export function listPopup(o?: ListboxPopupOptions): ViewStyle {
       ...popInStyles().style,
     };
   }
-  const modal = surface("modal", { host: "popup" }).style;
+  const modal = popupMaterial("modal").style;
   return {
     ...modal,
     borderTopWidth: surfaceBorderWidth(modal.borderColor as string | undefined),
@@ -107,10 +107,24 @@ const optionBase = () =>
  * 4 points from the trigger, 8 from the window's edges, the popup or sheet,
  * the scrim behind a sheet, the rows' look and corners (`itemRadius`).
  */
+/** The material of a list popup: the popup on a pointer, the sheet's modal surface on touch. */
+export function listPopupMaterial() {
+  return popupMaterial(pointer ? "overlay" : "modal");
+}
+/**
+ * Base listbox popup props for selects and comboboxes: placement, the popup material
+ * from `listPopupMaterial()`, rows, and the empty state.
+ */
 export function listPopupProps(o?: ListboxPopupOptions) {
   return {
     offset: 4,
     margin: 8,
+    get popupMacos() {
+      return listPopupMaterial().popupMacos;
+    },
+    get popupWindows() {
+      return listPopupMaterial().popupWindows;
+    },
     get popupClass(): string {
       return lookClasses(listPopup(o)).class;
     },

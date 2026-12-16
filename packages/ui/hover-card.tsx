@@ -19,6 +19,7 @@ import {
   inputSource,
   type OpenState,
 } from "./lib/state";
+import { popupMaterial } from "./lib/surface";
 
 /** Why the card opened or closed, as `nsh/base` reports it (`"hover"`, `"triggerPress"`, `"pressOutside"`, `"cancel"`). */
 export type HoverCardOpenChangeReason = OpenChangeReason;
@@ -171,6 +172,8 @@ export function HoverCardContent(props: HoverCardContentProps) {
       }}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
+      popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
+      popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
     >
       <PopIn
         side={side()}

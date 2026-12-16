@@ -21,7 +21,10 @@ export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
   ("tint" in v && typeof v.tint === "string") ||
   ("surface" in v && typeof v.surface === "string" && Object.keys(v).length === 1) ||
   ("duration" in v && typeof v.duration === "number" && "easing" in v) ||
-  ("stiffness" in v && typeof v.stiffness === "number" && "damping" in v);
+  ("stiffness" in v && typeof v.stiffness === "number" && "damping" in v) ||
+  ("blur" in v &&
+    typeof v.blur === "string" &&
+    Object.keys(v).every((k) => k === "blur" || k === "glass" || k === "tint"));
 
 /**
  * Merge a sparse `patch` onto `base`. `undefined` keeps the base, `null` and non-objects replace

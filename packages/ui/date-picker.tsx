@@ -19,7 +19,7 @@ import { formatDateValue } from "./lib/date-format";
 import { type FieldSize, timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
-import { clearButtonLook, listPopup, listPopupStarting } from "./lib/list-popup";
+import { clearButtonLook, listPopup, listPopupMaterial, listPopupStarting } from "./lib/list-popup";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
@@ -353,6 +353,8 @@ export function DatePickerContent(props: DatePickerContentProps) {
             margin={props.collisionPadding ?? look.margin}
             popupClass={joinClass(look.popupClass, props.popupClass)}
             popupStyle={[look.popupStyle, props.popupStyle ?? null]}
+            popupMacos={props.popupMacos ?? look.popupMacos}
+            popupWindows={props.popupWindows ?? look.popupWindows}
             popupStartingClass={joinClass(look.popupStartingClass, props.popupStartingClass)}
             popupStartingStyle={props.popupStartingStyle ?? look.popupStartingStyle}
             backdropClass={joinClass(look.backdropClass, props.backdropClass)}
@@ -504,6 +506,12 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     get popupStyle() {
       return popup().rest;
+    },
+    get popupMacos() {
+      return listPopupMaterial().popupMacos;
+    },
+    get popupWindows() {
+      return listPopupMaterial().popupWindows;
     },
     get popupStartingClass(): string {
       return popupStarting().class;

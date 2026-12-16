@@ -59,6 +59,7 @@ import { cssMotion } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
+import { popupMaterial } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
@@ -841,6 +842,8 @@ function FieldPopover(props: {
       align="start"
       offset={4}
       margin={8}
+      popupMacos={popupMaterial("overlay").popupMacos}
+      popupWindows={popupMaterial("overlay").popupWindows}
       onOpenChange={({ open: next }) => open.set(next)}
       trigger={
         <View

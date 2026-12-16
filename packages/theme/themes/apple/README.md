@@ -10,11 +10,11 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 | 角色      | 玻璃档位  | tint alpha | iOS native                                    | macOS native                                    |
 | --------- | --------- | ---------- | --------------------------------------------- | ----------------------------------------------- |
-| `chrome`  | `regular` | 0.75       | `regular`                                     | `sidebar`（26+ `glassEffect: regular`）         |
-| `overlay` | `regular` | 0.75       | `regular`                                     | `menu`（popup）/ `popover`（view）              |
-| `modal`   | `thick`   | 0.85       | `thick`                                       | `sheet`                                         |
-| `hint`    | `regular` | 0.75       | `regular`                                     | `toolTip`                                       |
-| `glass`   | `regular` | 0.75       | 26+ `glassEffect: regular`，26 以下 `regular` | 26+ `glassEffect: regular`，26 以下 `hudWindow` |
+| `chrome`  | `regular` | 0.986      | `regular`                                     | `sidebar`（26+ `glassEffect: regular`）         |
+| `overlay` | `regular` | 0.986      | `regular`                                     | `menu`（popup）/ `popover`（view）              |
+| `modal`   | `thick`   | 0.991      | `thick`                                       | `sheet`                                         |
+| `hint`    | `regular` | 0.986      | `regular`                                     | `toolTip`                                       |
+| `glass`   | `regular` | 0.986      | 26+ `glassEffect: regular`，26 以下 `regular` | 26+ `glassEffect: regular`，26 以下 `hudWindow` |
 
 阅读面板不带折射着色器（#507）；没有玻璃的角色保持不透明底。
 
@@ -42,7 +42,7 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 | Well        | `edge: "none"`                                                                                                                                                                                      | 凹槽不另加边                                                                                                                                                                                                      |
 | AlertDialog | 全平台调用 `nsh/base` 的 `AlertDialog.show`，不绘制本库 `modal`                                                                                                                                     | 桌面与移动都是系统对话框。本主题的 Liquid Glass modal 不套到警告框上                                                                                                                                              |
 
-对比度豁免：`muted-foreground` 对 `background` / `muted` / `card` / `surface`（`secondaryLabel` `#3C3C43` at 60%）、白字 on systemBlue、`primary` on `background` / `card` / `popover`。
+对比度豁免：`muted-foreground` 对 `muted`（`secondaryLabel` `#3C3C43` at 60%）、白字 on systemBlue、`primary` on `background` / `card` / `popover`。
 
 ## 验证
 

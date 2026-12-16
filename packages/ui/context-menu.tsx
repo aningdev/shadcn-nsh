@@ -192,6 +192,8 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       onCancel={ctx.onCancel}
       popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+      popupMacos={props.popupMacos ?? chrome.popupMacos}
+      popupWindows={props.popupWindows ?? chrome.popupWindows}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={
         props.popupStartingStyle !== undefined

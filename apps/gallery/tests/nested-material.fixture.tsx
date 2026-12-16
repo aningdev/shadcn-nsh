@@ -17,8 +17,8 @@ const lab = defineTheme({
   id: "nested-material",
   label: "Nested material",
   surfaces: {
-    chrome: { glass: { level: "thin" } },
-    overlay: { glass: { level: "regular" } },
+    chrome: { material: { blur: "thin" } },
+    overlay: { material: { blur: "regular" } },
   },
 });
 

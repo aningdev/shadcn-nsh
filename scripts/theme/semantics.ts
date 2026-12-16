@@ -155,7 +155,7 @@ const isSurfaceSpec = (value: unknown): value is SurfaceSpec =>
     "borderTop" in value ||
     "borderBottom" in value ||
     "shadow" in value ||
-    "glass" in value ||
+    "material" in value ||
     "elevation" in value ||
     ("light" in value && isObject(value.light)) ||
     ("dark" in value && isObject(value.dark)));
@@ -612,7 +612,7 @@ const FIELD_NOUNS: Record<string, Record<string, string>> = {
     borderTop: "上边",
     borderBottom: "下边",
     shadow: "投影",
-    glass: "玻璃档位",
+    material: "材质",
     sheen: "内高光",
     elevation: "平台阴影高度（dp）",
   },

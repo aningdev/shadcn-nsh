@@ -224,7 +224,7 @@ describe("glassReadability", () => {
       surfaces: {
         overlay: {
           foreground: "foreground",
-          glass: { level: "regular", tint: "foreground" },
+          material: { blur: "regular", tint: "foreground" },
         },
       },
     });

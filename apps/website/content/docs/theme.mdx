@@ -123,78 +123,62 @@ const material = hostMaterial(surface("overlay"));
 <View {...material.props} style={material.style} />;
 ```
 
-### Glass
+### Material
 
-A translucent surface is one channel, `glass`: a depth level and an optional tint colour. There are no material presets, no vendor kinds, no hand-written `backdropFilter` and no fallback opacity.
-
-```ts
-glass?: { level: "thin" | "regular" | "thick" | "clear"; tint?: ColorExpr } | null
-```
-
-`glass` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `clear` is allowed only on `glass`. `tint` defaults to the role's own opaque `background`. A theme's fill stays opaque; the runtime derives the painted tint per channel.
-
-| Level     | CSS blur | Tint alpha | Allowed on   |
-| --------- | -------- | ---------- | ------------ |
-| `thin`    | 12px     | 0.62       | glass roles  |
-| `regular` | 20px     | 0.75       | glass roles  |
-| `thick`   | 30px     | 0.85       | glass roles  |
-| `clear`   | 8px      | 0.68       | `glass` only |
-
-### Where glass draws: `glassMode`
-
-`glassMode(platformOs, host, nested)` is the one table deciding between `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another glass surface. Popup components (menus, popovers, a select's list, a sheet, a plot tooltip) pass `host: "popup"`; surfaces drawn inside the view tree keep `"view"`.
-
-| Platform      | `view` | `popup` | `slot` | Nested in glass |
-| ------------- | ------ | ------- | ------ | --------------- |
-| iOS           | native | css     | native | opaque          |
-| macOS         | native | css     | opaque | opaque          |
-| Windows       | css    | css     | opaque | opaque          |
-| Android       | opaque | opaque  | opaque | opaque          |
-| Linux / other | opaque | opaque  | opaque | opaque          |
-| Web           | css    | css     | css    | opaque          |
-
-- **Native (iOS):** `thin` / `regular` / `thick` map to the same `backdropMaterial`; the decorative `glass` role writes `glassEffect: "regular"` on iOS 26+ (`"clear"` for `clear`), falling back to `backdropMaterial` before 26.
-- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `popover`, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; blending is always `withinWindow`. The `glass` role uses `glassEffect` on macOS 26+.
-- **Native fill:** the platform material sits over the role's tint (`glass.tint ?? background`) at `level alpha`, with no `glassTintColor` and no fallback opacity.
-- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android, Linux and every nested glass use this path.
-- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. Popups on every platform take this path (except opaque ones): `nsh/base` popup panels take only `popupStyle`, so native view props cannot reach them.
-
-**Glass is drawn once.** A glass surface inside another glass surface is resolved with `nested: true` and takes the `opaque` path: it keeps fill, gradient, edge, corner and shadow and drops blur and platform material. `<SurfaceFrame>` tracks the outer glass state in context and calls `surface(role, { nested: true })` through its `drawnSurface`; the old `nestedSurface` / `isMaterialSurface` exports are gone.
-
-**When the platform cannot give the look.** The compiler picks one of fixed tiers, and components never branch:
-
-- **Opaque** (Android, Linux, any nested glass): no `backdropFilter`, no platform props; the role's opaque fill is the surface.
-- **CSS** (every popup; Web view/slot; Windows view): one live CSS blur per glass surface.
-- **Native** (iOS, macOS view, iOS slot): the platform draws the backdrop or Liquid Glass; the runtime hands over platform props and keeps the tinted fill underneath.
-- **Reduced motion:** the static glass stays, so the surface keeps its blur and highlight; springs, stretch and `fromBlur` go to zero and transitions become instant.
-- **Terminal:** no glass, no blur, sharp corners, a one-cell border and terminal colours.
-
-**Readability is computed.** For every role with `glass`, `bun run theme:contrast` composites the tint at its level alpha over pure black and pure white, drops the blur, and requires the role's ink to reach 4.5:1 on both. There is no blur exemption. Glass edges use `GLASS_EDGE` (white 0.6 in light, 0.18 in dark) and must never be darker than the glass face.
-
-### Customising glass
-
-Write the level (and optional tint) on any allowed surface, either at the top level or per appearance:
+A translucent surface is the optional `material` channel: a blur tier, optional system glass, and an optional tint colour. There are no material presets, no hand-written `backdropFilter` and no fallback opacity.
 
 ```ts
-surfaces: {
-  overlay: { glass: { level: "regular" } },
-  modal: { glass: { level: "thick", tint: "card" } },
-  glass: { glass: { level: "clear" } },
-},
+interface MaterialSpec {
+  glass?: "regular" | "clear";
+  blur: "ultraThin" | "thin" | "regular" | "thick" | "chrome";
+  tint?: ColorExpr;
+}
 ```
 
-A control face can borrow a surface's whole face, glass included, by naming the role. The slot then follows that role, so one change to the surface changes every control that borrows it:
+`material` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass` is system glass, drawn only on `chrome` or `glass` where the platform supports Liquid Glass, and `glass: "clear"` is allowed only on `glass`. `blur` is required: it chooses the native backdrop tier when there is no system glass, the CSS blur radius and the fill opacity; `ultraThin` / `thin` are allowed only on `chrome` and `glass`, while `overlay` / `modal` / `hint` need `regular`, `thick` or `chrome`. `tint` defaults to the role's own opaque `background` and must resolve to an opaque colour. A theme's fill stays opaque; the runtime derives the painted tint per channel.
 
-```ts
-controls: {
-  slider: { thumb: { face: { surface: "glass" } } },
-  button: { secondary: { face: { surface: "raised" } } },
-},
-```
+| Tier        | CSS blur | Tint alpha | Allowed on         |
+| ----------- | -------- | ---------- | ------------------ |
+| `ultraThin` | 8px      | 0.976      | `chrome` / `glass` |
+| `thin`      | 12px     | 0.981      | `chrome` / `glass` |
+| `regular`   | 20px     | 0.986      | material roles     |
+| `thick`     | 30px     | 0.991      | material roles     |
+| `chrome`    | 36px     | 0.996      | material roles     |
+
+### Where material draws: `materialMode`
+
+`materialMode(platform, version, host, nested, windowLevel, spec, options)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another material surface. `options.role` restricts system glass to `chrome` / `glass`, and `options.terminal` forces `opaque`. `spec.glass` present, the role allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) takes the `glass` rung.
+
+| Platform      | `view` | `view` (window-level `chrome`) | `popup` | `slot` | Nested in material |
+| ------------- | ------ | ------------------------------ | ------- | ------ | ------------------ |
+| iOS           | native | native                         | css     | native | opaque             |
+| macOS         | native | native                         | native  | opaque | opaque             |
+| Windows       | css    | opaque                         | native  | opaque | opaque             |
+| Android       | opaque | opaque                         | opaque  | opaque | opaque             |
+| Linux / other | opaque | opaque                         | opaque  | opaque | opaque             |
+| Web           | css    | css                            | css     | css    | opaque             |
+
+- **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and roles `chrome` / `glass` only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
+- **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
+- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `popover`, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; `view` blends `withinWindow`, `popup` blends `behindWindow`.
+- **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` and `slot` are `opaque`, and views inside the page use `css`.
+- **Native fill:** the platform material sits over the role's tint (`material.tint ?? background`) at the tier alpha.
+- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, macOS `slot`, Windows window-level `chrome`/`slot`, any nested material and roles without material take this path.
+- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. iOS popups have no native popup props and take this path too.
+- **Host decides.** Each host has one entry:
+  - **`view`:** real view-tree panels (`Card`, `DialogContent`, `Tooltip`, `Toast`, …) use `<SurfaceFrame look={surface(role)}>`; style-only hosts use a `SurfaceFrame` child or `surface(role).style`.
+  - **`popup`:** every anchored popup resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }`, and the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …); `popupSurface()` returns styles only.
+  - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `popupMaterial("modal")`, matching Sheet's `modal` surface.
+
+`hostMaterial(look)` is only for real view hosts that accept platform props: from one read it returns `{ style, props }`; `props` go to the host view's platform props (`ios` / `macos` / `windows` / `android`) and `style` carries fill, edge, shadow, blur and `glassEffect`. The fill is always kept: under a platform material it is the base tint, and where the platform draws nothing it is the surface. `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.
+
+**Material draws once.** A material surface inside another keeps fill, gradient, edge, corner and shadow and drops its blur and platform material.
+
+**Readability is computed.** For every role with `material`, `bun run theme:contrast` composites the tint at its tier alpha over pure black and pure white, drops the blur, and requires the role's ink to reach 4.5:1 on both. There is no blur exemption. Material edges use `GLASS_EDGE` (white 0.6 in light, 0.18 in dark) and must never be darker than the material face.
 
 ### Which theme uses which glass
 
-The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the glass level a role draws in that theme or `—` for an opaque surface. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
+The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the blur tier a role draws in that theme or `—` for an opaque surface. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
 
 <ThemeMaterialMatrix />
 
@@ -213,7 +197,7 @@ import { nativeTheme } from "./themes/native";
 selectTheme(nativeTheme());
 ```
 
-The window's Mica is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json`; a glass surface over it resolves through `glassMode` on its host:
+The window's Mica is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json`; a material surface over it resolves through `materialMode` on its host:
 
 ```json
 { "window": { "backdrop": "window" } }

@@ -16,7 +16,7 @@
       "popover": "oklch(1 0 0)",
       "muted": "oklch(0.93459 0.00268 286.348)",
       "foreground": "oklch(0 0 0)",
-      "muted-foreground": "oklch(0.6347 0.0059 286.23)",
+      "muted-foreground": "oklch(0.53 0.0059 286.23)",
       "primary": "oklch(0.60276 0.21771 257.424)",
       "primary-foreground": "oklch(1 0 0)",
       "secondary": "oklch(0.95241 0.00133 286.375)",

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
+import { MATERIAL_BLUR } from "../materials";
 import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
@@ -144,7 +145,7 @@ const {
 } = colorsMod;
 const {
   fillStyle,
-  glassMode,
+  materialMode,
   resolveEdge,
   resolveFill,
   surface,
@@ -170,6 +171,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     accentColorSig.set(null);
     selectTheme(null);
     tokenCalls.clear();
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
   });
 
   afterEach(() => {
@@ -180,15 +183,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(null);
   });
 
-  const materialTheme = (surfaces: Parameters<typeof defineTheme>[0]["surfaces"]) =>
-    defineTheme({
-      extends: nshGallery.spec,
-      id: "test-material-channels",
-      label: "Test Material Channels",
-      surfaces,
-    });
-
-  test("glass draws native, CSS or opaque by platform and host, keeping its tint for native", () => {
+  test("material draws glass, native, CSS or opaque by platform, host and role", () => {
     const alphaOf = (css: unknown) => {
       const text = String(css);
       if (!text.endsWith(")")) return 1;
@@ -196,147 +191,251 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       if (text.includes(",")) return Number(text.slice(text.lastIndexOf(",") + 1, -1));
       return 1;
     };
-    const glassTheme = () =>
-      materialTheme({
-        chrome: { glass: { level: "regular" } },
-        overlay: { glass: { level: "regular" } },
-        glass: { glass: { level: "regular" } },
+    const materialTheme = (opts: { glass?: boolean } = {}) =>
+      defineTheme({
+        extends: nshGallery.spec,
+        id: "test-material-channels",
+        label: "Test Material Channels",
+        surfaces: {
+          chrome: {
+            material: { ...(opts.glass ? { glass: "regular" as const } : {}), blur: "regular" },
+          },
+          overlay: {
+            material: { ...(opts.glass ? { glass: "regular" as const } : {}), blur: "regular" },
+          },
+          modal: { material: { blur: "thick" } },
+          hint: { material: { blur: "regular" } },
+          glass: { material: { glass: "regular", blur: "regular" } },
+        },
       });
     try {
       platformMock.os = "macos";
       platformMock.version = "26.0";
-      selectTheme(glassTheme());
+      selectTheme(materialTheme());
       const menu = surface("overlay");
-      expect(menu.glass).toEqual({ level: "regular" });
-      expect(menu.glassMode).toBe("native");
+      expect(menu.material).toEqual({ blur: "regular" });
+      expect(menu.materialMode).toBe("native");
       expect(menu.platformProps.macos?.backdrop).toEqual({
         material: "popover",
         blending: "withinWindow",
       });
       expect(menu.style.backdropFilter).toBeUndefined();
       expect(menu.style.glassEffect).toBeUndefined();
-      // Native: the fill is the role's tint at the level's alpha under the platform material.
-      expect(alphaOf(menu.style.backgroundColor)).toBeCloseTo(0.75, 2);
+      // Native: the fill is the role's tint at the blur tier's alpha under the platform material.
+      expect(alphaOf(menu.style.backgroundColor)).toBeCloseTo(MATERIAL_BLUR.regular.alpha, 2);
 
-      // A popup is a style-only host: it draws the CSS blur with no native backdrop props.
+      // A popup host carries the platform popup material (macOS behindWindow).
       const popup = surface("overlay", { host: "popup" });
-      expect(popup.glassMode).toBe("css");
-      expect(popup.platformProps.macos).toBeUndefined();
-      expect(String(popup.style.backdropFilter)).toContain("blur(");
+      expect(popup.materialMode).toBe("native");
+      expect(popup.platformProps.macos?.backdrop).toEqual({
+        material: "menu",
+        blending: "behindWindow",
+      });
       // An inline slot takes the opaque fill.
       const slot = surface("overlay", { host: "slot" });
-      expect(slot.glassMode).toBe("opaque");
+      expect(slot.materialMode).toBe("opaque");
       expect(alphaOf(slot.style.backgroundColor)).toBe(1);
-      // Nested glass is opaque too.
+      // Nested material is opaque too.
       const nested = surface("chrome", { nested: true });
-      expect(nested.glassMode).toBe("opaque");
+      expect(nested.materialMode).toBe("opaque");
       expect(surface("glass").style.glassEffect).toBe("regular");
       expect(surface("glass").platformProps.macos).toBeUndefined();
 
       // Before macOS 26 the glass role wears the system backdrop material.
       platformMock.version = "15.6";
       selectTheme(null);
-      selectTheme(glassTheme());
+      selectTheme(materialTheme());
       expect(surface("glass").style.glassEffect).toBeUndefined();
       expect(surface("glass").platformProps.macos?.backdrop.material).toBe("hudWindow");
 
-      // iOS takes the glass on 26+ and the UIKit material before it; a popup host is CSS blur.
+      // iOS: glass on 26+, UIKit material before; glassEffect only on chrome/glass roles.
       platformMock.os = "ios";
       platformMock.version = "26.0";
       selectTheme(null);
-      selectTheme(glassTheme());
+      selectTheme(materialTheme({ glass: true }));
       expect(surface("glass").style.glassEffect).toBe("regular");
       expect(surface("glass").platformProps.ios).toBeUndefined();
+      expect(surface("overlay").style.glassEffect).toBeUndefined();
+      expect(surface("overlay").materialMode).toBe("native");
       platformMock.version = "18.6";
       selectTheme(null);
-      selectTheme(glassTheme());
+      selectTheme(materialTheme());
       expect(surface("glass").style.glassEffect).toBeUndefined();
       expect(surface("glass").platformProps.ios).toEqual({ backdropMaterial: "regular" });
       const iosPopup = surface("overlay", { host: "popup" });
-      expect(iosPopup.glassMode).toBe("css");
+      expect(iosPopup.materialMode).toBe("css");
       expect(iosPopup.platformProps.ios).toBeUndefined();
       expect(blurOf(iosPopup)).toContain("blur(");
 
-      // Windows blurs in a view and a popup, and is opaque in a slot.
+      // Windows blurs in a non-window-level view, popup takes native blur, others opaque.
       platformMock.os = "windows";
       platformMock.version = "11";
       selectTheme(null);
-      selectTheme(glassTheme());
+      selectTheme(materialTheme());
       const winView = surface("overlay");
-      expect(winView.glassMode).toBe("css");
+      expect(winView.materialMode).toBe("css");
       expect(blurOf(winView)).toContain("blur(");
       expect(alphaOf(winView.style.backgroundColor)).toBeLessThan(1);
       const winPopup = surface("overlay", { host: "popup" });
-      expect(winPopup.glassMode).toBe("opaque");
-      expect(alphaOf(winPopup.style.backgroundColor)).toBe(1);
+      expect(winPopup.materialMode).toBe("native");
+      expect(winPopup.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
       const winSlot = surface("overlay", { host: "slot" });
-      expect(winSlot.glassMode).toBe("opaque");
+      expect(winSlot.materialMode).toBe("opaque");
       expect(alphaOf(winSlot.style.backgroundColor)).toBe(1);
-      // The window-level chrome role has no app content under it, so Windows draws its solid
-      // fill in both appearances; a content glass surface keeps its CSS blur.
+      // window-level chrome has no app content under it, so Windows draws its solid fill.
       colorSchemeSig.set("light");
       const winChromeLight = surface("chrome");
-      expect(winChromeLight.glassMode).toBe("opaque");
+      expect(winChromeLight.materialMode).toBe("opaque");
       expect(winChromeLight.style.backdropFilter).toBeUndefined();
       expect(alphaOf(winChromeLight.style.backgroundColor)).toBe(1);
       colorSchemeSig.set("dark");
       const winChromeDark = surface("chrome");
-      expect(winChromeDark.glassMode).toBe("opaque");
+      expect(winChromeDark.materialMode).toBe("opaque");
       expect(winChromeDark.style.backdropFilter).toBeUndefined();
       expect(alphaOf(winChromeDark.style.backgroundColor)).toBe(1);
       expect(winChromeDark.style.backgroundColor).not.toBe(winChromeLight.style.backgroundColor);
-      expect(surface("overlay").glassMode).toBe("css");
+      expect(surface("overlay").materialMode).toBe("css");
       expect(blurOf(surface("overlay"))).toContain("blur(");
       colorSchemeSig.set("light");
 
-      // Web always blurs; Android and Linux are opaque.
+      // Web and Linux blur; Android is opaque below API 33 and draws glass on 33+.
       platformMock.os = "web";
       selectTheme(null);
-      selectTheme(glassTheme());
+      selectTheme(materialTheme());
       const web = surface("overlay");
-      expect(web.glassMode).toBe("css");
+      expect(web.materialMode).toBe("css");
       expect(blurOf(web)).toContain("blur(");
       expect(alphaOf(web.style.backgroundColor)).toBeLessThan(1);
-      for (const os of ["android", "linux"]) {
-        platformMock.os = os;
-        platformMock.version = os === "android" ? "33" : "1";
-        selectTheme(null);
-        selectTheme(glassTheme());
-        const flat = surface("overlay");
-        expect(flat.glassMode).toBe("opaque");
-        expect(flat.style.backdropFilter).toBeUndefined();
-        expect(alphaOf(flat.style.backgroundColor)).toBe(1);
-      }
+      platformMock.os = "android";
+      platformMock.version = "33";
+      selectTheme(null);
+      selectTheme(materialTheme());
+      const flatAndroid = surface("overlay");
+      expect(flatAndroid.materialMode).toBe("opaque");
+      expect(flatAndroid.style.backdropFilter).toBeUndefined();
+      expect(alphaOf(flatAndroid.style.backgroundColor)).toBe(1);
+      platformMock.os = "linux";
+      platformMock.version = "1";
+      selectTheme(null);
+      selectTheme(materialTheme());
+      const flatLinux = surface("overlay");
+      expect(flatLinux.materialMode).toBe("css");
+      expect(blurOf(flatLinux)).toContain("blur(");
+      expect(alphaOf(flatLinux.style.backgroundColor)).toBeLessThan(1);
+      platformMock.os = "android";
+      platformMock.version = "33";
+      selectTheme(null);
+      selectTheme(materialTheme({ glass: true }));
+      expect(surface("chrome").materialMode).toBe("glass");
+      expect(surface("overlay").materialMode).toBe("opaque");
+      platformMock.version = "32";
+      selectTheme(null);
+      selectTheme(materialTheme({ glass: true }));
+      expect(surface("chrome").materialMode).toBe("opaque");
     } finally {
       platformMock.os = "macos";
       platformMock.version = "26.0";
     }
   });
 
-  test("glassMode covers every platform × host × nested × window-level cell", () => {
+  test("materialMode covers every platform × host × nested × window-level × role cell", () => {
     const hosts = ["view", "popup", "slot"] as const;
-    const expected = (os: string, host: string, nested: boolean, windowLevel: boolean) => {
-      if (nested) return "opaque";
-      if (host === "popup") {
-        return os === "ios" || os === "macos" || os === "web" ? "css" : "opaque";
+    const versions: Record<string, string> = {
+      ios: "26.0",
+      macos: "26.0",
+      windows: "11",
+      android: "33",
+      linux: "1",
+      web: "1",
+    };
+    const spec = { glass: "regular" as const, blur: "regular" as const };
+    const expected = (
+      os: string,
+      host: string,
+      nested: boolean,
+      windowLevel: boolean,
+      role: "chrome" | "overlay" | "glass" | "modal" | "hint" | "card" | undefined,
+      terminal: boolean,
+      version: string,
+    ) => {
+      if (nested || terminal) return "opaque";
+      const glassAllowed = role === undefined || role === "chrome" || role === "glass";
+      const glassVersion = os === "android" ? Number(version) >= 33 : Number(version) >= 26;
+      if (glassAllowed && (os === "ios" || os === "macos" || os === "android") && glassVersion) {
+        return "glass";
       }
-      if (os === "ios") return "native";
+      if (os === "ios") return host === "popup" ? "css" : "native";
       if (os === "macos") return host === "slot" ? "opaque" : "native";
-      if (os === "windows") return host === "view" && !windowLevel ? "css" : "opaque";
-      if (os === "web") return "css";
+      if (os === "windows") {
+        if (host === "popup") return "native";
+        return host === "view" && !windowLevel ? "css" : "opaque";
+      }
+      if (os === "web" || os === "linux") return "css";
       return "opaque";
     };
     for (const os of ["ios", "macos", "windows", "android", "linux", "web"]) {
       for (const host of hosts) {
         for (const nested of [false, true]) {
           for (const windowLevel of [false, true]) {
-            expect(glassMode(os, host, nested, windowLevel)).toBe(
-              expected(os, host, nested, windowLevel),
-            );
+            for (const role of [
+              "chrome",
+              "overlay",
+              "glass",
+              "modal",
+              "hint",
+              "card",
+              undefined,
+            ] as const) {
+              for (const terminal of [false, true]) {
+                for (const version of [versions[os], "25.0", "12"]) {
+                  expect(
+                    materialMode(os, version, host, nested, windowLevel, spec, {
+                      role,
+                      terminal,
+                    }),
+                  ).toBe(expected(os, host, nested, windowLevel, role, terminal, version));
+                }
+              }
+            }
           }
         }
       }
     }
+    // No material spec or no glass key: no glass mode.
+    expect(materialMode("ios", "26.0", "view", false, false, null)).toBe("opaque");
+    expect(
+      materialMode("ios", "26.0", "view", false, false, { blur: "regular" }, { role: "glass" }),
+    ).toBe("native");
+  });
+
+  test("macOS popup carries the behindWindow backdrop for every role", () => {
+    platformMock.os = "macos";
+    platformMock.version = "15.6";
+    selectTheme(null);
+    selectTheme(
+      defineTheme({
+        extends: nshGallery.spec,
+        id: "test-popup-material",
+        label: "Test Popup Material",
+        surfaces: {
+          overlay: { material: { blur: "regular" } },
+          modal: { material: { blur: "thick" } },
+          hint: { material: { blur: "regular" } },
+        },
+      }),
+    );
+    expect(surface("overlay", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
+      material: "menu",
+      blending: "behindWindow",
+    });
+    expect(surface("modal", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
+      material: "sheet",
+      blending: "behindWindow",
+    });
+    expect(surface("hint", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
+      material: "toolTip",
+      blending: "behindWindow",
+    });
   });
 
   test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {

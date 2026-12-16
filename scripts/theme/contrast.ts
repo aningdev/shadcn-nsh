@@ -3,7 +3,7 @@
  *
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
-import { GLASS_LEVEL } from "../../packages/theme/materials";
+import { MATERIAL_BLUR } from "../../packages/theme/materials";
 import {
   css,
   over,
@@ -15,6 +15,7 @@ import {
 } from "../../packages/theme/relative-color";
 import type {
   AppTheme,
+  BlurMaterial,
   ColorExpr,
   FaceExpr,
   Mode,
@@ -314,8 +315,14 @@ export type GlassReadability = {
   theme: string;
   mode: Mode;
   role: SurfaceRole;
-  /** Worst contrast of the role's ink over the glass tint at its level alpha, over black and white. */
+  /** The surface's NSH blur tier. */
+  blur: BlurMaterial;
+  /** Worst contrast of the role's ink over the material tint at its blur alpha, over black and white. */
   ratio: number;
+  /** Contrast of `foreground` over the tint. */
+  foreground: number;
+  /** Contrast of `muted-foreground` over the tint. */
+  muted: number;
   alpha: number;
   readable: boolean;
 };
@@ -336,8 +343,9 @@ function worstOver(fill: Rgb, alpha: number, ink: Rgb): number {
 }
 
 /**
- * Readability of every glass surface role in `mode`: with the blur dropped, the role's ink must
- * clear AA on the glass tint composited over pure black and pure white.
+ * Readability of every material surface role in `mode`: with the blur dropped, both the role's
+ * foreground and muted-foreground must clear AA on the tint at its blur alpha composited over pure
+ * black and pure white.
  */
 export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[] {
   const vars = varsFor(entry, mode);
@@ -345,18 +353,25 @@ export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
-    if (!merged.glass) continue;
-    const fill = resolveExprColor(merged.glass.tint ?? merged.background, entry, mode, vars);
+    const material = merged.material;
+    if (!material) continue;
+    const fill = resolveExprColor(material.tint ?? merged.background, entry, mode, vars);
     const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
-    if (!fill || !ink) continue;
+    const muted = resolveExprColor("muted-foreground", entry, mode, vars);
+    if (!fill || !ink || !muted) continue;
     const own = fill.a ?? 1;
-    const alpha = own * GLASS_LEVEL[merged.glass.level].alpha;
-    const ratio = worstOver(fill, alpha, ink);
+    const alpha = own * MATERIAL_BLUR[material.blur].alpha;
+    const foreground = worstOver(fill, alpha, ink);
+    const mutedRatio = worstOver(fill, alpha, muted);
+    const ratio = Math.min(foreground, mutedRatio);
     out.push({
       theme: entry.id,
       mode,
       role,
+      blur: material.blur,
       ratio,
+      foreground,
+      muted: mutedRatio,
       alpha,
       readable: ratio >= TEXT,
     });
@@ -391,11 +406,12 @@ export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
   for (const role of SURFACE_ROLES) {
     const s = entry.spec.surfaces[role];
     const merged: SurfaceLayer = { ...s, ...s[mode] };
-    if (!merged.glass) continue;
-    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const material = merged.material;
+    if (!material) continue;
+    const fill = resolveExprColor(material.tint ?? merged.background, entry, mode, vars);
     const edge = resolveExprColor(merged.border, entry, mode, vars);
     if (!fill || !edge || (edge.a ?? 1) <= 0) continue;
-    const alpha = (fill.a ?? 1) * GLASS_LEVEL[merged.glass.level].alpha;
+    const alpha = (fill.a ?? 1) * MATERIAL_BLUR[material.blur].alpha;
     let delta = Infinity;
     for (const back of [BLACK, WHITE]) {
       const face = parseColor(over(css({ ...fill, a: alpha }), css(back)));
@@ -594,12 +610,12 @@ export function checkContrast(themes?: readonly string[]): {
   }
   for (const g of glass) {
     log.push(
-      `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: glass ${g.ratio.toFixed(2)}, alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
+      `theme:contrast: ${g.theme} ${g.mode} surface.${g.role}: ${g.blur} ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted ${g.muted.toFixed(2)}), alpha ${g.alpha.toFixed(2)}, readable=${g.readable}`,
     );
   }
   for (const g of glass.filter(({ readable }) => !readable)) {
     failures.push(
-      `theme:contrast: ${g.theme} ${g.mode}: surface.${g.role} glass ink reads ${g.ratio.toFixed(2)}, needs ${TEXT} over black and white without blur`,
+      `theme:contrast: ${g.theme} ${g.mode}: surface.${g.role} ${g.blur} reads ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted-foreground ${g.muted.toFixed(2)}), needs ${TEXT} over black and white without blur`,
     );
   }
   const stale = pool.flatMap((t) =>
@@ -617,14 +633,14 @@ export function checkContrast(themes?: readonly string[]): {
   }
   if (failed > 0 || stale.length > 0 || fillFailed > 0 || glass.some(({ readable }) => !readable)) {
     failures.push(
-      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${glass.filter(({ readable }) => !readable).length} glass surfaces below AA`,
+      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${glass.filter(({ readable }) => !readable).length} material surfaces below AA`,
     );
   } else {
     log.push(
       `theme:contrast: every pair passes (${results.length}; ${excused} kept below AA by their platform)`,
     );
     log.push(`theme:contrast: every fill separates (${fills.length})`);
-    log.push(`theme:contrast: every glass surface reads (${glass.length})`);
+    log.push(`theme:contrast: every material surface reads (${glass.length})`);
   }
   return { log, failures };
 }

@@ -3,7 +3,7 @@
  */
 import { describe, expect, test } from "bun:test";
 
-import { GLASS_LEVEL } from "../../packages/theme/materials";
+import { MATERIAL_BLUR } from "../../packages/theme/materials";
 import { renderPage } from "./materials";
 import { MATRIX_THEMES, materialLabel, materialMatrix, NONE } from "./materials-matrix";
 
@@ -56,19 +56,19 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("materialLabel names a glass level or none", () => {
-    expect(materialLabel({ level: "thick" })).toBe("thick");
-    expect(materialLabel({ level: "regular", tint: "popover" })).toBe("regular");
+  test("materialLabel names a blur tier or none", () => {
+    expect(materialLabel({ blur: "thick" })).toBe("thick");
+    expect(materialLabel({ blur: "regular", glass: "regular" })).toBe("regular");
     expect(materialLabel(undefined)).toBe(NONE);
     expect(materialLabel(null)).toBe(NONE);
   });
 
-  test("the page renders the surface table and the level table", () => {
+  test("the page renders the surface table and the blur tier table", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
-    expect(page).toContain("## 2 玻璃档位");
+    expect(page).toContain("## 2 模糊档位");
     expect(page).toContain("## 3 平台 × host");
-    expect(Object.keys(GLASS_LEVEL)).toEqual(["thin", "regular", "thick", "clear"]);
+    expect(Object.keys(MATERIAL_BLUR)).toEqual(["ultraThin", "thin", "regular", "thick", "chrome"]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
       "| `glass` | regular | — | regular | — | regular |",

@@ -21,20 +21,12 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import {
-  colors,
-  cornerCurve,
-  shape,
-  stroke,
-  surface,
-  surfaceBorderWidth,
-  terminal,
-} from "../theme";
+import { colors, cornerCurve, shape, stroke, surfaceBorderWidth, terminal } from "../theme";
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, popupMaterial, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
@@ -422,9 +414,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   // Which edge of a panel clears the hidden title bar, and on a side sheet only when the window's
   // controls sit there; off the desktops, with a system title bar, or under full screen, it is 0.
   const barInset = titleBarInset(side);
-  // `nsh/base` takes only `popupStyle`, so the panel is a style-only host: its material comes from
-  // the popup host (CSS blur), not from view props.
-  const modal = terminal ? null : surface("modal", { host: "popup" }).style;
+  const modal = terminal ? null : popupMaterial("modal").style;
   const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline
