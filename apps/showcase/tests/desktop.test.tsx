@@ -32,6 +32,27 @@ test("Windows: the draft opens its document in a window of its own", async () =>
   await app.waitUntil(() => app.window("document").state() === null);
 });
 
+test("Windows: the title bar toggle switches between system and app-drawn controls", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await show(app, "Windows", "Written in a window of its own");
+  // App-drawn controls are on by default: the preview window hides the system buttons and draws
+  // its own `WindowControls`.
+  await app.press("text:Open controls window");
+  await app.waitUntil(() => app.window("controls").state() !== null);
+  await app.waitFor("text:titleBar.controls: app");
+  expect(app.count("label:Zoom")).toBe(1);
+  await app.window("controls").pressClose();
+  await app.waitUntil(() => app.window("controls").state() === null);
+  // Turning the switch off asks the system to draw the buttons; no app-drawn button remains.
+  await app.press("label:App-drawn window controls");
+  await app.press("text:Open controls window");
+  await app.waitUntil(() => app.window("controls").state() !== null);
+  await app.waitFor("text:titleBar.controls: system");
+  expect(app.count("label:Zoom")).toBe(0);
+  await app.window("controls").pressClose();
+});
+
 test("Keyboard: a chord is captured and its transition read", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

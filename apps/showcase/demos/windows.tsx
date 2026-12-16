@@ -129,6 +129,9 @@ const prefs = {
   translucent: signal(true),
 };
 
+/** Whether the secondary controls window draws its own window buttons (`titleBar.controls`). */
+const controlsApp = signal(true);
+
 /** The inspector: a `<Window>` this signal controls. */
 const inspectorOpen = signal(false);
 
@@ -191,6 +194,107 @@ function openPalette() {
     // The command's own rounded frame is its whole shape.
     transparent: true,
   }).focus();
+}
+
+/** Opens the window whose hidden title bar toggles between system-drawn and app-drawn controls. */
+function openControls() {
+  Window.open(ControlsWindow, {
+    id: "controls",
+    title: "Window controls",
+    defaultSize: { width: 460, height: 260 },
+    defaultPosition: "center",
+    titleBar: {
+      style: "hidden",
+      height: 44,
+      controls: controlsApp() ? "app" : "system",
+    },
+  }).focus();
+}
+
+/** A window with a hidden title bar: `titleBar.controls: "app"` hides the system buttons so the
+ * app draws `WindowControls`; `"system"` leaves that space to the platform. */
+function ControlsWindow() {
+  const win = currentWindow();
+  effect(() => {
+    win.set({
+      titleBar: {
+        style: "hidden",
+        height: 44,
+        controls: controlsApp() ? "app" : "system",
+      },
+    });
+  });
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        borderWidth: 1,
+        borderColor: colors.border,
+      }}
+    >
+      <TitleBar contentStyle={{ paddingStart: mac ? 14 : 12, paddingEnd: mac ? 12 : 0 }}>
+        <If when={controlsApp()}>
+          <If when={mac}>
+            <WindowControls />
+          </If>
+          <If when={!mac}>
+            <WindowControls variant="caption" />
+          </If>
+        </If>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
+            Window controls
+          </Text>
+        </View>
+      </TitleBar>
+      <View
+        style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 }}
+      >
+        <Text
+          testID="controls-mode"
+          style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}
+        >
+          {`titleBar.controls: ${controlsApp() ? "app" : "system"}`}
+        </Text>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: "center" }}>
+          {controlsApp()
+            ? "The app draws the close, minimize and maximize buttons itself."
+            : "The system draws the window buttons; the app's bar leaves their space clear."}
+        </Text>
+      </View>
+      <WindowResizeEdges />
+    </View>
+  );
+}
+
+/** The toggle for `titleBar.controls` and the button that opens its preview window. */
+function WindowControlsCard() {
+  return (
+    <DeskCard
+      icon={AppWindow}
+      title="Window controls"
+      subtitle="titleBar.controls: app or system"
+      right={
+        <Switch
+          checked={controlsApp()}
+          onCheckedChange={(checked) => controlsApp.set(checked)}
+          accessibilityLabel="App-drawn window controls"
+        />
+      }
+    >
+      <Text style={{ fontSize: size.body, color: colors.mutedForeground }}>
+        {controlsApp()
+          ? "The app draws the window buttons with WindowControls."
+          : "The system draws the window buttons."}
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Button variant="secondary" onPress={openControls}>
+          Open controls window
+        </Button>
+      </View>
+    </DeskCard>
+  );
 }
 
 // --- The workspace (the shell's window) ---------------------------------------------------------
@@ -565,6 +669,7 @@ export function WindowsDemo() {
       {supported ? (
         <>
           <Draft />
+          <WindowControlsCard />
           <OpenWindows />
           <ThisWindow />
         </>

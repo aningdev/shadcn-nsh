@@ -1,11 +1,13 @@
 // The Platform group: The platform's APIs, behind this library's controls.
 import {
+  Anchor,
   AppWindow,
   Bell,
   Command,
   Cpu,
   Database,
   Download,
+  FolderOpen,
   Inbox,
   Keyboard,
   Link2,
@@ -53,6 +55,18 @@ export const platform: DemoEntry[] = [
       "A writing app's windows: a floating inspector, preferences, a command palette, the document on its own",
     icon: AppWindow,
     screen: lazy(() => import("../demos/windows").then((m) => m.WindowsDemo)),
+  },
+  {
+    name: "Dock menu",
+    detail: "nsh/desktop: a menu on the Dock icon (macOS), with chosen items in the log",
+    icon: Anchor,
+    screen: lazy(() => import("../demos/dock-menu").then((m) => m.DockMenuDemo)),
+  },
+  {
+    name: "File actions",
+    detail: "nsh/desktop: openPath, revealPath and pickSavePath on a temporary sample file",
+    icon: FolderOpen,
+    screen: lazy(() => import("../demos/file-actions").then((m) => m.FileActionsDemo)),
   },
   {
     name: "Tray",
