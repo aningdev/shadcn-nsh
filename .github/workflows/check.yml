@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
   # A release runs the same gate first (publish-cli.yml).
   workflow_call:
   # The push run only repeats `fast`, so this is what catches a broken `main` (a stale cache,
@@ -25,8 +24,8 @@ concurrency:
 jobs:
   # Which of the slow checks this change can affect. A pull request runs them only when it
   # touches what they check; anything that drives every check (scripts, dependencies, CI
-  # itself) runs them all, and so does a release pull request or a dispatched/called/scheduled
-  # run. A `push` to `main` runs none of them, and `fast` always runs.
+  # itself) runs them all, and so does a release pull request or a called/scheduled run. A `push`
+  # to `main` runs none of them, and `fast` always runs.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -60,7 +59,7 @@ jobs:
           fi
           # A release pull request (CONTRIBUTING.md, Releasing) touches little, but the tag gate
           # runs every check on its commit: run them all here so a failure shows up before the tag.
-          # A dispatch, the nightly schedule and the tag gate itself check the whole tree.
+          # The nightly schedule and the tag gate itself check the whole tree.
           if [ "$EVENT" != "pull_request" ] || [[ "$HEAD_REF" == chore/release-* ]]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
@@ -101,8 +100,6 @@ jobs:
 
       - name: Setup
         uses: ./.github/actions/setup
-        with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
 
       # What a release publishes: a broken bundle should not first show up on a tag. It is part of
       # `bun run check` too; here it runs first so it fails before the slow steps.
@@ -161,8 +158,6 @@ jobs:
 
       - name: Setup
         uses: ./.github/actions/setup
-        with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
 
       - name: Gallery tests
         run: bun run test:gallery
@@ -186,8 +181,6 @@ jobs:
       - name: Setup
         id: nsh
         uses: ./.github/actions/setup
-        with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
 
       - name: Hash native nshm dependencies
         id: native_deps
@@ -228,7 +221,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
           web: true
           # Fails before the narrow check when the runner image stops carrying Chrome.
           chrome: true
@@ -240,13 +232,20 @@ jobs:
   # from the first frame (`check:palette`), and how long every packaged demo takes to paint
   # (`check:first-frame`). The 320-point check is its own `narrow` job, so this one does not
   # wait for the packaging before it can start.
-  # `ubuntu-latest` carries Google Chrome, which `scripts/lint/browser.ts` `findChrome()` finds;
-  # the packaged demos are cached as `deploy-docs.yml` caches them.
+  # `ubuntu-latest` carries Google Chrome, which `scripts/lint/browser.ts` `findChrome()` finds.
+  # Packaging all demos took ~7 minutes on one runner, so the set is sharded by demo across a
+  # matrix: each shard packages and checks its own slice, and the union is the whole gate.
   frames:
     needs: changes
     if: needs.changes.outputs.frames == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      SHARDS: 6
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -255,29 +254,64 @@ jobs:
         id: nsh
         uses: ./.github/actions/setup
         with:
-          nsh-channel: ${{ vars.NSH_CHANNEL }}
           # `docs:demos` packages each demo with `nsh package --target web`.
           web: true
           chrome: true
 
-      # The packaged demos cost minutes; nothing in them depends on the docs base. `_nsh` is the
-      # runtime they share (`share-packaged.ts`), so it is cached with them. The same key as
-      # `deploy-docs.yml`: one build serves both.
+      - name: Pick this shard's demos
+        id: shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          # The same names `build-demos.ts` packages (component demos, page demos, showcase), in
+          # the same sorted order. Index modulo SHARDS puts every demo in exactly one shard.
+          lists="$(bun -e '
+            import { catalog, PAGE_DEMOS } from "./scripts/registry/catalog";
+            import { DEFAULT_DEMOS } from "./apps/website/scripts/check-palette";
+            const names = [
+              ...catalog().components.map((component) => component.id),
+              ...PAGE_DEMOS,
+              "showcase",
+            ].sort((a, b) => a.localeCompare(b));
+            const shard = Number(process.env.SHARD);
+            const shards = Number(process.env.SHARDS);
+            const mine = names.filter((_, index) => index % shards === shard - 1);
+            const frames = mine.filter((name) => name !== "showcase");
+            const palette = frames.filter((name) =>
+              (DEFAULT_DEMOS as readonly string[]).includes(name),
+            );
+            console.log(`demos=${mine.join(",")}`);
+            console.log(`frames=${frames.join(",")}`);
+            console.log(`palette=${palette.join(",")}`);
+          ')"
+          echo "$lists" >> "$GITHUB_OUTPUT"
+
+      # The packaged demos cost minutes; nothing in them depends on the docs base. A shard caches
+      # its own slice under its own key (the full `_nsh` cache belongs to `deploy-docs.yml`).
       - name: Cache packaged demos
         id: demos
         uses: ./.github/actions/demos-cache
         with:
           nsh-version: ${{ steps.nsh.outputs.nsh-version }}
+          shard: ${{ matrix.shard }}-of-6
 
       - name: Package the demos
         if: steps.demos.outputs.cache-hit != 'true'
-        run: bun run docs:demos
+        env:
+          DEMOS: ${{ steps.shard.outputs.demos }}
+        run: bun run docs:demos --only "$DEMOS"
 
       - name: Palette
-        run: bun run check:palette
+        if: steps.shard.outputs.palette != ''
+        env:
+          DEMOS: ${{ steps.shard.outputs.palette }}
+        run: bun run check:palette --only "$DEMOS"
 
       - name: First frame
-        run: bun run check:first-frame
+        env:
+          DEMOS: ${{ steps.shard.outputs.frames }}
+        run: bun run check:first-frame --only "$DEMOS"
 
   # The one status branch protection requires. A skipped job passed: the change could not
   # affect it. Each job is named and read on its own line, so a job added to `needs` cannot

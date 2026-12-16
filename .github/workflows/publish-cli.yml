@@ -2,12 +2,10 @@ name: Publish shadcn-nsh CLI
 
 # A release is a `v*` tag on a commit whose `packages/cli/package.json` has that version
 # (CONTRIBUTING.md, Releasing). The CLI reads the registry at its own tag, so the tag is what ships.
-# A manual run only rehearses: it packs and runs `npm publish --dry-run`.
 on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,7 +26,6 @@ jobs:
 
       # The tag names the version the CLI reports and the registry it reads: they must agree.
       - name: Tag matches the CLI version
-        if: github.event_name == 'push'
         run: |
           version="$(jq -r .version packages/cli/package.json)"
           if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
@@ -40,7 +37,6 @@ jobs:
       # at the very end. Ask the registry first, straight over HTTP (`curl` ships with the runner),
       # so a 404 reads as "not published" and a network failure is told apart from it.
       - name: The version is not on npm yet
-        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           name="$(jq -r .name packages/cli/package.json)"
@@ -114,10 +110,6 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" != "push" ]; then
-            npm publish --access public --provenance --dry-run
-            exit 0
-          fi
           if [ -z "${NODE_AUTH_TOKEN}" ]; then
             echo "::error::NPM_TOKEN secret is missing; cannot publish."
             exit 1
@@ -132,7 +124,6 @@ jobs:
       # (cliff.toml); nothing is written by hand. Re-running the job edits the notes instead of
       # failing on an existing release.
       - name: Create the GitHub release
-        if: github.event_name == 'push'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
