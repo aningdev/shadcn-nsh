@@ -193,8 +193,15 @@ function MailboxRow(props: { mailbox: Mailbox }) {
   );
 }
 
-/** A message of a mailbox: who sent it and when, its subject, the start of its text; a dot while
- * unread. */
+/** The message rows' geometry, as Mail draws it: the unread gutter, then the words; the dividers
+ * start where the words do. */
+const MESSAGE_PAD = 12;
+const UNREAD_GUTTER = 8;
+const MESSAGE_GAP = 8;
+const MESSAGE_INSET = 8;
+
+/** A message of a mailbox, as Mail draws it: who sent it and when on the first line, the subject
+ * under it, then two lines of its text; a dot in the gutter while unread. */
 function MessageRow(props: { message: Message }) {
   const m = props.message;
   return (
@@ -202,27 +209,36 @@ function MessageRow(props: { message: Message }) {
       value={String(m.id)}
       textValue={`${m.from}, ${m.subject}`}
       testID={`message-${m.id}`}
+      style={{
+        alignItems: "flex-start",
+        gap: MESSAGE_GAP,
+        paddingVertical: 10,
+        paddingHorizontal: MESSAGE_PAD,
+      }}
     >
-      <ItemMedia>
+      <View style={{ width: UNREAD_GUTTER, paddingTop: 6 }}>
         <If when={m.unread}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary }} />
         </If>
-      </ItemMedia>
+      </View>
       <ItemContent>
-        <ItemTitle>{m.subject}</ItemTitle>
-        <ItemDescription>{`${m.from} · ${m.body[0] ?? ""}`}</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <Text
-          style={{
-            fontSize: density.note,
-            fontVariant: ["tabular-nums"],
-            color: colors.mutedForeground,
-          }}
-        >
-          {m.time}
+        <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+          <ItemTitle style={{ flex: 1, numberOfLines: 1, fontWeight: "600" }}>{m.from}</ItemTitle>
+          <Text
+            style={{
+              fontSize: density.note,
+              fontVariant: ["tabular-nums"],
+              color: colors.mutedForeground,
+            }}
+          >
+            {m.time}
+          </Text>
+        </View>
+        <Text style={{ numberOfLines: 1, fontSize: density.body, color: colors.foreground }}>
+          {m.subject}
         </Text>
-      </ItemActions>
+        <ItemDescription>{m.body[0] ?? ""}</ItemDescription>
+      </ItemContent>
     </ListboxItem>
   );
 }
@@ -266,6 +282,12 @@ export function SplitViewDemo() {
     if (compact()) visibility.set("detailOnly");
   };
   const message = () => MESSAGES.find((m) => m.id === selected());
+  // Whether the divider before row `i` touches the chosen message.
+  const beside = (i: number) => {
+    if (compact()) return false;
+    const at = messagesIn(mailbox()).findIndex((m) => m.id === selected());
+    return at === i || at === i - 1;
+  };
   const box = () => MAILBOXES.find((b) => b.id === mailbox()) ?? MAILBOXES[0]!;
   // Android's back button steps back a column where one shows, once the
   // column's own stack has nothing to pop.
@@ -335,12 +357,23 @@ export function SplitViewDemo() {
                     onValueChange={(next) => {
                       if (typeof next === "string") openMessage(Number(next));
                     }}
+                    style={{ gap: 0, paddingHorizontal: MESSAGE_INSET, paddingVertical: 4 }}
                   >
                     <Each of={messagesIn(mailbox())}>
                       {(m, i) => (
                         <>
                           <If when={i() > 0}>
-                            <ListboxSeparator />
+                            {/* Mail's divider: under the words only, and gone beside the chosen
+                                row, whose fill already parts it from its neighbours. */}
+                            <ListboxSeparator
+                              style={{
+                                marginVertical: 0,
+                                marginLeft: MESSAGE_PAD + UNREAD_GUTTER + MESSAGE_GAP,
+                                marginRight: MESSAGE_PAD,
+                                width: undefined,
+                                opacity: beside(i()) ? 0 : 1,
+                              }}
+                            />
                           </If>
                           <MessageRow message={m()} />
                         </>
