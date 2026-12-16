@@ -497,6 +497,18 @@ test("a press timing moves the sink without retuning shared state motion", () =>
   }
 });
 
+test("a motion class names one NSH transition utility, never an arbitrary list", () => {
+  // A node keeps only its last `transition-*` class: several groups are one `transition`.
+  expect(motionClass("colors")).toStartWith("transition-colors ");
+  expect(motionClass(["opacity"])).toStartWith("transition-opacity ");
+  expect(motionClass(["opacity", "transform"])).toStartWith("transition ");
+  expect(motionClass(["colors", "transform"]).match(/\btransition(-[a-z]+)?\b/g)).toEqual([
+    "transition",
+    "transition-none",
+  ]);
+  expect(motionClass(["opacity", "transform"])).not.toContain("transition-[");
+});
+
 test("a field keeps its transition, and drops it under less motion", () => {
   expect(fieldLook().style.transitionProperty).toBe("border-color, opacity");
   expect(fieldLook().style.transitionDuration).toBe(120);

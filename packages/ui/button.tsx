@@ -591,7 +591,6 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
 export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
   return lookAsClasses(
     buttonStyles(variant, o),
-    () => rounded(buttonCorner(read(o?.size) ?? "default")),
     () => read(o?.style),
     () => buttonClasses(variant, o),
   );
@@ -743,12 +742,7 @@ export interface IconButtonLookOptions {
  * motion). The terminal sizes it to its label.
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
-  return lookAsClasses(
-    iconButtonStyles(o),
-    () => rounded(iconButtonCorner(o)),
-    undefined,
-    () => iconButtonClasses(o),
-  );
+  return lookAsClasses(iconButtonStyles(o), undefined, () => iconButtonClasses(o));
 }
 
 /**
@@ -935,14 +929,12 @@ function stateShade(style: ViewStyle): ViewStyle {
  * A look's styles as the props a control wears: the fill, edge, corner, ink, weight and opacity of
  * the resting, `hover`, `active`, `focus-visible` and `disabled` states as `class` (so an
  * app's `class`, which comes after it, overrides them, as in `hover:bg-destructive`), and the rest
- * as style: what a class cannot say, such as a press transform or a shade. `corner` is the corners
- * a material face under the content follows; `extra` is style the caller adds over the look's
+ * as style: what a class cannot say, such as a press transform or a shade. `extra` is style the caller adds over the look's
  * resting style; `classes` is the host's own classes for the states a look splits itself (ink and
  * weight), read in place of the look's state classes.
  */
 function lookAsClasses(
   looks: LookStates,
-  corner: () => ViewStyle,
   extra?: () => ViewStyle | null | undefined,
   classes?: () => (string | undefined)[],
 ) {
@@ -983,9 +975,6 @@ function lookAsClasses(
     },
     get disabledStyle(): ViewStyle | undefined {
       return disabled().rest;
-    },
-    get corner(): ViewStyle {
-      return corner();
     },
     get hitSlop(): number | undefined {
       return looks.hitSlop as number | undefined;
@@ -1073,7 +1062,6 @@ type StretchButtonProps = Pick<
 type StretchButtonLook = Pick<
   ReturnType<typeof iconButtonLook>,
   | "class"
-  | "corner"
   | "style"
   | "hoverStyle"
   | "activeStyle"
@@ -1312,12 +1300,9 @@ function roundButtonLook(
   variant: Live<RoundButtonVariant> = "default",
   o: RoundButtonLookOptions = {},
 ) {
-  return lookAsClasses(
-    roundButtonStyles(variant, o),
-    () => ({ borderRadius: roundRadius(o) }),
-    undefined,
-    () => [inkClass(roundButtonInk(variant, !!read(o.disabled)))],
-  );
+  return lookAsClasses(roundButtonStyles(variant, o), undefined, () => [
+    inkClass(roundButtonInk(variant, !!read(o.disabled))),
+  ]);
 }
 
 /** `roundButtonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
