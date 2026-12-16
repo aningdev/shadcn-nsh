@@ -1,11 +1,11 @@
 import { colors } from "@shadcn-nsh/theme";
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 /** A picture of a scene, or `null` where the platform draws none (a headless run). */
 const shot = async (fixture: string) => {
-  const app = await open(fixture, {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery(fixture, {
     width: 360,
     height: 200,
   });
@@ -20,7 +20,7 @@ const shot = async (fixture: string) => {
 // of `primary` and an edge of the same (`controls.button.tint`), and its label keeps the text's ink
 // in both states — no `aria-pressed:` ink class — so a colour emoji in its label stays a picture.
 test("a tinted toggle takes the theme's wash while on, and the text's ink in both states", async () => {
-  const app = await open("./toggle-tint.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./toggle-tint.fixture.tsx");
   const style = (id: string) => app.viewStyle(`id:${id}`);
   const ink = (text: string) => app.spanStyle(`text:${text}`)?.color;
   // The wash is `primary` at 12%: the same channels, and translucent.

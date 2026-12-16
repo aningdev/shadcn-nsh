@@ -1,31 +1,26 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-const channels = (value: unknown) => {
-  if (typeof value !== "string") return null;
-  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i.exec(value);
-  if (hex) {
-    return [
-      parseInt(hex[1], 16),
-      parseInt(hex[2], 16),
-      parseInt(hex[3], 16),
-      hex[4] ? parseInt(hex[4], 16) / 255 : 1,
-    ];
-  }
-  const rgba = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(value);
-  return rgba ? [Number(rgba[1]), Number(rgba[2]), Number(rgba[3]), Number(rgba[4])] : null;
+import { parseCssColorToRgba } from "../../../packages/theme/effects";
+import { openGallery } from "./kit";
+
+const rgba = (value: unknown) => (typeof value === "string" ? parseCssColorToRgba(value) : null);
+
+const sameColor = (a: unknown, b: unknown) => {
+  const parsedA = rgba(a);
+  const parsedB = rgba(b);
+  return (
+    parsedA !== null &&
+    parsedB !== null &&
+    parsedA.every((channel, index) => channel === parsedB[index])
+  );
 };
-
-const sameColor = (a: unknown, b: unknown) =>
-  channels(a) !== null && JSON.stringify(channels(a)) === JSON.stringify(channels(b));
 
 /**
  * An inline palette wears the overlay's body, not its elevation; the dialog that floats one keeps
  * its own shadow, so a palette has one shadow when floated and none on a page.
  */
 test("an inline Command casts no shadow, and the dialog that floats one carries the only one", async () => {
-  const app = await open("./command-shadow.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./command-shadow.fixture.tsx", {
     colorScheme: "light",
   });
   const read = (key: string) => {

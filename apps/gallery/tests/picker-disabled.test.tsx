@@ -1,4 +1,6 @@
-import { type App, expect, open, test } from "nsh/test";
+import { type App, expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 /** The picker-like fields the fixture shows disabled, beside the text field's own well. */
 const fields = ["select", "select-outline", "date", "time", "combobox", "color"];
@@ -13,10 +15,8 @@ function opacity(app: App, id: string): number | undefined {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`a disabled picker fades where the theme fades its fields, ${scheme}`, async () => {
-    const app = await open("./picker-disabled.fixture.tsx", {
-      platform: "macos",
+    const app = await openGallery("./picker-disabled.fixture.tsx", {
       colorScheme: scheme,
-      reducedMotion: true,
     });
 
     const field = opacity(app, "input");
@@ -34,10 +34,8 @@ for (const theme of [
 ] as const) {
   for (const scheme of ["light", "dark"] as const) {
     test(`a disabled picker turns over to the disabled field in ${theme.name}, ${scheme}`, async () => {
-      const app = await open("./picker-disabled.fixture.tsx", {
-        platform: "macos",
+      const app = await openGallery("./picker-disabled.fixture.tsx", {
         colorScheme: scheme,
-        reducedMotion: true,
       });
       await app.press(theme.label);
 
@@ -56,10 +54,8 @@ for (const theme of [
 // `disabled` is a state, not a shape: a picker that goes off after mount takes the disabled field
 // and gives it back, so the look cannot be settled at mount.
 test("a picker disabled after mount fades, and comes back", async () => {
-  const app = await open("./picker-disabled.fixture.tsx", {
-    platform: "macos",
+  const app = await openGallery("./picker-disabled.fixture.tsx", {
     colorScheme: "light",
-    reducedMotion: true,
   });
 
   const field = opacity(app, "input");
@@ -80,10 +76,8 @@ test("a picker disabled after mount fades, and comes back", async () => {
 // Where the theme turns a disabled field over to its own ground, that ground has to follow the
 // state too: a face settled at mount would keep the disabled one after the field came back.
 test("a picker that comes back leaves the theme's disabled face", async () => {
-  const app = await open("./picker-disabled.fixture.tsx", {
-    platform: "macos",
+  const app = await openGallery("./picker-disabled.fixture.tsx", {
     colorScheme: "light",
-    reducedMotion: true,
   });
   await app.press("text:Material");
   await app.waitUntil(() => app.texts().includes("late:off"));

@@ -1,6 +1,6 @@
-import { type App, expect, open, test } from "nsh/test";
+import { type App, expect, test } from "nsh/test";
 
-import { find } from "./kit";
+import { find, openGallery } from "./kit";
 
 /** Each field's frame, and what takes the keys in it. */
 const fields = [
@@ -13,12 +13,12 @@ const fields = [
 
 const ground = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor;
 
-const opened = (colorScheme: "light" | "dark") =>
-  open("./winui-input.fixture.tsx", { platform: "windows", colorScheme, reducedMotion: true });
-
 for (const scheme of ["light", "dark"] as const) {
   test(`WinUI text fields rest, hover and take the keys as TextBox, ${scheme}`, async () => {
-    const app = await opened(scheme);
+    const app = await openGallery("./winui-input.fixture.tsx", {
+      platform: "windows",
+      colorScheme: scheme,
+    });
     // texts() reads what is on screen: the fixture's lines sit below the fields.
     await app.setViewport(900, 1400);
     await app.press("text:WinUI");
@@ -56,7 +56,10 @@ for (const scheme of ["light", "dark"] as const) {
 }
 
 test("Gallery text fields rest on field.face under the inset shade, and keep it under the pointer and with the keys", async () => {
-  const app = await opened("light");
+  const app = await openGallery("./winui-input.fixture.tsx", {
+    platform: "windows",
+    colorScheme: "light",
+  });
   await app.setViewport(900, 1400);
   // `field.shade: "inset"` lends its shadow only: the face is the theme's `field.face`.
   const stated = find(app.texts(), "ground=");

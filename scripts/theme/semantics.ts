@@ -640,18 +640,36 @@ function composed(at: string): string | undefined {
   return `${owner}的${leaf}`;
 }
 
-const INTRO = `# 每套主题解析后的值
+const DIGITS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+/** A small count in Chinese numerals, so the intro follows the theme list instead of hardcoding it. */
+export function chineseCount(count: number): string {
+  if (!Number.isInteger(count) || count < 0) throw new Error(`docs:semantics: bad count ${count}`);
+  if (count === 2) return "两";
+  if (count < 10) return DIGITS[count]!;
+  if (count < 100) {
+    const tens = Math.floor(count / 10);
+    const ones = count % 10;
+    return `${tens === 1 ? "" : DIGITS[tens]}十${ones === 0 ? "" : DIGITS[ones]}`;
+  }
+  return String(count);
+}
+
+function intro(themes: Theme[]): string {
+  const names = themes.map((theme) => theme.label).join("、");
+  return `# 每套主题解析后的值
 
 > 本页由 \`bun run docs:semantics\` 生成，请勿手改：修改 \`packages/theme/themes/\` 源码或生成器 \`scripts/theme/semantics.ts\` 后重新生成。\`bun run check:theme\` 会校验一致性。
 
-本页列出 Theme v7 下五套主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
+本页列出 Theme v7 下${chineseCount(themes.length)}套主题（${names}）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
 
 - **两值折叠**：\`a / b\` 表示两组取值不同（颜色与 \`surfaces\`/\`elevation\` 为 \`light / dark\`，\`metrics\` 为 \`pointer / touch\`）；一致时仅写一项。
 - **缺省标记**：\`—\` 表示该字段未设置或为 \`null\`。
 `;
+}
 
 export function renderPage(themes: Theme[] = readThemes()): string {
-  const parts = [INTRO];
+  const parts = [intro(themes)];
   SECTIONS.forEach((section, index) => {
     const perTheme = themes.map((theme) => section.rows(theme));
     const rows = merged(perTheme);

@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { has } from "./kit";
+import { has, openGallery } from "./kit";
 
 test("a Command filters as the user types and Return chooses the highlighted row", async () => {
-  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./command.fixture.tsx");
   await app.type("Search commands", "tog");
   await app.waitFor("text:Toggle Theme");
   expect(app.texts().some((line) => line.includes("New File"))).toBe(false);
@@ -14,7 +14,7 @@ test("a Command filters as the user types and Return chooses the highlighted row
 });
 
 test("a Command skips a disabled row with the keyboard", async () => {
-  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./command.fixture.tsx");
   await app.waitFor("text:hi=new");
   await app.keyboard.press("tab");
   await app.keyboard.press("down");
@@ -26,7 +26,7 @@ test("a Command skips a disabled row with the keyboard", async () => {
 });
 
 test("Escape clears a Command query, then cancels", async () => {
-  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./command.fixture.tsx");
   await app.type("Search commands", "x");
   await app.waitFor("text:query=x");
   await app.keyboard.press("escape");
@@ -38,7 +38,7 @@ test("Escape clears a Command query, then cancels", async () => {
 });
 
 test("pressing a Command row moves the highlight to the selected row", async () => {
-  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./command.fixture.tsx");
   await app.waitFor("text:hi=new");
   await app.press("text:Toggle Theme");
   await app.waitUntil(() => has(app.texts(), "chosen=theme"));
@@ -51,7 +51,7 @@ test("pressing a Command row moves the highlight to the selected row", async () 
  * drops its fade (`motion-reduce:transition-none`), not the state.
  */
 test("a Command row lights under the pointer with reduced motion", async () => {
-  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./command.fixture.tsx");
   const row = "role:option[Toggle Theme]";
   await app.waitFor("text:hi=new");
   const rest = app.viewStyle(row)?.backgroundColor ?? "";

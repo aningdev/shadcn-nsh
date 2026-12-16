@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 /** A desktop, where an item is 32 points at least; a phone's is 44 whichever size it takes. */
 const desktop = { platform: "macos" as const, width: 390, height: 844 };
 
@@ -33,6 +35,6 @@ test("the current page is lit, a pointer lights the others, and reduced motion k
   await app.hover("role:button[4] >> nth=0");
   expect(app.viewStyle("role:button[4] >> nth=0")?.backgroundColor).not.toBe(rest);
 
-  const still = await open("./pagination.fixture.tsx", { ...desktop, reducedMotion: true });
+  const still = await openGallery("./pagination.fixture.tsx", { width: 390, height: 844 });
   expect(still.viewStyle("role:button[3] >> nth=0")?.backgroundColor).toBe(current);
 });

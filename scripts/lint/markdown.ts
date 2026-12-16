@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readRegistry } from "../registry/catalog";
+import { themeIds } from "../theme/theme-ids";
 
 /**
  * The docs' checkable facts: commands that exist, versions that agree with the manifests, READMEs
@@ -236,6 +237,171 @@ export function checkReadmes(english: NamedSource, chinese: NamedSource): string
   return problems;
 }
 
+type ThemeFact = { id: string; name: string };
+
+/** Each theme directory's id and its exported display name (`theme.json`'s `name`). */
+export function readThemeFacts(themesDir: string): ThemeFact[] {
+  return themeIds(themesDir).map((id) => {
+    let name = id;
+    try {
+      const data = JSON.parse(readFileSync(posix.join(themesDir, id, "theme.json"), "utf8")) as {
+        name?: unknown;
+      };
+      if (typeof data.name === "string" && data.name.trim() !== "") name = data.name;
+    } catch {
+      // A theme without a built `theme.json` still has its id.
+    }
+    return { id, name };
+  });
+}
+
+const ENGLISH_COUNTS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+};
+const CHINESE_DIGITS: Record<string, number> = {
+  零: 0,
+  一: 1,
+  二: 2,
+  两: 2,
+  三: 3,
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+};
+const EN_WORD = Object.keys(ENGLISH_COUNTS).join("|");
+const ZH_NUM = "[零一二两三四五六七八九十]+";
+const THEME_COUNT = new RegExp(
+  `\\b(${EN_WORD}|\\d+)\\s+(?:(?:built-in|shipped|platform|in-house)\\s+)?themes?\\b|(${ZH_NUM}|\\d+)\\s*套\\s*主题`,
+  "gi",
+);
+
+function parseCount(token: string): number | null {
+  const lower = token.toLowerCase();
+  if (lower in ENGLISH_COUNTS) return ENGLISH_COUNTS[lower]!;
+  if (/^\d+$/.test(token)) return Number(token);
+  if (!new RegExp(`^${ZH_NUM}$`).test(token)) return null;
+  if (token === "十") return 10;
+  if (token.includes("十")) {
+    const [tens = "", ones = ""] = token.split("十");
+    return (tens ? CHINESE_DIGITS[tens] : 1)! * 10 + (ones ? CHINESE_DIGITS[ones] : 0)!;
+  }
+  return CHINESE_DIGITS[token] ?? null;
+}
+
+const canonical = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function themeResolver(themes: ThemeFact[]) {
+  const byAlias = new Map<string, string>();
+  for (const theme of themes) {
+    for (const alias of [theme.id, theme.name]) byAlias.set(canonical(alias), theme.id);
+  }
+  return (item: string): string | null => {
+    const clean = item.replace(/[`*]/g, "").trim();
+    const first = canonical(clean.split("/")[0] ?? clean);
+    return byAlias.get(canonical(clean)) ?? byAlias.get(first) ?? null;
+  };
+}
+
+const looksLikeThemeName = (item: string) =>
+  /^[A-Za-z][A-Za-z0-9 ./-]*$/.test(item.replace(/[`*]/g, "").trim());
+
+/** Split a parenthesized list into its items (commas, Chinese commas, `or`/`and`). */
+const listItems = (inner: string) =>
+  inner
+    .split(/[、，,]|\s+(?:or|and)\s+|和|与/)
+    .map((item) => item.replace(/[`*]/g, "").trim())
+    .filter(Boolean);
+
+/** README theme table ids, read the same way `readmeShape` reads the section. */
+function readmeThemes(source: string): string[] {
+  const lines = withoutFences(source).split("\n");
+  return section(lines, /^##\s+(?:Built-in themes|内置主题)\s*$/).flatMap(
+    (line) => line.match(/^\|\s*`([^`]+)`/)?.[1] ?? [],
+  );
+}
+
+/**
+ * The theme set prose claims matches `packages/theme/themes`: counts ("N themes", "N 套主题"),
+ * parenthesized theme lists (including one naming a deleted theme), and README theme tables.
+ */
+export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[] {
+  const problems: string[] = [];
+  const resolve = themeResolver(themes);
+  const expected = new Set(themes.map((theme) => theme.id));
+  const describeSet = (ids: Set<string>) => [...ids].sort().join(", ") || "none";
+  const reportList = (file: string, line: number, items: string[]) => {
+    const resolved = new Set<string>();
+    for (const item of items) {
+      const id = resolve(item);
+      if (id === null) {
+        problems.push(`${file}:${line}: theme list names "${item}", which is not a built-in theme`);
+      } else {
+        resolved.add(id);
+      }
+    }
+    if (resolved.size !== expected.size || [...expected].some((id) => !resolved.has(id))) {
+      problems.push(
+        `${file}:${line}: theme list is ${describeSet(resolved)}, built-in themes are ${describeSet(expected)}`,
+      );
+    }
+  };
+
+  for (const doc of files) {
+    const rawLines = doc.source.split("\n");
+    const lines = withoutFences(doc.source).split("\n");
+    for (const [index, line] of lines.entries()) {
+      const number = index + 1;
+      for (const match of line.matchAll(THEME_COUNT)) {
+        const count = parseCount((match[1] ?? match[2])!);
+        // "one theme" and "一套主题" ordinarily mean any single theme, not the shipped count.
+        if (count === null || count === 1) continue;
+        if (count !== themes.length) {
+          problems.push(
+            `${fileLine(doc.file, number)}: ${count} themes claimed, built-in themes are ${themes.length}`,
+          );
+        }
+      }
+      const raw = rawLines[index] ?? line;
+      for (const match of raw.matchAll(/[（(]([^（）()\n]+)[）)]/g)) {
+        const inner = match[1]!;
+        const before = raw.slice(0, match.index ?? 0).slice(-80);
+        if (!/\bthemes?\b|主题/i.test(before)) continue;
+        const items = listItems(inner);
+        if (items.length < 2) continue;
+        if (!items.every(looksLikeThemeName)) continue;
+        if (!items.some((item) => resolve(item) !== null)) continue;
+        reportList(doc.file, number, items);
+      }
+    }
+    if (doc.file === "README.md" || doc.file === "README.zh.md") {
+      const listed = readmeThemes(doc.source);
+      if (listed.length > 0) {
+        const ids = new Set(listed.map((item) => resolve(item) ?? item));
+        if (ids.size !== expected.size || [...expected].some((id) => !ids.has(id))) {
+          problems.push(
+            `${doc.file}: built-in theme table is ${describeSet(ids)}, built-in themes are ${describeSet(expected)}`,
+          );
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+const fileLine = (file: string, line: number) => `${file}:${line}`;
+
 const EXPORT =
   /\bexport\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|var|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)|\bexport\s*\{([^}]*)\}/g;
 
@@ -436,6 +602,15 @@ function main(): void {
   const code = [...tracked].filter((file) => /\.(?:ts|tsx)$/.test(file)).map(text);
   const derived = code.filter((file) => file.source.includes("Derived from NSH"));
   const citing = code.filter((file) => !file.file.startsWith("scripts/lint/markdown"));
+  const themeDocs = [
+    ...["README.md", "README.zh.md"].filter(present).map(text),
+    ...readdirSync(posix.join(root, "docs"))
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => `docs/${file}`)
+      .filter(present)
+      .map(text),
+    ...walk(root, "apps/website/content/docs", (file) => /\.(?:md|mdx)$/.test(file)).map(text),
+  ];
 
   const problems = [
     ...checkCommands(docs, new Set(Object.keys(packageJson.scripts ?? {}))),
@@ -460,6 +635,7 @@ function main(): void {
     ...checkCitations(citing, present),
     ...checkCredits(derived, read(root, "NOTICE")),
     ...deletedCreditLines(diffFromBase(root)),
+    ...checkThemes(themeDocs, readThemeFacts(posix.join(root, "packages/theme/themes"))),
   ];
 
   if (problems.length > 0) {

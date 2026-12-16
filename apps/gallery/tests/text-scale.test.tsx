@@ -1,6 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
+import { openGallery } from "./kit";
 
 const heights = nshGallery.spec.metrics.height;
 
@@ -11,7 +12,7 @@ function size(app: Awaited<ReturnType<typeof open>>, id: string): number {
 }
 
 test("a control's rest height is its scale's with a pointer", async () => {
-  const app = await open("./text-scale.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./text-scale.fixture.tsx");
   const steps = heights.pointer;
   expect(size(app, "button-sm")).toBe(steps.sm);
   expect(size(app, "button-default")).toBe(steps.md);
@@ -26,7 +27,7 @@ test("a control's rest height is its scale's with a pointer", async () => {
 });
 
 test("a control's rest height is its scale's on a touch screen", async () => {
-  const app = await open("./text-scale.fixture.tsx", { platform: "ios", reducedMotion: true });
+  const app = await openGallery("./text-scale.fixture.tsx", { platform: "ios" });
   const steps = heights.touch;
   expect(size(app, "button-sm")).toBe(steps.sm);
   expect(size(app, "button-default")).toBe(steps.md);
@@ -36,7 +37,7 @@ test("a control's rest height is its scale's on a touch screen", async () => {
 });
 
 test("a label draws in its size's type at rest", async () => {
-  const app = await open("./text-scale.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./text-scale.fixture.tsx");
   const label = (id: string) => app.spanStyle(`id:${id} >> text:Save`).fontSize;
   expect(label("button-sm")).toBe(12);
   expect(label("button-default")).toBe(13);

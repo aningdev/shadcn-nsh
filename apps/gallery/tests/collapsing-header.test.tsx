@@ -1,6 +1,7 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-const phone = { platform: "ios" as const, reducedMotion: true };
+import { openGallery } from "./kit";
+
 const OPEN = 168;
 const BAR = 44;
 const RANGE = OPEN - BAR;
@@ -15,14 +16,14 @@ const offset = (texts: string[]) =>
 const heights = (texts: string[]) => texts.find((line) => line.startsWith("open="));
 
 test("the header reports the heights it draws", async () => {
-  const app = await open("./collapsing-header.fixture.tsx", phone);
+  const app = await openGallery("./collapsing-header.fixture.tsx", { platform: "ios" });
   expect(heights(app.texts())).toBe(`open=${OPEN} bar=${BAR} range=${RANGE}`);
   // The bar it reports is the bar it paints.
   expect(app.layout("id:bar")?.height).toBe(BAR);
 });
 
 test("a header draws its parts, and the page scrolls under it", async () => {
-  const app = await open("./collapsing-header.fixture.tsx", phone);
+  const app = await openGallery("./collapsing-header.fixture.tsx", { platform: "ios" });
   expect(app.count("id:header")).toBe(1);
   expect(app.count("id:backdrop")).toBe(1);
   expect(app.count("id:bar")).toBe(1);
@@ -38,7 +39,7 @@ test("a header draws its parts, and the page scrolls under it", async () => {
 });
 
 test("scrolling back leaves the header whole", async () => {
-  const app = await open("./collapsing-header.fixture.tsx", phone);
+  const app = await openGallery("./collapsing-header.fixture.tsx", { platform: "ios" });
   await app.scroll("label:Page", RANGE);
   await app.waitUntil(() => offset(app.texts()) >= RANGE);
   await app.scroll("label:Page", -RANGE);

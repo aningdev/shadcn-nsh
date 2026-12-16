@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 test("string trigger opens the sheet and reports one change", async () => {
   const app = await open("./sheet.fixture.tsx");
   await app.press("text:Open A");
@@ -35,7 +37,7 @@ test("a disabled trigger does not open, and follows a later change", async () =>
 });
 
 test("a bottom sheet's grabber is the one that drags, and it is labelled", async () => {
-  const app = await open("./sheet.fixture.tsx", { platform: "ios", reducedMotion: true });
+  const app = await openGallery("./sheet.fixture.tsx", { platform: "ios" });
   await app.press("text:Open Grabber");
   await app.waitFor("text:detent unset");
   // One handle, not two: the shell styles `nsh/base`'s own adjustable grabber instead of drawing a
@@ -69,9 +71,8 @@ test("only the side sheet beside a hidden title bar's controls starts below it",
     ["macos", { height: 44, left: 72, right: 0, top: 44, bottom: 0 }, 44, 0],
     ["windows", { height: 44, left: 0, right: 120, top: 44, bottom: 0 }, 0, 44],
   ] as const) {
-    const app = await open("./sheet.fixture.tsx", {
+    const app = await openGallery("./sheet.fixture.tsx", {
       platform,
-      reducedMotion: true,
       // A value stands in for the export synchronously: `titleBar()` reads it at once.
       modules: { "nsh/desktop": { titleBar: area } },
     });

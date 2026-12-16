@@ -21,6 +21,16 @@ inputs:
       slow browser step (`scripts/lint/browser.ts`).
     required: false
     default: "false"
+  nsh:
+    description: >-
+      Set up the NSH CLI and its version. Set false for jobs that only need Bun
+      and the dependencies, such as publishing the CLI.
+    required: false
+    default: "true"
+  working-directory:
+    description: Directory for `bun install`, relative to the repository root.
+    required: false
+    default: "."
 
 outputs:
   nsh-version:
@@ -45,12 +55,14 @@ runs:
 
     - name: Install dependencies
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       run: bun install --frozen-lockfile
 
     # The CLI is installed, never built. The version is engines.nsh unless the
     # repository's NSH_CHANNEL variable picks another.
     - name: Choose the NSH version
       id: nsh-pick
+      if: ${{ inputs.nsh == 'true' }}
       shell: bash
       env:
         NSH_CHANNEL: ${{ inputs.nsh-channel }}
@@ -63,6 +75,7 @@ runs:
 
     - name: Setup NSH
       id: nsh
+      if: ${{ inputs.nsh == 'true' }}
       uses: native-shell/setup-nsh@v1
       with:
         version: ${{ steps.nsh-pick.outputs.version }}

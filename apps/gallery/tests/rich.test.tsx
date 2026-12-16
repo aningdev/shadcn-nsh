@@ -1,9 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-import { find, has } from "./kit";
+import { find, has, openGallery } from "./kit";
 
 test("a ColorPicker swatch, slider drag and plane change the color, and a disabled one does not", async () => {
-  const app = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./rich.fixture.tsx");
   expect(has(app.texts(), "color=none")).toBe(true);
   await app.press("label:#ff0000");
   await app.waitUntil(() => (find(app.texts(), "color=") ?? "").toLowerCase().includes("ff0000"));
@@ -20,14 +20,14 @@ test("a ColorPicker swatch, slider drag and plane change the color, and a disabl
 });
 
 test("a TextView reports a link press", async () => {
-  const app = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./rich.fixture.tsx");
   await app.press("text:guide");
   await app.waitUntil(() => has(app.texts(), "link=https://example.com/guide"));
   expect(has(app.texts(), "link=https://example.com/guide")).toBe(true);
 });
 
 test("a DiffView reports lines added and deleted", async () => {
-  const app = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./rich.fixture.tsx");
   await app.waitFor("text:stats=1:1");
   expect(app.texts().some((line) => line.includes("gamma"))).toBe(true);
   expect(app.texts().some((line) => line.includes("beta"))).toBe(true);

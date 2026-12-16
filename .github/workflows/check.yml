@@ -265,13 +265,9 @@ jobs:
       # `deploy-docs.yml`: one build serves both.
       - name: Cache packaged demos
         id: demos
-        uses: actions/cache@v6
+        uses: ./.github/actions/demos-cache
         with:
-          path: |
-            apps/website/public/demos
-            apps/website/public/showcase
-            apps/website/public/_nsh
-          key: demos-showcase-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock') }}
+          nsh-version: ${{ steps.nsh.outputs.nsh-version }}
 
       - name: Package the demos
         if: steps.demos.outputs.cache-hit != 'true'

@@ -1,6 +1,8 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
+import { findRequired } from "./kit";
+
 type Line = {
   glass: string | null;
   mode: "native" | "css" | "opaque";
@@ -10,13 +12,7 @@ type Line = {
   props: Record<string, unknown>;
 };
 
-const find = (app: App, prefix: string) =>
-  app
-    .texts()
-    .find((text) => text.startsWith(prefix))!
-    .slice(prefix.length);
-
-const role = (app: App, name: string) => JSON.parse(find(app, `${name}=`)) as Line;
+const role = (app: App, name: string) => JSON.parse(findRequired(app, `${name}=`)) as Line;
 
 const launch = (
   options: {
@@ -55,7 +51,7 @@ test("themes paint glass on the platform's terms and never a shader", async () =
     macos: { backdrop: { material: "sidebar", blending: "withinWindow" } },
   });
   expect(role(app, "raised")).toMatchObject({ glass: null, mode: "opaque" });
-  expect(find(app, "sw=")).toBe("dissolve:shader");
+  expect(findRequired(app, "sw=")).toBe("dissolve:shader");
   expect(app.texts()).toContain("live");
 
   // WinUI 3 also draws glass on macOS, while its opaque roles stay flat.
@@ -64,13 +60,13 @@ test("themes paint glass on the platform's terms and never a shader", async () =
   expect(role(app, "overlay").props).toEqual({
     macos: { backdrop: { material: "popover", blending: "withinWindow" } },
   });
-  expect(find(app, "sw=")).toBe("fade:none");
+  expect(findRequired(app, "sw=")).toBe("fade:none");
 
   // Material 3 keeps opaque surfaces; its elevation rides in the Android platform props.
   await app.press("text:Material");
   expect(role(app, "glass")).toMatchObject({ glass: null, mode: "opaque", filter: null });
   expect(role(app, "overlay").props).toEqual({ android: { elevation: 3 } });
-  expect(find(app, "sw=")).toBe("radial-wipe:shader");
+  expect(findRequired(app, "sw=")).toBe("radial-wipe:shader");
   expect(app.texts()).toContain("live");
 });
 

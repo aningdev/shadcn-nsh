@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 // The plate behind a selected tab is `nsh/base`'s own view: it takes `indicatorClass` and
 // `indicatorStyle` and nothing else, has no testID, is hidden from screen readers and sends no
 // layout event, so no query names it (`id:strip-…`, `view:…`, a descendant of the list) and
@@ -12,9 +14,7 @@ import { expect, open, test } from "nsh/test";
 // proves the picture is that window and not noise or a stale mount frame.
 const shot = async (fixture: string) => {
   try {
-    const app = await open(fixture, {
-      platform: "macos",
-      reducedMotion: true,
+    const app = await openGallery(fixture, {
       width: 220,
       height: 96,
     });

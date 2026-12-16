@@ -1,4 +1,6 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 /** WinUI's `ControlFillColorDefault` / `Secondary`: the resting fill and the pointer's, white with
  * the engine's alpha (`#rrggbbaa`, as `viewStyle` reports it). `app.viewStyle` reports a view's
@@ -12,10 +14,9 @@ const WINUI = {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`the WinUI standard button rests on the control fill and takes the secondary fill under the pointer, ${scheme}`, async () => {
-    const app = await open("./winui-button.fixture.tsx", {
+    const app = await openGallery("./winui-button.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
-      reducedMotion: true,
     });
     // The base theme: an outline button is bare until the pointer is over it.
     expect(app.viewStyle("id:outline")?.backgroundColor ?? null).toBeNull();

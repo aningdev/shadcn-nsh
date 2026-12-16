@@ -1,9 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
-import { find } from "./kit";
+import { find, openGallery } from "./kit";
 
 test("Dates: a Calendar picks a day, skips a disabled day, and opens the month view", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   await app.press("role:button[2026-03-15]");
   await app.waitUntil(() => app.texts().includes("day=2026-03-15"));
   expect(app.texts()).toContain("day=2026-03-15");
@@ -13,7 +13,7 @@ test("Dates: a Calendar picks a day, skips a disabled day, and opens the month v
 });
 
 test("Dates: a Calendar range completes on the second day", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   // March also shows the next month's first days, so the April calendar is the second match.
   await app.press("role:button[2026-04-02] >> nth=1");
   await app.press("role:button[2026-04-05]");
@@ -22,7 +22,7 @@ test("Dates: a Calendar range completes on the second day", async () => {
 });
 
 test("Dates: a half-picked range previews its band to the day under the pointer", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   await app.press("role:button[2026-04-05]");
   expect(app.shows("id:preview-2026-04-06")).toBe(false);
   await app.hover("role:button[2026-04-08]");
@@ -37,7 +37,7 @@ test("Dates: a half-picked range previews its band to the day under the pointer"
 });
 
 test("Dates: a Calendar moves from the selected day with the keyboard", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   // Header buttons take the first stops; the day grid is the next and lands on the 10th.
   for (let i = 0; i < 5; i++) await app.keyboard.press("tab");
   await app.keyboard.press("right");
@@ -52,7 +52,7 @@ test("Dates: a Calendar moves from the selected day with the keyboard", async ()
 });
 
 test("Dates: a TimeField steps the hour and follows a new value", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   await app.press("text:09");
   await app.keyboard.press("up");
   await app.waitUntil(() => app.texts().includes("time=10:30"));
@@ -63,7 +63,7 @@ test("Dates: a TimeField steps the hour and follows a new value", async () => {
 });
 
 test("Dates: a DatePicker opens, picks a day, and closes", async () => {
-  const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./date.fixture.tsx");
   await app.press("label:Due");
   await app.waitFor("role:button[2031-06-03]");
   await app.press("role:button[2031-06-03]");

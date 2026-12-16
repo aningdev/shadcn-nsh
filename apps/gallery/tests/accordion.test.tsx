@@ -1,7 +1,9 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 test("a trigger lays out more than one child, and opens its panel", async () => {
-  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./accordion.fixture.tsx");
   // An icon, the app's own label part, and the shell's chevron share the trigger's row.
   expect(app.shows("text:★")).toBe(true);
   expect(app.shows("text:Rich row")).toBe(true);
@@ -12,13 +14,13 @@ test("a trigger lays out more than one child, and opens its panel", async () => 
 });
 
 test("a string child is the label, in the room the chevron leaves", async () => {
-  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./accordion.fixture.tsx");
   await app.press("text:Plain row");
   await app.waitFor("text:Plain body");
 });
 
 test("a disabled item's trigger keeps its expanded state and takes no press", async () => {
-  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./accordion.fixture.tsx");
   expect(app.enabled("text:Broken row")).toBe(false);
   // The item's own button: a toggle that says it is closed, not a plain row of its own.
   const trigger = app.accessibility("id:broken-trigger");
@@ -30,12 +32,12 @@ test("a disabled item's trigger keeps its expanded state and takes no press", as
 });
 
 test("a disabled item's trigger keeps the app's other props", async () => {
-  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./accordion.fixture.tsx");
   expect(app.layout("id:broken-trigger")).not.toBeNull();
 });
 
 test("an uncontrolled accordion opens what defaultValue names, and its triggers move it", async () => {
-  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./accordion.fixture.tsx");
   await app.waitFor("text:Default body");
   expect(app.shows("text:Closed body")).toBe(false);
   await app.press("text:Default row");

@@ -1,4 +1,6 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // `AvatarGroup` rings each avatar it holds in the page background (shadcn's `ring-2
 // ring-background`), as a class before the avatar's own, so an app's `class` goes over it. A
@@ -7,9 +9,7 @@ import { expect, open, test } from "nsh/test";
 // picture and skips the comparison, and checks the group's avatars are drawn instead.
 const shot = async (fixture: string) => {
   try {
-    const app = await open(fixture, {
-      platform: "macos",
-      reducedMotion: true,
+    const app = await openGallery(fixture, {
       width: 240,
       height: 96,
     });
@@ -21,9 +21,7 @@ const shot = async (fixture: string) => {
 };
 
 test("a group rings the avatars it holds, and an app's class recolours the ring", async () => {
-  const app = await open("./avatar-group-ring.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./avatar-group-ring.fixture.tsx", {
     width: 240,
     height: 96,
   });

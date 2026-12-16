@@ -1,12 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
 
-const mac = { platform: "macos" as const, reducedMotion: true };
-const phone = { platform: "ios" as const, reducedMotion: true };
+import { openGallery } from "./kit";
 
 // A palette row with a detail line is the taller of its content (40 on a pointer) and the theme's
 // tallest control height (`row-min`), so only `row-min` shows the theme on a desktop.
 test("a palette row, an item tile and a card's corners redraw on a theme switch", async () => {
-  const app = await open("./theme-reads.fixture.tsx", mac);
+  const app = await openGallery("./theme-reads.fixture.tsx");
   await app.waitFor("text:row-min=32");
   expect(app.texts()).toContain("tile=28");
   expect(app.texts()).toContain("corner-curve=continuous");
@@ -28,7 +27,7 @@ test("a palette row, an item tile and a card's corners redraw on a theme switch"
 });
 
 test("a refresh indicator's chip takes a touch theme's mid control height", async () => {
-  const app = await open("./theme-reads.fixture.tsx", phone);
+  const app = await openGallery("./theme-reads.fixture.tsx", { platform: "ios" });
   await app.waitUntil(() => app.layout("id:chip")?.width === 40);
   await app.waitFor("text:row-min=48");
 

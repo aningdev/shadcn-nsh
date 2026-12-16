@@ -1,9 +1,11 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // A look's hover and open states are classes: an app's state variant paints in that state only, and
 // a hover look is read again when the theme changes.
 test("an app's hover: class paints a button's ground under the pointer", async () => {
-  const app = await open("./state-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./state-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   const rest = fill("hover-over");
   expect(rest).toBe(fill("plain"));
@@ -14,7 +16,7 @@ test("an app's hover: class paints a button's ground under the pointer", async (
 });
 
 test("a button's hover look follows a theme switch", async () => {
-  const app = await open("./state-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./state-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   await app.hover("id:plain");
   const before = fill("plain");
@@ -28,7 +30,7 @@ test("a button's hover look follows a theme switch", async () => {
 });
 
 test("an app's aria-expanded: class on a select trigger applies while its list is open", async () => {
-  const app = await open("./state-class.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./state-class.fixture.tsx");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   const rest = fill("select");
   expect(rest).toBe(fill("select-plain"));

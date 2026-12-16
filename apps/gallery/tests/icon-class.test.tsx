@@ -1,13 +1,13 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // An image icon's ink is a `tint-*` class on the image, so the app's class joined after it
 // recolours the icon inside a button, an icon button, a menu row and a tab. Ink is not in the
 // headless style report, so this reads the drawn picture, which only a real platform makes
 // (`nsh test --target macos`); a headless run has no picture and skips the comparison.
 const shot = async (fixture: string) => {
-  const app = await open(fixture, {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery(fixture, {
     width: 360,
     height: 360,
   });

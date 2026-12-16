@@ -1,7 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
+import { openGallery } from "./kit";
+
 test("a collapsible line opens onto its content and closes again", async () => {
-  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./trace.fixture.tsx");
   expect(app.shows("text:The tide is low at noon.")).toBe(false);
   await app.press("text:Thought for");
   await app.waitFor("text:The tide is low at noon.");
@@ -12,7 +14,7 @@ test("a collapsible line opens onto its content and closes again", async () => {
 });
 
 test("a running line shows a spinner in its icon slot, and its icon once it is done", async () => {
-  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./trace.fixture.tsx");
   expect(app.shows("text:★")).toBe(false);
   expect(app.shows("text:◆")).toBe(true);
   await app.press("text:Finish");
@@ -20,7 +22,7 @@ test("a running line shows a spinner in its icon slot, and its icon once it is d
 });
 
 test("a line that is a button is pressable", async () => {
-  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./trace.fixture.tsx");
   expect(app.shows("text:pressed 0")).toBe(true);
   expect(app.accessibility("label:Queued call")?.role).toBe("button");
   await app.press("text:Queued call");
@@ -39,7 +41,7 @@ test("a collapsible chevron rotates on open with motion enabled", async () => {
 });
 
 test("a disabled TraceCollapsibleTrigger blocks presses, applies disabledStyle, and follows dynamic disabled", async () => {
-  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await openGallery("./trace.fixture.tsx");
   expect(app.enabled("label:Locked trigger")).toBe(false);
   expect(app.accessibility("label:Locked trigger")?.disabled).toBe(true);
   expect(app.viewStyle("label:Locked trigger")?.effectiveOpacity).toBe(0.5);

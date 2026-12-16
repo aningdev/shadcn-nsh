@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const desktop = { platform: "windows" as const, width: 880, height: 860, reducedMotion: true };
+import { openGallery } from "./kit";
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -37,7 +37,11 @@ async function closeMenu(app: App): Promise<string> {
 }
 
 test("WinUI popups share one opaque face, with focus and pointer fills apart", async () => {
-  const app = await open("./winui-flyout.fixture.tsx", desktop);
+  const app = await openGallery("./winui-flyout.fixture.tsx", {
+    platform: "windows",
+    width: 880,
+    height: 860,
+  });
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
@@ -75,7 +79,11 @@ test("WinUI popups share one opaque face, with focus and pointer fills apart", a
 });
 
 test("other themes draw the command palette on the overlay face, with the brand tint option wash", async () => {
-  const app = await open("./winui-flyout.fixture.tsx", desktop);
+  const app = await openGallery("./winui-flyout.fixture.tsx", {
+    platform: "windows",
+    width: 880,
+    height: 860,
+  });
   await app.setColorScheme("light");
   await app.press("text:Gallery palette");
 

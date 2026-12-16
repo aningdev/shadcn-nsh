@@ -1,4 +1,6 @@
-import { expect, open, test } from "nsh/test";
+import { expect, test } from "nsh/test";
+
+import { openGallery } from "./kit";
 
 // The fill each theme's tracks draw, read off the drawn views: a tab list, a toggle group and a
 // toolbar, in light and dark. The theme contract is being restructured into shared roles; what a
@@ -58,9 +60,7 @@ const EXPECTED: Record<string, Record<string, string>> = {
 };
 
 test("each theme's tracks keep their fill", async () => {
-  const app = await open("./track-looks.fixture.tsx", {
-    platform: "macos",
-    reducedMotion: true,
+  const app = await openGallery("./track-looks.fixture.tsx", {
     colorScheme: "light",
   });
   const actual: Record<string, Record<string, string>> = {};
