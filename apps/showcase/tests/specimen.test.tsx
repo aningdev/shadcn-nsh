@@ -41,6 +41,28 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Materials & Physics");
 });
 
+test("Theme Specimen shows the nine material presets with their CSS", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:Theme Specimen");
+  await app.waitFor("text:Material presets");
+  for (const name of [
+    "Frosted",
+    "Liquid",
+    "Satin",
+    "Smoked",
+    "Amber",
+    "Pearl",
+    "Obsidian",
+    "Aluminium",
+    "Clear",
+  ]) {
+    await app.waitFor(`label:Material ${name}`);
+  }
+  await app.waitFor("text:Glass · blur 24 · tint 35%");
+  await app.waitFor("text:Metal · brushed · anodised");
+});
+
 test("Theme Specimen shows the active theme's surface materials", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
