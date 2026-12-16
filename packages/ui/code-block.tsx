@@ -27,8 +27,8 @@ import { AsText } from "./lib/utils";
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";
 
-/** A code block's sizes: `default`, and `sm` for a tool's output, tighter and a step smaller. */
-export type CodeBlockSize = "default" | "sm";
+/** A code block's sizes: `sm` for tight output, `default`, and `lg` for a larger block. */
+export type CodeBlockSize = "sm" | "default" | "lg";
 
 /** A line's states: `default`; `highlighted`, called out; `added` and `removed`, a diff's, each with its marker. */
 export type CodeBlockLineVariant = "default" | "highlighted" | "added" | "removed";
@@ -39,7 +39,8 @@ export type CodeBlockProps = ViewProps & {
    * @default "default"
    */
   variant?: CodeBlockVariant;
-  /** Default `default`; `sm` has tighter padding and smaller code, for a tool's output.
+  /** Default `default`; `sm` has tighter padding and smaller code, for a tool's output; `lg` has
+   * roomier padding and larger code.
    * @default "default"
    */
   size?: CodeBlockSize;
@@ -455,9 +456,10 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
 
 /**
  * A code block's look: an inset well (the danger tone's tint for `destructive`) with a hairline
- * edge and the theme's inset corners; a header of 36 points (32 in `sm`) under a hairline; code
- * in the theme's monospaced family at its `detail` role (`caption` in `sm`); a footer under a
- * hairline. Every size is a type role or `density`, every color a role.
+ * edge and the theme's inset corners; a header of 36 points (32 in `sm`, 40 in `lg`) under a
+ * hairline; code in the theme's monospaced family at its `detail` role (`caption` in `sm`, `body`
+ * in `lg`); a footer under a hairline. Every size is a type role or `density`, and `lg` continues
+ * the default-to-sm steps symmetrically where no larger theme step exists. Every color is a role.
  */
 const codeBlockLook: CodeBlockLook = {
   root: (variant) => ({
@@ -474,9 +476,10 @@ const codeBlockLook: CodeBlockLook = {
     flexDirection: "row",
     alignItems: "center",
     columnGap: 8,
-    minHeight: size === "sm" ? 32 : 36,
-    paddingStart: size === "sm" ? 10 : 12,
-    paddingEnd: size === "sm" ? 4 : 6,
+    // `lg` continues the sm-to-default step symmetrically: 32 / 36 / 40.
+    minHeight: size === "sm" ? 32 : size === "lg" ? 40 : 36,
+    paddingStart: size === "sm" ? 10 : size === "lg" ? 14 : 12,
+    paddingEnd: size === "sm" ? 4 : size === "lg" ? 8 : 6,
     borderBottomWidth: stroke.hairline,
     borderBottomColor: rule(variant),
   }),
@@ -496,8 +499,8 @@ const codeBlockLook: CodeBlockLook = {
     marginStart: "auto",
   }),
   content: (size) => ({
-    paddingHorizontal: size === "sm" ? 10 : 12,
-    paddingVertical: size === "sm" ? 8 : 10,
+    paddingHorizontal: size === "sm" ? 10 : size === "lg" ? 14 : 12,
+    paddingVertical: size === "sm" ? 8 : size === "lg" ? 12 : 10,
   }),
   code: (variant, size) => ({
     userSelect: "text",
@@ -509,8 +512,8 @@ const codeBlockLook: CodeBlockLook = {
     alignSelf: "stretch",
     minHeight: font.lineHeight(codeRole(size)),
     // A line's tint reaches the block's edges: the content's padding is taken back.
-    marginHorizontal: size === "sm" ? -10 : -12,
-    paddingHorizontal: size === "sm" ? 10 : 12,
+    marginHorizontal: size === "sm" ? -10 : size === "lg" ? -14 : -12,
+    paddingHorizontal: size === "sm" ? 10 : size === "lg" ? 14 : 12,
     backgroundColor:
       variant === "highlighted"
         ? // Kept: shadcn states `accent` equal to `muted`, which is the inset fill, so `colors.accent`
@@ -546,8 +549,8 @@ const codeBlockLook: CodeBlockLook = {
     flexDirection: "row",
     alignItems: "center",
     columnGap: 10,
-    minHeight: size === "sm" ? 32 : 40,
-    paddingHorizontal: size === "sm" ? 10 : 12,
+    minHeight: size === "sm" ? 32 : size === "lg" ? 48 : 40,
+    paddingHorizontal: size === "sm" ? 10 : size === "lg" ? 14 : 12,
     borderTopWidth: stroke.hairline,
     borderTopColor: rule(variant),
   }),
@@ -611,7 +614,7 @@ interface CodeBlockLook {
   actions(): ViewStyle;
   /** The padding round the code. */
   content(size: CodeBlockSize): ViewStyle;
-  /** The type of the code: the theme's monospaced family, a step smaller in `sm`. */
+  /** The type of the code: the theme's monospaced family, a step smaller in `sm` and larger in `lg`. */
   code(variant: CodeBlockVariant, size: CodeBlockSize): TextStyle;
   /** A line's row (its gutter beside its text), tinted by its state. */
   line(variant: CodeBlockLineVariant, size: CodeBlockSize): ViewStyle;
@@ -631,8 +634,10 @@ const DIGIT = 0.62;
 /** The room between a line's number and its text. */
 const GUTTER_GAP = 12;
 
-/** The theme's type role for code: `detail`, and `caption` a step smaller for `sm`. */
-const codeRole = (size: CodeBlockSize): TypeRole => (size === "sm" ? "caption" : "detail");
+/** The theme's type role for code: `caption` for `sm`, `detail` for `default`, and `body` a step
+ * larger for `lg`. */
+const codeRole = (size: CodeBlockSize): TypeRole =>
+  size === "sm" ? "caption" : size === "lg" ? "body" : "detail";
 
 /** The hairline inside a block: `line`, and the danger tone's ink in `destructive`. */
 const rule = (variant: CodeBlockVariant) =>

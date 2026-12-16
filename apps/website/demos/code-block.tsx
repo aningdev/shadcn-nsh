@@ -62,6 +62,12 @@ function App() {
         </DemoSection>
 
         <DemoSection title="Footer" axis="block">
+          <CodeBlock size="lg">
+            <CodeBlockHeader>
+              <CodeBlockTitle>Run tests</CodeBlockTitle>
+            </CodeBlockHeader>
+            <CodeBlockContent wrap>{output}</CodeBlockContent>
+          </CodeBlock>
           <CodeBlock size="sm">
             <CodeBlockHeader>
               <CodeBlockTitle>Run tests</CodeBlockTitle>

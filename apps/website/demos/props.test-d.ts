@@ -929,8 +929,8 @@ const _fieldStacked: FieldOrientation = "stacked";
 const _legendTitle: FieldLegendVariant = "title";
 // @ts-expect-error — an item is `default`, `outline` or `muted`, not `bordered`.
 const _itemBordered: ItemVariant = "bordered";
-// @ts-expect-error — an item is `default` or `sm`, not `lg`.
-const _itemLg: ItemSize = "lg";
+// @ts-expect-error — an item's sizes are `sm`, `default` and `lg`, not `xl`.
+const _itemLg: ItemSize = "xl";
 // @ts-expect-error — media is `default`, `icon` or `image`, not `avatar`.
 const _mediaAvatar: ItemMediaVariant = "avatar";
 

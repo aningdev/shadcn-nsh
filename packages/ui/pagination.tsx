@@ -30,8 +30,9 @@ import { pointer } from "./lib/utils";
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
 
-/** A pagination's sizes: `default`; `sm`, tighter items so five-digit pages fit one line. */
-export type PaginationSize = "default" | "sm";
+/** A pagination's sizes: `sm`, tighter items so five-digit pages fit one line; `default`; `lg`,
+ * larger items. */
+export type PaginationSize = "sm" | "default" | "lg";
 
 /**
  * `nsh/base`'s Pagination with its item look and `paginationArrows` by default, and a page of its
@@ -51,8 +52,9 @@ export type PaginationProps = Omit<BasePaginationProps, "onChange" | "page"> & {
    * @default "default"
    */
   variant?: PaginationVariant;
-  /** `default`: the item's usual width; `sm`: 28 points at least with less padding, so a row
-   * of five-digit pages fits one line.
+  /** `sm`: 28 points at least with less padding, so a row of five-digit pages fits one line;
+   * `default`: the item's usual width; `lg`: a larger item, a step above default. Touch keeps at
+   * least 44 points.
    * @default "default"
    */
   size?: PaginationSize;
@@ -103,31 +105,61 @@ export function Pagination(props: PaginationProps) {
 interface PaginationItemClassOptions {
   /** `default`: quiet items; `outline`: an edge on each, padded wider. */
   variant?: PaginationVariant;
-  /** `default`: the item's usual width; `sm`: narrower, padded tighter. */
+  /** `sm`: narrower, padded tighter; `default`: the item's usual width; `lg`: wider and taller. */
   size?: PaginationSize;
 }
 
 /**
  * A `Pagination`'s `itemClass`, over the component's own numbers and
- * labels: 32 points with a pointer, 44 on a touch screen; `outline` (a
- * compact pager's Previous and Next, or every item on a touch screen) on the
+ * labels: 32 points wide and high with a pointer, 44 on a touch screen; `outline`
+ * (a compact pager's Previous and Next, or every item on a touch screen) on the
  * border's edge, padded wider, 40 points tall with a pointer. `sm` is
- * narrower with tighter padding, still 44 points on a touch screen.
+ * narrower with tighter padding, still 44 points on a touch screen. `lg` steps
+ * up symmetrically from `default` (36 wide and high with a pointer, 48 on
+ * touch; outline 44 with a pointer) and takes `buttonCorner("lg")`.
  */
 function paginationItemClass(o?: PaginationItemClassOptions): string {
   const bordered = o?.variant === "outline";
   const tight = o?.size === "sm";
-  // density: 32 points wide and high with a pointer, 44 on touch — a finger's target, which no
-  // `metrics.height` step is (32/44 and 40/52 are listbox's); 40 tall for `outline` with a pointer,
-  // shadcn's `h-10`.
-  const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
-  const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
-  const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
+  const large = o?.size === "lg";
+  // density: default 32 points wide and high with a pointer, 44 on touch — a finger's target,
+  // which no `metrics.height` step is (32/44 and 40/52 are listbox's); 40 tall for `outline` with a
+  // pointer, shadcn's `h-10`. `lg` continues the default-to-sm step (width 28/32/36 pointer,
+  // 44/48 touch; height 32/36 pointer normal, 40/44 outline, 44/48 touch).
+  const width = pointer
+    ? tight
+      ? "min-w-7"
+      : large
+        ? "min-w-9"
+        : "min-w-8"
+    : large
+      ? "min-w-12"
+      : "min-w-11";
+  const height = pointer
+    ? bordered
+      ? large
+        ? "h-11"
+        : "h-10"
+      : large
+        ? "h-9"
+        : "h-8"
+    : large
+      ? "h-12"
+      : "h-11";
+  const padding = tight
+    ? "px-1"
+    : large
+      ? bordered
+        ? "px-4"
+        : "px-3"
+      : bordered
+        ? "px-3"
+        : "px-2";
   // `outline` edges every item with the control's own edge. The current page is where the reader
   // is, not a value picked from a list: it is lit as a primary button is, its fill, edge and ink.
   const edge = `${strokeWidthClass("all", stroke.control)} ${bordered ? "border-border" : "border-transparent"}`;
   return [
-    lookClasses(rounded(buttonCorner("default"))).class,
+    lookClasses(rounded(buttonCorner(large ? "lg" : "default"))).class,
     width,
     height,
     padding,

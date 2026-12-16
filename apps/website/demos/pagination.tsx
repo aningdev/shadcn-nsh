@@ -142,6 +142,18 @@ function App() {
             class="flex-wrap gap-1"
             onPageChange={(next) => changed(next)}
           />
+          <Pagination
+            variant="default"
+            size="lg"
+            page={page()}
+            totalPages={pages()}
+            visiblePages={wide() ? 7 : 5}
+            accessibilityLabel="Search results pages, large"
+            previousAccessibilityLabel="Previous"
+            nextAccessibilityLabel="Next"
+            class="flex-wrap gap-1"
+            onPageChange={(next) => changed(next)}
+          />
           <View style={{ height: 1, backgroundColor: ui().line }} />
           <Pagination
             compact

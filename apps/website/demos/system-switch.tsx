@@ -97,6 +97,15 @@ function App() {
               />
               <Text style={{ fontSize: 14, color: ui().text }}>Reduce motion</Text>
             </View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <SystemSwitch
+                accessibilityLabel="Reduce motion, large"
+                size="lg"
+                checked={bluetooth()}
+                onCheckedChange={change("motion", bluetooth.set)}
+              />
+              <Text style={{ fontSize: 14, color: ui().text }}>Reduce motion (large)</Text>
+            </View>
           </DemoSection>
         </DemoCard>
       </Split>

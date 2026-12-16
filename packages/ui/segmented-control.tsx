@@ -19,6 +19,7 @@ import {
   feedback,
   follow,
   font,
+  iconSize,
   motion,
   rounded,
   stroke,
@@ -34,10 +35,10 @@ import { baseChange, createControllable, type ChangeDetails, type ChangeReport }
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
 /**
- * How tall a segment is: `default` (the theme's tab strip, `controlSize.tabs`) or `sm`
- * (`controlHeight.sm`) with a smaller label.
+ * How tall a segment is: `sm` (`controlHeight.sm`), `default` (the theme's tab strip,
+ * `controlSize.tabs`), or `lg` (`controlHeight.lg`), each with its label and icon step.
  */
-export type SegmentedControlSize = "sm" | "default";
+export type SegmentedControlSize = "sm" | "default" | "lg";
 
 /**
  * A row of segments, one of them chosen: `nsh/base`'s RadioGroup in the look of a segmented
@@ -59,7 +60,7 @@ export type SegmentedControlProps = Omit<BaseSegmentedControlProps, "axis" | "ch
    * `details.reason` is `"none"`: `nsh/base` reports the change, not why (a segment's press, an
    * arrow key). */
   onValueChange?: (value: string, details: ChangeDetails) => void;
-  /** A segment's height and label: `default` (the tab strip's) or `sm`.
+  /** A segment's height, label and icon: `sm`, `default` (the tab strip's), or `lg`.
    * @default "default"
    */
   size?: Live<SegmentedControlSize>;
@@ -306,6 +307,7 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
           icon={props.icon}
           selected={selected()}
           fontSize={look().labelSize}
+          iconSide={look().iconSize}
           testID={partTestID(props.testID, "label")}
         />
       </If>
@@ -321,6 +323,7 @@ function SegmentLabel(props: {
   icon?: IconSource;
   selected: boolean;
   fontSize: number;
+  iconSide: number;
   testID?: string;
 }) {
   const on = follow(() => (props.selected ? 1 : 0), motion.default);
@@ -331,12 +334,12 @@ function SegmentLabel(props: {
       style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 }}
     >
       <If when={props.icon !== undefined}>
-        <View style={{ width: SEGMENT_ICON, height: SEGMENT_ICON }}>
+        <View style={{ width: props.iconSide, height: props.iconSide }}>
           <View style={{ position: "absolute", opacity: away }}>
-            <Icon icon={props.icon!} size={SEGMENT_ICON} tint={colors.mutedForeground} />
+            <Icon icon={props.icon!} size={props.iconSide} tint={colors.mutedForeground} />
           </View>
           <View style={{ position: "absolute", opacity: on }}>
-            <Icon icon={props.icon!} size={SEGMENT_ICON} tint={colors.foreground} />
+            <Icon icon={props.icon!} size={props.iconSide} tint={colors.foreground} />
           </View>
         </View>
       </If>
@@ -362,7 +365,7 @@ function SegmentLabel(props: {
 /** The icon at a segment's side, and the room it keeps in the label row. */
 const SEGMENT_ICON = 14;
 /** A segment's label: 13, or 12 on a small control (no type role has this size: a segment's label
- * is the tab strip's). */
+ * is the tab strip's); `lg` takes the theme's label role. */
 const SEGMENT_LABEL = 13;
 const SEGMENT_LABEL_SMALL = 12;
 
@@ -370,7 +373,9 @@ const SEGMENT_LABEL_SMALL = 12;
  * A segmented control's look: a sunken track with a plate that slides to the chosen segment, and
  * the segment's own box as that plate — the pointer's hover lands exactly where the plate does. A
  * `default` track is `controlSize.tabs` high, its corners concentric with the plate; `sm` is
- * `controlHeight.sm` high with a smaller label. The track is as wide as its segments with a
+ * `controlHeight.sm` high with a smaller label and `lg` is `controlHeight.lg` high with the
+ * theme's label role and the middle icon (`inset` and padding continue the step symmetrically;
+ * the theme has no larger track step). The track is as wide as its segments with a
  * pointer (`fill` shares it, as a touch screen always does). The theme's `tabs` recipe draws it
  * (`control("tabs")`: the track's face and edge, the plate's surface, the chosen label's weight),
  * because a strip of tabs and a row of segments are the same control to the theme.
@@ -381,11 +386,13 @@ const SEGMENT_LABEL_SMALL = 12;
  */
 function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) {
   const small = () => read(size) === "sm";
+  const large = () => read(size) === "lg";
   const spread = () => !pointer || !!read(fill);
   // The track's padding, and the room the plate keeps inside it: the same step, so a segment's own
-  // box is the plate's box — the one the pointer's hover paints.
-  const inset = () => (small() ? 2 : 3);
-  const height = () => (small() ? controlHeight.sm : controlSize.tabs);
+  // box is the plate's box — the one the pointer's hover paints. `lg` continues the 2/3/4
+  // symmetric step (no theme value above the default track).
+  const inset = () => (small() ? 2 : large() ? 4 : 3);
+  const height = () => (small() ? controlHeight.sm : large() ? controlHeight.lg : controlSize.tabs);
   const pill = () => control("tabs").track.corner === CAPSULE_RADIUS;
   const plateHeight = () => height() - inset() * 2;
   // The track's corner, and the plate's one step inside it — concentric: `tabs.track.corner`
@@ -423,9 +430,14 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
         ...lookClasses(trackFace()).rest,
       };
     },
-    /** A segment's label size: the small control's beside a smaller track. */
+    /** A segment's label size: the small control's beside a smaller track, the theme's label role
+     * on `lg`. */
     get labelSize(): number {
-      return small() ? SEGMENT_LABEL_SMALL : SEGMENT_LABEL;
+      return small() ? SEGMENT_LABEL_SMALL : large() ? font.size("label") : SEGMENT_LABEL;
+    },
+    /** A segment's icon side: 14 at `sm` and `default`, the middle theme icon at `lg`. */
+    get iconSize(): number {
+      return large() ? iconSize.md : SEGMENT_ICON;
     },
     /** The plate's frame: the track's inside, where the plate's segment sits. */
     get frameStyle(): ViewStyle {
@@ -473,7 +485,21 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
             // An icon-only segment has no label to pad: its box is the plate's height square.
             ...(iconOnly
               ? { paddingHorizontal: 0 }
-              : { paddingHorizontal: pill() ? (small() ? 10 : 12) : spread() ? 8 : 10 }),
+              : {
+                  paddingHorizontal: pill()
+                    ? small()
+                      ? 10
+                      : large()
+                        ? 16
+                        : 12
+                    : spread()
+                      ? large()
+                        ? 10
+                        : 8
+                      : large()
+                        ? 12
+                        : 10,
+                }),
             ...lookClasses(face()).rest,
           };
         },

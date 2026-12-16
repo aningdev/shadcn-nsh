@@ -62,6 +62,9 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
   Running
 </Badge>
 <Badge tone="info">Running</Badge>
+<Badge size="lg" tone="info">
+  Running
+</Badge>
 ```
 
 ## API
@@ -76,13 +79,13 @@ Gallery atom: no `nsh/base` counterpart. The children are the label.
 
 <!-- api:Badge -->
 
-| Prop       | Type                     | Default     |
-| ---------- | ------------------------ | ----------- |
-| `children` | `string`                 |             |
-| `tone`     | `Live<Tone>`             |             |
-| `variant`  | `"default" \| "outline"` | `"default"` |
-| `size`     | `"sm" \| "default"`      | `"default"` |
+| Prop       | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `children` | `string`                    |             |
+| `tone`     | `Live<Tone>`                |             |
+| `variant`  | `"default" \| "outline"`    | `"default"` |
+| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
 
 <!-- /api -->
 
-`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall rather than 20, for a chip beside a smaller row, and the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.
+`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall, `default` 20 and `lg` 22 (the default-to-sm step continued); the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.

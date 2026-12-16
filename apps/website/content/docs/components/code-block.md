@@ -89,6 +89,9 @@ CodeBlock
 <CodeBlock size="sm">
   <CodeBlockContent wrap>{output}</CodeBlockContent>
 </CodeBlock>
+<CodeBlock size="lg">
+  <CodeBlockContent wrap>{output}</CodeBlockContent>
+</CodeBlock>
 ```
 
 ### Header and copy
@@ -167,7 +170,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 | Part                  | Props                                                                                                                                                                                                                         | Description                                                                                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"default" \| "sm"` (default `"default"`)                                                                                                              | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
+| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"sm" \| "default" \| "lg"` (default `"default"`)                                                                                                      | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
 | `CodeBlockHeader`     | —                                                                                                                                                                                                                             | A row above the code for a title and its actions, under a hairline.                                                                                                  |
 | `CodeBlockTitle`      | —                                                                                                                                                                                                                             | A filename or a label, one line, cut with an ellipsis.                                                                                                               |
 | `CodeBlockActions`    | —                                                                                                                                                                                                                             | Buttons at the end of a `CodeBlockHeader`; there is no floating placement.                                                                                           |
@@ -183,12 +186,12 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | Prop      | Type                         | Default     |
 | --------- | ---------------------------- | ----------- |
 | `variant` | `"default" \| "destructive"` | `"default"` |
-| `size`    | `"default" \| "sm"`          | `"default"` |
+| `size`    | `"sm" \| "default" \| "lg"`  | `"default"` |
 
 <!-- /api -->
 
 `destructive` puts the edge, the title and the code in the danger tone; `sm` tightens the padding and
-the code, for a tool's output. Flush against a card's edges, a block takes its edge and corners off
+the code, for a tool's output, while `lg` continues that step symmetrically with the `body` code role. Flush against a card's edges, a block takes its edge and corners off
 in `style` and keeps a hairline above.
 
 ### CodeBlockCopyButton

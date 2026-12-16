@@ -46,6 +46,7 @@ toggle it on press.
 ```tsx
 <Switch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 <Switch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<Switch size="lg" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
 ### Disabled
@@ -119,7 +120,7 @@ own states while the thumb keeps the theme's travel.
 | Prop              | Type                                                                     | Default     |
 | ----------------- | ------------------------------------------------------------------------ | ----------- |
 | `id`              | `string`                                                                 |             |
-| `size`            | `"sm" \| "default"`                                                      | `"default"` |
+| `size`            | `"sm" \| "default" \| "lg"`                                              | `"default"` |
 | `children`        | `string \| JSX.Element`                                                  |             |
 | `checked`         | `boolean`                                                                |             |
 | `defaultChecked`  | `boolean`                                                                | `false`     |

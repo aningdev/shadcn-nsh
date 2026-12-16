@@ -14,6 +14,7 @@ import { t } from "nsh/i18n";
 import {
   buttonCorner,
   colors,
+  controlHeight,
   feedback,
   iconSize,
   rounded,
@@ -29,9 +30,10 @@ import { baseChange, createControllable, type ChangeDetails, type ChangeReport }
 import { partTestID, read, type Live } from "./lib/utils";
 
 /**
- * A star's side: `default` (the theme's largest icon, `iconSize.lg`) or `sm` (`iconSize.md`).
+ * A star's side: `sm` (`iconSize.md`), `default` (`iconSize.lg`), or `lg` one step above the theme's
+ * largest icon (scaled by the button `lg`/`default` height ratio).
  */
-export type RatingSize = "sm" | "default";
+export type RatingSize = "sm" | "default" | "lg";
 
 /**
  * A row of stars, one as the score: `nsh/base`'s RadioGroup in the look of a rating, so a screen
@@ -59,7 +61,7 @@ export type RatingProps = Omit<BaseRatingProps, "axis" | "children"> & {
    * @default 5
    */
   max?: number;
-  /** A star's side: `default` (`iconSize.lg`) or `sm` (`iconSize.md`).
+  /** A star's side: `sm` (`iconSize.md`), `default` (`iconSize.lg`), or `lg` one step above.
    * @default "default"
    */
   size?: Live<RatingSize>;
@@ -281,6 +283,7 @@ const RATING_STARS = 5;
 /** The room between two stars. */
 const RATING_GAP = 4;
 const RATING_GAP_SMALL = 2;
+const RATING_GAP_LARGE = 6;
 
 /** How many stars `max` asks for: a whole number, at least one. */
 function starCount(max: number | undefined): number {
@@ -297,26 +300,32 @@ function heldScore(value: number, total: number): number {
 /**
  * A rating's look: a row of stars at one size, a star's ink drawn by `StarMark` in the theme's ink
  * roles (`foreground` for the score, or the `tone`'s ink; `mutedForeground` before it). A `default` star is the theme's
- * largest icon and `sm` the middle one; a star's box is the star itself, in the theme's corner so
- * its focus ring is the theme's, and the theme's hit target widens it above and below on a touch
- * screen.
+ * largest icon and `sm` the middle one; `lg` has no larger icon role, so it continues the icon
+ * scale by the button `lg`/`default` height ratio (rounded). A star's box is the star itself, in
+ * the theme's corner so its focus ring is the theme's, and the theme's hit target widens it above
+ * and below on a touch screen.
  */
 function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undefined) {
   const small = () => size() === "sm";
-  const starSize = () => (small() ? iconSize.md : iconSize.lg);
+  const large = () => size() === "lg";
+  // The theme stops at `iconSize.lg`; keep the button scale's lg/default ratio above it.
+  const largeStar = () => Math.round((iconSize.lg * controlHeight.lg) / controlHeight.md);
+  const starSize = () => (small() ? iconSize.md : large() ? largeStar() : iconSize.lg);
   return {
     /** The row: stars at their own size, side by side, as wide as they are. */
     get style(): ViewStyle {
       return {
         flexDirection: "row",
         alignItems: "center",
-        gap: small() ? RATING_GAP_SMALL : RATING_GAP,
+        gap: small() ? RATING_GAP_SMALL : large() ? RATING_GAP_LARGE : RATING_GAP,
         alignSelf: "flex-start",
       };
     },
     /** One star's box: the star itself, in the theme's corner. */
     get starStyle(): ViewStyle {
-      return { ...rounded(buttonCorner(small() ? "sm" : "default")) };
+      return {
+        ...rounded(buttonCorner(small() ? "sm" : large() ? "lg" : "default")),
+      };
     },
     /** A filled star's ink: the page's for `neutral`, else the tone's. */
     get ink(): string {

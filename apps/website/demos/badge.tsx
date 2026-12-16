@@ -79,6 +79,9 @@ function App() {
               Running
             </Badge>
             <Badge tone="info">Running</Badge>
+            <Badge size="lg" tone="info">
+              Running
+            </Badge>
           </View>
         </DemoSection>
         <DemoSection title="Tone">
