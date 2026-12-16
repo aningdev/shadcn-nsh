@@ -39,7 +39,6 @@ import {
   terminal,
   TERMINAL_COLUMN,
 } from "../theme";
-import { disabledFade } from "./lib/feedback";
 import {
   fieldCorners,
   fieldDrawn,
@@ -788,8 +787,8 @@ function pickerLook(o?: PickerLookOptions) {
       : { opacity: feedback.passive.pressedOpacity };
   return {
     get class(): string {
-      // A terminal draws a look in style, as it did.
-      if (terminal) return "";
+      // A terminal draws the frame in style, its disabled fade still as a state class.
+      if (terminal) return fieldDisabledClass();
       return [
         pickerInk(o),
         splitLook(rest()).class,
@@ -809,7 +808,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get style(): ViewStyle {
       return {
-        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(rest()).rest),
+        ...(terminal ? pickerFrame(o) : splitLook(rest()).rest),
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
@@ -887,6 +886,8 @@ function splitLook(
 /** A trigger's resting frame in style, before `pickerLook` splits it into classes and the rest. */
 function pickerFrame(o?: PickerLookOptions): ViewStyle {
   const clearSpace = !!read(o?.clearSpace);
+  const disabled = !!read(o?.disabled);
+  const invalid = !disabled && !!read(o?.invalid);
   const field = fieldDrawn(control("field"));
   // A trigger that rests as a standard button draws `default` and `outline` as one; `filled` keeps
   // its own face there too, so it is read before the button's.
@@ -931,7 +932,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
                 ? off.style
                 : { backgroundColor: field.face, ...insetShade() }),
           }),
-    ...(read(o?.invalid)
+    ...(invalid
       ? filled
         ? { borderWidth: stroke.control, borderColor: colors.destructive }
         : button
@@ -951,7 +952,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
       ? {}
       : field.focusLine
         ? { outlineStyle: "none", outlineWidth: 0 }
-        : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
+        : fieldRing(fieldFocusTone(field, !!invalid))),
   };
 }
 
@@ -960,7 +961,7 @@ function pickerFocusEdge(o?: PickerLookOptions): ViewStyle {
   // A filled trigger has no edge to recolour: the keys light the standard ring.
   if (triggerIsButton() || filledVariant(o)) return feedback.focusRing();
   const field = fieldDrawn(control("field"));
-  const tone = fieldFocusTone(field, !!read(o?.invalid));
+  const tone = fieldFocusTone(field, !read(o?.disabled) && !!read(o?.invalid));
   return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
 }
 

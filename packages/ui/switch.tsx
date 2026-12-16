@@ -20,7 +20,7 @@ import {
   TERMINAL_ROW,
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
-import { disabledFade } from "./lib/feedback";
+import { disabledFadeClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -144,7 +144,7 @@ export function Switch(props: SwitchProps) {
         const alone = kids == null;
         const ring = () =>
           choiceInvalidFocus(
-            field.invalid(),
+            field.invalid() && !field.disabled(),
             alone ? switchFocusStyle(size()) : feedback.focusRing(),
           );
         return (
@@ -156,7 +156,7 @@ export function Switch(props: SwitchProps) {
                 "group",
                 inkClass(colors.foreground),
                 lookClasses(ring(), "focus-visible").class,
-                lookClasses(look.disabledStyle, "disabled").class,
+                disabledFadeClass(),
               ]
                 .filter(Boolean)
                 .join(" "),
@@ -253,9 +253,6 @@ interface SwitchLook {
   readonly trackStyle: ViewStyle;
   readonly thumbClass: string;
   readonly thumbStyle: ViewStyle;
-  /** Root disabled opacity when the theme dims rather than replacing the disabled surface
-   * (`feedback.disabled`). */
-  readonly disabledStyle: ViewStyle;
 }
 
 /** A switch's geometry with every number its states need, resolved for this tier. */
@@ -381,7 +378,7 @@ function switchLook(
     const offSurface = disabledSurface && isDisabled() && off.replaceFace;
     // A switch has no invalid variant: its edge turns while invalid, and an open one stays
     // destructive rather than taking its checked edge.
-    const invalid = !!read(options.invalid) && !offSurface;
+    const invalid = !!read(options.invalid) && !isDisabled();
     return { g, checked, off, offSurface, invalid };
   };
 
@@ -510,9 +507,6 @@ function switchLook(
         transitionProperty: reduceMotion() ? "none" : "transform, opacity",
         ...cssMotion(motion.indicatorGlide.timing, motion.indicatorGlide.spring),
       };
-    },
-    get disabledStyle(): ViewStyle {
-      return disabledFade();
     },
   };
 }

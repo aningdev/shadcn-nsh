@@ -6,7 +6,7 @@ import { split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { alpha, colors, feedback, font } from "../theme";
-import { disabledStyle, pressedClass } from "./lib/feedback";
+import { disabledClass, pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -62,7 +62,7 @@ export function Link(props: LinkProps) {
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={props.style}
-      disabledStyle={[look().disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
       focusVisibleStyle={[look().focusVisibleStyle, props.focusVisibleStyle ?? null]}
     >
       {(() => {
@@ -124,14 +124,12 @@ function linkLook(o: LinkState & { inline?: boolean }) {
         "group flex-row items-center gap-1 rounded-(--radius-md)",
         inkClass(linkColor(o)),
         pressedClass(),
+        o.disabled ? disabledClass() : "",
         colorTransition(),
         o.inline ? "align-text-bottom" : "self-start",
       ]
         .filter(Boolean)
         .join(" ");
-    },
-    get disabledStyle(): ViewStyle | undefined {
-      return o.disabled ? disabledStyle() : undefined;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 2 });

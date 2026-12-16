@@ -1103,7 +1103,6 @@
       "title": "Select",
       "description": "A list of choices from a field trigger, on the shared listbox look.",
       "registryDependencies": [
-        "feedback",
         "field-edge",
         "field-look",
         "field-state",

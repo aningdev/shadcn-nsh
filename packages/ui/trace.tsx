@@ -24,7 +24,7 @@ import {
   terminal,
 } from "../theme";
 import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
-import { disabledStyle, pressedClass } from "./lib/feedback";
+import { disabledFadeClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
@@ -189,13 +189,16 @@ export function TraceButton(props: TraceButtonProps) {
       <BaseButton
         {...rest}
         accessibilityLabel={props.accessibilityLabel}
-        class={joinClass(traceLook.actClass(props.status), props.class)}
+        class={joinClass(
+          joinClass(traceLook.actClass(props.status), disabledFadeClass()),
+          props.class,
+        )}
         classList={props.classList}
         style={[traceLook.line, props.style ?? null]}
         hoverStyle={props.hoverStyle}
         activeStyle={props.activeStyle}
         focusVisibleStyle={[traceLook.focusVisible, props.focusVisibleStyle ?? null]}
-        disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+        disabledStyle={props.disabledStyle ?? null}
       >
         {props.children}
       </BaseButton>
@@ -223,13 +226,16 @@ export function TraceLink(props: TraceLinkProps) {
       <BaseLink
         {...rest}
         accessibilityLabel={props.accessibilityLabel}
-        class={joinClass(traceLook.actClass(props.status), props.class)}
+        class={joinClass(
+          joinClass(traceLook.actClass(props.status), disabledFadeClass()),
+          props.class,
+        )}
         classList={props.classList}
         style={[traceLook.line, props.style ?? null]}
         hoverStyle={props.hoverStyle}
         activeStyle={props.activeStyle}
         focusVisibleStyle={[traceLook.focusVisible, props.focusVisibleStyle ?? null]}
-        disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+        disabledStyle={props.disabledStyle ?? null}
       >
         {props.children}
       </BaseLink>
@@ -369,7 +375,7 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
       accessibilityLabel={props.accessibilityLabel ?? undefined}
       {...stateProps(() => ({ expanded: ctx.open(), disabled: Boolean(props.disabled) }))}
       class={joinClass(
-        joinClass(traceLook.lineClass, lookClasses(disabledStyle(), "disabled").class),
+        joinClass(traceLook.lineClass, disabledFadeClass()),
         joinClass(traceLook.triggerClass, props.class),
       )}
       classList={props.classList}

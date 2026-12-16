@@ -11,7 +11,7 @@ import {
 
 import { colors, control, font, terminal, type Tone, toneColor, toneTint } from "../theme";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
-import { fieldDisabledClass, insetShade } from "./lib/field-look";
+import { fieldDisabledClass, fieldSize, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
@@ -94,6 +94,7 @@ export function OtpInput(props: OtpInputProps) {
   const look = otpCellLook({
     cells: props.cells,
     invalid: field.invalid,
+    disabled: field.disabled,
     tone: props.tone,
   });
   const shake = createRejectShake(() => props.reject);
@@ -152,6 +153,8 @@ interface OtpCellOptions {
   tone?: Live<Tone | undefined>;
   /** The cells' edge and focus ring take the danger tone. */
   invalid?: Live<boolean>;
+  /** Disabled: the verdict yields to the disabled look. */
+  disabled?: Live<boolean>;
 }
 
 const FILLED_FOCUS_CLASS = {
@@ -184,7 +187,7 @@ function otpCellLook(o?: OtpCellOptions) {
         );
       }
       const face = lookClasses({ backgroundColor: control("field").face }).class;
-      if (read(o?.invalid)) {
+      if (read(o?.invalid) && !read(o?.disabled)) {
         const drawn = fieldDrawn(control("field"));
         return `${cells} items-center justify-center ${fieldCornerClass(drawn)} ${weightClass(font.weight("title"))} text-foreground ${face} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
       }
@@ -234,5 +237,5 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
   // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
-  return `w-10 h-12 items-center justify-center border border-line ${weightClass(font.weight("title"))} text-foreground focus:border-primary-ink data-invalid:border-destructive ${fieldDisabledClass()}`;
+  return `w-10 h-[${fieldSize.height}px] items-center justify-center border border-line ${weightClass(font.weight("title"))} text-foreground focus:border-primary-ink data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

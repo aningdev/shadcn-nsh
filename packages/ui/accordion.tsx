@@ -170,7 +170,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       <RowDivider row={look.row} testID={partTestID(props.testID, "divider")} />
       {row()}

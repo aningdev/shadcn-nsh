@@ -278,6 +278,7 @@ export interface PressStretchLook {
   readonly activeStyle?: ViewStyle;
   readonly focusVisibleStyle?: ViewStyle;
   readonly disabledStyle?: ViewStyle;
+  readonly disabledClass?: string;
   readonly hitSlop?: ViewProps["hitSlop"];
 }
 
@@ -343,13 +344,13 @@ export function pressStretchControl(
       return [look.hoverStyle ?? null, props.hoverStyle ?? null];
     },
     get activeStyle() {
-      return [look.activeStyle ?? null, props.activeStyle ?? null];
+      return props.disabled ? null : [look.activeStyle ?? null, props.activeStyle ?? null];
     },
     get focusVisibleStyle() {
       return [look.focusVisibleStyle ?? null, props.focusVisibleStyle ?? null];
     },
     get disabledStyle() {
-      return [look.disabledStyle ?? null, props.disabledStyle ?? null];
+      return props.disabledStyle ?? null;
     },
   };
 }

@@ -20,7 +20,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_ROW,
 } from "../../theme";
-import { disabledClass, disabledFace, disabledFade } from "./feedback";
+import { disabledClass, disabledFace } from "./feedback";
 import {
   type EdgeFocus,
   wellEdgeClasses,
@@ -79,10 +79,10 @@ export function buttonTriggerEdge(color: string): ViewStyle {
 /**
  * A text field's sizes, shared by every single-line field and picker
  * trigger (an input, a number input, a select, a combobox, a palette's
- * trigger): the theme's middle control height (`controlHeight.md`, 28 with a
- * pointer and 40 on a touch screen, 32 / 44 in Apple's metrics), text 14 and 10
- * points in from its edges with a pointer (shadcn's `text-sm`), text 15 and 14 in
- * on a touch screen. In the terminal a field is three rows (its border's and the
+ * trigger): the theme's middle control height (`controlHeight.md` — 28 with a
+ * pointer and 40 on touch in Gallery/shadcn, 28/44 in Apple's metrics, 32/40 in
+ * Material and WinUI), text 14 and 10 points in from its edges with a pointer
+ * (shadcn's `text-sm`), text 15 and 14 in on a touch screen. In the terminal a field is three rows (its border's and the
  * text's), the text one Cell inside the border's own column.
  */
 export const fieldSize = terminal
@@ -117,7 +117,7 @@ export interface FieldLookOptions {
   invalid?: Live<boolean>;
   /** Read-only: lies flat (no recess) on a quieter edge. */
   readOnly?: Live<boolean>;
-  /** Disabled: flat on the quieter edge, as read-only; `disabledStyle` dims it. */
+  /** Disabled: flat on the quieter edge, as read-only; the disabled class dims it. */
   disabled?: Live<boolean>;
   /** Focused: locks the focus ground and edge/ring and suppresses the hover. */
   focused?: Live<boolean>;
@@ -140,9 +140,9 @@ export interface FieldLookOptions {
 
 /** Resolved boolean state flags of `FieldLookOptions`. */
 function fieldFlags(o: FieldLookOptions | undefined) {
-  const invalid = !!read(o?.invalid);
   const ghost = (read(o?.variant) ?? "default") === "ghost";
   const disabled = !!read(o?.disabled);
+  const invalid = !disabled && !!read(o?.invalid);
   const readOnly = !!read(o?.readOnly);
   const flat = readOnly || disabled;
   const focused = !!read(o?.focused);
@@ -289,10 +289,6 @@ export function fieldLook(o?: FieldLookOptions) {
     },
     get focusWithinStyle(): ViewStyle {
       return focusRest();
-    },
-    get disabledStyle(): ViewStyle {
-      // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
-      return lookClasses(disabledFade(), "disabled").rest ?? {};
     },
   };
 }

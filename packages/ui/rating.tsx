@@ -21,7 +21,7 @@ import {
   type Tone,
   toneColor,
 } from "../theme";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, Star as StarGlyph } from "./lib/icons";
@@ -239,10 +239,10 @@ function Star(props: { star: number; owner: RatingValue; testID?: string }) {
           })}
           // A star is a small box: a finger gets the theme's hit target above and below it.
           hitSlop={look.hitSlop}
+          class={disabledClass()}
           style={look.starStyle}
-          activeStyle={{ opacity: feedback.passive.pressedOpacity }}
+          activeStyle={field.disabled() ? undefined : { opacity: feedback.passive.pressedOpacity }}
           focusVisibleStyle={feedback.focusRing()}
-          disabledStyle={disabledStyle()}
           onMouseEnter={over}
           onMouseLeave={away}
         >

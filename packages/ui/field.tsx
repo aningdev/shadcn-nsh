@@ -4,7 +4,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { cleanup, context, signal, split, Text, View } from "nsh";
 
 import { colors, controlHeight, font, stroke, terminal } from "../theme";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass } from "./lib/feedback";
 import {
   FieldStateProvider,
   type JoinedFieldState,
@@ -14,7 +14,7 @@ import {
   pressLabelTarget,
   useLabelPublish,
 } from "./lib/field-state";
-import { inkClass, joinClass, lookStateClass } from "./lib/look";
+import { inkClass, joinClass } from "./lib/look";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
 
 /**
@@ -363,9 +363,9 @@ export function FieldError(props: FieldErrorProps) {
  * disabled. A part's `Text` has no disabled state of its own (the field around it has), so the class
  * is read where the part is drawn and changes with the field. */
 function fieldStateClass(color: string, state?: JoinedFieldState): string {
-  const ink = state?.invalid() ? colors.destructive : color;
-  const fade =
-    state?.disabled() && !state.invalid() ? lookStateClass(disabledStyle(), true) : undefined;
+  const off = !!state?.disabled();
+  const ink = !off && state?.invalid() ? colors.destructive : color;
+  const fade = off ? disabledClass("") : undefined;
   return joinClass(inkClass(ink), fade) ?? "";
 }
 

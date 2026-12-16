@@ -192,7 +192,7 @@ export function Input(props: InputProps) {
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusStyle={[look.focusStyle, props.focusStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     />
   );
 }
@@ -234,9 +234,6 @@ function inputLook(o?: FieldLookOptions) {
     },
     get focusWithinStyle(): ViewStyle {
       return look.focusWithinStyle;
-    },
-    get disabledStyle(): ViewStyle {
-      return look.disabledStyle;
     },
   };
 }

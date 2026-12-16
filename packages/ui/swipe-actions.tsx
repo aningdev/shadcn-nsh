@@ -16,7 +16,7 @@ import {
 } from "nsh";
 
 import { colors, font, motion, rounded, shape, surface, toneColor, type Tone } from "../theme";
-import { disabledFace, disabledStyle, focusRingClass } from "./lib/feedback";
+import { disabledFadeClass, disabledFace, focusRingClass } from "./lib/feedback";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, stateProps } from "./lib/look";
 import { density, controlSize } from "./lib/sizes";
@@ -562,12 +562,15 @@ export function SwipeAction(props: SwipeActionProps) {
           entry.run();
           rail.close();
         }}
-        class={joinClass(focusRingClass("focus-visible"), props.class)}
+        class={joinClass(
+          joinClass(focusRingClass("focus-visible"), disabled() ? disabledFadeClass() : undefined),
+          props.class,
+        )}
         classList={props.classList}
         style={[
           actionStyle,
           { backgroundColor: fill() },
-          disabled() ? (disabledFace() ?? disabledStyle()) : null,
+          disabled() ? disabledFace() : null,
           props.style ?? null,
         ]}
       >

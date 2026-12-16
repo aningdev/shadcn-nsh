@@ -21,7 +21,7 @@ import {
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
-import { disabledStyle } from "./feedback";
+import { disabledClass } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
 import { lookClasses } from "./look";
 import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
@@ -241,7 +241,12 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       paddingTop: 14,
       ...rounded(shape.control),
       borderWidth: stroke.control,
-      borderColor: read(o?.invalid) ? colors.destructive : on ? colors.primaryInk : colors.border,
+      borderColor:
+        !read(o?.disabled) && read(o?.invalid)
+          ? colors.destructive
+          : on
+            ? colors.primaryInk
+            : colors.border,
       backgroundColor: on ? tints.primary : colors.secondary,
       boxShadow: on ? "none" : surfaceShadow("raised"),
       transitionProperty: reduceMotion()
@@ -251,8 +256,9 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       ...(read(o?.style) ?? {}),
     };
   };
-  const ring = (): ViewStyle => choiceInvalidFocus(!!read(o?.invalid), feedback.focusRing());
-  const disabled = (): string => lookClasses(disabledStyle(), "disabled").class;
+  const ring = (): ViewStyle =>
+    choiceInvalidFocus(!read(o?.disabled) && !!read(o?.invalid), feedback.focusRing());
+  const disabled = (): string => disabledClass();
   const hover = (): ViewStyle | undefined =>
     read(o?.disabled) || lit() ? undefined : { borderColor: colors.mutedForeground };
   return {

@@ -23,7 +23,7 @@ import {
 import { t } from "nsh/i18n";
 
 import { colors, feedback, stroke, surface, terminal } from "../theme";
-import { disabledStyle } from "./lib/feedback";
+import { disabledFadeClass } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
@@ -133,7 +133,7 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       {mergeArrowChild("previous", props.children)}
     </BasePrevious>
@@ -171,7 +171,7 @@ export function CarouselNext(props: CarouselNextProps) {
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
     >
       {mergeArrowChild("next", props.children)}
     </BaseNext>
@@ -341,6 +341,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
         look().class,
         lookClasses(hover(), "hover").class,
         lookClasses(active(), "active").class,
+        disabledFadeClass(),
       ]
         .filter(Boolean)
         .join(" ");
@@ -358,11 +359,6 @@ function carouselArrowLook(o?: LiveArrowOptions) {
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 2 });
-    },
-    get disabledStyle(): ViewStyle {
-      // The fade is the whole disabled state: `lookClasses` would turn its opacity into a class
-      // this getter drops.
-      return disabledStyle();
     },
   };
 }

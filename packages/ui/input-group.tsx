@@ -225,7 +225,7 @@ export function InputGroup(props: InputGroupProps) {
         style={[look.style, props.style ?? null]}
         hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
         focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
-        disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+        disabledStyle={props.disabledStyle ?? null}
       >
         {props.children}
       </View>
@@ -466,9 +466,6 @@ function inputGroupLook(o?: InputGroupLookOptions) {
     },
     get focusWithinStyle(): ViewStyle {
       return field.focusWithinStyle;
-    },
-    get disabledStyle(): ViewStyle {
-      return field.disabledStyle;
     },
   };
 }

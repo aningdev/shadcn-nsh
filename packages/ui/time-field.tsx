@@ -110,7 +110,7 @@ export function TimeField(props: TimeFieldProps) {
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle ?? null}
       segmentClass={props.segmentClass ?? calendarLook.segmentClass}
       separatorStyle={[calendarLook.separator, props.separatorStyle ?? null]}
       renderSegment={props.renderSegment ?? ((segment) => <TimeSegment label={segment.label} />)}
@@ -174,9 +174,6 @@ function timeFieldLook(o?: {
     },
     get focusWithinStyle(): ViewStyle {
       return triggerIsButton() ? feedback.focusRing() : well.focusWithinStyle;
-    },
-    get disabledStyle(): ViewStyle {
-      return well.disabledStyle;
     },
   };
 }

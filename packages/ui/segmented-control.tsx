@@ -23,7 +23,7 @@ import {
   rounded,
   stroke,
 } from "../theme";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass, enabledStateClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
@@ -451,9 +451,9 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
             control("tabs").selectedWeight
               ? weightClass(control("tabs").selectedWeight, "checked")
               : "",
-            lookClasses(hoverOf(state), "hover").class,
-            lookClasses(pressed(), "active").class,
-            lookClasses(disabledStyle(), "disabled").class,
+            enabledStateClass(read(state.disabled) ?? false, hoverOf(state), "hover"),
+            enabledStateClass(read(state.disabled) ?? false, pressed(), "active"),
+            disabledClass(),
           ]
             .filter(Boolean)
             .join(" ");
@@ -478,10 +478,10 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
           };
         },
         get hoverStyle() {
-          return lookClasses(hoverOf(state)).rest;
+          return read(state.disabled) ? undefined : lookClasses(hoverOf(state)).rest;
         },
         get activeStyle(): ViewStyle | undefined {
-          return lookClasses(pressed()).rest;
+          return read(state.disabled) ? undefined : lookClasses(pressed()).rest;
         },
         get focusVisibleStyle(): ViewStyle {
           return feedback.focusRing();

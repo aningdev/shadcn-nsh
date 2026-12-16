@@ -23,7 +23,7 @@ import {
   type ChoiceSize,
   type ChoiceVariant,
 } from "./lib/choice";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses, lookStateClass, stateProps } from "./lib/look";
@@ -199,7 +199,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     disabled: field.disabled,
     invalid,
   });
-  const ring = () => choiceInvalidFocus(invalid(), feedback.focusRing());
+  const ring = () => choiceInvalidFocus(invalid() && !field.disabled(), feedback.focusRing());
   return (
     <BaseRadioGroupItem
       {...rest}
@@ -217,7 +217,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           "group",
           inkClass(colors.foreground),
           tile() ? look.class : lookClasses(ring(), "focus-visible").class,
-          tile() ? null : lookClasses(disabledStyle(), "disabled").class,
+          tile() ? null : disabledClass(),
         ]
           .filter(Boolean)
           .join(" "),

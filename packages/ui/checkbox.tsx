@@ -22,7 +22,7 @@ import {
   type ChoiceVariant,
   choiceInvalidFocus,
 } from "./lib/choice";
-import { disabledStyle } from "./lib/feedback";
+import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
@@ -312,7 +312,7 @@ export function Checkbox(props: CheckboxProps) {
     invalid: field.invalid,
   });
   /** The focus ring as classes (`focus-visible:`), the rest as style. */
-  const ring = () => choiceInvalidFocus(field.invalid(), feedback.focusRing());
+  const ring = () => choiceInvalidFocus(field.invalid() && !field.disabled(), feedback.focusRing());
   return (
     <BaseCheckbox
       {...rest}
@@ -329,7 +329,7 @@ export function Checkbox(props: CheckboxProps) {
           "group",
           inkClass(colors.foreground),
           tile() ? card.class : lookClasses(ring(), "focus-visible").class,
-          tile() ? null : lookClasses(disabledStyle(), "disabled").class,
+          tile() ? null : disabledClass(),
         ]
           .filter(Boolean)
           .join(" "),
