@@ -239,3 +239,17 @@ test("Shift extends with no wrap even when the arrows loop", async () => {
   expect(app.texts()).toContain("manySaid=[b,c]");
   expect(app.accessibility("id:many-a")?.selected).toBe(false);
 });
+
+test("a press moves the keys' highlight to the pressed row, and draws none until a key", async () => {
+  const app = await open("./listbox.fixture.tsx", { platform: "macos" });
+  const fillOf = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor ?? "";
+  await app.press("id:held-nearby");
+  await app.keyboard.press("down");
+  await app.waitUntil(() => fillOf("held-recent") !== "");
+  // A press after the keys: the highlight leaves the row the keys were on.
+  await app.press("id:held-far");
+  await app.waitUntil(() => fillOf("held-recent") === "");
+  // The keys go on from the pressed row.
+  await app.keyboard.press("up");
+  await app.waitUntil(() => fillOf("held-recent") !== "");
+});
