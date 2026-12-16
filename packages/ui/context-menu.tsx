@@ -110,7 +110,6 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   // region's own children stay live through their getters; the region itself is one element.
   // children-lint: a string region's content is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   const framed =
     props.style != null ||
@@ -121,12 +120,12 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   ctx.trigger.set(
     framed ? (
       <View {...rest} class={props.class} classList={props.classList} style={props.style}>
-        {typeof kids === "string" ? readKids() : (kids ?? <View />)}
+        {readKids() ?? <View />}
       </View>
-    ) : typeof kids === "string" ? (
-      <>{readKids()}</>
     ) : (
-      (kids ?? <View />)
+      <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
+        <>{readKids()}</>
+      </If>
     ),
   );
   // No layout node: a zero-size view would still take a flex `gap` in a row of triggers.

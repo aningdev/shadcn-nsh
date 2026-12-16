@@ -339,7 +339,6 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   const look = splitViewColumnLook(column);
   // children-lint: the same child is drawn in one branch below, re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   const [, rest] = split(props, [
     "leading",
     "trailing",
@@ -380,7 +379,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             class={lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class}
             style={{ flex: 1 }}
           >
-            {typeof kids === "string" ? readKids() : kids}
+            {readKids()}
           </View>
         }
       >
@@ -391,7 +390,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             { flex: 1, backgroundColor: look.page().backgroundColor },
           ]}
         >
-          {typeof kids === "string" ? readKids() : kids}
+          {readKids()}
         </SurfaceFrame>
       </If>
     </BaseNavPage>

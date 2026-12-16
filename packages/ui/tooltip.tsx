@@ -203,16 +203,16 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
   const ctx = useTooltip();
   // The trigger is an element, as an app hands one to `nsh/base` (a `tooltip` on the view, the
   // shape upstream's demos use): built once, here, and placed by the anchor without building it
-  // again on every layout. The kind is read once, here — it picks the host, and never changes; a
-  // string child is read where it is drawn (the `Button`'s own read, through the spread's getter,
-  // so a child that reads a signal stays live), and an element is handed as it is.
-  const kids = props.children;
+  // again on every layout. The kind is read where the trigger draws it, so a string child and an
+  // element switch hosts live; a string child is read where it is drawn (the `Button`'s own read,
+  // through the spread's getter, so a child that reads a signal stays live), and an element is
+  // handed as it is.
+  // children-lint: a string trigger and its kind; the host is re-read when it changes.
+  const readKids = () => props.children;
   ctx.trigger.set(
-    typeof kids === "string" ? (
+    <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
       <Button {...props} variant={props.variant ?? "secondary"} disabled={props.disabled} />
-    ) : (
-      (kids ?? <View />)
-    ),
+    </If>,
   );
   return null;
 }

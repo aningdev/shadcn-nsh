@@ -43,3 +43,16 @@ test("a cancelled press keeps the columns the app gave", async () => {
   await app.waitFor("text:Columns: detailOnly");
   expect(app.shows("text:Sidebar body")).toBe(false);
 });
+
+test("split-view column content follows a string/element switch", async () => {
+  const app = await openGallery("./split-view-kind.fixture.tsx", { width: 1024, height: 700 });
+  await app.waitUntil(
+    () => app.shows("text:Sidebar kind element") && app.shows("text:Detail kind element"),
+  );
+  await app.waitUntil(
+    () => !app.shows("text:Sidebar kind element") && !app.shows("text:Detail kind element"),
+  );
+  await app.waitUntil(
+    () => app.shows("text:Sidebar kind element") && app.shows("text:Detail kind element"),
+  );
+});

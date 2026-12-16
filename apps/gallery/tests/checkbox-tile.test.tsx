@@ -23,3 +23,14 @@ test("a tile checkbox is the card: its whole surface takes the value and a press
   await app.waitFor("text:on=true");
   expect(app.viewStyle("id:tile-off")?.backgroundColor).toBe(checkedFill);
 });
+
+test("checkbox label follows a string/element switch", async () => {
+  const app = await open("./checkbox-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:String checkbox")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element checkbox"));
+  expect(app.shows("text:String checkbox")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String checkbox"));
+  expect(app.shows("text:Element checkbox")).toBe(false);
+});

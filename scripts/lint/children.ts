@@ -6,8 +6,9 @@
  * What the control wants of them besides drawing — a string is its text, drawn in a `Text` — is
  * asked of that one read, through `AsText` (`packages/ui/lib/utils.tsx`) where a `Text` is the
  * difference — a forward in the child position, `<AsText …>{props.children}</AsText>`, whose own
- * read is where it draws them — or a plain branch on the kind, which never changes (a child that
- * changes arrives as a function, drawn as given).
+ * read is where it draws them — or a branch on the kind, read where it draws
+ * (`<If when={typeof readKids() === "string"} else={readKids()}>`, marked `children-lint:`), so a
+ * child that changes between a string and an element switches hosts.
  *
  * The rule covers every `.tsx` under `packages/ui` and `packages/ui/lib` (#55). In one:
  *   - a component reads `props.children` at most once;

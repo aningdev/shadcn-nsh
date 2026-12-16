@@ -395,7 +395,7 @@ export function DialogTitle(props: DialogTitleProps) {
       classList={props.classList}
       style={[dialogTitle().rest, props.style ?? null]}
     >
-      {typeof kids === "string" ? readKids() : kids}
+      {readKids()}
     </AsText>
   );
 }
@@ -421,7 +421,7 @@ export function DialogDescription(props: DialogDescriptionProps) {
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >
-      {typeof kids === "string" ? readKids() : kids}
+      {readKids()}
     </AsText>
   );
 }

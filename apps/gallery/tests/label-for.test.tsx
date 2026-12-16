@@ -67,3 +67,14 @@ test("a Label focuses a select's trigger without changing a slider's value", asy
   await app.waitUntil(() => find(app.texts(), "level=") === "20");
   expect(find(app.texts(), "level=")).toBe("20");
 });
+
+test("label follows a string/element switch", async () => {
+  const app = await open("./label-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:String label")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element label"));
+  expect(app.shows("text:String label")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String label"));
+  expect(app.shows("text:Element label")).toBe(false);
+});

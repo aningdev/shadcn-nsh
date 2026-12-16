@@ -288,7 +288,6 @@ export function FieldSeparator(props: FieldSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   // children-lint: a string word and its kind; the word is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   return (
     <View
       {...rest}
@@ -296,11 +295,9 @@ export function FieldSeparator(props: FieldSeparatorProps) {
       classList={props.classList}
       style={[fieldFamilyLook.separator, props.style ?? null]}
     >
-      <If when={kids != null} else={separatorLine()}>
+      <If when={readKids() != null} else={separatorLine()}>
         {separatorLine()}
-        <Text style={fieldFamilyLook.separatorText}>
-          {typeof kids === "string" ? readKids() : kids}
-        </Text>
+        <Text style={fieldFamilyLook.separatorText}>{readKids()}</Text>
         {separatorLine()}
       </If>
     </View>

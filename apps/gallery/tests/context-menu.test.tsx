@@ -40,3 +40,14 @@ test("a long press opens the menu on a phone, and the release leaves it open", a
   await app.waitUntil(() => app.shows("text:Copy"));
   expect(app.shows("text:Copy")).toBe(true);
 });
+
+test("context menu trigger follows a string/element switch", async () => {
+  const app = await open("./context-menu-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:Element area")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => !app.shows("text:Element area"));
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element area"));
+  await app.rightClick("text:Element area");
+  await app.waitFor("text:Copy");
+});

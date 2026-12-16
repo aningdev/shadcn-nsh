@@ -97,3 +97,14 @@ test("a multiple Combobox with chips keeps input focus and node identity across 
   await app.waitUntil(() => app.texts().includes("multi=emerald+amber|refs=1|q=er"));
   expect(app.texts()).toContain("multi=emerald+amber|refs=1|q=er");
 });
+
+test("select trigger children follow a string/element switch", async () => {
+  const app = await open("./select-kind.fixture.tsx", { platform: "macos" });
+  expect(app.texts()).toContain("String select");
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.texts().includes("Element select"));
+  expect(app.texts()).not.toContain("String select");
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.texts().includes("String select"));
+  expect(app.texts()).not.toContain("Element select");
+});
