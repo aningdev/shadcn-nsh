@@ -20,6 +20,7 @@ import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { hairlineSize, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -137,8 +138,8 @@ export function CommandRow(props: {
       </View>
       {props.note ? (
         <Text
-          class="text-muted-foreground"
-          style={{ fontSize: size.detail, fontVariant: ["tabular-nums"] }}
+          class={joinClass("text-muted-foreground", tabularNumerals)}
+          style={{ fontSize: size.detail }}
         >
           {props.note}
         </Text>

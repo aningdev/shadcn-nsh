@@ -28,6 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { hostMaterial, titleBarInset } from "./lib/surface";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
@@ -234,7 +235,7 @@ export function ToastDescription(props: ToastDescriptionProps) {
   return (
     <Text
       testID={partTestID(toast.testID(), "description")}
-      class={look().class}
+      class={joinClass(look().class, tabularNumerals)}
       style={[toastTextCell(toast.hasIcon(), 2), toastDescriptionInset, look().rest]}
     >
       {props.children}
@@ -936,7 +937,7 @@ function toastTitle(): TextStyle {
 
 /** A toast's description: the body role in the overlay surface's ink, its figures tabular. */
 function toastText(): TextStyle {
-  return { fontSize: font.size("body"), fontVariant: ["tabular-nums"] };
+  return { fontSize: font.size("body") };
 }
 
 /**

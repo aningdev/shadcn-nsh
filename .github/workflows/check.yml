@@ -90,7 +90,8 @@ jobs:
 
   # Every change. The steps stay in step with `bun run check`.
   # `vp check` has no `--fix`: CI reports what `bun run check` would change.
-  # `prepare:types` is the three `nsh check`s.
+  # `prepare:types` runs `nsh check` on each app to generate types; `check:nsh` gates their
+  # JSON reports, failing on any warning as well as any error.
   fast:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,8 +107,11 @@ jobs:
       - name: Build and type check the CLI
         run: bun run cli:build && bun --filter shadcn-nsh typecheck
 
-      - name: Type check the demos, the gallery and the showcase app
+      - name: Type check the demos, the gallery, the showcase and the studio app
         run: bun run prepare:types
+
+      - name: nsh check gate
+        run: bun run check:nsh
 
       - name: Format and lint
         run: bunx vp check --deny-warnings

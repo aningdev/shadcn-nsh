@@ -15,6 +15,7 @@ import { fieldDisabledClass, fieldSize, type FieldSize, insetShade } from "./lib
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { type Live, read } from "./lib/utils";
@@ -150,7 +151,7 @@ function otpCellsFor(size: FieldSize = "default"): string {
   const side = fieldSize(size).height;
   // density: the digit is a type role larger than the field's own text, so a code reads at a glance.
   const digit = typeClass(size === "sm" ? "body" : size === "lg" ? "headline" : "title");
-  return `w-[${side}px] h-[${side}px] ${digit} shrink min-w-0`;
+  return `w-[${side}px] h-[${side}px] ${digit} ${tabularNumerals} shrink min-w-0`;
 }
 
 /** The default-step cells of a code, for an app that draws its own cells. */
@@ -249,5 +250,5 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(size?: FieldSize): string {
   // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
-  return `w-10 h-[${fieldSize(size).height}px] items-center justify-center border border-line ${weightClass(font.weight("title"))} text-foreground focus:border-primary-ink data-invalid:border-destructive ${fieldDisabledClass()}`;
+  return `w-10 h-[${fieldSize(size).height}px] items-center justify-center border border-line ${weightClass(font.weight("title"))} ${tabularNumerals} text-foreground focus:border-primary-ink data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

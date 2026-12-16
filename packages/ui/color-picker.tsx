@@ -56,6 +56,7 @@ import { controlAccessibilityState, joinFieldState, useFieldControl } from "./li
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
@@ -374,8 +375,8 @@ export function ColorFields(props: ColorFieldsProps) {
               <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{t(f.label)}</Text>
               {/* Whole, never ellipsized: the row (and the menu) takes its width. */}
               <Text
-                class={note.class}
-                style={{ ...note.style, flexShrink: 0, fontVariant: ["tabular-nums"] }}
+                class={joinClass(note.class, tabularNumerals)}
+                style={{ ...note.style, flexShrink: 0 }}
               >
                 {formatColor(picker.value(), f.value).replace(/^\w+\(|\)$/g, "")}
               </Text>
@@ -390,7 +391,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <ColorField
             format="hex"
             accessibilityLabel={t("ui.colorPicker.hex", { name: props.name })}
-            class={fieldTextClass({ size: size() })}
+            class={joinClass(fieldTextClass({ size: size() }), tabularNumerals)}
             style={joinedText(size())}
           />
         }
@@ -409,7 +410,7 @@ export function ColorFields(props: ColorFieldsProps) {
                     name: props.name,
                     channel: channelName(c().channel),
                   })}
-                  class={fieldTextClass({ size: size() })}
+                  class={joinClass(fieldTextClass({ size: size() }), tabularNumerals)}
                   style={joinedText(size())}
                 />
               </>
@@ -424,7 +425,10 @@ export function ColorFields(props: ColorFieldsProps) {
             channel="alpha"
             accessibilityLabel={t("ui.colorPicker.opacity", { name: props.name })}
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
-            class={joinClass(fieldTextClass({ size: size() }), "text-end")}
+            class={joinClass(
+              joinClass(fieldTextClass({ size: size() }), tabularNumerals),
+              "text-end",
+            )}
             style={{
               ...joinedText(size(), { width: alphaFieldWidth() }),
               paddingEnd: 0,
@@ -1328,7 +1332,6 @@ function joinedText(size: FieldSize = "default", o?: { width?: number }): InputS
     minWidth: 0,
     alignSelf: "stretch",
     ...joinedPad(size),
-    fontVariant: ["tabular-nums"],
   } as InputStyle;
 }
 

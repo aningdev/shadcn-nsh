@@ -19,6 +19,7 @@ import { animate, colors, control, follow, font, motion, stroke, type Tone } fro
 import { CheckboxMark } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { barHeight, barLook } from "./lib/progress-look";
 import { controlSize } from "./lib/sizes";
 import { AsText, type Live, read } from "./lib/utils";
@@ -228,7 +229,7 @@ export function ProgressValue(props: ProgressValueProps) {
   ctx.setValue(
     <Text
       {...rest}
-      class={joinClass(look.class, props.class)}
+      class={joinClass(joinClass(look.class, tabularNumerals), props.class)}
       classList={props.classList}
       style={[look.rest, progressValueStyle(), props.style ?? null]}
     >
@@ -450,7 +451,6 @@ function progressValueLook() {
 function progressValueStyle(): TextStyle {
   return {
     fontSize: controlSize.label,
-    fontVariant: ["tabular-nums"],
     textAlign: "right",
   };
 }

@@ -6,6 +6,7 @@ import { context, split, Text, View } from "nsh";
 
 import { colors, terminal, toneColor, type Tone } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 import { type Live, read } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */
@@ -84,10 +85,9 @@ export function Stat(props: StatProps) {
       </Text>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
         <Text
-          class={joinClass(loud().class, props.valueClass)}
+          class={joinClass(joinClass(loud().class, tabularNumerals), props.valueClass)}
           style={{
             fontSize: type.value,
-            fontVariant: ["tabular-nums"],
             numberOfLines: props.truncate ? 1 : undefined,
             paddingEnd: valuePadEnd(props.truncate),
           }}

@@ -20,6 +20,7 @@ import {
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { tabularNumerals } from "./lib/numerals";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
 import { AsText } from "./lib/utils";
@@ -413,7 +414,7 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
       style={[look().rest, props.style ?? null]}
     >
       {lines?.numbered ? (
-        <Text class={gutter().class} style={gutter().rest}>
+        <Text class={joinClass(gutter().class, tabularNumerals)} style={gutter().rest}>
           {props.lineNumber ?? number}
         </Text>
       ) : null}
@@ -532,7 +533,6 @@ const codeBlockLook: CodeBlockLook = {
     marginEnd: GUTTER_GAP,
     textAlign: "right",
     color: mutedInk(variant),
-    fontVariant: ["tabular-nums"],
   }),
   marker: (variant, size) => ({
     userSelect: "none",
@@ -586,7 +586,6 @@ function codeEditorStyles(
     lineHeight: gutter.lineHeight,
     textAlign: gutter.textAlign,
     color: gutter.color,
-    fontVariant: gutter.fontVariant,
   };
   return {
     // The plain gutter's room after the numbers, as padding: the Editor sizes its gutter itself.

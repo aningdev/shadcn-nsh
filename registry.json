@@ -357,6 +357,21 @@
       ]
     },
     {
+      "name": "numerals",
+      "type": "registry:lib",
+      "title": "Tabular numerals",
+      "description": "The `tabular-nums` class for figures that line up in columns or change in place.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/lib/numerals.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/numerals.ts"
+        }
+      ]
+    },
+    {
       "name": "state",
       "type": "registry:lib",
       "title": "Composition state",
@@ -624,7 +639,8 @@
         "sizes",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -691,7 +707,7 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small capsule label in neutral, toned, or outline styles.",
-      "registryDependencies": ["motion", "sizes", "theme", "utils", "look"],
+      "registryDependencies": ["motion", "sizes", "theme", "utils", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/badge.tsx",
@@ -907,7 +923,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -931,7 +948,8 @@
         "theme",
         "typography",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -1029,7 +1047,8 @@
         "surface",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -1324,7 +1343,8 @@
         "theme",
         "utils",
         "look",
-        "typography"
+        "typography",
+        "numerals"
       ],
       "files": [
         {
@@ -1346,7 +1366,8 @@
         "sizes",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -1361,7 +1382,7 @@
       "type": "registry:ui",
       "title": "Stat",
       "description": "A label above a value for metric grids.",
-      "registryDependencies": ["theme", "utils", "look"],
+      "registryDependencies": ["theme", "utils", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/stat.tsx",
@@ -1396,7 +1417,8 @@
         "motion",
         "state",
         "theme",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -1411,7 +1433,7 @@
       "type": "registry:ui",
       "title": "Avatar",
       "description": "A round picture or named initials on the identity ring.",
-      "registryDependencies": ["theme", "look"],
+      "registryDependencies": ["theme", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/avatar.tsx",
@@ -1425,7 +1447,7 @@
       "type": "registry:ui",
       "title": "DataTable",
       "description": "A card-styled spreadsheet with sorting, selection, and resize.",
-      "registryDependencies": ["state", "table-look", "look"],
+      "registryDependencies": ["state", "table-look", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/data-table.tsx",
@@ -1439,7 +1461,7 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A composition table wearing the shared table look.",
-      "registryDependencies": ["motion", "table-look", "utils", "look", "typography"],
+      "registryDependencies": ["motion", "table-look", "utils", "look", "typography", "numerals"],
       "files": [
         {
           "path": "packages/ui/table.tsx",
@@ -1488,7 +1510,8 @@
         "state",
         "theme",
         "look",
-        "typography"
+        "typography",
+        "numerals"
       ],
       "files": [
         {
@@ -1517,7 +1540,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["theme", "look"],
+      "registryDependencies": ["theme", "look", "numerals"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",
@@ -1635,7 +1658,8 @@
         "theme",
         "toggle",
         "tooltip",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -1663,7 +1687,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -2032,7 +2057,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {
@@ -2081,7 +2107,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "numerals"
       ],
       "files": [
         {

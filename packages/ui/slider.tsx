@@ -26,6 +26,7 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 
 /** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
@@ -202,7 +203,7 @@ export function SliderValue(props: {
   const column = () =>
     `${
       ctx?.vertical()
-        ? `text-center font-mono text-[${font.size("caption")}px] leading-none`
+        ? `text-center font-mono text-[${font.size("caption")}px] leading-none ${tabularNumerals}`
         : sliderValueClass()
     } ${sliderValueInk()}`;
   return (
@@ -399,7 +400,7 @@ export function sliderFill(from: number, to: number, vertical = false): ViewStyl
 /** The value column's label (`<Text class={sliderValueClass()}>`): 42 points, right aligned,
  * monospaced, the caption role's size, its line as tall as its type so it centers on the track. */
 const sliderValueClass = () =>
-  `w-[42px] text-right font-mono text-[${font.size("caption")}px] leading-none`;
+  `w-[42px] text-right font-mono text-[${font.size("caption")}px] leading-none ${tabularNumerals}`;
 
 /** The value label's ink: the soft text color, at the theme's `feedback.passive.valueOpacity`. */
 const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));
