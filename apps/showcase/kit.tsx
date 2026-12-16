@@ -120,9 +120,13 @@ export function DemoCard(props: {
   subtitle?: string;
   children: JSX.Element;
   style?: ViewStyle;
+  testID?: string;
 }) {
   return (
-    <View style={[sectionSurface({ padded: true }), { gap: density.gap + 4 }, props.style ?? null]}>
+    <View
+      testID={props.testID}
+      style={[sectionSurface({ padded: true }), { gap: density.gap + 4 }, props.style ?? null]}
+    >
       <View style={{ gap: 2 }}>
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>
           {props.title}

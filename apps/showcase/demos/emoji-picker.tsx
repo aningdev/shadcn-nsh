@@ -2,7 +2,7 @@
 // with this library's parts — `PickerFrom` opens `EmojiPanel` in a `Popover` anchored on the smile button
 // with a pointer (or a bottom `Sheet` on touch), a composer field with the smile button inside it, and a
 // message with toggleable reaction chips and a quick-reactions bar.
-import { colors } from "@shadcn-nsh/theme";
+import { colors, controlHeight, stroke } from "@shadcn-nsh/theme";
 import { Smile } from "lucide";
 import type { JSX } from "nsh";
 import { platform, signal, Text, View } from "nsh";
@@ -149,8 +149,15 @@ function Composer() {
 /** A reaction on the message: its emoji, how many, whether one is the reader's. */
 type Reaction = { emoji: string; count: number; mine: boolean };
 
+/** The quick reactions row: six at most, fewer when the card's width cannot hold them. */
+const QUICK_REACTIONS = 6;
+const QUICK_INSET = 3;
+const QUICK_BORDER = 1;
+const QUICK_SEPARATOR = 3 + 3;
+
 /** A message with reactions: the quick ones, and any emoji from the picker. */
 function Reactions() {
+  const room = signal(0);
   const reactions = signal<Reaction[]>([
     { emoji: "🎉", count: 4, mine: false },
     { emoji: "🚀", count: 2, mine: true },
@@ -158,6 +165,16 @@ function Reactions() {
   ]);
   const recent = signal<string[]>(["👍", "❤️", "😂", "🎉", "🚀", "👀"]);
   const open = signal(false);
+  const quick = () => {
+    const width = room();
+    if (width <= 0) return 0;
+    const side = controlHeight.md;
+    const chrome = 2 * QUICK_INSET + 2 * QUICK_BORDER + side + stroke.hairline + QUICK_SEPARATOR;
+    return Math.max(
+      1,
+      Math.min(QUICK_REACTIONS, recent().length, Math.floor((width - chrome) / side)),
+    );
+  };
   const react = (emoji: string) => {
     const found = reactions().find((r) => r.emoji === emoji);
     if (!found) reactions.set([...reactions(), { emoji, count: 1, mine: true }]);
@@ -171,7 +188,11 @@ function Reactions() {
       );
   };
   return (
-    <DemoCard title="Reactions" subtitle="Recent ones first; any other from the picker">
+    <DemoCard
+      testID="emoji-reactions-card"
+      title="Reactions"
+      subtitle="Recent ones first; any other from the picker"
+    >
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: "row", gap: 10 }}>
           <View
@@ -192,7 +213,10 @@ function Reactions() {
             </Text>
           </View>
         </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, paddingLeft: 42 }}>
+        <View
+          testID="emoji-reaction-chips"
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, paddingLeft: 42 }}
+        >
           <Each of={reactions()} key={(r) => r.emoji}>
             {(r) => (
               <Toggle
@@ -218,43 +242,50 @@ function Reactions() {
           and the row centers them. A group's layout is the look's `style`, so its centering, sizes
           and the separator's margin are given as `style`; a `class` would be left unread.
         */}
-        <ButtonGroup
-          class="border-border bg-card rounded-full border"
-          style={{ marginLeft: 42, padding: 3, alignItems: "center" }}
+        <View
+          testID="emoji-quick-reactions-row"
+          style={{ marginLeft: 42 }}
+          onLayout={({ bounds }) => room.set(bounds.size.width)}
         >
-          <Each of={recent().slice(0, 6)} key={(emoji) => emoji}>
-            {(emoji) => (
-              <IconButton
-                variant="ghost"
-                accessibilityLabel={`React ${emoji()}`}
-                onPress={() => react(emoji())}
-              >
-                <Text style={{ fontSize: pointer ? 18 : 22 }}>{emoji()}</Text>
-              </IconButton>
-            )}
-          </Each>
-          <ButtonGroupSeparator
-            orientation="vertical"
-            style={{ marginStart: 3, marginEnd: 3, height: 18, alignSelf: "center" }}
-          />
-          <PickerFrom
-            open={open()}
-            onOpenChange={(next) => open.set(next)}
-            placement="bottom"
-            recent={recent()}
-            onSelect={({ base }) => {
-              react(base);
-              recent.set(remember(recent(), base));
-            }}
-            trigger={
-              <SmileButton
-                open={open()}
-                onPress={pointer ? undefined : () => open.set(true)}
-                label="More reactions"
-              />
-            }
-          />
-        </ButtonGroup>
+          <ButtonGroup
+            testID="emoji-quick-reactions"
+            class="border-border bg-card rounded-full border"
+            style={{ padding: QUICK_INSET, alignItems: "center" }}
+          >
+            <Each of={recent().slice(0, quick())} key={(emoji) => emoji}>
+              {(emoji) => (
+                <IconButton
+                  variant="ghost"
+                  accessibilityLabel={`React ${emoji()}`}
+                  onPress={() => react(emoji())}
+                >
+                  <Text style={{ fontSize: pointer ? 18 : 22 }}>{emoji()}</Text>
+                </IconButton>
+              )}
+            </Each>
+            <ButtonGroupSeparator
+              orientation="vertical"
+              style={{ marginStart: 3, marginEnd: 3, height: 18, alignSelf: "center" }}
+            />
+            <PickerFrom
+              open={open()}
+              onOpenChange={(next) => open.set(next)}
+              placement="bottom"
+              recent={recent()}
+              onSelect={({ base }) => {
+                react(base);
+                recent.set(remember(recent(), base));
+              }}
+              trigger={
+                <SmileButton
+                  open={open()}
+                  onPress={pointer ? undefined : () => open.set(true)}
+                  label="More reactions"
+                />
+              }
+            />
+          </ButtonGroup>
+        </View>
       </View>
     </DemoCard>
   );
