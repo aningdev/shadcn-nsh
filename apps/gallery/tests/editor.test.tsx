@@ -13,10 +13,10 @@ test("an Editor reports typing, and its accessible name finds it", async () => {
 });
 
 test("a read-only Editor takes no text", async () => {
-  const app = await openGallery("./editor.fixture.tsx");
+  const app = await openGallery("./editor.fixture.tsx", { clock: {} });
   expect(app.shows("label:Locked source")).toBe(true);
   await app.type("id:locked", "NO").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(find(app.texts(), "locked=")).toBe("keep");
 });
 

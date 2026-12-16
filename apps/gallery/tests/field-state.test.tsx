@@ -37,7 +37,7 @@ test("a Field's invalid state colours its label and description in the danger to
 });
 
 test("a Field's disabled state disables every control in it, and they ignore presses", async () => {
-  const app = await open("./field-state.fixture.tsx", tall);
+  const app = await open("./field-state.fixture.tsx", { ...tall, clock: {} });
   await app.press("text:Disabled");
   for (const id of controls) expect(app.enabled(id)).toBe(false);
   expect(app.enabled(colorTrigger)).toBe(false);
@@ -51,7 +51,7 @@ test("a Field's disabled state disables every control in it, and they ignore pre
   await app.press("id:select").catch(() => {});
   await app.press(combobox).catch(() => {});
   await app.press(colorTrigger).catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("checked=false");
   expect(app.texts()).toContain("wifi=false");
   expect(app.texts()).toContain("option=a");

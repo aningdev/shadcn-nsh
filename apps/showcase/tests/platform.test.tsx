@@ -70,10 +70,10 @@ test("Platform: Standard APIs' utilities run", async () => {
   // This host gives the app no data directory, so Utilities says so; the
   // environment reads the host's os and process modules without one.
   await app.press("text:Run Utilities");
-  await app.wait(500);
+  await app.clock!.runFor(500);
   expect(app.texts()).toContain("Error: The host has no data directory configured");
   await app.press("text:Run Environment");
-  await app.wait(500);
+  await app.clock!.runFor(500);
   const result = app.texts().find((text) => text.includes("EOL:"));
   expect(result).toBeDefined();
   expect(result).toContain("Process: ");
@@ -96,7 +96,7 @@ test("Platform: every demo draws in the dark and the shadcn palette", async () =
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.clock!.runFor(300);
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);

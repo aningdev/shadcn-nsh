@@ -15,12 +15,13 @@ import { openGallery } from "./kit";
 const shot = async (fixture: string) => {
   try {
     const app = await openGallery(fixture, {
+      clock: {},
       width: 220,
       height: 96,
     });
-    await app.wait(120);
+    await app.clock!.runFor(120);
     const first = await app.screenshot();
-    await app.wait(120);
+    await app.clock!.runFor(120);
     const again = await app.screenshot();
     return { first, again, tree: JSON.stringify(app.accessibility()) };
   } catch {

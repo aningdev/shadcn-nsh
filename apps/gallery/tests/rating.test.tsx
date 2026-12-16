@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 test("a rating is a radio group, its stars named for their place in it", async () => {
-  const app = await open("./rating.fixture.tsx", { platform: "macos" });
+  const app = await open("./rating.fixture.tsx", { clock: {}, platform: "macos" });
   // The score is a choice among stars, not a slider: a reader hears a set of radios.
   expect(app.accessibility("id:one")?.role).toBe("radiogroup");
   expect(app.accessibility("id:one")?.label).toBe("One");
@@ -17,11 +17,11 @@ test("a rating is a radio group, its stars named for their place in it", async (
   expect(app.accessibility("id:one-star-2")?.checked).toBe("false");
   // Pressing the star the score already is keeps it: a radio does not uncheck itself.
   await app.press("id:one-star-3");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("controlled=3");
   // A hover previews the score a press would take and takes nothing itself.
   await app.hover("id:one-star-5");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("controlled=3");
   expect(app.accessibility("id:one-star-3")?.checked).toBe("true");
 });
@@ -43,7 +43,7 @@ test("a rating with a default holds it, and its callback may refuse a press", as
 });
 
 test("the arrow keys move the score of the set the keyboard is on", async () => {
-  const app = await open("./rating.fixture.tsx", { platform: "macos" });
+  const app = await open("./rating.fixture.tsx", { clock: {}, platform: "macos" });
   // The set takes one tab stop and lands on the star the score is, and the arrows walk it from
   // there: the whole rating is one stop in the tab order.
   await app.press("id:one-star-3");
@@ -57,7 +57,7 @@ test("the arrow keys move the score of the set the keyboard is on", async () => 
   expect(app.accessibility("id:one-star-3")?.checked).toBe("true");
   // Space on the star the score already is keeps it and does not land on none.
   await app.keyboard.press("space");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("controlled=3");
 });
 
@@ -80,11 +80,11 @@ test("a readOnly rating shows its score and takes none", async () => {
 });
 
 test("a disabled rating takes no press", async () => {
-  const app = await open("./rating.fixture.tsx");
+  const app = await open("./rating.fixture.tsx", { clock: {} });
   expect(app.accessibility("id:off-star-3")?.disabled).toBe(true);
   expect(app.enabled("id:off-star-1")).toBe(false);
   await expect(app.press("id:off-star-1")).rejects.toMatchObject({ code: "ERR_NSH_TEST_DISABLED" });
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("disabled=none");
   expect(app.accessibility("id:off-star-3")?.checked).toBe("true");
 });

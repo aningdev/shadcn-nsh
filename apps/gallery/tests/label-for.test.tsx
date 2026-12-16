@@ -5,14 +5,14 @@ import { find } from "./kit";
 const desktop = { platform: "macos" as const, height: 1600 };
 
 test("a Label's press toggles the control it names through its own change event", async () => {
-  const app = await open("./label-for.fixture.tsx", desktop);
+  const app = await open("./label-for.fixture.tsx", { ...desktop, clock: {} });
   await app.press("id:terms-label");
   await app.waitFor("text:terms=true");
   // A disabled label, and a disabled field, both leave their control alone.
   await app.press("id:terms-disabled").catch(() => {});
   await app.press("id:field-terms-label").catch(() => {});
   await app.press("id:own-disabled-label").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(find(app.texts(), "terms=")).toBe("true");
   // The label is the part's own press (`itemPress`); the row itself is a change `nsh/base` reports.
   await app.waitUntil(() => app.texts().includes("terms-reason:itemPress"));

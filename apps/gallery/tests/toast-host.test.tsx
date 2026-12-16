@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 test("toast raises, updates and dismisses", async () => {
-  const app = await open("./toast-host.fixture.tsx");
+  const app = await open("./toast-host.fixture.tsx", { clock: {} });
   await app.press("Raise");
   await app.waitFor("text:Hello");
   expect(app.texts()).toContain("status=raised a");
@@ -14,7 +14,7 @@ test("toast raises, updates and dismisses", async () => {
 });
 
 test("an action dismisses with its label, and update misses an unknown id", async () => {
-  const app = await open("./toast-host.fixture.tsx");
+  const app = await open("./toast-host.fixture.tsx", { clock: {} });
   await app.press("With undo");
   await app.waitFor("text:Gone");
   await app.press("Undo");
@@ -24,7 +24,7 @@ test("an action dismisses with its label, and update misses an unknown id", asyn
 });
 
 test("toast.update switches a loading toast from Spinner to its result icon", async () => {
-  const app = await open("./toast-host.fixture.tsx");
+  const app = await open("./toast-host.fixture.tsx", { clock: {} });
   await app.press("Loading");
   await app.waitFor("text:Saving");
   expect(app.shows("id:load-spinner")).toBe(true);
@@ -36,14 +36,14 @@ test("toast.update switches a loading toast from Spinner to its result icon", as
 });
 
 test("a close button says ui.close, and a locale argument replaces it", async () => {
-  const en = await open("./toast-host.fixture.tsx");
+  const en = await open("./toast-host.fixture.tsx", { clock: {} });
   await en.press("With close");
   await en.waitFor("text:Closable");
   expect(en.shows("label:Close")).toBe(true);
 });
 
 test("the close button's words follow the app's language, as it changes", async () => {
-  const app = await open("./toast-host.fixture.tsx");
+  const app = await open("./toast-host.fixture.tsx", { clock: {} });
   await app.press("With close");
   await app.waitFor("text:Closable");
   await app.press("Chinese");
@@ -54,7 +54,7 @@ test("the close button's words follow the app's language, as it changes", async 
 });
 
 test("a close button's own label wins over ui.close", async () => {
-  const app = await open("./toast-host.fixture.tsx", { locale: "zh-CN" });
+  const app = await open("./toast-host.fixture.tsx", { clock: {}, locale: "zh-CN" });
   await app.press("With label");
   await app.waitFor("text:Own words");
   expect(app.shows("label:Dismiss it")).toBe(true);
@@ -62,19 +62,19 @@ test("a close button's own label wins over ui.close", async () => {
 });
 
 test("a toast opened in Chinese says ui.close in Chinese", async () => {
-  const app = await open("./toast-host.fixture.tsx", { locale: "zh-CN" });
+  const app = await open("./toast-host.fixture.tsx", { clock: {}, locale: "zh-CN" });
   await app.press("With close");
   await app.waitFor("text:Closable");
   expect(app.shows("label:关闭")).toBe(true);
 });
 
 test("a regional tag resolves through its subtags: zh-Hant-TW, ja-JP", async () => {
-  const traditional = await open("./toast-host.fixture.tsx", { locale: "zh-Hant-TW" });
+  const traditional = await open("./toast-host.fixture.tsx", { clock: {}, locale: "zh-Hant-TW" });
   await traditional.press("With close");
   await traditional.waitFor("text:Closable");
   expect(traditional.shows("label:關閉")).toBe(true);
 
-  const japanese = await open("./toast-host.fixture.tsx", { locale: "ja-JP" });
+  const japanese = await open("./toast-host.fixture.tsx", { clock: {}, locale: "ja-JP" });
   await japanese.press("With close");
   await japanese.waitFor("text:Closable");
   expect(japanese.shows("label:閉じる")).toBe(true);

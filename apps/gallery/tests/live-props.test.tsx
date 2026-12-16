@@ -31,11 +31,11 @@ test("a ButtonGroup's orientation, changed after mount, turns its separator", as
 });
 
 test("disclosure triggers follow a disabled set and cleared after mount", async () => {
-  const app = await open("./live-props.fixture.tsx", tall);
+  const app = await open("./live-props.fixture.tsx", { ...tall, clock: {} });
   await app.press("text:Toggle off");
   await app.press("text:Accordion row").catch(() => {});
   await app.press("text:Collapsible row").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("open=");
   expect(app.texts()).toContain("shown=false");
   await app.press("text:Toggle off");

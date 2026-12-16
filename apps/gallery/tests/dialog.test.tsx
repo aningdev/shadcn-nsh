@@ -34,12 +34,12 @@ test("custom trigger is a button that opens", async () => {
 });
 
 test("a disabled trigger does not open, and follows a later change", async () => {
-  const app = await open("./dialog.fixture.tsx");
+  const app = await open("./dialog.fixture.tsx", { clock: {} });
   await app.press("text:Flip");
   await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.press("text:Open C").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("Body C")).toBe(false);
 });
 
@@ -70,12 +70,12 @@ test("a footer that goes away takes its slot with it, and one that comes back is
 });
 
 test("a desktop ignores systemPresentation: card and system dialog share the card's look", async () => {
-  const app = await open("./dialog.fixture.tsx", { platform: "macos" });
+  const app = await open("./dialog.fixture.tsx", { clock: {}, platform: "macos" });
   await app.press("text:Open Card");
   await app.waitFor("text:Card body");
   const card = app.viewStyle("id:card-popup")?.backgroundColor;
   app.press("text:Open Presented").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.viewStyle("id:presented-popup")?.backgroundColor).toBe(card);
 });
 

@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 test("the default toaster centres in a narrow window, for both sides", async () => {
-  const app = await open("./toast-placement.fixture.tsx", { width: 390, height: 844 });
+  const app = await open("./toast-placement.fixture.tsx", { clock: {}, width: 390, height: 844 });
   await app.press("Bottom");
   await app.waitFor("text:Bottom");
   const bottom = app.layout("id:bottom")!;
@@ -13,7 +13,7 @@ test("the default toaster centres in a narrow window, for both sides", async () 
 });
 
 test("the default toaster sits at the end in a wide window, for both sides", async () => {
-  const app = await open("./toast-placement.fixture.tsx", { width: 900, height: 844 });
+  const app = await open("./toast-placement.fixture.tsx", { clock: {}, width: 900, height: 844 });
   await app.press("Bottom");
   await app.waitFor("text:Bottom");
   const bottom = app.layout("id:bottom")!;
@@ -25,7 +25,7 @@ test("the default toaster sits at the end in a wide window, for both sides", asy
 });
 
 test("side=start puts the toaster at the top below the safe area", async () => {
-  const app = await open("./toast-placement.fixture.tsx", { width: 390, height: 844 });
+  const app = await open("./toast-placement.fixture.tsx", { clock: {}, width: 390, height: 844 });
   await app.press("Top");
   await app.waitFor("text:Top");
   const box = app.layout("id:top")!;

@@ -124,10 +124,14 @@ test("a step is named with where it stands, and follows a signal", async () => {
 // cover the state and layout around the bars; packages/ui/tests/progress.test.ts checks the
 // sweep's keyframes, stop and reduced-motion rest directly.
 test("a single indeterminate bar needs no shared sweep", async () => {
-  const app = await open("./progress.fixture.tsx", { ...tallSweep, reducedMotion: false });
+  const app = await open("./progress.fixture.tsx", {
+    clock: {},
+    ...tallSweep,
+    reducedMotion: false,
+  });
   expect(app.accessibility("id:solo")?.role).toBe("progressbar");
   expect(app.accessibility("id:solo")?.name).toBe("Solo");
-  await app.wait(120);
+  await app.clock!.runFor(120);
   expect(app.count("id:solo")).toBe(1);
 });
 
@@ -157,10 +161,14 @@ test("onLayout reaches both the caller and the sweep", async () => {
 });
 
 test("reduced motion still draws the indeterminate bars", async () => {
-  const app = await open("./progress.fixture.tsx", { ...tallSweep, reducedMotion: true });
+  const app = await open("./progress.fixture.tsx", {
+    clock: {},
+    ...tallSweep,
+    reducedMotion: true,
+  });
   expect(find(app.texts(), "motion=")).toBe("true");
   expect(app.accessibility("id:solo")?.role).toBe("progressbar");
   expect(app.accessibility("id:shared")?.role).toBe("progressbar");
-  await app.wait(120);
+  await app.clock!.runFor(120);
   expect(app.count("id:solo")).toBe(1);
 });

@@ -139,7 +139,7 @@ test("a sideways list lays its rows across, and walks them with the left and rig
   expect(app.accessibility("id:right")?.selected).toBe(true);
 });
 test("typeahead matches labels, skips disabled rows, selects in an automatic list and resets after a pause", async () => {
-  const app = await open("./listbox.fixture.tsx", { platform: "linux" });
+  const app = await open("./listbox.fixture.tsx", { clock: {}, platform: "linux" });
   await app.press("id:type-apple");
   await app.waitFor("typeSaid=one");
   // `Blueberry` is disabled, so `b` lands on `Banana` (value `three`).
@@ -153,7 +153,7 @@ test("typeahead matches labels, skips disabled rows, selects in an automatic lis
   await app.keyboard.press("a");
   await app.waitFor("typeSaid=three");
   // After the pause the buffer starts over, so `c` lands on `Cherry` (value `five`).
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await app.clock!.runFor(600);
   await app.keyboard.press("c");
   await app.waitFor("typeSaid=five");
   expect(app.texts()).toContain("why=five listNavigation");
@@ -201,7 +201,7 @@ test("a deselectable single list clears its chosen row when pressed again", asyn
   await app.waitFor("deselectSaid=none");
 });
 test("a readOnly list takes focus and the keys but never changes its value", async () => {
-  const app = await open("./listbox.fixture.tsx", { platform: "linux" });
+  const app = await open("./listbox.fixture.tsx", { clock: {}, platform: "linux" });
   await app.setViewport(1400, 1200);
   await app.press("id:readonly-two");
   await app.keyboard.press("space");

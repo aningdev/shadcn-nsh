@@ -40,13 +40,13 @@ test("an alert the app opens closes with the action chosen, not by a dismissal",
 });
 
 test("a disabled AlertDialog trigger shows no alert", async () => {
-  const app = await open("./alert-dialog.fixture.tsx");
+  const app = await open("./alert-dialog.fixture.tsx", { clock: {} });
   app.onDialog(() => null);
   await app.press("text:Flip");
   await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.press("text:Open C").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.dialogs().length).toBe(0);
 });
 
@@ -63,7 +63,7 @@ test("a resolved async action keeps the root open while pending and closes when 
 });
 
 test("a rejected async action leaves the root open and does not show the alert box again", async () => {
-  const app = await open("./alert-dialog.fixture.tsx");
+  const app = await open("./alert-dialog.fixture.tsx", { clock: {} });
   let shown = 0;
   app.onDialog((dialog) => {
     shown += 1;
@@ -74,7 +74,7 @@ test("a rejected async action leaves the root open and does not show the alert b
   expect(shown).toBe(1);
   await app.press("text:Reject E");
   await app.waitFor("text:async rejected true");
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.texts()).toContain("async rejected true");
   // The rejected action leaves the root open but does not throw up the box again.
   expect(shown).toBe(1);

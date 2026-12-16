@@ -24,31 +24,31 @@ test("Toolbar arrows walk items, skip a disabled one, and Space presses", async 
 });
 
 test("a disabled Toolbar ignores presses", async () => {
-  const app = await open("./toolbar.fixture.tsx");
+  const app = await open("./toolbar.fixture.tsx", { clock: {} });
   await app.press("text:Lock");
   await app.waitFor("locked yes");
   expect(app.enabled("label:Approve")).toBe(false);
   await app.press("label:Approve").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("docs 1")).toBe(false);
 });
 
 test("a disabled ToolbarGroup locks its items, and the rest of the bar still presses", async () => {
-  const app = await open("./toolbar.fixture.tsx");
+  const app = await open("./toolbar.fixture.tsx", { clock: {} });
   expect(app.enabled("label:Send")).toBe(false);
   await app.press("label:Copy link");
   await app.waitFor("share 1");
   await app.press("label:Send").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("share 2")).toBe(false);
 });
 
 test("a disabled ToggleGroup locks every toggle in it", async () => {
-  const app = await open("./toolbar.fixture.tsx");
+  const app = await open("./toolbar.fixture.tsx", { clock: {} });
   expect(app.enabled("text:B")).toBe(false);
   expect(app.enabled("text:I")).toBe(false);
   await app.press("text:B").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("marks on")).toBe(false);
 });
 

@@ -85,10 +85,10 @@ test("a disabled selected day keeps selected ink and takes the disabled fade", a
 });
 
 test("a disabled selected day and range band dim as a whole and take no transient fill", async () => {
-  const app = await openGallery("./calendar-disabled.fixture.tsx");
+  const app = await openGallery("./calendar-disabled.fixture.tsx", { clock: {} });
   let png: Uint8Array;
   try {
-    await app.wait(120);
+    await app.clock!.runFor(120);
     png = await app.screenshot();
   } catch {
     console.log("calendar disabled: no picture on this target — run with --target macos");
@@ -130,7 +130,7 @@ test("a disabled selected day and range band dim as a whole and take no transien
   // Hovering a disabled day changes neither the selected end's fill, the dimmed band nor the
   // plain surface outside the range.
   await app.hover("role:button[2026-03-14]");
-  await app.wait(120);
+  await app.clock!.runFor(120);
   const hovered = picture(await app.screenshot());
   const hoveredAt = (box: NonNullable<ReturnType<typeof app.layout>>, dx: number) =>
     rgb(hovered, (box.x + box.width / 2 + dx) * scale, (box.y + box.height / 2) * scale);

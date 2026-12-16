@@ -10,10 +10,11 @@ import { openGallery } from "./kit";
 const shot = async (fixture: string) => {
   try {
     const app = await openGallery(fixture, {
+      clock: {},
       width: 240,
       height: 96,
     });
-    await app.wait(120);
+    await app.clock!.runFor(120);
     return await app.screenshot();
   } catch {
     return null;

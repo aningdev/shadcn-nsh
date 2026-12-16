@@ -27,12 +27,12 @@ test("a right-edge sheet opens from a custom trigger", async () => {
 });
 
 test("a disabled trigger does not open, and follows a later change", async () => {
-  const app = await open("./sheet.fixture.tsx");
+  const app = await open("./sheet.fixture.tsx", { clock: {} });
   await app.press("text:Flip");
   await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.press("text:Open C").catch(() => {});
-  await app.wait(50);
+  await app.clock!.runFor(50);
   expect(app.shows("Body C")).toBe(false);
 });
 
