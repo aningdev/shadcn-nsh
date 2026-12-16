@@ -22,7 +22,16 @@ function App() {
   const order = signal<string | null>("recent");
   const held = signal<string[]>(["a"]);
   const events = signal<string[]>([]);
+  const ranked = signal(["recent", "unread", "starred"]);
+  const rankEvents = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
+  const rankLog = (line: string) => rankEvents.set([line, ...rankEvents()].slice(0, 3));
+  const moveRank = (from: number, to: number) => {
+    const next = [...ranked()];
+    const [picked] = next.splice(from, 1);
+    next.splice(to, 0, picked);
+    ranked.set(next);
+  };
 
   return (
     <DemoPage title="Listbox">
@@ -214,6 +223,33 @@ function App() {
               </ItemContent>
             </ListboxItem>
           </Listbox>
+        </DemoSection>
+
+        <DemoSection title="Reordering" axis="block">
+          <Text style={{ color: ui().muted }}>
+            {desktop
+              ? "Drag a row, or focus one and press Option/Alt + Up or Down"
+              : "Press and hold a row, then drag it to a new place"}
+          </Text>
+          <Listbox
+            accessibilityLabel="Ranked sort order"
+            defaultValue="recent"
+            onReorder={({ from, to }) => {
+              rankLog(`${ranked()[from] ?? ""} · ${from} → ${to}`);
+              moveRank(from, to);
+            }}
+          >
+            <Each of={ranked()} key={(value) => value}>
+              {(value) => (
+                <ListboxItem value={value()} textValue={value()}>
+                  <ItemContent>
+                    <ItemTitle>{value().replace(/^./, (letter) => letter.toUpperCase())}</ItemTitle>
+                  </ItemContent>
+                </ListboxItem>
+              )}
+            </Each>
+          </Listbox>
+          <Log title="onReorder" lines={rankEvents()} minHeight={76} />
         </DemoSection>
 
         <DemoSection title="Disabled" axis="block">

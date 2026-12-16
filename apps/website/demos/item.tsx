@@ -5,7 +5,7 @@ import { colors, stroke } from "@shadcn-nsh/theme";
 // row's header naming its axis and its footer holding its controls. Every row is layout only;
 // what a row does when pressed is the container's call (`Item` takes no presses).
 import { Bell, Image as ImageIcon } from "lucide";
-import { List, mount, Text, View } from "nsh";
+import { List, mount, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
@@ -94,6 +94,15 @@ function Contacts() {
 }
 
 function App() {
+  const order = signal(["Inbox", "Weekly digest", "Cover art"]);
+  const reordered = signal<string[]>([]);
+  const move = (from: number, to: number) => {
+    const next = [...order()];
+    const [picked] = next.splice(from, 1);
+    next.splice(to, 0, picked);
+    order.set(next);
+  };
+
   return (
     <DemoPage title="Item">
       <DemoCard padded={false} style={{ padding: 8 }}>
@@ -191,6 +200,33 @@ function App() {
             </ItemActions>
           </Item>
         </ItemGroup>
+      </DemoCard>
+
+      <DemoCard>
+        <DemoSection title="Reordering" axis="block">
+          <ItemGroup
+            onReorder={({ from, to }) => {
+              reordered.set([`${from} → ${to}`, ...reordered()].slice(0, 3));
+              move(from, to);
+            }}
+          >
+            <Each of={order()} key={(title) => title}>
+              {(title) => (
+                <Item>
+                  <ItemContent>
+                    <ItemTitle>{title()}</ItemTitle>
+                    <ItemDescription>A row the group can reorder.</ItemDescription>
+                  </ItemContent>
+                </Item>
+              )}
+            </Each>
+          </ItemGroup>
+          <Text style={{ color: ui().muted }}>
+            {reordered().length === 0
+              ? "Drag a row, or focus one and press Option/Alt + Up or Down"
+              : reordered().join(" · ")}
+          </Text>
+        </DemoSection>
       </DemoCard>
 
       <DemoCard>
