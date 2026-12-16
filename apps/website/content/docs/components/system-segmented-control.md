@@ -47,6 +47,7 @@ first; the control then keeps it.
 ```tsx
 <SystemSegmentedControl items={sections} value={view()} size="sm" />
 <SystemSegmentedControl items={sections} value={view()} size="default" />
+<SystemSegmentedControl items={sections} value={view()} size="lg" />
 ```
 
 ### Disabled
@@ -90,8 +91,8 @@ first; the control then keeps it.
 
 `SystemSegmentedItem` is `{ value: string, label: string, disabled?: boolean }`: `value` is what the
 control reports, `label` the text on the segment. The platform's control honors `items`, `value`,
-`onValueChange`, `disabled` and `accessibilityLabel`, and ignores `size` and `fill`, which draw the
-library's list; a segment's `disabled` reaches both. Both draw the library's side, so
+`onValueChange`, `disabled` and `accessibilityLabel`, and ignores `size` (including `lg`) and `fill`,
+which draw the library's list; the platform's control has no size axis and draws its standard size; a segment's `disabled` reaches both. Both draw the library's side, so
 `onValueChange` reports `details.reason` as `"itemPress"` for a press and `"none"` when only
 `nsh/base` reported the change; on the platform's control every report is `"none"`, and
 `details.cancel()` does not stop a change the system has already made.
@@ -114,7 +115,7 @@ segments; where the library's control is drawn it is `SegmentedControl`, so the 
 | `defaultValue`       | `string`                                          |             |
 | `onValueChange`      | `(value: string, details: ChangeDetails) => void` |             |
 | `disabled`           | `boolean`                                         |             |
-| `size`               | `"sm" \| "default"`                               | `"default"` |
+| `size`               | `"sm" \| "default" \| "lg"`                       | `"default"` |
 | `fill`               | `boolean`                                         |             |
 | `accessibilityLabel` | `string \| null`                                  |             |
 | `class`              | `string`                                          |             |

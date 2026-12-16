@@ -73,6 +73,15 @@ function App() {
             />
           </DemoSection>
 
+          <DemoSection title="Large, fallback only" axis="block">
+            <SystemSegmentedControl
+              items={SECTIONS}
+              value={section()}
+              size="lg"
+              accessibilityLabel="Calendar view, large"
+            />
+          </DemoSection>
+
           <DemoSection title="Small, across the room" axis="block">
             <SystemSegmentedControl
               items={SECTIONS}

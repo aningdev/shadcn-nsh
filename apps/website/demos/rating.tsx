@@ -49,6 +49,7 @@ function App() {
         <DemoSection title="Size" axis="block">
           <Rating accessibilityLabel="Package" defaultValue={4} size="default" />
           <Rating accessibilityLabel="Package, small" defaultValue={4} size="sm" />
+          <Rating accessibilityLabel="Package, large" defaultValue={4} size="lg" />
         </DemoSection>
 
         <DemoSection title="Tone" axis="block">

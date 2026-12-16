@@ -68,6 +68,14 @@ function App() {
               Grid
             </SegmentedControlItem>
           </SegmentedControl>
+          <SegmentedControl accessibilityLabel="Shapes, large" defaultValue="list" size="lg">
+            <SegmentedControlItem value="list" icon={LayoutList}>
+              List
+            </SegmentedControlItem>
+            <SegmentedControlItem value="grid" icon={Calendar}>
+              Grid
+            </SegmentedControlItem>
+          </SegmentedControl>
         </DemoSection>
 
         <DemoSection title="Icon only" axis="block">

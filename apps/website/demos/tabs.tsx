@@ -1,4 +1,4 @@
-import { Archive, CalendarDays, Columns3, Inbox, LayoutList, Trash2 } from "lucide";
+import { CalendarDays, Columns3, Inbox, LayoutList, Send, Trash2 } from "lucide";
 // The official tabs scene (`references/nsh/website/demos/el-tabs.tsx`) with this library's parts:
 // a pill strip as wide as its tabs switching a card of figures, an underlined strip with counts
 // (one folder disabled), and a small filled strip used as a value picker (`Tabs` without panels).
@@ -44,7 +44,7 @@ const sections = [
 ];
 const folders = [
   { id: "inbox", label: "Inbox", count: 12, icon: Inbox },
-  { id: "archive", label: "Archive", count: 0, icon: Archive },
+  { id: "sent", label: "Sent", count: 0, icon: Send },
   { id: "spam", label: "Spam", count: 3, locked: true, icon: Trash2 },
 ];
 
@@ -153,6 +153,22 @@ function App() {
                 </TabsTrigger>
                 <TabsTrigger value="Calendar" icon={CalendarDays} disabled>
                   Calendar
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Tabs
+              value={view()}
+              onValueChange={(value) => {
+                view.set(value);
+                log(`${value} chosen`);
+              }}
+            >
+              <TabsList size="lg">
+                <TabsTrigger value="List" icon={LayoutList}>
+                  List
+                </TabsTrigger>
+                <TabsTrigger value="Board" icon={Columns3}>
+                  Board
                 </TabsTrigger>
               </TabsList>
             </Tabs>

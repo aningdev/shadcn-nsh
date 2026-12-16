@@ -66,6 +66,7 @@ SegmentedControl
 ```tsx
 <SegmentedControl size="sm">…</SegmentedControl>
 <SegmentedControl size="default">…</SegmentedControl>
+<SegmentedControl size="lg">…</SegmentedControl>
 ```
 
 ### Disabled
@@ -105,10 +106,10 @@ of segments has no visible name to take one from. Inside a
 [Field](/docs/components/field) the control takes the field's `FieldLabel` and reports an invalid
 state for the field.
 
-| Part                   | Props                                                                                                                                                                                                                                   | Description                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `SegmentedControl`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `size` (`"sm" \| "default"`, default `"default"`), `fill`: `boolean`, `disabled`: `boolean`, `accessibilityLabel`: `string`, `testID`, `children` | The track that owns which segment is chosen |
-| `SegmentedControlItem` | `value`: `string`, `icon` (`IconSource`), `accessibilityLabel`: `string`, `disabled`: `boolean`, `testID`, `children` (`string \| JSX.Element`)                                                                                         | A segment: its label, its icon, or both     |
+| Part                   | Props                                                                                                                                                                                                                                           | Description                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `SegmentedControl`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `size` (`"sm" \| "default" \| "lg"`, default `"default"`), `fill`: `boolean`, `disabled`: `boolean`, `accessibilityLabel`: `string`, `testID`, `children` | The track that owns which segment is chosen |
+| `SegmentedControlItem` | `value`: `string`, `icon` (`IconSource`), `accessibilityLabel`: `string`, `disabled`: `boolean`, `testID`, `children` (`string \| JSX.Element`)                                                                                                 | A segment: its label, its icon, or both     |
 
 ### SegmentedControl
 
@@ -142,7 +143,7 @@ The track is the theme's control recipe at its small height (`controlHeight`), i
 `CAPSULE_RADIUS` tier, its edge and sunken ground the theme's track (`control`); the plate is the
 theme's indicator (`control` indicator: its face, its edge and its shadow) and its glide the theme's
 motion (`motion.indicatorGlide`), kept off under a reduced-motion setting. `size` is the control's
-height and its label's type role (13, or 12 at `sm`). Without `fill` each segment is as wide as its
+height, label and icon (`controlHeight.sm/md/lg`, label 12/13/`font.size("label")`, icon 14/14/`iconSize.md`). Without `fill` each segment is as wide as its
 content; with it they share the track's inside, the plate the chosen one's share. A segment with
 an `icon` and no children is a square as wide as the control is high, its icon the only thing in
 it; with both, the icon leads at 6 points before the label and its ink follows the selection

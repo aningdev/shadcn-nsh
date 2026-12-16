@@ -39,7 +39,8 @@ export interface SystemSwitchProps {
   onCheckedChange?: (checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void;
   /** It cannot be changed (default false). */
   disabled?: boolean;
-  /** Compact (`sm`) or standard (`default`) geometry. The drawn switch only.
+  /** Compact (`sm`), standard (`default`), or large (`lg`) geometry. The drawn switch only; the
+   * system switch has no size axis and draws its standard size.
    * @default "default"
    */
   size?: SwitchSize;

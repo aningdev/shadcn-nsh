@@ -181,6 +181,15 @@ function App() {
               <Badge variant="outline">size</Badge>
             </ItemActions>
           </Item>
+          <Item size="lg">
+            <ItemContent>
+              <ItemTitle>Large</ItemTitle>
+              <ItemDescription>Roomier, with the next title and body roles.</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Badge variant="outline">size</Badge>
+            </ItemActions>
+          </Item>
         </ItemGroup>
       </DemoCard>
 

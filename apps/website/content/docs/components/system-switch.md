@@ -50,6 +50,7 @@ The platform's switch has its own size, so `size` draws the library's switch onl
 ```tsx
 <SystemSwitch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 <SystemSwitch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<SystemSwitch size="lg" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
 ### Disabled and checked
@@ -106,7 +107,7 @@ Every platform takes `checked`, `defaultChecked`, `onCheckedChange`, `disabled`,
 | `defaultChecked`           | `boolean`                                                                | `false`     |
 | `onCheckedChange`          | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |             |
 | `disabled`                 | `boolean`                                                                |             |
-| `size`                     | `"sm" \| "default"`                                                      | `"default"` |
+| `size`                     | `"sm" \| "default" \| "lg"`                                              | `"default"` |
 | `invalid`                  | `boolean`                                                                | `false`     |
 | `accessibilityLabel`       | `string \| null`                                                         |             |
 | `accessibilityHint`        | `string \| null`                                                         |             |

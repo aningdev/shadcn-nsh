@@ -31,8 +31,9 @@ export type SystemSegmentedItem = {
  *
  * `items`, `value`, `defaultValue`, `onValueChange`, `disabled`, `accessibilityLabel`, `class`,
  * `classList`, `style` and `testID` mean the same thing wherever the control comes from. The props
- * only the drawn control has — `size` and `fill` — are honored where it is drawn and ignored on the
- * system's, which is sized by the system and shares its width among the segments itself.
+ * only the drawn control has — `size` (including `lg`) and `fill` — are honored where it is drawn
+ * and ignored on the system's, which is sized by the system (its standard size; it has no
+ * `sm`/`lg` axis) and shares its width among the segments itself.
  */
 export type SystemSegmentedControlProps = {
   /** The segments, in order. */
@@ -47,7 +48,9 @@ export type SystemSegmentedControlProps = {
   onValueChange?: (value: string, details: ChangeDetails) => void;
   /** No segment can be chosen (default false). */
   disabled?: boolean;
-  /** The segment's height and label on the drawn control: `default`, or `sm` (its small height).
+  /** The segment's height, label and icon on the drawn control: `sm`, `default`, or `lg`. The
+   * system's control has no size axis, so `lg` draws its standard native size there (ignored on
+   * iOS).
    * @default "default"
    */
   size?: SegmentedControlSize;

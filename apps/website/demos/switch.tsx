@@ -141,6 +141,12 @@ function App() {
             onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
           />
           <Switch
+            accessibilityLabel="Bluetooth, large"
+            size="lg"
+            checked={bluetooth()}
+            onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
+          />
+          <Switch
             accessibilityLabel="Bluetooth"
             size="default"
             checked={bluetooth()}

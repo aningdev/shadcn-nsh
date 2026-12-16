@@ -35,11 +35,12 @@ import {
 import { AsText, read, type Live } from "./lib/utils";
 
 /**
- * A switch's size: `default` draws the theme's standard thumb and track, `sm` draws the compact
- * ones (`smallWidth`, `smallHeight`, `thumbSmallWidth`, `thumbSmallHeight`; desktop vs touch
- * scales come from the active input `tier`).
+ * A switch's size: `sm` draws the compact thumb and track (`smallWidth`, `smallHeight`,
+ * `thumbSmallWidth`, `thumbSmallHeight`), `default` the theme's standard ones, and `lg` one step
+ * above (the default-to-sm difference continued symmetrically; themes state no large switch).
+ * Desktop vs touch scales come from the active input `tier`.
  */
-export type SwitchSize = "sm" | "default";
+export type SwitchSize = "sm" | "default" | "lg";
 
 /** Why a switch changed: a press on its label. */
 export type SwitchChangeReason = "itemPress";
@@ -51,7 +52,8 @@ export type SwitchChangeReason = "itemPress";
 export type SwitchProps = Omit<BaseSwitchProps, "children" | "checked" | "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this switch. */
   id?: string;
-  /** Compact (`sm`) or standard (`default`) geometry across both pointer and touch tiers.
+  /** Compact (`sm`), standard (`default`), or large (`lg`) geometry across both pointer and touch
+   * tiers. `lg` continues the default-to-sm step symmetrically (no theme states a large switch).
    * @default "default"
    */
   size?: SwitchSize;
@@ -232,7 +234,7 @@ function switchSlop(
 
 /** Options accepted by {@link switchLook}. */
 interface SwitchLookOptions {
-  /** Switch size (`default` or `sm`, reactive or static). */
+  /** Switch size (`sm`, `default` or `lg`, reactive or static). */
   size?: Live<SwitchSize | undefined>;
   /** Whether the switch is disabled (either a boolean or reactive getter). */
   disabled?: Live<boolean>;
@@ -273,20 +275,36 @@ interface ResolvedSwitchGeometry extends SwitchGeometry {
 /**
  * The track and thumb of a size: the theme's `switch` recipe at this tier, or the terminal's own —
  * a shell's switch is its grid's, whatever the theme says. A small switch scales the thumb's press
- * by the thumb's own shrink, so a theme whose small thumb is its thumb keeps its feedback.
+ * by the thumb's own shrink, so a theme whose small thumb is its thumb keeps its feedback. `lg`
+ * continues the default-to-sm difference symmetrically for width, height and thumb, because the
+ * recipe has no large step; the thumb feedback ratios then scale with its thumb.
  */
 function geometry(size: SwitchSize): ResolvedSwitchGeometry {
   if (terminal) return terminalGeometry();
   const look = control("switch");
   const small = size === "sm";
-  const thumb = small ? look.thumbSmallWidth : look.thumbWidth;
-  const thumbHeight = small ? look.thumbSmallHeight : look.thumbHeight;
+  const large = size === "lg";
+  const step = (base: number, compact: number) => base + (base - compact);
+  const thumb = small
+    ? look.thumbSmallWidth
+    : large
+      ? step(look.thumbWidth, look.thumbSmallWidth)
+      : look.thumbWidth;
+  const thumbHeight = small
+    ? look.thumbSmallHeight
+    : large
+      ? step(look.thumbHeight, look.thumbSmallHeight)
+      : look.thumbHeight;
   const ratioW = thumb / look.thumbWidth;
   const ratioH = thumbHeight / look.thumbHeight;
   const border = look.edge.off;
-  const height = small ? look.smallHeight : look.height;
+  const height = small
+    ? look.smallHeight
+    : large
+      ? step(look.height, look.smallHeight)
+      : look.height;
   return {
-    width: small ? look.smallWidth : look.width,
+    width: small ? look.smallWidth : large ? step(look.width, look.smallWidth) : look.width,
     height,
     border,
     inset: Math.max(0, (height - thumbHeight) / 2 - border),

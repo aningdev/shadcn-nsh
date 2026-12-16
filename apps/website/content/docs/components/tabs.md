@@ -78,6 +78,12 @@ Tabs
     <TabsTrigger value="right">Right</TabsTrigger>
   </TabsList>
 </Tabs>
+<Tabs defaultValue="left">
+  <TabsList size="lg">
+    <TabsTrigger value="left">Left</TabsTrigger>
+    <TabsTrigger value="right">Right</TabsTrigger>
+  </TabsList>
+</Tabs>
 ```
 
 ### Count
@@ -193,17 +199,18 @@ changes it.
 
 <!-- api:TabsList -->
 
-| Prop        | Type                  | Default     |
-| ----------- | --------------------- | ----------- |
-| `variant`   | `"default" \| "line"` |             |
-| `size`      | `"sm" \| "default"`   | `"default"` |
-| `fill`      | `Live<boolean>`       |             |
-| `ruleClass` | `string \| null`      |             |
+| Prop        | Type                        | Default     |
+| ----------- | --------------------------- | ----------- |
+| `variant`   | `"default" \| "line"`       |             |
+| `size`      | `"sm" \| "default" \| "lg"` | `"default"` |
+| `fill`      | `Live<boolean>`             |             |
+| `ruleClass` | `string \| null`            |             |
 
 <!-- /api -->
 
-`size` belongs to the `default` track, where `default` is the theme's medium control height and `sm`
-its small one with a smaller label; the `line` variant ignores it. A touch screen spans the row
+`size` belongs to the `default` track: `sm` is the theme's small control height, `default` its medium
+one, and `lg` `controlHeight.lg` with the theme's label role; the `line` variant ignores all of it,
+including `lg`, and keeps the default geometry. A touch screen spans the row
 whether or not `fill` is set. The plate is the list's part: `indicatorClass` comes after the strip's
 own classes, so it wins over the theme's fill in either variant.
 

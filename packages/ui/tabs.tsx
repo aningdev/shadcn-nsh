@@ -37,8 +37,9 @@ import { type Live, partTestID, pointer, read } from "./lib/utils";
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
 
-/** A tab strip's size: the theme's small control height for `sm`, `controlSize.tabs` by default. */
-export type TabsSize = "sm" | "default";
+/** A tab strip's size: the theme's small control height for `sm`, `controlSize.tabs` by default, and
+ * `controlHeight.lg` for `lg`. A `line` list ignores it and keeps the default geometry. */
+export type TabsSize = "sm" | "default" | "lg";
 
 /**
  * Composition root: the selected tab value, then lists and panels. `nsh/base`
@@ -69,8 +70,9 @@ export type TabsProps = {
 export type TabsListProps = BaseTabsProps & {
   variant?: TabsListVariant;
   /**
-   * Height of the `default` track: `default` is `controlSize.tabs`, `sm` the theme's small control
-   * height with a smaller label. The `line` variant ignores it.
+   * Height of the `default` track: `sm` is the theme's small control height with a smaller label,
+   * `default` is `controlSize.tabs`, and `lg` is `controlHeight.lg` with the label role and larger
+   * padding. The `line` variant ignores it (including `lg`).
    * @default "default"
    */
   size?: TabsSize;
@@ -205,7 +207,8 @@ export function TabsList(props: TabsListProps) {
     "children",
   ]);
   const variant = () => props.variant ?? "default";
-  // An underlined strip has one size.
+  // An underlined strip has one size: `size` (including `lg`) is ignored for `line`, which keeps
+  // the default geometry.
   const size = (): TabsSize => (variant() === "line" ? "default" : (props.size ?? "default"));
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
   const fill = () => !!props.fill;
@@ -463,9 +466,9 @@ export function TabTitle(props: {
           maxFontSizeMultiplier={1.2}
           style={{
             numberOfLines: 1,
-            // No type role has this size: a tab's label is 13 in both tiers (`label` is 14 / 15), 12
-            // on a small strip.
-            fontSize: size() === "sm" ? 12 : 13,
+            // No type role has the default or small size: a tab's label is 13 in both tiers (`label`
+            // is 14 / 15), 12 on a small strip; `lg` takes the theme's label role.
+            fontSize: size() === "sm" ? 12 : size() === "lg" ? font.size("label") : 13,
           }}
         >
           {props.name}
@@ -498,8 +501,8 @@ interface TabLook {
 /** Options of `tabsLook`. */
 interface TabsLookOptions {
   /**
-   * `default`: `controlSize.tabs` (the theme's medium control height); `sm`: `controlHeight.sm`.
-   * Read where it is drawn.
+   * `sm`: `controlHeight.sm`; `default`: `controlSize.tabs` (the theme's medium control height);
+   * `lg`: `controlHeight.lg`. Read where it is drawn.
    */
   size?: Live<TabsSize>;
   /** Span the strip, the tabs sharing its width (always on a touch screen). */
@@ -513,7 +516,9 @@ interface TabsLookOptions {
  * A tab strip's look: a sunken track with a plate for the selected tab, and the tab's own box as
  * that plate — the pointer's hover lands exactly where the mark does. A `default` track is
  * `controlSize.tabs` high, its corners concentric with the mark; `sm` is `controlHeight.sm` high
- * with a smaller label. The track is as wide as its tabs with a pointer (`fill` spans the row, as
+ * with a smaller label, and `lg` is `controlHeight.lg` high with the theme's label role (the
+ * inset and padding continue the 2/3/4 step symmetrically; the theme has no larger track step).
+ * The track is as wide as its tabs with a pointer (`fill` spans the row, as
  * a touch screen always does). A `vertical` strip lays the tabs in a column and the plate across
  * the selected tab. The track's and the plate's paint are classes (the app's `class` and
  * `indicatorClass` come after them); where the plate sits and its backdrop blur stay style.
@@ -522,14 +527,15 @@ interface TabsLookOptions {
  */
 function tabsLook(o?: TabsLookOptions) {
   const small = () => read(o?.size) === "sm";
+  const large = () => read(o?.size) === "lg";
   const spread = () => !pointer || !!read(o?.fill);
   const vertical = () => read(o?.orientation) === "vertical";
   // The track's padding, and the room the plate keeps inside it: the same step, so a tab's own
-  // box is the plate's box — the one the pointer's hover paints.
-  const inset = () => (small() ? 2 : 3);
+  // box is the plate's box — the one the pointer's hover paints. `lg` continues the 2/3/4 step.
+  const inset = () => (small() ? 2 : large() ? 4 : 3);
   // The track's corner, and the plate's one step inside it — concentric: `tabs.track.corner`
   // (`full` snaps to half the strip's height), with the curve the theme states for corners.
-  const height = () => (small() ? controlHeight.sm : controlSize.tabs);
+  const height = () => (small() ? controlHeight.sm : large() ? controlHeight.lg : controlSize.tabs);
   const pill = () => control("tabs").track.corner === CAPSULE_RADIUS;
   const plateHeight = () => height() - inset() * 2;
   const radius = () => {
@@ -610,7 +616,12 @@ function tabsLook(o?: TabsLookOptions) {
             gap: 5,
             // A column's tabs keep the control's height and span its width; a row's share its width.
             ...(vertical()
-              ? { alignSelf: "stretch", flexShrink: 0, height: height(), paddingHorizontal: 8 }
+              ? {
+                  alignSelf: "stretch",
+                  flexShrink: 0,
+                  height: height(),
+                  paddingHorizontal: large() ? 12 : 8,
+                }
               : {
                   ...(spread() ? { flex: 1 } : { flexShrink: 0 }),
                   // Concentric with a capsule track: a segment's plate is never narrower than it is
@@ -621,7 +632,19 @@ function tabsLook(o?: TabsLookOptions) {
                   ...(iconOnly
                     ? { paddingHorizontal: 0 }
                     : {
-                        paddingHorizontal: pill() ? (small() ? 10 : 12) : spread() ? 8 : 10,
+                        paddingHorizontal: pill()
+                          ? small()
+                            ? 10
+                            : large()
+                              ? 16
+                              : 12
+                          : spread()
+                            ? large()
+                              ? 10
+                              : 8
+                            : large()
+                              ? 12
+                              : 10,
                       }),
                 }),
             ...lookClasses(face()).rest,
