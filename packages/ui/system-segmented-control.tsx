@@ -8,6 +8,7 @@ import {
   type SegmentedControlProps as SystemSegmentedControlControlProps,
 } from "nsh-system-controls";
 
+import { colors } from "../theme";
 import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import {
   SegmentedControl,
@@ -127,7 +128,7 @@ function SystemBranch(props: BranchProps) {
   const systemProps: SystemSegmentedControlControlProps = {
     class: own.class,
     classList: own.classList,
-    style: own.style,
+    style: [{ accentColor: colors.primary }, own.style],
     testID: own.testID,
     accessibilityLabel: own.accessibilityLabel ?? undefined,
     items: items,

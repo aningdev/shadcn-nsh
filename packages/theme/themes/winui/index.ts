@@ -1,7 +1,7 @@
-import { GLASS_EDGE } from "../../materials";
 /**
  * Windows 11 WinUI 3 as a sparse Theme v7 override over `base` (`docs/theme.md`).
  */
+import { GLASS_EDGE } from "../../materials";
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
@@ -25,6 +25,7 @@ const subtleFill = {
 export const winui = defineTheme({
   id: "winui",
   label: "WinUI 3",
+  accent: "system",
   extends: base,
   tokens: {
     radius: { control: 4, container: 8, modal: 8, curve: "circular" },

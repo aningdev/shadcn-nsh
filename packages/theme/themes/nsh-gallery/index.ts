@@ -9,6 +9,7 @@ import { defineTheme, type ThemeSpec } from "../../schema";
 export const baseSpec: ThemeSpec = {
   id: "nsh-gallery",
   label: "NSH Gallery",
+  accent: "theme",
   tokens: {
     radius: {
       control: 8,

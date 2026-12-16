@@ -203,6 +203,36 @@ export function parseColor(value: string): Rgb {
   throw new Error(`not a color: ${value} (hex, rgb(), oklch(), ${Object.keys(NAMED).join(", ")})`);
 }
 
+/** White ink for a dark fill (`readableForeground`). */
+export const FG_LIGHT = "oklch(1 0 0)";
+
+/** Near-black ink for a light fill (`readableForeground`). */
+export const FG_DARK = "oklch(0.205 0 0)";
+
+/** WCAG relative luminance of an opaque sRGB color. */
+export function luminance(color: string): number {
+  const { r, g, b } = parseColor(color);
+  const channel = (value: number) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/** WCAG contrast ratio between two opaque colors (1–21). */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** The readable foreground for `background`: white or near-black, whichever contrasts more. */
+export function readableForeground(background: string): string {
+  return contrastRatio(background, FG_LIGHT) >= contrastRatio(background, FG_DARK)
+    ? FG_LIGHT
+    : FG_DARK;
+}
+
 /** The color literals of a theme value: hex, `rgb()` / `rgba()`, `oklch()`, and the named colors. */
 const LITERAL = new RegExp(
   [

@@ -16,6 +16,7 @@ const APPLE_ACCENT_INK =
 export const apple = defineTheme({
   id: "apple",
   label: "Apple",
+  accent: "system",
   extends: base,
   tokens: {
     radius: { modal: 16 },
@@ -309,7 +310,11 @@ export const apple = defineTheme({
         source:
           "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
       },
-      { fg: "muted-foreground", bg: "background", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
+      {
+        fg: "muted-foreground",
+        bg: "background",
+        source: "Apple secondaryLabel (#3C3C43 at 60%)",
+      },
       { fg: "muted-foreground", bg: "muted", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },

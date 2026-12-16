@@ -23,6 +23,7 @@ const elevation = {
 export const material = defineTheme({
   id: "material",
   label: "Material",
+  accent: "system",
   extends: base,
   tokens: {
     radius: { control: 4, modal: 28, curve: "circular" },

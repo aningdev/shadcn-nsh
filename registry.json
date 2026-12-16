@@ -64,6 +64,11 @@
           "target": "lib/ui/relative-color.ts"
         },
         {
+          "path": "packages/theme/accent.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/accent.ts"
+        },
+        {
           "path": "packages/theme/themes/nsh-gallery/index.ts",
           "type": "registry:lib",
           "target": "lib/ui/base.ts"
@@ -2171,7 +2176,7 @@
       "type": "registry:ui",
       "title": "SystemSwitch",
       "description": "The system's switch on iOS and Android (`nsh-system-controls`), this library's `Switch` everywhere else.",
-      "registryDependencies": ["state", "switch"],
+      "registryDependencies": ["state", "switch", "theme"],
       "files": [
         {
           "path": "packages/ui/system-switch.tsx",
@@ -2197,7 +2202,7 @@
       "type": "registry:ui",
       "title": "SystemSegmentedControl",
       "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `SegmentedControl` everywhere else.",
-      "registryDependencies": ["segmented-control", "state"],
+      "registryDependencies": ["segmented-control", "state", "theme"],
       "files": [
         {
           "path": "packages/ui/system-segmented-control.tsx",
@@ -2223,7 +2228,7 @@
       "type": "registry:ui",
       "title": "SystemDateTimePicker",
       "description": "The system's date and time picker on iOS and Android (`nsh-system-controls`), this library's date picker and time field everywhere else.",
-      "registryDependencies": ["date-picker", "popup", "state", "time-field"],
+      "registryDependencies": ["date-picker", "popup", "state", "theme", "time-field"],
       "files": [
         {
           "path": "packages/ui/system-date-time-picker.tsx",

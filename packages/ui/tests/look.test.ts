@@ -52,6 +52,7 @@ await mock.module("nsh", () => ({
   Clipboard: {},
   ScreenTransition: () => null,
   colorScheme: () => "light",
+  accentColor: () => null,
   pixelRatio: () => 2,
   Text: () => null,
   View: () => null,

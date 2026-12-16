@@ -775,9 +775,14 @@ export interface ThemeMeta {
   readonly scaleCitations?: Readonly<Record<string, string>>;
 }
 
+/** Where the theme's primary colour comes from: its own palette or the platform's system accent. */
+export type AccentSource = "theme" | "system";
+
 export interface ThemeSpec {
   readonly id: string;
   readonly label: string;
+  /** Primary colour source; omitted means its own palette (`"theme"`). */
+  readonly accent?: AccentSource;
   readonly tokens: TokensSpec;
   readonly metrics: MetricsSpec;
   readonly elevation: Appearance<ElevationScale>;
@@ -1014,6 +1019,13 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
     spec = {
       id: input.id,
       label: input.label,
+      // An app that states its own primary has chosen its colour: it stops following the system
+      // accent unless it asks for it again.
+      accent:
+        input.accent ??
+        (input.tokens?.light?.primary !== undefined || input.tokens?.dark?.primary !== undefined
+          ? "theme"
+          : base.accent),
       tokens: mergeTokens(base.tokens, input.tokens),
       metrics: mergeSpec(base.metrics, input.metrics),
       elevation: mergeSpec(base.elevation, input.elevation),
