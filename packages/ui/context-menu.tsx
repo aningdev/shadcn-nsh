@@ -11,7 +11,6 @@ import {
 import { t } from "nsh/i18n";
 
 import { joinClass } from "./lib/look";
-import { MenuActionContext } from "./lib/menu-action";
 import { type PopupPositioning, sheetGrabber } from "./lib/popup";
 import {
   createOpenState,
@@ -22,7 +21,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { menuIsPopup, menuPopup } from "./menu";
+import { MenuActionContext, menuIsPopup, menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;

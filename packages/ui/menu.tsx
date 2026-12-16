@@ -44,7 +44,6 @@ import {
 import { fillInkClass } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
-import { MenuActionContext } from "./lib/menu-action";
 import {
   backdrop,
   MenuMark,
@@ -72,6 +71,16 @@ import {
   type ChangeDetails,
 } from "./lib/state";
 import { AsText, pointer } from "./lib/utils";
+
+// The channel a menu row reports its `value` through. `MenuContent` and `ContextMenuContent` draw
+// the same row parts, so the channel between a container and its rows lives here with the menu.
+
+/** A row's `value` and how the user chose it, as the container above the row takes it. */
+type MenuAction = (value: string, details: ChangeDetails) => void;
+
+/** Read by a row with a `value`; provided by the content above it (`null` where rows are not in one,
+ * as in `MenuButton`'s platform menu). */
+export const MenuActionContext = context<MenuAction | null>(null);
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */

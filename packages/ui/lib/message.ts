@@ -10,7 +10,7 @@ export type MessageAlign = "start" | "end";
 
 /** The fill of the turn in a message, as a `Bubble` wears it (`BubbleVariant`). A `ghost` turn has
  * no frame: its header and footer sit on the page, with no edge to inset from. */
-export type MessageTurn =
+type MessageTurn =
   | "default"
   | "secondary"
   | "muted"

@@ -28,7 +28,7 @@ export type DisclosureProps = {
 };
 
 /** Options of `disclosureTriggerLook`: a row's (`listRow`). */
-export type DisclosureTriggerOptions = ListRowOptions;
+type DisclosureTriggerOptions = ListRowOptions;
 
 /**
  * A trigger's props (spread them on an `AccordionTrigger`, or on the row

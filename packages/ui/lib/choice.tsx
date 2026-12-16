@@ -28,7 +28,7 @@ import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
 import { type Live, read } from "./utils";
 
 /** A choice control resolved recipe (`control("choice")`). */
-export type ChoiceLook = ResolvedControlMap["choice"];
+type ChoiceLook = ResolvedControlMap["choice"];
 
 /**
  * The choice resting recipe, read where the control is drawn so it follows `selectTheme`.
@@ -105,7 +105,7 @@ export function choiceInvalidFocus(invalid: boolean, ring: ViewStyle): ViewStyle
 }
 
 /** Options of `choiceTileLook`: the card's disabled state, rejection and extra style. */
-export interface ChoiceTileOptions {
+interface ChoiceTileOptions {
   /** No hover and no press; dimmed to half. Pass the same value to the control's `disabled`. */
   disabled?: Live<boolean | undefined>;
   /** Rejected by the app: the card's edge and focus ring take the danger tone. */
@@ -116,7 +116,7 @@ export interface ChoiceTileOptions {
 
 /** The props `choiceTileLook` gives a choice card: its fill, edge, corner, ink and disabled opacity
  * as classes (so an app's `class` restyles them), and the rest as style. */
-export interface ChoiceTileLook {
+interface ChoiceTileLook {
   readonly class: string;
   readonly style: ViewStyle | undefined;
   readonly hoverStyle: ViewStyle | undefined;

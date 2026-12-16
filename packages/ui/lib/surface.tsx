@@ -42,7 +42,7 @@ export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number
 }
 
 /** Options of `cardSurface`. */
-export interface CardSurfaceOptions {
+interface CardSurfaceOptions {
   /** Padded as a `Card`'s content (`density.pad`: 14 with a pointer, 16 on
    * a touch screen): rows (`listRow`) need it, their hover fill reaching
    * into it. Space other content with a `gap` (`density.gap`). */
@@ -186,7 +186,7 @@ function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
 }
 
 /** What a host view of a surface takes: its style and its platform material props. */
-export interface HostMaterial {
+interface HostMaterial {
   /** Fill, edge, shadow, corners and backdrop. */
   readonly style: ViewStyle;
   /** Platform props to spread on the host view (`ios`, `macos`, `android`). */
@@ -205,7 +205,7 @@ export function hostMaterial(look: ResolvedSurface, nested = false): HostMateria
 }
 
 /** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
-export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
+interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
   /** The resolved surface to paint (`surface(role)`). */
   readonly look: ResolvedSurface;
   /** Content drawn in the surface. Read once. */
@@ -374,7 +374,7 @@ export function ProgressiveBlur(props: ProgressiveBlurProps) {
 }
 
 /** Options of `toolbarTrack`. */
-export interface ToolbarTrackOptions {
+interface ToolbarTrackOptions {
   /** A column of tools (a `Toolbar`'s `axis="vertical"`). */
   vertical?: boolean;
 }

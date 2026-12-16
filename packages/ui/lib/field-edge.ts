@@ -18,7 +18,7 @@ import {
   type ResolvedControlMap,
 } from "../../theme";
 import { focusRingClass } from "./feedback";
-import { lookClasses } from "./look";
+import { arbitraryValue, lookClasses } from "./look";
 import { motionClass } from "./motion";
 
 /** A field's resolved frame (`control("field")`). */
@@ -318,7 +318,7 @@ export function fieldHoverEdgeClass(variant: "hover" | "enabled:hover" | "" = "h
   const color = control("field").hoverEdge;
   if (color === null) return "";
   const prefix = variant === "" ? "" : `${variant}:`;
-  return `${prefix}border-[color:${color.replace(/\s+/g, "_")}]`;
+  return `${prefix}border-[color:${arbitraryValue(color)}]`;
 }
 
 /**

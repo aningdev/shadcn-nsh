@@ -298,7 +298,7 @@ export function fieldLook(o?: FieldLookOptions) {
 }
 
 /** Options of `fieldText`. */
-export interface FieldTextOptions {
+interface FieldTextOptions {
   /** Several lines: a least height and the padding above and below instead of a set height. */
   multiline?: boolean;
   /** Inside a `fieldLook` well, whose 1-point edge is part of the field's height: the text is that much shorter, so the

@@ -8,16 +8,16 @@ import type { ChangeReport } from "./state";
 export type SelectionValue = string | string[] | null;
 
 /** Where Shift ranges start, and the selection they keep while extending. */
-export type RangeAnchor = { key: string; base: readonly string[] };
+type RangeAnchor = { key: string; base: readonly string[] };
 
 /** The details a selection change passes on, plus where a Shift range starts when it has no anchor. */
-export type SelectionReport<Reason extends string = string> = ChangeReport<Reason> & {
+type SelectionReport<Reason extends string = string> = ChangeReport<Reason> & {
   from?: string | null;
   additive?: boolean;
 };
 
 /** What a selection reads and changes. */
-export type SelectionOptions<Reason extends string = string> = {
+type SelectionOptions<Reason extends string = string> = {
   /** The selection as the app holds it (or as the part holds it while uncontrolled). */
   value: () => SelectionValue;
   /** Ask for a new selection and say whether the change was accepted. */

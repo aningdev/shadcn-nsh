@@ -13,16 +13,16 @@ import {
   RING_SEPARATOR,
   type FocusRingValues,
 } from "../../theme";
-import { lookClasses, stateClass, type LookVariant } from "./look";
+import { arbitraryValue, lookClasses, stateClass, type LookVariant } from "./look";
 
 /** The states a focus ring can hang on. */
-export type FocusState = "focus" | "focus-within" | "focus-visible";
+type FocusState = "focus" | "focus-within" | "focus-visible";
 
 /** The theme role a ring draws in: the accent `ring`, a field's `primary-ink`, or the danger tone. */
-export type FocusTone = "ring" | "primary-ink" | "destructive";
+type FocusTone = "ring" | "primary-ink" | "destructive";
 
 /** Options of `focusRingClass`. */
-export interface FocusRingClassOptions {
+interface FocusRingClassOptions {
   /** The role the ring draws in: `ring` by default. */
   tone?: FocusTone;
   /** Where the ring sits; the theme's offset by default. */
@@ -42,9 +42,6 @@ const activeRing = (values?: FocusRingValues): FocusRingValues =>
 /** The ring's offset: inside by its width, or the theme's / the caller's own. */
 const ringOffset = (ring: FocusRingValues, o?: { offset?: number; inset?: boolean }): number =>
   o?.inset ? -ring.width : (o?.offset ?? ring.offset);
-
-/** A resolved colour as a Tailwind arbitrary value (its spaces become underscores). */
-const arbitraryColor = (color: string): string => color.replace(/\s+/g, "_");
 
 /**
  * The same ring as classes in `state`, for a node that takes only classes: generated from the
@@ -76,7 +73,7 @@ export function focusRingClass(
     // At rest the base offset is the plain one; the ring's own offset and its separator show
     // with the state. With no rest states, the base offset already carries `focusOffset`.
     if (o?.rest) parts.push(`${state}:outline-offset-[${focusOffset}px]`);
-    parts.push(`${state}:shadow-[0_0_0_${RING_SEPARATOR}px_${arbitraryColor(inner)}]`);
+    parts.push(`${state}:shadow-[0_0_0_${RING_SEPARATOR}px_${arbitraryValue(inner)}]`);
   }
   return parts.join(" ");
 }

@@ -8,7 +8,7 @@ import { effect, keymap, signal } from "nsh";
 import { createItemRegistry, type ItemRegistry, type RegisteredItem } from "./state";
 
 /** The way a collection runs, and the arrows that walk it. */
-export type CollectionOrientation = "vertical" | "horizontal";
+type CollectionOrientation = "vertical" | "horizontal";
 
 /** What the collection's callbacks are told when a key acts on a row. */
 export type CollectionKeyDetails = {
@@ -19,7 +19,7 @@ export type CollectionKeyDetails = {
 };
 
 /** What a collection reads and reports back. */
-export type CollectionOptions = {
+type CollectionOptions = {
   /** The collection is disabled: its keys are off. */
   disabled?: () => boolean;
   /** The rows run in a column (default) or a row. */
@@ -46,7 +46,7 @@ export type CollectionOptions = {
 };
 
 /** A collection's rows, highlight and key walk. */
-export type Collection<T extends RegisteredItem = RegisteredItem> = {
+type Collection<T extends RegisteredItem = RegisteredItem> = {
   /** The registered rows, in the order the app writes them. */
   items: ItemRegistry<T>;
   /** The row the keys are on while the collection holds the focus, else `null`. */

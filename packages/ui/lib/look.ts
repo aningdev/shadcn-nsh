@@ -268,7 +268,7 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
 }
 
 /** The sides a stroke class names: the two logical ones mirror, the four physical ones do not. */
-export type StrokeSide = "all" | "top" | "right" | "bottom" | "left" | "start" | "end";
+type StrokeSide = "all" | "top" | "right" | "bottom" | "left" | "start" | "end";
 
 /**
  * Each side's style key, as `lookClasses` writes it. A lookup table, not a style: the physical keys
@@ -302,6 +302,11 @@ export function strokeWidthClass(side: StrokeSide, width: number): string {
  */
 export function hairlineSize(width: number, axis: "height" | "width" = "height"): string {
   return `${axis === "height" ? "h" : "w"}-[${width}px]`;
+}
+
+/** A resolved colour as a Tailwind arbitrary value (its spaces become underscores). */
+export function arbitraryValue(value: string): string {
+  return value.replace(/\s+/g, "_");
 }
 
 /** A value, or a function read where it is used (so a spread keeps following a signal). */

@@ -36,7 +36,7 @@ import { controlSize } from "./sizes";
 import { type Live, pointer, read } from "./utils";
 
 /** Options of `listPopup` and `listPopupProps`. */
-export interface ListboxPopupOptions {
+interface ListboxPopupOptions {
   /** With a pointer, at least this wide (the titles whole); a sheet spans the window anyway. */
   minWidth?: number;
   /** The room around what the popup holds, in place of a list's (`listPadding`): a calendar's. */
@@ -174,7 +174,7 @@ export const clearInset = (): number =>
   TRIGGER_BORDER + triggerPadding() + controlSize.check / 4 - controlSize.clear / 2;
 
 /** Options of `clearButtonLook`. */
-export interface ClearButtonOptions {
+interface ClearButtonOptions {
   /** Over a `Picker`'s end, where its chevron was (a select's, a date picker's); in the row otherwise (a combobox's). */
   over?: boolean;
 }

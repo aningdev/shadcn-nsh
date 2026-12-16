@@ -362,21 +362,6 @@
       ]
     },
     {
-      "name": "swipe-group",
-      "type": "registry:lib",
-      "title": "Swipe row group",
-      "description": "One open side at a time among the swipe rows of a list, shared through a context.",
-      "dependencies": [],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/ui/lib/swipe-group.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/swipe-group.tsx"
-        }
-      ]
-    },
-    {
       "name": "collection",
       "type": "registry:lib",
       "title": "Collection walk",
@@ -403,21 +388,6 @@
           "path": "packages/ui/lib/selection.ts",
           "type": "registry:lib",
           "target": "lib/ui/selection.ts"
-        }
-      ]
-    },
-    {
-      "name": "menu-action",
-      "type": "registry:lib",
-      "title": "Menu action",
-      "description": "The channel a menu row reports its value through: a menu and a context menu draw the same rows.",
-      "dependencies": [],
-      "registryDependencies": ["state"],
-      "files": [
-        {
-          "path": "packages/ui/lib/menu-action.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/menu-action.tsx"
         }
       ]
     },
@@ -1082,7 +1052,6 @@
         "feedback",
         "i18n",
         "icons",
-        "menu-action",
         "popup",
         "state",
         "theme",
@@ -1119,7 +1088,7 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "A menu at the pointer, on the shared menu look.",
-      "registryDependencies": ["menu", "menu-action", "popup", "state", "look", "i18n"],
+      "registryDependencies": ["menu", "popup", "state", "look", "i18n"],
       "files": [
         {
           "path": "packages/ui/context-menu.tsx",
@@ -2451,7 +2420,7 @@
         "selection",
         "sizes",
         "state",
-        "swipe-group",
+        "swipe-actions",
         "theme",
         "utils"
       ],
@@ -2468,16 +2437,7 @@
       "type": "registry:ui",
       "title": "SwipeActions",
       "description": "A row with actions behind its leading and trailing edges, revealed by a swipe, a mouse hover or a key, with one open row per list and a full swipe that runs the first action.",
-      "registryDependencies": [
-        "feedback",
-        "icons",
-        "look",
-        "sizes",
-        "state",
-        "swipe-group",
-        "theme",
-        "utils"
-      ],
+      "registryDependencies": ["feedback", "icons", "look", "sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/swipe-actions.tsx",
