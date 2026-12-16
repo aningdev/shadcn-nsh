@@ -370,6 +370,11 @@ function Bubble(props: BubbleProps) {
     "side",
     "sideOffset",
     "collisionPadding",
+    "align",
+    "style",
+    "placement",
+    "offset",
+    "margin",
   ]);
   const material = computed(() => hostMaterial(surface("hint")));
   const look = computed(() => tooltipLook({ rich: props.rich }, material().style));

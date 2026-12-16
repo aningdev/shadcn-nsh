@@ -310,7 +310,7 @@ export function ListboxItem(props: ListboxItemProps) {
       // A `div[role="option"]` rather than the `Item`'s `li`: the list is a `div` too, and an `li`
       // outside a list is not markup.
       web={{ element: undefined, ...props.web }}
-      accessibilityState={{ selected: chosen(), disabled: disabled() }}
+      accessibilityState={{ ...props.accessibilityState, selected: chosen(), disabled: disabled() }}
       selectable={props.selectable ?? false}
       class={joinClass(rowClass(owner.highlighted() === value, chosen()), props.class)}
       classList={props.classList}

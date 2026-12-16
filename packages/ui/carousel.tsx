@@ -221,7 +221,9 @@ export function CarouselPaginationItem(props: CarouselPaginationItemProps) {
   return (
     <BasePaginationItem
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? `Slide ${props.index + 1}`}
+      accessibilityLabel={
+        props.accessibilityLabel ?? t("ui.carousel.slide", { index: props.index + 1 })
+      }
       class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}

@@ -66,6 +66,8 @@ function App() {
             <Text>Sidebar</Text>
           </MenuCheckboxItem>
           <MenuRadioGroup
+            testID="sort-group"
+            style={{ width: 240 }}
             value={sort()}
             onValueChange={(next, details) => {
               sort.set(next);
@@ -213,6 +215,14 @@ function App() {
         <MenuContent>
           <MenuItem>
             <Text>Item O</Text>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Menu>
+        <MenuTrigger>Open W</MenuTrigger>
+        <MenuContent minWidth={260} accessibilityLabel="Wide menu">
+          <MenuItem>
+            <Text>Wide item</Text>
           </MenuItem>
         </MenuContent>
       </Menu>

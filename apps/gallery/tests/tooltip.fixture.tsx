@@ -51,6 +51,12 @@ function App() {
           <TooltipRow note="1h ago">Sam Rivera</TooltipRow>
         </TooltipContent>
       </Tooltip>
+      <Tooltip open side="bottom" align="end" sideOffset={20} collisionPadding={12}>
+        <TooltipTrigger>Hover E</TooltipTrigger>
+        <TooltipContent testID="tip-e" style={{ width: 120 }}>
+          Tip E
+        </TooltipContent>
+      </Tooltip>
       <Menu>
         <MenuTrigger>
           <View

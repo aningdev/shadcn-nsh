@@ -3,8 +3,11 @@ import { mount, signal, Text, View } from "nsh";
 import {
   Carousel,
   CarouselContent,
+  CarouselDot,
   CarouselItem,
   CarouselNext,
+  CarouselPagination,
+  CarouselPaginationItem,
   CarouselPrevious,
 } from "../../../packages/ui";
 
@@ -32,6 +35,17 @@ function App() {
             )}
           </Each>
         </CarouselContent>
+        <CarouselPagination accessibilityLabel="Choose slide">
+          <CarouselPaginationItem index={0} testID="dot-0">
+            <CarouselDot />
+          </CarouselPaginationItem>
+          <CarouselPaginationItem index={1} testID="dot-1">
+            <CarouselDot />
+          </CarouselPaginationItem>
+          <CarouselPaginationItem index={2} testID="dot-2">
+            <CarouselDot />
+          </CarouselPaginationItem>
+        </CarouselPagination>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <CarouselPrevious
             testID="prev"

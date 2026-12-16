@@ -16,6 +16,9 @@ function App() {
         </MarkerIcon>
         <MarkerContent>Searching</MarkerContent>
       </Marker>
+      <Marker testID="override" variant="border" class="border-b-[4px]">
+        <MarkerContent>Wide border</MarkerContent>
+      </Marker>
       <Marker testID="separator" variant="separator">
         <MarkerContent>Today</MarkerContent>
       </Marker>

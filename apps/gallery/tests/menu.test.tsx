@@ -34,6 +34,19 @@ test("a string submenu trigger wears the style it is given", async () => {
   expect(app.shows("text:Gone")).toBe(false);
 });
 
+test("a radio group's style and a menu content's minWidth take effect", async () => {
+  const app = await open("./menu.fixture.tsx", desktop);
+  await app.press("text:Open K");
+  await app.waitFor("text:Key A");
+  expect(app.layout("id:sort-group")?.width).toBe(240);
+  await app.keyboard.press("escape");
+  await app.press("text:Open W");
+  await app.waitFor("text:Wide item");
+  const item = app.layout("role:menuitem[Wide item]");
+  expect(item).not.toBeNull();
+  expect(item?.width ?? 0).toBeGreaterThan(220);
+});
+
 test("a menu group is a group to screen readers", async () => {
   const app = await open("./menu.fixture.tsx");
   expect(app.count("role:group")).toBe(0);

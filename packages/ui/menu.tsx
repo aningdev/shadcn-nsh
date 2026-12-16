@@ -505,6 +505,7 @@ export function MenuContent(props: MenuContentProps) {
     "align",
     "sideOffset",
     "collisionPadding",
+    "minWidth",
   ]);
   const chrome = menuPopup({
     get side() {
@@ -712,16 +713,13 @@ export function MenuRadioGroup(props: MenuRadioGroupProps) {
       if (value !== null) props.onValueChange?.(value, details);
     },
   });
-  const [, rest] = split(props, [
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "label",
-    "children",
-    "style",
-  ]);
+  const [, rest] = split(props, ["value", "defaultValue", "onValueChange", "label", "children"]);
   return (
-    <MenuGroup {...rest} accessibilityLabel={props.accessibilityLabel ?? props.label}>
+    <MenuGroup
+      {...rest}
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
+      style={props.style}
+    >
       <MenuRadioContext.Provider value={state}>{props.children}</MenuRadioContext.Provider>
     </MenuGroup>
   );

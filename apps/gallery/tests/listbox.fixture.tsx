@@ -72,7 +72,11 @@ function App() {
             held.set(next);
           }}
         >
-          <ListboxItem testID="held-nearby" value="nearby">
+          <ListboxItem
+            testID="held-nearby"
+            value="nearby"
+            accessibilityState={{ busy: true, expanded: true }}
+          >
             <ItemContent>
               <ItemTitle>Nearby</ItemTitle>
             </ItemContent>
@@ -179,7 +183,12 @@ function App() {
                 <ItemDescription>Above the others</ItemDescription>
               </ItemContent>
             </ListboxItem>
-            <ListboxItem testID="gap" value="gap" disabled>
+            <ListboxItem
+              testID="gap"
+              value="gap"
+              disabled
+              accessibilityState={{ busy: true, disabled: false }}
+            >
               <ItemContent>
                 <ItemTitle>Gap</ItemTitle>
               </ItemContent>
