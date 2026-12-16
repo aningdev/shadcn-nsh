@@ -34,7 +34,7 @@ selectTheme(blueTheme);
 
 `extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `tints` uses the derived tints. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
 
-`accent` chooses where `primary` comes from: `"theme"` (the default) uses the theme palette, while `"system"` follows the platform's system accent color and falls back to the theme palette when the platform reports none. Apple, Material and WinUI 3 use `"system"`; `nsh-gallery` and `shadcn` use `"theme"`. An explicit `tokens.light.primary` or `tokens.dark.primary` in your patch always wins over the system color. Derived colors (`primary-foreground`, `primary-ink`, `ring` and `primary` tints) follow the resolved primary, with contrast checked against the theme surfaces. System controls take the same primary through NSH's `accentColor`.
+`accent` chooses where `primary` comes from: `"theme"` (the default) uses the theme palette, while `"system"` follows the platform's system accent color and keeps the theme palette where the platform reports none and on the web. Apple, Material and WinUI 3 use `"system"`; `nsh-gallery` and `shadcn` use `"theme"`. A patch that states `tokens.light.primary` or `tokens.dark.primary` resolves to `"theme"`, so your colour wins, unless it also sets `accent: "system"`. Derived colors (`primary-foreground`, `primary-ink`, `ring` and `primary` tints) follow the resolved primary, with contrast checked against the theme surfaces. System controls take the same primary through NSH's `accentColor`.
 
 ```tsx
 const followSystem = defineTheme({
