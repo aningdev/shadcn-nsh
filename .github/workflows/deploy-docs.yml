@@ -108,9 +108,18 @@ jobs:
         with:
           ref: ${{ matrix.ref }}
 
+      # A local action is read from the checked-out tree, and the release tree is an older tag
+      # that may predate an action this workflow uses (v0.20.0 has no `demos-cache`). The actions
+      # therefore come from this workflow's own commit, beside the tree being built.
+      - name: Checkout this workflow's actions
+        uses: actions/checkout@v7
+        with:
+          path: .ci
+          sparse-checkout: .github/actions
+
       - name: Setup
         id: nsh
-        uses: ./.github/actions/setup
+        uses: ./.ci/.github/actions/setup
         with:
           # `build:docs` packages the demos with `nsh package --target web`.
           web: true
@@ -119,7 +128,7 @@ jobs:
       # runtime they share (`share-packaged.ts`), so it is cached with them.
       - name: Cache packaged demos
         id: demos
-        uses: ./.github/actions/demos-cache
+        uses: ./.ci/.github/actions/demos-cache
         with:
           nsh-version: ${{ steps.nsh.outputs.nsh-version }}
 
