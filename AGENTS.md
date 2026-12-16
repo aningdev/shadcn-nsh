@@ -11,8 +11,8 @@
 - 改 `nsh` / `nsh/base`
 - 为某个应用在产品里加导出、props、测试 id、`ui.yml` 键或桩
 - 在组件代码里写颜色字面量（颜色只来自 `packages/theme`）
-- 在应用（演示、showcase、gallery fixture 以外）里给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道都交给组件（如 `IconButton icon={…}`、`Button` 的字符串标签、`toggleLabel` / `toggleGlyph`）。在用的地方用 `class` / `style` 覆盖组件自己的外观（`Button` 的 `class="bg-destructive"`、`selected:bg-…`）是允许的；从外面画组件内容的一部分（图标墨色、用单独的视图画选中底色）仍然不行。组件给不了的外观先提出来，由组件补上，不在应用里手画
-- 把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented`）放进组件库或 registry
+- 除演示、showcase、gallery fixture 外，不在应用里给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道交给组件，覆盖只用 `class` / `style`。见 [`docs/component-authoring.md`](docs/component-authoring.md#外观与覆盖)
+- 把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）放进组件库或 registry
 - 为旧 registry id 提供别名
 - 删掉根目录 `NOTICE` 或已有文件头的 Apache-2.0 致谢行（`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.`）。带这行的文件代码仍归本库，可以直接改
 
@@ -20,13 +20,11 @@
 
 - 新组件用 `bun run new:component` 起步，不从空文件或旧组件复制。
 - `nsh/base` 组件能力不足时提给用户，讨论是否报上游；自建组件的能力由本库补全。见 [`docs/component-authoring.md`](docs/component-authoring.md#能力缺口)。
-- `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。需要讨论、等上游或跨几个 PR 追踪的工作才先开 issue（PR 写 `Closes #N`）；其余直接开 PR，问题与验收写在 PR 正文里。不手写变更日志：PR 标题写给用的人看，发版时由 `cliff.toml` 把上个标签以来的 PR 标题生成 GitHub Release 的说明；破坏性改动在类型后加 `!`，迁移写在 PR 正文。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- 一个家族一个 PR。开 PR 前 `bun run check` 通过（只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames）；需要就地格式化与自动修复时跑 `bun run check:fix`。改了演示布局再跑 `bun run check:narrow`。
-- 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
-- 发版按 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)：改 `packages/cli/package.json` 的版本号、`bun run registry:build`、合并后打 `v*` 标签。
-- Gallery 是原生行为与冒烟。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要时在 `App.tsx` 加一节。`catalog --check` 要求每个组件至少被一个 gallery fixture 或 test 引用；确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。
-- 应用模板在 `templates/app/`，只提交模板自己的文件；`components/ui/`、`lib/ui/`、`themes/` 等是 `bun run template:prepare` 从 `public/r` 装进去的，被忽略。模板的文件清单与依赖登记在 `registry.json` 的 `template-app`（`registry:template`，`shadcn-nsh create` 读它）：增删模板文件或改了它 import 的组件后，同步这一项再 `bun run registry:build`。改模板后跑 `bun run test:template`。
-- 文档站页面在 `apps/website/content/docs/`。组件页章节以 [`docs/component-authoring.md`](docs/component-authoring.md#文档页) 为准。`official.ts` 是官方组件来源表的唯一手写处，`components.generated.ts` 由 `docs:components` 生成，不手改。`DOCS_BASE` 与 `sitePath()` 见 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)。
+- 分支、PR（一个家族一个 PR、约定式标题、不手写变更日志、破坏性改动）、开 issue 的时机、开 PR 前按改动补跑的命令与 registry 重建见 [`CONTRIBUTING.md`](CONTRIBUTING.md#pull-requests)；本地门禁 `bun run check`，自动修复 `bun run check:fix`。
+- 发版见 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)。
+- Gallery 一族测试与冒烟页见 [`apps/gallery/README.md`](apps/gallery/README.md) 与 [`docs/component-authoring.md`](docs/component-authoring.md#新增组件)。
+- 应用模板见 [`CONTRIBUTING.md`](CONTRIBUTING.md#app-template)。
+- 文档站页面见 [`apps/website/README.md`](apps/website/README.md)；组件页章节以 [`docs/component-authoring.md`](docs/component-authoring.md#文档页) 为准。
 
 ## 常用命令
 
