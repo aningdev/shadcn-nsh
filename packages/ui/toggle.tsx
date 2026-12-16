@@ -230,12 +230,14 @@ export function Toggle(props: ToggleProps) {
     if (!props.disabled && pressed() !== event.pressed) selectionHaptic();
     state.setValue(event.pressed, baseChange());
   };
-  // children-lint: read once for kind only; the drawn text is re-read in the content.
-  const kids = props.children;
+  // children-lint: a string label and its kind; padding and drawn text are re-read when it changes.
+  const readKids = () => props.children;
   const options: ToggleLookOptions = {
     size: () => props.size,
     variant: props.variant,
-    text: props.text ?? typeof kids === "string",
+    get text() {
+      return props.text ?? typeof readKids() === "string";
+    },
     on: pressed,
     disabled: () => props.disabled,
     fill: () => props.iconFill,

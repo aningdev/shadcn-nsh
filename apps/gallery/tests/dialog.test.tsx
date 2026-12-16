@@ -141,3 +141,26 @@ test("role alertdialog is read as one, not as a plain dialog", async () => {
   // The root takes `nsh/base`'s `role`, so a confirmation the app draws in the card reads as one.
   expect(app.count("role:alertdialog")).toBeGreaterThan(0);
 });
+
+test("dialog trigger, title and description follow a string/element switch", async () => {
+  const app = await open("./dialog-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:Open string")).toBe(true);
+  await app.press("text:Open string");
+  await app.waitUntil(() => app.shows("text:Title string"));
+  expect(app.shows("text:Description string")).toBe(true);
+  await app.press("text:Swap inside");
+  await app.waitUntil(() => app.shows("text:Title element"));
+  expect(app.shows("text:Description element")).toBe(true);
+  expect(app.shows("text:Open element")).toBe(true);
+  await app.press("text:Swap inside");
+  await app.waitUntil(() => app.shows("text:Title string"));
+  expect(app.shows("text:Description string")).toBe(true);
+  expect(app.shows("text:Open string")).toBe(true);
+  await app.press("text:Close");
+  await app.waitUntil(() => !app.shows("text:Title string"));
+  await app.press("text:Swap outside");
+  await app.waitUntil(() => app.shows("text:Open element"));
+  await app.press("text:Open element");
+  await app.waitUntil(() => app.shows("text:Title element"));
+  expect(app.shows("text:Description element")).toBe(true);
+});

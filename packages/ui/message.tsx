@@ -145,7 +145,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         accessibilityLabel={props.accessibilityLabel ?? undefined}
         style={[slot().rest, lift(), props.style ?? null]}
       >
-        {typeof kids === "string" ? readKids() : kids}
+        {readKids()}
       </View>
     );
   }

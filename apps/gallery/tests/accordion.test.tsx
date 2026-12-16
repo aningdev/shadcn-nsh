@@ -49,3 +49,14 @@ test("an uncontrolled accordion opens what defaultValue names, and its triggers 
   // One at a time, as an accordion without `multiple` does.
   expect(app.shows("text:Default body")).toBe(false);
 });
+
+test("accordion trigger follows a string/element switch", async () => {
+  const app = await openGallery("./accordion-kind.fixture.tsx");
+  expect(app.shows("text:String row")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element row"));
+  expect(app.shows("text:String row")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String row"));
+  expect(app.shows("text:Element row")).toBe(false);
+});

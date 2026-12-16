@@ -300,17 +300,15 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
         props.onLayout?.(event);
       }}
     >
-      {typeof kids === "string" || iconOnly ? (
+      <If when={typeof readKids() === "string" || iconOnly} else={readKids()}>
         <SegmentLabel
-          name={typeof kids === "string" ? (readKids() as string) : undefined}
+          name={typeof readKids() === "string" ? (readKids() as string) : undefined}
           icon={props.icon}
           selected={selected()}
           fontSize={look().labelSize}
           testID={partTestID(props.testID, "label")}
         />
-      ) : (
-        kids
-      )}
+      </If>
     </BaseSegmentedControlItem>
   );
 }

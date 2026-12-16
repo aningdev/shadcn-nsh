@@ -337,19 +337,22 @@ type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
  * `If`s pick the square button (`size="icon"`), the button of a string child or an `icon`, or the
  * element child, so a `size` or an `icon` that arrives later draws the other host. Everything
  * else is a JSX attribute or the spread's getter, read where the button draws it, so it too
- * follows. Only the child's kind is read once, and a child's kind never changes (one that does
- * arrives as a function, drawn as given). `open` is the popup's open state, the button's
- * `expanded` fill.
+ * follows; the child's kind is read there too, so a string and an element switch hosts live.
+ * `open` is the popup's open state, the button's `expanded` fill.
  */
 export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
-  const kids = props.children;
+  // children-lint: a string label and its kind; the host and name are re-read when it changes.
+  const readKids = () => props.children;
   // `size` is the trigger's (it adds `"icon"`); the buttons below narrow it to a button's.
   const button = props as Omit<PopupTrigger, "size"> & { size?: ButtonSize };
   return (
     <If
       when={props.size === "icon"}
       else={
-        <If when={typeof kids === "string" || props.icon != null} else={kids ?? <View />}>
+        <If
+          when={typeof readKids() === "string" || props.icon != null}
+          else={readKids() ?? <View />}
+        >
           <Button {...button} variant={props.variant ?? "secondary"} expanded={open()} />
         </If>
       }
@@ -359,7 +362,8 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
         variant={props.variant ?? "secondary"}
         size="default"
         accessibilityLabel={
-          props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
+          props.accessibilityLabel ??
+          (typeof readKids() === "string" ? (readKids() as string) : undefined)
         }
         expanded={open()}
         style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}

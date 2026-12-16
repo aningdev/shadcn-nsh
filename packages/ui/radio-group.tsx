@@ -242,7 +242,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
         />
       </If>
       {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-      <AsText>{typeof kids === "string" ? readKids() : kids}</AsText>
+      <AsText>{readKids()}</AsText>
     </BaseRadioGroupItem>
   );
 }

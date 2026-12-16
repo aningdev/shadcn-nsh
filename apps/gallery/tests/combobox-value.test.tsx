@@ -20,3 +20,18 @@ test("a chip's remove reports the removal", async () => {
   await app.waitUntil(() => app.texts().includes("last=none removePress pointer"));
   expect(app.texts()).toContain("tags=none");
 });
+
+test("combobox trigger follows a string/element switch", async () => {
+  const app = await open("./combobox-kind.fixture.tsx", {
+    width: 420,
+    height: 420,
+    platform: "macos",
+  });
+  expect(app.shows("text:String combo")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element combo"));
+  expect(app.shows("text:String combo")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String combo"));
+  expect(app.shows("text:Element combo")).toBe(false);
+});

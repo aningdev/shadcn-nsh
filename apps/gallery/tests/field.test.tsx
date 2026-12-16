@@ -133,3 +133,14 @@ test("a mounted FieldError appears when errors are set and disappears when clear
   expect(app.texts()).not.toContain("Must be valid");
   expect(app.accessibility("id:live-error-input")?.description ?? null).toBeNull();
 });
+
+test("field separator follows a string/element switch", async () => {
+  const app = await open("./field-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:String separator")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element separator"));
+  expect(app.shows("text:String separator")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String separator"));
+  expect(app.shows("text:Element separator")).toBe(false);
+});

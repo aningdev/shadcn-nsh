@@ -325,13 +325,20 @@ export function SelectTrigger(props: SelectTriggerProps) {
     />,
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the
-  // part sits, its one read here.
-  const kids = props.children;
-  if (typeof kids === "string") {
-    ctx.setPrompt(kids);
-    return null;
-  }
-  return kids;
+  // part sits. Both follow a child that changes kind.
+  // children-lint: a string child is the placeholder; re-read when it changes.
+  const readKids = () => props.children;
+  const kids = readKids();
+  if (typeof kids === "string") ctx.setPrompt(kids);
+  effect(() => {
+    const next = readKids();
+    if (typeof next === "string") ctx.setPrompt(next);
+  });
+  return (
+    <If when={typeof readKids() === "string"} else={readKids()}>
+      {null}
+    </If>
+  );
 }
 
 /** Sets the trigger's placeholder. It draws nothing of its own. */

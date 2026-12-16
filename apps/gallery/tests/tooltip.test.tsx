@@ -65,3 +65,14 @@ test("a tooltip on a menu trigger shows the tip and keeps the press", async () =
   await app.press("text:Choose");
   await app.waitFor("text:picked chosen");
 });
+
+test("tooltip trigger follows a string/element switch", async () => {
+  const app = await open("./tooltip-kind.fixture.tsx", { platform: "macos", clock: {} });
+  expect(app.shows("text:String hover")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element hover"));
+  expect(app.shows("text:String hover")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String hover"));
+  expect(app.shows("text:Element hover")).toBe(false);
+});

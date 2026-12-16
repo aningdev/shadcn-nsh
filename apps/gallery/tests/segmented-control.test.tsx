@@ -122,3 +122,14 @@ test("a disabled control takes no press", async () => {
   expect(app.texts()).toContain("disabled=none");
   expect(app.accessibility("id:off-day")?.checked).toBe("true");
 });
+
+test("segment label follows a string/element switch", async () => {
+  const app = await open("./segmented-control-kind.fixture.tsx", { platform: "macos" });
+  expect(app.shows("text:String segment")).toBe(true);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:Element segment"));
+  expect(app.shows("text:String segment")).toBe(false);
+  await app.press("text:Swap");
+  await app.waitUntil(() => app.shows("text:String segment"));
+  expect(app.shows("text:Element segment")).toBe(false);
+});

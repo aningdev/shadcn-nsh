@@ -54,7 +54,6 @@ export function Label(props: LabelProps) {
   const look = labelLook({ disabled: field.disabled });
   // children-lint: a string label and its kind; the text is re-read when it changes.
   const readKids = () => props.children;
-  const kids = readKids();
   useLabelPublish(
     () => props.htmlFor,
     () => {
@@ -74,7 +73,7 @@ export function Label(props: LabelProps) {
       style={[look.root.rest, props.style ?? null]}
     >
       <AsText class={look.text.class} style={look.text.rest}>
-        {typeof kids === "string" ? readKids() : kids}
+        {readKids()}
       </AsText>
     </View>
   );
