@@ -249,12 +249,10 @@ export const apple = defineTheme({
     },
     progress: { height: 8 },
     spinner: { trackOpacity: 0 },
-    // AppKit source-list selection is the emphasized accent selection when the list has focus; the
-    // inherited `selected` primary tint takes that choice rather than
-    // unemphasizedSelectedContentBackgroundColor.
+    // The inherited `selected` is the neutral grey, AppKit's unemphasizedSelectedContentBackgroundColor;
+    // an app that wants the emphasized accent selection sets it on the row.
     list: {
-      item: { edge: "none" },
-      option: { highlight: "accent", edge: "none" },
+      option: { highlight: "accent" },
     },
     // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at
     // 12% light, 24% dark) with no edge, so it reads on any ground; the selected segment is white in

@@ -653,23 +653,15 @@ describe("paired foregrounds", () => {
   });
 
   test("a list's highlight and selected fills name the ink of their fills", () => {
-    // A fill that is `accent` states its pair; a tint or a wash of another colour does not.
-    selectTheme(shadcn);
-    expect(control("list").highlightInk).toBe(colors.accentForeground);
-    expect(control("list").selectedInk).toBe(colors.foreground);
-    selectTheme(material);
-    expect(control("list").highlightInk).toBe(colors.foreground);
-    expect(control("list").selectedInk).toBe(colors.accentForeground);
-    for (const theme of [null, apple, winui] as const) {
+    // A fill that is `accent` states its pair; a state layer or another role's fill does not.
+    for (const theme of [null, shadcn, apple, material, winui] as const) {
       selectTheme(theme);
-      const highlightInk = theme?.id === "winui" ? colors.foreground : colors.accentForeground;
-      expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").highlightInk }).toEqual({
-        theme: theme?.id ?? "nsh-gallery",
-        ink: highlightInk,
-      });
-      expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").selectedInk }).toEqual({
-        theme: theme?.id ?? "nsh-gallery",
-        ink: colors.foreground,
+      const id = theme?.id ?? "nsh-gallery";
+      const accentSelected = id !== "material" && id !== "winui";
+      expect({ id, ink: control("list").highlightInk }).toEqual({ id, ink: colors.foreground });
+      expect({ id, ink: control("list").selectedInk }).toEqual({
+        id,
+        ink: accentSelected ? colors.accentForeground : colors.foreground,
       });
     }
   });

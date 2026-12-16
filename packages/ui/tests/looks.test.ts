@@ -560,16 +560,14 @@ test("a material popup is a style-only host, with CSS blur and no platform props
   }
 });
 
-test("popup rows carry the theme's option wash, edge and ink", () => {
+test("popup rows carry the theme's option wash and ink, and no rim", () => {
   // A popup that lists rows names the pair a popover states in the row's class; the focused row
-  // takes the theme's option slot (a brand tint wash and edge in nsh-gallery, the accent pair in
-  // shadcn). Both are classes, so an app's class overrides them.
+  // takes the theme's option slot (a brand tint wash in nsh-gallery, the accent pair in shadcn),
+  // with no rim in any theme. Both are classes, so an app's class overrides them.
   const rows = listPopupProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
   expect(rows.itemClass).toContain("focus:bg-[color:color-mix(in_srgb,_primary_22%,_transparent)]");
-  expect(rows.itemClass).toContain(
-    "focus:border-[color:color-mix(in_srgb,_primary-ink_30%,_transparent)]",
-  );
+  expect(rows.itemClass).not.toContain("focus:border-");
   // A brand tint keeps the row's text ink: no focus text class is written.
   expect(rows.itemClass).not.toContain("focus:text-");
   expect(listPopupProps({ highlight: false }).itemClass).not.toContain("focus:text-");

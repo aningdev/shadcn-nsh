@@ -404,9 +404,8 @@ export const winui = defineTheme({
         highlight: { color: "foreground", alpha: 0.08 },
         selected: subtleFill,
         hover: subtleFill,
-        edge: "none",
       },
-      option: { highlight: { color: "foreground", alpha: 0.08 }, edge: "none" },
+      option: { highlight: { color: "foreground", alpha: 0.08 } },
     },
     tabs: {
       // WinUI's strip keeps the base's well face and its inset shade: only the gallery's strip
