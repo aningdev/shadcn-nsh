@@ -52,7 +52,8 @@ export const baseSpec: ThemeSpec = {
       secondary: "oklch(0.32935 0.01092 271.072)",
       accent: "oklch(0.32053 0.01145 264.401)",
       border: "oklch(0.32447 0.01141 264.404)",
-      line: "oklch(0.335 0.01156 264.391)",
+      // Quieter than the card's frame (`border`) as in light, inside the divider band (1.21:1 on a card).
+      line: "oklch(0.31 0.01156 264.391)",
       input: "oklch(0.3556 0.01115 264.424)",
       ring: "oklch(0.49837 0.01905 262.684)",
       info: "oklch(0.7377 0.13479 263.817)",

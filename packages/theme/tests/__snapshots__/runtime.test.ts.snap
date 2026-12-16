@@ -1003,11 +1003,11 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     "toolbar": {
       "track": {
         "corner": 8,
-        "edge": "oklch(0.335 0.01156 264.391)",
+        "edge": "oklch(0.31 0.01156 264.391)",
         "face": "oklch(0.23027 0.01247 264.293)",
         "style": {
           "backgroundColor": "oklch(0.23027 0.01247 264.293)",
-          "borderColor": "oklch(0.335 0.01156 264.391)",
+          "borderColor": "oklch(0.31 0.01156 264.391)",
           "borderWidth": 1,
         },
       },
