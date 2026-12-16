@@ -441,11 +441,11 @@ export interface MotionSpringsSpec {
 export type ThemeSwitchKind = "none" | "fade" | "dissolve" | "radial-wipe";
 
 export interface MotionSpec {
-  /** State color/opacity feedback: the quickest step. */
+  /** Instant state color and opacity feedback: the quickest step. */
   readonly instant: TimingSpec;
   /** Press and control state feedback. */
   readonly fast: TimingSpec;
-  /** Moving into place, resolves, menu leaving. */
+  /** Entering surfaces, menus and dialogs; moving into place. */
   readonly base: TimingSpec;
   /** Reveals, menus and dialogs playing in. */
   readonly slow: TimingSpec;
@@ -484,7 +484,7 @@ export interface MotionSpec {
       /** `false` clears an inherited spring. */
       readonly spring?: boolean | SpringRole;
     };
-    /** Press feedback. Omitted timing falls back to `motion.fast`; omitted spring keeps the CSS transition. */
+    /** Press feedback. Omitted timing falls back to `motion.instant`; omitted spring keeps the CSS transition. */
     readonly press?: {
       readonly timing?: TimingSpec;
       /** `false` clears an inherited spring. */

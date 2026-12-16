@@ -480,7 +480,7 @@ test("a pressed control sinks, and holds still under less motion", () => {
   try {
     expect(pressSink({ scale: 0.9 }).activeStyle.transform).toBeUndefined();
     expect(pressTransition("background-color, opacity").transitionProperty).toBe("none");
-    expect(pressTransition("background-color, opacity").transitionDuration).toBeUndefined();
+    expect(pressTransition("background-color, opacity").transitionDuration).toBe(0);
   } finally {
     calm = false;
   }
@@ -527,6 +527,7 @@ test("a field keeps its transition, and drops it under less motion", () => {
   calm = true;
   try {
     expect(fieldLook().style.transitionProperty).toBe("none");
+    expect(fieldLook().style.transitionDuration).toBe(0);
   } finally {
     calm = false;
   }

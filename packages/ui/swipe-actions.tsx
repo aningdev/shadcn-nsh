@@ -201,7 +201,7 @@ export function SwipeActions(props: SwipeActionsProps) {
     }
     const spring = motion.springOf("snappy") ?? motion.spring;
     if (spring) void dragX.spring(target, spring);
-    else void dragX.spring(target);
+    else dragX.set(target);
   };
 
   const openSide = (

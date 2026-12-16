@@ -86,6 +86,26 @@ const EXIT_ROLE: Record<MotionTimingRole, MotionTimingRole> = {
   slower: "slow",
 };
 
+type EasingName = keyof typeof EASING_BEZIERS;
+
+/**
+ * A leaving element accelerates away: each theme curve's accelerating twin, so a platform keeps
+ * its own family (Material's emphasized pair, WinUI's decelerate / accelerate).
+ */
+const EXIT_EASING: Record<EasingName, EasingName> = {
+  linear: "linear",
+  "out-cubic": "in-cubic",
+  "in-cubic": "in-cubic",
+  "in-out-cubic": "in-cubic",
+  "soft-settle": "in-cubic",
+  standard: "emphasized-accelerate",
+  "emphasized-decelerate": "emphasized-accelerate",
+  "emphasized-accelerate": "emphasized-accelerate",
+  decelerate: "accelerate",
+  accelerate: "accelerate",
+  "point-to-point": "accelerate",
+};
+
 /** Exit timing role for an entrance timing role. */
 export function exitRole(role: MotionTimingRole): MotionTimingRole {
   return EXIT_ROLE[role];
@@ -106,7 +126,7 @@ function resolveSpringSetting(
 
 /**
  * One preset as an NSH `MotionSpec`: the enter, or with `exit` the same keyframes run backwards on
- * the preset's exit timing and without a spring.
+ * the preset's exit timing (one role faster, the role's accelerating curve, no spring).
  */
 function presetSpec(
   name: MotionPresetName,
@@ -138,7 +158,9 @@ function presetSpec(
   const timing = exit ? motion[p.exitRole] : p.timing;
   return {
     duration: timing.duration,
-    easing: timing.timingFunction,
+    easing: exit
+      ? EASINGS[EXIT_EASING[activeSpec().motion[p.exitRole].easing]]
+      : timing.timingFunction,
     ...(!exit && p.spring ? { spring: p.spring } : {}),
     keyframes: {
       opacity: frames(0, 1),
