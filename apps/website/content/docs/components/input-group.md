@@ -527,9 +527,10 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroup -->
 
-| Prop      | Type      | Default |
-| --------- | --------- | ------- |
-| `invalid` | `boolean` | `false` |
+| Prop      | Type        | Default     |
+| --------- | ----------- | ----------- |
+| `invalid` | `boolean`   | `false`     |
+| `size`    | `FieldSize` | `"default"` |
 
 <!-- /api -->
 

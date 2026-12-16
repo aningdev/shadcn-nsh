@@ -279,9 +279,9 @@ test("a field's disabled and invalid states follow their priority in edge and fo
   }
 });
 test("a field's size and a time well's fill come from the control it dresses", () => {
-  expect(fieldSize.height).toBe(28);
-  expect(fieldSize.font).toBe(14);
-  expect(fieldSize.pad).toBe(10);
+  expect(fieldSize().height).toBe(28);
+  expect(fieldSize().font).toBe(14);
+  expect(fieldSize().pad).toBe(10);
   expect(timeFieldStyle().backgroundColor).toBe(control("field").face);
 });
 

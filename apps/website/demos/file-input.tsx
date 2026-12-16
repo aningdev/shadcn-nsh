@@ -70,6 +70,21 @@ function App() {
               <FileInputList />
             </FileInput>
           </DemoSection>
+
+          <DemoSection title="Sizes" axis="block">
+            <FileInput size="sm" accept="image/*">
+              <FileInputTrigger />
+              <FileInputDropzone />
+            </FileInput>
+            <FileInput size="default" accept="image/*">
+              <FileInputTrigger />
+              <FileInputDropzone />
+            </FileInput>
+            <FileInput size="lg" accept="image/*">
+              <FileInputTrigger />
+              <FileInputDropzone />
+            </FileInput>
+          </DemoSection>
         </DemoCard>
       </Split>
     </DemoPage>

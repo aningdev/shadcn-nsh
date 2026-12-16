@@ -114,6 +114,15 @@ function App() {
               inputStyle={{ textAlign: "center" }}
             />
           </Row>
+          <Row label="Small" detail="The field at the small step">
+            <NumberInput size="sm" value={2} accessibilityLabel="Small number" />
+          </Row>
+          <Row label="Default" detail="The field at the default step">
+            <NumberInput size="default" value={2} accessibilityLabel="Default number" />
+          </Row>
+          <Row label="Large" detail="The field at the large step">
+            <NumberInput size="lg" value={2} accessibilityLabel="Large number" />
+          </Row>
         </View>
       </Split>
     </DemoPage>

@@ -18,7 +18,7 @@ import {
   shape,
 } from "../../theme";
 import { disabledClass, fillInkClass, pressedClass } from "./feedback";
-import { fieldSize } from "./field-look";
+import { fieldSize, type FieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
 import { motionClass } from "./motion";
@@ -177,6 +177,8 @@ export const clearInset = (): number =>
 interface ClearButtonOptions {
   /** Over a `Picker`'s end, where its chevron was (a select's, a date picker's); in the row otherwise (a combobox's). */
   over?: boolean;
+  /** The field's step whose height centers the button over its end. */
+  size?: FieldSize;
 }
 
 /**
@@ -194,7 +196,7 @@ export function clearButtonLook(o?: ClearButtonOptions) {
         : o?.over
           ? {
               position: "absolute",
-              top: (fieldSize.height - controlSize.clear) / 2,
+              top: (fieldSize(o?.size).height - controlSize.clear) / 2,
               end: clearInset(),
               width: controlSize.clear,
               height: controlSize.clear,

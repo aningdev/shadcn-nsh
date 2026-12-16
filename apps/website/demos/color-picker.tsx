@@ -179,6 +179,36 @@ function App() {
               onValueCommit={({ formatted }) => log(`Overlay ${formatted}`)}
             />
           </Field>
+          <Field label="Small" detail="The trigger at the small step">
+            <ColorPopover
+              name="Small"
+              size="sm"
+              value={accent()}
+              format={accentFormat()}
+              style={trigger}
+              onValueChange={({ value }) => accent.set(value)}
+            />
+          </Field>
+          <Field label="Default" detail="The trigger at the default step">
+            <ColorPopover
+              name="Default"
+              size="default"
+              value={accent()}
+              format={accentFormat()}
+              style={trigger}
+              onValueChange={({ value }) => accent.set(value)}
+            />
+          </Field>
+          <Field label="Large" detail="The trigger at the large step">
+            <ColorPopover
+              name="Large"
+              size="lg"
+              value={accent()}
+              format={accentFormat()}
+              style={trigger}
+              onValueChange={({ value }) => accent.set(value)}
+            />
+          </Field>
         </View>
       </Split>
       {/* The render check's cue: the artwork has loaded (or failed), so a run draws the same. */}

@@ -6,7 +6,18 @@ const viewport = { width: 1800, height: 4200 } as const;
 const sizes = ["sm", "default", "lg"] as const;
 const themes = ["build-time", "apple"] as const;
 
-const fieldParts = ["input", "select", "combobox", "number", "date"] as const;
+const fieldParts = [
+  "input",
+  "password",
+  "group",
+  "select",
+  "combobox",
+  "number",
+  "otp",
+  "date",
+  "time",
+  "color",
+] as const;
 const actionKinds = [
   "button",
   "icon",
@@ -29,7 +40,7 @@ async function selectTheme(app: App, theme: (typeof themes)[number]): Promise<vo
   );
 }
 
-test("field controls share height, fill and fade per size; OtpInput cell differs", async () => {
+test("field controls share height per size and a field's fill and fade; OtpInput's cells differ", async () => {
   const app = await openGallery("./alignment.fixture.tsx", viewport);
 
   for (const theme of themes) {
@@ -40,10 +51,18 @@ test("field controls share height, fill and fade per size; OtpInput cell differs
     for (const size of sizes) {
       const base = app.layout(`id:align-input-${size}`);
       expect(base).toBeDefined();
+      const button = app.layout(`id:align-button-size-${size}`);
+      expect(button).toBeDefined();
+      expect(base?.height).toBe(button?.height);
+
       for (const part of fieldParts) {
         const box = app.layout(`id:align-${part}-${size}`);
         expect(box).toBeDefined();
-        expect(box?.height).toBe(base?.height);
+        expect(`${part} ${size}: ${box?.height}`).toBe(`${part} ${size}: ${button?.height}`);
+        if (part === "otp") continue;
+        // A password and a combobox are measured on wrappers: their frames are inside (a password
+        // group's frame, `nsh/base`'s combobox view), while the group's own probe covers that face.
+        if (part === "password" || part === "combobox") continue;
         expect(app.viewStyle(`id:align-${part}-${size}`)?.backgroundColor).toBe(
           app.viewStyle(`id:align-input-${size}`)?.backgroundColor,
         );
@@ -51,11 +70,11 @@ test("field controls share height, fill and fade per size; OtpInput cell differs
           app.viewStyle(`id:align-input-${size}`)?.effectiveOpacity,
         );
       }
-    }
 
-    // Fields only have one size: the default button's height.
-    const defaultFieldHeight = app.layout("id:align-input-default")?.height;
-    expect(defaultFieldHeight).toBe(app.layout("id:align-button-size-default")?.height);
+      // A file trigger is a Button in the field's step rather than a field's face, so it shares the
+      // height alone.
+      expect(app.layout(`id:align-file-${size}`)?.height).toBe(button?.height);
+    }
   }
 });
 
@@ -80,7 +99,7 @@ test("actions share height per size and fill per variant", async () => {
       const base = app.viewStyle(baseId);
       expect(base).toBeDefined();
       const kinds =
-        variant === "default" || variant === "destructive"
+        variant === "default"
           ? (["button", "dialog", "menu"] as const)
           : (["button", "icon", "dialog", "menu"] as const);
       for (const kind of kinds) {
@@ -93,12 +112,16 @@ test("actions share height per size and fill per variant", async () => {
   }
 });
 
-test.todo(
-  "IconButton destructive shares Button's fill: expected #d43a4a1a on build-time, actual no backgroundColor (only the ink is tinted)",
-);
-test.todo(
-  "OtpInput single cell aligns with fields: expected height 28 and a field background like Input, actual height 44 (otpCells h-11) and the root reports no backgroundColor",
-);
-test.todo(
-  "Field controls have no size prop: sm/default/lg all draw the 28-point default field, so a field cannot match sm (24) or lg (32) buttons by size",
-);
+test("OtpInput's single cell is the field's height at every step", async () => {
+  const app = await openGallery("./alignment.fixture.tsx", viewport);
+
+  for (const theme of themes) {
+    await selectTheme(app, theme);
+    for (const size of sizes) {
+      const otp = app.layout(`id:align-otp-${size}`);
+      const button = app.layout(`id:align-button-size-${size}`);
+      expect(otp?.height).toBe(button?.height);
+      expect(otp?.height).toBe(app.layout(`id:align-input-${size}`)?.height);
+    }
+  }
+});

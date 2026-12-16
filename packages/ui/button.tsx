@@ -32,7 +32,6 @@ import {
   surfaceHasEdgeLine,
   terminal,
   TERMINAL_COLUMN,
-  tints,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFaceClass } from "./lib/feedback";
@@ -132,11 +131,15 @@ export function Button(props: ButtonProps) {
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
   const grow = growOn(() => (pending() ? "pending" : props.icon));
+  const hidden = (): ViewStyle | undefined => (pending() ? { opacity: 0 } : undefined);
   // Read once, here where the button is made: the icon and the label are the content the
-  // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks.
+  // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks. Pending,
+  // the label stays in place unseen and the spinner replaces the leading icon, or sits centred
+  // over the unseen label when there is none, so its width never changes.
+  const hasIcon = () => !!props.icon && !terminal;
   const content = (
     <>
-      <If when={pending() || (props.icon && !terminal)}>
+      <If when={hasIcon()}>
         <View style={grow}>
           <If
             when={pending()}
@@ -146,7 +149,14 @@ export function Button(props: ButtonProps) {
           </If>
         </View>
       </If>
-      <AsText style={buttonLabel(options)}>{props.children}</AsText>
+      <AsText style={[buttonLabel(options), hidden()]}>{props.children}</AsText>
+      <If when={pending() && !hasIcon()}>
+        <View style={BUTTON_INDICATOR}>
+          <View style={grow}>
+            <Spinner diameter={glyph.size} tint={glyph.tint} />
+          </View>
+        </View>
+      </If>
     </>
   );
   return (
@@ -513,6 +523,23 @@ export interface ButtonDimensions {
   pad: number;
 }
 
+/** Where a pending button without a leading icon draws its spinner: over the unseen label, centred. */
+const BUTTON_INDICATOR: ViewStyle = {
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  start: 0,
+  end: 0,
+  alignItems: "center",
+  justifyContent: "center",
+};
+
+/** An icon button's own glyph, in a box that keeps its room while the spinner stands over it. */
+const ICON_CHILD: ViewStyle = {
+  alignItems: "center",
+  justifyContent: "center",
+};
+
 /** The row a button's icon and label sit in: the look's own layout, and the stretch's counter-scale's. */
 const BUTTON_CONTENT: ViewStyle = {
   flexDirection: "row",
@@ -778,9 +805,11 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
         justifyContent: "center",
         ...rounded(iconButtonCorner(o)),
         borderWidth: stroke.control,
-        ...(outline()
-          ? outlineStyle()
-          : { borderColor: "transparent", backgroundColor: ghostFill() }),
+        ...(destructive()
+          ? control("button").destructive.style
+          : outline()
+            ? outlineStyle()
+            : { borderColor: "transparent", backgroundColor: ghostFill() }),
         ...(raised() ? secondaryStyle() : {}),
         ...buttonStateTransition(),
       };
@@ -792,11 +821,14 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
           destructive() ? "destructive" : raised() ? "primary-foreground" : "foreground",
         );
       }
-      return destructive()
-        ? { backgroundColor: tints.destructive }
-        : raised() || (outline() && control("button").outline.face)
-          ? secondaryHoverStyle()
-          : feedback.hoverStyle();
+      if (destructive()) {
+        return feedback.hoverOverlay > 0
+          ? feedback.hoverStyle("destructive")
+          : { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
+      }
+      return raised() || (outline() && control("button").outline.face)
+        ? secondaryHoverStyle()
+        : feedback.hoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled) || read(o.pending)) return undefined;
@@ -821,6 +853,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
     /** The face a disabled icon button turns over to where the theme states one, else the content's fade. */
     get disabledClass(): string {
       const disabled = feedback.disabled;
+      if (destructive()) return disabledFaceClass(disabledFace("destructive"));
       if (!disabled.replaceFace) return disabledFaceClass(null);
       if (raised() || (outline() && control("button").outline.face)) {
         return disabledFaceClass(replacedFace(disabled.style));
@@ -1089,9 +1122,11 @@ function stretchButton(
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
   const grow = growOn(() => (pending() ? "pending" : props.icon));
+  const kids = props.children;
+  const hidden = (): ViewStyle | undefined => (pending() ? { opacity: 0 } : undefined);
   const content = (
     <>
-      <If when={pending() || props.icon}>
+      <If when={props.icon}>
         <View style={grow}>
           <If
             when={pending()}
@@ -1109,7 +1144,16 @@ function stretchButton(
           </If>
         </View>
       </If>
-      {!pending() ? props.children : null}
+      <If when={kids != null}>
+        <View style={[ICON_CHILD, hidden()]}>{kids}</View>
+      </If>
+      <If when={pending() && !props.icon}>
+        <View style={BUTTON_INDICATOR}>
+          <View style={grow}>
+            <Spinner diameter={glyph.size} tint={glyph.tint} />
+          </View>
+        </View>
+      </If>
     </>
   );
   return (

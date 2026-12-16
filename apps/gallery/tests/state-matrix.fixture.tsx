@@ -100,10 +100,10 @@ function App() {
         <Field invalid style={{ width: 180 }}>
           <FieldLabel>Probe combobox</FieldLabel>
           <Combobox defaultValue="a" placeholder="Choose">
-            <ComboboxTrigger />
+            <ComboboxTrigger accessibilityLabel="Probe combobox" />
             <ComboboxContent
               testID="combobox-error-probe"
-              accessibilityLabel="Probe combobox"
+              accessibilityLabel="Probe combobox options"
               class="aria-invalid:opacity-50"
               style={{ width: 160 }}
             >

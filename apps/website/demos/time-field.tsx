@@ -88,6 +88,11 @@ function App() {
           <DemoSection title="Disabled">
             <TimeField value="12:00" disabled accessibilityLabel="Disabled time" />
           </DemoSection>
+          <DemoSection title="Sizes">
+            <TimeField size="sm" value="09:00" accessibilityLabel="Small time" />
+            <TimeField size="default" value="09:00" accessibilityLabel="Default time" />
+            <TimeField size="lg" value="09:00" accessibilityLabel="Large time" />
+          </DemoSection>
         </View>
       </Split>
     </DemoPage>

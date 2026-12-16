@@ -54,6 +54,8 @@ import {
   buttonTriggerFace,
   fieldDisabledClass,
   fieldSize,
+  fieldPadStep,
+  type FieldSize,
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
@@ -185,6 +187,10 @@ export type SelectTriggerProps = {
   variant?: PickerVariant;
   /** The chevron at the end (the default). */
   chevron?: boolean;
+  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
   /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
@@ -243,6 +249,7 @@ export function Select(props: SelectProps) {
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
   const triggerLayout = createSlot<() => ViewStyle>();
+  const triggerSize = createSlot<FieldSize>();
   const prompt = signal<string | undefined>(undefined);
   const selectValue = createControllable<string | null, SelectChangeReason>({
     get value() {
@@ -265,6 +272,7 @@ export function Select(props: SelectProps) {
         items,
         trigger,
         triggerLayout,
+        triggerSize,
         value: selectValue.value,
         change,
         prompt: () => prompt() ?? props.placeholder ?? t("ui.select.placeholder"),
@@ -299,6 +307,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   // not a thunk the field would call on every layout. What reads the props and the state stays
   // live as the getters the JSX makes of its expressions, which the field reads as it lays out.
   ctx.triggerLayout.set(() => splitTriggerStyle(props.style).layout);
+  ctx.triggerSize.set(props.size ?? "default");
   ctx.trigger.set(
     <Picker
       title={titleOf(ctx)}
@@ -311,6 +320,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       lead={props.lead}
       variant={props.variant}
       chevron={props.chevron}
+      size={props.size}
       class={props.class}
       classList={props.classList}
       style={splitTriggerStyle(props.style).look}
@@ -385,7 +395,7 @@ export function SelectContent(props: SelectContentProps) {
   });
   const search = selectSearchLook();
   // The clear button of a cleanable trigger: over its end, in place of the chevron.
-  const clear = clearButtonLook({ over: true });
+  const clear = clearButtonLook({ over: true, size: ctx.triggerSize.get() });
   return (
     // The select's box in the app's layout: `nsh/base`'s Select fills it, and the trigger's own
     // layout goes on it, since base's view sizes to its content.
@@ -565,6 +575,8 @@ export interface PickerProps {
   lead?: JSX.Element;
   /** The chevron at the end (the default); a date picker's trigger has none, its calendar says what opens. */
   chevron?: boolean;
+  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size. */
+  size?: FieldSize;
   /** `pickerLook`'s `variant`: the field's well (a select's, a date picker's: the default), an
    * outline button, or the secondary fill alone (no edge, no shadow). */
   variant?: PickerVariant;
@@ -600,6 +612,7 @@ export function Picker(props: PickerProps) {
     clearSpace: () => !!props.clearSpace,
     disabled: () => !!props.disabled,
     variant: () => props.variant,
+    size: () => props.size,
     style: () => props.style ?? {},
   };
   const look = pickerLook(options);
@@ -633,7 +646,7 @@ export function Picker(props: PickerProps) {
         style={{
           flex: 1,
           numberOfLines: 1,
-          fontSize: fieldSize.font,
+          fontSize: fieldSize(props.size).font,
           // A terminal draws the title's ink in style, as it did.
           ...(terminal ? { color: pickerTextInk(options) } : {}),
         }}
@@ -684,6 +697,8 @@ interface PickerLookOptions {
   variant?: Live<PickerVariant | undefined>;
   /** It cannot be opened: takes the theme's disabled field where it states one, else `feedback.disabled.contentOpacity`. */
   disabled?: Live<boolean>;
+  /** The trigger's step: `sm`, `default` or `lg`. */
+  size?: Live<FieldSize | undefined>;
 }
 
 /**
@@ -901,18 +916,18 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
     flexDirection: "row",
     alignItems: "center",
     gap: triggerGap,
-    height: fieldSize.height,
+    height: fieldSize(read(o?.size)).height,
     minWidth: pointer ? minTriggerWidth : undefined,
     // With a pointer its title truncates before a row's label is squeezed.
     flexShrink: pointer ? 1 : undefined,
-    paddingStart: triggerPadding(),
+    paddingStart: triggerPadding() + fieldPadStep(read(o?.size)),
     // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
     // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
     paddingEnd: terminal
       ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
       : clearSpace
         ? clearInset() + controlSize.clear + 8
-        : triggerPadding(),
+        : triggerPadding() + fieldPadStep(read(o?.size)),
     ...(filled
       ? {
           borderWidth: 0,
@@ -1035,6 +1050,8 @@ type SelectContextValue = OpenState<OpenChangeReason> & {
   /** Where the trigger sits: `SelectTrigger`'s layout, for `SelectContent`'s view to wear. Read as
    * a function, so a style that reads the appearance follows it (P5). */
   triggerLayout: Slot<() => ViewStyle>;
+  /** The trigger's step, for the clear button's height over its end. */
+  triggerSize: Slot<FieldSize>;
   value: () => string | null;
   change: (value: string | null) => void;
   /** The placeholder: `SelectValue`'s, else the root's, else `ui.select.placeholder`. */

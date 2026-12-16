@@ -278,6 +278,16 @@ function App() {
       </DemoCard>
 
       <DemoCard>
+        <DemoSection title="Sizes" axis="block">
+          <View style={{ gap: 10, flex: 1 }}>
+            <Input size="sm" placeholder="Small" accessibilityLabel="Small input" />
+            <Input size="default" placeholder="Default" accessibilityLabel="Default input" />
+            <Input size="lg" placeholder="Large" accessibilityLabel="Large input" />
+          </View>
+        </DemoSection>
+      </DemoCard>
+
+      <DemoCard>
         <DemoSection title="States">
           <View style={{ gap: 10, flex: 1 }}>
             <Input value="Read only" readOnly accessibilityLabel="Read only" />

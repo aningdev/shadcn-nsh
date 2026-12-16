@@ -200,6 +200,7 @@ is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"`
 | ---------- | ---------------------- | ------- |
 | `items`    | `ComboboxSelectItem[]` |         |
 | `minWidth` | `number`               |         |
+| `size`     | `FieldSize`            |         |
 | `children` | `JSX.Element`          |         |
 
 <!-- /api -->

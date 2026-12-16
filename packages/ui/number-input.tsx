@@ -12,13 +12,18 @@ import {
 import { colors, control, stroke, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
-import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
+import {
+  type FieldSize,
+  fieldLook as fieldWellLook,
+  fieldPadStep,
+  fieldSize,
+} from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { inkClass, joinClass, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
-import { type Live, pointer } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
@@ -46,6 +51,10 @@ export type NumberInputProps = Omit<BaseNumberInputProps, "readonly" | "onChange
    * @default false
    */
   invalid?: boolean;
+  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
+   * @default "default"
+   */
+  size?: FieldSize;
 };
 
 /** A number field with step buttons. */
@@ -55,6 +64,7 @@ export function NumberInput(props: NumberInputProps) {
     "ref",
     "steps",
     "invalid",
+    "size",
     "readOnly",
     "class",
     "style",
@@ -102,6 +112,7 @@ export function NumberInput(props: NumberInputProps) {
     invalid,
     disabled: field.disabled,
     focused: () => focused(),
+    size: () => props.size,
   });
   const kind = () => props.steps ?? "pair";
   // `nsh/base` reads `controlsRight`, and gathers the steppers it draws, when it makes the field,
@@ -141,7 +152,7 @@ export function NumberInput(props: NumberInputProps) {
       focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
       disabledStyle={props.disabledStyle ?? null}
       inputClass={joinClass(numberInputTextClass(), props.inputClass)}
-      inputStyle={[numberInputText(), props.inputStyle ?? null]}
+      inputStyle={[numberInputText(props.size), props.inputStyle ?? null]}
       controlsRight={props.controlsRight ?? buttons.controlsRight}
       controlsClass={props.controlsClass ?? buttons.controlsClass}
       decrementButtonClass={props.decrementButtonClass ?? buttons.decrementButtonClass}
@@ -179,11 +190,11 @@ const stepPress = () =>
  */
 const numberInputClasses = {
   /** The well: its corners and edge are the theme's field, read where it is drawn. */
-  get frame(): string {
+  frame(size: FieldSize = "default"): string {
     if (terminal) return numberInputTerminalFrame();
     const field = fieldDrawn(control("field"));
     return [
-      `h-[${fieldSize.height}px]`,
+      `h-[${fieldSize(size).height}px]`,
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
@@ -210,13 +221,18 @@ function numberInputLook(o?: {
   invalid?: Live<boolean>;
   disabled?: Live<boolean>;
   focused?: Live<boolean>;
+  size?: Live<FieldSize | undefined>;
 }) {
-  if (terminal) return terminalNumberLook();
+  if (terminal) return terminalNumberLook(o?.size);
   return fieldWellLook({
     invalid: o?.invalid,
     disabled: o?.disabled,
     focused: o?.focused,
-    style: () => ({ height: fieldSize.height, alignItems: "stretch", overflow: "hidden" }),
+    style: () => ({
+      height: fieldSize(read(o?.size)).height,
+      alignItems: "stretch",
+      overflow: "hidden",
+    }),
   });
 }
 
@@ -238,12 +254,13 @@ function numberInputInvalidClass(): string {
 }
 
 /** A number input's field (`inputStyle`): the label size, tabular figures; at the end of a terminal's band, as a column of numbers reads. Its ink is `numberInputTextClass`. */
-function numberInputText(): InputStyle {
+function numberInputText(size?: FieldSize): InputStyle {
+  const metrics = fieldSize(size);
   return {
     flex: 1,
     minWidth: 0,
-    paddingHorizontal: 8,
-    fontSize: fieldSize.font,
+    paddingHorizontal: 8 + fieldPadStep(size),
+    fontSize: metrics.font,
     placeholderColor: colors.mutedForeground,
     fontVariant: ["tabular-nums"],
     ...terminalNumberAlign(),
@@ -337,10 +354,10 @@ function terminalStepGlyph(icon: IconNode): string | undefined {
 }
 
 /** The band's ground, which a class cannot name (`colors.field` became the field's recipe). */
-function terminalNumberLook() {
+function terminalNumberLook(size?: Live<FieldSize | undefined>) {
   return {
     get class(): string {
-      return numberInputClasses.frame;
+      return numberInputClasses.frame(read(size));
     },
     get style(): ViewStyle {
       return { backgroundColor: control("field").face };

@@ -71,6 +71,18 @@ function App() {
             </View>
           </DemoSection>
 
+          <DemoSection title="Sizes" axis="block">
+            <View style={{ gap: 8 }}>
+              <PasswordInput size="sm" placeholder="Small" accessibilityLabel="Small password" />
+              <PasswordInput
+                size="default"
+                placeholder="Default"
+                accessibilityLabel="Default password"
+              />
+              <PasswordInput size="lg" placeholder="Large" accessibilityLabel="Large password" />
+            </View>
+          </DemoSection>
+
           <DemoSection title="Rejected, and not ready" axis="block">
             <View style={{ gap: 8 }}>
               <PasswordInput defaultValue="hunter2" invalid />
