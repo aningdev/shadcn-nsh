@@ -4,6 +4,15 @@
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
 import { GLASS_LEVEL } from "../../packages/theme/materials";
+import {
+  css,
+  over,
+  parseColor,
+  resolveColour,
+  rgbToOklch,
+  varsOf,
+  type Rgb,
+} from "../../packages/theme/relative-color";
 import type {
   AppTheme,
   ColorExpr,
@@ -15,7 +24,6 @@ import type {
   SurfaceRole,
 } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
-import { css, over, parseColor, resolveColour, rgbToOklch, varsOf, type Rgb } from "./color";
 
 export type { Mode };
 const modes: Mode[] = ["light", "dark"];
@@ -71,13 +79,7 @@ function varsFor(entry: AppTheme, mode: Mode): Record<string, string> {
 function resolveCssValue(value: string, vars: Record<string, string>): Rgb | undefined {
   const text = value.trim();
   if (/^transparent$|^none$/i.test(text)) return undefined;
-  const rel = /^oklch\(from \{([a-z0-9-]+)\} l c h \/ ([\d.]+)\)$/.exec(text);
-  if (rel) {
-    const base = resolveColour(vars[rel[1]!] ?? text, varsOf(vars));
-    return { ...base, a: Number(rel[2]) };
-  }
-  const normalized = text.replace(/\{([a-z0-9-]+)\}/g, (_, ref: string) => `var(--${ref})`);
-  return resolveColour(normalized, varsOf(vars));
+  return resolveColour(text, varsOf(vars));
 }
 
 function resolveExprColor(

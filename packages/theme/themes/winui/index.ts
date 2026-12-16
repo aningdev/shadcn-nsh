@@ -192,15 +192,16 @@ export const winui = defineTheme({
     },
     primary: {
       shadow: null,
+      // WinUI's accent rims follow primary.
       light: {
         gradient: null,
-        border: "oklch(0.52768 0.14982 252.341)",
-        borderBottom: "oklch(0.34485 0.10621 252.962)",
+        border: "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
+        borderBottom: "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))",
       },
       dark: {
         gradient: null,
-        border: "oklch(0.81732 0.11439 230)",
-        borderBottom: "oklch(0.7208 0.10826 230.667)",
+        border: "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
+        borderBottom: "oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))",
       },
     },
   },
@@ -237,13 +238,14 @@ export const winui = defineTheme({
       },
       primary: {
         opacity: 1,
+        // AccentFillColorTertiary / TextOnAccentFillColorSecondary follow primary.
         background: {
-          light: "oklch(0.5773 0.13223 250.006)",
-          dark: "oklch(0.70029 0.10192 230.522)",
+          light: "oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))",
+          dark: "oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))",
         },
         foreground: {
-          light: "oklch(0.87245 0.03754 247.003)",
-          dark: "oklch(0.42706 0.05878 229.834)",
+          light: "oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))",
+          dark: "oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))",
         },
       },
     },

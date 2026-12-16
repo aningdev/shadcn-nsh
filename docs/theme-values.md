@@ -146,8 +146,8 @@
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `feedback.hover.surface.borderTop` | 悬停表面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `feedback.press.primary.background` | 主色面按下时换的底色 | — | — | — | — | `{"light":"oklch(0.5773 0.13223 250.006)","dark":"oklch(0.70029 0.10192 230.522)"}` |
-| `feedback.press.primary.foreground` | 主色面按下时换的前景色 | — | — | — | — | `{"light":"oklch(0.87245 0.03754 247.003)","dark":"oklch(0.42706 0.05878 229.834)"}` |
+| `feedback.press.primary.background` | 主色面按下时换的底色 | — | — | — | — | `{"light":"oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))","dark":"oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))"}` |
+| `feedback.press.primary.foreground` | 主色面按下时换的前景色 | — | — | — | — | `{"light":"oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))","dark":"oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))"}` |
 
 ## 6 motion
 
@@ -240,8 +240,8 @@
 | `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
-| `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)` | — | — | — | — |
-| `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(0.72972 0.17559 126.067)` / `oklch(0.83001 0.16421 124.587)` | `transparent` | `transparent` | `transparent` | `oklch(0.52768 0.14982 252.341)` / `oklch(0.81732 0.11439 230)` |
+| `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
+| `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
 | `surfaces.chrome.glass` | 窗口边框面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
 | `surfaces.overlay.glass` | 菜单与浮层面的玻璃档位 | — | — | `{"level":"regular"}` | — | `{"level":"regular"}` |
 | `surfaces.modal.glass` | 对话框与抽屉面的玻璃档位 | — | — | `{"level":"thick"}` | — | `{"level":"thick"}` |
@@ -257,7 +257,7 @@
 | `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
 | `surfaces.glass.sheen` | 玻璃面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
-| `surfaces.primary.borderBottom` | 主色填充面（含进度与选中填充）的下边 | — | — | — | — | `oklch(0.34485 0.10621 252.962)` / `oklch(0.7208 0.10826 230.667)` |
+| `surfaces.primary.borderBottom` | 主色填充面（含进度与选中填充）的下边 | — | — | — | — | `oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))` / `oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))` |
 
 ## 8 elevation
 
@@ -271,7 +271,7 @@
 | `elevation.xl` | 模态框投影 | `0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)` / `0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)` | `0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)` | `0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)` | `0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)` / `0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)` |
 | `elevation.inset` | 凹槽内阴影 | `inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)` / `inset 0 1px 1px oklch(0 0 0 / 0.2)` | — | — | — | — |
 | `elevation.edgeSurface` | 凸起表面的高光硬边 | `inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6)` / `inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08)` | — | `0 0 0 0.5px oklch(0 0 0 / 0.08)` / `0 0 0 0.5px oklch(1 0 0 / 0.1)` | — | — |
-| `elevation.edgeAccent` | 强调面的高光与投影边 | `inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)` / `inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)` | — | — | — | — |
+| `elevation.edgeAccent` | 强调面的高光与投影边 | `inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.12), 0 1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.14)` / `inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)` | — | — | — | — |
 
 ## 9 controls
 
@@ -335,13 +335,13 @@
 | `controls.switch.thumb.edge` | 开关滑块常态边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.switch.thumb.checked.face` | 开关滑块打开态底色 | `oklch(1 0 0)` | `background` / `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
-| `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(0.72099 0.15728 124.776)` / `oklch(0.71963 0.15821 125.456)` | `transparent` | `transparent` | `transparent` | `transparent` |
+| `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(from {primary} calc(l - 0.12656) calc(c - 0.02284) calc(h + 0.458))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.track.face` | 滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
-| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用强调面（surface(primary)）的渐变或纯色 | `linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)` / `linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)` | — | — | — | — |
-| `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(0.72972 0.17559 126.067)` / `oklch(0.71963 0.15821 125.456)` | `none` | `none` | `none` | `none` |
+| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用强调面（surface(primary)）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l - 0.04283) calc(c + 0.00138) calc(h + 1.743)) 0%, oklch(from {primary} calc(l - 0.09682) calc(c + 0.00453) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l - 0.00489) calc(c - 0.00396) calc(h - 0.022)) 0%, oklch(from {primary} calc(l - 0.04864) calc(c + 0.00145) calc(h + 0.178)) 100%)` | — | — | — | — |
+| `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `none` | `none` | `none` | `none` |
 | `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(1 0 0 / 0.3)` | `none` | `none` | `none` | `none` |
 | `controls.slider.height` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |

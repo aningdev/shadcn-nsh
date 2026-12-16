@@ -116,7 +116,11 @@ export interface CorePalette {
   readonly "accent-foreground"?: string;
 }
 
-/** Reference to a color inside theme recipes. */
+/**
+ * Reference to a color inside theme recipes. A color derived from a role is written as a relative
+ * expression, not a literal: `oklch(from {token} <L> <C> <H> [/ <A>])`, where each channel is a
+ * keyword (`l`, `c`, `h`; `alpha` for alpha), a number, or `calc(<keyword> +|-|* <number>)`.
+ */
 export type ColorExpr =
   | AnyColorKey
   | (string & {})

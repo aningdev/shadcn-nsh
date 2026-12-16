@@ -11,10 +11,10 @@
  */
 import { join } from "node:path";
 
+import { resolveColour, varsOf } from "../../packages/theme/relative-color";
 import type { AppTheme } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
 import { checkAllTokens } from "./build";
-import { resolveColour, varsOf } from "./color";
 import { checkContrast } from "./contrast";
 import { validateThemeInvariants } from "./invariants";
 import { checkMaterials } from "./materials";

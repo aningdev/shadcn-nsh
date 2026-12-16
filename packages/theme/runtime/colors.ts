@@ -6,6 +6,7 @@
 import type { Tokens } from "nsh";
 import { token } from "nsh";
 
+import { replaceRelativeColors } from "../relative-color";
 import type { ColorExpr, Mode, ModeOrFlat, ToneColorKey } from "../schema";
 import { activeSpec, cache, isDark, readMode } from "./state";
 
@@ -132,12 +133,30 @@ export function resolveTokenAliases(value: string): string {
   return out;
 }
 
+const UNRESOLVED_OPEN = "\uE000";
+const UNRESOLVED_CLOSE = "\uE001";
+
 function aliases(value: string): string {
-  return value
-    .replace(relativeAlpha, (whole, name: string, a: string) => {
+  const kept: string[] = [];
+  const keep = (expression: string) => {
+    kept.push(expression);
+    return `${UNRESOLVED_OPEN}${kept.length - 1}${UNRESOLVED_CLOSE}`;
+  };
+  // Old alpha form keeps its `color-mix()` output; the general relative form resolves to oklch().
+  const oldAlpha = (whole: string, name: string, a: string) => {
+    const c = readToken(name);
+    return typeof c === "string" ? alpha(c, Number(a)) : whole;
+  };
+  const oldResolved = value.replace(relativeAlpha, oldAlpha);
+  const replaced = replaceRelativeColors(
+    oldResolved,
+    (name) => {
       const c = readToken(name);
-      return typeof c === "string" ? alpha(c, Number(a)) : whole;
-    })
+      return typeof c === "string" ? c : undefined;
+    },
+    keep,
+  );
+  const resolved = replaced
     .replace(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) => {
       const c = readToken(name);
       return typeof c === "string" ? c : whole;
@@ -146,6 +165,10 @@ function aliases(value: string): string {
       const c = readToken(name);
       return typeof c === "string" ? c : whole;
     });
+  return resolved.replace(
+    new RegExp(`${UNRESOLVED_OPEN}(\\d+)${UNRESOLVED_CLOSE}`, "g"),
+    (_, i: string) => kept[Number(i)]!,
+  );
 }
 
 function resolveTintValue(role: "primary" | ToneColorKey, customAlpha?: number): string {

@@ -82,14 +82,15 @@ export function resolveShadow(shadow: ShadowExpr | undefined): string | undefine
   if (shadow === null) return "none";
   if (typeof shadow === "string") {
     if (shadow in elevationScale()) {
-      return elevationScale()[shadow as ShadowPart] ?? "none";
+      return resolveTokenAliases(elevationScale()[shadow as ShadowPart] ?? "none");
     }
     return resolveTokenAliases(shadow);
   }
   const scale = elevationScale();
   const parts = shadow
     .map((part) => scale[part])
-    .filter((s): s is string => typeof s === "string" && s.length > 0);
+    .filter((s): s is string => typeof s === "string" && s.length > 0)
+    .map((s) => resolveTokenAliases(s));
   return parts.length > 0 ? parts.join(", ") : "none";
 }
 

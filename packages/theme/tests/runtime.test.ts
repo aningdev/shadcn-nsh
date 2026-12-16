@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
+import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { apple, material, nshGallery, shadcn, winui } from "../themes";
@@ -505,6 +506,83 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     // var(--name) alias also routes through readToken cache
     expect(resolveTokenAliases("var(--primary)")).toBe(primaryVal);
     expect(tokenCalls.get("primary")).toBe(1);
+  });
+
+  test("relative colors resolve to oklch, keep unparseable tokens intact, and follow a patched primary", () => {
+    const blueLight = "oklch(0.55 0.18 250)";
+    const blueDark = "oklch(0.75 0.14 250)";
+    const blueHue = 250;
+    const hueDistance = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+    const expressionsIn = (value: string) => {
+      const found: string[] = [];
+      let index = 0;
+      while (index < value.length) {
+        const start = value.indexOf("oklch(from {primary}", index);
+        if (start === -1) break;
+        let depth = 0;
+        let end = start;
+        for (; end < value.length; end += 1) {
+          if (value[end] === "(") depth += 1;
+          else if (value[end] === ")") {
+            depth -= 1;
+            if (depth === 0) {
+              found.push(value.slice(start, end + 1));
+              end += 1;
+              break;
+            }
+          }
+        }
+        index = end;
+      }
+      return found;
+    };
+    const walk = (value: unknown, out: string[]) => {
+      if (typeof value === "string") out.push(...expressionsIn(value));
+      else if (Array.isArray(value)) value.forEach((item) => walk(item, out));
+      else if (value && typeof value === "object") {
+        for (const child of Object.values(value)) walk(child, out);
+      }
+      return out;
+    };
+
+    for (const base of [nshGallery, winui]) {
+      const blue = defineTheme({
+        extends: base.spec,
+        id: `test-blue-${base.id}`,
+        label: `Test Blue ${base.id}`,
+        tokens: {
+          light: { primary: blueLight },
+          dark: { primary: blueDark },
+        },
+      });
+      selectTheme(blue);
+      const expressions = ["surfaces", "controls", "feedback", "elevation"].flatMap((section) =>
+        walk((base.spec as unknown as Record<string, unknown>)[section], []),
+      );
+      expect(expressions.length, base.id).toBeGreaterThan(0);
+      for (const expression of expressions) {
+        const resolved = resolveTokenAliases(expression);
+        const parsed = parseOklchValue(resolved);
+        expect(parsed, `${base.id} ${expression} -> ${resolved}`).toBeDefined();
+        expect(hueDistance(parsed!.h, blueHue), `${base.id} ${expression}`).toBeLessThanOrEqual(10);
+      }
+    }
+
+    const unparseable = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-relative-unparseable",
+      label: "Test Relative Unparseable",
+      tokens: {
+        light: { primary: "color-mix(in srgb, red 50%, blue)" },
+        dark: { primary: "color-mix(in srgb, red 50%, blue)" },
+      },
+    });
+    selectTheme(unparseable);
+    const expression = "oklch(from {primary} calc(l - 0.1) c h)";
+    expect(resolveColor(expression)).toBe(expression);
+    expect(resolveTokenAliases(`linear-gradient(180deg, ${expression}, {primary})`)).toBe(
+      `linear-gradient(180deg, ${expression}, color-mix(in srgb, red 50%, blue))`,
+    );
   });
 
   test("control('switch').thumbStyle(true/false) returns precomputed stable references per epoch", () => {

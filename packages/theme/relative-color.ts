@@ -1,8 +1,10 @@
 /**
- * The color codec and CSS color resolver used by the theme scripts:
+ * The pure color codec shared by the theme runtime and the theme scripts:
  * - sRGB <-> OKLCH conversions (`oklchToRgb`, `rgbToOklch`, `oklchColor`, `oklchText`, `parseColor`,
  *   `toOklchText`, `oklch`, `css`, `over`, `mix`, `withAlpha`, `oklchToHex6`, `srgbToHex6`)
  * - CSS `var(--name)` and `color-mix(in srgb, ...)` resolution (`varsOf`, `resolveColour`, `sameColour`)
+ * - CSS Color 5 relative `oklch(from {token} …)` parsing and evaluation (`parseRelativeOklch`,
+ *   `evaluateRelativeOklch`, `replaceRelativeColors`)
  */
 
 /** A color as 8-bit sRGB channels (possibly fractional, before they are written), plus alpha 0–1 when it is not opaque. */
@@ -143,7 +145,7 @@ function channels(args: string): { parts: string[]; a: number } | undefined {
 }
 
 /** An `oklch()` color's coordinates, before they are packed to 8 bits. */
-function parseOklch(value: string): (Oklch & { a: number }) | undefined {
+export function parseOklch(value: string): (Oklch & { a: number }) | undefined {
   const match = /^oklch\(([^()]*)\)$/i.exec(value.trim());
   if (!match) return undefined;
   const read = channels(match[1]!);
@@ -315,13 +317,33 @@ function substitute(
   });
 }
 
-/** A colour as the renderer paints it: `var()` against `vars`, `color-mix(in srgb, …)` mixed, or a plain colour. */
+/** A colour as the renderer paints it: relative `oklch(from {token} …)` and `{token}` / `var()` against `vars`, `color-mix(in srgb, …)` mixed, or a plain colour. */
 export function resolveColour(
   value: string,
   vars: Record<string, string>,
   onMissing: (name: string) => void = () => {},
 ): Rgb {
-  const text = substitute(value, vars, onMissing).trim();
+  const kept: string[] = [];
+  const tokenValue = (name: string): string | undefined => {
+    const raw = vars[`--${name}`] ?? vars[name];
+    if (raw === undefined) {
+      onMissing(`--${name}`);
+      return undefined;
+    }
+    return substitute(raw, vars, onMissing, new Set([`--${name}`]));
+  };
+  const relative = replaceRelativeColors(value.trim(), tokenValue, (expression) => {
+    kept.push(expression);
+    return `\uE000${kept.length - 1}\uE001`;
+  });
+  const substituted = substitute(relative, vars, onMissing).replace(
+    /\{([a-z0-9-]+)\}/g,
+    (whole, name: string) => tokenValue(name) ?? whole,
+  );
+  const text = substituted.replace(
+    /\uE000(\d+)\uE001/g,
+    (_, index: string) => kept[Number(index)]!,
+  );
   const mixFn = /^color-mix\(in srgb,(.*)\)$/i.exec(text);
   if (!mixFn) return parseColor(text);
 
@@ -359,4 +381,187 @@ export function sameColour(a: Rgb, b: Rgb): boolean {
     Math.abs(a.b - b.b) <= 1 &&
     Math.abs((a.a ?? 1) - (b.a ?? 1)) <= 0.005
   );
+}
+
+/**
+ * A token's value as OKLCH without quantizing an `oklch()` token to 8 bits: `oklch()`, hex and
+ * `rgb()` / `rgba()` are understood; anything else (a `color-mix()`, a missing token) is `undefined`.
+ */
+export function parseOklchValue(value: string): (Oklch & { a: number }) | undefined {
+  const text = value.trim();
+  if (/^oklch\(/i.test(text)) return parseOklch(text);
+  try {
+    const rgb = parseColor(text);
+    const oklch = rgbToOklch(rgb);
+    return { l: oklch.l, c: oklch.c, h: oklch.h, a: rgb.a ?? 1 };
+  } catch {
+    return undefined;
+  }
+}
+
+/** A keyword, a number, or `calc(<keyword> <op> <number>)` in a relative color's channel. */
+export type RelativeChannel =
+  | { readonly kind: "keyword"; readonly name: "l" | "c" | "h" | "alpha" }
+  | { readonly kind: "number"; readonly value: number }
+  | {
+      readonly kind: "calc";
+      readonly name: "l" | "c" | "h" | "alpha";
+      readonly op: "+" | "-" | "*";
+      readonly value: number;
+    };
+
+/** A parsed `oklch(from {token} <L> <C> <H> [/ <A>])` relative color expression. */
+export interface RelativeOklch {
+  readonly token: string;
+  readonly l: RelativeChannel;
+  readonly c: RelativeChannel;
+  readonly h: RelativeChannel;
+  readonly alpha?: RelativeChannel;
+}
+
+const NUMBER = String.raw`[-+]?(?:\d+(?:\.\d*)?|\.\d+)`;
+const RELATIVE_NUMBER = new RegExp(`^${NUMBER}$`);
+const RELATIVE_CALC = new RegExp(
+  `^calc\\(\\s*(l|c|h|alpha)\\s*([+\\-*])\\s*(${NUMBER})\\s*\\)$`,
+  "i",
+);
+
+function relativeChannel(text: string): RelativeChannel | undefined {
+  const value = text.trim();
+  const keyword = /^(l|c|h|alpha)$/i.exec(value);
+  if (keyword)
+    return { kind: "keyword", name: keyword[1]!.toLowerCase() as "l" | "c" | "h" | "alpha" };
+  if (RELATIVE_NUMBER.test(value)) return { kind: "number", value: Number(value) };
+  const calc = RELATIVE_CALC.exec(value);
+  if (calc) {
+    return {
+      kind: "calc",
+      name: calc[1]!.toLowerCase() as "l" | "c" | "h" | "alpha",
+      op: calc[2] as "+" | "-" | "*",
+      value: Number(calc[3]),
+    };
+  }
+  return undefined;
+}
+
+/** Split `text` on whitespace that is not inside parentheses. */
+function splitChannels(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]!;
+    if (character === "(") depth += 1;
+    else if (character === ")") depth -= 1;
+    else if (/\s/.test(character) && depth === 0) {
+      if (index > start) parts.push(text.slice(start, index));
+      start = index + 1;
+    }
+  }
+  if (text.length > start) parts.push(text.slice(start));
+  return parts;
+}
+
+/** Parse one complete `oklch(from {token} <L> <C> <H> [/ <A>])` expression. */
+export function parseRelativeOklch(expression: string): RelativeOklch | undefined {
+  const whole = /^oklch\(\s*from\s+\{([a-z0-9-]+)\}\s+([\s\S]+)\)$/i.exec(expression.trim());
+  if (!whole) return undefined;
+  const token = whole[1]!;
+  const tail = whole[2]!;
+  let slash = -1;
+  let depth = 0;
+  for (let index = 0; index < tail.length; index += 1) {
+    const character = tail[index]!;
+    if (character === "(") depth += 1;
+    else if (character === ")") depth -= 1;
+    else if (character === "/" && depth === 0) {
+      slash = index;
+      break;
+    }
+  }
+  const channelsText = (slash === -1 ? tail : tail.slice(0, slash)).trim();
+  const alphaText = slash === -1 ? undefined : tail.slice(slash + 1).trim();
+  const channels = splitChannels(channelsText);
+  if (channels.length !== 3) return undefined;
+  const [l, c, h] = channels.map(relativeChannel);
+  if (!l || !c || !h) return undefined;
+  const alpha = alphaText === undefined ? undefined : relativeChannel(alphaText);
+  if (alphaText !== undefined && !alpha) return undefined;
+  return { token, l, c, h, ...(alpha ? { alpha } : {}) };
+}
+
+function baseValue(name: "l" | "c" | "h" | "alpha", base: Oklch & { a: number }): number {
+  return name === "alpha" ? base.a : base[name];
+}
+
+function channelValue(channel: RelativeChannel, base: Oklch & { a: number }): number {
+  if (channel.kind === "keyword") return baseValue(channel.name, base);
+  if (channel.kind === "number") return channel.value;
+  const left = baseValue(channel.name, base);
+  if (channel.op === "+") return left + channel.value;
+  if (channel.op === "-") return left - channel.value;
+  return left * channel.value;
+}
+
+/** Evaluate a parsed relative color against its token's OKLCH value, written as `oklch(…)`. */
+export function evaluateRelativeOklch(
+  expression: RelativeOklch,
+  base: Oklch & { a: number },
+): string {
+  const l = clamp(channelValue(expression.l, base));
+  const c = Math.max(0, channelValue(expression.c, base));
+  const rawHue = channelValue(expression.h, base);
+  const h = ((rawHue % 360) + 360) % 360;
+  const a = clamp(expression.alpha ? channelValue(expression.alpha, base) : base.a);
+  return oklchColor(l, c, h, a);
+}
+
+/**
+ * Replace every relative `oklch(from {token} …)` expression in `value` (including inside a gradient
+ * or shadow string) with its evaluated `oklch(…)` literal. An expression whose token is missing or
+ * cannot be parsed is handed to `onUnresolved` (unchanged by default).
+ */
+export function replaceRelativeColors(
+  value: string,
+  read: (token: string) => string | undefined,
+  onUnresolved: (expression: string) => string = (expression) => expression,
+): string {
+  let out = "";
+  let index = 0;
+  while (index < value.length) {
+    const start = value.toLowerCase().indexOf("oklch(", index);
+    if (start === -1) {
+      out += value.slice(index);
+      break;
+    }
+    let depth = 1;
+    let end = -1;
+    for (let cursor = start + "oklch(".length; cursor < value.length; cursor += 1) {
+      if (value[cursor] === "(") depth += 1;
+      else if (value[cursor] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          end = cursor + 1;
+          break;
+        }
+      }
+    }
+    if (end === -1) {
+      out += value.slice(index);
+      break;
+    }
+    const expression = value.slice(start, end);
+    if (!/^oklch\(\s*from\s+\{/i.test(expression)) {
+      out += value.slice(index, start + "oklch(".length);
+      index = start + "oklch(".length;
+      continue;
+    }
+    out += value.slice(index, start);
+    const parsed = parseRelativeOklch(expression);
+    const token = parsed ? read(parsed.token) : undefined;
+    const base = token === undefined ? undefined : parseOklchValue(token);
+    out += parsed && base ? evaluateRelativeOklch(parsed, base) : onUnresolved(expression);
+    index = end;
+  }
+  return out;
 }
