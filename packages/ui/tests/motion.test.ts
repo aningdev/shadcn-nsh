@@ -54,6 +54,16 @@ const nsh = {
   untracked: (fn: () => unknown) => fn(),
   createAnimatedValue: () => ({ set: () => {}, get: () => 0, keyframes: () => {}, stop: () => {} }),
   createMotion: () => ({ play: () => Promise.resolve() }),
+  motions: {
+    shake: {
+      kind: "attention",
+      keyframes: {},
+      duration: 400,
+      easing: "easeOut",
+      iterations: 1,
+      direction: "normal",
+    },
+  },
   token: (value: unknown) => value,
   setTheme: () => {},
   theme: () => "light",

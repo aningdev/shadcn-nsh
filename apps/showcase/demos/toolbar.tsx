@@ -662,7 +662,7 @@ function Player() {
     playing();
     if (reduceMotion()) return;
     pop.set(0.7);
-    void animate(pop, 1, motion.default);
+    void animate(pop, 1, motion.base);
   });
   const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const cycle = () => {

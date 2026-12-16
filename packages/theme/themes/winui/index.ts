@@ -272,10 +272,11 @@ export const winui = defineTheme({
     passive: { pressedOpacity: 1 },
   },
   motion: {
-    state: { duration: 83, easing: "decelerate" },
+    instant: { duration: 83, easing: "decelerate" },
     fast: { duration: 167, easing: "point-to-point" },
-    default: { duration: 250, easing: "decelerate" },
+    base: { duration: 250, easing: "decelerate" },
     slow: { duration: 333, easing: "decelerate" },
+    slower: { duration: 500, easing: "decelerate" },
     // zeta = damping / (2 * sqrt(stiffness * mass)) stays at or above 1: no overshoot.
     spring: { stiffness: 500, damping: 46 },
     springs: {
@@ -288,6 +289,10 @@ export const winui = defineTheme({
       dialogEnter: { fromScale: 1.05, spring: "bouncy" },
       indicatorGlide: { spring: "snappy" },
       reveal: { spring: "smooth" },
+      spin: { duration: 1200, easing: "linear" },
+      pulse: { duration: 1600, easing: "in-out-cubic" },
+      sweep: { duration: 1200, easing: "in-out-cubic" },
+      shake: { duration: 380, easing: "out-cubic" },
       themeSwitch: { duration: 167 },
     },
   },

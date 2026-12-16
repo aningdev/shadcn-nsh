@@ -78,7 +78,7 @@ function motionLine(): string {
   const motion = activeSpec().motion;
   const spring = motion.spring;
   if (spring) return `Spring: ${spring.stiffness}/${spring.damping}/${spring.mass ?? 1}`;
-  return `Easing: ${motion.default.easing}`;
+  return `Easing: ${motion.base.easing}`;
 }
 
 /** High-contrast geometric backdrop so refraction, blur and opacity differences read at a glance. */

@@ -129,11 +129,15 @@ spacing:
     md: 16px
     lg: 20px
 motion:
+  instant:
+    duration: 83ms
+    delay: 0ms
+    timingFunction: "cubic-bezier(0, 0, 0, 1)"
   fast:
     duration: 167ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.55, 0.55, 0, 1)"
-  default:
+  base:
     duration: 250ms
     delay: 0ms
     timingFunction: "cubic-bezier(0, 0, 0, 1)"
@@ -141,8 +145,8 @@ motion:
     duration: 333ms
     delay: 0ms
     timingFunction: "cubic-bezier(0, 0, 0, 1)"
-  state:
-    duration: 83ms
+  slower:
+    duration: 500ms
     delay: 0ms
     timingFunction: "cubic-bezier(0, 0, 0, 1)"
 components:
@@ -254,7 +258,7 @@ WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on rai
 
 ## Motion & Micro-interaction
 
-- Press scale: `1`, state transition: 83ms `decelerate`, spring `500/46/1`, theme switch: `fade` (167ms).
+- Press scale: `1`, instant transition: 83ms `decelerate`, spring `500/46/1`, theme switch: `fade` (167ms).
 
 ## Voice & Content Strategy
 

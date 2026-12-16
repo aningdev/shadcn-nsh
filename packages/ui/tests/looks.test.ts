@@ -58,6 +58,16 @@ const nsh = {
     };
   },
   createMotion: () => ({}),
+  motions: {
+    shake: {
+      kind: "attention",
+      keyframes: {},
+      duration: 400,
+      easing: "easeOut",
+      iterations: 1,
+      direction: "normal",
+    },
+  },
   token: (value: unknown) => value,
   setTheme: () => {},
   theme: () => "light",
@@ -449,7 +459,7 @@ test("a part's state motion is the theme's easing, off under less motion", () =>
   );
   expect(pressTransition("background-color").transitionDuration).toBe(180);
   expect(popInStyles("bottom").style.transitionProperty).toBe("opacity, transform");
-  expect(popInStyles("bottom").style.transitionDuration).toBe(150);
+  expect(popInStyles("bottom").style.transitionDuration).toBe(180);
 });
 
 test("a pressed control sinks, and holds still under less motion", () => {
@@ -457,6 +467,8 @@ test("a pressed control sinks, and holds still under less motion", () => {
   calm = true;
   try {
     expect(pressSink({ scale: 0.9 }).activeStyle.transform).toBeUndefined();
+    expect(pressTransition("background-color, opacity").transitionProperty).toBe("none");
+    expect(pressTransition("background-color, opacity").transitionDuration).toBeUndefined();
   } finally {
     calm = false;
   }

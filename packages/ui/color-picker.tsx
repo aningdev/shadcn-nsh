@@ -1031,7 +1031,7 @@ function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: Vie
         height: 24,
         ...rounded(shape.control, 1),
         transitionProperty: reduceMotion() ? "none" : "transform",
-        ...cssMotion(motion.state),
+        ...cssMotion(motion.instant),
       };
     },
   };

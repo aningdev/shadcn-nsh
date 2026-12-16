@@ -368,7 +368,7 @@ export const TAB_ICON_ROOM = TAB_ICON + 6;
 
 /**
  * A tab's label (with its icon, and what the app puts after it): the icon's two tints
- * crossing over as the indicator arrives (`motion.default`). Its ink and weight are the
+ * crossing over as the indicator arrives (`motion.base`). Its ink and weight are the
  * tab's (`TabsTrigger` puts the resting and `selected:` ink and weight on the tab as
  * classes), inherited here, so an app's `class` on the tab restyles the label; a label
  * paired with a strip of the app's own states its weight here instead. Its children follow
@@ -398,7 +398,7 @@ export function TabTitle(props: {
   /** Over the label row. */
   style?: StyleProp<ViewStyle>;
 }) {
-  const on = follow(() => (props.selected ? 1 : 0), motion.default);
+  const on = follow(() => (props.selected ? 1 : 0), motion.base);
   const size = SizeContext();
   // The tab states the label's weight when there is one around it (`TabsTrigger`); a label on its
   // own states its own, as a plain class the caller's `class` still overrides.

@@ -80,7 +80,7 @@ function statusDot(tint: string | undefined): ViewStyle {
     borderRadius: dotSide / 2,
     backgroundColor: tint ?? colors.mutedForeground,
     transitionProperty: reduceMotion() ? "none" : "background-color",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   };
 }
 

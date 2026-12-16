@@ -134,7 +134,7 @@ export function sectionSurface(o?: { padded?: boolean }): ViewStyle {
  * duration-[…] ease-…`, off under reduced motion. A named curve has no CSS spelling, so it falls
  * back to `ease-out`, as a spring is not expressible in a class either.
  */
-export function motionClass(property = "all", timing: Timing = themeMotion.state): string {
+export function motionClass(property = "all", timing: Timing = themeMotion.instant): string {
   const curve = timing.timingFunction;
   const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
   return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;

@@ -27,7 +27,7 @@ import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosu
 import { disabledFadeClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
-import { cssMotion, motionClass } from "./lib/motion";
+import { cssMotion, loopMotionStyle, motionClass } from "./lib/motion";
 import {
   createOpenState,
   createReactiveSlot,
@@ -279,7 +279,11 @@ export function TraceTitle(props: TraceTitleProps) {
       {...rest}
       class={joinClass(traceLook.titleClass(line.status), props.class)}
       classList={props.classList}
-      style={[traceLook.title, props.style ?? null]}
+      style={[
+        traceLook.title,
+        line.status === "running" ? loopMotionStyle("pulse") : null,
+        props.style ?? null,
+      ]}
     >
       {props.children}
     </Text>
@@ -525,7 +529,6 @@ const traceLook: TraceLook = {
     [
       status === "error" ? "text-destructive" : "text-muted-foreground group-hover:text-foreground",
       motionClass("colors"),
-      status === "running" ? "animate-pulse motion-reduce:animate-none" : "",
     ]
       .filter(Boolean)
       .join(" "),
@@ -562,7 +565,7 @@ const traceLook: TraceLook = {
   chevron: (open) => ({
     transform: [{ rotate: open ? "90deg" : "0deg" }],
     transitionProperty: reduceMotion() ? "none" : "transform",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
   }),
   get content(): ViewStyle {
     return { flexDirection: "column", alignItems: "stretch", minWidth: 0, paddingTop: 4 };

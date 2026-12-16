@@ -36,13 +36,13 @@ const sinkLook = (depth?: number): { activeStyle: ViewStyle; transition: ViewSty
       : { transform: [{ scale: depth ?? press.scale }] };
   },
   get transition(): ViewStyle {
-    return motion.transition("transform", "state", motion.pressSpring);
+    return motion.transition("transform", "instant", motion.pressSpring);
   },
 });
 
 /** The theme's state motion as classes for a property (`all`, `transform`), off under reduced motion. */
 const motionOn = (property: string): string =>
-  `transition-${property} duration-[${motion.state.duration}ms] ease-out motion-reduce:transition-none`;
+  `transition-${property} duration-[${motion.instant.duration}ms] ease-out motion-reduce:transition-none`;
 
 /** The theme's disabled fade, as the class Tailwind draws it. */
 const fade = (): string => `disabled:opacity-[${feedback.disabled.contentOpacity}]`;
@@ -438,6 +438,18 @@ function Effects() {
   );
 }
 
+/** Looping demo animations stay on the theme's motion roles, still under reduced motion. */
+const loopStyle = (name: "spin" | "pulse"): ViewStyle => {
+  if (reduceMotion()) return {};
+  const timing = motion[name];
+  return {
+    animationName: name,
+    animationDuration: timing.duration,
+    animationTimingFunction: timing.cssTimingFunction ?? "linear",
+    animationIterationCount: "infinite",
+  };
+};
+
 function Motion() {
   return (
     <Card
@@ -447,7 +459,7 @@ function Motion() {
     >
       <View class="flex-row items-center justify-between px-1 py-2">
         <View class="items-center gap-2.5">
-          <View class="bg-primary size-8 animate-spin rounded-lg motion-reduce:animate-none" />
+          <View class="bg-primary size-8 rounded-lg" style={loopStyle("spin")} />
           <Label>Spin</Label>
         </View>
         <View class="items-center gap-2.5">
@@ -458,7 +470,7 @@ function Motion() {
           <Label>Ping</Label>
         </View>
         <View class="items-center gap-2.5">
-          <View class="bg-accent h-8 w-14 animate-pulse rounded-lg motion-reduce:animate-none" />
+          <View class="bg-accent h-8 w-14 rounded-lg" style={loopStyle("pulse")} />
           <Label>Pulse</Label>
         </View>
         <View class="items-center gap-2.5">

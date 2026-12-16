@@ -6,7 +6,6 @@ import {
   cleanup,
   context,
   createAnimatedValue,
-  Easing,
   effect,
   reduceMotion,
   signal,
@@ -34,18 +33,6 @@ export interface ProgressSweep {
   /** Two thirds of the track: how far the third that sweeps crosses. */
   readonly travel: AnimatedValue;
 }
-
-/**
- * An indeterminate sweep's cycle: across two thirds of the track and back, looped on CSS's
- * `ease-in-out`. Its length is the bar's own — not a state change the theme eases — and any
- * shorter than the theme's slowest role would read as a flicker.
- */
-const progressSweepCycle = {
-  duration: 800,
-  easing: Easing.bezier(0.42, 0, 0.58, 1),
-  iterations: "infinite" as const,
-  direction: "alternate" as const,
-};
 
 /**
  * `nsh/base`'s Progress in this library's look. Every base prop passes through; track / indicator
@@ -273,7 +260,7 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
     shown = next;
     if (reduceMotion()) return;
     pop.set(1.08);
-    void animate(pop, 1, motion.default);
+    void animate(pop, 1, motion.base);
   });
   // The ring's ground, edge and corners are classes (`current` picks the accent edge); the dot's
   // too. The scale the ring pops by stays a style.
@@ -398,7 +385,15 @@ function sweepLoop(active: () => boolean): ProgressSweep {
       return;
     }
     if (reduceMotion()) sweep.set(0.5);
-    else void sweep.keyframes([0, 1], progressSweepCycle);
+    else {
+      const timing = motion.sweep;
+      void sweep.keyframes([0, 1], {
+        duration: timing.duration,
+        easing: timing.timingFunction,
+        iterations: "infinite",
+        direction: "alternate",
+      });
+    }
   });
   cleanup(() => void sweep.stop());
   return {

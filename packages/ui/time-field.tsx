@@ -150,7 +150,7 @@ function timeFieldLook(o?: {
     ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
     ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
     transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
-    ...cssMotion(motion.state),
+    ...cssMotion(motion.instant),
     ...box(),
   });
   const buttonHover = (): ViewStyle | undefined =>

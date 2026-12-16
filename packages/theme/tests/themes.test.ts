@@ -80,7 +80,7 @@ describe("theme definitions & exported theme.json", () => {
 
       expect(entry.spec.metrics.stroke.hairline).toBeGreaterThan(0);
       expect(entry.spec.feedback.press.scale).toBeGreaterThan(0);
-      expect(entry.spec.motion.state.duration).toBeGreaterThanOrEqual(0);
+      expect(entry.spec.motion.instant.duration).toBeGreaterThanOrEqual(0);
     });
   }
 
@@ -91,8 +91,8 @@ describe("theme definitions & exported theme.json", () => {
     expect(spec.motion.presets.press).toEqual({
       timing: { duration: 180, easing: "soft-settle" },
     });
-    expect(spec.motion.state).toEqual({ duration: 120, easing: "out-cubic" });
-    expect(spec.motion.fast).toEqual({ duration: 150, easing: "out-cubic" });
+    expect(spec.motion.instant).toEqual({ duration: 120, easing: "out-cubic" });
+    expect(spec.motion.fast).toEqual({ duration: 180, easing: "out-cubic" });
   });
 
   test("preserves documented sparse overrides across platform themes", () => {

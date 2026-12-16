@@ -14,6 +14,7 @@ import {
 
 import { stroke } from "../theme";
 import { joinClass, mergeClasses, selectionClass, strokeWidthClass } from "./lib/look";
+import { loopMotionStyle } from "./lib/motion";
 import { partTestID } from "./lib/utils";
 
 /** Every prop of `nsh/base` TextView; `streamingCaret` also takes `true`, the library's caret. Parsing stays in base. */
@@ -69,8 +70,14 @@ export type TextViewCaretProps = ViewProps;
  * (a reply that has not started).
  */
 export function TextViewCaret(props: TextViewCaretProps) {
-  const [, rest] = split(props, ["class"]);
-  return <View {...rest} class={joinClass(textViewCaretClass, props.class)} />;
+  const [, rest] = split(props, ["class", "style"]);
+  return (
+    <View
+      {...rest}
+      class={joinClass(textViewCaretClass, props.class)}
+      style={[loopMotionStyle("pulse"), props.style ?? null]}
+    />
+  );
 }
 
 // Private helpers & looks
@@ -99,5 +106,4 @@ const textViewClasses: TextViewClasses = {
 /** A streaming `TextView`'s caret: a primary-colored block a line high that pulses, standing still
  * (the block itself, no pulse) when the user asks for less motion. Its corner is its own small
  * fixed geometry (an 8-point-wide block), not a theme tier. */
-const textViewCaretClass =
-  "ml-0.5 h-4 w-2 animate-pulse rounded-[4px] bg-primary-ink motion-reduce:animate-none";
+const textViewCaretClass = "ml-0.5 h-4 w-2 rounded-[4px] bg-primary-ink";

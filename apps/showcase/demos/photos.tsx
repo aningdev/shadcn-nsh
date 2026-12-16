@@ -51,7 +51,7 @@ const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } 
     return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
   },
   get transition(): ViewStyle {
-    return motion.transition("transform", "state", motion.pressSpring);
+    return motion.transition("transform", "instant", motion.pressSpring);
   },
 });
 

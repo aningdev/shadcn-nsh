@@ -83,7 +83,7 @@ describe("expandParadigm", () => {
     expect(droplet.spec.motion.presets.press).toBeUndefined();
     expect(droplet.spec.motion.presets.popoverEnter).toMatchObject({
       fromBlur: 4,
-      exitTiming: "fast",
+      timing: "fast",
     });
 
     const plain = themed("p-plain", { physics: "plain" });
@@ -96,7 +96,7 @@ describe("expandParadigm", () => {
       timing: { duration: 180, easing: "soft-settle" },
       spring: false,
     });
-    expect(plain.spec.motion.state).toEqual({ duration: 80, easing: "out-cubic" });
+    expect(plain.spec.motion.instant).toEqual({ duration: 80, easing: "out-cubic" });
     expect(plain.spec.motion.fast).toEqual({ duration: 100, easing: "out-cubic" });
 
     const settled = themed("p-settled", { physics: "settled" });
@@ -129,7 +129,7 @@ describe("expandParadigm", () => {
           ...presets,
           popoverEnter: { ...presets.popoverEnter, fromBlur: 0, spring: true },
           dialogEnter: { ...presets.dialogEnter, fromBlur: 0, spring: "bouncy" },
-          indicatorGlide: { timing: "default", spring: "snappy" },
+          indicatorGlide: { timing: "base", spring: "snappy" },
           reveal: { spring: "bouncy" },
           press: { timing: { duration: 180, easing: "soft-settle" }, spring: true },
         },
@@ -183,7 +183,7 @@ describe("expandParadigm", () => {
     expect(themed("pill", { shape: "pill" }).spec.tokens.radius).toEqual(base.tokens.radius);
 
     const instant = themed("instant", { motion: "instant" });
-    expect(instant.spec.motion.state.duration).toBe(40);
+    expect(instant.spec.motion.instant.duration).toBe(40);
     expect(instant.spec.motion.presets.themeSwitch).toEqual({ kind: "none", duration: 0 });
     expect(themed("fluid", { motion: "fluid" }).spec.motion.presets.themeSwitch.kind).toBe(
       "dissolve",

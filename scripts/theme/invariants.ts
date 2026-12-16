@@ -379,27 +379,46 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   }
 
   // 6. Motion timing & physics spring invariants
-  const { state, fast, default: def, slow, spring, presets } = spec.motion;
-  if (state.duration < 40 || state.duration > 220) {
-    fail(`motion.state.duration=${state.duration} outside [40, 220]`);
+  const { instant, fast, base, slow, slower, spring, presets } = spec.motion;
+  if (instant.duration < 40 || instant.duration > 220) {
+    fail(`motion.instant.duration=${instant.duration} outside [40, 220]`);
   }
   if (fast.duration < 60 || fast.duration > 250) {
     fail(`motion.fast.duration=${fast.duration} outside [60, 250]`);
   }
-  if (def.duration < 100 || def.duration > 350) {
-    fail(`motion.default.duration=${def.duration} outside [100, 350]`);
+  if (base.duration < 100 || base.duration > 350) {
+    fail(`motion.base.duration=${base.duration} outside [100, 350]`);
   }
   if (slow.duration < 150 || slow.duration > 500) {
     fail(`motion.slow.duration=${slow.duration} outside [150, 500]`);
   }
+  if (slower.duration < 200 || slower.duration > 800) {
+    fail(`motion.slower.duration=${slower.duration} outside [200, 800]`);
+  }
   if (!(
-    state.duration <= fast.duration &&
-    fast.duration <= def.duration &&
-    def.duration <= slow.duration
+    instant.duration <= fast.duration &&
+    fast.duration <= base.duration &&
+    base.duration <= slow.duration &&
+    slow.duration <= slower.duration
   )) {
     fail(
-      `motion durations must satisfy state (${state.duration}) <= fast (${fast.duration}) <= default (${def.duration}) <= slow (${slow.duration})`,
+      `motion durations must satisfy instant (${instant.duration}) <= fast (${fast.duration}) <= base (${base.duration}) <= slow (${slow.duration}) <= slower (${slower.duration})`,
     );
+  }
+  if (presets.spin.easing !== "linear") {
+    fail(`motion.presets.spin.easing=${presets.spin.easing} must be "linear"`);
+  }
+  if (presets.spin.duration < 400 || presets.spin.duration > 2000) {
+    fail(`motion.presets.spin.duration=${presets.spin.duration} outside [400, 2000]`);
+  }
+  if (presets.pulse.duration < 800 || presets.pulse.duration > 3000) {
+    fail(`motion.presets.pulse.duration=${presets.pulse.duration} outside [800, 3000]`);
+  }
+  if (presets.sweep.duration < 400 || presets.sweep.duration > 2000) {
+    fail(`motion.presets.sweep.duration=${presets.sweep.duration} outside [400, 2000]`);
+  }
+  if (presets.shake.duration < 150 || presets.shake.duration > 800) {
+    fail(`motion.presets.shake.duration=${presets.shake.duration} outside [150, 800]`);
   }
   checkSpring("motion.spring", spring, fail);
   const named = spec.motion.springs;

@@ -8,6 +8,7 @@ import { colors, feedback, font, rounded, shape, tints } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
+import { loopMotionStyle } from "./lib/motion";
 import { density } from "./lib/sizes";
 import { cardSurface } from "./lib/surface";
 import { Spinner } from "./spinner";
@@ -217,7 +218,11 @@ export function AttachmentTitle(props: AttachmentTitleProps) {
         props.class,
       )}
       classList={props.classList}
-      style={[attachmentLook.title(attachment.size()), props.style ?? null]}
+      style={[
+        attachmentLook.title(attachment.size()),
+        busy(attachment.state()) ? loopMotionStyle("pulse") : null,
+        props.style ?? null,
+      ]}
     >
       {props.children}
     </Text>
@@ -455,8 +460,7 @@ const attachmentLook: AttachmentLook = {
     fontWeight: font.weight("label"),
     numberOfLines: 1,
   }),
-  titleClass: (state: AttachmentState): string =>
-    busy(state) ? "animate-pulse motion-reduce:animate-none" : "",
+  titleClass: (_state: AttachmentState): string => "",
   description: (): TextStyle => ({
     marginTop: 2,
     fontSize: density.note,
