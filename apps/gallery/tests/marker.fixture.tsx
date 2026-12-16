@@ -31,13 +31,7 @@ function App() {
       >
         <MarkerContent announce={status()} />
       </Marker>
-      <Marker
-        testID="action"
-        accessible
-        role="button"
-        accessibilityLabel="Retry"
-        onPress={() => pressed.update((count) => count + 1)}
-      >
+      <Marker testID="action" onPress={() => pressed.update((count) => count + 1)}>
         <MarkerContent>Retry</MarkerContent>
       </Marker>
       <Text>{`pressed=${pressed()}`}</Text>

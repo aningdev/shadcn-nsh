@@ -39,3 +39,25 @@ test("a ColorPanel reports the format its fields' menu picks, as an event", asyn
   // The panel now reads that format back on its trigger.
   expect(app.count("label:Fields format, RGB")).toBe(1);
 });
+
+test("a ColorFields format menu trigger is a Tab stop that opens from the keyboard and gets focus back on Escape", async () => {
+  const app = await open("./color-picker.fixture.tsx", { platform: "macos" });
+  for (let i = 0; i < 7; i++) await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:RGB");
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("text:RGB"));
+  await app.keyboard.press("enter");
+  await app.waitFor("text:RGB");
+});
+
+test("a ColorPopover trigger is a Tab stop that opens from the keyboard and gets focus back on Escape", async () => {
+  const app = await open("./color-picker.fixture.tsx", { platform: "macos" });
+  for (let i = 0; i < 9; i++) await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("label:Accent format, HEX");
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("label:Accent format, HEX"));
+  await app.keyboard.press("enter");
+  await app.waitFor("label:Accent format, HEX");
+});

@@ -51,3 +51,31 @@ test("context menu trigger follows a string/element switch", async () => {
   await app.rightClick("text:Element area");
   await app.waitFor("text:Copy");
 });
+
+test("a context menu trigger is a Tab stop and opens from the keyboard with Shift+F10", async () => {
+  // `nsh/base` opens from Shift+F10 or the Menu key on the web and Linux; macOS uses its
+  // screen reader's action.
+  const app = await open("./context-menu.fixture.tsx", { platform: "linux" });
+  expect(app.accessibility("role:button[Area]")?.name).toBe("Area");
+
+  // Flip first, then the trigger.
+  await app.keyboard.press("tab");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("shift+f10");
+  await app.waitFor("text:Copy");
+  expect(app.shows("text:Pin")).toBe(true);
+
+  // Down to Copy, Enter picks it and closes the menu, returning focus to the trigger.
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => app.texts().includes("picked copy"));
+  await app.waitUntil(() => !app.shows("text:Pin"));
+  await app.keyboard.press("shift+f10");
+  await app.waitFor("text:Copy");
+
+  // Escape closes and returns focus to the trigger too.
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("text:Pin"));
+  await app.keyboard.press("shift+f10");
+  await app.waitFor("text:Copy");
+});

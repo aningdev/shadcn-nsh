@@ -20,8 +20,23 @@ test("an app's class overrides a marker's border", async () => {
 test("a marker is named for screen readers, and a press on one that acts reports", async () => {
   const app = await open("./marker.fixture.tsx", { platform: "macos" });
   expect(app.accessibility("id:status")?.name).toBe("Compacted");
-  expect(app.accessibility("id:action")?.role).toBe("button");
+  expect(app.accessibility("id:action")).toMatchObject({
+    role: "button",
+    name: "Retry",
+    children: [],
+  });
   await app.press("id:action");
+  await app.waitFor("text:pressed=1");
+});
+
+test("an acting marker is a Tab stop and Enter activates it", async () => {
+  const app = await open("./marker.fixture.tsx", { platform: "macos" });
+  // Announced first, action second; a plain marker is not in the tab order.
+  await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:Done");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
   await app.waitFor("text:pressed=1");
 });
 

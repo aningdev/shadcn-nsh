@@ -109,6 +109,7 @@ Marker
 | Prop      | Type                                   | Default     |
 | --------- | -------------------------------------- | ----------- |
 | `variant` | `"default" \| "border" \| "separator"` | `"default"` |
+| `onPress` | `() => unknown`                        |             |
 
 <!-- /api -->
 
