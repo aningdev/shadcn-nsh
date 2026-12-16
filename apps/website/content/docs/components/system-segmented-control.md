@@ -36,7 +36,7 @@ import { SystemSegmentedControl } from "@/components/ui/system-segmented-control
 ```
 
 The platform's control on iOS, [`SegmentedControl`](/docs/components/segmented-control) everywhere
-else (Android has no system one), behind one `items` and one `value`. Which one is drawn is decided
+else (Android has no system one; a terminal on iOS gets the library's too), behind one `items` and one `value`. Which one is drawn is decided
 once, when the module is read. Leave `value` out and `defaultValue` decides the segment chosen at
 first; the control then keeps it.
 

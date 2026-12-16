@@ -264,7 +264,7 @@ describe("checkRegistryDependencies", () => {
         {
           name: "other",
           type: "registry:ui",
-          nshDependencies: ["nsh-system-controls@^0.2"],
+          nshDependencies: ["nsh-system-controls@^0.3"],
           files: [{ path: "system.tsx", type: "registry:ui" }],
         },
       ],
@@ -299,7 +299,7 @@ describe("checkRegistryDependencies", () => {
         {
           name: "system",
           type: "registry:ui",
-          nshDependencies: ["nsh-system-controls@^0.2"],
+          nshDependencies: ["nsh-system-controls@^0.3"],
           files: [{ path: "system.tsx", type: "registry:ui" }],
         },
       ],
@@ -318,7 +318,7 @@ describe("checkRegistryDependencies", () => {
           type: "registry:ui",
           nshDependencies: [
             {
-              name: "nsh-system-controls@^0.2",
+              name: "nsh-system-controls@^0.3",
               targets: ["ios", "android"],
               alias: "lib/ui/nsh-system-controls.tsx",
             },
@@ -343,7 +343,7 @@ describe("checkRegistryDependencies", () => {
           type: "registry:ui",
           nshDependencies: [
             {
-              name: "nsh-system-controls@^0.2",
+              name: "nsh-system-controls@^0.3",
               targets: ["ios"],
               alias: "lib/ui/missing.tsx",
             },
@@ -365,13 +365,13 @@ describe("checkRegistryDependencies", () => {
         {
           name: "label",
           type: "registry:ui",
-          nshDependencies: ["nsh-system-controls@^0.2"],
+          nshDependencies: ["nsh-system-controls@^0.3"],
           files: [{ path: "label.tsx", type: "registry:ui" }],
         },
       ],
     };
     expect(await checkRegistryDependencies(registry, dir)).toEqual([
-      'label: declares "nsh-system-controls@^0.2" in nshDependencies but never imports it',
+      'label: declares "nsh-system-controls@^0.3" in nshDependencies but never imports it',
     ]);
   });
 

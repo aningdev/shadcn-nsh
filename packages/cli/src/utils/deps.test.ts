@@ -163,11 +163,11 @@ describe("nshDependenciesOf", () => {
   test("one entry per module, the first one said", () => {
     expect(
       nshDependenciesOf([
-        moduleItem("system-switch", ["nsh-system-controls@^0.2"]),
+        moduleItem("system-switch", ["nsh-system-controls@^0.3"]),
         moduleItem("system-tabs", ["nsh-system-controls@^0.3"]),
         item("tabs"),
       ]),
-    ).toEqual(["nsh-system-controls@^0.2"]);
+    ).toEqual(["nsh-system-controls@^0.3"]);
   });
 
   test("nothing when no item declares a module", () => {
@@ -179,14 +179,14 @@ describe("nshDependenciesOf", () => {
       nshDependenciesOf([
         moduleItem("system-segmented-control", [
           {
-            name: "nsh-system-controls@^0.2",
+            name: "nsh-system-controls@^0.3",
             targets: ["ios"],
             alias: "lib/ui/nsh-system-controls.tsx",
           },
         ]),
         moduleItem("system-switch", [
           {
-            name: "nsh-system-controls@^0.2",
+            name: "nsh-system-controls@^0.3",
             targets: ["ios", "android"],
             alias: "lib/ui/nsh-system-controls.tsx",
           },
@@ -194,7 +194,7 @@ describe("nshDependenciesOf", () => {
       ]),
     ).toEqual([
       {
-        name: "nsh-system-controls@^0.2",
+        name: "nsh-system-controls@^0.3",
         targets: ["ios", "android"],
         alias: "lib/ui/nsh-system-controls.tsx",
       },
@@ -202,10 +202,10 @@ describe("nshDependenciesOf", () => {
 
     expect(
       nshDependenciesOf([
-        moduleItem("a", [{ name: "nsh-system-controls@^0.2", targets: ["ios"] }]),
-        moduleItem("b", ["nsh-system-controls@^0.2"]),
+        moduleItem("a", [{ name: "nsh-system-controls@^0.3", targets: ["ios"] }]),
+        moduleItem("b", ["nsh-system-controls@^0.3"]),
       ]),
-    ).toEqual(["nsh-system-controls@^0.2"]);
+    ).toEqual(["nsh-system-controls@^0.3"]);
   });
 });
 
@@ -215,24 +215,24 @@ describe("installNshDependencies", () => {
     const app = path.join(root, "app");
 
     const out = await captured(() =>
-      installNshDependencies(app, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+      installNshDependencies(app, [moduleItem("system-switch", ["nsh-system-controls@^0.3"])], {
         dryRun: true,
       }),
     );
 
     expect(out.lines).toEqual([
-      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+      "would install nsh-system-controls@^0.3 (nsh add nsh-system-controls@^0.3)",
     ]);
     expect(out.result).toEqual({
       root: app,
-      command: "nsh add nsh-system-controls@^0.2",
+      command: "nsh add nsh-system-controls@^0.3",
       ok: true,
     });
     expect(fs.readFileSync(path.join(app, "nsh.json"), "utf8")).toBe("{}");
   });
 
   test("--dry-run reports targets and alias configuration without touching nsh.json", async () => {
-    const initial = JSON.stringify({ dependencies: { "nsh-system-controls": "^0.2" } }, null, 2);
+    const initial = JSON.stringify({ dependencies: { "nsh-system-controls": "^0.3" } }, null, 2);
     const root = tree({ "nsh.json": initial });
     const out = await captured(() =>
       installNshDependencies(
@@ -240,7 +240,7 @@ describe("installNshDependencies", () => {
         [
           moduleItem("system-switch", [
             {
-              name: "nsh-system-controls@^0.2",
+              name: "nsh-system-controls@^0.3",
               targets: ["ios", "android"],
               alias: "lib/ui/nsh-system-controls.tsx",
             },
@@ -265,10 +265,10 @@ describe("installNshDependencies", () => {
 
   test("an app whose nsh.json holds the module in range keeps it (string and object forms)", async () => {
     const root = tree({
-      "nsh.json": JSON.stringify({ dependencies: { "nsh-system-controls": "^0.2" } }),
+      "nsh.json": JSON.stringify({ dependencies: { "nsh-system-controls": "^0.3" } }),
     });
     const out = await captured(() =>
-      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.3"])], {
         dryRun: true,
       }),
     );
@@ -278,7 +278,7 @@ describe("installNshDependencies", () => {
     const objRoot = tree({
       "nsh.json": JSON.stringify({
         dependencies: {
-          "nsh-system-controls": { version: "^0.2", targets: ["ios", "android"] },
+          "nsh-system-controls": { version: "^0.3", targets: ["ios", "android"] },
         },
         resolve: { alias: { "nsh-system-controls": "./lib/ui/nsh-system-controls.tsx" } },
       }),
@@ -287,7 +287,7 @@ describe("installNshDependencies", () => {
       installNshDependencies(objRoot, [
         moduleItem("system-switch", [
           {
-            name: "nsh-system-controls@^0.2",
+            name: "nsh-system-controls@^0.3",
             targets: ["ios", "android"],
             alias: "lib/ui/nsh-system-controls.tsx",
           },
@@ -300,12 +300,12 @@ describe("installNshDependencies", () => {
 
   test("configures targets and relative alias in single-app and monorepo nsh.json, preserving custom entries", async () => {
     const singleRoot = tree({
-      "nsh.json": '{\n  "dependencies": {\n    "nsh-system-controls": "^0.2"\n  }\n}\n',
+      "nsh.json": '{\n  "dependencies": {\n    "nsh-system-controls": "^0.3"\n  }\n}\n',
     });
     await installNshDependencies(singleRoot, [
       moduleItem("system-switch", [
         {
-          name: "nsh-system-controls@^0.2",
+          name: "nsh-system-controls@^0.3",
           targets: ["ios", "android"],
           alias: "lib/ui/nsh-system-controls.tsx",
         },
@@ -314,7 +314,7 @@ describe("installNshDependencies", () => {
     const singleManifest = JSON.parse(fs.readFileSync(path.join(singleRoot, "nsh.json"), "utf8"));
     expect(singleManifest).toEqual({
       dependencies: {
-        "nsh-system-controls": { version: "^0.2", targets: ["ios", "android"] },
+        "nsh-system-controls": { version: "^0.3", targets: ["ios", "android"] },
       },
       resolve: {
         alias: {
@@ -326,14 +326,14 @@ describe("installNshDependencies", () => {
     const monoRoot = tree({
       "apps/web/nsh.json": JSON.stringify({
         dependencies: {
-          "nsh-system-controls": { version: "^0.2", targets: ["ios"] },
+          "nsh-system-controls": { version: "^0.3", targets: ["ios"] },
         },
         resolve: {
           alias: { "@": "./" },
         },
       }),
       "apps/desktop/nsh.json": JSON.stringify({
-        dependencies: { "nsh-system-controls": "^0.2" },
+        dependencies: { "nsh-system-controls": "^0.3" },
         resolve: { alias: { "nsh-system-controls": "./custom-stub.ts" } },
       }),
     });
@@ -343,7 +343,7 @@ describe("installNshDependencies", () => {
       [
         moduleItem("system-switch", [
           {
-            name: "nsh-system-controls@^0.2",
+            name: "nsh-system-controls@^0.3",
             targets: ["ios", "android"],
             alias: "lib/ui/nsh-system-controls.tsx",
           },
@@ -357,7 +357,7 @@ describe("installNshDependencies", () => {
     );
     expect(webManifest).toEqual({
       dependencies: {
-        "nsh-system-controls": { version: "^0.2", targets: ["ios", "android"] },
+        "nsh-system-controls": { version: "^0.3", targets: ["ios", "android"] },
       },
       resolve: {
         alias: {
@@ -370,7 +370,7 @@ describe("installNshDependencies", () => {
       fs.readFileSync(path.join(monoRoot, "apps/desktop/nsh.json"), "utf8"),
     );
     expect(desktopManifest.dependencies["nsh-system-controls"]).toEqual({
-      version: "^0.2",
+      version: "^0.3",
       targets: ["ios", "android"],
     });
     expect(desktopManifest.resolve.alias["nsh-system-controls"]).toBe("./custom-stub.ts");
@@ -381,12 +381,12 @@ describe("installNshDependencies", () => {
       "nsh.json": JSON.stringify({ dependencies: { "nsh-system-controls": "^0.1.0" } }),
     });
     const out = await captured(() =>
-      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.3"])], {
         dryRun: true,
       }),
     );
     expect(out.lines).toEqual([
-      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+      "would install nsh-system-controls@^0.3 (nsh add nsh-system-controls@^0.3)",
     ]);
 
     const objRoot = tree({
@@ -395,12 +395,12 @@ describe("installNshDependencies", () => {
       }),
     });
     const objOut = await captured(() =>
-      installNshDependencies(objRoot, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+      installNshDependencies(objRoot, [moduleItem("system-switch", ["nsh-system-controls@^0.3"])], {
         dryRun: true,
       }),
     );
     expect(objOut.lines).toEqual([
-      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+      "would install nsh-system-controls@^0.3 (nsh add nsh-system-controls@^0.3)",
     ]);
   });
 
@@ -410,12 +410,12 @@ describe("installNshDependencies", () => {
     process.env.PATH = "/nonexistent";
     try {
       const out = await captured(() =>
-        installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])]),
+        installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.3"])]),
       );
       expect(out.result?.ok).toBe(false);
-      expect(out.errors[0]).toStartWith("shadcn-nsh: `nsh add nsh-system-controls@^0.2` failed");
+      expect(out.errors[0]).toStartWith("shadcn-nsh: `nsh add nsh-system-controls@^0.3` failed");
       expect(out.errors[1]).toBe(
-        `      run it yourself: cd ${root} && nsh add nsh-system-controls@^0.2`,
+        `      run it yourself: cd ${root} && nsh add nsh-system-controls@^0.3`,
       );
     } finally {
       process.env.PATH = previous;

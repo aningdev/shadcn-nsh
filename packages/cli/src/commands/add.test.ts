@@ -263,7 +263,7 @@ describe("add with an item that declares an nshm", () => {
 
     expect(out.result).toBe(0);
     expect(out.lines).toContain(
-      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+      "would install nsh-system-controls@^0.3 (nsh add nsh-system-controls@^0.3)",
     );
     expect(current.read("nsh.json")).not.toContain("nsh-system-controls");
     expect(current.exists("components/ui/system-switch.tsx")).toBe(false);
@@ -279,7 +279,7 @@ describe("add with an item that declares an nshm", () => {
           id: "dev.t",
           version: "0.0.0",
           build: 1,
-          dependencies: { "nsh-system-controls": "^0.2" },
+          dependencies: { "nsh-system-controls": "^0.3" },
         },
         null,
         2,

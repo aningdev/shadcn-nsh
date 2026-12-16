@@ -38,7 +38,7 @@ const ui = (name: string): RegistryItem => ({
 /** A component the manifest never exports: its item installs an `nshm`. */
 const system = (name: string): RegistryItem => ({
   ...ui(name),
-  nshDependencies: ["nsh-system-controls@^0.2"],
+  nshDependencies: ["nsh-system-controls@^0.3"],
 });
 
 const lib = (name: string): RegistryItem => ({
