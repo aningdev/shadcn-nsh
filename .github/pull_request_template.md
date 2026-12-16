@@ -1,4 +1,4 @@
-<!-- Title: a conventional commit (`fix(menu): …`); it becomes the squash commit. One PR, one problem. -->
+<!-- Title: a conventional commit (`fix(menu): …`); it becomes the squash commit and the release-notes line, so write it for the people using the library. One PR, one problem. -->
 
 ## What and why
 
@@ -8,7 +8,7 @@ Closes #
 
 ## Breaking changes
 
-<!-- Delete if none. What users' copied code must change, old → new. -->
+<!-- Delete if none. Add `!` after the title's type (`feat(ui)!: …`). What users' copied code must change, old → new. -->
 
 ```diff
 - before
@@ -30,4 +30,3 @@ Closes #
 
 - [ ] `bun run check`
 - [ ] The scope commands [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests) lists for this change
-- [ ] Users notice it: a line under `## Unreleased` in `CHANGELOG.md`

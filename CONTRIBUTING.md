@@ -43,9 +43,9 @@ bun run prepare:types
 `main` is protected. Every change lands via a squash-merged PR targeting `main`:
 
 - Branch names: `<type>/<short-description>` (for example `fix/field-label-wrap`, `feat/combobox-chips`).
-- PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `refactor`, `chore`, `test`).
+- PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `refactor`, `perf`, `chore`, `test`, `ci`); `pr-title.yml` checks them. Mark a breaking change with `!` after the type (`feat(ui)!: …`) and put the migration in the PR body.
 - Keep one concern per PR (one component family, or one bug/fix with `Closes #N`).
-- Add user-facing changes under `## Unreleased` in [`CHANGELOG.md`](CHANGELOG.md). Skip changelog entries for internal scripts, CI, or tests.
+- There is no hand-written changelog: the PR title is the release-notes line, so write it for the people who use the library. At release, [`cliff.toml`](cliff.toml) groups the titles merged since the previous tag (breaking first, then `feat` → Added, `fix` → Fixed, `refactor`/`perf` → Changed, `docs` → Docs; `chore`, `test`, `ci` and agent docs are left out). `bun run release:notes` prints what the next tag would publish.
 
 Before opening a PR, run `bun run check` and supplement based on scope:
 
@@ -70,12 +70,12 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 
 - **Versioning**: Before `1.0`, bump `minor` for breaking component/registry/theme changes or new components/themes; bump `patch` for fixes, look refinements, and docs.
 - **Prepare release PR** (`chore/release-vX.Y.Z`, commit `chore(release): vX.Y.Z`):
-  1. Rename `## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z — YYYY-MM-DD` and add an empty `## Unreleased` header above it.
+  1. Run `bun run release:notes` and read what the tag will publish.
   2. Update `version` in `packages/cli/package.json` to `X.Y.Z`, then run `bun install` so `bun.lock` records it.
   3. Run `bun run catalog` so the root `nsh.json` version matches the CLI.
   4. Update the compatibility line in `README.md` and `README.zh.md` to the new minor and its NSH CLI version (only the latest release is listed).
   5. Run `bun run registry:build`, and verify `bun run check` and `bun run test:install`. CI runs the gallery and install jobs on every `chore/release-*` pull request, so the tag gate does not run them for the first time.
-- **Tag & publish**: After merging to `main`, push `git tag vX.Y.Z`. `publish-cli.yml` publishes npm and creates the GitHub release from that tag's `CHANGELOG.md` section; `deploy-docs.yml` deploys the tag's docs root at `/`. Every docs run (a tag, a push to `main`, or a dispatch) builds both sites from source — `/` from the latest `v*` tag, `/dev/` from `main` with `DOCS_BASE=/dev/` and `sitePath()` — and deploys them as one Pages artifact. No build output is kept in git.
+- **Tag & publish**: After merging to `main`, push `git tag vX.Y.Z`. `publish-cli.yml` publishes npm and creates the GitHub release with the notes `cliff.toml` builds from the PR titles since the previous tag; `deploy-docs.yml` deploys the tag's docs root at `/`. Every docs run (a tag, a push to `main`, or a dispatch) builds both sites from source — `/` from the latest `v*` tag, `/dev/` from `main` with `DOCS_BASE=/dev/` and `sitePath()` — and deploys them as one Pages artifact. No build output is kept in git.
 - **Verify**: Run `bun run release:verify vX.Y.Z`. It waits (up to 20 minutes; `--wait <minutes>` changes that) until the tag's workflow runs succeeded, npm has the version, the GitHub release exists, the docs root shows `vX.Y.Z` and `/dev/` answers, and it names whatever is still missing. Prefer it to polling `gh run view` by hand.
 - **One deployment per release commit.** Pages serves one deployment per commit: the `main` run of a release commit (one that changes `packages/cli/package.json`'s version) deploys nothing, and the tag run deploys both sites. Until the tag is pushed, live `/dev/` still shows the commit before the release; a run fails if the live root does not show the latest tag within five minutes of deploying.
 - **`github-pages` environment**: the deployment branch policy must allow both `branch: main` and `tag: v*` (each run deploys both sites), otherwise the tag run fails with `Tag "vX.Y.Z" is not allowed to deploy to github-pages due to environment protection rules`. Check with `gh api repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies`; add the tag rule with `gh api -X POST repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies -f name='v*' -f type='tag'`, then `gh run rerun <run-id> --failed`.

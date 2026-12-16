@@ -1,0 +1,26 @@
+name: PR title
+
+# The squash commit takes the pull request title, and the release notes are built from those
+# commits (cliff.toml), so a title outside Conventional Commits drops out of the notes. Editing the
+# title re-runs this check alone; the main gate (check.yml) does not run again for it.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conventional Commits title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|refactor|perf|chore|test|ci|build|revert)(\([a-z0-9./-]+\))?!?: [^ ].*$'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::PR title is not a conventional commit (CONTRIBUTING.md, Pull Requests): $TITLE"
+            exit 1
+          fi

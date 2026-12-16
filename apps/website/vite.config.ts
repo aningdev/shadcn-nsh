@@ -62,17 +62,12 @@ const { docsLlms } = (
 ).module;
 
 /**
- * The version the site documents, read once at build time so nothing is fetched at run time and the
- * changelog never ships: the CLI's version, which the library shares (CONTRIBUTING.md, Releasing), and
- * whether `CHANGELOG.md`'s `Unreleased` has entries. The `/dev/` build comes from `main`, so with
- * entries it documents changes the release does not have yet, and its label says so; a tag build
- * has none.
+ * The version the site documents, read once at build time so nothing is fetched at run time: the
+ * CLI's version, which the library shares (CONTRIBUTING.md, Releasing).
  */
 const DOCS_VERSION: string = JSON.parse(
   readFileSync(new URL("../../packages/cli/package.json", import.meta.url), "utf8"),
 ).version;
-const changelog = readFileSync(new URL("../../CHANGELOG.md", import.meta.url), "utf8");
-const DOCS_UNRELEASED = /^## Unreleased\n([\s\S]*?)(?=^## )/m.exec(changelog)?.[1]?.trim() !== "";
 
 const COMPRESSIBLE = /^(text\/|application\/(javascript|json|wasm|xml)|image\/svg\+xml)(\s*;|$)/i;
 
@@ -214,7 +209,6 @@ export default defineConfig({
   base: BASE,
   define: {
     "import.meta.env.DOCS_VERSION": JSON.stringify(DOCS_VERSION),
-    "import.meta.env.DOCS_UNRELEASED": JSON.stringify(DOCS_UNRELEASED),
     "import.meta.env.DOCS_CHANNEL": JSON.stringify(CHANNEL),
   },
   server: {

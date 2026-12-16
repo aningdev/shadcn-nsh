@@ -47,6 +47,7 @@
     "theme:build": "bun scripts/theme/build.ts",
     "theme:diff": "bun scripts/theme/diff.ts",
     "theme:contrast": "bun scripts/theme/contrast.ts",
+    "release:notes": "bunx git-cliff --unreleased --strip all",
     "release:verify": "bun scripts/release/verify.ts"
   },
   "devDependencies": {
@@ -54,6 +55,7 @@
     "@material/material-color-utilities": "^0.4.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
+    "git-cliff": "^2.14.2",
     "oxc-parser": "^0.163.0",
     "typescript": "^7.0.2",
     "vite-plus": "^1.10.0"
