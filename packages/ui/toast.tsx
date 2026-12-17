@@ -2,7 +2,18 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { Component, JSX, Signal, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { announce, computed, context, Overlay, signal, split, Text, View, windowSize } from "nsh";
+import {
+  announce,
+  cleanup,
+  computed,
+  context,
+  Overlay,
+  signal,
+  split,
+  Text,
+  View,
+  windowSize,
+} from "nsh";
 import {
   Toast as BaseToast,
   ToastManager,
@@ -31,7 +42,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { hostMaterial, titleBarInset } from "./lib/surface";
-import { partTestID, pointer } from "./lib/utils";
+import { hasModalRoot, partTestID, pointer, registerModalOverlay } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /** What a toast is about. Sonner's names: `success`, `error`, `warning`, `info`, `loading`. */
@@ -778,68 +789,74 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
       .shown()
       .filter((entry) => entry.status !== "ending")
       .at(-1);
-  if (terminal) {
+  const draw = () => {
+    if (terminal) {
+      return (
+        <ToastStack
+          role="region"
+          accessibilityLabel={t("ui.toast.notifications")}
+          onCancel={() => {
+            const id = newest()?.id;
+            if (id) dismiss(props.store, id, { reason: "escape" });
+          }}
+        >
+          <Each of={props.store.shown()} key={(entry) => entry.id}>
+            {(entry) => (
+              <ToastItem
+                store={props.store}
+                entry={entry()}
+                swipeDirection={toastSwipeDirection(side())}
+              />
+            )}
+          </Each>
+        </ToastStack>
+      );
+    }
     return (
-      <ToastStack
-        role="region"
-        accessibilityLabel={t("ui.toast.notifications")}
-        onCancel={() => {
-          const id = newest()?.id;
-          if (id) dismiss(props.store, id, { reason: "escape" });
+      <Overlay
+        style={{
+          pointerEvents: "box-none",
+          left: 0,
+          right: 0,
+          padding: 16,
+          ...toastOverlayEdge(side()),
+          alignItems:
+            align() === "start" ? "flex-start" : align() === "end" ? "flex-end" : "center",
         }}
+        onFocusIn={() => props.store.focused.set(true)}
+        onFocusOut={() => props.store.focused.set(false)}
       >
-        <Each of={props.store.shown()} key={(entry) => entry.id}>
-          {(entry) => (
-            <ToastItem
-              store={props.store}
-              entry={entry()}
-              swipeDirection={toastSwipeDirection(side())}
-            />
-          )}
-        </Each>
-      </ToastStack>
+        <ToastStack
+          role="region"
+          accessibilityLabel={t("ui.toast.notifications")}
+          placement={toastAnchor(side(), align())}
+          class={skin() ?? undefined}
+          style={[{ width: 340, maxWidth: "100%" }, inset() ?? null]}
+          onExpandedChange={({ expanded: open }) => {
+            props.store.expanded.set(open);
+            emit(props.store, { phase: "expanded", expanded: open });
+          }}
+          onCancel={() => {
+            const id = newest()?.id;
+            if (id) dismiss(props.store, id, { reason: "escape" });
+          }}
+        >
+          <Each of={props.store.shown()} key={(entry) => entry.id}>
+            {(entry) => (
+              <ToastItem
+                store={props.store}
+                entry={entry()}
+                swipeDirection={toastSwipeDirection(side())}
+              />
+            )}
+          </Each>
+        </ToastStack>
+      </Overlay>
     );
-  }
-  return (
-    <Overlay
-      style={{
-        pointerEvents: "box-none",
-        left: 0,
-        right: 0,
-        padding: 16,
-        ...toastOverlayEdge(side()),
-        alignItems: align() === "start" ? "flex-start" : align() === "end" ? "flex-end" : "center",
-      }}
-      onFocusIn={() => props.store.focused.set(true)}
-      onFocusOut={() => props.store.focused.set(false)}
-    >
-      <ToastStack
-        role="region"
-        accessibilityLabel={t("ui.toast.notifications")}
-        placement={toastAnchor(side(), align())}
-        class={skin() ?? undefined}
-        style={[{ width: 340, maxWidth: "100%" }, inset() ?? null]}
-        onExpandedChange={({ expanded: open }) => {
-          props.store.expanded.set(open);
-          emit(props.store, { phase: "expanded", expanded: open });
-        }}
-        onCancel={() => {
-          const id = newest()?.id;
-          if (id) dismiss(props.store, id, { reason: "escape" });
-        }}
-      >
-        <Each of={props.store.shown()} key={(entry) => entry.id}>
-          {(entry) => (
-            <ToastItem
-              store={props.store}
-              entry={entry()}
-              swipeDirection={toastSwipeDirection(side())}
-            />
-          )}
-        </Each>
-      </ToastStack>
-    </Overlay>
-  );
+  };
+  if (!terminal) cleanup(registerModalOverlay(draw));
+  // An open dialog's layer draws this overlay itself, above its card; the root copy stands down.
+  return <>{() => (!terminal && hasModalRoot() ? null : draw())}</>;
 }
 
 /** One toast in the stack: the look, the parts, and what its record says they show. */

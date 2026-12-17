@@ -60,8 +60,19 @@ test("Menu and Popover stay above the dialog, Tooltip stays above the popover, a
   expect(app.shows("text:Layers")).toBe(true);
 });
 
-// Known failure: Toast is an Overlay in the app root while Dialog is a BaseDialog in its own layer
-// above that root, so the toast is drawn under the dialog and its action press goes to the dialog.
-// Fixing the stack means moving or mirroring the toast layer into the dialog root in toast.tsx and
-// dialog.tsx, which is more than the small fix this batch allows; tracked as unresolved.
-test.todo("a toast sits above an open dialog and its action can undo");
+test("a toast sits above an open dialog and its action can undo", async () => {
+  const app = await open("./baseline-layers.fixture.tsx", {
+    platform: "macos",
+    width: 480,
+    height: 800,
+  });
+  await app.press("id:open-dialog");
+  await app.waitFor("text:Layers");
+  await app.type("id:dialog-field", "a");
+  await app.waitFor("text:Toast over dialog");
+  expect(app.shows("id:dialog-toast")).toBe(true);
+  expect(app.shows("text:Undo")).toBe(true);
+  await app.press("text:Undo");
+  await app.waitUntil(() => app.shows("text:events:undone"));
+  expect(app.shows("text:Layers")).toBe(true);
+});

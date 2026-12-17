@@ -10,7 +10,7 @@ function App() {
       <BaseButton onPress={() => swapped.set(!swapped())}>
         <Text>Swap</Text>
       </BaseButton>
-      <FieldSeparator>
+      <FieldSeparator testID="kind-separator">
         {swapped() ? <Text>Element separator</Text> : "String separator"}
       </FieldSeparator>
     </View>
