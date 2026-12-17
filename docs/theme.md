@@ -369,7 +369,7 @@ Windows 11 的窗口级 Mica 与 macOS 的侧栏材质来自应用窗口自身�
 | `low`             | 平顺、柔和   | 0.93                     | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
 | `none`            | 干脆、即时   | 无弹簧（清空继承的弹簧） | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
 
-`shadow` 轴与 `bounce` 正交：`none` 无投影，`sm` 是发丝环，`md` 是柔影刻度，`lg` 更深一级；`corner` 从 `none` / `sm` / `md` / `lg` / `full` 逐级变大，`size` 从 `sm` / `md` / `lg` 逐级变高，`speed` 从 `off` / `fast` / `normal` / `slow` 逐级变慢。
+`shadow` 轴与 `bounce` 正交：`none` 无投影，`sm`、`md`、`lg` 都是柔和的模糊投影并逐级加深（`sm` 仅微微抬起：卡片与 raised 用小影、浮层用中影、模态用大影；`md` 是柔影刻度并让 raised 也有投影；`lg` 再深一级；三者都没有发丝环或 spread 环）；`corner` 从 `none` / `sm` / `md` / `lg` / `full` 逐级变大，`size` 从 `sm` / `md` / `lg` 逐级变高，`speed` 从 `off` / `fast` / `normal` / `slow` 逐级变慢。
 
 **体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式就在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
 

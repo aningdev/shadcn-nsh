@@ -79,6 +79,26 @@ const flatElevation = (): ElevationScale => ({
   edgeAccent: null,
 });
 
+const smLight: ElevationScale = {
+  sm: "0 1px 2px oklch(0 0 0 / 0.05)",
+  md: "0 2px 6px oklch(0 0 0 / 0.07)",
+  lg: "0 6px 16px oklch(0 0 0 / 0.09)",
+  xl: "0 10px 24px oklch(0 0 0 / 0.11)",
+  inset: "inset 0 1px 2px oklch(0 0 0 / 0.05)",
+  edgeSurface: null,
+  edgeAccent: null,
+};
+
+const smDark: ElevationScale = {
+  sm: "0 1px 2px oklch(0 0 0 / 0.26)",
+  md: "0 2px 6px oklch(0 0 0 / 0.32)",
+  lg: "0 6px 16px oklch(0 0 0 / 0.38)",
+  xl: "0 10px 24px oklch(0 0 0 / 0.44)",
+  inset: "inset 0 1px 2px oklch(0 0 0 / 0.32)",
+  edgeSurface: null,
+  edgeAccent: null,
+};
+
 const softLight: ElevationScale = {
   sm: "0 1px 2px oklch(0 0 0 / 0.06)",
   md: "0 4px 12px oklch(0 0 0 / 0.08)",
@@ -98,16 +118,6 @@ const softDark: ElevationScale = {
   edgeSurface: "0 0 0 1px oklch(1 0 0 / 0.08)",
   edgeAccent: null,
 };
-
-const hairlineElevation = (ring: string): ElevationScale => ({
-  sm: ring,
-  md: null,
-  lg: null,
-  xl: null,
-  inset: null,
-  edgeSurface: ring,
-  edgeAccent: null,
-});
 
 const strongLight: ElevationScale = {
   sm: "0 1px 4px oklch(0 0 0 / 0.08)",
@@ -174,15 +184,12 @@ function shadowPatch(shadow: ParadigmShadow): ParadigmPatch {
   }
   if (shadow === "sm") {
     return {
-      elevation: {
-        light: hairlineElevation("0 0 0 1px oklch(0 0 0 / 0.12)"),
-        dark: hairlineElevation("0 0 0 1px oklch(1 0 0 / 0.16)"),
-      },
+      elevation: { light: smLight, dark: smDark },
       surfaces: {
         card: { border: "border", shadow: "sm" },
         raised: { border: "border", shadow: "sm" },
-        overlay: { border: "border", shadow: "sm" },
-        modal: { border: "border", shadow: "sm" },
+        overlay: { border: "border", shadow: "md" },
+        modal: { border: "border", shadow: "lg" },
       },
       controls: { tabs: { indicator: { border: "border", shadow: "sm" } } },
     };
@@ -192,6 +199,7 @@ function shadowPatch(shadow: ParadigmShadow): ParadigmPatch {
       elevation: { light: softLight, dark: softDark },
       surfaces: {
         card: { shadow: "md" },
+        raised: { shadow: "md" },
         overlay: { shadow: "lg" },
         modal: { shadow: "xl" },
       },

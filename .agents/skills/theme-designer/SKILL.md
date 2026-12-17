@@ -39,9 +39,9 @@ Merge order: extended theme, then `expandParadigm(paradigm)`, then the `seeds` d
 | `bounce`         | `low`       | Smooth, nearly critical          | Spring `420/38` (zeta ≈ 0.93), press `0.97` with a foreground wash, popover from `0.96` on the smooth spring              |
 | `bounce`         | `high`      | Liquid, a little overshoot       | Spring `420/30` (zeta ≈ 0.73), press `0.98` with volume-preserving stretch, popover and dialog from `0.94` and a 4pt blur |
 | `shadow`         | `none`      | No lift                          | Elevation zeroed. `card` / `raised` / `overlay` / `modal` / `hint` lose shadow and gradient                               |
-| `shadow`         | `sm`        | A 1px edge is enough             | Small ring in `elevation`, `shadow: "sm"` on the lifted roles                                                             |
-| `shadow`         | `md`        | Cards and dialogs float          | Soft `elevation.{light,dark}`. Card `md`, overlay `lg`, modal `xl`                                                        |
-| `shadow`         | `lg`        | Strong depth                     | Deeper `elevation.{light,dark}`. Card `lg`, raised `md`, overlay and modal `xl`                                           |
+| `shadow`         | `sm`        | Barely lifted                    | Faint blurred `elevation.{light,dark}`; card/raised `sm`, overlay `md`, modal `lg`; no rings                         |
+| `shadow`         | `md`        | Cards and dialogs float          | Soft `elevation.{light,dark}`. Card and raised `md`, overlay `lg`, modal `xl`                                      |
+| `shadow`         | `lg`        | Strong depth                     | Deeper `elevation.{light,dark}`. Card `lg`, raised `md`, overlay and modal `xl`                                     |
 | `border`         | `thin`      | Apple-like hairline              | `metrics.stroke` hairline `0.5`, control `1`, choice edge `0.5`                                                           |
 | `border`         | `regular`   | Standard 1px edges               | Hairline `1`, control `1`, choice edge `1`                                                                                |
 | `borderContrast` | `low`       | Quiet edges                      | `{ color: "border", alpha }` on card, raised, overlay, modal, choice and field edges                                      |

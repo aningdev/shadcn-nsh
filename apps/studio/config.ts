@@ -91,8 +91,8 @@ export const PARADIGM_OPTION_HINTS: Record<ParadigmAxis, Record<string, string>>
   },
   shadow: {
     none: "Flat surfaces with no shadows.",
-    sm: "Hairline rings on surfaces and tab indicators.",
-    md: "The soft-shadow elevation scale on surfaces.",
+    sm: "Barely lifted soft shadows: cards and raised small, overlays medium, modals large.",
+    md: "The soft-shadow elevation scale, with raised surfaces casting a shadow too.",
     lg: "A stronger elevation scale one step deeper than md.",
   },
   interaction: {
