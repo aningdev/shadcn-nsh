@@ -17,20 +17,22 @@ import { appearance, resetConfig, setAppearance, type Appearance } from "./state
 // of the app's own, so there it is a plain row.
 function HeaderBar(props: { children: JSX.Element }) {
   const compact = () => windowSize().width < 640;
-  const edge = {
+  // A function, so each style reads the colours where it is drawn: an object built here would keep
+  // the scheme it was built in, and the bar would stay light when the app turns dark.
+  const edge = () => ({
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
     backgroundColor: colors.background,
-  };
+  });
   return hasWindow ? (
     <TitleBar
-      style={edge}
+      style={edge()}
       contentStyle={{ paddingHorizontal: compact() ? 12 : 16, paddingVertical: 6 }}
     >
       {props.children}
     </TitleBar>
   ) : (
-    <View style={{ ...edge, paddingHorizontal: compact() ? 12 : 16, paddingVertical: 10 }}>
+    <View style={{ ...edge(), paddingHorizontal: compact() ? 12 : 16, paddingVertical: 10 }}>
       {props.children}
     </View>
   );
