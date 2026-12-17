@@ -82,7 +82,14 @@ import { platform as platformApis } from "./groups/platform";
 import { primitives } from "./groups/primitives";
 import { styling } from "./groups/styling";
 import { desktop, setPaneWidth, SIDEBAR } from "./layout";
-import { appearance, choosePalette, palette, setAppearance, type Appearance } from "./theme";
+import {
+  appearance,
+  choosePalette,
+  followWindowBackdrop,
+  palette,
+  setAppearance,
+  type Appearance,
+} from "./theme";
 
 /** Every group of the official gallery, in its order: the apps, the primitives, the components by
  * purpose, styling, motion and the platform's APIs. */
@@ -754,6 +761,7 @@ function rememberSidebar() {
 }
 
 function App() {
+  followWindowBackdrop();
   rememberSidebar();
   return (
     <View

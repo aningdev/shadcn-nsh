@@ -11,7 +11,7 @@ import { ErrorBoundary, mount, View } from "nsh";
 
 import { AppErrorFallback } from "@/components/layout/app-error";
 import { AppShell } from "@/components/layout/app-shell";
-import { applyPreferences } from "@/lib/preferences";
+import { applyPreferences, followWindowBackdrop } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
 import { activeTheme, colors, layerSurface } from "@/lib/ui/theme";
 
@@ -19,6 +19,7 @@ applyPreferences();
 
 /** The app, with a failed screen replaced by the app's empty-state fallback. */
 function App() {
+  followWindowBackdrop();
   const onWindowMaterial = layerSurface("chrome").materialMode === "window";
   return (
     <ErrorBoundary fallback={(_error, reset) => <AppErrorFallback reset={reset} />}>
