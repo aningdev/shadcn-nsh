@@ -187,7 +187,7 @@ function App() {
           </ToggleGroup>
         </DemoSection>
         <DemoSection title="Tone">
-          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {TONES.map((tone) => (
               <Toggle defaultPressed tone={tone}>
                 {tone}
