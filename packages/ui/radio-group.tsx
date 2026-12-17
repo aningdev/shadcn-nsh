@@ -12,12 +12,14 @@ import {
 
 import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
+  choiceDims,
   choiceFaceStyle,
   choiceHitSlop,
   choiceInvalidFocus,
   choiceLook,
   choiceScales,
   choiceSink,
+  choiceStep,
   choiceTileLook,
   choiceWell,
   type ChoiceSize,
@@ -266,7 +268,7 @@ export function RadioRing(props: {
 }) {
   const scale = () => read(props.scale) ?? 1;
   const look = () => choiceLook();
-  const size = () => Math.round(look().box * scale());
+  const size = () => choiceDims(scale()).control;
   const height = () => terminalRingHeight(size());
   const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
@@ -362,13 +364,14 @@ export function RadioRing(props: {
 
 /**
  * The checked dot's size classes: the dot the shared `dot` leaves inside the radio's ring
- * (`choice.size`), at rest, and its pointer-over and pressed sizes under the radio's row (`group`),
- * so hovering the label grows the dot as hovering the ring does. A theme whose three rings are
- * equal (`hover` and `pressed` omitted) gets one size.
+ * (`choice.box`, the same base as the ring), at rest, and its pointer-over and pressed sizes under
+ * the radio's row (`group`), so hovering the label grows the dot as hovering the ring does. A
+ * theme whose three rings are equal (`hover` and `pressed` omitted) gets one size.
  */
 function radioDotClass(scale = 1): string {
-  const dot = control("dot").dot(control("choice").size);
-  const size = (n: number) => Math.round(n * scale);
+  const dot = control("dot").dot(control("choice").box);
+  const step = choiceStep(scale);
+  const size = (n: number) => Math.max(0, n + 2 * step);
   const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;
   return [
     "rounded-full",

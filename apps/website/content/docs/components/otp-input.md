@@ -51,6 +51,18 @@ can focus it on press.
 <OtpInput maxLength={1} value="7" tone="destructive" />
 ```
 
+### Size
+
+Cells grow one even step at a time, taller and wider than a field of the same step: `sm` 32×40,
+`default` 36×44, `lg` 40×48 with a pointer (digits 16 / 18 / 20 pt); on touch 40×48, 44×52,
+48×56 (digits 18 / 20 / 22 pt). The terminal keeps its single cell.
+
+```tsx
+<OtpInput size="sm" maxLength={6} />
+<OtpInput size="default" maxLength={6} />
+<OtpInput size="lg" maxLength={6} />
+```
+
 ### Verdict
 
 ```tsx

@@ -28,6 +28,7 @@ const aligns: { id: Align; label: string; icon: typeof TextAlignStart }[] = [
 
 /** A row of single-select chips: capsules, one chosen. */
 const CHIPS = ["Orbit", "Bounce", "Spring", "Settle", "Ease out"];
+const TONES = ["neutral", "primary", "info", "success", "warning", "destructive"] as const;
 
 function App() {
   const on = signal<Mark[]>(["bold"]);
@@ -184,6 +185,15 @@ function App() {
               Large
             </Toggle>
           </ToggleGroup>
+        </DemoSection>
+        <DemoSection title="Tone">
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            {TONES.map((tone) => (
+              <Toggle defaultPressed tone={tone}>
+                {tone}
+              </Toggle>
+            ))}
+          </View>
         </DemoSection>
         <DemoSection title="Chips">
           <ToggleGroup

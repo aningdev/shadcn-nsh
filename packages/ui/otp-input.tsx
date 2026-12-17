@@ -17,8 +17,7 @@ import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
-import { typeClass } from "./lib/typography";
-import { type Live, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell
@@ -140,18 +139,21 @@ export function OtpInput(props: OtpInputProps) {
 // Shared OTP primitives
 
 /**
- * The cells of a code: every cell is square and as tall as a field at its step, so a code lines up
- * with an `Input` of the same size. They narrow together (`shrink min-w-0`) where the code is wider
+ * The cells of a code: every cell is tall and wide enough for a finger on touch and a pointer on
+ * desktop, growing one even step at a time (`sm` 32×40, `default` 36×44, `lg` 40×48 with a pointer;
+ * 40×48, 44×52, 48×56 on touch). They narrow together (`shrink min-w-0`) where the code is wider
  * than the room it has, a narrow phone's card.
  *
- * density: the digit is larger than the field's text, sized to its cell: 18/20 at the default step,
- * 16/18 at `sm`, 20/24 at `lg`.
+ * density: the digit is larger than a field's text, one even step per size: 16/18/20 with a pointer
+ * and 18/20/22 on touch.
  */
 function otpCellsFor(size: FieldSize = "default"): string {
-  const side = fieldSize(size).height;
-  // density: the digit is a type role larger than the field's own text, so a code reads at a glance.
-  const digit = typeClass(size === "sm" ? "body" : size === "lg" ? "headline" : "title");
-  return `w-[${side}px] h-[${side}px] ${digit} ${tabularNumerals} shrink min-w-0`;
+  const step = size === "sm" ? -1 : size === "lg" ? 1 : 0;
+  const width = (pointer ? 36 : 44) + 4 * step;
+  const height = (pointer ? 44 : 52) + 4 * step;
+  const digit = (pointer ? 18 : 20) + 2 * step;
+  // font: the digit steps with the cell, one even point per size either side of the default.
+  return `w-[${width}px] h-[${height}px] text-[${digit}px] ${tabularNumerals} shrink min-w-0`;
 }
 
 /** The default-step cells of a code, for an app that draws its own cells. */

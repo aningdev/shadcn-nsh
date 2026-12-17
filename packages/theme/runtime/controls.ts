@@ -549,7 +549,7 @@ export interface ResolvedControlMap {
     readonly pressed: number;
     /**
      * The dot a host of this container draws: the container less twice each ring, in each state.
-     * A radio and a progress step pass `choice.size`; a slider passes its thumb's size.
+     * A radio passes `choice.box`, a progress step `choice.size`, a slider its thumb's size.
      */
     readonly dot: (container: number) => {
       readonly size: number;

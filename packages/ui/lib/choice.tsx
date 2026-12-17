@@ -84,14 +84,23 @@ export function choiceFaceStyle(face: ViewStyle | null | undefined): ViewStyle |
 }
 
 /**
- * A choice control's size: what a checkbox's box or a radio's ring is drawn at, `sm` 0.8,
- * `default` 1, `lg` 1.25 times the page's control size. The look takes the number
- * (`ChoiceOptions.scale`); this is the shell's word for it.
+ * A choice control's size tier: `sm` one even step below the theme's default box or ring,
+ * `default` at it, and `lg` one step above. The look takes the scale (`ChoiceOptions.scale`);
+ * this is the shell's word for it.
  */
 export type ChoiceSize = "sm" | "default" | "lg";
 
-/** What a `ChoiceSize` multiplies the page's control size by: 0.8, 1, 1.25. */
+/** The scale values a `ChoiceSize` carries (0.8, 1, 1.25); `choiceStep` turns them into even geometry steps. */
 export const choiceScales: Record<ChoiceSize, number> = { sm: 0.8, default: 1, lg: 1.25 };
+
+/**
+ * A choice's size step: `sm` -1, `default` 0, `lg` 1. Sizes step in even amounts from the
+ * theme's default (4 on a box or ring, 2 on a check or dot), so every step keeps the default's
+ * geometry and stays on the pixel grid.
+ */
+export function choiceStep(scale = 1): number {
+  return scale < 1 ? -1 : scale > 1 ? 1 : 0;
+}
 
 /** A choice's ring in the danger tone while it is rejected. */
 export function choiceInvalidFocus(invalid: boolean, ring: ViewStyle): ViewStyle {
@@ -128,8 +137,8 @@ export type CheckboxMarkKind = "check" | "dash" | null;
 
 /** Options of `checkboxLook` and `CheckboxMark`; a radio's ring takes the same `scale` and `disabled`. */
 export interface ChoiceOptions {
-  /** Times the page's size (`controlSize.control`): 0.8, 1 or 1.25 (`ChoiceSize`'s `sm`,
-   * `default`, `lg`). A function is read where the look is applied. */
+  /** The size scale (`ChoiceSize`'s `sm` 0.8, `default` 1, `lg` 1.25), read into even steps
+   * from the theme's default box. A function is read where the look is applied. */
   scale?: Live<number>;
   /** A round box (a task's, as reminders draw it). A function is read where the look is applied. */
   round?: Live<boolean>;
@@ -142,13 +151,17 @@ export interface ChoiceOptions {
   invalid?: Live<boolean>;
 }
 
-/** A box's or ring's size: `scale` times the page's; one row high in the
- * terminal, where it is a glyph three Cells wide. */
-export const choiceDims = (scale = 1) => ({
-  control: Math.round(control("choice").box * scale),
-  height: terminal ? TERMINAL_ROW : Math.round(control("choice").box * scale),
-  check: Math.round((terminal ? 12 : metrics.icon.sm) * scale),
-});
+/** A box's or ring's size: the theme's default box plus one even 4-point step per size; one row
+ * high in the terminal, where it is a glyph three Cells wide. */
+export const choiceDims = (scale = 1) => {
+  const step = choiceStep(scale);
+  const box = Math.max(0, control("choice").box + 4 * step);
+  return {
+    control: box,
+    height: terminal ? TERMINAL_ROW : box,
+    check: Math.max(0, (terminal ? 12 : metrics.icon.sm) + 2 * step),
+  };
+};
 
 /**
  * The hit slop of a box or ring that stands alone (no label beside it), so a finger gets the

@@ -1123,6 +1123,12 @@ describe("paired foregrounds", () => {
     const winuiFocus = winui.spec.feedback.focus;
     expect(feedback.focusRing().boxShadow).toBe(`0 0 0 1px ${resolveColor(winuiFocus.innerColor)}`);
     expect(feedback.focusRing({ inset: true }).outlineOffset).toBe(-winuiFocus.width + 1);
+    selectTheme(apple);
+    expect(feedback.focusRing()).toMatchObject({
+      borderColor: colors.ring,
+      outlineColor: alpha(colors.ring, 0.5),
+    });
+    expect(control("field").hoverEdge).toBe(alpha(colors.foreground, 0.3));
     selectTheme(material);
     expect(feedback.focusRing().outlineColor).toBe(colors.ring);
     expect(feedback.focusRing({ values: { style: "outline", width: 2, offset: 1 } })).toMatchObject(

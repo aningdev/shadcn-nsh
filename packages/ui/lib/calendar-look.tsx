@@ -62,6 +62,13 @@ export const calendarQuietHover = (): string => listHoverClass("group-hover");
 const calendarPressedActive = "enabled:active:bg-foreground/14";
 
 /**
+ * The color transition a day's square and its number share: both ease over the same theme timing,
+ * so a selection fades the fill and the label's ink together instead of snapping the number white
+ * over a mid-transition wash.
+ */
+export const calendarDayColorsClass = (): string => motionClass("colors");
+
+/**
  * The day a week starts on, `0` for Sunday: the system's, as a calendar's
  * `firstDayOfWeek` counts it (`localeSettings` counts weeks from 1 for Monday, 7 for Sunday).
  */

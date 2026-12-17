@@ -22,6 +22,7 @@ import {
 } from "../theme";
 import {
   calendarCell,
+  calendarDayColorsClass,
   calendarLook,
   calendarMonthGap,
   calendarQuietFill,
@@ -346,6 +347,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
   // The theme's today: the class its fill is drawn in and the role its number is inked in. Today
   // takes no hover fill.
+  const colorsMotion = calendarDayColorsClass();
   const boxClass = () => {
     const restBase = props.item.today
       ? `${todayFace} border-transparent`
@@ -356,11 +358,11 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     const disabledFocusFill = props.item.today
       ? `group-disabled:group-focus-visible:${todayFace}`
       : "group-disabled:group-focus-visible:bg-transparent";
-    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-selected:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
+    return `${restBase} ${disabledClass("group-disabled")} ${colorsMotion} ${hoverCls} group-selected:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
-    `${props.item.today ? todayInk : own()} ${weightClass(font.weight("body"))} group-selected:text-primary-foreground group-selected:group-disabled:text-primary-foreground group-data-range-middle:${props.item.today ? todayInk : own()} group-disabled:text-muted-foreground`;
+    `${colorsMotion} ${props.item.today ? todayInk : own()} ${weightClass(font.weight("body"))} group-selected:text-primary-foreground group-selected:group-disabled:text-primary-foreground group-data-range-middle:${props.item.today ? todayInk : own()} group-disabled:text-muted-foreground`;
   // The band's corners and the cover's are classes, so a state class or the app's own can win; the
   // curve stays the theme's view setting. The day's square keeps its corner in style: a continuous
   // curve reads a radius given by a class a little differently and redraws the disc's outline.
@@ -413,8 +415,11 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
             <Text
               class={textClass()}
               style={{
-                // density: NSH Gallery's day, 14 with a pointer and 16 on touch.
+                // density: NSH Gallery's day, 14 with a pointer and 16 on touch. The line box
+                // matches the size: a fallback font's taller natural leading (more so in CJK
+                // locales) shifts the digits below the square's centre.
                 fontSize: pointer ? 14 : 16,
+                lineHeight: pointer ? 14 : 16,
                 fontVariant: ["tabular-nums"],
               }}
             >

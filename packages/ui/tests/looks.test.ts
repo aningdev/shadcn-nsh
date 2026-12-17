@@ -29,6 +29,7 @@ const nsh = {
     linux: false,
   },
   inputModality: () => null,
+  localeSettings: () => ({ firstDayOfWeek: 1 }),
   reduceMotion: () => calm,
   fontScale: () => 1,
   shadersAvailable: () => false,
@@ -138,7 +139,9 @@ const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
 const { focusRingClass } = await import("../lib/feedback");
+const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
+const { calendarDayColorsClass } = await import("../lib/calendar-look");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
 const { dividerShown, listRow } = await import("../lib/rows");
@@ -640,6 +643,11 @@ test("a double focus ring states its offset once", () => {
   expect(offsets).toHaveLength(1);
 });
 
+test("a halo focus ring takes the active theme's halo opacity", () => {
+  expect(focusRingClass()).toContain("focus-visible:outline-ring/[0.3]");
+  withTheme(apple, () => expect(focusRingClass()).toContain("focus-visible:outline-ring/[0.5]"));
+});
+
 test("text scale caps at the bar's and the capsule's own limits", () => {
   expect(textScaleCap()).toBe(1);
   expect(capsuleHeight(20)).toBe(20);
@@ -674,6 +682,32 @@ test("a tint's glyph takes the primary ink while on, and fills only while presse
   expect(toggleGlyph(on, { variant: "tint" }).fill).toBe(false);
   expect(toggleGlyph(on, { variant: "tint", fill: true }).fill).toBe(true);
   expect(toggleGlyph(off, { variant: "tint", fill: true }).fill).toBe(false);
+});
+
+test("choice boxes and marks step one even size at a time", () => {
+  const box = control("choice").box;
+  const dims = (["sm", "default", "lg"] as const).map((size) => choiceDims(choiceScales[size]));
+  expect(dims.map((d) => d.control)).toEqual([box - 4, box, box + 4]);
+  const check = dims[1]!.check;
+  expect(dims.map((d) => d.check)).toEqual([check - 2, check, check + 2]);
+  for (const d of dims) {
+    expect(d.control % 2).toBe(0);
+    expect(d.check % 2).toBe(0);
+  }
+});
+
+test("a calendar day's square and number share one color transition", () => {
+  expect(calendarDayColorsClass()).toBe(motionClass("colors"));
+  expect(calendarDayColorsClass()).toContain("transition-colors");
+});
+
+test("a tone gives a pressed toggle its semantic ink", () => {
+  const on = makeSignal<boolean | undefined>(true);
+  const off = makeSignal<boolean | undefined>(false);
+  expect(toggleGlyph(on, { tone: () => "success" }).tint).toBe(colors.success);
+  expect(toggleGlyph(on, { tone: () => "primary" }).tint).toBe(colors.primaryInk);
+  expect(toggleGlyph(on, { tone: () => "neutral" }).tint).toBe(colors.foreground);
+  expect(toggleGlyph(off, { tone: () => "success" }).tint).toBe(colors.mutedForeground);
 });
 
 test("a mouse press stretches along the drag and keeps the volume", async () => {
