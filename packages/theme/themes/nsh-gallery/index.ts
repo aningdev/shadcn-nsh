@@ -309,6 +309,17 @@ export const baseSpec: ThemeSpec = {
     field: {
       trigger: "field",
       face: { light: "card", dark: "background" },
+      // A faint neutral wash of the ink itself: light black at 5.5%, dark white at 8%; hover deepens.
+      soft: {
+        face: {
+          light: { color: "foreground", alpha: 0.055 },
+          dark: { color: "foreground", alpha: 0.08 },
+        },
+        hover: {
+          light: { color: "foreground", alpha: 0.08 },
+          dark: { color: "foreground", alpha: 0.12 },
+        },
+      },
       hover: {
         face: "none",
         edge: {

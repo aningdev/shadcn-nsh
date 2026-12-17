@@ -301,6 +301,8 @@
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `button` | `button` |
 | `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `muted` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/6` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `secondary` | `oklch(0.984 0 0 / 0.502)` / `oklch(1 0 0 / 0.059)` |
+| `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/8` / `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `muted` | `oklch(0.984 0 0 / 0.549)` / `oklch(1 0 0 / 0.071)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `muted-foreground` | `muted-foreground` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |

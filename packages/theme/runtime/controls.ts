@@ -220,6 +220,8 @@ const RESOLVERS: ResolverMap = {
       bottomColor,
       bottomClass: edgeClass(bottomColor, "bottom"),
       face: resolveColor(f.face) ?? colors.card,
+      softFace: resolveColor(f.soft.face) ?? colors.card,
+      softHoverFace: resolveColor(f.soft.hover),
       hoverFace: resolveColor(f.hover.face),
       hoverEdge: resolveColor(f.hover.edge),
       focusFace: resolveColor(f.focus.face),
@@ -525,6 +527,10 @@ export interface ResolvedControlMap {
     readonly bottomColor: string;
     readonly bottomClass: string;
     readonly face: string;
+    /** The resting face of the `soft` variant. */
+    readonly softFace: string;
+    /** The `soft` variant's face under the pointer; `null` keeps `softFace`. */
+    readonly softHoverFace: string | null;
     /** The face under the pointer and with the keys; `null` keeps `face`. */
     readonly hoverFace: string | null;
     /** The edge under the pointer; `null` draws none. */

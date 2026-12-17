@@ -1224,6 +1224,27 @@ describe("paired foregrounds", () => {
     );
   });
 
+  test("soft field faces come from every theme, distinct from the default field face, light and dark", () => {
+    try {
+      for (const theme of [null, shadcn, apple, material, winui] as const) {
+        selectTheme(theme);
+        for (const mode of ["light", "dark"] as const) {
+          colorSchemeSig.set(mode);
+          const field = control("field");
+          expect(field.softFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).toBeTruthy();
+          expect(field.softFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).not.toBe(field.face);
+          expect(field.softHoverFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).toBeTruthy();
+          expect(field.softHoverFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).not.toBe(
+            field.softFace,
+          );
+        }
+      }
+    } finally {
+      selectTheme(null);
+      colorSchemeSig.set("light");
+    }
+  });
+
   test("identity colors are stable per key and follow the appearance", () => {
     const alice = identityColor("alice");
     expect(identityColor("alice")).toEqual(alice);

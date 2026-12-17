@@ -272,6 +272,8 @@ export const material = defineTheme({
       // 1dp Outline edge, 4 corner); plain inputs keep the field recipe.
       trigger: "button",
       face: "muted",
+      // M3's secondary container as the soft fill; hover steps to the neutral surface container.
+      soft: { face: "secondary", hover: "muted" },
       edge: { sides: false, bottom: "muted-foreground" },
       hover: { edge: "muted-foreground" },
       focus: { line: true, width: 2 },

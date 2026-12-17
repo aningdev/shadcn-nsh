@@ -1,6 +1,6 @@
 ---
 title: Input
-description: A text field — sunk, ghost, multiline, masked, or invalid.
+description: A text field — sunk, soft, ghost, multiline, masked, or invalid.
 component: true
 demo: input
 ---
@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 ```
 
 A field for one line, or several with `multiline`; a frame that also holds an icon, a button or a
-key hint is [`InputGroup`](/docs/components/input-group), since a `ghost` input keeps its own focus ring. Give the
+key hint is [`InputGroup`](/docs/components/input-group), since a `ghost` input keeps its own focus ring. `variant="soft"` rests on the theme's faint fill with no edge, deepening under the pointer, for a sidebar search or toolbar filter. Give the
 input an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can focus it on
 press.
 
@@ -47,6 +47,7 @@ beside one — and `details.source` is `"keyboard"` or `"pointer"` from the inpu
 ### Variant
 
 ```tsx
+<Input variant="soft" placeholder="Search" accessibilityLabel="Search" />
 <Input variant="ghost" placeholder="Search" accessibilityLabel="Search" />
 <Input variant="ghost" value="Untitled note" style={{ fontSize: 17, fontWeight: "600" }} />
 <Input value="For comparison" accessibilityLabel="For comparison" />
@@ -105,9 +106,9 @@ beside one — and `details.source` is `"keyboard"` or `"pointer"` from the inpu
 
 Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through. `class`, `style` and `disabledStyle` go over the look's.
 
-| Part    | Props                                                                                                                                                                                                                                               | Description                       |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `Input` | `id`: `string`, `variant`: `"default" \| "ghost"` (default `"default"`), `readOnly`, `invalid`, `multiline`, `grow`: `boolean \| number`, `reject`: `number`, and every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field, one line or several |
+| Part    | Props                                                                                                                                                                                                                                                         | Description                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `Input` | `id`: `string`, `variant`: `"default" \| "soft" \| "ghost"` (default `"default"`), `readOnly`, `invalid`, `multiline`, `grow`: `boolean \| number`, `reject`: `number`, and every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field, one line or several |
 
 ### Input
 
@@ -126,8 +127,10 @@ Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through.
 
 <!-- /api -->
 
-`ghost` draws no fill and no edge until the keys are in it, keeps the text, the placeholder and the
-focus ring, and still dims when disabled and shows the danger edge when invalid.
+`soft` rests on the theme's faint fill with no resting edge, deepens the fill under the pointer,
+and keeps the focus edge and ring without a focus fill. `ghost` draws no fill and no edge until the
+keys are in it, keeps the text, the placeholder and the focus ring, and still dims when disabled
+and shows the danger edge when invalid.
 
 With `multiline` the content starts at the top and Return writes a line break; `grow` sizes the box from the text it reports, up to five lines unless a number caps it, and a `style` `height` wins.
 

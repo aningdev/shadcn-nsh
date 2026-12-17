@@ -138,6 +138,7 @@ const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
+const { lookClasses } = await import("../lib/look");
 const { focusRingClass } = await import("../lib/feedback");
 const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
@@ -265,6 +266,32 @@ test("a field has no black outline flash, and focuses through its theme's line",
     expect(focus.outlineStyle).toBe("solid");
     expect(focus.outlineWidth ?? 0).toBeGreaterThan(0);
   });
+});
+
+test("a soft field rests on the theme's soft face, keeps the focus edge and draws no resting edge", () => {
+  for (const theme of [null, apple, material, shadcn, winui] as const) {
+    withTheme(theme, () => {
+      const field = control("field");
+      const soft = fieldLook({ variant: "soft" });
+      const ghost = fieldLook({ variant: "ghost" });
+      // The resting fill is the theme's soft face, not the field's own face.
+      const classes = soft.class.split(" ");
+      expect(classes).toContain(lookClasses({ backgroundColor: field.softFace }).class);
+      expect(classes).not.toContain(lookClasses({ backgroundColor: field.face }).class);
+      // No resting or hover edge: every edge is transparent; only the focus edge lights.
+      expect(soft.class).not.toMatch(/(?:^| )border-(?:input|line|\[color:)/);
+      expect(soft.class).not.toContain("hover:border");
+      expect(soft.focusWithinStyle).toEqual(ghost.focusWithinStyle);
+      expect(soft.focusWithinStyle?.backgroundColor).toBeUndefined();
+      // The pointer deepens the soft face itself, and the danger tone still reaches invalid.
+      if (field.softHoverFace) {
+        expect(soft.class).toContain(
+          lookClasses({ backgroundColor: field.softHoverFace }, "hover").class,
+        );
+      }
+      expect(fieldLook({ variant: "soft", invalid: true }).class).toContain("destructive");
+    });
+  }
 });
 
 test("a field's disabled and invalid states follow their priority in edge and focus", () => {

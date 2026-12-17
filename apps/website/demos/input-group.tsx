@@ -197,7 +197,7 @@ function App() {
           {/* Search: the magnifier before the control, the work after it — a spinner while the
               query settles, then the clear button — and the matches under the field. */}
           <View style={{ gap: 8 }}>
-            <InputGroup>
+            <InputGroup variant="soft">
               <InputGroupAddon align="inline-start">
                 <InputGroupText>
                   <Icon icon={Search} size={16} tint={ui().muted} />
@@ -464,6 +464,18 @@ function App() {
               <InputGroupButton accessibilityLabel="Copy the filter" icon={CircleX} />
               <InputGroupButton size="lg" accessibilityLabel="Save the filter" icon={Send} />
             </InputGroupAddon>
+          </InputGroup>
+        </DemoSection>
+
+        <DemoSection title="Variants">
+          <InputGroup>
+            <InputGroupInput placeholder="Default field" accessibilityLabel="Default field" />
+          </InputGroup>
+          <InputGroup variant="soft">
+            <InputGroupInput placeholder="Soft field" accessibilityLabel="Soft field" />
+          </InputGroup>
+          <InputGroup variant="ghost">
+            <InputGroupInput placeholder="Ghost field" accessibilityLabel="Ghost field" />
           </InputGroup>
         </DemoSection>
 
