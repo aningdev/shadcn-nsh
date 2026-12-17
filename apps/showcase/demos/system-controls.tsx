@@ -116,7 +116,7 @@ function DrawnSegmentedControl(props: {
     <SegmentedControl
       value={props.value}
       onValueChange={(next, details) => props.onChange(next, details)}
-      size={own.size ?? "default"}
+      size={own.size ?? "md"}
       fill={own.fill}
       disabled={own.disabled}
       accessibilityLabel={own.accessibilityLabel}

@@ -6,7 +6,7 @@ import { openGallery } from "./kit";
 // variant, sets a button's height.
 const themes = ["build-time", "nsh gallery", "shadcn", "apple", "material", "winui"];
 const variants = ["default", "secondary", "outline", "ghost", "destructive"];
-const sizes = ["sm", "default", "lg"];
+const sizes = ["sm", "md", "lg"];
 
 test("every button variant at a size is the same height, in every theme", async () => {
   const app = await openGallery("./button-heights.fixture.tsx", {

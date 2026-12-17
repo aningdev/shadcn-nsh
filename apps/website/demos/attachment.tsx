@@ -115,7 +115,7 @@ function App() {
           </DemoSection>
 
           <DemoSection title="Sizes" axis="block">
-            <Attachment size="default" state="done">
+            <Attachment size="md" state="done">
               <AttachmentMedia icon={FileText} />
               <AttachmentContent>
                 <AttachmentTitle>changelog.md</AttachmentTitle>

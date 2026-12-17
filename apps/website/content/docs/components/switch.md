@@ -45,7 +45,7 @@ toggle it on press.
 
 ```tsx
 <Switch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
-<Switch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<Switch size="md" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 <Switch size="lg" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
@@ -131,16 +131,16 @@ own states while the thumb keeps the theme's travel.
 
 <!-- api:Switch -->
 
-| Prop              | Type                                                                     | Default     |
-| ----------------- | ------------------------------------------------------------------------ | ----------- |
-| `id`              | `string`                                                                 |             |
-| `size`            | `"sm" \| "default" \| "lg"`                                              | `"default"` |
-| `children`        | `string \| JSX.Element`                                                  |             |
-| `thumbContent`    | `string \| JSX.Element`                                                  |             |
-| `checked`         | `boolean`                                                                |             |
-| `defaultChecked`  | `boolean`                                                                | `false`     |
-| `onCheckedChange` | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |             |
-| `invalid`         | `boolean`                                                                | `false`     |
+| Prop              | Type                                                                     | Default |
+| ----------------- | ------------------------------------------------------------------------ | ------- |
+| `id`              | `string`                                                                 |         |
+| `size`            | `"sm" \| "md" \| "lg"`                                                   | `"md"`  |
+| `children`        | `string \| JSX.Element`                                                  |         |
+| `thumbContent`    | `string \| JSX.Element`                                                  |         |
+| `checked`         | `boolean`                                                                |         |
+| `defaultChecked`  | `boolean`                                                                | `false` |
+| `onCheckedChange` | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |         |
+| `invalid`         | `boolean`                                                                | `false` |
 
 <!-- /api -->
 

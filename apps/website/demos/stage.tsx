@@ -261,7 +261,7 @@ export function Segmented<T extends string | number>(props: {
   label?: string;
   options: readonly T[];
   value: T;
-  size?: "sm" | "default";
+  size?: "sm" | "md";
   onChange: (value: T) => void;
 }) {
   return __View({
@@ -280,7 +280,7 @@ export function Segmented<T extends string | number>(props: {
           },
           onChange: (value) =>
             props.onChange(props.options.find((option) => String(option) === value)!),
-          size: props.size ?? (desktop ? "sm" : "default"),
+          size: props.size ?? (desktop ? "sm" : "md"),
         }),
       ];
     },
@@ -386,7 +386,7 @@ function GallerySegmented(props: {
   options: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
-  size?: "sm" | "default";
+  size?: "sm" | "md";
   fill?: boolean;
 }) {
   return (

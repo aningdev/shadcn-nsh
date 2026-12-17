@@ -201,7 +201,7 @@ InputGroup
       <Icon icon={Search} {...buttonGlyph("ghost", { size: "sm" })} />
     </InputGroupButton>
     <InputGroupButton size="lg" accessibilityLabel="Clear the filter">
-      <Icon icon={X} {...buttonGlyph("ghost", { size: "default" })} />
+      <Icon icon={X} {...buttonGlyph("ghost", { size: "md" })} />
     </InputGroupButton>
   </InputGroupAddon>
 </InputGroup>
@@ -491,15 +491,15 @@ group disables and dims what it holds. Write the radius and the padding on the g
 focus ring follows the radius, and a `variant="ghost"` `Input` in a bordered `View` would keep its
 own focus edge and ring inside that frame.
 
-| Part                 | Props                                                                                                                                                                              | Description                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `InputGroup`         | `invalid`; every `View` prop; `class`, `style` and `disabledStyle` over the look's                                                                                                 | The field's frame around its parts             |
-| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                            | An icon, a word or a button beside the control |
-| `InputGroupText`     | `children`; every `View` prop                                                                                                                                                      | A word or an icon in the field's type          |
-| `InputGroupButton`   | `size`: `"sm" \| "default" \| "lg"` (default `"default"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
-| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                                       | Clears the group's control                     |
-| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                        | The group's single-line control                |
-| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                        | The group's multiline control                  |
+| Part                 | Props                                                                                                                                                                    | Description                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `InputGroup`         | `invalid`; every `View` prop; `class`, `style` and `disabledStyle` over the look's                                                                                       | The field's frame around its parts             |
+| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                  | An icon, a word or a button beside the control |
+| `InputGroupText`     | `children`; every `View` prop                                                                                                                                            | A word or an icon in the field's type          |
+| `InputGroupButton`   | `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
+| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                             | Clears the group's control                     |
+| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                              | The group's single-line control                |
+| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                              | The group's multiline control                  |
 
 ### InputGroupInput
 
@@ -527,10 +527,10 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroup -->
 
-| Prop      | Type        | Default     |
-| --------- | ----------- | ----------- |
-| `invalid` | `boolean`   | `false`     |
-| `size`    | `FieldSize` | `"default"` |
+| Prop      | Type        | Default |
+| --------- | ----------- | ------- |
+| `invalid` | `boolean`   | `false` |
+| `size`    | `FieldSize` | `"md"`  |
 
 <!-- /api -->
 
@@ -558,10 +558,10 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroupButton -->
 
-| Prop      | Type                                                                | Default     |
-| --------- | ------------------------------------------------------------------- | ----------- |
-| `size`    | `"sm" \| "default" \| "lg"`                                         | `"default"` |
-| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"`   |
+| Prop      | Type                                                                | Default   |
+| --------- | ------------------------------------------------------------------- | --------- |
+| `size`    | `"sm" \| "md" \| "lg"`                                              | `"md"`    |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"` |
 
 <!-- /api -->
 
@@ -580,7 +580,7 @@ through `onValueChange(value, details)` — `details.reason` is `"none"` for typ
 `onChange`: `value` with `onValueChange` makes a controlled control, `defaultValue` an uncontrolled
 one. A control of the app's own is no part: it keeps its own frame inside the group.
 `InputGroupButton` sizes a button on the group's scale: `sm` (extrapolated: 20 points high with a
-pointer, 32 on a touch screen), `default` is a `sm` button (24 / 36), and `lg` a `default` one
+pointer, 32 on a touch screen), `md` is a `sm` button (24 / 36), and `lg` a `md` one
 (28 / 40); an `icon` with no children draws it square at that height. `InputClear` is one of those
 buttons with the work of clearing — and it is what puts Escape to that work, only while the control
 is editable.

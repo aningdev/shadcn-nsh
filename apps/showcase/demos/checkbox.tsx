@@ -47,7 +47,7 @@ const CHANNELS: { name: string; detail: string; icon: typeof Bell; disabled?: bo
 
 const SIZES = [
   { name: "Small", size: "sm" as const, scale: 0.8 },
-  { name: "Regular", size: "default" as const, scale: 1 },
+  { name: "Regular", size: "md" as const, scale: 1 },
   { name: "Large", size: "lg" as const, scale: 1.25 },
 ];
 
@@ -170,7 +170,7 @@ function Inline(props: {
   checked: boolean;
   indeterminate?: boolean;
   disabled?: boolean;
-  size?: "sm" | "default" | "lg";
+  size?: "sm" | "md" | "lg";
   onChange?: (checked: boolean) => void;
 }) {
   return (

@@ -189,10 +189,10 @@ function App() {
               onValueChange={({ value }) => accent.set(value)}
             />
           </Field>
-          <Field label="Default" detail="The trigger at the default step">
+          <Field label="md" detail="The trigger at md size">
             <ColorPopover
-              name="Default"
-              size="default"
+              name="md"
+              size="md"
               value={accent()}
               format={accentFormat()}
               style={trigger}

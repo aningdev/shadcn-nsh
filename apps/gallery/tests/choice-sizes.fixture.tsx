@@ -10,8 +10,8 @@ function App() {
         <RadioGroupItem checked value="sm" size="sm" testID="radio-sm" />
       </View>
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <Checkbox testID="box-default" size="default" checked />
-        <RadioGroupItem checked value="default" size="default" testID="radio-default" />
+        <Checkbox testID="box-md" size="md" checked />
+        <RadioGroupItem checked value="default" size="md" testID="radio-md" />
       </View>
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Checkbox testID="box-lg" size="lg" checked />

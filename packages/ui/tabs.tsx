@@ -37,9 +37,9 @@ import { type Live, partTestID, pointer, read } from "./lib/utils";
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
 
-/** A tab strip's size: the theme's small control height for `sm`, `controlSize.tabs` by default, and
- * `controlHeight.lg` for `lg`. A `line` list ignores it and keeps the default geometry. */
-export type TabsSize = "sm" | "default" | "lg";
+/** A tab strip's size: the theme's small control height for `sm`, `controlSize.tabs` for `md`, and
+ * `controlHeight.lg` for `lg`. A `line` list ignores it and keeps the `md` geometry. */
+export type TabsSize = "sm" | "md" | "lg";
 
 /**
  * Composition root: the selected tab value, then lists and panels. `nsh/base`
@@ -70,10 +70,10 @@ export type TabsProps = {
 export type TabsListProps = BaseTabsProps & {
   variant?: TabsListVariant;
   /**
-   * Height of the `default` track: `sm` is the theme's small control height with a smaller label,
-   * `default` is `controlSize.tabs`, and `lg` is `controlHeight.lg` with the label role and larger
+   * Height of the `md` track: `sm` is the theme's small control height with a smaller label,
+   * `md` is `controlSize.tabs`, and `lg` is `controlHeight.lg` with the label role and larger
    * padding. The `line` variant ignores it (including `lg`).
-   * @default "default"
+   * @default "md"
    */
   size?: TabsSize;
   /** Span the row, the tabs sharing its width (a touch screen always does). */
@@ -222,8 +222,8 @@ export function TabsList(props: TabsListProps) {
   ]);
   const variant = () => props.variant ?? "default";
   // An underlined strip has one size: `size` (including `lg`) is ignored for `line`, which keeps
-  // the default geometry.
-  const size = (): TabsSize => (variant() === "line" ? "default" : (props.size ?? "default"));
+  // the `md` geometry.
+  const size = (): TabsSize => (variant() === "line" ? "md" : (props.size ?? "md"));
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
   const fill = () => !!props.fill;
   const look = computed(() => listLook(variant(), size(), fill, orientation));
@@ -489,7 +489,7 @@ export function TabTitle(props: {
           class={motionClass("colors")}
           style={{
             numberOfLines: 1,
-            // No type role has the default or small size: a tab's label is 13 in both tiers (`label`
+            // No type role is sized for `md` or `sm`: a tab's label is 13 in both tiers (`label`
             // is 14 / 15), 12 on a small strip; `lg` takes the theme's label role.
             fontSize: size() === "sm" ? 12 : size() === "lg" ? font.size("label") : 13,
           }}
@@ -524,7 +524,7 @@ interface TabLook {
 /** Options of `tabsLook`. */
 interface TabsLookOptions {
   /**
-   * `sm`: `controlHeight.sm`; `default`: `controlSize.tabs` (the theme's medium control height);
+   * `sm`: `controlHeight.sm`; `md`: `controlSize.tabs` (the theme's medium control height);
    * `lg`: `controlHeight.lg`. Read where it is drawn.
    */
   size?: Live<TabsSize>;
@@ -537,7 +537,7 @@ interface TabsLookOptions {
 
 /**
  * A tab strip's look: a sunken track with a plate for the selected tab, and the tab's own box as
- * that plate — the pointer's hover lands exactly where the mark does. A `default` track is
+ * that plate — the pointer's hover lands exactly where the mark does. A `md` track is
  * `controlSize.tabs` high, its corners concentric with the mark; `sm` is `controlHeight.sm` high
  * with a smaller label, and `lg` is `controlHeight.lg` high with the theme's label role (the
  * inset and padding continue the 2/3/4 step symmetrically; the theme has no larger track step).
@@ -844,7 +844,7 @@ type TabsContextValue = {
 
 const TabsContext = context<TabsContextValue | null>(null);
 const ListVariantContext = context<() => TabsListVariant>(() => "default");
-const SizeContext = context<() => TabsSize>(() => "default");
+const SizeContext = context<() => TabsSize>(() => "md");
 const FillContext = context<() => boolean>(() => false);
 /** Whether the tab around a label states its weight as classes (`TabsTrigger` does: it is the view an
  * app's `class` restyles). A label drawn on its own states its own weight. */

@@ -28,16 +28,11 @@ function App() {
         <Input testID="input-sm" placeholder="Field" style={{ width: 160 }} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Button testID="button-default" size="default">
+        <Button testID="button-md" size="md">
           Button
         </Button>
-        <IconButton
-          testID="icon-size-default"
-          size="default"
-          icon={Heart}
-          accessibilityLabel="Icon default"
-        />
-        <Input testID="input-default" placeholder="Field" style={{ width: 160 }} />
+        <IconButton testID="icon-size-md" size="md" icon={Heart} accessibilityLabel="Icon md" />
+        <Input testID="input-md" placeholder="Field" style={{ width: 160 }} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Button testID="button-lg" size="lg">

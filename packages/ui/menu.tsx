@@ -224,9 +224,9 @@ export type MenuAnchorProps = {
  */
 export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
   /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
-   * `IconButton`'s heights). Default `default`. It follows a later change: another `size` draws
+   * `IconButton`'s heights). Default `md`. It follows a later change: another `size` draws
    * the trigger of that kind.
-   * @default "default"
+   * @default "md"
    */
   size?: ButtonSize;
   /** The string child's button (or, for an icon with no children, `accessibilityLabel` names
@@ -389,8 +389,8 @@ export type MenuButtonProps = Omit<BaseMenuButtonProps, "children" | "onSelect">
    * @default "ghost"
    */
   variant?: ButtonVariant;
-  /** Default `default`.
-   * @default "default"
+  /** Default `md`.
+   * @default "md"
    */
   size?: ButtonSize;
   /** A string is a button's label; anything else is the app's own content. */

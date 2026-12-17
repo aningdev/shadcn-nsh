@@ -15,7 +15,7 @@ async function checkSizes(app: App) {
   await app.waitFor("id:sizes");
   const texts = app.texts();
   expect(texts).toContain("Sizes");
-  for (const size of ["sm", "default", "lg"]) {
+  for (const size of ["sm", "md", "lg"]) {
     expect(texts.filter((text) => text === size)).toHaveLength(1);
   }
 }

@@ -42,8 +42,8 @@ function textLineHeight(node: Node): number {
   return node.children.reduce((max, child) => Math.max(max, textLineHeight(child)), own);
 }
 
-const sizes = ["sm", "default", "lg"] as const;
-const standardHeights = { sm: 24, default: 28, lg: 32 } as const;
+const sizes = ["sm", "md", "lg"] as const;
+const standardHeights = { sm: 24, md: 28, lg: 32 } as const;
 const families = [
   "input",
   "select",

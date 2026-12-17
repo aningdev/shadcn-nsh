@@ -102,7 +102,7 @@ export function Choice<T extends string>(props: {
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
-  size?: "sm" | "default";
+  size?: "sm" | "md";
   width?: number;
 }) {
   return (

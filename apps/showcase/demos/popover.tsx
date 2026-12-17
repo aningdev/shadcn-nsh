@@ -73,11 +73,11 @@ function Head(props: { title: string; note?: string }) {
 }
 
 function Sizes() {
-  const opened = ["sm", "default", "lg"].map(() => signal(false));
+  const opened = ["sm", "md", "lg"].map(() => signal(false));
   return (
     <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
       <DemoRow>
-        <Each of={["sm", "default", "lg"] as const}>
+        <Each of={["sm", "md", "lg"] as const}>
           {(size, i) => (
             <View style={{ alignItems: "center", gap: 6 }}>
               <Popover open={opened[i()]()} onOpenChange={(open) => opened[i()].set(open)}>

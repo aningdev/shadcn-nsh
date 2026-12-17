@@ -86,7 +86,7 @@ import { SystemNote } from "./system-controls";
 
 const pointer = platform.desktop;
 /** The gap a card leaves between its blocks, and the segmented control's size. */
-const size = pointer ? { gap: 10, switch: "sm" as const } : { gap: 12, switch: "default" as const };
+const size = pointer ? { gap: 10, switch: "sm" as const } : { gap: 12, switch: "md" as const };
 /** The tooltip's card, and its caps title. */
 const tipCard = plotTooltip;
 const tipTitle = plotTooltipTitle;

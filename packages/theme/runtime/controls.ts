@@ -470,7 +470,7 @@ const RESOLVERS: ResolverMap = {
 
 export interface ResolvedControlMap {
   button: {
-    readonly corner: (size: "sm" | "default" | "lg") => number;
+    readonly corner: (size: "sm" | "md" | "lg") => number;
     readonly shadow: ViewStyle["boxShadow"];
     readonly pressed: {
       readonly style: ViewStyle;

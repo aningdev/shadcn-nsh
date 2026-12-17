@@ -82,8 +82,8 @@ function Preview(props: { value: string; height?: number; children?: JSX.Element
 }
 
 /** The picker sizes, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 export function ColorPickerDemo() {
   const last = signal("—");
@@ -99,12 +99,12 @@ export function ColorPickerDemo() {
 
   const sizeColors = signal<Record<SizeValue, string>>({
     sm: "#6366f1ff", // color: the picker's starting colour, the user's content
-    default: "#6366f1ff", // color: the picker's starting colour, the user's content
+    md: "#6366f1ff", // color: the picker's starting colour, the user's content
     lg: "#6366f1ff", // color: the picker's starting colour, the user's content
   });
   const sizeFormats = signal<Record<SizeValue, ColorFormat>>({
     sm: "hex",
-    default: "hex",
+    md: "hex",
     lg: "hex",
   });
 

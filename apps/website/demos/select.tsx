@@ -263,10 +263,10 @@ function App() {
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Default" detail="The trigger at the default step">
+          <Field label="md" detail="The trigger at md size">
             <Select value={language()} onValueChange={(next) => language.set(next)}>
-              <SelectTrigger size="default" style={trigger} />
-              <SelectContent listAccessibilityLabel="Language, default">
+              <SelectTrigger size="md" style={trigger} />
+              <SelectContent listAccessibilityLabel="Language, md">
                 <SelectItem value="en">English</SelectItem>
                 <SelectItem value="de">Deutsch</SelectItem>
               </SelectContent>

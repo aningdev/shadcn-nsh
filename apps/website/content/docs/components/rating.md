@@ -110,9 +110,9 @@ row of stars has no text to take a name from. Inside a
 [Field](/docs/components/field) the rating takes the field's `FieldLabel`, its `description` and
 its `disabled`.
 
-| Part     | Props                                                                                                                                                                                                                                                          | Description                      |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `Rating` | `value`: `number \| null`, `defaultValue`: `number`, `onValueChange(value, details)`, `max`: `number`, `size` (`"sm" \| "default" \| "lg"`, default `"default"`), `tone`: `Tone` (default `"neutral"`), `readOnly`: `boolean`, `disabled`: `boolean`, `testID` | A row of stars, one as the score |
+| Part     | Props                                                                                                                                                                                                                                                | Description                      |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `Rating` | `value`: `number \| null`, `defaultValue`: `number`, `onValueChange(value, details)`, `max`: `number`, `size` (`"sm" \| "md" \| "lg"`, default `"md"`), `tone`: `Tone` (default `"neutral"`), `readOnly`: `boolean`, `disabled`: `boolean`, `testID` | A row of stars, one as the score |
 
 ### Rating
 
@@ -124,7 +124,7 @@ its `disabled`.
 | `defaultValue`       | `number`                                          |             |
 | `onValueChange`      | `(value: number, details: ChangeDetails) => void` |             |
 | `max`                | `number`                                          | `5`         |
-| `size`               | `Live<RatingSize>`                                | `"default"` |
+| `size`               | `Live<RatingSize>`                                | `"md"`      |
 | `tone`               | `Live<Tone>`                                      | `"neutral"` |
 | `readOnly`           | `boolean`                                         | `false`     |
 | `disabled`           | `boolean`                                         | `false`     |
@@ -133,8 +133,8 @@ its `disabled`.
 <!-- /api -->
 
 The stars are the library's `Star` glyph, the score's in the theme's `foreground` (or the `tone`'s ink) and those before
-it in `mutedForeground`, at `iconSize.lg` (`default`), `iconSize.md` (`sm`), or one step above `iconSize.lg` at `lg`
-(scaled by the button `lg`/`default` height ratio), 4 points apart (2 at `sm`, 6 at `lg`). A star's box is the star itself, in the theme's corner so its focus ring is the theme's; on a
+it in `mutedForeground`, at `iconSize.lg` (`md`), `iconSize.md` (`sm`), or one step above `iconSize.lg` at `lg`
+(scaled by the button `lg`/`md` height ratio), 4 points apart (2 at `sm`, 6 at `lg`). A star's box is the star itself, in the theme's corner so its focus ring is the theme's; on a
 touch screen the theme's hit target widens it above and below. A press fades the star and plays the
 theme's selection feedback. A terminal draws no icons, so there a star is its mark: `★` in the
 score, `☆` before it.

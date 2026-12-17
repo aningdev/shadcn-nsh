@@ -929,7 +929,7 @@ const _fieldStacked: FieldOrientation = "stacked";
 const _legendTitle: FieldLegendVariant = "title";
 // @ts-expect-error — an item is `default`, `outline` or `muted`, not `bordered`.
 const _itemBordered: ItemVariant = "bordered";
-// @ts-expect-error — an item's sizes are `sm`, `default` and `lg`, not `xl`.
+// @ts-expect-error — an item's sizes are `sm`, `md` and `lg`, not `xl`.
 const _itemLg: ItemSize = "xl";
 // @ts-expect-error — media is `default`, `icon` or `image`, not `avatar`.
 const _mediaAvatar: ItemMediaVariant = "avatar";
@@ -941,7 +941,7 @@ const _mediaAvatar: ItemMediaVariant = "avatar";
  */
 // @ts-expect-error — `primary` and `accent` are `default`.
 const _droppedVariant: ButtonVariant = "primary";
-// @ts-expect-error — `small` / `regular` / `large` are `sm` / `default` / `lg`.
+// @ts-expect-error — `small` / `regular` / `large` are `sm` / `md` / `lg`.
 const _droppedSize: ButtonSize = "small";
 // @ts-expect-error — an icon button shows as chosen through the base's `selected`, not `on`.
 const _iconButtonOn: IconButtonProps = { on: true };
@@ -955,9 +955,9 @@ const _roundButtonUnnamed: RoundButtonProps = {};
 const _iconButtonNamed: IconButtonProps = { accessibilityLabel: "Search" };
 // @ts-expect-error — a trigger's field or outline is a `variant`, not a `kind`.
 const _selectTriggerKind: SelectTriggerProps = { kind: "outline" };
-// @ts-expect-error — a box's size is `sm` / `default` / `lg`, not a scale.
+// @ts-expect-error — a box's size is `sm` / `md` / `lg`, not a scale.
 const _checkboxScale: CheckboxProps = { scale: 0.8 };
-// @ts-expect-error — a ring's size is `sm` / `default` / `lg`, not a scale.
+// @ts-expect-error — a ring's size is `sm` / `md` / `lg`, not a scale.
 const _radioScale: RadioGroupItemProps = { scale: 1.25 };
 // @ts-expect-error — a ring is the radio's `default` variant, which needs no name.
 const _radioRing: RadioGroupItemProps = { variant: "ring" };

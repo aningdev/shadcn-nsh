@@ -117,8 +117,8 @@ const places = [
 const DEBOUNCE = 300;
 
 /** The field sizes every input on this page takes, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 /** A field's label above it, what describes it below: a hint, an error, or its count. */
 function Field(props: {
@@ -255,10 +255,10 @@ function Strength(props: { password: string }) {
 
 export function InputDemo() {
   const last = signal("—");
-  const inputSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
-  const groupSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
-  const passwordSizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
-  const fileSizes = signal<Record<SizeValue, FileInputFile[]>>({ sm: [], default: [], lg: [] });
+  const inputSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
+  const groupSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
+  const passwordSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
+  const fileSizes = signal<Record<SizeValue, FileInputFile[]>>({ sm: [], md: [], lg: [] });
 
   const name = signal("");
   const email = signal("");

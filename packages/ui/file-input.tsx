@@ -88,8 +88,8 @@ export type FileInputProps = ViewProps & {
   maxSize?: number;
   /** Called with the files it refused, and why. A refusal leaves the files it holds as they were. */
   onReject?: (rejected: FileInputRejected[]) => void;
-  /** The dropzone's and the trigger's step: `sm`, `default` or `lg`. Unset, the dropzone is
-   * `default` and the trigger `sm`. */
+  /** The dropzone's and the trigger's step: `sm`, `md` or `lg`. Unset, the dropzone is
+   * `md` and the trigger `sm`. */
   size?: FieldSize;
 };
 
@@ -254,7 +254,7 @@ export function FileInputTrigger(props: FileInputTriggerProps) {
 
 /** The dropzone's props: a view's, with the file events it answers. */
 export type FileInputDropzoneProps = ViewProps & {
-  /** The dropzone's step: `sm`, `default` or `lg` (default: the file input's `size`). */
+  /** The dropzone's step: `sm`, `md` or `lg` (default: the file input's `size`). */
   size?: FieldSize;
 };
 
@@ -266,7 +266,7 @@ export type FileInputDropzoneProps = ViewProps & {
 export function FileInputDropzone(props: FileInputDropzoneProps) {
   const input = FileInputContext() ?? unattached;
   const over = signal(false);
-  const size = () => props.size ?? input.size() ?? "default";
+  const size = () => props.size ?? input.size() ?? "md";
   const look = () => fileInputLook.dropzone(over(), input.disabled(), size());
   const [, rest] = split(props, [
     "size",
@@ -586,7 +586,7 @@ const fileInputLook: FileInputLook = {
   get list(): ViewStyle {
     return fileColumn();
   },
-  dropzone: (over: boolean, disabled: boolean, size: FieldSize = "default"): ViewStyle => ({
+  dropzone: (over: boolean, disabled: boolean, size: FieldSize = "md"): ViewStyle => ({
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
@@ -600,7 +600,7 @@ const fileInputLook: FileInputLook = {
     backgroundColor: over ? tints.primary : token("muted"),
     ...(disabled ? { opacity: feedback.passive.valueOpacity } : {}),
   }),
-  hint: (size: FieldSize = "default"): TextStyle => ({
+  hint: (size: FieldSize = "md"): TextStyle => ({
     fontSize: fieldSize(size).font,
     color: colors.mutedForeground,
     textAlign: "center",

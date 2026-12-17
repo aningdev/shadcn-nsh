@@ -141,10 +141,10 @@ shown or hidden the card before it reports.
 
 <!-- api:HoverCardTrigger -->
 
-| Prop       | Type                        | Default |
-| ---------- | --------------------------- | ------- |
-| `size`     | `"sm" \| "default" \| "lg"` |         |
-| `children` | `string \| JSX.Element`     |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `size`     | `"sm" \| "md" \| "lg"`  |         |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 

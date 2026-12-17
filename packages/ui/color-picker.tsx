@@ -124,8 +124,8 @@ export interface ColorPickerProps {
   /** It cannot be changed: `nsh/base`'s parts take no input, and a trigger around it says it is
    * disabled. A wrapping `Field` disables it too. */
   disabled?: boolean;
-  /** The fields' step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The fields' step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /** The parts, and whatever the app lays out between them. */
@@ -179,8 +179,8 @@ export interface ColorPopoverProps {
   swatches?: readonly string[];
   /** It cannot be opened: the trigger takes the theme's disabled field, where it states one, else 50%. */
   disabled?: boolean;
-  /** The trigger's and fields' step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The trigger's and fields' step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /** Tailwind classes on the trigger, after its look. */
@@ -266,7 +266,7 @@ export function ColorPicker(props: ColorPickerProps) {
     value: color.value,
     format: format.value,
     disabled: field.disabled,
-    size: () => props.size ?? "default",
+    size: () => props.size ?? "md",
     // The menu reports neither a pointer nor a key, and `nsh/base` no reason at all.
     changeFormat: (next) => {
       format.setValue(next, { reason: "none" });
@@ -705,8 +705,8 @@ export interface ColorTriggerProps {
   value: string;
   /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
   disabled?: boolean;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /** Its test id (`Picker`'s). */
@@ -1101,7 +1101,7 @@ function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
 }
 
 /** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
-function percentLook(size: FieldSize = "default"): { class: string; style: TextStyle } {
+function percentLook(size: FieldSize = "md"): { class: string; style: TextStyle } {
   const ink = inkClass(colors.mutedForeground);
   const metrics = fieldSize(size);
   if (terminal) {
@@ -1142,7 +1142,7 @@ function dividerLook(): { class: string; style: ViewStyle } {
 }
 
 /** A joined field's text room: none in the terminal (a Cell already parts the numbers), 8 and 4 points otherwise. */
-function joinedPad(size: FieldSize = "default"): { paddingStart: number; paddingEnd: number } {
+function joinedPad(size: FieldSize = "md"): { paddingStart: number; paddingEnd: number } {
   if (terminal) return { paddingStart: 0, paddingEnd: 0 };
   const step = fieldPadStep(size);
   return { paddingStart: 8 + step, paddingEnd: 4 + step };
@@ -1152,7 +1152,7 @@ function joinedPad(size: FieldSize = "default"): { paddingStart: number; padding
  * The format menu's button inside the fields' well: a quiet button, its name in a row of the terminal, under the
  * pointer otherwise.
  */
-function formatButtonLook(size: FieldSize = "default"): {
+function formatButtonLook(size: FieldSize = "md"): {
   class?: string;
   hoverStyle: ViewStyle | undefined;
   style: ViewStyle;
@@ -1338,7 +1338,7 @@ function Divider() {
 }
 
 /** A joined field's text: the field's size, no well of its own (the group is the well), tabular figures. Its ink is `fieldTextClass`. */
-function joinedText(size: FieldSize = "default", o?: { width?: number }): InputStyle {
+function joinedText(size: FieldSize = "md", o?: { width?: number }): InputStyle {
   const { height: _height, flex: _flex, ...text } = fieldText({ size });
   return {
     ...text,
@@ -1363,8 +1363,8 @@ function FormatButton(props: { label: string; size?: FieldSize }) {
       <Text
         class={fieldTextClass({ size: props.size })}
         style={{
-          // A step under the field's own text: `detail` at the default step and below, `label` at `lg`.
-          fontSize: fieldSize(props.size === "lg" ? "default" : "sm").font,
+          // A step under the field's own text: `detail` at the `md` step and below, `label` at `lg`.
+          fontSize: fieldSize(props.size === "lg" ? "md" : "sm").font,
           fontWeight: font.weight("label"),
         }}
       >

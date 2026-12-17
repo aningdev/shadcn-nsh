@@ -67,7 +67,7 @@ Attachment
 ### Size
 
 ```tsx
-<Attachment size="default">
+<Attachment size="md">
   <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -211,13 +211,13 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | Prop          | Type                                                         | Default        |
 | ------------- | ------------------------------------------------------------ | -------------- |
 | `state`       | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"`       |
-| `size`        | `"sm" \| "default" \| "lg"`                                  | `"default"`    |
+| `size`        | `"sm" \| "md" \| "lg"`                                       | `"md"`         |
 | `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` |
 | `progress`    | `number`                                                     |                |
 
 <!-- /api -->
 
-`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `sm` with a 32-point media, `default` with 40 (its frame at least 160 points wide), or `lg` with 48 (at least 320 points wide). `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
+`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `sm` with a 32-point media, `md` with 40 (its frame at least 160 points wide), or `lg` with 48 (at least 320 points wide). `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
 
 ### AttachmentMedia
 

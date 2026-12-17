@@ -152,8 +152,8 @@ const arrowIcon = pointer ? 16 : 18;
 /** The gap over each week: rows of a cell plus this (`mt-2` in shadcn's calendar). */
 const weekGap = 4;
 
-/** The corners of header arrows and month/year grid buttons (`buttonCorner("default")`). */
-const cellRadius = () => buttonCorner("default");
+/** The corners of header arrows and month/year grid buttons (`buttonCorner("md")`). */
+const cellRadius = () => buttonCorner("md");
 
 /** A day's corner: the theme's grid-cell corner (`choice.cell`), at most half a cell, so `"full"`
  * draws a disc (Apple, Material and WinUI). A range's band rounds alike where a week starts or ends. */

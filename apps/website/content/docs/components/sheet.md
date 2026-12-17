@@ -279,10 +279,10 @@ The grabber is `nsh/base`'s own handle, drawn on a bottom sheet with `detents` (
 
 <!-- api:SheetTrigger -->
 
-| Prop       | Type                        | Default |
-| ---------- | --------------------------- | ------- |
-| `size`     | `"sm" \| "default" \| "lg"` |         |
-| `children` | `string \| JSX.Element`     |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `size`     | `"sm" \| "md" \| "lg"`  |         |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 

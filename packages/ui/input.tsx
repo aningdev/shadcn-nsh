@@ -63,8 +63,8 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
    * @default false
    */
   invalid?: boolean;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /**
@@ -101,7 +101,7 @@ const DEFAULT_MAX_LINES = 5;
 export function grownFieldHeight(
   contentHeight: number,
   maxLines = DEFAULT_MAX_LINES,
-  size: FieldSize = "default",
+  size: FieldSize = "md",
 ): number {
   return Math.min(contentHeight + multilineFieldPad(size), maxLines * fieldSize(size).height);
 }

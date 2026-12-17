@@ -65,7 +65,7 @@ SegmentedControl
 
 ```tsx
 <SegmentedControl size="sm">…</SegmentedControl>
-<SegmentedControl size="default">…</SegmentedControl>
+<SegmentedControl size="md">…</SegmentedControl>
 <SegmentedControl size="lg">…</SegmentedControl>
 ```
 
@@ -106,24 +106,24 @@ of segments has no visible name to take one from. Inside a
 [Field](/docs/components/field) the control takes the field's `FieldLabel` and reports an invalid
 state for the field.
 
-| Part                   | Props                                                                                                                                                                                                                                           | Description                                 |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `SegmentedControl`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `size` (`"sm" \| "default" \| "lg"`, default `"default"`), `fill`: `boolean`, `disabled`: `boolean`, `accessibilityLabel`: `string`, `testID`, `children` | The track that owns which segment is chosen |
-| `SegmentedControlItem` | `value`: `string`, `icon` (`IconSource`), `accessibilityLabel`: `string`, `disabled`: `boolean`, `testID`, `children` (`string \| JSX.Element`)                                                                                                 | A segment: its label, its icon, or both     |
+| Part                   | Props                                                                                                                                                                                                                                 | Description                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `SegmentedControl`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `size` (`"sm" \| "md" \| "lg"`, default `"md"`), `fill`: `boolean`, `disabled`: `boolean`, `accessibilityLabel`: `string`, `testID`, `children` | The track that owns which segment is chosen |
+| `SegmentedControlItem` | `value`: `string`, `icon` (`IconSource`), `accessibilityLabel`: `string`, `disabled`: `boolean`, `testID`, `children` (`string \| JSX.Element`)                                                                                       | A segment: its label, its icon, or both     |
 
 ### SegmentedControl
 
 <!-- api:SegmentedControl -->
 
-| Prop            | Type                                              | Default     |
-| --------------- | ------------------------------------------------- | ----------- |
-| `value`         | `string \| null`                                  |             |
-| `defaultValue`  | `string`                                          |             |
-| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
-| `size`          | `Live<SegmentedControlSize>`                      | `"default"` |
-| `fill`          | `Live<boolean>`                                   | `false`     |
-| `disabled`      | `boolean`                                         | `false`     |
-| `children`      | `JSX.Element`                                     |             |
+| Prop            | Type                                              | Default |
+| --------------- | ------------------------------------------------- | ------- |
+| `value`         | `string \| null`                                  |         |
+| `defaultValue`  | `string`                                          |         |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
+| `size`          | `Live<SegmentedControlSize>`                      | `"md"`  |
+| `fill`          | `Live<boolean>`                                   | `false` |
+| `disabled`      | `boolean`                                         | `false` |
+| `children`      | `JSX.Element`                                     |         |
 
 <!-- /api -->
 

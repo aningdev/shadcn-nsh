@@ -169,7 +169,7 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "draw the stroke with `strokeWidthClass(...)` / `hairlineSize()` (the theme's width as a class), or mark the line `// fixed: <why>`",
   "size-height": "read `controlHeight.sm` / `md` / `lg`, or mark the table `// density: <source>`",
   "size-vocabulary":
-    'keep every `*Size` and `size` prop to `"sm" | "default" | "lg"`; an icon is a shape, not a size (docs/component-authoring.md, API 形态)',
+    'keep every `*Size` and `size` prop to `"sm" | "md" | "lg"`; an icon is a shape, not a size (docs/component-authoring.md, API 形态)',
   copy: "say it the way `docs/component-authoring.md` (§ 文案) asks: a short label without `!`, a semicolon or a closing period, and a notification without `Please` / `successfully` / `OK` / `Got it`",
   "surface-layer":
     'read a stacking layer by its layer (`layerSurface` / `layerMaterial`, `<ThemedSurface layer="popover">`), not by a role that resolves into one',

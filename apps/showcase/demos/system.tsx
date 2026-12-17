@@ -650,7 +650,7 @@ function Network() {
   );
 }
 
-const SIZE_VALUES = ["sm", "default", "lg"] as const;
+const SIZE_VALUES = ["sm", "md", "lg"] as const;
 
 /** The system's segmented control and the drawn one, bound to one value. */
 function SystemAndDrawn() {
@@ -694,7 +694,7 @@ function SystemAndDrawn() {
 function Sizes() {
   const picked = SIZE_VALUES.map(() => signal("Day"));
   return (
-    <DemoCard title="Sizes" subtitle="SegmentedControl at sm, default and lg" testID="sizes">
+    <DemoCard title="Sizes" subtitle="SegmentedControl at sm, md and lg" testID="sizes">
       <DemoRow>
         <Each of={SIZE_VALUES}>
           {(size, i) => (

@@ -6,7 +6,7 @@ import { colors } from "../../packages/theme";
 import { Checkbox, RadioGroup, RadioGroupItem, Toggle, ToggleGroup } from "../../packages/ui";
 import { Flow, Page, Panel, Row } from "./demo-kit";
 
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 
 function Label(props: { children: string }) {
   return <Text style={{ fontSize: 14, color: colors.foreground }}>{props.children}</Text>;
@@ -15,7 +15,7 @@ function Label(props: { children: string }) {
 mount(() => (
   <Page>
     <Panel title="Toggle — text">
-      <Row label="default">
+      <Row label="md">
         <Flow>
           <Toggle pressed={false}>Italic</Toggle>
           <Toggle pressed>Bold</Toggle>

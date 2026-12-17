@@ -72,8 +72,8 @@ export type ButtonProps = Omit<
    * @default "default"
    */
   variant?: ButtonVariant;
-  /** Default `default`.
-   * @default "default"
+  /** Default `md`.
+   * @default "md"
    */
   size?: ButtonSize;
   /**
@@ -203,8 +203,8 @@ export type IconButtonProps = Omit<
    * @default "ghost"
    */
   variant?: IconButtonVariant;
-  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`sm` 24, `lg` 32 with a pointer).
-   * @default "default"
+  /** Default `md`: 28 points across with a pointer, 40 on a touch screen (`sm` 24, `lg` 32 with a pointer).
+   * @default "md"
    */
   size?: IconButtonSize;
   /**
@@ -274,8 +274,8 @@ export type RoundButtonProps = Omit<
    * @default "default"
    */
   variant?: RoundButtonVariant;
-  /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen).
-   * @default "default"
+  /** Default `md`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen).
+   * @default "md"
    */
   size?: ButtonSize;
   /** The diameter in points, over the scale. */
@@ -355,7 +355,7 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
   // children-lint: a string label and its kind; the host and name are re-read when it changes.
   const readKids = () => props.children;
   const button = props as Omit<PopupTrigger, "children"> & { children?: string | JSX.Element };
-  const size = () => props.size ?? "default";
+  const size = () => props.size ?? "md";
   const side = () => iconButtonDimensions({ size }).side;
   return (
     <If
@@ -503,11 +503,11 @@ export function Action(props: ActionProps) {
 export type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
 
 /** A button's size: 24 / 28 / 32 points with a pointer, 32 / 40 / 48 on a touch screen. */
-export type ButtonSize = "sm" | "default" | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 
 /** Options of `buttonLook`, `buttonLabel` and `buttonGlyph` (the same object for all three). */
 export interface ButtonLookOptions {
-  /** Default `default`. */
+  /** Default `md`. */
   size?: Live<ButtonSize | undefined>;
   /** No hover and no press feedback; dimmed through the shared disabled class (`disabledClass` / theme disabled face). */
   disabled?: Live<boolean | undefined>;
@@ -582,7 +582,7 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
     // is 8/12 (`control.padding` is 8/8).
     pad: pointer ? 8 : 12,
   },
-  default: {
+  md: {
     get height() {
       return controlHeight.md;
     },
@@ -677,7 +677,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
         // The least height is the size's: a label the user's text size grows takes the button past it.
         minHeight: dims.height,
         paddingHorizontal: terminal ? TERMINAL_COLUMN : dims.pad,
-        ...rounded(buttonCorner(read(o?.size) ?? "default")),
+        ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
         ...BUTTON_CONTENT,
         ...restFace(variant),
@@ -747,17 +747,17 @@ export function buttonGlyph(variant: Live<ButtonVariant> = "secondary", o?: Butt
 export type IconButtonVariant = "ghost" | "secondary" | "outline" | "destructive";
 
 /**
- * An icon-only button's size: the theme's three control heights, `default` the middle (`sm` and
+ * An icon-only button's size: the theme's three control heights, `md` the middle (`sm` and
  * `lg` the steps under and over it, so an icon button and a `Button` of the same size stand the
  * same height).
  */
-export type IconButtonSize = "sm" | "default" | "lg";
+export type IconButtonSize = "sm" | "md" | "lg";
 
 /** Options of `iconButtonLook` and `iconButtonGlyph`. */
 export interface IconButtonLookOptions {
   /** `ghost` (default): bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
   variant?: Live<IconButtonVariant | undefined>;
-  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`sm` and `lg` a step either side). */
+  /** Default `md`: 28 points across with a pointer, 40 on a touch screen (`sm` and `lg` a step either side). */
   size?: Live<IconButtonSize | undefined>;
   /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
@@ -897,7 +897,7 @@ export type RoundButtonVariant = "default" | "secondary";
 
 /** Options of `roundButtonLook` and `roundButtonGlyph`. */
 export interface RoundButtonLookOptions {
-  /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen). */
+  /** Default `md`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen). */
   size?: Live<ButtonSize | undefined>;
   /** The diameter in points, over the scale: geometry, where a scale would be off. */
   diameter?: Live<number | undefined>;
@@ -1170,7 +1170,7 @@ function stretchButton(
   );
 }
 
-const dimensions = (o?: ButtonLookOptions) => buttonSizes[read(o?.size) ?? "default"];
+const dimensions = (o?: ButtonLookOptions) => buttonSizes[read(o?.size) ?? "md"];
 
 const filled = (variant: ButtonVariant) => variant === "default";
 
@@ -1297,7 +1297,7 @@ const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: numbe
     },
     glyph: pointer ? 13 : 16,
   },
-  default: {
+  md: {
     get side() {
       return controlHeight.md;
     },
@@ -1311,16 +1311,15 @@ const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: numbe
   },
 };
 
-/** The side and the glyph size of an icon-only button (`controlHeight.md` across at `default`). */
-const iconButtonDimensions = (o?: IconButtonLookOptions) =>
-  iconButtonSizes[read(o?.size) ?? "default"];
+/** The side and the glyph size of an icon-only button (`controlHeight.md` across at `md`). */
+const iconButtonDimensions = (o?: IconButtonLookOptions) => iconButtonSizes[read(o?.size) ?? "md"];
 
 /** Corner radius of an icon-only button: follows the theme's `button.corner.*` scale. */
-const iconButtonCorner = (o?: IconButtonLookOptions) => buttonCorner(read(o?.size) ?? "default");
+const iconButtonCorner = (o?: IconButtonLookOptions) => buttonCorner(read(o?.size) ?? "md");
 
 /** The diameter of a round button: `diameter` if given, else a button's height at `size`. */
 const roundDiameter = (o?: RoundButtonLookOptions) =>
-  read(o?.diameter) ?? buttonSizes[read(o?.size) ?? "default"].height;
+  read(o?.diameter) ?? buttonSizes[read(o?.size) ?? "md"].height;
 
 /** The corner radius of a round button. */
 const roundRadius = (o?: RoundButtonLookOptions) => roundDiameter(o) / 2;

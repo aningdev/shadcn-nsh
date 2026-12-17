@@ -141,8 +141,8 @@ export type DialogContentProps = Omit<
  */
 export type DialogTriggerProps = Omit<ButtonProps, "children" | "size"> & {
   /** The button's size, for its string child or its icon-only square (`sm` … `lg` match
-   * `IconButton`'s heights). Default `default`.
-   * @default "default"
+   * `IconButton`'s heights). Default `md`.
+   * @default "md"
    */
   size?: ButtonSize;
   /** A string is the button's label (or, for an icon with no children, `accessibilityLabel`

@@ -23,8 +23,8 @@ const FREE_SHIPPING = 150;
 const SHIPPING = 8;
 
 /** The field sizes this input takes, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 /** A price as money: `$48`, `$24.50`. */
 const money = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;
@@ -65,7 +65,7 @@ function BillLine(props: { label: string; amount: number; total?: boolean }) {
 
 export function NumberInputDemo() {
   const last = signal("—");
-  const sizes = signal<Record<SizeValue, number | null>>({ sm: 2, default: 2, lg: 2 });
+  const sizes = signal<Record<SizeValue, number | null>>({ sm: 2, md: 2, lg: 2 });
   const seats = signal<number | null>(2);
   const price = signal<number | null>(24.5);
   const locked = signal(false);

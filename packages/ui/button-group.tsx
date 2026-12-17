@@ -214,7 +214,7 @@ const buttonGroupLook: ButtonGroupLook = {
     }
     // A column clamps its outer corners to `shape.container` so capsule buttons do not arch into
     // domes.
-    const cap = Math.min(buttonCorner("default"), shape.container);
+    const cap = Math.min(buttonCorner("md"), shape.container);
     return lookClasses({
       boxShadow: "none",
       ...(before
@@ -243,7 +243,7 @@ const buttonGroupLook: ButtonGroupLook = {
       borderWidth: terminal ? 0 : stroke.control,
       borderColor: control("button").outlineEdge,
       // The group's word sits between its buttons: one control, one corner.
-      ...rounded(terminal ? 0 : buttonCorner("default")),
+      ...rounded(terminal ? 0 : buttonCorner("md")),
     }),
   text: (): { class: string; rest: TextStyle | undefined } =>
     lookClasses({

@@ -20,7 +20,7 @@ function Stack(props: { label: string; children: unknown }) {
 mount(() => (
   <Page>
     <Panel title="Input">
-      <Row label="default">
+      <Row label="md">
         <Input style={fill} placeholder="Your name" />
       </Row>
       <Row label="value">

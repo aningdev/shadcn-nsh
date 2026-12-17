@@ -89,7 +89,7 @@ the label and glyph while pressed, matching the theme's `Tone` palette (`neutral
 
 ```tsx
 <Toggle size="sm">Small</Toggle>
-<Toggle size="default">Default</Toggle>
+<Toggle size="md">md</Toggle>
 <Toggle size="lg">Large</Toggle>
 ```
 
@@ -221,7 +221,7 @@ look's.
 | ----------------- | ---------------------------------------------------- | ----------- |
 | `defaultPressed`  | `boolean`                                            | `false`     |
 | `variant`         | `"default" \| "outline" \| "tint"`                   | `"default"` |
-| `size`            | `"sm" \| "default" \| "lg"`                          | `"default"` |
+| `size`            | `"sm" \| "md" \| "lg"`                               | `"md"`      |
 | `tone`            | `Live<Tone \| undefined>`                            | `undefined` |
 | `text`            | `boolean`                                            |             |
 | `icon`            | `IconSource`                                         |             |

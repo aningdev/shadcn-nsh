@@ -107,7 +107,7 @@ function App() {
     <DemoPage title="Item">
       <DemoCard padded={false} style={{ padding: 8 }}>
         <ItemGroup>
-          <Item variant="default">
+          <Item variant="default" size="md">
             <ItemMedia variant="icon">
               <Icon icon={Bell} size={18} tint={ui().muted} />
             </ItemMedia>

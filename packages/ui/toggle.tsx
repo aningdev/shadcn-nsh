@@ -44,9 +44,9 @@ import { baseChange, createControllable, type ChangeDetails } from "./lib/state"
 import { toolbarTrack } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
-/** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
+/** A toggle's size: the theme's three heights, `md` the middle (`sm` and `lg` the steps under
  * and over it). */
-export type ToggleSize = "sm" | "default" | "lg";
+export type ToggleSize = "sm" | "md" | "lg";
 
 /** A toggle's variants: `default` bare while off, `outline` on a field's edge while off, `tint` a
  * field's edge while off and a wash of the theme's chosen tint while on (a reaction chip). */
@@ -105,8 +105,8 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
    * @default "default"
    */
   variant?: ToggleVariant;
-  /** Default `default`.
-   * @default "default"
+  /** Default `md`.
+   * @default "md"
    */
   size?: ToggleSize;
   /** The pressed state's semantic tone (`neutral`, `primary`, `info`, `success`,
@@ -403,7 +403,7 @@ const TOGGLE_CONTENT: ViewStyle = {
  * `metrics.density.pad` one is 8/10.
  *
  * Exported for a container that measures its tools itself (`Toolbar` budgets its folding by the
- * default side); a view that only sizes itself to a toggle reads the theme's roles instead, so it follows
+ * `md` side); a view that only sizes itself to a toggle reads the theme's roles instead, so it follows
  * `selectTheme`.
  */
 export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
@@ -419,7 +419,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
     },
     pad: pointer ? 8 : 10,
   },
-  default: {
+  md: {
     get side() {
       return controlHeight.md;
     },
@@ -497,7 +497,7 @@ function toggleLook(o?: ToggleLookOptions) {
       // on fill, so the on states are left out.
       const split = disabled && feedback.disabled.replaceFace;
       const face: ViewStyle = {
-        ...rounded(buttonCorner(read(o?.size) ?? "default")),
+        ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
         ...(outline || tint
           ? { borderColor: control("button").outlineEdge, backgroundColor: "transparent" }
@@ -630,7 +630,7 @@ function onInk(o?: ToggleLookOptions): string {
   return control("button").pressed.ink || colors.foreground;
 }
 
-const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "default"];
+const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "md"];
 
 /** The ink of a toggle's glyph: the chosen tone's ink or the chosen ink while on (a tint's `primary`), muted while off, disabled ink when disabled apart. */
 const ink = (pressed: Live<boolean | undefined>, o?: ToggleLookOptions) => {

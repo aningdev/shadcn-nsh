@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
-/** A desktop, where an item is the field's height at its step (`default` 28 points here) and at
+/** A desktop, where an item is the field's height at its step (`md` 28 points here) and at
  * least as wide; a phone's item is at least 44 points each way whichever size it takes. */
 const desktop = { platform: "macos" as const, width: 390, height: 844 };
 
@@ -17,7 +17,7 @@ test("a desktop item is the field's height and at least as wide", async () => {
   expect(arrow?.width).toBeGreaterThanOrEqual(arrow?.height ?? Infinity);
 });
 
-test("size=sm draws narrower items than the default", async () => {
+test("size=sm draws narrower items than md", async () => {
   const app = await open("./pagination.fixture.tsx", desktop);
   const wide = app.layout("role:button[3] >> nth=0")?.width ?? 0;
   const tight = app.layout("role:button[3] >> nth=1")?.width ?? 0;

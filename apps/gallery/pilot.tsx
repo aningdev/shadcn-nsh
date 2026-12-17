@@ -6,7 +6,7 @@ import { Button, IconButton, Switch, Toggle } from "../../packages/ui";
 import { Flow, Page, Panel, Row } from "./demo-kit";
 
 const kinds = ["default", "secondary", "ghost", "destructive"] as const;
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 
 mount(() => (
   <Page>
@@ -53,7 +53,7 @@ mount(() => (
           <IconButton variant="secondary" accessibilityLabel="sm">
             +
           </IconButton>
-          <IconButton variant="secondary" accessibilityLabel="default">
+          <IconButton variant="secondary" accessibilityLabel="md">
             +
           </IconButton>
           <IconButton variant="secondary" accessibilityLabel="lg">

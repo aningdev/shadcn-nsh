@@ -474,11 +474,11 @@ function App() {
             </InputGroupAddon>
             <InputGroupInput placeholder="Small" accessibilityLabel="Small handle" />
           </InputGroup>
-          <InputGroup size="default">
+          <InputGroup size="md">
             <InputGroupAddon align="inline-start">
               <InputGroupText>@</InputGroupText>
             </InputGroupAddon>
-            <InputGroupInput placeholder="Default" accessibilityLabel="Default handle" />
+            <InputGroupInput placeholder="md" accessibilityLabel="md handle" />
           </InputGroup>
           <InputGroup size="lg">
             <InputGroupAddon align="inline-start">

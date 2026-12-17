@@ -38,8 +38,8 @@ import { AsText } from "./lib/utils";
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";
 
-/** A code block's sizes: `sm` for tight output, `default`, and `lg` for a larger block. */
-export type CodeBlockSize = "sm" | "default" | "lg";
+/** A code block's sizes: `sm` for tight output, `md`, and `lg` for a larger block. */
+export type CodeBlockSize = "sm" | "md" | "lg";
 
 /** A line's states: `default`; `highlighted`, called out; `added` and `removed`, a diff's, each with its marker. */
 export type CodeBlockLineVariant = "default" | "highlighted" | "added" | "removed";
@@ -50,9 +50,9 @@ export type CodeBlockProps = ViewProps & {
    * @default "default"
    */
   variant?: CodeBlockVariant;
-  /** Default `default`; `sm` has tighter padding and smaller code, for a tool's output; `lg` has
+  /** Default `md`; `sm` has tighter padding and smaller code, for a tool's output; `lg` has
    * roomier padding and larger code.
-   * @default "default"
+   * @default "md"
    */
   size?: CodeBlockSize;
 };
@@ -157,7 +157,7 @@ export function CodeBlock(props: CodeBlockProps) {
       return props.variant ?? "default";
     },
     get size() {
-      return props.size ?? "default";
+      return props.size ?? "md";
     },
   };
   return (
@@ -487,7 +487,7 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
  * edge and the theme's inset corners; a header of 36 points (32 in `sm`, 40 in `lg`) under a
  * hairline; code in the theme's monospaced family at its `detail` role (`caption` in `sm`, `body`
  * in `lg`); a footer under a hairline. Every size is a type role or `density`, and `lg` continues
- * the default-to-sm steps symmetrically where no larger theme step exists. Every color is a role.
+ * the md-to-sm steps symmetrically where no larger theme step exists. Every color is a role.
  */
 const codeBlockLook: CodeBlockLook = {
   root: (variant) => ({
@@ -504,7 +504,7 @@ const codeBlockLook: CodeBlockLook = {
     flexDirection: "row",
     alignItems: "center",
     columnGap: 8,
-    // `lg` continues the sm-to-default step symmetrically: 32 / 36 / 40.
+    // `lg` continues the sm-to-md step symmetrically: 32 / 36 / 40.
     minHeight: size === "sm" ? 32 : size === "lg" ? 40 : 36,
     paddingStart: size === "sm" ? 10 : size === "lg" ? 14 : 12,
     paddingEnd: size === "sm" ? 4 : size === "lg" ? 8 : 6,
@@ -660,7 +660,7 @@ const DIGIT = 0.62;
 /** The room between a line's number and its text. */
 const GUTTER_GAP = 12;
 
-/** The theme's type role for code: `caption` for `sm`, `detail` for `default`, and `body` a step
+/** The theme's type role for code: `caption` for `sm`, `detail` for `md`, and `body` a step
  * larger for `lg`. */
 const codeRole = (size: CodeBlockSize): TypeRole =>
   size === "sm" ? "caption" : size === "lg" ? "body" : "detail";
@@ -689,7 +689,7 @@ interface CodeBlockState {
   readonly size: CodeBlockSize;
 }
 
-const CodeBlockContext = context<CodeBlockState>({ variant: "default", size: "default" });
+const CodeBlockContext = context<CodeBlockState>({ variant: "default", size: "md" });
 
 /** What a part under a `CodeBlockContent` reads from it: whether it numbers its lines, and how wide the gutter is (in digits; `0` for lines of your own, which fit their own number, two digits at least). */
 interface CodeBlockLines {

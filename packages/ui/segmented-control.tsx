@@ -35,10 +35,10 @@ import { baseChange, createControllable, type ChangeDetails, type ChangeReport }
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
 /**
- * How tall a segment is: `sm` (`controlHeight.sm`), `default` (the theme's tab strip,
+ * How tall a segment is: `sm` (`controlHeight.sm`), `md` (the theme's tab strip,
  * `controlSize.tabs`), or `lg` (`controlHeight.lg`), each with its label and icon step.
  */
-export type SegmentedControlSize = "sm" | "default" | "lg";
+export type SegmentedControlSize = "sm" | "md" | "lg";
 
 /**
  * A row of segments, one of them chosen: `nsh/base`'s RadioGroup in the look of a segmented
@@ -60,8 +60,8 @@ export type SegmentedControlProps = Omit<BaseSegmentedControlProps, "axis" | "ch
    * `details.reason` is `"none"`: `nsh/base` reports the change, not why (a segment's press, an
    * arrow key). */
   onValueChange?: (value: string, details: ChangeDetails) => void;
-  /** A segment's height, label and icon: `sm`, `default` (the tab strip's), or `lg`.
-   * @default "default"
+  /** A segment's height, label and icon: `sm`, `md` (the tab strip's), or `lg`.
+   * @default "md"
    */
   size?: Live<SegmentedControlSize>;
   /** Share the track's width between the segments; without it they are as wide as their labels
@@ -172,7 +172,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
   // keep their own. A label press has nothing to do here, so the registration only names it.
   const field = useFieldControl(props, {}, () => undefined);
   const look = segmentedLook(
-    () => read(props.size) ?? "default",
+    () => read(props.size) ?? "md",
     () => read(props.fill) ?? false,
   );
   // Where the plate's frame starts and where each segment sits, in page points: the frame lays
@@ -371,7 +371,7 @@ const SEGMENT_LABEL_SMALL = 12;
 /**
  * A segmented control's look: a sunken track with a plate that slides to the chosen segment, and
  * the segment's own box as that plate — the pointer's hover lands exactly where the plate does. A
- * `default` track is `controlSize.tabs` high, its corners concentric with the plate; `sm` is
+ * `md` track is `controlSize.tabs` high, its corners concentric with the plate; `sm` is
  * `controlHeight.sm` high with a smaller label and `lg` is `controlHeight.lg` high with the
  * theme's label role and the middle icon (`inset` and padding continue the step symmetrically;
  * the theme has no larger track step). The track is as wide as its segments with a
@@ -389,7 +389,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
   const spread = () => !pointer || !!read(fill);
   // The track's padding, and the room the plate keeps inside it: the same step, so a segment's own
   // box is the plate's box — the one the pointer's hover paints. `lg` continues the 2/3/4
-  // symmetric step (no theme value above the default track).
+  // symmetric step (no theme value above the `md` track).
   const inset = () => (small() ? 2 : large() ? 4 : 3);
   const height = () => (small() ? controlHeight.sm : large() ? controlHeight.lg : controlSize.tabs);
   const pill = () => control("tabs").track.corner === CAPSULE_RADIUS;
@@ -434,7 +434,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
     get labelSize(): number {
       return small() ? SEGMENT_LABEL_SMALL : large() ? font.size("label") : SEGMENT_LABEL;
     },
-    /** A segment's icon side: 14 at `sm` and `default`, the middle theme icon at `lg`. */
+    /** A segment's icon side: 14 at `sm` and `md`, the middle theme icon at `lg`. */
     get iconSize(): number {
       return large() ? iconSize.md : SEGMENT_ICON;
     },

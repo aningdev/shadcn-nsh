@@ -76,7 +76,7 @@ function App() {
       <Badge
         testID="badge"
         variant={outline() ? "outline" : "default"}
-        size={small() ? "sm" : "default"}
+        size={small() ? "sm" : "md"}
       >
         New
       </Badge>
@@ -97,7 +97,7 @@ function App() {
         />
       </View>
 
-      <Checkbox testID="check" accessibilityLabel="Agree" size={big() ? "lg" : "default"} />
+      <Checkbox testID="check" accessibilityLabel="Agree" size={big() ? "lg" : "md"} />
       <View testID="check-wrap">
         <Checkbox
           testID="check-tile"
@@ -113,7 +113,7 @@ function App() {
           testID="radio"
           accessibilityLabel="Plan a"
           value="a"
-          size={big() ? "lg" : "default"}
+          size={big() ? "lg" : "md"}
         />
         <View testID="radio-wrap">
           <RadioGroupItem

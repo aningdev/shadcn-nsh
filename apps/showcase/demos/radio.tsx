@@ -11,7 +11,7 @@ import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group
 import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
-const SIZES = ["sm", "default", "lg"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 const PLANS = [
   { name: "Free", detail: "One device, 5 GB", price: "$0" },
@@ -52,7 +52,7 @@ export function RadioDemo() {
   const last = signal("—");
   const plan = signal("Plus");
   const speed = signal("Standard");
-  const size = signal("default");
+  const size = signal("md");
   const chosen = () => PLANS.find((p) => p.name === plan())!;
 
   return (
@@ -145,7 +145,7 @@ export function RadioDemo() {
         </Caption>
       </DemoCard>
 
-      <DemoCard title="Sizes" subtitle="sm, default and lg radios">
+      <DemoCard title="Sizes" subtitle="sm, md and lg radios">
         <DemoRow>
           <RadioGroup
             accessibilityLabel="Radio sizes"

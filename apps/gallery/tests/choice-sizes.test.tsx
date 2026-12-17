@@ -1,12 +1,12 @@
 import { expect, open, test } from "nsh/test";
 
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 
 for (const platform of ["macos", "ios"] as const) {
   const base =
     platform === "macos" ? { box: 16, dot: 6, check: 12 } : { box: 20, dot: 6, check: 16 };
 
-  test(`checkbox and radio steps stay even and keep the default geometry (${platform})`, async () => {
+  test(`checkbox and radio steps stay even and keep the md geometry (${platform})`, async () => {
     const app = await open("./choice-sizes.fixture.tsx", {
       platform,
       colorScheme: "light",

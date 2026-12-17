@@ -190,7 +190,7 @@ function App() {
       <DemoCard>
         <DemoSection title="Sizes">
           <OtpInput size="sm" maxLength={4} accessibilityLabel="Small code" />
-          <OtpInput size="default" maxLength={4} accessibilityLabel="Default code" />
+          <OtpInput size="md" maxLength={4} accessibilityLabel="md code" />
           <OtpInput size="lg" maxLength={4} accessibilityLabel="Large code" />
         </DemoSection>
       </DemoCard>

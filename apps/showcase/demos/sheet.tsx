@@ -183,12 +183,12 @@ function Group(props: { title: string; children: JSX.Element }) {
 }
 
 function Sizes() {
-  type SheetSize = "sm" | "default" | "lg";
+  type SheetSize = "sm" | "md" | "lg";
   const open = signal<SheetSize | null>(null);
   return (
     <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
       <DemoRow>
-        <Each of={["sm", "default", "lg"] as const}>
+        <Each of={["sm", "md", "lg"] as const}>
           {(size) => (
             <View style={{ alignItems: "center", gap: 6 }}>
               <Sheet

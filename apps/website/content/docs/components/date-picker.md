@@ -216,19 +216,19 @@ controls `open` and keeps the popup open on a pick, where `onOpenChange` reports
 
 <!-- api:DatePickerTrigger -->
 
-| Prop                 | Type                                           | Default     |
-| -------------------- | ---------------------------------------------- | ----------- |
-| `id`                 | `string`                                       |             |
-| `children`           | `string`                                       |             |
-| `muted`              | `boolean`                                      |             |
-| `invalid`            | `boolean`                                      | `false`     |
-| `size`               | `FieldSize`                                    | `"default"` |
-| `clearSpace`         | `boolean`                                      |             |
-| `class`              | `string`                                       |             |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |             |
-| `style`              | `StyleProp<ViewStyle>`                         |             |
-| `testID`             | `string`                                       |             |
-| `accessibilityLabel` | `string`                                       |             |
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `id`                 | `string`                                       |         |
+| `children`           | `string`                                       |         |
+| `muted`              | `boolean`                                      |         |
+| `invalid`            | `boolean`                                      | `false` |
+| `size`               | `FieldSize`                                    | `"md"`  |
+| `clearSpace`         | `boolean`                                      |         |
+| `class`              | `string`                                       |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `testID`             | `string`                                       |         |
+| `accessibilityLabel` | `string`                                       |         |
 
 <!-- /api -->
 

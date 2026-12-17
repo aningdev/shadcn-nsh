@@ -30,7 +30,7 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Header and copy" axis="block">
-          <CodeBlock variant="default" size="default">
+          <CodeBlock variant="default" size="md">
             <CodeBlockHeader>
               <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
               <CodeBlockActions>

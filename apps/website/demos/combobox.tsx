@@ -327,10 +327,10 @@ function App() {
               </ComboboxContent>
             </Combobox>
           </Field>
-          <Field label="Default" detail="The field at the default step">
-            <Combobox size="default">
+          <Field label="md" detail="The field at md size">
+            <Combobox size="md">
               <ComboboxTrigger />
-              <ComboboxContent accessibilityLabel="Default reviewer" style={{ width: "100%" }}>
+              <ComboboxContent accessibilityLabel="md reviewer" style={{ width: "100%" }}>
                 <ComboboxItem value="ada">Ada Lovelace</ComboboxItem>
                 <ComboboxItem value="grace">Grace Hopper</ComboboxItem>
               </ComboboxContent>

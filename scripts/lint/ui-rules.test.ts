@@ -712,22 +712,22 @@ describe("the rules a component's look and copy are held to", () => {
     expect(rules(`const cardHeights = { height: 40 };`)).toEqual([]);
   });
 
-  test("flags a size type that is not exactly sm, default and lg", () => {
+  test("flags a size type that is not exactly sm, md and lg", () => {
     expect(rules(`/** A size. */\nexport type BadgeSize = "sm" | "md";`)).toEqual([
       "size-vocabulary",
     ]);
+    expect(rules(`/** A size. */\nexport type BadgeSize = "xs" | "sm" | "md" | "lg";`)).toEqual([
+      "size-vocabulary",
+    ]);
     expect(
-      rules(`/** A size. */\nexport type BadgeSize = "xs" | "sm" | "default" | "lg";`),
-    ).toEqual(["size-vocabulary"]);
-    expect(
-      rules(`/** A size. */\nexport type BadgeSize = "sm" | "default" | "lg" | "icon-sm";`),
+      rules(`/** A size. */\nexport type BadgeSize = "sm" | "md" | "lg" | "icon-sm";`),
     ).toEqual(["size-vocabulary"]);
     expect(rules(`/** A size. */\nexport type BadgeSize = string;`)).toEqual(["size-vocabulary"]);
   });
 
   test("leaves a size type with the three words in any order", () => {
-    expect(rules(`/** A size. */\nexport type BadgeSize = "sm" | "default" | "lg";`)).toEqual([]);
-    expect(rules(`/** A size. */\nexport type BadgeSize = "lg" | "sm" | "default";`)).toEqual([]);
+    expect(rules(`/** A size. */\nexport type BadgeSize = "sm" | "md" | "lg";`)).toEqual([]);
+    expect(rules(`/** A size. */\nexport type BadgeSize = "lg" | "sm" | "md";`)).toEqual([]);
     expect(rules(`type BadgeSize = "sm" | "md";`)).toEqual([]);
   });
 

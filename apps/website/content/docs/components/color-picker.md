@@ -121,17 +121,17 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 <!-- api:ColorTrigger -->
 
-| Prop                 | Type                                           | Default     |
-| -------------------- | ---------------------------------------------- | ----------- |
-| `open`               | `boolean`                                      |             |
-| `value`              | `string`                                       |             |
-| `disabled`           | `boolean`                                      |             |
-| `size`               | `FieldSize`                                    | `"default"` |
-| `testID`             | `string`                                       |             |
-| `class`              | `string`                                       |             |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |             |
-| `style`              | `StyleProp<ViewStyle>`                         |             |
-| `accessibilityState` | `AccessibilityState`                           |             |
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `open`               | `boolean`                                      |         |
+| `value`              | `string`                                       |         |
+| `disabled`           | `boolean`                                      |         |
+| `size`               | `FieldSize`                                    | `"md"`  |
+| `testID`             | `string`                                       |         |
+| `class`              | `string`                                       |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `accessibilityState` | `AccessibilityState`                           |         |
 
 <!-- /api -->
 
@@ -146,7 +146,7 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 | `format`         | `ColorFormat`                                               |               |
 | `defaultFormat`  | `ColorFormat`                                               | `"hex"`       |
 | `disabled`       | `boolean`                                                   |               |
-| `size`           | `FieldSize`                                                 | `"default"`   |
+| `size`           | `FieldSize`                                                 | `"md"`        |
 | `children`       | `JSX.Element`                                               |               |
 | `class`          | `string`                                                    |               |
 | `classList`      | `Record<string, boolean \| null \| undefined>`              |               |
@@ -269,7 +269,7 @@ Outside a `ColorPicker` a part throws `ColorPicker parts must be used within <Co
 | `alpha`              | `boolean`                                                   |               |
 | `swatches`           | `readonly string[]`                                         |               |
 | `disabled`           | `boolean`                                                   |               |
-| `size`               | `FieldSize`                                                 | `"default"`   |
+| `size`               | `FieldSize`                                                 | `"md"`        |
 | `class`              | `string`                                                    |               |
 | `classList`          | `Record<string, boolean \| null \| undefined>`              |               |
 | `style`              | `StyleProp<ViewStyle>`                                      |               |

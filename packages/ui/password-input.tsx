@@ -68,8 +68,8 @@ export type PasswordInputProps = Omit<InputGroupInputProps, "masked" | "onValueC
    * @default false
    */
   disabled?: boolean;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /**

@@ -76,7 +76,7 @@ Empty
 </Empty>
 ```
 
-### An icon at the default step
+### An icon at the md step
 
 ```tsx
 <Empty>

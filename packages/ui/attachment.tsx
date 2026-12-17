@@ -17,9 +17,9 @@ import { Spinner } from "./spinner";
  * `done`, there; `error`, failed. */
 export type AttachmentState = "idle" | "uploading" | "processing" | "error" | "done";
 
-/** How big an attachment is: `default` (40-point media, the body's type), `sm` (32, the note's),
+/** How big an attachment is: `md` (40-point media, the body's type), `sm` (32, the note's),
  * `lg` (48, the body's type, one step over). */
-export type AttachmentSize = "sm" | "default" | "lg";
+export type AttachmentSize = "sm" | "md" | "lg";
 
 /** Which way an attachment runs: `horizontal`, media beside its text (a file in a row);
  * `vertical`, media above it (a picture in a strip). */
@@ -31,8 +31,8 @@ export type AttachmentProps = ViewProps & {
    * @default "done"
    */
   state?: AttachmentState;
-  /** Default `default`.
-   * @default "default"
+  /** Default `md`.
+   * @default "md"
    */
   size?: AttachmentSize;
   /** Default `horizontal`.
@@ -96,7 +96,7 @@ export type AttachmentTriggerProps = Omit<ViewProps, "children"> & {
  */
 export function Attachment(props: AttachmentProps) {
   const state = () => props.state ?? "done";
-  const size = () => props.size ?? "default";
+  const size = () => props.size ?? "md";
   const orientation = () => props.orientation ?? "horizontal";
   const progress = () => props.progress ?? null;
   /** What is up, the bar the media draws and a screen reader hears. */
@@ -301,13 +301,13 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
 /** The gaps and sizes of an attachment, by `size`. Its corners and title size are not here: a theme
  * is read where the frame is drawn (`corners`, `density`), never into a module's constant. */
 const sizes = {
-  // fixed: a card's least width at the default size, inside what a 320-point window leaves.
-  default: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, minWidth: 160 },
+  // fixed: a card's least width at `md`, inside what a 320-point window leaves.
+  md: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, minWidth: 160 },
   sm: { gap: 10, padX: 8, padY: 6, media: 32, glyph: 16, minWidth: 0 },
-  // The step over `default` by the `sm` → `default` difference in media and padding (no theme step
-  // above the default card). The gap and the least width stay the default's: a least width is not a
+  // The step over `md` by the `sm` → `md` difference in media and padding (no theme step
+  // above the `md` card). The gap and the least width stay `md`'s: a least width is not a
   // size step, and a larger card does not sit tighter.
-  // fixed: the default's least width, inside what a 320-point window leaves.
+  // fixed: `md`'s least width, inside what a 320-point window leaves.
   lg: { gap: 8, padX: 12, padY: 10, media: 48, glyph: 16, minWidth: 160 },
 } as const;
 
@@ -343,7 +343,7 @@ const AttachmentContext = context<AttachmentAxes | null>(null);
 /** What a part wears when it is not under an `Attachment`. */
 const unattached: AttachmentAxes = {
   state: () => "done",
-  size: () => "default",
+  size: () => "md",
   orientation: () => "horizontal",
   progress: () => null,
 };
@@ -355,7 +355,7 @@ interface AttachmentLook {
   /** Its content: the same row, as a scroll view's. */
   readonly groupContent: ViewStyle;
   /** The attachment (`Attachment`): a frame in the card's fill with a hairline edge, the card's
-   * corners, as wide as what it holds, 160 points wide at least at `default` and `lg`, and 120
+   * corners, as wide as what it holds, 160 points wide at least at `md` and `lg`, and 120
    * when `vertical`. `idle`'s edge is dashed, `error`'s in the danger tone. */
   root(state: AttachmentState, size: AttachmentSize, orientation: AttachmentOrientation): ViewStyle;
   /** Its media (`AttachmentMedia`): the muted fill, a square of 48 / 40 / 32 points — the full width

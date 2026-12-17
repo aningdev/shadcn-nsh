@@ -357,12 +357,12 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
         onOpenChange={(open, { reason }) => state.setOpen(open, { reason, source: inputSource() })}
       >
         <MenuTrigger>
-          {/* An icon button's `default` side is the width the folding budget reserves
-           * (`toggleSizes.default.side`): the bar still folds where it did. `expanded` says what
+          {/* An icon button's `md` side is the width the folding budget reserves
+           * (`toggleSizes.md.side`): the bar still folds where it did. `expanded` says what
            * the press opened; the terminal draws the ellipsis as text. */}
           <IconButton
             ref={(node) => bar.setOverflowTrigger(node)}
-            size="default"
+            size="md"
             expanded={state.open()}
             testID={props.testID}
             class={props.class}
@@ -641,7 +641,7 @@ function createToolbarState(
     }
 
     const ruleExtra = stroke.hairline + RULE_MARGIN_HORIZONTAL * 2 + TRACK_GAP;
-    const triggerW = overflowWidth() ?? toggleSizes.default.side;
+    const triggerW = overflowWidth() ?? toggleSizes.md.side;
     const alwaysOverflow = overflowAlwaysShown();
 
     const fits = () => {

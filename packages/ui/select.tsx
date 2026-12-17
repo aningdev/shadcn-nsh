@@ -190,8 +190,8 @@ export type SelectTriggerProps = {
   variant?: PickerVariant;
   /** The chevron at the end (the default). */
   chevron?: boolean;
-  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The trigger's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /** Tailwind classes on the trigger, after its look. */
@@ -310,7 +310,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   // not a thunk the field would call on every layout. What reads the props and the state stays
   // live as the getters the JSX makes of its expressions, which the field reads as it lays out.
   ctx.triggerLayout.set(() => splitTriggerStyle(props.style).layout);
-  ctx.triggerSize.set(props.size ?? "default");
+  ctx.triggerSize.set(props.size ?? "md");
   ctx.trigger.set(
     <Picker
       title={titleOf(ctx)}
@@ -589,7 +589,7 @@ export interface PickerProps {
   lead?: JSX.Element;
   /** The chevron at the end (the default); a date picker's trigger has none, its calendar says what opens. */
   chevron?: boolean;
-  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size. */
+  /** The trigger's step: `sm`, `md` or `lg`, matching a `Button` of the same size. */
   size?: FieldSize;
   /** `pickerLook`'s `variant`: the field's well (a select's, a date picker's: the default), an
    * outline button, or the secondary fill alone (no edge, no shadow). */
@@ -710,7 +710,7 @@ interface PickerLookOptions {
   variant?: Live<PickerVariant | undefined>;
   /** It cannot be opened: takes the theme's disabled field where it states one, else `feedback.disabled.contentOpacity`. */
   disabled?: Live<boolean>;
-  /** The trigger's step: `sm`, `default` or `lg`. */
+  /** The trigger's step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
 }
 

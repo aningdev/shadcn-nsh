@@ -78,7 +78,9 @@ function App() {
             <Badge size="sm" tone="info">
               Running
             </Badge>
-            <Badge tone="info">Running</Badge>
+            <Badge size="md" tone="info">
+              Running
+            </Badge>
             <Badge size="lg" tone="info">
               Running
             </Badge>

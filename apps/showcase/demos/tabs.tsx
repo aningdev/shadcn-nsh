@@ -54,7 +54,7 @@ const SECTIONS: { name: string; icon: IconNode; rows: [string, string][]; disabl
   { name: "Billing", icon: FileText, rows: [], disabled: true },
 ];
 
-const SIZES = ["sm", "default", "lg"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 const PROJECT: {
   name: string;
@@ -267,7 +267,7 @@ function Project(props: { log: (text: string) => void }) {
 function Sizes(props: { log: (text: string) => void }) {
   const tabs = SIZES.map(() => signal("One"));
   return (
-    <DemoCard title="Sizes" subtitle="sm, default and lg pill tabs">
+    <DemoCard title="Sizes" subtitle="sm, md and lg pill tabs">
       <DemoRow>
         <Each of={SIZES}>
           {(size, i) => (

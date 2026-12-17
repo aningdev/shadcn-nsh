@@ -25,8 +25,8 @@ import { type Live, read } from "./lib/utils";
 /** A badge's variants: `default`, the tone's tint; `outline`, an edge in the tone's color. */
 export type BadgeVariant = "default" | "outline";
 
-/** A badge's size: `sm` 18 points tall, `default` 20, `lg` 22. */
-export type BadgeSize = "sm" | "default" | "lg";
+/** A badge's size: `sm` 18 points tall, `md` 20, `lg` 22. */
+export type BadgeSize = "sm" | "md" | "lg";
 
 /**
  * The props of `Badge`: the label and the tone, plus every view prop (`style`,
@@ -42,8 +42,8 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
    * @default "default"
    */
   variant?: BadgeVariant;
-  /** `default`: 20 points tall; `sm`: 18, to sit beside a smaller row (a tool card's 32 pt tile); `lg`: 22, for a larger label.
-   * @default "default"
+  /** `md`: 20 points tall; `sm`: 18, to sit beside a smaller row (a tool card's 32 pt tile); `lg`: 22, for a larger label.
+   * @default "md"
    */
   size?: BadgeSize;
 };
@@ -63,7 +63,7 @@ export function Badge(props: BadgeProps) {
   const [, rest] = split(props, ["children", "tone", "variant", "size", "class", "style"]);
   const tone = () => read(props.tone) ?? "neutral";
   const outline = () => props.variant === "outline";
-  const size = () => badgeSizes[props.size ?? "default"];
+  const size = () => badgeSizes[props.size ?? "md"];
   // The fill, edge and corner; the word's ink rides the same host, so an app's `text-*` wins.
   const look = () =>
     lookClasses({
@@ -114,8 +114,8 @@ export function Badge(props: BadgeProps) {
  */
 const badgeSizes: Record<BadgeSize, { height: number; font: number; pad: number }> = {
   sm: { height: 18, font: 11, pad: 6 },
-  default: { height: 20, font: 12, pad: 8 },
-  // No theme step exists above the default badge: the default-to-sm step (2 points of height, 1 of
+  md: { height: 20, font: 12, pad: 8 },
+  // No theme step exists above the `md` badge: the `md`-to-`sm` step (2 points of height, 1 of
   // label, 2 of padding) is continued symmetrically for `lg`.
   lg: { height: 22, font: 13, pad: 10 },
 };

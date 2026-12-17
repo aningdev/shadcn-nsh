@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import type { App, LayoutTreeNode } from "nsh/test";
 
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 
 function findNode(node: LayoutTreeNode, testID: string): LayoutTreeNode | undefined {
   if (node.testID === testID) return node;
@@ -24,7 +24,7 @@ function cells(app: App, testID: string) {
 for (const platform of ["macos", "ios"] as const) {
   const base = platform === "macos" ? { width: 36, height: 44 } : { width: 44, height: 52 };
 
-  test(`otp cells step one even size at a time and keep the default geometry (${platform})`, async () => {
+  test(`otp cells step one even size at a time and keep the md geometry (${platform})`, async () => {
     const app = await open("./otp-sizes.fixture.tsx", {
       platform,
       colorScheme: "light",

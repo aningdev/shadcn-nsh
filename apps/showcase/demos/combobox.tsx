@@ -37,8 +37,8 @@ import { Caption, DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 /** The field sizes this combobox takes, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 const TOPICS = [
   { value: "layout", title: "Layout", group: "Core" },
@@ -187,7 +187,7 @@ function Row(props: { label: string; detail: string; first?: boolean; children: 
 
 export function ComboboxDemo() {
   const last = signal("—");
-  const sizes = signal<Record<SizeValue, string | null>>({ sm: null, default: null, lg: null });
+  const sizes = signal<Record<SizeValue, string | null>>({ sm: null, md: null, lg: null });
   const topics = signal<string[]>(["layout", "ios"]);
   const reviewer = signal<string | null>(null);
   const people = signal<string[]>([]);

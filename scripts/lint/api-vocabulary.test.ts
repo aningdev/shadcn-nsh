@@ -49,7 +49,7 @@ const OWN_VARIANTS: Record<string, string> = {
 };
 
 /** Every `size` value: the three of a scale, and the icon-only ones a shadcn button takes. */
-const SIZES = ["sm", "default", "lg", "xs", "icon", "icon-xs", "icon-sm", "icon-lg"];
+const SIZES = ["sm", "md", "lg", "xs", "icon", "icon-xs", "icon-sm", "icon-lg"];
 
 /**
  * The size unions that are not a scale, each with the page that names it: `InputGroupButtonSize`
@@ -132,10 +132,10 @@ describe("the API's vocabulary", () => {
     ).toEqual([]);
   });
 
-  test("every size has a value, and the middle of the scale is `default`", () => {
+  test("every size has a value, and the middle of the scale is `md`", () => {
     for (const name of checked("Size")) {
       if (name in OFF_SCALE_SIZES) continue;
-      expect(unions.get(name)!.values, name).toContain("default");
+      expect(unions.get(name)!.values, name).toContain("md");
     }
   });
 

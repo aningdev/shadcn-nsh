@@ -141,8 +141,8 @@ export type DatePickerTriggerProps = {
    * @default false
    */
   invalid?: boolean;
-  /** The trigger's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The trigger's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   /** The app's own clear button lies over the end: room for it (default: the root's `cleanable`). */
@@ -266,7 +266,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. The child is only ever a string, so the
   // title reads it where it is drawn and follows a child that changes.
-  ctx.triggerSize.set(props.size ?? "default");
+  ctx.triggerSize.set(props.size ?? "md");
   ctx.trigger.set(
     <DateTrigger
       title={props.children ?? titleOf(ctx)}

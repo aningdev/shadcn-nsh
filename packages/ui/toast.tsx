@@ -308,10 +308,10 @@ export type ToastActionProps = {
 
 /**
  * The action button of a toast (an Undo, a Retry): the theme's primary `Button`, sized by the
- * toast — the default step with a pointer, the small one on a touch screen (`sm`'s height, a hit
+ * toast — the `md` step with a pointer, the small one on a touch screen (`sm`'s height, a hit
  * slop making the target 44) — in the column after the text.
  *
- * density: the pointer takes the button's `default` step with 10 points of side padding, the touch
+ * density: the pointer takes the button's `md` step with 10 points of side padding, the touch
  * screen its `sm` one; no `metrics.height` step is that pair (`sm` is 24/32, `md` 28/40, `lg`
  * 32/48).
  */
@@ -320,7 +320,7 @@ export function ToastAction(props: ToastActionProps) {
   return (
     <Button
       variant="default"
-      size={pointer ? "default" : "sm"}
+      size={pointer ? "md" : "sm"}
       style={[pointer ? toastActionInset : undefined, toastTrailingCell(toast.hasIcon(), 1)]}
       onPress={props.onPress}
       testID={partTestID(toast.testID(), "action")}
@@ -974,11 +974,11 @@ function toastText(): TextStyle {
 }
 
 /**
- * The size of a toast's action: 10 points of padding at its sides with a pointer (the `default`
+ * The size of a toast's action: 10 points of padding at its sides with a pointer (the `md`
  * button has 12); `sm` on a touch screen (its height, a hit slop making the target 44), so the
  * toast stays a compact row.
  *
- * density: the same step `ToastAction` takes (the `default` button with a pointer, `sm` on touch);
+ * density: the same step `ToastAction` takes (the `md` button with a pointer, `sm` on touch);
  * no `metrics.height` step is that pair.
  */
 const toastActionInset: ViewStyle = { paddingHorizontal: 10 };

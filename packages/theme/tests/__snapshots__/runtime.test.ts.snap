@@ -14,8 +14,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 8,
           "[\\"lg\\"]": 8,
+          "[\\"md\\"]": 8,
           "[\\"sm\\"]": 8,
           "[]": undefined,
           "[false]": undefined,
@@ -149,12 +149,12 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -221,8 +221,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_5%,_transparent)]",
@@ -237,8 +237,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
@@ -311,7 +311,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "smallWidth": 28,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -320,7 +320,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -379,13 +379,13 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "oklch(0.72099 0.15728 124.776)",
             "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "oklch(0.72099 0.15728 124.776)",
@@ -650,8 +650,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 8,
           "[\\"lg\\"]": 8,
+          "[\\"md\\"]": 8,
           "[\\"sm\\"]": 8,
           "[]": undefined,
           "[false]": undefined,
@@ -785,12 +785,12 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -857,8 +857,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_5%,_transparent)]",
@@ -873,8 +873,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
@@ -947,7 +947,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "smallWidth": 28,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -956,7 +956,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -1015,13 +1015,13 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "oklch(0.71963 0.15821 125.456)",
             "boxShadow": "0 1px 1px oklch(0 0 0 / 0.12)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "oklch(0.71963 0.15821 125.456)",
@@ -1286,8 +1286,8 @@ exports[`resolved looks stay put shadcn light 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 8,
           "[\\"lg\\"]": 8,
+          "[\\"md\\"]": 8,
           "[\\"sm\\"]": 8,
           "[]": undefined,
           "[false]": undefined,
@@ -1415,12 +1415,12 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -1485,8 +1485,8 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_5%,_transparent)]",
@@ -1501,8 +1501,8 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "fillClass": "bg-[color:oklch(0.97_0_0)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:oklch(0.97_0_0)]",
             "[\\"lg\\"]": "focus:bg-[color:oklch(0.97_0_0)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.97_0_0)]",
             "[\\"sm\\"]": "focus:bg-[color:oklch(0.97_0_0)]",
             "[]": "focus:bg-[color:oklch(0.97_0_0)]",
             "[false]": "focus:bg-[color:oklch(0.97_0_0)]",
@@ -1574,7 +1574,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "smallWidth": 24,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -1583,7 +1583,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -1642,13 +1642,13 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -1905,8 +1905,8 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 8,
           "[\\"lg\\"]": 8,
+          "[\\"md\\"]": 8,
           "[\\"sm\\"]": 8,
           "[]": undefined,
           "[false]": undefined,
@@ -2034,12 +2034,12 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -2104,8 +2104,8 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_5%,_transparent)]",
@@ -2120,8 +2120,8 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "fillClass": "bg-[color:oklch(0.269_0_0)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:oklch(0.269_0_0)]",
             "[\\"lg\\"]": "focus:bg-[color:oklch(0.269_0_0)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.269_0_0)]",
             "[\\"sm\\"]": "focus:bg-[color:oklch(0.269_0_0)]",
             "[]": "focus:bg-[color:oklch(0.269_0_0)]",
             "[false]": "focus:bg-[color:oklch(0.269_0_0)]",
@@ -2193,7 +2193,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "smallWidth": 24,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(0.205 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -2202,7 +2202,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(0.205 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -2261,13 +2261,13 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(0.205 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(0.205 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -2524,8 +2524,8 @@ exports[`resolved looks stay put apple light 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 6,
           "[\\"lg\\"]": 999,
+          "[\\"md\\"]": 6,
           "[\\"sm\\"]": 5,
           "[]": undefined,
           "[false]": undefined,
@@ -2666,12 +2666,12 @@ exports[`resolved looks stay put apple light 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -2736,8 +2736,8 @@ exports[`resolved looks stay put apple light 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_5%,_transparent)]",
@@ -2752,8 +2752,8 @@ exports[`resolved looks stay put apple light 1`] = `
         "fillClass": "bg-[color:oklch(0.93459_0.00268_286.348)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
             "[\\"lg\\"]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
             "[\\"sm\\"]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
             "[]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
             "[false]": "focus:bg-[color:oklch(0.93459_0.00268_286.348)]",
@@ -2825,7 +2825,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "smallWidth": 40,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -2834,7 +2834,7 @@ exports[`resolved looks stay put apple light 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -2893,13 +2893,13 @@ exports[`resolved looks stay put apple light 1`] = `
       "thumbSmallWidth": 23,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.12)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -3193,8 +3193,8 @@ exports[`resolved looks stay put apple dark 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 6,
           "[\\"lg\\"]": 999,
+          "[\\"md\\"]": 6,
           "[\\"sm\\"]": 5,
           "[]": undefined,
           "[false]": undefined,
@@ -3335,12 +3335,12 @@ exports[`resolved looks stay put apple dark 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -3405,8 +3405,8 @@ exports[`resolved looks stay put apple dark 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_5%,_transparent)]",
@@ -3421,8 +3421,8 @@ exports[`resolved looks stay put apple dark 1`] = `
         "fillClass": "bg-[color:oklch(0.31868_0.00703_285.994)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
             "[\\"lg\\"]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
             "[\\"sm\\"]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
             "[]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
             "[false]": "focus:bg-[color:oklch(0.31868_0.00703_285.994)]",
@@ -3494,7 +3494,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "smallWidth": 40,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -3503,7 +3503,7 @@ exports[`resolved looks stay put apple dark 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -3562,13 +3562,13 @@ exports[`resolved looks stay put apple dark 1`] = `
       "thumbSmallWidth": 23,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.2)",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -3862,8 +3862,8 @@ exports[`resolved looks stay put winui light 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 4,
           "[\\"lg\\"]": 4,
+          "[\\"md\\"]": 4,
           "[\\"sm\\"]": 4,
           "[]": undefined,
           "[false]": undefined,
@@ -3983,12 +3983,12 @@ exports[`resolved looks stay put winui light 1`] = `
       "color": "oklch(0.49147 0.15959 254.594)",
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -4056,8 +4056,8 @@ exports[`resolved looks stay put winui light 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
@@ -4072,8 +4072,8 @@ exports[`resolved looks stay put winui light 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
@@ -4145,7 +4145,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "smallWidth": 32,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -4154,7 +4154,7 @@ exports[`resolved looks stay put winui light 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -4213,13 +4213,13 @@ exports[`resolved looks stay put winui light 1`] = `
       "thumbSmallWidth": 10,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -4522,8 +4522,8 @@ exports[`resolved looks stay put winui dark 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 4,
           "[\\"lg\\"]": 4,
+          "[\\"md\\"]": 4,
           "[\\"sm\\"]": 4,
           "[]": undefined,
           "[false]": undefined,
@@ -4643,12 +4643,12 @@ exports[`resolved looks stay put winui dark 1`] = `
       "color": "oklch(0.80403 0.12199 230.822)",
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -4716,8 +4716,8 @@ exports[`resolved looks stay put winui dark 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
@@ -4732,8 +4732,8 @@ exports[`resolved looks stay put winui dark 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
@@ -4805,7 +4805,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "smallWidth": 32,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(0 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -4814,7 +4814,7 @@ exports[`resolved looks stay put winui dark 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(0 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -4873,13 +4873,13 @@ exports[`resolved looks stay put winui dark 1`] = `
       "thumbSmallWidth": 10,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(0 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(0 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -5182,8 +5182,8 @@ exports[`resolved looks stay put material light 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 999,
           "[\\"lg\\"]": 999,
+          "[\\"md\\"]": 999,
           "[\\"sm\\"]": 999,
           "[]": undefined,
           "[false]": undefined,
@@ -5288,12 +5288,12 @@ exports[`resolved looks stay put material light 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -5358,8 +5358,8 @@ exports[`resolved looks stay put material light 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
@@ -5374,8 +5374,8 @@ exports[`resolved looks stay put material light 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
@@ -5447,7 +5447,7 @@ exports[`resolved looks stay put material light 1`] = `
       "smallWidth": 32,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -5456,7 +5456,7 @@ exports[`resolved looks stay put material light 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(1 0 0)",
             "kind": "color",
             "platformProps": {},
@@ -5515,13 +5515,13 @@ exports[`resolved looks stay put material light 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(1 0 0)",
             "backgroundImage": "none",
             "borderColor": "transparent",
@@ -5805,8 +5805,8 @@ exports[`resolved looks stay put material dark 1`] = `
     "button": {
       "corner": {
         "fn": {
-          "[\\"default\\"]": 999,
           "[\\"lg\\"]": 999,
+          "[\\"md\\"]": 999,
           "[\\"sm\\"]": 999,
           "[]": undefined,
           "[false]": undefined,
@@ -5911,12 +5911,12 @@ exports[`resolved looks stay put material dark 1`] = `
       "color": null,
       "dot": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "hover": NaN,
             "pressed": NaN,
             "size": NaN,
@@ -5981,8 +5981,8 @@ exports[`resolved looks stay put material dark 1`] = `
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
       "highlightClass": {
         "fn": {
-          "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
           "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
+          "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
           "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
           "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
           "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
@@ -5997,8 +5997,8 @@ exports[`resolved looks stay put material dark 1`] = `
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
         "highlightClass": {
           "fn": {
-            "[\\"default\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
             "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
+            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
             "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
             "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
             "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
@@ -6070,7 +6070,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "smallWidth": 32,
       "thumbFace": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "color": "oklch(0.3251 0.13529 291.152)",
             "kind": "color",
             "platformProps": {},
@@ -6079,7 +6079,7 @@ exports[`resolved looks stay put material dark 1`] = `
             },
             "surface": null,
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "color": "oklch(0.3251 0.13529 291.152)",
             "kind": "color",
             "platformProps": {},
@@ -6138,13 +6138,13 @@ exports[`resolved looks stay put material dark 1`] = `
       "thumbSmallWidth": 12,
       "thumbStyle": {
         "fn": {
-          "[\\"default\\"]": {
+          "[\\"lg\\"]": {
             "backgroundColor": "oklch(0.3251 0.13529 291.152)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
           },
-          "[\\"lg\\"]": {
+          "[\\"md\\"]": {
             "backgroundColor": "oklch(0.3251 0.13529 291.152)",
             "backgroundImage": "none",
             "borderColor": "transparent",

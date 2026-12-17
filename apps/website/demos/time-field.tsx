@@ -90,7 +90,7 @@ function App() {
           </DemoSection>
           <DemoSection title="Sizes">
             <TimeField size="sm" value="09:00" accessibilityLabel="Small time" />
-            <TimeField size="default" value="09:00" accessibilityLabel="Default time" />
+            <TimeField size="md" value="09:00" accessibilityLabel="md time" />
             <TimeField size="lg" value="09:00" accessibilityLabel="Large time" />
           </DemoSection>
         </View>

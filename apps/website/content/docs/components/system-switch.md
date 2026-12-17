@@ -49,7 +49,7 @@ The platform's switch has its own size, so `size` draws the library's switch onl
 
 ```tsx
 <SystemSwitch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
-<SystemSwitch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<SystemSwitch size="md" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 <SystemSwitch size="lg" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
@@ -101,21 +101,21 @@ Every platform takes `checked`, `defaultChecked`, `onCheckedChange`, `disabled`,
 
 <!-- api:SystemSwitch -->
 
-| Prop                       | Type                                                                     | Default     |
-| -------------------------- | ------------------------------------------------------------------------ | ----------- |
-| `checked`                  | `boolean`                                                                |             |
-| `defaultChecked`           | `boolean`                                                                | `false`     |
-| `onCheckedChange`          | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |             |
-| `disabled`                 | `boolean`                                                                |             |
-| `size`                     | `"sm" \| "default" \| "lg"`                                              | `"default"` |
-| `invalid`                  | `boolean`                                                                | `false`     |
-| `accessibilityLabel`       | `string \| null`                                                         |             |
-| `accessibilityHint`        | `string \| null`                                                         |             |
-| `accessibilityDescribedBy` | `ViewRef \| null`                                                        |             |
-| `id`                       | `string`                                                                 |             |
-| `class`                    | `string`                                                                 |             |
-| `classList`                | `Record<string, boolean \| null \| undefined>`                           |             |
-| `style`                    | `StyleProp<ViewStyle>`                                                   |             |
-| `testID`                   | `string`                                                                 |             |
+| Prop                       | Type                                                                     | Default |
+| -------------------------- | ------------------------------------------------------------------------ | ------- |
+| `checked`                  | `boolean`                                                                |         |
+| `defaultChecked`           | `boolean`                                                                | `false` |
+| `onCheckedChange`          | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |         |
+| `disabled`                 | `boolean`                                                                |         |
+| `size`                     | `"sm" \| "md" \| "lg"`                                                   | `"md"`  |
+| `invalid`                  | `boolean`                                                                | `false` |
+| `accessibilityLabel`       | `string \| null`                                                         |         |
+| `accessibilityHint`        | `string \| null`                                                         |         |
+| `accessibilityDescribedBy` | `ViewRef \| null`                                                        |         |
+| `id`                       | `string`                                                                 |         |
+| `class`                    | `string`                                                                 |         |
+| `classList`                | `Record<string, boolean \| null \| undefined>`                           |         |
+| `style`                    | `StyleProp<ViewStyle>`                                                   |         |
+| `testID`                   | `string`                                                                 |         |
 
 <!-- /api -->

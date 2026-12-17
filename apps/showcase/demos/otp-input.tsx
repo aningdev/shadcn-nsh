@@ -17,8 +17,8 @@ const CODE = "246810";
 const SIGN_IN_CODE = "135790";
 
 /** The field sizes this input takes, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 /** The code's message: a verdict in its tone once complete, the count so far before. */
 function Message(props: { text: string; tone?: Tone }) {
@@ -50,7 +50,7 @@ function Action(props: { label: string; disabled?: boolean; onPress: () => void 
 
 export function OtpInputDemo() {
   const last = signal("—");
-  const sizes = signal<Record<SizeValue, string>>({ sm: "", default: "", lg: "" });
+  const sizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
 
   // Verify: a code checked the moment it is complete.
   const code = signal("");

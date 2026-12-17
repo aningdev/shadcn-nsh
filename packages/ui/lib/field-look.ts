@@ -76,8 +76,8 @@ export function buttonTriggerEdge(color: string): ViewStyle {
 
 // `fieldLook` is the well; the recipe is `control("field")`.
 
-/** A field's size: the button scale's three steps, `default` the middle. */
-export type FieldSize = "sm" | "default" | "lg";
+/** A field's size: the button scale's three steps, `md` the middle. */
+export type FieldSize = "sm" | "md" | "lg";
 
 /** A field's height, text size, resting line height and side padding. */
 export interface FieldSizeMetrics {
@@ -98,11 +98,11 @@ const fieldSizes: Record<FieldSize, FieldSizeMetrics> = {
     get lineHeight() {
       return font.lineHeight("detail");
     },
-    // density: the field's own side padding, one step under its default; no `metrics` step is
+    // density: the field's own side padding, one step under `md`; no `metrics` step is
     // 8/12 (`control.padding` is 8/8).
     pad: terminal ? 2 * TERMINAL_COLUMN - 1 : pointer ? 8 : 12,
   },
-  default: {
+  md: {
     get height() {
       return terminal ? 3 * TERMINAL_ROW : controlHeight.md;
     },
@@ -137,16 +137,16 @@ const fieldSizes: Record<FieldSize, FieldSizeMetrics> = {
  * padding. Shared by every field and picker trigger. In the terminal a field is three rows (its
  * border's and the text's), the text one Cell inside the border's own column.
  */
-export function fieldSize(size: FieldSize = "default"): FieldSizeMetrics {
+export function fieldSize(size: FieldSize = "md"): FieldSizeMetrics {
   return fieldSizes[size];
 }
 
 /**
- * How much more (or less) side room a field at `size` keeps than at `default`: what a part with
+ * How much more (or less) side room a field at `size` keeps than at `md`: what a part with
  * an inset of its own (a trigger's title, kept over its popup's rows; a joined field's text) adds
- * to it, so each step keeps the default's alignment.
+ * to it, so each step keeps `md`'s alignment.
  */
-export function fieldPadStep(size: FieldSize = "default"): number {
+export function fieldPadStep(size: FieldSize = "md"): number {
   return fieldSize(size).pad - fieldSize().pad;
 }
 
@@ -176,7 +176,7 @@ export interface FieldLookOptions {
   hasKeys?: Live<boolean>;
   /** Several lines: the content starts at the top, in a box at least one line tall. */
   multiline?: Live<boolean>;
-  /** The field's step: `sm`, `default` or `lg`. */
+  /** The field's step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
   /**
    * The state the well's edge answers: `focus` where the well itself takes the keys (a lone input,
@@ -347,7 +347,7 @@ export function fieldLook(o?: FieldLookOptions) {
 export interface FieldTextOptions {
   /** Several lines: a least height and the padding above and below instead of a set height. */
   multiline?: boolean;
-  /** The field's step: `sm`, `default` or `lg`. */
+  /** The field's step: `sm`, `md` or `lg`. */
   size?: FieldSize;
   /** Inside a `fieldLook` well, whose 1-point edge is part of the field's height: the text is that much shorter, so the
    * whole field is as tall as a lone input, a select or a number input. */
@@ -431,7 +431,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
  * runtime. The ground is `timeFieldStyle`, which a class cannot name (`field.face` depends on the mode and the
  * token expression).
  */
-export function timeFieldClass(size: FieldSize = "default"): string {
+export function timeFieldClass(size: FieldSize = "md"): string {
   const field = control("field");
   const metrics = fieldSize(size);
   return [

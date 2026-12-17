@@ -46,8 +46,8 @@ import { AsText, read, type Live } from "./lib/utils";
  */
 export type InputGroupAddonAlign = "inline-start" | "inline-end" | "block-start" | "block-end";
 
-/** A group button's size: `default` the middle, `sm` and `lg` the steps under and over it. */
-export type InputGroupButtonSize = "sm" | "default" | "lg";
+/** A group button's size: `md` the middle, `sm` and `lg` the steps under and over it. */
+export type InputGroupButtonSize = "sm" | "md" | "lg";
 
 /**
  * A group's frame: a field around a control and its addons, as `InputGroup` draws it. Every
@@ -58,8 +58,8 @@ export type InputGroupProps = ViewProps & {
    * @default false
    */
   invalid?: boolean;
-  /** The group's step: `sm`, `default` or `lg`, shared by its control, addons and buttons.
-   * @default "default"
+  /** The group's step: `sm`, `md` or `lg`, shared by its control, addons and buttons.
+   * @default "md"
    */
   size?: FieldSize;
 };
@@ -125,15 +125,15 @@ export type InputGroupTextProps = Omit<ViewProps, "children"> & {
 
 /**
  * A `Button` for a group. Every button prop passes through but `size`, which takes the group's
- * three tiers: `default` is a `sm` button (24 points high with a pointer, 36 on a touch screen),
- * `lg` a `default` one (28 / 40), and `sm` sits one step under `default` by the same difference
+ * three tiers: `md` is a `sm` button (24 points high with a pointer, 36 on a touch screen),
+ * `lg` a `md` one (28 / 40), and `sm` sits one step under `md` by the same difference
  * (20 / 32). With an `icon` and no children it is a square of that height with no side padding.
  * `variant` is a button's, `ghost` unless set, and the style props go over the look's. A string
  * child is the label; an icon alone needs an `accessibilityLabel`.
  */
 export type InputGroupButtonProps = Omit<ButtonProps, "size" | "variant"> & {
-  /** Default `default`.
-   * @default "default"
+  /** Default `md`.
+   * @default "md"
    */
   size?: InputGroupButtonSize;
   /** Default `ghost`: the button sits inside the field's frame.
@@ -213,7 +213,7 @@ export function InputGroup(props: InputGroupProps) {
         hasText,
         clearText,
         locked,
-        size: () => props.size ?? "default",
+        size: () => props.size ?? "md",
       }}
     >
       {/* The row wraps: a `block-start` or `block-end` addon is as wide as the group, so it takes
@@ -457,7 +457,7 @@ interface InputGroupLookOptions {
   disabled?: Live<boolean | undefined>;
   /** A control in the group has the keys (the group's `onFocusIn` / `onFocusOut`): `fieldLook`'s `hasKeys`. */
   hasKeys?: Live<boolean | undefined>;
-  /** The group's step: `sm`, `default` or `lg`. */
+  /** The group's step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
 }
 
@@ -501,7 +501,7 @@ function inputGroupLook(o?: InputGroupLookOptions) {
 interface InputGroupControlLookOptions {
   /** Several lines: the content starts at the top and the group grows with it. */
   multiline?: Live<boolean | undefined>;
-  /** The group's step: `sm`, `default` or `lg`. */
+  /** The group's step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
 }
 
@@ -584,21 +584,21 @@ function useGroupControl(
   return { ...control, state: () => controlAccessibilityState(field, props) };
 }
 
-/** What a group-button size takes from this library's scale: `default` is a `sm` button's
- * height (24 points with a pointer, 36 on a touch screen) and `lg` a `default` one's (28 / 40). */
+/** What a group-button size takes from this library's scale: `md` is a `sm` button's
+ * height (24 points with a pointer, 36 on a touch screen) and `lg` a `md` one's (28 / 40). */
 function groupButtonSize(size: InputGroupButtonSize): ButtonSize {
-  return size === "lg" ? "default" : "sm";
+  return size === "lg" ? "md" : "sm";
 }
 
-/** A group button's height: `default` and `lg` are the button heights they map to, and `sm`
- * sits one symmetric step under `default` by the `default` → `lg` difference (20 / 32 from
+/** A group button's height: `md` and `lg` are the button heights they map to, and `sm`
+ * sits one symmetric step under `md` by the `md` → `lg` difference (20 / 32 from
  * 24 / 36 and 28 / 40).
  *
  * density: the step under `sm` has no button size of its own, so the difference is extrapolated.
  */
 function groupButtonHeight(size: InputGroupButtonSize): number {
   if (size === "sm") return 2 * controlHeight.sm - controlHeight.md;
-  return groupButtonSize(size) === "default" ? controlHeight.md : controlHeight.sm;
+  return groupButtonSize(size) === "md" ? controlHeight.md : controlHeight.sm;
 }
 
 /** A group button's geometry over the button look: the extrapolated `sm` height, and a square
@@ -626,7 +626,7 @@ type InputGroupContextValue = {
   clearText: () => void;
   /** The control or its group takes no change: disabled, or `readOnly`. */
   locked: () => boolean;
-  /** The group's step: `sm`, `default` or `lg`. */
+  /** The group's step: `sm`, `md` or `lg`. */
   size: () => FieldSize;
 };
 
@@ -661,7 +661,7 @@ function hold(group: InputGroupContextValue, ref: BaseInputProps["ref"], input: 
  */
 function inputGroupAddonLook(
   align: InputGroupAddonAlign = "inline-start",
-  size: FieldSize = "default",
+  size: FieldSize = "md",
 ): ViewStyle {
   const pad = addonPad(size);
   const row: ViewStyle = {
@@ -714,7 +714,7 @@ function inputGroupTextLook(size: () => FieldSize): InputGroupTextLook {
 // Terminal
 
 /** The padding an addon keeps against the frame: the field's, or one column in the terminal. */
-function addonPad(size: FieldSize = "default"): number {
+function addonPad(size: FieldSize = "md"): number {
   return terminal ? metrics.control.padding : fieldSize(size).pad;
 }
 

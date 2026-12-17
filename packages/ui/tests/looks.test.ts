@@ -700,7 +700,7 @@ test("a tint's glyph takes the primary ink while on, and fills only while presse
 
 test("choice boxes and marks step one even size at a time", () => {
   const box = control("choice").box;
-  const dims = (["sm", "default", "lg"] as const).map((size) => choiceDims(choiceScales[size]));
+  const dims = (["sm", "md", "lg"] as const).map((size) => choiceDims(choiceScales[size]));
   expect(dims.map((d) => d.control)).toEqual([box - 4, box, box + 4]);
   const check = dims[1]!.check;
   expect(dims.map((d) => d.check)).toEqual([check - 2, check, check + 2]);
