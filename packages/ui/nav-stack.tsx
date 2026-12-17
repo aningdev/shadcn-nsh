@@ -177,13 +177,20 @@ export function NavPage(props: NavPageProps) {
       own
     );
   const page = computed(() => lookClasses(look.page()));
+  const system = platform.os === "ios" || platform.os === "android";
   return (
     <BaseNavPage
       {...rest}
       // System headers take `headerRight`; the drawn header has it in `header`, where the same
       // element must not be mounted twice (the native slot would consume it first).
-      headerRight={
-        platform.os === "ios" || platform.os === "android" ? props.headerRight : undefined
+      headerRight={system ? props.headerRight : undefined}
+      // The system header wears the same roles as theme classes, which NSH resolves natively, so a
+      // theme or scheme switch reaches it (a token read into `headerStyle` does not); the page's own
+      // `headerClass` and `headerStyle` go over them.
+      headerClass={
+        system
+          ? joinClass("bg-background text-foreground tint-primary", props.headerClass)
+          : props.headerClass
       }
       header={header}
       class={joinClass(page().class, props.class)}
@@ -215,7 +222,7 @@ interface NavPageLook {
  * no title and no back button there — so it takes the roles the theme keeps for a header wherever
  * it comes from (`header.headerStyle`: the page's fill, the text color, the accent for the tint)
  * and a hairline of `colors.line` under it. iOS and Android draw the system header instead: this
- * look draws nothing there. The page view carries the layout; the fill under the content is
+ * look draws nothing there, and `NavPage` gives that header the same roles as theme classes. The page view carries the layout; the fill under the content is
  * `nsh/base`'s (`colors.background`), painted over anything the page view would set.
  */
 const navPageLook: NavPageLook = {
