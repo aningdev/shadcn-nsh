@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { chooseSystemAccent, withSystemAccent } from "../accent";
 import { contrastRatio } from "../relative-color";
 import { defineTheme, type AppTheme } from "../schema";
-import { apple, material, shadcn } from "../themes";
+import { apple, material, shadcn, winui } from "../themes";
 
 describe("system accent", () => {
   test("chooseSystemAccent only picks a valid system colour for a system-accent theme", () => {
@@ -29,11 +29,16 @@ describe("system accent", () => {
     }
   });
 
-  test("a system accent keeps the theme's own label colour while it reads at 3:1", () => {
-    // macOS's default accent and its light-appearance blue: white, as on the platform's buttons.
-    for (const blue of ["#007aff", "#3478f6"]) {
-      const palette = withSystemAccent(apple, blue).spec.tokens.light;
-      expect(palette["primary-foreground"]).toBe(apple.spec.tokens.light["primary-foreground"]);
+  test("a system accent wears the platforms' white label while white reads at 3:1", () => {
+    // macOS's default accent and its light-appearance blue: white, as on the platform's buttons, in
+    // every theme and appearance, Material's and WinUI's dark labels included.
+    for (const theme of [apple, material, winui]) {
+      for (const blue of ["#007aff", "#3478f6"]) {
+        for (const mode of ["light", "dark"] as const) {
+          const palette = withSystemAccent(theme, blue).spec.tokens[mode];
+          expect(palette["primary-foreground"]).toBe("oklch(1 0 0)");
+        }
+      }
     }
   });
 

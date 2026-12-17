@@ -18,11 +18,15 @@ import { compileNshTheme } from "./schema";
 const TEXT_CONTRAST = 4.5;
 
 /**
- * The theme's own label colour stays on a system accent while it reaches this ratio: the platforms
- * write white on their accent buttons (macOS's default blue is about 4:1 against white), so a label
- * only switches colour when the accent is too light for it (a yellow).
+ * A system accent wears the platforms' white label while white reaches this ratio: they write white
+ * on their accent buttons (macOS's default blue is about 4:1 against white), whatever label the
+ * theme's own primary had (Material's dark one is a deep violet, WinUI's dark one black). Only an
+ * accent too light for white (a yellow) takes the label its contrast picks.
  */
 const LABEL_CONTRAST = 3;
+
+/** The label the platforms write on their accent. */
+const SYSTEM_LABEL = "oklch(1 0 0)";
 
 /** A focus ring must reach the WCAG non-text UI ratio on every surface. */
 const RING_CONTRAST = 3;
@@ -113,8 +117,8 @@ function accentPalette(palette: CorePalette, chosen: string): CorePalette {
     ...palette,
     primary: chosen,
     "primary-foreground":
-      contrastRatio(palette["primary-foreground"], chosen) >= LABEL_CONTRAST
-        ? palette["primary-foreground"]
+      contrastRatio(SYSTEM_LABEL, chosen) >= LABEL_CONTRAST
+        ? SYSTEM_LABEL
         : readableForeground(chosen),
     "primary-ink": ink,
     ring,
