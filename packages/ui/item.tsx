@@ -446,18 +446,22 @@ const itemLook: ItemLook = {
       // items' base sizes before it shrinks any of them: a base of 0 is what lets the content
       // take the room left of the controls and wrap its text inside it.
       flexBasis: 0,
+      minWidth: 0,
       flexDirection: "column",
       gap: 2,
     };
   },
   title: (size: ItemSize): TextStyle => ({
-    alignSelf: "flex-start",
+    minWidth: 0,
+    flexShrink: 1,
     // `lg` steps from the label role to the title role; the terminal keeps its grid size.
     fontSize: size === "lg" && !terminal ? font.size("title") : controlSize.label,
     fontWeight: font.weight("label"),
     color: colors.foreground,
   }),
   description: (size: ItemSize): TextStyle => ({
+    minWidth: 0,
+    flexShrink: 1,
     // `lg` steps from detail to body; the terminal keeps its grid size.
     fontSize: size === "lg" && !terminal ? font.size("body") : controlSize.detail,
     color: colors.mutedForeground,

@@ -37,7 +37,14 @@ import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
 import { BODY_BLEED, dialogPage, popupMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
-import { AsText, partTestID, pointer } from "./lib/utils";
+import {
+  AsText,
+  isTopModalRoot,
+  ModalOverlays,
+  partTestID,
+  pointer,
+  setModalRootOpen,
+} from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
  * under this part's name, and the presses the parts make. */
@@ -274,12 +281,17 @@ export function DialogContent(props: DialogContentProps) {
   // exit so closing mid-entrance reverses it from the current opacity/transform.
   const phase = signal<"closed" | "starting" | "open" | "ending">("closed");
   const instant = () => props.animation === "none" || presented() || terminal || reduceMotion();
+  const root = {};
   let openSeen = false;
   let enterFrame: number | undefined;
   let exitTimer: ReturnType<typeof setTimeout> | undefined;
   cleanup(() => {
     cancelAnimationFrame(enterFrame);
     clearTimeout(exitTimer);
+    setModalRootOpen(root, false);
+  });
+  effect(() => {
+    setModalRootOpen(root, phase() !== "closed");
   });
   effect(() => {
     const open = ctx.open();
@@ -382,26 +394,29 @@ export function DialogContent(props: DialogContentProps) {
           : [dialogBox(props.width ?? cardWidth), clampedBoxStyle(props.boxStyle ?? null)]
       }
     >
-      <If
-        when={presented()}
-        else={
-          <SurfaceFrame
-            look={cardSurface(surface("modal"), flattened(props.style ?? null))}
-            class={joinClass(card().class, props.class)}
-            style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
+      <>
+        <If
+          when={presented()}
+          else={
+            <SurfaceFrame
+              look={cardSurface(surface("modal"), flattened(props.style ?? null))}
+              class={joinClass(card().class, props.class)}
+              style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
+            >
+              {content}
+            </SurfaceFrame>
+          }
+        >
+          <View
+            testID={partTestID(props.testID, "page")}
+            class={joinClass(page().class, props.class)}
+            style={[page().style, props.style ?? null, clampedBoxStyle(props.boxStyle ?? null)]}
           >
             {content}
-          </SurfaceFrame>
-        }
-      >
-        <View
-          testID={partTestID(props.testID, "page")}
-          class={joinClass(page().class, props.class)}
-          style={[page().style, props.style ?? null, clampedBoxStyle(props.boxStyle ?? null)]}
-        >
-          {content}
-        </View>
-      </If>
+          </View>
+        </If>
+        {() => (isTopModalRoot(root) ? <ModalOverlays /> : null)}
+      </>
     </BaseDialog>
   );
 }

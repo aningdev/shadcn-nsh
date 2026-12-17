@@ -387,7 +387,9 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             class={lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class}
             style={{ flex: 1 }}
           >
-            {readKids()}
+            <If when={typeof readKids() === "string"} else={readKids()}>
+              <Text>{readKids() as string}</Text>
+            </If>
           </View>
         }
       >
@@ -403,7 +405,9 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             },
           ]}
         >
-          {readKids()}
+          <If when={typeof readKids() === "string"} else={readKids()}>
+            <Text>{readKids() as string}</Text>
+          </If>
         </SurfaceFrame>
       </If>
     </BaseNavPage>

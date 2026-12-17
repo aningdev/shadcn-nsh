@@ -46,13 +46,26 @@ test("a cancelled press keeps the columns the app gave", async () => {
 
 test("split-view column content follows a string/element switch", async () => {
   const app = await openGallery("./split-view-kind.fixture.tsx", { width: 1024, height: 700 });
+  const sidebar = (content: string) =>
+    app.accessibility(`role:tabpanel[Folders Swap ${content}]`)?.name ?? "";
+  const detail = (content: string) =>
+    app.accessibility(`role:tabpanel[Note ${content}]`)?.name ?? "";
+  expect(app.shows("text:Sidebar kind string")).toBe(true);
+  expect(app.shows("text:Detail kind string")).toBe(true);
+  expect(sidebar("Sidebar kind string")).toBe("Folders Swap Sidebar kind string");
+  expect(detail("Detail kind string")).toBe("Note Detail kind string");
+  await app.press("text:Swap");
   await app.waitUntil(
     () => app.shows("text:Sidebar kind element") && app.shows("text:Detail kind element"),
   );
+  expect(app.shows("text:Sidebar kind string")).toBe(false);
+  expect(sidebar("Sidebar kind element")).toBe("Folders Swap Sidebar kind element");
+  expect(detail("Detail kind element")).toBe("Note Detail kind element");
+  await app.press("text:Swap");
   await app.waitUntil(
-    () => !app.shows("text:Sidebar kind element") && !app.shows("text:Detail kind element"),
+    () => app.shows("text:Sidebar kind string") && app.shows("text:Detail kind string"),
   );
-  await app.waitUntil(
-    () => app.shows("text:Sidebar kind element") && app.shows("text:Detail kind element"),
-  );
+  expect(app.shows("text:Sidebar kind element")).toBe(false);
+  expect(sidebar("Sidebar kind string")).toBe("Folders Swap Sidebar kind string");
+  expect(detail("Detail kind string")).toBe("Note Detail kind string");
 });

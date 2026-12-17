@@ -63,10 +63,13 @@ test("a checkbox checked after mount reports checked", async () => {
 test("radio label follows a string/element switch", async () => {
   const app = await open("./radio-group-kind.fixture.tsx", { platform: "macos" });
   expect(app.shows("text:String radio")).toBe(true);
+  expect(app.accessibility("id:kind-radio")?.name).toBe("String radio");
   await app.press("text:Swap");
   await app.waitUntil(() => app.shows("text:Element radio"));
   expect(app.shows("text:String radio")).toBe(false);
+  expect(app.accessibility("id:kind-radio")?.name).toBe("Element radio");
   await app.press("text:Swap");
   await app.waitUntil(() => app.shows("text:String radio"));
   expect(app.shows("text:Element radio")).toBe(false);
+  expect(app.accessibility("id:kind-radio")?.name).toBe("String radio");
 });
