@@ -221,8 +221,8 @@ describe("themeFills", () => {
 describe("glassReadability", () => {
   test("preset readability checks the scheme backdrop and resolution raises the fill", () => {
     const dim = patchTheme({
-      materials: { dim: { fill: "#FFFFFF1A", blur: 8 } },
-      surfaces: { overlay: { material: { preset: "dim" } } },
+      materials: { frosted: { fill: "#FFFFFF1A", blur: 8 } },
+      surfaces: { overlay: { material: { blur: "regular" } } },
     });
     const overlay = glassReadability(dim, "light").find((m) => m.role === "overlay")!;
     expect(overlay.foreground).toBeGreaterThanOrEqual(4.5);
@@ -236,13 +236,13 @@ describe("glassReadability", () => {
       id: "test-unreadable-glass",
       label: "Test Unreadable Glass",
       materials: {
-        unreadable: {
+        frosted: {
           gradient: "linear-gradient(180deg, #000000, #000000)",
           blur: 0,
           ink: "#000000",
         },
       },
-      surfaces: { overlay: { material: { preset: "unreadable" } } },
+      surfaces: { overlay: { material: { blur: "regular" } } },
     });
     const row = glassReadability(unreadable, "light").find((m) => m.role === "overlay")!;
     expect(row.ratio).toBeLessThan(4.5);

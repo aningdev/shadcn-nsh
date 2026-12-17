@@ -26,10 +26,7 @@ export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
   ("stiffness" in v && typeof v.stiffness === "number" && "damping" in v) ||
   ("blur" in v &&
     typeof v.blur === "string" &&
-    Object.keys(v).every(
-      (k) => k === "blur" || k === "glass" || k === "tint" || k === "fallback",
-    )) ||
-  ("preset" in v && typeof v.preset === "string" && Object.keys(v).length === 1) ||
+    Object.keys(v).every((k) => k === "blur" || k === "glass" || k === "tint")) ||
   isMaterialRecipe(v) ||
   isPairedPreset(v);
 

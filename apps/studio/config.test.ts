@@ -4,11 +4,11 @@ import { readableForeground, toOklchText } from "../../packages/theme/relative-c
 import { defineTheme } from "../../packages/theme/schema";
 import {
   BASE_THEMES,
-  baseMaterialLabel,
   baseParadigmOf,
   baseSeedsOf,
   baseSpecOf,
   defaultConfig,
+  materialSummary,
   PARADIGM_AXES,
   PARADIGM_AXIS_NAMES,
   parseConfig,
@@ -272,10 +272,10 @@ describe("Theme Studio config", () => {
     expect(baseParadigmOf("winui")).toMatchObject({ physics: "settled", motion: "springy" });
   });
 
-  test("System material labels spell out the base theme's actual material", () => {
-    expect(baseMaterialLabel("apple", "chrome")).toBe("System · regular, frosted fallback");
-    expect(baseMaterialLabel("nsh-gallery", "glass")).toBe("System · regular, liquid fallback");
-    expect(baseMaterialLabel("shadcn", "overlay")).toBe("System · no material");
+  test("material summary names the blur tier and derived fallback", () => {
+    expect(materialSummary({ blur: "regular" })).toBe("regular, frosted fallback");
+    expect(materialSummary({ glass: "regular", blur: "regular" })).toBe("regular, liquid fallback");
+    expect(materialSummary(undefined)).toBe("no material");
   });
 
   test("section Reset clears only its section and leaves the rest alone", () => {
@@ -287,18 +287,10 @@ describe("Theme Studio config", () => {
       paradigm: { shape: "pill" },
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
-      materials: { overlay: "frosted" },
       font: { sans: "Inter" },
       curve: "circular",
     });
-    const sections: ConfigSection[] = [
-      "theme",
-      "seeds",
-      "colors",
-      "materials",
-      "paradigm",
-      "fonts",
-    ];
+    const sections: ConfigSection[] = ["theme", "seeds", "colors", "paradigm", "fonts"];
     for (const section of sections) expect(sectionChanged(full, section)).toBe(true);
 
     const afterTheme = resetSection(full, "theme");
@@ -306,7 +298,6 @@ describe("Theme Studio config", () => {
     expect(afterTheme.accent).toBeUndefined();
     expect(afterTheme.seeds?.radius).toBe(4);
     expect(afterTheme.colors?.light?.primary).toBe(full.colors?.light?.primary);
-    expect(afterTheme.materials?.overlay).toBe("frosted");
     expect(afterTheme.paradigm?.shape).toBe("pill");
     expect(afterTheme.font?.sans).toBe("Inter");
     expect(afterTheme.curve).toBe("circular");
@@ -314,7 +305,6 @@ describe("Theme Studio config", () => {
     const afterSeeds = resetSection(full, "seeds");
     expect(afterSeeds.seeds).toBeUndefined();
     expect(afterSeeds.curve).toBeUndefined();
-    expect(afterSeeds.materials?.overlay).toBe("frosted");
     expect(afterSeeds.paradigm?.shape).toBe("pill");
     expect(afterSeeds.font?.sans).toBe("Inter");
 
@@ -322,23 +312,15 @@ describe("Theme Studio config", () => {
     expect(afterColors.colors).toBeUndefined();
     expect(afterColors.linkModes).toBe(false);
     expect(afterColors.seeds?.radius).toBe(4);
-    expect(afterColors.materials?.overlay).toBe("frosted");
     expect(afterColors.paradigm?.shape).toBe("pill");
     expect(afterColors.font?.sans).toBe("Inter");
-
-    const afterMaterials = resetSection(full, "materials");
-    expect(afterMaterials.materials).toBeUndefined();
-    expect(afterMaterials.paradigm?.shape).toBe("pill");
-    expect(afterMaterials.font?.sans).toBe("Inter");
 
     const afterParadigm = resetSection(full, "paradigm");
     expect(afterParadigm.paradigm).toBeUndefined();
     expect(afterParadigm.font?.sans).toBe("Inter");
-    expect(afterParadigm.materials?.overlay).toBe("frosted");
 
     const afterFonts = resetSection(full, "fonts");
     expect(afterFonts.font).toBeUndefined();
     expect(afterFonts.paradigm?.shape).toBe("pill");
-    expect(afterFonts.materials?.overlay).toBe("frosted");
   });
 });

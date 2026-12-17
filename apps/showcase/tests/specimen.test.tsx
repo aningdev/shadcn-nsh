@@ -41,26 +41,21 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Materials & Physics");
 });
 
-test("Theme Specimen shows the nine material presets with their CSS", async () => {
+test("Theme Specimen shows the four CSS fallback material presets with their CSS", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Material presets");
-  for (const name of [
-    "Frosted",
-    "Liquid",
-    "Satin",
-    "Smoked",
-    "Amber",
-    "Pearl",
-    "Obsidian",
-    "Aluminium",
-    "Clear",
-  ]) {
+  await app.waitFor(
+    "text:The four CSS fallbacks of the system materials: clear for ultraThin / thin, frosted for regular, satin for thick / chrome, and liquid for the glass set",
+  );
+  for (const name of ["Frosted", "Liquid", "Satin", "Clear"]) {
     await app.waitFor(`label:Material ${name}`);
   }
-  await app.waitFor("text:Glass · blur 24 · tint 35%");
-  await app.waitFor("text:Metal · brushed · anodised");
+  await app.waitFor("text:regular · blur 24 · tint 35%");
+  await app.waitFor("text:glass set · blur 4 · saturate 180%");
+  await app.waitFor("text:thick / chrome · blur 48 · tint 55%");
+  await app.waitFor("text:ultraThin / thin · blur 2 · tint 4%");
 });
 
 test("Theme Specimen labels each surface's material, fallback and what it draws", async () => {

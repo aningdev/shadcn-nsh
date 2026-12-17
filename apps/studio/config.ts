@@ -1,8 +1,4 @@
-import {
-  MATERIAL_FALLBACK,
-  MATERIAL_PRESETS,
-  isPresetMaterial,
-} from "../../packages/theme/materials";
+import { fallbackOf } from "../../packages/theme/materials";
 import { expandParadigm, type ThemeParadigm } from "../../packages/theme/paradigm";
 import { parseColor, readableForeground, toOklchText } from "../../packages/theme/relative-color";
 import type {
@@ -179,16 +175,6 @@ export type RadiusCurve = "continuous" | "circular";
 /** The roles that may carry a material (`GLASS_ROLES`). */
 export const MATERIAL_ROLES: readonly GlassRole[] = ["chrome", "overlay", "modal", "hint", "glass"];
 
-/** The preset choices for a role: the built-ins plus the base theme's own presets. */
-export function materialPresetsOf(base: PaletteId): string[] {
-  return [
-    ...new Set([
-      ...Object.keys(MATERIAL_PRESETS),
-      ...Object.keys(BASE_THEMES[base].spec.materials ?? {}),
-    ]),
-  ];
-}
-
 /** Everything the Theme Studio edits. Unset fields inherit the base theme. */
 export interface StudioConfig {
   v: typeof STUDIO_VERSION;
@@ -202,8 +188,6 @@ export interface StudioConfig {
   colors?: StudioColors;
   font?: { sans?: string; mono?: string };
   curve?: RadiusCurve;
-  /** Role → preset name; omitted means the base theme's system material. */
-  materials?: Partial<Record<GlassRole, string>>;
 }
 
 export const DEFAULT_BASE: PaletteId = "nsh-gallery";
@@ -462,20 +446,6 @@ function parseColors(value: unknown): StudioColors | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function parseMaterials(
-  value: unknown,
-  base: PaletteId,
-): Partial<Record<GlassRole, string>> | undefined {
-  if (!isRecord(value)) return undefined;
-  const allowed = new Set(materialPresetsOf(base));
-  const out: Partial<Record<GlassRole, string>> = {};
-  for (const role of MATERIAL_ROLES) {
-    const name = value[role];
-    if (typeof name === "string" && allowed.has(name)) out[role] = name;
-  }
-  return Object.keys(out).length > 0 ? out : undefined;
-}
-
 function parseFont(value: unknown): { sans?: string; mono?: string } | undefined {
   if (!isRecord(value)) return undefined;
   const out: { sans?: string; mono?: string } = {};
@@ -524,8 +494,6 @@ export function parseConfig(input: unknown): StudioConfig {
   const font = parseFont(input.font);
   if (font) config.font = font;
   if (input.curve === "continuous" || input.curve === "circular") config.curve = input.curve;
-  const materials = parseMaterials(input.materials, base);
-  if (materials) config.materials = materials;
 
   return config;
 }
@@ -643,27 +611,6 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
   if (Object.keys(tokens).length > 0)
     out.tokens = tokens as unknown as NonNullable<ThemePatch["tokens"]>;
 
-  if (config.materials) {
-    const surfaces: Record<string, { material: { preset: string } }> = {};
-    for (const role of MATERIAL_ROLES) {
-      const preset = config.materials[role];
-      if (preset === undefined) continue;
-      const baseMaterial = base.surfaces[role].material;
-      if (
-        baseMaterial !== null &&
-        baseMaterial !== undefined &&
-        isPresetMaterial(baseMaterial) &&
-        baseMaterial.preset === preset
-      ) {
-        continue;
-      }
-      surfaces[role] = { material: { preset } };
-    }
-    if (Object.keys(surfaces).length > 0) {
-      out.surfaces = surfaces as unknown as NonNullable<ThemePatch["surfaces"]>;
-    }
-  }
-
   return out;
 }
 
@@ -733,7 +680,7 @@ export function toSource(config: StudioConfig): string {
 }
 
 /** The configuration panel's sections, for section-scoped reset and changed markers. */
-export type ConfigSection = "theme" | "seeds" | "colors" | "materials" | "paradigm" | "fonts";
+export type ConfigSection = "theme" | "seeds" | "colors" | "paradigm" | "fonts";
 
 /** The base theme's accent source (`"theme"` unless the base follows the system accent). */
 export function baseAccentOf(base: PaletteId): AccentSource {
@@ -799,14 +746,6 @@ export function fontChanged(config: StudioConfig, kind: "sans" | "mono"): boolea
   return value !== undefined && value !== baseSpecOf(config.base).tokens.font?.[kind];
 }
 
-export function materialChanged(config: StudioConfig, role: GlassRole): boolean {
-  const preset = config.materials?.[role];
-  if (preset === undefined) return false;
-  const baseMaterial = baseSpecOf(config.base).surfaces[role].material;
-  if (baseMaterial === null || baseMaterial === undefined) return true;
-  return !(isPresetMaterial(baseMaterial) && baseMaterial.preset === preset);
-}
-
 export function paradigmChanged(config: StudioConfig, axis: ParadigmAxis): boolean {
   return config.paradigm?.[axis] !== undefined;
 }
@@ -825,8 +764,6 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
       );
     case "colors":
       return COLOR_KEYS.some((key) => colorChanged(config, key));
-    case "materials":
-      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
     case "paradigm":
       return PARADIGM_AXIS_NAMES.some((axis) => paradigmChanged(config, axis));
     case "fonts":
@@ -849,9 +786,6 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
     case "colors":
       delete next.colors;
       break;
-    case "materials":
-      delete next.materials;
-      break;
     case "paradigm":
       delete next.paradigm;
       break;
@@ -862,15 +796,8 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
   return next;
 }
 
-/** A compact human summary of a role material: preset name or blur tier and fallback. */
+/** A compact human summary of a role material: blur tier and the fallback preset derived from it. */
 export function materialSummary(material: MaterialSpec | null | undefined): string {
   if (material === null || material === undefined) return "no material";
-  if (isPresetMaterial(material)) return `preset ${material.preset}`;
-  const fallback = material.fallback ?? MATERIAL_FALLBACK[material.blur];
-  return `${material.blur}, ${fallback} fallback`;
-}
-
-/** The System option label for `role`: the base theme's actual material selection. */
-export function baseMaterialLabel(base: PaletteId, role: GlassRole): string {
-  return `System · ${materialSummary(baseSpecOf(base).surfaces[role].material)}`;
+  return `${material.blur}, ${fallbackOf(material)} fallback`;
 }

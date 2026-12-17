@@ -136,7 +136,7 @@ export const winui = defineTheme({
       dark: { border: "oklch(0 0 0 / 0.102)" },
     },
     chrome: {
-      material: { blur: "regular", fallback: "satin" },
+      material: { blur: "thick" },
       light: {
         background: "oklch(0.93911 0 0)",
         border: GLASS_EDGE.light,
@@ -175,23 +175,23 @@ export const winui = defineTheme({
     // Flyouts, dialogs and tooltips: one stroke (`SurfaceStrokeColorFlyoutBrush`, `FLYOUT_STROKE`), no top
     // sheen: a dark hairline, not the glass chrome's white one.
     overlay: {
-      material: { blur: "regular", fallback: "frosted" },
+      material: { blur: "regular" },
       light: { border: FLYOUT_STROKE.light },
       dark: { border: FLYOUT_STROKE.dark },
     },
     modal: {
-      material: { blur: "thick", fallback: "satin" },
+      material: { blur: "thick" },
       light: { background: "background", border: FLYOUT_STROKE.light },
       dark: { background: "background", border: FLYOUT_STROKE.dark },
     },
     hint: {
-      material: { blur: "regular", fallback: "frosted" },
+      material: { blur: "regular" },
       shadow: "md",
       light: { background: "popover", border: FLYOUT_STROKE.light },
       dark: { background: "popover", border: FLYOUT_STROKE.dark },
     },
     glass: {
-      material: { glass: "regular", blur: "regular", fallback: "clear" },
+      material: { blur: "thin" },
       shadow: null,
       light: { sheen: sheen.light },
       dark: { background: "popover", sheen: sheen.dark },

@@ -4,12 +4,12 @@
 
 本页列出五套主题的每个表面角色（`surfaces`）有没有材质、用的哪一档模糊。材质的约定、降级阶梯与平台落点见 [`theme.md`](theme.md#材质)。
 
-- **系统形式**：`blur` 是 NSH 的档位（`ultraThin` / `thin` / `regular` / `thick` / `chrome`）；系统材质不可用时的 CSS 回退由 `fallback` 命名，省略时取档位的默认预设。
-- **用户选择**：`{ preset: "<name>" }` 在非不透明格子里画内置或主题自带的 CSS 预设，表里写作 `preset:<name>`。
+- **系统形式**：`blur` 是 NSH 的档位（`ultraThin` / `thin` / `regular` / `thick` / `chrome`），`glass: "regular" | "clear"` 在支持 Liquid Glass 的平台画系统玻璃。
+- **CSS 回退**：系统材质不可用时，CSS 路径按材质推导回退预设：带 `glass` 的材质用 `liquid`，其余按 `blur` 档位（`ultraThin` / `thin` → `clear`，`regular` → `frosted`，`thick` / `chrome` → `satin`）。四个内置预设 `clear`、`frosted`、`satin`、`liquid` 是系统材质的 CSS 近似，材质本身只能选系统形式。
 - **两值折叠**：`a / b` 表示浅色与深色取值不同；一致时仅写一项。
-- **系统玻璃**：系统形式里写 `glass: "regular" | "clear"`，在支持 Liquid Glass 的平台画系统玻璃；表里列的是它的模糊档位。
+- **系统玻璃**：系统形式里写 `glass`，在支持 Liquid Glass 的平台画系统玻璃；表里列的是它的模糊档位。
 - **—**：没有材质，表面不透明。
-- **系统优先**：原生与系统玻璃路径不铺填充（只有显式 `tint` 才按它自己的 alpha 铺底）；CSS 路径画 `fallback` 预设，`{ preset }` 在所有非 opaque 格子都画 CSS。
+- **系统优先**：原生与系统玻璃路径不铺填充（只有显式 `tint` 才按它自己的 alpha 铺底）；CSS 路径画推导出的回退预设。
 - **可读性**：预设叠在背景范围（`background` 与它向 `foreground` 混合 30% 的端点）上，角色墨色与 `muted-foreground` 都必须 ≥ 4.5；不足时自动抬 `fill` alpha 到最小通过值，或垫角色 `background` underlay。
 
 ## 1 表面角色
@@ -17,18 +17,18 @@
 | 角色      | NSH Gallery | shadcn/ui | Apple   | Material | WinUI 3 |
 | --------- | ----------- | --------- | ------- | -------- | ------- |
 | `card`    | —           | —         | —       | —        | —       |
-| `chrome`  | —           | —         | regular | —        | regular |
+| `chrome`  | —           | —         | regular | —        | thick   |
 | `inset`   | —           | —         | —       | —        | —       |
 | `raised`  | —           | —         | —       | —        | —       |
 | `overlay` | —           | —         | regular | —        | regular |
 | `modal`   | —           | —         | thick   | —        | thick   |
 | `hint`    | —           | —         | regular | —        | regular |
-| `glass`   | regular     | —         | regular | —        | regular |
+| `glass`   | regular     | —         | regular | —        | thin    |
 | `primary` | —           | —         | —       | —        | —       |
 
-## 2 模糊档位与默认回退
+## 2 模糊档位与回退
 
-| 档位        | CSS 模糊 | 默认回退  | 允许                  |
+| 档位        | CSS 模糊 | 回退预设  | 允许                  |
 | ----------- | -------- | --------- | --------------------- |
 | `ultraThin` | 2px      | `clear`   | 仅 `chrome` / `glass` |
 | `thin`      | 2px      | `clear`   | 仅 `chrome` / `glass` |
@@ -36,9 +36,11 @@
 | `thick`     | 48px     | `satin`   | 允许的角色            |
 | `chrome`    | 48px     | `satin`   | 允许的角色            |
 
+带 `glass` 的材质不按档位回退，统一回退到 `liquid`。
+
 ## 3 层级 × 平台
 
-`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按回退预设或用户预设画 CSS，`opaque` 只画不透明底色。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、Windows 窗口级 `chrome` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。
+`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按推导出的回退预设画 CSS，`opaque` 只画不透明底色。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、Windows 窗口级 `chrome` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。
 
 | 层级      | iOS    | macOS  | Windows | Android | Linux | Web | macOS backdrop material             |
 | --------- | ------ | ------ | ------- | ------- | ----- | --- | ----------------------------------- |

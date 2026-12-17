@@ -8,7 +8,7 @@ import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
 import { resolveMaterialPreset, rgbCss } from "../material-resolve";
-import { fallbackOf, isPresetMaterial } from "../materials";
+import { fallbackOf } from "../materials";
 import type {
   AnyColorKey,
   ControlsSpec,
@@ -238,14 +238,7 @@ function compileSurfaceLayerAt(
   );
 
   const scheme = isDark() ? "dark" : "light";
-  const presetName =
-    material === null || mode === "opaque"
-      ? undefined
-      : isPresetMaterial(material)
-        ? material.preset
-        : mode === "css"
-          ? (material.fallback ?? fallbackOf(material.blur))
-          : undefined;
+  const presetName = material === null || mode !== "css" ? undefined : fallbackOf(material);
   const preset =
     presetName === undefined
       ? undefined
@@ -278,7 +271,7 @@ function compileSurfaceLayerAt(
     if (filters.length > 0) style.backdropFilter = filters.join(" ");
     if (preset.edge !== undefined) style.borderColor = rgbCss(preset.edge);
   } else if (material !== null && (mode === "glass" || mode === "native")) {
-    if (!isPresetMaterial(material) && material.tint !== undefined) {
+    if (material.tint !== undefined) {
       const tintColor = resolveColor(material.tint);
       if (tintColor !== null) {
         const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
@@ -305,39 +298,35 @@ function compileSurfaceLayerAt(
     platformProps.android = { elevation: layer.elevation };
   }
   if (material !== null && mode === "glass") {
-    if (!isPresetMaterial(material)) {
-      style.glassEffect = material.glass;
-      if (material.tint !== undefined) {
-        const tint = resolveColor(material.tint);
-        if (tint !== null) style.glassTintColor = tint;
-      }
+    style.glassEffect = material.glass;
+    if (material.tint !== undefined) {
+      const tint = resolveColor(material.tint);
+      if (tint !== null) style.glassTintColor = tint;
     }
   } else if (material !== null && mode === "native") {
-    if (!isPresetMaterial(material)) {
-      switch (platform.os) {
-        case "ios": {
-          platformProps.ios = { backdropMaterial: material.blur };
-          // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
-          // one iOS draws nothing. The radius (how strongly it applies) is the fallback's.
-          const fallback = resolveMaterialPreset(
-            activeTheme(),
-            scheme,
-            material.fallback ?? fallbackOf(material.blur),
-            role,
-            role === undefined ? layer : undefined,
-          );
-          style.backdropFilter = `blur(${Math.max(fallback.recipe.blur, 1)}px)`;
-          break;
-        }
-        case "macos": {
-          const backdrop = macosMaterial(place.layer, place.host, tier === "touch");
-          if (backdrop !== null) platformProps.macos = { backdrop };
-          break;
-        }
-        case "windows":
-          platformProps.windows = { backdrop: { material: "blur" } };
-          break;
+    switch (platform.os) {
+      case "ios": {
+        platformProps.ios = { backdropMaterial: material.blur };
+        // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
+        // one iOS draws nothing. The radius (how strongly it applies) is the fallback's.
+        const fallback = resolveMaterialPreset(
+          activeTheme(),
+          scheme,
+          fallbackOf(material),
+          role,
+          role === undefined ? layer : undefined,
+        );
+        style.backdropFilter = `blur(${Math.max(fallback.recipe.blur, 1)}px)`;
+        break;
       }
+      case "macos": {
+        const backdrop = macosMaterial(place.layer, place.host, tier === "touch");
+        if (backdrop !== null) platformProps.macos = { backdrop };
+        break;
+      }
+      case "windows":
+        platformProps.windows = { backdrop: { material: "blur" } };
+        break;
     }
   }
 

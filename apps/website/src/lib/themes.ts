@@ -1,5 +1,5 @@
 import { resolveMaterialPreset, rgbCss } from "../../../../packages/theme/material-resolve";
-import { fallbackOf, isPresetMaterial } from "../../../../packages/theme/materials";
+import { fallbackOf } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -367,11 +367,7 @@ export function surfaceSampleCss(): string {
         };
         const material = layer.material;
         const presetName =
-          material === null || material === undefined
-            ? undefined
-            : isPresetMaterial(material)
-              ? material.preset
-              : (material.fallback ?? fallbackOf(material.blur));
+          material === null || material === undefined ? undefined : fallbackOf(material);
         const preset =
           presetName === undefined
             ? undefined

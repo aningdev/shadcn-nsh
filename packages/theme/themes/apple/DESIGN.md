@@ -250,7 +250,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple glass is system first: `chrome`, `overlay` and `hint` use `regular` with `frosted` fallback, `modal` uses `thick` with `satin`, and `glass` uses system `regular` with `liquid` fallback. Native views draw no fill unless a tint is given, macOS chrome blends behind the window, and the CSS path draws the fallback preset. Motion uses snappy, smooth, and bouncy springs.
+Apple glass is system first: `chrome`, `overlay` and `hint` use `regular` (CSS fallback `frosted`), `modal` uses `thick` (CSS fallback `satin`), and `glass` uses system `regular` with `glass: "regular"` (CSS fallback `liquid`). Native views draw no fill unless a tint is given, macOS chrome blends behind the window, and the CSS path draws the derived fallback preset. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

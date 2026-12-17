@@ -12,7 +12,6 @@ import { config, error, resetSection, updateConfig } from "../state";
 import { ColorPanel } from "./ColorPanel";
 import { FieldLabel, Section } from "./common";
 import { FontPanel } from "./FontPanel";
-import { MaterialPanel } from "./MaterialPanel";
 import { ParadigmPanel } from "./ParadigmPanel";
 import { SeedsPanel } from "./SeedsPanel";
 
@@ -113,14 +112,6 @@ export function ConfigPanel() {
         onReset={() => resetSection("colors")}
       >
         <ColorPanel />
-      </Section>
-      <Section
-        title="Materials"
-        hint="System keeps the base theme's platform material and its CSS fallback; a named preset draws that CSS recipe wherever the surface is not opaque. Chrome covers the sidebar and title bar; overlay covers popovers, menus and selects; modal covers dialogs and sheets; hint covers tooltips and toasts; glass covers floating controls over media."
-        changed={sectionChanged(config(), "materials")}
-        onReset={() => resetSection("materials")}
-      >
-        <MaterialPanel />
       </Section>
       <Section
         title="Paradigm"

@@ -501,7 +501,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "ink": "oklch(0.18636 0.01318 264.182)",
       "material": {
         "blur": "regular",
-        "fallback": "liquid",
         "glass": "regular",
       },
       "materialMode": "glass",
@@ -1128,7 +1127,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "ink": "oklch(0.95193 0.00289 264.542)",
       "material": {
         "blur": "regular",
-        "fallback": "liquid",
         "glass": "regular",
       },
       "materialMode": "glass",
@@ -2935,7 +2933,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "ink": "oklch(0 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -2961,7 +2958,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "ink": "oklch(0 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "liquid",
         "glass": "regular",
       },
       "materialMode": "glass",
@@ -2983,7 +2979,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "ink": "oklch(0 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3026,7 +3021,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "ink": "oklch(0 0 0)",
       "material": {
         "blur": "thick",
-        "fallback": "satin",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3052,7 +3046,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "ink": "oklch(0 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3571,7 +3564,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3597,7 +3589,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "liquid",
         "glass": "regular",
       },
       "materialMode": "glass",
@@ -3619,7 +3610,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3662,7 +3652,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "thick",
-        "fallback": "satin",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3688,7 +3677,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4217,8 +4205,7 @@ exports[`resolved looks stay put winui light 1`] = `
     "chrome": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "regular",
-        "fallback": "satin",
+        "blur": "thick",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4243,30 +4230,32 @@ exports[`resolved looks stay put winui light 1`] = `
     "glass": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "regular",
-        "fallback": "clear",
-        "glass": "regular",
+        "blur": "thin",
       },
-      "materialMode": "glass",
+      "materialMode": "native",
       "materialStyle": {
         "borderColor": "#FFFFFF99",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
-        "glassEffect": "regular",
       },
-      "platformProps": {},
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "hudWindow",
+          },
+        },
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.98212 0 0)",
         "borderColor": "#FFFFFF99",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
-        "glassEffect": "regular",
       },
     },
     "hint": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4311,7 +4300,6 @@ exports[`resolved looks stay put winui light 1`] = `
       "ink": "oklch(0.21779 0 0)",
       "material": {
         "blur": "thick",
-        "fallback": "satin",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4337,7 +4325,6 @@ exports[`resolved looks stay put winui light 1`] = `
       "ink": "oklch(0.21779 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4870,8 +4857,7 @@ exports[`resolved looks stay put winui dark 1`] = `
     "chrome": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
-        "fallback": "satin",
+        "blur": "thick",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4896,30 +4882,32 @@ exports[`resolved looks stay put winui dark 1`] = `
     "glass": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
-        "fallback": "clear",
-        "glass": "regular",
+        "blur": "thin",
       },
-      "materialMode": "glass",
+      "materialMode": "native",
       "materialStyle": {
         "borderColor": "#FFFFFF2E",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
-        "glassEffect": "regular",
       },
-      "platformProps": {},
+      "platformProps": {
+        "macos": {
+          "backdrop": {
+            "blending": "withinWindow",
+            "material": "hudWindow",
+          },
+        },
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.29313 0 0)",
         "borderColor": "#FFFFFF2E",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
-        "glassEffect": "regular",
       },
     },
     "hint": {
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4964,7 +4952,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "thick",
-        "fallback": "satin",
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4990,7 +4977,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       "ink": "oklch(1 0 0)",
       "material": {
         "blur": "regular",
-        "fallback": "frosted",
       },
       "materialMode": "native",
       "materialStyle": {
