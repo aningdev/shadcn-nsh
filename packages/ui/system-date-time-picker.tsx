@@ -6,7 +6,6 @@ import { platform } from "nsh";
 import {
   DateTimePicker as SystemDateTimePickerControl,
   type DateTimePickerMode,
-  type DateTimePickerProps as SystemDateTimePickerControlProps,
 } from "nsh-system-controls";
 
 import { colors } from "../theme";
@@ -140,21 +139,24 @@ export function SystemDateTimePicker(props: SystemDateTimePickerProps) {
 
 /** The system's picker, given this library's props: every prop it honors passes through. */
 function SystemBranch(props: BranchProps) {
+  // Props as attributes, never a prebuilt object: an attribute is read live, so a later value,
+  // bound or `disabled` reaches the system's control.
   const own = props.props;
-  const systemProps: SystemDateTimePickerControlProps = {
-    class: own.class,
-    style: [{ accentColor: colors.primary }, own.style],
-    testID: own.testID,
-    mode: own.mode ?? "date",
-    value: props.pick.value(),
-    min: own.min,
-    max: own.max,
-    minuteInterval: own.minuteInterval,
-    disabled: own.disabled,
-    accessibilityLabel: own.accessibilityLabel,
-    onChange: (event) => props.pick.pick(event.value),
-  };
-  return <SystemDateTimePickerControl {...systemProps} />;
+  return (
+    <SystemDateTimePickerControl
+      class={own.class}
+      style={[{ accentColor: colors.primary }, own.style]}
+      testID={own.testID}
+      mode={own.mode ?? "date"}
+      value={props.pick.value()}
+      min={own.min}
+      max={own.max}
+      minuteInterval={own.minuteInterval}
+      disabled={own.disabled}
+      accessibilityLabel={own.accessibilityLabel}
+      onChange={(event) => props.pick.pick(event.value)}
+    />
+  );
 }
 
 /**

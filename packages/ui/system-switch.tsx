@@ -2,10 +2,7 @@
 // `Switch` everywhere else, behind one set of props.
 import type { StyleProp, ViewRef, ViewStyle } from "nsh";
 import { platform } from "nsh";
-import {
-  Switch as SystemSwitchControl,
-  type SwitchProps as SystemSwitchControlProps,
-} from "nsh-system-controls";
+import { Switch as SystemSwitchControl } from "nsh-system-controls";
 
 import { colors } from "../theme";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -85,18 +82,21 @@ const system =
  * on this side of the seam. A part of its own, so the system's control is what this branch draws.
  */
 function SystemBranch(props: { props: SystemSwitchProps }) {
+  // Props as attributes, never a prebuilt object: an attribute is read live, so a later
+  // `checked` or `disabled` reaches the system's control.
   const own = props.props;
-  const systemProps: SystemSwitchControlProps = {
-    class: own.class,
-    classList: own.classList,
-    style: [{ accentColor: colors.primary }, own.style],
-    testID: own.testID,
-    checked: own.checked,
-    disabled: own.disabled,
-    accessibilityLabel: own.accessibilityLabel,
-    onChange: (event) => own.onCheckedChange?.(event.checked, baseChange()),
-  };
-  return <SystemSwitchControl {...systemProps} />;
+  return (
+    <SystemSwitchControl
+      class={own.class}
+      classList={own.classList}
+      style={[{ accentColor: colors.primary }, own.style]}
+      testID={own.testID}
+      checked={own.checked}
+      disabled={own.disabled}
+      accessibilityLabel={own.accessibilityLabel}
+      onChange={(event) => own.onCheckedChange?.(event.checked, baseChange())}
+    />
+  );
 }
 
 /** The drawn switch, given this library's props: every prop it has passes. */
