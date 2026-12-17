@@ -25,6 +25,7 @@ import {
   type FieldSize,
   fieldText,
   fieldTextClass,
+  type InputVariant,
   keyboardAppearance,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
@@ -62,6 +63,10 @@ export type InputGroupProps = ViewProps & {
    * @default "md"
    */
   size?: FieldSize;
+  /** The frame's variant: `default` the field's fill and edge, `soft` a faint fill with no resting edge, `ghost` nothing at rest; all keep the focus edge.
+   * @default "default"
+   */
+  variant?: InputVariant;
 };
 
 /**
@@ -165,6 +170,7 @@ export type InputClearProps = Omit<
 export function InputGroup(props: InputGroupProps) {
   const [, rest] = split(props, [
     "invalid",
+    "variant",
     "class",
     "classList",
     "style",
@@ -186,6 +192,7 @@ export function InputGroup(props: InputGroupProps) {
     disabled: () => !!props.disabled,
   });
   const look = inputGroupLook({
+    variant: () => props.variant,
     invalid: field.invalid,
     disabled: field.disabled,
     hasKeys: () => hasKeys(),
@@ -451,6 +458,8 @@ export function InputClear(props: InputClearProps) {
 
 /** Options of `inputGroupLook`. */
 interface InputGroupLookOptions {
+  /** The frame's variant: `default`, `soft` or `ghost`. */
+  variant?: Live<InputVariant | undefined>;
   /** Edged in the danger tone, its focus edge too (a field the app rejects), as `Input`'s. */
   invalid?: Live<boolean | undefined>;
   /** Disabled: flat on the quieter edge, dimmed to half; what it holds is disabled with it. */
@@ -472,6 +481,7 @@ interface InputGroupLookOptions {
  */
 function inputGroupLook(o?: InputGroupLookOptions) {
   const field = fieldLook({
+    variant: () => read(o?.variant),
     invalid: () => !!read(o?.invalid),
     disabled: () => !!read(o?.disabled),
     hasKeys: () => !!read(o?.hasKeys),

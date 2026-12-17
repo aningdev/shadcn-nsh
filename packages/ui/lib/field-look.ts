@@ -150,15 +150,17 @@ export function fieldPadStep(size: FieldSize = "md"): number {
   return fieldSize(size).pad - fieldSize().pad;
 }
 
-/** A field's variants: `default` the field's fill and edge, `ghost` neither until the keys are in it. */
-export type InputVariant = "default" | "ghost";
+/** A field's variants: `default` the field's fill and edge, `soft` a faint fill without a resting edge, `ghost` neither until the keys are in it. */
+export type InputVariant = "default" | "soft" | "ghost";
 
 /** Options of `fieldLook` and `inputLook`. */
 export interface FieldLookOptions {
   /**
-   * `default`: the field's fill and edge. `ghost`: nothing at rest — no fill, no edge — with
-   * the text and the placeholder as they are and the focus ring kept (a search field, a title
-   * that turns into a field); disabled and invalid still show.
+   * `default`: the field's fill and edge. `soft`: the theme's faint fill and no resting edge,
+   * hover deepening the fill, the focus edge kept without a focus fill (a search field, a
+   * toolbar filter); invalid and disabled still show. `ghost`: nothing at rest — no fill, no
+   * edge — with the text and the placeholder as they are and the focus ring kept (a title that
+   * turns into a field); disabled and invalid still show.
    */
   variant?: Live<InputVariant | undefined>;
   /** Edged in the danger tone, its focus edge too. */
@@ -190,13 +192,15 @@ export interface FieldLookOptions {
 
 /** Resolved boolean state flags of `FieldLookOptions`. */
 function fieldFlags(o: FieldLookOptions | undefined) {
-  const ghost = (read(o?.variant) ?? "default") === "ghost";
+  const variant = read(o?.variant) ?? "default";
+  const ghost = variant === "ghost";
+  const soft = variant === "soft";
   const disabled = !!read(o?.disabled);
   const invalid = !disabled && !!read(o?.invalid);
   const readOnly = !!read(o?.readOnly);
   const flat = readOnly || disabled;
   const focused = !!read(o?.focused);
-  return { invalid, ghost, disabled, flat, focused };
+  return { invalid, ghost, soft, disabled, flat, focused };
 }
 
 /**
@@ -204,9 +208,9 @@ function fieldFlags(o: FieldLookOptions | undefined) {
  * disabled, and transparent while `ghost` or painted by `field.disabled.face`.
  */
 function fieldEdge(o: FieldLookOptions | undefined): string {
-  const { invalid, ghost, disabled, flat } = fieldFlags(o);
+  const { invalid, ghost, soft, disabled, flat } = fieldFlags(o);
   if (invalid) return wellEdgeClasses({ rest: "border-destructive", invalid });
-  if (ghost) return wellEdgeClasses({ rest: "border-transparent" });
+  if (ghost || (soft && !flat)) return wellEdgeClasses({ rest: "border-transparent" });
   if (disabled && feedback.disabled.replaceFace) {
     return wellEdgeClasses({ rest: "border-transparent" });
   }
@@ -225,13 +229,13 @@ export function insetShade(): ViewStyle {
   return shadow === "none" ? {} : { boxShadow: shadow };
 }
 
-/** A field with the keys: the theme's focus ground (a ghost field keeps none) and focus edge. */
+/** A field with the keys: the theme's focus ground (ghost and soft keep their resting fill) and focus edge. */
 function fieldFocus(o: FieldLookOptions | undefined): ViewStyle {
-  const { invalid, ghost } = fieldFlags(o);
+  const { invalid, ghost, soft } = fieldFlags(o);
   const field = fieldDrawn(control("field"));
   const tone = fieldFocusTone(field, invalid);
   if (terminal) return { borderColor: tone };
-  return { ...(ghost ? {} : fieldFocusFace(field)), ...fieldFocusEdge(field, tone) };
+  return { ...(ghost || soft ? {} : fieldFocusFace(field)), ...fieldFocusEdge(field, tone) };
 }
 
 /**
@@ -239,15 +243,19 @@ function fieldFocus(o: FieldLookOptions | undefined): ViewStyle {
  * focus ring and inset shade. `fieldLook` adds the row; `inputLook` spreads this under the text.
  */
 export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
-  const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
+  const { invalid, ghost, soft, disabled, flat, focused } = fieldFlags(o);
   const field = fieldDrawn(control("field"));
   // A theme that states the ground a field that cannot be used turns over to draws the whole box in
   // it (edge and all) rather than fading it, as WinUI's disabled brushes do.
   const off = !ghost && disabled ? disabledFace() : null;
-  const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.face };
-  // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
+  const face = ghost
+    ? { backgroundColor: "transparent" }
+    : soft
+      ? { backgroundColor: field.softFace }
+      : { backgroundColor: field.face };
+  // Recessed while editable; a read-only, disabled, soft or ghost field lies flat. Under the focus,
   // whose ring or line takes the shadow over.
-  const shade = off || flat || ghost ? undefined : field.shadow;
+  const shade = off || flat || ghost || soft ? undefined : field.shadow;
   const restEdge: ViewStyle =
     field.width === 0 || off
       ? fieldShade(shade)
@@ -257,7 +265,9 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
           ? { borderColor: "transparent" }
           : flat
             ? { borderColor: colors.line }
-            : fieldRestEdge(field, shade);
+            : soft
+              ? { borderColor: "transparent" }
+              : fieldRestEdge(field, shade);
   const tone = fieldFocusTone(field, invalid);
   const ringInit: ViewStyle = terminal
     ? {}
@@ -276,7 +286,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...ringInit,
     transitionProperty: reduceMotion()
       ? "none"
-      : field.hoverFace || field.focusFace
+      : field.hoverFace || field.focusFace || (soft && field.softHoverFace)
         ? "border-color, background-color, opacity"
         : "border-color, opacity",
     ...cssMotion(motion.instant),
@@ -300,11 +310,16 @@ export function fieldLook(o?: FieldLookOptions) {
   // The focus edge's remainder: the same style whether the ring follows the field or what is in it.
   const focusRest = (): ViewStyle =>
     terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
-  // The hover fill and edge: none while the field has the keys, is invalid, ghost, disabled or flat.
+  // The hover fill and edge: none while the field has the keys, is invalid, ghost, disabled or flat;
+  // a soft field deepens its own fill and never draws an edge.
   const hover = (): ViewStyle | undefined => {
-    const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
+    const { invalid, ghost, soft, disabled, flat, focused } = fieldFlags(o);
     if (focused || invalid || ghost || disabled || flat) return undefined;
     const field = fieldDrawn(control("field"));
+    if (soft) {
+      if (!field.softHoverFace || read(o?.hasKeys)) return undefined;
+      return { backgroundColor: field.softHoverFace };
+    }
     const { hoverFace } = field;
     if (hoverFace && read(o?.hasKeys)) return undefined;
     const edge =

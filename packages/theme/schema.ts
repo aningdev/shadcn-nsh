@@ -594,6 +594,12 @@ export interface ControlsSpec {
     readonly trigger: "field" | "button";
     /** The field's face at rest. */
     readonly face: ModeOrFlat<ColorExpr>;
+    /** The `soft` variant's resting face; it draws no resting edge. */
+    readonly soft: {
+      readonly face: ModeOrFlat<ColorExpr>;
+      /** The face under the pointer; omitted or `"none"` keeps the resting face. */
+      readonly hover?: ModeOrFlat<ColorExpr | "none">;
+    };
     /** The face and edge under the pointer; `"none"` keeps the resting one. */
     readonly hover: {
       readonly face: ModeOrFlat<ColorExpr | "none">;

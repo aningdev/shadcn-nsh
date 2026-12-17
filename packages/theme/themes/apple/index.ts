@@ -222,6 +222,17 @@ export const apple = defineTheme({
     badge: { corner: "full", field: { corner: "full" } },
     field: {
       face: { dark: "secondary" },
+      // macOS search-field quaternary fill: black 5% light, white 10% dark; hover deepens a step.
+      soft: {
+        face: {
+          light: { color: "foreground", alpha: 0.05 },
+          dark: { color: "foreground", alpha: 0.1 },
+        },
+        hover: {
+          light: { color: "foreground", alpha: 0.07 },
+          dark: { color: "foreground", alpha: 0.14 },
+        },
+      },
       edge: {
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },

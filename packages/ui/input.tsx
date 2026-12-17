@@ -55,7 +55,7 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
   readOnly?: boolean;
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this input. */
   id?: string;
-  /** Default `default`: the field's fill and edge. `ghost`: nothing at rest, the focus ring kept.
+  /** Default `default`: the field's fill and edge. `soft`: the theme's faint fill, no resting edge, the focus ring kept. `ghost`: nothing at rest, the focus ring kept.
    * @default "default"
    */
   variant?: InputVariant;

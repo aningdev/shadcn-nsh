@@ -246,7 +246,7 @@ function Search() {
   keymap.bind("mod+k", () => input?.focus());
   return (
     <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
-      <InputGroup>
+      <InputGroup variant="soft">
         <InputGroupAddon>
           <InputGroupText>
             <Icon icon={SearchIcon} size={14} tint={colors.mutedForeground} />

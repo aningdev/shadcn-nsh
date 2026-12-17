@@ -459,7 +459,7 @@ flowchart LR
 
 `field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-ink`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
 
-`field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
+`field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。`field.soft.face` 是 `soft` 变体静止时的底色，`field.soft.hover` 是它悬停时的底色，`"none"` 沿用静止底色；`soft` 字段不画静止边与静止阴影，悬停加深底色，获焦保留焦点边与焦点环，invalid 与 disabled 照常显示。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 

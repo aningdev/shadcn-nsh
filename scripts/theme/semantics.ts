@@ -473,6 +473,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.badge.field.edge": "字段内徽章的描边色；none 无描边",
   "controls.field.trigger": "选择器触发器静止时画字段还是标准按钮",
   "controls.field.face": "输入框底色",
+  "controls.field.soft.face": "`soft` 变体的静止底色（不画静止边）",
+  "controls.field.soft.hover": "`soft` 变体悬停时的底色；none 沿用静止底色",
   "controls.field.hover.face": "指针悬停时输入框底色；none 沿用静止底色",
   "controls.field.hover.edge": "指针悬停时输入框边框色；none 不描边",
   "controls.field.shade":

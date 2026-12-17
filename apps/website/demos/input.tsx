@@ -262,6 +262,21 @@ function App() {
       </DemoCard>
 
       <DemoCard>
+        <DemoSection title="Soft">
+          <View style={{ gap: 10, flex: 1 }}>
+            <Input variant="soft" placeholder="Search" accessibilityLabel="Search" />
+            <Input
+              variant="soft"
+              value="Release notes"
+              onValueChange={(value) => notes.set(value)}
+              accessibilityLabel="Soft title"
+            />
+            <Input variant="default" value="For comparison" accessibilityLabel="For comparison" />
+          </View>
+        </DemoSection>
+      </DemoCard>
+
+      <DemoCard>
         <DemoSection title="Ghost">
           <View style={{ gap: 10, flex: 1 }}>
             <Input variant="ghost" placeholder="Search" accessibilityLabel="Search" />

@@ -39,7 +39,8 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 The group draws the field — its fill, its edge and, while the input inside has the keys, the focus
 edge and its ring — and the input inside draws none of that, so a group has one frame, not two. A
 field that is only its text is an [`Input`](/docs/components/input); reach for a group when something else belongs
-inside the frame.
+inside the frame. `variant="soft"` rests the frame on the theme's faint fill with no edge, for a
+sidebar search or toolbar filter; `ghost` draws nothing at rest.
 
 ## Composition
 
@@ -56,6 +57,20 @@ InputGroup
 ```
 
 ## Examples
+
+### Variant
+
+```tsx
+<InputGroup>
+  <InputGroupInput placeholder="Default" accessibilityLabel="Default field" />
+</InputGroup>
+<InputGroup variant="soft">
+  <InputGroupInput placeholder="Search" accessibilityLabel="Search" />
+</InputGroup>
+<InputGroup variant="ghost">
+  <InputGroupInput placeholder="Ghost" accessibilityLabel="Ghost field" />
+</InputGroup>
+```
 
 ### Invalid and disabled
 
@@ -486,20 +501,22 @@ let search: InputRef | undefined;
 ## API
 
 `InputGroup` is a view: every `View` prop passes through, and `class`, `style` and `disabledStyle`
-go over its look's. `invalid` edges the field and its focus edge in the danger tone, and a disabled
-group disables and dims what it holds. Write the radius and the padding on the group, since the
-focus ring follows the radius, and a `variant="ghost"` `Input` in a bordered `View` would keep its
-own focus edge and ring inside that frame.
+go over its look's. `variant` gives the frame the field's look: `default` its fill and edge, `soft`
+the theme's faint fill with no resting edge (hover deepens it), and `ghost` nothing at rest; all
+keep the focus edge and ring. `invalid` edges the field and its focus edge in the danger tone, and
+a disabled group disables and dims what it holds. Write the radius and the padding on the group,
+since the focus ring follows the radius, and a `variant="ghost"` `Input` in a bordered `View`
+would keep its own focus edge and ring inside that frame.
 
-| Part                 | Props                                                                                                                                                                    | Description                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `InputGroup`         | `invalid`; every `View` prop; `class`, `style` and `disabledStyle` over the look's                                                                                       | The field's frame around its parts             |
-| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                  | An icon, a word or a button beside the control |
-| `InputGroupText`     | `children`; every `View` prop                                                                                                                                            | A word or an icon in the field's type          |
-| `InputGroupButton`   | `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
-| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                             | Clears the group's control                     |
-| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                              | The group's single-line control                |
-| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                              | The group's multiline control                  |
+| Part                 | Props                                                                                                                                                                                                  | Description                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `InputGroup`         | `invalid`, `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "soft" \| "ghost"` (default `"default"`); every `View` prop; `class`, `style` and `disabledStyle` over the look's | The field's frame around its parts             |
+| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                                                | An icon, a word or a button beside the control |
+| `InputGroupText`     | `children`; every `View` prop                                                                                                                                                                          | A word or an icon in the field's type          |
+| `InputGroupButton`   | `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop                               | A button sized for a group                     |
+| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                                                           | Clears the group's control                     |
+| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                                            | The group's single-line control                |
+| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                                            | The group's multiline control                  |
 
 ### InputGroupInput
 
@@ -527,10 +544,11 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroup -->
 
-| Prop      | Type        | Default |
-| --------- | ----------- | ------- |
-| `invalid` | `boolean`   | `false` |
-| `size`    | `FieldSize` | `"md"`  |
+| Prop      | Type           | Default     |
+| --------- | -------------- | ----------- |
+| `invalid` | `boolean`      | `false`     |
+| `size`    | `FieldSize`    | `"md"`      |
+| `variant` | `InputVariant` | `"default"` |
 
 <!-- /api -->
 

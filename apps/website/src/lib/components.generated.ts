@@ -172,7 +172,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "input",
     nshElement: "input",
-    description: "A text field — sunk, ghost, multiline, masked, or invalid.",
+    description: "A text field — sunk, soft, ghost, multiline, masked, or invalid.",
   },
   {
     slug: "link",
