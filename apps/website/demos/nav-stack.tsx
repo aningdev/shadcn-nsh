@@ -24,11 +24,12 @@ import {
   Pencil,
   RefreshCw,
   SlidersHorizontal,
+  Sparkles,
   Waves,
   type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
-import { mount, Scroll, signal, Text, View } from "nsh";
+import { Image, mount, Scroll, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -41,6 +42,7 @@ import {
   AlertDialogTitle,
 } from "@/packages/ui/alert-dialog";
 import { Button } from "@/packages/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
 import { Input } from "@/packages/ui/input";
 import {
   Item,
@@ -57,14 +59,31 @@ import { Pressable } from "@/packages/ui/pressable";
 import { Switch } from "@/packages/ui/switch";
 
 import { density, sectionSurface } from "./look";
+import { photoUrl, type PhotoName } from "./photos";
 
-/** The pages: the settings' list, the pages it opens, and the two the examples draw. */
+/** A card and the page its frame zooms into, paired by one `sharedBounds` key. */
+interface Place {
+  key: string;
+  name: string;
+  note: string;
+  photo: PhotoName;
+}
+
+const places: Place[] = [
+  { key: "zoom-arc", name: "Arc", note: "sharedBounds on card and hero", photo: "arc" },
+  { key: "zoom-sunrise", name: "Sunrise", note: "ios.zoomTransition", photo: "sunrise" },
+  { key: "zoom-moon", name: "Moon", note: "Swipe back and pinch follow the finger", photo: "moon" },
+];
+
+/** The pages: the settings' list, the pages it opens, and the examples' own pages. */
 type Route =
   | { id: "settings" }
   | { id: "general" }
   | { id: "appearance" }
   | { id: "large" }
-  | { id: "draft" };
+  | { id: "draft" }
+  | { id: "zoom" }
+  | { id: "zoom-detail"; place: Place };
 
 const nav = createNavStack<Route>([{ id: "settings" }]);
 
@@ -177,6 +196,13 @@ function SettingsPage() {
             title="A draft"
             detail="Back asks before discarding it"
             onPress={() => nav.push({ id: "draft" })}
+          />
+          <Divider />
+          <Row
+            icon={Sparkles}
+            title="Zoom transitions"
+            detail="Cards that become the page's hero"
+            onPress={() => nav.push({ id: "zoom" })}
           />
           <Divider />
           <Row
@@ -409,6 +435,65 @@ function DraftPage() {
   );
 }
 
+/** Cards whose frames become the pages they push: `sharedBounds` on both sides of a route. */
+function ZoomPage() {
+  return (
+    <NavPage title="Zoom transitions">
+      <Body>
+        <Text style={{ fontSize: density.note, color: colors.mutedForeground }}>
+          Pick a card: its frame morphs into the page's hero. On iOS the page zooms out of the card
+          through its `ios.zoomTransition` key, and the back gesture and pinch follow the finger.
+        </Text>
+        {places.map((place) => (
+          <Pressable
+            accessibilityLabel={`Open ${place.name}`}
+            onPress={() => nav.push({ id: "zoom-detail", place })}
+          >
+            <Card sharedBounds={place.key}>
+              <CardHeader>
+                <CardTitle>{place.name}</CardTitle>
+                <CardDescription>{place.note}</CardDescription>
+              </CardHeader>
+              <CardContent flush>
+                <Image
+                  src={photoUrl(place.photo)}
+                  style={{ width: "100%", height: 128, backgroundColor: colors.secondary }}
+                />
+              </CardContent>
+            </Card>
+          </Pressable>
+        ))}
+      </Body>
+    </NavPage>
+  );
+}
+
+/** The detail page: its hero carries the key of the card it was pushed from. */
+function ZoomDetailPage(props: { place: Place }) {
+  const place = props.place;
+  return (
+    <NavPage title={place.name} ios={{ zoomTransition: place.key }}>
+      <Body>
+        <Card sharedBounds={place.key}>
+          <CardHeader>
+            <CardTitle>{place.name}</CardTitle>
+            <CardDescription>{place.note}</CardDescription>
+          </CardHeader>
+          <CardContent flush>
+            <Image
+              src={photoUrl(place.photo)}
+              style={{ width: "100%", height: 220, backgroundColor: colors.secondary }}
+            />
+          </CardContent>
+        </Card>
+        <Text style={{ fontSize: density.note, color: colors.mutedForeground }}>
+          {`The hero above shares the key "${place.key}" with the card you pressed, and this page names it in ios.zoomTransition.`}
+        </Text>
+      </Body>
+    </NavPage>
+  );
+}
+
 /** The third page: switches, and a way back to the bottom of the stack in one step. */
 function AppearancePage() {
   return (
@@ -464,6 +549,10 @@ function App() {
             <AppearancePage />
           ) : route.id === "large" ? (
             <LargePage />
+          ) : route.id === "zoom" ? (
+            <ZoomPage />
+          ) : route.id === "zoom-detail" ? (
+            <ZoomDetailPage place={route.place} />
           ) : (
             <DraftPage />
           )

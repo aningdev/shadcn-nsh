@@ -1,8 +1,10 @@
 // A skeleton has no official example here, so this page is the library's own: a profile row, a
 // list of rows and a card, each in the blocks the content will fill. Sizes are the caller's
 // `style`, as shadcn's `className` is.
-import { mount, View } from "nsh";
+import { Loading, mount, resource, signal, Text, View } from "nsh";
 
+import { Swap } from "@/packages/ui";
+import { Button } from "@/packages/ui/button";
 import { Skeleton } from "@/packages/ui/skeleton";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
@@ -13,7 +15,69 @@ import { DemoCard, DemoPage, DemoSection } from "./kit";
  */
 const line = (width: number) => ({ width, maxWidth: "100%" as const, height: 14 });
 
+const ROWS = ["Design review", "Write release notes", "Ship the next build"];
+
+function wait(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+function SkeletonRows() {
+  return (
+    <View style={{ gap: 12 }}>
+      <Each of={ROWS}>
+        {(_, index) => <Skeleton style={{ ...line(220 - index() * 30), height: 20 }} />}
+      </Each>
+    </View>
+  );
+}
+
+function LoadedRows(props: { attempt: () => number }) {
+  const rows = resource(async ({ signal }) => {
+    await wait(1200, signal);
+    return ROWS;
+  });
+  return (
+    <Swap
+      value={rows.state() === "ready" ? "content" : "skeleton"}
+      fromScale={1}
+      items={{
+        skeleton: <SkeletonRows />,
+        content: (
+          <View style={{ gap: 12 }}>
+            <Text style={{ fontSize: 13 }}>
+              {() => (props.attempt() === 0 ? "First load" : `Reloaded ${props.attempt()} time(s)`)}
+            </Text>
+            <Each of={rows() ?? []}>
+              {(row) => <Text style={{ fontSize: 14, lineHeight: 20 }}>{row()}</Text>}
+            </Each>
+          </View>
+        ),
+      }}
+    />
+  );
+}
+
+/** The rows load late; `Loading` holds `Skeleton` until the resource has its first value. */
+function LoadingRows(props: { attempt: () => number }) {
+  return (
+    <Loading fallback={<SkeletonRows />}>
+      <LoadedRows attempt={props.attempt} />
+    </Loading>
+  );
+}
+
 function App() {
+  const attempt = signal(0);
   return (
     <DemoPage title="Skeleton">
       <DemoCard>
@@ -49,6 +113,20 @@ function App() {
               <Skeleton style={{ width: 72, height: 28 }} />
             </View>
           </View>
+        </DemoSection>
+
+        <DemoSection title="With Loading" axis="block">
+          <Each of={[attempt()]} key={(n: number) => n}>
+            {(n) => <LoadingRows attempt={n} />}
+          </Each>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => attempt.set(attempt() + 1)}
+            style={{ alignSelf: "flex-start" }}
+          >
+            Reload
+          </Button>
         </DemoSection>
       </DemoCard>
     </DemoPage>
