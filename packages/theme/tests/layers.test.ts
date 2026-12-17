@@ -90,4 +90,34 @@ describe("layers", () => {
     }
     expect(backdrops).toMatchSnapshot();
   });
+
+  test("the window rung draws the system window material behind chrome only", () => {
+    const both = { declaredWindowBackdrop: "sidebar", themeWindowBackdrop: "window" } as const;
+    const mode = (os: string, layer: Layer, options: object = both, nested = false) =>
+      materialMode(os, "26.0", layer, nested, glassSpec, options);
+
+    for (const os of ["macos", "windows"] as const) {
+      expect(mode(os, "chrome")).toBe("window");
+      for (const [layer] of layers) {
+        if (layer !== "chrome") expect(mode(os, layer)).not.toBe("window");
+      }
+      expect(mode(os, "chrome", both, true)).toBe("opaque");
+      expect(mode(os, "chrome", { ...both, terminal: true })).toBe("opaque");
+    }
+    for (const os of ["ios", "android", "linux", "web"]) {
+      expect(mode(os, "chrome")).not.toBe("window");
+    }
+
+    // Either side alone leaves the ordinary ladder in charge.
+    for (const options of [
+      { declaredWindowBackdrop: "none" as const, themeWindowBackdrop: "window" as const },
+      { declaredWindowBackdrop: "sidebar" as const, themeWindowBackdrop: "none" as const },
+      { declaredWindowBackdrop: "sidebar" as const },
+      { themeWindowBackdrop: "sidebar" as const },
+      {},
+    ]) {
+      expect(mode("macos", "chrome", options)).not.toBe("window");
+      expect(mode("windows", "chrome", options)).not.toBe("window");
+    }
+  });
 });

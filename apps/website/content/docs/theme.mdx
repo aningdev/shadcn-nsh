@@ -221,7 +221,7 @@ Layers are structure decided by the library, not theme data: a theme fills the n
 
 ### Where material draws: `materialMode`
 
-`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `place` is one of the eight `Layer` values: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`). `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `layerSurface` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. `spec.glass` present, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
+`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"window"`, `"glass"`, `"native"`, `"css"` and `"opaque"`. `place` is one of the eight `Layer` values: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`). `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `layerSurface` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. On macOS / Windows, the window-level `chrome` where the app declared a non-`none` `window.backdrop` and the active theme also asks for one take the `window` rung first. Otherwise `spec.glass` present, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
 
 | Layer     | iOS    | macOS  | Windows | Android | Linux | Web | Nested in material |
 | --------- | ------ | ------ | ------- | ------- | ----- | --- | ------------------ |
@@ -236,6 +236,7 @@ Layers are structure decided by the library, not theme data: a theme fills the n
 
 The table uses the material `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`.
 
+- **Window (system window material):** when the app opts in (`nsh.json` `window.backdrop`, mirrored with `declareWindowBackdrop`) and the active theme asks for the same (`window.backdrop`), the window-level `chrome` on macOS / Windows takes `window` before any material check. The system window carries the material: the chrome surface draws no fill, shadow or in-window separator, and app roots / sidebar content leave the page unfilled so the window shows through. The theme's `windowBackdrop()` can be synced to the real window on macOS with `currentWindow().set({ backdrop })`. Switching to a theme that does not ask for it restores the opaque chrome and separator. Nested layers and terminals stay opaque.
 - **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and the `chrome` / `dock` layers only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
 - **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
 - **Native (macOS):** `macosMaterial(layer, host)` gives `macos.backdrop` by layer: `chrome` → `sidebar` (`behindWindow`), `dock` → glass (`withinWindow`), `modal` → `sheet` (`withinWindow`), `popover` → `menu` on a desktop `popup` host (`behindWindow`, `state: "active"`) or `modal`'s `sheet` on a touch `view` (`withinWindow`), `toast` → `popover` (`withinWindow`), `tooltip` → `toolTip` on a desktop `popup` host (`behindWindow`, `state: "active"`) or a touch `view` (`withinWindow`); `base` / `sticky` have no material. Any `popup` host blends `behindWindow` and adds `state: "active"` (a popup is not the key window); other views use `withinWindow`. `layerSurface(layer, { host })` names the host over the layer's own: a floating panel an app lays in a view (`<ThemedSurface layer="popover">`, such as an editor's slash menu) resolves `{ host: "view" }`, so a desktop `popover` stays `menu` but blends `withinWindow`.
@@ -275,10 +276,17 @@ import { nativeTheme } from "./themes/native";
 selectTheme(nativeTheme());
 ```
 
-The window's Mica is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json`; a material surface over it resolves through `materialMode` on its host:
+The window's own system material is an opt-in shared by the app and the theme: the app writes `window.backdrop` in `nsh.json`, mirrors it with `declareWindowBackdrop`, and a theme such as Apple (`sidebar`) or WinUI 3 (`window`) asks for it in `window.backdrop`. Only when both sides ask on macOS / Windows does window-level `chrome` resolve to `window`: the chrome surface drops its fill, shadow and in-window separator, and app roots leave the window material visible. Themes that do not ask for it stay opaque:
 
 ```json
-{ "window": { "backdrop": "window" } }
+{ "window": { "backdrop": "sidebar" } }
+```
+
+```tsx
+import { declareWindowBackdrop, windowBackdrop } from "@shadcn-nsh/theme";
+
+declareWindowBackdrop("sidebar");
+// macOS, after the theme changes and the window exists: window.set({ backdrop: windowBackdrop() });
 ```
 
 ## Feedback

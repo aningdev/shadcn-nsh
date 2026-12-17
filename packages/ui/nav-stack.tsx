@@ -12,7 +12,16 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlHeight, font, header, stroke, surfaceBorderBottom, tier } from "../theme";
+import {
+  colors,
+  controlHeight,
+  font,
+  header,
+  layerSurface,
+  stroke,
+  surfaceBorderBottom,
+  tier,
+} from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -289,12 +298,16 @@ interface NavStackLook {
 
 /**
  * The look of a stack: nothing of its own, the fill of the page. The pages are the stack's, drawn
- * one at a time by `nsh/base`; the stack itself only says what its ground is.
+ * one at a time by `nsh/base`; the stack itself only says what its ground is. On a window material
+ * (`layerSurface("chrome").materialMode === "window"`) the stack leaves the ground to the system
+ * window material, while each page keeps its own opaque fill.
  */
 const navStackLook: NavStackLook = {
   root: (): ViewStyle => ({
     flex: 1,
-    backgroundColor: colors.background,
+    ...(layerSurface("chrome").materialMode === "window"
+      ? {}
+      : { backgroundColor: colors.background }),
   }),
 };
 

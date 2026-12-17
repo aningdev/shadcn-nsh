@@ -22,11 +22,22 @@ import type {
   SurfaceLayer,
   SurfaceRole,
   SurfaceSpec,
+  WindowBackdrop,
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { LAYERS, type Layer, layerMaterialMode, macosMaterial } from "./layers";
 import { snapStroke, stroke } from "./metrics";
-import { activeSpec, activeTheme, cache, isDark, readMode, terminal, tier } from "./state";
+import {
+  activeSpec,
+  activeTheme,
+  cache,
+  declaredWindowBackdrop,
+  isDark,
+  readMode,
+  terminal,
+  tier,
+  windowBackdrop,
+} from "./state";
 
 export { macosMaterial, materialMode } from "./layers";
 
@@ -36,13 +47,18 @@ export const EDGE_WIDTH = 1;
 /** Where a material surface is drawn: in a view or a popup. */
 export type MaterialHost = "view" | "popup";
 
-/** How a material surface draws: system glass, native material, CSS blur, or its opaque fill. */
-export type MaterialMode = "glass" | "native" | "css" | "opaque";
+/** How a material surface draws: the window material, system glass, native material, CSS blur, or its opaque fill. */
+export type MaterialMode = "window" | "glass" | "native" | "css" | "opaque";
 
-/** Extra context of `materialMode`: the terminal draws none, and `touch` overrides the run's input tier. */
+/**
+ * Extra context of `materialMode`: the terminal draws none, `touch` overrides the run's input tier,
+ * and the declared/theme window materials enable the `window` rung on the window frame.
+ */
 export interface MaterialModeOptions {
   readonly terminal?: boolean;
   readonly touch?: boolean;
+  readonly declaredWindowBackdrop?: WindowBackdrop;
+  readonly themeWindowBackdrop?: WindowBackdrop;
 }
 
 /** Active appearance shadow scale. */
@@ -237,7 +253,11 @@ function compileSurfaceLayerAt(
     place.host,
     nested,
     material,
-    { terminal },
+    {
+      terminal,
+      declaredWindowBackdrop: declaredWindowBackdrop(),
+      themeWindowBackdrop: windowBackdrop(),
+    },
   );
 
   const scheme = isDark() ? "dark" : "light";
@@ -289,14 +309,14 @@ function compileSurfaceLayerAt(
       const alpha = own * ACRYLIC_OPACITY[scheme];
       style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
     }
-  } else {
+  } else if (mode !== "window") {
     const bg = resolveColor(layer.background);
     if (bg !== null) style.backgroundColor = bg;
   }
-  if (preset === undefined && layer.gradient) {
+  if (mode !== "window" && preset === undefined && layer.gradient) {
     style.backgroundImage = resolveTokenAliases(layer.gradient);
   }
-  const boxShadow = elevation ? resolveShadow(layer.shadow) : undefined;
+  const boxShadow = elevation && mode !== "window" ? resolveShadow(layer.shadow) : undefined;
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
   if (preset === undefined || preset.edge === undefined) {
     const border = resolveColor(layer.border);
@@ -305,7 +325,7 @@ function compileSurfaceLayerAt(
   if (sides) Object.assign(style, edgeSides(layer));
 
   const platformProps: PlatformMaterialProps = {};
-  if (elevation && typeof layer.elevation === "number") {
+  if (mode !== "window" && elevation && typeof layer.elevation === "number") {
     platformProps.android = { elevation: layer.elevation };
   }
   if (material !== null && mode === "glass") {
@@ -342,7 +362,7 @@ function compileSurfaceLayerAt(
   }
 
   // Inner light.
-  const sheens = [...(layer.sheen ?? []), ...(preset?.sheen ?? [])];
+  const sheens = mode === "window" ? [] : [...(layer.sheen ?? []), ...(preset?.sheen ?? [])];
   const lights = sheens.flatMap((s) => {
     const color = resolveColor(s.color);
     return color ? [{ s, color }] : [];
@@ -575,7 +595,10 @@ export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions
       "view",
       options?.nested ?? false,
       material,
-      {},
+      {
+        declaredWindowBackdrop: declaredWindowBackdrop(),
+        themeWindowBackdrop: windowBackdrop(),
+      },
     ) !== "opaque";
   m.translucentFlags.set(key, out);
   return out;
@@ -604,7 +627,10 @@ export function layerIsTranslucent(
       layerHost(layer),
       options?.nested ?? false,
       material,
-      {},
+      {
+        declaredWindowBackdrop: declaredWindowBackdrop(),
+        themeWindowBackdrop: windowBackdrop(),
+      },
     ) !== "opaque";
   m.translucentFlags.set(key, out);
   return out;

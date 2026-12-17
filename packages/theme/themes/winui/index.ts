@@ -28,6 +28,7 @@ export const winui = defineTheme({
   id: "winui",
   label: "WinUI 3",
   accent: "system",
+  window: { backdrop: "window" },
   extends: base,
   tokens: {
     radius: { control: 4, container: 8, modal: 8, curve: "circular" },

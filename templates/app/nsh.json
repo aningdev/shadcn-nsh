@@ -10,7 +10,8 @@
     "titleBar": {
       "style": "hidden",
       "height": 44
-    }
+    },
+    "backdrop": "sidebar"
   },
   "theme": "./theme.json",
   "resolve": {

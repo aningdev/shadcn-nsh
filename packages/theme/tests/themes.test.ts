@@ -84,6 +84,15 @@ describe("theme definitions & exported theme.json", () => {
     });
   }
 
+  test("only Apple and WinUI ask for a window material", () => {
+    const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
+    expect(byId.apple!.spec.window).toEqual({ backdrop: "sidebar" });
+    expect(byId.winui!.spec.window).toEqual({ backdrop: "window" });
+    for (const id of ["nsh-gallery", "shadcn", "material"]) {
+      expect(byId[id]!.spec.window).toBeUndefined();
+    }
+  });
+
   test("nsh-gallery presses at the NSH guide values over soft-settle", () => {
     const spec = nshGallery.spec;
     expect(spec.feedback.press.scale).toBe(0.97);

@@ -87,7 +87,11 @@ describe("create", () => {
     expect(manifest.version).toBe("1.0.0");
     expect(manifest.theme).toBe("./theme.json");
     expect(manifest.resolve).toEqual({ alias: { "@": "./" } });
-    expect(manifest.window).toEqual({ title: "my-app", titleBar: { style: "hidden", height: 44 } });
+    expect(manifest.window).toEqual({
+      title: "my-app",
+      titleBar: { style: "hidden", height: 44 },
+      backdrop: "sidebar",
+    });
     expect(out.lines).toContain("  cd my-app");
   });
 

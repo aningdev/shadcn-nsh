@@ -1,10 +1,11 @@
 // The choices the settings screen makes — the theme, light or dark, the language — applied while
 // the app runs and kept in its storage for the next start. Each one switches live: `selectTheme`,
 // `setColorScheme` and `setLocale` redraw what reads them, so nothing reloads.
-import { setColorScheme, signal, Storage } from "nsh";
+import { platform, setColorScheme, signal, Storage } from "nsh";
+import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 import { setLocale } from "nsh/i18n";
 
-import { selectTheme, type AppTheme } from "@/lib/ui/theme";
+import { declareWindowBackdrop, selectTheme, windowBackdrop, type AppTheme } from "@/lib/ui/theme";
 import apple from "@/themes/apple";
 import material from "@/themes/material";
 import { nativeTheme } from "@/themes/native";
@@ -25,6 +26,21 @@ export type Appearance = (typeof APPEARANCES)[number];
 export const LANGUAGES = ["device", "en", "zh", "zh-Hant", "ja", "ko", "de", "fr", "es"] as const;
 /** A language the app offers. */
 export type Language = (typeof LANGUAGES)[number];
+
+// The window keeps the material `nsh.json` declares while the active theme asks for one, and the
+// theme can change it while the app runs (macOS's visual effect materials; Windows 11's Mica,
+// Mica Alt and Acrylic). Windows needs the declaration at window creation.
+declareWindowBackdrop("sidebar");
+
+/** Keeps the window material in step with the active theme on the desktops that draw one. */
+function syncWindowBackdrop() {
+  if ((platform.os !== "macos" && platform.os !== "windows") || !hasWindow) return;
+  try {
+    currentWindow().set({ backdrop: windowBackdrop() });
+  } catch {
+    // The window is not open yet: it keeps the material `nsh.json` declared.
+  }
+}
 
 /** The theme chosen. */
 export const theme = signal<ThemeChoice>("native");
@@ -53,6 +69,7 @@ function themeOf(choice: ThemeChoice): AppTheme {
 export function chooseTheme(next: ThemeChoice) {
   theme.set(next);
   selectTheme(themeOf(next));
+  syncWindowBackdrop();
   void Storage.setItem("theme", next);
 }
 
@@ -81,6 +98,7 @@ function oneOf<T extends string>(options: readonly T[], value: string | null, fa
  */
 export function applyPreferences() {
   selectTheme(nativeTheme());
+  syncWindowBackdrop();
   void Promise.all([
     Storage.getItem("theme"),
     Storage.getItem("appearance"),

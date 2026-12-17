@@ -10,7 +10,8 @@
     "titleBar": {
       "style": "hidden",
       "height": 44
-    }
+    },
+    "backdrop": "sidebar"
   },
   "schemes": ["shadcn-nsh"],
   "theme": "../../packages/theme/theme.json",

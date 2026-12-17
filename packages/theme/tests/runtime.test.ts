@@ -351,6 +351,47 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
   });
 
+  test("window mode leaves the chrome fill, shadow, sheen and elevation to the system", () => {
+    try {
+      stateMod.declareWindowBackdrop("sidebar");
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+      selectTheme(apple);
+      expect(stateMod.windowBackdrop()).toBe("sidebar");
+      const chrome = layerSurface("chrome");
+      expect(chrome.materialMode).toBe("window");
+      expect(chrome.style.backgroundColor).toBeUndefined();
+      expect(chrome.materialStyle.backgroundColor).toBeUndefined();
+      expect(chrome.style.boxShadow).toBeUndefined();
+      expect(chrome.style.borderColor).toBeDefined();
+      expect(chrome.platformProps).toEqual({});
+      expect(surfacesMod.layerIsTranslucent("chrome")).toBe(true);
+      // Popups keep their own ladder rung.
+      expect(layerSurface("toast").materialMode).toBe("native");
+
+      // A theme without a window material draws its opaque chrome over the window material.
+      selectTheme(shadcn);
+      expect(stateMod.windowBackdrop()).toBe("none");
+      expect(layerSurface("chrome").materialMode).toBe("opaque");
+      expect(layerSurface("chrome").style.backgroundColor).toBeDefined();
+      expect(surfacesMod.layerIsTranslucent("chrome")).toBe(false);
+
+      // Windows carries the same rung for WinUI.
+      platformMock.os = "windows";
+      platformMock.version = "11";
+      selectTheme(winui);
+      const winChrome = layerSurface("chrome");
+      expect(winChrome.materialMode).toBe("window");
+      expect(winChrome.style.backgroundColor).toBeUndefined();
+      expect(winChrome.style.boxShadow).toBeUndefined();
+      expect(winChrome.platformProps).toEqual({});
+    } finally {
+      stateMod.declareWindowBackdrop("none");
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+    }
+  });
+
   test("native tint keeps its own alpha and the css path draws the fallback preset", () => {
     const alphaOf = (css: unknown) => {
       const text = String(css);
