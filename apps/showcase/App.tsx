@@ -15,6 +15,7 @@ import {
   shape,
   stroke,
   surface,
+  surfaceBorderBottom,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
 import { Icon, ThemedSurface, ThemeTransition } from "@shadcn-nsh/ui";
@@ -40,7 +41,7 @@ import {
   View,
 } from "nsh";
 import { TitleBar as WindowTitleBar } from "nsh/base";
-import { Application, isAvailable } from "nsh/desktop";
+import { Application, isAvailable, titleBar } from "nsh/desktop";
 
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
@@ -444,7 +445,7 @@ function Sidebar() {
           <View
             style={{
               flex: 1,
-              height: 44,
+              height: barHeight(),
               flexDirection: "row",
               alignItems: "center",
               paddingStart: 8,
@@ -503,19 +504,27 @@ function Sidebar() {
   );
 }
 
+/** The title-bar rows' height: the window's title bar (`nsh.json`'s 44 points, which Windows'
+ * caption buttons fill), so a header's bottom edge sits below them rather than under them. */
+const barHeight = () => Math.max(44, titleBar().height);
+
+/** The demo header's bottom edge: the theme's chrome edge, none where the theme draws none. */
+const headerEdge = () => {
+  const line = surfaceBorderBottom("chrome");
+  return line === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: line };
+};
+
 /** The demo the desktop layout shows: where it is (its group and its name) in the window's second
  * title-bar row, and the sidebar's toggle while the sidebar is hidden. */
 function DemoPane() {
   const entry = () => selected();
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <WindowTitleBar
-        style={{ borderBottomWidth: stroke.hairline, borderBottomColor: colors.line }}
-      >
+      <WindowTitleBar style={headerEdge()}>
         <View
           style={{
             flex: 1,
-            height: 43,
+            height: barHeight(),
             flexDirection: "row",
             alignItems: "center",
             gap: 6,

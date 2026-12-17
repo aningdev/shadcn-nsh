@@ -212,7 +212,8 @@
 | `surfaces.card.shadow` | 卡片面的投影 | `md` | `md` | — | `md` | — |
 | `surfaces.chrome.foreground` | 窗口边框面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.chrome.background` | 窗口边框面的底 | `oklch(0.94619 0.00416 271.368)` / `oklch(0.18636 0.01318 264.182)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.22728 0.00382 286.092)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.93911 0 0)` / `oklch(0.2178 0 0)` |
-| `surfaces.chrome.border` | 窗口边框面的边 | `oklch(0.90146 0.00405 286.318)` / `oklch(0.27221 0.01194 264.355)` | `border` / `oklch(1 0 0 / 0.1)` | `#FFFFFF99` / `#FFFFFF2E` | `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
+| `surfaces.chrome.border` | 窗口边框面的边 | `oklch(0.90146 0.00405 286.318)` / `oklch(0.27221 0.01194 264.355)` | `border` / `oklch(1 0 0 / 0.1)` | `oklch(0 0 0 / 0.1)` / `oklch(1 0 0 / 0.1)` | — | — |
+| `surfaces.chrome.borderBottom` | 窗口边框面的下边 | `line` | `line` | — | — | — |
 | `surfaces.inset.foreground` | 凹槽井面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |

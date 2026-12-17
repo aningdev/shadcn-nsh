@@ -12,7 +12,16 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, header, font, layerSurface, stroke, surfaceBorderWidth, terminal } from "../theme";
+import {
+  colors,
+  font,
+  header,
+  layerSurface,
+  stroke,
+  surfaceBorderBottom,
+  surfaceBorderWidth,
+  terminal,
+} from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -289,27 +298,29 @@ function splitViewColumnLook(column: SplitViewColumn) {
 /**
  * The header bar the desktops and the web draw, NSH Gallery's page header: 44 points, the title 15
  * semibold, on the page's fill — the sidebar's on the window's frame. The sidebar's bar carries no
- * hairline; the others have `colors.line` under them.
+ * hairline; the others draw the chrome surface's `borderBottom` when the theme states one.
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
   return {
-    bar: (): ViewStyle => ({
-      // density: NSH Gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
-      height: 44,
-      flexShrink: 0,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      paddingHorizontal: 12,
-      ...(sidebar
-        ? layerSurface("chrome").materialStyle.backgroundColor === undefined
-          ? {}
-          : { backgroundColor: layerSurface("chrome").materialStyle.backgroundColor }
-        : { backgroundColor: colors.background }),
-      borderBottomWidth: sidebar ? 0 : stroke.hairline,
-      borderBottomColor: colors.line,
-    }),
+    bar: (): ViewStyle => {
+      const edge = sidebar ? null : surfaceBorderBottom("chrome");
+      return {
+        // density: NSH Gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
+        height: 44,
+        flexShrink: 0,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 12,
+        ...(sidebar
+          ? layerSurface("chrome").materialStyle.backgroundColor === undefined
+            ? {}
+            : { backgroundColor: layerSurface("chrome").materialStyle.backgroundColor }
+          : { backgroundColor: colors.background }),
+        ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
+      };
+    },
     title: (): TextStyle => ({
       flexGrow: 1,
       flexShrink: 1,

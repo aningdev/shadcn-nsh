@@ -136,12 +136,12 @@ flowchart TB
 
 **一条线只有一个角色。** 按它围住什么分四种，组件不自己发明线的颜色与粗细：
 
-| 角色     | 围住什么                                                                                                          | 取值                                                                                                                 |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `border` | 一个形状的外框：卡片、弹出层、菜单、对话框、sheet、表格与树的框                                                   | 表面角色的边，`stroke.hairline`；容器不写 `border border-border` 自己画框                                            |
-| `line`   | 同一个面上的分隔：`Separator`、表格的表头 / 行 / 表尾横线、列表分隔、标题栏与工具栏的下边线、侧栏对着页面的那条边 | `stroke.hairline`，永远不是阴影                                                                                      |
-| `input`  | 控件的轮廓：字段、选择器触发器                                                                                    | `stroke.control`                                                                                                     |
-| `ring`   | 焦点                                                                                                              | `ring` 色，宽度、画法（`solid` / `halo` / `double`）与 `halo` 透明度（`haloOpacity`，默认 `0.3`）取 `feedback.focus` |
+| 角色     | 围住什么                                                                                  | 取值                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `border` | 一个形状的外框：卡片、弹出层、菜单、对话框、sheet、表格与树的框                           | 表面角色的边，`stroke.hairline`；容器不写 `border border-border` 自己画框                                            |
+| `line`   | 同一个面上的分隔：`Separator`、表格的表头 / 行 / 表尾横线、列表分隔、工具栏与菜单的分隔线 | `stroke.hairline`，永远不是阴影                                                                                      |
+| `input`  | 控件的轮廓：字段、选择器触发器                                                            | `stroke.control`                                                                                                     |
+| `ring`   | 焦点                                                                                      | `ring` 色，宽度、画法（`solid` / `halo` / `double`）与 `halo` 透明度（`haloOpacity`，默认 `0.3`）取 `feedback.focus` |
 
 **`line` 可见但安静。** 叠在 `background`、`card`、`popover` 与 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
 
@@ -217,6 +217,8 @@ layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)
 | `material`                              | 仅 `chrome` / `overlay` / `modal` / `hint` / `glass`：`{ blur, glass?, tint? }`，见[材质](#材质) |
 
 省略的字段取中性值（无渐变、无投影、无材质）。
+
+**`chrome` 的两种边线。** `surfaces.chrome.border` 是侧栏对着页面的那条边：SplitView 侧栏取它，写 `null` 时不画边（WinUI、Material）。`surfaces.chrome.borderBottom` 是标题栏、SplitView 页头与 NavStack 页头下面的线：写 `null`（或 `"transparent"`）时不画线（Apple、WinUI、Material），写颜色时以 `stroke.hairline` 画（shadcn、NSH Gallery）。头部没有底线时，滚动内容贴着头部落下，应由该滚动区声明渐隐：库组件持有的、位于该头部下方的滚动区由该组件传入 `fadingEdgeLength={{ start: 12 }}`（当前这些头部不持有滚动区）；应用自己的滚动区同样传 `fadingEdgeLength={{ start: 12 }}`（有线时省略）。
 
 ### 三种人各做什么
 

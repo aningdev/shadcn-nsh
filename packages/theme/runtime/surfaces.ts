@@ -527,6 +527,12 @@ export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
   return out;
 }
 
+/** The bottom edge a surface role states, as its resolved stroke color; `null` when it draws none. */
+export function surfaceBorderBottom(role: SurfaceRole): string | null {
+  const color = resolveColor(mergeSurfaceSpec(activeSpec().surfaces[role]).borderBottom);
+  return color === null || color === "transparent" ? null : color;
+}
+
 /** Whether a surface draws a bevel: a top or bottom side in a color other than its `border`. */
 export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
   const m = cache();

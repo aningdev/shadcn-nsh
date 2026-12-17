@@ -143,10 +143,12 @@ export const baseSpec: ThemeSpec = {
       light: {
         background: "oklch(0.94619 0.00416 271.368)",
         border: "oklch(0.90146 0.00405 286.318)",
+        borderBottom: "line",
       },
       dark: {
         background: "oklch(0.18636 0.01318 264.182)",
         border: "oklch(0.27221 0.01194 264.355)",
+        borderBottom: "line",
       },
     },
     inset: {

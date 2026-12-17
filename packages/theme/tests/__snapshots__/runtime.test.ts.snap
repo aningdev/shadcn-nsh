@@ -486,6 +486,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "materialMode": "opaque",
       "materialStyle": {
         "backgroundColor": "oklch(0.94619 0.00416 271.368)",
+        "borderBottomColor": "oklch(0.89 0.00403 286.32)",
         "borderColor": "oklch(0.90146 0.00405 286.318)",
         "boxShadow": "none",
       },
@@ -493,6 +494,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.94619 0.00416 271.368)",
+        "borderBottomColor": "oklch(0.89 0.00403 286.32)",
         "borderColor": "oklch(0.90146 0.00405 286.318)",
         "boxShadow": "none",
       },
@@ -1112,6 +1114,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "materialMode": "opaque",
       "materialStyle": {
         "backgroundColor": "oklch(0.18636 0.01318 264.182)",
+        "borderBottomColor": "oklch(0.31 0.01156 264.391)",
         "borderColor": "oklch(0.27221 0.01194 264.355)",
         "boxShadow": "none",
       },
@@ -1119,6 +1122,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.18636 0.01318 264.182)",
+        "borderBottomColor": "oklch(0.31 0.01156 264.391)",
         "borderColor": "oklch(0.27221 0.01194 264.355)",
         "boxShadow": "none",
       },
@@ -2936,7 +2940,7 @@ exports[`resolved looks stay put apple light 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.1)",
         "boxShadow": "none",
       },
       "platformProps": {
@@ -2950,7 +2954,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.96257 0.00665 286.274)",
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.1)",
         "boxShadow": "none",
       },
     },
@@ -3567,7 +3571,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(1 0 0 / 0.1)",
         "boxShadow": "none",
       },
       "platformProps": {
@@ -3581,7 +3585,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(1 0 0 / 0.1)",
         "boxShadow": "none",
       },
     },
@@ -4209,7 +4213,6 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF99",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
       },
       "platformProps": {
@@ -4223,7 +4226,6 @@ exports[`resolved looks stay put winui light 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.93911 0 0)",
-        "borderColor": "#FFFFFF99",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
       },
     },
@@ -4861,7 +4863,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF2E",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
       },
       "platformProps": {
@@ -4875,7 +4876,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.2178 0 0)",
-        "borderColor": "#FFFFFF2E",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
       },
     },
@@ -5503,14 +5503,12 @@ exports[`resolved looks stay put material light 1`] = `
       "materialMode": "opaque",
       "materialStyle": {
         "backgroundColor": "oklch(0.96728 0.01181 313.217)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
       "platformProps": {},
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.96728 0.01181 313.217)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
@@ -6120,14 +6118,12 @@ exports[`resolved looks stay put material dark 1`] = `
       "materialMode": "opaque",
       "materialStyle": {
         "backgroundColor": "oklch(0.22652 0.00999 303.714)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
       "platformProps": {},
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.22652 0.00999 303.714)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },

@@ -2,7 +2,6 @@
  * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v7
  * override over `base` (`docs/theme.md`).
  */
-import { GLASS_EDGE } from "../../materials";
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
@@ -96,8 +95,16 @@ export const apple = defineTheme({
     card: { shadow: null },
     chrome: {
       material: { blur: "regular" },
-      light: { background: "oklch(0.96257 0.00665 286.274)", border: GLASS_EDGE.light },
-      dark: { background: "oklch(0.22728 0.00382 286.092)", border: GLASS_EDGE.dark },
+      light: {
+        background: "oklch(0.96257 0.00665 286.274)",
+        border: "oklch(0 0 0 / 0.1)",
+        borderBottom: null,
+      },
+      dark: {
+        background: "oklch(0.22728 0.00382 286.092)",
+        border: "oklch(1 0 0 / 0.1)",
+        borderBottom: null,
+      },
     },
     inset: {
       border: "input",
