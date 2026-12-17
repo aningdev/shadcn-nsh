@@ -606,16 +606,37 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       blending: "behindWindow",
       state: "active",
     });
-    // A panel laid over the page in a view samples the window, not the desktop behind it: a
-    // behindWindow backdrop in a view draws a square of the desktop under the rounded panel.
-    expect(layerSurface("popover", { inView: true }).platformProps.macos?.backdrop).toEqual({
+    // A panel laid in a view of the window blends within it, not behind the window.
+    expect(layerSurface("popover", { host: "view" }).platformProps.macos?.backdrop).toEqual({
       material: "menu",
       blending: "withinWindow",
     });
-    expect(layerSurface("tooltip", { inView: true }).platformProps.macos?.backdrop).toEqual({
+    expect(layerSurface("tooltip", { host: "view" }).platformProps.macos?.backdrop).toEqual({
       material: "toolTip",
       blending: "withinWindow",
     });
+  });
+
+  test("an nsh/base popup box on a touch screen draws the CSS fallback, never a clear box", () => {
+    platformMock.os = "ios";
+    platformMock.desktop = false;
+    platformMock.idiom = "phone";
+    platformMock.version = "26.0";
+    selectTheme(null);
+    selectTheme(apple);
+    // A view (a Sheet, a Dialog's card) carries the iOS material itself.
+    const view = layerSurface("modal");
+    expect(view.materialMode).toBe("native");
+    expect(view.platformProps.ios).toEqual({ backdropMaterial: "thick" });
+    // A base popup box (a menu's or a select's sheet) takes a style alone: it gets the fill and blur.
+    const popup = layerSurface("modal", { host: "popup" });
+    expect(popup.materialMode).toBe("css");
+    expect(popup.platformProps.ios).toBeUndefined();
+    expect(popup.materialStyle.backdropFilter).toContain("blur(");
+    expect(popup.materialStyle.backgroundColor).toBeDefined();
+    platformMock.os = "macos";
+    platformMock.desktop = true;
+    platformMock.idiom = "desktop";
   });
 
   test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {

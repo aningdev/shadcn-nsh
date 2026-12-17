@@ -32,7 +32,7 @@ import {
   type ResolvedSurface,
 } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
-import { isTopModalRoot, Layers, layerMaterial, setModalRootOpen } from "./lib/layer";
+import { isTopModalRoot, Layers, setModalRootOpen } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
@@ -610,7 +610,8 @@ function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
  * the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
-  const modal = terminal ? null : layerMaterial("modal").style;
+  // The card is a view that carries the modal's platform material (`SurfaceFrame`), not a popup box.
+  const modal = terminal ? null : layerSurface("modal").materialStyle;
   const edge = modal?.borderColor;
   return {
     flexGrow: 1,

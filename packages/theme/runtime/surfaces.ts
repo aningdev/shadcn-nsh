@@ -387,20 +387,22 @@ function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
 /** Options of `layerSurface(layer, options)`. */
 export interface LayerSurfaceOptions extends SurfaceOptions {
   /**
-   * Drawn in a view of the window rather than on the layer's own host: a floating panel an app
-   * lays over its page (`ThemedSurface layer`), where a desktop `popover` or `tooltip` would
-   * otherwise take a popup window's material. Default `false`.
+   * The host the material draws in, over the layer's own host on this run's tier: `"view"` for a
+   * panel an app lays in a view of its window (`ThemedSurface layer`), where a desktop `popover`
+   * would otherwise take a popup window's material; `"popup"` for an `nsh/base` popup box
+   * (`layerMaterial`), which takes a style and the desktop popup props but no iOS or Android
+   * material, so a touch sheet of a menu or a select draws its CSS fallback, not a clear box.
    */
-  readonly inView?: boolean;
+  readonly host?: MaterialHost;
 }
 
 function layerKey(layer: Layer, options?: LayerSurfaceOptions): string {
-  return `layer:${layer}|${options?.nested ? "1" : "0"}|${options?.inView ? "view" : "own"}`;
+  return `layer:${layer}|${options?.nested ? "1" : "0"}|${options?.host ?? "own"}`;
 }
 
-/** Where a layer's material draws: in a view when asked, else on the layer's own host. */
+/** Where a layer's material draws: on the host asked for, else on the layer's own host. */
 function layerPlace(layer: Layer, options?: LayerSurfaceOptions): SurfacePlace {
-  return { layer, host: options?.inView ? VIEW_HOST : layerHost(layer) };
+  return { layer, host: options?.host ?? layerHost(layer) };
 }
 
 /** Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...) as it draws in a normal view. */

@@ -14,6 +14,9 @@ import {
   type SurfaceLayerName,
 } from "../../theme";
 
+/** An `nsh/base` popup box: the host `layerMaterial` resolves for. */
+const POPUP = { host: "popup" } as const;
+
 /** What a base popup host takes for a stacking layer: its popup platform props and its style. */
 export interface LayerMaterial {
   readonly popupMacos?: MacOSProps;
@@ -22,15 +25,18 @@ export interface LayerMaterial {
 }
 
 /**
- * The material of a stacking layer (`popover`, `modal`, `tooltip`, ...): the style of
- * `layerSurface(layer)` plus the platform popup props (`popupMacos` / `popupWindows`) its host
- * spreads on the popup box. `{ elevation: false }` takes the body without its shadow.
+ * The material of a stacking layer (`popover`, `modal`, `tooltip`, ...) on an `nsh/base` popup box:
+ * the style of `layerSurface(layer, { host: "popup" })` plus the platform popup props
+ * (`popupMacos` / `popupWindows`) its host spreads on the box. The box takes no iOS or Android
+ * material, so a touch sheet (a menu's, a select's) draws the theme's CSS fallback.
+ * `{ elevation: false }` takes the body without its shadow.
  */
 export function layerMaterial(
   layer: SurfaceLayerName,
   options?: { readonly elevation?: boolean },
 ): LayerMaterial {
-  const look = options?.elevation === false ? layerSurfaceBody(layer) : layerSurface(layer);
+  const look =
+    options?.elevation === false ? layerSurfaceBody(layer, POPUP) : layerSurface(layer, POPUP);
   return {
     ...(look.platformProps.macos ? { popupMacos: look.platformProps.macos } : {}),
     ...(look.platformProps.windows ? { popupWindows: look.platformProps.windows } : {}),
@@ -44,7 +50,7 @@ export function layerMaterial(
  * glass nesting without repeating the platform props.
  */
 export function layerFrameLook(layer: SurfaceLayerName): ResolvedSurface {
-  const look = layerSurface(layer);
+  const look = layerSurface(layer, POPUP);
   return { ...look, style: look.materialStyle, platformProps: {} };
 }
 

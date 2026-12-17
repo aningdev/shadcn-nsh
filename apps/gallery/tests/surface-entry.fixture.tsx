@@ -34,6 +34,9 @@ import {
   SheetTrigger,
 } from "../../../packages/ui";
 
+// The probes resolve as an `nsh/base` popup box does (`layerMaterial`).
+const POPUP = { host: "popup" } as const;
+
 const themes = [
   ["Default", null],
   ["Apple", apple],
@@ -62,11 +65,11 @@ function App() {
       />
       <View
         testID="probe-overlay"
-        style={{ width: 2, height: 2, ...layerSurface("popover").materialStyle }}
+        style={{ width: 2, height: 2, ...layerSurface("popover", POPUP).materialStyle }}
       />
       <View
         testID="probe-modal"
-        style={{ width: 2, height: 2, ...layerSurface("modal").materialStyle }}
+        style={{ width: 2, height: 2, ...layerSurface("modal", POPUP).materialStyle }}
       />
       <Menu>
         <MenuTrigger testID="menu-toggle">Open Menu</MenuTrigger>

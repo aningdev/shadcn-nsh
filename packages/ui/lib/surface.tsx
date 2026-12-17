@@ -326,7 +326,7 @@ export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> 
 export function ThemedSurface(props: ThemedSurfaceProps) {
   const [, rest] = split(props, ["role", "layer", "accessibilityRole", "style", "children"]);
   const look = () =>
-    props.layer !== undefined ? layerSurface(props.layer, { inView: true }) : surface(props.role);
+    props.layer !== undefined ? layerSurface(props.layer, { host: "view" }) : surface(props.role);
   // The frame follows the role or layer across theme switches. Read it in the JSX expressions, not
   // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
   // stay inline so a nested frame reads the glass provider around them, not the default.
