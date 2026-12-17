@@ -7,11 +7,17 @@ import {
   defineTheme,
   font,
   isDark,
+  LAYERS,
+  layerSurface,
+  MATERIAL_FALLBACK,
   MATERIAL_PRESETS,
   resolveMaterialPreset,
   rgbCss,
   selectTheme,
   shape,
+  surface,
+  type SurfaceLayerName,
+  type ResolvedSurface,
   type SurfaceRole,
   type ThemeParadigm,
 } from "@shadcn-nsh/theme";
@@ -59,15 +65,62 @@ const SURFACES = [
   { name: "raised", role: "raised" },
 ] as const;
 
-function layerOf(role: SurfaceRole) {
-  const spec = activeSpec().surfaces[role];
-  return { ...spec, ...(isDark() ? spec.dark : spec.light) };
+/** What a surface draws, as three lines: its material, its CSS fallback, and what this run draws. */
+function materialLines(resolved: ResolvedSurface): readonly [string, string, string] {
+  const material = resolved.material;
+  if (material === null) return ["material: none", "fallback: none", "draws: opaque fill"];
+  if ("preset" in material) {
+    const drawn = resolved.materialMode === "opaque" ? "opaque fill" : `CSS ${material.preset}`;
+    return [`material: preset ${material.preset}`, "fallback: none", `draws: ${drawn}`];
+  }
+  const fallback = material.fallback ?? MATERIAL_FALLBACK[material.blur];
+  const system = material.glass ? `${material.blur} · glass ${material.glass}` : material.blur;
+  const drawn = {
+    glass: `system glass ${material.glass ?? ""}`.trim(),
+    native: nativeLabel(resolved, material.blur),
+    css: `CSS ${fallback}`,
+    opaque: "opaque fill",
+  }[resolved.materialMode];
+  return [`material: ${system}`, `fallback: ${fallback}`, `draws: ${drawn}`];
 }
 
-function glassLabel(role: SurfaceRole): string {
-  const material = layerOf(role).material;
-  if (!material) return "none";
-  return "preset" in material ? `preset:${material.preset}` : material.blur;
+/** The system material a native surface asks this platform for. */
+function nativeLabel(resolved: ResolvedSurface, blur: string): string {
+  const mac = resolved.platformProps.macos?.backdrop;
+  if (mac !== undefined) {
+    return `macOS ${mac.material ?? blur}${mac.blending === "behindWindow" ? ", behind window" : ""}`;
+  }
+  if (resolved.platformProps.windows !== undefined) return "Windows blur";
+  return `system ${blur}`;
+}
+
+/** A tile's resolved surface: a layer in a view of the page, or a role. */
+function resolvedOf(item: { layer: SurfaceLayerName } | { role: SurfaceRole }): ResolvedSurface {
+  return "layer" in item ? layerSurface(item.layer, { host: "view" }) : surface(item.role);
+}
+
+/** A tile's name over its layer, role and material lines. */
+function SurfaceLabel(props: {
+  name: string;
+  item: { layer: SurfaceLayerName } | { role: SurfaceRole };
+}) {
+  const where = () =>
+    "layer" in props.item
+      ? `layer ${props.item.layer} · role ${LAYERS[props.item.layer].role}`
+      : `role ${props.item.role}`;
+  return (
+    <View style={{ gap: 2 }}>
+      <Text style={{ color: colors.foreground, fontWeight: "600" }}>{props.name}</Text>
+      <Text style={{ color: colors.foreground, fontSize: 11, opacity: 0.75 }}>{where()}</Text>
+      <Each of={materialLines(resolvedOf(props.item))}>
+        {(line) => (
+          <Text style={{ color: colors.foreground, fontSize: 11, fontFamily: font.mono }}>
+            {line()}
+          </Text>
+        )}
+      </Each>
+    </View>
+  );
 }
 
 /** The L1 axes a paradigm theme states; the built-in themes are written in L2. */
@@ -295,7 +348,10 @@ export function SpecimenDemo() {
             </Each>
           </DemoRow>
         </DemoCard>
-        <DemoCard title="Surface roles" subtitle="Chrome, glass, overlay, card, and raised">
+        <DemoCard
+          title="Surface roles"
+          subtitle="Each layer's role, its material, its CSS fallback, and what this platform draws"
+        >
           <DemoRow>
             <Each of={SURFACES} key="index">
               {(surface) => {
@@ -314,15 +370,11 @@ export function SpecimenDemo() {
                       <PatternBackdrop />
                       {"layer" in item ? (
                         <ThemedSurface layer={item.layer} style={style}>
-                          <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                            {item.name}
-                          </Text>
+                          <SurfaceLabel name={item.name} item={item} />
                         </ThemedSurface>
                       ) : (
                         <ThemedSurface role={item.role} style={style}>
-                          <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                            {item.name}
-                          </Text>
+                          <SurfaceLabel name={item.name} item={item} />
                         </ThemedSurface>
                       )}
                     </View>
@@ -358,23 +410,19 @@ export function SpecimenDemo() {
                   layer="dock"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                    {() => `glass · ${glassLabel("glass")}`}
-                  </Text>
+                  <SurfaceLabel name="glass" item={{ layer: "dock" }} />
                 </ThemedSurface>
                 <ThemedSurface
                   layer="popover"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                    {() => `overlay · ${glassLabel("overlay")}`}
-                  </Text>
+                  <SurfaceLabel name="overlay" item={{ layer: "popover" }} />
                 </ThemedSurface>
                 <ThemedSurface
                   role="raised"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>raised</Text>
+                  <SurfaceLabel name="raised" item={{ role: "raised" }} />
                 </ThemedSurface>
               </View>
               <DemoRow>
