@@ -4270,7 +4270,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
       },
       "platformProps": {
@@ -4284,7 +4284,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.98212 0 0)",
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
       },
     },
@@ -4315,7 +4315,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)",
       },
       "platformProps": {
@@ -4329,7 +4329,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.96415 0 0)",
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)",
       },
     },
@@ -4341,7 +4341,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
       "platformProps": {
@@ -4355,7 +4355,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(0.98212 0 0)",
-        "borderColor": "#FFFFFF99",
+        "borderColor": "oklch(0 0 0 / 0.059)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
     },
@@ -4923,7 +4923,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
       },
       "platformProps": {
@@ -4937,7 +4937,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.29313 0 0)",
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
       },
     },
@@ -4968,7 +4968,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)",
       },
       "platformProps": {
@@ -4982,7 +4982,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.24353 0 0)",
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)",
       },
     },
@@ -4994,7 +4994,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "materialMode": "native",
       "materialStyle": {
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
       "platformProps": {
@@ -5008,7 +5008,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(0.29313 0 0)",
-        "borderColor": "#FFFFFF2E",
+        "borderColor": "oklch(0 0 0 / 0.2)",
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
     },
