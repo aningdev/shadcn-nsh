@@ -230,7 +230,7 @@ export function inkClass(color: TextStyle["color"], state?: LookState): string {
  */
 export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   style: T | null | undefined,
-  state?: LookState,
+  state?: LookVariant,
 ): { class: string; rest: T | undefined } {
   if (!style) return { class: "", rest: undefined };
   const names: string[] = [];
