@@ -55,10 +55,8 @@ test("Return reports submit, keeps focus when asked, and only submits from the f
   expect(find(app.texts(), "ime=")).toBe("1");
 });
 
-// Known failure: with the composition still open (`hel` + composed `ni`), pressing Return
-// lets `nsh/base` report `onSubmit` through `InputGroupInput` (ime becomes 1).
-// `input-group.tsx` only keeps Escape from clearing during composition; suppressing Return
-// needs `input-group.tsx` (and perhaps `nsh/base`), which this batch may not edit.
+// The platform hosts already commit the composition and submit nothing (`--target macos` passes),
+// but the headless test host submits and drops the composition: longbridge/nsh#6430.
 test.todo("Return during an input method's composition does not submit the field");
 
 test("the toast and the dialog card rise above the software keyboard", async () => {
