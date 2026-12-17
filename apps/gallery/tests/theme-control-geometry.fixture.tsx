@@ -77,8 +77,8 @@ function switchLine(small = false) {
 
 /**
  * The choice box the shells draw, as the theme's recipe states it: box size, the empty well's
- * face, and the checked dot the shared ring leaves inside `choice.size` (a rendered probe for
- * each, below).
+ * face, and the checked dot the shared ring leaves inside the box's outer size, `choice.box`,
+ * the same base the ring and the dot share (a rendered probe for each, below).
  */
 const choiceBox = () => control("choice");
 
@@ -110,7 +110,7 @@ function App() {
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
-      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("dot").dot(choiceBox().size).size}`}</Text>
+      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("dot").dot(choiceBox().box).size}`}</Text>
       <Text>{`progress=${progressLine()}`}</Text>
       <Text>{`line=${metrics.height.md}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}

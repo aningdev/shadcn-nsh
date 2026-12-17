@@ -63,7 +63,8 @@ export function focusRingClass(
   ];
   if (o?.rest) parts.push(`outline-${tone}/0`);
   if (ring.style === "halo") {
-    parts.push(`${state}:outline-${tone}/[${HALO_ALPHA}]`);
+    const haloOpacity = ring.haloOpacity ?? activeSpec().feedback.focus.haloOpacity ?? HALO_ALPHA;
+    parts.push(`${state}:outline-${tone}/[${haloOpacity}]`);
     return parts.join(" ");
   }
   parts.push(`${state}:outline-${tone}`);

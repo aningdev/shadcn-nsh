@@ -5,6 +5,12 @@ import { openGallery } from "./kit";
 const viewport = { width: 1800, height: 4200 } as const;
 const sizes = ["sm", "default", "lg"] as const;
 const themes = ["build-time", "apple"] as const;
+// A code cell is wider and taller than a field at the same step: `sm` 32×40, `default` 36×44, `lg` 40×48.
+const otpCells = {
+  sm: { width: 32, height: 40 },
+  default: { width: 36, height: 44 },
+  lg: { width: 40, height: 48 },
+} as const;
 
 const fieldParts = [
   "input",
@@ -58,8 +64,12 @@ test("field controls share height per size and a field's fill and fade; OtpInput
       for (const part of fieldParts) {
         const box = app.layout(`id:align-${part}-${size}`);
         expect(box).toBeDefined();
+        if (part === "otp") {
+          // A cell follows its own code-cell step rather than the field's height.
+          expect(box).toMatchObject(otpCells[size]);
+          continue;
+        }
         expect(`${part} ${size}: ${box?.height}`).toBe(`${part} ${size}: ${button?.height}`);
-        if (part === "otp") continue;
         // A password and a combobox are measured on wrappers: their frames are inside (a password
         // group's frame, `nsh/base`'s combobox view), while the group's own probe covers that face.
         if (part === "password" || part === "combobox") continue;
@@ -125,16 +135,17 @@ test("Pagination's items are the field's height at every step", async () => {
   }
 });
 
-test("OtpInput's single cell is the field's height at every step", async () => {
+test("OtpInput's single cell is the code-cell step, taller than the field at every step", async () => {
   const app = await openGallery("./alignment.fixture.tsx", viewport);
 
   for (const theme of themes) {
     await selectTheme(app, theme);
     for (const size of sizes) {
       const otp = app.layout(`id:align-otp-${size}`);
-      const button = app.layout(`id:align-button-size-${size}`);
-      expect(otp?.height).toBe(button?.height);
-      expect(otp?.height).toBe(app.layout(`id:align-input-${size}`)?.height);
+      const field = app.layout(`id:align-input-${size}`);
+      expect(otp).toMatchObject(otpCells[size]);
+      expect(otp?.width).toBeLessThan(otp?.height ?? 0);
+      expect(otp?.height).toBeGreaterThan(field?.height ?? 0);
     }
   }
 });

@@ -73,6 +73,18 @@ theme's `primary` (`button.tint.{face,edge}`) instead of the chosen ground, and 
 text's ink in both states so a color emoji in it stays a picture; its glyph takes the `primary`
 while on. An app may restyle either with its own `class`.
 
+### Tone
+
+```tsx
+<Toggle tone="success">Copied</Toggle>
+<Toggle tone="primary" defaultPressed>Liked</Toggle>
+```
+
+`tone` gives the pressed state a semantic tone: its tint fills the toggle and its ink colours
+the label and glyph while pressed, matching the theme's `Tone` palette (`neutral`, `primary`,
+`info`, `success`, `warning`, `destructive`). Without it, pressed takes the theme's chosen ground
+(`control("button").pressed`). The off state keeps the variant's look.
+
 ### Size
 
 ```tsx
@@ -196,10 +208,10 @@ takes `pressed` (or `defaultPressed` when it keeps its own state) and passes bac
 `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the
 look's.
 
-| Part          | Props                                                                                                                                                                       | Description                                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `value`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `defaultPressed`, `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers      |
-| `ToggleGroup` | `value`, `defaultValue`, `multiple`, `deselectable`, `orientation`, `inset`, `onValueChange`, and every `nsh/base` ToggleGroup prop                                         | The inset track of `toolbarTrack` holding a row (or column) of toggles |
+| Part          | Props                                                                                                                                                                               | Description                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Toggle`      | `variant`, `size`, `tone`, `icon`, `iconFill`, `value`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `defaultPressed`, `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers      |
+| `ToggleGroup` | `value`, `defaultValue`, `multiple`, `deselectable`, `orientation`, `inset`, `onValueChange`, and every `nsh/base` ToggleGroup prop                                                 | The inset track of `toolbarTrack` holding a row (or column) of toggles |
 
 ### Toggle
 
@@ -210,6 +222,7 @@ look's.
 | `defaultPressed`  | `boolean`                                            | `false`     |
 | `variant`         | `"default" \| "outline" \| "tint"`                   | `"default"` |
 | `size`            | `"sm" \| "default" \| "lg"`                          | `"default"` |
+| `tone`            | `Live<Tone \| undefined>`                            | `undefined` |
 | `text`            | `boolean`                                            |             |
 | `icon`            | `IconSource`                                         |             |
 | `iconFill`        | `boolean`                                            | `false`     |

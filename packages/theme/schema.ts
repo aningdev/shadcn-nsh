@@ -432,6 +432,8 @@ export interface FeedbackSpec {
     readonly style: "halo" | "outline" | "double";
     readonly width: number;
     readonly offset: number;
+    /** Alpha of a `halo` ring (0..1), default 0.3; `outline` and `double` rings are solid. */
+    readonly haloOpacity?: number;
     /** Inner separator line for `"double"` focus rings. */
     readonly innerColor?: ModeOrFlat<ColorExpr>;
   };
@@ -647,9 +649,9 @@ export interface ControlsSpec {
   /**
    * The ring a checked radio, a progress step and a slider thumb leave between their container and
    * one shared dot, at rest, under the pointer and while pressed. Each host draws the dot as
-   * `container - 2 * inset`: a radio and a progress step from `choice.size`, a slider from
-   * `slider.thumb.size`. Shared by the controls that draw it, like `track` is shared by slider and
-   * progress.
+   * `container - 2 * inset`: a radio from `choice.box`, a progress step from `choice.size`, a
+   * slider from `slider.thumb.size`. Shared by the controls that draw it, like `track` is shared
+   * by slider and progress.
    */
   readonly dot: {
     /** The ring at rest, in points. */

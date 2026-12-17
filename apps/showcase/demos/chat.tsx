@@ -677,15 +677,14 @@ export function ChatDemo() {
               accessibilityLabel="Copy"
               pressed={copied() === m().id}
               onPressedChange={() => copy(m().id, m().md)}
-              size="lg"
-              class="rounded-full"
+              size="default"
+              tone="success"
             />
             <IconButton
               icon={glyphIcon("regenerate")}
               accessibilityLabel="Regenerate"
               onPress={() => regenerate(m())}
-              size="lg"
-              class="rounded-full"
+              size="default"
             />
             <Toggle
               icon={glyphIcon("thumb-up")}
@@ -695,8 +694,8 @@ export function ChatDemo() {
               onPressedChange={(pressed) =>
                 update(m().id, (x) => ({ ...x, rating: pressed ? "up" : undefined }))
               }
-              size="lg"
-              class="rounded-full"
+              size="default"
+              tone="primary"
             />
             <Toggle
               icon={glyphIcon("thumb-down")}
@@ -706,8 +705,8 @@ export function ChatDemo() {
               onPressedChange={(pressed) =>
                 update(m().id, (x) => ({ ...x, rating: pressed ? "down" : undefined }))
               }
-              size="lg"
-              class="rounded-full"
+              size="default"
+              tone="primary"
             />
           </MessageActions>
         </If>

@@ -146,6 +146,9 @@ export const apple = defineTheme({
         },
       },
     },
+    focus: {
+      haloOpacity: 0.5,
+    },
     press: {
       stretch: 0.12,
       follow: 6,
@@ -202,7 +205,9 @@ export const apple = defineTheme({
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },
       },
-      hover: { edge: "muted-foreground" },
+      // System fields deepen with a soft grey step, not the near-black muted ink; foreground
+      // at 30% works over both light and dark resting edges.
+      hover: { edge: { color: "foreground", alpha: 0.3 } },
       focus: { shape: "ring" },
     },
     choice: {

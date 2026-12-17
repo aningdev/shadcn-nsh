@@ -142,6 +142,7 @@
 | `feedback.passive.restOpacity` | 非交互指示器（如滚动条滑块）静止透明度 | 0.5 | 0.5 | 0.5 | 0.38 | 0.5 |
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 1 | 1 |
 | `feedback.passive.valueOpacity` | 只读数值文字的透明度 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 |
+| `feedback.focus.haloOpacity` | halo 焦点环的透明度（0..1） | — | — | 0.5 | — | — |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
@@ -299,7 +300,7 @@
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `muted` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
-| `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `muted-foreground` | `muted-foreground` | `muted-foreground` |
+| `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `muted-foreground` | `muted-foreground` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `border` / `input` | `input` | `line` |

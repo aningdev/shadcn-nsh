@@ -393,6 +393,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "feedback.focus.style": "焦点环画法：halo / outline / double",
   "feedback.focus.width": "焦点环线宽",
   "feedback.focus.offset": "焦点环外扩偏移",
+  "feedback.focus.haloOpacity": "halo 焦点环的透明度（0..1）",
   "feedback.focus.innerColor": "double 焦点环的内分隔线颜色",
   "feedback.disabled.contentOpacity": "禁用态内容透明度",
   "feedback.disabled.triggerOpacity": "禁用且自身是触发器的行（子菜单）的透明度",
