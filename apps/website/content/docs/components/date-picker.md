@@ -40,7 +40,10 @@ date control on iOS or Android, add
 (`nsh add nsh-system-controls`) and pick it by platform. An always-visible calendar is
 [Calendar](/docs/components/calendar).
 
-Month and weekday names, and the trigger's date, come from `Intl` in the user's locale. List the
+The trigger writes a date in the user's own short date pattern and clock (`localeSettings()`'s
+`shortDatePattern` and `hourCycle`), with month names in the language the app's text is shown in
+(the language `t()` picks), not the region format's: an
+English app on a Chinese region writes `Dec 15, 2026`, not `12月15日, 2026`. List the
 languages the app offers in `nsh.json`'s `locales` (for example
 `["en-US", "zh-CN", "zh-Hant-TW", "ja-JP", "ko-KR", "de-DE", "fr-FR", "es-ES"]`, matching
 `locales/ui.yml`) so the runtime carries `Intl`'s data; without them the names stay English.
@@ -87,7 +90,9 @@ DatePicker
 
 ```tsx
 const dates = (from: string, to: string) => {
-  const format = new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" });
+  // textLocale(): the first of localeSettings().languages that availableLocales() (nsh/i18n)
+  // covers, else locale(), as the trigger's month names do.
+  const format = new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" });
   return `${format.format(new Date(from))} – ${format.format(new Date(to))}`;
 };
 

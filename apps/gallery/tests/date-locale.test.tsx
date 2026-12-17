@@ -37,3 +37,15 @@ test("Dates: the trigger and calendar follow the user's date settings", async ()
   expect(canadian.shows("text:2026-12-03 15:05")).toBe(true);
   expect(canadian.shows("text:March")).toBe(true);
 });
+
+// English text on a Chinese region (Windows: display language English, regional format Chinese):
+// the date keeps the region's pattern, but its words are in the language the app's text is in.
+test("Dates: month names follow the app's text language, not the region format", async () => {
+  const app = await openGallery("./date-locale.fixture.tsx", {
+    locale: "zh-CN",
+    localeSettings: { languages: ["en-US"], hourCycle: "h23" },
+  });
+  await app.waitFor("text:2026/12/3 15:05");
+  expect(app.shows("text:March")).toBe(true);
+  expect(app.shows("text:三月")).toBe(false);
+});
