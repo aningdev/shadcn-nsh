@@ -74,11 +74,7 @@ function App() {
           <DemoSection title="Sizes" axis="block">
             <View style={{ gap: 8 }}>
               <PasswordInput size="sm" placeholder="Small" accessibilityLabel="Small password" />
-              <PasswordInput
-                size="default"
-                placeholder="Default"
-                accessibilityLabel="Default password"
-              />
+              <PasswordInput size="md" placeholder="md" accessibilityLabel="md password" />
               <PasswordInput size="lg" placeholder="Large" accessibilityLabel="Large password" />
             </View>
           </DemoSection>

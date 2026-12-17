@@ -49,8 +49,8 @@ export type TimeFieldProps = Omit<BaseTimeFieldProps, "onChange"> & {
    * @default false
    */
   invalid?: boolean;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
 };
@@ -142,7 +142,7 @@ function timeFieldLook(o?: {
     const metrics = fieldSize(read(o?.size));
     return {
       height: metrics.height,
-      // density: NSH Gallery's time well, 8 points in with a pointer and 12 on touch at the default
+      // density: NSH Gallery's time well, 8 points in with a pointer and 12 on touch at the `md`
       // step, and as much more or less as a field at another step.
       paddingHorizontal: (pointer ? 8 : 12) + fieldPadStep(read(o?.size)),
       ...read(o?.style),

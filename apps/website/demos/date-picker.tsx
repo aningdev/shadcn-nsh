@@ -215,10 +215,10 @@ function App() {
               <DatePickerContent />
             </DatePicker>
           </Field>
-          <Field label="Default" detail="The trigger at the default step">
+          <Field label="md" detail="The trigger at md size">
             <DatePicker>
-              <DatePickerTrigger size="default" style={trigger}>
-                Default
+              <DatePickerTrigger size="md" style={trigger}>
+                md
               </DatePickerTrigger>
               <DatePickerContent />
             </DatePicker>

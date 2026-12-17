@@ -3,12 +3,12 @@ import { expect, test } from "nsh/test";
 import { openGallery } from "./kit";
 
 const viewport = { width: 1800, height: 4200 } as const;
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 const themes = ["build-time", "apple"] as const;
-// A code cell is wider and taller than a field at the same step: `sm` 32×40, `default` 36×44, `lg` 40×48.
+// A code cell is wider and taller than a field at the same step: `sm` 32×40, `md` 36×44, `lg` 40×48.
 const otpCells = {
   sm: { width: 32, height: 40 },
-  default: { width: 36, height: 44 },
+  md: { width: 36, height: 44 },
   lg: { width: 40, height: 48 },
 } as const;
 
@@ -105,7 +105,7 @@ test("actions share height per size and fill per variant", async () => {
     }
 
     for (const variant of variants) {
-      const baseId = `id:align-button-${variant}-default`;
+      const baseId = `id:align-button-${variant}-md`;
       const base = app.viewStyle(baseId);
       expect(base).toBeDefined();
       const kinds =
@@ -113,7 +113,7 @@ test("actions share height per size and fill per variant", async () => {
           ? (["button", "dialog", "menu"] as const)
           : (["button", "icon", "dialog", "menu"] as const);
       for (const kind of kinds) {
-        const id = `id:align-${kind}-${variant}-default`;
+        const id = `id:align-${kind}-${variant}-md`;
         expect(app.layout(id)?.height).toBe(app.layout(baseId)?.height);
         expect(app.viewStyle(id)?.backgroundColor).toBe(base?.backgroundColor);
         expect(app.viewStyle(id)?.effectiveOpacity).toBe(base?.effectiveOpacity);

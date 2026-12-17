@@ -281,10 +281,10 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 <!-- api:MenuTrigger -->
 
-| Prop       | Type                        | Default     |
-| ---------- | --------------------------- | ----------- |
-| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
-| `children` | `string \| JSX.Element`     |             |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `size`     | `"sm" \| "md" \| "lg"`  | `"md"`  |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -428,12 +428,12 @@ On a touch screen the nested menu opens as a sheet with a back row.
 
 <!-- api:MenuButton -->
 
-| Prop       | Type                                                                | Default     |
-| ---------- | ------------------------------------------------------------------- | ----------- |
-| `onSelect` | `(id: string, details: ChangeDetails) => void`                      |             |
-| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"`   |
-| `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
-| `children` | `string \| JSX.Element`                                             |             |
+| Prop       | Type                                                                | Default   |
+| ---------- | ------------------------------------------------------------------- | --------- |
+| `onSelect` | `(id: string, details: ChangeDetails) => void`                      |           |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"` |
+| `size`     | `"sm" \| "md" \| "lg"`                                              | `"md"`    |
+| `children` | `string \| JSX.Element`                                             |           |
 
 <!-- /api -->
 

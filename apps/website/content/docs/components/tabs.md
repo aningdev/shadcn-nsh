@@ -199,18 +199,18 @@ changes it.
 
 <!-- api:TabsList -->
 
-| Prop        | Type                        | Default     |
-| ----------- | --------------------------- | ----------- |
-| `variant`   | `"default" \| "line"`       |             |
-| `size`      | `"sm" \| "default" \| "lg"` | `"default"` |
-| `fill`      | `Live<boolean>`             |             |
-| `ruleClass` | `string \| null`            |             |
+| Prop        | Type                   | Default |
+| ----------- | ---------------------- | ------- |
+| `variant`   | `"default" \| "line"`  |         |
+| `size`      | `"sm" \| "md" \| "lg"` | `"md"`  |
+| `fill`      | `Live<boolean>`        |         |
+| `ruleClass` | `string \| null`       |         |
 
 <!-- /api -->
 
-`size` belongs to the `default` track: `sm` is the theme's small control height, `default` its medium
+`size` belongs to the `default` track: `sm` is the theme's small control height, `md` its medium
 one, and `lg` `controlHeight.lg` with the theme's label role; the `line` variant ignores all of it,
-including `lg`, and keeps the default geometry. A touch screen spans the row
+including `lg`, and keeps the `md` geometry. A touch screen spans the row
 whether or not `fill` is set. The plate is the list's part: `indicatorClass` comes after the strip's
 own classes, so it wins over the theme's fill in either variant.
 

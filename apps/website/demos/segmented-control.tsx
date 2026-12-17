@@ -60,7 +60,7 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Icon and label" axis="block">
-          <SegmentedControl accessibilityLabel="Shapes" defaultValue="list" size="default">
+          <SegmentedControl accessibilityLabel="Shapes" defaultValue="list" size="md">
             <SegmentedControlItem value="list" icon={LayoutList}>
               List
             </SegmentedControlItem>

@@ -28,7 +28,7 @@
  * and a notification without `Please` / `successfully` / `OK` / `Got it` (`copyViolations`).
  * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
  * by the caller (`scripts/theme/theme-ids.ts`), so a new theme is covered without editing a list.
- * Every exported `*Size` type is exactly the three size words `sm`, `default`, `lg`, and a `size`
+ * Every exported `*Size` type is exactly the three size words `sm`, `md`, `lg`, and a `size`
  * prop is never `"icon"` (an icon is a shape, not a size; `docs/component-authoring.md`, API 形态).
  *
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
@@ -1242,7 +1242,7 @@ function classFindings(
 }
 
 /** The three size words every `*Size` type and `size` prop uses. */
-const SIZE_WORDS = ["sm", "default", "lg"] as const;
+const SIZE_WORDS = ["sm", "md", "lg"] as const;
 
 /** A type node's literal string, when it is one (`"sm"`), else null. */
 const literalString = (node: unknown): string | null => {
@@ -1264,7 +1264,7 @@ const typeHasWord = (node: unknown, word: string): boolean => {
 
 /**
  * A `*Size` type's vocabulary, and a `size` prop's: every exported `*Size` alias in `packages/ui`
- * is exactly `"sm" | "default" | "lg"` (any order, though the library writes this one), and a
+ * is exactly `"sm" | "md" | "lg"` (any order, though the library writes this one), and a
  * `size` property never has `"icon"` in its type. An icon is a shape, not a size; a square button
  * is the `icon` prop with no children (`docs/component-authoring.md`, API 形态).
  */
@@ -1289,7 +1289,7 @@ const sizeVocabulary = (source: string, file: string, program: Program): Violati
         file,
         ...at(source, declaration.start),
         rule: "size-vocabulary",
-        text: `"${name}" must be exactly "sm" | "default" | "lg" (docs/component-authoring.md, API 形态)`,
+        text: `"${name}" must be exactly "sm" | "md" | "lg" (docs/component-authoring.md, API 形态)`,
       });
     }
   }
@@ -1303,7 +1303,7 @@ const sizeVocabulary = (source: string, file: string, program: Program): Violati
       file,
       ...at(source, property.start ?? 0),
       rule: "size-vocabulary",
-      text: `a size prop is "sm" | "default" | "lg"; an icon is a shape, not a size (docs/component-authoring.md, API 形态)`,
+      text: `a size prop is "sm" | "md" | "lg"; an icon is a shape, not a size (docs/component-authoring.md, API 形态)`,
     });
   }
   return found;

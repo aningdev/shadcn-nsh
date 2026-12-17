@@ -11,7 +11,7 @@ import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { insetSurface, Log, Panel, Segmented, Split, ui } from "./stage";
 
-const SIZES = ["sm", "default", "lg"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 /** A surface the ring sits on, its size fixed so the three read as one row. */
 function Surface(props: { style?: ViewStyle; children: JSX.Element }) {
@@ -90,7 +90,7 @@ function App() {
           <DemoSection title="Size">
             <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
               <Spinner size="sm" tint={ui().muted} />
-              <Spinner size="default" tint={ui().accent} />
+              <Spinner size="md" tint={ui().accent} />
               <Spinner size="lg" tint={ui().accent} />
             </View>
           </DemoSection>
@@ -98,13 +98,13 @@ function App() {
             {/* Three fixed 88-point surfaces: they wrap in a card narrower than the row. */}
             <View style={{ flexDirection: "row", flexWrap: "wrap", maxWidth: "100%", gap: 12 }}>
               <Surface style={{ backgroundColor: ui().raised.backgroundColor }}>
-                <Spinner size="default" tint={ui().text} />
+                <Spinner size="md" tint={ui().text} />
               </Surface>
               <Surface style={insetSurface()}>
-                <Spinner size="default" tint={ui().accent} />
+                <Spinner size="md" tint={ui().accent} />
               </Surface>
               <Surface style={{ backgroundColor: ui().accentFill.backgroundColor }}>
-                <Spinner size="default" tint={ui().onAccent} />
+                <Spinner size="md" tint={ui().onAccent} />
               </Surface>
             </View>
           </DemoSection>

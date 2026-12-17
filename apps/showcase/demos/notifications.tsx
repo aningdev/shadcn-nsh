@@ -92,7 +92,7 @@ export function NotificationsDemo() {
       </Card>
       <DemoCard title="Sizes" subtitle="The badge's three heights" testID="sizes">
         <DemoRow>
-          <Each of={["sm", "default", "lg"] as const}>
+          <Each of={["sm", "md", "lg"] as const}>
             {(size) => (
               <View style={{ alignItems: "center", gap: 6 }}>
                 <Badge size={size()}>Badge</Badge>

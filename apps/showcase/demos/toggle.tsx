@@ -410,10 +410,10 @@ function Sizes() {
     on.set(next ? [...on(), key] : on().filter((k) => k !== key));
     last.set(`${label}: ${next ? "on" : "off"}`);
   };
-  // This library names its sizes `sm` / `default` / `lg`; the labels stay the gallery's.
+  // This library names its sizes `sm` / `md` / `lg`; the labels stay the gallery's.
   const sizes: { size: ToggleSize; caption: string }[] = [
     { size: "sm", caption: "Small" },
-    { size: "default", caption: "Regular" },
+    { size: "md", caption: "Regular" },
     { size: "lg", caption: "Large" },
   ];
   return (

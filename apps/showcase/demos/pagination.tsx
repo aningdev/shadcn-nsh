@@ -16,7 +16,7 @@ import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 import { SystemNote, ThemedSegmentedControl } from "./system-controls";
 
 const pointer = platform.desktop;
-const SIZES = ["sm", "default", "lg"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 /** `n` with thousands separators, the same on every platform. */
 const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -300,7 +300,7 @@ function Archive() {
         compact={!pointer}
         class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
         variant={pointer ? "default" : "outline"}
-        size={pointer ? "sm" : "default"}
+        size={pointer ? "sm" : "md"}
         renderItem={draw}
         onPageChange={(next) => go(next)}
       >
@@ -357,7 +357,7 @@ function Archive() {
 function Sizes() {
   const pages = SIZES.map(() => signal(1));
   return (
-    <DemoCard title="Sizes" subtitle="sm, default and lg pagers">
+    <DemoCard title="Sizes" subtitle="sm, md and lg pagers">
       <DemoRow>
         <Each of={SIZES}>
           {(size, i) => (

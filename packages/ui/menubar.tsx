@@ -88,7 +88,7 @@ function menubarLook(): {
   checkClass: string;
   separatorClass: string;
 } {
-  const title = buttonLook("ghost", { size: "default", expanded: true });
+  const title = buttonLook("ghost", { size: "md", expanded: true });
   const popup = menuPopup();
   const item = menuItemLook();
   const note = menuItemNote();

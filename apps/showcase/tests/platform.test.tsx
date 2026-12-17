@@ -62,7 +62,7 @@ test("Platform: System's segmented controls show each size", async () => {
   await app.waitFor("id:sizes");
   const texts = app.texts();
   expect(texts).toContain("Sizes");
-  for (const size of ["sm", "default", "lg"]) {
+  for (const size of ["sm", "md", "lg"]) {
     expect(texts.filter((text) => text === size)).toHaveLength(1);
   }
 });
@@ -75,7 +75,7 @@ test("Platform: Notifications' badge shows each size", async () => {
   await app.waitFor("id:sizes");
   const texts = app.texts();
   expect(texts).toContain("Sizes");
-  for (const size of ["sm", "default", "lg"]) {
+  for (const size of ["sm", "md", "lg"]) {
     expect(texts.filter((text) => text === size)).toHaveLength(1);
   }
 });

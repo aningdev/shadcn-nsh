@@ -144,8 +144,8 @@ function BillLine(props: { label: string; amount: number; total?: boolean }) {
 }
 
 /** The sizes the date trigger and the time field take, read from `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 const today = new Date();
 
@@ -153,12 +153,12 @@ export function DatePickerDemo() {
   const last = signal("—");
   const dateSizes = signal<Record<SizeValue, DatePickerValue>>({
     sm: null,
-    default: null,
+    md: null,
     lg: null,
   });
   const timeSizes = signal<Record<SizeValue, string>>({
     sm: "09:00",
-    default: "09:00",
+    md: "09:00",
     lg: "09:00",
   });
   const compareDate = signal<string | null>(iso(today));

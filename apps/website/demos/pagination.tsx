@@ -132,7 +132,7 @@ function App() {
           </View>
           <Pagination
             variant="default"
-            size="default"
+            size="md"
             page={page()}
             totalPages={pages()}
             visiblePages={wide() ? 7 : 5}

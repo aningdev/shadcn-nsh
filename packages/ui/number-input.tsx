@@ -52,8 +52,8 @@ export type NumberInputProps = Omit<BaseNumberInputProps, "readonly" | "onChange
    * @default false
    */
   invalid?: boolean;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
 };
@@ -219,7 +219,7 @@ const stepPress = () =>
  */
 const numberInputClasses = {
   /** The well: its corners and edge are the theme's field, read where it is drawn. */
-  frame(size: FieldSize = "default"): string {
+  frame(size: FieldSize = "md"): string {
     if (terminal) return numberInputTerminalFrame();
     const field = fieldDrawn(control("field"));
     return [

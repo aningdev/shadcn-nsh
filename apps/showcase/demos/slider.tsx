@@ -23,7 +23,7 @@ const listings = (range: [number, number]) =>
   HISTOGRAM.reduce((n, c, i) => (inRange(i, range) ? n + c : n), 0);
 
 const BANDS = ["60", "250", "1k", "4k", "16k"];
-const RATING_SIZES = ["sm", "default", "lg"] as const;
+const RATING_SIZES = ["sm", "md", "lg"] as const;
 const PRESETS = {
   Flat: [0, 0, 0, 0, 0],
   Bass: [8, 5, 0, -2, -1],
@@ -229,7 +229,7 @@ export function SliderDemo() {
         <Caption>A band set by hand leaves the preset at Flat</Caption>
       </DemoCard>
 
-      <DemoCard title="Sizes" subtitle="sm, default and lg stars">
+      <DemoCard title="Sizes" subtitle="sm, md and lg stars">
         <DemoRow>
           <Each of={RATING_SIZES}>
             {(size, i) => (

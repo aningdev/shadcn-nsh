@@ -1,5 +1,5 @@
 // Every component with a `size` axis at its three sizes, so a test can read that `lg` is the step
-// above `default` while `sm` and `default` keep their old geometry.
+// above `md` while `sm` and `md` keep their old geometry.
 import { mount, View } from "nsh";
 
 import {
@@ -24,9 +24,9 @@ import {
 import { SystemSegmentedControl } from "../../../packages/ui/system-segmented-control";
 import { SystemSwitch } from "../../../packages/ui/system-switch";
 
-type Size = "sm" | "default" | "lg";
+type Size = "sm" | "md" | "lg";
 
-const SIZES: readonly Size[] = ["sm", "default", "lg"];
+const SIZES: readonly Size[] = ["sm", "md", "lg"];
 
 function badge(size: Size) {
   return (

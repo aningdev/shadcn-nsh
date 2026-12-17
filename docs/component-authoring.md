@@ -68,7 +68,7 @@ bun run new:component <id> --view [--family]
 - 每个导出部件透传它所画节点的 props。不画自己视图的根在 doc comment 里说明 props 去了哪。`class` 用 `joinClass`，不写 `props.class ? …` 或 `props.class ?? …`。
 - 等宽字体读 `font.mono`（或 class `font-mono`），界面字体读 `font.sans`。不写 `fontFamily: "…"`；例外标 `// font: <原因>`。
 - 定时器、订阅、快捷键在 `cleanup` 里释放（样板 `lib/state.ts` 的 `useCopied`）。同一段形状出现在两个组件里，就搬进 `lib/`，不复制第二份。
-- **size 只有三档。** 有 `size` 的组件一律用 `"sm" | "default" | "lg"` 三档，类型名 `<Component>Size`，默认 `"default"`；`sm` / `default` 的既有像素不改，`lg` 取主题的 `controlHeight.lg` / `iconSize.lg` / 上调一档的 `font` 角色 / `buttonCorner("lg")`，主题没有更大档时按 default→sm 的差值对称外推并把来源写进注释。`icon` 这类是形状不是尺寸（只给 icon 不给文字即方形），不进 `size` 联合；没有 `size` 的组件不为凑齐而加。
+- **size 只有三档。** 有 `size` 的组件一律用 `"sm" | "md" | "lg"` 三档，类型名 `<Component>Size`，默认 `"md"`；`sm` / `md` 的既有像素不改，`lg` 取主题的 `controlHeight.lg` / `iconSize.lg` / 上调一档的 `font` 角色 / `buttonCorner("lg")`，主题没有更大档时按 md→sm 的差值对称外推并把来源写进注释。`icon` 这类是形状不是尺寸（只给 icon 不给文字即方形），不进 `size` 联合；没有 `size` 的组件不为凑齐而加。
 - 轴的 prop 名用 `variant`、`size`、`tone`。复合控件的 Root 只持有 `createOpenState()` 与生命周期回调；Content 持有 `nsh/base` 根并透传它的全部 props；Trigger / Close 对字符串 child 渲染 `Button`。
 - 一个状态的外观实在进不了 state 样式（边画在触发器上、状态在列表里）时，在那一行注释为什么。元素已经 `disabled` 时，不必再用 JS 关掉 `hoverStyle` / `activeStyle`。
 - `classList` 的值与 NSH 的 View 相同：`boolean | null | undefined`，`null` 关掉该类。

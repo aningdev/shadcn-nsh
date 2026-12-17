@@ -71,21 +71,21 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 
 Gallery atom: no `nsh/base` counterpart. The children are the label.
 
-| Part    | Props                                                                                                                                                                                                    | Description                                                  |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `Badge` | `children` (a string, required); `tone`: `Tone \| (() => Tone)` (default `"neutral"`); `variant`: `BadgeVariant` (default `"default"`); `size`: `BadgeSize` (default `"default"`); every `nsh` view prop | A small capsule label in a neutral, toned, or outline style. |
+| Part    | Props                                                                                                                                                                                               | Description                                                  |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Badge` | `children` (a string, required); `tone`: `Tone \| (() => Tone)` (default `"neutral"`); `variant`: `BadgeVariant` (default `"default"`); `size`: `BadgeSize` (default `"md"`); every `nsh` view prop | A small capsule label in a neutral, toned, or outline style. |
 
 ### Badge
 
 <!-- api:Badge -->
 
-| Prop       | Type                        | Default     |
-| ---------- | --------------------------- | ----------- |
-| `children` | `string`                    |             |
-| `tone`     | `Live<Tone>`                |             |
-| `variant`  | `"default" \| "outline"`    | `"default"` |
-| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
+| Prop       | Type                     | Default     |
+| ---------- | ------------------------ | ----------- |
+| `children` | `string`                 |             |
+| `tone`     | `Live<Tone>`             |             |
+| `variant`  | `"default" \| "outline"` | `"default"` |
+| `size`     | `"sm" \| "md" \| "lg"`   | `"md"`      |
 
 <!-- /api -->
 
-`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall, `default` 20 and `lg` 22 (the default-to-sm step continued); the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.
+`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall, `md` 20 and `lg` 22 (the md-to-sm step continued); the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.

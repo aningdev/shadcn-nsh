@@ -32,9 +32,9 @@ import { pointer } from "./lib/utils";
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
 
-/** A pagination's sizes: `sm`, tighter items so five-digit pages fit one line; `default`; `lg`,
+/** A pagination's sizes: `sm`, tighter items so five-digit pages fit one line; `md`; `lg`,
  * larger items. */
-export type PaginationSize = "sm" | "default" | "lg";
+export type PaginationSize = "sm" | "md" | "lg";
 
 /**
  * `nsh/base`'s Pagination with its item look and `paginationArrows` by default, and a page of its
@@ -55,9 +55,9 @@ export type PaginationProps = Omit<BasePaginationProps, "onChange" | "page"> & {
    */
   variant?: PaginationVariant;
   /** `sm`: 28 points at least with less padding, so a row of five-digit pages fits one line;
-   * `default`: the item's usual width; `lg`: a larger item, a step above default. Touch keeps at
+   * `md`: the item's usual width; `lg`: a larger item, a step above md. Touch keeps at
    * least 44 points.
-   * @default "default"
+   * @default "md"
    */
   size?: PaginationSize;
 };
@@ -107,7 +107,7 @@ export function Pagination(props: PaginationProps) {
 interface PaginationItemClassOptions {
   /** `default`: quiet items; `outline`: an edge on each, padded wider. */
   variant?: PaginationVariant;
-  /** `sm`: narrower, padded tighter; `default`: the item's usual width; `lg`: wider and taller. */
+  /** `sm`: narrower, padded tighter; `md`: the item's usual width; `lg`: wider and taller. */
   size?: PaginationSize;
 }
 
@@ -149,7 +149,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   // is, not a value picked from a list: it is lit as a primary button is, its fill, edge and ink.
   const edge = `${strokeWidthClass("all", stroke.control)} ${bordered ? "border-border" : "border-transparent"}`;
   return [
-    lookClasses(rounded(buttonCorner(large ? "lg" : "default"))).class,
+    lookClasses(rounded(buttonCorner(large ? "lg" : "md"))).class,
     width,
     height,
     padding,
@@ -203,7 +203,7 @@ const pageItem = () =>
     .join(" ");
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`
- * (`paginationItemClass`), over the look's `buttonCorner("default")`. */
+ * (`paginationItemClass`), over the look's `buttonCorner("md")`. */
 const paginationItemStyle = (): TextStyle => buttonStateTransition() as TextStyle;
 
 // Terminal

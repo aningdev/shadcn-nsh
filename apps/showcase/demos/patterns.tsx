@@ -585,7 +585,7 @@ function PlatformInfo() {
 /** What the demo's cards report last: one line under the title. */
 const last = signal("—");
 
-const SIZE_VALUES = ["sm", "default", "lg"] as const;
+const SIZE_VALUES = ["sm", "md", "lg"] as const;
 
 function Sizes() {
   const dialogs = SIZE_VALUES.map(() => signal(false));

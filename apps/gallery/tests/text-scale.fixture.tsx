@@ -22,7 +22,7 @@ function App() {
         <Button testID="button-sm" size="sm">
           Save
         </Button>
-        <Button testID="button-default" size="default">
+        <Button testID="button-md" size="md">
           Save
         </Button>
         <Button testID="button-lg" size="lg">
@@ -38,7 +38,7 @@ function App() {
         <Badge testID="badge-sm" size="sm">
           12
         </Badge>
-        <Badge testID="badge-default">New</Badge>
+        <Badge testID="badge-md">New</Badge>
         <Kbd testID="kbd">Esc</Kbd>
       </View>
       <Combobox multiple defaultValue={["red"]}>

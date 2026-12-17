@@ -76,7 +76,7 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
       return transparent(border) ? ZERO : strokeControl;
     };
 
-    // Button: default size, pointer tier; its fill is the raised surface when the button's shade
+    // Button: md size, pointer tier; its fill is the raised surface when the button's shade
     // is `raised`, and the shadow follows that surface's elevation.
     const button = app.viewStyle("id:button");
     const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);

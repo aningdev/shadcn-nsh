@@ -36,11 +36,11 @@ import { AsText, read, type Live } from "./lib/utils";
 
 /**
  * A switch's size: `sm` draws the compact thumb and track (`smallWidth`, `smallHeight`,
- * `thumbSmallWidth`, `thumbSmallHeight`), `default` the theme's standard ones, and `lg` one step
- * above (the default-to-sm difference continued symmetrically; themes state no large switch).
+ * `thumbSmallWidth`, `thumbSmallHeight`), `md` the theme's standard ones, and `lg` one step
+ * above (the md-to-sm difference continued symmetrically; themes state no large switch).
  * Desktop vs touch scales come from the active input `tier`.
  */
-export type SwitchSize = "sm" | "default" | "lg";
+export type SwitchSize = "sm" | "md" | "lg";
 
 /** Why a switch changed: a press on its label. */
 export type SwitchChangeReason = "itemPress";
@@ -52,9 +52,9 @@ export type SwitchChangeReason = "itemPress";
 export type SwitchProps = Omit<BaseSwitchProps, "children" | "checked" | "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this switch. */
   id?: string;
-  /** Compact (`sm`), standard (`default`), or large (`lg`) geometry across both pointer and touch
-   * tiers. `lg` continues the default-to-sm step symmetrically (no theme states a large switch).
-   * @default "default"
+  /** Compact (`sm`), standard (`md`), or large (`lg`) geometry across both pointer and touch
+   * tiers. `lg` continues the md-to-sm step symmetrically (no theme states a large switch).
+   * @default "md"
    */
   size?: SwitchSize;
   /** A string is the label; anything else is drawn as given. */
@@ -108,7 +108,7 @@ export function Switch(props: SwitchProps) {
     "disabledStyle",
     "accessibilityLabel",
   ]);
-  const size = () => props.size ?? "default";
+  const size = () => props.size ?? "md";
   const field = joinFieldState({
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
@@ -240,7 +240,7 @@ function switchSlop(
 
 /** Options accepted by {@link switchLook}. */
 interface SwitchLookOptions {
-  /** Switch size (`sm`, `default` or `lg`, reactive or static). */
+  /** Switch size (`sm`, `md` or `lg`, reactive or static). */
   size?: Live<SwitchSize | undefined>;
   /** Whether the switch is disabled (either a boolean or reactive getter). */
   disabled?: Live<boolean>;
@@ -282,7 +282,7 @@ interface ResolvedSwitchGeometry extends SwitchGeometry {
  * The track and thumb of a size: the theme's `switch` recipe at this tier, or the terminal's own —
  * a shell's switch is its grid's, whatever the theme says. A small switch scales the thumb's press
  * by the thumb's own shrink, so a theme whose small thumb is its thumb keeps its feedback. `lg`
- * continues the default-to-sm difference symmetrically for width, height and thumb, because the
+ * continues the md-to-sm difference symmetrically for width, height and thumb, because the
  * recipe has no large step; the thumb feedback ratios then scale with its thumb.
  */
 function geometry(size: SwitchSize): ResolvedSwitchGeometry {
@@ -387,11 +387,11 @@ function thumbFeedbackClasses(g: ResolvedSwitchGeometry, disabled: boolean): str
  */
 function switchLook(
   on: () => boolean,
-  sizeOrOptions: SwitchSize | SwitchLookOptions = "default",
+  sizeOrOptions: SwitchSize | SwitchLookOptions = "md",
 ): SwitchLook {
   const options: SwitchLookOptions =
     typeof sizeOrOptions === "string" ? { size: sizeOrOptions } : sizeOrOptions;
-  const resolveSize = (): SwitchSize => read(options.size) ?? "default";
+  const resolveSize = (): SwitchSize => read(options.size) ?? "md";
   const isDisabled = () => !!read(options.disabled);
   const disabledSurface = options.disabledSurface ?? true;
   /** What this switch is now: its geometry, value, look and the states that carry no variant. */
@@ -538,7 +538,7 @@ function switchLook(
 }
 
 /** Capsule focus ring matching the switch track (for a standalone switch). */
-function switchFocusStyle(size: SwitchSize = "default"): ViewStyle {
+function switchFocusStyle(size: SwitchSize = "md"): ViewStyle {
   return { borderRadius: geometry(size).height / 2, ...feedback.focusRing() };
 }
 
@@ -550,7 +550,7 @@ function switchFocusStyle(size: SwitchSize = "default"): ViewStyle {
  * to it, which take presses before it where they overlap.
  */
 function switchHitSlop(
-  size: SwitchSize = "default",
+  size: SwitchSize = "md",
 ): { top: number; bottom: number; left: number; right: number } | undefined {
   const hit = hitTarget();
   return terminal || hit <= 0 ? undefined : switchSlop(geometry(size), hit);

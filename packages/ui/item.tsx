@@ -35,12 +35,12 @@ import { controlSize, density } from "./lib/sizes";
  */
 export type ItemVariant = "default" | "outline" | "muted";
 
-/** A row's size: `sm`, one line tighter; `default`, room for a title, a description and a control;
+/** A row's size: `sm`, one line tighter; `md`, room for a title, a description and a control;
  * `lg`, roomier with larger title and description. */
-export type ItemSize = "sm" | "default" | "lg";
+export type ItemSize = "sm" | "md" | "lg";
 
-/** The size a row's parts take from the `Item` around them (default when drawn alone). */
-const ItemSizeContext = context<() => ItemSize>(() => "default");
+/** The size a row's parts take from the `Item` around them (`md` when drawn alone). */
+const ItemSizeContext = context<() => ItemSize>(() => "md");
 
 /**
  * Whether the list around an `Item` (an `ItemGroup`, a `Listbox`) has been drawn: a row made after
@@ -87,9 +87,9 @@ export type ItemProps = ViewProps & {
    * @default "default"
    */
   variant?: ItemVariant;
-  /** Default `default`, room for a title and a description; `sm` is one line tighter; `lg` is
+  /** Default `md`, room for a title and a description; `sm` is one line tighter; `lg` is
    * roomier with the next type roles up.
-   * @default "default"
+   * @default "md"
    */
   size?: ItemSize;
   /** The row's words — its title and its description — are selected and copied together (default
@@ -184,7 +184,7 @@ export function ItemSeparator(props: ItemSeparatorProps) {
 let itemRowSequence = 0;
 
 /**
- * One row, `variant="default"` and `size="default"` unless told otherwise; a `li` on the web.
+ * One row, `variant="default"` and `size="md"` unless told otherwise; a `li` on the web.
  * It is layout only: no chosen state, role or press. A chosen row is a `ListboxItem` in a
  * `Listbox`; a pressable row wraps its parts in `Pressable`.
  */
@@ -205,7 +205,7 @@ export function Item(props: ItemProps) {
     "onAccessibilityAction",
     "ref",
   ]);
-  const size = (): ItemSize => props.size ?? "default";
+  const size = (): ItemSize => props.size ?? "md";
   const animate = ItemEnterContext();
   const enter = mountEnter({ enabled: animate });
   // The row's surface, edge and corners are classes, so an app's `class` restyles them.
@@ -508,7 +508,7 @@ function reorderIndicatorStyle(side: "before" | "after"): ViewStyle {
 }
 
 /** A row's padding and gaps: `sm` takes four points off, `lg` adds four; no larger density step
- * exists, so `lg` continues the sm/default difference symmetrically. */
+ * exists, so `lg` continues the sm/md difference symmetrically. */
 const rowBox = (size: ItemSize) =>
   size === "sm"
     ? { paddingVertical: density.pad - 4, paddingHorizontal: density.pad, gap: 10 }

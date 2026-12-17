@@ -39,7 +39,7 @@ async function checkSizes(app: App, name: string, marker: string, each: number) 
   await app.scroll("id:page", 8000);
   await app.waitFor("id:sizes");
   const texts = app.texts();
-  for (const size of ["sm", "default", "lg"]) {
+  for (const size of ["sm", "md", "lg"]) {
     expect(texts.filter((text) => text === size)).toHaveLength(each);
   }
 }
@@ -89,7 +89,7 @@ test("Radio: a plan is chosen and priced", async () => {
   await app.waitFor("text:Sizes");
   const texts = app.texts();
   expect(texts).toContain("sm");
-  expect(texts).toContain("default");
+  expect(texts).toContain("md");
   expect(texts).toContain("lg");
   await app.press("text:lg");
   await app.waitFor("text:Size: lg");
@@ -106,7 +106,7 @@ test("Slider: the mute button takes the volume away", async () => {
   await app.waitFor("text:Sizes");
   const texts = app.texts();
   expect(texts).toContain("sm");
-  expect(texts).toContain("default");
+  expect(texts).toContain("md");
   expect(texts).toContain("lg");
 });
 

@@ -30,10 +30,10 @@ import { baseChange, createControllable, type ChangeDetails, type ChangeReport }
 import { partTestID, read, type Live } from "./lib/utils";
 
 /**
- * A star's side: `sm` (`iconSize.md`), `default` (`iconSize.lg`), or `lg` one step above the theme's
- * largest icon (scaled by the button `lg`/`default` height ratio).
+ * A star's side: `sm` (`iconSize.md`), `md` (`iconSize.lg`), or `lg` one step above the theme's
+ * largest icon (scaled by the button `lg`/`md` height ratio).
  */
-export type RatingSize = "sm" | "default" | "lg";
+export type RatingSize = "sm" | "md" | "lg";
 
 /**
  * A row of stars, one as the score: `nsh/base`'s RadioGroup in the look of a rating, so a screen
@@ -61,8 +61,8 @@ export type RatingProps = Omit<BaseRatingProps, "axis" | "children"> & {
    * @default 5
    */
   max?: number;
-  /** A star's side: `sm` (`iconSize.md`), `default` (`iconSize.lg`), or `lg` one step above.
-   * @default "default"
+  /** A star's side: `sm` (`iconSize.md`), `md` (`iconSize.lg`), or `lg` one step above.
+   * @default "md"
    */
   size?: Live<RatingSize>;
   /** The filled stars' ink: `neutral`, the page's ink, unless set; `primary` the accent as ink, or a
@@ -299,16 +299,16 @@ function heldScore(value: number, total: number): number {
 
 /**
  * A rating's look: a row of stars at one size, a star's ink drawn by `StarMark` in the theme's ink
- * roles (`foreground` for the score, or the `tone`'s ink; `mutedForeground` before it). A `default` star is the theme's
+ * roles (`foreground` for the score, or the `tone`'s ink; `mutedForeground` before it). A `md` star is the theme's
  * largest icon and `sm` the middle one; `lg` has no larger icon role, so it continues the icon
- * scale by the button `lg`/`default` height ratio (rounded). A star's box is the star itself, in
+ * scale by the button `lg`/`md` height ratio (rounded). A star's box is the star itself, in
  * the theme's corner so its focus ring is the theme's, and the theme's hit target widens it above
  * and below on a touch screen.
  */
 function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undefined) {
   const small = () => size() === "sm";
   const large = () => size() === "lg";
-  // The theme stops at `iconSize.lg`; keep the button scale's lg/default ratio above it.
+  // The theme stops at `iconSize.lg`; keep the button scale's lg/md ratio above it.
   const largeStar = () => Math.round((iconSize.lg * controlHeight.lg) / controlHeight.md);
   const starSize = () => (small() ? iconSize.md : large() ? largeStar() : iconSize.lg);
   return {
@@ -324,7 +324,7 @@ function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undef
     /** One star's box: the star itself, in the theme's corner. */
     get starStyle(): ViewStyle {
       return {
-        ...rounded(buttonCorner(small() ? "sm" : large() ? "lg" : "default")),
+        ...rounded(buttonCorner(small() ? "sm" : large() ? "lg" : "md")),
       };
     },
     /** A filled star's ink: the page's for `neutral`, else the tone's. */

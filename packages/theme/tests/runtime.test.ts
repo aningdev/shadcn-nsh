@@ -1309,7 +1309,7 @@ describe("resolved looks stay put", () => {
     "glass",
     "primary",
   ] as const;
-  const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["default"], ["lg"]];
+  const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["md"], ["lg"]];
 
   /** A plain copy of a resolved value: a function is recorded by what it returns for the usual arguments. */
   function plain(value: unknown, depth = 0): unknown {

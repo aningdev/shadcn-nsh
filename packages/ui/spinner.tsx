@@ -9,13 +9,13 @@ import { joinClass, lookClasses } from "./lib/look";
 
 /** A spinner's size, on the theme's icon tiers: the ring's diameter is `iconSize`'s `sm`, `md` or
  * `lg` (12 / 16 / 20 points with a pointer, 16 / 20 / 24 on a touch screen). */
-export type SpinnerSize = "sm" | "default" | "lg";
+export type SpinnerSize = "sm" | "md" | "lg";
 
 /** A spinner's props: its size and tint, plus every view prop (`style`, `class`, `testID`, the accessibility ones), spread on the ring. */
 export type SpinnerProps = Omit<ViewProps, "children"> & {
-  /** The theme's icon tier (default `default`): `sm` 12, `default` 16, `lg` 20 points with a
+  /** The theme's icon tier (default `md`): `sm` 12, `md` 16, `lg` 20 points with a
    * pointer (16 / 20 / 24 on a touch screen).
-   * @default "default"
+   * @default "md"
    */
   size?: SpinnerSize;
   /** The ring's diameter in points, for a place that needs an exact size over the scale's. */

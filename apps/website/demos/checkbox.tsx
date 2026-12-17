@@ -125,7 +125,7 @@ function App() {
             <Checkbox size="sm" checked />
           </Row>
           <Row label="Regular">
-            <Checkbox size="default" checked />
+            <Checkbox size="md" checked />
           </Row>
           <Row label="Large">
             <Checkbox size="lg" checked />

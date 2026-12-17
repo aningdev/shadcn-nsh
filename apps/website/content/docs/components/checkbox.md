@@ -72,7 +72,7 @@ of them are chosen, a dash while some are, and a press chooses all of them, or n
 
 ```tsx
 <Checkbox size="sm">Small</Checkbox>
-<Checkbox size="default">Regular</Checkbox>
+<Checkbox size="md">Regular</Checkbox>
 <Checkbox size="lg">Large</Checkbox>
 ```
 
@@ -104,11 +104,11 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) except `c
 `defaultChecked`, `indeterminate` and `onChange` passes through. `indicatorClass` and
 `indicatorStyle` go over the look's.
 
-| Part            | Props                                                                                                                                                                                                                                                                         | Description                                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `CheckboxGroup` | `value`: `string[]`, `defaultValue`: `string[]`, `onValueChange(value, details)`, `allValues`: `string[]`, `disabled`, `accessibilityLabel`, `children`                                                                                                                       | The set that owns the chosen values; a view read as a group                                                           |
-| `Checkbox`      | `id`, `checked`: `boolean \| "indeterminate"`, `defaultChecked`, `onCheckedChange(checked, details)`, `value`, `parent`, `variant`: `"default"` (a box beside the label) or `"tile"` (the whole surface), `size`: `"sm"` 0.8, `"default"` 1, `"lg"` 1.25, `round`, `children` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
-| `CheckboxMark`  | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                                                                                                                                                                         | The check or the dash that cross-fades with a slight scale into a box you draw yourself (`@/lib/ui/choice`).          |
+| Part            | Props                                                                                                                                                                                                                                                                    | Description                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `CheckboxGroup` | `value`: `string[]`, `defaultValue`: `string[]`, `onValueChange(value, details)`, `allValues`: `string[]`, `disabled`, `accessibilityLabel`, `children`                                                                                                                  | The set that owns the chosen values; a view read as a group                                                           |
+| `Checkbox`      | `id`, `checked`: `boolean \| "indeterminate"`, `defaultChecked`, `onCheckedChange(checked, details)`, `value`, `parent`, `variant`: `"default"` (a box beside the label) or `"tile"` (the whole surface), `size`: `"sm"` 0.8, `"md"` 1, `"lg"` 1.25, `round`, `children` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
+| `CheckboxMark`  | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                                                                                                                                                                    | The check or the dash that cross-fades with a slight scale into a box you draw yourself (`@/lib/ui/choice`).          |
 
 ### CheckboxGroup
 
@@ -140,7 +140,7 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) except `c
 | `value`           | `string`                                                                   |             |
 | `parent`          | `boolean`                                                                  |             |
 | `variant`         | `ChoiceVariant`                                                            | `"default"` |
-| `size`            | `ChoiceSize`                                                               | `"default"` |
+| `size`            | `ChoiceSize`                                                               | `"md"`      |
 | `round`           | `boolean`                                                                  |             |
 | `children`        | `string \| JSX.Element`                                                    |             |
 

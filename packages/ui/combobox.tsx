@@ -118,8 +118,8 @@ type ComboboxSharedProps = {
   cleanable?: boolean;
   /** The input's prompt while nothing is chosen. */
   placeholder?: string;
-  /** The field's step: `sm`, `default` or `lg`, matching a `Button` of the same size.
-   * @default "default"
+  /** The field's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
+   * @default "md"
    */
   size?: FieldSize;
   children?: JSX.Element;
@@ -204,7 +204,7 @@ export type ComboboxContentProps = Omit<
     items?: ComboboxSelectItem[];
     /** Least popup width with a pointer (forwarded to `listPopupProps`). */
     minWidth?: number;
-    /** The field's step: `sm`, `default` or `lg`, over the root's. */
+    /** The field's step: `sm`, `md` or `lg`, over the root's. */
     size?: FieldSize;
     /** The query filters the items (default `true`). Off, every item shows whatever the query:
      * for a search the app answers itself (a server's, set as `items`), which `onQueryChange`
@@ -274,7 +274,7 @@ export type ComboboxLabelProps = {
   children?: string;
 };
 
-/** A toggle's square at the default step: as tall as a step (`controlSize.check`) sits, 24 points with a pointer and a touch screen; another field step grows or shrinks it by as much as the field. */
+/** A toggle's square at the `md` step: as tall as a step (`controlSize.check`) sits, 24 points with a pointer and a touch screen; another field step grows or shrinks it by as much as the field. */
 const toggleSide = 24;
 
 /** A combobox's toggle (`triggerButton`): the chevron in a square that lights under the pointer. */
@@ -282,7 +282,7 @@ export function ComboToggle(props: {
   open: boolean;
   id?: string;
   label?: string;
-  /** The field's step: `sm`, `default` or `lg`. */
+  /** The field's step: `sm`, `md` or `lg`. */
   size?: FieldSize;
   /** Tailwind classes on the square, after its look's (its corner). */
   class?: string;
@@ -851,7 +851,7 @@ interface ComboboxLookOptions {
    * its focus-within.
    */
   hasKeys?: Live<boolean>;
-  /** The field's step: `sm`, `default` or `lg`. */
+  /** The field's step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
 }
 

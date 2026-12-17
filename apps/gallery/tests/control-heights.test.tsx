@@ -6,7 +6,7 @@ import { openGallery } from "./kit";
  * A button, an icon button and a field stand the same height at each size: all three read the
  * theme's `controlHeight`, so a row of them lines up whatever theme is selected.
  */
-const sizes = ["sm", "default", "lg"] as const;
+const sizes = ["sm", "md", "lg"] as const;
 const themes = ["build-time", "shadcn", "apple", "material", "winui"] as const;
 
 function height(app: App, part: string, size: string): number {
@@ -20,12 +20,12 @@ async function eachTheme(app: App): Promise<void> {
     if (theme !== "build-time") {
       await app.press(`text:Theme ${theme}`);
     }
-    const field = height(app, "input", "default");
+    const field = height(app, "input", "md");
     for (const size of sizes) {
       const button = height(app, "button", size);
       expect(height(app, "icon-size", size)).toBe(button);
-      // A field has one size, the default button's.
-      expect(field).toBe(height(app, "button", "default"));
+      // A field has one size, the md button's.
+      expect(field).toBe(height(app, "button", "md"));
     }
   }
 }

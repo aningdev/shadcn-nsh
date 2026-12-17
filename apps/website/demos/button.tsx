@@ -105,7 +105,7 @@ function App() {
           <Button variant="secondary" size="sm" onPress={() => press("small")}>
             Small
           </Button>
-          <Button variant="secondary" size="default" onPress={() => press("regular")}>
+          <Button variant="secondary" size="md" onPress={() => press("regular")}>
             Regular
           </Button>
           <Button variant="secondary" size="lg" onPress={() => press("large")}>
@@ -147,7 +147,7 @@ function App() {
           />
           <IconButton
             accessibilityLabel="Search"
-            size="default"
+            size="md"
             onPress={() => press("search")}
             icon={Search}
           />

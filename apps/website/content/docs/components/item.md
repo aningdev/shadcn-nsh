@@ -250,18 +250,18 @@ screens a long press starts the drag.
 
 ## API
 
-| Part              | Props                                                                                                  | Description                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop, `onReorder({ from, to })`                                                             | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
-| `ItemSeparator`   | every view prop                                                                                        | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
-| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"sm"`, `"default"`, or `"lg"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
-| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                          | What sits before the content                                                            |
-| `ItemContent`     | every view prop                                                                                        | A column that takes the room the row leaves                                             |
-| `ItemTitle`       | every text prop                                                                                        | The label's size, medium, in the text colour                                            |
-| `ItemDescription` | every text prop                                                                                        | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
-| `ItemActions`     | every view prop                                                                                        | A row, 8 points apart                                                                   |
-| `ItemHeader`      | every view prop                                                                                        | A line across the row, above the content                                                |
-| `ItemFooter`      | every view prop                                                                                        | A line across the row, under the content                                                |
+| Part              | Props                                                                                             | Description                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ItemGroup`       | every view prop, `onReorder({ from, to })`                                                        | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
+| `ItemSeparator`   | every view prop                                                                                   | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
+| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"sm"`, `"md"`, or `"lg"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
+| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                     | What sits before the content                                                            |
+| `ItemContent`     | every view prop                                                                                   | A column that takes the room the row leaves                                             |
+| `ItemTitle`       | every text prop                                                                                   | The label's size, medium, in the text colour                                            |
+| `ItemDescription` | every text prop                                                                                   | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
+| `ItemActions`     | every view prop                                                                                   | A row, 8 points apart                                                                   |
+| `ItemHeader`      | every view prop                                                                                   | A line across the row, above the content                                                |
+| `ItemFooter`      | every view prop                                                                                   | A line across the row, under the content                                                |
 
 ### ItemGroup
 
@@ -280,7 +280,7 @@ screens a long press starts the drag.
 | Prop         | Type                                | Default     |
 | ------------ | ----------------------------------- | ----------- |
 | `variant`    | `"default" \| "outline" \| "muted"` | `"default"` |
-| `size`       | `"sm" \| "default" \| "lg"`         | `"default"` |
+| `size`       | `"sm" \| "md" \| "lg"`              | `"md"`      |
 | `selectable` | `boolean`                           | `true`      |
 
 <!-- /api -->

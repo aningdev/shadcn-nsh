@@ -35,7 +35,7 @@ function App() {
   const align = signal<Align>("left");
   const starred = signal(false);
   const variant = signal<ToggleVariant>("default");
-  const size = signal<"sm" | "default" | "lg">("default");
+  const size = signal<"sm" | "md" | "lg">("md");
   const chip = signal("Orbit");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
@@ -154,7 +154,9 @@ function App() {
               log(`Variant: ${chosen ?? variant()}`);
             }}
           >
-            <Toggle value="default">Ghost</Toggle>
+            <Toggle variant="default" value="default">
+              Ghost
+            </Toggle>
             <Toggle variant="outline" value="outline">
               Outline
             </Toggle>
@@ -170,7 +172,7 @@ function App() {
             style={{ gap: 8 }}
             value={[size()]}
             onValueChange={(next) => {
-              const chosen = next[0] as "sm" | "default" | "lg" | undefined;
+              const chosen = next[0] as "sm" | "md" | "lg" | undefined;
               if (chosen) size.set(chosen);
               log(`Size: ${chosen ?? size()}`);
             }}
@@ -178,7 +180,7 @@ function App() {
             <Toggle size="sm" value="sm">
               Small
             </Toggle>
-            <Toggle size="default" value="default">
+            <Toggle size="md" value="default">
               Regular
             </Toggle>
             <Toggle size="lg" value="lg">

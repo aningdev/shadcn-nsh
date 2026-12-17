@@ -23,8 +23,8 @@ import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 /** The trigger's sizes, read from the select's `FieldSize`. */
-type SizeValue = "sm" | "default" | "lg";
-const SIZE_VALUES: SizeValue[] = ["sm", "default", "lg"];
+type SizeValue = "sm" | "md" | "lg";
+const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
 const SORTS = [
   { value: "newest", title: "Newest first" },
@@ -243,7 +243,7 @@ export function SelectDemo() {
   const last = signal("—");
   const sizes = signal<Record<SizeValue, string | null>>({
     sm: "name",
-    default: "name",
+    md: "name",
     lg: "name",
   });
   const sort = signal<string | null>("newest");

@@ -31,7 +31,7 @@ import { Spinner } from "@/components/ui/spinner";
 ```
 
 ```tsx
-<Spinner size="default" tint={colors.primaryInk} />
+<Spinner size="md" tint={colors.primaryInk} />
 ```
 
 ## Examples
@@ -40,7 +40,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 ```tsx
 <Spinner size="sm" tint={colors.mutedForeground} />
-<Spinner size="default" tint={colors.primaryInk} />
+<Spinner size="md" tint={colors.primaryInk} />
 <Spinner size="lg" tint={colors.primaryInk} />
 <Spinner diameter={14} tint={colors.mutedForeground} />
 ```
@@ -58,19 +58,19 @@ import { Spinner } from "@/components/ui/spinner";
 The ring turns once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.
 `size` follows the theme's icon tier and `diameter` takes an exact size in points.
 
-| Part      | Props                                           | Description                                                                                                                                                              |
-| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `diameter` its size in points; `tint` its arc (the rest of the ring, behind it, that color at `trackOpacity`). |
+| Part      | Props                                           | Description                                                                                                                                                         |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `md`, `lg`) or `diameter` its size in points; `tint` its arc (the rest of the ring, behind it, that color at `trackOpacity`). |
 
 ### Spinner
 
 <!-- api:Spinner -->
 
-| Prop       | Type                        | Default     |
-| ---------- | --------------------------- | ----------- |
-| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
-| `diameter` | `number`                    |             |
-| `tint`     | `string`                    |             |
+| Prop       | Type                   | Default |
+| ---------- | ---------------------- | ------- |
+| `size`     | `"sm" \| "md" \| "lg"` | `"md"`  |
+| `diameter` | `number`               |         |
+| `tint`     | `string`               |         |
 
 <!-- /api -->
 

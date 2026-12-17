@@ -1,4 +1,4 @@
-// Same-family alignment: field controls at sm/default/lg, then actions at the same variants and
+// Same-family alignment: field controls at sm/md/lg, then actions at the same variants and
 // sizes. Each field row is the same control at a step, so a field and a Button of one size share
 // their height.
 import { colors } from "@shadcn-nsh/theme";
@@ -50,10 +50,10 @@ import {
   TooltipTrigger,
 } from "../../packages/ui";
 
-type Size = "sm" | "default" | "lg";
+type Size = "sm" | "md" | "lg";
 type Variant = "default" | "secondary" | "outline" | "ghost" | "destructive";
 
-const sizes: readonly Size[] = ["sm", "default", "lg"];
+const sizes: readonly Size[] = ["sm", "md", "lg"];
 const variants: readonly Variant[] = ["default", "secondary", "outline", "ghost", "destructive"];
 
 function fieldControls(size: Size) {
@@ -156,25 +156,25 @@ function fieldControls(size: Size) {
 function variantActions(variant: Variant) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-      <Button testID={`align-button-${variant}-default`} variant={variant} size="default">
+      <Button testID={`align-button-${variant}-md`} variant={variant} size="md">
         Button
       </Button>
       {variant === "default" ? null : (
         <IconButton
-          testID={`align-icon-${variant}-default`}
+          testID={`align-icon-${variant}-md`}
           variant={variant}
-          size="default"
+          size="md"
           icon={Plus}
           accessibilityLabel={`${variant} icon`}
         />
       )}
       <Dialog>
-        <DialogTrigger testID={`align-dialog-${variant}-default`} variant={variant} size="default">
+        <DialogTrigger testID={`align-dialog-${variant}-md`} variant={variant} size="md">
           Dialog
         </DialogTrigger>
       </Dialog>
       <Menu>
-        <MenuTrigger testID={`align-menu-${variant}-default`} variant={variant} size="default">
+        <MenuTrigger testID={`align-menu-${variant}-md`} variant={variant} size="md">
           Menu
         </MenuTrigger>
         <MenuContent>
@@ -273,12 +273,12 @@ export function AlignmentBoard() {
   return (
     <View style={{ gap: 14 }}>
       <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-        Field controls take sm, default and lg; each row's fields are as tall as the Button of the
-        same size. Actions follow each size.
+        Field controls take sm, md and lg; each row's fields are as tall as the Button of the same
+        size. Actions follow each size.
       </Text>
       {sizes.map((size) => fieldRow(size))}
       <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-        Actions · variants at default size
+        Actions · variants at md size
       </Text>
       {variants.map((variant) => variantRow(variant))}
       <Text style={{ fontSize: 13, color: colors.mutedForeground }}>

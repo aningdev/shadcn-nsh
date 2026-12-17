@@ -89,8 +89,8 @@ export type RadioGroupItemProps = Omit<
    * children give it, for a row that places its own `RadioRing`.
    */
   indicator?: boolean;
-  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
-   * @default "default"
+  /** `sm` (0.8), `md` (1) or `lg` (1.25) times the page's control size.
+   * @default "md"
    */
   size?: ChoiceSize;
   /** A string is the label; anything else is drawn as given. A string label is also the
@@ -175,7 +175,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "testID",
   ]);
   const tile = () => props.variant === "tile";
-  const scale = () => choiceScales[props.size ?? "default"];
+  const scale = () => choiceScales[props.size ?? "md"];
   // Read once, in the component body: a press reports outside any render, where a context read
   // finds nothing.
   const owner = RadioGroupContext();

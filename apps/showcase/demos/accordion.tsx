@@ -219,7 +219,7 @@ function Settings(props: { log: (text: string) => void }) {
   const nested = signal<string[]>([]);
   const alerts = signal({ messages: true, mentions: true, digest: false });
   const visibility = signal("Contacts");
-  const textSize = signal<"small" | "default" | "large">("default");
+  const textSize = signal<"small" | "md" | "large">("md");
   const cellular = signal(true);
   const bounds = signal(false);
   const onCount = () => Object.values(alerts()).filter(Boolean).length;
@@ -305,20 +305,20 @@ function Settings(props: { log: (text: string) => void }) {
             <Tabs
               value={textSize()}
               onValueChange={(value) => {
-                textSize.set(value as "small" | "default" | "large");
+                textSize.set(value as "small" | "md" | "large");
                 props.log(`Text size: ${value}`);
               }}
             >
-              <TabsList size={pointer ? "sm" : "default"} fill>
+              <TabsList size={pointer ? "sm" : "md"} fill>
                 <TabsTrigger value="small">Small</TabsTrigger>
-                <TabsTrigger value="default">Default</TabsTrigger>
+                <TabsTrigger value="md">md</TabsTrigger>
                 <TabsTrigger value="large">Large</TabsTrigger>
               </TabsList>
             </Tabs>
             <View style={{ ...insetSurface(), padding: 12 }}>
               <Text
                 style={{
-                  fontSize: { small: 13, default: 15, large: 18 }[textSize()],
+                  fontSize: { small: 13, md: 15, large: 18 }[textSize()],
                   color: colors.foreground,
                 }}
               >

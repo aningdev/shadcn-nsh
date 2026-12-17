@@ -13,7 +13,7 @@ function App() {
   const small = signal("left");
   const quiet = signal("none");
   const why = signal("");
-  const liveSize = signal<"sm" | "default">("default");
+  const liveSize = signal<"sm" | "md">("md");
   const liveFill = signal(false);
   return (
     <View style={{ gap: 12, padding: 16 }}>
@@ -124,7 +124,7 @@ function App() {
       <Text>{() => `live=${liveSize()}/${liveFill()}`}</Text>
       <BaseButton
         testID="live-size"
-        onPress={() => liveSize.set(liveSize() === "default" ? "sm" : "default")}
+        onPress={() => liveSize.set(liveSize() === "md" ? "sm" : "md")}
       >
         <Text>Live Size</Text>
       </BaseButton>

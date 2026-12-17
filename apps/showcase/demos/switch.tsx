@@ -20,7 +20,7 @@ import {
   ThemedSwitch,
 } from "./system-controls";
 
-const SIZES = ["sm", "default", "lg"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
 /**
  * A settings row at the call site, as shadcn composes it: a `Field` in a row, its title and its
@@ -224,7 +224,7 @@ export function SwitchDemo() {
         </View>
       </DemoCard>
 
-      <DemoCard title="Sizes" subtitle="sm, default and lg, the track all of the switch">
+      <DemoCard title="Sizes" subtitle="sm, md and lg, the track all of the switch">
         <DemoRow>
           <Each of={SIZES}>
             {(size, i) => (

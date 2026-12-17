@@ -41,7 +41,7 @@ export function OverviewBoard() {
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
               <Button size="sm">Small</Button>
-              <Button size="default">Default</Button>
+              <Button size="md">md</Button>
               <Button size="lg">Large</Button>
               <Button disabled>Disabled</Button>
             </View>

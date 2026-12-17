@@ -147,7 +147,7 @@ export const calendarLook = {
         minHeight: controlHeight.md,
         paddingVertical: 4,
         paddingHorizontal: terminal ? 8 : 10,
-        ...rounded(buttonCorner("default")),
+        ...rounded(buttonCorner("md")),
         justifyContent: "center" as const,
         fontSize: font.size("body"),
         color: colors.foreground,

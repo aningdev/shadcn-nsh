@@ -239,7 +239,7 @@ The fill turns about the bar's reading start, so it fills the same way right to 
 <!-- /api -->
 
 The action button of a `Toast` you draw yourself; through `toast`, `action` draws it for you. It is
-the theme's primary `Button` — the `default` step with a pointer and the small one on a touch
+the theme's primary `Button` — the `md` step with a pointer and the small one on a touch
 screen, with 10 points at its sides rather than the button's 12, so the toast stays one compact row.
 
 ### ToastClose

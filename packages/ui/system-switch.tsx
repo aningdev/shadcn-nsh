@@ -37,9 +37,9 @@ export interface SystemSwitchProps {
   onCheckedChange?: (checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void;
   /** It cannot be changed (default false). */
   disabled?: boolean;
-  /** Compact (`sm`), standard (`default`), or large (`lg`) geometry. The drawn switch only; the
+  /** Compact (`sm`), standard (`md`), or large (`lg`) geometry. The drawn switch only; the
    * system switch has no size axis and draws its standard size.
-   * @default "default"
+   * @default "md"
    */
   size?: SwitchSize;
   /** Rejected by the app, or by a wrapping `Field`: the track's edge and focus ring take the danger

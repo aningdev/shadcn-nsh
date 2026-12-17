@@ -46,7 +46,7 @@ first; the control then keeps it.
 
 ```tsx
 <SystemSegmentedControl items={sections} value={view()} size="sm" />
-<SystemSegmentedControl items={sections} value={view()} size="default" />
+<SystemSegmentedControl items={sections} value={view()} size="md" />
 <SystemSegmentedControl items={sections} value={view()} size="lg" />
 ```
 
@@ -108,19 +108,19 @@ segments; where the library's control is drawn it is `SegmentedControl`, so the 
 
 <!-- api:SystemSegmentedControl -->
 
-| Prop                 | Type                                              | Default     |
-| -------------------- | ------------------------------------------------- | ----------- |
-| `items`              | `readonly SystemSegmentedItem[]`                  |             |
-| `value`              | `string`                                          |             |
-| `defaultValue`       | `string`                                          |             |
-| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |             |
-| `disabled`           | `boolean`                                         |             |
-| `size`               | `"sm" \| "default" \| "lg"`                       | `"default"` |
-| `fill`               | `boolean`                                         |             |
-| `accessibilityLabel` | `string \| null`                                  |             |
-| `class`              | `string`                                          |             |
-| `classList`          | `Record<string, boolean \| null \| undefined>`    |             |
-| `style`              | `StyleProp<ViewStyle>`                            |             |
-| `testID`             | `string`                                          |             |
+| Prop                 | Type                                              | Default |
+| -------------------- | ------------------------------------------------- | ------- |
+| `items`              | `readonly SystemSegmentedItem[]`                  |         |
+| `value`              | `string`                                          |         |
+| `defaultValue`       | `string`                                          |         |
+| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |         |
+| `disabled`           | `boolean`                                         |         |
+| `size`               | `"sm" \| "md" \| "lg"`                            | `"md"`  |
+| `fill`               | `boolean`                                         |         |
+| `accessibilityLabel` | `string \| null`                                  |         |
+| `class`              | `string`                                          |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>`    |         |
+| `style`              | `StyleProp<ViewStyle>`                            |         |
+| `testID`             | `string`                                          |         |
 
 <!-- /api -->

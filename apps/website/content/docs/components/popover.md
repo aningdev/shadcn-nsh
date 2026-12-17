@@ -179,10 +179,10 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- api:PopoverTrigger -->
 
-| Prop       | Type                        | Default     |
-| ---------- | --------------------------- | ----------- |
-| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
-| `children` | `string \| JSX.Element`     |             |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `size`     | `"sm" \| "md" \| "lg"`  | `"md"`  |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 

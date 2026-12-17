@@ -71,7 +71,7 @@ import { Card } from "./platform-shared";
 import { SystemNote, ThemedSwitch } from "./system-controls";
 
 const pointer = platform.desktop;
-const SPINNER_SIZES: SpinnerSize[] = ["sm", "default", "lg"];
+const SPINNER_SIZES: SpinnerSize[] = ["sm", "md", "lg"];
 
 /** The scene's own ink on a button it re-tints, in every state the scene shows (a done pair stays
  * at full strength while disabled). */
@@ -707,9 +707,9 @@ function CopyCard(props: Ctx) {
 
 function Sizes(props: Ctx) {
   const { last } = props;
-  const sizes: { size: "sm" | "default" | "lg"; label: string }[] = [
+  const sizes: { size: "sm" | "md" | "lg"; label: string }[] = [
     { size: "sm", label: "Small" },
-    { size: "default", label: "Regular" },
+    { size: "md", label: "Regular" },
     { size: "lg", label: "Large" },
   ];
   return (

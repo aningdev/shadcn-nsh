@@ -48,10 +48,10 @@ export type SystemSegmentedControlProps = {
   onValueChange?: (value: string, details: ChangeDetails) => void;
   /** No segment can be chosen (default false). */
   disabled?: boolean;
-  /** The segment's height, label and icon on the drawn control: `sm`, `default`, or `lg`. The
+  /** The segment's height, label and icon on the drawn control: `sm`, `md`, or `lg`. The
    * system's control has no size axis, so `lg` draws its standard native size there (ignored on
    * iOS).
-   * @default "default"
+   * @default "md"
    */
   size?: SegmentedControlSize;
   /** The segments share the room they are given, where the control is drawn. */
@@ -153,7 +153,7 @@ function ListBranch(props: BranchProps) {
     <SegmentedControl
       value={props.value}
       onValueChange={(next, details) => props.onChange(next, details)}
-      size={own.size ?? "default"}
+      size={own.size ?? "md"}
       fill={own.fill}
       disabled={own.disabled}
       accessibilityLabel={own.accessibilityLabel}

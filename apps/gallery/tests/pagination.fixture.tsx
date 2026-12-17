@@ -8,7 +8,7 @@ function App() {
       <Pagination
         page={3}
         totalPages={5}
-        accessibilityLabel="Default pages"
+        accessibilityLabel="md pages"
         previousAccessibilityLabel="Previous"
         nextAccessibilityLabel="Next"
       />

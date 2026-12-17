@@ -281,7 +281,7 @@ function App() {
         <DemoSection title="Sizes" axis="block">
           <View style={{ gap: 10, flex: 1 }}>
             <Input size="sm" placeholder="Small" accessibilityLabel="Small input" />
-            <Input size="default" placeholder="Default" accessibilityLabel="Default input" />
+            <Input size="md" placeholder="md" accessibilityLabel="md input" />
             <Input size="lg" placeholder="Large" accessibilityLabel="Large input" />
           </View>
         </DemoSection>

@@ -78,8 +78,8 @@ export type CheckboxProps = Omit<
    * @default "default"
    */
   variant?: ChoiceVariant;
-  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
-   * @default "default"
+  /** `sm` (0.8), `md` (1) or `lg` (1.25) times the page's control size.
+   * @default "md"
    */
   size?: ChoiceSize;
   /** A round box (a task's, as reminders draw it). */
@@ -239,7 +239,7 @@ export function Checkbox(props: CheckboxProps) {
     "accessibilityLabel",
     "accessibilityDescribedBy",
   ]);
-  const scale = () => choiceScales[props.size ?? "default"];
+  const scale = () => choiceScales[props.size ?? "md"];
   // Read once, in the component body: a press reports outside any render, where a context read
   // finds nothing.
   const parentGroup = CheckboxGroupContext();

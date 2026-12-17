@@ -110,7 +110,7 @@ test("max counts the stars, and a small rating draws them smaller", async () => 
 test("a size the app changes redraws the stars at it", async () => {
   const app = await open("./rating.fixture.tsx", { platform: "macos" });
   const regular = app.layout("id:live-star-1")!.width;
-  // The score the driver takes to three makes the rating small, and one makes it `default` again.
+  // The score the driver takes to three makes the rating small, and one makes it `md` again.
   await app.press("id:driver-star-3");
   await app.waitUntil(() => app.layout("id:live-star-1")!.width < regular);
   expect(app.layout("id:live-star-1")!.width).toBeLessThan(regular);

@@ -11,7 +11,7 @@ test("Switch: every size is shown and stays controlled", async () => {
   await app.waitFor("text:Sizes");
   const texts = app.texts();
   expect(texts).toContain("sm");
-  expect(texts).toContain("default");
+  expect(texts).toContain("md");
   expect(texts).toContain("lg");
   await app.press("label:Switch lg");
   await app.waitFor("text:Last event: Switch lg: off");

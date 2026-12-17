@@ -57,7 +57,7 @@ RadioGroup
 
 ```tsx
 <RadioGroupItem size="sm">Small</RadioGroupItem>
-<RadioGroupItem size="default">Regular</RadioGroupItem>
+<RadioGroupItem size="md">Regular</RadioGroupItem>
 <RadioGroupItem size="lg">Large</RadioGroupItem>
 ```
 
@@ -92,10 +92,10 @@ radio with no group around it. A user change plays the platform's selection feed
 and the ring sinks with it while pressed (`group-active`), so `group-active:` variants reach a ring
 you draw yourself.
 
-| Part             | Props                                                                                                                                                                                                                                                                         | Description                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `RadioGroup`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `invalid`                                                                                                                                                                               | The set that owns which option is checked               |
-| `RadioGroupItem` | `value`: `string`, `id`: `string`, `checked`, `disabled`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| Part             | Props                                                                                                                                                                                                                                                                    | Description                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `RadioGroup`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `invalid`                                                                                                                                                                          | The set that owns which option is checked               |
+| `RadioGroupItem` | `value`: `string`, `id`: `string`, `checked`, `disabled`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"md"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
 
 ### RadioGroup
 
@@ -121,7 +121,7 @@ you draw yourself.
 | `checked`   | `boolean`               |             |
 | `variant`   | `ChoiceVariant`         | `"default"` |
 | `indicator` | `boolean`               |             |
-| `size`      | `ChoiceSize`            | `"default"` |
+| `size`      | `ChoiceSize`            | `"md"`      |
 | `children`  | `string \| JSX.Element` |             |
 | `invalid`   | `boolean`               | `false`     |
 

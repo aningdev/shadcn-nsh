@@ -117,8 +117,8 @@ function App() {
           <Row label="Small" detail="The field at the small step">
             <NumberInput size="sm" value={2} accessibilityLabel="Small number" />
           </Row>
-          <Row label="Default" detail="The field at the default step">
-            <NumberInput size="default" value={2} accessibilityLabel="Default number" />
+          <Row label="md" detail="The field at md size">
+            <NumberInput size="md" value={2} accessibilityLabel="md number" />
           </Row>
           <Row label="Large" detail="The field at the large step">
             <NumberInput size="lg" value={2} accessibilityLabel="Large number" />

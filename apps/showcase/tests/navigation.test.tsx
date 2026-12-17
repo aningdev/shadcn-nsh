@@ -64,7 +64,7 @@ test("Tabs: a tab shows its rows, and a disabled one takes no press", async () =
   await app.waitFor("text:Sizes");
   const texts = app.texts();
   expect(texts).toContain("sm");
-  expect(texts).toContain("default");
+  expect(texts).toContain("md");
   expect(texts).toContain("lg");
 });
 
@@ -90,7 +90,7 @@ test("Pagination: the results page, a chapter, and the archive's last page", asy
   await app.waitFor("text:Sizes");
   const texts = app.texts();
   expect(texts).toContain("sm");
-  expect(texts).toContain("default");
+  expect(texts).toContain("md");
   expect(texts).toContain("lg");
 });
 

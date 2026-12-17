@@ -128,9 +128,9 @@ const page = signal(1);
 
 Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` Pagination](https://nsh.dev/elements/pagination) passes through.
 
-| Part         | Props                                                                                                                                                                                                          | Description                                                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `Pagination` | `page`, `defaultPage`, `totalPages`, `visiblePages`, `variant` (`default`, or `outline` on the ends), `size` (`sm`, `default`, or `lg`), `compact` (label slot between the ends), `renderItem`, `onPageChange` | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
+| Part         | Props                                                                                                                                                                                                     | Description                                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Pagination` | `page`, `defaultPage`, `totalPages`, `visiblePages`, `variant` (`default`, or `outline` on the ends), `size` (`sm`, `md`, or `lg`), `compact` (label slot between the ends), `renderItem`, `onPageChange` | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
 
 ### Pagination
 
@@ -142,14 +142,14 @@ Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` 
 | `defaultPage`  | `number`                                         | `1`         |
 | `onPageChange` | `(page: number, details: ChangeDetails) => void` |             |
 | `variant`      | `"default" \| "outline"`                         | `"default"` |
-| `size`         | `"sm" \| "default" \| "lg"`                      | `"default"` |
+| `size`         | `"sm" \| "md" \| "lg"`                           | `"md"`      |
 
 <!-- /api -->
 
-`sm` narrows the items so a row of five-digit pages fits one line; `lg` is a step above `default`
+`sm` narrows the items so a row of five-digit pages fits one line; `lg` is a step above `md`
 (36 points with a pointer, 44 outline, 48 on touch); `compact` puts Previous, the
 child label and Next on one row. `renderItem` draws every item, the ellipsis included, and hands an
 ellipsis `start`, the first page left out, and `end`, the page after the last. `disabled` makes every
 item inert, the ellipsis with them. `PaginationVariant` is `"default" | "outline"` and
-`PaginationSize` is `"sm" | "default" | "lg"`, the types `variant` and `size` take. Left out, `page` starts
+`PaginationSize` is `"sm" | "md" | "lg"`, the types `variant` and `size` take. Left out, `page` starts
 at `defaultPage` and moves on its own.

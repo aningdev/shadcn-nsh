@@ -108,8 +108,8 @@ const pointer = platform.idiom === "desktop";
 const below = (n: number) => Math.floor(Math.random() * n);
 
 /** A tool's icon size and label type, from the toggle's sizes (its square is the theme's). */
-const toolIcon = () => toggleSizes.default.icon;
-const toolText = () => toggleSizes.default.text;
+const toolIcon = () => toggleSizes.md.icon;
+const toolText = () => toggleSizes.md.text;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;

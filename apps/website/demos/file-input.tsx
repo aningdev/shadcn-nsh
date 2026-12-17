@@ -76,7 +76,7 @@ function App() {
               <FileInputTrigger />
               <FileInputDropzone />
             </FileInput>
-            <FileInput size="default" accept="image/*">
+            <FileInput size="md" accept="image/*">
               <FileInputTrigger />
               <FileInputDropzone />
             </FileInput>

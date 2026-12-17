@@ -56,7 +56,7 @@ import { Icon } from "@/lib/ui/icons";
 <Button variant="secondary" size="sm">
   Small
 </Button>
-<Button variant="secondary" size="default">
+<Button variant="secondary" size="md">
   Regular
 </Button>
 <Button variant="secondary" size="lg">
@@ -163,7 +163,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | ---------- | ------------------------------------------------------------------- | ----------- |
 | `onPress`  | `() => unknown`                                                     |             |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
-| `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
+| `size`     | `"sm" \| "md" \| "lg"`                                              | `"md"`      |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
 | `pending`  | `boolean`                                                           | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
@@ -179,7 +179,7 @@ disabled. `pending` draws a spinner in the icon's place, takes no second press a
 button. When `onPress` returns a Promise the button is pending until it settles, rejection included;
 an explicit `pending` wins over that. `IconButton` and `RoundButton` do the same. `icon` is sized
 and tinted by the variant, the size and the state; the terminal draws no
-icon. `sm`, `default` and `lg` are the whole scale — 24 / 28 / 32 points with a pointer and 32 / 40 /
+icon. `sm`, `md` and `lg` are the whole scale — 24 / 28 / 32 points with a pointer and 32 / 40 /
 48 on a touch screen, where a hit slop makes the target 44 — because a pixel size is a geometry prop
 (`width`, `diameter`), not a size. `expanded` keeps the hover fill while the button's popup is open —
 on `secondary`, `outline` and `ghost`; `default` and `destructive` keep their rest look — and reads
@@ -189,15 +189,15 @@ as `aria-expanded`.
 
 <!-- api:IconButton -->
 
-| Prop                 | Type                                                   | Default     |
-| -------------------- | ------------------------------------------------------ | ----------- |
-| `onPress`            | `() => unknown`                                        |             |
-| `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
-| `size`               | `"sm" \| "default" \| "lg"`                            | `"default"` |
-| `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
-| `icon`               | `IconSource` (`IconNode` or an image source)           |             |
-| `pending`            | `boolean`                                              | `false`     |
-| `children`           | `JSX.Element`                                          |             |
+| Prop                 | Type                                                   | Default   |
+| -------------------- | ------------------------------------------------------ | --------- |
+| `onPress`            | `() => unknown`                                        |           |
+| `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"` |
+| `size`               | `"sm" \| "md" \| "lg"`                                 | `"md"`    |
+| `accessibilityLabel` | `string` (required: an icon names nothing)             |           |
+| `icon`               | `IconSource` (`IconNode` or an image source)           |           |
+| `pending`            | `boolean`                                              | `false`   |
+| `children`           | `JSX.Element`                                          |           |
 
 <!-- /api -->
 
@@ -216,7 +216,7 @@ and in the terminal the `accessibilityLabel` is its text.
 | -------------------- | -------------------------------------------- | ----------- |
 | `onPress`            | `() => unknown`                              |             |
 | `variant`            | `"default" \| "secondary"`                   | `"default"` |
-| `size`               | `"sm" \| "default" \| "lg"`                  | `"default"` |
+| `size`               | `"sm" \| "md" \| "lg"`                       | `"md"`      |
 | `diameter`           | `number`                                     |             |
 | `icon`               | `IconSource` (`IconNode` or an image source) |             |
 | `accessibilityLabel` | `string` (required: an icon names nothing)   |             |

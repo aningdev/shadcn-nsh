@@ -12,7 +12,7 @@ import { Button } from "../../../packages/ui";
 
 type Theme = Parameters<typeof selectTheme>[0];
 
-function Size(props: { size: "sm" | "default" | "lg" }) {
+function Size(props: { size: "sm" | "md" | "lg" }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Button testID={`default-${props.size}`} variant="default" size={props.size}>
@@ -50,7 +50,7 @@ function App() {
         <ThemeButton name="winui" theme={winui} />
       </View>
       <Size size="sm" />
-      <Size size="default" />
+      <Size size="md" />
       <Size size="lg" />
     </View>
   );

@@ -54,12 +54,12 @@ can focus it on press.
 ### Size
 
 Cells grow one even step at a time, taller and wider than a field of the same step: `sm` 32×40,
-`default` 36×44, `lg` 40×48 with a pointer (digits 16 / 18 / 20 pt); on touch 40×48, 44×52,
+`md` 36×44, `lg` 40×48 with a pointer (digits 16 / 18 / 20 pt); on touch 40×48, 44×52,
 48×56 (digits 18 / 20 / 22 pt). The terminal keeps its single cell.
 
 ```tsx
 <OtpInput size="sm" maxLength={6} />
-<OtpInput size="default" maxLength={6} />
+<OtpInput size="md" maxLength={6} />
 <OtpInput size="lg" maxLength={6} />
 ```
 
@@ -102,16 +102,16 @@ full-width character typed through an East Asian input method lands as its ASCII
 
 <!-- api:OtpInput -->
 
-| Prop            | Type                                              | Default     |
-| --------------- | ------------------------------------------------- | ----------- |
-| `maxLength`     | `number`                                          |             |
-| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
-| `id`            | `string`                                          |             |
-| `cells`         | `string`                                          | `otpCells`  |
-| `size`          | `FieldSize`                                       | `"default"` |
-| `invalid`       | `boolean`                                         | `false`     |
-| `tone`          | `Live<Tone \| undefined>`                         |             |
-| `reject`        | `number`                                          |             |
+| Prop            | Type                                              | Default    |
+| --------------- | ------------------------------------------------- | ---------- |
+| `maxLength`     | `number`                                          |            |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |            |
+| `id`            | `string`                                          |            |
+| `cells`         | `string`                                          | `otpCells` |
+| `size`          | `FieldSize`                                       | `"md"`     |
+| `invalid`       | `boolean`                                         | `false`    |
+| `tone`          | `Live<Tone \| undefined>`                         |            |
+| `reject`        | `number`                                          |            |
 
 <!-- /api -->
 

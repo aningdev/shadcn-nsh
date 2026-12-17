@@ -170,7 +170,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 | Part                  | Props                                                                                                                                                                                                                         | Description                                                                                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"sm" \| "default" \| "lg"` (default `"default"`)                                                                                                      | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
+| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"sm" \| "md" \| "lg"` (default `"md"`)                                                                                                                | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
 | `CodeBlockHeader`     | —                                                                                                                                                                                                                             | A row above the code for a title and its actions, under a hairline.                                                                                                  |
 | `CodeBlockTitle`      | —                                                                                                                                                                                                                             | A filename or a label, one line, cut with an ellipsis.                                                                                                               |
 | `CodeBlockActions`    | —                                                                                                                                                                                                                             | Buttons at the end of a `CodeBlockHeader`; there is no floating placement.                                                                                           |
@@ -186,7 +186,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | Prop      | Type                         | Default     |
 | --------- | ---------------------------- | ----------- |
 | `variant` | `"default" \| "destructive"` | `"default"` |
-| `size`    | `"sm" \| "default" \| "lg"`  | `"default"` |
+| `size`    | `"sm" \| "md" \| "lg"`       | `"md"`      |
 
 <!-- /api -->
 

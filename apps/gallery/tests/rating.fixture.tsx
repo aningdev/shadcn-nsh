@@ -64,7 +64,7 @@ function App() {
         testID="live"
         accessibilityLabel="Live"
         defaultValue={3}
-        size={() => (compact() ? "sm" : "default")}
+        size={() => (compact() ? "sm" : "md")}
       />
       {/* A shown score in a field: the name and the description describe the picture. */}
       <Field>

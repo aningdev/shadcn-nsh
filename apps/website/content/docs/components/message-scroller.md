@@ -332,7 +332,7 @@ A cell is reused for another turn, so read it as a function (`() => item().id`):
 | Prop        | Type                                                                | Default       |
 | ----------- | ------------------------------------------------------------------- | ------------- |
 | `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
-| `size`      | `"sm" \| "default" \| "lg"`                                         | `"sm"`        |
+| `size`      | `"sm" \| "md" \| "lg"`                                              | `"sm"`        |
 | `direction` | `"start" \| "end"`                                                  | `"end"`       |
 | `children`  | `ButtonProps["children"]`                                           | `undefined`   |
 | `indicator` | `JSX.Element`                                                       |               |
