@@ -11,6 +11,7 @@ import {
 
 import { control, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
+import { layerMaterial } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
@@ -20,7 +21,6 @@ import {
   inputSource,
   type OpenState,
 } from "./lib/state";
-import { popupMaterial } from "./lib/surface";
 
 /** Why the card opened or closed, as `nsh/base` reports it (`"hover"`, `"triggerPress"`, `"pressOutside"`, `"cancel"`). */
 export type HoverCardOpenChangeReason = OpenChangeReason;
@@ -173,8 +173,8 @@ export function HoverCardContent(props: HoverCardContentProps) {
       }}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
-      popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
-      popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
+      popupMacos={props.popupMacos ?? layerMaterial("popover").popupMacos}
+      popupWindows={props.popupWindows ?? layerMaterial("popover").popupWindows}
       popupStyle={{
         ...rounded(control("popup").corner),
         ...popInStyles(side()).style,

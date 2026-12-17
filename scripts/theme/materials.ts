@@ -126,7 +126,7 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "",
     "## 3 层级 × 平台",
     "",
-    '`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按回退预设或用户预设画 CSS，`opaque` 只画不透明底色。`place` 是 `Layer | "slot"`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、macOS `slot`、Windows 窗口级/`slot` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。`slot` 不是堆叠层级，留给控件内联槽位：iOS `native`、macOS/Windows/Android `opaque`、Linux/Web `css`（嵌套或终端 `opaque`）。',
+    "`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按回退预设或用户预设画 CSS，`opaque` 只画不透明底色。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、Windows 窗口级 `chrome` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。",
     "",
     table(
       "层级",
@@ -144,7 +144,7 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "",
     '表里的档位使用系统形式 `{ glass: "regular", blur: "regular" }` 与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `css`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `sheet`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。',
     "",
-    '弹层统一经 `packages/ui/lib/surface.tsx` 的 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `SurfaceFrame` / `ThemedSurface` / `hostMaterial(look)` 取 `materialStyle` 与平台 props，只接样式的调用点取 `surface(role).style`（自带独立底色）。',
+    '弹层统一经 `packages/ui/lib/layer.tsx` 的 `layerMaterial(layer)` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `layerSurface(layer)` 配 `SurfaceFrame` / `hostMaterial(look)` 取 `materialStyle` 与平台 props，只接样式的调用点取 `layerSurface(layer).style`（自带独立底色）。',
     "",
   ].join("\n");
 }

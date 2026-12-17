@@ -594,6 +594,19 @@
       ]
     },
     {
+      "name": "layer",
+      "type": "registry:lib",
+      "title": "Layer",
+      "description": "Stacking-layer materials and the root layer registry: components declare the layer they draw in, and registered layers draw in stacking order.",
+      "files": [
+        {
+          "path": "packages/ui/lib/layer.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/layer.tsx"
+        }
+      ]
+    },
+    {
       "name": "list-popup",
       "type": "registry:lib",
       "title": "List popup",

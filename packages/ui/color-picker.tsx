@@ -55,12 +55,12 @@ import {
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
+import { layerMaterial } from "./lib/layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { MenuMark, menuIndicator, PopIn, popInStyles, popoverSurface } from "./lib/popup";
 import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
-import { popupMaterial } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
@@ -847,8 +847,8 @@ function FieldPopover(props: {
       align="start"
       offset={4}
       margin={8}
-      popupMacos={popupMaterial("overlay").popupMacos}
-      popupWindows={popupMaterial("overlay").popupWindows}
+      popupMacos={layerMaterial("popover").popupMacos}
+      popupWindows={layerMaterial("popover").popupWindows}
       popupStyle={{
         ...rounded(controlLook("popup").corner),
         ...popInStyles("bottom").style,

@@ -1,5 +1,5 @@
 // WinUI flyouts: one overlay face, and list fills that stay distinct from its accent token.
-import { colors, selectTheme, surfaceBody, tints } from "@shadcn-nsh/theme";
+import { colors, layerSurfaceBody, selectTheme, tints } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
@@ -54,14 +54,14 @@ function App() {
       {/* The body every floating overlay wears, drawn as the test's reference face. */}
       <View
         testID="overlay-face"
-        style={{ width: 32, height: 32, ...surfaceBody("overlay").style }}
+        style={{ width: 32, height: 32, ...layerSurfaceBody("toast").style }}
       />
       <View
         testID="overlay-popup-face"
         style={{
           width: 32,
           height: 32,
-          ...surfaceBody("overlay", { host: "popup" }).materialStyle,
+          ...layerSurfaceBody("popover").materialStyle,
         }}
       />
       <View

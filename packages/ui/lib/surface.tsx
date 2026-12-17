@@ -2,15 +2,7 @@
 // renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type {
-  AccessibilityRole,
-  JSX,
-  MacOSProps,
-  StyleProp,
-  ViewProps,
-  ViewStyle,
-  WindowsProps,
-} from "nsh";
+import type { AccessibilityRole, JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { context, split, untracked, View } from "nsh";
 import { titleBar } from "nsh/desktop";
 
@@ -18,6 +10,7 @@ import {
   CAPSULE_RADIUS,
   colors,
   control,
+  layerSurface,
   rounded,
   shape,
   stroke,
@@ -29,6 +22,7 @@ import {
   TERMINAL_GAP,
   TERMINAL_ROW,
   type ResolvedSurface,
+  type SurfaceLayerName,
   type SurfaceRole,
 } from "../../theme";
 import { lookClasses } from "./look";
@@ -196,7 +190,9 @@ const GlassContext = context<() => boolean>(() => false);
  * `nested`).
  */
 function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
-  if (!nested || look.material === null || look.role === undefined) return look;
+  if (!nested || look.material === null) return look;
+  if (look.layer !== undefined) return layerSurface(look.layer, { nested: true });
+  if (look.role === undefined) return look;
   return surface(look.role, { nested: true });
 }
 
@@ -206,43 +202,6 @@ interface HostMaterial {
   readonly style: ViewStyle;
   /** Platform props to spread on the host view (`ios`, `macos`, `windows`, `android`). */
   readonly props: ResolvedSurface["platformProps"];
-}
-
-/** What a base popup host takes for its surface: its popup platform props and its style. */
-export interface PopupMaterial {
-  readonly popupMacos?: MacOSProps;
-  readonly popupWindows?: WindowsProps;
-  readonly style: ViewStyle;
-}
-
-/**
- * The material of a base popup (Select, Combobox, Menu, Popover, HoverCard, ...): the style of
- * `surface(role, { host: "popup" })` plus the platform popup props (`popupMacos` / `popupWindows`)
- * its host spreads on the popup box.
- */
-export function popupMaterial(
-  role: SurfaceRole,
-  options?: { readonly elevation?: boolean },
-): PopupMaterial {
-  const look =
-    options?.elevation === false
-      ? surfaceBody(role, { host: "popup" })
-      : surface(role, { host: "popup" });
-  return {
-    ...(look.platformProps.macos ? { popupMacos: look.platformProps.macos } : {}),
-    ...(look.platformProps.windows ? { popupWindows: look.platformProps.windows } : {}),
-    style: { ...look.materialStyle },
-  };
-}
-
-/**
- * The resolved surface for a content frame inside a base popup (a popover's `PopIn`): the popup
- * host carries the native popup material (`popupMaterial`), so the inner frame keeps the style and
- * glass nesting without repeating the platform props.
- */
-export function popupFrameLook(role: SurfaceRole): ResolvedSurface {
-  const look = surface(role, { host: "popup" });
-  return { ...look, style: look.materialStyle, platformProps: {} };
 }
 
 /**
@@ -331,33 +290,51 @@ export function buttonMaterial(
   return null;
 }
 
-/**
- * Props of `ThemedSurface`: every view prop, with `role` naming the surface it paints. The view's
- * accessibility role is `accessibilityRole`, since `role` is already the surface's own.
- */
-export interface ThemedSurfaceProps extends Omit<ViewProps, "role" | "style" | "children"> {
-  /** Semantic surface the view paints (`surface(role)`). */
-  readonly role: SurfaceRole;
-  /** What the view is for assistive technologies (a view's `role`). */
-  readonly accessibilityRole?: AccessibilityRole | null;
-  /** Style laid over the surface's own style. */
-  readonly style?: StyleProp<ViewStyle>;
-  /** Content drawn in the surface. Read once and passed to whichever view paints it. */
-  readonly children?: JSX.Element;
-}
+/** The in-flow surface roles (`card`, `raised`, `inset`, `primary`: on the page, not in a stacking layer). */
+export type ViewSurfaceRole = Exclude<
+  SurfaceRole,
+  "chrome" | "glass" | "modal" | "overlay" | "hint"
+>;
 
-/** A view painted with one semantic surface (`SurfaceFrame`). */
+/**
+ * Props of `ThemedSurface`: every view prop, naming either a role in the flow (`role`) or a
+ * stacking layer (`layer`). The view's accessibility role is `accessibilityRole`, since `role` is
+ * already the surface's own.
+ */
+export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> &
+  (
+    | {
+        /** Semantic surface the view paints (`surface(role)`), one of the in-flow roles. */
+        readonly role: ViewSurfaceRole;
+        readonly layer?: never;
+      }
+    | {
+        /** Stacking layer the view paints (`layerSurface(layer)`). */
+        readonly layer: SurfaceLayerName;
+        readonly role?: never;
+      }
+  ) & {
+    /** What the view is for assistive technologies (a view's `role`). */
+    readonly accessibilityRole?: AccessibilityRole | null;
+    /** Style laid over the surface's own style. */
+    readonly style?: StyleProp<ViewStyle>;
+    /** Content drawn in the surface. Read once and passed to whichever view paints it. */
+    readonly children?: JSX.Element;
+  };
+
+/** A view painted with one surface (`SurfaceFrame`), named by an in-flow `role` or a `layer`. */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  const [, rest] = split(props, ["role", "accessibilityRole", "style", "children"]);
-  // The frame follows `surface(role)` across theme switches. Read it in the JSX expressions, not
+  const [, rest] = split(props, ["role", "layer", "accessibilityRole", "style", "children"]);
+  const look = () => (props.layer !== undefined ? layerSurface(props.layer) : surface(props.role));
+  // The frame follows the role or layer across theme switches. Read it in the JSX expressions, not
   // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
   // stay inline so a nested frame reads the glass provider around them, not the default.
   return (
     <SurfaceFrame
       {...rest}
-      look={surface(props.role)}
+      look={look()}
       role={props.accessibilityRole ?? undefined}
-      style={[surface(props.role).materialStyle, props.style ?? null]}
+      style={[look().materialStyle, props.style ?? null]}
     >
       {props.children}
     </SurfaceFrame>

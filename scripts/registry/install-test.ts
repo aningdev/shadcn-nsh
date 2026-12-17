@@ -751,7 +751,7 @@ import { press, surface } from "@/lib/ui/theme";
 
 function Page() {
   return (
-    <View style={{ ...surface("modal").style }}>
+    <View style={{ ...layerSurface("modal").style }}>
       <Text>{String(press.scale)}</Text>
       <Button>OK</Button>
     </View>

@@ -17,6 +17,7 @@ import {
   chart,
   colors,
   control,
+  layerSurface,
   rounded,
   surface,
   surfaceBorderWidth,
@@ -262,7 +263,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const material = surface("hint").style;
+  const material = layerSurface("tooltip").style;
   const edge = material.borderColor;
   return {
     ...material,

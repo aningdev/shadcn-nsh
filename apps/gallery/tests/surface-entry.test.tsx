@@ -38,8 +38,8 @@ for (const platform of ["macos", "ios"] as const) {
       });
       await app.press(`text:${theme}`);
 
-      // The inline palette is the overlay face at rest in a view host (no elevation); popups
-      // carry the popup host's system material on desktop and CSS fallback on touch.
+      // The inline palette is the toast layer's body; popups wear the popover layer's host
+      // material on desktop and its touch-tier role face on touch.
       sameFill(app, "id:command-popup", "probe-view-overlay");
 
       await app.press("id:menu-toggle");
@@ -67,8 +67,7 @@ for (const platform of ["macos", "ios"] as const) {
       sameFill(app, "id:popover-popup", "probe-overlay");
       await closeWithEscape(app, "text:Popover body");
 
-      // A Sheet is the modal face on every host; its panel is a style-only `nsh/base` host, so the
-      // modal `/` menu on touch is the surface it wears.
+      // A Sheet is the modal layer on every host; its panel is a style-only `nsh/base` host.
       await app.press("id:sheet-toggle");
       await app.waitFor("text:Sheet body");
       expect(app.shows("text:Sheet body")).toBe(true);

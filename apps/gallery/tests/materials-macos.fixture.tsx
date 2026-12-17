@@ -237,7 +237,7 @@ function App() {
           offset={8}
           onPressOutside={() => active.set(null)}
         >
-          <ThemedSurface role="overlay" testID="overlay-material" style={overlayStyle}>
+          <ThemedSurface layer="toast" testID="overlay-material" style={overlayStyle}>
             <View style={{ gap: 4 }}>
               <Text>overlay material</Text>
               <Text>Overlay + ThemedSurface over the saturated backdrop.</Text>

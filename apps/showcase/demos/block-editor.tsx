@@ -3,10 +3,10 @@ import {
   colors,
   control,
   feedback,
+  layerSurface,
   motion,
   rounded,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
@@ -95,6 +95,14 @@ import {
 
 import { Button, IconButton, iconButtonGlyph, iconButtonLook } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
+import {
+  Menu,
+  MenuAnchor,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+} from "@/packages/ui/menu";
 import { RichEditor } from "@/packages/ui/rich-editor";
 import { Toggle } from "@/packages/ui/toggle";
 
@@ -641,7 +649,7 @@ type PopupSide = keyof typeof ORIGINS;
  * room around its rows. A terminal draws its line alone.
  */
 function panelFrame(): ViewStyle {
-  const overlay = surface("overlay");
+  const overlay = layerSurface("popover");
   return terminal
     ? {
         ...rounded(control("popup").corner),
@@ -957,7 +965,7 @@ function SlashMenu(props: {
         }}
       >
         <ThemedSurface
-          role="overlay"
+          layer="popover"
           accessibilityRole="listbox"
           testID="slash-menu"
           accessibilityLabel="Blocks"
@@ -1032,7 +1040,7 @@ function SlashMenu(props: {
         </ThemedSurface>
         <If when={pointer && lit()}>
           <ThemedSurface
-            role="overlay"
+            layer="popover"
             testID="slash-preview"
             style={[panelFrame(), { width: PREVIEW_WIDTH, padding: 14, gap: 12 }]}
           >
@@ -1085,36 +1093,6 @@ function BarRule() {
   );
 }
 
-/** One row of a block's menu. */
-function MenuRow(props: {
-  icon: LucideIconName;
-  label: string;
-  tone?: string;
-  onPress: () => void;
-}) {
-  return (
-    <Button
-      role="menuitem"
-      variant="ghost"
-      accessibilityLabel={props.label}
-      onPress={props.onPress}
-      {...rowFeedback()}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        gap: 10,
-        paddingHorizontal: 8,
-        paddingVertical: 6,
-        borderRadius: 6,
-      }}
-    >
-      <LucideIcon name={props.icon} size={16} tint={props.tone ?? colors.foreground} />
-      <Text style={{ fontSize: 14, color: props.tone ?? colors.foreground }}>{props.label}</Text>
-    </Button>
-  );
-}
-
 // --- The editor ----------------------------------------------------------------
 
 /** A block's handle, in the content box's points (it is in the editor's layer over the document, so it scrolls with its block): `x` is the margin it stands in, `y` the block's first line; `left` and `width` the block's own box. */
@@ -1129,7 +1107,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
     <ThemedSurface
-      role="overlay"
+      layer="popover"
       testID="link-menu"
       style={[panelFrame(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
     >
@@ -1830,7 +1808,7 @@ export function BlockEditorDemo() {
     return (
       <PopIn side="top">
         <ThemedSurface
-          role="overlay"
+          layer="popover"
           accessibilityRole="toolbar"
           testID="format-bar"
           accessibilityLabel="Format"
@@ -2034,7 +2012,7 @@ export function BlockEditorDemo() {
               style={{ pointerEvents: "none" }}
             >
               <ThemedSurface
-                role="overlay"
+                layer="popover"
                 testID="block-ghost"
                 style={[
                   panelFrame(),
@@ -2076,58 +2054,49 @@ export function BlockEditorDemo() {
               align="start"
               offset={4}
               margin={8}
-              onPressOutside={() => menu.set(null)}
-              onCancel={() => menu.set(null)}
             >
-              <PopIn side="bottom">
-                <ThemedSurface
-                  role="overlay"
-                  accessibilityRole="menu"
-                  testID="block-menu"
-                  accessibilityLabel="Block"
-                  style={[panelFrame(), { width: 220, padding: 4 }]}
-                >
-                  <Text
-                    style={{
-                      paddingHorizontal: 8,
-                      paddingTop: 4,
-                      paddingBottom: 4,
-                      fontSize: 11,
-                      fontWeight: "600",
-                      color: colors.mutedForeground,
-                    }}
-                  >
-                    TURN INTO
-                  </Text>
-                  <Each of={BLOCKS.slice(0, 8)}>
-                    {(block) => (
-                      <MenuRow
-                        icon={block().icon}
-                        label={block().title}
-                        onPress={() => turnInto(m(), block())}
-                      />
-                    )}
-                  </Each>
-                  <View style={{ height: 1, marginVertical: 4, backgroundColor: colors.line }} />
-                  <MenuRow
-                    icon="arrow-up"
-                    label="Move up"
-                    onPress={() => (menu.set(null), move(m().start, -1))}
-                  />
-                  <MenuRow
-                    icon="arrow-down"
-                    label="Move down"
-                    onPress={() => (menu.set(null), move(m().start, 1))}
-                  />
-                  <MenuRow icon="copy" label="Duplicate" onPress={() => duplicate(m())} />
-                  <MenuRow
-                    icon="trash"
-                    label="Delete"
-                    tone={colors.destructive}
-                    onPress={() => remove(m())}
-                  />
-                </ThemedSurface>
-              </PopIn>
+              <Menu
+                open
+                onOpenChange={(open) => {
+                  if (!open) menu.set(null);
+                }}
+              >
+                <MenuAnchor />
+                <MenuContent side="bottom" align="start" sideOffset={0} style={{ width: 220 }}>
+                  <View testID="block-menu">
+                    <MenuLabel>TURN INTO</MenuLabel>
+                    <Each of={BLOCKS.slice(0, 8)}>
+                      {(block) => (
+                        <MenuItem
+                          icon={ICONS[block().icon]}
+                          onSelect={() => turnInto(m(), block())}
+                        >
+                          {block().title}
+                        </MenuItem>
+                      )}
+                    </Each>
+                    <MenuSeparator />
+                    <MenuItem
+                      icon={ICONS["arrow-up"]}
+                      onSelect={() => (menu.set(null), move(m().start, -1))}
+                    >
+                      Move up
+                    </MenuItem>
+                    <MenuItem
+                      icon={ICONS["arrow-down"]}
+                      onSelect={() => (menu.set(null), move(m().start, 1))}
+                    >
+                      Move down
+                    </MenuItem>
+                    <MenuItem icon={ICONS.copy} onSelect={() => duplicate(m())}>
+                      Duplicate
+                    </MenuItem>
+                    <MenuItem icon={ICONS.trash} destructive onSelect={() => remove(m())}>
+                      Delete
+                    </MenuItem>
+                  </View>
+                </MenuContent>
+              </Menu>
             </Overlay>
           )}
         </If>

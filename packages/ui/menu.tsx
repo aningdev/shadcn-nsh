@@ -42,6 +42,7 @@ import {
 } from "./button";
 import { fillInkClass } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
+import { layerMaterial } from "./lib/layer";
 import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import {
   backdrop,
@@ -71,7 +72,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { popupMaterial } from "./lib/surface";
 import { AsText, pointer } from "./lib/utils";
 
 // The channel a menu row reports its `value` through. `MenuContent` and `ContextMenuContent` draw
@@ -1076,7 +1076,7 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
  * (`menuIsPopup`) the popup surface every menu shares (`popupSurface`), at
  * least `minWidth` across, coming in from the trigger's `side`
  * (`popInStyles`: the theme's `popoverEnter` preset); as
- * a sheet the one that slides up, on the `modal` surface (`surface("modal")`):
+ * a sheet the one that slides up, on the `modal` layer (`layerMaterial("modal")`):
  * its edge and shadow, with the top corners on the modal radius and 8 points
  * under its rows, above the home indicator
  * (`env(safe-area-inset-bottom)`); the scrim behind the sheet. The
@@ -1096,7 +1096,7 @@ export function menuPopup(o?: MenuPopupOptions) {
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = popupMaterial("modal").style;
+      const modal = layerMaterial("modal").style;
       return {
         ...modal,
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
@@ -1120,10 +1120,10 @@ export function menuPopup(o?: MenuPopupOptions) {
       return backdrop();
     },
     get popupMacos() {
-      return popupMaterial(popup() ? "overlay" : "modal").popupMacos;
+      return layerMaterial(popup() ? "popover" : "modal").popupMacos;
     },
     get popupWindows() {
-      return popupMaterial(popup() ? "overlay" : "modal").popupWindows;
+      return layerMaterial(popup() ? "popover" : "modal").popupWindows;
     },
   };
 }

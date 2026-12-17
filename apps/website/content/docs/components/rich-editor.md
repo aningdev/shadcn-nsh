@@ -127,7 +127,7 @@ const address = () => {
           gap: 2,
           padding: 12,
           ...rounded(control("popup").corner),
-          ...surface("overlay").style,
+          ...layerSurface("popover").style,
         }}
       >
         <Text style={{ fontSize: 13, color: colors.info }} numberOfLines={1}>

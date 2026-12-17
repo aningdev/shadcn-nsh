@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { control, font, rounded, surfaceBody, surfaceShadow } from "../theme";
+import { control, font, layerSurfaceBody, rounded, surfaceShadow } from "../theme";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
@@ -180,7 +180,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
       ? matchLabel(search(), props.result)
       : t("ui.editor.replaced", { count: replaces });
   };
-  const material = hostMaterial(surfaceBody("overlay"));
+  const material = hostMaterial(layerSurfaceBody("toast"));
   return (
     <View
       {...material.props}

@@ -130,13 +130,13 @@ function App() {
               </View>
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <ThemedSurface
-                  role="glass"
+                  layer="dock"
                   style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>glass</Text>
                 </ThemedSurface>
                 <ThemedSurface
-                  role="overlay"
+                  layer="popover"
                   style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>overlay</Text>

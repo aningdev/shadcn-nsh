@@ -4,7 +4,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextProps } from "nsh";
-import { platform, signal, split, Text } from "nsh";
+import { platform, split, Text } from "nsh";
 
 /** Whether the screen has a pointer (a desktop): a look reads it for what only a pointer has, a hover, a
  * footer at the trailing edge, a narrower card than a touch screen's. */
@@ -92,42 +92,4 @@ export function AsText(props: AsTextProps) {
       })()}
     </>
   );
-}
-
-/** A root overlay (such as a toaster) drawn in the app root's layer. */
-type ModalOverlay = () => JSX.Element;
-
-// A dialog's modal layer sits above the app root, so an overlay drawn there would fall behind it.
-// The newest open dialog root therefore draws the registered root overlays itself, inside its own
-// layer, and the app-root copy stands down while it does.
-const openModalRoots = signal<readonly object[]>([]);
-const modalOverlays = signal<readonly ModalOverlay[]>([]);
-
-/** Tells the open dialog hosts whether this dialog root is presented. */
-export function setModalRootOpen(root: object, open: boolean): void {
-  const roots = openModalRoots();
-  const present = roots.includes(root);
-  if (open === present) return;
-  openModalRoots.set(open ? [...roots, root] : roots.filter((item) => item !== root));
-}
-
-/** Whether `root` is the newest open dialog root, the one that carries the root overlays. */
-export function isTopModalRoot(root: object): boolean {
-  return openModalRoots().at(-1) === root;
-}
-
-/** Whether a dialog layer currently covers the app root. */
-export function hasModalRoot(): boolean {
-  return openModalRoots().length > 0;
-}
-
-/** Registers a root overlay for open dialog hosts; returns the unregister. */
-export function registerModalOverlay(overlay: ModalOverlay): () => void {
-  modalOverlays.set([...modalOverlays(), overlay]);
-  return () => modalOverlays.set(modalOverlays().filter((item) => item !== overlay));
-}
-
-/** The root overlays, for the newest open dialog root to draw above its card. */
-export function ModalOverlays() {
-  return <Each of={modalOverlays()}>{(overlay) => overlay()}</Each>;
 }

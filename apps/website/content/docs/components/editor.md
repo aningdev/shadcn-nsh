@@ -168,7 +168,7 @@ cleanup(() => clearTimeout(closeTimer));
         }}
         style={{
           ...rounded(control("popup").corner),
-          ...surface("overlay").style,
+          ...layerSurface("popover").style,
           padding: 12,
           maxWidth: 300,
           gap: 10,

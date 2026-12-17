@@ -8,11 +8,11 @@ import {
   feedback,
   hitTarget,
   iconSize,
+  layerSurface,
   rounded,
   selectTheme,
   shape,
   stroke,
-  surface,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
@@ -55,7 +55,7 @@ function App() {
   return (
     <View>
       <Text>{`roles=${shape.control}|${shape.container}|${shape.modal}|${buttonCorner("default")}`}</Text>
-      <Text>{`dialog=${rounded(shape.modal).borderRadius}|${surfaceBorderWidth(surface("modal").style.borderColor as string | undefined)}`}</Text>
+      <Text>{`dialog=${rounded(shape.modal).borderRadius}|${surfaceBorderWidth(layerSurface("modal").style.borderColor as string | undefined)}`}</Text>
       <Text>{`field=${control("field").radius}|${control("field").width}`}</Text>
       <Text>{`concentric=${rounded(shape.control, 3).borderRadius}|${rounded(shape.control, 99).borderRadius}`}</Text>
       <Text>{`fade=${feedback.disabled.contentOpacity}|${feedback.passive.pressedOpacity}|${String(activeSpec().feedback.disabled.replaceFace)}`}</Text>

@@ -15,7 +15,7 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 | `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`), `cssVars.light` and `cssVars.dark` (the same 19 core roles, plus their paired inks and chart ramp)              |
 | `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                              |
 | `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                           |
-| `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                         |
+| `lib/ui/theme.ts`                       | `colors`, `surface`, `layerSurface`, `layerMaterial`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                        |
 
 `bun run theme:build` writes `theme.json`, `DESIGN.md` and the two `.tokens.json` files from `themes/<id>/index.ts`; they are build outputs, so edit the spec, not them.
 
@@ -52,7 +52,7 @@ npx shadcn-nsh@latest init
 
 The tokens come from two layers. shadcn/ui's are `background` / `foreground`, `card` / `card-foreground`, `popover` / `popover-foreground`, `primary` / `primary-foreground`, `secondary` / `secondary-foreground`, `muted` / `muted-foreground`, `accent` / `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1`…`chart-5`, `sidebar-*` and `radius`; NSH's `theme()` exposes exactly these as fields, plus `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink` and `scrim` are tokens this library adds to the theme file; they are read with `theme().color("line")` in Rust and `token("line")` in TSX, not as fields of `theme()`.
 
-shadcn/ui and NSH's `theme()` also define `sidebar-*`; this library does not emit them — a window frame is `surface("chrome")`. The chart tokens are emitted for `bg-chart-*` compatibility, but `Plot` reads the five role colors directly, so overriding `chart-1`…`chart-5` does not change a plot yet.
+shadcn/ui and NSH's `theme()` also define `sidebar-*`; this library does not emit them — a window frame is `layerSurface("chrome")`. The chart tokens are emitted for `bg-chart-*` compatibility, but `Plot` reads the five role colors directly, so overriding `chart-1`…`chart-5` does not change a plot yet.
 
 `scrim` (what a modal dims the page with) is the one fixed color a theme states. The ground a photo or a video sits on and the ink drawn over it are constants, `MEDIA_GROUND` and `MEDIA_INK`, not theme tokens; neither has a Tailwind class. `Plot`'s labels over a dark cell take the page's own ink instead: `data-dark:text-background` in light, `dark:data-dark:text-foreground` in dark.
 
@@ -103,13 +103,18 @@ A surface is light and depth: what a layer is filled with, and how it sits above
 | `glass`   | dock                           | A control over a photo                                                            |
 | `primary` | base (component picks)         | The primary fill's own surface: a filled button, a switch that is on, a highlight |
 
-`surface(role, { host, nested })` returns the three things a view needs:
+In-flow surfaces use `surface(role, { nested })`; stack layers use `layerSurface(layer, { nested })` (or `layerSurfaceBody(layer)` when the shadow is drawn by an outer host), and popup hosts use `layerMaterial(layer)`. A resolved surface carries `style`, `materialStyle`, `ink`, `platformProps`, `role` and `layer`:
 
 ```tsx
-import { surface } from "@shadcn-nsh/theme";
+import { layerSurface, surface } from "@shadcn-nsh/theme";
 
 <View style={{ ...surface("raised").style, borderRadius: shape.control }} />;
-surface("primary").ink; // the ink that reads on it
+layerSurface("chrome").ink; // the ink that reads on the sidebar
+
+import { layerMaterial } from "@/lib/ui/layer";
+
+const popup = layerMaterial("popover");
+<BasePopover {...(popup.popupMacos ? { macos: popup.popupMacos } : {})} style={popup.style} />;
 ```
 
 `style` is the standalone style: fill, gradient, shadow, edges, blur or `glassEffect`, with an opaque role background even under native / glass so a style-only view stays visible without platform props. `materialStyle` is the material itself: under native / glass it is the bare platform material (the tint only when the system form states one), and on CSS / opaque it equals `style`. `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys. The components pair `materialStyle` with the platform props through one `hostMaterial` / `SurfaceFrame` / `ThemedSurface` read:
@@ -117,11 +122,13 @@ surface("primary").ink; // the ink that reads on it
 ```tsx
 import { hostMaterial } from "@/lib/ui/surface";
 
-import { surface } from "@/lib/ui/theme";
+import { layerSurface } from "@/lib/ui/theme";
 
-const material = hostMaterial(surface("overlay"));
+const material = hostMaterial(layerSurface("modal"));
 <View {...material.props} style={material.style} />;
 ```
+
+`surface(role)` remains for the in-flow roles (`card` / `raised` / `inset` / `primary`) and for theme and material tests; a component that sits in a stack layer reads its layer (`layerSurface` / `layerMaterial`), not the old role, so the layer decides role, host and platform material.
 
 ### Material
 
@@ -167,7 +174,7 @@ Layers are structure decided by the library, not theme data: a theme fills the n
 
 ### Where material draws: `materialMode`
 
-`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` remains and maps role+host onto its layer to walk the same table, resolving once and caching the result. `place` is a `Layer | "slot"`: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`); `"slot"` is not a stacking layer, stays for control inline slots and behaves like the old host `"slot"`. `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `layerSurface` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. `spec.glass` present, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
+`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `place` is one of the eight `Layer` values: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`). `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `layerSurface` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. `spec.glass` present, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
 
 | Layer     | iOS    | macOS  | Windows | Android | Linux | Web | Nested in material |
 | --------- | ------ | ------ | ------- | ------- | ----- | --- | ------------------ |
@@ -180,19 +187,19 @@ Layers are structure decided by the library, not theme data: a theme fills the n
 | `toast`   | native | native | css     | opaque  | css   | css | opaque             |
 | `tooltip` | css    | native | native  | opaque  | css   | css | opaque             |
 
-The table uses the system form `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`. `slot` is not a stacking layer: iOS `native`, macOS / Windows / Android `opaque`, Linux / Web `css` (nested or terminal `opaque`).
+The table uses the system form `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`.
 
 - **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and the `chrome` / `dock` layers only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
 - **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
 - **Native (macOS):** `macosMaterial(layer, host)` gives `macos.backdrop` by layer: `chrome` → `sidebar` (`behindWindow`), `dock` → glass (`withinWindow`), `modal` → `sheet` (`withinWindow`), `popover` → `menu` on a desktop `popup` host (`behindWindow`, `state: "active"`) or `modal`'s `sheet` on a touch `view` (`withinWindow`), `toast` → `popover` (`withinWindow`), `tooltip` → `toolTip` on a desktop `popup` host (`behindWindow`, `state: "active"`) or a touch `view` (`withinWindow`); `base` / `sticky` have no material. Any `popup` host blends `behindWindow` and adds `state: "active"` (a popup is not the key window); other views use `withinWindow`.
-- **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` and `slot` are `opaque`, and views inside the page use `css`.
+- **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` is `opaque`, and views inside the page use `css`.
 - **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the system form states `tint`); CSS and opaque surfaces have the same value for both.
-- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, macOS `slot`, Windows window-level `chrome`/`slot`, any nested material and roles without material take this path.
+- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, Windows window-level `chrome`, any nested material and roles without material take this path.
 - **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. iOS popups have no native popup props and take this path too.
 - **Host comes from the layer.** The entry point at each call site is unchanged:
-  - **`view`:** real view-tree material hosts (`chrome`, `dock`, `modal`, `toast`, and touch `popover` / `tooltip`) such as `Card`, `DialogContent`, `Tooltip`, `Toast`, use `<SurfaceFrame look={surface(role)}>` or `<ThemedSurface role="...">`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `surface(role).style`, which keeps the standalone opaque background.
-  - **`popup`:** every anchored popup (`popover` and `tooltip` on desktop) resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `popupSurface()` returns styles only; `popupFrameLook(role)` is the inner frame of a popup (no repeated platform props).
-  - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `popupMaterial("modal")`, matching Sheet's `modal` surface.
+  - **`view`:** real view-tree material hosts (`chrome`, `dock`, `modal`, `toast`, and touch `popover` / `tooltip`) such as `SplitViewSidebar`, `Carousel`, `DialogContent`, `SheetContent`, `Tooltip`, `Toast`, use `<SurfaceFrame look={layerSurface(layer)}>` or `hostMaterial(layerSurface(layer))`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `layerSurface(layer).style`, which keeps the standalone opaque background.
+  - **`popup`:** every anchored popup (`popover` and `tooltip` on desktop) resolves `layerMaterial(layer)` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `layerFrameLook(layer)` is the inner frame of a popup (no repeated platform props).
+  - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `layerMaterial("modal")`, matching Sheet's `modal` surface.
 
 `hostMaterial(look, nested)` is only for real view hosts that accept platform props: from one read it returns `{ style, props }`; `props` go to the host view's platform props (`ios` / `macos` / `windows` / `android`) and `style` is `materialStyle` (fill, edge, shadow, blur and `glassEffect`, without an extra standalone background). `<SurfaceFrame>` and `<ThemedSurface>` use `materialStyle`; `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.
 

@@ -51,13 +51,13 @@ const CHOICES = [
   { name: "Editorial Paper (L1 Paradigm)", theme: editorialPaper, axes: PAPER_AXES },
 ];
 
-const ROLES = [
-  "chrome",
-  "glass",
-  "overlay",
-  "card",
-  "raised",
-] as const satisfies readonly SurfaceRole[];
+const SURFACES = [
+  { name: "chrome", layer: "chrome" },
+  { name: "glass", layer: "dock" },
+  { name: "overlay", layer: "toast" },
+  { name: "card", role: "card" },
+  { name: "raised", role: "raised" },
+] as const;
 
 function layerOf(role: SurfaceRole) {
   const spec = activeSpec().surfaces[role];
@@ -297,27 +297,38 @@ export function SpecimenDemo() {
         </DemoCard>
         <DemoCard title="Surface roles" subtitle="Chrome, glass, overlay, card, and raised">
           <DemoRow>
-            <Each of={ROLES} key="index">
-              {(role) => (
-                <View style={{ gap: 6, flexGrow: 1, flexBasis: 180 }}>
-                  <View
-                    style={{
-                      position: "relative",
-                      borderRadius: shape.control,
-                      overflow: "hidden",
-                      padding: 8,
-                    }}
-                  >
-                    <PatternBackdrop />
-                    <ThemedSurface
-                      role={role()}
-                      style={{ minHeight: 76, padding: 12, borderRadius: shape.control }}
+            <Each of={SURFACES} key="index">
+              {(surface) => {
+                const item = surface();
+                const style = { minHeight: 76, padding: 12, borderRadius: shape.control };
+                return (
+                  <View style={{ gap: 6, flexGrow: 1, flexBasis: 180 }}>
+                    <View
+                      style={{
+                        position: "relative",
+                        borderRadius: shape.control,
+                        overflow: "hidden",
+                        padding: 8,
+                      }}
                     >
-                      <Text style={{ color: colors.foreground, fontWeight: "600" }}>{role()}</Text>
-                    </ThemedSurface>
+                      <PatternBackdrop />
+                      {"layer" in item ? (
+                        <ThemedSurface layer={item.layer} style={style}>
+                          <Text style={{ color: colors.foreground, fontWeight: "600" }}>
+                            {item.name}
+                          </Text>
+                        </ThemedSurface>
+                      ) : (
+                        <ThemedSurface role={item.role} style={style}>
+                          <Text style={{ color: colors.foreground, fontWeight: "600" }}>
+                            {item.name}
+                          </Text>
+                        </ThemedSurface>
+                      )}
+                    </View>
                   </View>
-                </View>
-              )}
+                );
+              }}
             </Each>
           </DemoRow>
         </DemoCard>
@@ -344,7 +355,7 @@ export function SpecimenDemo() {
               <PatternBackdrop />
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <ThemedSurface
-                  role="glass"
+                  layer="dock"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
@@ -352,7 +363,7 @@ export function SpecimenDemo() {
                   </Text>
                 </ThemedSurface>
                 <ThemedSurface
-                  role="overlay"
+                  layer="popover"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>

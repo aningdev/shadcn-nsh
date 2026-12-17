@@ -1,7 +1,7 @@
 // The official editor scene (`references/nsh/website/demos/el-editor.tsx`) with this library's
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
-import { control, rounded, surface } from "@shadcn-nsh/theme";
+import { control, layerSurface, rounded } from "@shadcn-nsh/theme";
 import { type Bounds, cleanup, keymap, mount, Overlay, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -273,7 +273,7 @@ function App() {
               }}
               style={{
                 ...rounded(control("popup").corner),
-                ...surface("overlay").style,
+                ...layerSurface("popover").style,
                 padding: 12,
                 maxWidth: 300,
                 gap: 10,

@@ -6,7 +6,7 @@ import {
   shape,
   font,
   stroke,
-  surface,
+  layerSurface,
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
@@ -226,7 +226,7 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
  * around what it holds; a terminal draws the line alone, with no fill of its own.
  */
 const bubble = (): ViewStyle => {
-  const overlay = surface("overlay").style;
+  const overlay = layerSurface("popover").style;
   const edge = overlay.borderColor as string | undefined;
   return terminal
     ? {

@@ -19,9 +19,10 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
+import { layerFrameLook, layerMaterial } from "./layer";
 import { joinClass, lookClasses } from "./look";
 import { motionClass, presetFrameStyles } from "./motion";
-import { popupFrameLook, popupMaterial, SurfaceFrame } from "./surface";
+import { SurfaceFrame } from "./surface";
 import { pointer } from "./utils";
 
 /** How a menu, list or picker presents itself: `nsh/base`'s `presentation`. */
@@ -133,11 +134,11 @@ interface PopupSurfaceOptions {
  * box there is its line or its fill. `{ elevation: false }` leaves the shadow
  * and Android elevation to the container that floats it.
  *
- * Style only: callers that float a host reading `popupMaterial(role)` pass its
- * style and spread its platform props separately; inline hosts take this style.
+ * Style only: callers that float a host reading `layerMaterial("popover")` pass
+ * its style and spread its platform props separately; inline hosts take this style.
  */
 export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
-  const overlay = popupMaterial("overlay", o).style;
+  const overlay = layerMaterial("popover", o).style;
   // A terminal draws a popup as its line alone, over no fill of its own.
   if (terminal) {
     return {
@@ -165,7 +166,7 @@ interface PopoverSurfaceOptions {
 
 /**
  * A popover's surface (`PopoverContent`'s and `HoverCardContent`'s panel, and a color picker's):
- * the popup surface every menu shares (`popupSurface`: `surface("overlay")`'s fill, edge and soft
+ * the popup surface every menu shares (`popupSurface`: `layerMaterial("popover")`'s fill, edge and soft
  * shadow, 10-point corners), 14 points of padding with a pointer and 16 on a touch screen, its
  * rows 12 apart; `compact` narrows it to 12 and 4.
  */
@@ -311,7 +312,7 @@ export function PopIn(props: {
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
-      look={popupFrameLook("overlay")}
+      look={layerFrameLook("popover")}
       testID={props.testID}
       class={joinClass(base.class, props.class)}
       classList={props.classList}

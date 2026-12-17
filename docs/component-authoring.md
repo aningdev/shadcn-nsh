@@ -75,6 +75,27 @@ bun run new:component <id> --view [--family]
 
 **Provider 的 children 在 Provider 里求值。** 子元素要看见 Provider 的值，所以只在它内部求值：就地执行的 `(() => …)()` 既在孩子们建出来的位置读，又只读一次。`props.children` 每读一次都会把子元素重新建一遍。字符串 child 就地交给 `AsText`（`lib/utils.tsx`）。
 
+## 层级
+
+**层级是结构，不是主题选项。** 组件画在哪一层由它在界面里的位置决定，只有 8 层：`base`、`sticky`、`chrome`、`dock`、`modal`、`popover`、`toast`、`tooltip`（表见 [`theme.md`](theme.md#层级与材质)）。层级决定角色、宿主（视图或弹窗）、平台材质与叠放次序；主题只填角色，不按层级分支。组件不写 `platform.macos` / `theme.id` 来挑材质，不手写 `macos.backdrop`、`backdropMaterial`、`materialMode` 或 `LAYERS` 扫描。
+
+| 层级      | 放什么                                                                               | 组件怎么取面                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `base`    | 页面与卡片的内容；组件在 in-flow 角色 `card` / `raised` / `inset` / `primary` 里自选 | `surface(role)`，卡片家族经 `cardSurface(...)`；不挂平台材质                                                         |
+| `sticky`  | 滚动时留在顶部的页面栏                                                               | 无角色：画页面底与分割线，不用 `layerSurface("sticky")`                                                              |
+| `chrome`  | 窗口框：侧栏、标题栏带                                                               | `layerSurface("chrome")`（如 `SplitViewSidebar`）                                                                    |
+| `dock`    | 照片或媒体上的玻璃控件                                                               | `layerSurface("dock")`（如 `Carousel` 悬浮钮、`ImageViewer` 关闭钮）                                                 |
+| `modal`   | 对话框、sheet、触屏菜单面                                                            | 真实视图宿主 `layerSurface("modal")` + `hostMaterial` / `<SurfaceFrame>`；弹层宿主 `layerMaterial("modal")`          |
+| `popover` | 锚定菜单、popover、hover card、select / combobox 列表、取色面板                      | 桌面弹层宿主 `layerMaterial("popover")`（取 `popupMacos` / `popupWindows` / `style`）；触屏自动降为 `modal` 的 sheet |
+| `toast`   | 通知条                                                                               | 桌面视图宿主 `layerSurface("toast")` + `hostMaterial`；浮层内联本体可 `layerSurfaceBody("toast")`                    |
+| `tooltip` | tooltip 气泡与 Plot tooltip                                                          | 锚定气泡 `layerMaterial("tooltip")`；固定标签用 `layerSurface("tooltip")`                                            |
+
+- **统一从层级取。** 有角色的层级面用 `layerSurface(layer, { nested })`（含角色、宿主、材质与墨色）；内联在页面上的浮层本体用 `layerSurfaceBody(layer)`（去掉投影）；弹窗宿主用 `layerMaterial(layer)` 拿 `{ popupMacos?, popupWindows?, style }`；面内框用 `layerFrameLook(layer)`。不再用 `surface("chrome" | "overlay" | "modal" | "hint" | "glass")` 或 `surfaceBody(role)` 代替层级，也不要直接读 `activeSpec().surfaces[role]`。`surface(role)` 只留给 `base` 的 in-flow 角色，以及主题/材质单测与控件槽位的 `{ surface: role }`。
+- **宿主接平台通道。** 能写平台 props 的真实视图经 `hostMaterial(look)` 或 `<SurfaceFrame look={look}>` 接上 `props` 与 `materialStyle`；弹层盒把 `popupMacos` / `popupWindows` 交给宿主视图，样式用 `layerMaterial(layer).style`。只接样式的闭合部件用 `look.style`（自带不透明底色），不要拿它冒充已经接过平台材质。
+- **嵌套只画一次。** 材质表面套材质表面时内层传 `{ nested: true }`（`layerSurfaceBody(layer, { nested: true })`，或 `SurfaceFrame` / `ThemedSurface` 的上下文自动记录），内层降为 `opaque`，不叠第二层模糊或平台材质。
+- **叠放次序由 `Layers` 与 `registerLayer` 管。** 有顶层模态根时，`DialogContent` 在模态根里画 `<Layers />`，`Toast` 在 `useEffect` 里 `registerLayer("toast", () => toast())` 并返回注销；`Layers` 按 `LAYERS` 的次序画注册的层，所以 toast 始终画在对话框之上，无需按 z-index 手调。不要在组件里另写 `zIndex` 或复制弹窗排序。
+- **层级不改变结构。** 指针与触屏只改 host、角色与密度（`layerRole` / `layerHost` / `layerSurface` 已按运行时输入档位读表），组件的 JSX 结构与圆角不因副档而分叉。
+
 ## 动效
 
 **规则。** 进退场与位移只动 `opacity` / `transform`（含 `translate`、`scale`）；状态颜色可以过渡。缓动语义固定：入场用 out，移动用 in-out，离场用 in，按压用 soft-settle；组件读 `motion.*` 的具名缓动，不写字面曲线。不写 `transition-all` / `motionClass("all")`，需要过渡的属性列全（确需过渡例外时在该行或上一行标 `// motion: <原因>`）。不写字面量时长或缓动，包括循环动画：不写 `duration-N`、`duration-[Nms]`、`animationDuration: N`、`200ms`、`cubic-bezier(...)`、`animate-spin`、`animate-pulse`、`hover:scale-N`、`active:scale-N` 或 `active:opacity-N`；字面量不受 `// motion:` 豁免（`scripts/lint/ui-rules.ts` 只放行 `packages/ui/lib/motion.tsx` 与 `packages/theme`）。弹簧只用于甩动和拖拽（拉伸、跟随），不用于普通进退场；例外只有平台主题的 `indicatorGlide` 与 `nsh` 折叠高度 `reveal`，代码处以 `// motion:` 注明。其他例外同样在代码处标 `// motion:`：`box-shadow` 作为高度（elevation）随状态过渡，以及 droplet 入场预设的 `fromBlur`（`filter`）。减弱动效时所有过渡瞬时，只保留透明度的瞬时变化；循环动画静止。动画被打断时从当前值反向，不跳回起点。共享的缩放与位移读 `lib/motion.tsx` 的 `motionScale` / `motionRise`，不写散落的数字。

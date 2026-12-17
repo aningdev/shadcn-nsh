@@ -2,6 +2,7 @@ import {
   colors,
   control,
   defineTheme,
+  layerSurface,
   selectTheme,
   surface,
   surfaceHasEdgeLine,
@@ -60,10 +61,10 @@ function frameLine() {
 function App() {
   return (
     <View>
-      <Text testID="hint">{`hint:${surface("hint").ink}`}</Text>
-      <Text testID="modal">{`modal:${css(surface("modal").style.borderColor)}`}</Text>
-      <Text testID="tooltip">{`tooltip:${css(surface("hint").style.backgroundColor)}`}</Text>
-      <Text testID="hint-fill">{`hint-fill:${css(surface("hint").style.backgroundColor)}`}</Text>
+      <Text testID="hint">{`hint:${layerSurface("tooltip").ink}`}</Text>
+      <Text testID="modal">{`modal:${css(layerSurface("modal").style.borderColor)}`}</Text>
+      <Text testID="tooltip">{`tooltip:${css(layerSurface("tooltip").style.backgroundColor)}`}</Text>
+      <Text testID="hint-fill">{`hint-fill:${css(layerSurface("tooltip").style.backgroundColor)}`}</Text>
       <Text testID="field">{`field:${control("field").width}|${control("field").edges === "all" ? control("field").width : 0}`}</Text>
       <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...surface("inset").style }}|${surfaceHasEdgeLine("inset")}|${bottomLine(surface("inset").style).color !== undefined}`}</Text>
       <Text testID="frame">{`frame:${frameLine()}`}</Text>

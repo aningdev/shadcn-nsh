@@ -10,6 +10,7 @@
 import {
   activeTheme,
   colors,
+  layerSurface,
   rounded,
   shape,
   stroke,
@@ -416,7 +417,7 @@ function Sidebar() {
       easing: Easing.out(Easing.cubic),
     }).start(settled);
   });
-  const chrome = () => surface("chrome");
+  const chrome = () => layerSurface("chrome");
   const frameEdge = () => {
     const color = chrome().style.borderColor;
     return typeof color === "string" ? color : undefined;
@@ -424,7 +425,7 @@ function Sidebar() {
   return (
     <View style={{ width: sidebarOpen() ? SIDEBAR : 0, flexShrink: 0, zIndex: 1 }}>
       <ThemedSurface
-        role="chrome"
+        layer="chrome"
         style={{
           position: "absolute",
           top: 0,

@@ -1,4 +1,4 @@
-import { selectTheme, surface } from "@shadcn-nsh/theme";
+import { layerSurface, layerSurfaceBody, selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -58,15 +58,15 @@ function App() {
       </View>
       <View
         testID="probe-view-overlay"
-        style={{ width: 2, height: 2, ...surface("overlay", { host: "view" }).materialStyle }}
+        style={{ width: 2, height: 2, ...layerSurfaceBody("toast").materialStyle }}
       />
       <View
         testID="probe-overlay"
-        style={{ width: 2, height: 2, ...surface("overlay", { host: "popup" }).materialStyle }}
+        style={{ width: 2, height: 2, ...layerSurface("popover").materialStyle }}
       />
       <View
         testID="probe-modal"
-        style={{ width: 2, height: 2, ...surface("modal", { host: "popup" }).materialStyle }}
+        style={{ width: 2, height: 2, ...layerSurface("modal").materialStyle }}
       />
       <Menu>
         <MenuTrigger testID="menu-toggle">Open Menu</MenuTrigger>

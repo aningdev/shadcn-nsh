@@ -22,9 +22,9 @@ import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/b
 
 import {
   colors,
+  layerSurface,
   motion,
   rounded,
-  surface,
   surfaceBorderWidth,
   terminal,
   shape,
@@ -32,19 +32,13 @@ import {
   type ResolvedSurface,
 } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
+import { isTopModalRoot, Layers, layerMaterial, setModalRootOpen } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, dialogPage, popupMaterial, SurfaceFrame, titleBarInset } from "./lib/surface";
-import {
-  AsText,
-  isTopModalRoot,
-  ModalOverlays,
-  partTestID,
-  pointer,
-  setModalRootOpen,
-} from "./lib/utils";
+import { BODY_BLEED, dialogPage, SurfaceFrame, titleBarInset } from "./lib/surface";
+import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
  * under this part's name, and the presses the parts make. */
@@ -399,7 +393,7 @@ export function DialogContent(props: DialogContentProps) {
           when={presented()}
           else={
             <SurfaceFrame
-              look={cardSurface(surface("modal"), flattened(props.style ?? null))}
+              look={cardSurface(layerSurface("modal"), flattened(props.style ?? null))}
               class={joinClass(card().class, props.class)}
               style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
             >
@@ -415,7 +409,7 @@ export function DialogContent(props: DialogContentProps) {
             {content}
           </View>
         </If>
-        {() => (isTopModalRoot(root) ? <ModalOverlays /> : null)}
+        {() => (isTopModalRoot(root) ? <Layers /> : null)}
       </>
     </BaseDialog>
   );
@@ -616,7 +610,7 @@ function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
  * the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
-  const modal = terminal ? null : popupMaterial("modal").style;
+  const modal = terminal ? null : layerMaterial("modal").style;
   const edge = modal?.borderColor;
   return {
     flexGrow: 1,

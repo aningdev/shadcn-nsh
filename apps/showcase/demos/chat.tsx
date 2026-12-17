@@ -12,6 +12,7 @@
 import {
   alpha,
   colors,
+  layerSurface,
   surface,
   feedback,
   follow,
@@ -948,7 +949,7 @@ export function ChatDemo() {
                 minHeight: 48,
                 paddingHorizontal: 14,
                 ...rounded(shape.container),
-                ...surface("overlay").style,
+                ...layerSurface("toast").style,
                 borderWidth: 1,
                 borderColor: alpha(
                   bannerKind() === "offline" ? colors.warning : colors.success,
@@ -1017,7 +1018,7 @@ export function ChatDemo() {
               <View
                 style={{
                   ...rounded(shape.container),
-                  ...surface("overlay").style,
+                  ...layerSurface("popover").style,
                   borderWidth: 1,
                   paddingVertical: 6,
                   // 460 at most, and short of a low window: its rows scroll.
@@ -1125,7 +1126,7 @@ export function ChatDemo() {
               borderRadius: terminal ? 0 : 24,
               ...(terminal ? {} : rounded(24)),
               // Glass like the menu above it, without the blur: nothing scrolls under it.
-              ...surface("overlay").style,
+              ...layerSurface("dock").style,
               backdropFilter: undefined,
               borderWidth: 1,
               padding: 6,
