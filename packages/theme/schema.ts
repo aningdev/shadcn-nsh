@@ -14,13 +14,7 @@
 
 import type { BackdropMaterial } from "nsh";
 
-import {
-  MATERIAL_PRESETS,
-  fallbackOf,
-  isMaterialRecipe,
-  isPairedPreset,
-  isPresetMaterial,
-} from "./materials";
+import { MATERIAL_PRESETS, isMaterialRecipe, isPairedPreset } from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 import { applySeeds, type ThemeSeeds } from "./seeds";
@@ -206,21 +200,17 @@ export type MaterialPreset =
   | { readonly light: MaterialRecipe; readonly dark: MaterialRecipe };
 
 /**
- * The material a surface draws: either the system material (system first, with a CSS fallback
- * preset) or one named preset the user chose to draw everywhere.
+ * The material a surface draws: the system material first, with a CSS fallback preset derived
+ * from `glass` and `blur` (`fallbackOf`).
  */
-export type MaterialSpec =
-  | {
-      /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
-      readonly glass?: GlassEffectName;
-      /** The blur tier; the system material's thickness and the default fallback. */
-      readonly blur: BlurMaterial;
-      /** Native tint; omitted lets the system material tint itself. */
-      readonly tint?: ColorExpr;
-      /** CSS fallback preset; defaults from the blur tier. */
-      readonly fallback?: string;
-    }
-  | { readonly preset: string };
+export type MaterialSpec = {
+  /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
+  readonly glass?: GlassEffectName;
+  /** The blur tier; the system material's thickness and the CSS fallback. */
+  readonly blur: BlurMaterial;
+  /** Native tint; omitted lets the system material tint itself. */
+  readonly tint?: ColorExpr;
+};
 
 /** One colour stop of a gradient fill; `at` is a fraction of the gradient line, or a `[start, end]` pair in points. */
 export interface GradientStop {
@@ -833,7 +823,7 @@ export interface ThemeSpec {
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
-  /** Material presets a theme adds or replaces by name. */
+  /** Recipes that replace built-in fallback presets (`clear`, `frosted`, `satin`, `liquid`) by name. */
   readonly materials?: Record<string, MaterialPreset>;
   readonly meta?: ThemeMeta;
 }
@@ -1050,25 +1040,16 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
   };
 }
 
-/** Every preset name a spec references must exist among the built-ins or its own `materials`. */
+/** A spec's `materials` only override the four built-in fallback presets, each with a valid recipe. */
 function validateMaterialReferences(spec: ThemeSpec): void {
   for (const [name, preset] of Object.entries(spec.materials ?? {})) {
+    if (!(name in MATERIAL_PRESETS)) {
+      throw new Error(
+        `theme(${spec.id}): unknown material preset "${name}"; a theme overrides only ${Object.keys(MATERIAL_PRESETS).join(", ")}`,
+      );
+    }
     if (!isMaterialRecipe(preset) && !isPairedPreset(preset)) {
       throw new Error(`theme(${spec.id}): material preset "${name}" is not a recipe`);
-    }
-  }
-  const names = new Set([...Object.keys(MATERIAL_PRESETS), ...Object.keys(spec.materials ?? {})]);
-  for (const surface of Object.values(spec.surfaces)) {
-    const layers = [surface, surface.light, surface.dark];
-    for (const layer of layers) {
-      const material = (layer as { material?: MaterialSpec | null } | undefined)?.material;
-      if (material === undefined || material === null) continue;
-      const reference = isPresetMaterial(material)
-        ? material.preset
-        : (material.fallback ?? fallbackOf(material.blur));
-      if (!names.has(reference)) {
-        throw new Error(`theme(${spec.id}): unknown material preset "${reference}"`);
-      }
     }
   }
 }

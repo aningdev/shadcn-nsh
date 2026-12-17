@@ -7,9 +7,9 @@ import {
   defineTheme,
   font,
   isDark,
+  fallbackOf,
   LAYERS,
   layerSurface,
-  MATERIAL_FALLBACK,
   MATERIAL_PRESETS,
   resolveMaterialPreset,
   rgbCss,
@@ -69,11 +69,7 @@ const SURFACES = [
 function materialLines(resolved: ResolvedSurface): readonly [string, string, string] {
   const material = resolved.material;
   if (material === null) return ["material: none", "fallback: none", "draws: opaque fill"];
-  if ("preset" in material) {
-    const drawn = resolved.materialMode === "opaque" ? "opaque fill" : `CSS ${material.preset}`;
-    return [`material: preset ${material.preset}`, "fallback: none", `draws: ${drawn}`];
-  }
-  const fallback = material.fallback ?? MATERIAL_FALLBACK[material.blur];
+  const fallback = fallbackOf(material);
   const system = material.glass ? `${material.blur} · glass ${material.glass}` : material.blur;
   const drawn = {
     glass: `system glass ${material.glass ?? ""}`.trim(),
@@ -200,15 +196,10 @@ function PatternBackdrop() {
  */
 /** The display labels and one-line summaries of the built-in presets. */
 const PRESET_LABELS: Readonly<Record<string, { label: string; summary: string }>> = {
-  frosted: { label: "Frosted", summary: "Glass · blur 24 · tint 35%" },
-  liquid: { label: "Liquid", summary: "Glass · blur 4 · saturate 180%" },
-  satin: { label: "Satin", summary: "Glass · blur 48 · tint 55%" },
-  smoked: { label: "Smoked", summary: "Glass · blur 16 · tint 45%" },
-  amber: { label: "Amber", summary: "Glass · blur 18 · tint 22%" },
-  pearl: { label: "Pearl", summary: "Glass · blur 28 · soft sheen" },
-  obsidian: { label: "Obsidian", summary: "Glass · blur 10 · dark gloss" },
-  aluminium: { label: "Aluminium", summary: "Metal · brushed · anodised" },
-  clear: { label: "Clear", summary: "Glass · blur 2 · tint 4%" },
+  frosted: { label: "Frosted", summary: "regular · blur 24 · tint 35%" },
+  liquid: { label: "Liquid", summary: "glass set · blur 4 · saturate 180%" },
+  satin: { label: "Satin", summary: "thick / chrome · blur 48 · tint 55%" },
+  clear: { label: "Clear", summary: "ultraThin / thin · blur 2 · tint 4%" },
 };
 
 const PRESET_NAMES = Object.keys(MATERIAL_PRESETS);
@@ -471,7 +462,7 @@ export function SpecimenDemo() {
         </DemoCard>
         <DemoCard
           title="Material presets"
-          subtitle="Nine candidate materials over the saturated stage, each with its CSS"
+          subtitle="The four CSS fallbacks of the system materials: clear for ultraThin / thin, frosted for regular, satin for thick / chrome, and liquid for the glass set"
         >
           <View
             style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}

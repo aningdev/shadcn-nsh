@@ -33,7 +33,7 @@ const ROLES = [
 
 /** One surface as it reaches the view: its material, style, platform props and blur. */
 const materialLabel = (material: MaterialSpec | null | undefined): string | null =>
-  material ? ("preset" in material ? `preset:${material.preset}` : material.blur) : null;
+  material ? material.blur : null;
 
 const LAYER_NAMES = {
   chrome: "chrome",

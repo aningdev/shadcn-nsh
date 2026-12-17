@@ -6,15 +6,15 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **色彩。** 亮色 `background` `#F3F3F3`（`oklch(0.96415 0 0)`）。`primary` 与 `info` 同为 `#005FB8`（`oklch(0.49147 0.15959 254.594)`）。暗色 `primary` / `info` 为 `#60CDFF`（`oklch(0.80403 0.12199 230.822)`）。`tints.info` 是浅蓝实色：亮 `#E5F1FB`（`oklch(0.9521 0.01859 242.967)`）、暗 `#1E3246`（`oklch(0.30996 0.04454 249.438)`）。`scrim` 为 `oklch(0 0 0 / 0.302)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface、Mica、Acrylic 与阴影。** 五个角色带材质：`chrome`、`overlay`、`hint`、`glass` 为 `blur: "regular"`，`modal` 为 `thick`；`card`、`raised`、`inset`、`primary` 是不透明实色。这些角色不请求系统玻璃。浮层与材质角色保留 WinUI 自己的顶部高光 sheen（亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），填充全部不透明，由运行时按 `materialMode` 画平台原生材质（iOS/macOS view 的 backdrop）、Windows popup 的 Acrylic、CSS 模糊（Web 与 Windows view）或不透明回退。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。
+**Surface、Mica、Acrylic 与阴影。** 五个角色带材质：`chrome` 与 `modal` 为 `blur: "thick"`，`overlay` 与 `hint` 为 `regular`，`glass` 为 `thin`；`card`、`raised`、`inset`、`primary` 是不透明实色。这些角色不请求系统玻璃：CSS 回退按档位推导（`chrome` / `modal` → `satin`，`overlay` / `hint` → `frosted`，`glass` → `clear`）。浮层与材质角色保留 WinUI 自己的顶部高光 sheen（亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），填充全部不透明，由运行时按 `materialMode` 画平台原生材质（iOS/macOS view 的 backdrop）、Windows popup 的 Acrylic、CSS 模糊（Web 与 Windows view）或不透明回退。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。
 
 | 角色      | 模糊档位  | tint alpha | sheen（亮/暗） |
 | --------- | --------- | ---------- | -------------- |
-| `chrome`  | `regular` | 0.986      | 0.6 / 0.09     |
+| `chrome`  | `thick`   | 0.986      | 0.6 / 0.09     |
 | `overlay` | `regular` | 0.75       | 0.6 / 0.09     |
 | `modal`   | `thick`   | 0.991      | 0.6 / 0.09     |
 | `hint`    | `regular` | 0.75       | 0.6 / 0.09     |
-| `glass`   | `regular` | 0.75       | 0.6 / 0.09     |
+| `glass`   | `thin`    | 0.75       | 0.6 / 0.09     |
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。
 

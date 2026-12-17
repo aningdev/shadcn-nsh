@@ -4,7 +4,7 @@ import { resolveMaterialPreset } from "../../packages/theme/material-resolve";
  *
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
-import { fallbackOf, isPresetMaterial } from "../../packages/theme/materials";
+import { fallbackOf } from "../../packages/theme/materials";
 import {
   css,
   over,
@@ -315,7 +315,7 @@ export type GlassReadability = {
   theme: string;
   mode: Mode;
   role: SurfaceRole;
-  /** The CSS fallback preset, or the preset name for a preset-form role. */
+  /** The CSS fallback preset. */
   blur: string;
   /** Worst contrast of the effective ink and muted ink over the backdrop range. */
   ratio: number;
@@ -333,7 +333,7 @@ const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
 
 /**
  * Readability of every material surface role on the CSS path in `mode`: the effective ink and
- * muted ink must clear AA over the fallback or preset face composited over the scheme's backdrop
+ * muted ink must clear AA over the fallback face composited over the scheme's backdrop
  * range (the page background and the background mixed 30% toward foreground).
  */
 export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[] {
@@ -343,9 +343,7 @@ export function glassReadability(entry: AppTheme, mode: Mode): GlassReadability[
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const material = merged.material;
     if (!material) continue;
-    const name = isPresetMaterial(material)
-      ? material.preset
-      : (material.fallback ?? fallbackOf(material.blur));
+    const name = fallbackOf(material);
     const resolved = resolveMaterialPreset(entry, mode, name, role);
     const ratio = Math.min(resolved.foreground, resolved.muted);
     out.push({
@@ -398,9 +396,7 @@ export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const material = merged.material;
     if (!material) continue;
-    const name = isPresetMaterial(material)
-      ? material.preset
-      : (material.fallback ?? fallbackOf(material.blur));
+    const name = fallbackOf(material);
     const resolved = resolveMaterialPreset(entry, mode, name, role);
     const edge = resolved.edge ?? resolveExprColor(merged.border, entry, mode, vars);
     if (!edge || (edge.a ?? 1) <= 0) continue;

@@ -8,7 +8,6 @@
  */
 import type { MacOsBackdrop } from "nsh";
 
-import { isPresetMaterial } from "../materials";
 import type { MaterialSpec, ShadowPart, SurfaceRole } from "../schema";
 import type { MaterialHost, MaterialMode, MaterialModeOptions } from "./surfaces";
 
@@ -152,19 +151,6 @@ function materialLadder(
   options: MaterialModeOptions,
 ): MaterialMode {
   if (nested || options.terminal || spec == null) return "opaque";
-  if (isPresetMaterial(spec)) {
-    const base = materialLadder(
-      platformOs,
-      version,
-      host,
-      nested,
-      windowLevel,
-      glassAllowed,
-      { blur: "regular" },
-      options,
-    );
-    return base === "opaque" ? "opaque" : "css";
-  }
   if (spec.glass !== undefined && glassAllowed && supportsGlassEffect(platformOs, version)) {
     return "glass";
   }

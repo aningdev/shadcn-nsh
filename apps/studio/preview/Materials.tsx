@@ -2,6 +2,7 @@ import {
   activeSpec,
   activeTheme,
   colors,
+  fallbackOf,
   isDark,
   LAYERS,
   layerHost,
@@ -11,7 +12,6 @@ import {
   resolveMaterialPreset,
   rgbCss,
   shape,
-  MATERIAL_FALLBACK,
   MATERIAL_PRESETS,
   type Layer,
   type MaterialHost,
@@ -29,8 +29,7 @@ import {
 } from "nsh";
 
 // Materials: the background stage shows every material role over body text and color blocks, with
-// the labels the panel explains; below it the nine presets are compared light and dark side by side.
-import { isPresetMaterial } from "@/packages/theme/materials";
+// the labels the panel explains; below it the four CSS fallback presets are compared light and dark side by side.
 import { parseColor } from "@/packages/theme/relative-color";
 import {
   Card,
@@ -71,7 +70,7 @@ import {
   createNavStack,
 } from "@/packages/ui";
 
-import { MATERIAL_ROLES, type GlassRole } from "../config";
+import { MATERIAL_ROLES, materialSummary, type GlassRole } from "../config";
 import { InfoTip } from "../panel/common";
 import { twoColumns } from "./layout";
 
@@ -203,11 +202,7 @@ function Backdrop(props: {
 }
 
 function detailOf(role: SurfaceRole): string {
-  const material = activeSpec().surfaces[role].material;
-  if (material === null || material === undefined) return "no material";
-  if (isPresetMaterial(material)) return `preset ${material.preset}`;
-  const fallback = material.fallback ?? MATERIAL_FALLBACK[material.blur];
-  return `${material.blur}, ${fallback} fallback`;
+  return materialSummary(activeSpec().surfaces[role].material);
 }
 
 function opaqueReason(role: SurfaceRole, host: MaterialHost): string {
@@ -401,8 +396,7 @@ function LayerTile(props: { layer: Layer }) {
 function usedPresetOfRole(role: GlassRole): string | undefined {
   const material = activeSpec().surfaces[role].material;
   if (material === null || material === undefined) return undefined;
-  if (isPresetMaterial(material)) return material.preset;
-  return material.fallback ?? MATERIAL_FALLBACK[material.blur];
+  return fallbackOf(material);
 }
 
 function roleForPreset(name: string): GlassRole {
@@ -537,7 +531,7 @@ function MaterialPresets() {
         </Text>
         <InfoTip
           label="Material presets"
-          text="Nine CSS presets, each crossed over body text and color blocks light and dark; the theme's current roles outline the presets they name."
+          text="Four CSS fallbacks of the system materials (clear, frosted, satin, liquid), each crossed over body text and color blocks light and dark; the theme's current roles outline the presets they resolve to."
         />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, width: "100%" }}>

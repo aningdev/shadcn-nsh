@@ -59,9 +59,9 @@ test("themes paint material on the platform's terms and never a shader", async (
   // WinUI 3 also draws material on macOS, while its opaque roles stay flat.
   await app.press("text:WinUI");
   expect(role(app, "glass")).toMatchObject({
-    material: "regular",
-    mode: "glass",
-    effect: "regular",
+    material: "thin",
+    mode: "native",
+    effect: null,
   });
   expect(role(app, "overlay")).toMatchObject({
     background: null,

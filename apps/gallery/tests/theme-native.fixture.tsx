@@ -5,7 +5,7 @@ import { nativeTheme } from "../../../packages/theme/themes/native";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "../../../packages/ui";
 
 const materialLabel = (material: MaterialSpec | null | undefined): string =>
-  material ? ("preset" in material ? material.preset : material.blur) : "none";
+  material ? material.blur : "none";
 
 const glassKeys = (style: object) =>
   Object.keys(style)

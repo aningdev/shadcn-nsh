@@ -349,9 +349,9 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI carries its blur tiers with system glass on macOS and fallback presets on the web", () => {
+test("WinUI carries its blur tiers with native backdrops on macOS and fallback presets on the web", () => {
   withTheme(winui, () => {
-    for (const layerName of ["toast", "tooltip", "modal", "chrome"] as const) {
+    for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
       const layer = layerSurface(layerName);
       expect(layer.platformProps.macos).toBeDefined();
       expect("windows" in layer.platformProps).toBe(false);
@@ -367,10 +367,11 @@ test("WinUI carries its blur tiers with system glass on macOS and fallback prese
         "inset 0 1px 0",
       );
     }
-    expect(layerSurface("dock").style.glassEffect).toBe("regular");
+    // The WinUI glass role draws no system glass: it wears the thin native backdrop, or clear on
+    // the web.
+    expect(layerSurface("dock").style.glassEffect).toBeUndefined();
     expect(layerSurface("dock").materialStyle.backgroundColor).toBeUndefined();
     expect(typeof layerSurface("dock").style.backgroundColor).toBe("string");
-    expect(layerSurface("dock").platformProps.macos).toBeUndefined();
     const desktop = { ...nsh.platform };
     Object.assign(nsh.platform, { os: "web", desktop: true });
     selectTheme(null);

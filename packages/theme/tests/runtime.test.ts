@@ -396,47 +396,39 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     platformMock.version = "26.0";
   });
 
-  test("a preset material draws CSS on macOS and iOS where the ladder allows it", () => {
+  test("CSS fallback follows the derived preset and drives the iOS backdrop radius", () => {
     const themed = defineTheme({
       extends: nshGallery.spec,
-      id: "test-preset-css",
-      label: "Test Preset CSS",
+      id: "test-derived-fallback",
+      label: "Test Derived Fallback",
       surfaces: {
-        overlay: { material: { preset: "frosted" } },
-        modal: { material: { preset: "obsidian" } },
-        glass: { material: { preset: "aluminium" } },
+        overlay: { material: { blur: "regular" } },
+        modal: { material: { blur: "thick" } },
+        glass: { material: { glass: "regular", blur: "regular" } },
       },
     });
     selectTheme(themed);
-    platformMock.os = "macos";
-    platformMock.version = "26.0";
-    const macOverlay = layerSurface("toast");
-    expect(macOverlay.materialMode).toBe("css");
-    expect(macOverlay.platformProps.macos).toBeUndefined();
-    expect(macOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-    expect(String(macOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
-
-    const modal = layerSurface("modal");
-    expect(modal.materialMode).toBe("css");
-    expect(String(modal.style.backgroundImage)).toContain("linear-gradient");
-    expect(modal.style.boxShadow).toContain("inset");
-    // Preset ink becomes the resolved surface ink.
-    expect(modal.ink).toBe("#ffffff");
+    platformMock.os = "web";
+    platformMock.version = "1";
+    const webOverlay = layerSurface("toast");
+    expect(webOverlay.materialMode).toBe("css");
+    expect(webOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+    expect(String(webOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
+    const webModal = layerSurface("modal");
+    expect(webModal.materialMode).toBe("css");
+    expect(webModal.style.backdropFilter).toBe("blur(48px)");
+    const webGlass = layerSurface("dock");
+    expect(webGlass.materialMode).toBe("css");
+    expect(webGlass.style.backdropFilter).toBe("blur(4px) saturate(180%)");
 
     platformMock.os = "ios";
     platformMock.version = "26.0";
     selectTheme(null);
     selectTheme(themed);
-    const iosOverlay = layerSurface("toast");
-    expect(iosOverlay.materialMode).toBe("css");
-    expect(iosOverlay.platformProps.ios).toBeUndefined();
-    expect(iosOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-
-    // Nested stays opaque and draws the role's own surface.
-    selectTheme(themed);
-    const nested = layerSurface("toast", { nested: true });
-    expect(nested.materialMode).toBe("opaque");
-    expect(nested.style.backdropFilter).toBeUndefined();
+    const iosModal = layerSurface("modal");
+    expect(iosModal.materialMode).toBe("native");
+    expect(iosModal.platformProps.ios).toEqual({ backdropMaterial: "thick" });
+    expect(iosModal.style.backdropFilter).toBe("blur(48px)");
 
     platformMock.os = "macos";
     platformMock.version = "26.0";
@@ -452,9 +444,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
           light: { fill: "#FFFFFF80", blur: 12, edge: "#FFFFFF99" },
           dark: { fill: "#00000080", blur: 12, edge: "#FFFFFF33" },
         },
-        custom: { fill: "#112233B3", blur: 6, saturate: 1.2, edge: "#FFFFFF66" },
       },
-      surfaces: { overlay: { material: { preset: "custom" } } },
+      surfaces: { overlay: { material: { blur: "regular" } } },
     });
     const builtIn = resolveMaterialPreset(base, "light", "liquid", "overlay");
     expect(builtIn.recipe.blur).toBe(4);
@@ -462,30 +453,27 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const replaced = resolveMaterialPreset(base, "dark", "frosted", "overlay");
     expect(replaced.recipe.blur).toBe(12);
     expect(replaced.recipe.fill).toBe("#00000080");
-    const custom = resolveMaterialPreset(base, "light", "custom", "overlay");
-    expect(custom.recipe.saturate).toBe(1.2);
-    expect(custom.name).toBe("custom");
+    // A theme replaces the four fallbacks only; a new preset name has nothing to draw it.
+    expect(() =>
+      defineTheme({
+        extends: nshGallery.spec,
+        id: "test-extra-preset",
+        label: "Test Extra Preset",
+        materials: { custom: { fill: "#112233B3", blur: 6 } },
+      }),
+    ).toThrow('unknown material preset "custom"');
     expect(() => resolveMaterialPreset(base, "light", "missing", "overlay")).toThrow(
       'unknown material preset "missing"',
     );
-    expect(() =>
-      defineTheme({
-        extends: base.spec,
-        id: "test-unknown-material",
-        label: "Test Unknown Material",
-        surfaces: { overlay: { material: { preset: "missing" } } },
-      }),
-    ).toThrow('unknown material preset "missing"');
-
     // Auto-raise picks the smallest passing alpha: one step lower fails.
     const dim = defineTheme({
       extends: nshGallery.spec,
       id: "test-auto-raise",
       label: "Test Auto Raise",
-      materials: { dim: { fill: "#FFFFFF1A", blur: 8 } },
-      surfaces: { overlay: { material: { preset: "dim" } } },
+      materials: { frosted: { fill: "#FFFFFF1A", blur: 8 } },
+      surfaces: { overlay: { material: { blur: "regular" } } },
     });
-    const raised = resolveMaterialPreset(dim, "light", "dim", "overlay");
+    const raised = resolveMaterialPreset(dim, "light", "frosted", "overlay");
     expect(raised.raised).toBe(true);
     expect(raised.readable).toBe(true);
     expect(raised.foreground).toBeGreaterThanOrEqual(4.5);
@@ -497,10 +485,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       extends: nshGallery.spec,
       id: "test-auto-raise-lower",
       label: "Test Auto Raise Lower",
-      materials: { dim: { fill: `rgba(255, 255, 255, ${alpha - 0.02})`, blur: 8 } },
-      surfaces: { overlay: { material: { preset: "dim" } } },
+      materials: { frosted: { fill: `rgba(255, 255, 255, ${alpha - 0.02})`, blur: 8 } },
+      surfaces: { overlay: { material: { blur: "regular" } } },
     });
-    const raisedAgain = resolveMaterialPreset(lowerStart, "light", "dim", "overlay");
+    const raisedAgain = resolveMaterialPreset(lowerStart, "light", "frosted", "overlay");
     expect(raisedAgain.raised).toBe(true);
     expect(raisedAgain.fill!.a!).toBeCloseTo(alpha, 3);
   });
