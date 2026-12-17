@@ -35,14 +35,14 @@ const materialLabel = (material: MaterialSpec | null | undefined): string | null
   material ? ("preset" in material ? `preset:${material.preset}` : material.blur) : null;
 
 const roleLine = (role: SurfaceRole | "indicator") => {
-  const { material, materialMode, style, platformProps } =
+  const { material, materialMode, materialStyle, platformProps } =
     role === "indicator" ? control("tabs").indicator : surface(role);
   return JSON.stringify({
     material: materialLabel(material),
     mode: materialMode,
-    background: style.backgroundColor ?? null,
-    filter: style.backdropFilter ?? null,
-    effect: style.glassEffect ?? null,
+    background: materialStyle.backgroundColor ?? null,
+    filter: materialStyle.backdropFilter ?? null,
+    effect: materialStyle.glassEffect ?? null,
     props: platformProps,
   });
 };
@@ -89,7 +89,7 @@ function App() {
       </Each>
       <Text>{`sw=${switchLine()}`}</Text>
       {/* The view a component draws: the props on the view, the material's keys in its style. */}
-      <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }}>
+      <View {...surface("overlay").platformProps} style={{ ...surface("overlay").materialStyle }}>
         <Text>panel</Text>
       </View>
     </View>

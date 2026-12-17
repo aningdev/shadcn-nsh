@@ -21,12 +21,20 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, cornerCurve, shape, stroke, surfaceBorderWidth, terminal } from "../theme";
+import {
+  colors,
+  cornerCurve,
+  shape,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+} from "../theme";
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, popupMaterial, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, titleBarInset } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
@@ -394,7 +402,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
 
 /**
  * A sheet's panel (`nsh/base`'s `Sheet`'s `popupStyle`): the modal surface's
- * face (`surface("modal")`), shadow and edge (only along the inner side facing
+ * opaque face (`surface("modal")`), shadow and edge (only along the inner side facing
  * the screen, never along the screen edge). At the bottom (or the top) it spans
  * the width, its two inner corners on `shape.modal`, 16 points of padding at
  * its sides and its rows 14 apart, kept above the home indicator (the sheet
@@ -414,7 +422,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   // Which edge of a panel clears the hidden title bar, and on a side sheet only when the window's
   // controls sit there; off the desktops, with a system title bar, or under full screen, it is 0.
   const barInset = titleBarInset(side);
-  const modal = terminal ? null : popupMaterial("modal").style;
+  const modal = terminal ? null : surface("modal").style;
   const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline

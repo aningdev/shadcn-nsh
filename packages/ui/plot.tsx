@@ -26,7 +26,6 @@ import {
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
-import { popupMaterial } from "./lib/surface";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -263,7 +262,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const material = popupMaterial("hint").style;
+  const material = surface("hint").style;
   const edge = material.borderColor;
   return {
     ...material,

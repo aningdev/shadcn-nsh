@@ -112,7 +112,7 @@ import { surface } from "@shadcn-nsh/theme";
 surface("primary").ink; // the ink that reads on it
 ```
 
-`style` is the layer's fill, gradient, shadow, edges, blur or `glassEffect`; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys — for the view that draws the surface. The components read both through one `hostMaterial(look)` call; the fill stays, as the tint under a platform material and as the surface itself where the platform draws none:
+`style` is the standalone style: fill, gradient, shadow, edges, blur or `glassEffect`, with an opaque role background even under native / glass so a style-only view stays visible without platform props. `materialStyle` is the material itself: under native / glass it is the bare platform material (the tint only when the system form states one), and on CSS / opaque it equals `style`. `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys. The components pair `materialStyle` with the platform props through one `hostMaterial` / `SurfaceFrame` / `ThemedSurface` read:
 
 ```tsx
 import { hostMaterial } from "@/lib/ui/surface";
@@ -159,17 +159,17 @@ type MaterialSpec =
 
 - **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and roles `chrome` / `glass` only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
 - **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
-- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `popover`, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`; `view` blends `withinWindow`, `popup` blends `behindWindow`.
+- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `menu` on a `popup` host and `popover` otherwise, `modal` → `sheet`, `hint` → `toolTip`, `glass` → glass; `view` blends `withinWindow`, `popup` blends `behindWindow` and adds `state: "active"` (a popup is not the key window).
 - **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` and `slot` are `opaque`, and views inside the page use `css`.
-- **Native fill:** the platform material sits over the role's tint (`material.tint ?? background`) at the tier alpha.
+- **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the system form states `tint`); CSS and opaque surfaces have the same value for both.
 - **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, macOS `slot`, Windows window-level `chrome`/`slot`, any nested material and roles without material take this path.
 - **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. iOS popups have no native popup props and take this path too.
 - **Host decides.** Each host has one entry:
-  - **`view`:** real view-tree panels (`Card`, `DialogContent`, `Tooltip`, `Toast`, …) use `<SurfaceFrame look={surface(role)}>`; style-only hosts use a `SurfaceFrame` child or `surface(role).style`.
-  - **`popup`:** every anchored popup resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }`, and the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …); `popupSurface()` returns styles only.
+  - **`view`:** real view-tree material hosts (`Card`, `DialogContent`, `Tooltip`, `Toast`, …) use `<SurfaceFrame look={surface(role)}>` or `<ThemedSurface role="...">`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `surface(role).style`, which keeps the standalone opaque background.
+  - **`popup`:** every anchored popup resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `popupSurface()` returns styles only; `popupFrameLook(role)` is the inner frame of a popup (no repeated platform props).
   - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `popupMaterial("modal")`, matching Sheet's `modal` surface.
 
-`hostMaterial(look)` is only for real view hosts that accept platform props: from one read it returns `{ style, props }`; `props` go to the host view's platform props (`ios` / `macos` / `windows` / `android`) and `style` carries fill, edge, shadow, blur and `glassEffect`. The fill is always kept: under a platform material it is the base tint, and where the platform draws nothing it is the surface. `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.
+`hostMaterial(look, nested)` is only for real view hosts that accept platform props: from one read it returns `{ style, props }`; `props` go to the host view's platform props (`ios` / `macos` / `windows` / `android`) and `style` is `materialStyle` (fill, edge, shadow, blur and `glassEffect`, without an extra standalone background). `<SurfaceFrame>` and `<ThemedSurface>` use `materialStyle`; `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.
 
 **Material draws once.** A material surface inside another keeps fill, gradient, edge, corner and shadow and drops its blur and platform material.
 

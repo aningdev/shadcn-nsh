@@ -2,7 +2,15 @@
 // renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, MacOSProps, StyleProp, ViewProps, ViewStyle, WindowsProps } from "nsh";
+import type {
+  AccessibilityRole,
+  JSX,
+  MacOSProps,
+  StyleProp,
+  ViewProps,
+  ViewStyle,
+  WindowsProps,
+} from "nsh";
 import { context, split, untracked, View } from "nsh";
 import { titleBar } from "nsh/desktop";
 
@@ -223,7 +231,7 @@ export function popupMaterial(
   return {
     ...(look.platformProps.macos ? { popupMacos: look.platformProps.macos } : {}),
     ...(look.platformProps.windows ? { popupWindows: look.platformProps.windows } : {}),
-    style: { ...look.style },
+    style: { ...look.materialStyle },
   };
 }
 
@@ -233,7 +241,8 @@ export function popupMaterial(
  * glass nesting without repeating the platform props.
  */
 export function popupFrameLook(role: SurfaceRole): ResolvedSurface {
-  return { ...surface(role, { host: "popup" }), platformProps: {} };
+  const look = surface(role, { host: "popup" });
+  return { ...look, style: look.materialStyle, platformProps: {} };
 }
 
 /**
@@ -244,7 +253,7 @@ export function popupFrameLook(role: SurfaceRole): ResolvedSurface {
  */
 export function hostMaterial(look: ResolvedSurface, nested = false): HostMaterial {
   const drawn = drawnSurface(look, nested);
-  return { style: { ...drawn.style }, props: drawn.platformProps };
+  return { style: { ...drawn.materialStyle }, props: drawn.platformProps };
 }
 
 /** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
@@ -281,10 +290,10 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
     return [
       ...baseStyle,
       {
-        backgroundColor: resolved.style.backgroundColor,
-        backdropFilter: resolved.style.backdropFilter,
-        glassEffect: resolved.style.glassEffect,
-        glassTintColor: resolved.style.glassTintColor,
+        backgroundColor: resolved.materialStyle.backgroundColor,
+        backdropFilter: resolved.materialStyle.backdropFilter,
+        glassEffect: resolved.materialStyle.glassEffect,
+        glassTintColor: resolved.materialStyle.glassTintColor,
       },
     ];
   };
@@ -322,34 +331,33 @@ export function buttonMaterial(
   return null;
 }
 
-/** Props of `ThemedSurface`. */
-export interface ThemedSurfaceProps {
+/**
+ * Props of `ThemedSurface`: every view prop, with `role` naming the surface it paints. The view's
+ * accessibility role is `accessibilityRole`, since `role` is already the surface's own.
+ */
+export interface ThemedSurfaceProps extends Omit<ViewProps, "role" | "style" | "children"> {
   /** Semantic surface the view paints (`surface(role)`). */
   readonly role: SurfaceRole;
-  /** Extra classes on the view. */
-  readonly class?: string;
-  /** Tailwind classes toggled on the view. */
-  readonly classList?: Record<string, boolean | null | undefined>;
+  /** What the view is for assistive technologies (a view's `role`). */
+  readonly accessibilityRole?: AccessibilityRole | null;
   /** Style laid over the surface's own style. */
   readonly style?: StyleProp<ViewStyle>;
-  /** The view's test id. */
-  readonly testID?: string;
   /** Content drawn in the surface. Read once and passed to whichever view paints it. */
   readonly children?: JSX.Element;
 }
 
 /** A view painted with one semantic surface (`SurfaceFrame`). */
 export function ThemedSurface(props: ThemedSurfaceProps) {
+  const [, rest] = split(props, ["role", "accessibilityRole", "style", "children"]);
   // The frame follows `surface(role)` across theme switches. Read it in the JSX expressions, not
   // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
   // stay inline so a nested frame reads the glass provider around them, not the default.
   return (
     <SurfaceFrame
+      {...rest}
       look={surface(props.role)}
-      testID={props.testID}
-      class={props.class}
-      classList={props.classList}
-      style={[surface(props.role).style, props.style ?? null]}
+      role={props.accessibilityRole ?? undefined}
+      style={[surface(props.role).materialStyle, props.style ?? null]}
     >
       {props.children}
     </SurfaceFrame>

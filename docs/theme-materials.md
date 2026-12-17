@@ -47,6 +47,6 @@
 | `popup`         | css    | native | native  | opaque  | opaque | css |
 | `slot`          | native | opaque | opaque  | opaque  | opaque | css |
 
-macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；macOS 的 `popup` 与 Windows 的 `popup` 也走原生：前者 `popupMacos.backdrop { material, blending: "behindWindow" }`，后者 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。
+macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；macOS 的 `popup` 与 Windows 的 `popup` 也走原生：前者 `popupMacos.backdrop { material, blending: "behindWindow", state: "active" }`（浮层不是 key window），后者 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。
 
-弹层统一经 `packages/ui/lib/surface.tsx` 的 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`；真实视图宿主经 `SurfaceFrame` / `hostMaterial(look)` 携带原生平台 props。
+弹层统一经 `packages/ui/lib/surface.tsx` 的 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `SurfaceFrame` / `ThemedSurface` / `hostMaterial(look)` 取 `materialStyle` 与平台 props，只接样式的调用点取 `surface(role).style`（自带独立底色）。

@@ -58,15 +58,15 @@ function App() {
       </View>
       <View
         testID="probe-view-overlay"
-        style={{ width: 2, height: 2, ...surface("overlay", { host: "view" }).style }}
+        style={{ width: 2, height: 2, ...surface("overlay", { host: "view" }).materialStyle }}
       />
       <View
         testID="probe-overlay"
-        style={{ width: 2, height: 2, ...surface("overlay", { host: "popup" }).style }}
+        style={{ width: 2, height: 2, ...surface("overlay", { host: "popup" }).materialStyle }}
       />
       <View
         testID="probe-modal"
-        style={{ width: 2, height: 2, ...surface("modal", { host: "popup" }).style }}
+        style={{ width: 2, height: 2, ...surface("modal", { host: "popup" }).materialStyle }}
       />
       <Menu>
         <MenuTrigger testID="menu-toggle">Open Menu</MenuTrigger>
