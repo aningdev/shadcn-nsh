@@ -1,4 +1,4 @@
-import { expect, test } from "nsh/test";
+import { expect, open, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
@@ -67,4 +67,14 @@ test("the wheel scrolls a carousel and stops at its ends", async () => {
   expect(onlyX()).toBe(16);
   await app.wheel("label:Only", { x: -500 });
   expect(onlyX()).toBe(16);
+});
+
+test("a swipe moves a carousel to the slide it rests on", async () => {
+  const app = await open("./carousel-wheel.fixture.tsx", {
+    platform: "ios",
+    reducedMotion: true,
+  });
+  await app.drag("label:Harbor", { x: -240 });
+  await app.waitUntil(() => app.texts().includes("index:1"));
+  expect(app.accessibility("id:dot-1")?.selected).toBe(true);
 });

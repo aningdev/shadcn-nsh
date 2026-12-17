@@ -184,6 +184,43 @@ const ask = signal(false);
 </AlertDialog>;
 ```
 
+### Zoom transitions and shared elements
+
+Give a card and the next page's hero the same `sharedBounds` key: the view moves between the two
+bounds, its contents crossfading. Name that key in `ios.zoomTransition` on the page, and iOS zooms
+the page out of the card (and back into it, with the swipe and pinch following the finger).
+
+```tsx
+<Pressable onPress={() => nav.push({ id: "detail" })}>
+  <Card sharedBounds="hero">
+    <CardHeader>
+      <CardTitle>Arc</CardTitle>
+      <CardDescription>A card that becomes the page's hero</CardDescription>
+    </CardHeader>
+    <CardContent flush>
+      <Image src={photoUrl("arc")} style={{ width: "100%", height: 128 }} />
+    </CardContent>
+  </Card>
+</Pressable>
+
+<NavPage title="Arc" ios={{ zoomTransition: "hero" }}>
+  <Card sharedBounds="hero">
+    <CardHeader>
+      <CardTitle>Arc</CardTitle>
+      <CardDescription>A card that becomes the page's hero</CardDescription>
+    </CardHeader>
+    <CardContent flush>
+      <Image src={photoUrl("arc")} style={{ width: "100%", height: 220 }} />
+    </CardContent>
+  </Card>
+</NavPage>;
+```
+
+`sharedBounds` pairs the card and the hero even when their contents differ; a key that is on both
+sides of a route animates the frame, and `ios.zoomTransition` only adds the page-level zoom on
+iOS. Without the key on the source, the page still pushes and pops normally — the zoom simply
+has nothing to come from.
+
 ## API
 
 `NavStack` and `NavPage` take every prop of [`nsh/base`'s NavStack and

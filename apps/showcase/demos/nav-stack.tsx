@@ -35,6 +35,7 @@ import type { JSX, ViewStyle } from "nsh";
 import {
   createAnimatedValue,
   effect,
+  Image,
   List as RowList,
   platform,
   safeAreaInsets,
@@ -57,6 +58,7 @@ import {
 } from "@/packages/ui/alert-dialog";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
@@ -66,7 +68,7 @@ import { Stat } from "@/packages/ui/stat";
 
 import { PAGE_WIDTH } from "../kit";
 import { sectionSurface } from "../look";
-import { Figure } from "./graphics-shared";
+import { Figure, photoUrl, type PhotoName } from "./graphics-shared";
 import { hint, LabeledToggle, PageBar } from "./navigation-shared";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */
@@ -1258,6 +1260,130 @@ function Addressed() {
   );
 }
 
+/** A card and the page its frame zooms into, paired by one `sharedBounds` key. */
+interface Place {
+  key: string;
+  name: string;
+  note: string;
+  photo: PhotoName;
+}
+
+const places: Place[] = [
+  { key: "zoom-arc", name: "Arc", note: "sharedBounds on card and hero", photo: "arc" },
+  { key: "zoom-sunrise", name: "Sunrise", note: "ios.zoomTransition", photo: "sunrise" },
+  { key: "zoom-moon", name: "Moon", note: "Swipe back and pinch follow the finger", photo: "moon" },
+];
+
+/**
+ * Shared elements: every card on this page carries `sharedBounds={key}`; the page it pushes has a
+ * hero with the same key and `ios={{ zoomTransition: key }}`. On iOS the page zooms out of that
+ * card (and back into it, following the swipe and pinch); elsewhere the card's frame morphs into
+ * the hero while their content crossfades.
+ */
+function Zoom(props: { push: (page: () => JSX.Element) => () => void; pop: () => void }) {
+  return (
+    <NavPage
+      title="Zoom transitions"
+      header={(page) => <PageBar page={page} title="Zoom transitions" />}
+      headerStyle={header.headerStyle}
+    >
+      <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
+        <View
+          style={{
+            padding: 20,
+            paddingBottom: 40,
+            gap: 16,
+            maxWidth: PAGE_WIDTH,
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <Text style={{ fontSize: 13, lineHeight: 19, color: colors.mutedForeground }}>
+            Pick a card: its frame becomes the page's hero. On iOS the page zooms out of the card
+            through its `ios.zoomTransition` key, and the back gesture and pinch follow the finger.
+          </Text>
+          <Each of={places}>
+            {(place) => (
+              <Pressable
+                accessibilityLabel={`Open ${place().name}`}
+                onPress={props.push(() => (
+                  <ZoomDetail place={place()} pop={props.pop} />
+                ))}
+              >
+                <Card sharedBounds={place().key}>
+                  <CardHeader>
+                    <CardTitle>{place().name}</CardTitle>
+                    <CardDescription>{place().note}</CardDescription>
+                  </CardHeader>
+                  <CardContent flush>
+                    <Image
+                      src={photoUrl(place().photo, "medium")}
+                      style={{
+                        width: "100%",
+                        height: 128,
+                        backgroundColor: colors.secondary,
+                      }}
+                    />
+                  </CardContent>
+                </Card>
+              </Pressable>
+            )}
+          </Each>
+        </View>
+      </Scroll>
+    </NavPage>
+  );
+}
+
+function ZoomDetail(props: { place: Place; pop: () => void }) {
+  const place = props.place;
+  return (
+    <NavPage
+      testID="zoom-detail"
+      title={place.name}
+      header={(page) => <PageBar page={page} title={place.name} />}
+      headerStyle={header.headerStyle}
+      ios={{ zoomTransition: place.key }}
+    >
+      <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
+        <View
+          style={{
+            padding: 20,
+            paddingBottom: 40,
+            gap: 16,
+            maxWidth: PAGE_WIDTH,
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <Card sharedBounds={place.key}>
+            <CardHeader>
+              <CardTitle>{place.name}</CardTitle>
+              <CardDescription>{place.note}</CardDescription>
+            </CardHeader>
+            <CardContent flush>
+              <Image
+                src={photoUrl(place.photo, "large")}
+                style={{
+                  width: "100%",
+                  height: 220,
+                  backgroundColor: colors.secondary,
+                }}
+              />
+            </CardContent>
+          </Card>
+          <Text style={{ fontSize: 13, lineHeight: 19, color: colors.mutedForeground }}>
+            {`The hero above shares the key "${place.key}" with the card you pressed, and this page names it in ios.zoomTransition.`}
+          </Text>
+          <Button variant="secondary" onPress={props.pop}>
+            Back
+          </Button>
+        </View>
+      </Scroll>
+    </NavPage>
+  );
+}
+
 /** A route of the scene's own stack: the index, or a page pushed over it. */
 type Route = { name: "index" } | { name: "page"; page: () => JSX.Element };
 
@@ -1423,6 +1549,14 @@ export function NavStackDemo() {
                 note="push / popToRoot"
                 onPress={push(() => (
                   <Deep depth={1} push={push} pop={pop} toRoot={toRoot} />
+                ))}
+              />
+              <LinkRow
+                icon={Sparkles}
+                title="Zoom into a page"
+                note="sharedBounds / ios.zoomTransition"
+                onPress={push(() => (
+                  <Zoom push={push} pop={pop} />
                 ))}
               />
             </SectionCard>

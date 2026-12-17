@@ -10,19 +10,23 @@ import {
   LayoutAnimation,
   type ListRef,
   List,
+  Loading,
   platform,
+  resource,
   Scroll,
   signal,
   Text,
   View,
 } from "nsh";
 
+import { Swap } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { Button, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { REFRESH_INDICATOR_HEIGHT, RefreshIndicator } from "@/packages/ui/refresh-indicator";
+import { Skeleton } from "@/packages/ui/skeleton";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -973,7 +977,86 @@ function More() {
   );
 }
 
-type Tab = "Grid" | "Sections" | "Chat" | "Page" | "More";
+const loadingRows = ["Design review", "Write release notes", "Ship the next build"];
+
+function wait(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+function SkeletonRows() {
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      <Each of={loadingRows}>
+        {(_, index) => <Skeleton style={{ width: 220 - index() * 30, height: 14 }} />}
+      </Each>
+    </View>
+  );
+}
+
+function LoadedRows(props: { attempt: () => number }) {
+  const rows = resource(async ({ signal }) => {
+    await wait(900, signal);
+    return loadingRows;
+  });
+  return (
+    <Swap
+      value={rows.state() === "ready" ? "content" : "skeleton"}
+      fromScale={1}
+      items={{
+        skeleton: <SkeletonRows />,
+        content: (
+          <View style={{ flex: 1, padding: 16, gap: 12 }}>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+              {() => (props.attempt() === 0 ? "First load" : `Reloaded ${props.attempt()} time(s)`)}
+            </Text>
+            <Each of={rows() ?? []}>
+              {(row) => <Text style={{ fontSize: 15, color: colors.foreground }}>{row()}</Text>}
+            </Each>
+          </View>
+        ),
+      }}
+    />
+  );
+}
+
+/** A list whose rows a resource loads after a delay; `Loading` draws a skeleton until they land. */
+function LoadingRows(props: { attempt: () => number }) {
+  return (
+    <Loading fallback={<SkeletonRows />}>
+      <LoadedRows attempt={props.attempt} />
+    </Loading>
+  );
+}
+
+function LoadingScene() {
+  const attempt = signal(0);
+  return (
+    <View style={{ flex: 1, padding: 16, gap: 12 }}>
+      <Each of={[attempt()]} key={(n: number) => n}>
+        {(n) => <LoadingRows attempt={n} />}
+      </Each>
+      <Button
+        variant="secondary"
+        onPress={() => attempt.set(attempt() + 1)}
+        style={{ alignSelf: "flex-start" }}
+      >
+        Reload
+      </Button>
+    </View>
+  );
+}
+
+type Tab = "Grid" | "Sections" | "Chat" | "Page" | "Loading" | "More";
 
 export function ListDemo() {
   const tab = signal<Tab>("Grid");
@@ -984,11 +1067,11 @@ export function ListDemo() {
       <DemoCard
         style={{ flexGrow: 1 }}
         title="Lists"
-        subtitle="One list of rows per scene: columns, sticky sections, a chat, a page, more"
+        subtitle="One list of rows per scene: columns, sticky sections, a chat, a page, loading, more"
       >
         <Api names="List · numColumns · stickyHeaderIndices · inverted · viewport" />
         <Choice
-          options={["Grid", "Sections", "Chat", "Page", "More"] as const}
+          options={["Grid", "Sections", "Chat", "Page", "Loading", "More"] as const}
           value={tab()}
           onChange={(v) => tab.set(v)}
         />
@@ -1017,6 +1100,9 @@ export function ListDemo() {
           </If>
           <If when={tab() === "Page"}>
             <Page />
+          </If>
+          <If when={tab() === "Loading"}>
+            <LoadingScene />
           </If>
           <If when={tab() === "More"}>
             <More />
