@@ -1383,6 +1383,7 @@
       "description": "A pager of page numbers and chevron arrows.",
       "registryDependencies": [
         "feedback",
+        "field-look",
         "icons",
         "motion",
         "state",

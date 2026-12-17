@@ -112,6 +112,19 @@ test("actions share height per size and fill per variant", async () => {
   }
 });
 
+test("Pagination's items are the field's height at every step", async () => {
+  const app = await openGallery("./alignment.fixture.tsx", viewport);
+
+  for (const theme of themes) {
+    await selectTheme(app, theme);
+    for (const size of sizes) {
+      const field = app.layout(`id:align-input-${size}`);
+      expect(app.layout(`id:align-pagination-${size}`)?.height).toBe(field?.height);
+      expect(app.layout(`id:align-pagination-outline-${size}`)?.height).toBe(field?.height);
+    }
+  }
+});
+
 test("OtpInput's single cell is the field's height at every step", async () => {
   const app = await openGallery("./alignment.fixture.tsx", viewport);
 

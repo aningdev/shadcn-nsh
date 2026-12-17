@@ -69,7 +69,8 @@ export interface Violation {
     | "stroke-width"
     | "stroke-class"
     | "size-height"
-    | "size-vocabulary";
+    | "size-vocabulary"
+    | "aria-state";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -180,6 +181,9 @@ const stateComposed = /\b(?:hover|group-hover|active|group-active|focus|focus-wi
  * focus-visible ring width, or the halo's alpha. The theme states all three.
  */
 const fixedStateLook = /\bdisabled:opacity-\d|\bfocus-visible:outline-\d|outline-ring\//;
+
+/** A selection class spelled with the raw accessibility attribute instead of `selected:`. */
+const rawAriaState = /\b(?:group-)?aria-selected:/;
 
 /**
  * A component's focus ring with its own offset: the theme states it (`feedback.focus.offset`).
@@ -1154,6 +1158,8 @@ function classFindings(
     if (stateHit) report("state", stateHit.index + 1);
     const lookHit = fixedStateLook.exec(code);
     if (lookHit) report("state-look", lookHit.index + 1);
+    const ariaHit = rawAriaState.exec(code);
+    if (ariaHit) report("aria-state", ariaHit.index + 1);
     const motionHit = marked(lines, index, "// motion:") ? null : fixedMotionClass.exec(code);
     if (motionHit) report("motion-class", motionHit.index + 1);
     if (radius && !motionLiteralExempt(file)) {

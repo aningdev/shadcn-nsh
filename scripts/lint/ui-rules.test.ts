@@ -76,6 +76,14 @@ const btn = control("button");`),
     expect(rules(`class="disabled:opacity-[0.38] focus-visible:outline-ring"`)).toEqual([]);
   });
 
+  test("flags selection classes spelled with the raw aria attribute", () => {
+    expect(rules(`class="group-aria-selected:bg-primary"`)).toEqual(["aria-state"]);
+    expect(rules(`class="aria-selected:bg-primary"`, "apps/website/demos/x.tsx")).toEqual([
+      "aria-state",
+    ]);
+    expect(rules(`class="group-selected:bg-primary"`)).toEqual([]);
+  });
+
   test("flags a duration, transition-all, or a state's scale and fade written as a fixed class", () => {
     expect(rules(`class="duration-150"`)).toEqual(["motion-class"]);
     expect(rules(`class="transition-all"`)).toEqual(["motion-class"]);

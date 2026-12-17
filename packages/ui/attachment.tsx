@@ -158,7 +158,7 @@ export function AttachmentGroup(props: AttachmentGroupProps) {
 }
 
 /** The media of an attachment: the glyph it is given, a spinner while it is uploading, or the
- * picture the app draws into it — a square that fades while the attachment is on its way. */
+ * picture the app draws into it — a square that stays lit while the attachment is on its way. */
 export function AttachmentMedia(props: AttachmentMediaProps) {
   const attachment = AttachmentContext() ?? unattached;
   const [, rest] = split(props, ["icon", "children", "class", "classList", "style"]);
@@ -359,8 +359,9 @@ interface AttachmentLook {
    * when `vertical`. `idle`'s edge is dashed, `error`'s in the danger tone. */
   root(state: AttachmentState, size: AttachmentSize, orientation: AttachmentOrientation): ViewStyle;
   /** Its media (`AttachmentMedia`): the muted fill, a square of 48 / 40 / 32 points — the full width
-   * of a vertical attachment, where the glyph is 24. In the danger tone when the attachment failed,
-   * and faded while the attachment is on its way, whatever it holds. */
+   * of a vertical attachment, where the glyph is 24. In the danger tone when the attachment failed;
+   * while the attachment is on its way it stays lit, with the spinner or the progress bar saying
+   * what is happening. */
   media(
     size: AttachmentSize,
     orientation: AttachmentOrientation,
@@ -438,7 +439,6 @@ const attachmentLook: AttachmentLook = {
     overflow: "hidden",
     ...rounded(corners(), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
     backgroundColor: state === "error" ? tints.destructive : token("muted"),
-    ...(busy(state) ? { opacity: feedback.passive.valueOpacity } : {}),
   }),
   progress: (share: number): ViewStyle => ({
     position: "absolute",

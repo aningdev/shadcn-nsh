@@ -278,7 +278,6 @@ export interface PressStretchLook {
   readonly hoverStyle?: ViewStyle;
   readonly activeStyle?: ViewStyle;
   readonly focusVisibleStyle?: ViewStyle;
-  readonly disabledStyle?: ViewStyle;
   readonly disabledClass?: string;
   readonly hitSlop?: ViewProps["hitSlop"];
 }

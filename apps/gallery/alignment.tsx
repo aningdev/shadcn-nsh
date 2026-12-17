@@ -32,6 +32,7 @@ import {
   MenuTrigger,
   NumberInput,
   OtpInput,
+  Pagination,
   PasswordInput,
   Popover,
   PopoverContent,
@@ -127,6 +128,27 @@ function fieldControls(size: Size) {
         value="#336699"
         style={{ width: 140 }}
       />
+      <View testID={`align-pagination-${size}`}>
+        <Pagination
+          size={size}
+          page={2}
+          totalPages={5}
+          accessibilityLabel={`Pagination ${size}`}
+          previousAccessibilityLabel="Previous"
+          nextAccessibilityLabel="Next"
+        />
+      </View>
+      <View testID={`align-pagination-outline-${size}`}>
+        <Pagination
+          size={size}
+          variant="outline"
+          page={2}
+          totalPages={5}
+          accessibilityLabel={`Outline pagination ${size}`}
+          previousAccessibilityLabel="Previous"
+          nextAccessibilityLabel="Next"
+        />
+      </View>
     </View>
   );
 }

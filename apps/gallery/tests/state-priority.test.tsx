@@ -1,3 +1,19 @@
+// State priority, executable, matching docs/baseline.md:
+// P1 disabled — "disabled outranks invalid in a Field and its Input...",
+//   "disabled outranks pressed on Button...", "disabled outranks pressed and selected on Toggle...",
+//   "a disabled invalid Switch is checked...", "a disabled selected ListboxItem...",
+//   "disabled selected SegmentedControl items...", "a disabled Select uses the shared disabled class...",
+//   "a disabled rows trigger takes no hover or press"
+// P2 loading — state-matrix.test.tsx "loading reports busy" and "Button pending keeps its width and height"
+// P3 invalid — "disabled outranks invalid in a Field and its Input..." and "invalid outranks pressed on a tile choice"
+// P4 pressed — "disabled outranks pressed on Button...", "invalid outranks pressed on a tile choice",
+//   "a disabled rows trigger takes no hover or press", command.test.tsx "a disabled Command row takes no press"
+// P5 keyboard focus — state-matrix.test.tsx "keyboard focus shows focus-visible on a selected Toggle; pointer press does not"
+//   and "pointer press does not show focus-visible"
+// P6 selected — disabled selected Toggle/ListboxItem/SegmentedControl tests and "selected outranks hover..."
+// P7 hover — "selected outranks hover...", "a disabled rows trigger takes no hover or press",
+//   state-matrix.test.tsx "disabled beats hover and press, and takes no press"
+
 import { expect, open, test } from "nsh/test";
 
 const tall = { height: 2400, width: 900 } as const;
@@ -125,6 +141,49 @@ test("a disabled selected ListboxItem keeps its selected fill and check while di
   expect(app.viewStyle("id:list-check-disabled")?.opacity).toBe(1);
   expect(app.viewStyle("id:list-check-disabled-off")?.opacity).toBe(0);
   expect(dim(opacity(app, "id:list-item-disabled-override"))).toBe(0.2);
+});
+
+test("a disabled Select uses the shared disabled class; an app class can override its fade", async () => {
+  const app = await open("./state-priority.fixture.tsx", tall);
+  expect(dim(opacity(app, "id:select-disabled"))).toBe(0.5);
+  expect(dim(opacity(app, "id:select-disabled-override"))).toBe(0.2);
+});
+
+test("invalid outranks pressed on a tile choice: its danger edge stays while held", async () => {
+  const app = await open("./state-priority.fixture.tsx", tall);
+  const danger = valueOf(app, "danger=");
+  const edge = () => app.viewStyle("id:tile-invalid")?.borderColors?.[0];
+  expect(edge()).toBe(danger);
+  await app.dragAndHold("id:tile-invalid", { x: 9 }, { hold: 80 });
+  expect(edge()).toBe(danger);
+  await app.drop();
+});
+
+test("selected outranks hover on Listbox", async () => {
+  const app = await open("./state-priority.fixture.tsx", { ...tall, platform: "macos" });
+  const selectedFill = fill(app, "id:list-item-on");
+  const unselectedFill = fill(app, "id:list-item-off");
+  await app.hover("id:list-item-off");
+  expect(fill(app, "id:list-item-off")).not.toBe(unselectedFill);
+  await app.hover("id:list-item-on");
+  expect(fill(app, "id:list-item-on")).toBe(selectedFill);
+});
+
+test("a disabled rows trigger takes no hover or press", async () => {
+  const app = await open("./state-priority.fixture.tsx", { ...tall, platform: "macos" });
+  const enabledRest = fill(app, "id:row-enabled");
+  await app.hover("id:row-enabled");
+  expect(fill(app, "id:row-enabled")).not.toBe(enabledRest);
+
+  const rest = app.viewStyle("id:row-disabled");
+  const disabledFill = rest?.backgroundColor;
+  expect(dim(rest?.effectiveOpacity)).toBe(0.5);
+  await app.hover("id:row-disabled");
+  expect(fill(app, "id:row-disabled")).toBe(disabledFill);
+  await app.dragAndHold("id:row-disabled", { x: 9 }, { hold: 80 }).catch(() => {});
+  expect(fill(app, "id:row-disabled")).toBe(disabledFill);
+  expect(dim(opacity(app, "id:row-disabled"))).toBe(0.5);
+  await app.drop().catch(() => {});
 });
 
 test("disabled selected SegmentedControl items keep their checked ink and plate while dimmed", async () => {

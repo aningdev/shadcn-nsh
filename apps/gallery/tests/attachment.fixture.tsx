@@ -43,7 +43,7 @@ function App() {
         orientation="vertical"
         progress={0.5}
       >
-        <AttachmentMedia icon={FileImage} />
+        <AttachmentMedia testID="uploading-media" icon={FileImage} />
         <AttachmentContent>
           <AttachmentTitle>Sunset.jpg</AttachmentTitle>
           <AttachmentDescription>Uploading…</AttachmentDescription>
