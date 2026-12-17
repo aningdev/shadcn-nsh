@@ -11,6 +11,9 @@ const sheen = {
   dark: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.09)" }],
 } as const;
 
+/** `SurfaceStrokeColorFlyout` (`Common_themeresources_any.xaml`): light `#0F000000`, dark `#33000000`. */
+const FLYOUT_STROKE = { light: "oklch(0 0 0 / 0.059)", dark: "oklch(0 0 0 / 0.2)" } as const;
+
 /** WinUI's `ControlFillColorDefault`, as an opaque face over the page. */
 const controlFill = { light: "oklch(1 0 0)", dark: "oklch(0.301 0 0)" } as const;
 /**
@@ -169,22 +172,23 @@ export const winui = defineTheme({
         borderTop: "oklch(1 0 0 / 0.094)",
       },
     },
-    // Flyouts, dialogs and tooltips: one stroke (`SurfaceStrokeColorFlyoutBrush`), no top sheen.
+    // Flyouts, dialogs and tooltips: one stroke (`SurfaceStrokeColorFlyoutBrush`, `FLYOUT_STROKE`), no top
+    // sheen: a dark hairline, not the glass chrome's white one.
     overlay: {
       material: { blur: "regular", fallback: "frosted" },
-      light: { border: GLASS_EDGE.light },
-      dark: { border: GLASS_EDGE.dark },
+      light: { border: FLYOUT_STROKE.light },
+      dark: { border: FLYOUT_STROKE.dark },
     },
     modal: {
       material: { blur: "thick", fallback: "satin" },
-      light: { background: "background", border: GLASS_EDGE.light },
-      dark: { background: "background", border: GLASS_EDGE.dark },
+      light: { background: "background", border: FLYOUT_STROKE.light },
+      dark: { background: "background", border: FLYOUT_STROKE.dark },
     },
     hint: {
       material: { blur: "regular", fallback: "frosted" },
       shadow: "md",
-      light: { background: "popover", border: GLASS_EDGE.light },
-      dark: { background: "popover", border: GLASS_EDGE.dark },
+      light: { background: "popover", border: FLYOUT_STROKE.light },
+      dark: { background: "popover", border: FLYOUT_STROKE.dark },
     },
     glass: {
       material: { glass: "regular", blur: "regular", fallback: "clear" },
