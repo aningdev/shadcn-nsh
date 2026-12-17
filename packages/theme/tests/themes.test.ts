@@ -87,7 +87,14 @@ describe("theme definitions & exported theme.json", () => {
   test("only Apple and WinUI ask for a window material", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
     expect(byId.apple!.spec.window).toEqual({ backdrop: "sidebar" });
-    expect(byId.winui!.spec.window).toEqual({ backdrop: "window" });
+    expect(byId.winui!.spec.window).toEqual({
+      backdrop: "window",
+      content: {
+        face: { light: "oklch(1 0 0 / 0.502)", dark: "oklch(0.348 0 0 / 0.298)" },
+        corner: 8,
+        edge: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.051)" },
+      },
+    });
     for (const id of ["nsh-gallery", "shadcn", "material"]) {
       expect(byId[id]!.spec.window).toBeUndefined();
     }

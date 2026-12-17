@@ -2125,6 +2125,7 @@
         "button",
         "i18n",
         "icons",
+        "nav-stack",
         "state",
         "surface",
         "theme",

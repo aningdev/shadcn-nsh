@@ -21,6 +21,7 @@ import {
   stroke,
   surfaceBorderBottom,
   tier,
+  windowContentSurface,
 } from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft } from "./lib/icons";
@@ -122,8 +123,12 @@ export function NavStack<R>(props: NavStackProps<R>) {
  * the page's `onBackPress` and the stack's pop.
  */
 export function PageHeader(props: PageHeaderProps) {
+  const pane = WindowPaneContext();
   const look = navPageLook;
-  const bar = computed(() => lookClasses(look.header()));
+  const covered = () =>
+    windowContentSurface() !== null ||
+    (pane != null && layerSurface("chrome").materialMode === "window");
+  const bar = computed(() => lookClasses(look.header(covered())));
   return (
     <View
       class={joinClass(
@@ -153,7 +158,11 @@ export function PageHeader(props: PageHeaderProps) {
 /** A page of the stack: its `header` on the desktops and the web, its content below it. */
 export function NavPage(props: NavPageProps) {
   const slot = NavPageSlotContext();
+  const pane = WindowPaneContext();
   const look = navPageLook;
+  /** A `SplitView` column already handles the window material surface. */
+  const handled = () => pane != null && layerSurface("chrome").materialMode === "window";
+  const content = () => (handled() ? null : windowContentSurface({ rounded: false }));
   const [, rest] = split(props, ["header", "class", "style", "children"]);
   /** Whether a page stands below this one, so the header has a back button to offer. */
   const above = () => slot != null && slot.pages() > 1;
@@ -185,7 +194,7 @@ export function NavPage(props: NavPageProps) {
     ) : (
       own
     );
-  const page = computed(() => lookClasses(look.page()));
+  const page = computed(() => lookClasses(look.page(handled())));
   const system = platform.os === "ios" || platform.os === "android";
   return (
     <BaseNavPage
@@ -201,6 +210,7 @@ export function NavPage(props: NavPageProps) {
           ? joinClass("bg-background text-foreground tint-primary", props.headerClass)
           : props.headerClass
       }
+      contentBackground={handled() || content() !== null ? false : props.contentBackground}
       header={header}
       class={joinClass(page().class, props.class)}
       style={[page().rest, props.style ?? null]}
@@ -215,13 +225,14 @@ export function NavPage(props: NavPageProps) {
 /** A page's parts as the looks they wear. A look's fill,
  * edge, corner and ink are classes (`lookClasses`); the rest is style. */
 interface NavPageLook {
-  /** The page: the window's area. Its fill is `nsh/base`'s, the theme's `background`. */
-  page(): ViewStyle;
+  /** The page: the window's area. Its fill is `nsh/base`'s, or the window content layer's face
+   * over a window material; a page inside a `SplitView` column draws no layer of its own. */
+  page(handled?: boolean): ViewStyle;
   /** The header the desktops and the web draw: a bar of the page header's height on the page's
    * fill, the chrome surface's `borderBottom` under it when stated, the room either side its
    * padding leaves. The fill and the hairline's color are classes, so an app's `class` reaches
-   * them. */
-  header(): ViewStyle;
+   * them. `covered` leaves the fill to the window content layer or the column page. */
+  header(covered?: boolean): ViewStyle;
   /** The header's title: the theme's `title` type, semibold, in the page's text color, taking
    * the room the back button and the trailing slot leave. */
   title(): TextStyle;
@@ -237,11 +248,14 @@ interface NavPageLook {
  */
 const navPageLook: NavPageLook = {
   // The page view's own fill and border are drawn over by `nsh/base`, which paints the page's
-  // content on the theme's `background`: the page states its layout here, nothing it cannot show.
-  page: (): ViewStyle => ({
+  // content on the theme's `background` unless `contentBackground` is off: over a window material
+  // the content layer is the page's own face instead, and inside a SplitView column the column
+  // has already drawn the surface.
+  page: (handled = false): ViewStyle => ({
     flex: 1,
+    ...(handled ? {} : (windowContentSurface({ rounded: false }) ?? {})),
   }),
-  header: (): ViewStyle => {
+  header: (covered = false): ViewStyle => {
     const edge = surfaceBorderBottom("chrome");
     return {
       height: navPageSize.height,
@@ -249,7 +263,9 @@ const navPageLook: NavPageLook = {
       alignItems: "center",
       gap: navPageSize.gap,
       paddingHorizontal: navPageSize.padding,
-      backgroundColor: header.headerStyle.backgroundColor,
+      ...(covered || windowContentSurface() !== null
+        ? {}
+        : { backgroundColor: header.headerStyle.backgroundColor }),
       ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
     };
   },
@@ -300,7 +316,7 @@ interface NavStackLook {
  * The look of a stack: nothing of its own, the fill of the page. The pages are the stack's, drawn
  * one at a time by `nsh/base`; the stack itself only says what its ground is. On a window material
  * (`layerSurface("chrome").materialMode === "window"`) the stack leaves the ground to the system
- * window material, while each page keeps its own opaque fill.
+ * window material, and each page takes the theme's `window.content` layer when it states one.
  */
 const navStackLook: NavStackLook = {
   root: (): ViewStyle => ({
@@ -312,3 +328,12 @@ const navStackLook: NavStackLook = {
 };
 
 const NavPageSlotContext = context<NavPageSlot | null>(null);
+
+/** A `SplitView` column, as pages inside it read it from `WindowPaneContext`. */
+export type WindowPane = {
+  readonly column: "sidebar" | "content" | "detail";
+};
+
+/** What a `SplitView` column tells pages inside it: the column has already handled the window
+ * material surface, so pages must not draw its face, corner, edge or header fill again. */
+export const WindowPaneContext = context<WindowPane | null>(null);

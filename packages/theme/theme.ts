@@ -39,6 +39,7 @@ export type {
   ToneColorKey,
   TypeRole,
   WindowBackdrop,
+  WindowContentSpec,
   WindowSpec,
 } from "./schema";
 
@@ -136,6 +137,8 @@ export {
   surfaceHasEdgeLine,
   surfaceIsTranslucent,
   surfaceShadow,
+  windowContentSurface,
+  type WindowContentSurfaceOptions,
 } from "./runtime/surfaces";
 
 export { animate, follow, motion, type Timing } from "./runtime/motion";

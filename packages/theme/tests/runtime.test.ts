@@ -157,6 +157,7 @@ const {
   surfaceHasEdgeLine,
   surfaceIsTranslucent,
   surfaceShadow,
+  windowContentSurface,
 } = surfacesMod;
 const { control } = controlsMod;
 const { snapStroke, stroke } = metricsMod;
@@ -385,6 +386,40 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(winChrome.style.backgroundColor).toBeUndefined();
       expect(winChrome.style.boxShadow).toBeUndefined();
       expect(winChrome.platformProps).toEqual({});
+    } finally {
+      stateMod.declareWindowBackdrop("none");
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+    }
+  });
+
+  test("window content surface draws only over a window material that declares one", () => {
+    try {
+      stateMod.declareWindowBackdrop("window");
+      platformMock.os = "windows";
+      platformMock.version = "11";
+      selectTheme(winui);
+      expect(windowContentSurface()).toMatchObject({
+        borderTopLeftRadius: 8,
+        borderTopWidth: stroke.hairline,
+        borderLeftWidth: stroke.hairline,
+      });
+      expect(typeof windowContentSurface()?.backgroundColor).toBe("string");
+      expect(typeof windowContentSurface()?.borderTopColor).toBe("string");
+      expect(typeof windowContentSurface()?.borderLeftColor).toBe("string");
+      expect(windowContentSurface({ rounded: false })).toEqual({
+        backgroundColor: windowContentSurface()?.backgroundColor,
+      });
+
+      selectTheme(shadcn);
+      expect(windowContentSurface()).toBeNull();
+
+      stateMod.declareWindowBackdrop("sidebar");
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+      selectTheme(apple);
+      expect(layerSurface("chrome").materialMode).toBe("window");
+      expect(windowContentSurface()).toBeNull();
     } finally {
       stateMod.declareWindowBackdrop("none");
       platformMock.os = "macos";

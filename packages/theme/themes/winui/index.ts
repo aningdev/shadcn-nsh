@@ -28,7 +28,17 @@ export const winui = defineTheme({
   id: "winui",
   label: "WinUI 3",
   accent: "system",
-  window: { backdrop: "window" },
+  window: {
+    backdrop: "window",
+    // NavigationView's content grid over Mica: LayerFillColorDefault (`#FFFFFF80` light,
+    // `#3A3A3A4C` dark), CardStrokeColorDefault (`#0000000F` light, `#FFFFFF0D` dark), and the
+    // overlay corner radius (8).
+    content: {
+      face: { light: "oklch(1 0 0 / 0.502)", dark: "oklch(0.348 0 0 / 0.298)" },
+      corner: 8,
+      edge: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.051)" },
+    },
+  },
   extends: base,
   tokens: {
     radius: { control: 4, container: 8, modal: 8, curve: "circular" },
