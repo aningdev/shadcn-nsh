@@ -6,13 +6,17 @@ import type { ThemeParadigm } from "@/packages/theme/paradigm";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
 import {
+  baseParadigmOf,
   PARADIGM_AXES,
+  PARADIGM_AXIS_HINTS,
   PARADIGM_AXIS_NAMES,
+  PARADIGM_OPTION_HINTS,
+  paradigmChanged,
   type ParadigmAxis,
   type StudioConfig,
 } from "../config";
 import { config, updateConfig } from "../state";
-import { FieldLabel, Hint } from "./common";
+import { FieldLabel } from "./common";
 
 function labelOf(value: string): string {
   const words = value.split("-").join(" ");
@@ -38,9 +42,24 @@ function setAxis(axis: ParadigmAxis, value: string) {
 
 function AxisControl(props: { axis: ParadigmAxis }) {
   const value = () => config().paradigm?.[props.axis] ?? "inherit";
+  const base = () => baseParadigmOf(config().base)[props.axis];
+  const optionMeaning = (option: string) => PARADIGM_OPTION_HINTS[props.axis][option] ?? "";
+  const hint = () => {
+    const selected = value();
+    const inherited = base();
+    const chosen =
+      selected === "inherit"
+        ? `Base: ${inherited}. ${optionMeaning(inherited)}`
+        : `${labelOf(selected)}: ${optionMeaning(selected)} Base: ${inherited}.`;
+    return `${PARADIGM_AXIS_HINTS[props.axis]} ${chosen}`;
+  };
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label={labelOf(props.axis)} />
+      <FieldLabel
+        label={labelOf(props.axis)}
+        hint={hint()}
+        changed={paradigmChanged(config(), props.axis)}
+      />
       <SegmentedControl
         size="sm"
         fill
@@ -62,7 +81,6 @@ export function ParadigmPanel() {
   return (
     <View style={{ gap: 14 }}>
       <Each of={PARADIGM_AXIS_NAMES}>{(axis) => <AxisControl axis={axis()} />}</Each>
-      <Hint>Unset axes inherit the base theme.</Hint>
     </View>
   );
 }

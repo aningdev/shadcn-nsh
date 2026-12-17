@@ -4,14 +4,21 @@ import { readableForeground, toOklchText } from "../../packages/theme/relative-c
 import { defineTheme } from "../../packages/theme/schema";
 import {
   BASE_THEMES,
+  baseMaterialLabel,
+  baseParadigmOf,
   baseSeedsOf,
   baseSpecOf,
   defaultConfig,
+  PARADIGM_AXES,
+  PARADIGM_AXIS_NAMES,
   parseConfig,
   pickerColor,
+  resetSection,
   resolvedColors,
+  sectionChanged,
   toPatch,
   toSource,
+  type ConfigSection,
 } from "./config";
 
 describe("Theme Studio config", () => {
@@ -244,5 +251,94 @@ describe("Theme Studio config", () => {
     const theme = defineTheme(toPatch(config, baseSpecOf("shadcn")));
     expect(theme.spec.metrics.height.pointer.md).toBe(32);
     expect(theme.spec.metrics.height.touch.md).toBe(44);
+  });
+
+  test("each base theme infers a valid paradigm option per axis", () => {
+    for (const id of Object.keys(BASE_THEMES)) {
+      const base = baseParadigmOf(id as keyof typeof BASE_THEMES);
+      for (const axis of PARADIGM_AXIS_NAMES) {
+        expect(PARADIGM_AXES[axis]).toContain(base[axis]);
+      }
+    }
+    expect(baseParadigmOf("nsh-gallery")).toMatchObject({
+      shape: "rounded",
+      elevation: "soft-shadow",
+      density: "balanced",
+    });
+    expect(baseParadigmOf("apple")).toMatchObject({
+      stroke: "hairline",
+      physics: "droplet",
+    });
+    expect(baseParadigmOf("winui")).toMatchObject({ physics: "settled", motion: "springy" });
+  });
+
+  test("System material labels spell out the base theme's actual material", () => {
+    expect(baseMaterialLabel("apple", "chrome")).toBe("System · regular, frosted fallback");
+    expect(baseMaterialLabel("nsh-gallery", "glass")).toBe("System · regular, liquid fallback");
+    expect(baseMaterialLabel("shadcn", "overlay")).toBe("System · no material");
+  });
+
+  test("section Reset clears only its section and leaves the rest alone", () => {
+    const full = parseConfig({
+      v: 1,
+      base: "apple",
+      linkModes: false,
+      accent: "system",
+      paradigm: { shape: "pill" },
+      seeds: { radius: 4, controlHeight: 32, duration: 200 },
+      colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
+      materials: { overlay: "frosted" },
+      font: { sans: "Inter" },
+      curve: "circular",
+    });
+    const sections: ConfigSection[] = [
+      "theme",
+      "seeds",
+      "colors",
+      "materials",
+      "paradigm",
+      "fonts",
+    ];
+    for (const section of sections) expect(sectionChanged(full, section)).toBe(true);
+
+    const afterTheme = resetSection(full, "theme");
+    expect(afterTheme.base).toBe("nsh-gallery");
+    expect(afterTheme.accent).toBeUndefined();
+    expect(afterTheme.seeds?.radius).toBe(4);
+    expect(afterTheme.colors?.light?.primary).toBe(full.colors?.light?.primary);
+    expect(afterTheme.materials?.overlay).toBe("frosted");
+    expect(afterTheme.paradigm?.shape).toBe("pill");
+    expect(afterTheme.font?.sans).toBe("Inter");
+    expect(afterTheme.curve).toBe("circular");
+
+    const afterSeeds = resetSection(full, "seeds");
+    expect(afterSeeds.seeds).toBeUndefined();
+    expect(afterSeeds.curve).toBeUndefined();
+    expect(afterSeeds.materials?.overlay).toBe("frosted");
+    expect(afterSeeds.paradigm?.shape).toBe("pill");
+    expect(afterSeeds.font?.sans).toBe("Inter");
+
+    const afterColors = resetSection(full, "colors");
+    expect(afterColors.colors).toBeUndefined();
+    expect(afterColors.linkModes).toBe(false);
+    expect(afterColors.seeds?.radius).toBe(4);
+    expect(afterColors.materials?.overlay).toBe("frosted");
+    expect(afterColors.paradigm?.shape).toBe("pill");
+    expect(afterColors.font?.sans).toBe("Inter");
+
+    const afterMaterials = resetSection(full, "materials");
+    expect(afterMaterials.materials).toBeUndefined();
+    expect(afterMaterials.paradigm?.shape).toBe("pill");
+    expect(afterMaterials.font?.sans).toBe("Inter");
+
+    const afterParadigm = resetSection(full, "paradigm");
+    expect(afterParadigm.paradigm).toBeUndefined();
+    expect(afterParadigm.font?.sans).toBe("Inter");
+    expect(afterParadigm.materials?.overlay).toBe("frosted");
+
+    const afterFonts = resetSection(full, "fonts");
+    expect(afterFonts.font).toBeUndefined();
+    expect(afterFonts.paradigm?.shape).toBe("pill");
+    expect(afterFonts.materials?.overlay).toBe("frosted");
   });
 });

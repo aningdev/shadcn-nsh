@@ -1,11 +1,16 @@
-import { MATERIAL_PRESETS, isPresetMaterial } from "../../packages/theme/materials";
-import type { ThemeParadigm } from "../../packages/theme/paradigm";
+import {
+  MATERIAL_FALLBACK,
+  MATERIAL_PRESETS,
+  isPresetMaterial,
+} from "../../packages/theme/materials";
+import { expandParadigm, type ThemeParadigm } from "../../packages/theme/paradigm";
 import { parseColor, readableForeground, toOklchText } from "../../packages/theme/relative-color";
 import type {
   AccentSource,
   AppTheme,
   CoreColorKey,
   GlassRole,
+  MaterialSpec,
   PairedForegroundKey,
   ThemePatch,
   ThemeSpec,
@@ -22,6 +27,8 @@ import winuiTheme from "../../packages/theme/themes/winui";
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
 import { PALETTES, type PaletteId } from "../website/demos/palettes";
 
+export type { GlassRole };
+
 export const STUDIO_VERSION = 1 as const;
 
 /** The seven L1 paradigm axes and their options, in the order the panel shows them. */
@@ -37,6 +44,68 @@ export const PARADIGM_AXES = {
 
 export type ParadigmAxis = keyof typeof PARADIGM_AXES;
 export const PARADIGM_AXIS_NAMES = Object.keys(PARADIGM_AXES) as ParadigmAxis[];
+
+/** What each L1 axis controls, and which components read it. */
+export const PARADIGM_AXIS_HINTS: Record<ParadigmAxis, string> = {
+  elevation:
+    "Surface depth and shadow geometry; affects cards, buttons, popovers, dialogs and tab indicators.",
+  physics:
+    "Spring damping, press deformation and popup entry; affects buttons, switches, sliders, popovers and dialogs.",
+  shape:
+    "Corner family for controls and containers; affects buttons, inputs, cards, popups and dialogs.",
+  stroke: "Edge weight and contrast; affects fields, choices, cards, popovers and dialogs.",
+  motion:
+    "Timing scale and theme-switch transition; affects every control, menu, dialog and theme change.",
+  feedback:
+    "How controls answer hover, press and focus; affects buttons, fields, toggles and focus rings.",
+  density:
+    "Pointer and touch spacing on the 4px grid; affects control heights, icons, padding, rows and hit targets.",
+};
+
+/** What each option does, grounded in paradigm.ts and docs/theme.md. */
+export const PARADIGM_OPTION_HINTS: Record<ParadigmAxis, Record<string, string>> = {
+  elevation: {
+    flat: "Flat fills with no shadows or gradients.",
+    hairline: "A hairline ring and edge instead of a cast shadow.",
+    "soft-shadow": "Layered soft shadows lift surfaces off the page.",
+  },
+  physics: {
+    plain: "Timing curves only, with no spring.",
+    droplet:
+      "Liquid, volumetric feel with a slight overshoot (zeta 0.73), press stretch and blurred popup entry.",
+    smooth: "Smooth and gentle: nearly critical damping (zeta 0.93) with a soft 0.97 press scale.",
+    settled:
+      "Steady and weighty: critically damped (zeta 1.02) with no overshoot and a rigid press.",
+  },
+  shape: {
+    sharp: "Sharper 4/4/6 radii with 2px control corners.",
+    rounded: "Standard 8/12/14 radii with control-relative corners.",
+    soft: "Softer 12/16/20 radii with rounder choice corners.",
+    pill: "Capsules interactive controls; container and modal radii stay with the base.",
+  },
+  stroke: {
+    crisp: "Full 1px hairlines with solid edges.",
+    hairline: "Half-pixel hairlines and thinner choice edges.",
+    translucent: "1px edges softened to translucent veils on surfaces and fields.",
+  },
+  motion: {
+    snappy: "Quick 80-400ms timings with a short fade theme switch.",
+    fluid: "Flowing 120-500ms timings with a dissolve theme switch.",
+    springy: "80-500ms point-to-point timings with springs and a radial-wipe theme switch.",
+    instant: "Very fast 40-220ms timings; the theme switch is off.",
+  },
+  feedback: {
+    tint: "Hover and press wash the surface with a tint.",
+    underline: "Focus draws a 2px line on field bottoms.",
+    lift: "Pressed controls scale to 0.94 and lift 1px; hover adds a soft wash.",
+    ring: "Focus draws a 2px ring offset 2px around the control.",
+  },
+  density: {
+    compact: "Tight spacing: smaller control heights, icons and padding.",
+    balanced: "Default 24/28/32pt pointer heights with 12pt spacing.",
+    airy: "Roomy spacing: taller controls, larger icons and 16pt padding.",
+  },
+};
 
 /** The common system font stacks the font fields offer (`system-ui` and `monospace` included). */
 export const FONT_OPTIONS = {
@@ -168,6 +237,96 @@ export function baseSeedsOf(id: PaletteId): SeedDefaults {
     controlHeight: spec.metrics.height.pointer.md,
     duration: spec.motion.base.duration,
   };
+}
+
+/**
+ * The base theme's closest paradigm option per axis. A resolved `ThemeSpec` does not store the L1
+ * axes, so each value is inferred from the L2 fields the axis expands into in paradigm.ts.
+ */
+export function baseParadigmOf(id: PaletteId): Record<ParadigmAxis, string> {
+  const spec = baseSpecOf(id);
+  return {
+    elevation: baseElevation(spec),
+    physics: basePhysics(spec),
+    shape: baseShape(spec),
+    stroke: spec.metrics.stroke.hairline < 1 ? "hairline" : "crisp",
+    motion: baseMotion(spec),
+    feedback: baseFeedback(spec),
+    density: baseDensity(spec),
+  };
+}
+
+function baseElevation(spec: ThemeSpec): string {
+  const light = spec.elevation.light;
+  if (!light.sm && !light.md && !light.lg && !light.xl) return "flat";
+  if (!light.md && !light.lg && !light.xl) return "hairline";
+  return "soft-shadow";
+}
+
+function basePhysics(spec: ThemeSpec): string {
+  const spring = spec.motion.spring;
+  if (!spring) return "plain";
+  const mass = spring.mass ?? 1;
+  const zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * mass));
+  if (zeta < 0.86) return "droplet";
+  if (zeta < 0.97) return "smooth";
+  return "settled";
+}
+
+function baseShape(spec: ThemeSpec): string {
+  const control = spec.tokens.radius.control;
+  if (control <= 4) return "sharp";
+  if (control >= 12) return "soft";
+  return "rounded";
+}
+
+function baseMotion(spec: ThemeSpec): string {
+  const actual = [
+    spec.motion.instant.duration,
+    spec.motion.fast.duration,
+    spec.motion.base.duration,
+    spec.motion.slow.duration,
+    spec.motion.slower.duration,
+  ];
+  let best = "fluid";
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const option of PARADIGM_AXES.motion) {
+    const patch = expandParadigm({ motion: option as ThemeParadigm["motion"] });
+    const m = patch.motion;
+    if (!m) continue;
+    const durations = [
+      m.instant?.duration,
+      m.fast?.duration,
+      m.base?.duration,
+      m.slow?.duration,
+      m.slower?.duration,
+    ].map((value) => value ?? 0);
+    const score = durations.reduce(
+      (sum, value, index) => sum + Math.abs(value - actual[index]!),
+      0,
+    );
+    if (score < bestScore) {
+      bestScore = score;
+      best = option;
+    }
+  }
+  return best;
+}
+
+function baseFeedback(spec: ThemeSpec): string {
+  const field = spec.controls.field as unknown as { focus?: { line?: boolean } };
+  if (field.focus?.line === true) return "underline";
+  const focus = spec.feedback.focus as unknown as { style?: string; offset?: number };
+  if (focus.style === "outline" && (focus.offset ?? 0) >= 2) return "ring";
+  if ((spec.feedback.press.translateY ?? 0) < 0) return "lift";
+  return "tint";
+}
+
+function baseDensity(spec: ThemeSpec): string {
+  const md = spec.metrics.height.pointer.md;
+  if (md <= 24) return "compact";
+  if (md >= 36) return "airy";
+  return "balanced";
 }
 
 /** A fresh configuration for `base`: no overrides, so its source only extends the base. */
@@ -571,4 +730,147 @@ export function toSource(config: StudioConfig): string {
   }
   lines.push(`});`, ``);
   return lines.join("\n");
+}
+
+/** The configuration panel's sections, for section-scoped reset and changed markers. */
+export type ConfigSection = "theme" | "seeds" | "colors" | "materials" | "paradigm" | "fonts";
+
+/** The base theme's accent source (`"theme"` unless the base follows the system accent). */
+export function baseAccentOf(base: PaletteId): AccentSource {
+  return baseSpecOf(base).accent ?? "theme";
+}
+
+export function accentChanged(config: StudioConfig): boolean {
+  return config.accent !== undefined && config.accent !== baseAccentOf(config.base);
+}
+
+function baseColorOf(
+  config: StudioConfig,
+  mode: "light" | "dark",
+  key: string,
+): string | undefined {
+  const palette = baseSpecOf(config.base).tokens[mode] as unknown as Record<
+    string,
+    string | undefined
+  >;
+  return palette[key];
+}
+
+/** Whether a color role's configuration differs from its base theme value. */
+export function colorChanged(config: StudioConfig, key: string): boolean {
+  const resolved = resolvedColors(config);
+  for (const mode of ["light", "dark"] as const) {
+    const value = resolved[mode]?.[key];
+    if (value === undefined) continue;
+    const inherited = baseColorOf(config, mode, key);
+    if (inherited === undefined || !sameColor(value, inherited)) return true;
+  }
+  return false;
+}
+
+export function radiusChanged(config: StudioConfig): boolean {
+  const radius = config.seeds?.radius;
+  return radius !== undefined && radius !== baseSeedsOf(config.base).radius;
+}
+
+export function controlHeightChanged(config: StudioConfig): boolean {
+  const raw = config.seeds?.controlHeight;
+  if (raw === undefined) return false;
+  const base = baseSeedsOf(config.base);
+  if (typeof raw === "number") return raw !== base.controlHeight;
+  const baseTouch = baseSpecOf(config.base).metrics.height.touch.md;
+  return (
+    (raw.pointer !== undefined && raw.pointer !== base.controlHeight) ||
+    (raw.touch !== undefined && raw.touch !== baseTouch)
+  );
+}
+
+export function durationChanged(config: StudioConfig): boolean {
+  const duration = config.seeds?.duration;
+  return duration !== undefined && duration > 0 && duration !== baseSeedsOf(config.base).duration;
+}
+
+export function curveChanged(config: StudioConfig): boolean {
+  return config.curve !== undefined && config.curve !== baseSpecOf(config.base).tokens.radius.curve;
+}
+
+export function fontChanged(config: StudioConfig, kind: "sans" | "mono"): boolean {
+  const value = config.font?.[kind];
+  return value !== undefined && value !== baseSpecOf(config.base).tokens.font?.[kind];
+}
+
+export function materialChanged(config: StudioConfig, role: GlassRole): boolean {
+  const preset = config.materials?.[role];
+  if (preset === undefined) return false;
+  const baseMaterial = baseSpecOf(config.base).surfaces[role].material;
+  if (baseMaterial === null || baseMaterial === undefined) return true;
+  return !(isPresetMaterial(baseMaterial) && baseMaterial.preset === preset);
+}
+
+export function paradigmChanged(config: StudioConfig, axis: ParadigmAxis): boolean {
+  return config.paradigm?.[axis] !== undefined;
+}
+
+/** Whether `section` has an override to reset. */
+export function sectionChanged(config: StudioConfig, section: ConfigSection): boolean {
+  switch (section) {
+    case "theme":
+      return config.base !== DEFAULT_BASE || accentChanged(config);
+    case "seeds":
+      return (
+        radiusChanged(config) ||
+        controlHeightChanged(config) ||
+        durationChanged(config) ||
+        curveChanged(config)
+      );
+    case "colors":
+      return COLOR_KEYS.some((key) => colorChanged(config, key));
+    case "materials":
+      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
+    case "paradigm":
+      return PARADIGM_AXIS_NAMES.some((axis) => paradigmChanged(config, axis));
+    case "fonts":
+      return fontChanged(config, "sans") || fontChanged(config, "mono");
+  }
+}
+
+/** Clears only `section`'s overrides, leaving every other section's configuration in place. */
+export function resetSection(config: StudioConfig, section: ConfigSection): StudioConfig {
+  const next: StudioConfig = { ...config };
+  switch (section) {
+    case "theme":
+      next.base = DEFAULT_BASE;
+      delete next.accent;
+      break;
+    case "seeds":
+      delete next.seeds;
+      delete next.curve;
+      break;
+    case "colors":
+      delete next.colors;
+      break;
+    case "materials":
+      delete next.materials;
+      break;
+    case "paradigm":
+      delete next.paradigm;
+      break;
+    case "fonts":
+      delete next.font;
+      break;
+  }
+  return next;
+}
+
+/** A compact human summary of a role material: preset name or blur tier and fallback. */
+export function materialSummary(material: MaterialSpec | null | undefined): string {
+  if (material === null || material === undefined) return "no material";
+  if (isPresetMaterial(material)) return `preset ${material.preset}`;
+  const fallback = material.fallback ?? MATERIAL_FALLBACK[material.blur];
+  return `${material.blur}, ${fallback} fallback`;
+}
+
+/** The System option label for `role`: the base theme's actual material selection. */
+export function baseMaterialLabel(base: PaletteId, role: GlassRole): string {
+  return `System · ${materialSummary(baseSpecOf(base).surfaces[role].material)}`;
 }
