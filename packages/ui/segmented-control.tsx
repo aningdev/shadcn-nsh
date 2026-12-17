@@ -226,6 +226,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
                   width: plate()?.width ?? 0,
                   transform: [{ translateX: plate()?.x ?? 0 }],
                   transitionProperty: reduceMotion() ? "none" : "transform",
+                  // motion: the platform theme glides its plate on a spring; reduced motion drops it.
                   ...cssMotion(motion.indicatorGlide.timing, motion.indicatorGlide.spring),
                   ...look.plateStyle,
                 }}

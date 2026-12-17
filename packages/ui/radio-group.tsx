@@ -285,6 +285,7 @@ export function RadioRing(props: {
     const glide = motion.indicatorGlide;
     return glide.spring && !reduceMotion()
       ? {
+          // motion: box-shadow is elevation; droplet's indicator glide is a spring.
           transitionProperty: "background-color, border-color, box-shadow",
           ...cssMotion(glide.timing, glide.spring),
         }

@@ -38,6 +38,18 @@ test("the chosen row is the selected one, the others are not", async () => {
   expect(app.accessibility("id:own-day")?.selected).toBe(false);
 });
 
+test("the chosen row's indicator follows selection at once with reduced motion", async () => {
+  const app = await open("./listbox.fixture.tsx", { reducedMotion: true, clock: {} });
+  const opacity = (id: string) => app.viewStyle(`id:${id}`)?.opacity ?? 1;
+  expect(opacity("held-nearby-check")).toBe(1);
+  expect(opacity("held-recent-check")).toBe(0);
+  app.clock!.pause();
+  await app.press("id:held-recent");
+  await app.waitFor("held=recent");
+  expect(opacity("held-recent-check")).toBe(1);
+  expect(opacity("held-nearby-check")).toBe(0);
+});
+
 test("a press chooses a row, and pressing the chosen one again changes nothing", async () => {
   const app = await open("./listbox.fixture.tsx");
   await app.press("id:held-recent");

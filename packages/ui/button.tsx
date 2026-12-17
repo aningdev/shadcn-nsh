@@ -37,7 +37,7 @@ import type { AnyColorKey } from "../theme";
 import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
-import { buttonStateTransition, Swap } from "./lib/motion";
+import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -1437,6 +1437,8 @@ function growOn(key: () => unknown) {
   });
   return {
     opacity: grow,
-    transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
+    transform: [
+      { scale: grow.interpolate({ inputRange: [0, 1], outputRange: [motionScale.grow, 1] }) },
+    ],
   } satisfies ViewStyle;
 }

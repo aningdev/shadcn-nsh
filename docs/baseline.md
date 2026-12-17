@@ -82,7 +82,7 @@
 
 - 退出比进入快，键盘高亮不带动画；同级切换只淡入淡出，层级下钻和返回带一点位移；高频筛选不做动画。
 - 减弱动效时所有过渡瞬时、不位移、不用弹簧，只保留透明度的瞬时变化；循环动画静止。
-- 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；完整规则见 [`theme.md`](theme.md#材质-动效协同与交互反馈) 与 [`component-authoring.md`](component-authoring.md#动效)。
+- 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；例外是 `box-shadow` 作为高度（elevation）随状态过渡、droplet 入场的 `fromBlur`，以及平台主题 `indicatorGlide` 与 `nsh` 折叠高度 `reveal` 的弹簧，代码以 `// motion:` 注明；完整规则见 [`theme.md`](theme.md#材质-动效协同与交互反馈) 与 [`component-authoring.md`](component-authoring.md#动效)。
 - 减弱透明度时材质改为实色；增强对比度时边与焦点环加粗加强。
 
 ## 文字

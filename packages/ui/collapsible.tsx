@@ -189,6 +189,7 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
     "panel",
   ]);
   const panel = props.panel;
+  // motion: nsh/base reveals the panel's height on a spring; height is not a transform.
   return (
     <BaseCollapsible
       {...rest}

@@ -630,6 +630,7 @@ function TraceCollapsibleFrame(
 ) {
   const ctx = useTraceCollapsible();
   const [, rest] = split(props, ["class", "classList", "style", "reveal", "revealSpring"]);
+  // motion: nsh/base reveals the panel's height on a spring; height is not a transform.
   return (
     <BaseCollapsible
       {...rest}

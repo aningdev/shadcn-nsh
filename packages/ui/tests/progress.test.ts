@@ -7,12 +7,15 @@ import type { ProgressSweep } from "../progress";
 
 type Animated = {
   calls: Array<{ offsets: number[]; options: unknown }>;
+  timings: Array<{ to: number; options: unknown }>;
   sets: number[];
   readonly stops: number;
   readonly value: number;
   set: (next: number) => void;
   mul: (other: Animated) => number;
   keyframes: (offsets: number[], options?: unknown) => void;
+  timing: (to: number, options?: unknown) => Promise<{ finished: boolean }>;
+  spring: (to: number, options?: unknown) => Promise<{ finished: boolean }>;
   stop: () => void;
 };
 
@@ -23,11 +26,13 @@ let reduceMotion = false;
 
 const makeAnimatedValue = (initial = 0): Animated => {
   const calls: Array<{ offsets: number[]; options: unknown }> = [];
+  const timings: Array<{ to: number; options: unknown }> = [];
   const sets: number[] = [];
   let value = initial;
   let stops = 0;
   const animatedValue: Animated = {
     calls,
+    timings,
     sets,
     get stops() {
       return stops;
@@ -42,6 +47,16 @@ const makeAnimatedValue = (initial = 0): Animated => {
     mul: () => 0,
     keyframes(offsets: number[], options?: unknown) {
       calls.push({ offsets, options });
+    },
+    timing(to: number, options?: unknown) {
+      timings.push({ to, options });
+      value = to;
+      return Promise.resolve({ finished: true });
+    },
+    spring(to: number, options?: unknown) {
+      timings.push({ to, options });
+      value = to;
+      return Promise.resolve({ finished: true });
     },
     stop() {
       stops += 1;
@@ -180,7 +195,7 @@ await mock.module("nsh/desktop", () => ({
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { Progress, progressSweep } = await import("../progress");
+const { Progress, ProgressStepMark, progressSweep } = await import("../progress");
 
 const rerunEffects = () => {
   for (const fn of effectRuns) fn();
@@ -269,6 +284,38 @@ test("a single indeterminate Progress runs its own sweep and stops when it settl
 
   cleanups.forEach((fn) => fn());
   expect(own.stops).toBe(3);
+});
+
+test("a step mark swells toward the shared peak and settles back", async () => {
+  let state: "upcoming" | "current" = "upcoming";
+  ProgressStepMark({
+    get state() {
+      return state;
+    },
+  });
+  // follow owns the first animated value; the mark's pop owns the second.
+  const pop = animated[1];
+  expect(pop.timings).toHaveLength(0);
+  state = "current";
+  rerunEffects();
+  expect(pop.timings[0]).toMatchObject({ to: 1.08, options: { duration: 180 } });
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  expect(pop.timings[1]).toMatchObject({ to: 1, options: { duration: 240 } });
+});
+
+test("reduced motion changes a step mark without a swell", () => {
+  reduceMotion = true;
+  let state: "upcoming" | "current" = "upcoming";
+  ProgressStepMark({
+    get state() {
+      return state;
+    },
+  });
+  const pop = animated[1];
+  state = "current";
+  rerunEffects();
+  expect(pop.timings).toHaveLength(0);
+  expect(pop.value).toBe(1);
 });
 
 test("onLayout reaches both the app and the current sweep", () => {

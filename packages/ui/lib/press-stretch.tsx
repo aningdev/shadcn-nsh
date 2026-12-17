@@ -223,6 +223,7 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
         ],
         // The animated values own the transform; the rest of a press still eases over
         // `motion.instant` as the look states it.
+        // motion: box-shadow is elevation and eases with the surface's colours and press opacity.
         transitionProperty: "background-color, border-color, box-shadow, opacity",
       };
     },
