@@ -290,6 +290,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       const winPopup = layerSurface("popover");
       expect(winPopup.materialMode).toBe("native");
       expect(winPopup.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
+      // The bare system blur gets the surface's own fill at Acrylic's luminosity opacity.
+      colorSchemeSig.set("light");
+      expect(alphaOf(layerSurface("popover").materialStyle.backgroundColor)).toBeCloseTo(0.85);
+      colorSchemeSig.set("dark");
+      expect(alphaOf(layerSurface("popover").materialStyle.backgroundColor)).toBeCloseTo(0.96);
       // window-level chrome has no app content under it, so Windows draws its solid fill.
       colorSchemeSig.set("light");
       const winChromeLight = layerSurface("chrome");
