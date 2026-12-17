@@ -104,12 +104,14 @@ apps.push({
   after: (outDir: string, name: string) => addPlayerOptions(outDir, name, showcasePlayer),
 });
 
-// The Theme Studio is an app too: its package goes to `public/studio/`, framed on `/studio`.
+// The Theme Studio is an app too: its package goes to `public/studio-app/`, framed on `/studio`.
+// Not `public/studio/`: the prerendered `/studio` page is written as `studio/index.html`, and a
+// static host serves a folder's `index.html` for `/studio`, so the two would take one path.
 apps.push({
   name: "studio",
   entry: "App.tsx",
   cwd: path.join(repoRoot, "apps/studio"),
-  outDir: path.join(docsRoot, "public", "studio"),
+  outDir: path.join(docsRoot, "public", "studio-app"),
   after: (outDir: string, name: string) => addPlayerOptions(outDir, name, studioPlayer),
 });
 

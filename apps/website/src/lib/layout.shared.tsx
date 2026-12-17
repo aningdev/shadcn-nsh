@@ -22,11 +22,27 @@ export const EDIT_BASE = `${REPO_URL}/edit/${gitConfig.branch}/`;
 
 export const NSH_SITE_URL = "https://nsh.dev";
 
+/** The Theme Studio, a page of its own (`/studio`) rather than a docs page. */
+export const STUDIO_LINK = { text: "Theme Studio", url: "/studio" } as const;
+
+/**
+ * The top navigation of the pages outside the docs (home, studio). Router paths: the layout
+ * renders these through the router's `Link`, which adds the basepath itself — as the sidebar's
+ * `/docs/…` from `source.ts`.
+ */
+export const TOP_LINKS = [
+  { text: "Get started", url: "/docs/getting-started" },
+  { text: "Components", url: "/docs/components" },
+  { text: "Themes", url: "/docs/themes" },
+  { text: "Architecture", url: "/docs/architecture" },
+  STUDIO_LINK,
+];
+
 /**
  * The chrome the home layout and the docs layout share: the name linking home and a version
- * selector next to it to switch between the latest release (`/`) and `dev` (`/dev/`). No
- * `links`: the sidebar's tree already starts with Get started, Theming, and the components,
- * and the docs layout draws `links` in that same sidebar, so they would be listed twice.
+ * selector next to it to switch between the latest release (`/`) and `dev` (`/dev/`). The
+ * links are not here: the docs layout draws `links` in its sidebar, whose tree already starts
+ * with Get started, Theming and the components, so it takes only `STUDIO_LINK`.
  */
 export function baseOptions(): BaseLayoutProps {
   return {

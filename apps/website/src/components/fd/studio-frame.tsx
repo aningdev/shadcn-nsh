@@ -2,7 +2,7 @@
 
 /**
  * The Theme Studio app running in a frame: the packaged `apps/studio` (built by `docs:demos`
- * into `public/studio/`). Desktop | Phone and Open in new tab sit over the frame; the app reloads
+ * into `public/studio-app/`). Desktop | Phone and Open in new tab sit over the frame; the app reloads
  * when the idiom changes, and the site's theme rides in `?theme=` and later messages, as on the
  * showcase frame.
  */
@@ -13,7 +13,7 @@ import { CONTROL_FOCUS } from "@/components/fd/toolbar";
 import { sitePath } from "@/lib/base";
 
 /** The app's packaged page, under the site's own origin and base (`build-demos.ts`). */
-const APP_HREF = sitePath("/studio/index.html");
+const APP_HREF = sitePath("/studio-app/index.html");
 
 const LAYOUTS = {
   desktop: { width: undefined, idiom: "desktop" },
