@@ -120,7 +120,7 @@ describe("expandParadigm", () => {
     expect(themed("border-regular", { border: "regular" }).spec.metrics.stroke.control).toBe(1);
   });
 
-  test("shadow levels follow the legacy scales and increase depth", () => {
+  test("shadow levels are three blurred scales that increase depth", () => {
     const none = themed("shadow-none", { shadow: "none" });
     expect(none.spec.elevation).toEqual({
       light: {
@@ -144,54 +144,102 @@ describe("expandParadigm", () => {
     });
     expect(none.spec.surfaces.card.shadow).toBeNull();
 
-    const hairline = themed("shadow-sm", { shadow: "sm" });
-    expect(hairline.spec.elevation.light).toMatchObject({
-      sm: "0 0 0 1px oklch(0 0 0 / 0.12)",
-      md: null,
-      lg: null,
-      xl: null,
+    const small = themed("shadow-sm", { shadow: "sm" });
+    expect(small.spec.elevation.light).toEqual({
+      sm: "0 1px 2px oklch(0 0 0 / 0.05)",
+      md: "0 2px 6px oklch(0 0 0 / 0.07)",
+      lg: "0 6px 16px oklch(0 0 0 / 0.09)",
+      xl: "0 10px 24px oklch(0 0 0 / 0.11)",
+      inset: "inset 0 1px 2px oklch(0 0 0 / 0.05)",
+      edgeSurface: null,
+      edgeAccent: null,
     });
-    expect(hairline.spec.surfaces.card).toMatchObject({ border: "border", shadow: "sm" });
-    expect(hairline.spec.controls.tabs.indicator.shadow).toBe("sm");
+    expect(small.spec.elevation.dark).toEqual({
+      sm: "0 1px 2px oklch(0 0 0 / 0.26)",
+      md: "0 2px 6px oklch(0 0 0 / 0.32)",
+      lg: "0 6px 16px oklch(0 0 0 / 0.38)",
+      xl: "0 10px 24px oklch(0 0 0 / 0.44)",
+      inset: "inset 0 1px 2px oklch(0 0 0 / 0.32)",
+      edgeSurface: null,
+      edgeAccent: null,
+    });
+    expect(small.spec.surfaces.card).toMatchObject({ border: "border", shadow: "sm" });
+    expect(small.spec.surfaces.raised).toMatchObject({ border: "border", shadow: "sm" });
+    expect(small.spec.surfaces.overlay).toMatchObject({ border: "border", shadow: "md" });
+    expect(small.spec.surfaces.modal).toMatchObject({ border: "border", shadow: "lg" });
+    expect(small.spec.controls.tabs.indicator.shadow).toBe("sm");
 
     const soft = themed("shadow-md", { shadow: "md" });
     expect(soft.spec.elevation.light.sm).toBe("0 1px 2px oklch(0 0 0 / 0.06)");
     expect(soft.spec.elevation.dark.xl).toBe("0 20px 48px oklch(0 0 0 / 0.56)");
     expect(soft.spec.surfaces.card.shadow).toBe("md");
+    expect(soft.spec.surfaces.raised.shadow).toBe("md");
     expect(soft.spec.surfaces.overlay.shadow).toBe("lg");
     expect(soft.spec.surfaces.modal.shadow).toBe("xl");
 
-    const blurOf = (value: string): number => {
-      const parts = value.split(" oklch")[0]!.trim().split(/\s+/);
-      const start = parts[0] === "inset" ? 1 : 0;
-      return Number.parseFloat(parts[start + 2] ?? "0");
+    const strong = themed("shadow-lg", { shadow: "lg" });
+    expect(strong.spec.surfaces.card.shadow).toBe("lg");
+    expect(strong.spec.surfaces.raised.shadow).toBe("md");
+    expect(strong.spec.surfaces.overlay.shadow).toBe("xl");
+    expect(strong.spec.surfaces.modal.shadow).toBe("xl");
+  });
+
+  test("shadow steps deepen by role, with blur and no spread ring in light and dark", () => {
+    const shadows = ["sm", "md", "lg"] as const;
+    const roles = ["card", "overlay", "modal"] as const;
+    const modes = ["light", "dark"] as const;
+
+    const layersOf = (shadow: string) =>
+      shadow.split(",").map((layer) => {
+        const geometry = layer
+          .trim()
+          .match(
+            /^(?:inset\s+)?(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?(?:\s+(-?[\d.]+)(?:px)?)?(?=\s|$)/,
+          );
+        expect(geometry, layer).not.toBeNull();
+        return {
+          inset: layer.trim().startsWith("inset"),
+          blur: Number.parseFloat(geometry![3]!),
+          spread: geometry![4] === undefined ? 0 : Number.parseFloat(geometry![4]),
+        };
+      });
+
+    const surfaceShadow = (
+      step: (typeof shadows)[number],
+      mode: (typeof modes)[number],
+      role: (typeof roles)[number],
+    ): string => {
+      const theme = themed(`step-${step}`, { shadow: step });
+      const key = theme.spec.surfaces[role].shadow;
+      expect(typeof key, `${step} ${role}`).toBe("string");
+      const value = theme.spec.elevation[mode][key as keyof ElevationScale];
+      expect(typeof value, `${step} ${mode} ${role}`).toBe("string");
+      return value as string;
     };
-    const strength = (level: (typeof SHADOWS)[number]) => {
-      const scale = themed(`strength-${level}`, { shadow: level }).spec.elevation.light;
-      const entries = (["sm", "md", "lg", "xl"] as const).map((key) => scale[key]);
-      return {
-        coverage: Object.values(scale).filter((entry) => entry !== null).length,
-        depth: Math.max(
-          0,
-          ...entries.filter((entry): entry is string => entry !== null).map(blurOf),
-        ),
-      };
-    };
-    const strengths = SHADOWS.map((level) => strength(level));
-    for (let index = 1; index < strengths.length; index += 1) {
-      const previous = strengths[index - 1]!;
-      const current = strengths[index]!;
-      expect(
-        current.coverage > previous.coverage ||
-          (current.coverage === previous.coverage && current.depth > previous.depth),
-      ).toBe(true);
+
+    for (const step of shadows) {
+      for (const mode of modes) {
+        for (const role of roles) {
+          const layers = layersOf(surfaceShadow(step, mode, role));
+          expect(layers.length).toBeGreaterThan(0);
+          for (const layer of layers) {
+            expect(layer.inset, `${step} ${mode} ${role}`).toBe(false);
+            expect(layer.blur, `${step} ${mode} ${role}`).toBeGreaterThan(0);
+            expect(layer.spread, `${step} ${mode} ${role}`).toBe(0);
+          }
+        }
+      }
     }
-    const softScale = soft.spec.elevation.light;
-    const strongScale = themed("shadow-lg", { shadow: "lg" }).spec.elevation.light;
-    for (const key of ["sm", "md", "lg", "xl", "inset"] as const) {
-      expect(blurOf(strongScale[key]!)).toBeGreaterThan(blurOf(softScale[key]!));
+
+    for (const mode of modes) {
+      for (const role of roles) {
+        const blurs = shadows.map((step) =>
+          Math.max(...layersOf(surfaceShadow(step, mode, role)).map((layer) => layer.blur)),
+        );
+        expect(blurs[0], `${mode} ${role} sm < md`).toBeLessThan(blurs[1]!);
+        expect(blurs[1], `${mode} ${role} md < lg`).toBeLessThan(blurs[2]!);
+      }
     }
-    expect(themed("shadow-lg", { shadow: "lg" }).spec.surfaces.card.shadow).toBe("lg");
   });
 
   test("speed durations increase by level and match the easing", () => {
