@@ -4,7 +4,7 @@ import { View } from "nsh";
 // monospace. An empty choice inherits the base theme's stack.
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 
-import { baseSpecOf, FONT_OPTIONS, type StudioConfig } from "../config";
+import { baseSpecOf, FONT_OPTIONS, fontChanged, type StudioConfig } from "../config";
 import { config, updateConfig } from "../state";
 import { FieldLabel } from "./common";
 
@@ -50,9 +50,13 @@ function FontSelect(props: { kind: FontKind; label: string }) {
     const current = currentFont(props.kind);
     return current !== null && !list.includes(current) ? [current, ...list] : list;
   };
+  const hint = () =>
+    props.kind === "sans"
+      ? `Base: ${baseFont("sans")}. Family for interface text and headings across every component.`
+      : `Base: ${baseFont("mono")}. Family for code, numeric data and monospace details.`;
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label={props.label} />
+      <FieldLabel label={props.label} hint={hint()} changed={fontChanged(config(), props.kind)} />
       <Select
         value={value()}
         cleanable

@@ -7,7 +7,15 @@
 import { defineTheme, selectTheme } from "@shadcn-nsh/theme";
 import { setColorScheme, signal, Storage } from "nsh";
 
-import { baseSpecOf, defaultConfig, parseConfig, toPatch, type StudioConfig } from "./config";
+import {
+  baseSpecOf,
+  defaultConfig,
+  parseConfig,
+  resetSection as clearSection,
+  toPatch,
+  type ConfigSection,
+  type StudioConfig,
+} from "./config";
 
 /** Where the app keeps the configuration and the appearance (`nsh.json`'s id prefixes them). */
 export const CONFIG_KEY = "config";
@@ -45,6 +53,11 @@ export function updateConfig(next: StudioConfig) {
 /** Returns the configuration to its default (`shadcn`, every override inherited). */
 export function resetConfig() {
   updateConfig(defaultConfig());
+}
+
+/** Clears only one section's overrides, leaving every other section untouched. */
+export function resetSection(section: ConfigSection) {
+  updateConfig(clearSection(config(), section));
 }
 
 /** Shows the app in `next` and keeps the choice. */

@@ -6,9 +6,18 @@ import { View } from "nsh";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Slider } from "@/packages/ui/slider";
 
-import { baseSeedsOf, type RadiusCurve, type StudioConfig } from "../config";
+import {
+  baseSeedsOf,
+  baseSpecOf,
+  controlHeightChanged,
+  curveChanged,
+  durationChanged,
+  radiusChanged,
+  type RadiusCurve,
+  type StudioConfig,
+} from "../config";
 import { config, updateConfig } from "../state";
-import { FieldLabel, Hint } from "./common";
+import { FieldLabel } from "./common";
 
 type Seeds = NonNullable<StudioConfig["seeds"]>;
 
@@ -51,7 +60,12 @@ function setCurve(value: string) {
 export function RadiusSlider() {
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label="Radius" value={`${radiusValue()}px`} />
+      <FieldLabel
+        label="Radius"
+        value={`${radiusValue()}px`}
+        hint={`Base: ${baseSeeds().radius}px. Corner radius of controls, containers and dialogs; shifts button, input, card and dialog corners together.`}
+        changed={radiusChanged(config())}
+      />
       <Slider
         value={radiusValue()}
         min={0}
@@ -68,7 +82,12 @@ export function RadiusSlider() {
 export function ControlHeightSlider() {
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label="Control height" value={`${controlHeightValue()}px`} />
+      <FieldLabel
+        label="Control height"
+        value={`${controlHeightValue()}px`}
+        hint={`Base: ${baseSeeds().controlHeight}px. Height scale for buttons, inputs, selects and list rows.`}
+        changed={controlHeightChanged(config())}
+      />
       <Slider
         value={controlHeightValue()}
         min={24}
@@ -85,7 +104,12 @@ export function ControlHeightSlider() {
 export function DurationSlider() {
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label="Motion duration" value={`${durationValue()}ms`} />
+      <FieldLabel
+        label="Motion duration"
+        value={`${durationValue()}ms`}
+        hint={`Base: ${baseSeeds().duration}ms. Scales every motion role; controls, menus, dialogs and theme transitions speed up or slow down together.`}
+        changed={durationChanged(config())}
+      />
       <Slider
         value={durationValue()}
         min={0}
@@ -98,11 +122,23 @@ export function DurationSlider() {
   );
 }
 
+const CURVE_MEANINGS: Record<RadiusCurve, string> = {
+  continuous: "Continuous squircle corners on buttons, fields, cards and dialogs.",
+  circular: "Circular arc corners on buttons, fields, cards and dialogs.",
+};
+
+function curveHint(): string {
+  const base = baseSpecOf(config().base).tokens.radius.curve;
+  const selected = config().curve;
+  if (selected === undefined) return `Base: ${base}. ${CURVE_MEANINGS[base]}`;
+  return `${CURVE_MEANINGS[selected]} Base: ${base}.`;
+}
+
 export function CurveControl() {
   const value = () => config().curve ?? "inherit";
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label="Radius curve" />
+      <FieldLabel label="Radius curve" hint={curveHint()} changed={curveChanged(config())} />
       <SegmentedControl size="sm" fill value={value()} onValueChange={setCurve}>
         <SegmentedControlItem value="inherit">Inherit</SegmentedControlItem>
         <SegmentedControlItem value="continuous">Continuous</SegmentedControlItem>
@@ -119,7 +155,6 @@ export function SeedsPanel() {
       <ControlHeightSlider />
       <DurationSlider />
       <CurveControl />
-      <Hint>Each range stays inside what `seeds` accepts for the base theme.</Hint>
     </View>
   );
 }
