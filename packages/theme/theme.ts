@@ -123,6 +123,7 @@ export {
   resolveFaceExpr,
   surface,
   surfaceBody,
+  type LayerSurfaceOptions,
   type SurfaceLayerName,
   type SurfaceOptions,
   surfaceBorderWidth,

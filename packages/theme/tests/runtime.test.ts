@@ -606,6 +606,16 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       blending: "behindWindow",
       state: "active",
     });
+    // A panel laid over the page in a view samples the window, not the desktop behind it: a
+    // behindWindow backdrop in a view draws a square of the desktop under the rounded panel.
+    expect(layerSurface("popover", { inView: true }).platformProps.macos?.backdrop).toEqual({
+      material: "menu",
+      blending: "withinWindow",
+    });
+    expect(layerSurface("tooltip", { inView: true }).platformProps.macos?.backdrop).toEqual({
+      material: "toolTip",
+      blending: "withinWindow",
+    });
   });
 
   test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {

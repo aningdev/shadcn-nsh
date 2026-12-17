@@ -87,6 +87,7 @@ export type {
   FocusRingValues,
   PlatformMaterialProps,
   ResolvedControlMap,
+  LayerSurfaceOptions,
   ResolvedSurface,
   SurfaceOptions,
   Timing,

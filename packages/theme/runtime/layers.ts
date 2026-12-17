@@ -236,7 +236,7 @@ export function materialMode(
 
 function macosMaterialName(
   layer: Layer,
-  host: MaterialHost,
+  touch: boolean,
 ): NonNullable<MacOsBackdrop["material"]> | undefined {
   switch (layer) {
     case "chrome":
@@ -246,7 +246,8 @@ function macosMaterialName(
     case "modal":
       return "sheet";
     case "popover":
-      return host === "popup" ? "menu" : "sheet";
+      // A touch popover is a modal sheet; on a pointer it is a menu, in a popup or in a view.
+      return touch ? "sheet" : "menu";
     case "toast":
       return "popover";
     case "tooltip":
@@ -259,10 +260,15 @@ function macosMaterialName(
 /**
  * The macOS backdrop a layer draws when it goes native (`LAYERS`, 层级与材质), or `null` for a layer
  * without material. A popup window is not the key window, so its backdrop is asked to draw active;
- * a window-level chrome follows the window's own active state.
+ * a window-level chrome follows the window's own active state. `touch` reads the touch tier's
+ * role (a touch `popover` is a modal sheet).
  */
-export function macosMaterial(layer: Layer, host: MaterialHost): MacOsBackdrop | null {
-  const material = macosMaterialName(layer, host);
+export function macosMaterial(
+  layer: Layer,
+  host: MaterialHost,
+  touch = false,
+): MacOsBackdrop | null {
+  const material = macosMaterialName(layer, touch);
   if (material === undefined) return null;
   const behindWindow = host === "popup" || layer === "chrome";
   return {
