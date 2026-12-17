@@ -215,7 +215,7 @@ input modality; a change whose cause the layer cannot tell keeps `reason: "none"
 
 <!-- /api -->
 
-`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. `itemClass` and `itemStyle` go over the listbox look; the highlight a pointer or the keyboard puts
+`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. On desktops the popup opens below the trigger (`side`), and above it only when below has no room, so it never hides the trigger; `cover` (default `false` here) lays the chosen row over the trigger instead, as a macOS pop-up button does. `itemClass` and `itemStyle` go over the listbox look; the highlight a pointer or the keyboard puts
 on a row is the row's own `focus:` class, so an app's `focus:` class after it wins where it lights
 up, a plain `bg-…` fills the resting row, and `style` beats both. The chosen row's ink takes
 `selected:text-*`. `searchable` puts a search field in the popup, drawn as the theme's field recess

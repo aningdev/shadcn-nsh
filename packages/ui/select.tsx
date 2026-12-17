@@ -378,6 +378,7 @@ export function SelectContent(props: SelectContentProps) {
     "backdropStyle",
     "itemClass",
     "itemStyle",
+    "cover",
     "side",
     "align",
     "presentation",
@@ -421,6 +422,9 @@ export function SelectContent(props: SelectContentProps) {
         clearButton={props.clearButton ?? clear.clearButton}
         placeholder={ctx.prompt()}
         trigger={triggerOf(ctx)}
+        // The list opens on its side of the trigger and never hides it, on every desktop alike
+        // (`nsh/base` lays the chosen row over the trigger on macOS); `cover` brings that back.
+        cover={props.cover ?? false}
         placement={props.side}
         align={props.align}
         presentation={props.presentation}
