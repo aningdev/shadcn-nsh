@@ -114,11 +114,13 @@ export const material = defineTheme({
     chrome: {
       light: {
         background: "oklch(0.96728 0.01181 313.217)",
-        border: "transparent",
+        border: null,
+        borderBottom: null,
       },
       dark: {
         background: "oklch(0.22652 0.00999 303.714)",
-        border: "transparent",
+        border: null,
+        borderBottom: null,
       },
     },
     inset: { background: "popover", border: "muted-foreground", shadow: null },

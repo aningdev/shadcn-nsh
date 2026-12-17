@@ -1,7 +1,6 @@
 /**
  * Windows 11 WinUI 3 as a sparse Theme v7 override over `base` (`docs/theme.md`).
  */
-import { GLASS_EDGE } from "../../materials";
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
@@ -139,12 +138,14 @@ export const winui = defineTheme({
       material: { blur: "thick" },
       light: {
         background: "oklch(0.93911 0 0)",
-        border: GLASS_EDGE.light,
+        border: null,
+        borderBottom: null,
         sheen: sheen.light,
       },
       dark: {
         background: "oklch(0.2178 0 0)",
-        border: GLASS_EDGE.dark,
+        border: null,
+        borderBottom: null,
         sheen: sheen.dark,
       },
     },

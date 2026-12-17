@@ -43,7 +43,7 @@ npx shadcn-nsh@latest init
 | `accent` / `accent-foreground`       | Interactive hover and selected surfaces.                                                               | Ghost buttons, menu highlight states, hovered rows, and selected items.              |
 | `destructive`                        | Destructive actions and error emphasis.                                                                | Destructive buttons, invalid states, and destructive menu items.                     |
 | `border`                             | Default borders: the outline of a container or a control.                                              | Cards, menus, tables, and other container edges.                                     |
-| `line`                               | Hairlines inside a surface: the divider between rows, panes, or a header and its content.              | Separator, table rows, list dividers, title bars, tab strips, and pane edges.        |
+| `line`                               | Hairlines inside a surface: the divider between rows or columns.                                       | Separator, table rows, list dividers, tab strips, and SplitView columns.             |
 | `input`                              | Form control borders and input surface treatment.                                                      | Input, InputGroup, Select, Combobox, and other outline-style controls.               |
 | `ring`                               | Focus rings and outlines.                                                                              | Buttons, inputs, checkboxes, menus, and other focusable controls.                    |
 | `info`                               | Informational status and emphasis.                                                                     | Status, Badge, Alert, Stat, and chart series.                                        |
@@ -139,6 +139,8 @@ Every `surfaces.<role>` entry has the same fields, stated for both appearances o
 | `shadow` / `sheen`                      | Outer shadow and inner highlight                                                                               |
 | `elevation`                             | Android elevation                                                                                              |
 | `material`                              | Only on `chrome`, `overlay`, `modal`, `hint` and `glass`: `{ blur, glass?, tint? }`, see [Material](#material) |
+
+**Chrome's two edges.** `surfaces.chrome.border` is the sidebar's edge against the page: SplitView's sidebar reads it, and `null` draws no edge (WinUI, Material). `surfaces.chrome.borderBottom` is the line under the title bar, the SplitView page header and the NavStack page header: `null` (or `"transparent"`) draws no line (Apple, WinUI, Material), while a colour draws it at `stroke.hairline` (shadcn, NSH Gallery). When a header has no bottom line, scrolling content runs right up to it, so the scroll view should state the fade: a scroll view owned by a library component under that header passes `fadingEdgeLength={{ start: 12 }}` itself (these headers currently own no scroll view); an app-owned scroll view passes the same `fadingEdgeLength={{ start: 12 }}` (omit it when the header has a line).
 
 ### Who does what
 

@@ -1,6 +1,6 @@
 // The Theme Studio: a configuration column on the left (above the preview on a phone) and the
 // live preview boards on the right. Appearance and Reset sit in the top bar.
-import { colors } from "@shadcn-nsh/theme";
+import { colors, stroke, surfaceBorderBottom } from "@shadcn-nsh/theme";
 import { Scroll, Text, View, mount, windowSize, type JSX } from "nsh";
 import { isAvailable as hasWindow } from "nsh/desktop";
 
@@ -17,22 +17,24 @@ import { appearance, resetConfig, setAppearance, type Appearance } from "./state
 // of the app's own, so there it is a plain row.
 function HeaderBar(props: { children: JSX.Element }) {
   const compact = () => windowSize().width < 640;
-  // A function, so each style reads the colours where it is drawn: an object built here would keep
-  // the scheme it was built in, and the bar would stay light when the app turns dark.
-  const edge = () => ({
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.background,
-  });
+  // `TitleBar` draws the chrome's own bottom edge (none where the theme has none); the web row
+  // draws the same one. Functions, so each style reads the colours where it is drawn.
+  const fill = () => ({ backgroundColor: colors.background });
+  const edge = () => {
+    const line = surfaceBorderBottom("chrome");
+    return line === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: line };
+  };
   return hasWindow ? (
     <TitleBar
-      style={edge()}
+      style={fill()}
       contentStyle={{ paddingHorizontal: compact() ? 12 : 16, paddingVertical: 6 }}
     >
       {props.children}
     </TitleBar>
   ) : (
-    <View style={{ ...edge(), paddingHorizontal: compact() ? 12 : 16, paddingVertical: 10 }}>
+    <View
+      style={{ ...fill(), ...edge(), paddingHorizontal: compact() ? 12 : 16, paddingVertical: 10 }}
+    >
       {props.children}
     </View>
   );

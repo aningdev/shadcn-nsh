@@ -150,6 +150,7 @@ export {
   stroke,
   surface,
   surfaceBody,
+  surfaceBorderBottom,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
   surfaceIsTranslucent,

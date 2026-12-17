@@ -7,18 +7,30 @@ import { TitleBar as BaseTitleBar, type TitleBarProps as BaseTitleBarProps } fro
 import {
   currentWindow,
   isAvailable,
+  titleBar,
   type ResizeEdge,
   type WindowControl,
   type WindowRef,
 } from "nsh/desktop";
 import { t } from "nsh/i18n";
 
-import { colors, feedback, motion, stroke, surface, tints, windowChrome } from "../theme";
+import {
+  colors,
+  feedback,
+  motion,
+  stroke,
+  surface,
+  surfaceBorderBottom,
+  tints,
+  windowChrome,
+} from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 
-/** How tall a title bar is when the window reports no height of its own. */
+/** How tall a title bar is at least; a window whose system title bar is taller (Windows' caption
+ * buttons fill the height `nsh.json` gives `titleBar.height`) grows the bar to that height, so its
+ * bottom edge stays clear of the caption buttons. */
 export const TITLE_BAR_HEIGHT = 40;
 
 /** A window's controls as the platform draws them: `traffic-lights`, macOS's three discs at the
@@ -250,14 +262,16 @@ function activeWindow(): WindowRef | null {
  * system's window controls.
  */
 const titleBarLook: TitleBarLook = {
-  root: (): ViewStyle => ({
-    minHeight: TITLE_BAR_HEIGHT,
-    flexShrink: 0,
-    alignItems: "stretch",
-    backgroundColor: surface("inset").style.backgroundColor,
-    borderBottomWidth: stroke.hairline,
-    borderBottomColor: colors.line,
-  }),
+  root: (): ViewStyle => {
+    const edge = surfaceBorderBottom("chrome");
+    return {
+      minHeight: Math.max(TITLE_BAR_HEIGHT, titleBar().height),
+      flexShrink: 0,
+      alignItems: "stretch",
+      backgroundColor: surface("inset").style.backgroundColor,
+      ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
+    };
+  },
   content: (): ViewStyle => ({
     flex: 1,
     flexDirection: "row",

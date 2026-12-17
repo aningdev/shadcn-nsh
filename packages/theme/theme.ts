@@ -126,6 +126,7 @@ export {
   type LayerSurfaceOptions,
   type SurfaceLayerName,
   type SurfaceOptions,
+  surfaceBorderBottom,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
   surfaceIsTranslucent,

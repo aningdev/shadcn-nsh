@@ -24,11 +24,15 @@ for (const scheme of ["light", "dark"] as const) {
     expect(sides(app.texts(), "primary").bottom).not.toBeNull();
   });
 
-  test(`themes without side strokes name none, ${scheme}`, async () => {
+  test(`themes without side strokes name only chrome's bottom line, ${scheme}`, async () => {
     const app = await open("./surface-edge.fixture.tsx", { colorScheme: scheme });
     for (const theme of ["Gallery", "Apple", "Material", "Shadcn"]) {
       await app.press(`text:${theme}`);
-      expect(readNullable(app.texts(), "split") ?? "").toBe("");
+      // Chrome's bottom line is the one side stroke a theme may set outside its border.
+      const split = (readNullable(app.texts(), "split") ?? "")
+        .split(",")
+        .filter((role) => role !== "" && role !== "chrome");
+      expect(split).toEqual([]);
       expect([sides(app.texts(), "raised").top, sides(app.texts(), "raised").bottom]).toEqual([
         null,
         null,
