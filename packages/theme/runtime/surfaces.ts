@@ -319,7 +319,7 @@ function compileSurfaceLayerAt(
           platformProps.ios = { backdropMaterial: material.blur };
           break;
         case "macos": {
-          const backdrop = macosMaterial(place.layer, place.host);
+          const backdrop = macosMaterial(place.layer, place.host, tier === "touch");
           if (backdrop !== null) platformProps.macos = { backdrop };
           break;
         }
@@ -384,8 +384,23 @@ function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
   return `${role}|${options?.nested ? "1" : "0"}`;
 }
 
-function layerKey(layer: Layer, options?: { readonly nested?: boolean }): string {
-  return `layer:${layer}|${options?.nested ? "1" : "0"}`;
+/** Options of `layerSurface(layer, options)`. */
+export interface LayerSurfaceOptions extends SurfaceOptions {
+  /**
+   * Drawn in a view of the window rather than on the layer's own host: a floating panel an app
+   * lays over its page (`ThemedSurface layer`), where a desktop `popover` or `tooltip` would
+   * otherwise take a popup window's material. Default `false`.
+   */
+  readonly inView?: boolean;
+}
+
+function layerKey(layer: Layer, options?: LayerSurfaceOptions): string {
+  return `layer:${layer}|${options?.nested ? "1" : "0"}|${options?.inView ? "view" : "own"}`;
+}
+
+/** Where a layer's material draws: in a view when asked, else on the layer's own host. */
+function layerPlace(layer: Layer, options?: LayerSurfaceOptions): SurfacePlace {
+  return { layer, host: options?.inView ? VIEW_HOST : layerHost(layer) };
 }
 
 /** Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...) as it draws in a normal view. */
@@ -417,7 +432,10 @@ export type SurfaceLayerName = Exclude<Layer, "base" | "sticky">;
  * The surface of a stacking layer (`chrome`, `dock`, `modal`, `popover`, `toast`, `tooltip`): its
  * role and host on this run's input tier, then the theme's role spec.
  */
-export function layerSurface(layer: SurfaceLayerName, options?: SurfaceOptions): ResolvedSurface {
+export function layerSurface(
+  layer: SurfaceLayerName,
+  options?: LayerSurfaceOptions,
+): ResolvedSurface {
   const role = layerRole(layer);
   if (role === null) throw new Error(`layer ${layer} has no surface role`);
   const m = cache();
@@ -428,7 +446,7 @@ export function layerSurface(layer: SurfaceLayerName, options?: SurfaceOptions):
     ...compileSurfaceLayerAt(
       mergeSurfaceSpec(activeSpec().surfaces[role]),
       { ink: ROLE_INK[role], role, nested: options?.nested ?? false },
-      { layer, host: layerHost(layer) },
+      layerPlace(layer, options),
     ),
     role,
     layer,
@@ -443,7 +461,7 @@ export function layerSurface(layer: SurfaceLayerName, options?: SurfaceOptions):
  */
 export function layerSurfaceBody(
   layer: SurfaceLayerName,
-  options?: SurfaceOptions,
+  options?: LayerSurfaceOptions,
 ): ResolvedSurface {
   const role = layerRole(layer);
   if (role === null) throw new Error(`layer ${layer} has no surface role`);
@@ -455,7 +473,7 @@ export function layerSurfaceBody(
     ...compileSurfaceLayerAt(
       mergeSurfaceSpec(activeSpec().surfaces[role]),
       { elevation: false, ink: ROLE_INK[role], role, nested: options?.nested ?? false },
-      { layer, host: layerHost(layer) },
+      layerPlace(layer, options),
     ),
     role,
     layer,

@@ -85,7 +85,7 @@ describe("layers", () => {
     for (const [layer, spec] of layers) {
       for (const touch of [false, true]) {
         const host = touch ? spec.host.touch : spec.host.desktop;
-        backdrops[`${layer} ${touch ? "touch" : "pointer"}`] = macosMaterial(layer, host);
+        backdrops[`${layer} ${touch ? "touch" : "pointer"}`] = macosMaterial(layer, host, touch);
       }
     }
     expect(backdrops).toMatchSnapshot();
