@@ -19,7 +19,7 @@ import { Progress as BaseProgress, type ProgressProps as BaseProgressProps } fro
 import { animate, colors, control, follow, font, motion, stroke, type Tone } from "../theme";
 import { CheckboxMark } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
-import { motionClass } from "./lib/motion";
+import { motionClass, motionScale, Roll, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { barHeight, barLook } from "./lib/progress-look";
 import { controlSize } from "./lib/sizes";
@@ -264,19 +264,34 @@ export function ProgressValue(props: ProgressValueProps) {
   const [, rest] = split(props, ["format", "class", "classList", "style"]);
   cleanup(() => ctx.setValue(null));
   const look = progressValueLook();
+  const textClass = joinClass(joinClass(look.class, tabularNumerals), props.class);
+  const textStyle = [look.rest, progressValueStyle(), props.style ?? null];
+  const valueText = (value: number) =>
+    props.format ? props.format(value) : `${Math.round(value)}%`;
   ctx.setValue(
-    <Text
-      {...rest}
-      class={joinClass(joinClass(look.class, tabularNumerals), props.class)}
-      classList={props.classList}
-      style={[look.rest, progressValueStyle(), props.style ?? null]}
-    >
-      {() => {
-        if (ctx.indeterminate()) return "—";
-        const value = ctx.value();
-        return props.format ? props.format(value) : `${Math.round(value)}%`;
+    <Swap
+      value={ctx.indeterminate() ? "indeterminate" : "value"}
+      fromScale={1}
+      timing={motion.fast}
+      items={{
+        indeterminate: (
+          <Text {...rest} class={textClass} classList={props.classList} style={textStyle}>
+            —
+          </Text>
+        ),
+        value: (
+          <Roll
+            {...rest}
+            value={ctx.value()}
+            class={textClass}
+            classList={props.classList}
+            style={textStyle}
+          >
+            {valueText(ctx.value())}
+          </Roll>
+        ),
       }}
-    </Text>,
+    />,
   );
   return null;
 }
@@ -307,7 +322,7 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
     // the swell/settle from its current scale.
     const mine = generation;
     void (async () => {
-      const up = await animate(pop, 1.08, motion.fast);
+      const up = await animate(pop, motionScale.swell, motion.fast);
       if (!up.finished || mine !== generation) return;
       await animate(pop, 1, motion.base);
     })();
@@ -416,8 +431,8 @@ export function ProgressStep(props: ProgressStepProps) {
 
 /**
  * The sweep of indeterminate bars: a third of the track crossing it and
- * back every 800 ms, eased in and out, looped natively, so no JS runs per
- * crossing; it rests in the middle with reduced motion. A single indeterminate
+ * back over `motion.sweep`'s cycle, eased in and out, looped natively, so no JS
+ * runs per crossing; it rests in the middle with reduced motion. A single indeterminate
  * `Progress` runs one on its own; make one in a component (it stops with it) to move
  * several bars in lockstep, and pass it to the `Progress` of each such bar.
  */

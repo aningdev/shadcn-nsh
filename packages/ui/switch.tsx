@@ -462,6 +462,7 @@ function switchLook(
           : checked
             ? surfaceShadow("primary")
             : surfaceShadow("inset"),
+        // motion: box-shadow is elevation and eases with the track's fill and edge.
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),
       };
@@ -529,6 +530,7 @@ function switchLook(
         backgroundImage: thumb.backgroundImage,
         boxShadow: thumb.boxShadow,
         transitionProperty: reduceMotion() ? "none" : "transform, opacity",
+        // motion: the platform theme glides its indicator on a spring; reduced motion drops it.
         ...cssMotion(motion.indicatorGlide.timing, motion.indicatorGlide.spring),
       };
     },

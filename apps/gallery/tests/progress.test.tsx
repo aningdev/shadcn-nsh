@@ -109,6 +109,24 @@ test("a ProgressStep swaps between a string and an element while running", async
   expect(has(app.texts(), "Step string")).toBe(false);
 });
 
+test("a ProgressValue crosses over between its value and dash", async () => {
+  const app = await open("./progress.fixture.tsx", { clock: {}, ...tall });
+  expect(has(app.texts(), "10%")).toBe(true);
+  app.clock!.pause();
+  await app.press("text:Busy");
+  expect(has(app.texts(), "—")).toBe(true);
+  expect(has(app.texts(), "10%")).toBe(true);
+  await app.clock!.runFor(220);
+  expect(has(app.texts(), "—")).toBe(true);
+  expect(has(app.texts(), "10%")).toBe(false);
+  await app.press("text:Settle");
+  expect(has(app.texts(), "—")).toBe(true);
+  expect(has(app.texts(), "10%")).toBe(true);
+  await app.clock!.runFor(220);
+  expect(has(app.texts(), "10%")).toBe(true);
+  expect(has(app.texts(), "—")).toBe(false);
+});
+
 test("a step is named with where it stands, and follows a signal", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(app.count("label:One, current")).toBe(1);

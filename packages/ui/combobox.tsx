@@ -80,7 +80,7 @@ import {
   triggerPadding,
 } from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, type LookState } from "./lib/look";
-import { cssMotion } from "./lib/motion";
+import { cssMotion, motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
@@ -1240,7 +1240,9 @@ function chipPop(): ViewStyle | null {
   });
   return {
     opacity: progress,
-    transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
+    transform: [
+      { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [motionScale.pop, 1] }) },
+    ],
   };
 }
 

@@ -181,6 +181,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
 /** Revealed content with `disclosurePanel` padding inside. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const [, rest] = split(props, ["style", "children", "reveal", "revealSpring", "start", "end"]);
+  // motion: nsh/base reveals the panel's height on a spring; height is not a transform.
   return (
     <BaseAccordionPanel
       {...rest}

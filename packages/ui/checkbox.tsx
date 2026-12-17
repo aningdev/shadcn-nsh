@@ -410,6 +410,8 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
       // A chosen face's image is a state class; the empty box's `bg-none` would clear it.
       ...(read(o?.lit) && well.backgroundImage === "none" ? { backgroundImage: undefined } : {}),
       boxShadow: shadow,
+      // motion: box-shadow is elevation, and the platform's indicator glide is a spring;
+      // reduced motion turns the spring off.
       ...(glide.spring && !reduceMotion()
         ? {
             transitionProperty: "background-color, border-color, box-shadow",

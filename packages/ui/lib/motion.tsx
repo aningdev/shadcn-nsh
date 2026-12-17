@@ -2,7 +2,7 @@
 // rolling counters, press sink transforms, and touch hit-target expansion.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextProps, TextStyle, ViewStyle } from "nsh";
 import {
   cleanup,
   createAnimatedValue,
@@ -11,6 +11,7 @@ import {
   ScreenTransition,
   shadersAvailable,
   signal,
+  split,
   Text,
   untracked,
   View,
@@ -26,6 +27,28 @@ import {
   type Timing,
 } from "../../theme";
 import { type Live, read } from "./utils";
+
+/**
+ * The named scale steps of the motion recipes: a leading glyph growing out of nothing (`grow`),
+ * a chip popping in (`pop`), a swapped mark dipping between layers (`swap`), and a step mark
+ * swelling as it becomes current or done (`swell`). Recipes read these names instead of writing
+ * their own numbers, so two entrances with the same intent share one amount.
+ */
+export const motionScale = {
+  grow: 0.5,
+  pop: 0.9,
+  swap: 0.86,
+  swell: 1.08,
+} as const;
+
+/**
+ * The named vertical rises in points: a new list row entering from below (`mount`), and a rolled
+ * figure entering from where its next value came from (`roll`).
+ */
+export const motionRise = {
+  mount: 6,
+  roll: 10,
+} as const;
 
 /**
  * A theme's motion role as a CSS transition: the two properties a `transitionProperty` needs, for
@@ -100,6 +123,7 @@ export function presetFrameStyles(
       ...(preset.fromBlur > 0 ? { filter: `blur(${preset.fromBlur}px)` } : {}),
     };
   };
+  // motion: a droplet preset enters blurred; `filter` is only the preset's `fromBlur` entrance.
   const properties = preset.fromBlur > 0 ? "opacity, transform, filter" : "opacity, transform";
   return {
     style: themeMotion.presetTransition(name, properties),
@@ -169,6 +193,7 @@ export function pressTransition(also?: string): ViewStyle {
  * `Button`, `Toggle` and a `Pagination` item all wear it.
  */
 export function buttonStateTransition(): ViewStyle {
+  // motion: box-shadow is a button's elevation and eases with its fill and edge.
   return pressTransition("background-color, border-color, box-shadow, opacity");
 }
 
@@ -298,7 +323,14 @@ export function createRejectShake(tick: () => number | undefined): {
  * roll is the text beside it (upstream's ticker), not the field. The first value is already there.
  * With reduced motion the next value replaces this one in place.
  */
-export function Roll(props: { value: number; style?: StyleProp<TextStyle>; children: string }) {
+export function Roll(
+  props: Omit<TextProps, "children"> & {
+    value: number;
+    style?: StyleProp<TextStyle>;
+    children: string;
+  },
+) {
+  const [, rest] = split(props, ["value", "style", "children"]);
   const offset = createAnimatedValue(0);
   const opacity = createAnimatedValue(1);
   const shown = signal(props.value);
@@ -319,7 +351,7 @@ export function Roll(props: { value: number; style?: StyleProp<TextStyle>; child
     // A settled value enters from `away`; an interrupted roll continues from where it is and
     // reverses toward the resting value instead of snapping back to `away`.
     if (!active) {
-      const away = next > at ? 10 : -10;
+      const away = next > at ? motionRise.roll : -motionRise.roll;
       offset.set(away);
       opacity.set(0);
     }
@@ -334,6 +366,7 @@ export function Roll(props: { value: number; style?: StyleProp<TextStyle>; child
   });
   return (
     <Text
+      {...rest}
       style={[
         { color: colors.foreground },
         props.style ?? null,
@@ -359,8 +392,9 @@ export function Swap(props: {
   items: Readonly<Record<string, JSX.Element | null>>;
   /** Over `motion.fast`. */
   timing?: Timing;
-  /** Scale the outgoing layer dips to and the incoming one starts from. Default 0.86; use 1 for a
-   * pure opacity cross-fade (a skeleton giving way to content). */
+  /** Scale the outgoing layer dips to and the incoming one starts from. Default
+   * `motionScale.swap` (0.86); use 1 for a pure opacity cross-fade (a skeleton giving way to
+   * content). */
   fromScale?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -404,7 +438,7 @@ export function Swap(props: {
       }
     });
   });
-  const dip = props.fromScale ?? 0.86;
+  const dip = props.fromScale ?? motionScale.swap;
   const outOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const inOpacity = progress;
   const outScale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, dip] });
@@ -443,7 +477,7 @@ export function Swap(props: {
  * made: the list says whether it has been drawn yet.
  */
 export function mountEnter(o?: {
-  /** Vertical travel in points; positive rises from below. Default 6. */
+  /** Vertical travel in points; positive rises from below. Default `motionRise.mount` (6). */
   readonly offsetY?: number;
   /** Over `motion.base`. */
   readonly timing?: Timing;
@@ -453,7 +487,7 @@ export function mountEnter(o?: {
   const run = !terminal && !reduceMotion() && untracked(() => o?.enabled?.() ?? true);
   if (!run) return () => null;
   const opacity = createAnimatedValue(0);
-  const offsetY = createAnimatedValue(o?.offsetY ?? 6);
+  const offsetY = createAnimatedValue(o?.offsetY ?? motionRise.mount);
   const timing = o?.timing ?? themeMotion.base;
   cleanup(() => {
     void opacity.stop();

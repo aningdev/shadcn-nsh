@@ -222,6 +222,8 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
             : colors.border,
       backgroundColor: on ? tints.primary : colors.secondary,
       boxShadow: on ? "none" : surfaceShadow("raised"),
+      // motion: box-shadow is elevation, and the platform's indicator glide is a spring;
+      // reduced motion falls back to an instant change.
       transitionProperty: reduceMotion()
         ? "none"
         : "transform, border-color, background-color, box-shadow",

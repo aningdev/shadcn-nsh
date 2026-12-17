@@ -394,7 +394,10 @@ export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
     <View
       {...stateProps({}, { decorative: true })}
       {...rest}
-      class={joinClass("group-selected:opacity-100 opacity-0", props.class)}
+      class={joinClass(
+        joinClass("group-selected:opacity-100 opacity-0", motionClass("opacity")),
+        props.class,
+      )}
       classList={props.classList}
       style={[indicatorStyle(), props.style ?? null]}
     >
