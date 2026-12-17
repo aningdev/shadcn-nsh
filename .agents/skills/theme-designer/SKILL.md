@@ -1,6 +1,6 @@
 ---
 name: theme-designer
-description: 'Author a shadcn-nsh Theme v7 theme from the eight L1 ThemeParadigm axes, sparse L2 defineTheme overrides, and L3 foundation materials, surface textures and WGSL shaders. Use when designing or changing a theme, palette, density, motion, surface, material, or theme-switch transition in this repo.'
+description: "Author a shadcn-nsh Theme v7 theme from the eight L1 ThemeParadigm axes, sparse L2 defineTheme overrides, and L3 foundation materials, surface textures and WGSL shaders. Use when designing or changing a theme, palette, density, motion, surface, material, or theme-switch transition in this repo."
 ---
 
 # Theme designer
@@ -11,47 +11,47 @@ Do not branch on `theme.id`. Do not put color literals in `packages/ui` or demos
 
 ## 3 layers
 
-| Layer | What you write | Where it goes |
-| --- | --- | --- |
-| L1 | `ThemeParadigm`: up to eight axes; `seeds`: `radius`, `controlHeight`, `duration` | `expandParadigm()` → sparse L2 patch, then `seeds` derives from that spec. `defineTheme` merges both after `extends` and drops `paradigm` and `seeds` from `ThemeSpec` |
-| L2 | Sparse `tokens`, `metrics`, `elevation`, `surfaces`, `feedback`, `motion`, `controls` | Same `defineTheme` call. These fields win over the paradigm |
-| L3 | `material` (a preset id or a `MaterialSpec`) and `texture: { kind }` | `surfaces.<role>`. Drawn by `<ThemedSurface>`. Theme switches use `motion.presets.themeSwitch` and `<ThemeTransition>` |
+| Layer | What you write                                                                        | Where it goes                                                                                                                                                          |
+| ----- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1    | `ThemeParadigm`: up to eight axes; `seeds`: `radius`, `controlHeight`, `duration`     | `expandParadigm()` → sparse L2 patch, then `seeds` derives from that spec. `defineTheme` merges both after `extends` and drops `paradigm` and `seeds` from `ThemeSpec` |
+| L2    | Sparse `tokens`, `metrics`, `elevation`, `surfaces`, `feedback`, `motion`, `controls` | Same `defineTheme` call. These fields win over the paradigm                                                                                                            |
+| L3    | `material` (a preset id or a `MaterialSpec`) and `texture: { kind }`                  | `surfaces.<role>`. Drawn by `<ThemedSurface>`. Theme switches use `motion.presets.themeSwitch` and `<ThemeTransition>`                                                 |
 
 Merge order: extended theme, then `expandParadigm(paradigm)`, then the `seeds` derivation, then the call's own L2 fields.
 
 ## Eight axes
 
-| Axis | Preset | Pick it when | L2 it writes |
-| --- | --- | --- | --- |
-| `elevation` | `flat` | No lift | Elevation zeroed. `card` / `raised` / `overlay` / `modal` / `hint` lose shadow and gradient |
-| `elevation` | `hairline` | A 1px edge is enough | Small ring in `elevation`, `shadow: "sm"` on card, raised, overlay, hint, modal |
-| `elevation` | `soft-shadow` | Cards and dialogs float | Soft `elevation.{light,dark}`. Card `md`, overlay `lg`, modal `xl` |
-| `material` | `none` | Opaque surfaces | `material: null` on chrome, overlay, modal, glass and the tab indicator |
-| `material` | a role map, `...FOUNDATIONS[kind]` | Blurred panels | `vibrancy`, `liquid-glass`, `fluent-acrylic` or `fluent-mica` on chrome / overlay / modal / glass / `indicator` per `MATERIAL_SETS`; `liquid-glass` is a lens on `glass` alone, and reading panels keep blur and tint, `optics: null` |
-| `physics` | `plain` | No spring | Press `0.98`, zero stretch, `out-cubic` entry |
-| `physics` | `droplet` | Liquid Glass physics | Spring `420/30`, press `0.98` with volume-preserving stretch and light, popover and dialog from `0.94` and a 4pt blur |
-| `physics` | `smooth` | Organic fades | Spring `420/38`, press `0.97` with a foreground wash, popover from `0.96` on the smooth spring |
-| `physics` | `settled` | Rigid frost | Spring `420/42`, press `scale 1` with no deformation, popover from `0.98` / `-6` and no overshoot |
-| `shape` | `sharp` | Editorial or dense tools | `radius` control/container/modal `4/4/6`, circular curve, small control corners |
-| `shape` | `rounded` | Balanced product UI | `8/12/14`, continuous, `corner: "control"` |
-| `shape` | `soft` | Generous curves | `12/16/20`, continuous |
-| `shape` | `pill` | Capsule buttons and tabs | `button` / `badge` / `tabs` corner `"full"`. Container radii stay with the base |
-| `stroke` | `crisp` | Standard 1px edges | `metrics.stroke` hairline `1`, control `1` |
-| `stroke` | `hairline` | Apple-like hairline | Hairline `0.5`, control `1` |
-| `stroke` | `translucent` | Quiet edges | 1px strokes plus `{ color: "border", alpha }` on card, raised, overlay, modal, field |
-| `motion` | `instant` | No choreography | Durations `40/60/100/150` (floors; they cannot be 0). `themeSwitch` `{ kind: "none", duration: 0 }` |
-| `motion` | `snappy` | Short CSS-like moves | `80/100/160/260`, `themeSwitch` `fade` `140` |
-| `motion` | `fluid` | Organic fades | `120/140/220/360` easing `standard`, `themeSwitch` `dissolve` `280` |
-| `motion` | `springy` | Physics | Spring `420/34/1` (damping ratio inside `[0.55, 1.5]`), `indicatorGlide` spring, `themeSwitch` `radial-wipe` `320` |
-| `feedback` | `tint` | Fill answers the pointer | Hover overlay plus a foreground wash; press scale `0.98` |
-| `feedback` | `underline` | Fields emphasize the bottom edge | `controls.field.edge.sides: false`, bottom and focus line `primary` |
-| `feedback` | `lift` | The control rises | Press scale `0.94`, `translateY: -1` |
-| `feedback` | `ring` | Keyboard focus is a ring | Focus outline width `2` offset `2`, field focus color `ring` |
-| `density` | `compact` | Dense pointer tools | Shorter controls. Touch item height `md` `40`, hit `44` |
-| `density` | `balanced` | The gallery default | Pointer/touch heights `28` / `40` at `md` |
-| `density` | `airy` | Reading and touch | Pointer/touch heights `36` / `52` at `md`, larger padding |
+| Axis             | Preset      | Pick it when                     | L2 it writes                                                                                                              |
+| ---------------- | ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `corner`         | `none`      | Square tools                     | `radius` control/container/modal `0/0/0`, every control corner `0`                                                        |
+| `corner`         | `sm`        | Editorial or dense tools         | `4/4/6`, control corners `2`, popup `4`                                                                                   |
+| `corner`         | `md`        | Balanced product UI              | `8/12/14`, control corners follow `control`, popup follows `container`                                                    |
+| `corner`         | `lg`        | Generous curves                  | `12/16/20`, choice corners `8` pointer / `12` touch                                                                       |
+| `corner`         | `full`      | Capsule buttons and tabs         | `button` / `badge` / `tabs` corner `"full"`. Container radii stay with the base                                           |
+| `size`           | `sm`        | Dense pointer tools              | Pointer/touch heights `24` / `40` at `md`, touch hit `44`                                                                 |
+| `size`           | `md`        | The gallery default              | Pointer/touch heights `28` / `44` at `md`                                                                                 |
+| `size`           | `lg`        | Reading and touch                | Pointer/touch heights `36` / `52` at `md`, larger padding, touch hit `48`                                                 |
+| `speed`          | `off`       | No choreography                  | Durations `40/60/100/150/220` (floors; they cannot be 0). `themeSwitch` `{ kind: "none", duration: 0 }`                   |
+| `speed`          | `fast`      | Short CSS-like moves             | `80/100/160/260/400` `out-cubic`, `themeSwitch` `fade` `140`                                                              |
+| `speed`          | `normal`    | Organic fades                    | `120/140/220/360/500` easing `standard`, `themeSwitch` `dissolve` `280`                                                   |
+| `speed`          | `slow`      | Calm, deliberate moves           | `160/200/320/480/720` `standard`, `themeSwitch` `radial-wipe` `460`                                                       |
+| `bounce`         | `none`      | No spring                        | Springs off, press `0.97` with zero stretch, timed popover and dialog entry                                               |
+| `bounce`         | `low`       | Smooth, nearly critical          | Spring `420/38` (zeta ≈ 0.93), press `0.97` with a foreground wash, popover from `0.96` on the smooth spring              |
+| `bounce`         | `high`      | Liquid, a little overshoot       | Spring `420/30` (zeta ≈ 0.73), press `0.98` with volume-preserving stretch, popover and dialog from `0.94` and a 4pt blur |
+| `shadow`         | `none`      | No lift                          | Elevation zeroed. `card` / `raised` / `overlay` / `modal` / `hint` lose shadow and gradient                               |
+| `shadow`         | `sm`        | A 1px edge is enough             | Small ring in `elevation`, `shadow: "sm"` on the lifted roles                                                             |
+| `shadow`         | `md`        | Cards and dialogs float          | Soft `elevation.{light,dark}`. Card `md`, overlay `lg`, modal `xl`                                                        |
+| `shadow`         | `lg`        | Strong depth                     | Deeper `elevation.{light,dark}`. Card `lg`, raised `md`, overlay and modal `xl`                                           |
+| `border`         | `thin`      | Apple-like hairline              | `metrics.stroke` hairline `0.5`, control `1`, choice edge `0.5`                                                           |
+| `border`         | `regular`   | Standard 1px edges               | Hairline `1`, control `1`, choice edge `1`                                                                                |
+| `borderContrast` | `low`       | Quiet edges                      | `{ color: "border", alpha }` on card, raised, overlay, modal, choice and field edges                                      |
+| `borderContrast` | `high`      | Solid edges                      | `"border"` on the same roles and edges                                                                                    |
+| `interaction`    | `tint`      | Fill answers the pointer         | Hover overlay plus a foreground wash; press scale `0.98`                                                                  |
+| `interaction`    | `underline` | Fields emphasize the bottom edge | `controls.field.edge.sides: false`, bottom and focus line `primary-ink`                                                   |
+| `interaction`    | `lift`      | The control rises                | Press scale `0.94`, `translateY: -1`                                                                                      |
+| `interaction`    | `ring`      | Keyboard focus is a ring         | Focus outline width `2` offset `2`, field focus shape `ring`                                                              |
 
-`elevation`, `material` and `physics` are independent: pick one of each. `physics` lays the press, spring and entry presets; a stated `motion` or `feedback` axis, or an L2 field, wins over them. Axes expand in the order elevation, material, physics, shape, stroke, motion, feedback, density.
+Axes are independent: pick at most one value of each, or omit one to keep the base theme's fields. `border` owns only width and `borderContrast` only colour; `speed` owns only timing and `bounce` springs, press deformation and entry. Axes expand in the order corner, size, border, borderContrast, shadow, speed, bounce, interaction, so a stated `interaction` (or an L2 field) wins the press over `bounce`. Materials are not an axis: set them per role in `surfaces.<role>.material` (L3).
 
 `0 <= radius.control <= radius.container <= radius.modal`. There is no separate `radius` token besides those three (plus `curve`). `texture` is `{ kind, intensity?, wgsl? }` (`paper-grain`, `specular-rim`), not a string; a layer has one shader slot, so a textured layer draws its material as CSS. `themeSwitch` has `kind` and `duration`; the shader comes from the kind (`dissolve`, `radial-wipe`). `fade` and `none` have no shader.
 
@@ -67,12 +67,12 @@ Replacing `tokens.light` or `tokens.dark` clears inherited `tints`; set them in 
 
 A surface's `material` is a preset id (`"vibrancy/thick"`) or a `MaterialSpec` — `preset`, `fill`, `tintAlpha`, `backdrop`, `edge`, `sheen`, `grain`, `optics`, `ink`, `fallbackOpacity`, `native` — whose fields override the preset channel by channel. Four foundations cover translucency:
 
-| Preset | What it is | Native | Use it on |
-| --- | --- | --- | --- |
-| `vibrancy/ultraThin`, `thin`, `regular`, `thick`, `chrome` | Blur 12 to 40, saturate 1.6 to 1.9, a lit top edge | iOS `backdropMaterial`; macOS `NSVisualEffectView` (`native: true`) | chrome, overlay, modal, hint, raised, card |
-| `liquid-glass/clear`, `regular` | Exact blur 2 / 12, saturate 1.4 to 1.6, and the `optics` shader | `glassEffect` on macOS / iOS 26 (`native: true`) | glass both; overlay and modal `regular` only, with `optics: null` |
-| `fluent-acrylic/thin`, `regular` | Blur 20 / 30, saturate 1.25, and a noise grain | Windows 11 acrylic (`native: true`) | overlay, modal, hint, glass |
-| `fluent-mica/base`, `alt` | No blur: the role's background tinted | none; the window's own backdrop is the app's | chrome and page-long ground |
+| Preset                                                     | What it is                                                      | Native                                                              | Use it on                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `vibrancy/ultraThin`, `thin`, `regular`, `thick`, `chrome` | Blur 12 to 40, saturate 1.6 to 1.9, a lit top edge              | iOS `backdropMaterial`; macOS `NSVisualEffectView` (`native: true`) | chrome, overlay, modal, hint, raised, card                        |
+| `liquid-glass/clear`, `regular`                            | Exact blur 2 / 12, saturate 1.4 to 1.6, and the `optics` shader | `glassEffect` on macOS / iOS 26 (`native: true`)                    | glass both; overlay and modal `regular` only, with `optics: null` |
+| `fluent-acrylic/thin`, `regular`                           | Blur 20 / 30, saturate 1.25, and a noise grain                  | Windows 11 acrylic (`native: true`)                                 | overlay, modal, hint, glass                                       |
+| `fluent-mica/base`, `alt`                                  | No blur: the role's background tinted                           | none; the window's own backdrop is the app's                        | chrome and page-long ground                                       |
 
 `tintAlpha` mixes the layer's `background` while the shader runs; `fallbackOpacity` is the fill without it. `native: true` hands the material to the platform. On macOS 26+ a stated `macos.backdrop` draws `NSVisualEffectView` over `NSGlassEffectView`, so a native Liquid Glass layer omits `macos`.
 
@@ -136,13 +136,13 @@ export const editorialPaper = defineTheme({
   label: "Editorial Paper",
   extends: nshGallery.spec,
   paradigm: {
-    elevation: "hairline",
-    material: "none",
-    shape: "sharp",
-    stroke: "crisp",
-    motion: "fluid",
-    feedback: "underline",
-    density: "airy",
+    shadow: "sm",
+    corner: "sm",
+    border: "regular",
+    borderContrast: "high",
+    speed: "normal",
+    interaction: "underline",
+    size: "lg",
   },
   // L2 wins. A texture is paint on the opaque surface, not a material.
   surfaces: {

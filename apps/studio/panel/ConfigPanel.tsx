@@ -1,8 +1,8 @@
 import { View } from "nsh";
 
 import { PALETTES, type PaletteId } from "@/apps/website/demos/palettes";
-// The configuration panel: base theme, Seeds, colors, paradigm and fonts, plus the last theme
-// error when a configuration could not be applied.
+// The configuration panel: base theme, colors, paradigm levels with per-control custom knobs,
+// fonts and materials, plus the last theme error when a configuration could not be applied.
 import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
@@ -14,7 +14,6 @@ import { FieldLabel, Section } from "./common";
 import { FontPanel } from "./FontPanel";
 import { MaterialPanel } from "./MaterialPanel";
 import { ParadigmPanel } from "./ParadigmPanel";
-import { SeedsPanel } from "./SeedsPanel";
 
 function BaseSelect() {
   return (
@@ -99,14 +98,6 @@ export function ConfigPanel() {
         <AccentControl />
       </Section>
       <Section
-        title="Seeds"
-        hint="Global radius, control height, motion duration and corner curve. Base values come from the chosen theme, and every component follows the shifted scale."
-        changed={sectionChanged(config(), "seeds")}
-        onReset={() => resetSection("seeds")}
-      >
-        <SeedsPanel />
-      </Section>
-      <Section
         title="Colors"
         hint="Semantic color roles used across every component. Link light and dark edits both appearances together; each color picker also contains the official Tailwind CSS v4 palette."
         changed={sectionChanged(config(), "colors")}
@@ -116,19 +107,11 @@ export function ConfigPanel() {
       </Section>
       <Section
         title="Paradigm"
-        hint="Seven L1 axes: elevation, physics, shape, stroke, motion, feedback and density. They set how components lift, move, round, outline, time, answer and space; Inherit keeps the base theme's value for an axis."
+        hint="Eight L1 axes: corner, size, border, border contrast, shadow, interaction, speed and bounce; Inherit keeps the base theme's value for an axis."
         changed={sectionChanged(config(), "paradigm")}
         onReset={() => resetSection("paradigm")}
       >
         <ParadigmPanel />
-      </Section>
-      <Section
-        title="Materials"
-        hint="System material tier and optional system glass for each surface role. Native glass and blur tiers draw where the platform supports them; the CSS fallback preset is derived from the tier and stays read-only."
-        changed={sectionChanged(config(), "materials")}
-        onReset={() => resetSection("materials")}
-      >
-        <MaterialPanel />
       </Section>
       <Section
         title="Fonts"
@@ -137,6 +120,14 @@ export function ConfigPanel() {
         onReset={() => resetSection("fonts")}
       >
         <FontPanel />
+      </Section>
+      <Section
+        title="Materials"
+        hint="System material tier and optional system glass for each surface role. Native glass and blur tiers draw where the platform supports them; the CSS fallback preset is derived from the tier and stays read-only."
+        changed={sectionChanged(config(), "materials")}
+        onReset={() => resetSection("materials")}
+      >
+        <MaterialPanel />
       </Section>
     </View>
   );

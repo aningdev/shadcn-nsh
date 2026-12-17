@@ -45,14 +45,15 @@ export { CAPSULE_RADIUS } from "./corners";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
 export type {
-  ParadigmDensity,
-  ParadigmElevation,
-  ParadigmFeedback,
-  ParadigmMotion,
+  ParadigmBorder,
+  ParadigmBorderContrast,
+  ParadigmBounce,
+  ParadigmCorner,
+  ParadigmInteraction,
   ParadigmPatch,
-  ParadigmPhysics,
-  ParadigmShape,
-  ParadigmStroke,
+  ParadigmShadow,
+  ParadigmSize,
+  ParadigmSpeed,
   ThemeParadigm,
 } from "./paradigm";
 export { expandParadigm } from "./paradigm";

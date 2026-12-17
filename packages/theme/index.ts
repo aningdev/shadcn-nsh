@@ -68,14 +68,15 @@ export type {
 
 /* L1 paradigm axes and their patch. */
 export type {
-  ParadigmDensity,
-  ParadigmElevation,
-  ParadigmFeedback,
-  ParadigmMotion,
+  ParadigmBorder,
+  ParadigmBorderContrast,
+  ParadigmBounce,
+  ParadigmCorner,
+  ParadigmInteraction,
   ParadigmPatch,
-  ParadigmPhysics,
-  ParadigmShape,
-  ParadigmStroke,
+  ParadigmShadow,
+  ParadigmSize,
+  ParadigmSpeed,
   ThemeParadigm,
 } from "./paradigm";
 

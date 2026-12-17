@@ -71,14 +71,13 @@ describe("Theme Studio config", () => {
       v: 1,
       base: "apple" as const,
       linkModes: false,
-      paradigm: { shape: "pill", motion: "snappy", density: "compact" },
+      paradigm: { corner: "full", speed: "fast", size: "sm" },
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: {
         light: { primary: "oklch(0.546 0.245 262.881)", background: "oklch(0.98 0 0)" },
         dark: { primary: "#3b82f6", background: "oklch(0.19 0 0)" },
       },
       font: { sans: "Inter", mono: "Menlo" },
-      curve: "circular" as const,
     };
     const parsed = parseConfig(JSON.parse(JSON.stringify(config)));
     expect(parsed).toEqual({
@@ -102,13 +101,12 @@ describe("Theme Studio config", () => {
     expect(patch.tokens?.dark?.primary).toBe(toOklchText("#3b82f6"));
     expect(resolvedColors(parsed).dark?.["primary-foreground"]).toBe("oklch(0.205 0 0)");
     expect(patch.tokens?.font).toEqual({ sans: "Inter", mono: "Menlo" });
-    expect(patch.tokens?.radius).toEqual({ curve: "circular" });
 
     const theme = defineTheme(patch);
     expect(theme.spec.tokens.light.primary).toBe(config.colors.light.primary);
     expect(theme.spec.tokens.light["primary-foreground"]).toBe("oklch(1 0 0)");
     expect(theme.spec.tokens.radius.control).toBe(4);
-    expect(theme.spec.tokens.radius.curve).toBe("circular");
+    expect(theme.spec.controls.button.corner.md).toBe("full");
     expect(theme.spec.metrics.height.pointer.md).toBe(32);
     expect(theme.spec.motion.base.duration).toBe(200);
     expect(theme.spec.tokens.font).toEqual({ sans: "Inter", mono: "Menlo" });
@@ -116,12 +114,13 @@ describe("Theme Studio config", () => {
     const source = toSource(parsed);
     expect(source).toContain('import appleTheme from "shadcn-nsh/themes/apple";');
     expect(source).toContain("extends: appleTheme.spec,");
-    expect(source).toContain('shape: "pill",');
+    expect(source).toContain('corner: "full",');
+    expect(source).toContain('speed: "fast",');
+    expect(source).toContain('size: "sm",');
     expect(source).toContain("radius: 4,");
     expect(source).toContain("controlHeight: 32,");
     expect(source).toContain("duration: 200,");
     expect(source).toContain('sans: "Inter",');
-    expect(source).toContain('curve: "circular",');
   });
 
   test("primary foreground is chosen by contrast and an explicit one is kept", () => {
@@ -168,7 +167,6 @@ describe("Theme Studio config", () => {
         },
       },
       font: { sans: base.tokens.font?.sans },
-      curve: base.tokens.radius.curve,
     });
     const patch = toPatch(config, base);
     expect(patch.seeds).toBeUndefined();
@@ -204,23 +202,21 @@ describe("Theme Studio config", () => {
       base: "unknown-theme",
       accent: "rainbow",
       linkModes: "yes",
-      paradigm: { shape: "pill", motion: "warp", bogus: "x" },
+      paradigm: { corner: "full", speed: "warp", bogus: "x" },
       seeds: { radius: 99, controlHeight: 30, duration: -5 },
       colors: {
         light: { primary: "not-a-color", background: "#fff", bogus: "#000" },
         dark: "nope",
       },
       font: { sans: "Comic Sans MS", mono: "Menlo" },
-      curve: "square",
     });
     expect(parsed.base).toBe("nsh-gallery");
     expect(parsed.accent).toBeUndefined();
     expect(parsed.linkModes).toBe(true);
-    expect(parsed.paradigm).toEqual({ shape: "pill" });
+    expect(parsed.paradigm).toEqual({ corner: "full" });
     expect(parsed.seeds).toBeUndefined();
     expect(parsed.colors).toEqual({ light: { background: "oklch(1 0 0)" } });
     expect(parsed.font).toEqual({ mono: "Menlo" });
-    expect(parsed.curve).toBeUndefined();
 
     expect(parseConfig(null)).toEqual(defaultConfig());
     expect(parseConfig([])).toEqual(defaultConfig());
@@ -264,15 +260,22 @@ describe("Theme Studio config", () => {
       }
     }
     expect(baseParadigmOf("nsh-gallery")).toMatchObject({
-      shape: "rounded",
-      elevation: "soft-shadow",
-      density: "balanced",
+      corner: "md",
+      size: "md",
+      shadow: "md",
+      speed: "normal",
+      bounce: "none",
     });
     expect(baseParadigmOf("apple")).toMatchObject({
-      stroke: "hairline",
-      physics: "droplet",
+      border: "thin",
+      shadow: "sm",
+      bounce: "high",
     });
-    expect(baseParadigmOf("winui")).toMatchObject({ physics: "settled", motion: "springy" });
+    expect(baseParadigmOf("winui")).toMatchObject({
+      border: "regular",
+      interaction: "underline",
+      bounce: "none",
+    });
   });
 
   test("material summary names the blur tier and derived fallback", () => {
@@ -395,11 +398,10 @@ describe("Theme Studio config", () => {
       base: "apple",
       linkModes: false,
       accent: "system",
-      paradigm: { shape: "pill" },
+      paradigm: { corner: "full" },
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
       font: { sans: "Inter" },
-      curve: "circular",
       materials: { overlay: { blur: "thick" } },
     });
     const sections: ConfigSection[] = [
@@ -417,22 +419,20 @@ describe("Theme Studio config", () => {
     expect(afterTheme.accent).toBeUndefined();
     expect(afterTheme.seeds?.radius).toBe(4);
     expect(afterTheme.colors?.light?.primary).toBe(full.colors?.light?.primary);
-    expect(afterTheme.paradigm?.shape).toBe("pill");
+    expect(afterTheme.paradigm?.corner).toBe("full");
     expect(afterTheme.font?.sans).toBe("Inter");
-    expect(afterTheme.curve).toBe("circular");
     expect(afterTheme.materials).toEqual(full.materials);
 
     const afterSeeds = resetSection(full, "seeds");
     expect(afterSeeds.seeds).toBeUndefined();
-    expect(afterSeeds.curve).toBeUndefined();
-    expect(afterSeeds.paradigm?.shape).toBe("pill");
+    expect(afterSeeds.paradigm?.corner).toBe("full");
     expect(afterSeeds.font?.sans).toBe("Inter");
 
     const afterColors = resetSection(full, "colors");
     expect(afterColors.colors).toBeUndefined();
     expect(afterColors.linkModes).toBe(false);
     expect(afterColors.seeds?.radius).toBe(4);
-    expect(afterColors.paradigm?.shape).toBe("pill");
+    expect(afterColors.paradigm?.corner).toBe("full");
     expect(afterColors.font?.sans).toBe("Inter");
 
     const afterParadigm = resetSection(full, "paradigm");
@@ -442,12 +442,12 @@ describe("Theme Studio config", () => {
     const afterMaterials = resetSection(full, "materials");
     expect(afterMaterials.materials).toBeUndefined();
     expect(afterMaterials.seeds?.radius).toBe(4);
-    expect(afterMaterials.paradigm?.shape).toBe("pill");
+    expect(afterMaterials.paradigm?.corner).toBe("full");
     expect(afterMaterials.font?.sans).toBe("Inter");
 
     const afterFonts = resetSection(full, "fonts");
     expect(afterFonts.font).toBeUndefined();
-    expect(afterFonts.paradigm?.shape).toBe("pill");
+    expect(afterFonts.paradigm?.corner).toBe("full");
     expect(afterFonts.materials).toEqual(full.materials);
   });
 });

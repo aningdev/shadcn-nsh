@@ -45,6 +45,8 @@ const followSystem = defineTheme({
 });
 ```
 
+For a whole-family change, state the eight `paradigm` axes as sparse deltas: `corner` (`none` / `sm` / `md` / `lg` / `full`), `size` (`sm` / `md` / `lg`), `border` (`thin` / `regular`), `borderContrast` (`low` / `high`), `shadow` (`none` / `sm` / `md` / `lg`), `interaction` (`tint` / `underline` / `lift` / `ring`), `speed` (`off` / `fast` / `normal` / `slow`) and `bounce` (`none` / `low` / `high`). Each level is ordered S < M < L in radius, height, duration and shadow; `speed` changes timing only and `bounce` changes springs and press deformation only, so the two compose. `corner` does not change `tokens.radius.curve`, which stays with the base theme.
+
 For a brand tweak that moves a whole family at once, pass `seeds`: `radius` sets the control radius and shifts `container`, `modal` and every control corner by the same delta; `controlHeight` sets the `md` control height (a number for the pointer tier, or `{ pointer, touch }`); `duration` sets `motion.base.duration` in ms and scales every timing and the theme switch by the same ratio. Seeds derive from the expanded `extends` spec, and fields you state explicitly still win.
 
 ```tsx

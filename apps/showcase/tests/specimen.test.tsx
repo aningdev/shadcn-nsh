@@ -32,7 +32,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: Editorial Paper");
   await app.waitFor("text:Radius: 4");
   await app.waitFor(
-    "text:L1 axes: elevation hairline, shape sharp, stroke crisp, motion fluid, feedback underline, density airy",
+    "text:L1 axes: corner sm, size lg, border regular, shadow sm, speed normal, interaction underline",
   );
 
   await app.press("label:Theme NSH Gallery");

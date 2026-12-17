@@ -222,13 +222,14 @@ describe("seeds merge order", () => {
         id: "soft",
         label: "soft",
         extends: baseSpec,
-        paradigm: { shape: "soft" },
+        paradigm: { corner: "lg", shadow: "lg" },
         seeds,
       });
     const plain = soft({});
     const square = soft({ radius: 4 });
     expect(plain.spec.tokens.radius.control).toBe(12);
     expect(plain.spec.tokens.radius.container).toBe(16);
+    expect(plain.spec.surfaces.card.shadow).toBe("lg");
     expect(square.spec.tokens.radius).toEqual({
       ...plain.spec.tokens.radius,
       control: 4,

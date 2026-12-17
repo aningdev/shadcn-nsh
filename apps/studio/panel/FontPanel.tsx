@@ -39,7 +39,7 @@ function setFont(kind: FontKind, next: string | null) {
   } else {
     updated.font = font;
   }
-  updateConfig(updated);
+  updateConfig(updated, "fonts");
 }
 
 function FontSelect(props: { kind: FontKind; label: string }) {

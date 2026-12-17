@@ -23,9 +23,23 @@ export const APPEARANCE_KEY = "appearance";
 
 export type Appearance = "system" | "light" | "dark";
 
+/** The control whose committed edit the preview's Affected strip should show. */
+export type StudioEdit =
+  | "colors"
+  | "fonts"
+  | "corner"
+  | "size"
+  | "border"
+  | "borderContrast"
+  | "shadow"
+  | "interaction"
+  | "speed"
+  | "bounce";
+
 export const config = signal<StudioConfig>(defaultConfig());
 export const appearance = signal<Appearance>("system");
 export const error = signal<string | null>(null);
+export const lastEdit = signal<StudioEdit | null>(null);
 
 /** Applies `next` live; a theme error is kept in `error` instead of crashing the app. */
 function applyTheme(next: StudioConfig): boolean {
@@ -44,8 +58,9 @@ function persistConfig(next: StudioConfig) {
 }
 
 /** Commits a configuration: state, live theme, stored JSON. */
-export function updateConfig(next: StudioConfig) {
+export function updateConfig(next: StudioConfig, edited: StudioEdit | null = null) {
   config.set(next);
+  lastEdit.set(edited);
   applyTheme(next);
   persistConfig(next);
 }
@@ -58,6 +73,18 @@ export function resetConfig() {
 /** Clears only one section's overrides, leaving every other section untouched. */
 export function resetSection(section: ConfigSection) {
   updateConfig(clearSection(config(), section));
+}
+
+/** Clears one continuous seed override, keeping its owning axis in the Affected strip. */
+export function resetSeed(key: "radius" | "controlHeight" | "duration") {
+  const current = config();
+  if (!current.seeds) return;
+  const seeds = { ...current.seeds };
+  delete seeds[key];
+  const next: StudioConfig = { ...current };
+  if (Object.keys(seeds).length === 0) delete next.seeds;
+  else next.seeds = seeds;
+  updateConfig(next, key === "radius" ? "corner" : key === "controlHeight" ? "size" : "speed");
 }
 
 /** Shows the app in `next` and keeps the choice. */

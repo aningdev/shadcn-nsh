@@ -93,7 +93,7 @@ function setColor(key: string, mode: Mode, value: string) {
   } else {
     dark[key] = value;
   }
-  updateConfig({ ...current, colors: { light, dark } });
+  updateConfig({ ...current, colors: { light, dark } }, "colors");
 }
 
 function Swatch(props: { name: string; keyName: string; mode: Mode }) {
@@ -177,7 +177,7 @@ function LinkSwitch() {
       <Switch
         checked={linked()}
         accessibilityLabel="Link light and dark"
-        onCheckedChange={(checked) => updateConfig({ ...config(), linkModes: checked })}
+        onCheckedChange={(checked) => updateConfig({ ...config(), linkModes: checked }, "colors")}
       />
     </View>
   );

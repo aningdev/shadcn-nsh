@@ -29,79 +29,88 @@ export type { BlurMaterial, GlassEffectName, GlassRole };
 
 export const STUDIO_VERSION = 1 as const;
 
-/** The seven L1 paradigm axes and their options, in the order the panel shows them. */
+/** The eight L1 paradigm axes and their options, in the order the panel shows them. */
 export const PARADIGM_AXES = {
-  elevation: ["flat", "hairline", "soft-shadow"],
-  physics: ["plain", "droplet", "smooth", "settled"],
-  shape: ["sharp", "rounded", "soft", "pill"],
-  stroke: ["crisp", "hairline", "translucent"],
-  motion: ["snappy", "fluid", "springy", "instant"],
-  feedback: ["tint", "underline", "lift", "ring"],
-  density: ["compact", "balanced", "airy"],
+  corner: ["none", "sm", "md", "lg", "full"],
+  size: ["sm", "md", "lg"],
+  border: ["thin", "regular"],
+  borderContrast: ["low", "high"],
+  shadow: ["none", "sm", "md", "lg"],
+  interaction: ["tint", "underline", "lift", "ring"],
+  speed: ["off", "fast", "normal", "slow"],
+  bounce: ["none", "low", "high"],
 } as const satisfies Record<keyof ThemeParadigm, readonly string[]>;
 
 export type ParadigmAxis = keyof typeof PARADIGM_AXES;
 export const PARADIGM_AXIS_NAMES = Object.keys(PARADIGM_AXES) as ParadigmAxis[];
 
-/** What each L1 axis controls, and which components read it. */
+/** The short labels the segmented controls show for a level. */
+export const PARADIGM_OPTION_LABELS: Record<string, string> = {
+  sm: "S",
+  md: "M",
+  lg: "L",
+};
+
+/** What each L1 axis controls, one sentence, and which components read it. */
 export const PARADIGM_AXIS_HINTS: Record<ParadigmAxis, string> = {
-  elevation:
-    "Surface depth and shadow geometry; affects cards, buttons, popovers, dialogs and tab indicators.",
-  physics:
-    "Spring damping, press deformation and popup entry; affects buttons, switches, sliders, popovers and dialogs.",
-  shape:
-    "Corner family for controls and containers; affects buttons, inputs, cards, popups and dialogs.",
-  stroke: "Edge weight and contrast; affects fields, choices, cards, popovers and dialogs.",
-  motion:
-    "Timing scale and theme-switch transition; affects every control, menu, dialog and theme change.",
-  feedback:
-    "How controls answer hover, press and focus; affects buttons, fields, toggles and focus rings.",
-  density:
-    "Pointer and touch spacing on the 4px grid; affects control heights, icons, padding, rows and hit targets.",
+  corner:
+    "Corner family for controls and containers, affecting buttons, inputs, cards, popups and dialogs.",
+  size: "Pointer and touch spacing on the 4px grid, affecting control heights, icons, padding and rows.",
+  border: "Edge weight, affecting fields, choices, cards, popovers and dialogs.",
+  borderContrast:
+    "Edge visibility from quiet translucent veils to solid borders, affecting fields, choices and surfaces.",
+  shadow: "Shadow depth, affecting cards, raised surfaces, popovers, dialogs and tab indicators.",
+  interaction:
+    "How controls answer hover, press and focus, affecting buttons, fields, toggles and focus rings.",
+  speed: "Timing scale, easing and theme-switch transition across every control, menu and dialog.",
+  bounce:
+    "Spring damping, press deformation and popup entry, affecting buttons, switches, sliders, popovers and dialogs.",
 };
 
 /** What each option does, grounded in paradigm.ts and docs/theme.md. */
 export const PARADIGM_OPTION_HINTS: Record<ParadigmAxis, Record<string, string>> = {
-  elevation: {
-    flat: "Flat fills with no shadows or gradients.",
-    hairline: "A hairline ring and edge instead of a cast shadow.",
-    "soft-shadow": "Layered soft shadows lift surfaces off the page.",
+  corner: {
+    none: "Square 0px controls and containers.",
+    sm: "Sharper 4/4/6 radii with 2px control corners.",
+    md: "Standard 8/12/14 radii with control-relative corners.",
+    lg: "Softer 12/16/20 radii with rounder choice corners.",
+    full: "Capsules interactive controls while container and modal radii stay with the base.",
   },
-  physics: {
-    plain: "Timing curves only, with no spring.",
-    droplet:
-      "Liquid, volumetric feel with a slight overshoot (zeta 0.73), press stretch and blurred popup entry.",
-    smooth: "Smooth and gentle: nearly critical damping (zeta 0.93) with a soft 0.97 press scale.",
-    settled:
-      "Steady and weighty: critically damped (zeta 1.02) with no overshoot and a rigid press.",
+  size: {
+    sm: "Tight spacing with smaller control heights, icons and padding.",
+    md: "Default 24/28/32pt pointer heights with 12pt spacing.",
+    lg: "Roomy spacing with taller controls, larger icons and 16pt padding.",
   },
-  shape: {
-    sharp: "Sharper 4/4/6 radii with 2px control corners.",
-    rounded: "Standard 8/12/14 radii with control-relative corners.",
-    soft: "Softer 12/16/20 radii with rounder choice corners.",
-    pill: "Capsules interactive controls; container and modal radii stay with the base.",
+  border: {
+    thin: "Half-pixel hairlines and thinner choice edges.",
+    regular: "Full 1px hairlines and choice edges.",
   },
-  stroke: {
-    crisp: "Full 1px hairlines with solid edges.",
-    hairline: "Half-pixel hairlines and thinner choice edges.",
-    translucent: "1px edges softened to translucent veils on surfaces and fields.",
+  borderContrast: {
+    low: "Edges softened to translucent veils on surfaces and fields.",
+    high: "Solid edges in the theme's border color.",
   },
-  motion: {
-    snappy: "Quick 80-400ms timings with a short fade theme switch.",
-    fluid: "Flowing 120-500ms timings with a dissolve theme switch.",
-    springy: "80-500ms point-to-point timings with springs and a radial-wipe theme switch.",
-    instant: "Very fast 40-220ms timings; the theme switch is off.",
+  shadow: {
+    none: "Flat surfaces with no shadows.",
+    sm: "Hairline rings on surfaces and tab indicators.",
+    md: "The soft-shadow elevation scale on surfaces.",
+    lg: "A stronger elevation scale one step deeper than md.",
   },
-  feedback: {
+  interaction: {
     tint: "Hover and press wash the surface with a tint.",
     underline: "Focus draws a 2px line on field bottoms.",
-    lift: "Pressed controls scale to 0.94 and lift 1px; hover adds a soft wash.",
+    lift: "Pressed controls scale to 0.94 and lift 1px while hover adds a soft wash.",
     ring: "Focus draws a 2px ring offset 2px around the control.",
   },
-  density: {
-    compact: "Tight spacing: smaller control heights, icons and padding.",
-    balanced: "Default 24/28/32pt pointer heights with 12pt spacing.",
-    airy: "Roomy spacing: taller controls, larger icons and 16pt padding.",
+  speed: {
+    off: "Very fast 40-220ms timings with the theme switch off.",
+    fast: "Quick 80-400ms timings with a short fade theme switch.",
+    normal: "Flowing 120-500ms timings with a dissolve theme switch.",
+    slow: "Deliberate 160-720ms timings with a 460ms radial-wipe theme switch.",
+  },
+  bounce: {
+    none: "The plain base: no springs and no press deformation.",
+    low: "Nearly critical damping with a soft 0.97 press scale.",
+    high: "A slight overshoot, press stretch and blurred popup entry.",
   },
 };
 
@@ -172,8 +181,6 @@ export interface StudioColors {
   dark?: StudioPalette;
 }
 
-export type RadiusCurve = "continuous" | "circular";
-
 /** The roles that may carry a material (`GLASS_ROLES`). */
 export const MATERIAL_ROLES: readonly GlassRole[] = ["chrome", "overlay", "modal", "hint", "glass"];
 
@@ -204,7 +211,6 @@ export interface StudioConfig {
   seeds?: ThemeSeeds;
   colors?: StudioColors;
   font?: { sans?: string; mono?: string };
-  curve?: RadiusCurve;
   materials?: Partial<Record<GlassRole, StudioMaterial>>;
 }
 
@@ -248,41 +254,67 @@ export function baseSeedsOf(id: PaletteId): SeedDefaults {
 export function baseParadigmOf(id: PaletteId): Record<ParadigmAxis, string> {
   const spec = baseSpecOf(id);
   return {
-    elevation: baseElevation(spec),
-    physics: basePhysics(spec),
-    shape: baseShape(spec),
-    stroke: spec.metrics.stroke.hairline < 1 ? "hairline" : "crisp",
-    motion: baseMotion(spec),
-    feedback: baseFeedback(spec),
-    density: baseDensity(spec),
+    corner: baseCorner(spec),
+    size: baseSize(spec),
+    border: spec.metrics.stroke.hairline < 1 ? "thin" : "regular",
+    borderContrast: baseBorderContrast(spec),
+    shadow: baseShadow(spec),
+    interaction: baseInteraction(spec),
+    speed: baseSpeed(spec),
+    bounce: baseBounce(spec),
   };
 }
 
-function baseElevation(spec: ThemeSpec): string {
+function baseShadow(spec: ThemeSpec): string {
   const light = spec.elevation.light;
-  if (!light.sm && !light.md && !light.lg && !light.xl) return "flat";
-  if (!light.md && !light.lg && !light.xl) return "hairline";
-  return "soft-shadow";
+  if (!light.sm && !light.md && !light.lg && !light.xl) return "none";
+  const card = spec.surfaces.card.shadow;
+  const parts = Array.isArray(card) ? card : card ? [card] : [];
+  if (parts.includes("lg") || parts.includes("xl")) return "lg";
+  if (parts.includes("md")) return "md";
+  return "sm";
 }
 
-function basePhysics(spec: ThemeSpec): string {
+function baseBorderContrast(spec: ThemeSpec): string {
+  const translucent = (value: unknown): boolean =>
+    isRecord(value) && typeof value.alpha === "number" && value.alpha < 1;
+  const surfaces = spec.surfaces as unknown as Record<string, { border?: unknown }>;
+  const controls = spec.controls as unknown as {
+    choice?: { edge?: { color?: unknown } };
+    field?: { edge?: { color?: unknown; bottom?: unknown } };
+  };
+  if (["card", "raised", "overlay", "modal"].some((role) => translucent(surfaces[role]?.border))) {
+    return "low";
+  }
+  if (
+    translucent(controls.choice?.edge?.color) ||
+    translucent(controls.field?.edge?.color) ||
+    translucent(controls.field?.edge?.bottom)
+  ) {
+    return "low";
+  }
+  return "high";
+}
+
+function baseBounce(spec: ThemeSpec): string {
   const spring = spec.motion.spring;
-  if (!spring) return "plain";
+  if (!spring) return "none";
   const mass = spring.mass ?? 1;
   const zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * mass));
-  if (zeta < 0.86) return "droplet";
-  if (zeta < 0.97) return "smooth";
-  return "settled";
+  if (zeta < 0.86) return "high";
+  if (zeta < 0.97) return "low";
+  return "none";
 }
 
-function baseShape(spec: ThemeSpec): string {
+function baseCorner(spec: ThemeSpec): string {
   const control = spec.tokens.radius.control;
-  if (control <= 4) return "sharp";
-  if (control >= 12) return "soft";
-  return "rounded";
+  if (control <= 0) return "none";
+  if (control <= 4) return "sm";
+  if (control < 12) return "md";
+  return "lg";
 }
 
-function baseMotion(spec: ThemeSpec): string {
+function baseSpeed(spec: ThemeSpec): string {
   const actual = [
     spec.motion.instant.duration,
     spec.motion.fast.duration,
@@ -290,10 +322,10 @@ function baseMotion(spec: ThemeSpec): string {
     spec.motion.slow.duration,
     spec.motion.slower.duration,
   ];
-  let best = "fluid";
+  let best = "normal";
   let bestScore = Number.POSITIVE_INFINITY;
-  for (const option of PARADIGM_AXES.motion) {
-    const patch = expandParadigm({ motion: option as ThemeParadigm["motion"] });
+  for (const option of PARADIGM_AXES.speed) {
+    const patch = expandParadigm({ speed: option as ThemeParadigm["speed"] });
     const m = patch.motion;
     if (!m) continue;
     const durations = [
@@ -315,7 +347,7 @@ function baseMotion(spec: ThemeSpec): string {
   return best;
 }
 
-function baseFeedback(spec: ThemeSpec): string {
+function baseInteraction(spec: ThemeSpec): string {
   const field = spec.controls.field as unknown as { focus?: { line?: boolean } };
   if (field.focus?.line === true) return "underline";
   const focus = spec.feedback.focus as unknown as { style?: string; offset?: number };
@@ -324,11 +356,11 @@ function baseFeedback(spec: ThemeSpec): string {
   return "tint";
 }
 
-function baseDensity(spec: ThemeSpec): string {
+function baseSize(spec: ThemeSpec): string {
   const md = spec.metrics.height.pointer.md;
-  if (md <= 24) return "compact";
-  if (md >= 36) return "airy";
-  return "balanced";
+  if (md <= 24) return "sm";
+  if (md >= 36) return "lg";
+  return "md";
 }
 
 /** A fresh configuration for `base`: no overrides, so its source only extends the base. */
@@ -539,7 +571,6 @@ export function parseConfig(input: unknown): StudioConfig {
   if (colors) config.colors = colors;
   const font = parseFont(input.font);
   if (font) config.font = font;
-  if (input.curve === "continuous" || input.curve === "circular") config.curve = input.curve;
   const materials = parseMaterials(input.materials);
   if (materials) config.materials = materials;
 
@@ -671,7 +702,6 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
     light?: StudioPalette;
     dark?: StudioPalette;
     font?: { sans?: string; mono?: string };
-    radius?: { curve?: RadiusCurve };
   } = {};
 
   const colors = resolvedColors(config);
@@ -698,10 +728,6 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
       font.mono = config.font.mono;
     }
     if (Object.keys(font).length > 0) tokens.font = font;
-  }
-
-  if (config.curve !== undefined && config.curve !== base.tokens.radius.curve) {
-    tokens.radius = { curve: config.curve };
   }
 
   if (Object.keys(tokens).length > 0)
@@ -845,10 +871,6 @@ export function durationChanged(config: StudioConfig): boolean {
   return duration !== undefined && duration > 0 && duration !== baseSeedsOf(config.base).duration;
 }
 
-export function curveChanged(config: StudioConfig): boolean {
-  return config.curve !== undefined && config.curve !== baseSpecOf(config.base).tokens.radius.curve;
-}
-
 export function fontChanged(config: StudioConfig, kind: "sans" | "mono"): boolean {
   const value = config.font?.[kind];
   return value !== undefined && value !== baseSpecOf(config.base).tokens.font?.[kind];
@@ -874,12 +896,7 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
     case "theme":
       return config.base !== DEFAULT_BASE || accentChanged(config);
     case "seeds":
-      return (
-        radiusChanged(config) ||
-        controlHeightChanged(config) ||
-        durationChanged(config) ||
-        curveChanged(config)
-      );
+      return radiusChanged(config) || controlHeightChanged(config) || durationChanged(config);
     case "colors":
       return COLOR_KEYS.some((key) => colorChanged(config, key));
     case "paradigm":
@@ -901,7 +918,6 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
       break;
     case "seeds":
       delete next.seeds;
-      delete next.curve;
       break;
     case "colors":
       delete next.colors;

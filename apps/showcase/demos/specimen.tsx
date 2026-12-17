@@ -35,14 +35,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, DemoRow } from "../kit";
 
-/** L1 showcase theme: hairline paper, sharp type, fluid motion, airy touch targets. */
+/** L1 showcase theme: hairline paper, small corners, normal motion, airy touch targets. */
 const PAPER_AXES = {
-  elevation: "hairline",
-  shape: "sharp",
-  stroke: "crisp",
-  motion: "fluid",
-  feedback: "underline",
-  density: "airy",
+  corner: "sm",
+  size: "lg",
+  border: "regular",
+  shadow: "sm",
+  speed: "normal",
+  interaction: "underline",
 } as const satisfies ThemeParadigm;
 
 const editorialPaper = defineTheme({

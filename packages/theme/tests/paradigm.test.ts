@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
-import { expandParadigm, type ParadigmPhysics, type ThemeParadigm } from "../paradigm";
-import { defineTheme, EASING_BEZIERS } from "../schema";
+import { expandParadigm, type ThemeParadigm } from "../paradigm";
+import { defineTheme, EASING_BEZIERS, type ElevationScale } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
 const base = baseSpec;
@@ -15,27 +15,29 @@ const themed = (id: string, paradigm: ThemeParadigm) =>
     paradigm,
   });
 
-const ELEVATIONS = ["flat", "hairline", "soft-shadow"] as const;
-const PHYSICS: ParadigmPhysics[] = ["plain", "droplet", "smooth", "settled"];
-const SHAPES = ["sharp", "rounded", "soft", "pill"] as const;
-const STROKES = ["crisp", "hairline", "translucent"] as const;
-const MOTIONS = ["snappy", "fluid", "springy", "instant"] as const;
-const FEEDBACKS = ["tint", "underline", "lift", "ring"] as const;
-const DENSITIES = ["compact", "balanced", "airy"] as const;
+const CORNERS = ["none", "sm", "md", "lg", "full"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
+const BORDERS = ["thin", "regular"] as const;
+const BORDER_CONTRASTS = ["low", "high"] as const;
+const SHADOWS = ["none", "sm", "md", "lg"] as const;
+const INTERACTIONS = ["tint", "underline", "lift", "ring"] as const;
+const SPEEDS = ["off", "fast", "normal", "slow"] as const;
+const BOUNCES = ["none", "low", "high"] as const;
 
 describe("expandParadigm", () => {
   test("every single axis value passes the theme invariants", () => {
     const cases: ThemeParadigm[] = [
-      ...ELEVATIONS.map((elevation) => ({ elevation })),
-      ...PHYSICS.map((physics) => ({ physics })),
-      ...SHAPES.map((shape) => ({ shape })),
-      ...STROKES.map((stroke) => ({ stroke })),
-      ...MOTIONS.map((motion) => ({ motion })),
-      ...FEEDBACKS.map((feedback) => ({ feedback })),
-      ...DENSITIES.map((density) => ({ density })),
+      ...CORNERS.map((corner) => ({ corner })),
+      ...SIZES.map((size) => ({ size })),
+      ...BORDERS.map((border) => ({ border })),
+      ...BORDER_CONTRASTS.map((borderContrast) => ({ borderContrast })),
+      ...SHADOWS.map((shadow) => ({ shadow })),
+      ...INTERACTIONS.map((interaction) => ({ interaction })),
+      ...SPEEDS.map((speed) => ({ speed })),
+      ...BOUNCES.map((bounce) => ({ bounce })),
     ];
     for (const paradigm of cases) {
-      const theme = themed(`axis-${JSON.stringify(paradigm).length}`, paradigm);
+      const theme = themed(`axis-${JSON.stringify(paradigm)}`, paradigm);
       expect(validateThemeInvariants(theme), JSON.stringify(paradigm)).toEqual([]);
       expect("paradigm" in theme.spec).toBe(false);
     }
@@ -44,73 +46,236 @@ describe("expandParadigm", () => {
   test("mixed axes pass the theme invariants", () => {
     const mixes: ThemeParadigm[] = [
       {
-        elevation: "soft-shadow",
-        physics: "droplet",
-        shape: "pill",
-        stroke: "translucent",
-        motion: "springy",
-        feedback: "lift",
-        density: "airy",
+        corner: "full",
+        size: "lg",
+        border: "regular",
+        borderContrast: "high",
+        shadow: "lg",
+        interaction: "lift",
+        speed: "slow",
+        bounce: "high",
       },
       {
-        elevation: "flat",
-        shape: "sharp",
-        stroke: "crisp",
-        motion: "instant",
-        feedback: "underline",
-        density: "compact",
+        corner: "none",
+        size: "sm",
+        border: "thin",
+        borderContrast: "low",
+        shadow: "none",
+        interaction: "underline",
+        speed: "off",
+        bounce: "none",
       },
       {
-        elevation: "hairline",
-        physics: "settled",
-        shape: "rounded",
-        stroke: "hairline",
-        motion: "fluid",
-        feedback: "ring",
-        density: "balanced",
+        corner: "md",
+        size: "md",
+        border: "thin",
+        borderContrast: "high",
+        shadow: "md",
+        interaction: "ring",
+        speed: "normal",
+        bounce: "low",
       },
     ];
     for (const paradigm of mixes) {
-      const theme = themed(`mix-${paradigm.physics}`, paradigm);
+      const theme = themed(`mix-${JSON.stringify(paradigm)}`, paradigm);
       expect(validateThemeInvariants(theme), JSON.stringify(paradigm)).toEqual([]);
     }
   });
 
-  test("the physics axis sets the feel under the explicit axes", () => {
-    const droplet = themed("p-droplet", { physics: "droplet" });
-    expect(droplet.spec.feedback.press.scale).toBe(0.98);
-    expect(droplet.spec.feedback.press.compactScale).toBe(0.96);
-    expect(droplet.spec.motion.presets.press).toBeUndefined();
-    expect(droplet.spec.motion.presets.popoverEnter).toMatchObject({
-      fromBlur: 4,
-      timing: "fast",
-    });
+  test("corner levels are monotonic and full capsules controls", () => {
+    const control = CORNERS.slice(0, 4).map(
+      (corner) => themed(`corner-${corner}`, { corner }).spec.tokens.radius.control,
+    );
+    expect(control).toEqual([0, 4, 8, 12]);
 
-    const plain = themed("p-plain", { physics: "plain" });
+    const full = themed("corner-full", { corner: "full" });
+    expect(full.spec.tokens.radius).toEqual(base.tokens.radius);
+    expect(full.spec.controls.button.corner.md).toBe("full");
+    expect(full.spec.controls.badge.corner).toBe("full");
+    expect(expandParadigm({ corner: "none" }).elevation).toBeUndefined();
+  });
+
+  test("size levels are monotonic on control heights", () => {
+    const heights = SIZES.map((size) => themed(`size-${size}`, { size }).spec.metrics.height);
+    for (const viewport of ["pointer", "touch"] as const) {
+      for (const slot of ["sm", "md", "lg"] as const) {
+        const values = heights.map((height) => height[viewport][slot]);
+        expect(values[0]).toBeLessThan(values[1]);
+        expect(values[1]).toBeLessThan(values[2]);
+      }
+    }
+    expect(themed("size-lg", { size: "lg" }).spec.metrics.hit).toEqual({
+      pointer: 0,
+      touch: 48,
+    });
+  });
+
+  test("border and borderContrast compose", () => {
+    const combined = themed("border-combo", { border: "thin", borderContrast: "low" });
+    expect(combined.spec.metrics.stroke.hairline).toBe(0.5);
+    expect(combined.spec.surfaces.card.border).toEqual({ color: "border", alpha: 0.45 });
+    expect(themed("border-high", { borderContrast: "high" }).spec.surfaces.card.border).toBe(
+      "border",
+    );
+    expect(themed("border-regular", { border: "regular" }).spec.metrics.stroke.control).toBe(1);
+  });
+
+  test("shadow levels follow the legacy scales and increase depth", () => {
+    const none = themed("shadow-none", { shadow: "none" });
+    expect(none.spec.elevation).toEqual({
+      light: {
+        sm: null,
+        md: null,
+        lg: null,
+        xl: null,
+        inset: null,
+        edgeSurface: null,
+        edgeAccent: null,
+      },
+      dark: {
+        sm: null,
+        md: null,
+        lg: null,
+        xl: null,
+        inset: null,
+        edgeSurface: null,
+        edgeAccent: null,
+      },
+    });
+    expect(none.spec.surfaces.card.shadow).toBeNull();
+
+    const hairline = themed("shadow-sm", { shadow: "sm" });
+    expect(hairline.spec.elevation.light).toMatchObject({
+      sm: "0 0 0 1px oklch(0 0 0 / 0.12)",
+      md: null,
+      lg: null,
+      xl: null,
+    });
+    expect(hairline.spec.surfaces.card).toMatchObject({ border: "border", shadow: "sm" });
+    expect(hairline.spec.controls.tabs.indicator.shadow).toBe("sm");
+
+    const soft = themed("shadow-md", { shadow: "md" });
+    expect(soft.spec.elevation.light.sm).toBe("0 1px 2px oklch(0 0 0 / 0.06)");
+    expect(soft.spec.elevation.dark.xl).toBe("0 20px 48px oklch(0 0 0 / 0.56)");
+    expect(soft.spec.surfaces.card.shadow).toBe("md");
+    expect(soft.spec.surfaces.overlay.shadow).toBe("lg");
+    expect(soft.spec.surfaces.modal.shadow).toBe("xl");
+
+    const blurOf = (value: string): number => {
+      const parts = value.split(" oklch")[0]!.trim().split(/\s+/);
+      const start = parts[0] === "inset" ? 1 : 0;
+      return Number.parseFloat(parts[start + 2] ?? "0");
+    };
+    const strength = (level: (typeof SHADOWS)[number]) => {
+      const scale = themed(`strength-${level}`, { shadow: level }).spec.elevation.light;
+      const entries = (["sm", "md", "lg", "xl"] as const).map((key) => scale[key]);
+      return {
+        coverage: Object.values(scale).filter((entry) => entry !== null).length,
+        depth: Math.max(
+          0,
+          ...entries.filter((entry): entry is string => entry !== null).map(blurOf),
+        ),
+      };
+    };
+    const strengths = SHADOWS.map((level) => strength(level));
+    for (let index = 1; index < strengths.length; index += 1) {
+      const previous = strengths[index - 1]!;
+      const current = strengths[index]!;
+      expect(
+        current.coverage > previous.coverage ||
+          (current.coverage === previous.coverage && current.depth > previous.depth),
+      ).toBe(true);
+    }
+    const softScale = soft.spec.elevation.light;
+    const strongScale = themed("shadow-lg", { shadow: "lg" }).spec.elevation.light;
+    for (const key of ["sm", "md", "lg", "xl", "inset"] as const) {
+      expect(blurOf(strongScale[key]!)).toBeGreaterThan(blurOf(softScale[key]!));
+    }
+    expect(themed("shadow-lg", { shadow: "lg" }).spec.surfaces.card.shadow).toBe("lg");
+  });
+
+  test("speed durations increase by level and match the easing", () => {
+    const durations = SPEEDS.map(
+      (speed) => themed(`speed-${speed}`, { speed }).spec.motion.base.duration,
+    );
+    expect(durations).toEqual([100, 160, 220, 320]);
+    for (let index = 1; index < SPEEDS.length; index += 1) {
+      const previous = themed(`speed-prev-${SPEEDS[index - 1]}`, {
+        speed: SPEEDS[index - 1]!,
+      }).spec.motion;
+      const current = themed(`speed-cur-${SPEEDS[index]}`, { speed: SPEEDS[index]! }).spec.motion;
+      for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
+        expect(current[role].duration).toBeGreaterThan(previous[role].duration);
+      }
+      expect(current.presets.themeSwitch.duration).toBeGreaterThan(
+        previous.presets.themeSwitch.duration ?? 0,
+      );
+    }
+    expect(themed("speed-off", { speed: "off" }).spec.motion.presets.themeSwitch).toEqual({
+      kind: "none",
+      duration: 0,
+    });
+    expect(themed("speed-fast", { speed: "fast" }).spec.motion.base.easing).toBe("out-cubic");
+    expect(themed("speed-normal", { speed: "normal" }).spec.motion.presets.themeSwitch.kind).toBe(
+      "dissolve",
+    );
+    expect(themed("speed-slow", { speed: "slow" }).spec.motion.presets.themeSwitch).toMatchObject({
+      kind: "radial-wipe",
+      duration: 460,
+    });
+  });
+
+  test("bounce sets springs and press deformation while speed owns timing", () => {
+    const plain = themed("bounce-none", { bounce: "none" });
     expect(plain.spec.feedback.press).toMatchObject({
       scale: 0.97,
       compactScale: 0.95,
       stretch: 0,
     });
+    expect(plain.spec.motion.spring).toBeNull();
+    expect(plain.spec.motion.springs).toEqual({ snappy: null, smooth: null, bouncy: null });
     expect(plain.spec.motion.presets.press).toEqual({
       timing: { duration: 180, easing: "soft-settle" },
       spring: false,
     });
-    expect(plain.spec.motion.instant).toEqual({ duration: 80, easing: "out-cubic" });
-    expect(plain.spec.motion.fast).toEqual({ duration: 100, easing: "out-cubic" });
+    expect(plain.spec.motion.presets.popoverEnter).toMatchObject({
+      fromScale: 0.96,
+      fromY: 0,
+      fromBlur: 0,
+      timing: "fast",
+      spring: false,
+    });
+    expect(plain.spec.motion.instant).toEqual(base.motion.instant);
+    expect(plain.spec.motion.fast).toEqual(base.motion.fast);
 
-    const settled = themed("p-settled", { physics: "settled" });
-    expect(settled.spec.feedback.press.scale).toBe(1);
+    const low = themed("bounce-low", { bounce: "low" });
+    expect(low.spec.feedback.press.scale).toBe(0.97);
+    expect(low.spec.motion.spring).toEqual({ stiffness: 420, damping: 38, mass: 1 });
+    expect(low.spec.motion.presets.popoverEnter.spring).toBe("smooth");
 
-    // An explicit feedback axis wins over the physics.
-    const lift = themed("p-lift", { physics: "droplet", feedback: "lift" });
-    expect(lift.spec.feedback.press.scale).toBe(0.94);
+    const high = themed("bounce-high", { bounce: "high" });
+    expect(high.spec.feedback.press).toMatchObject({
+      scale: 0.98,
+      compactScale: 0.96,
+      stretch: 0.12,
+    });
+    expect(high.spec.motion.spring).toEqual({ stiffness: 420, damping: 30, mass: 1 });
+    expect(high.spec.motion.presets.popoverEnter).toMatchObject({
+      fromBlur: 4,
+      spring: true,
+    });
 
-    // Physics is motion and feedback only.
-    expect(expandParadigm({ physics: "droplet" }).surfaces).toBeUndefined();
+    const both = themed("bounce-speed", { bounce: "high", speed: "slow" });
+    expect(both.spec.motion.spring).toEqual(high.spec.motion.spring);
+    expect(both.spec.motion.base).toEqual(themed("speed-only", { speed: "slow" }).spec.motion.base);
+    expect(high.spec.motion.base).toEqual(base.motion.base);
+
+    const lifted = themed("bounce-lift", { bounce: "high", interaction: "lift" });
+    expect(lifted.spec.feedback.press.scale).toBe(0.94);
+    expect(lifted.spec.motion.spring).toEqual(high.spec.motion.spring);
   });
 
-  test("plain and smooth clear springs inherited from an extended theme", () => {
+  test("bounce none clears springs inherited from an extended theme", () => {
     const spring = { stiffness: 300, damping: 24, mass: 1 };
     const presets = base.motion.presets;
     const springy = defineTheme({
@@ -140,12 +305,12 @@ describe("expandParadigm", () => {
       id: "plain-ext",
       label: "Plain Ext",
       extends: springy.spec,
-      paradigm: { physics: "plain" },
+      paradigm: { bounce: "none" },
     });
     expect(plain.spec.motion.spring).toBeNull();
     expect(plain.spec.motion.springs).toEqual({ snappy: null, smooth: null, bouncy: null });
     expect(plain.spec.motion.presets.popoverEnter.spring).toBe(false);
-    expect(plain.spec.motion.presets.dialogEnter.spring).toBe(false);
+    expect(plain.spec.motion.presets.dialogEnter?.spring).toBe(false);
     expect(plain.spec.motion.presets.indicatorGlide.spring).toBe(false);
     expect(plain.spec.motion.presets.press?.spring).toBe(false);
     expect(plain.spec.motion.presets.reveal?.spring).toBe(false);
@@ -155,7 +320,7 @@ describe("expandParadigm", () => {
       id: "smooth-ext",
       label: "Smooth Ext",
       extends: springy.spec,
-      paradigm: { physics: "smooth" },
+      paradigm: { bounce: "low" },
     });
     const smoothSpring = { stiffness: 420, damping: 38, mass: 1 };
     expect(smooth.spec.motion.spring).toEqual(smoothSpring);
@@ -165,42 +330,23 @@ describe("expandParadigm", () => {
       bouncy: null,
     });
     expect(smooth.spec.motion.presets.popoverEnter.spring).toBe("smooth");
-    expect(smooth.spec.motion.presets.dialogEnter.spring).toBe("smooth");
     expect(smooth.spec.motion.presets.indicatorGlide.spring).toBe("smooth");
-    expect(smooth.spec.motion.presets.press?.spring).toBe(false);
     expect(smooth.spec.motion.presets.reveal?.spring).toBe(false);
     expect(validateThemeInvariants(smooth)).toEqual([]);
   });
 
-  test("maps the other axes onto the L2 fields they own", () => {
-    expect(themed("sharp", { shape: "sharp" }).spec.tokens.radius).toEqual({
-      control: 4,
-      container: 4,
-      modal: 6,
-      curve: "circular",
-    });
-    expect(themed("pill", { shape: "pill" }).spec.controls.button.corner.md).toBe("full");
-    expect(themed("pill", { shape: "pill" }).spec.tokens.radius).toEqual(base.tokens.radius);
-
-    const instant = themed("instant", { motion: "instant" });
-    expect(instant.spec.motion.instant.duration).toBe(40);
-    expect(instant.spec.motion.presets.themeSwitch).toEqual({ kind: "none", duration: 0 });
-    expect(themed("fluid", { motion: "fluid" }).spec.motion.presets.themeSwitch.kind).toBe(
-      "dissolve",
-    );
-    expect(themed("springy", { motion: "springy" }).spec.motion.spring).toEqual({
-      stiffness: 420,
-      damping: 34,
-      mass: 1,
-    });
-
-    expect(themed("underline", { feedback: "underline" }).spec.controls.field.focus.line).toBe(
+  test("interaction maps the remaining axes onto L2 fields", () => {
+    expect(themed("underline", { interaction: "underline" }).spec.controls.field.focus.line).toBe(
       true,
     );
-    expect(themed("airy", { density: "airy" }).spec.metrics.height.touch.md).toBe(52);
-    expect(themed("compact", { density: "compact" }).spec.metrics.hit).toEqual({
-      pointer: 0,
-      touch: 44,
+    expect(themed("lift", { interaction: "lift" }).spec.feedback.press).toMatchObject({
+      scale: 0.94,
+      translateY: -1,
+    });
+    expect(themed("ring", { interaction: "ring" }).spec.feedback.focus).toMatchObject({
+      style: "outline",
+      width: 2,
+      offset: 2,
     });
   });
 
@@ -213,14 +359,16 @@ describe("expandParadigm", () => {
       id: "override",
       label: "Override",
       extends: base,
-      paradigm: { shape: "soft", motion: "springy" },
+      paradigm: { corner: "lg", bounce: "high", shadow: "lg" },
       tokens: { radius: { control: 4 } },
-      motion: { fast: { duration: 99, easing: "out-cubic" } },
+      motion: { fast: { duration: 200, easing: "out-cubic" } },
+      elevation: { light: { xl: "0 0 0 1px red" } as Partial<ElevationScale> },
     });
     expect(theme.spec.tokens.radius.control).toBe(4);
     expect(theme.spec.tokens.radius.container).toBe(16);
-    expect(theme.spec.motion.fast).toEqual({ duration: 99, easing: "out-cubic" });
-    expect(theme.spec.motion.spring).toEqual({ stiffness: 420, damping: 34, mass: 1 });
+    expect(theme.spec.motion.fast).toEqual({ duration: 200, easing: "out-cubic" });
+    expect(theme.spec.motion.spring).toEqual({ stiffness: 420, damping: 30, mass: 1 });
+    expect(theme.spec.elevation.light.xl).toBe("0 0 0 1px red");
     expect(validateThemeInvariants(theme)).toEqual([]);
     expect("paradigm" in theme.spec).toBe(false);
   });
