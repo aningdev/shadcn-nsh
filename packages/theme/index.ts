@@ -65,6 +65,7 @@ export type {
   TypeRole,
   TypographyMetric,
   WindowBackdrop,
+  WindowContentSpec,
   WindowSpec,
 } from "./schema";
 
@@ -92,6 +93,7 @@ export type {
   ResolvedControlMap,
   LayerSurfaceOptions,
   ResolvedSurface,
+  WindowContentSurfaceOptions,
   SurfaceOptions,
   Timing,
   Tone,
@@ -171,4 +173,5 @@ export {
   toneTint,
   windowBackdrop,
   windowChrome,
+  windowContentSurface,
 } from "./theme";

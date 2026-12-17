@@ -827,6 +827,18 @@ export type WindowBackdrop = "none" | "window" | "sidebar" | "popover" | "hud";
 /** A theme's window material. */
 export interface WindowSpec {
   readonly backdrop: WindowBackdrop;
+  /** The content pane's own layer over the window material; omitted, the pane stays opaque. */
+  readonly content?: WindowContentSpec;
+}
+
+/** The pane layer a theme draws over its window material, under the content. */
+export interface WindowContentSpec {
+  /** The pane's face: a thin fill over the window material. */
+  readonly face: ModeOrFlat<ColorExpr>;
+  /** The pane's top-left corner; omitted, it is square. */
+  readonly corner?: SlotCorner;
+  /** The pane's top and left edge; `"none"` draws none. */
+  readonly edge?: ModeOrFlat<ColorExpr> | "none";
 }
 
 export interface ThemeSpec {

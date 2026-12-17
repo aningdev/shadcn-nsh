@@ -23,10 +23,11 @@ import type {
   SurfaceRole,
   SurfaceSpec,
   WindowBackdrop,
+  WindowContentSpec,
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { LAYERS, type Layer, layerMaterialMode, macosMaterial } from "./layers";
-import { snapStroke, stroke } from "./metrics";
+import { resolveCorner, snapStroke, stroke } from "./metrics";
 import {
   activeSpec,
   activeTheme,
@@ -413,6 +414,43 @@ export interface SurfaceOptions {
 
 function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
   return `${role}|${options?.nested ? "1" : "0"}`;
+}
+
+/** The pane layer a theme draws over the window material (`window.content`). */
+export interface WindowContentSurfaceOptions {
+  /** Whether the pane sits beside a sidebar and so owns the top-left corner and its edges. */
+  readonly rounded?: boolean;
+}
+
+/**
+ * The active theme's content-pane layer over a window material, or `null` when the theme does
+ * not state one or the window material is not in effect. Only the pane's top and left edges and
+ * its top-left corner are drawn, matching WinUI's NavigationView content grid.
+ */
+export function windowContentSurface(options: WindowContentSurfaceOptions = {}): ViewStyle | null {
+  if (layerSurface("chrome").materialMode !== "window") return null;
+  const content: WindowContentSpec | undefined = activeSpec().window?.content;
+  if (content === undefined) return null;
+  const face = resolveColor(readMode(content.face));
+  if (face === null) return null;
+  const rounded = options.rounded !== false;
+  const corner = rounded && content.corner !== undefined ? resolveCorner(content.corner) : null;
+  const edge =
+    rounded && content.edge !== "none" && content.edge !== undefined
+      ? resolveColor(readMode(content.edge))
+      : null;
+  return {
+    backgroundColor: face,
+    ...(corner === null ? {} : { borderTopLeftRadius: corner }),
+    ...(edge === null || edge === "transparent"
+      ? {}
+      : {
+          borderTopWidth: stroke.hairline,
+          borderLeftWidth: stroke.hairline,
+          borderTopColor: edge,
+          borderLeftColor: edge,
+        }),
+  };
 }
 
 /** Options of `layerSurface(layer, options)`. */

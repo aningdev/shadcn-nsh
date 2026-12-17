@@ -21,12 +21,14 @@ import {
   surfaceBorderBottom,
   surfaceBorderWidth,
   terminal,
+  windowContentSurface,
 } from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
+import { WindowPaneContext } from "./nav-stack";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -249,7 +251,8 @@ const systemHeader = platform.os === "ios" || platform.os === "android";
  * The split view's own surface: it fills its parent, on the page's fill, and shrinks instead of
  * forcing the columns' widths on the parent. The columns' widths stay the platform's. On a window
  * material (`layerSurface("chrome").materialMode === "window"`) the root leaves the ground to the
- * system window material so the chrome column can show it; the detail column stays opaque.
+ * system window material so the chrome column can show it; a content column takes the theme's
+ * `window.content` layer when it states one, and stays opaque otherwise.
  */
 const splitViewLook = {
   root: (): ViewStyle => ({
@@ -263,18 +266,19 @@ const splitViewLook = {
 
 /**
  * A column's page: the sidebar on the window's frame (`layerSurface("chrome")`), the other columns on the
- * page's fill. A native chrome material paints no fill, so the sidebar leaves the background absent
- * rather than covering the system material with the page colour. The page itself is `nsh/base`'s,
- * which paints its content over the page view, so the look states the layout there and the fill on
- * the content view the page draws.
+ * page's fill or, over a window material, the theme's `window.content` layer. A native chrome material
+ * paints no fill, so the sidebar leaves the background absent rather than covering the system material
+ * with the page colour. The page itself is `nsh/base`'s, which paints its content over the page view,
+ * so the look states the layout there and the fill on the content view the page draws.
  */
-function splitViewColumnLook(column: SplitViewColumn) {
+function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
   const framed = column === "sidebar";
   return {
     page: (): ViewStyle => {
       const chrome = layerSurface("chrome").materialStyle;
       const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
       const fill = typeof chrome.backgroundColor === "string" ? chrome.backgroundColor : undefined;
+      const content = framed ? null : windowContentSurface({ rounded: rounded() });
       return {
         flex: 1,
         minWidth: 0,
@@ -282,7 +286,7 @@ function splitViewColumnLook(column: SplitViewColumn) {
           ? fill === undefined
             ? {}
             : { backgroundColor: fill }
-          : { backgroundColor: colors.background }),
+          : (content ?? { backgroundColor: colors.background })),
         ...(platform.os === "ios" || column === "detail"
           ? {}
           : framed
@@ -301,8 +305,9 @@ function splitViewColumnLook(column: SplitViewColumn) {
 
 /**
  * The header bar the desktops and the web draw, NSH Gallery's page header: 44 points, the title 15
- * semibold, on the page's fill — the sidebar's on the window's frame. The sidebar's bar carries no
- * hairline; the others draw the chrome surface's `borderBottom` when the theme states one.
+ * semibold, on the page's fill — the sidebar's on the window's frame, a content column's on its
+ * window content layer when stated. The sidebar's bar carries no hairline; the others draw the chrome
+ * surface's `borderBottom` when the theme states one.
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
@@ -321,7 +326,9 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
           ? layerSurface("chrome").materialStyle.backgroundColor === undefined
             ? {}
             : { backgroundColor: layerSurface("chrome").materialStyle.backgroundColor }
-          : { backgroundColor: colors.background }),
+          : windowContentSurface() !== null
+            ? {}
+            : { backgroundColor: colors.background }),
         ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
       };
     },
@@ -359,7 +366,15 @@ function sidebarShown(columnVisibility: ColumnVisibility | undefined, threeColum
 
 /** One column's page: the surface, the hairline, and the header for `column`. */
 function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
-  const look = splitViewColumnLook(column);
+  const ctx = SplitViewContext();
+  const rounded = () =>
+    column !== "sidebar" &&
+    ctx != null &&
+    sidebarShown(ctx.columnVisibility(), ctx.threeColumns()) &&
+    (ctx.threeColumns() ? column === "content" : column === "detail");
+  const content = () =>
+    column === "sidebar" ? null : windowContentSurface({ rounded: rounded() });
+  const look = splitViewColumnLook(column, rounded);
   // children-lint: the same child is drawn in one branch below, re-read when it changes.
   const readKids = () => props.children;
   const [, rest] = split(props, [
@@ -374,62 +389,69 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   ]);
   const page = computed(() => lookClasses(look.page()));
   return (
-    <BaseNavPage
-      {...rest}
-      contentBackground={
-        column === "sidebar" && layerSurface("chrome").materialMode === "window"
-          ? false
-          : props.contentBackground
-      }
-      headerStyle={props.headerStyle ?? header.headerStyle}
-      headerLeft={systemHeader ? (props.headerLeft ?? props.leading) : props.headerLeft}
-      headerRight={systemHeader ? (props.headerRight ?? props.trailing) : props.headerRight}
-      header={
-        props.header ??
-        (systemHeader ? undefined : (
-          <SplitViewHeader
-            column={column}
-            title={props.title}
-            leading={props.leading}
-            trailing={props.trailing}
-          />
-        ))
-      }
-      class={joinClass(page().class, props.class)}
-      style={[page().rest, props.style ?? null]}
-    >
-      {/* The page's own fill stops at the header on the desktop host. The content sits on the
+    <WindowPaneContext.Provider value={{ column }}>
+      <BaseNavPage
+        {...rest}
+        contentBackground={
+          (column === "sidebar" && layerSurface("chrome").materialMode === "window") ||
+          (column !== "sidebar" && content() !== null)
+            ? false
+            : props.contentBackground
+        }
+        headerStyle={props.headerStyle ?? header.headerStyle}
+        headerLeft={systemHeader ? (props.headerLeft ?? props.leading) : props.headerLeft}
+        headerRight={systemHeader ? (props.headerRight ?? props.trailing) : props.headerRight}
+        header={
+          props.header ??
+          (systemHeader ? undefined : (
+            <SplitViewHeader
+              column={column}
+              title={props.title}
+              leading={props.leading}
+              trailing={props.trailing}
+            />
+          ))
+        }
+        class={joinClass(page().class, props.class)}
+        style={[page().rest, props.style ?? null]}
+      >
+        {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}
-      <If
-        when={column === "sidebar" && platform.desktop}
-        else={
-          <View
-            class={lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class}
-            style={{ flex: 1 }}
+        <If
+          when={column === "sidebar" && platform.desktop}
+          else={
+            <View
+              class={
+                content() !== null
+                  ? undefined
+                  : lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class
+              }
+              style={{ flex: 1 }}
+            >
+              <If when={typeof readKids() === "string"} else={readKids()}>
+                <Text>{readKids() as string}</Text>
+              </If>
+            </View>
+          }
+        >
+          <SurfaceFrame
+            look={layerSurface("chrome")}
+            style={[
+              terminal ? null : layerSurface("chrome").materialStyle,
+              {
+                flex: 1,
+                ...(look.page().backgroundColor === undefined
+                  ? {}
+                  : { backgroundColor: look.page().backgroundColor }),
+              },
+            ]}
           >
             <If when={typeof readKids() === "string"} else={readKids()}>
               <Text>{readKids() as string}</Text>
             </If>
-          </View>
-        }
-      >
-        <SurfaceFrame
-          look={layerSurface("chrome")}
-          style={[
-            terminal ? null : layerSurface("chrome").materialStyle,
-            {
-              flex: 1,
-              ...(look.page().backgroundColor === undefined
-                ? {}
-                : { backgroundColor: look.page().backgroundColor }),
-            },
-          ]}
-        >
-          <If when={typeof readKids() === "string"} else={readKids()}>
-            <Text>{readKids() as string}</Text>
-          </If>
-        </SurfaceFrame>
-      </If>
-    </BaseNavPage>
+          </SurfaceFrame>
+        </If>
+      </BaseNavPage>
+    </WindowPaneContext.Provider>
   );
 }
