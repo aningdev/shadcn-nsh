@@ -26,8 +26,8 @@ function Studio() {
         <div className="flex max-w-3xl flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Theme Studio</h1>
           <p className="text-fd-muted-foreground">
-            Change a base theme, seeds, colors, paradigm, and fonts — the preview updates live. Copy
-            the generated <code>defineTheme</code> source below.
+            Change a base theme, seeds, colors, paradigm, materials, and fonts — the preview updates
+            live. Copy the generated <code>defineTheme</code> source below.
           </p>
         </div>
         <StudioFrame />

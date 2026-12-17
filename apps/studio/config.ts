@@ -4,7 +4,9 @@ import { parseColor, readableForeground, toOklchText } from "../../packages/them
 import type {
   AccentSource,
   AppTheme,
+  BlurMaterial,
   CoreColorKey,
+  GlassEffectName,
   GlassRole,
   MaterialSpec,
   PairedForegroundKey,
@@ -23,7 +25,7 @@ import winuiTheme from "../../packages/theme/themes/winui";
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
 import { PALETTES, type PaletteId } from "../website/demos/palettes";
 
-export type { GlassRole };
+export type { BlurMaterial, GlassEffectName, GlassRole };
 
 export const STUDIO_VERSION = 1 as const;
 
@@ -175,6 +177,21 @@ export type RadiusCurve = "continuous" | "circular";
 /** The roles that may carry a material (`GLASS_ROLES`). */
 export const MATERIAL_ROLES: readonly GlassRole[] = ["chrome", "overlay", "modal", "hint", "glass"];
 
+/** The system material tiers a role may choose, in the panel's order. */
+export const MATERIAL_TIERS: readonly BlurMaterial[] = [
+  "ultraThin",
+  "thin",
+  "regular",
+  "thick",
+  "chrome",
+];
+
+/** The glass effects a role may choose (`regular` or `clear`). */
+export const MATERIAL_GLASS: readonly GlassEffectName[] = ["regular", "clear"];
+
+/** One role's material override; `null` means the role draws no material (opaque). */
+export type StudioMaterial = { blur: BlurMaterial; glass?: GlassEffectName } | null;
+
 /** Everything the Theme Studio edits. Unset fields inherit the base theme. */
 export interface StudioConfig {
   v: typeof STUDIO_VERSION;
@@ -188,6 +205,7 @@ export interface StudioConfig {
   colors?: StudioColors;
   font?: { sans?: string; mono?: string };
   curve?: RadiusCurve;
+  materials?: Partial<Record<GlassRole, StudioMaterial>>;
 }
 
 export const DEFAULT_BASE: PaletteId = "nsh-gallery";
@@ -446,6 +464,34 @@ function parseColors(value: unknown): StudioColors | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+function parseMaterials(value: unknown): Partial<Record<GlassRole, StudioMaterial>> | undefined {
+  if (!isRecord(value)) return undefined;
+  const out: Partial<Record<GlassRole, StudioMaterial>> = {};
+  for (const role of MATERIAL_ROLES) {
+    if (!(role in value)) continue;
+    const raw = value[role];
+    if (raw === null) {
+      out[role] = null;
+      continue;
+    }
+    if (!isRecord(raw)) continue;
+    if (typeof raw.blur !== "string" || !(MATERIAL_TIERS as readonly string[]).includes(raw.blur)) {
+      continue;
+    }
+    const material: { blur: BlurMaterial; glass?: GlassEffectName } = {
+      blur: raw.blur as BlurMaterial,
+    };
+    if (
+      typeof raw.glass === "string" &&
+      (MATERIAL_GLASS as readonly string[]).includes(raw.glass)
+    ) {
+      material.glass = raw.glass as GlassEffectName;
+    }
+    out[role] = material;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function parseFont(value: unknown): { sans?: string; mono?: string } | undefined {
   if (!isRecord(value)) return undefined;
   const out: { sans?: string; mono?: string } = {};
@@ -494,6 +540,8 @@ export function parseConfig(input: unknown): StudioConfig {
   const font = parseFont(input.font);
   if (font) config.font = font;
   if (input.curve === "continuous" || input.curve === "circular") config.curve = input.curve;
+  const materials = parseMaterials(input.materials);
+  if (materials) config.materials = materials;
 
   return config;
 }
@@ -532,6 +580,54 @@ function safeControlHeight(
     }
   }
   return height;
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((value, index) => sameValue(value, b[index]));
+  }
+  if (isRecord(a) && isRecord(b)) {
+    const left = Object.keys(a);
+    const right = Object.keys(b);
+    return (
+      left.length === right.length && left.every((key) => key in b && sameValue(a[key], b[key]))
+    );
+  }
+  return false;
+}
+
+function sameMaterial(
+  a: MaterialSpec | null | undefined,
+  b: MaterialSpec | null | undefined,
+): boolean {
+  const left = a ?? null;
+  const right = b ?? null;
+  if (left === null || right === null) return left === right;
+  return left.blur === right.blur && left.glass === right.glass && sameValue(left.tint, right.tint);
+}
+
+/** The base theme's material for `role`, `null` when the role declares none. */
+export function baseMaterialOf(base: PaletteId, role: GlassRole): MaterialSpec | null {
+  return baseSpecOf(base).surfaces[role].material ?? null;
+}
+
+/** Applies a Studio override to the base material, keeping the base role's tint and replacing blur/glass. */
+function applyMaterial(base: MaterialSpec | null, override: StudioMaterial): MaterialSpec | null {
+  if (override === null) return null;
+  const material: { blur: BlurMaterial; glass?: GlassEffectName; tint?: MaterialSpec["tint"] } = {
+    blur: override.blur,
+  };
+  if (override.glass !== undefined) material.glass = override.glass;
+  if (base?.tint !== undefined) material.tint = base.tint;
+  return material;
+}
+
+/** The material a role draws after the configuration's override, or `null` when it draws none. */
+export function effectiveMaterialOf(config: StudioConfig, role: GlassRole): MaterialSpec | null {
+  const override = config.materials?.[role];
+  if (override === undefined) return baseMaterialOf(config.base, role);
+  return applyMaterial(baseMaterialOf(config.base, role), override);
 }
 
 function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields {
@@ -611,6 +707,18 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
   if (Object.keys(tokens).length > 0)
     out.tokens = tokens as unknown as NonNullable<ThemePatch["tokens"]>;
 
+  const surfaces: Record<string, { material: MaterialSpec | null }> = {};
+  for (const role of MATERIAL_ROLES) {
+    const override = config.materials?.[role];
+    if (override === undefined) continue;
+    const inherited = base.surfaces[role].material ?? null;
+    const material = applyMaterial(inherited, override);
+    if (!sameMaterial(material, inherited)) surfaces[role] = { material };
+  }
+  if (Object.keys(surfaces).length > 0) {
+    out.surfaces = surfaces as unknown as NonNullable<ThemePatch["surfaces"]>;
+  }
+
   return out;
 }
 
@@ -680,7 +788,7 @@ export function toSource(config: StudioConfig): string {
 }
 
 /** The configuration panel's sections, for section-scoped reset and changed markers. */
-export type ConfigSection = "theme" | "seeds" | "colors" | "paradigm" | "fonts";
+export type ConfigSection = "theme" | "seeds" | "colors" | "paradigm" | "materials" | "fonts";
 
 /** The base theme's accent source (`"theme"` unless the base follows the system accent). */
 export function baseAccentOf(base: PaletteId): AccentSource {
@@ -750,6 +858,16 @@ export function paradigmChanged(config: StudioConfig, axis: ParadigmAxis): boole
   return config.paradigm?.[axis] !== undefined;
 }
 
+/** Whether a role's configured material differs from its base theme's material. */
+export function materialChanged(config: StudioConfig, role: GlassRole): boolean {
+  const override = config.materials?.[role];
+  if (override === undefined) return false;
+  return !sameMaterial(
+    applyMaterial(baseMaterialOf(config.base, role), override),
+    baseMaterialOf(config.base, role),
+  );
+}
+
 /** Whether `section` has an override to reset. */
 export function sectionChanged(config: StudioConfig, section: ConfigSection): boolean {
   switch (section) {
@@ -766,6 +884,8 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
       return COLOR_KEYS.some((key) => colorChanged(config, key));
     case "paradigm":
       return PARADIGM_AXIS_NAMES.some((axis) => paradigmChanged(config, axis));
+    case "materials":
+      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
     case "fonts":
       return fontChanged(config, "sans") || fontChanged(config, "mono");
   }
@@ -788,6 +908,9 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
       break;
     case "paradigm":
       delete next.paradigm;
+      break;
+    case "materials":
+      delete next.materials;
       break;
     case "fonts":
       delete next.font;
