@@ -33,8 +33,9 @@ runs:
         path: |
           apps/website/public/demos
           apps/website/public/showcase
+          apps/website/public/studio-app
           apps/website/public/_nsh
-        key: demos-showcase-${{ runner.os }}-${{ inputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock') }}
+        key: demos-showcase-${{ runner.os }}-${{ inputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/studio/**', '!apps/studio/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock') }}
 
     # A frames shard packages only its slice and skips `_nsh` sharing, so it caches only the
     # directories it writes, under a key of its own.

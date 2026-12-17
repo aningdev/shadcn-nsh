@@ -227,11 +227,15 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
-        // The demo panel links each packaged demo (`demos/<name>/index.html`) and the home page
-        // the showcase app (`showcase/index.html`); the crawler would follow them and write the
+        // The demo panel links each packaged demo (`demos/<name>/index.html`), the home page the
+        // showcase app (`showcase/index.html`) and `/studio` the studio app
+        // (`studio-app/index.html`); the crawler would follow them and write the
         // page back without the script `player-options.ts` put in its head, so every preview
         // failed on `window.nshDemo`. Those pages are built, not rendered.
-        filter: ({ path }) => !path.includes("/demos/") && !path.includes("/showcase/"),
+        filter: ({ path }) =>
+          !path.includes("/demos/") &&
+          !path.includes("/showcase/") &&
+          !path.includes("/studio-app/"),
       },
       // The search index is a prerendered response (`/api/search`), the only server route the
       // static site keeps: `src/routes/api/search.ts` answers it with `staticGET`.
@@ -241,6 +245,7 @@ export default defineConfig({
         { path: "/docs/getting-started" },
         { path: "/api/search" },
         { path: "/docs/themes" },
+        { path: "/studio" },
         ...PALETTES.map((palette) => ({ path: `/docs/themes/${palette.id}` })),
       ],
     }),

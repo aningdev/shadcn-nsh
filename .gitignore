@@ -161,7 +161,7 @@ apps/website/public/_nsh/
 # The packaged showcase app (same packager, run by the site's /showcase page)
 apps/website/public/showcase/
 # The packaged Theme Studio app (same packager, run by the site's /studio page)
-apps/website/public/studio/
+apps/website/public/studio-app/
 
 # Bun
 bun.lockb

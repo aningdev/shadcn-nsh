@@ -12,6 +12,7 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE,
   baseOptions,
+  TOP_LINKS,
 } from "@/lib/layout.shared";
 
 /**
@@ -124,17 +125,7 @@ const FAQ: { question: string; answer: ReactNode }[] = [
 
 function Home() {
   return (
-    <HomeLayout
-      {...baseOptions()}
-      // Router paths: the layout renders these through the router's `Link`, which adds the
-      // basepath itself — as the sidebar's `/docs/…` from `source.ts`.
-      links={[
-        { text: "Get started", url: "/docs/getting-started" },
-        { text: "Components", url: "/docs/components" },
-        { text: "Themes", url: "/docs/themes" },
-        { text: "Architecture", url: "/docs/architecture" },
-      ]}
-    >
+    <HomeLayout {...baseOptions()} links={TOP_LINKS}>
       <main className="mx-auto flex w-full max-w-(--fd-layout-width) min-w-0 flex-col gap-16 px-4 py-12 md:px-8 md:py-16">
         <section className="border-fd-border bg-fd-card/40 flex flex-col gap-6 rounded-2xl border px-5 py-8 md:px-10 md:py-12">
           <a
