@@ -46,8 +46,8 @@ too long for one track, use a [Select](/docs/components/select); for a page's vi
 
 The control owns which segment is chosen: each item carries its `value`, and the control reports
 the chosen one through `onValueChange(value, details)`. Leave `value` out and the control keeps it,
-starting from `defaultValue`. `details.reason` is `"itemPress"` for a press, and `"none"` when only
-`nsh/base` reported the change (an arrow key while the track holds the keys); `details.cancel()` in
+starting from `defaultValue`. `details.reason` is `"none"` for every change, a press or an arrow key:
+`nsh/base` reports the change, not why; `details.cancel()` in
 `onValueChange` keeps the old value. A user change plays the platform's selection feedback.
 
 ## Composition

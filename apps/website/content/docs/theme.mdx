@@ -125,25 +125,24 @@ const material = hostMaterial(surface("overlay"));
 
 ### Material
 
-A translucent surface is the optional `material` channel: a blur tier, optional system glass, and an optional tint colour. There are no material presets, no hand-written `backdropFilter` and no fallback opacity.
+A translucent surface is the optional `material` channel. Every role keeps an opaque `background`; `material` is drawn over it in one of two forms:
 
 ```ts
-interface MaterialSpec {
-  glass?: "regular" | "clear";
-  blur: "ultraThin" | "thin" | "regular" | "thick" | "chrome";
-  tint?: ColorExpr;
-}
+type MaterialSpec =
+  | {
+      glass?: "regular" | "clear"; // system glass where the platform has it
+      blur: "ultraThin" | "thin" | "regular" | "thick" | "chrome"; // native material tier
+      tint?: ColorExpr; // tint of the native material
+      fallback?: string; // preset drawn on the CSS rung
+    }
+  | { preset: string }; // a preset the theme or a patch chooses outright
 ```
 
-`material` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass` is system glass, drawn only on `chrome` or `glass` where the platform supports Liquid Glass, and `glass: "clear"` is allowed only on `glass`. `blur` is required: it chooses the native backdrop tier when there is no system glass, the CSS blur radius and the fill opacity; `ultraThin` / `thin` are allowed only on `chrome` and `glass`, while `overlay` / `modal` / `hint` need `regular`, `thick` or `chrome`. `tint` defaults to the role's own opaque `background` and must resolve to an opaque colour. A theme's fill stays opaque; the runtime derives the painted tint per channel.
+- **System form** (with `blur`): system glass or native material first; on the CSS rung it draws the `fallback` preset. Without `fallback` the tier picks one: `ultraThin` / `thin` → `clear`, `regular` → `frosted`, `thick` / `chrome` → `satin`. `ultraThin` / `thin` are allowed only on `chrome` and `glass`; `overlay` / `modal` / `hint` need `regular`, `thick` or `chrome`; `glass: "clear"` is allowed only on `glass`.
+- **Chosen preset** (`{ preset: "<name>" }`): skips native material and system glass and draws the preset in CSS wherever the ladder allows material; nested surfaces and the terminal stay opaque.
+- **Presets.** Nine are built in (`packages/theme/materials.ts`): `frosted`, `liquid`, `satin`, `smoked`, `amber`, `pearl`, `obsidian`, `aluminium`, `clear`. `ThemeSpec.materials` adds or overrides presets by name, and `defineTheme` rejects an unknown name (in `preset` or `fallback`). See [Customizing](/docs/customizing) for choosing one.
 
-| Tier        | CSS blur | Tint alpha | Allowed on         |
-| ----------- | -------- | ---------- | ------------------ |
-| `ultraThin` | 8px      | 0.976      | `chrome` / `glass` |
-| `thin`      | 12px     | 0.981      | `chrome` / `glass` |
-| `regular`   | 20px     | 0.986      | material roles     |
-| `thick`     | 30px     | 0.991      | material roles     |
-| `chrome`    | 36px     | 0.996      | material roles     |
+`material` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; system glass draws only on `chrome` or `glass` where the platform supports Liquid Glass.
 
 ### Where material draws: `materialMode`
 
