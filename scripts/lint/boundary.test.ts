@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { LOCALE_TARGETS } from "../locales";
 import { unreadExports, valueExports } from "./exports";
 
 /**
@@ -64,6 +66,20 @@ describe("an app's locales", () => {
       .filter((path) => existsSync(path) && readFileSync(path, "utf8") !== words)
       .map((path) => relative(root, path));
     expect(stale).toEqual([]);
+  });
+
+  test("every app's locales directory gets the library's ui.yml from scripts/locales.ts", () => {
+    const listed = new Set(LOCALE_TARGETS.map((target) => dirname(target)));
+    const missing = dirs.map((dir) => relative(root, dir)).filter((dir) => !listed.has(dir));
+    expect(missing).toEqual([]);
+  });
+
+  test("git tracks no app's ui.yml, a symlink least of all (Windows checks it out as text)", () => {
+    const tracked = execFileSync("git", ["ls-files", "--", ...LOCALE_TARGETS], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+    expect(tracked).toBe("");
   });
 
   test("an app's own words never take the library's ui. prefix", () => {
