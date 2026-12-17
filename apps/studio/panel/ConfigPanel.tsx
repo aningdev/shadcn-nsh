@@ -12,6 +12,7 @@ import { config, error, resetSection, updateConfig } from "../state";
 import { ColorPanel } from "./ColorPanel";
 import { FieldLabel, Section } from "./common";
 import { FontPanel } from "./FontPanel";
+import { MaterialPanel } from "./MaterialPanel";
 import { ParadigmPanel } from "./ParadigmPanel";
 import { SeedsPanel } from "./SeedsPanel";
 
@@ -120,6 +121,14 @@ export function ConfigPanel() {
         onReset={() => resetSection("paradigm")}
       >
         <ParadigmPanel />
+      </Section>
+      <Section
+        title="Materials"
+        hint="System material tier and optional system glass for each surface role. Native glass and blur tiers draw where the platform supports them; the CSS fallback preset is derived from the tier and stays read-only."
+        changed={sectionChanged(config(), "materials")}
+        onReset={() => resetSection("materials")}
+      >
+        <MaterialPanel />
       </Section>
       <Section
         title="Fonts"

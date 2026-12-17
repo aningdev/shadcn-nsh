@@ -4,10 +4,13 @@ import { readableForeground, toOklchText } from "../../packages/theme/relative-c
 import { defineTheme } from "../../packages/theme/schema";
 import {
   BASE_THEMES,
+  baseMaterialOf,
   baseParadigmOf,
   baseSeedsOf,
   baseSpecOf,
   defaultConfig,
+  effectiveMaterialOf,
+  materialChanged,
   materialSummary,
   PARADIGM_AXES,
   PARADIGM_AXIS_NAMES,
@@ -278,6 +281,114 @@ describe("Theme Studio config", () => {
     expect(materialSummary(undefined)).toBe("no material");
   });
 
+  test("a material override emits a sparse surface patch and source", () => {
+    const config = parseConfig({
+      v: 1,
+      base: "apple",
+      materials: { overlay: { blur: "thick" } },
+    });
+    expect(config.materials).toEqual({ overlay: { blur: "thick" } });
+    expect(materialChanged(config, "overlay")).toBe(true);
+    expect(materialChanged(config, "modal")).toBe(false);
+    expect(effectiveMaterialOf(config, "overlay")).toEqual({ blur: "thick" });
+    expect(baseMaterialOf("apple", "overlay")).toEqual({ blur: "regular" });
+
+    const patch = toPatch(config, baseSpecOf("apple"));
+    expect(patch.surfaces).toEqual({ overlay: { material: { blur: "thick" } } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toEqual({ blur: "thick" });
+    const source = toSource(config);
+    expect(source).toContain("surfaces: {");
+    expect(source).toContain("overlay: {");
+    expect(source).toContain('blur: "thick",');
+  });
+
+  test("material equal to the base is left out of both outputs", () => {
+    const config = parseConfig({
+      v: 1,
+      base: "nsh-gallery",
+      materials: { glass: { blur: "regular", glass: "regular" }, overlay: null },
+    });
+    expect(materialChanged(config, "glass")).toBe(false);
+    expect(materialChanged(config, "overlay")).toBe(false);
+    const patch = toPatch(config, baseSpecOf("nsh-gallery"));
+    expect(patch.surfaces).toBeUndefined();
+    expect(toSource(config)).not.toContain("surfaces:");
+  });
+
+  test("turning glass off on a glass base role resolves a material without glass", () => {
+    const base = baseSpecOf("nsh-gallery");
+    expect(base.surfaces.glass.material).toEqual({ glass: "regular", blur: "regular" });
+    const config = parseConfig({
+      v: 1,
+      base: "nsh-gallery",
+      materials: { glass: { blur: "regular" } },
+    });
+    const patch = toPatch(config, base);
+    expect(patch.surfaces).toEqual({ glass: { material: { blur: "regular" } } });
+    const material = defineTheme(patch).spec.surfaces.glass.material;
+    expect(material).toEqual({ blur: "regular" });
+    expect(material && "glass" in material).toBe(false);
+  });
+
+  test("a null material override resolves to no material", () => {
+    const config = parseConfig({ v: 1, base: "apple", materials: { overlay: null } });
+    expect(config.materials).toEqual({ overlay: null });
+    expect(materialChanged(config, "overlay")).toBe(true);
+    expect(effectiveMaterialOf(config, "overlay")).toBeNull();
+    const patch = toPatch(config, baseSpecOf("apple"));
+    expect(patch.surfaces).toEqual({ overlay: { material: null } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBeNull();
+    expect(toSource(config)).toContain("material: null,");
+  });
+
+  test("a material override keeps the base role's tint", () => {
+    const base = baseSpecOf("apple");
+    const synthetic = {
+      ...base,
+      surfaces: {
+        ...base.surfaces,
+        overlay: {
+          ...base.surfaces.overlay,
+          material: { blur: "regular" as const, tint: "primary" as const },
+        },
+      },
+    };
+    const config = parseConfig({
+      v: 1,
+      base: "apple",
+      materials: { overlay: { blur: "thick", glass: "clear" } },
+    });
+    const patch = toPatch(config, synthetic);
+    expect(patch.surfaces).toEqual({
+      overlay: { material: { blur: "thick", glass: "clear", tint: "primary" } },
+    });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toEqual({
+      blur: "thick",
+      glass: "clear",
+      tint: "primary",
+    });
+  });
+
+  test("invalid material fields are dropped and null is kept", () => {
+    const parsed = parseConfig({
+      v: 1,
+      base: "nsh-gallery",
+      materials: {
+        bogus: { blur: "thin" },
+        chrome: { blur: "huge" },
+        overlay: { blur: "regular", glass: "fancy" },
+        modal: null,
+        hint: "thin",
+        glass: { blur: "thin", glass: "clear", extra: 1 },
+      },
+    });
+    expect(parsed.materials).toEqual({
+      overlay: { blur: "regular" },
+      modal: null,
+      glass: { blur: "thin", glass: "clear" },
+    });
+  });
+
   test("section Reset clears only its section and leaves the rest alone", () => {
     const full = parseConfig({
       v: 1,
@@ -289,8 +400,16 @@ describe("Theme Studio config", () => {
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
       font: { sans: "Inter" },
       curve: "circular",
+      materials: { overlay: { blur: "thick" } },
     });
-    const sections: ConfigSection[] = ["theme", "seeds", "colors", "paradigm", "fonts"];
+    const sections: ConfigSection[] = [
+      "theme",
+      "seeds",
+      "colors",
+      "paradigm",
+      "materials",
+      "fonts",
+    ];
     for (const section of sections) expect(sectionChanged(full, section)).toBe(true);
 
     const afterTheme = resetSection(full, "theme");
@@ -301,6 +420,7 @@ describe("Theme Studio config", () => {
     expect(afterTheme.paradigm?.shape).toBe("pill");
     expect(afterTheme.font?.sans).toBe("Inter");
     expect(afterTheme.curve).toBe("circular");
+    expect(afterTheme.materials).toEqual(full.materials);
 
     const afterSeeds = resetSection(full, "seeds");
     expect(afterSeeds.seeds).toBeUndefined();
@@ -319,8 +439,15 @@ describe("Theme Studio config", () => {
     expect(afterParadigm.paradigm).toBeUndefined();
     expect(afterParadigm.font?.sans).toBe("Inter");
 
+    const afterMaterials = resetSection(full, "materials");
+    expect(afterMaterials.materials).toBeUndefined();
+    expect(afterMaterials.seeds?.radius).toBe(4);
+    expect(afterMaterials.paradigm?.shape).toBe("pill");
+    expect(afterMaterials.font?.sans).toBe("Inter");
+
     const afterFonts = resetSection(full, "fonts");
     expect(afterFonts.font).toBeUndefined();
     expect(afterFonts.paradigm?.shape).toBe("pill");
+    expect(afterFonts.materials).toEqual(full.materials);
   });
 });
