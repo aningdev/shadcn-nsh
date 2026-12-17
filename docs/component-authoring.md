@@ -222,7 +222,7 @@ const rows = resource(() => fetchRows());
 
 ## 系统控件
 
-普通组件不调用平台系统控件，要系统控件是应用的 opt-in（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#platform-modules)）。`system-*` 组件（`system-switch`、`system-segmented-control`、`system-date-time-picker`）在一个文件里按 `platform.os` 与 `platform.idiom` 选一次：有系统控件的平台（终端除外，那里系统什么都不画）用 `nsh-system-controls`，其余用本库的控件，两边同一套 props、同一个 value 契约。registry item 用 `nshDependencies` 声明 `nsh-system-controls@^0.3`（版本线跟 `engines.nsh` 走：0.3 配 NSH 0.9），`shadcn-nsh add` 执行 `nsh add` 写进应用的 `nsh.json`。
+普通组件不调用平台系统控件，要系统控件是应用的 opt-in（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#platform-modules)）。`system-*` 组件（`system-switch`、`system-segmented-control`、`system-date-time-picker`）在一个文件里按 `platform.os` 与 `platform.idiom` 选一次：有系统控件的平台（终端除外，那里系统什么都不画）用 `nsh-system-controls`，其余用本库的控件，两边同一套 props、同一个 value 契约。registry item 用 `nshDependencies` 声明 `nsh-system-controls@^0.3`（版本线跟 `engines.nsh` 走：0.3 配 NSH 0.10），`shadcn-nsh add` 执行 `nsh add` 写进应用的 `nsh.json`。
 
 写 `system-*` 时：
 
