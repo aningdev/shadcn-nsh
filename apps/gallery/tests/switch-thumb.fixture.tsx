@@ -16,9 +16,12 @@ function App() {
       />
       <Switch
         testID="icon-thumb"
-        thumbContent={<View testID="dot" style={{ width: 6, height: 6 }} />}
+        thumbContent={
+          <View testID="dot" class="group-checked:bg-destructive" style={{ width: 6, height: 6 }} />
+        }
         accessibilityLabel="Dotted"
       />
+      <View testID="destructive" class="bg-destructive" style={{ width: 6, height: 6 }} />
       <Text>{`checked=${checked()}`}</Text>
     </View>
   );
