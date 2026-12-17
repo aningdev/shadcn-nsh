@@ -67,7 +67,7 @@ describe("materialMatrix", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
     expect(page).toContain("## 2 模糊档位与默认回退");
-    expect(page).toContain("## 3 平台 × host");
+    expect(page).toContain("## 3 层级 × 平台");
     expect(Object.keys(MATERIAL_FALLBACK)).toEqual([
       "ultraThin",
       "thin",
@@ -78,6 +78,10 @@ describe("materialMatrix", () => {
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
     expect(page.replace(/ {2,}/g, " ")).toContain(
       "| `glass` | regular | — | regular | — | regular |",
+    );
+    expect(page.replace(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
+    expect(page.replace(/ {2,}/g, " ")).toContain(
+      "| `popover` | css | native | native | opaque | css | css | menu，behindWindow，state active |",
     );
   });
 });

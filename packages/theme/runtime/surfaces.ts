@@ -24,8 +24,11 @@ import type {
   SurfaceSpec,
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
+import { LAYERS, type Layer, layerForRole, legacyMaterialMode, macosMaterial } from "./layers";
 import { snapStroke, stroke } from "./metrics";
-import { activeSpec, activeTheme, cache, isDark, readMode, terminal } from "./state";
+import { activeSpec, activeTheme, cache, isDark, readMode, terminal, tier } from "./state";
+
+export { macosMaterial, materialMode } from "./layers";
 
 /** Default edge width in points for the track/thumb edge shadow helpers: one point, on whole device pixels. */
 export const EDGE_WIDTH = 1;
@@ -36,77 +39,10 @@ export type MaterialHost = "view" | "popup" | "slot";
 /** How a material surface draws: system glass, native material, CSS blur, or its opaque fill. */
 export type MaterialMode = "glass" | "native" | "css" | "opaque";
 
-/** Extra context of `materialMode`: the role restricts glass to `chrome` and `glass`, and the terminal draws none. */
+/** Extra context of `materialMode`: the terminal draws none, and `touch` overrides the run's input tier. */
 export interface MaterialModeOptions {
-  readonly role?: SurfaceRole;
   readonly terminal?: boolean;
-}
-
-/** Whether the OS version draws NSH `glassEffect`: iOS/macOS 26+, Android 13+ (API 33). An absent version counts as current. */
-function supportsGlassEffect(platformOs: string, version: string): boolean {
-  if (platformOs !== "ios" && platformOs !== "macos" && platformOs !== "android") return false;
-  const major = Number.parseInt(version, 10);
-  if (!Number.isFinite(major) || major <= 0) return true;
-  return platformOs === "android" ? major >= 33 : major >= 26;
-}
-
-/**
- * The one ladder deciding how a surface material draws, top-down, stopping at the first hit:
- *
- * 1. `glass`: `spec.glass` is set (and the role is `chrome` or `glass`) and the platform draws
- *    `glassEffect` (iOS/macOS 26+, Android 13+).
- * 2. `native`: iOS `backdropMaterial`; macOS view/popup backdrop (popup `behindWindow`); Windows
- *    popup Acrylic. (An iOS popup has no native popup props, so it falls to `css`.)
- * 3. `css`: web, Linux, and a Windows non-window-level view.
- * 4. `opaque`: nested in another material, terminal, Android <= 12, macOS slot, Windows
- *    window-level/slot, and anything else.
- *
- * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
- * beneath it.
- */
-export function materialMode(
-  platformOs: string,
-  version: string,
-  host: MaterialHost = "view",
-  nested = false,
-  windowLevel = false,
-  spec: MaterialSpec | null | undefined = null,
-  options: MaterialModeOptions = {},
-): MaterialMode {
-  if (nested || options.terminal || spec == null) return "opaque";
-  if (isPresetMaterial(spec)) {
-    const base = materialMode(
-      platformOs,
-      version,
-      host,
-      nested,
-      windowLevel,
-      { blur: "regular" },
-      options,
-    );
-    return base === "opaque" ? "opaque" : "css";
-  }
-  const role = options.role;
-  const glassAllowed = role === undefined || role === "chrome" || role === "glass";
-  if (spec.glass !== undefined && glassAllowed && supportsGlassEffect(platformOs, version)) {
-    return "glass";
-  }
-  switch (platformOs) {
-    case "ios":
-      return host === "popup" ? "css" : "native";
-    case "macos":
-      return host === "slot" ? "opaque" : "native";
-    case "android":
-      return "opaque";
-    case "windows":
-      if (host === "popup") return "native";
-      return host === "view" && !windowLevel ? "css" : "opaque";
-    case "web":
-    case "linux":
-      return "css";
-    default:
-      return "opaque";
-  }
+  readonly touch?: boolean;
 }
 
 /** Active appearance shadow scale. */
@@ -167,36 +103,6 @@ export interface ResolvedSurface {
   readonly material: MaterialSpec | null;
   /** How the material draws in this host, or `"opaque"` when there is no material to draw. */
   readonly materialMode: MaterialMode;
-}
-
-function macosMaterialName(
-  role: SurfaceRole | undefined,
-  host: MaterialHost,
-): NonNullable<MacOsBackdrop["material"]> {
-  return role === "chrome"
-    ? "sidebar"
-    : role === "overlay"
-      ? host === "popup"
-        ? "menu"
-        : "popover"
-      : role === "modal"
-        ? "sheet"
-        : role === "hint"
-          ? "toolTip"
-          : role === "glass"
-            ? "hudWindow"
-            : "popover";
-}
-
-function macosMaterial(role: SurfaceRole | undefined, host: MaterialHost): MacOsBackdrop {
-  const behindWindow = host === "popup" || role === "chrome";
-  return {
-    material: macosMaterialName(role, host),
-    blending: behindWindow ? "behindWindow" : "withinWindow",
-    // A popup window is not the key window, so its backdrop must be asked to draw active; a
-    // window-level chrome follows the window's own active state.
-    ...(host === "popup" ? { state: "active" as const } : {}),
-  };
 }
 
 const px = (n: number): string => (n === 0 ? "0" : `${n}px`);
@@ -276,14 +182,14 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   const { sides = true, elevation = true, role, host = "view", nested = false } = options;
   const style: ViewStyle = {};
   const material = layer.material ?? null;
-  const mode: MaterialMode = materialMode(
+  const mode: MaterialMode = legacyMaterialMode(
     platform.os,
     platform.version,
+    role,
     host,
     nested,
-    role === "chrome",
     material,
-    { role, terminal },
+    { terminal },
   );
 
   const scheme = isDark() ? "dark" : "light";
@@ -367,11 +273,11 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
         case "ios":
           platformProps.ios = { backdropMaterial: material.blur };
           break;
-        case "macos":
-          platformProps.macos = {
-            backdrop: macosMaterial(role, host),
-          };
+        case "macos": {
+          const backdrop = macosMaterial(layerForRole(role, host), host);
+          if (backdrop !== null) platformProps.macos = { backdrop };
           break;
+        }
         case "windows":
           platformProps.windows = { backdrop: { material: "blur" } };
           break;
@@ -436,6 +342,31 @@ function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
 }
 
 /** Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...). */
+/** The layer's role on this run's input tier (`pointer` → `role`, `touch` → `touchRole`). */
+export function layerRole(layer: Layer): SurfaceRole | null {
+  const spec = LAYERS[layer];
+  return tier === "touch" ? spec.touchRole : spec.role;
+}
+
+/** The layer's material host on this run's input tier. */
+export function layerHost(layer: Layer): MaterialHost {
+  const spec = LAYERS[layer];
+  return tier === "touch" ? spec.host.touch : spec.host.desktop;
+}
+
+/**
+ * The surface of a stacking layer that has a role (`chrome`, `dock`, `modal`, `popover`,
+ * `toast`, `tooltip`): its role and host on this run's input tier, then the theme's role spec.
+ */
+export function layerSurface(
+  layer: Exclude<Layer, "base" | "sticky">,
+  options?: { readonly nested?: boolean },
+): ResolvedSurface {
+  const role = layerRole(layer);
+  if (role === null) throw new Error(`layer ${layer} has no surface role`);
+  return surface(role, { host: layerHost(layer), nested: options?.nested });
+}
+
 export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
   const m = cache();
   const key = surfaceKey(role, options);
@@ -516,14 +447,14 @@ export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions
   const out =
     !terminal &&
     material !== null &&
-    materialMode(
+    legacyMaterialMode(
       platform.os,
       platform.version,
+      role,
       options?.host ?? "view",
       options?.nested ?? false,
-      role === "chrome",
       material,
-      { role },
+      {},
     ) !== "opaque";
   m.translucentFlags.set(key, out);
   return out;

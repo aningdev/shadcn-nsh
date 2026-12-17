@@ -11,6 +11,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { MATERIAL_FALLBACK, MATERIAL_PRESETS } from "../../packages/theme/materials";
+import {
+  LAYERS,
+  macosMaterial,
+  materialMode,
+  type Layer,
+} from "../../packages/theme/runtime/layers";
 import { type MaterialMatrix, materialMatrix } from "./materials-matrix";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
@@ -75,15 +81,25 @@ function table(
   return [line(header!), rule, ...body.map(line)].join("\n");
 }
 
-/** How a material draws on every platform and host (`materialMode` in `runtime/surfaces.ts`). */
-const HOSTS = [
-  { id: "ios", label: "iOS" },
-  { id: "macos", label: "macOS" },
-  { id: "windows", label: "Windows" },
-  { id: "android", label: "Android" },
-  { id: "linux", label: "Linux" },
-  { id: "web", label: "Web" },
+/** How a material draws on every platform for each layer (`materialMode` in `runtime/layers.ts`). */
+const PLATFORMS = [
+  { id: "ios", label: "iOS", version: "26.0" },
+  { id: "macos", label: "macOS", version: "26.0" },
+  { id: "windows", label: "Windows", version: "11" },
+  { id: "android", label: "Android", version: "33" },
+  { id: "linux", label: "Linux", version: "1" },
+  { id: "web", label: "Web", version: "1" },
 ] as const;
+
+const LAYER_SPEC = { glass: "regular", blur: "regular" } as const;
+
+/** The macOS backdrop a layer draws natively (desktop host), with its blending and active state. */
+function backdropCell(layer: Layer): string {
+  const backdrop = macosMaterial(layer, LAYERS[layer].host.desktop);
+  if (backdrop === null) return layer === "sticky" ? "无" : "无材质";
+  const state = "state" in backdrop ? "，state active" : "";
+  return `${backdrop.material}，${backdrop.blending}${state}`;
+}
 
 export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
   const levels = Object.keys(MATERIAL_FALLBACK).map((level) => {
@@ -108,22 +124,25 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "",
     table("档位", levels, [{ label: "CSS 模糊" }, { label: "默认回退" }, { label: "允许" }]),
     "",
-    "## 3 平台 × host",
+    "## 3 层级 × 平台",
     "",
-    "`materialMode(platform, version, host, nested, windowLevel, spec)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按回退预设或用户预设画 CSS，`opaque` 只画不透明底色。`spec.glass` 存在且平台支持时走 `glass`（iOS/macOS 26+、Android 13+，且角色是 `chrome` 或 `glass`）；嵌套在另一层材质里、终端、Android ≤ 12、macOS `slot`、Windows 窗口级/`slot` 永远是 `opaque`；`windowLevel` 为真表示窗口级角色（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。",
+    '`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按回退预设或用户预设画 CSS，`opaque` 只画不透明底色。`place` 是 `Layer | "slot"`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、macOS `slot`、Windows 窗口级/`slot` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。`slot` 不是堆叠层级，留给控件内联槽位：iOS `native`、macOS/Windows/Android `opaque`、Linux/Web `css`（嵌套或终端 `opaque`）。',
     "",
     table(
-      "平台",
-      [
-        { name: "view", cells: ["native", "native", "css", "opaque", "opaque", "css"] },
-        { name: "view (窗口级)", cells: ["native", "native", "opaque", "opaque", "opaque", "css"] },
-        { name: "popup", cells: ["css", "native", "native", "opaque", "opaque", "css"] },
-        { name: "slot", cells: ["native", "opaque", "opaque", "opaque", "opaque", "css"] },
-      ],
-      HOSTS,
+      "层级",
+      (Object.keys(LAYERS) as Layer[]).map((layer) => ({
+        name: layer,
+        cells: [
+          ...PLATFORMS.map((platform) =>
+            materialMode(platform.id, platform.version, layer, false, LAYER_SPEC),
+          ),
+          backdropCell(layer),
+        ],
+      })),
+      [...PLATFORMS, { label: "macOS backdrop material" }],
     ),
     "",
-    'macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；macOS 的 `popup` 与 Windows 的 `popup` 也走原生：前者 `popupMacos.backdrop { material, blending: "behindWindow", state: "active" }`（浮层不是 key window），后者 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。',
+    '表里的档位使用系统形式 `{ glass: "regular", blur: "regular" }` 与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `css`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `sheet`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。',
     "",
     '弹层统一经 `packages/ui/lib/surface.tsx` 的 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `SurfaceFrame` / `ThemedSurface` / `hostMaterial(look)` 取 `materialStyle` 与平台 props，只接样式的调用点取 `surface(role).style`（自带独立底色）。',
     "",

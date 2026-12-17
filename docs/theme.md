@@ -194,31 +194,56 @@ type MaterialSpec =
 - **内置主题的默认**：Apple `chrome` / `overlay` / `hint` 为 `regular` + `frosted`，`modal` 为 `thick` + `satin`，`glass` 为系统 `regular` + `liquid`；WinUI 3 `chrome` 为 `regular` + `satin`，`overlay` / `hint` 为 `regular` + `frosted`，`modal` 为 `thick` + `satin`，`glass` 为系统 `regular` + `clear`；NSH Gallery 仅 `glass` 有材质（系统 `regular` + `liquid`）；Material 与 shadcn/ui 不带材质。
 - **`material` 的允许角色**：`chrome`、`overlay`、`modal`、`hint`、`glass`。`glass` 是系统玻璃，只在支持 Liquid Glass 且角色为 `chrome` 或 `glass` 时绘制。
 
+### 层级与材质
+
+**层级是库决定的结构，不进主题。** 主题只填 9 个 `SurfaceRole` 的值；运行时由层级通过 `LAYERS` 推出角色、宿主与平台材质通道（指针/触屏判断沿用运行时已有的平台读法）。`layerRole(layer)` / `layerHost(layer)` 按当前指针/触屏读表，`layerSurface(layer, { nested })` 取有角色层解析后的表面。
+
+| 层级      | 角色（桌面 / 触屏）                   | host 桌面 | host 触屏 | windowLevel | scrim | macOS backdrop material                                               |
+| --------- | ------------------------------------- | --------- | --------- | ----------- | ----- | --------------------------------------------------------------------- |
+| `base`    | card/raised/inset/primary（组件自选） | view      | view      | –           | –     | 无材质                                                                |
+| `sticky`  | 无（页面 background + line）          | view      | view      | –           | –     | 无                                                                    |
+| `chrome`  | chrome                                | view      | view      | true        | –     | sidebar, behindWindow                                                 |
+| `dock`    | glass                                 | view      | view      | –           | –     | hudWindow, withinWindow                                               |
+| `modal`   | modal                                 | view      | view      | –           | true  | sheet, withinWindow                                                   |
+| `popover` | overlay / modal                       | popup     | view      | –           | –     | 桌面 menu（popup，behindWindow，state active）；触屏走 modal 的 sheet |
+| `toast`   | overlay                               | view      | view      | –           | –     | popover, withinWindow                                                 |
+| `tooltip` | hint                                  | popup     | view      | –           | –     | toolTip（popup，behindWindow，state active）                          |
+
+- **9 个角色分两族。** in-flow：`card` / `raised` / `inset` / `primary`，没有材质；layer 角色：`chrome` / `overlay` / `modal` / `hint` / `glass`。`base` 层由组件在自己的 in-flow 角色里选面；`sticky` 没有角色，只画页面底与分割线。`overlay` 不再分 `popover` 与 `toast`，`glass` 不再分 `dock` 与媒体控件——同层共用同一个角色与材质定义。
+- **投影表示离页面的距离，不是堆叠次序。** `shadow` 字段（`dock` `md`、`modal` `xl`、`popover` / `toast` `lg`、`tooltip` `sm`，其余 `null`）只供文档与断言使用。
+- **scrim 只给 `modal`。** `windowLevel` 只给 `chrome`（侧栏与标题栏带，下面没有应用页面内容）。
+- **放置规则。** 桌面上锚定的浮层用 `popup` 窗口；无锚点的或触屏上的画进最上层 `modal` 层，没有 `modal` 时进根 `Overlay`。
+- **已知缺口。** 桌面上打开的 `popup` 菜单会盖住 `toast`（需要 `nsh/base` 的非激活 `popup`，记为能力缺口）。
+
 ### 材质落在哪个通道：`materialMode`
 
-`materialMode(platform, version, host, nested, windowLevel, spec, options)` 是唯一一张表，按顺序取第一个命中的模式：`"glass"`（系统玻璃）、`"native"`（原生材质）、`"css"`（画回退或用户预设）、`"opaque"`（只画角色不透明底色）；`surface(role, { host, nested })` 按它解析一次并缓存。`host` 默认 `"view"`（页面里的视图），`"popup"` 是系统/浮层弹出的窗口面板，`"slot"` 是内联网格槽位；`nested` 为真表示这层材质套在另一层材质里；`windowLevel` 为真表示窗口级角色（`chrome`：侧栏与标题栏带，下面没有应用页面内容）；`options.role` 限定系统玻璃只给 `chrome` / `glass`，`options.terminal` 让终端一律不透明。
+`materialMode(platformOs, version, place, nested, spec, options?)` 是唯一一张表，按顺序取第一个命中的模式：`"glass"`（系统玻璃）、`"native"`（原生材质）、`"css"`（画回退或用户预设）、`"opaque"`（只画角色不透明底色）；`surface(role, { host, nested })` 保留，内部把 role+host 映射到对应层级再走同一张表并缓存。`place` 是 `Layer | "slot"`：层级的 host、`windowLevel` 与是否允许系统玻璃全部由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock`，即角色 `chrome` / `glass`）；`"slot"` 不是堆叠层级，保留给控件内联槽位，行为与原来的 host `"slot"` 相同。`nested` 为真表示这层材质套在另一层材质里；`options.touch` 选触屏 host（缺省是桌面/指针 host；运行时的 `layerRole` / `layerHost` / `layerSurface` 按本次运行的指针/触屏档位读表）；`options.terminal` 让终端一律不透明。
 
-- **阶梯**：系统形式 `glass` → `native` → `css` → `opaque`。`spec.glass` 存在、角色允许且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Web、Linux、Windows 页面内视图、iOS `popup` 走 `css`；其余与嵌套、终端、无材质走 `opaque`。用户预设形式在非 `opaque` 格子里一律画 CSS。
+- **阶梯**：系统形式 `glass` → `native` → `css` → `opaque`。`spec.glass` 存在、层级是 `chrome` / `dock` 且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Web、Linux、Windows 页面内视图、iOS `popup` 走 `css`；其余与嵌套、终端、无材质走 `opaque`。用户预设形式在非 `opaque` 格子里一律画 CSS。
 - **glass（系统玻璃）**：写 `glassEffect`；系统形式带 `tint` 时同时写 `glassTintColor`，没写 `tint` 不填底色。Android 13+ 且角色允许时可画系统玻璃；Android ≤ 12 走 `opaque`。
 - **native（iOS）**：`backdropMaterial` 取 `blur` 同名值（`ultraThin` 等）。
-- **native（macOS）**：按角色给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`overlay` 在 `popup` 宿主为 `menu`、其余为 `popover`；`modal` → `sheet`，`hint` → `toolTip`，`glass` → 玻璃材质。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`。
-- **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；`windowLevel` 与 `slot` 是 `opaque`，页面里的 `view` 走 `css`。
+- **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `sheet`（`withinWindow`）；`popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏走 `modal` 的 `sheet`（`view`，`withinWindow`）；`toast` → `popover`（`withinWindow`）；`tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。
+- **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；窗口级 `chrome` 与 `slot` 是 `opaque`，页面里的 `view` 走 `css`。
 - **native / glass 的两份样式**：解析结果同时有 `style` 与 `materialStyle`。`style` 是独立样式，native / glass 下也以角色的 `background` 作不透明底，单通道视图没有平台 props 仍完整可见；`materialStyle` 是材质本身，native / glass 下是裸平台材质（仅系统形式显式写了 `tint` 时铺该 tint 的底色），系统玻璃同样只在给了 `tint` 时填色；CSS / opaque 下两者相同。
 - **CSS 路径**：系统形式画 `fallback` 预设；用户预设形式画该预设。预设的绘制由 `resolveMaterialPreset` 解析并自动修正可读性（见下）：`fill` 写 `backgroundColor`，`gradient` 写 `backgroundImage`（画在 `fill` 上），`blur > 0` 与 `saturate` 写 `backdropFilter: blur(Npx) saturate(N%)`，`edge` 写 `borderColor`（沿角色的边侧），`sheen` 作为 inset `boxShadow` 并入角色已有投影；不写任何平台 props。预设带 `ink` 时它成为表面解析后的墨色。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。Android ≤ 12、macOS 的 `slot`、Windows 的窗口级 `chrome` 与 `slot`、任何嵌套材质、终端都走这一档。
 
-| 平台    | `view` | `view`（窗口级 `chrome`） | `popup` | `slot` | 嵌套在材质里 |
-| ------- | ------ | ------------------------- | ------- | ------ | ------------ |
-| iOS     | native | native                    | css     | native | opaque       |
-| macOS   | native | native                    | native  | opaque | opaque       |
-| Windows | css    | opaque                    | native  | opaque | opaque       |
-| Android | opaque | opaque                    | opaque  | opaque | opaque       |
-| Linux   | css    | css                       | css     | css    | opaque       |
-| Web     | css    | css                       | css     | css    | opaque       |
+| 层级      | iOS    | macOS  | Windows | Android | Linux | Web | 嵌套在材质里 |
+| --------- | ------ | ------ | ------- | ------- | ----- | --- | ------------ |
+| `base`    | native | native | css     | opaque  | css   | css | opaque       |
+| `sticky`  | native | native | css     | opaque  | css   | css | opaque       |
+| `chrome`  | glass  | glass  | opaque  | glass   | css   | css | opaque       |
+| `dock`    | glass  | glass  | css     | glass   | css   | css | opaque       |
+| `modal`   | native | native | css     | opaque  | css   | css | opaque       |
+| `popover` | css    | native | native  | opaque  | css   | css | opaque       |
+| `toast`   | native | native | css     | opaque  | css   | css | opaque       |
+| `tooltip` | css    | native | native  | opaque  | css   | css | opaque       |
 
-- **宿主由调用点决定。** 每个宿主只有一个入口：
-  - **`view`**：落在视图树的真实材质宿主（`Card`、`DialogContent`、`Tooltip`、`Toast` 等）用 `<SurfaceFrame look={surface(role)}>` 或 `<ThemedSurface role="...">`，它们走 `materialStyle` 并接平台 props；需要自己接宿主视图时用 `hostMaterial(look)`。只取样式、不接平台材质通道的宿主（如 Plot tooltip）用 `surface(role).style`，它自带独立底色。
-  - **`popup`**：所有锚定弹层统一经 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`，`style` 是 `materialStyle`；宿主把平台 props 交给弹层盒（Popover、Menu、Select、Combobox、Command 等），并铺 `rounded(control("popup").corner)` 的弹层圆角。`popupSurface()` 只给样式，`popupFrameLook(role)` 给弹层里层内容框（不再重复平台 props）。
+上表以系统形式 `{ glass: "regular", blur: "regular" }`、现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux / Web）与指针输入为例；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `css`），`popover` 的角色变成 `modal`。`slot` 不是堆叠层级：iOS `native`、macOS / Windows / Android `opaque`、Linux / Web `css`（嵌套或终端 `opaque`）。
+
+- **宿主由层级决定。** 调用点的入口不变：
+  - **`view`**：`chrome`、`dock`、`modal`、`toast` 与触屏的 `popover` / `tooltip` 落在视图树的真实材质宿主（`Card`、`DialogContent`、`Tooltip`、`Toast` 等），用 `<SurfaceFrame look={surface(role)}>` 或 `<ThemedSurface role="...">`，它们走 `materialStyle` 并接平台 props；需要自己接宿主视图时用 `hostMaterial(look)`。只取样式、不接平台材质通道的宿主（如 Plot tooltip）用 `surface(role).style`，它自带独立底色。
+  - **`popup`**：桌面上 `popover` 与 `tooltip` 的锚定弹层统一经 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`，`style` 是 `materialStyle`；宿主把平台 props 交给弹层盒（Popover、Menu、Select、Combobox、Command 等），并铺 `rounded(control("popup").corner)` 的弹层圆角。`popupSurface()` 只给样式，`popupFrameLook(role)` 给弹层里层内容框（不再重复平台 props）。
   - **触屏 sheet**：Menu、Select、Combobox、DatePicker 的面板取 `popupMaterial("modal")`，与 Sheet 的 `modal` 面一致。
 - **`card`**：卡片、Alert、Attachment、Table、Tree 经 `cardSurface(...)` 统一取 `surface("card")`（需要裁切的宿主传 `elevation: false` 取 body）；Plot tooltip 用 `hint`，Editor 查找条无投影，ImageViewer 关闭钮用 `glass`。
 
@@ -226,17 +251,17 @@ type MaterialSpec =
 
 ### 9 个表面角色
 
-| 角色      | 语义                                           | 材质                                                                     |
-| --------- | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `card`    | 承载内容的面：卡片、分区                       | 不允许；不透明                                                           |
-| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | 允许；Apple / WinUI 用材质（Windows 上窗口级面走不透明填充），其余不透明 |
-| `raised`  | 高出页面的小面：静止的按钮、chip、pill         | 不允许；不透明                                                           |
-| `inset`   | 沉入宿主的面：字段、轨道、井                   | 不允许；不透明                                                           |
-| `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | 允许；Apple / WinUI 用材质，shadcn / Material / NSH Gallery 不透明       |
-| `modal`   | 页面等它的面：对话框、sheet                    | 允许；Apple `thick`、WinUI `thick`，回退 `satin`                         |
-| `hint`    | 反色面：tooltip                                | 允许；Apple / WinUI `regular`，回退 `frosted`                            |
-| `glass`   | 照片或媒体上的控件与装饰层                     | 允许（含 `clear`）；NSH Gallery / Apple / WinUI 用材质，其余不透明       |
-| `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | 不允许；不透明，可带渐变                                                 |
+| 角色      | 语义                                           | 层级                             | 材质                                                                     |
+| --------- | ---------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| `card`    | 承载内容的面：卡片、分区                       | base（组件选）                   | 不允许；不透明                                                           |
+| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | chrome                           | 允许；Apple / WinUI 用材质（Windows 上窗口级面走不透明填充），其余不透明 |
+| `raised`  | 高出页面的小面：静止的按钮、chip、pill         | base（组件选）                   | 不允许；不透明                                                           |
+| `inset`   | 沉入宿主的面：字段、轨道、井                   | base（组件选）                   | 不允许；不透明                                                           |
+| `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | popover / toast                  | 允许；Apple / WinUI 用材质，shadcn / Material / NSH Gallery 不透明       |
+| `modal`   | 页面等它的面：对话框、sheet                    | modal（触屏 popover 也是 modal） | 允许；Apple `thick`、WinUI `thick`，回退 `satin`                         |
+| `hint`    | 反色面：tooltip                                | tooltip                          | 允许；Apple / WinUI `regular`，回退 `frosted`                            |
+| `glass`   | 照片或媒体上的控件与装饰层                     | dock                             | 允许（含 `clear`）；NSH Gallery / Apple / WinUI 用材质，其余不透明       |
+| `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | base（组件选）                   | 不允许；不透明，可带渐变                                                 |
 
 **材质只画一次。** 材质表面套材质表面时，内层按 `materialMode(..., nested = true)` 走 `opaque`：保留填充、渐变、边、角与投影，不画第二层模糊或平台材质。
 
@@ -258,14 +283,14 @@ type MaterialSpec =
 
 `reduceMotion()` 消除前庭诱因（位移、缩放），**不剥夺静态材质、模糊与高光**。`compileSurfaceLayer()` 按平台、宿主与嵌套确定性地选档，组件层不分支：
 
-| 档位             | 条件                                                                                                             | 行为                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **1 · 系统玻璃** | `materialMode === "glass"`（iOS/macOS 26+、Android 13+，角色 `chrome`/`glass`，且系统形式带 `glass`）            | `glassEffect: "regular" \| "clear"`；仅当给了 `tint` 时写 `glassTintColor` 与其自己的 alpha 底色                                        |
-| **2 · 原生**     | `materialMode === "native"`（iOS 的 view/slot；macOS 的 view/popup/chrome；Windows 的 popup）                    | `backdropMaterial` / `macos.backdrop` / `popupWindows.backdrop`；不铺填充，只有显式 `tint` 才铺自己的 alpha                             |
-| **3 · CSS**      | `materialMode === "css"`（iOS popup；Web；Linux；Windows 的 view 内容面；用户 `{ preset }` 的非 opaque 格子）    | 系统形式画 `fallback` 预设，用户选择画该预设：`blur` 与 `saturate` 写 `backdropFilter`，`fill` / `gradient` / `edge` / `sheen` 按预设画 |
-| **4 · 不透明**   | `materialMode === "opaque"`（Android ≤ 12、macOS slot、Windows 的窗口级 `chrome`/slot、任何 nested、无材质角色） | 只画不透明填充；无 `backdropFilter`、无平台 props                                                                                       |
-| **5 · 减弱动态** | `reduceMotion()`                                                                                                 | 同 1–4；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                                           |
-| **6 · 字符终端** | `platform.idiom === "terminal"`                                                                                  | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                                              |
+| 档位             | 条件                                                                                                                  | 行为                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 · 系统玻璃** | `materialMode === "glass"`（iOS/macOS 26+、Android 13+，角色 `chrome`/`glass`，且系统形式带 `glass`）                 | `glassEffect: "regular" \| "clear"`；仅当给了 `tint` 时写 `glassTintColor` 与其自己的 alpha 底色                                        |
+| **2 · 原生**     | `materialMode === "native"`（iOS 非 popup 视图与 slot；macOS 非 slot 层；Windows 的 popup）                           | `backdropMaterial` / `macos.backdrop` / `popupWindows.backdrop`；不铺填充，只有显式 `tint` 才铺自己的 alpha                             |
+| **3 · CSS**      | `materialMode === "css"`（iOS 的 popup 宿主；Web；Linux；Windows 的 view 内容面；用户 `{ preset }` 的非 opaque 格子） | 系统形式画 `fallback` 预设，用户选择画该预设：`blur` 与 `saturate` 写 `backdropFilter`，`fill` / `gradient` / `edge` / `sheen` 按预设画 |
+| **4 · 不透明**   | `materialMode === "opaque"`（Android ≤ 12、macOS slot、Windows 的窗口级 `chrome`/slot、任何 nested、无材质角色）      | 只画不透明填充；无 `backdropFilter`、无平台 props                                                                                       |
+| **5 · 减弱动态** | `reduceMotion()`                                                                                                      | 同 1–4；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                                           |
+| **6 · 字符终端** | `platform.idiom === "terminal"`                                                                                       | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                                              |
 
 Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级通道；本库不提供窗口 backdrop 自动开关。
 
