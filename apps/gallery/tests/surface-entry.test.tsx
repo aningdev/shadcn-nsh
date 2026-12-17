@@ -8,8 +8,9 @@ const themes = ["Default", "Apple", "WinUI", "Material", "Shadcn", "Gallery"] as
 /**
  * The fill the theme resolves for one surface. `app.viewStyle` reports the drawn fill, not the
  * theme's edge, blur or shadow; those live on `surface()` and are checked with the theme's own
- * tests. A native system material draws no fill (unless the layer carries its own tint), so both
- * sides are undefined there; a CSS face draws the resolved preset fill.
+ * tests. The probes resolve with the popup host, as every `nsh/base` popup box does: a native
+ * system material draws no fill (unless the layer carries its own tint), so both sides are
+ * undefined there; a CSS face (every touch sheet) draws the resolved preset fill.
  */
 function sameFill(
   app: App,
