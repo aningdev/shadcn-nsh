@@ -441,6 +441,11 @@ export const baseSpec: ThemeSpec = {
         selected: "accent",
         hover: "accent",
         edge: "none",
+        selectedMark: "check",
+        rowHeight: {
+          pointer: { title: 32, detail: 40 },
+          touch: { title: 44, detail: 52 },
+        },
       },
       // Popup option rows keep the official brand tint, without its rim.
       option: {

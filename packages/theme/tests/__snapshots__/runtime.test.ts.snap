@@ -37,6 +37,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(0.84192 0.00298 264.54)",
+        },
       },
       "outlineEdge": "oklch(0.84192 0.00298 264.54)",
       "pressed": {
@@ -244,9 +247,14 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         },
         "highlightInk": "oklch(0.18636 0.01318 264.182)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.93609_0.00346_247.86)]",
       "selectedFillClass": "bg-[color:oklch(0.93609_0.00346_247.86)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 12,
@@ -665,6 +673,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(0.32447 0.01141 264.404)",
+        },
       },
       "outlineEdge": "oklch(0.32447 0.01141 264.404)",
       "pressed": {
@@ -872,9 +883,14 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         },
         "highlightInk": "oklch(0.95193 0.00289 264.542)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.32053_0.01145_264.401)]",
       "selectedFillClass": "bg-[color:oklch(0.32053_0.01145_264.401)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 12,
@@ -1293,6 +1309,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(0.922 0 0)",
+        },
       },
       "outlineEdge": "oklch(0.922 0 0)",
       "pressed": {
@@ -1492,9 +1511,14 @@ exports[`resolved looks stay put shadcn light 1`] = `
         },
         "highlightInk": "var(--foreground)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.97_0_0)]",
       "selectedFillClass": "bg-[color:oklch(0.97_0_0)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 8,
@@ -1904,6 +1928,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(1 0 0 / 0.1)",
+        },
       },
       "outlineEdge": "oklch(1 0 0 / 0.1)",
       "pressed": {
@@ -2103,9 +2130,14 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         },
         "highlightInk": "var(--foreground)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.269_0_0)]",
       "selectedFillClass": "bg-[color:oklch(0.269_0_0)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 8,
@@ -2542,6 +2574,11 @@ exports[`resolved looks stay put apple light 1`] = `
             },
           },
         },
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
+          "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
+        },
       },
       "outlineEdge": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
       "pressed": {
@@ -2725,9 +2762,14 @@ exports[`resolved looks stay put apple light 1`] = `
         },
         "highlightInk": "var(--foreground)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.93459_0.00268_286.348)]",
       "selectedFillClass": "bg-[color:oklch(0.93459_0.00268_286.348)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 12,
@@ -3201,6 +3243,11 @@ exports[`resolved looks stay put apple dark 1`] = `
             },
           },
         },
+        "style": {
+          "backgroundColor": "oklch(0.36 0.004 286.1)",
+          "borderColor": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
+          "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
+        },
       },
       "outlineEdge": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
       "pressed": {
@@ -3384,9 +3431,14 @@ exports[`resolved looks stay put apple dark 1`] = `
         },
         "highlightInk": "var(--foreground)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.31868_0.00703_285.994)]",
       "selectedFillClass": "bg-[color:oklch(0.31868_0.00703_285.994)]",
       "selectedInk": "var(--foreground)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 12,
@@ -3842,6 +3894,11 @@ exports[`resolved looks stay put winui light 1`] = `
           },
           "surface": null,
         },
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderBottomColor": "oklch(0 0 0 / 0.161)",
+          "borderColor": "oklch(0 0 0 / 0.059)",
+        },
       },
       "outlineEdge": "oklch(0 0 0 / 0.059)",
       "pressed": {
@@ -4025,9 +4082,14 @@ exports[`resolved looks stay put winui light 1`] = `
         },
         "highlightInk": "oklch(0.21779 0 0)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 36,
+      },
       "selectedClass": "selected:bg-[color:oklch(0_0_0_/_0.035)]",
       "selectedFillClass": "bg-[color:oklch(0_0_0_/_0.035)]",
       "selectedInk": "oklch(0.21779 0 0)",
+      "selectedMark": "pill",
     },
     "popup": {
       "corner": 8,
@@ -4492,6 +4554,11 @@ exports[`resolved looks stay put winui dark 1`] = `
           },
           "surface": null,
         },
+        "style": {
+          "backgroundColor": "oklch(0.301 0 0)",
+          "borderColor": "oklch(1 0 0 / 0.071)",
+          "borderTopColor": "oklch(1 0 0 / 0.094)",
+        },
       },
       "outlineEdge": "oklch(1 0 0 / 0.071)",
       "pressed": {
@@ -4675,9 +4742,14 @@ exports[`resolved looks stay put winui dark 1`] = `
         },
         "highlightInk": "oklch(1 0 0)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 36,
+      },
       "selectedClass": "selected:bg-[color:oklch(1_0_0_/_0.059)]",
       "selectedFillClass": "bg-[color:oklch(1_0_0_/_0.059)]",
       "selectedInk": "oklch(1 0 0)",
+      "selectedMark": "pill",
     },
     "popup": {
       "corner": 8,
@@ -5132,6 +5204,9 @@ exports[`resolved looks stay put material light 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(0.56675 0.01627 308.142)",
+        },
       },
       "outlineEdge": "oklch(0.56675 0.01627 308.142)",
       "pressed": {
@@ -5309,9 +5384,14 @@ exports[`resolved looks stay put material light 1`] = `
         },
         "highlightInk": "oklch(0.22652 0.00999 303.714)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.91401_0.01366_314.754)]",
       "selectedFillClass": "bg-[color:oklch(0.91401_0.01366_314.754)]",
       "selectedInk": "oklch(0.22652 0.00999 303.714)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 4,
@@ -5747,6 +5827,9 @@ exports[`resolved looks stay put material dark 1`] = `
         },
         "face": null,
         "resolvedFace": null,
+        "style": {
+          "borderColor": "oklch(0.65664 0.01531 304.011)",
+        },
       },
       "outlineEdge": "oklch(0.65664 0.01531 304.011)",
       "pressed": {
@@ -5924,9 +6007,14 @@ exports[`resolved looks stay put material dark 1`] = `
         },
         "highlightInk": "oklch(0.91401 0.01366 314.754)",
       },
+      "rowHeight": {
+        "detail": 40,
+        "title": 32,
+      },
       "selectedClass": "selected:bg-[color:oklch(0.32979_0.01247_298.761)]",
       "selectedFillClass": "bg-[color:oklch(0.32979_0.01247_298.761)]",
       "selectedInk": "oklch(0.91401 0.01366 314.754)",
+      "selectedMark": "check",
     },
     "popup": {
       "corner": 4,

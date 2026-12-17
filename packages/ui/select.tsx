@@ -32,10 +32,8 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   surfaceHasEdgeLine,
   surfaceShadow,
-  surfaceIsTranslucent,
   terminal,
   TERMINAL_COLUMN,
 } from "../theme";
@@ -78,6 +76,7 @@ import {
 } from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
+import { outlineFaceStyle } from "./lib/outline-look";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
@@ -716,19 +715,6 @@ interface PickerLookOptions {
 }
 
 /**
- * A raised face: the raised surface, its edge the outline button's when the surface draws none of its
- * own. A surface that draws a bevel (`surfaceHasEdgeLine`) or is translucent (`surfaceIsTranslucent`,
- * a glass or a blur instead of an edge) keeps its face.
- */
-function outlineFace(): ViewStyle {
-  const face = surface("raised").style;
-  const edge = face.borderColor;
-  const drawsEdge = edge !== undefined && edge !== "transparent";
-  if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;
-  return { ...face, borderColor: control("button").outlineEdge };
-}
-
-/**
  * A select's search field (`searchable`): the field's fill in a recess, 32 high with a pointer and
  * 40 on a touch screen, `itemSpacing.pad` around its text, 6 points above the rows. Its ink is a
  * class and its text the `label` role (14 with a pointer, 15 on touch), its box is style, so an
@@ -833,7 +819,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get hostProps() {
       if (terminal || triggerIsButton() || read(o?.variant) !== "outline") return {};
-      return surface("raised").platformProps;
+      return control("button").outline.resolvedFace?.platformProps ?? {};
     },
     get style(): ViewStyle {
       return {
@@ -931,14 +917,17 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
     minWidth: pointer ? minTriggerWidth : undefined,
     // With a pointer its title truncates before a row's label is squeezed.
     flexShrink: pointer ? 1 : undefined,
-    paddingStart: triggerPadding() + fieldPadStep(read(o?.size)),
+    // A button-trigger picker (WinUI) insets its label like the button it stands in for; a field
+    // picker aligns its label with the form's other fields, whose padding is the list's own inset.
+    paddingStart: (button ? itemSpacing.pad : triggerPadding()) + fieldPadStep(read(o?.size)),
     // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
     // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
     paddingEnd: terminal
       ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
       : clearSpace
         ? clearInset() + controlSize.clear + 8
-        : triggerPadding() + fieldPadStep(read(o?.size)),
+        : (button ? triggerPadding() + stroke.control : triggerPadding()) +
+          fieldPadStep(read(o?.size)),
     ...(filled
       ? {
           borderWidth: 0,
@@ -953,7 +942,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
             ...(drawnOutline
               ? off
                 ? off.style
-                : outlineFace()
+                : outlineFaceStyle()
               : off
                 ? off.style
                 : { backgroundColor: field.face, ...insetShade() }),

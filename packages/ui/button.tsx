@@ -38,6 +38,7 @@ import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
 import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
+import { outlineFaceStyle } from "./lib/outline-look";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -936,10 +937,9 @@ function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): s
  */
 const ghostFill = () => (terminal ? token("secondary") : "transparent");
 
-/** An outline control at rest: its face (bare unless the theme gives it one) and its edge. */
+/** An outline control at rest: its face (bare unless the theme gives it one), shadow, sheen and edge. */
 function outlineStyle(): ViewStyle {
-  const { face, edge } = control("button").outline;
-  return { backgroundColor: face ?? ghostFill(), boxShadow: "none", ...edge };
+  return outlineFaceStyle();
 }
 
 /** How a press on an outline control paints: as a raised control where it has a face, else over

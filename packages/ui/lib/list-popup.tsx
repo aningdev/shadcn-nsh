@@ -240,22 +240,12 @@ export function clearButtonLook(o?: ClearButtonOptions) {
   };
 }
 
-/** A row's least height: the title alone, and with a line under it; compact with a pointer (shadcn's
- * `SelectItem`, `py-1.5` around a 20-point line), a finger's target on a touch screen. A row grows
- * past it when its content (`detail`) needs the room, with `rowVerticalPad` around it.
- *
- * density: 32 with a pointer is shadcn's `SelectItem` (`py-1.5` around a 20-point line), 44 on
- * touch is a finger's target; the `detail` heights add the second line. No `metrics.height` step is
- * 32/44 or 40/52. */
-const rowHeights = {
-  pointer: { title: 32, detail: 40 },
-  touch: { title: 44, detail: 52 },
-} as const;
-
 /**
- * A row's content (`renderItem`): the title with a check while chosen
- * (`group-selected:`), without a weight change; `lead` before it (a flag, a dot, a face, an
- * icon), `detail` under it, `note` after it.
+ * A row's content (`renderItem`): the title with its chosen mark (`group-selected:`), without a
+ * weight change; `lead` before it (a flag, a dot, a face, an icon), `detail` under it, `note`
+ * after it. The least height and the chosen mark come from `controls.list.item` the theme's
+ * `rowHeight` and `selectedMark` — so a theme can use a leading pill and its own pointer height
+ * without components branching on the trigger's look.
  */
 export function OptionRow(props: {
   item: SelectEntry;
@@ -263,15 +253,15 @@ export function OptionRow(props: {
   lead?: JSX.Element;
   detail?: string;
 }) {
+  const list = control("list");
   return (
     <View
       style={{
+        position: "relative",
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        minHeight: (pointer ? rowHeights.pointer : rowHeights.touch)[
-          props.detail ? "detail" : "title"
-        ],
+        minHeight: list.rowHeight[props.detail ? "detail" : "title"],
         paddingVertical: rowVerticalPad(),
         // With the popup's inset, the trigger's text inset (`triggerPadding`): a select's chosen row lies over the trigger, title on title.
         paddingHorizontal: itemSpacing.pad,
@@ -307,9 +297,20 @@ export function OptionRow(props: {
           {props.note}
         </Text>
       </If>
-      <View class="group-selected:flex hidden" style={{ width: 16, alignItems: "center" }}>
-        <Icon icon={Check} size={14} tint={colors.primaryInk} />
-      </View>
+      {list.selectedMark === "pill" ? (
+        <View
+          class="group-selected:flex hidden"
+          style={{ position: "absolute", top: 0, bottom: 0, start: 0, alignItems: "center" }}
+        >
+          <View
+            style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: colors.primary }}
+          />
+        </View>
+      ) : (
+        <View class="group-selected:flex hidden" style={{ width: 16, alignItems: "center" }}>
+          <Icon icon={Check} size={14} tint={colors.primaryInk} />
+        </View>
+      )}
     </View>
   );
 }
