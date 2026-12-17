@@ -5,7 +5,6 @@ import { platform } from "nsh";
 import {
   SegmentedControl as SystemSegmentedControlControl,
   type SegmentedControlItem,
-  type SegmentedControlProps as SystemSegmentedControlControlProps,
 } from "nsh-system-controls";
 
 import { colors } from "../theme";
@@ -120,26 +119,27 @@ function selectedIndex(props: SystemSegmentedControlProps, value: string | null)
  * index here, and the index the user picks becomes a value there.
  */
 function SystemBranch(props: BranchProps) {
+  // Props as attributes, never a prebuilt object: an attribute is read live, so a later value,
+  // item list or `disabled` reaches the system's control.
   const own = props.props;
-  const items: SegmentedControlItem[] = own.items.map((item) => ({
-    title: item.label,
-    disabled: item.disabled,
-  }));
-  const systemProps: SystemSegmentedControlControlProps = {
-    class: own.class,
-    classList: own.classList,
-    style: [{ accentColor: colors.primary }, own.style],
-    testID: own.testID,
-    accessibilityLabel: own.accessibilityLabel ?? undefined,
-    items: items,
-    selectedIndex: selectedIndex(own, props.value),
-    disabled: own.disabled,
-    onChange: (event) => {
-      const item = own.items[event.index];
-      if (item) props.onChange(item.value, baseChange());
-    },
-  };
-  return <SystemSegmentedControlControl {...systemProps} />;
+  const items = (): SegmentedControlItem[] =>
+    own.items.map((item) => ({ title: item.label, disabled: item.disabled }));
+  return (
+    <SystemSegmentedControlControl
+      class={own.class}
+      classList={own.classList}
+      style={[{ accentColor: colors.primary }, own.style]}
+      testID={own.testID}
+      accessibilityLabel={own.accessibilityLabel ?? undefined}
+      items={items()}
+      selectedIndex={selectedIndex(own, props.value)}
+      disabled={own.disabled}
+      onChange={(event) => {
+        const item = own.items[event.index];
+        if (item) props.onChange(item.value, baseChange());
+      }}
+    />
+  );
 }
 
 /**
