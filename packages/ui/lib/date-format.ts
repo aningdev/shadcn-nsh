@@ -1,10 +1,30 @@
 // Locale-aware date and month words, from `Intl` and the user's locale settings. The short date
 // pattern is ICU's (Unicode TR 35's field letters), so a trigger can write dates in the order and
 // form the user set (for example `y-MM-dd` or `dd.MM.y`); a 12/24-hour clock follows the user's
-// `hourCycle`. Month and weekday names follow `locale()`.
+// `hourCycle`. Month and weekday names are in the language the app's text is shown in
+// (`textLocale()`), not the region format's (`locale()`): an English app on a Chinese region
+// writes `Dec 15, 2026` in the user's order, not `12月15日, 2026`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { locale, localeSettings } from "nsh";
+import { availableLocales } from "nsh/i18n";
+
+/**
+ * The language the app's text is shown in, as `t()` picks it: the first of the user's preferred
+ * languages (`localeSettings().languages`) the app has translations in, a language matching by
+ * its tag or a shorter one (`en-GB` by `en`), else `locale()`. Date words (month and weekday
+ * names, AM and PM) use it so they read in the language around them; the order and form of a date
+ * still follow the user's region (`shortDatePattern`, `hourCycle`). Reactive.
+ */
+export function textLocale(): string {
+  const translated = new Set(availableLocales());
+  for (const tag of localeSettings().languages) {
+    for (let probe = tag; probe; probe = probe.slice(0, Math.max(0, probe.lastIndexOf("-")))) {
+      if (translated.has(probe)) return tag;
+    }
+  }
+  return locale();
+}
 
 type DateField = "year" | "month" | "day";
 type PatternToken =
@@ -92,7 +112,7 @@ function formatDatePattern(date: Date): string {
               : "numeric";
     if (token.field === "day") options.day = token.length >= 2 ? "2-digit" : "numeric";
   }
-  const formatter = new Intl.DateTimeFormat(locale(), options);
+  const formatter = new Intl.DateTimeFormat(textLocale(), options);
   const parts = formatter.formatToParts(date);
   const values: Partial<Record<DateField, string>> = {};
   for (const part of parts) {
@@ -122,7 +142,7 @@ export function formatDateValue(value: string): string {
   const date = new Date(Date.UTC(year, month - 1, day, hour ?? 12, minute ?? 0, second ?? 0));
   const dateText = formatDatePattern(date);
   if (hour === undefined || minute === undefined) return dateText;
-  const time = new Intl.DateTimeFormat(locale(), {
+  const time = new Intl.DateTimeFormat(textLocale(), {
     ...(second === undefined
       ? { timeStyle: "short" }
       : { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
@@ -132,16 +152,16 @@ export function formatDateValue(value: string): string {
   return `${dateText} ${time}`;
 }
 
-/** A month's name (`month` 1 is January) in the user's `locale()`, long (`January`) or short
+/** A month's name (`month` 1 is January) in the app's text language (`textLocale()`), long (`January`) or short
  * (`Jan`). */
 export function formatMonthName(month: number, width: "long" | "short" = "long"): string {
   const safe = Math.min(12, Math.max(1, Math.round(month)));
-  return new Intl.DateTimeFormat(locale(), { month: width, timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(textLocale(), { month: width, timeZone: "UTC" }).format(
     new Date(Date.UTC(2024, safe - 1, 15, 12)),
   );
 }
 
-/** The twelve month names in the user's `locale()`, from January. */
+/** The twelve month names in the app's text language (`textLocale()`), from January. */
 export function monthNames(width: "long" | "short" = "short"): string[] {
   return Array.from({ length: 12 }, (_, index) => formatMonthName(index + 1, width));
 }

@@ -3,7 +3,8 @@
 // stay picked as a range over two months in a wide window, and a meeting's date and time on the
 // clock the inspector picks; the values and every `onChange` beside them.
 import type { JSX } from "nsh";
-import { locale, mount, signal, Text, View } from "nsh";
+import { locale, localeSettings, mount, signal, Text, View } from "nsh";
+import { availableLocales } from "nsh/i18n";
 
 import {
   DatePicker,
@@ -27,9 +28,21 @@ const addDays = (d: Date, days: number) =>
 const dateOf = (value: string) =>
   new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
 
-/** An ISO date's month and day in the app's locale (`Oct 28`), the way `Intl` spells them. */
+/** The language the app's text is in (the one `t()` picks), which the date picker's month names
+ * use too: the first preferred language the app has translations in, else the region format. */
+function textLocale(): string {
+  const translated = new Set(availableLocales());
+  for (const tag of localeSettings().languages) {
+    for (let probe = tag; probe; probe = probe.slice(0, Math.max(0, probe.lastIndexOf("-")))) {
+      if (translated.has(probe)) return tag;
+    }
+  }
+  return locale();
+}
+
+/** An ISO date's month and day in the app's text language (`Oct 28`), the way `Intl` spells them. */
 const monthDay = (value: string) =>
-  new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" }).format(dateOf(value));
+  new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" }).format(dateOf(value));
 
 /** A time `"HH:MM"` on the picked clock: `14:30`, or `2:30 PM`. */
 function clock(time: string, cycle: HourCycle) {

@@ -5,7 +5,8 @@
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
 import { colors, rounded, shape, surface, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { locale, platform, signal, Text, View, windowSize } from "nsh";
+import { locale, localeSettings, platform, signal, Text, View, windowSize } from "nsh";
+import { availableLocales } from "nsh/i18n";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -38,9 +39,21 @@ const addDays = (d: Date, days: number) =>
 const dateOf = (value: string) =>
   new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
 
-/** An ISO date's month and day in the app's locale (`Oct 28`), the way `Intl` spells them. */
+/** The language the app's text is in (the one `t()` picks), which the date picker's month names
+ * use too: the first preferred language the app has translations in, else the region format. */
+function textLocale(): string {
+  const translated = new Set(availableLocales());
+  for (const tag of localeSettings().languages) {
+    for (let probe = tag; probe; probe = probe.slice(0, Math.max(0, probe.lastIndexOf("-")))) {
+      if (translated.has(probe)) return tag;
+    }
+  }
+  return locale();
+}
+
+/** An ISO date's month and day in the app's text language (`Oct 28`), the way `Intl` spells them. */
 const monthDay = (value: string) =>
-  new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" }).format(dateOf(value));
+  new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" }).format(dateOf(value));
 
 /** An ISO date (and time) as a trigger shows it: `Oct 28, 2026`, `Oct 28, 2026 · 09:30`. */
 const shortDate = (value: string) =>
@@ -49,11 +62,13 @@ const shortDate = (value: string) =>
 /** An ISO date's weekday as a number (`0` is Sunday), in local time. */
 const weekday = (value: string) => dateOf(value).getDay();
 
-/** An ISO date as a row of a booking or deadline shows it: `Thu, Oct 29`, in the app's locale. */
+/** An ISO date as a row of a booking or deadline shows it: `Thu, Oct 29`, in the app's text language. */
 const dayTitle = (value: string) =>
-  new Intl.DateTimeFormat(locale(), { weekday: "short", month: "short", day: "numeric" }).format(
-    dateOf(value),
-  );
+  new Intl.DateTimeFormat(textLocale(), {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).format(dateOf(value));
 
 /** The days from one ISO date to another. */
 const daysBetween = (from: string, to: string) => {

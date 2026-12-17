@@ -196,7 +196,7 @@ const weekdayWords: readonly (() => string)[] = [
   () => t("ui.calendar.weekdayShort6"),
 ];
 
-/** A month's name (the header's title), from `Intl`: `1` is January in the user's locale. */
+/** A month's name (the header's title), from `Intl`: `1` is January in the app's text language. */
 function month(value: number): string {
   return formatMonthName(value, "long");
 }
