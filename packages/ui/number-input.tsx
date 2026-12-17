@@ -135,7 +135,14 @@ export function NumberInput(props: NumberInputProps) {
       }}
       disabled={field.disabled()}
       value={number.value()}
-      onChange={(event) => number.setValue(event.value, baseChange())}
+      onChange={(event) => {
+        // `nsh/base`'s step buttons never take the focus (so a touch brings up no keyboard). With
+        // a pointer a step press focuses the field, as a desktop number box's spin buttons do: the
+        // well shows its focus edge and the arrow keys go on stepping. Only a step changes the
+        // value of a field that is not focused.
+        if (pointer && !focused() && !field.disabled()) fieldRef()?.focus();
+        number.setValue(event.value, baseChange());
+      }}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}
