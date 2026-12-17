@@ -218,9 +218,9 @@
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
 | `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
-| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `secondary` | `secondary` | `secondary` |
+| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `secondary` |
 | `surfaces.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
+| `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0.5px 1px oklch(0 0 0 / 0.12)` / — | `sm` | — |
 | `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover` | `popover` | `popover` |
 | `surfaces.overlay.foreground` | 菜单与浮层面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
@@ -245,6 +245,7 @@
 | `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
 | `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
 | `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"thick"}` |
+| `surfaces.raised.sheen` | 凸起控件面的内高光 | — | — | `[{"y":1,"blur":0,"color":{"color":"foreground","alpha":0.08}}]` | — | — |
 | `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
 | `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"blur":"thick"}` | — | `{"blur":"thick"}` |
 | `surfaces.hint.material` | 提示面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
@@ -290,15 +291,15 @@
 | `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `{"surface":"raised"}` | `{"surface":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"surface":"raised"}` |
-| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `border` | `input` | `{"surface":"raised"}` |
+| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `{"surface":"raised"}` | `none` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `foreground/14` | `input` | `{"surface":"raised"}` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
 | `controls.badge.field.corner` | 字段内徽章（组合框已选值）的圆角策略 | `control` | 6 | `full` | 8 | `control` |
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
-| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
+| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `button` | `button` |
 | `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `muted` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `muted-foreground` | `muted-foreground` |
