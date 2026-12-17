@@ -6,7 +6,7 @@ import { Progress } from "@/packages/ui/progress";
 
 import { boardStyle, itemStyle } from "./layout";
 
-export function FeedbackTab() {
+export function FeedbackBoard() {
   return (
     <View style={boardStyle()}>
       <View style={itemStyle()}>

@@ -27,22 +27,23 @@ function setMaterial(role: (typeof MATERIAL_ROLES)[number], next: string) {
   updateConfig(updated);
 }
 
-function MaterialSelect({ role }: { role: (typeof MATERIAL_ROLES)[number] }) {
-  const value = () => config().materials?.[role] ?? "inherit";
+function MaterialSelect(props: { role: (typeof MATERIAL_ROLES)[number] }) {
+  const role = () => props.role;
+  const value = () => config().materials?.[role()] ?? "inherit";
   const presets = () => materialPresetsOf(config().base);
   return (
     <View style={{ gap: 6 }}>
-      <FieldLabel label={ROLE_LABELS[role]} />
+      <FieldLabel label={ROLE_LABELS[role()]} />
       <Select
         value={value()}
         placeholder="System"
         onValueChange={(next) => {
           if (next === null) return;
-          setMaterial(role, next);
+          setMaterial(role(), next);
         }}
       >
         <SelectTrigger variant="default" style={{ width: "100%" }} />
-        <SelectContent listAccessibilityLabel={`${ROLE_LABELS[role]} material`}>
+        <SelectContent listAccessibilityLabel={`${ROLE_LABELS[role()]} material`}>
           <SelectItem value="inherit">System</SelectItem>
           <Each of={presets()}>{(name) => <SelectItem value={name()}>{name()}</SelectItem>}</Each>
         </SelectContent>

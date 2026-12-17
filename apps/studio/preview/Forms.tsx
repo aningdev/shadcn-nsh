@@ -17,7 +17,7 @@ const PLANS = [
   { value: "team", label: "Team" },
 ] as const;
 
-export function FormsTab() {
+export function FormsBoard() {
   const name = signal("Ada Lovelace");
   const plan = signal("pro");
   const notifications = signal(true);
