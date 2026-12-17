@@ -135,8 +135,8 @@ function supportsGlassEffect(platformOs: string, version: string): boolean {
  * 2. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
  *    iOS popup has no native popup props, so it falls to `css`.)
  * 3. `css`: web, Linux, and a Windows non-window-level view.
- * 4. `opaque`: nested in another material, terminal, Android <= 12, macOS slot, Windows
- *    window-level/slot, and anything else.
+ * 4. `opaque`: nested in another material, terminal, Android <= 12, Windows window-level,
+ *    and anything else.
  *
  * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
  * beneath it.
@@ -172,7 +172,7 @@ function materialLadder(
     case "ios":
       return host === "popup" ? "css" : "native";
     case "macos":
-      return host === "slot" ? "opaque" : "native";
+      return "native";
     case "android":
       return "opaque";
     case "windows":
@@ -187,78 +187,51 @@ function materialLadder(
 }
 
 /**
- * Decide how a material on `place` draws: a stacking layer (`LAYERS`) or `"slot"` for a control's
- * inline slot (not a stacking layer; `"slot"` has no role, host `slot`). Everything about the
- * layer's host, window level and glass permission comes from `LAYERS[place]`; `options.touch`
- * picks the touch host (default: the desktop/pointer host). The runtime readers pass the run's tier.
+ * The ladder entry for one stacking layer and the host it draws in. Everything about the layer's
+ * window level and glass permission comes from `LAYERS[layer]`. Internal to the theme runtime:
+ * callers read `materialMode` (a layer on the run's input tier), `surface` (a role in a view) or
+ * `layerSurface` (a layer with its own host).
  */
-export function materialMode(
+export function layerMaterialMode(
   platformOs: string,
   version: string,
-  place: Layer | "slot",
-  nested = false,
-  spec: MaterialSpec | null | undefined = null,
-  options: MaterialModeOptions = {},
-): MaterialMode {
-  if (place === "slot") {
-    return materialLadder(platformOs, version, "slot", nested, false, false, spec, options);
-  }
-  const layer = LAYERS[place];
-  const touch = options.touch ?? false;
-  const host = touch ? layer.host.touch : layer.host.desktop;
-  const glassAllowed = layer.role === "chrome" || layer.role === "glass";
-  return materialLadder(
-    platformOs,
-    version,
-    host,
-    nested,
-    layer.windowLevel,
-    glassAllowed,
-    spec,
-    options,
-  );
-}
-
-/** The stacking layer a legacy `surface(role, { host })` read maps onto. */
-export function layerForRole(role: SurfaceRole | undefined, host: MaterialHost): Layer {
-  switch (role) {
-    case "chrome":
-      return "chrome";
-    case "glass":
-      return "dock";
-    case "modal":
-      return "modal";
-    case "overlay":
-      return host === "popup" ? "popover" : "toast";
-    case "hint":
-      return "tooltip";
-    default:
-      return "base";
-  }
-}
-
-/** `materialMode` for the retained `surface(role, { host })` reader: the layer's permissions, the caller's host. */
-export function legacyMaterialMode(
-  platformOs: string,
-  version: string,
-  role: SurfaceRole | undefined,
+  layer: Layer,
   host: MaterialHost,
   nested: boolean,
   spec: MaterialSpec | null | undefined,
   options: MaterialModeOptions,
 ): MaterialMode {
-  const layer = layerForRole(role, host);
-  const glassAllowed = role === undefined || layer === "chrome" || layer === "dock";
+  const layerSpec = LAYERS[layer];
+  const glassAllowed = layerSpec.role === "chrome" || layerSpec.role === "glass";
   return materialLadder(
     platformOs,
     version,
     host,
     nested,
-    role === "chrome",
+    layerSpec.windowLevel,
     glassAllowed,
     spec,
     options,
   );
+}
+
+/**
+ * Decide how a material on `place` draws. Everything about the layer's host, window level and
+ * glass permission comes from `LAYERS[place]`; `options.touch` picks the touch host (default: the
+ * desktop/pointer host). The runtime readers pass the run's tier.
+ */
+export function materialMode(
+  platformOs: string,
+  version: string,
+  place: Layer,
+  nested = false,
+  spec: MaterialSpec | null | undefined = null,
+  options: MaterialModeOptions = {},
+): MaterialMode {
+  const layer = LAYERS[place];
+  const touch = options.touch ?? false;
+  const host = touch ? layer.host.touch : layer.host.desktop;
+  return layerMaterialMode(platformOs, version, place, host, nested, spec, options);
 }
 
 function macosMaterialName(

@@ -5,8 +5,8 @@ import {
   font,
   iconSize,
   rounded,
+  layerSurface,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
@@ -73,7 +73,7 @@ const PANEL_PAD = 4;
 
 /** The surface the editor's own panels share: the overlay tier, the popup's corners and room. */
 function popupSurface(): ViewStyle {
-  const overlay = surface("overlay");
+  const overlay = layerSurface("popover");
   // A terminal draws a panel as its line alone, over no fill of its own.
   return terminal
     ? {

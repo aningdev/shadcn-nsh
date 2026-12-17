@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, header, font, stroke, surface, surfaceBorderWidth, terminal } from "../theme";
+import { colors, header, font, layerSurface, stroke, surfaceBorderWidth, terminal } from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -249,7 +249,7 @@ const splitViewLook = {
 };
 
 /**
- * A column's page: the sidebar on the window's frame (`surface("chrome")`), the other columns on the
+ * A column's page: the sidebar on the window's frame (`layerSurface("chrome")`), the other columns on the
  * page's fill. A native chrome material paints no fill, so the sidebar leaves the background absent
  * rather than covering the system material with the page colour. The page itself is `nsh/base`'s,
  * which paints its content over the page view, so the look states the layout there and the fill on
@@ -259,7 +259,7 @@ function splitViewColumnLook(column: SplitViewColumn) {
   const framed = column === "sidebar";
   return {
     page: (): ViewStyle => {
-      const chrome = surface("chrome").materialStyle;
+      const chrome = layerSurface("chrome").materialStyle;
       const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
       const fill = typeof chrome.backgroundColor === "string" ? chrome.backgroundColor : undefined;
       return {
@@ -303,9 +303,9 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       gap: 8,
       paddingHorizontal: 12,
       ...(sidebar
-        ? surface("chrome").materialStyle.backgroundColor === undefined
+        ? layerSurface("chrome").materialStyle.backgroundColor === undefined
           ? {}
-          : { backgroundColor: surface("chrome").materialStyle.backgroundColor }
+          : { backgroundColor: layerSurface("chrome").materialStyle.backgroundColor }
         : { backgroundColor: colors.background }),
       borderBottomWidth: sidebar ? 0 : stroke.hairline,
       borderBottomColor: colors.line,
@@ -394,9 +394,9 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
         }
       >
         <SurfaceFrame
-          look={surface("chrome")}
+          look={layerSurface("chrome")}
           style={[
-            terminal ? null : surface("chrome").materialStyle,
+            terminal ? null : layerSurface("chrome").materialStyle,
             {
               flex: 1,
               ...(look.page().backgroundColor === undefined

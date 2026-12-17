@@ -7,10 +7,10 @@ import { platform, Scroll, Text, View } from "nsh";
 import {
   colors,
   control,
+  layerSurface,
   rounded,
   shape,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
 } from "../../packages/theme";
@@ -20,7 +20,7 @@ import {
  * `lib/popup`; the gallery draws the card where a page shows one without opening a popover.
  */
 export function popoverFace(compact?: boolean): ViewStyle {
-  const overlay = surface("overlay");
+  const overlay = layerSurface("popover");
   return {
     ...rounded(control("popup").corner),
     borderWidth: terminal

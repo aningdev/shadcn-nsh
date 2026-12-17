@@ -10,8 +10,9 @@ import {
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { alpha, font, surface, surfaceBorderWidth } from "../theme";
+import { alpha, font, layerSurface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
+import { layerMaterial } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { popInStyles, type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
@@ -22,7 +23,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { popupMaterial } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -264,7 +264,7 @@ interface TooltipLookOptions {
 
 /**
  * A tooltip's bubble (`class` and `style`, on the view inside `nsh/base`'s `Tooltip`):
- * the theme's hint surface (`surface("hint")`), its face, shadow, edge and backdrop blur.
+ * the tooltip layer (`layerSurface("tooltip")`), its face, shadow, edge and backdrop blur.
  * One line: a row 8 points apart, 8 by 4 points of padding,
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
@@ -281,7 +281,7 @@ function tooltipLook(o: TooltipLookOptions | undefined, material: ViewStyle) {
     backgroundColor,
     borderColor: edge,
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
-    color: surface("hint").ink,
+    color: layerSurface("tooltip").ink,
   });
   return {
     class: joinClass(
@@ -318,7 +318,7 @@ function tooltipTitle(): TextStyle {
  */
 function noteInk(): string {
   // A note keeps 72% of the hint ink: a share of the ink it sits on, not a colour of its own.
-  return lookClasses({ color: alpha(surface("hint").ink, noteShare) }).class;
+  return lookClasses({ color: alpha(layerSurface("tooltip").ink, noteShare) }).class;
 }
 
 /** A shortcut's and a note's ink: the hint ink at 72%. */
@@ -376,7 +376,7 @@ function Bubble(props: BubbleProps) {
     "offset",
     "margin",
   ]);
-  const material = computed(() => popupMaterial("hint"));
+  const material = computed(() => layerMaterial("tooltip"));
   const look = computed(() => tooltipLook({ rich: props.rich }, material().style));
   const placement = () => props.placement ?? props.side ?? "top";
   return (

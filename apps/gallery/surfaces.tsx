@@ -4,10 +4,10 @@ import { View, mount, safeArea, windowSize } from "nsh";
 // Alert dialog, hover card, toolbar — open chrome in the first screen, nothing floating over it.
 import {
   colors,
+  layerSurface,
   rounded,
   shape,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
 } from "../../packages/theme";
@@ -27,7 +27,7 @@ const box = { width: 220, flexShrink: 0, margin: 0, maxWidth: 220 };
 
 /** The card a dialog wears, from the public theme roles `dialogCard` reads. The look itself stays in `dialog.tsx`. */
 function dialogFace(width: number): ViewStyle {
-  const modal = surface("modal").style;
+  const modal = layerSurface("modal").style;
   const glass: ViewStyle = {};
   if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
   if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;

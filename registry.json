@@ -601,7 +601,7 @@
       "title": "Popup",
       "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "surface", "theme", "look", "utils"],
+      "registryDependencies": ["icons", "motion", "surface", "theme", "look", "utils", "layer"],
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",
@@ -656,6 +656,21 @@
       ]
     },
     {
+      "name": "layer",
+      "type": "registry:lib",
+      "title": "Layer",
+      "description": "Stacking-layer materials and the root layer registry: components declare the layer they draw in, and registered layers draw in stacking order.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/layer.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/layer.tsx"
+        }
+      ]
+    },
+    {
       "name": "list-popup",
       "type": "registry:lib",
       "title": "List popup",
@@ -667,11 +682,11 @@
         "motion",
         "popup",
         "sizes",
-        "surface",
         "theme",
         "utils",
         "look",
-        "numerals"
+        "numerals",
+        "layer"
       ],
       "files": [
         {
@@ -822,7 +837,8 @@
         "surface",
         "theme",
         "utils",
-        "look"
+        "look",
+        "layer"
       ],
       "files": [
         {
@@ -1032,7 +1048,7 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A popover-coloured hint bubble on any element's tooltip prop.",
-      "registryDependencies": ["button", "popup", "state", "surface", "theme", "utils", "look"],
+      "registryDependencies": ["button", "popup", "state", "theme", "utils", "look", "layer"],
       "files": [
         {
           "path": "packages/ui/tooltip.tsx",
@@ -1046,7 +1062,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A popup panel that grows from its trigger, on the shared menu surface.",
-      "registryDependencies": ["button", "popup", "state", "utils", "surface", "theme", "look"],
+      "registryDependencies": ["button", "popup", "state", "utils", "theme", "look", "layer"],
       "files": [
         {
           "path": "packages/ui/popover.tsx",
@@ -1094,7 +1110,8 @@
         "utils",
         "look",
         "numerals",
-        "haptics"
+        "haptics",
+        "layer"
       ],
       "files": [
         {
@@ -1130,10 +1147,10 @@
         "icons",
         "popup",
         "state",
-        "surface",
         "theme",
         "utils",
-        "look"
+        "look",
+        "layer"
       ],
       "files": [
         {
@@ -1737,11 +1754,11 @@
         "popup",
         "select",
         "state",
-        "surface",
         "theme",
         "utils",
         "look",
-        "numerals"
+        "numerals",
+        "layer"
       ],
       "files": [
         {
@@ -2303,7 +2320,7 @@
       "type": "registry:ui",
       "title": "HoverCard",
       "description": "A preview panel that opens while the pointer rests on its trigger.",
-      "registryDependencies": ["button", "surface", "popup", "state", "theme", "look"],
+      "registryDependencies": ["button", "popup", "state", "theme", "look", "layer"],
       "files": [
         {
           "path": "packages/ui/hover-card.tsx",

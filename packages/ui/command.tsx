@@ -14,7 +14,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, rounded, stroke, surfaceBody, terminal, font } from "../theme";
+import { colors, control, layerSurfaceBody, rounded, stroke, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
@@ -211,7 +211,7 @@ export function Command(props: CommandProps) {
   // The overlay's look, read where it is applied: fill, edge, corner and ink are classes, the
   // shadow and the material's blur stay style.
   const material = computed(() => {
-    const body = hostMaterial(surfaceBody("overlay"));
+    const body = hostMaterial(layerSurfaceBody("toast"));
     return {
       ...body,
       style: {
@@ -280,7 +280,7 @@ const desktop = platform.desktop;
  */
 const commandClasses = {
   /**
-   * The palette's own frame: it clips its rows to its corners; the overlay surface's fill, edge
+   * The palette's own frame: it clips its rows to its corners; the toast layer's fill, edge
    * and material, and the floating card's shadow, come from `overlay()` in `Command`.
    */
   get root(): string {

@@ -90,13 +90,4 @@ describe("layers", () => {
     }
     expect(backdrops).toMatchSnapshot();
   });
-
-  test("slot keeps the inline slot ladder", () => {
-    expect(materialMode("ios", "26.0", "slot", false, glassSpec)).toBe("native");
-    expect(materialMode("macos", "26.0", "slot", false, glassSpec)).toBe("opaque");
-    expect(materialMode("windows", "11", "slot", false, glassSpec)).toBe("opaque");
-    expect(materialMode("android", "33", "slot", false, glassSpec)).toBe("opaque");
-    expect(materialMode("web", "1", "slot", false, glassSpec)).toBe("css");
-    expect(materialMode("linux", "1", "slot", false, glassSpec)).toBe("css");
-  });
 });

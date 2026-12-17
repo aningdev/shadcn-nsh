@@ -12,6 +12,7 @@ import {
 
 import { control, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
+import { layerMaterial } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
@@ -22,7 +23,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { popupMaterial } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** Why a popover closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -211,8 +211,8 @@ export function PopoverContent(props: PopoverContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
-      popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
+      popupMacos={props.popupMacos ?? layerMaterial("popover").popupMacos}
+      popupWindows={props.popupWindows ?? layerMaterial("popover").popupWindows}
       popupStyle={{
         ...rounded(control("popup").corner),
         ...popInStyles(side()).style,

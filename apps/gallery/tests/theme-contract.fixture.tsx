@@ -37,7 +37,7 @@ function App() {
           <Text>Card body</Text>
         </CardContent>
       </Card>
-      <ThemedSurface role="modal" testID="modal-surface">
+      <ThemedSurface layer="modal" testID="modal-surface">
         <Text>Modal surface</Text>
       </ThemedSurface>
       <Popover>

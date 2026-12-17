@@ -1,4 +1,4 @@
-import { selectTheme, surface } from "@shadcn-nsh/theme";
+import { layerSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import material from "../../../packages/theme/themes/material/index";
@@ -12,7 +12,7 @@ selectTheme(material);
 function App() {
   return (
     <View style={{ padding: 12 }}>
-      <View testID="modal-face" style={{ width: 4, height: 4, ...surface("modal").style }} />
+      <View testID="modal-face" style={{ width: 4, height: 4, ...layerSurface("modal").style }} />
       <Menu>
         <MenuTrigger testID="sheet-trigger">Open S</MenuTrigger>
         <MenuContent testID="sheet-popup">

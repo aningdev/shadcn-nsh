@@ -39,7 +39,7 @@ function App() {
         <ProgressiveBlur testID="blur" edge={edge()} />
       </View>
 
-      <ThemedSurface role="overlay" testID="surface">
+      <ThemedSurface layer="toast" testID="surface">
         <Counter label="surface" />
       </ThemedSurface>
 

@@ -1,5 +1,6 @@
 import {
   control,
+  layerSurface,
   motion,
   selectTheme,
   surface,
@@ -34,9 +35,21 @@ const ROLES = [
 const materialLabel = (material: MaterialSpec | null | undefined): string | null =>
   material ? ("preset" in material ? `preset:${material.preset}` : material.blur) : null;
 
+const LAYER_NAMES = {
+  chrome: "chrome",
+  overlay: "toast",
+  modal: "modal",
+  glass: "dock",
+  hint: "tooltip",
+} as const;
+
 const roleLine = (role: SurfaceRole | "indicator") => {
   const { material, materialMode, materialStyle, platformProps } =
-    role === "indicator" ? control("tabs").indicator : surface(role);
+    role === "indicator"
+      ? control("tabs").indicator
+      : role in LAYER_NAMES
+        ? layerSurface(LAYER_NAMES[role as keyof typeof LAYER_NAMES])
+        : surface(role);
   return JSON.stringify({
     material: materialLabel(material),
     mode: materialMode,
@@ -81,7 +94,7 @@ function App() {
         </Each>
       </View>
       <ThemeTransition value={shown()} />
-      <ThemedSurface role="glass">
+      <ThemedSurface layer="dock">
         <Text>live</Text>
       </ThemedSurface>
       <Each of={ROLES} key="index">
@@ -89,7 +102,10 @@ function App() {
       </Each>
       <Text>{`sw=${switchLine()}`}</Text>
       {/* The view a component draws: the props on the view, the material's keys in its style. */}
-      <View {...surface("overlay").platformProps} style={{ ...surface("overlay").materialStyle }}>
+      <View
+        {...layerSurface("toast").platformProps}
+        style={{ ...layerSurface("toast").materialStyle }}
+      >
         <Text>panel</Text>
       </View>
     </View>

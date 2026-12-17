@@ -38,7 +38,7 @@ function App() {
             <SplitViewDetail title="Note" leading={<SplitViewTrigger />}>
               <View>
                 <ThemedSurface
-                  role="chrome"
+                  layer="chrome"
                   testID="themed-chrome"
                   style={{ width: 120, height: 40 }}
                 >

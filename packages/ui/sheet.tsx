@@ -26,7 +26,7 @@ import {
   cornerCurve,
   shape,
   stroke,
-  surface,
+  layerSurface,
   surfaceBorderWidth,
   terminal,
 } from "../theme";
@@ -401,8 +401,8 @@ export function SheetDescription(props: SheetDescriptionProps) {
 // `sheetPanel` is the panel's look, for a panel drawn without `SheetContent` (a frame that shows a sheet in place).
 
 /**
- * A sheet's panel (`nsh/base`'s `Sheet`'s `popupStyle`): the modal surface's
- * opaque face (`surface("modal")`), shadow and edge (only along the inner side facing
+ * A sheet's panel (`nsh/base`'s `Sheet`'s `popupStyle`): the modal layer's
+ * opaque face (`layerSurface("modal")`), shadow and edge (only along the inner side facing
  * the screen, never along the screen edge). At the bottom (or the top) it spans
  * the width, its two inner corners on `shape.modal`, 16 points of padding at
  * its sides and its rows 14 apart, kept above the home indicator (the sheet
@@ -422,7 +422,7 @@ export function sheetPanel(side: SheetSide): ViewStyle {
   // Which edge of a panel clears the hidden title bar, and on a side sheet only when the window's
   // controls sit there; off the desktops, with a system title bar, or under full screen, it is 0.
   const barInset = titleBarInset(side);
-  const modal = terminal ? null : surface("modal").style;
+  const modal = terminal ? null : layerSurface("modal").style;
   const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline

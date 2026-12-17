@@ -1,6 +1,6 @@
 import {
   colors,
-  surface,
+  layerSurface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
@@ -590,7 +590,7 @@ export function StockView(props: {
           paddingBottom: terminal ? 0 : 10 + insets().bottom,
           ...(terminal
             ? { backgroundColor: colors.background, borderTopColor: colors.line }
-            : surface("glass").style),
+            : layerSurface("dock").style),
           borderTopWidth: 1,
         }}
       >

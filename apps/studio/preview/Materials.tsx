@@ -1,7 +1,6 @@
 import {
   activeSpec,
   activeTheme,
-  CAPSULE_RADIUS,
   colors,
   isDark,
   LAYERS,
@@ -18,13 +17,59 @@ import {
   type MaterialHost,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
-import { platform, Text, View, type JSX, type ViewStyle } from "nsh";
+import {
+  createAnimatedValue,
+  platform,
+  Scroll,
+  signal,
+  Text,
+  View,
+  type JSX,
+  type ViewStyle,
+} from "nsh";
 
 // Materials: the background stage shows every material role over body text and color blocks, with
 // the labels the panel explains; below it the nine presets are compared light and dark side by side.
 import { isPresetMaterial } from "@/packages/theme/materials";
 import { parseColor } from "@/packages/theme/relative-color";
-import { Button } from "@/packages/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CollapsingHeader,
+  CollapsingHeaderBackdrop,
+  CollapsingHeaderBar,
+  CollapsingHeaderTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  NavStack,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+  SplitViewSidebar,
+  Toast,
+  ToastDescription,
+  ToastIcon,
+  ToastTitle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  createNavStack,
+} from "@/packages/ui";
 
 import { MATERIAL_ROLES, type GlassRole } from "../config";
 import { InfoTip } from "../panel/common";
@@ -49,10 +94,13 @@ function concreteColor(value: string): string {
 
 type LayerWithRole = Exclude<Layer, "base" | "sticky">;
 
-/** The role layers in stacking order (sticky is drawn separately, with no material). */
-const LAYER_ORDER = (Object.keys(LAYERS) as Layer[])
-  .filter((layer): layer is LayerWithRole => layer !== "base" && layer !== "sticky")
-  .sort((a, b) => LAYERS[a].order - LAYERS[b].order);
+/** All eight layers in stacking order. */
+const LAYER_ORDER = (Object.keys(LAYERS) as Layer[]).sort(
+  (a, b) => LAYERS[a].order - LAYERS[b].order,
+);
+
+/** The sidebar's own navigation stack for the chrome specimen. */
+const sidebarNav = createNavStack([{ name: "root" }]);
 
 interface Palette {
   background: string;
@@ -84,7 +132,12 @@ function paletteFor(scheme: Scheme): Palette {
  * The material panel covers the middle 60% × 55%, straddling both, so the covered and uncovered
  * parts can be compared directly.
  */
-function Backdrop(props: { scheme: Scheme; height: number; children?: JSX.Element }) {
+function Backdrop(props: {
+  scheme: Scheme;
+  height: number;
+  fill?: boolean;
+  children?: JSX.Element;
+}) {
   const palette = () => paletteFor(props.scheme);
   return (
     <View
@@ -137,13 +190,11 @@ function Backdrop(props: { scheme: Scheme; height: number; children?: JSX.Elemen
         }}
       />
       <View
-        style={{
-          position: "absolute",
-          left: "20%",
-          top: 24,
-          width: "60%",
-          height: "55%",
-        }}
+        style={
+          props.fill
+            ? { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }
+            : { position: "absolute", left: "20%", top: 24, width: "60%", height: "55%" }
+        }
       >
         {props.children}
       </View>
@@ -165,7 +216,6 @@ function opaqueReason(role: SurfaceRole, host: MaterialHost): string {
     return "the base theme gives this role no material";
   if (platform.idiom === "terminal") return "the terminal draws no materials";
   if (platform.os === "android") return "Android draws materials opaque";
-  if (platform.os === "macos" && host === "slot") return "macOS slot draws materials opaque";
   if (host === "view") return "this platform draws the view-level material opaque";
   return "this platform draws the surface opaque";
 }
@@ -178,171 +228,167 @@ function drawingOf(layer: LayerWithRole): string {
   return `${mode} · ${detailOf(role)}`;
 }
 
-function LayerSurface(props: { layer: LayerWithRole; style?: ViewStyle; children: JSX.Element }) {
-  const look = () => layerSurface(props.layer);
-  return (
-    <View
-      ios={look().platformProps.ios}
-      macos={look().platformProps.macos}
-      windows={look().platformProps.windows}
-      android={look().platformProps.android}
-      style={[look().materialStyle, props.style ?? null]}
-    >
-      {props.children}
-    </View>
-  );
-}
-
-function inkOf(layer: LayerWithRole | "sticky"): string {
-  return layer === "sticky" ? colors.foreground : layerSurface(layer).ink;
-}
-
-function LayerSample(props: { layer: LayerWithRole | "sticky" }) {
+/** One real component instance per layer, shown over the shared text and color backdrop. */
+function LayerSample(props: { layer: Layer }) {
   const layer = () => props.layer;
-  const ink = () => inkOf(layer());
+  const scroll = createAnimatedValue(60);
+  const slide = signal(1);
+  const caption = { fontSize: 10, lineHeight: 13, color: colors.mutedForeground };
   return (
     <View style={{ width: "100%", height: "100%" }}>
-      {layer() === "sticky" ? (
-        <View
-          style={{
-            width: "100%",
-            height: "100%",
-            backgroundColor: colors.background,
-          }}
-        >
-          <View
-            style={{
-              paddingHorizontal: 8,
-              paddingVertical: 6,
-              borderBottomWidth: 1,
-              borderColor: colors.line,
-            }}
-          >
-            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
-              Sticky header
-            </Text>
-          </View>
-          <Text style={{ padding: 8, fontSize: 10, lineHeight: 13, color: colors.mutedForeground }}>
-            Page background with a line; no material.
-          </Text>
+      {layer() === "base" ? (
+        <View style={{ flex: 1, justifyContent: "center", padding: 10 }}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Base layer</CardTitle>
+              <CardDescription>The page and its cards; no material.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Text style={caption}>Body text and controls sit on the page itself.</Text>
+            </CardContent>
+          </Card>
         </View>
       ) : null}
-      {layer() === "chrome" ? (
-        <LayerSurface layer="chrome" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
-            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
-              Workspace
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Sidebar and title bar chrome floats above the page.
-            </Text>
-            <View style={{ flexDirection: "row", gap: 4, flexWrap: "wrap" }}>
-              <Button variant="ghost" size="sm">
-                Files
-              </Button>
-              <Button variant="ghost" size="sm">
-                Search
-              </Button>
-            </View>
+      {layer() === "sticky" ? (
+        <Scroll scrollValue={scroll} style={{ flex: 1, backgroundColor: colors.background }}>
+          <CollapsingHeader
+            testID="layer-sticky-header"
+            scroll={scroll}
+            expandedHeight={76}
+            collapsedHeight={34}
+          >
+            <CollapsingHeaderBackdrop>
+              <View style={{ width: "100%", height: "100%", backgroundColor: colors.primary }} />
+            </CollapsingHeaderBackdrop>
+            <CollapsingHeaderBar>
+              <CollapsingHeaderTitle>Library</CollapsingHeaderTitle>
+            </CollapsingHeaderBar>
+          </CollapsingHeader>
+          <View style={{ padding: 8 }}>
+            <Text style={caption}>The sticky header keeps the page background and a hairline.</Text>
           </View>
-        </LayerSurface>
+        </Scroll>
+      ) : null}
+      {layer() === "chrome" ? (
+        <View style={{ flex: 1, width: "100%" }}>
+          <NavStack state={sidebarNav}>
+            {() => (
+              <SplitViewSidebar title="Workspace">
+                <View style={{ padding: 8, gap: 4 }}>
+                  <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600" }}>Library</Text>
+                  <Text style={{ fontSize: 10, lineHeight: 13 }}>Files</Text>
+                  <Text style={{ fontSize: 10, lineHeight: 13 }}>Recents</Text>
+                </View>
+              </SplitViewSidebar>
+            )}
+          </NavStack>
+        </View>
       ) : null}
       {layer() === "dock" ? (
-        <LayerSurface
-          layer="dock"
-          style={{ width: "100%", height: "100%", borderRadius: CAPSULE_RADIUS }}
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 8, gap: 6 }}
         >
-          <View
-            style={{
-              flex: 1,
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 4,
-              padding: 8,
-            }}
+          <Carousel
+            index={slide()}
+            looping
+            accessibilityLabel="Dock preview"
+            onChange={(next) => slide.set(next)}
           >
-            <Button variant="ghost" size="sm">
-              Open filters
-            </Button>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>Floats over media.</Text>
-          </View>
-        </LayerSurface>
+            <CarouselContent style={{ width: 200, height: 42 }}>
+              <CarouselItem accessibilityLabel="Mail">
+                <Text style={{ fontSize: 11, lineHeight: 14, color: colors.foreground }}>Mail</Text>
+              </CarouselItem>
+              <CarouselItem accessibilityLabel="Notes">
+                <Text style={{ fontSize: 11, lineHeight: 14, color: colors.foreground }}>
+                  Notes
+                </Text>
+              </CarouselItem>
+              <CarouselItem accessibilityLabel="Music">
+                <Text style={{ fontSize: 11, lineHeight: 14, color: colors.foreground }}>
+                  Music
+                </Text>
+              </CarouselItem>
+            </CarouselContent>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
+              <CarouselPrevious glass diameter={32} accessibilityLabel="Previous app" />
+              <CarouselNext glass diameter={32} accessibilityLabel="Next app" />
+            </View>
+          </Carousel>
+          <Text style={caption}>Carousel controls float in the dock glass.</Text>
+        </View>
       ) : null}
       {layer() === "modal" ? (
-        <LayerSurface layer="modal" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
-            <Text style={{ fontSize: 12, lineHeight: 15, fontWeight: "600", color: ink() }}>
-              Save changes?
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Dialogs and sheets wait above the page until answered.
-            </Text>
-            <View style={{ flexDirection: "row", gap: 4, justifyContent: "flex-end" }}>
-              <Button variant="ghost" size="sm">
-                Cancel
-              </Button>
-              <Button size="sm">Save</Button>
-            </View>
-          </View>
-        </LayerSurface>
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 6, padding: 8 }}
+        >
+          <Dialog>
+            <DialogTrigger testID="layer-modal-trigger">Open dialog</DialogTrigger>
+            <DialogContent testID="layer-modal">
+              <DialogHeader>
+                <DialogTitle>Save changes?</DialogTitle>
+                <DialogDescription>
+                  Dialogs and sheets wait above the page until answered.
+                </DialogDescription>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+          <Text style={caption}>Modal surfaces wait above the page.</Text>
+        </View>
       ) : null}
       {layer() === "popover" ? (
-        <LayerSurface layer="popover" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Popovers, menus and selects float above the page.
-            </Text>
-            <View style={{ flexDirection: "row", gap: 4, flexWrap: "wrap" }}>
-              <Button variant="ghost" size="sm">
-                Open
-              </Button>
-              <Button variant="ghost" size="sm">
-                Rename
-              </Button>
-            </View>
-          </View>
-        </LayerSurface>
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 6, padding: 8 }}
+        >
+          <Popover>
+            <PopoverTrigger testID="layer-popover-trigger">Open popover</PopoverTrigger>
+            <PopoverContent testID="layer-popover">
+              <PopoverHeader>
+                <PopoverTitle>Popover</PopoverTitle>
+                <PopoverDescription>Menus and popovers float above the page.</PopoverDescription>
+              </PopoverHeader>
+            </PopoverContent>
+          </Popover>
+          <Text style={caption}>Popovers, menus and selects float above the page.</Text>
+        </View>
       ) : null}
       {layer() === "toast" ? (
-        <LayerSurface layer="toast" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 2 }}>
-            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
-              Saved to library
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              A toast floats above the page without a scrim.
-            </Text>
-          </View>
-        </LayerSurface>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 8 }}>
+          <Toast type="success" style={{ maxWidth: 220 }}>
+            <ToastIcon />
+            <ToastTitle>Saved to library</ToastTitle>
+            <ToastDescription>A toast floats above the page without a scrim.</ToastDescription>
+          </Toast>
+        </View>
       ) : null}
       {layer() === "tooltip" ? (
-        <LayerSurface layer="tooltip" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 2 }}>
-            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
-              Copy link
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
+        <View
+          style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 6, padding: 8 }}
+        >
+          <Tooltip>
+            <TooltipTrigger testID="layer-tooltip-trigger">Hover for tooltip</TooltipTrigger>
+            <TooltipContent testID="layer-tooltip">
               Tooltip hints stay readable over busy content.
-            </Text>
-          </View>
-        </LayerSurface>
+            </TooltipContent>
+          </Tooltip>
+          <Text style={caption}>Tooltips float on the hint layer.</Text>
+        </View>
       ) : null}
     </View>
   );
 }
 
-function layerLabel(layer: LayerWithRole | "sticky"): string {
+function layerLabel(layer: Layer): string {
+  if (layer === "base") return "base · page background · no material";
   if (layer === "sticky") return "sticky · no role · no material";
   return `${layer} · ${layerRole(layer) ?? "no role"} · ${drawingOf(layer)}`;
 }
 
-function LayerTile(props: { layer: LayerWithRole | "sticky" }) {
+function LayerTile(props: { layer: Layer }) {
   const layer = () => props.layer;
   const scheme = (): Scheme => (isDark() ? "dark" : "light");
   return (
     <View style={{ flexGrow: 1, flexBasis: twoColumns() ? "30%" : "100%", minWidth: 220, gap: 6 }}>
-      <Backdrop scheme={scheme()} height={ROLE_SAMPLE_HEIGHT}>
+      <Backdrop scheme={scheme()} height={ROLE_SAMPLE_HEIGHT} fill>
         <LayerSample layer={layer()} />
       </Backdrop>
       <Text style={{ fontSize: 11, lineHeight: 15, color: colors.mutedForeground }}>
@@ -515,7 +561,7 @@ export function MaterialsBoard() {
           </Text>
           <InfoTip
             label="Layers"
-            text="Layers are decided by the library; themes fill the roles. Each tile draws over body text and color blocks; labels state the layer, its role and the actual materialMode on this platform."
+            text="Layers are decided by the library; themes fill the roles. Each of the eight tiles holds a real component for its layer over body text and color blocks; labels state the layer, its role and the actual materialMode on this platform."
           />
         </View>
         <View
@@ -533,7 +579,6 @@ export function MaterialsBoard() {
           }}
         >
           <Each of={LAYER_ORDER}>{(layer) => <LayerTile layer={layer()} />}</Each>
-          <LayerTile layer="sticky" />
         </View>
       </View>
       <MaterialPresets />

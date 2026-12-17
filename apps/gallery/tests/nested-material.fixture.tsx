@@ -5,7 +5,7 @@
  * The lines print the theme's own answer (`surface(role, { nested: true })`) beside the frames
  * that paint it.
  */
-import { defineTheme, selectTheme, surface } from "@shadcn-nsh/theme";
+import { defineTheme, layerSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
@@ -30,26 +30,26 @@ const fill = (look: { style: { backgroundColor?: unknown } }) =>
 const blur = (look: { style: { backdropFilter?: string } }) => look.style.backdropFilter ?? "none";
 
 function App() {
-  const page = surface("chrome");
-  const inside = surface("chrome", { nested: true });
+  const page = layerSurface("chrome");
+  const inside = layerSurface("chrome", { nested: true });
   return (
     <View>
       <Text>{`page-filter=${blur(page)}`}</Text>
       <Text>{`nested-filter=${blur(inside)}`}</Text>
       <Text>{`nested-fill=${fill(inside)}`}</Text>
-      <Text>{`overlay-filter=${blur(surface("overlay"))}`}</Text>
-      <Text>{`nested-overlay-filter=${blur(surface("overlay", { nested: true }))}`}</Text>
+      <Text>{`overlay-filter=${blur(layerSurface("toast"))}`}</Text>
+      <Text>{`nested-overlay-filter=${blur(layerSurface("toast", { nested: true }))}`}</Text>
       {/* On the page: each frame draws its glass whole. */}
       <ThemedSurface role="raised" testID="page-raised">
         <Text>raised</Text>
       </ThemedSurface>
-      <ThemedSurface role="chrome" testID="page-glass">
+      <ThemedSurface layer="chrome" testID="page-glass">
         {/* Inside glass: the frame keeps its fill and paints nothing of its own. */}
         <ThemedSurface role="raised" testID="nested-raised">
           <Text>raised in glass</Text>
         </ThemedSurface>
         {/* Nested glass is opaque too. */}
-        <ThemedSurface role="overlay" testID="nested-overlay">
+        <ThemedSurface layer="toast" testID="nested-overlay">
           <Text>overlay in glass</Text>
         </ThemedSurface>
       </ThemedSurface>

@@ -1,10 +1,63 @@
 import { expect, open, test } from "nsh/test";
 
+import { findRequired } from "./kit";
+
+const material = (app: Awaited<ReturnType<typeof open>>, layer: string) =>
+  JSON.parse(findRequired(app, `${layer}=`));
+
+test("each layer keeps its macOS platform material", async () => {
+  const app = await open("./baseline-layers.fixture.tsx", {
+    platform: "macos",
+    width: 480,
+    height: 1100,
+  });
+  expect(material(app, "chrome")).toMatchObject({
+    mode: "native",
+    platformProps: {
+      macos: { backdrop: { material: "sidebar", blending: "behindWindow" } },
+    },
+  });
+  expect(material(app, "dock")).toMatchObject({ mode: "glass" });
+  expect(material(app, "modal")).toMatchObject({
+    mode: "native",
+    platformProps: {
+      macos: { backdrop: { material: "sheet", blending: "withinWindow" } },
+    },
+  });
+  expect(material(app, "popover")).toMatchObject({
+    mode: "native",
+    platformProps: {
+      macos: {
+        backdrop: { material: "menu", blending: "behindWindow", state: "active" },
+      },
+    },
+  });
+  expect(material(app, "toast")).toMatchObject({
+    mode: "native",
+    platformProps: {
+      macos: { backdrop: { material: "popover", blending: "withinWindow" } },
+    },
+  });
+  expect(material(app, "tooltip")).toMatchObject({
+    mode: "native",
+    platformProps: {
+      macos: {
+        backdrop: { material: "toolTip", blending: "behindWindow", state: "active" },
+      },
+    },
+  });
+  expect(findRequired(app, "order=")).toBe("modal:4,toast:6");
+  expect(app.shows("id:layer-base")).toBe(true);
+  expect(app.shows("text:Sticky header")).toBe(true);
+  expect(app.shows("text:Sidebar layer")).toBe(true);
+  expect(app.shows("id:layer-chrome")).toBe(true);
+});
+
 test("Escape closes only the topmost layer and Tab stays inside the dialog", async () => {
   const app = await open("./baseline-layers.fixture.tsx", {
     platform: "macos",
     width: 480,
-    height: 800,
+    height: 1100,
   });
   await app.press("id:open-dialog");
   await app.waitFor("text:Layers");
@@ -28,7 +81,7 @@ test("Menu and Popover stay above the dialog, Tooltip stays above the popover, a
   const app = await open("./baseline-layers.fixture.tsx", {
     platform: "macos",
     width: 480,
-    height: 800,
+    height: 1100,
   });
   await app.press("id:open-dialog");
   await app.waitFor("text:Layers");
@@ -64,7 +117,7 @@ test("a toast sits above an open dialog and its action can undo", async () => {
   const app = await open("./baseline-layers.fixture.tsx", {
     platform: "macos",
     width: 480,
-    height: 800,
+    height: 1100,
   });
   await app.press("id:open-dialog");
   await app.waitFor("text:Layers");

@@ -16,7 +16,7 @@ import {
 } from "nsh";
 import { t } from "nsh/i18n";
 
-import { animate, font, MEDIA_GROUND, MEDIA_INK, motion, surface } from "../theme";
+import { animate, font, layerSurface, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
 import { IconButton } from "./button";
 import { Dialog, DialogContent, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
@@ -303,7 +303,7 @@ export function ImageViewer(props: ImageViewerProps) {
               class={joinClass(look.close().class, props.closeClass)}
               style={look.close().rest}
             >
-              <Icon icon={X} size={16} tint={surface("glass").ink} />
+              <Icon icon={X} size={16} tint={layerSurface("dock").ink} />
             </IconButton>
           </View>
         </View>
@@ -333,8 +333,8 @@ interface ImageViewerLook {
 /**
  * An image viewer's look: the dialog as a page on the fixed `MEDIA_GROUND`, which is dark in
  * either appearance, with the ink `MEDIA_INK` on it; the caption carries a wash of that ink and the
- * close chip the theme's `glass` surface so they read over any photograph. The ground's fill, the
- * caption's scrim and ink and the chip's surface are classes (so an app's `class` per part restyles
+ * close chip the dock layer so they read over any photograph. The ground's fill, the
+ * caption's scrim and ink and the chip's layer are classes (so an app's `class` per part restyles
  * them); the placement and the type's size stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
@@ -370,7 +370,7 @@ const imageViewerLook: ImageViewerLook = {
     top: safeArea().top + titleBarInset("top") + 12,
     end: safeArea().right + 12,
   }),
-  close: () => lookClasses({ ...surface("glass").style, borderRadius: 999 }),
+  close: () => lookClasses({ ...layerSurface("dock").style, borderRadius: 999 }),
 };
 
 /** The deepest zoom, and where a double tap zooms in to. */

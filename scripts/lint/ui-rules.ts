@@ -70,7 +70,8 @@ export interface Violation {
     | "stroke-class"
     | "size-height"
     | "size-vocabulary"
-    | "aria-state";
+    | "aria-state"
+    | "surface-layer";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -355,6 +356,7 @@ const LAYERS: Record<string, number> = {
   feedback: 1,
   motion: 1,
   sizes: 1,
+  layer: 1,
   surface: 1,
   popup: 1,
   icons: 1,
@@ -563,6 +565,64 @@ const libReexports = (source: string, file: string, program: Program): Violation
   return found;
 };
 
+/** The stacking layers' surface roles: an app or component names the layer (`layerSurface`), not the role. */
+const layerRoles = new Set(["chrome", "glass", "modal", "overlay", "hint"]);
+
+/**
+ * A stacking layer's surface is read by its layer (`layerSurface("toast")`, `layerMaterial("modal")`,
+ * `<ThemedSurface layer="popover">`), never by a role that resolves into a layer: `surface("overlay")`,
+ * `surfaceBody("hint")`, `<ThemedSurface role="glass">`. The role a surface plays in a layer is the
+ * theme's business, not the app's or the component's.
+ */
+export function layerViolations(source: string, file: string): Violation[] {
+  const { program } = parseSync(file, source);
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  const text = (start: number) => lines[at(source, start).line - 1]?.trim() ?? "";
+  const isLayerRole = (node: unknown): boolean => {
+    const value = shape(node);
+    return (
+      value?.type === "Literal" && typeof value.value === "string" && layerRoles.has(value.value)
+    );
+  };
+  for (const node of nodes(program)) {
+    if (node.type === "CallExpression") {
+      const callee = shape(node.callee);
+      const name = callee?.type === "Identifier" ? callee.name : undefined;
+      if (name !== "surface" && name !== "surfaceBody") continue;
+      const args = node.arguments as unknown[] | undefined;
+      if (!args || args.length === 0 || !isLayerRole(args[0])) continue;
+      found.push({
+        file,
+        ...at(source, node.start),
+        rule: "surface-layer",
+        text: text(node.start),
+      });
+    } else if (node.type === "JSXOpeningElement") {
+      const name = shape(node.name);
+      if (name?.type !== "JSXIdentifier" || name.name !== "ThemedSurface") continue;
+      const attributes = node.attributes as unknown[] | undefined;
+      for (const raw of attributes ?? []) {
+        const attribute = shape(raw);
+        if (attribute?.type !== "JSXAttribute") continue;
+        const attrName = shape(attribute.name);
+        if (attrName?.type !== "JSXIdentifier" || attrName.name !== "role") continue;
+        const value = shape(attribute.value);
+        const literal =
+          value?.type === "JSXExpressionContainer" ? shape(value.expression) : attribute.value;
+        if (!isLayerRole(literal)) continue;
+        found.push({
+          file,
+          ...at(source, attribute.start ?? 0),
+          rule: "surface-layer",
+          text: text(attribute.start ?? 0),
+        });
+      }
+    }
+  }
+  return found;
+}
+
 /** Every node under `node`, depth first: anything with a string `type`. */
 function* nodes(node: unknown): Generator<{ type: string; start: number; [key: string]: unknown }> {
   if (Array.isArray(node)) {
@@ -698,6 +758,7 @@ interface Shape {
   id?: Shape;
   declarations?: { id?: Shape; init?: unknown }[];
   literal?: unknown;
+  expression?: unknown;
   types?: unknown[];
   typeAnnotation?: unknown;
 }
@@ -1314,6 +1375,7 @@ export function violations(
     ...strokeClasses(codeLines, lines, file),
     ...sizeHeights(source, file, program, comments),
     ...sizeVocabulary(source, file, program),
+    ...layerViolations(source, file),
   );
   return found
     .filter((violation) => !excused(violation))

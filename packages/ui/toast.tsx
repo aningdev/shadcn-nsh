@@ -28,8 +28,8 @@ import {
   control,
   feedback,
   motion,
+  layerSurface,
   rounded,
-  surface,
   surfaceBorderWidth,
   terminal,
   font,
@@ -38,11 +38,12 @@ import {
 import { Button } from "./button";
 import { notificationHaptic } from "./lib/haptics";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
+import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { hostMaterial, titleBarInset } from "./lib/surface";
-import { hasModalRoot, partTestID, pointer, registerModalOverlay } from "./lib/utils";
+import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /** What a toast is about. Sonner's names: `success`, `error`, `warning`, `info`, `loading`. */
@@ -166,10 +167,10 @@ export function Toast(props: ToastProps) {
     "accessibilityLiveRegion",
   ]);
   const hasIcon = () => props.type !== undefined;
-  const material = computed(() => hostMaterial(surface("overlay")));
+  const material = computed(() => hostMaterial(layerSurface("toast")));
   // Each look is split once per read, and its class and rest both come from that one split.
   const frame = computed(() => lookClasses(toastLook(hasIcon(), material().style)));
-  const ink = computed(() => lookClasses({ color: surface("overlay").ink }));
+  const ink = computed(() => lookClasses({ color: layerSurface("toast").ink }));
   return (
     <ToastContext.Provider value={{ type: () => props.type, hasIcon, testID: () => props.testID }}>
       <BaseToast
@@ -218,7 +219,7 @@ export function ToastIcon() {
           testID={partTestID(toast.testID(), "spinner")}
           style={toastIconCell}
           diameter={18}
-          tint={surface("overlay").ink}
+          tint={layerSurface("toast").ink}
         />
       </If>
     </If>
@@ -352,7 +353,7 @@ export function ToastClose(props: ToastCloseProps) {
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
     >
-      <Icon icon={X} size={14} tint={surface("overlay").ink} />
+      <Icon icon={X} size={14} tint={layerSurface("toast").ink} />
     </View>
   );
 }
@@ -854,7 +855,7 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
       </Overlay>
     );
   };
-  if (!terminal) cleanup(registerModalOverlay(draw));
+  if (!terminal) cleanup(registerLayer("toast", draw));
   // An open dialog's layer draws this overlay itself, above its card; the root copy stands down.
   return <>{() => (!terminal && hasModalRoot() ? null : draw())}</>;
 }
@@ -940,7 +941,7 @@ function toastTrailingCell(hasIcon: boolean, column: 1 | 2): ViewStyle {
 const toastDescriptionInset: ViewStyle = { marginTop: 2 };
 
 /**
- * A toast (`nsh/base`'s `Toast`'s look): a grid on the overlay surface (`surface("overlay")`, a
+ * A toast (`nsh/base`'s `Toast`'s look): a grid on the toast layer (`layerSurface("toast")`, a
  * popover's, as sonner draws it) — the icon's column, the text's, the action's, the close
  * button's — the theme's `popup.corner`, edge width following the surface's border (zero where
  * transparent), 12 by 14 points of padding. Its title takes `toastTitle`, its description

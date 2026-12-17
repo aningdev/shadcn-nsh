@@ -747,11 +747,11 @@ const MERGE_PAGE = `// Written by scripts/registry/install-test.ts; this app is 
 import { mount, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
-import { press, surface } from "@/lib/ui/theme";
+import { layerSurface, press } from "@/lib/ui/theme";
 
 function Page() {
   return (
-    <View style={{ ...surface("modal").style }}>
+    <View style={{ ...layerSurface("modal").style }}>
       <Text>{String(press.scale)}</Text>
       <Button>OK</Button>
     </View>
