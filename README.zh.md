@@ -88,6 +88,7 @@ bun run check
 
 - 感谢 [Native Shell (NSH)](https://github.com/longbridge/nsh) 提供原生底座与 `nsh/base` 行为层；借鉴自 `nsh-gallery-ui` 外观的部分保持 Apache License 2.0（详见 [`NOTICE`](NOTICE)）。
 - 感谢 [shadcn/ui](https://github.com/shadcn-ui/ui) 提供的 Copy-into-app、registry 与组件组合设计模型。
+- 感谢 [Tone](https://github.com/realchendahuang/tonenote)（MIT License）提供交互基线的结构与堆叠层级模型的参考；未复制其代码。
 - 感谢 [Lucide](https://lucide.dev/) 提供的内置基础图标路径数据（ISC License；部分图标源自 Feather，MIT License）。
 
 本仓库主体遵循 **MIT License** 开源，详见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
