@@ -9,7 +9,7 @@
 // key (same origin, so the entry the site keeps for the docs demos is this page's localStorage
 // too) starts in that palette when the app has none of its own.
 import { declareWindowBackdrop, selectTheme, windowBackdrop } from "@shadcn-nsh/theme";
-import { platform, setColorScheme, signal } from "nsh";
+import { effect, platform, setColorScheme, signal } from "nsh";
 import { Storage } from "nsh";
 import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 
@@ -47,14 +47,15 @@ export const palette = signal<PaletteId>("nsh-gallery");
 // Mica Alt and Acrylic). Windows needs the declaration at window creation.
 declareWindowBackdrop("sidebar");
 
-/** Keeps the window material in step with the active theme on the desktops that draw one. */
-function syncWindowBackdrop() {
+/**
+ * Keeps the window material in step with the active theme on the desktops that draw one. Call it
+ * while the app root renders: `currentWindow()` throws outside a render (after an `await`, in a
+ * handler), so the window would keep the material `nsh.json` declared.
+ */
+export function followWindowBackdrop() {
   if ((platform.os !== "macos" && platform.os !== "windows") || !hasWindow) return;
-  try {
-    currentWindow().set({ backdrop: windowBackdrop() });
-  } catch {
-    // The window is not open yet: it keeps the material `nsh.json` declared.
-  }
+  const win = currentWindow();
+  effect(() => win.set({ backdrop: windowBackdrop() }));
 }
 
 /** Draws the app in `id` while it runs and keeps the choice; `nsh-gallery` needs no theme file. */
@@ -62,7 +63,6 @@ export function choosePalette(id: PaletteId) {
   palette.set(id);
   if (id === "nsh-gallery") {
     selectTheme(null);
-    syncWindowBackdrop();
     void Storage.removeItem(PALETTE_KEY);
     return;
   }
@@ -70,7 +70,6 @@ export function choosePalette(id: PaletteId) {
     // Another choice arrived while this one is loading: it applies its own.
     if (palette() === id) {
       selectTheme(theme);
-      syncWindowBackdrop();
     }
   });
   void Storage.setItem(PALETTE_KEY, id);
@@ -145,7 +144,6 @@ async function start() {
       selectTheme(await paletteTheme(start));
       themed = true;
     }
-    syncWindowBackdrop();
   } finally {
     show(themed);
   }

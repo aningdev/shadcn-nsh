@@ -1,7 +1,7 @@
 // The choices the settings screen makes — the theme, light or dark, the language — applied while
 // the app runs and kept in its storage for the next start. Each one switches live: `selectTheme`,
 // `setColorScheme` and `setLocale` redraw what reads them, so nothing reloads.
-import { platform, setColorScheme, signal, Storage } from "nsh";
+import { effect, platform, setColorScheme, signal, Storage } from "nsh";
 import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 import { setLocale } from "nsh/i18n";
 
@@ -32,14 +32,15 @@ export type Language = (typeof LANGUAGES)[number];
 // Mica Alt and Acrylic). Windows needs the declaration at window creation.
 declareWindowBackdrop("sidebar");
 
-/** Keeps the window material in step with the active theme on the desktops that draw one. */
-function syncWindowBackdrop() {
+/**
+ * Keeps the window material in step with the active theme on the desktops that draw one. Call it
+ * while the app root renders: `currentWindow()` throws outside a render (after an `await`, in a
+ * handler), so the window would keep the material `nsh.json` declared.
+ */
+export function followWindowBackdrop() {
   if ((platform.os !== "macos" && platform.os !== "windows") || !hasWindow) return;
-  try {
-    currentWindow().set({ backdrop: windowBackdrop() });
-  } catch {
-    // The window is not open yet: it keeps the material `nsh.json` declared.
-  }
+  const win = currentWindow();
+  effect(() => win.set({ backdrop: windowBackdrop() }));
 }
 
 /** The theme chosen. */
@@ -69,7 +70,6 @@ function themeOf(choice: ThemeChoice): AppTheme {
 export function chooseTheme(next: ThemeChoice) {
   theme.set(next);
   selectTheme(themeOf(next));
-  syncWindowBackdrop();
   void Storage.setItem("theme", next);
 }
 
@@ -98,7 +98,6 @@ function oneOf<T extends string>(options: readonly T[], value: string | null, fa
  */
 export function applyPreferences() {
   selectTheme(nativeTheme());
-  syncWindowBackdrop();
   void Promise.all([
     Storage.getItem("theme"),
     Storage.getItem("appearance"),
