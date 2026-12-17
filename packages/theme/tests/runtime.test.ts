@@ -126,6 +126,7 @@ await mock.module("nsh", () => ({
 
 const stateMod = await import("../runtime/state");
 const colorsMod = await import("../runtime/colors");
+const layersMod = await import("../runtime/layers");
 const surfacesMod = await import("../runtime/surfaces");
 const controlsMod = await import("../runtime/controls");
 const metricsMod = await import("../runtime/metrics");
@@ -143,6 +144,7 @@ const {
   resolveTokenAliases,
   tints,
 } = colorsMod;
+const { LAYERS } = layersMod;
 const {
   fillStyle,
   materialMode,
@@ -508,8 +510,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(raisedAgain.fill!.a!).toBeCloseTo(alpha, 3);
   });
 
-  test("materialMode covers every platform × host × nested × window-level × role cell", () => {
-    const hosts = ["view", "popup", "slot"] as const;
+  test("materialMode covers every platform × layer × touch × nested × terminal cell", () => {
+    const places = [...(Object.keys(LAYERS) as Array<keyof typeof LAYERS>), "slot"] as const;
     const versions: Record<string, string> = {
       ios: "26.0",
       macos: "26.0",
@@ -521,15 +523,17 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const spec = { glass: "regular" as const, blur: "regular" as const };
     const expected = (
       os: string,
-      host: string,
-      nested: boolean,
-      windowLevel: boolean,
-      role: "chrome" | "overlay" | "glass" | "modal" | "hint" | "card" | undefined,
-      terminal: boolean,
       version: string,
+      place: keyof typeof LAYERS | "slot",
+      touch: boolean,
+      nested: boolean,
+      terminal: boolean,
     ) => {
       if (nested || terminal) return "opaque";
-      const glassAllowed = role === undefined || role === "chrome" || role === "glass";
+      const layer = place === "slot" ? null : LAYERS[place];
+      const host = layer === null ? "slot" : touch ? layer.host.touch : layer.host.desktop;
+      const windowLevel = layer?.windowLevel ?? false;
+      const glassAllowed = place === "chrome" || place === "dock";
       const glassVersion = os === "android" ? Number(version) >= 33 : Number(version) >= 26;
       if (glassAllowed && (os === "ios" || os === "macos" || os === "android") && glassVersion) {
         return "glass";
@@ -544,27 +548,14 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       return "opaque";
     };
     for (const os of ["ios", "macos", "windows", "android", "linux", "web"]) {
-      for (const host of hosts) {
-        for (const nested of [false, true]) {
-          for (const windowLevel of [false, true]) {
-            for (const role of [
-              "chrome",
-              "overlay",
-              "glass",
-              "modal",
-              "hint",
-              "card",
-              undefined,
-            ] as const) {
-              for (const terminal of [false, true]) {
-                for (const version of [versions[os], "25.0", "12"]) {
-                  expect(
-                    materialMode(os, version, host, nested, windowLevel, spec, {
-                      role,
-                      terminal,
-                    }),
-                  ).toBe(expected(os, host, nested, windowLevel, role, terminal, version));
-                }
+      for (const place of places) {
+        for (const touch of [false, true]) {
+          for (const nested of [false, true]) {
+            for (const terminal of [false, true]) {
+              for (const version of [versions[os], "25.0", "12"]) {
+                expect(materialMode(os, version, place, nested, spec, { touch, terminal })).toBe(
+                  expected(os, version, place, touch, nested, terminal),
+                );
               }
             }
           }
@@ -572,10 +563,19 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       }
     }
     // No material spec or no glass key: no glass mode.
-    expect(materialMode("ios", "26.0", "view", false, false, null)).toBe("opaque");
-    expect(
-      materialMode("ios", "26.0", "view", false, false, { blur: "regular" }, { role: "glass" }),
-    ).toBe("native");
+    expect(materialMode("ios", "26.0", "base", false, null)).toBe("opaque");
+    expect(materialMode("ios", "26.0", "dock", false, { blur: "regular" })).toBe("native");
+    expect(materialMode("ios", "26.0", "slot", false, spec)).toBe("native");
+  });
+
+  test("layer readers follow the run's pointer tier and resolve through the role", () => {
+    const { layerHost, layerRole, layerSurface, surface } = surfacesMod;
+    expect(layerRole("popover")).toBe("overlay");
+    expect(layerRole("sticky")).toBeNull();
+    expect(layerHost("popover")).toBe("popup");
+    expect(layerHost("toast")).toBe("view");
+    expect(layerSurface("popover")).toBe(surface("overlay", { host: "popup" }));
+    expect(layerSurface("modal", { nested: true })).toBe(surface("modal", { nested: true }));
   });
 
   test("macOS popup carries the behindWindow backdrop for every role", () => {

@@ -1,0 +1,300 @@
+/**
+ * Stacking layers: the structure the library owns, ahead of the theme's surface roles. A theme
+ * fills only the nine `SurfaceRole` values; the runtime derives the role, host and platform
+ * channel from the layer (`docs/theme.md`). The table and the material ladder stay free of the
+ * NSH runtime imports so build scripts can render the generated docs page from the same source.
+ *
+ * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
+ */
+import type { MacOsBackdrop } from "nsh";
+
+import { isPresetMaterial } from "../materials";
+import type { MaterialSpec, ShadowPart, SurfaceRole } from "../schema";
+import type { MaterialHost, MaterialMode, MaterialModeOptions } from "./surfaces";
+
+/** The eight stacking layers, in stacking order. */
+export type Layer =
+  | "base"
+  | "sticky"
+  | "chrome"
+  | "dock"
+  | "modal"
+  | "popover"
+  | "toast"
+  | "tooltip";
+
+export interface LayerSpec {
+  /** Stacking order 0..7, in the order the layers are listed. */
+  readonly order: number;
+  /** Role on desktop (pointer): `base`/`sticky` have none. */
+  readonly role: SurfaceRole | null;
+  /** Role on touch: `popover` becomes a `modal` sheet; the rest match `role`. */
+  readonly touchRole: SurfaceRole | null;
+  readonly host: { readonly desktop: MaterialHost; readonly touch: MaterialHost };
+  /** True only for `chrome`: the window frame itself, with no app content beneath it. */
+  readonly windowLevel: boolean;
+  /** True only for `modal`: the page waits behind a scrim. */
+  readonly scrim: boolean;
+  /**
+   * The elevation part a floating layer's shadow expresses (documents/assertions only; a role's
+   * theme spec states its own shadow): dock `md`, modal `xl`, popover `lg`, toast `lg`,
+   * tooltip `sm`; `base` follows its role, the rest are `null`.
+   */
+  readonly shadow: ShadowPart | null;
+}
+
+/** The authoritative layer table (`docs/theme.md`, 层级与材质). */
+export const LAYERS: Readonly<Record<Layer, LayerSpec>> = {
+  base: {
+    order: 0,
+    role: null,
+    touchRole: null,
+    host: { desktop: "view", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: null,
+  },
+  sticky: {
+    order: 1,
+    role: null,
+    touchRole: null,
+    host: { desktop: "view", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: null,
+  },
+  chrome: {
+    order: 2,
+    role: "chrome",
+    touchRole: "chrome",
+    host: { desktop: "view", touch: "view" },
+    windowLevel: true,
+    scrim: false,
+    shadow: null,
+  },
+  dock: {
+    order: 3,
+    role: "glass",
+    touchRole: "glass",
+    host: { desktop: "view", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: "md",
+  },
+  modal: {
+    order: 4,
+    role: "modal",
+    touchRole: "modal",
+    host: { desktop: "view", touch: "view" },
+    windowLevel: false,
+    scrim: true,
+    shadow: "xl",
+  },
+  popover: {
+    order: 5,
+    role: "overlay",
+    touchRole: "modal",
+    host: { desktop: "popup", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: "lg",
+  },
+  toast: {
+    order: 6,
+    role: "overlay",
+    touchRole: "overlay",
+    host: { desktop: "view", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: "lg",
+  },
+  tooltip: {
+    order: 7,
+    role: "hint",
+    touchRole: "hint",
+    host: { desktop: "popup", touch: "view" },
+    windowLevel: false,
+    scrim: false,
+    shadow: "sm",
+  },
+};
+
+/** Whether the OS version draws NSH `glassEffect`: iOS/macOS 26+, Android 13+ (API 33). An absent version counts as current. */
+function supportsGlassEffect(platformOs: string, version: string): boolean {
+  if (platformOs !== "ios" && platformOs !== "macos" && platformOs !== "android") return false;
+  const major = Number.parseInt(version, 10);
+  if (!Number.isFinite(major) || major <= 0) return true;
+  return platformOs === "android" ? major >= 33 : major >= 26;
+}
+
+/**
+ * The one ladder deciding how a surface material draws, top-down, stopping at the first hit:
+ *
+ * 1. `glass`: `spec.glass` is set, the layer allows glass (`chrome` / `dock`) and the platform
+ *    draws `glassEffect` (iOS/macOS 26+, Android 13+).
+ * 2. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
+ *    iOS popup has no native popup props, so it falls to `css`.)
+ * 3. `css`: web, Linux, and a Windows non-window-level view.
+ * 4. `opaque`: nested in another material, terminal, Android <= 12, macOS slot, Windows
+ *    window-level/slot, and anything else.
+ *
+ * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
+ * beneath it.
+ */
+function materialLadder(
+  platformOs: string,
+  version: string,
+  host: MaterialHost,
+  nested: boolean,
+  windowLevel: boolean,
+  glassAllowed: boolean,
+  spec: MaterialSpec | null | undefined,
+  options: MaterialModeOptions,
+): MaterialMode {
+  if (nested || options.terminal || spec == null) return "opaque";
+  if (isPresetMaterial(spec)) {
+    const base = materialLadder(
+      platformOs,
+      version,
+      host,
+      nested,
+      windowLevel,
+      glassAllowed,
+      { blur: "regular" },
+      options,
+    );
+    return base === "opaque" ? "opaque" : "css";
+  }
+  if (spec.glass !== undefined && glassAllowed && supportsGlassEffect(platformOs, version)) {
+    return "glass";
+  }
+  switch (platformOs) {
+    case "ios":
+      return host === "popup" ? "css" : "native";
+    case "macos":
+      return host === "slot" ? "opaque" : "native";
+    case "android":
+      return "opaque";
+    case "windows":
+      if (host === "popup") return "native";
+      return host === "view" && !windowLevel ? "css" : "opaque";
+    case "web":
+    case "linux":
+      return "css";
+    default:
+      return "opaque";
+  }
+}
+
+/**
+ * Decide how a material on `place` draws: a stacking layer (`LAYERS`) or `"slot"` for a control's
+ * inline slot (not a stacking layer; `"slot"` has no role, host `slot`). Everything about the
+ * layer's host, window level and glass permission comes from `LAYERS[place]`; `options.touch`
+ * picks the touch host (default: the desktop/pointer host). The runtime readers pass the run's tier.
+ */
+export function materialMode(
+  platformOs: string,
+  version: string,
+  place: Layer | "slot",
+  nested = false,
+  spec: MaterialSpec | null | undefined = null,
+  options: MaterialModeOptions = {},
+): MaterialMode {
+  if (place === "slot") {
+    return materialLadder(platformOs, version, "slot", nested, false, false, spec, options);
+  }
+  const layer = LAYERS[place];
+  const touch = options.touch ?? false;
+  const host = touch ? layer.host.touch : layer.host.desktop;
+  const glassAllowed = layer.role === "chrome" || layer.role === "glass";
+  return materialLadder(
+    platformOs,
+    version,
+    host,
+    nested,
+    layer.windowLevel,
+    glassAllowed,
+    spec,
+    options,
+  );
+}
+
+/** The stacking layer a legacy `surface(role, { host })` read maps onto. */
+export function layerForRole(role: SurfaceRole | undefined, host: MaterialHost): Layer {
+  switch (role) {
+    case "chrome":
+      return "chrome";
+    case "glass":
+      return "dock";
+    case "modal":
+      return "modal";
+    case "overlay":
+      return host === "popup" ? "popover" : "toast";
+    case "hint":
+      return "tooltip";
+    default:
+      return "base";
+  }
+}
+
+/** `materialMode` for the retained `surface(role, { host })` reader: the layer's permissions, the caller's host. */
+export function legacyMaterialMode(
+  platformOs: string,
+  version: string,
+  role: SurfaceRole | undefined,
+  host: MaterialHost,
+  nested: boolean,
+  spec: MaterialSpec | null | undefined,
+  options: MaterialModeOptions,
+): MaterialMode {
+  const layer = layerForRole(role, host);
+  const glassAllowed = role === undefined || layer === "chrome" || layer === "dock";
+  return materialLadder(
+    platformOs,
+    version,
+    host,
+    nested,
+    role === "chrome",
+    glassAllowed,
+    spec,
+    options,
+  );
+}
+
+function macosMaterialName(
+  layer: Layer,
+  host: MaterialHost,
+): NonNullable<MacOsBackdrop["material"]> | undefined {
+  switch (layer) {
+    case "chrome":
+      return "sidebar";
+    case "dock":
+      return "hudWindow";
+    case "modal":
+      return "sheet";
+    case "popover":
+      return host === "popup" ? "menu" : "sheet";
+    case "toast":
+      return "popover";
+    case "tooltip":
+      return "toolTip";
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The macOS backdrop a layer draws when it goes native (`LAYERS`, 层级与材质), or `null` for a layer
+ * without material. A popup window is not the key window, so its backdrop is asked to draw active;
+ * a window-level chrome follows the window's own active state.
+ */
+export function macosMaterial(layer: Layer, host: MaterialHost): MacOsBackdrop | null {
+  const material = macosMaterialName(layer, host);
+  if (material === undefined) return null;
+  const behindWindow = host === "popup" || layer === "chrome";
+  return {
+    material,
+    blending: behindWindow ? "behindWindow" : "withinWindow",
+    ...(host === "popup" ? { state: "active" as const } : {}),
+  };
+}

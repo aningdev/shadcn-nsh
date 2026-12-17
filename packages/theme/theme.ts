@@ -60,6 +60,8 @@ export { MEDIA_GROUND, MEDIA_INK } from "./media";
 export { MATERIAL_FALLBACK, MATERIAL_PRESETS } from "./materials";
 export { resolveMaterialPreset, rgbCss, type ResolvedMaterialPreset } from "./material-resolve";
 
+export { LAYERS, type Layer, type LayerSpec } from "./runtime/layers";
+
 export {
   activeSpec,
   activeTheme,
@@ -106,6 +108,9 @@ export {
   faceColor,
   fillStyle,
   insetEdge,
+  layerHost,
+  layerRole,
+  layerSurface,
   materialMode,
   type MaterialHost,
   type MaterialMode,

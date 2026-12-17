@@ -91,17 +91,17 @@ When the system color is used, `primary` takes it directly; `primary-foreground`
 
 A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `sheen`, `elevation` and an optional `glass` — either for both appearances or split into `light` and `dark`. Every role's `background` is an opaque fill; a field a surface leaves out takes a neutral (no gradient, no glass, no shadow).
 
-| Role      | Use                                                                               |
-| --------- | --------------------------------------------------------------------------------- |
-| `card`    | A surface that holds content: a card, a section                                   |
-| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it      |
-| `raised`  | A surface above the page: a button at rest, a chip, a pill                        |
-| `inset`   | A surface sunk into its host: a field, a track, a well                            |
-| `overlay` | A surface the page floats over: a menu, a popover, a select's list                |
-| `modal`   | A surface the page waits for: a dialog, a sheet                                   |
-| `hint`    | The reversed surface: a tooltip                                                   |
-| `glass`   | A control over a photo                                                            |
-| `primary` | The primary fill's own surface: a filled button, a switch that is on, a highlight |
+| Role      | Layer                          | Use                                                                               |
+| --------- | ------------------------------ | --------------------------------------------------------------------------------- |
+| `card`    | base (component picks)         | A surface that holds content: a card, a section                                   |
+| `chrome`  | chrome                         | The window's frame beside the page: a sidebar and the title-bar band over it      |
+| `raised`  | base (component picks)         | A surface above the page: a button at rest, a chip, a pill                        |
+| `inset`   | base (component picks)         | A surface sunk into its host: a field, a track, a well                            |
+| `overlay` | popover / toast                | A surface the page floats over: a menu, a popover, a select's list                |
+| `modal`   | modal (touch popover is modal) | A surface the page waits for: a dialog, a sheet                                   |
+| `hint`    | tooltip                        | The reversed surface: a tooltip                                                   |
+| `glass`   | dock                           | A control over a photo                                                            |
+| `primary` | base (component picks)         | The primary fill's own surface: a filled button, a switch that is on, a highlight |
 
 `surface(role, { host, nested })` returns the three things a view needs:
 
@@ -144,29 +144,54 @@ type MaterialSpec =
 
 `material` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; system glass draws only on `chrome` or `glass` where the platform supports Liquid Glass.
 
+### Layers and material
+
+Layers are structure decided by the library, not theme data: a theme fills the nine `SurfaceRole` values, and the runtime derives role, host and platform channel from `LAYERS` for the run's pointer/touch tier. `layerRole(layer)` and `layerHost(layer)` read the table for that tier; `layerSurface(layer, { nested })` resolves a layer that has a role.
+
+| Layer     | Role (pointer / touch)                                    | Host pointer | Host touch | windowLevel | scrim | macOS backdrop material                                                    |
+| --------- | --------------------------------------------------------- | ------------ | ---------- | ----------- | ----- | -------------------------------------------------------------------------- |
+| `base`    | `card` / `raised` / `inset` / `primary` (component picks) | view         | view       | –           | –     | none                                                                       |
+| `sticky`  | none (page background + line)                             | view         | view       | –           | –     | none                                                                       |
+| `chrome`  | `chrome`                                                  | view         | view       | true        | –     | sidebar, behindWindow                                                      |
+| `dock`    | `glass`                                                   | view         | view       | –           | –     | hudWindow, withinWindow                                                    |
+| `modal`   | `modal`                                                   | view         | view       | –           | true  | sheet, withinWindow                                                        |
+| `popover` | `overlay` / `modal`                                       | popup        | view       | –           | –     | pointer menu (popup, behindWindow, state active); touch uses modal's sheet |
+| `toast`   | `overlay`                                                 | view         | view       | –           | –     | popover, withinWindow                                                      |
+| `tooltip` | `hint`                                                    | popup        | view       | –           | –     | pointer toolTip (popup, behindWindow, state active)                        |
+
+- **Two role families.** In-flow roles (`card` / `raised` / `inset` / `primary`) carry no material; layer roles (`chrome` / `overlay` / `modal` / `hint` / `glass`) carry it. `base` lets each component choose an in-flow role; `sticky` has no role and draws only the page background and line. `overlay` does not split into `popover` / `toast`, and `glass` does not split into `dock` / media controls — they share one role and material definition per layer.
+- **Shadow is distance from the page, not stacking order.** `shadow` is only for docs and assertions: `dock` `md`, `modal` `xl`, `popover` / `toast` `lg`, `tooltip` `sm`, otherwise `null`.
+- **`scrim` belongs only to `modal`;** `windowLevel` only to `chrome`.
+- **Placement.** Anchored popups on desktop use a `popup` window; unanchored ones, or popups on touch, draw into the topmost `modal` layer, falling back to the root `Overlay` when no modal is open.
+- **Known gap.** A desktop `popup` menu covers `toast`; closing it needs inactive popups from `nsh/base` (a capability gap).
+
 ### Where material draws: `materialMode`
 
-`materialMode(platform, version, host, nested, windowLevel, spec, options)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` resolves it once and caches the result. `host` defaults to `"view"`; `"popup"` is a floating window panel and `"slot"` an inline slot. `nested` means this surface sits inside another material surface. `options.role` restricts system glass to `chrome` / `glass`, and `options.terminal` forces `opaque`. `spec.glass` present, the role allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) takes the `glass` rung.
+`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"glass"`, `"native"`, `"css"` and `"opaque"`. `surface(role, { host, nested })` remains and maps role+host onto its layer to walk the same table, resolving once and caching the result. `place` is a `Layer | "slot"`: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`); `"slot"` is not a stacking layer, stays for control inline slots and behaves like the old host `"slot"`. `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `layerSurface` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. `spec.glass` present, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
 
-| Platform      | `view` | `view` (window-level `chrome`) | `popup` | `slot` | Nested in material |
-| ------------- | ------ | ------------------------------ | ------- | ------ | ------------------ |
-| iOS           | native | native                         | css     | native | opaque             |
-| macOS         | native | native                         | native  | opaque | opaque             |
-| Windows       | css    | opaque                         | native  | opaque | opaque             |
-| Android       | opaque | opaque                         | opaque  | opaque | opaque             |
-| Linux / other | opaque | opaque                         | opaque  | opaque | opaque             |
-| Web           | css    | css                            | css     | css    | opaque             |
+| Layer     | iOS    | macOS  | Windows | Android | Linux | Web | Nested in material |
+| --------- | ------ | ------ | ------- | ------- | ----- | --- | ------------------ |
+| `base`    | native | native | css     | opaque  | css   | css | opaque             |
+| `sticky`  | native | native | css     | opaque  | css   | css | opaque             |
+| `chrome`  | glass  | glass  | opaque  | glass   | css   | css | opaque             |
+| `dock`    | glass  | glass  | css     | glass   | css   | css | opaque             |
+| `modal`   | native | native | css     | opaque  | css   | css | opaque             |
+| `popover` | css    | native | native  | opaque  | css   | css | opaque             |
+| `toast`   | native | native | css     | opaque  | css   | css | opaque             |
+| `tooltip` | css    | native | native  | opaque  | css   | css | opaque             |
 
-- **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and roles `chrome` / `glass` only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
+The table uses the system form `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`. `slot` is not a stacking layer: iOS `native`, macOS / Windows / Android `opaque`, Linux / Web `css` (nested or terminal `opaque`).
+
+- **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and the `chrome` / `dock` layers only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
 - **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
-- **Native (macOS):** role to `macos.backdrop`: `chrome` → `sidebar`, `overlay` → `menu` on a `popup` host and `popover` otherwise, `modal` → `sheet`, `hint` → `toolTip`, `glass` → glass; `view` blends `withinWindow`, `popup` blends `behindWindow` and adds `state: "active"` (a popup is not the key window).
+- **Native (macOS):** `macosMaterial(layer, host)` gives `macos.backdrop` by layer: `chrome` → `sidebar` (`behindWindow`), `dock` → glass (`withinWindow`), `modal` → `sheet` (`withinWindow`), `popover` → `menu` on a desktop `popup` host (`behindWindow`, `state: "active"`) or `modal`'s `sheet` on a touch `view` (`withinWindow`), `toast` → `popover` (`withinWindow`), `tooltip` → `toolTip` on a desktop `popup` host (`behindWindow`, `state: "active"`) or a touch `view` (`withinWindow`); `base` / `sticky` have no material. Any `popup` host blends `behindWindow` and adds `state: "active"` (a popup is not the key window); other views use `withinWindow`.
 - **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` and `slot` are `opaque`, and views inside the page use `css`.
 - **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the system form states `tint`); CSS and opaque surfaces have the same value for both.
 - **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, macOS `slot`, Windows window-level `chrome`/`slot`, any nested material and roles without material take this path.
 - **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. iOS popups have no native popup props and take this path too.
-- **Host decides.** Each host has one entry:
-  - **`view`:** real view-tree material hosts (`Card`, `DialogContent`, `Tooltip`, `Toast`, …) use `<SurfaceFrame look={surface(role)}>` or `<ThemedSurface role="...">`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `surface(role).style`, which keeps the standalone opaque background.
-  - **`popup`:** every anchored popup resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `popupSurface()` returns styles only; `popupFrameLook(role)` is the inner frame of a popup (no repeated platform props).
+- **Host comes from the layer.** The entry point at each call site is unchanged:
+  - **`view`:** real view-tree material hosts (`chrome`, `dock`, `modal`, `toast`, and touch `popover` / `tooltip`) such as `Card`, `DialogContent`, `Tooltip`, `Toast`, use `<SurfaceFrame look={surface(role)}>` or `<ThemedSurface role="...">`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `surface(role).style`, which keeps the standalone opaque background.
+  - **`popup`:** every anchored popup (`popover` and `tooltip` on desktop) resolves `popupMaterial(role)` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `popupSurface()` returns styles only; `popupFrameLook(role)` is the inner frame of a popup (no repeated platform props).
   - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `popupMaterial("modal")`, matching Sheet's `modal` surface.
 
 `hostMaterial(look, nested)` is only for real view hosts that accept platform props: from one read it returns `{ style, props }`; `props` go to the host view's platform props (`ios` / `macos` / `windows` / `android`) and `style` is `materialStyle` (fill, edge, shadow, blur and `glassEffect`, without an extra standalone background). `<SurfaceFrame>` and `<ThemedSurface>` use `materialStyle`; `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.

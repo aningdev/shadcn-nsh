@@ -4,14 +4,19 @@ import {
   CAPSULE_RADIUS,
   colors,
   isDark,
+  LAYERS,
+  layerHost,
+  layerRole,
+  layerSurface,
   resolveColor,
   resolveMaterialPreset,
   rgbCss,
   shape,
-  surface,
   MATERIAL_FALLBACK,
   MATERIAL_PRESETS,
+  type Layer,
   type MaterialHost,
+  type SurfaceRole,
 } from "@shadcn-nsh/theme";
 import { platform, Text, View, type JSX, type ViewStyle } from "nsh";
 
@@ -42,21 +47,12 @@ function concreteColor(value: string): string {
   }
 }
 
-const ROLE_HOSTS: Record<GlassRole, MaterialHost> = {
-  chrome: "view",
-  overlay: "popup",
-  modal: "view",
-  hint: "popup",
-  glass: "view",
-};
+type LayerWithRole = Exclude<Layer, "base" | "sticky">;
 
-const ROLE_COMPONENTS: Record<GlassRole, string> = {
-  chrome: "SplitView sidebar, title bar",
-  overlay: "Popover, Menu, Select",
-  modal: "Dialog, Sheet",
-  hint: "Tooltip, Toast",
-  glass: "Floating controls over media",
-};
+/** The role layers in stacking order (sticky is drawn separately, with no material). */
+const LAYER_ORDER = (Object.keys(LAYERS) as Layer[])
+  .filter((layer): layer is LayerWithRole => layer !== "base" && layer !== "sticky")
+  .sort((a, b) => LAYERS[a].order - LAYERS[b].order);
 
 interface Palette {
   background: string;
@@ -155,7 +151,7 @@ function Backdrop(props: { scheme: Scheme; height: number; children?: JSX.Elemen
   );
 }
 
-function detailOf(role: GlassRole): string {
+function detailOf(role: SurfaceRole): string {
   const material = activeSpec().surfaces[role].material;
   if (material === null || material === undefined) return "no material";
   if (isPresetMaterial(material)) return `preset ${material.preset}`;
@@ -163,7 +159,7 @@ function detailOf(role: GlassRole): string {
   return `${material.blur}, ${fallback} fallback`;
 }
 
-function opaqueReason(role: GlassRole, host: MaterialHost): string {
+function opaqueReason(role: SurfaceRole, host: MaterialHost): string {
   const material = activeSpec().surfaces[role].material;
   if (material === null || material === undefined)
     return "the base theme gives this role no material";
@@ -174,20 +170,16 @@ function opaqueReason(role: GlassRole, host: MaterialHost): string {
   return "this platform draws the surface opaque";
 }
 
-function drawingOf(role: GlassRole): string {
-  const host = ROLE_HOSTS[role];
-  const mode = surface(role, { host }).materialMode;
-  if (mode === "opaque") return `opaque - ${opaqueReason(role, host)}`;
+function drawingOf(layer: LayerWithRole): string {
+  const mode = layerSurface(layer).materialMode;
+  const role = layerRole(layer);
+  if (role === null) return "no material";
+  if (mode === "opaque") return `opaque - ${opaqueReason(role, layerHost(layer))}`;
   return `${mode} · ${detailOf(role)}`;
 }
 
-function RoleSurface(props: {
-  role: GlassRole;
-  host: MaterialHost;
-  style?: ViewStyle;
-  children: JSX.Element;
-}) {
-  const look = () => surface(props.role, { host: props.host });
+function LayerSurface(props: { layer: LayerWithRole; style?: ViewStyle; children: JSX.Element }) {
+  const look = () => layerSurface(props.layer);
   return (
     <View
       ios={look().platformProps.ios}
@@ -201,13 +193,42 @@ function RoleSurface(props: {
   );
 }
 
-function RoleSample(props: { role: GlassRole }) {
-  const role = () => props.role;
-  const ink = () => surface(role(), { host: ROLE_HOSTS[role()] }).ink;
+function inkOf(layer: LayerWithRole | "sticky"): string {
+  return layer === "sticky" ? colors.foreground : layerSurface(layer).ink;
+}
+
+function LayerSample(props: { layer: LayerWithRole | "sticky" }) {
+  const layer = () => props.layer;
+  const ink = () => inkOf(layer());
   return (
     <View style={{ width: "100%", height: "100%" }}>
-      {role() === "chrome" ? (
-        <RoleSurface role="chrome" host="view" style={{ width: "100%", height: "100%" }}>
+      {layer() === "sticky" ? (
+        <View
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundColor: colors.background,
+          }}
+        >
+          <View
+            style={{
+              paddingHorizontal: 8,
+              paddingVertical: 6,
+              borderBottomWidth: 1,
+              borderColor: colors.line,
+            }}
+          >
+            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
+              Sticky header
+            </Text>
+          </View>
+          <Text style={{ padding: 8, fontSize: 10, lineHeight: 13, color: colors.mutedForeground }}>
+            Page background with a line; no material.
+          </Text>
+        </View>
+      ) : null}
+      {layer() === "chrome" ? (
+        <LayerSurface layer="chrome" style={{ width: "100%", height: "100%" }}>
           <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
             <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
               Workspace
@@ -224,59 +245,11 @@ function RoleSample(props: { role: GlassRole }) {
               </Button>
             </View>
           </View>
-        </RoleSurface>
+        </LayerSurface>
       ) : null}
-      {role() === "overlay" ? (
-        <RoleSurface role="overlay" host="popup" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Popovers, menus and selects float above the page.
-            </Text>
-            <View style={{ flexDirection: "row", gap: 4, flexWrap: "wrap" }}>
-              <Button variant="ghost" size="sm">
-                Open
-              </Button>
-              <Button variant="ghost" size="sm">
-                Rename
-              </Button>
-            </View>
-          </View>
-        </RoleSurface>
-      ) : null}
-      {role() === "modal" ? (
-        <RoleSurface role="modal" host="view" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
-            <Text style={{ fontSize: 12, lineHeight: 15, fontWeight: "600", color: ink() }}>
-              Save changes?
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Dialogs and sheets wait above the page until answered.
-            </Text>
-            <View style={{ flexDirection: "row", gap: 4, justifyContent: "flex-end" }}>
-              <Button variant="ghost" size="sm">
-                Cancel
-              </Button>
-              <Button size="sm">Save</Button>
-            </View>
-          </View>
-        </RoleSurface>
-      ) : null}
-      {role() === "hint" ? (
-        <RoleSurface role="hint" host="popup" style={{ width: "100%", height: "100%" }}>
-          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 2 }}>
-            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
-              Saved to library
-            </Text>
-            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
-              Tooltip and toast hints stay readable over busy content.
-            </Text>
-          </View>
-        </RoleSurface>
-      ) : null}
-      {role() === "glass" ? (
-        <RoleSurface
-          role="glass"
-          host="view"
+      {layer() === "dock" ? (
+        <LayerSurface
+          layer="dock"
           style={{ width: "100%", height: "100%", borderRadius: CAPSULE_RADIUS }}
         >
           <View
@@ -294,22 +267,86 @@ function RoleSample(props: { role: GlassRole }) {
             </Button>
             <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>Floats over media.</Text>
           </View>
-        </RoleSurface>
+        </LayerSurface>
+      ) : null}
+      {layer() === "modal" ? (
+        <LayerSurface layer="modal" style={{ width: "100%", height: "100%" }}>
+          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
+            <Text style={{ fontSize: 12, lineHeight: 15, fontWeight: "600", color: ink() }}>
+              Save changes?
+            </Text>
+            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
+              Dialogs and sheets wait above the page until answered.
+            </Text>
+            <View style={{ flexDirection: "row", gap: 4, justifyContent: "flex-end" }}>
+              <Button variant="ghost" size="sm">
+                Cancel
+              </Button>
+              <Button size="sm">Save</Button>
+            </View>
+          </View>
+        </LayerSurface>
+      ) : null}
+      {layer() === "popover" ? (
+        <LayerSurface layer="popover" style={{ width: "100%", height: "100%" }}>
+          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 4 }}>
+            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
+              Popovers, menus and selects float above the page.
+            </Text>
+            <View style={{ flexDirection: "row", gap: 4, flexWrap: "wrap" }}>
+              <Button variant="ghost" size="sm">
+                Open
+              </Button>
+              <Button variant="ghost" size="sm">
+                Rename
+              </Button>
+            </View>
+          </View>
+        </LayerSurface>
+      ) : null}
+      {layer() === "toast" ? (
+        <LayerSurface layer="toast" style={{ width: "100%", height: "100%" }}>
+          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 2 }}>
+            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
+              Saved to library
+            </Text>
+            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
+              A toast floats above the page without a scrim.
+            </Text>
+          </View>
+        </LayerSurface>
+      ) : null}
+      {layer() === "tooltip" ? (
+        <LayerSurface layer="tooltip" style={{ width: "100%", height: "100%" }}>
+          <View style={{ flex: 1, justifyContent: "center", padding: 8, gap: 2 }}>
+            <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: "600", color: ink() }}>
+              Copy link
+            </Text>
+            <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>
+              Tooltip hints stay readable over busy content.
+            </Text>
+          </View>
+        </LayerSurface>
       ) : null}
     </View>
   );
 }
 
-function RoleTile(props: { role: GlassRole }) {
-  const role = () => props.role;
+function layerLabel(layer: LayerWithRole | "sticky"): string {
+  if (layer === "sticky") return "sticky · no role · no material";
+  return `${layer} · ${layerRole(layer) ?? "no role"} · ${drawingOf(layer)}`;
+}
+
+function LayerTile(props: { layer: LayerWithRole | "sticky" }) {
+  const layer = () => props.layer;
   const scheme = (): Scheme => (isDark() ? "dark" : "light");
   return (
     <View style={{ flexGrow: 1, flexBasis: twoColumns() ? "30%" : "100%", minWidth: 220, gap: 6 }}>
       <Backdrop scheme={scheme()} height={ROLE_SAMPLE_HEIGHT}>
-        <RoleSample role={role()} />
+        <LayerSample layer={layer()} />
       </Backdrop>
       <Text style={{ fontSize: 11, lineHeight: 15, color: colors.mutedForeground }}>
-        {`${role()} · ${ROLE_COMPONENTS[role()]} · ${drawingOf(role())}`}
+        {layerLabel(layer())}
       </Text>
     </View>
   );
@@ -474,11 +511,11 @@ export function MaterialsBoard() {
             accessibilityLevel={2}
             style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
           >
-            Material roles
+            Layers
           </Text>
           <InfoTip
-            label="Material roles"
-            text="Each role draws over body text and color blocks; labels state the components affected and the actual drawing on this platform."
+            label="Layers"
+            text="Layers are decided by the library; themes fill the roles. Each tile draws over body text and color blocks; labels state the layer, its role and the actual materialMode on this platform."
           />
         </View>
         <View
@@ -495,7 +532,8 @@ export function MaterialsBoard() {
             borderColor: colors.line,
           }}
         >
-          <Each of={MATERIAL_ROLES}>{(role) => <RoleTile role={role()} />}</Each>
+          <Each of={LAYER_ORDER}>{(layer) => <LayerTile layer={layer()} />}</Each>
+          <LayerTile layer="sticky" />
         </View>
       </View>
       <MaterialPresets />

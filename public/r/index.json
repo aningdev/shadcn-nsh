@@ -114,6 +114,11 @@
           "target": "lib/ui/runtime/metrics.ts"
         },
         {
+          "path": "packages/theme/runtime/layers.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/layers.ts"
+        },
+        {
           "path": "packages/theme/runtime/surfaces.ts",
           "type": "registry:lib",
           "target": "lib/ui/runtime/surfaces.ts"
