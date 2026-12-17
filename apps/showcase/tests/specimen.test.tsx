@@ -26,7 +26,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor("text:glass · regular");
+  await app.waitFor("text:fallback: satin");
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");
@@ -63,14 +63,17 @@ test("Theme Specimen shows the nine material presets with their CSS", async () =
   await app.waitFor("text:Metal · brushed · anodised");
 });
 
-test("Theme Specimen shows the active theme's surface materials", async () => {
+test("Theme Specimen labels each surface's material, fallback and what it draws", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Theme: NSH Gallery");
-  await app.waitFor("text:glass · regular");
+  await app.waitFor("text:layer dock · role glass");
+  await app.waitFor("text:material: regular · glass regular");
+  await app.waitFor("text:fallback: liquid");
+  await app.waitFor("text:draws: opaque fill");
 
   await app.press("label:Theme WinUI 3");
-  await app.waitFor("text:glass · regular");
-  await app.waitFor("text:overlay · regular");
+  await app.waitFor("text:fallback: clear");
+  await app.waitFor("text:fallback: frosted");
 });
