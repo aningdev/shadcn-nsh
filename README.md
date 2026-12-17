@@ -88,6 +88,7 @@ Contribution workflow and architecture rules: [`CONTRIBUTING.md`](CONTRIBUTING.m
 
 - Built on [Native Shell (NSH)](https://github.com/longbridge/nsh) and `nsh/base`; adapted look origins from `nsh-gallery-ui` retain Apache License 2.0 (see [`NOTICE`](NOTICE)).
 - Distribution model, registry schema, and composition conventions inspired by [shadcn/ui](https://github.com/shadcn-ui/ui).
+- Interaction baseline structure and stacking-layer model informed by [Tone](https://github.com/realchendahuang/tonenote) (MIT License); no code copied.
 - Built-in UI icon paths derived from [Lucide](https://lucide.dev/) (ISC License; parts from Feather, MIT License).
 
 This repository is licensed under the **MIT License** — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
