@@ -1,5 +1,5 @@
 /**
- * L1 theme paradigm: seven orthogonal semantic axes expanded into a sparse L2 patch.
+ * L1 theme paradigm: eight orthogonal semantic axes expanded into a sparse L2 patch.
  *
  * Pure TypeScript. This module does not import `nsh`, so build scripts and unit tests can load it.
  * Durations and hit targets stay inside `scripts/theme/invariants.ts`.
@@ -7,51 +7,56 @@
 import { mergeSpec } from "./merge-spec";
 import type { EasingName, ElevationScale, SlotCorner, ThemePatch, TimingSpec } from "./schema";
 
-/** How far a surface lifts off the page: geometry and drop shadow only, never a material. */
-export type ParadigmElevation = "flat" | "hairline" | "soft-shadow";
-
-/**
- * The physical feel of press, spring and popup entry, named by what it does (damping ratio zeta =
- * damping / (2 * sqrt(stiffness * mass)), at stiffness 420 and mass 1):
- * `droplet` overshoots a little (0.73), `smooth` is nearly critical (0.93), `settled` is critically
- * damped with no overshoot (1.02), `plain` is timing curves with no spring.
- */
-export type ParadigmPhysics = "plain" | "droplet" | "smooth" | "settled";
-
-/** Corner family for controls and containers. */
-export type ParadigmShape = "sharp" | "rounded" | "soft" | "pill";
-
-/** Edge weight and contrast. */
-export type ParadigmStroke = "crisp" | "hairline" | "translucent";
-
-/** Motion tempo, including the theme-switch transition. */
-export type ParadigmMotion = "snappy" | "fluid" | "springy" | "instant";
-
-/** How a control answers hover, press, and focus. */
-export type ParadigmFeedback = "tint" | "underline" | "lift" | "ring";
+/** Corner family for controls and containers, on five levels. */
+export type ParadigmCorner = "none" | "sm" | "md" | "lg" | "full";
 
 /** Pointer and touch spacing, on the 4px grid. */
-export type ParadigmDensity = "compact" | "balanced" | "airy";
+export type ParadigmSize = "sm" | "md" | "lg";
+
+/** Motion tempo: timing scale, easing and the theme-switch transition. */
+export type ParadigmSpeed = "off" | "fast" | "normal" | "slow";
+
+/**
+ * Spring damping, press deformation and popup entry: `none` is the plain base without springs or
+ * press deformation, `low` is nearly critical (zeta = 38 / 40.99 ≈ 0.93), and `high` overshoots a
+ * little (zeta = 30 / 40.99 ≈ 0.73).
+ */
+export type ParadigmBounce = "none" | "low" | "high";
+
+/** Shadow depth: none, or one of three increasing elevation scales. */
+export type ParadigmShadow = "none" | "sm" | "md" | "lg";
+
+/** Edge weight. */
+export type ParadigmBorder = "thin" | "regular";
+
+/** Edge visibility: quiet translucent edges or solid borders. */
+export type ParadigmBorderContrast = "low" | "high";
+
+/** How a control answers hover, press, and focus. */
+export type ParadigmInteraction = "tint" | "underline" | "lift" | "ring";
 
 /** Optional semantic axes. An omitted axis leaves the base theme's L2 fields alone. */
 export interface ThemeParadigm {
-  /** Surface lift: flat fill, hairline, or soft shadow. */
-  readonly elevation?: ParadigmElevation;
-  /**
-   * Spring damping, press deformation and popup entry. Laid before `motion` and `feedback`, so
-   * an explicit one of those (or an L2 field) wins.
-   */
-  readonly physics?: ParadigmPhysics;
-  /** Corner family. `"pill"` capsules controls and keeps container radii. */
-  readonly shape?: ParadigmShape;
-  /** Stroke width, and for `"translucent"` a quieter edge. */
-  readonly stroke?: ParadigmStroke;
-  /** Timing scale and `motion.presets.themeSwitch`. */
-  readonly motion?: ParadigmMotion;
-  /** Hover, press, and focus treatment. */
-  readonly feedback?: ParadigmFeedback;
+  /** Corner family. `"full"` capsules controls and keeps container radii. */
+  readonly corner?: ParadigmCorner;
   /** Pointer and touch metrics. Touch stays at least as large as pointer. */
-  readonly density?: ParadigmDensity;
+  readonly size?: ParadigmSize;
+  /** Timing scale, easing and `motion.presets.themeSwitch`. */
+  readonly speed?: ParadigmSpeed;
+  /**
+   * Spring damping, press deformation and popup entry. Laid before `interaction`, so an explicit
+   * interaction (or an L2 field) wins the press treatment; composes with `speed`, which owns only
+   * timing.
+   */
+  readonly bounce?: ParadigmBounce;
+  /** Shadow depth, never a material. */
+  readonly shadow?: ParadigmShadow;
+  /** Edge weight. */
+  readonly border?: ParadigmBorder;
+  /** Edge visibility; composes with `border`, which owns only width. */
+  readonly borderContrast?: ParadigmBorderContrast;
+  /** Hover, press, and focus treatment. */
+  readonly interaction?: ParadigmInteraction;
 }
 
 /**
@@ -71,16 +76,6 @@ const flatElevation = (): ElevationScale => ({
   xl: null,
   inset: null,
   edgeSurface: null,
-  edgeAccent: null,
-});
-
-const hairlineElevation = (ring: string): ElevationScale => ({
-  sm: ring,
-  md: null,
-  lg: null,
-  xl: null,
-  inset: null,
-  edgeSurface: ring,
   edgeAccent: null,
 });
 
@@ -104,8 +99,38 @@ const softDark: ElevationScale = {
   edgeAccent: null,
 };
 
-function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
-  if (elevation === "flat") {
+const hairlineElevation = (ring: string): ElevationScale => ({
+  sm: ring,
+  md: null,
+  lg: null,
+  xl: null,
+  inset: null,
+  edgeSurface: ring,
+  edgeAccent: null,
+});
+
+const strongLight: ElevationScale = {
+  sm: "0 1px 4px oklch(0 0 0 / 0.08)",
+  md: "0 6px 16px oklch(0 0 0 / 0.12)",
+  lg: "0 16px 36px oklch(0 0 0 / 0.16)",
+  xl: "0 28px 64px oklch(0 0 0 / 0.22)",
+  inset: "inset 0 2px 4px oklch(0 0 0 / 0.08)",
+  edgeSurface: "0 0 0 1px oklch(0 0 0 / 0.1)",
+  edgeAccent: null,
+};
+
+const strongDark: ElevationScale = {
+  sm: "0 1px 4px oklch(0 0 0 / 0.34)",
+  md: "0 6px 16px oklch(0 0 0 / 0.44)",
+  lg: "0 16px 36px oklch(0 0 0 / 0.56)",
+  xl: "0 28px 64px oklch(0 0 0 / 0.68)",
+  inset: "inset 0 2px 4px oklch(0 0 0 / 0.42)",
+  edgeSurface: "0 0 0 1px oklch(1 0 0 / 0.12)",
+  edgeAccent: null,
+};
+
+function shadowPatch(shadow: ParadigmShadow): ParadigmPatch {
+  if (shadow === "none") {
     const clear = {
       shadow: null,
       gradient: null,
@@ -147,7 +172,7 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
       },
     };
   }
-  if (elevation === "hairline") {
+  if (shadow === "sm") {
     return {
       elevation: {
         light: hairlineElevation("0 0 0 1px oklch(0 0 0 / 0.12)"),
@@ -162,11 +187,23 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
       controls: { tabs: { indicator: { border: "border", shadow: "sm" } } },
     };
   }
+  if (shadow === "md") {
+    return {
+      elevation: { light: softLight, dark: softDark },
+      surfaces: {
+        card: { shadow: "md" },
+        overlay: { shadow: "lg" },
+        modal: { shadow: "xl" },
+      },
+    };
+  }
   return {
-    elevation: { light: softLight, dark: softDark },
+    elevation: { light: strongLight, dark: strongDark },
+    controls: { tabs: { indicator: { shadow: "md" } } },
     surfaces: {
-      card: { shadow: "md" },
-      overlay: { shadow: "lg" },
+      card: { shadow: "lg" },
+      raised: { shadow: "md" },
+      overlay: { shadow: "xl" },
       modal: { shadow: "xl" },
     },
   };
@@ -174,10 +211,10 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
 
 /**
  * The physical base of one feel: spring damping, press deformation and the entry of popovers and
- * dialogs. Applied before the explicit `feedback` and `motion` axes, so those win.
+ * dialogs. Applied after `speed` and before `interaction`, so an explicit interaction wins the press.
  */
-function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
-  if (physics === "droplet") {
+function bouncePatch(bounce: ParadigmBounce): ParadigmPatch {
+  if (bounce === "high") {
     // zeta = 30 / 40.99 ≈ 0.73: a droplet that overshoots a little.
     return {
       feedback: { press: { scale: 0.98, compactScale: 0.96, stretch: 0.12 } },
@@ -196,7 +233,7 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
       },
     };
   }
-  if (physics === "smooth") {
+  if (bounce === "low") {
     // zeta = 38 / 40.99 ≈ 0.93: nearly critical, smooth.
     const smooth = { stiffness: 420, damping: 38, mass: 1 };
     return {
@@ -224,35 +261,10 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
       },
     };
   }
-  if (physics === "settled") {
-    // zeta = 42 / 40.99 ≈ 1.02: critically damped, no overshoot.
-    return {
-      feedback: { press: { scale: 1, compactScale: 1, translateY: 0, stretch: 0 } },
-      motion: {
-        spring: { stiffness: 420, damping: 42, mass: 1 },
-        presets: {
-          popoverEnter: {
-            fromScale: 0.98,
-            fromY: -6,
-            fromBlur: 0,
-            spring: true,
-          },
-          dialogEnter: {
-            fromScale: 0.98,
-            fromY: -6,
-            fromBlur: 0,
-            spring: true,
-          },
-          indicatorGlide: { spring: true },
-        },
-      },
-    };
-  }
+  // `none`: the plain base — no springs and no press deformation.
   return {
     feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0 } },
     motion: {
-      instant: timing(80, "out-cubic"),
-      fast: timing(100, "out-cubic"),
       spring: null,
       springs: { snappy: null, smooth: null, bouncy: null },
       presets: {
@@ -278,13 +290,8 @@ function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
   };
 }
 
-function radii(
-  control: number,
-  container: number,
-  modal: number,
-  curve: "continuous" | "circular",
-) {
-  return { control, container, modal, curve };
+function radii(control: number, container: number, modal: number) {
+  return { control, container, modal };
 }
 
 function corners(corner: SlotCorner): NonNullable<ParadigmPatch["controls"]> {
@@ -295,10 +302,20 @@ function corners(corner: SlotCorner): NonNullable<ParadigmPatch["controls"]> {
   };
 }
 
-function shapePatch(shape: ParadigmShape): ParadigmPatch {
-  if (shape === "sharp") {
+function cornerPatch(corner: ParadigmCorner): ParadigmPatch {
+  if (corner === "none") {
     return {
-      tokens: { radius: radii(4, 4, 6, "circular") },
+      tokens: { radius: radii(0, 0, 0) },
+      controls: {
+        ...corners(0),
+        choice: { corner: { pointer: 0, touch: 0 } },
+        popup: { corner: 0 },
+      },
+    };
+  }
+  if (corner === "sm") {
+    return {
+      tokens: { radius: radii(4, 4, 6) },
       controls: {
         ...corners(2),
         choice: { corner: { pointer: 2, touch: 4 } },
@@ -306,9 +323,9 @@ function shapePatch(shape: ParadigmShape): ParadigmPatch {
       },
     };
   }
-  if (shape === "rounded") {
+  if (corner === "md") {
     return {
-      tokens: { radius: radii(8, 12, 14, "continuous") },
+      tokens: { radius: radii(8, 12, 14) },
       controls: {
         ...corners("control"),
         choice: { corner: { pointer: 6, touch: 8 } },
@@ -316,9 +333,9 @@ function shapePatch(shape: ParadigmShape): ParadigmPatch {
       },
     };
   }
-  if (shape === "soft") {
+  if (corner === "lg") {
     return {
-      tokens: { radius: radii(12, 16, 20, "continuous") },
+      tokens: { radius: radii(12, 16, 20) },
       controls: {
         ...corners("control"),
         choice: { corner: { pointer: 8, touch: 12 } },
@@ -332,27 +349,11 @@ function shapePatch(shape: ParadigmShape): ParadigmPatch {
   };
 }
 
-function strokePatch(stroke: ParadigmStroke): ParadigmPatch {
-  if (stroke === "hairline") {
+function borderPatch(border: ParadigmBorder): ParadigmPatch {
+  if (border === "thin") {
     return {
       metrics: { stroke: { hairline: 0.5, control: 1 } },
       controls: { choice: { edge: { width: 0.5 } } },
-    };
-  }
-  if (stroke === "translucent") {
-    const edge = veil(0.45);
-    return {
-      metrics: { stroke: { hairline: 1, control: 1 } },
-      surfaces: {
-        card: { border: edge },
-        raised: { border: edge },
-        overlay: { border: veil(0.4) },
-        modal: { border: veil(0.4) },
-      },
-      controls: {
-        choice: { edge: { width: 1, color: veil(0.5) } },
-        field: { edge: { color: edge, bottom: veil(0.7) } },
-      },
     };
   }
   return {
@@ -361,8 +362,38 @@ function strokePatch(stroke: ParadigmStroke): ParadigmPatch {
   };
 }
 
-function motionPatch(motion: ParadigmMotion): ParadigmPatch {
-  if (motion === "instant") {
+function borderContrastPatch(borderContrast: ParadigmBorderContrast): ParadigmPatch {
+  if (borderContrast === "low") {
+    const edge = veil(0.45);
+    return {
+      surfaces: {
+        card: { border: edge },
+        raised: { border: edge },
+        overlay: { border: veil(0.4) },
+        modal: { border: veil(0.4) },
+      },
+      controls: {
+        choice: { edge: { color: veil(0.5) } },
+        field: { edge: { color: edge, bottom: veil(0.7) } },
+      },
+    };
+  }
+  return {
+    surfaces: {
+      card: { border: "border" },
+      raised: { border: "border" },
+      overlay: { border: "border" },
+      modal: { border: "border" },
+    },
+    controls: {
+      choice: { edge: { color: "border" } },
+      field: { edge: { color: "border", bottom: "border" } },
+    },
+  };
+}
+
+function speedPatch(speed: ParadigmSpeed): ParadigmPatch {
+  if (speed === "off") {
     // The timing roles cannot be 0. Only the theme switch can.
     return {
       motion: {
@@ -375,7 +406,7 @@ function motionPatch(motion: ParadigmMotion): ParadigmPatch {
       },
     };
   }
-  if (motion === "snappy") {
+  if (speed === "fast") {
     return {
       motion: {
         instant: timing(80, "out-cubic"),
@@ -387,7 +418,7 @@ function motionPatch(motion: ParadigmMotion): ParadigmPatch {
       },
     };
   }
-  if (motion === "fluid") {
+  if (speed === "normal") {
     return {
       motion: {
         instant: timing(120, "standard"),
@@ -399,27 +430,20 @@ function motionPatch(motion: ParadigmMotion): ParadigmPatch {
       },
     };
   }
-  // zeta = 34 / (2 * sqrt(420 * 1)) ≈ 0.83, inside [0.55, 1.5].
   return {
     motion: {
-      instant: timing(80, "point-to-point"),
-      fast: timing(160, "point-to-point"),
-      base: timing(240, "point-to-point"),
-      slow: timing(380, "point-to-point"),
-      slower: timing(500, "point-to-point"),
-      spring: { stiffness: 420, damping: 34, mass: 1 },
-      presets: {
-        popoverEnter: { spring: true },
-        dialogEnter: { spring: true },
-        indicatorGlide: { timing: "fast", spring: true },
-        themeSwitch: { kind: "radial-wipe", duration: 320 },
-      },
+      instant: timing(160, "standard"),
+      fast: timing(200, "standard"),
+      base: timing(320, "standard"),
+      slow: timing(480, "standard"),
+      slower: timing(720, "standard"),
+      presets: { themeSwitch: { kind: "radial-wipe", duration: 460 } },
     },
   };
 }
 
-function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
-  if (feedback === "tint") {
+function interactionPatch(interaction: ParadigmInteraction): ParadigmPatch {
+  if (interaction === "tint") {
     return {
       feedback: {
         hover: { overlay: 0.06, fill: { color: "foreground", alpha: 0.08 } },
@@ -427,7 +451,7 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
       },
     };
   }
-  if (feedback === "underline") {
+  if (interaction === "underline") {
     return {
       feedback: { focus: { style: "outline", width: 2, offset: 0 } },
       controls: {
@@ -438,7 +462,7 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
       },
     };
   }
-  if (feedback === "lift") {
+  if (interaction === "lift") {
     return {
       feedback: {
         hover: { overlay: 0.08, fill: { color: "foreground", alpha: 0.06 } },
@@ -476,8 +500,8 @@ interface DensityRow {
   readonly hit: { readonly pointer: number; readonly touch: number };
 }
 
-const DENSITY: Record<ParadigmDensity, DensityRow> = {
-  compact: {
+const SIZE: Record<ParadigmSize, DensityRow> = {
+  sm: {
     height: {
       pointer: { sm: 20, md: 24, lg: 28 },
       touch: { sm: 32, md: 40, lg: 44 },
@@ -500,10 +524,10 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
     },
     hit: { pointer: 0, touch: 44 },
   },
-  balanced: {
+  md: {
     height: {
       pointer: { sm: 24, md: 28, lg: 32 },
-      touch: { sm: 32, md: 40, lg: 48 },
+      touch: { sm: 36, md: 44, lg: 48 },
     },
     icon: {
       pointer: { sm: 12, md: 16, lg: 20 },
@@ -523,7 +547,7 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
     },
     hit: { pointer: 0, touch: 44 },
   },
-  airy: {
+  lg: {
     height: {
       pointer: { sm: 28, md: 36, lg: 44 },
       touch: { sm: 44, md: 52, lg: 56 },
@@ -548,8 +572,8 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
   },
 };
 
-function densityPatch(density: ParadigmDensity): ParadigmPatch {
-  return { metrics: DENSITY[density] };
+function sizePatch(size: ParadigmSize): ParadigmPatch {
+  return { metrics: SIZE[size] };
 }
 
 /**
@@ -558,13 +582,14 @@ function densityPatch(density: ParadigmDensity): ParadigmPatch {
  */
 export function expandParadigm(paradigm: ThemeParadigm): ParadigmPatch {
   const parts: ParadigmPatch[] = [];
-  if (paradigm.elevation) parts.push(elevationPatch(paradigm.elevation));
-  // Physics lands before the explicit `motion` and `feedback` axes below.
-  if (paradigm.physics) parts.push(physicsPatch(paradigm.physics));
-  if (paradigm.shape) parts.push(shapePatch(paradigm.shape));
-  if (paradigm.stroke) parts.push(strokePatch(paradigm.stroke));
-  if (paradigm.motion) parts.push(motionPatch(paradigm.motion));
-  if (paradigm.feedback) parts.push(feedbackPatch(paradigm.feedback));
-  if (paradigm.density) parts.push(densityPatch(paradigm.density));
+  if (paradigm.corner) parts.push(cornerPatch(paradigm.corner));
+  if (paradigm.size) parts.push(sizePatch(paradigm.size));
+  if (paradigm.border) parts.push(borderPatch(paradigm.border));
+  if (paradigm.borderContrast) parts.push(borderContrastPatch(paradigm.borderContrast));
+  if (paradigm.shadow) parts.push(shadowPatch(paradigm.shadow));
+  if (paradigm.speed) parts.push(speedPatch(paradigm.speed));
+  // Bounce lands before the explicit `interaction` axis below, so interaction wins the press.
+  if (paradigm.bounce) parts.push(bouncePatch(paradigm.bounce));
+  if (paradigm.interaction) parts.push(interactionPatch(paradigm.interaction));
   return parts.reduce<ParadigmPatch>((base, patch) => mergeSpec(base, patch), {});
 }

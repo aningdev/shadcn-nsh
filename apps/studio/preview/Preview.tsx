@@ -3,6 +3,7 @@ import { Text, View, type JSX } from "nsh";
 
 import { InfoTip } from "../panel/common";
 // The preview: every board on one page under the live theme, so a change shows everywhere at once.
+import { AffectedStrip } from "./Affected";
 import { FeedbackBoard } from "./Feedback";
 import { FormsBoard } from "./Forms";
 import { MaterialsBoard } from "./Materials";
@@ -30,18 +31,7 @@ function Section(props: { title: string; hint: string; children: JSX.Element }) 
 export function Preview() {
   return (
     <View style={{ gap: 32, width: "100%" }}>
-      <Section
-        title="Overview"
-        hint="Buttons, badges, avatars and tables rendered in the live theme."
-      >
-        <OverviewBoard />
-      </Section>
-      <Section
-        title="Materials"
-        hint="Material roles and presets drawn over body text and color blocks in light and dark."
-      >
-        <MaterialsBoard />
-      </Section>
+      <AffectedStrip />
       <Section
         title="Forms"
         hint="Inputs, selects, checkboxes, radios, switches and sliders in the live theme."
@@ -49,13 +39,25 @@ export function Preview() {
         <FormsBoard />
       </Section>
       <Section
+        title="Overview"
+        hint="Buttons, badges, avatars and tables rendered in the live theme."
+      >
+        <OverviewBoard />
+      </Section>
+      <Section title="Feedback" hint="Alerts and progress indicators using the semantic tones.">
+        <FeedbackBoard />
+      </Section>
+      <Section
         title="Surfaces"
         hint="Cards, tabs and panels showing surface fill, edge and text ink."
       >
         <SurfacesBoard />
       </Section>
-      <Section title="Feedback" hint="Alerts and progress indicators using the semantic tones.">
-        <FeedbackBoard />
+      <Section
+        title="Materials"
+        hint="Material roles and presets drawn over body text and color blocks in light and dark."
+      >
+        <MaterialsBoard />
       </Section>
     </View>
   );

@@ -731,7 +731,7 @@ test("a mouse press stretches along the drag and keeps the volume", async () => 
       id: "glass",
       label: "Glass",
       extends: baseSpec,
-      paradigm: { physics: "droplet" },
+      paradigm: { bounce: "high" },
     }),
   );
   const stretch = pressStretch();

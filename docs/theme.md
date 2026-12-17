@@ -18,11 +18,9 @@ Theme v7 的现行契约。**材质**是一个可选通道（系统玻璃 `glass
 
 ```mermaid
 flowchart TB
-  subgraph L1 ["L1 范式组合层 · ThemeParadigm（7 个正交创作轴）"]
+  subgraph L1 ["L1 范式组合层 · ThemeParadigm（8 个正交创作轴）"]
     direction LR
-    P_Elev["elevation（几何高度）\nflat | hairline | soft-shadow"]
-    P_Phys["physics（物理性格）\nplain | droplet | smooth | settled"]
-    P_Rest["shape · stroke · feedback · motion · density"]
+    P_Elev["corner · size · border · borderContrast\nshadow · interaction\nspeed · bounce"]
   end
 
   subgraph L2 ["L2 语义规范层 · ThemeSpec"]
@@ -52,13 +50,13 @@ flowchart TB
   L2 --> L3 --> Out_Space & Out_Time
 ```
 
-| 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                                              |
-| ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                      |
-| **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`     | 7 个正交的创作轴：`elevation`（只管几何与投影）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
-| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                           |
-| **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                      |
-| **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                                                                                          |
+| 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                                                                                                |
+| ------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **L0 基线输出层**   | `theme.json`                                 | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                                                                        |
+| **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`     | 8 个正交的创作轴：`corner`（圆角）、`size`（尺寸档位）、`border`（边宽）、`borderContrast`（边显隐）、`shadow`（阴影深度）、`interaction`（交互反馈）、`speed`（时长与切换）、`bounce`（弹簧与按压形变）；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
+| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                                                                             |
+| **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                                                                        |
+| **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                                                                                                                                            |
 
 ## 两层数据契约与稀疏合并
 
@@ -96,7 +94,7 @@ flowchart TB
 
 **系统强调色。** `accent: "system"` 的内置主题 Apple、Material、WinUI 3 在运行时读取 NSH 的 `accentColor()`；值为 `null`（iOS、终端）或运行在 Web 上时用主题自己的 `primary`。Web 的 `accentColor()` 是浏览器的 `AccentColor`，页面分不出它是用户设置还是浏览器默认，所以不跟随。应用若要固定品牌色，在 patch 的 `tokens.light.primary` 或 `tokens.dark.primary` 里显式写出 `primary`：这样的 patch 解析为 `accent: "theme"`，除非它同时写了 `accent: "system"`；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。替换系统色时，`primary` 取系统色，`primary-foreground` 取白，只要白与系统色的对比度达到 `3:1`（平台在系统色按钮上都写白字，macOS 默认蓝对白约 4:1；不论主题自己的标签色，Material 与 WinUI 暗色下的深色标签也一样），达不到（如黄色）才按对比度选白或近黑，`ring` 与 `primary-ink` 在同一色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1` 对比度，`tints.primary` 等派生色一并重算。系统色变化通过响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。`packages/ui/system-*` 系统控件把 `accentColor` 设为当前主题的 `primary`，与库内控件保持一致。
 
-**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开七个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
 **`seeds` 旋钮。** 只写想动的旋钮，按差值派生，保留主题自己的比例（`packages/theme/seeds.ts`）：`radius` 取与 `tokens.radius.control` 的差 Δ，`control`、`container`、`modal` 与 `controls` 里每个数字 `SlotCorner`（`Tiered` 两档、`sm` / `md` / `lg` 各档都算）同加 Δ 并下限 0，`curve` 与 `"control"` / `"container"` / `"full"` 引用不动；`controlHeight` 给 `md`（数字只动 `pointer`，或 `{ pointer, touch }` 分档），`sm` / `lg` 保持原距 `md` 的步长，结果不在 4pt 网格、`sm < 16` 或 `touch < pointer` 时 `defineTheme` 抛 `RangeError`；`duration` 取与 `motion.base.duration` 的比 k，把 `instant` / `fast` / `base` / `slow` / `slower` 与 `presets.themeSwitch.duration` 的时长乘 k 后四舍五入到整毫秒（`themeSwitch` 为 0 仍是 0），easing 与弹簧不动。`inheritedSpec` 返回的是已应用 `seeds` 的基座，所以重复行检查仍按派生后的值判定。
 
@@ -360,18 +358,17 @@ Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是�
 | `slow`    | 360ms | 揭示（reveal）、菜单与对话框入场     |
 | `slower`  | 500ms | 大面与主题过渡                       |
 
-**时序与弹簧约束。** 时长满足 `instant ≤ fast ≤ base ≤ slow ≤ slower`。循环动画有独立角色：`motion.presets.spin`（spinner）、`motion.presets.pulse`（骨架、等待标题、流式光标）、`motion.presets.sweep`（不确定进度条，`Progress` 读取 `motion.sweep`）与 `motion.presets.shake`（拒绝抖动）；组件不再写死这些时长。缓动语义固定为四类具名缓动：**入场用 out**（`out-cubic`），**移动用 in-out**（`in-out-cubic`），**离场用 in**（离场角色曲线的加速孪生：`out-cubic` 等 → `in-cubic`，Material 的 `standard` / `emphasized-decelerate` → `emphasized-accelerate`，WinUI 的 `decelerate` / `point-to-point` → `accelerate`），**按压用 soft-settle**（`soft-settle`）；组件读具名缓动，不写字面曲线。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.instant`）与 `spring`；`plain` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+**时序与弹簧约束。** 时长满足 `instant ≤ fast ≤ base ≤ slow ≤ slower`。循环动画有独立角色：`motion.presets.spin`（spinner）、`motion.presets.pulse`（骨架、等待标题、流式光标）、`motion.presets.sweep`（不确定进度条，`Progress` 读取 `motion.sweep`）与 `motion.presets.shake`（拒绝抖动）；组件不再写死这些时长。缓动语义固定为四类具名缓动：**入场用 out**（`out-cubic`），**移动用 in-out**（`in-out-cubic`），**离场用 in**（离场角色曲线的加速孪生：`out-cubic` 等 → `in-cubic`，Material 的 `standard` / `emphasized-decelerate` → `emphasized-accelerate`，WinUI 的 `decelerate` / `point-to-point` → `accelerate`），**按压用 soft-settle**（`soft-settle`）；组件读具名缓动，不写字面曲线。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.instant`）与 `spring`；`bounce: "none"` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
-**`physics` 轴是物理性格，与表面材质正交。** `paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。主题只写 `physics: "smooth"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。四档各写一个弹簧，刻度在 stiffness 420、mass 1 上，`ζ` 如下表；主题另写的 `motion.spring` 与 `motion.springs.*` 各有自己的数值，只受 `[0.55, 1.5]` 的区间约束。
+**`bounce` 轴是弹簧与按压形变，与表面材质和 `speed` 正交。** `paradigm.bounce` 只铺弹簧、按压形变与浮层弹簧入场，先于显式的 `interaction` 轴，L2 字段（`motion` / `feedback`）优先；`speed` 只改时长、缓动与主题切换，二者可叠加。主题只写 `bounce: "high"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。三档的弹簧刻度在 stiffness 420、mass 1 上，`ζ` 如下表：
 
-| `paradigm.physics` | 性格         | `ζ`                      | 按压                                                  | 浮层入场                              |
-| ------------------ | ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------- |
-| `droplet`          | 液态、体积感 | 0.73                     | `scale 0.98` + 体积守恒拉伸                           | `fromScale 0.94` + `fromBlur 4`，弹簧 |
-| `smooth`           | 平顺、柔和   | 0.93                     | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
-| `settled`          | 稳重、无过冲 | 1.02                     | 刚体 `scale 1`，不形变                                | `fromScale 0.98`、`fromY -6`，无过冲  |
-| `plain`            | 干脆、即时   | 无弹簧（清空继承的弹簧） | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
+| `paradigm.bounce` | 性格         | `ζ`                      | 按压                                                  | 浮层入场                              |
+| ----------------- | ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------- |
+| `high`            | 液态、体积感 | 0.73                     | `scale 0.98` + 体积守恒拉伸                           | `fromScale 0.94` + `fromBlur 4`，弹簧 |
+| `low`             | 平顺、柔和   | 0.93                     | `scale 0.97`，柔和前景洗色                            | `fromScale 0.96`，`smooth` 弹簧       |
+| `none`            | 干脆、即时   | 无弹簧（清空继承的弹簧） | `scale 0.97` / 紧凑 0.95，180ms `soft-settle`，零拉伸 | `opacity + scale`，`out-cubic` 时序   |
 
-`motion` 轴的 `springy` 是它自己的弹簧（`ζ ≈ 0.83`），不属于 `physics`。
+`shadow` 轴与 `bounce` 正交：`none` 无投影，`sm` 是发丝环，`md` 是柔影刻度，`lg` 更深一级；`corner` 从 `none` / `sm` / `md` / `lg` / `full` 逐级变大，`size` 从 `sm` / `md` / `lg` 逐级变高，`speed` 从 `off` / `fast` / `normal` / `slow` 逐级变慢。
 
 **体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式就在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
 
@@ -421,7 +418,7 @@ flowchart LR
 
 ### 三方角色使用范式
 
-- **主题作者**：L1 写 `paradigm: { elevation: "soft-shadow", physics: "smooth" }` 与可选的 `seeds: { radius, controlHeight, duration }`；L2 在 `surfaces.<role>` 里给角色不透明底色，并在允许的角色上按需写 `material: { blur, glass?, tint? }`，CSS 回退预设由 `fallbackOf(material)` 从 `glass` / `blur` 推导；要改回退配方就在 `ThemeSpec.materials` 里覆盖 `clear` / `frosted` / `satin` / `liquid`。
+- **主题作者**：L1 写 `paradigm: { corner: "lg", shadow: "md" }` 与可选的 `seeds: { radius, controlHeight, duration }`；L2 在 `surfaces.<role>` 里给角色不透明底色，并在允许的角色上按需写 `material: { blur, glass?, tint? }`，CSS 回退预设由 `fallbackOf(material)` 从 `glass` / `blur` 推导；要改回退配方就在 `ThemeSpec.materials` 里覆盖 `clear` / `frosted` / `satin` / `liquid`。
 - **组件作者**：按视觉语义读 `layerSurface(layer)` / `layerMaterial(layer)`（浮层与外部层级）或 `surface(role)`（页面里的 in-flow 面），槽读 `control(name)`；容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
 - **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `layerSurface` 或 `<ThemedSurface role="...">` 取对应面。
 

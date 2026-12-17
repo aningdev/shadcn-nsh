@@ -1,22 +1,17 @@
 import { View } from "nsh";
 
-// Seeds: radius, control height and motion duration, each one slider inside the range
-// `applySeeds` accepts, stored as the sparse override over the base theme. The radius curve is
-// the L2 `tokens.radius.curve` field.
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
+// Custom: radius, control height and motion duration, each one slider inside the range
+// `applySeeds` accepts, stored as the sparse override over the base theme.
 import { Slider } from "@/packages/ui/slider";
 
 import {
   baseSeedsOf,
-  baseSpecOf,
   controlHeightChanged,
-  curveChanged,
   durationChanged,
   radiusChanged,
-  type RadiusCurve,
   type StudioConfig,
 } from "../config";
-import { config, updateConfig } from "../state";
+import { config, updateConfig, type StudioEdit } from "../state";
 import { FieldLabel } from "./common";
 
 type Seeds = NonNullable<StudioConfig["seeds"]>;
@@ -40,20 +35,9 @@ function durationValue(): number {
   return config().seeds?.duration ?? baseSeeds().duration;
 }
 
-function setSeed(patch: Seeds) {
+function setSeed(patch: Seeds, edited: StudioEdit) {
   const current = config();
-  updateConfig({ ...current, seeds: { ...(current.seeds ?? {}), ...patch } });
-}
-
-function setCurve(value: string) {
-  const current = config();
-  if (value === "inherit") {
-    const next: StudioConfig = { ...current };
-    delete next.curve;
-    updateConfig(next);
-    return;
-  }
-  updateConfig({ ...current, curve: value as RadiusCurve });
+  updateConfig({ ...current, seeds: { ...(current.seeds ?? {}), ...patch } }, edited);
 }
 
 /** Radius: 0–24 px, step 1. */
@@ -71,7 +55,7 @@ export function RadiusSlider() {
         min={0}
         max={24}
         step={1}
-        onValueChange={(value) => setSeed({ radius: value as number })}
+        onValueChange={(value) => setSeed({ radius: value as number }, "corner")}
         accessibilityLabel="Radius"
       />
     </View>
@@ -93,7 +77,7 @@ export function ControlHeightSlider() {
         min={24}
         max={48}
         step={4}
-        onValueChange={(value) => setSeed({ controlHeight: value as number })}
+        onValueChange={(value) => setSeed({ controlHeight: value as number }, "size")}
         accessibilityLabel="Control height"
       />
     </View>
@@ -115,46 +99,9 @@ export function DurationSlider() {
         min={0}
         max={400}
         step={10}
-        onValueChange={(value) => setSeed({ duration: value as number })}
+        onValueChange={(value) => setSeed({ duration: value as number }, "speed")}
         accessibilityLabel="Motion duration"
       />
-    </View>
-  );
-}
-
-const CURVE_MEANINGS: Record<RadiusCurve, string> = {
-  continuous: "Continuous squircle corners on buttons, fields, cards and dialogs.",
-  circular: "Circular arc corners on buttons, fields, cards and dialogs.",
-};
-
-function curveHint(): string {
-  const base = baseSpecOf(config().base).tokens.radius.curve;
-  const selected = config().curve;
-  if (selected === undefined) return `Base: ${base}. ${CURVE_MEANINGS[base]}`;
-  return `${CURVE_MEANINGS[selected]} Base: ${base}.`;
-}
-
-export function CurveControl() {
-  const value = () => config().curve ?? "inherit";
-  return (
-    <View style={{ gap: 6 }}>
-      <FieldLabel label="Radius curve" hint={curveHint()} changed={curveChanged(config())} />
-      <SegmentedControl size="sm" fill value={value()} onValueChange={setCurve}>
-        <SegmentedControlItem value="inherit">Inherit</SegmentedControlItem>
-        <SegmentedControlItem value="continuous">Continuous</SegmentedControlItem>
-        <SegmentedControlItem value="circular">Circular</SegmentedControlItem>
-      </SegmentedControl>
-    </View>
-  );
-}
-
-export function SeedsPanel() {
-  return (
-    <View style={{ gap: 16 }}>
-      <RadiusSlider />
-      <ControlHeightSlider />
-      <DurationSlider />
-      <CurveControl />
     </View>
   );
 }
