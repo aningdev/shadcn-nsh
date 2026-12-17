@@ -36,7 +36,7 @@ function SizeSamples() {
   return (
     <View style={ROW}>
       <Button size="sm">Small</Button>
-      <Button size="default">Default</Button>
+      <Button size="md">Medium</Button>
       <Button size="lg">Large</Button>
       <Input defaultValue="Input" accessibilityLabel="Size input" />
       <Select placeholder="Select">
