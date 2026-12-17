@@ -72,6 +72,7 @@ function materialLines(resolved: ResolvedSurface): readonly [string, string, str
   const fallback = fallbackOf(material);
   const system = material.glass ? `${material.blur} · glass ${material.glass}` : material.blur;
   const drawn = {
+    window: "system window material",
     glass: `system glass ${material.glass ?? ""}`.trim(),
     native: nativeLabel(resolved, material.blur),
     css: `CSS ${fallback}`,

@@ -64,6 +64,8 @@ export type {
   TrackSpec,
   TypeRole,
   TypographyMetric,
+  WindowBackdrop,
+  WindowSpec,
 } from "./schema";
 
 /* L1 paradigm axes and their patch. */
@@ -123,6 +125,7 @@ export {
   controlHeight,
   cornerCurve,
   currentTheme,
+  declareWindowBackdrop,
   feedback,
   fillStyle,
   follow,
@@ -166,5 +169,6 @@ export {
   tints,
   toneColor,
   toneTint,
+  windowBackdrop,
   windowChrome,
 } from "./theme";

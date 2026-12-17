@@ -563,6 +563,9 @@ function DemoPane() {
   );
 }
 
+/** True while the system window material is the backdrop the chrome column lets through. */
+const onWindowMaterial = () => layerSurface("chrome").materialMode === "window";
+
 /** The desktop layout: a sidebar of demos and the chosen one beside it, no index to go back to. */
 function Desktop() {
   // From the phone layout: show the demo it had open.
@@ -573,7 +576,13 @@ function Desktop() {
   wasDesktop.set(true);
   keymap.bind("mod+b", toggleSidebar);
   return (
-    <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        flexDirection: "row",
+        ...(onWindowMaterial() ? {} : { backgroundColor: colors.background }),
+      }}
+    >
       <Sidebar />
       <DemoPane />
     </View>
@@ -747,7 +756,12 @@ function rememberSidebar() {
 function App() {
   rememberSidebar();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        ...(onWindowMaterial() ? {} : { backgroundColor: colors.background }),
+      }}
+    >
       <ThemeTransition value={activeTheme().id} />
       {/* The phone layout in a desktop window is still the window's: its own title bar drags it. */}
       <If when={!desktop()}>

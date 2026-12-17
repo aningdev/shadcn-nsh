@@ -811,6 +811,14 @@ export interface ThemeMeta {
 /** Where the theme's primary colour comes from: its own palette or the platform's system accent. */
 export type AccentSource = "theme" | "system";
 
+/** The window material a theme asks for, as `nsh.json`'s `window.backdrop` names it. */
+export type WindowBackdrop = "none" | "window" | "sidebar" | "popover" | "hud";
+
+/** A theme's window material. */
+export interface WindowSpec {
+  readonly backdrop: WindowBackdrop;
+}
+
 export interface ThemeSpec {
   readonly id: string;
   readonly label: string;
@@ -823,6 +831,8 @@ export interface ThemeSpec {
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
+  /** The window material this theme draws its chrome over. Omitted means no content effect. */
+  readonly window?: WindowSpec;
   /** Recipes that replace built-in fallback presets (`clear`, `frosted`, `satin`, `liquid`) by name. */
   readonly materials?: Record<string, MaterialPreset>;
   readonly meta?: ThemeMeta;
@@ -1068,6 +1078,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
   if ("extends" in input) {
     const base = patchBase(input);
     const materials = mergeSpec(base.materials ?? {}, input.materials);
+    const window = mergeSpec(base.window, input.window);
     spec = {
       id: input.id,
       label: input.label,
@@ -1085,6 +1096,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
       feedback: mergeSpec(base.feedback, input.feedback),
       motion: mergeSpec(base.motion, input.motion),
       controls: mergeSpec(base.controls, input.controls),
+      ...(window !== undefined ? { window } : {}),
       ...(Object.keys(materials).length > 0 ? { materials } : {}),
       meta: input.meta,
     };

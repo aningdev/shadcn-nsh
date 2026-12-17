@@ -247,13 +247,17 @@ const systemHeader = platform.os === "ios" || platform.os === "android";
 
 /**
  * The split view's own surface: it fills its parent, on the page's fill, and shrinks instead of
- * forcing the columns' widths on the parent. The columns' widths stay the platform's.
+ * forcing the columns' widths on the parent. The columns' widths stay the platform's. On a window
+ * material (`layerSurface("chrome").materialMode === "window"`) the root leaves the ground to the
+ * system window material so the chrome column can show it; the detail column stays opaque.
  */
 const splitViewLook = {
   root: (): ViewStyle => ({
     flex: 1,
     minWidth: 0,
-    backgroundColor: colors.background,
+    ...(layerSurface("chrome").materialMode === "window"
+      ? {}
+      : { backgroundColor: colors.background }),
   }),
 };
 
@@ -372,6 +376,11 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   return (
     <BaseNavPage
       {...rest}
+      contentBackground={
+        column === "sidebar" && layerSurface("chrome").materialMode === "window"
+          ? false
+          : props.contentBackground
+      }
       headerStyle={props.headerStyle ?? header.headerStyle}
       headerLeft={systemHeader ? (props.headerLeft ?? props.leading) : props.headerLeft}
       headerRight={systemHeader ? (props.headerRight ?? props.trailing) : props.headerRight}

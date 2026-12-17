@@ -38,6 +38,8 @@ export type {
   TimingSpec,
   ToneColorKey,
   TypeRole,
+  WindowBackdrop,
+  WindowSpec,
 } from "./schema";
 
 export { TRANSITION_SHADERS, parseCssColorToRgba, resolveTransitionShader } from "./effects";
@@ -67,6 +69,7 @@ export {
   activeSpec,
   activeTheme,
   currentTheme,
+  declareWindowBackdrop,
   isDark,
   selectTheme,
   terminal,
@@ -74,6 +77,7 @@ export {
   TERMINAL_GAP,
   TERMINAL_ROW,
   tier,
+  windowBackdrop,
 } from "./runtime/state";
 
 export {

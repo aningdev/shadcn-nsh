@@ -28,6 +28,7 @@ import type {
   SurfaceSpec,
   ThemeSpec,
   TieredOrFlat,
+  WindowBackdrop,
 } from "../schema";
 import type { ResolvedControlMap } from "./controls";
 import type { ResolvedSurface } from "./surfaces";
@@ -53,6 +54,26 @@ export const activeTheme = (): AppTheme =>
 
 /** Active `ThemeSpec` (reactive). */
 export const activeSpec = (): ThemeSpec => activeTheme().spec;
+
+const declaredBackdrop = signal<WindowBackdrop>("none");
+
+/**
+ * Declare the window material the app's window was created with (`nsh.json`'s `window.backdrop`).
+ * A window material shows only where the app declared one and the active theme asks for one.
+ */
+export function declareWindowBackdrop(backdrop: WindowBackdrop): void {
+  declaredBackdrop.set(backdrop);
+}
+
+/** The active theme's window material, or `"none"` when it asks for none. */
+export function windowBackdrop(): WindowBackdrop {
+  return activeSpec().window?.backdrop ?? "none";
+}
+
+/** The declared window material, for the surface ladder. */
+export function declaredWindowBackdrop(): WindowBackdrop {
+  return declaredBackdrop();
+}
 
 /**
  * The platform's accent, read only where it is the user's own setting. On the web it is the
@@ -110,6 +131,7 @@ export function currentTheme(): string | null {
 let epochs = 0;
 const epoch = computed(() => {
   void selected();
+  void declaredBackdrop();
   void systemAccent();
   void colorScheme();
   void reduceMotion();

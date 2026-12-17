@@ -8,9 +8,10 @@
 // no visitor sees a frame of the build-time theme — and a page that carries the website's palette
 // key (same origin, so the entry the site keeps for the docs demos is this page's localStorage
 // too) starts in that palette when the app has none of its own.
-import { selectTheme } from "@shadcn-nsh/theme";
-import { setColorScheme, signal } from "nsh";
+import { declareWindowBackdrop, selectTheme, windowBackdrop } from "@shadcn-nsh/theme";
+import { platform, setColorScheme, signal } from "nsh";
 import { Storage } from "nsh";
+import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 
 import demos from "@/apps/website/demos/nsh.json";
 import { paletteTheme } from "@/apps/website/demos/palette-themes";
@@ -41,17 +42,36 @@ export function setAppearance(next: Appearance) {
 /** The palette chosen, as `palettes.ts` names it. */
 export const palette = signal<PaletteId>("nsh-gallery");
 
+// The window keeps the material `nsh.json` declares while the active theme asks for one, and the
+// theme can change it while the app runs (macOS's visual effect materials; Windows 11's Mica,
+// Mica Alt and Acrylic). Windows needs the declaration at window creation.
+declareWindowBackdrop("sidebar");
+
+/** Keeps the window material in step with the active theme on the desktops that draw one. */
+function syncWindowBackdrop() {
+  if ((platform.os !== "macos" && platform.os !== "windows") || !hasWindow) return;
+  try {
+    currentWindow().set({ backdrop: windowBackdrop() });
+  } catch {
+    // The window is not open yet: it keeps the material `nsh.json` declared.
+  }
+}
+
 /** Draws the app in `id` while it runs and keeps the choice; `nsh-gallery` needs no theme file. */
 export function choosePalette(id: PaletteId) {
   palette.set(id);
   if (id === "nsh-gallery") {
     selectTheme(null);
+    syncWindowBackdrop();
     void Storage.removeItem(PALETTE_KEY);
     return;
   }
   void paletteTheme(id).then((theme) => {
-    // Another choice arrived while this one was loading: it applies its own.
-    if (palette() === id) selectTheme(theme);
+    // Another choice arrived while this one is loading: it applies its own.
+    if (palette() === id) {
+      selectTheme(theme);
+      syncWindowBackdrop();
+    }
   });
   void Storage.setItem(PALETTE_KEY, id);
 }
@@ -125,6 +145,7 @@ async function start() {
       selectTheme(await paletteTheme(start));
       themed = true;
     }
+    syncWindowBackdrop();
   } finally {
     show(themed);
   }

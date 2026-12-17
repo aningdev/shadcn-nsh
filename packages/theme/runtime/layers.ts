@@ -129,12 +129,15 @@ function supportsGlassEffect(platformOs: string, version: string): boolean {
 /**
  * The one ladder deciding how a surface material draws, top-down, stopping at the first hit:
  *
- * 1. `glass`: `spec.glass` is set, the layer allows glass (`chrome` / `dock`) and the platform
+ * 1. `window`: the window frame (`chrome`) on macOS/Windows, when both the app declared a window
+ *    material (`nsh.json`'s `window.backdrop`) and the active theme asks for one. The theme's
+ *    material is not drawn: the system window material shows through with only the border.
+ * 2. `glass`: `spec.glass` is set, the layer allows glass (`chrome` / `dock`) and the platform
  *    draws `glassEffect` (iOS/macOS 26+, Android 13+).
- * 2. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
+ * 3. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
  *    iOS popup has no native popup props, so it falls to `css`.)
- * 3. `css`: web, Linux, and a Windows non-window-level view.
- * 4. `opaque`: nested in another material, terminal, Android <= 12, Windows window-level,
+ * 4. `css`: web, Linux, and a Windows non-window-level view.
+ * 5. `opaque`: nested in another material, terminal, Android <= 12, Windows window-level,
  *    and anything else.
  *
  * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
@@ -150,7 +153,18 @@ function materialLadder(
   spec: MaterialSpec | null | undefined,
   options: MaterialModeOptions,
 ): MaterialMode {
-  if (nested || options.terminal || spec == null) return "opaque";
+  if (nested || options.terminal) return "opaque";
+  if (
+    windowLevel &&
+    (platformOs === "macos" || platformOs === "windows") &&
+    options.declaredWindowBackdrop !== undefined &&
+    options.declaredWindowBackdrop !== "none" &&
+    options.themeWindowBackdrop !== undefined &&
+    options.themeWindowBackdrop !== "none"
+  ) {
+    return "window";
+  }
+  if (spec == null) return "opaque";
   if (spec.glass !== undefined && glassAllowed && supportsGlassEffect(platformOs, version)) {
     return "glass";
   }

@@ -16,6 +16,7 @@ export const apple = defineTheme({
   id: "apple",
   label: "Apple",
   accent: "system",
+  window: { backdrop: "sidebar" },
   extends: base,
   tokens: {
     radius: { modal: 16 },
