@@ -89,19 +89,66 @@ When the system color is used, `primary` takes it directly; `primary-foreground`
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `sheen`, `elevation` and an optional `glass` — either for both appearances or split into `light` and `dark`. Every role's `background` is an opaque fill; a field a surface leaves out takes a neutral (no gradient, no glass, no shadow).
+Three words carry this whole section:
 
-| Role      | Layer                          | Use                                                                               |
-| --------- | ------------------------------ | --------------------------------------------------------------------------------- |
-| `card`    | base (component picks)         | A surface that holds content: a card, a section                                   |
-| `chrome`  | chrome                         | The window's frame beside the page: a sidebar and the title-bar band over it      |
-| `raised`  | base (component picks)         | A surface above the page: a button at rest, a chip, a pill                        |
-| `inset`   | base (component picks)         | A surface sunk into its host: a field, a track, a well                            |
-| `overlay` | popover / toast                | A surface the page floats over: a menu, a popover, a select's list                |
-| `modal`   | modal (touch popover is modal) | A surface the page waits for: a dialog, a sheet                                   |
-| `hint`    | tooltip                        | The reversed surface: a tooltip                                                   |
-| `glass`   | dock                           | A control over a photo                                                            |
-| `primary` | base (component picks)         | The primary fill's own surface: a filled button, a switch that is on, a highlight |
+| Word                 | The question it answers                                          | Who decides                                                                        | Where                                          |
+| -------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Surface role** (9) | What kind of surface is this: a card, a field, a menu, a dialog… | The **theme** fills each role                                                      | `surfaces.<role>` in the theme spec            |
+| **Layer** (8)        | Which level it floats at, and what hosts it                      | The **library**, fixed; never theme data                                           | `LAYERS` in `packages/theme/runtime/layers.ts` |
+| **Material**         | How a translucent surface draws on this platform                 | The theme states intent (`blur` / `glass`); the **runtime** picks how per platform | `surfaces.<role>.material` → `materialMode`    |
+
+```mermaid
+flowchart LR
+  T["Theme surfaces.&lt;role&gt;<br/>fill · ink · edge · shadow · material"] --> R["9 surface roles"]
+  L["LAYERS (fixed by the library)<br/>layer → role + host"] --> R
+  R --> A["surface(role)<br/>surfaces in the page"]
+  R --> B["layerSurface(layer)<br/>layers over the page"]
+  B --> P["Per platform × host<br/>system glass / native / CSS fallback / opaque"]
+  A --> C1["Card, Button, fields…"]
+  P --> C2["Dialog, Popover, Toast, Tooltip, sidebar…"]
+```
+
+In one line: **a theme says what each kind of surface looks like, a component says which kind it is and which layer it sits on, and the runtime decides how the platform draws it.** Components never name a theme; themes never name a component.
+
+### The nine roles
+
+Four roles live in the page (in-flow, no material); five belong to layers over the page and may carry material.
+
+| Role      | Use                                                                          | Read with                                              | Used by                                                              | Material                    |
+| --------- | ---------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------- |
+| `card`    | A surface that holds content: a card, a section                              | `surface("card")`                                      | Card, Alert, Table, Tree, DiffView, SwipeActions rows                | no                          |
+| `raised`  | A small surface above the page: a button at rest, a chip, a pill             | `surface("raised")`                                    | Select's box, DockArea, RefreshIndicator, Carousel without glass     | no                          |
+| `inset`   | A surface sunk into its host: a field, a track, a well                       | `surface("inset")`                                     | CodeBlock, Item wells, TitleBar search, Plot                         | no                          |
+| `primary` | The brand's own fill: a filled button, a switch that is on, a selected day   | `surface("primary")`                                   | Button (filled), Checkbox / Switch on, Pagination's current page     | no; may carry a gradient    |
+| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it | `layerSurface("chrome")`                               | SplitView's sidebar                                                  | yes                         |
+| `glass`   | A control over a photo or media                                              | `layerSurface("dock")`                                 | Carousel's floating buttons, ImageViewer's toolbar                   | yes, including system glass |
+| `modal`   | A surface the page waits for: a dialog, a sheet, a touch menu                | `layerSurface("modal")` / `layerMaterial("modal")`     | Dialog, Sheet; Menu, Select, Combobox and DatePicker panels on touch | yes                         |
+| `overlay` | A surface the page floats under: a menu, a popover, a list, a toast          | `layerMaterial("popover")` / `layerSurface("toast")`   | Popover, HoverCard, ColorPicker, desktop menus and lists, Toast      | yes                         |
+| `hint`    | The small reversed surface: a tooltip                                        | `layerMaterial("tooltip")` / `layerSurface("tooltip")` | Tooltip, Plot's readout                                              | yes                         |
+
+### What a role holds
+
+Every `surfaces.<role>` entry has the same fields, stated for both appearances or split into `light` and `dark`; a field left out takes a neutral (no gradient, no shadow, no material).
+
+| Field                                   | Meaning                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `background`                            | The fill; **always opaque** (translucency goes through `material`)                                             |
+| `foreground`                            | The ink that reads on it                                                                                       |
+| `gradient`                              | A gradient drawn over the fill                                                                                 |
+| `border` / `borderTop` / `borderBottom` | Edges, and a single side's stroke                                                                              |
+| `shadow` / `sheen`                      | Outer shadow and inner highlight                                                                               |
+| `elevation`                             | Android elevation                                                                                              |
+| `material`                              | Only on `chrome`, `overlay`, `modal`, `hint` and `glass`: `{ blur, glass?, tint? }`, see [Material](#material) |
+
+### Who does what
+
+- **Theme authors** fill `surfaces.<role>`. A role that should be translucent states `material: { blur }` (add `glass` for system glass); the CSS fallback is derived, never written.
+- **App developers** need nothing for the built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` (see [Customizing](/docs/customizing)). A panel the app draws itself takes `<ThemedSurface layer="popover">` or `<ThemedSurface role="card">` instead of a hand-written fill.
+- **Component authors** read `surface(role)` for surfaces in the page and `layerSurface(layer)` / `layerMaterial(layer)` for layers, inside JSX so they follow theme switches; never `activeSpec().surfaces`, and never a material name as a prop.
+
+To see it, open the showcase's **Theme Specimen**: the "Surface roles" card labels every surface with its `layer · role`, its `material:` (what the theme asks for), its `fallback:` (the derived CSS preset) and `draws:` (what this platform actually draws), and the "Material presets" card shows the four CSS fallbacks.
+
+### Reading a surface in code
 
 In-flow surfaces use `surface(role, { nested })`; stack layers use `layerSurface(layer, { nested })` (or `layerSurfaceBody(layer)` when the shadow is drawn by an outer host), and popup hosts use `layerMaterial(layer)`. A resolved surface carries `style`, `materialStyle`, `ink`, `platformProps`, `role` and `layer`:
 
@@ -117,7 +164,7 @@ const popup = layerMaterial("popover");
 <BasePopover {...(popup.popupMacos ? { macos: popup.popupMacos } : {})} style={popup.style} />;
 ```
 
-`style` is the standalone style: fill, gradient, shadow, edges, blur or `glassEffect`, with an opaque role background even under native / glass so a style-only view stays visible without platform props. `materialStyle` is the material itself: under native / glass it is the bare platform material (the tint only when the system form states one), and on CSS / opaque it equals `style`. `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys. The components pair `materialStyle` with the platform props through one `hostMaterial` / `SurfaceFrame` / `ThemedSurface` read:
+`style` is the standalone style: fill, gradient, shadow, edges, blur or `glassEffect`, with an opaque role background even under native / glass so a style-only view stays visible without platform props. `materialStyle` is the material itself: under native / glass it is the bare platform material (the tint only when the material states one), and on CSS / opaque it equals `style`. `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys. The components pair `materialStyle` with the platform props through one `hostMaterial` / `SurfaceFrame` / `ThemedSurface` read:
 
 ```tsx
 import { hostMaterial } from "@/lib/ui/surface";
@@ -185,15 +232,15 @@ Layers are structure decided by the library, not theme data: a theme fills the n
 | `toast`   | native | native | css     | opaque  | css   | css | opaque             |
 | `tooltip` | css    | native | native  | opaque  | css   | css | opaque             |
 
-The table uses the system form `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`.
+The table uses the material `{ glass: "regular", blur: "regular" }`, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host (iOS `native`, Windows `css`) and `popover`'s role becomes `modal`.
 
 - **Glass (system glass):** `spec.glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and the `chrome` / `dock` layers only. Without a supported glass platform the ladder falls through to `native` / `css` / `opaque`.
 - **Native (iOS):** `backdropMaterial` takes the `blur` tier (`ultraThin`, `thin`, …).
 - **Native (macOS):** `macosMaterial(layer, host)` gives `macos.backdrop` by layer: `chrome` → `sidebar` (`behindWindow`), `dock` → glass (`withinWindow`), `modal` → `sheet` (`withinWindow`), `popover` → `menu` on a desktop `popup` host (`behindWindow`, `state: "active"`) or `modal`'s `sheet` on a touch `view` (`withinWindow`), `toast` → `popover` (`withinWindow`), `tooltip` → `toolTip` on a desktop `popup` host (`behindWindow`, `state: "active"`) or a touch `view` (`withinWindow`); `base` / `sticky` have no material. Any `popup` host blends `behindWindow` and adds `state: "active"` (a popup is not the key window); other views use `withinWindow`. `layerSurface(layer, { host })` names the host over the layer's own: a floating panel an app lays in a view (`<ThemedSurface layer="popover">`, such as an editor's slash menu) resolves `{ host: "view" }`, so a desktop `popover` stays `menu` but blends `withinWindow`.
 - **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }` (Acrylic); window-level `chrome` is `opaque`, and views inside the page use `css`.
-- **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the system form states `tint`); CSS and opaque surfaces have the same value for both.
+- **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the material states `tint`); CSS and opaque surfaces have the same value for both.
 - **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, Windows window-level `chrome`, any nested material and roles without material take this path.
-- **CSS:** `backdropFilter: blur(Npx) saturate(150%)` over the tinted fill. iOS popups have no native popup props and take this path too.
+- **CSS:** draws the preset `fallbackOf(material)` derives: its `fill` and `gradient`, `backdropFilter: blur(Npx) saturate(N%)` from its `blur` and `saturate`, its `edge` and `sheen`. iOS popups have no native popup props and take this path too.
 - **Host comes from the layer.** The entry point at each call site is unchanged:
   - **`view`:** real view-tree material hosts (`chrome`, `dock`, `modal`, `toast`, and touch `popover` / `tooltip`) such as `SplitViewSidebar`, `Carousel`, `DialogContent`, `SheetContent`, `Tooltip`, `Toast`, use `<SurfaceFrame look={layerSurface(layer)}>` or `hostMaterial(layerSurface(layer))`; they pair `materialStyle` with platform props. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `layerSurface(layer).style`, which keeps the standalone opaque background.
   - **`popup`:** every `nsh/base` popup box resolves `layerMaterial(layer)` (`layerSurface(layer, { host: "popup" })`) → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `layerFrameLook(layer)` is the inner frame of a popup (no repeated platform props).
@@ -203,7 +250,7 @@ The table uses the system form `{ glass: "regular", blur: "regular" }`, modern p
 
 **Material draws once.** A material surface inside another keeps fill, gradient, edge, corner and shadow and drops its blur and platform material.
 
-**Readability is computed.** For every role with `material`, `bun run theme:contrast` composites the tint at its tier alpha over pure black and pure white, drops the blur, and requires the role's ink to reach 4.5:1 on both. There is no blur exemption. Material edges use `GLASS_EDGE` (white 0.6 in light, 0.18 in dark) and must never be darker than the material face.
+**Readability is computed.** For every material role, the runtime and `bun run theme:contrast` lay the fallback preset over the theme `background` and over `background` mixed 30% toward `foreground`, and require both the role's ink and `muted-foreground` to reach 4.5:1 on each, with no blur exemption. A preset that falls short has its fill alpha raised, or the role's own background laid under it. Material edges must never be darker than the material face.
 
 ### Which theme uses which glass
 
