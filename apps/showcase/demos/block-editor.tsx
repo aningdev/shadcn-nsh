@@ -681,6 +681,19 @@ function PopIn(props: { side?: PopupSide; children: JSX.Element }) {
 
 const pointer = platform.desktop;
 
+/**
+ * The clear room around what floats in an overlay. On the desktops an overlay is a popup window of
+ * its own, sized to its content: a panel's shadow past the content's box is cut off in a square
+ * there. The room holds the deepest popover shadow of the themes, and the overlay's offset gives
+ * it back, so the panel still sits where it did.
+ */
+const ROOM = pointer ? 40 : 0;
+
+/** What an overlay holds, in `ROOM` on every side; presses in the room reach the page. */
+function Room(props: { children: JSX.Element }) {
+  return <View style={{ padding: ROOM, pointerEvents: "box-none" }}>{props.children}</View>;
+}
+
 /** A block's icon on a small tile, as Notion's menu has them. */
 function Tile(props: { icon: LucideIconName }) {
   return (
@@ -961,7 +974,9 @@ function SlashMenu(props: {
           alignItems: "flex-start",
           gap: 8,
           pointerEvents: "box-none",
-          transform: [{ translateX: props.shift }],
+          // Laid out, not a transform: the overlay is as wide as its content, and a transform past
+          // that is cut off. The box stays centred on the caret, so twice the shift moves it by one.
+          marginStart: 2 * props.shift,
         }}
       >
         <ThemedSurface
@@ -1780,8 +1795,13 @@ export function BlockEditorDemo() {
   /** Whether the window is wide enough for the toolbar's blocks beside its marks. */
   const roomy = () => windowSize().width >= 640;
 
-  /** What floats by the caret or the selection: the `/` menu, else the toolbar. */
+  /** What floats by the caret or the selection, in its shadow's room (`Room`). */
   const bubble = () => {
+    const content = bubbleContent();
+    return content === undefined ? undefined : <Room>{content}</Room>;
+  };
+  /** What floats by the caret or the selection: the `/` menu, else the toolbar. */
+  const bubbleContent = () => {
     if (open())
       return (
         <SlashMenu
@@ -1968,7 +1988,7 @@ export function BlockEditorDemo() {
           }}
           bubbleMenu={bubble()}
           bubbleMenuPlacement={open() ? "bottom" : "top"}
-          bubbleMenuOffset={6}
+          bubbleMenuOffset={6 - ROOM}
           contentLayer={layer()}
         />
         <If when={!pointer}>
@@ -2005,44 +2025,46 @@ export function BlockEditorDemo() {
         <If when={ghost()}>
           {(g) => (
             <Overlay
-              anchor={{ x: g().x, y: g().y }}
+              anchor={{ x: g().x, y: g().y - ROOM }}
               placement="right"
               align="start"
-              offset={14}
+              offset={14 - ROOM}
               style={{ pointerEvents: "none" }}
             >
-              <ThemedSurface
-                layer="popover"
-                testID="block-ghost"
-                style={[
-                  panelFrame(),
-                  {
-                    maxWidth: 360,
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                    opacity: 0.92,
-                  },
-                ]}
-              >
-                <Text style={{ fontSize: 14, color: colors.foreground }}>
-                  {g().text || "Block"}
-                </Text>
-                <If when={g().nest !== 0}>
-                  <View
-                    testID="block-ghost-nest"
-                    style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}
-                  >
-                    <LucideIcon
-                      name={g().nest > 0 ? "list-indent-increase" : "list-indent-decrease"}
-                      size={14}
-                      tint={colors.primaryInk}
-                    />
-                    <Text style={{ fontSize: 12, fontWeight: "600", color: colors.primaryInk }}>
-                      {g().nest > 0 ? "Drop to indent" : "Drop to outdent"}
-                    </Text>
-                  </View>
-                </If>
-              </ThemedSurface>
+              <Room>
+                <ThemedSurface
+                  layer="popover"
+                  testID="block-ghost"
+                  style={[
+                    panelFrame(),
+                    {
+                      maxWidth: 360,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      opacity: 0.92,
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: 14, color: colors.foreground }}>
+                    {g().text || "Block"}
+                  </Text>
+                  <If when={g().nest !== 0}>
+                    <View
+                      testID="block-ghost-nest"
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 }}
+                    >
+                      <LucideIcon
+                        name={g().nest > 0 ? "list-indent-increase" : "list-indent-decrease"}
+                        size={14}
+                        tint={colors.primaryInk}
+                      />
+                      <Text style={{ fontSize: 12, fontWeight: "600", color: colors.primaryInk }}>
+                        {g().nest > 0 ? "Drop to indent" : "Drop to outdent"}
+                      </Text>
+                    </View>
+                  </If>
+                </ThemedSurface>
+              </Room>
             </Overlay>
           )}
         </If>
