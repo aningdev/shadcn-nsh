@@ -315,9 +315,20 @@ function compileSurfaceLayerAt(
   } else if (material !== null && mode === "native") {
     if (!isPresetMaterial(material)) {
       switch (platform.os) {
-        case "ios":
+        case "ios": {
           platformProps.ios = { backdropMaterial: material.blur };
+          // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
+          // one iOS draws nothing. The radius (how strongly it applies) is the fallback's.
+          const fallback = resolveMaterialPreset(
+            activeTheme(),
+            scheme,
+            material.fallback ?? fallbackOf(material.blur),
+            role,
+            role === undefined ? layer : undefined,
+          );
+          style.backdropFilter = `blur(${Math.max(fallback.recipe.blur, 1)}px)`;
           break;
+        }
         case "macos": {
           const backdrop = macosMaterial(place.layer, place.host, tier === "touch");
           if (backdrop !== null) platformProps.macos = { backdrop };

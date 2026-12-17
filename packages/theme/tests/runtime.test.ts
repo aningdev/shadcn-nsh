@@ -617,7 +617,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     });
   });
 
-  test("an nsh/base popup box on a touch screen draws the CSS fallback, never a clear box", () => {
+  test("an iOS material always draws: a view through its blur, a base popup box through the CSS fallback", () => {
     platformMock.os = "ios";
     platformMock.desktop = false;
     platformMock.idiom = "phone";
@@ -628,6 +628,9 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const view = layerSurface("modal");
     expect(view.materialMode).toBe("native");
     expect(view.platformProps.ios).toEqual({ backdropMaterial: "thick" });
+    // iOS draws the named material through a backdrop blur: without one the view is clear.
+    expect(view.materialStyle.backdropFilter).toContain("blur(");
+    expect(layerSurface("toast").materialStyle.backdropFilter).toContain("blur(");
     // A base popup box (a menu's or a select's sheet) takes a style alone: it gets the fill and blur.
     const popup = layerSurface("modal", { host: "popup" });
     expect(popup.materialMode).toBe("css");
