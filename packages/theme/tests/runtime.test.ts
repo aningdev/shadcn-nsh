@@ -221,15 +221,18 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       });
       expect(menu.style.backdropFilter).toBeUndefined();
       expect(menu.style.glassEffect).toBeUndefined();
-      // Native draws no fill: the system material tints itself.
-      expect(menu.style.backgroundColor).toBeUndefined();
+      // The standalone style keeps the layer's opaque fill; the material style leaves the fill to
+      // the system material when the theme has no tint.
+      expect(typeof menu.style.backgroundColor).toBe("string");
+      expect(menu.materialStyle.backgroundColor).toBeUndefined();
 
       // macOS chrome (sidebar/title bar) blends behind the window.
       expect(surface("chrome").platformProps.macos?.backdrop).toEqual({
         material: "sidebar",
         blending: "behindWindow",
       });
-      expect(surface("chrome").style.backgroundColor).toBeUndefined();
+      expect(typeof surface("chrome").style.backgroundColor).toBe("string");
+      expect(surface("chrome").materialStyle.backgroundColor).toBeUndefined();
 
       // A popup host carries the platform popup material (macOS behindWindow).
       const popup = surface("overlay", { host: "popup" });
@@ -237,6 +240,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(popup.platformProps.macos?.backdrop).toEqual({
         material: "menu",
         blending: "behindWindow",
+        state: "active",
       });
       // An inline slot takes the opaque fill.
       const slot = surface("overlay", { host: "slot" });
@@ -368,7 +372,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     platformMock.version = "26.0";
     const overlay = surface("overlay");
     expect(overlay.materialMode).toBe("native");
-    expect(alphaOf(overlay.style.backgroundColor)).toBeCloseTo(0.25, 2);
+    expect(alphaOf(overlay.materialStyle.backgroundColor)).toBeCloseTo(0.25, 2);
+    expect(typeof overlay.style.backgroundColor).toBe("string");
 
     platformMock.os = "web";
     platformMock.version = "1";
@@ -592,14 +597,17 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("overlay", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
       material: "menu",
       blending: "behindWindow",
+      state: "active",
     });
     expect(surface("modal", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
       material: "sheet",
       blending: "behindWindow",
+      state: "active",
     });
     expect(surface("hint", { host: "popup" }).platformProps.macos?.backdrop).toEqual({
       material: "toolTip",
       blending: "behindWindow",
+      state: "active",
     });
   });
 

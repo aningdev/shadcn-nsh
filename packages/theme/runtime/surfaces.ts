@@ -144,7 +144,18 @@ export interface PlatformMaterialProps {
 }
 
 export interface ResolvedSurface {
+  /**
+   * The standalone style of the surface: a single-channel view stays visible without platform
+   * material props (native/glass fall back to the layer's opaque background). Read
+   * `materialStyle` when the view also carries the platform material props (`SurfaceFrame`,
+   * `hostMaterial`, `popupMaterial`).
+   */
   readonly style: ViewStyle;
+  /**
+   * The style of the material itself: under native/glass it is the bare material (tint when the
+   * theme gives one, nothing otherwise), while `style` paints the standalone opaque fallback.
+   */
+  readonly materialStyle: ViewStyle;
   readonly ink: string;
   readonly platformProps: PlatformMaterialProps;
   /**
@@ -182,6 +193,9 @@ function macosMaterial(role: SurfaceRole | undefined, host: MaterialHost): MacOs
   return {
     material: macosMaterialName(role, host),
     blending: behindWindow ? "behindWindow" : "withinWindow",
+    // A popup window is not the key window, so its backdrop must be asked to draw active; a
+    // window-level chrome follows the window's own active state.
+    ...(host === "popup" ? { state: "active" as const } : {}),
   };
 }
 
@@ -384,8 +398,14 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   const presetInk = preset?.ownInk ? rgbCss(preset.ink) : undefined;
   const ink =
     presetInk ?? resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
+  const materialStyle: ViewStyle = style;
+  const standaloneStyle: ViewStyle =
+    material !== null && (mode === "glass" || mode === "native")
+      ? { ...style, backgroundColor: resolveColor(layer.background) ?? colors.background }
+      : style;
   return {
-    style,
+    style: standaloneStyle,
+    materialStyle,
     ink,
     platformProps,
     material,

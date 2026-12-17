@@ -9,6 +9,7 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
+import { control, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
@@ -174,7 +175,10 @@ export function HoverCardContent(props: HoverCardContentProps) {
       onClose={ctx.onClose}
       popupMacos={props.popupMacos ?? popupMaterial("overlay").popupMacos}
       popupWindows={props.popupWindows ?? popupMaterial("overlay").popupWindows}
-      popupStyle={popInStyles(side()).style}
+      popupStyle={{
+        ...rounded(control("popup").corner),
+        ...popInStyles(side()).style,
+      }}
       popupStartingStyle={popInStyles(side()).starting}
       popupEndingStyle={popInStyles(side()).ending}
     >

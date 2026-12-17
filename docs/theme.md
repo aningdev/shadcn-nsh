@@ -201,9 +201,9 @@ type MaterialSpec =
 - **阶梯**：系统形式 `glass` → `native` → `css` → `opaque`。`spec.glass` 存在、角色允许且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Web、Linux、Windows 页面内视图、iOS `popup` 走 `css`；其余与嵌套、终端、无材质走 `opaque`。用户预设形式在非 `opaque` 格子里一律画 CSS。
 - **glass（系统玻璃）**：写 `glassEffect`；系统形式带 `tint` 时同时写 `glassTintColor`，没写 `tint` 不填底色。Android 13+ 且角色允许时可画系统玻璃；Android ≤ 12 走 `opaque`。
 - **native（iOS）**：`backdropMaterial` 取 `blur` 同名值（`ultraThin` 等）。
-- **native（macOS）**：按角色给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`overlay` / `modal` / `hint` / `glass` 分别取 `popover` / `sheet` / `toolTip` / 玻璃材质，`popup` 宿主用 `behindWindow`，其余视图用 `withinWindow`。
+- **native（macOS）**：按角色给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`overlay` 在 `popup` 宿主为 `menu`、其余为 `popover`；`modal` → `sheet`，`hint` → `toolTip`，`glass` → 玻璃材质。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`。
 - **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；`windowLevel` 与 `slot` 是 `opaque`，页面里的 `view` 走 `css`。
-- **native 时不铺填充**：系统材质自己着色，平台材质下面不画主题 tint。只有系统形式明确写了 `tint` 时，才以该 tint 自己的 alpha 画一层底色（macOS / iOS 都一样）；系统玻璃同样只在给了 `tint` 时填色。
+- **native / glass 的两份样式**：解析结果同时有 `style` 与 `materialStyle`。`style` 是独立样式，native / glass 下也以角色的 `background` 作不透明底，单通道视图没有平台 props 仍完整可见；`materialStyle` 是材质本身，native / glass 下是裸平台材质（仅系统形式显式写了 `tint` 时铺该 tint 的底色），系统玻璃同样只在给了 `tint` 时填色；CSS / opaque 下两者相同。
 - **CSS 路径**：系统形式画 `fallback` 预设；用户预设形式画该预设。预设的绘制由 `resolveMaterialPreset` 解析并自动修正可读性（见下）：`fill` 写 `backgroundColor`，`gradient` 写 `backgroundImage`（画在 `fill` 上），`blur > 0` 与 `saturate` 写 `backdropFilter: blur(Npx) saturate(N%)`，`edge` 写 `borderColor`（沿角色的边侧），`sheen` 作为 inset `boxShadow` 并入角色已有投影；不写任何平台 props。预设带 `ink` 时它成为表面解析后的墨色。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。Android ≤ 12、macOS 的 `slot`、Windows 的窗口级 `chrome` 与 `slot`、任何嵌套材质、终端都走这一档。
 
@@ -217,12 +217,12 @@ type MaterialSpec =
 | Web     | css    | css                       | css     | css    | opaque       |
 
 - **宿主由调用点决定。** 每个宿主只有一个入口：
-  - **`view`**：真正落在视图树里的面（`Card`、`DialogContent`、`Tooltip`、`Toast` 等）用 `<SurfaceFrame look={surface(role)}>`；只接样式的视图宿主用 `SurfaceFrame` 的子层或 `surface(role)` 的 `style`。
-  - **`popup`**：所有锚定弹层统一经 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`，把平台 props 交给弹层宿主（Popover、Menu、Select、Combobox、Command 等）；`popupSurface()` 只给样式。
+  - **`view`**：落在视图树的真实材质宿主（`Card`、`DialogContent`、`Tooltip`、`Toast` 等）用 `<SurfaceFrame look={surface(role)}>` 或 `<ThemedSurface role="...">`，它们走 `materialStyle` 并接平台 props；需要自己接宿主视图时用 `hostMaterial(look)`。只取样式、不接平台材质通道的宿主（如 Plot tooltip）用 `surface(role).style`，它自带独立底色。
+  - **`popup`**：所有锚定弹层统一经 `popupMaterial(role)` 取 `{ popupMacos?, popupWindows?, style }`，`style` 是 `materialStyle`；宿主把平台 props 交给弹层盒（Popover、Menu、Select、Combobox、Command 等），并铺 `rounded(control("popup").corner)` 的弹层圆角。`popupSurface()` 只给样式，`popupFrameLook(role)` 给弹层里层内容框（不再重复平台 props）。
   - **触屏 sheet**：Menu、Select、Combobox、DatePicker 的面板取 `popupMaterial("modal")`，与 Sheet 的 `modal` 面一致。
 - **`card`**：卡片、Alert、Attachment、Table、Tree 经 `cardSurface(...)` 统一取 `surface("card")`（需要裁切的宿主传 `elevation: false` 取 body）；Plot tooltip 用 `hint`，Editor 查找条无投影，ImageViewer 关闭钮用 `glass`。
 
-`hostMaterial(look)` 只用于能接平台 props 的真实视图宿主：从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 带填充、边、阴影、模糊与 `glassEffect`。`SurfaceFrame` 用上下文记录外层是否材质，`drawnSurface` 据此按 `materialMode(..., nested = true)` 降到 `opaque`。
+`hostMaterial(look, nested)` 只用于能接平台 props 的真实视图宿主：从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 是 `materialStyle`（填充、边、阴影、模糊与 `glassEffect`，不另铺独立不透明底）。`SurfaceFrame` 与 `ThemedSurface` 同样走 `materialStyle`，并用上下文记录外层是否材质，`drawnSurface` 据此按 `materialMode(..., nested = true)` 降到 `opaque`。
 
 ### 9 个表面角色
 

@@ -10,7 +10,7 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+import { Icon, ThemedSurface } from "@shadcn-nsh/ui";
 // The block editor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/BlockEditorDemo.tsx`), ported to this library. A document
 // in the manner of Notion, built from `nsh/base`'s `RichEditor` and Tiptap's extensions; the view is
@@ -636,22 +636,26 @@ const ORIGINS = { bottom: "top", top: "bottom", left: "right", right: "left" } a
 /** The side of its trigger a panel opens on. */
 type PopupSide = keyof typeof ORIGINS;
 
-/** The surface the editor's floating panels share: the overlay tier, the popup's corners and room. */
-function popupSurface(): ViewStyle {
+/**
+ * The floating panels' shared frame on their overlay surface: the popup corner, its edge and the
+ * room around its rows. A terminal draws its line alone.
+ */
+function panelFrame(): ViewStyle {
   const overlay = surface("overlay");
-  // A terminal draws a panel as its line alone, over no fill of its own.
   return terminal
     ? {
         ...rounded(control("popup").corner),
         borderWidth: stroke.hairline,
         padding: PANEL_PAD,
-        borderColor: overlay.style.borderColor as string | undefined,
+        borderColor: colors.line,
+        backgroundColor: "transparent",
+        backgroundImage: "none",
+        boxShadow: "none",
       }
     : {
         ...rounded(control("popup").corner),
-        borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+        borderWidth: surfaceBorderWidth(overlay.materialStyle.borderColor as string | undefined),
         padding: PANEL_PAD,
-        ...overlay.style,
       };
 }
 
@@ -952,11 +956,12 @@ function SlashMenu(props: {
           transform: [{ translateX: props.shift }],
         }}
       >
-        <View
+        <ThemedSurface
+          role="overlay"
+          accessibilityRole="listbox"
           testID="slash-menu"
-          role="listbox"
           accessibilityLabel="Blocks"
-          style={{ ...popupSurface(), width: MENU_WIDTH, padding: 6 }}
+          style={[panelFrame(), { width: MENU_WIDTH, padding: 6 }]}
         >
           <If
             when={props.items.length > 0}
@@ -1024,11 +1029,12 @@ function SlashMenu(props: {
               </Each>
             </Scroll>
           </If>
-        </View>
+        </ThemedSurface>
         <If when={pointer && lit()}>
-          <View
+          <ThemedSurface
+            role="overlay"
             testID="slash-preview"
-            style={{ ...popupSurface(), width: PREVIEW_WIDTH, padding: 14, gap: 12 }}
+            style={[panelFrame(), { width: PREVIEW_WIDTH, padding: 14, gap: 12 }]}
           >
             <View style={{ height: 84, justifyContent: "center" }}>
               {/* Made again for each block: a sample is a picture of one. */}
@@ -1037,7 +1043,7 @@ function SlashMenu(props: {
             <Text style={{ fontSize: 12, lineHeight: 17, color: colors.mutedForeground }}>
               {lit().hint}
             </Text>
-          </View>
+          </ThemedSurface>
         </If>
       </View>
     </PopIn>
@@ -1096,6 +1102,7 @@ function MenuRow(props: {
       style={{
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "flex-start",
         gap: 10,
         paddingHorizontal: 8,
         paddingVertical: 6,
@@ -1121,9 +1128,10 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <View
+    <ThemedSurface
+      role="overlay"
       testID="link-menu"
-      style={{ ...popupSurface(), flexDirection: "row", alignItems: "center", gap: 2 }}
+      style={[panelFrame(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
     >
       <If
         when={menu.mode() === "edit"}
@@ -1164,7 +1172,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <IconButton accessibilityLabel="Apply link" onPress={menu.apply} icon={Check} />
         <IconButton accessibilityLabel="Cancel" onPress={menu.close} icon={X} />
       </If>
-    </View>
+    </ThemedSurface>
   );
 }
 
@@ -1821,17 +1829,20 @@ export function BlockEditorDemo() {
     revision();
     return (
       <PopIn side="top">
-        <View
+        <ThemedSurface
+          role="overlay"
+          accessibilityRole="toolbar"
           testID="format-bar"
-          role="toolbar"
           accessibilityLabel="Format"
-          style={{
-            ...popupSurface(),
-            flexDirection: "row",
-            alignItems: "center",
-            padding: 3,
-            gap: 1,
-          }}
+          style={[
+            panelFrame(),
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              padding: 3,
+              gap: 1,
+            },
+          ]}
         >
           <If
             when={coloring()}
@@ -1912,7 +1923,7 @@ export function BlockEditorDemo() {
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Default</Text>
             </Button>
           </If>
-        </View>
+        </ThemedSurface>
       </PopIn>
     );
   };
@@ -2022,15 +2033,18 @@ export function BlockEditorDemo() {
               offset={14}
               style={{ pointerEvents: "none" }}
             >
-              <View
+              <ThemedSurface
+                role="overlay"
                 testID="block-ghost"
-                style={{
-                  ...popupSurface(),
-                  maxWidth: 360,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  opacity: 0.92,
-                }}
+                style={[
+                  panelFrame(),
+                  {
+                    maxWidth: 360,
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    opacity: 0.92,
+                  },
+                ]}
               >
                 <Text style={{ fontSize: 14, color: colors.foreground }}>
                   {g().text || "Block"}
@@ -2050,7 +2064,7 @@ export function BlockEditorDemo() {
                     </Text>
                   </View>
                 </If>
-              </View>
+              </ThemedSurface>
             </Overlay>
           )}
         </If>
@@ -2066,11 +2080,12 @@ export function BlockEditorDemo() {
               onCancel={() => menu.set(null)}
             >
               <PopIn side="bottom">
-                <View
+                <ThemedSurface
+                  role="overlay"
+                  accessibilityRole="menu"
                   testID="block-menu"
-                  role="menu"
                   accessibilityLabel="Block"
-                  style={{ ...popupSurface(), width: 220, padding: 4 }}
+                  style={[panelFrame(), { width: 220, padding: 4 }]}
                 >
                   <Text
                     style={{
@@ -2111,7 +2126,7 @@ export function BlockEditorDemo() {
                     tone={colors.destructive}
                     onPress={() => remove(m())}
                   />
-                </View>
+                </ThemedSurface>
               </PopIn>
             </Overlay>
           )}

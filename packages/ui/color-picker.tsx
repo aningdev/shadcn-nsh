@@ -33,6 +33,7 @@ import { t, type TranslationKey } from "nsh/i18n";
 
 import {
   colors,
+  control as controlLook,
   feedback,
   motion,
   rounded,
@@ -848,7 +849,10 @@ function FieldPopover(props: {
       margin={8}
       popupMacos={popupMaterial("overlay").popupMacos}
       popupWindows={popupMaterial("overlay").popupWindows}
-      popupStyle={popInStyles("bottom").style}
+      popupStyle={{
+        ...rounded(controlLook("popup").corner),
+        ...popInStyles("bottom").style,
+      }}
       popupStartingStyle={popInStyles("bottom").starting}
       popupEndingStyle={popInStyles("bottom").ending}
       onOpenChange={({ open: next }) => open.set(next)}

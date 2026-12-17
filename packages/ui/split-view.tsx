@@ -259,7 +259,7 @@ function splitViewColumnLook(column: SplitViewColumn) {
   const framed = column === "sidebar";
   return {
     page: (): ViewStyle => {
-      const chrome = surface("chrome").style;
+      const chrome = surface("chrome").materialStyle;
       const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
       const fill = typeof chrome.backgroundColor === "string" ? chrome.backgroundColor : undefined;
       return {
@@ -303,9 +303,9 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       gap: 8,
       paddingHorizontal: 12,
       ...(sidebar
-        ? surface("chrome").style.backgroundColor === undefined
+        ? surface("chrome").materialStyle.backgroundColor === undefined
           ? {}
-          : { backgroundColor: surface("chrome").style.backgroundColor }
+          : { backgroundColor: surface("chrome").materialStyle.backgroundColor }
         : { backgroundColor: colors.background }),
       borderBottomWidth: sidebar ? 0 : stroke.hairline,
       borderBottomColor: colors.line,
@@ -396,7 +396,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
         <SurfaceFrame
           look={surface("chrome")}
           style={[
-            terminal ? null : surface("chrome").style,
+            terminal ? null : surface("chrome").materialStyle,
             {
               flex: 1,
               ...(look.page().backgroundColor === undefined
