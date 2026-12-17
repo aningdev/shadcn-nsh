@@ -85,7 +85,7 @@ function EditorPane(props: { panel: string }) {
     <View style={{ flex: 1, gap: 16, padding: 16 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
           icon={Plus}
           accessibilityLabel={`Edit ${titleOf(props.panel)}`}
