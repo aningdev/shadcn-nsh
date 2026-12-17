@@ -289,7 +289,7 @@ type MaterialSpec = {
 - **glass（系统玻璃）**：写 `glassEffect`；带 `tint` 时同时写 `glassTintColor`，没写 `tint` 不填底色。Android 13+ 且角色允许时可画系统玻璃；Android ≤ 12 走 `opaque`。
 - **native（iOS）**：`backdropMaterial` 取 `blur` 同名值（`ultraThin` 等）。
 - **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `sheet`（`withinWindow`）；`popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏走 `modal` 的 `sheet`（`view`，`withinWindow`）；`toast` → `popover`（`withinWindow`）；`tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。`layerSurface(layer, { host })` 指定宿主，盖过层级自己的宿主：应用铺在视图里的浮动面板（`<ThemedSurface layer="popover">`，如编辑器的斜杠菜单）取 `{ host: "view" }`，桌面 `popover` 仍是 `menu`，但用 `withinWindow`。
-- **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；窗口级 `chrome` 是 `opaque`，页面里的 `view` 走 `css`。
+- **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`，那是不带色调的系统模糊；没有显式 `tint` 时由运行时在其上铺面自己的填充，透明度取 WinUI `AcrylicBackgroundFillColorDefaultBrush` 的 luminosity opacity（浅色 0.85、深色 0.96），合起来才是 Acrylic；窗口级 `chrome` 是 `opaque`，页面里的 `view` 走 `css`。
 - **native / glass 的两份样式**：解析结果同时有 `style` 与 `materialStyle`。`style` 是独立样式，native / glass 下也以角色的 `background` 作不透明底，单通道视图没有平台 props 仍完整可见；`materialStyle` 是材质本身，native / glass 下是裸平台材质（显式写了 `tint` 时铺该 tint 的底色），系统玻璃同样只在给了 `tint` 时填色；CSS / opaque 下两者相同。
 - **CSS 路径**：画 `fallbackOf(material)` 推出的预设。预设的绘制由 `resolveMaterialPreset` 解析并自动修正可读性（见下）：`fill` 写 `backgroundColor`，`gradient` 写 `backgroundImage`（画在 `fill` 上），`blur > 0` 与 `saturate` 写 `backdropFilter: blur(Npx) saturate(N%)`，`edge` 写 `borderColor`（沿角色的边侧），`sheen` 作为 inset `boxShadow` 并入角色已有投影；不写任何平台 props。预设带 `ink` 时它成为表面解析后的墨色。
 - **opaque**：只画角色的不透明 `background`，没有 `backdropFilter`、没有平台 props。Android ≤ 12、Windows 的窗口级 `chrome`、任何嵌套材质、终端都走这一档。
@@ -335,14 +335,14 @@ type MaterialSpec = {
 
 `reduceMotion()` 消除前庭诱因（位移、缩放），**不剥夺静态材质、模糊与高光**。`compileSurfaceLayer()` 按平台、宿主与嵌套确定性地选档，组件层不分支：
 
-| 档位             | 条件                                                                                              | 行为                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **1 · 系统玻璃** | `materialMode === "glass"`（iOS/macOS 26+、Android 13+，角色 `chrome`/`glass`，且材质带 `glass`） | `glassEffect: "regular" \| "clear"`；仅当给了 `tint` 时写 `glassTintColor` 与其自己的 alpha 底色                                |
-| **2 · 原生**     | `materialMode === "native"`（iOS / macOS 的视图层级；macOS 与 Windows 的 popup；触屏弹层的 view） | `backdropMaterial` / `macos.backdrop` / `popupWindows.backdrop`；不铺填充，只有显式 `tint` 才铺自己的 alpha                     |
-| **3 · CSS**      | `materialMode === "css"`（iOS 的 popup 宿主；Web；Linux；Windows 的 view 内容面）                 | 画 `fallbackOf(material)` 推导的预设：`blur` 与 `saturate` 写 `backdropFilter`，`fill` / `gradient` / `edge` / `sheen` 按预设画 |
-| **4 · 不透明**   | `materialMode === "opaque"`（Android ≤ 12、Windows 的窗口级 `chrome`、任何 nested、无材质角色）   | 只画不透明填充；无 `backdropFilter`、无平台 props                                                                               |
-| **5 · 减弱动态** | `reduceMotion()`                                                                                  | 同 1–4；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                                   |
-| **6 · 字符终端** | `platform.idiom === "terminal"`                                                                   | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                                      |
+| 档位             | 条件                                                                                              | 行为                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1 · 系统玻璃** | `materialMode === "glass"`（iOS/macOS 26+、Android 13+，角色 `chrome`/`glass`，且材质带 `glass`） | `glassEffect: "regular" \| "clear"`；仅当给了 `tint` 时写 `glassTintColor` 与其自己的 alpha 底色                                                       |
+| **2 · 原生**     | `materialMode === "native"`（iOS / macOS 的视图层级；macOS 与 Windows 的 popup；触屏弹层的 view） | `backdropMaterial` / `macos.backdrop` / `popupWindows.backdrop`；显式 `tint` 铺自己的 alpha；否则 iOS / macOS 不铺填充，Windows 铺面填充 × 0.85 / 0.96 |
+| **3 · CSS**      | `materialMode === "css"`（iOS 的 popup 宿主；Web；Linux；Windows 的 view 内容面）                 | 画 `fallbackOf(material)` 推导的预设：`blur` 与 `saturate` 写 `backdropFilter`，`fill` / `gradient` / `edge` / `sheen` 按预设画                        |
+| **4 · 不透明**   | `materialMode === "opaque"`（Android ≤ 12、Windows 的窗口级 `chrome`、任何 nested、无材质角色）   | 只画不透明填充；无 `backdropFilter`、无平台 props                                                                                                      |
+| **5 · 减弱动态** | `reduceMotion()`                                                                                  | 同 1–4；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                                                          |
+| **6 · 字符终端** | `platform.idiom === "terminal"`                                                                   | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                                                             |
 
 Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级通道；本库不提供窗口 backdrop 自动开关。
 

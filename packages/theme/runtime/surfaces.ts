@@ -219,6 +219,9 @@ const ROLE_INK: Partial<Record<SurfaceRole, AnyColorKey>> = {
   overlay: "popover-foreground",
 };
 
+/** The luminosity opacity of WinUI's `AcrylicBackgroundFillColorDefaultBrush` per appearance. */
+const ACRYLIC_OPACITY = { light: 0.85, dark: 0.96 } as const;
+
 function compileSurfaceLayerAt(
   layer: SurfaceLayer,
   options: CompileOptions,
@@ -277,6 +280,14 @@ function compileSurfaceLayerAt(
         const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
         style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
       }
+    } else if (mode === "native" && platform.os === "windows") {
+      // Windows' backdrop is a bare blur of what is behind the window, with no tint of its own.
+      // Acrylic is that blur under the surface's own fill at the luminosity opacity of WinUI's
+      // `AcrylicBackgroundFillColorDefaultBrush`, so a flyout reads near-solid as the system's.
+      const fill = resolveColor(layer.background) ?? colors.background;
+      const [r, g, b, own] = parseCssColorToRgba(fill, 1);
+      const alpha = own * ACRYLIC_OPACITY[scheme];
+      style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
     }
   } else {
     const bg = resolveColor(layer.background);
