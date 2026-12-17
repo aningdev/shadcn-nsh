@@ -13,6 +13,8 @@
 - **主题给值，基线给关系。** 基线只规定次序与比例（退出比进入快、键盘高亮不带动画），具体数值归主题。
 - **设备与偏好只在读取它的那一层决定。** 组件不自带平台分支；平台差异是主题值或 `nsh/base` 的行为。
 
+验收：[baseline-principles.test.tsx](../apps/gallery/tests/baseline-principles.test.tsx)（同一操作可由指针、键盘与触控完成）、[field-state.test.tsx](../apps/gallery/tests/field-state.test.tsx)、[a11y-semantics.test.tsx](../apps/gallery/tests/a11y-semantics.test.tsx)（invalid / busy 上报）、[ui-rules.test.ts](../scripts/lint/ui-rules.test.ts)（状态画法）。
+
 ## 状态与优先级
 
 交互组件有八个状态。两个状态同时成立时，优先级高的决定底色、边与墨色；优先级低的只保留不冲突的标记（如选中的勾）。
@@ -30,16 +32,22 @@
 
 报错只画红边、不上报 `invalid` 视为没做完。必填没有对应的无障碍状态，只能靠可见标签说明，不用 `accessibilityLabel` 后缀冒充。
 
+验收：[state-priority.test.tsx](../apps/gallery/tests/state-priority.test.tsx)、[state-class.test.tsx](../apps/gallery/tests/state-class.test.tsx)、[state-matrix.test.tsx](../apps/gallery/tests/state-matrix.test.tsx)、[look-state.test.tsx](../apps/gallery/tests/look-state.test.tsx)。
+
 ## 同族齐整
 
 - **字段类控件**（`Input`、`Select`、`Combobox`、`NumberInput`、`OtpInput`、`DatePicker` 的触发件……）：同一个 `size` 下高度、圆角、底色、边与阴影逐像素一致。高度只从 `fieldSize` / `controlHeight` 读，不写死。
 - **操作按钮**：`Button`、`IconButton` 与弹层触发件同一个 `variant` 共用同一份底色、边与圆角；同一个 `size` 的字段与按钮等高。
+
+验收：[field-look.test.tsx](../apps/gallery/tests/field-look.test.tsx)、[fields-class.test.tsx](../apps/gallery/tests/fields-class.test.tsx)、[button-class.test.tsx](../apps/gallery/tests/button-class.test.tsx)。
 
 ## 指针、焦点与触控
 
 - 可点区域至少 44×44：图形本身不放大，用透明的点击区扩出去。
 - 光标说明能做什么：可点、可编辑文字、可拖、不可用，各用对应的光标。
 - 弹层里的滚动不带动底下的页面。
+
+验收：[baseline-pointer.test.tsx](../apps/gallery/tests/baseline-pointer.test.tsx)（44×44 命中区、弹层内滚动、可拖与禁用控件）。光标由平台样式提供，headless 的 `viewStyle` 不暴露 `cursor` 字段。
 
 ## 硬件键盘与输入法
 
@@ -49,13 +57,17 @@
 - 模态层打开时锁住焦点，关闭后把焦点还给打开它的触发件。
 - 弹层与复合控件的键位归 `nsh/base`；本库自建的控件照这几条补齐（见[键盘](component-authoring.md#键盘)）。
 
+验收：[baseline-forms.test.tsx](../apps/gallery/tests/baseline-forms.test.tsx)（Return 提交与输入法组字）、[baseline-layers.test.tsx](../apps/gallery/tests/baseline-layers.test.tsx)（Esc 逐层关闭、模态焦点陷阱）、[dialog-focus-return.test.tsx](../apps/gallery/tests/dialog-focus-return.test.tsx)（关闭归还焦点）。
+
 ## 软件键盘
 
 - **贴底的面让开键盘。** toast、对话框卡片与任何贴底浮层在键盘弹起时整体上移，不被遮住。
 - **拖拽收键盘。** 对话框与表单里的滚动内容拖动时收起键盘；会话列表跟手收起、拖回时键盘回来；页面级列表不收。
-- **键盘外观跟随明暗。** 本库不猜 `keyboardType` / `returnKeyType`，也不在输入时改写值、不拦按键；固定用途的字段（查找、搜索）例外。
+- **键盘外观跟随明暗。** 本库不猜 `keyboardType` / `returnKeyType`，也不在输入时改写值、不拦按键；固定用途的字段（查找、搜索）例外。**应用负责**：输入类型的 `keyboardType`、`returnKeyType`、`autoCapitalize`、`autoCorrect` 由应用按用途设置。
 - **标识符与搜索没有自动大写。** 邮箱、用户名、URL、代码、搜索一律 `autoCapitalize="none"`；邮箱、URL、代码再 `autoCorrect={false}`。自动填充用 `autoComplete` 说明字段是什么（`email` / `username` / `tel` / `url` / `one-time-code` / `current-password`），不用 `off` 挡掉正当的自动填充。`apps/website/demos/input.tsx` 的「Autofill and the Return chain」卡是示范。
 - **Return 走一条链。** 一串字段用 `returnKeyType="next"` 并把焦点交给下一个；最后一个用 `done`（收键盘）或 `submit`（提交且留着键盘）。没有隐式提交，也不监听全局回车：Enter 提交只挂在最后一个字段上。
+
+验收：[baseline-forms.test.tsx](../apps/gallery/tests/baseline-forms.test.tsx)（贴底 Toast / Dialog 随键盘上移、拖拽收键盘）。输入类型的键盘属性由应用设置，见上文。
 
 ## 层级与弹层
 
@@ -63,12 +75,17 @@
 - 叠放次序只有一份：文档 < 吸顶 < 顶栏 < 底栏 < 模态 < popover / 菜单 < toast < tooltip。从对话框里打开的菜单压在对话框上面。
 - toast 不抢焦点。
 
+验收：[baseline-layers.test.tsx](../apps/gallery/tests/baseline-layers.test.tsx)。
+
 ## 加载与反馈
 
 - **按时长分级。** 150 ms 以内先乐观更新，失败再回滚；150 ms 到 3 s 用锁宽的忙碌态；首次加载用与真实内容等高的骨架；超过 3 s 给出百分比、当前步骤和取消。
 - **按范围选位置。** 字段的错误就地显示，改好前一直在；整页的状态用页顶横幅，常驻、可以关；操作结果用 toast，几秒后消失，可以带撤销。
 - **按紧急程度播报。** 常规结果用 polite，只有阻断性错误才用 alert。
 - **会自己消失的东西等读屏用户。** 读屏在场时不倒数，等用户关；应用在后台时计时器不走。
+- **应用负责**：150 ms 内的乐观更新与失败回滚、超过 3 s 的取消调度、页面级错误横幅与业务结果的内容。
+
+验收：[baseline-feedback.test.tsx](../apps/gallery/tests/baseline-feedback.test.tsx)（骨架与内容盒等高、Progress 步骤）、[button-pending.test.tsx](../apps/gallery/tests/button-pending.test.tsx)、[a11y-semantics.test.tsx](../apps/gallery/tests/a11y-semantics.test.tsx)。
 
 ## 危险操作
 
@@ -78,12 +95,16 @@
 2. **单项删除**：弹确认框（`AlertDialog`）。按钮用标题里的动词，默认焦点放在取消上。
 3. **全局销毁**：要求输入完整名称，或滑动确认。
 
+验收：[baseline-danger.test.tsx](../apps/gallery/tests/baseline-danger.test.tsx)（AlertDialog 默认焦点与 `alertdialog`、带 action 的 Toast 撤销）。**应用负责**：全局销毁要求输入完整名称或滑动确认。
+
 ## 动效与系统偏好
 
 - 退出比进入快，键盘高亮不带动画；同级切换只淡入淡出，层级下钻和返回带一点位移；高频筛选不做动画。
 - 减弱动效时所有过渡瞬时、不位移、不用弹簧，只保留透明度的瞬时变化；循环动画静止。
 - 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；例外是 `box-shadow` 作为高度（elevation）随状态过渡、droplet 入场的 `fromBlur`，以及平台主题 `indicatorGlide` 与 `nsh` 折叠高度 `reveal` 的弹簧，代码以 `// motion:` 注明；完整规则见 [`theme.md`](theme.md#材质-动效协同与交互反馈) 与 [`component-authoring.md`](component-authoring.md#动效)。
 - 减弱透明度时材质改为实色；增强对比度时边与焦点环加粗加强。
+
+验收：[motion.test.tsx](../apps/gallery/tests/motion.test.tsx)、[motion-overlay.test.tsx](../apps/gallery/tests/motion-overlay.test.tsx)、[input-motion.test.tsx](../apps/gallery/tests/input-motion.test.tsx)、[ui-rules.test.ts](../scripts/lint/ui-rules.test.ts)（动效写法）。
 
 ## 文字
 
@@ -92,6 +113,8 @@
 - **内容可选，chrome 不可选。** 标题、描述、正文、单元格、代码可以选；按钮、图标、头像、时间戳、行号等 chrome 不可选。与拖拽、长按手势冲突时手势赢。
 
 写法见[文字大小与截断](component-authoring.md#文字大小与截断)与[文字选择](component-authoring.md#文字选择)。
+
+验收：[baseline-text.test.tsx](../apps/gallery/tests/baseline-text.test.tsx)（fontScale 容器随文字增长、窄宽度长词截断）、[font-scale.test.tsx](../apps/gallery/tests/font-scale.test.tsx)、[text-selection.test.tsx](../apps/gallery/tests/text-selection.test.tsx)（内容可选、chrome 不可选）；Input / Select / Tabs 的字长由另一批修，见 [font-scale-controls.test.tsx](../apps/gallery/tests/font-scale-controls.test.tsx)。
 
 ## 环境
 
@@ -103,11 +126,15 @@
 
 写法见[设备与环境](component-authoring.md#设备与环境)。
 
+验收：[rtl.test.tsx](../apps/gallery/tests/rtl.test.tsx)、[rtl.test.ts](../scripts/lint/rtl.test.ts)、[date-locale.test.tsx](../apps/gallery/tests/date-locale.test.tsx)（语言偏好）。
+
 ## 数字
 
 - 负数用真正的减号 `−`（U+2212），空值显示 `—`，会变化的数字用等宽数字。
 - 万/亿与 K/M 跟着语言切换；格式化归应用，组件只负责不把数字截断、不让它撑破布局。
 - 12/24 小时由 `hourCycle` 决定，12 小时制必须带 AM/PM；千分位与日期的本地化格式归应用。
+
+验收：[baseline-numbers.test.tsx](../apps/gallery/tests/baseline-numbers.test.tsx)。**应用负责**：万/亿、K/M、千分位、紧凑写法与日期的本地化格式由应用提供；组件原样呈现、不截断、不撑破布局。
 
 ## 文案写法
 
@@ -126,3 +153,5 @@
 - **无障碍标签是可执行的动作或名字。** 用句子式大写写动作（`Close the find bar`），不用符号（`✓`），也不写「这是什么」（`Image`、`Sheet`）；播报可以把标题与正文用句号连起来，可见文字不必；`%{name}` 原样插入，不改大小写。
 
 `en` 的这些写法由 `check:ui` 读 `ui.yml` 判定：`!`、句中的 `;`、标签或标题结尾的句号、`successfully` / `Please` / `OK` / `Got it`。
+
+验收：[ui.ts](../scripts/lint/ui.ts)（`bun run check:ui`）、[markdown.test.ts](../scripts/lint/markdown.test.ts)。
