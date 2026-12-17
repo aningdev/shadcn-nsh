@@ -17,6 +17,7 @@ const fixture = (): Fixture =>
       "look",
       "measure",
       "icons",
+      "outline-look",
       "button",
     ],
     installed: true,

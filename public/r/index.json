@@ -464,6 +464,19 @@
       ]
     },
     {
+      "name": "outline-look",
+      "type": "registry:lib",
+      "title": "Outline look",
+      "description": "The resting outline control face, edge, shadow and sheen shared by Button and form triggers.",
+      "files": [
+        {
+          "path": "packages/ui/lib/outline-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/outline-look.ts"
+        }
+      ]
+    },
+    {
       "name": "field-edge",
       "type": "registry:lib",
       "title": "Field edge",

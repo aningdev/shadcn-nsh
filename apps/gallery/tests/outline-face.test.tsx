@@ -28,7 +28,7 @@ for (const scheme of ["light", "dark"] as const) {
     expect(select?.cornerRadii).toEqual([8, 8, 8, 8]);
     expect(button?.cornerRadii).toEqual([6, 6, 6, 6]);
     expect(select?.boxShadow?.length ?? 0).toBe(1);
-    expect(button?.boxShadow).toBeUndefined();
+    expect(button?.boxShadow).toEqual(select?.boxShadow);
     const edge = select?.borderColors?.[0] ?? "";
     expect(alpha(edge)).toBeGreaterThanOrEqual(0.1);
     expect(alpha(edge)).toBeLessThanOrEqual(0.15);

@@ -17,6 +17,7 @@ const fixture = (files?: Record<string, string>): Fixture =>
       "look",
       "measure",
       "icons",
+      "outline-look",
       "button",
     ],
     files,
@@ -39,7 +40,7 @@ describe("list", () => {
       true,
     );
     expect(out.text).toContain("A button, an icon button");
-    expect(out.text).toContain("12 items, 0 installed");
+    expect(out.text).toContain("13 items, 0 installed");
     expect(out.lines.some((line) => line.startsWith("✓"))).toBe(false);
   });
 
@@ -75,6 +76,7 @@ describe("list", () => {
       "look",
       "measure",
       "icons",
+      "outline-look",
       "button",
     ]);
     expect(catalog.items.find((item) => item.name === "button")?.installed).toBe(true);

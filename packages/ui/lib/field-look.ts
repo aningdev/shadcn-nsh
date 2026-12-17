@@ -40,6 +40,7 @@ import {
 } from "./field-edge";
 import { inkClass, lookClasses } from "./look";
 import { cssMotion } from "./motion";
+import { outlineFaceStyle } from "./outline-look";
 import { type Live, pointer, read } from "./utils";
 
 /**
@@ -61,11 +62,10 @@ export function triggerIsButton(): boolean {
  * it states one: it takes the face's and the edge's place.
  */
 export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
-  const { face, edge } = control("button").outline;
   return {
     borderWidth: stroke.control,
     ...rounded(shape.control),
-    ...(off ?? { backgroundColor: face ?? "transparent", ...edge }),
+    ...(off ?? outlineFaceStyle()),
   };
 }
 

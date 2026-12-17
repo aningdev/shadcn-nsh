@@ -174,7 +174,12 @@ const RESOLVERS: ResolverMap = {
          */
         ink: secFace?.ink ?? pairedInk(secFace?.color, "secondary") ?? colors.foreground,
       },
-      outline: { face: outFace?.color ?? null, resolvedFace: outFace, edge: edgeStyle(outEdge) },
+      outline: {
+        face: outFace?.color ?? null,
+        resolvedFace: outFace,
+        edge: edgeStyle(outEdge),
+        style: { ...(outFace?.style ?? {}), ...edgeStyle(outEdge) },
+      },
       outlineEdge: outEdge.borderColor,
       destructive: {
         edge: desEdge,
@@ -416,6 +421,7 @@ const RESOLVERS: ResolverMap = {
     const edgeFill = edge === "none" ? null : paintClass(edge, "border");
     const edgeCls = edgeFill === null ? null : `focus:${edgeFill}`;
     const hover = resolveColor(c.list.item.hover) ?? colors.accent;
+    const rowHeight = readTiered(c.list.item.rowHeight);
     const optionHighlight = c.list.option.highlight;
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
     const optionEdge = c.list.option.edge;
@@ -435,6 +441,8 @@ const RESOLVERS: ResolverMap = {
       hover,
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
       selectedInk: pairedInk(resolveColor(selected), "accent") ?? colors.foreground,
+      selectedMark: c.list.item.selectedMark,
+      rowHeight,
       option: {
         highlightClass: (withEdge = true) =>
           (withEdge && optionEdgeCls ? `${optionEdgeCls} ` : "") + optionBgCls,
@@ -481,11 +489,13 @@ export interface ResolvedControlMap {
       readonly ink: string;
       readonly face: ResolvedFace | null;
     };
-    /** The outline button's own face (`null` bare), full resolved face, and its whole edge, bevel included. */
+    /** The outline button's own face (`null` bare), full resolved face, its whole edge (bevel included), and its resting paint. */
     readonly outline: {
       readonly face: string | null;
       readonly resolvedFace: ResolvedFace | null;
       readonly edge: ViewStyle;
+      /** The resolved face's paint (fill, shadow, sheen) under the outline edge. */
+      readonly style: ViewStyle;
     };
     /** The outline edge's side color, for a rule or a frame drawn beside outline buttons. */
     readonly outlineEdge: string;
@@ -670,6 +680,10 @@ export interface ResolvedControlMap {
      * itself, else the text's own ink (a tint or a wash of another colour names no pair).
      */
     readonly selectedInk: string;
+    /** How a chosen row marks itself. */
+    readonly selectedMark: "check" | "pill";
+    /** A popup row's least height, alone and with a second line. */
+    readonly rowHeight: { readonly title: number; readonly detail: number };
     /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
     readonly option: {
       readonly highlightClass: (withEdge?: boolean) => string;

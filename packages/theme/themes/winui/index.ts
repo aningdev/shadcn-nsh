@@ -410,13 +410,15 @@ export const winui = defineTheme({
     list: {
       item: {
         // WinUI's ListViewItemBackgroundSelected is SubtleFillColorSecondary (`subtleFill`).
-        // Its 3px accent selection pill is a separate presenter visual, not this fill slot (left
-        // undone). The transient highlight uses a stepped neutral state layer so it differs from
-        // the selected fill; pointer-over keeps the same subtle fill as WinUI's list item.
+        // The selected row's 3px accent pill is the picker row's own mark. The transient highlight
+        // uses a stepped neutral state layer so it differs from the selected fill; pointer-over
+        // keeps the same subtle fill as WinUI's list item.
         // https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
         highlight: { color: "foreground", alpha: 0.08 },
         selected: subtleFill,
         hover: subtleFill,
+        selectedMark: "pill",
+        rowHeight: { pointer: { title: 36 } },
       },
       option: { highlight: { color: "foreground", alpha: 0.08 } },
     },

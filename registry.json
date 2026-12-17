@@ -507,6 +507,21 @@
       ]
     },
     {
+      "name": "outline-look",
+      "type": "registry:lib",
+      "title": "Outline look",
+      "description": "The resting outline control face, edge, shadow and sheen shared by Button and form triggers.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/outline-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/outline-look.ts"
+        }
+      ]
+    },
+    {
       "name": "field-edge",
       "type": "registry:lib",
       "title": "Field edge",
@@ -527,7 +542,15 @@
       "title": "Field look",
       "description": "The field recipe, well, text, size and time-field classes every text-input control reads.",
       "dependencies": [],
-      "registryDependencies": ["feedback", "field-edge", "motion", "theme", "utils", "look"],
+      "registryDependencies": [
+        "feedback",
+        "field-edge",
+        "motion",
+        "outline-look",
+        "theme",
+        "utils",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/lib/field-look.ts",
@@ -786,6 +809,7 @@
         "feedback",
         "icons",
         "motion",
+        "outline-look",
         "press-stretch",
         "spinner",
         "theme",
@@ -1204,6 +1228,7 @@
         "icons",
         "list-popup",
         "motion",
+        "outline-look",
         "popup",
         "sizes",
         "state",

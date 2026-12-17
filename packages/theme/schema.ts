@@ -772,6 +772,10 @@ export interface ControlsSpec {
       /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
       readonly hover: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
+      /** How a chosen row marks itself: a trailing check, or a leading 3×16 accent pill. */
+      readonly selectedMark: "check" | "pill";
+      /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
+      readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };
     /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
     readonly option: {

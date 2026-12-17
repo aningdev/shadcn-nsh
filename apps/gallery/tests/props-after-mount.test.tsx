@@ -79,13 +79,17 @@ test("a SelectItem disabled after mount reaches the list", async () => {
 
 test("a SelectTrigger follows a variant set after mount", async () => {
   const app = await open("./props-after-mount.fixture.tsx", tall);
-  const before = app.viewStyle("id:select-trigger")?.backgroundColor;
-  expect(before).toBeTruthy();
+  const before = app.viewStyle("id:select-trigger");
+  expect(before?.backgroundColor).toBeTruthy();
   await app.press("text:Toggle trigger outline");
-  await app.waitUntil(() => app.viewStyle("id:select-trigger")?.backgroundColor !== before);
-  const after = app.viewStyle("id:select-trigger")?.backgroundColor;
-  expect(after).toBeTruthy();
-  expect(after).not.toBe(before);
+  await app.waitUntil(
+    () => app.viewStyle("id:select-trigger")?.backgroundColor !== before?.backgroundColor,
+  );
+  const after = app.viewStyle("id:select-trigger");
+  // NSH Gallery's outline is bare, as its outline Button is; the edge changes from the field's to
+  // the outline's.
+  expect(after?.backgroundColor).toBeUndefined();
+  expect(after?.borderColors).not.toEqual(before?.borderColors);
 });
 
 test("a ComboboxItem renamed after mount reaches the list", async () => {
