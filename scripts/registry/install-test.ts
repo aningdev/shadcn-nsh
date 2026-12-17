@@ -747,7 +747,7 @@ const MERGE_PAGE = `// Written by scripts/registry/install-test.ts; this app is 
 import { mount, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
-import { press, surface } from "@/lib/ui/theme";
+import { layerSurface, press } from "@/lib/ui/theme";
 
 function Page() {
   return (
