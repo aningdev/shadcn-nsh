@@ -1,29 +1,48 @@
 // The Theme Studio: a configuration column on the left (above the preview on a phone) and the
 // live preview boards on the right. Appearance and Reset sit in the top bar.
 import { colors } from "@shadcn-nsh/theme";
-import { Scroll, Text, View, mount, windowSize } from "nsh";
+import { Scroll, Text, View, mount, windowSize, type JSX } from "nsh";
+import { isAvailable as hasWindow } from "nsh/desktop";
 
 import { Button } from "@/packages/ui/button";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
+import { TitleBar } from "@/packages/ui/title-bar";
 
 import { ConfigPanel } from "./panel/ConfigPanel";
 import { Preview } from "./preview/Preview";
 import { appearance, resetConfig, setAppearance, type Appearance } from "./state";
 
+// A desktop window's title bar is hidden (`nsh.json`), so the header is the bar: `TitleBar` drags
+// the window and keeps clear of its buttons. The web (the website's /studio frame) has no window
+// of the app's own, so there it is a plain row.
+function HeaderBar(props: { children: JSX.Element }) {
+  const compact = () => windowSize().width < 640;
+  const edge = {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    backgroundColor: colors.background,
+  };
+  return hasWindow ? (
+    <TitleBar
+      style={edge}
+      contentStyle={{ paddingHorizontal: compact() ? 12 : 16, paddingVertical: 6 }}
+    >
+      {props.children}
+    </TitleBar>
+  ) : (
+    <View style={{ ...edge, paddingHorizontal: compact() ? 12 : 16, paddingVertical: 10 }}>
+      {props.children}
+    </View>
+  );
+}
+
 function Header() {
   const compact = () => windowSize().width < 640;
   return (
-    <View
-      style={{
-        paddingHorizontal: compact() ? 12 : 16,
-        paddingVertical: 10,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.line,
-        backgroundColor: colors.background,
-      }}
-    >
+    <HeaderBar>
       <View
         style={{
+          flex: 1,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -65,7 +84,7 @@ function Header() {
           </Button>
         </View>
       </View>
-    </View>
+    </HeaderBar>
   );
 }
 

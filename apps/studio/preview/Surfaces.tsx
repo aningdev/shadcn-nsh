@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { boardStyle, itemStyle } from "./layout";
 
-export function SurfacesTab() {
+export function SurfacesBoard() {
   const section = signal("account");
   return (
     <View style={boardStyle()}>

@@ -24,7 +24,7 @@ function labelOf(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function OverviewTab() {
+export function OverviewBoard() {
   return (
     <View style={boardStyle()}>
       <Card style={itemStyle()}>

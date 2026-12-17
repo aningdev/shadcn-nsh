@@ -1,37 +1,42 @@
-import { View, signal } from "nsh";
+import { colors } from "@shadcn-nsh/theme";
+import { Text, View, type JSX } from "nsh";
 
-// The preview board: four tabs covering the library's components under the live theme.
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+// The preview: every board on one page under the live theme, so a change shows everywhere at once.
+import { FeedbackBoard } from "./Feedback";
+import { FormsBoard } from "./Forms";
+import { OverviewBoard } from "./Overview";
+import { SurfacesBoard } from "./Surfaces";
 
-import { FeedbackTab } from "./Feedback";
-import { FormsTab } from "./Forms";
-import { OverviewTab } from "./Overview";
-import { SurfacesTab } from "./Surfaces";
+function Section(props: { title: string; children: JSX.Element }) {
+  return (
+    <View style={{ gap: 12, width: "100%" }}>
+      <Text
+        role="header"
+        accessibilityLevel={1}
+        style={{ fontSize: 13, fontWeight: "600", color: colors.mutedForeground }}
+      >
+        {props.title}
+      </Text>
+      {props.children}
+    </View>
+  );
+}
 
 export function Preview() {
-  const tab = signal("overview");
   return (
-    <View style={{ gap: 16, width: "100%" }}>
-      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
-        <TabsList variant="default" size="sm" fill>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="forms">Forms</TabsTrigger>
-          <TabsTrigger value="surfaces">Surfaces</TabsTrigger>
-          <TabsTrigger value="feedback">Feedback</TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview">
-          <OverviewTab />
-        </TabsContent>
-        <TabsContent value="forms">
-          <FormsTab />
-        </TabsContent>
-        <TabsContent value="surfaces">
-          <SurfacesTab />
-        </TabsContent>
-        <TabsContent value="feedback">
-          <FeedbackTab />
-        </TabsContent>
-      </Tabs>
+    <View style={{ gap: 32, width: "100%" }}>
+      <Section title="Overview">
+        <OverviewBoard />
+      </Section>
+      <Section title="Forms">
+        <FormsBoard />
+      </Section>
+      <Section title="Surfaces">
+        <SurfacesBoard />
+      </Section>
+      <Section title="Feedback">
+        <FeedbackBoard />
+      </Section>
     </View>
   );
 }
