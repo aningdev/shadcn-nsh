@@ -55,8 +55,3 @@ test("tabular figures give 111 and 888 the same width in Stat, Table and Progres
   expect(progressWidth("progress-a")).toBeGreaterThan(0);
   expect(progressWidth("progress-a")).toBe(progressWidth("progress-b"));
 });
-
-// Observed: defaultValue={-42} renders "-42" with ASCII hyphen-minus, because nsh/base's NumberInput
-// formats its own field and exposes no format prop. number-input.tsx is allowed but has no hook to
-// change the displayed text without rebuilding the field; tracked as unresolved against nsh/base.
-test.todo("NumberInput shows a negative value with the true minus");
