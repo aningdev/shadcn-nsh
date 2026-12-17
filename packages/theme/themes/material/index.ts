@@ -268,6 +268,9 @@ export const material = defineTheme({
     },
     badge: { corner: "full", field: { corner: 8, face: "none", edge: "border" } },
     field: {
+      // M3 exposed dropdown / picker triggers rest as the outlined button (transparent container,
+      // 1dp Outline edge, 4 corner); plain inputs keep the field recipe.
+      trigger: "button",
       face: "muted",
       edge: { sides: false, bottom: "muted-foreground" },
       hover: { edge: "muted-foreground" },
