@@ -162,7 +162,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 **children 只读一次**，读在画它的 JSX 里。门户的内容构建函数是例外，注释写 `children-lint: <原因>`。`check:ui -- --only children`。
 
-**状态进 state 样式**（`hoverStyle`、`focusVisibleStyle`、`activeStyle`、`disabledStyle`、`expandedStyle`、`pressedStyle` 等）。平台按变体顺序叠，后面的胜。`expanded` 与 `pressed` 排在 `hover` 与 `focus-visible` 之后；要让指针或键盘焦点盖过打开态时，打开态留在 `style` 里并写明理由。
+**状态进 state 样式**（`hoverStyle`、`focusVisibleStyle`、`activeStyle`、`expandedStyle`、`pressedStyle` 等）。平台按变体顺序叠，后面的胜。禁用态例外：组件只用共享的 `disabledClass()` 画它，不写进 `disabledStyle`，这样应用写在后面的 `disabled:` class 才能覆盖；`disabledStyle` 只留给应用透传。`expanded` 与 `pressed` 排在 `hover` 与 `focus-visible` 之后；要让指针或键盘焦点盖过打开态时，打开态留在 `style` 里并写明理由。
 
 ## 词汇
 

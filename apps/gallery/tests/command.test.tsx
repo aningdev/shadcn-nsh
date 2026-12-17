@@ -50,6 +50,22 @@ test("pressing a Command row moves the highlight to the selected row", async () 
  * The row's fill the pointer puts on it is still there with reduced motion: the class look only
  * drops its fade (`motion-reduce:transition-none`), not the state.
  */
+test("a disabled Command row takes no hover or press", async () => {
+  const app = await openGallery("./command.fixture.tsx");
+  await app.waitFor("text:hi=new");
+  const row = "role:option[Open File]";
+  const rest = app.viewStyle(row);
+  expect(rest).toBeDefined();
+  const restFill = rest?.backgroundColor;
+  const restOpacity = rest?.effectiveOpacity;
+  await app.hover(row);
+  expect(app.viewStyle(row)?.backgroundColor).toBe(restFill);
+  await app.dragAndHold(row, { x: 9 }, { hold: 80 }).catch(() => {});
+  expect(app.viewStyle(row)?.backgroundColor).toBe(restFill);
+  expect(app.viewStyle(row)?.effectiveOpacity).toBe(restOpacity);
+  await app.drop().catch(() => {});
+});
+
 test("a Command row lights under the pointer with reduced motion", async () => {
   const app = await openGallery("./command.fixture.tsx");
   const row = "role:option[Toggle Theme]";

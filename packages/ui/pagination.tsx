@@ -20,6 +20,7 @@ import {
   terminal,
 } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
+import { fieldSize } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
@@ -112,41 +113,29 @@ interface PaginationItemClassOptions {
 
 /**
  * A `Pagination`'s `itemClass`, over the component's own numbers and
- * labels: 32 points wide and high with a pointer, 44 on a touch screen; `outline`
- * (a compact pager's Previous and Next, or every item on a touch screen) on the
- * border's edge, padded wider, 40 points tall with a pointer. `sm` is
- * narrower with tighter padding, still 44 points on a touch screen. `lg` steps
- * up symmetrically from `default` (36 wide and high with a pointer, 48 on
- * touch; outline 44 with a pointer) and takes `buttonCorner("lg")`.
+ * labels: with a pointer its height is the field's height at its step (`fieldSize`, from the
+ * theme's `controlHeight`) and it is at least as wide as that; on touch it is at least 44 points
+ * (48 for `lg`) each way; `outline` (a compact pager's Previous and Next, or every item on a
+ * touch screen) takes the border's edge, padded wider; `sm` is narrower with tighter padding;
+ * `lg` steps up and takes `buttonCorner("lg")`.
  */
 function paginationItemClass(o?: PaginationItemClassOptions): string {
   const bordered = o?.variant === "outline";
   const tight = o?.size === "sm";
   const large = o?.size === "lg";
-  // density: default 32 points wide and high with a pointer, 44 on touch — a finger's target,
-  // which no `metrics.height` step is (32/44 and 40/52 are listbox's); 40 tall for `outline` with a
-  // pointer, shadcn's `h-10`. `lg` continues the default-to-sm step (width 28/32/36 pointer,
-  // 44/48 touch; height 32/36 pointer normal, 40/44 outline, 44/48 touch).
-  const width = pointer
+  // density: with a pointer an item is the field's height at its step, so it lines up with the
+  // fields around it, and at least as wide as it is tall. On touch a finger's target wins: 44
+  // points (48 for `lg`) each way when the field is shorter.
+  const field = fieldSize(o?.size).height;
+  const side = pointer || terminal ? field : Math.max(field, large ? 48 : 44);
+  const width = terminal
     ? tight
       ? "min-w-7"
       : large
         ? "min-w-9"
         : "min-w-8"
-    : large
-      ? "min-w-12"
-      : "min-w-11";
-  const height = pointer
-    ? bordered
-      ? large
-        ? "h-11"
-        : "h-10"
-      : large
-        ? "h-9"
-        : "h-8"
-    : large
-      ? "h-12"
-      : "h-11";
+    : `min-w-[${side}px]`;
+  const height = `h-[${side}px]`;
   const padding = tight
     ? "px-1"
     : large

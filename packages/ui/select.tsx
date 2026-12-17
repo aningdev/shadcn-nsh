@@ -645,7 +645,6 @@ export function Picker(props: PickerProps) {
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
       expandedStyle={look.expandedStyle}
-      disabledStyle={look.disabledStyle}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
@@ -858,9 +857,6 @@ function pickerLook(o?: PickerLookOptions) {
     // What no class says of the open and the disabled looks: they follow the trigger's own state.
     get expandedStyle(): ViewStyle | undefined {
       return splitLook(opened()).rest;
-    },
-    get disabledStyle(): ViewStyle | undefined {
-      return terminal ? undefined : splitLook(off()).rest;
     },
   };
 }

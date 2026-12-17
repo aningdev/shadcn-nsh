@@ -935,7 +935,6 @@ export function MenuButton(props: MenuButtonProps) {
             hoverStyle={look.hoverStyle}
             activeStyle={look.activeStyle}
             focusVisibleStyle={look.focusVisibleStyle}
-            disabledStyle={look.disabledStyle}
           >
             <AsText style={buttonLabel(options)}>{kids}</AsText>
           </View>

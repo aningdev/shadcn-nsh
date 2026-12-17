@@ -5,6 +5,10 @@ import { mount, signal, Text, View } from "nsh";
 
 import {
   Button,
+  Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Field,
   FieldLabel,
   Input,
@@ -15,6 +19,10 @@ import {
   ListboxItemIndicator,
   SegmentedControl,
   SegmentedControlItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
   Switch,
   Toggle,
 } from "../../../packages/ui";
@@ -104,6 +112,43 @@ function App() {
         class="disabled:opacity-20"
         accessibilityLabel="Switch disabled override"
       />
+      <Field invalid>
+        <Checkbox variant="tile" testID="tile-invalid" accessibilityLabel="Tile invalid">
+          <Text>Invalid tile</Text>
+        </Checkbox>
+      </Field>
+
+      <Select disabled>
+        <SelectTrigger testID="select-disabled" accessibilityLabel="Select disabled" />
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select disabled>
+        <SelectTrigger
+          testID="select-disabled-override"
+          class="disabled:opacity-20"
+          accessibilityLabel="Select disabled override"
+        />
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Collapsible>
+        <CollapsibleTrigger testID="row-enabled">Enabled row</CollapsibleTrigger>
+        <CollapsibleContent>
+          <Text>Enabled row body</Text>
+        </CollapsibleContent>
+      </Collapsible>
+      <Collapsible>
+        <CollapsibleTrigger testID="row-disabled" disabled>
+          Disabled row
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <Text>Disabled row body</Text>
+        </CollapsibleContent>
+      </Collapsible>
 
       <Listbox testID="list-on" accessibilityLabel="List on" defaultValue="a">
         <ListboxItem testID="list-item-on" value="a">

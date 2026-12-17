@@ -4,7 +4,7 @@ import { Button as BaseButton } from "nsh/base";
 import { Picker } from "../../../packages/ui";
 
 // A picker's trigger, and a button that turns it off: the dimming is the trigger's own
-// `disabledStyle`, not an opacity computed beside the component.
+// `disabled:` class, not an opacity style computed beside the component.
 function App() {
   const off = signal(false);
   return (

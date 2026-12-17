@@ -508,7 +508,7 @@ export type ButtonSize = "sm" | "default" | "lg";
 export interface ButtonLookOptions {
   /** Default `default`. */
   size?: Live<ButtonSize | undefined>;
-  /** No hover and no press feedback; dimmed to the theme's disabled opacity (`disabledStyle`). */
+  /** No hover and no press feedback; dimmed through the shared disabled class (`disabledClass` / theme disabled face). */
   disabled?: Live<boolean | undefined>;
   /** Work started by it is going on: no hover and no press feedback, not dimmed. */
   pending?: Live<boolean | undefined>;
@@ -982,10 +982,7 @@ function lookAsClasses(
   const activeClass = computed(() => lookClasses(looks.activeStyle, "active"));
   const focusVisible = computed(() => lookClasses(looks.focusVisibleStyle));
   const focusVisibleClass = computed(() => lookClasses(looks.focusVisibleStyle, "focus-visible"));
-  const disabled = computed(() => lookClasses(looks.disabledStyle));
-  const disabledClass = computed(
-    () => looks.disabledClass ?? lookClasses(looks.disabledStyle, "disabled").class,
-  );
+  const disabledClass = computed(() => looks.disabledClass ?? "");
   return {
     get class(): string {
       return [
@@ -1010,9 +1007,6 @@ function lookAsClasses(
     },
     get focusVisibleStyle(): ViewStyle | undefined {
       return focusVisible().rest;
-    },
-    get disabledStyle(): ViewStyle | undefined {
-      return disabled().rest;
     },
     get hitSlop(): number | undefined {
       return looks.hitSlop as number | undefined;
@@ -1099,13 +1093,7 @@ type StretchButtonProps = Pick<
 /** The styles `stretchButton` wears: those of `iconButtonLook` or `roundButtonLook`. */
 type StretchButtonLook = Pick<
   ReturnType<typeof iconButtonLook>,
-  | "class"
-  | "style"
-  | "hoverStyle"
-  | "activeStyle"
-  | "focusVisibleStyle"
-  | "disabledStyle"
-  | "hitSlop"
+  "class" | "style" | "hoverStyle" | "activeStyle" | "focusVisibleStyle" | "hitSlop"
 >;
 
 /** The glyph `stretchButton` draws: the size and tint of `iconButtonGlyph` or `roundButtonGlyph`. */

@@ -115,6 +115,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "use `feedback.hoverStyle` / `feedback.press` / `feedback.hovered()`, or mark the line `// state: <why>`",
   "state-look":
     "read `feedback.focus` / `feedback.disabled` through `feedback.focusRing()` and `lib/feedback` (`focusRingClass`, `disabledClass` / `disabledFadeClass` / `disabledFaceClass`; a ring keeps the theme's offset)",
+  "aria-state":
+    "write a selection state with `selected:` / `group-selected:`, not the raw `aria-selected:` / `group-aria-selected:` attribute",
   "motion-class":
     'read `motion.*` through `motionClass(...)` / `loopMotionStyle(...)` and the press through `feedback.press` / `pressSink` / `pressedClass`; never write `transition-all`, `motionClass("all")`, a fixed duration, a `ms` or `cubic-bezier(...)` literal, or `animate-pulse` / `animate-spin`; mark a look that needs a transition exception `// motion: <why>` (see docs/theme.md, motion)',
   "font-literal":

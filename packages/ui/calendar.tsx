@@ -280,7 +280,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`${motionClass("colors")} ${calendarQuietHover()} group-aria-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
+        class={`${motionClass("colors")} ${calendarQuietHover()} group-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
         style={{
           height: calendarCell(),
           alignItems: "center",
@@ -289,7 +289,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
         }}
       >
         <Text
-          class="text-foreground group-aria-selected:text-primary-foreground"
+          class="text-foreground group-selected:text-primary-foreground"
           style={{ fontSize: controlSize.label }}
         >
           {props.kind === "month" ? monthShort(props.value) : String(props.value)}
@@ -356,11 +356,11 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     const disabledFocusFill = props.item.today
       ? `group-disabled:group-focus-visible:${todayFace}`
       : "group-disabled:group-focus-visible:bg-transparent";
-    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
+    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-selected:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
-    `${props.item.today ? todayInk : own()} ${weightClass(font.weight("body"))} group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? todayInk : own()} group-disabled:text-muted-foreground`;
+    `${props.item.today ? todayInk : own()} ${weightClass(font.weight("body"))} group-selected:text-primary-foreground group-selected:group-disabled:text-primary-foreground group-data-range-middle:${props.item.today ? todayInk : own()} group-disabled:text-muted-foreground`;
   // The band's corners and the cover's are classes, so a state class or the app's own can win; the
   // curve stays the theme's view setting. The day's square keeps its corner in style: a continuous
   // curve reads a radius given by a class a little differently and redraws the disc's outline.
