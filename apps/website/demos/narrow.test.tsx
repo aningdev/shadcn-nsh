@@ -46,6 +46,13 @@ for (const id of componentIds) {
       height: 2000,
     });
     await settle(app);
+    if (id === "nav-tabs") {
+      // TEMP debug for the narrow failure, to be removed.
+      console.log("DEBUG texts", JSON.stringify(app.texts()));
+      for (const s of ["text:Last: none", "text:Home", "text:Inbox", "text:Archive", "text:Mark all read", "text:Open a page", "label:Home", "label:Inbox, 3"]) {
+        try { console.log("DEBUG", s, JSON.stringify(app.layout(s))); } catch (e) { console.log("DEBUG", s, String(e)); }
+      }
+    }
     await app.screenshot(`shots/narrow/${id}.png`);
   });
 }
