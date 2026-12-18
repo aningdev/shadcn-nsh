@@ -2226,6 +2226,20 @@
       ]
     },
     {
+      "name": "app-window",
+      "type": "registry:ui",
+      "title": "AppWindow",
+      "description": "The app's desktop window: the application menu from data, with a Go menu of its destinations, and a material that follows the theme.",
+      "registryDependencies": ["i18n", "menubar", "nav-stack", "nav-tabs", "state", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/app-window.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/app-window.tsx"
+        }
+      ]
+    },
+    {
       "name": "split-view",
       "type": "registry:ui",
       "title": "SplitView",
@@ -2496,6 +2510,7 @@
       "description": "A whole app to start from: a sidebar on desktops and wide screens, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
       "registryDependencies": [
         "adaptive-nav",
+        "app-window",
         "avatar",
         "button",
         "card",

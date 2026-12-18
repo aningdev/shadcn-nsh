@@ -56,6 +56,11 @@ Every frame takes the same sections, as data (`destinations` in `routes/index.ts
 stack per section (`stackOf`), so a section keeps its pages in any frame and as the window changes.
 Pressing the section shown again goes back to its first page.
 
+`App.tsx` wraps the app in `AppWindow`. On the desktops it builds the menu bar from the same
+sections (a Go menu, ⌘1…⌘9) with Settings… (⌘,), and keeps the window's material in step with the
+theme: Apple's sidebar glass, WinUI's Mica. The phones and the web have no window of the app's own,
+and there it does nothing.
+
 Pages never know which frame they are in: each renders a `Page` (`components/layout/page.tsx`),
 which gets the system header on iOS and Android and the column header on a desktop and the web,
 with the frame's button before the title of a section's first page.
