@@ -234,6 +234,18 @@ NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `cre
 | `PageHeader`     | `title`, `right`, `back`, `above`                                      | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
 | `createNavStack` | `routes`, `push`, `pop`, `popToRoot`, `replace`, `setRoutes`, `remove` | `nsh/base`'s, re-exported                                                                |
 
+### NavPageAction
+
+<!-- api:NavPageAction -->
+
+| Prop       | Type                                                    | Default |
+| ---------- | ------------------------------------------------------- | ------- |
+| `id`       | `string`                                                |         |
+| `children` | `string`                                                |         |
+| `onPress`  | `(details: ChangeDetails<NavPageActionReason>) => void` |         |
+
+<!-- /api -->
+
 ### NavStack
 
 <!-- api:NavStack -->
@@ -275,9 +287,11 @@ keeps its height at every offset, so the content starts under it wherever the pa
 
 <!-- api:NavPage -->
 
-| Prop     | Type            | Default |
-| -------- | --------------- | ------- |
-| `header` | `NavPageHeader` |         |
+| Prop       | Type                                                                | Default |
+| ---------- | ------------------------------------------------------------------- | ------- |
+| `header`   | `NavPageHeader`                                                     |         |
+| `actions`  | `readonly NavPageActionItem[]`                                      |         |
+| `onAction` | `(id: string, details: ChangeDetails<NavPageActionReason>) => void` |         |
 
 <!-- /api -->
 

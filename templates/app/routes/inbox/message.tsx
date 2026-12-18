@@ -5,8 +5,7 @@ import { t } from "nsh/i18n";
 
 import { Page } from "@/components/layout/page";
 import { Avatar } from "@/components/ui/avatar";
-import { IconButton } from "@/components/ui/button";
-import type { NavStackState } from "@/components/ui/nav-stack";
+import { NavPageAction, type NavStackState } from "@/components/ui/nav-stack";
 import { archive, markRead, messageOf, toggleStar } from "@/features/inbox/store";
 import { Archive, Star } from "@/lib/icons";
 import { colors, font } from "@/lib/ui/theme";
@@ -20,25 +19,27 @@ export type MessagePageProps = { id: number; nav: NavStackState<Route> };
 export function MessagePage(props: MessagePageProps) {
   markRead(props.id);
   const message = () => messageOf(props.id);
-  const actions = (
-    <View style={{ flexDirection: "row", gap: 4 }}>
-      <IconButton
+  return (
+    <Page title={message()?.subject ?? ""} testID="message">
+      <NavPageAction
+        id="star"
         icon={Star}
-        accessibilityLabel={message()?.starred ? t("app.message.unstar") : t("app.message.star")}
+        symbol={message()?.starred ? "star.fill" : "star"}
         onPress={() => toggleStar(props.id)}
-      />
-      <IconButton
+      >
+        {message()?.starred ? t("app.message.unstar") : t("app.message.star")}
+      </NavPageAction>
+      <NavPageAction
+        id="archive"
         icon={Archive}
-        accessibilityLabel={t("app.message.archive")}
+        symbol="archivebox"
         onPress={() => {
           archive(props.id);
           props.nav.pop();
         }}
-      />
-    </View>
-  );
-  return (
-    <Page title={message()?.subject ?? ""} actions={actions} testID="message">
+      >
+        {t("app.message.archive")}
+      </NavPageAction>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Avatar name={message()?.from ?? ""} />
         <View style={{ flex: 1, gap: 2 }}>

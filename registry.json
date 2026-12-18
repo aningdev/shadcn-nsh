@@ -2107,7 +2107,16 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "i18n", "icons", "state", "theme", "utils", "look"],
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "menu",
+        "state",
+        "theme",
+        "utils",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
