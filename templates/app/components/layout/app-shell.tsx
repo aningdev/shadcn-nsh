@@ -11,8 +11,6 @@ import { NavStack } from "@/components/ui/nav-stack";
 import { destinations, goTo, section, stackOf, type SectionId } from "@/routes";
 import { routePage } from "@/routes/page";
 
-import { ColumnHeader } from "./column-header";
-
 /** The sections in the frame that fits the window, a stack each. */
 export function AppShell() {
   return (
@@ -24,7 +22,6 @@ export function AppShell() {
       stackOf={stackOf}
       compact="tabs"
       sidebarTitle={t("app.name")}
-      sidebarHeader={<ColumnHeader column="sidebar" title={t("app.name")} />}
     >
       {(destination) => (
         <NavStack state={stackOf(destination.id)}>

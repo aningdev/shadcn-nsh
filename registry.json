@@ -2531,8 +2531,7 @@
         "theme-material",
         "theme-native",
         "theme-nsh-gallery",
-        "theme-winui",
-        "title-bar"
+        "theme-winui"
       ],
       "files": [
         {
@@ -2554,11 +2553,6 @@
           "path": "templates/app/components/layout/app-shell.tsx",
           "type": "registry:file",
           "target": "components/layout/app-shell.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/column-header.tsx",
-          "type": "registry:file",
-          "target": "components/layout/column-header.tsx"
         },
         {
           "path": "templates/app/components/layout/page.tsx",
