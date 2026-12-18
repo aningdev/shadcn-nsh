@@ -5,11 +5,8 @@
 // where the app has a window of its own. A route gives its actions as `NavPageAction` children: iOS
 // shows them as its own bar buttons, and the other platforms draw them where the header is.
 import { platform, Scroll, View, type JSX } from "nsh";
-import { t } from "nsh/i18n";
 
-import { IconButton } from "@/components/ui/button";
 import { NavPage } from "@/components/ui/nav-stack";
-import { ChevronLeft } from "@/lib/ui/icons";
 
 import { ColumnHeader } from "./column-header";
 
@@ -37,15 +34,7 @@ export function Page(props: PageProps) {
               <ColumnHeader
                 column="detail"
                 title={props.title}
-                leading={
-                  <If when={slot.pages() > 1} else={slot.leading()}>
-                    <IconButton
-                      icon={ChevronLeft}
-                      accessibilityLabel={t("ui.navStack.back")}
-                      onPress={slot.back}
-                    />
-                  </If>
-                }
+                leading={slot.leading()}
                 trailing={slot.actions()}
               />
             )

@@ -25,6 +25,8 @@ function CustomHeader(props: { page: NavPageSlot; title: string }) {
         </Button>
       </If>
       <Text>{props.title}</Text>
+      {/* What the drawn header has before its title: the back button here, a page being below. */}
+      <View testID="slot-leading">{page.leading()}</View>
       <Text testID="depth">{() => `depth ${page?.pages() ?? 0}`}</Text>
     </View>
   );

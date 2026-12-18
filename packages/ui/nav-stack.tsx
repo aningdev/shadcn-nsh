@@ -55,9 +55,10 @@ export type NavPageSlot = {
   /** The page's actions as the desktops and the web draw them, for a header of the app's own to
    * place: nothing when the page has none. iOS and Android show them in the system header. */
   actions: () => JSX.Element;
-  /** What a navigation shell puts before the title of a stack's first page (`NavRootItem`: a
-   * drawer's menu button, the sidebar's button), for a header of the app's own to place: nothing on
-   * a page with one below it, or outside such a shell. */
+  /** What goes before the title, for a header of the app's own to place: the back button (the
+   * drawn header's, pressing `back`) on a page with one below it; on a stack's first page what a
+   * navigation shell puts there (`NavRootItem`: a drawer's menu button, the sidebar's button), and
+   * nothing outside such a shell. */
   leading: () => JSX.Element;
 };
 
@@ -249,11 +250,7 @@ export function PageHeader(props: PageHeaderProps) {
       style={[bar().rest, props.style ?? null]}
     >
       <If when={props.above()} else={props.leading}>
-        <IconButton
-          icon={ChevronLeft}
-          accessibilityLabel={t("ui.navStack.back")}
-          onPress={() => props.back?.()}
-        />
+        <BackButton onPress={() => props.back?.()} />
       </If>
       <Text style={lookClasses(look.title()).rest}>{props.title ?? ""}</Text>
       <If when={props.right}>{props.right}</If>
@@ -312,7 +309,12 @@ export function NavPage(props: NavPageProps) {
     pages: () => slot?.pages() ?? 1,
     back,
     actions: drawnActions,
-    leading,
+    // The drawn header's own item, so a header of the app's own needs no back button of its own.
+    leading: () => (
+      <If when={above()} else={leading()}>
+        <BackButton onPress={back} />
+      </If>
+    ),
   };
   const own = props.header;
   // Read once, here where the header is drawn.
@@ -616,6 +618,17 @@ function ActionMenuRows(props: {
         </If>
       )}
     </Each>
+  );
+}
+
+/** The header's back button: the ghost `IconButton` with a `ChevronLeft`, named "Back". */
+function BackButton(props: { onPress: () => void }) {
+  return (
+    <IconButton
+      icon={ChevronLeft}
+      accessibilityLabel={t("ui.navStack.back")}
+      onPress={() => props.onPress()}
+    />
   );
 }
 

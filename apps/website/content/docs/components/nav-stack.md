@@ -302,8 +302,10 @@ and Android show their system header, which takes `title`, `headerRight`, `heade
 `headerStyle`, `headerLargeTitle`, `hidesBottomBarWhenPushed` and `statusBar` itself. Every back —
 the header's button, Escape, Alt+Left, the mouse's back, the browser's back, the iOS swipe,
 Android's predictive back — calls `onBackPress`, then pops unless `popOnBack` is `false`; `header`
-replaces the drawn one with an element or a function of the page's slot, which has `pages()` and
-`back()`.
+replaces the drawn one with an element or a function of the page's slot, which has `pages()`,
+`back()`, `actions()` and `leading()`. `leading()` is what the drawn header has before its title:
+the back button while a page is below, and the shell's item (`NavRootItem`) on a stack's first
+page, so a header of the app's own places it and builds no back button.
 
 The bar is the theme's tallest control height and never under 48 points, on the page's fill with a
 hairline under it, 12 points either side with a pointer and 16 on a touch screen, its title in the
