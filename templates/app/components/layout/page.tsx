@@ -1,7 +1,9 @@
 // A page of the app: its title in the header, its actions at the header's end, and its content,
 // scrolled, in a readable column. Every route renders one. Which header it gets is the shell's:
 // the system header on iOS and Android, the page header a desktop or the web draws, and in the
-// sidebar shell the column header that is the window's title bar (`ColumnHeader`).
+// sidebar shell the column header that is the window's title bar (`ColumnHeader`). A route gives
+// its actions as `NavPageAction` children: iOS shows them as its own bar buttons in either shell,
+// and the other platforms draw them where the header is.
 import { context, Scroll, View, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 
@@ -18,8 +20,6 @@ export const ColumnPage = context<{ leading: () => JSX.Element } | null>(null);
 export type PageProps = {
   /** The page's title, in the header. */
   title: string;
-  /** Buttons at the header's end. */
-  actions?: JSX.Element;
   /** Finds the page in tests. */
   testID?: string;
   children?: JSX.Element;
@@ -31,9 +31,6 @@ export function Page(props: PageProps) {
   return (
     <NavPage
       title={props.title}
-      // The column header carries the actions in the sidebar shell; given here as well, they would
-      // show twice there.
-      headerRight={column ? undefined : props.actions}
       testID={props.testID}
       header={
         column
@@ -50,7 +47,7 @@ export function Page(props: PageProps) {
                     />
                   </If>
                 }
-                trailing={props.actions}
+                trailing={slot.actions()}
               />
             )
           : undefined

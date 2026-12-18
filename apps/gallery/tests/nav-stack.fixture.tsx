@@ -1,6 +1,14 @@
+import { Plus, Star } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, createNavStack, NavPage, NavStack, PageHeader } from "../../../packages/ui";
+import {
+  Button,
+  createNavStack,
+  NavPage,
+  NavPageAction,
+  NavStack,
+  PageHeader,
+} from "../../../packages/ui";
 import type { NavPageSlot } from "../../../packages/ui/nav-stack";
 
 /**
@@ -23,10 +31,14 @@ function CustomHeader(props: { page: NavPageSlot; title: string }) {
 }
 
 /** Three pages pushed one on another; each says where the stack is, and how many backs it heard. */
-type Route = { id: "first" | "second" | "custom" | "third" | "live" };
+type Route = { id: "first" | "second" | "custom" | "third" | "live" | "actions" };
 
 /** The live page's `PageHeader` title: empty until the page is folded. */
 const folded = signal(false);
+
+/** The actions page: the last action chosen, as the page's `onAction` heard it, and the star. */
+const acted = signal("none");
+const starred = signal(false);
 
 function App() {
   const nav = createNavStack<Route>([{ id: "first" }]);
@@ -42,6 +54,7 @@ function App() {
         }
       </Text>
       <Text testID="backs">{() => `backs ${backs()}`}</Text>
+      <Text testID="acted">{() => `acted ${acted()}`}</Text>
       <NavStack state={nav}>
         {(route) =>
           route.id === "first" ? (
@@ -56,6 +69,7 @@ function App() {
                 <Button onPress={() => nav.push({ id: "third" })}>Go to third</Button>
                 <Button onPress={() => nav.push({ id: "custom" })}>Go to custom</Button>
                 <Button onPress={() => nav.push({ id: "live" })}>Go to live</Button>
+                <Button onPress={() => nav.push({ id: "actions" })}>Go to actions</Button>
               </View>
             </NavPage>
           ) : route.id === "custom" ? (
@@ -64,6 +78,29 @@ function App() {
               header={(page) => <CustomHeader page={page} title="Custom" />}
               onBackPress={() => backs.set(backs() + 1)}
             >
+              <View style={{ padding: 12 }} />
+            </NavPage>
+          ) : route.id === "actions" ? (
+            // Actions given as data, then two registered by parts: an icon button whose label
+            // follows the star, and a text button with no icon; the secondary one goes in More.
+            <NavPage
+              testID="page-actions"
+              title="Actions"
+              actions={[
+                { id: "add", label: "Add", icon: Plus, symbol: "plus" },
+                { id: "archive-all", label: "Archive all", placement: "secondary" },
+              ]}
+              onAction={(id, details) => acted.set(`${id} ${details.reason}`)}
+            >
+              <NavPageAction
+                id="star"
+                icon={Star}
+                symbol="star"
+                onPress={() => starred.set(!starred())}
+              >
+                {starred() ? "Unstar" : "Star"}
+              </NavPageAction>
+              <NavPageAction id="edit">Edit</NavPageAction>
               <View style={{ padding: 12 }} />
             </NavPage>
           ) : route.id === "live" ? (

@@ -1,9 +1,11 @@
 // A navigation stack: `nsh/base`'s NavStack and NavPage, and the header the desktops and the web
 // draw — a back button, the title, a trailing slot — which iOS and Android take from the system
-// instead. The parts wear `navPageLook`; the stack's own fill stays in this file.
+// instead. A page's actions are data (`NavPageActionItem`): iOS gets them as UIKit bar buttons, the
+// other platforms draw them at the header's end. The parts wear `navPageLook`; the stack's own fill
+// stays in this file.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { computed, context, platform, split, Text, View } from "nsh";
+import { computed, context, effect, platform, signal, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
   NavStack as BaseNavStack,
@@ -23,11 +25,20 @@ import {
   tier,
   windowContentSurface,
 } from "../theme";
-import { IconButton } from "./button";
-import { ChevronLeft } from "./lib/icons";
+import { Button, IconButton } from "./button";
+import { ChevronLeft, Ellipsis, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, changeDetails, inputSource } from "./lib/state";
 import { type Live } from "./lib/utils";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "./menu";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
 // page's navigation from.
@@ -40,6 +51,58 @@ export type NavPageSlot = {
   /** Leaves the page, as the header's back button does: the page's `onBackPress` first, then the pop
    * `popOnBack` allows. */
   back: () => void;
+  /** The page's actions as the desktops and the web draw them, for a header of the app's own to
+   * place: nothing when the page has none. iOS and Android show them in the system header. */
+  actions: () => JSX.Element;
+};
+
+/** A bar button UIKit draws itself (`"add"`, `"share"`, `"trash"`, …). */
+export type NavPageSystemItem = NonNullable<
+  NonNullable<BaseNavPageProps["ios"]>["headerRightSystemItem"]
+>;
+
+/**
+ * One of a page's actions, as data: plain values, so an app can build the list, keep it, or take it
+ * from an agent. iOS turns it into a UIKit bar button (its `symbol` or `systemItem`, its `badge`, a
+ * menu for `items`); Android, the desktops and the web draw it at the header's end, as an icon
+ * button with `icon` or a text button without. What it does is reported by id (`NavPage`'s
+ * `onAction`, or the `onPress` of the `NavPageAction` that registered it).
+ */
+export type NavPageActionItem = {
+  /** What identifies it in `onAction`: unique on the page, never its label. */
+  id: string;
+  /** Its words: iOS's label when it has no symbol, the overflow menu's row, what screen readers say. */
+  label: string;
+  /** Its glyph where the page draws the header (Android, the desktops, the web): a lucide `IconNode`
+   * or an image source. Without one, it is drawn as a text button. */
+  icon?: IconSource;
+  /** Its SF Symbol on iOS (`"square.and.pencil"`). */
+  symbol?: string;
+  /** A bar button UIKit draws itself on iOS, over `symbol`. */
+  systemItem?: NavPageSystemItem;
+  /** A short badge on iOS's bar button. */
+  badge?: string;
+  /** It cannot be pressed. */
+  disabled?: boolean;
+  /** `primary` shows in the header; `secondary` goes in the page's More menu.
+   * @default "primary"
+   */
+  placement?: "primary" | "secondary";
+  /** With any, it opens a menu of these instead of acting itself. */
+  items?: readonly NavPageActionItem[];
+};
+
+/** How a page action was chosen: its button in the header, or a row of a menu. */
+export type NavPageActionReason = "actionPress" | "menuSelect";
+
+/** `NavPageAction`'s props: the action's data, its label as the child, and what it does. */
+export type NavPageActionProps = Omit<NavPageActionItem, "id" | "label" | "items"> & {
+  /** What identifies it in the page's `onAction`; one is made up when left out. */
+  id?: string;
+  /** Its words. */
+  children: string;
+  /** What it does, besides the page's `onAction`. */
+  onPress?: (details: ChangeDetails<NavPageActionReason>) => void;
 };
 
 /** A stack's props: its routes, the page shown, and the rest of `nsh/base`'s `NavStack`. */
@@ -88,7 +151,13 @@ export type NavPageHeader = JSX.Element | ((page: NavPageSlot) => JSX.Element);
  * to draw instead; iOS and Android show their system header, which takes `title` and `headerRight`
  * itself, and this one does not draw.
  */
-export type NavPageProps = Omit<BaseNavPageProps, "header"> & { header?: NavPageHeader };
+export type NavPageProps = Omit<BaseNavPageProps, "header"> & {
+  header?: NavPageHeader;
+  /** The page's actions as data, before the ones its `NavPageAction` parts register. */
+  actions?: readonly NavPageActionItem[];
+  /** One of the page's actions was chosen: its `id`, and how. */
+  onAction?: (id: string, details: ChangeDetails<NavPageActionReason>) => void;
+};
 
 /**
  * A stack of pages, one shown at a time, telling each page how deep the stack is and how to leave it.
@@ -163,11 +232,29 @@ export function NavPage(props: NavPageProps) {
   /** A `SplitView` column already handles the window material surface. */
   const handled = () => pane != null && layerSurface("chrome").materialMode === "window";
   const content = () => (handled() ? null : windowContentSurface({ rounded: false }));
-  const [, rest] = split(props, ["header", "class", "style", "children"]);
+  const [, rest] = split(props, ["header", "class", "style", "children", "actions", "onAction"]);
+  const registered = signal<ActionEntry[]>([]);
+  const actions = (): readonly NavPageActionItem[] => [
+    ...(props.actions ?? []),
+    ...registered().map((entry) => entry.item()),
+  ];
+  const act = (id: string, reason: NavPageActionReason) => {
+    const details = changeDetails<NavPageActionReason>({ reason, source: inputSource() });
+    findEntry(registered(), id)?.onPress?.(details);
+    props.onAction?.(id, details);
+  };
+  const actionsHost: ActionsHost = {
+    register: (entry) => {
+      registered.update((list) => [...list, entry]);
+      return () => registered.update((list) => list.filter((found) => found !== entry));
+    },
+  };
+  const drawnActions = () => <NavPageActionBar actions={actions} act={act} />;
   /** Whether a page stands below this one, so the header has a back button to offer. */
   const above = () => slot != null && slot.pages() > 1;
   /** Whether the page has a header to draw: a back button to offer, a title, or a trailing action. */
-  const hasHeader = () => props.title != null || props.headerRight != null || above();
+  const hasHeader = () =>
+    props.title != null || props.headerRight != null || actions().length > 0 || above();
   /** The user pressed back: `onBackPress` first, as the platform's back buttons do, then the pop
    * `popOnBack` allows. */
   const back = () => {
@@ -176,7 +263,7 @@ export function NavPage(props: NavPageProps) {
   };
   // The page hands a header of the app's own what it reads to draw a back button of its own: the
   // same depth and the same press the drawn header uses (a custom one replaces it, not what it does).
-  const pageSlot: NavPageSlot = { pages: () => slot?.pages() ?? 1, back };
+  const pageSlot: NavPageSlot = { pages: () => slot?.pages() ?? 1, back, actions: drawnActions };
   const own = props.header;
   // Read once, here where the header is drawn.
   const header =
@@ -184,7 +271,12 @@ export function NavPage(props: NavPageProps) {
       <If when={hasHeader()}>
         <PageHeader
           title={props.title}
-          right={props.headerRight}
+          right={
+            <>
+              {drawnActions()}
+              {props.headerRight}
+            </>
+          }
           back={slot ? back : undefined}
           above={above}
         />
@@ -196,12 +288,30 @@ export function NavPage(props: NavPageProps) {
     );
   const page = computed(() => lookClasses(look.page(handled())));
   const system = platform.os === "ios" || platform.os === "android";
+  const ios = platform.os === "ios";
   return (
     <BaseNavPage
       {...rest}
+      // iOS takes the actions as UIKit bar buttons; a non-empty list leaves `headerRight` out of
+      // its bar.
+      ios={
+        ios && actions().length > 0
+          ? { ...props.ios, headerRightItems: headerItems(actions(), act) }
+          : props.ios
+      }
       // System headers take `headerRight`; the drawn header has it in `header`, where the same
-      // element must not be mounted twice (the native slot would consume it first).
-      headerRight={system ? props.headerRight : undefined}
+      // element must not be mounted twice (the native slot would consume it first). Android's
+      // system header has no slot for data, so it takes the drawn actions there.
+      headerRight={
+        platform.os === "android" ? (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            {drawnActions()}
+            {props.headerRight}
+          </View>
+        ) : system ? (
+          props.headerRight
+        ) : undefined
+      }
       // The system header wears the same roles as theme classes, which NSH resolves natively, so a
       // theme or scheme switch reaches it (a token read into `headerStyle` does not); the page's own
       // `headerClass` and `headerStyle` go over them.
@@ -215,12 +325,210 @@ export function NavPage(props: NavPageProps) {
       class={joinClass(page().class, props.class)}
       style={[page().rest, props.style ?? null]}
     >
-      {props.children}
+      <ActionsContext.Provider value={actionsHost}>{props.children}</ActionsContext.Provider>
     </BaseNavPage>
   );
 }
 
+/**
+ * One action of the page it stands in, written as a part: it registers its data with the page,
+ * after the page's `actions`, and draws nothing where it is placed. The page shows it in its header
+ * as `NavPageActionItem` says; a press runs `onPress`, then the page's `onAction`.
+ */
+export function NavPageAction(props: NavPageActionProps) {
+  const host = ActionsContext();
+  const fallback = `action-${++actionIds}`;
+  const entry: ActionEntry = {
+    item: () => ({
+      id: props.id ?? fallback,
+      // children-lint: a string label, re-read when it changes ("Star" to "Unstar").
+      label: props.children,
+      icon: props.icon,
+      symbol: props.symbol,
+      systemItem: props.systemItem,
+      badge: props.badge,
+      disabled: props.disabled,
+      placement: props.placement,
+    }),
+    get onPress() {
+      return props.onPress;
+    },
+  };
+  effect(() => {
+    if (!host) return;
+    return host.register(entry);
+  });
+  return null;
+}
+
 // Private helpers & looks
+
+/** An action a `NavPageAction` registered: its data, read as it changes, and its press. */
+type ActionEntry = {
+  item: () => NavPageActionItem;
+  readonly onPress?: (details: ChangeDetails<NavPageActionReason>) => void;
+};
+
+/** Where a page's `NavPageAction` parts register. */
+type ActionsHost = { register: (entry: ActionEntry) => () => void };
+
+const ActionsContext = context<ActionsHost | null>(null);
+
+let actionIds = 0;
+
+/** The registered entry with `id`: none for an action the page was given as data. */
+function findEntry(entries: readonly ActionEntry[], id: string): ActionEntry | undefined {
+  return entries.find((entry) => entry.item().id === id);
+}
+
+type HeaderItem = NonNullable<NonNullable<BaseNavPageProps["ios"]>["headerRightItems"]>[number];
+type HeaderMenuItem = NonNullable<HeaderItem["menu"]>[number];
+
+/** iOS's bar buttons for the actions: the primary ones each, then a More button for the rest. */
+function headerItems(
+  actions: readonly NavPageActionItem[],
+  act: (id: string, reason: NavPageActionReason) => void,
+): HeaderItem[] {
+  const primary = actions.filter((action) => action.placement !== "secondary");
+  const secondary = actions.filter((action) => action.placement === "secondary");
+  const items = primary.map((action): HeaderItem => {
+    const base = {
+      key: action.id,
+      disabled: action.disabled,
+      badge: action.badge,
+      ...(action.items?.length
+        ? { menu: menuItems(action.items, act) }
+        : { onPress: () => act(action.id, "actionPress") }),
+    };
+    if (action.systemItem) return { ...base, systemItem: action.systemItem, label: action.label };
+    if (action.symbol) return { ...base, symbol: action.symbol, label: action.label };
+    return { ...base, label: action.label };
+  });
+  if (secondary.length > 0) {
+    items.push({
+      key: "more",
+      symbol: "ellipsis.circle",
+      label: t("ui.more"),
+      menu: menuItems(secondary, act),
+    });
+  }
+  return items;
+}
+
+/** The rows of an iOS header menu for the actions, submenus for those with `items`. */
+function menuItems(
+  actions: readonly NavPageActionItem[],
+  act: (id: string, reason: NavPageActionReason) => void,
+): HeaderMenuItem[] {
+  return actions.map((action) => ({
+    label: action.label,
+    disabled: action.disabled,
+    ...(action.symbol ? { symbol: action.symbol } : {}),
+    ...(action.items?.length
+      ? { submenu: menuItems(action.items, act) }
+      : { onSelect: () => act(action.id, "menuSelect") }),
+  })) as HeaderMenuItem[];
+}
+
+/**
+ * The actions where the page draws its own header (Android, the desktops, the web): an icon button
+ * for each primary action with an `icon`, a text button for one without, a menu for one with
+ * `items`, and a More menu for the secondary ones.
+ */
+function NavPageActionBar(props: {
+  actions: () => readonly NavPageActionItem[];
+  act: (id: string, reason: NavPageActionReason) => void;
+}) {
+  const primary = () => props.actions().filter((action) => action.placement !== "secondary");
+  const secondary = () => props.actions().filter((action) => action.placement === "secondary");
+  return (
+    <If when={props.actions().length > 0}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: navPageSize.actionGap }}>
+        <Each of={primary()} key={(action) => action.id}>
+          {(action) => (
+            <If
+              when={action().items?.length}
+              else={
+                <If
+                  when={action().icon}
+                  else={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={action().disabled}
+                      onPress={() => props.act(action().id, "actionPress")}
+                    >
+                      {action().label}
+                    </Button>
+                  }
+                >
+                  <IconButton
+                    icon={action().icon!}
+                    accessibilityLabel={action().label}
+                    disabled={action().disabled}
+                    onPress={() => props.act(action().id, "actionPress")}
+                  />
+                </If>
+              }
+            >
+              <Menu>
+                <MenuTrigger
+                  variant="ghost"
+                  icon={action().icon ?? Ellipsis}
+                  accessibilityLabel={action().label}
+                  disabled={action().disabled}
+                />
+                <MenuContent align="end">
+                  <ActionMenuRows actions={action().items ?? []} act={props.act} />
+                </MenuContent>
+              </Menu>
+            </If>
+          )}
+        </Each>
+        <If when={secondary().length > 0}>
+          <Menu>
+            <MenuTrigger variant="ghost" icon={Ellipsis} accessibilityLabel={t("ui.more")} />
+            <MenuContent align="end">
+              <ActionMenuRows actions={secondary()} act={props.act} />
+            </MenuContent>
+          </Menu>
+        </If>
+      </View>
+    </If>
+  );
+}
+
+/** A drawn menu's rows for the actions, submenus for those with `items`. */
+function ActionMenuRows(props: {
+  actions: readonly NavPageActionItem[];
+  act: (id: string, reason: NavPageActionReason) => void;
+}) {
+  return (
+    <Each of={props.actions} key={(action) => action.id}>
+      {(action) => (
+        <If
+          when={action().items?.length}
+          else={
+            <MenuItem
+              icon={action().icon}
+              disabled={action().disabled}
+              onSelect={() => props.act(action().id, "menuSelect")}
+            >
+              {action().label}
+            </MenuItem>
+          }
+        >
+          <MenuSub>
+            <MenuSubTrigger disabled={action().disabled}>{action().label}</MenuSubTrigger>
+            <MenuSubContent>
+              <ActionMenuRows actions={action().items ?? []} act={props.act} />
+            </MenuSubContent>
+          </MenuSub>
+        </If>
+      )}
+    </Each>
+  );
+}
 
 /** A page's parts as the looks they wear. A look's fill,
  * edge, corner and ink are classes (`lookClasses`); the rest is style. */
@@ -301,6 +609,8 @@ const navPageSize = {
     return pointer ? 12 : 16;
   },
   gap: 8,
+  /** Between the header's actions: their buttons' own padding already spaces them. */
+  actionGap: 0,
   get title() {
     return font.size("title");
   },
@@ -327,7 +637,8 @@ const navStackLook: NavStackLook = {
   }),
 };
 
-const NavPageSlotContext = context<NavPageSlot | null>(null);
+/** What a stack gives its pages: its depth and its pop. Each page adds its own actions. */
+const NavPageSlotContext = context<Omit<NavPageSlot, "actions"> | null>(null);
 
 /** A `SplitView` column, as pages inside it read it from `WindowPaneContext`. */
 export type WindowPane = {

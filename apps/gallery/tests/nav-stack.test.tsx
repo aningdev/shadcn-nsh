@@ -77,3 +77,47 @@ test("a PageHeader title given a function follows what it reads", async () => {
   await app.press("text:Fold");
   await app.waitUntil(() => app.shows("id:page-live >> text:Folded"));
 });
+
+test("a page's actions, as data and as parts, show at its header's end and report by id", async () => {
+  const app = await openGallery("./nav-stack.fixture.tsx");
+  await app.press("text:Go to second");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second");
+  await app.press("text:Go to actions");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second,actions");
+  // The data's action and the parts' follow one another in the header: icon buttons named by their
+  // labels, a text button for the one with no icon, and More for the secondary one.
+  await app.waitFor("id:page-actions >> label:Add");
+  expect(app.shows("id:page-actions >> label:Star")).toBe(true);
+  expect(app.shows("id:page-actions >> text:Edit")).toBe(true);
+  expect(app.shows("id:page-actions >> label:More")).toBe(true);
+  expect(app.shows("text:Archive all")).toBe(false);
+  await app.press("id:page-actions >> label:Add");
+  await app.waitUntil(() => line(app.texts(), "acted") === "add actionPress");
+  // A part's press runs its own `onPress`, then the page's `onAction`; its label follows its child.
+  await app.press("id:page-actions >> label:Star");
+  await app.waitUntil(() => line(app.texts(), "acted") === "star actionPress");
+  await app.waitFor("id:page-actions >> label:Unstar");
+  await app.press("id:page-actions >> text:Edit");
+  await app.waitUntil(() => line(app.texts(), "acted") === "edit actionPress");
+  // The secondary action is a row of the More menu.
+  await app.press("id:page-actions >> label:More");
+  await app.press("text:Archive all");
+  await app.waitUntil(() => line(app.texts(), "acted") === "archive-all menuSelect");
+});
+
+test("Android draws a page's actions in the system header; iOS leaves them to UIKit's bar buttons", async () => {
+  const android = await openGallery("./nav-stack.fixture.tsx", { platform: "android" });
+  await android.press("text:Go to second");
+  await android.press("text:Go to actions");
+  await android.waitUntil(() => line(android.texts(), "routes") === "first,second,actions");
+  await android.press("label:Add");
+  await android.waitUntil(() => line(android.texts(), "acted") === "add actionPress");
+  // iOS takes them as `headerRightItems`, which the headless host does not draw: the page draws
+  // no buttons of its own there, so none shows twice on a device.
+  const ios = await openGallery("./nav-stack.fixture.tsx", { platform: "ios" });
+  await ios.press("text:Go to second");
+  await ios.press("text:Go to actions");
+  await ios.waitUntil(() => line(ios.texts(), "routes") === "first,second,actions");
+  expect(ios.shows("label:Add")).toBe(false);
+  expect(ios.shows("label:More")).toBe(false);
+});

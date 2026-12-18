@@ -19,7 +19,10 @@ test("a phone shows one page and no sidebar, and a message opens on the inbox's 
   expect(app.count("id:sidebar-home")).toBe(0);
   await app.press("text:Open the inbox");
   await app.press("id:message-1");
-  await app.waitFor("label:Archive");
+  // On iOS the page's actions are UIKit bar buttons, which headless runs don't draw.
+  await app.waitFor(
+    "text:The review moved to Thursday at 10. Could you look at the empty states before then?",
+  );
   await app.back();
   await app.waitFor("id:message-1");
 });
