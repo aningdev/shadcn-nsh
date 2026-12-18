@@ -21,6 +21,7 @@ bun run new:component <id> --view [--family]
 
 - **部件扁平导出，根带组件名。** `MenuTrigger`，不是 `Menu.Trigger`。浮层叫 `Content`，打开它的叫 `Trigger`；固定的部件名是 `Indicator`、`Thumb`、`Track`、`Title`、`Description`、`Label`、`GroupLabel`、`Separator`、`Close`、`Header`、`Arrow`。
 - **要一个自己的元素的功能是部件，不是布尔 prop。** 渲染 `SliderValue` 就显示数值，不加 `showValue`。
+- **交给原生插槽或代理的内容，以数据描述为准。** 有些组件的内容最终交给只收数据的原生插槽（`nsh/mobile` TabBar 的 items、iOS 页头的 `ios.headerRightItems`、`nsh/desktop` 的菜单栏），或者将来由代理按声明式协议（A2UI 一类）发来：页面动作、导航目的地、菜单项都是。这类内容的权威形态是可序列化的描述：纯数据，用 `id` 标识，交互经根组件回报（`onAction(id, details)`），描述里不放函数和元素。部件仍然是手写 TSX 的写法（`NavPageAction`），它只把同一份描述登记给根（部件上的 `onPress` 由根按 `id` 调用），由根决定交给原生插槽还是自己画；传描述数组和写部件，结果一致。普通控件（`Slider`、`Dialog`）不受这条影响，照旧按上一条做部件。
 - **一个部件一个词，三处一致。** 导出的部件名、主题的控件槽（`<组件>.<部件>`）和组件的 class 入口（`thumbClass`）用同一个词，与 `nsh/base` 的部件名相同：`thumb` 不叫 knob，`track` 不叫 rail。
 - **受控值三件套。** `value` / `defaultValue` / `onValueChange(value, details)`，键是 `open`、`value`、`checked`、`pressed`；交互结束时的回调叫 `on<Key>Commit`。“什么都没选”是 `null`，`undefined` 表示不受控。受控值用 `lib/state.ts` 的 `createControllable`。
 - **`details` 说清一次变更。** `reason` 是 camelCase 的变更原因（`triggerPress`、`itemPress`、`escapeKey`……），每个组件在自己的 JSDoc 与文档页列出它给出的原因；只有 `nsh/base` 报告、本层不知道原因时是 `"none"`。`source` 是用户怎么做到的，`event` 是背后的事件（有时才有）。`cancel()` 撤回这次变更：本层提交值的地方（`createControllable` / `createOpenState`）先报告、再写入，应用在回调里取消就不写；值本来就由 `nsh/base` 提交的地方，在 JSDoc 里写明 `cancel()` 不起作用。
@@ -28,7 +29,7 @@ bun run new:component <id> --view [--family]
 - **状态词表。** `pressed` 是按下去并留在按下的开关；`checked` 是勾选框、单选、开关和可勾选的菜单行；`selected` 是集合里的一项（标签页、选项、树行、表格选中）；`expanded` 是展开或浮层的触发器；`open` 是浮层或可展开的根；`current` 是导航里的“你在这里”。一个词不借给另一个意思（`Button` 曾带 `selected` 就是反例）。
 - **名字。** 布尔不加 `is` / `should`；按下叫 `pressed`，不叫 `active`；位置用 `side` / `align`，不叫 `position`；方向用 `start` / `end`（[`ARCHITECTURE.md`](ARCHITECTURE.md#rules) 的侧向规则）。
 - **Context 不公开。** 不新增 `use<Component>()` 这样的公开 hook；要给应用的能力做成部件或 prop。
-- **先讨论再改公开 API。** 改公开 API 的名字或形态、新增组件，先开 issue。
+- **先讨论再改公开 API。** 改公开 API 的名字或形态、新增组件，在 PR 正文写清动机、API 草图和各平台怎么落；跨几个 PR 的工作再按 [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests) 开 issue 串起来。
 
 ## 文件从上到下
 
