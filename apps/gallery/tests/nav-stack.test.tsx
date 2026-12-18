@@ -66,6 +66,16 @@ test("a header of the app's own is handed its page: it reports the depth and pop
   expect(line(app.texts(), "backs")).toBe("1");
 });
 
+test("the slot's leading item is the back button on a page above another", async () => {
+  const app = await openGallery("./nav-stack.fixture.tsx");
+  await app.press("text:Go to second");
+  await app.press("text:Go to custom");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second,custom");
+  await app.press("id:slot-leading >> role:button[Back]");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second");
+  expect(line(app.texts(), "backs")).toBe("1");
+});
+
 test("a PageHeader title given a function follows what it reads", async () => {
   const app = await openGallery("./nav-stack.fixture.tsx");
   await app.press("text:Go to second");
