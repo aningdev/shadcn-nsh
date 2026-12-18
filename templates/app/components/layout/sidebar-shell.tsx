@@ -1,29 +1,20 @@
 // The sidebar shell, for a desktop window and a wide tablet or browser: the sections in a sidebar,
-// the section's pages beside it. It is the library's `SplitView` — `UISplitViewController` on an
-// iPad, two columns the app lays out elsewhere — with one stack per column. A desktop window too
-// narrow for both folds the sidebar away; the sidebar button brings it back over the page.
-import { effect, signal, untracked } from "nsh";
+// the section's pages beside it. It is the library's `NavColumns` — `UISplitViewController` on an
+// iPad, two columns the app lays out elsewhere — showing the section's own stack, so a section
+// chosen again finds its pages as it left them. A desktop window too narrow for both folds the
+// sidebar away; the sidebar button brings it back over the page.
+import { signal } from "nsh";
 import { t } from "nsh/i18n";
 
-import { createNavStack, NavStack } from "@/components/ui/nav-stack";
-import {
-  SplitView,
-  SplitViewSidebar,
-  SplitViewTrigger,
-  type ColumnVisibility,
-} from "@/components/ui/split-view";
+import { NavColumns } from "@/components/ui/nav-columns";
+import { NavStack } from "@/components/ui/nav-stack";
+import { SplitViewTrigger, type ColumnVisibility } from "@/components/ui/split-view";
 import { narrowDesktop } from "@/lib/layout";
-import { section, SECTIONS, type Route } from "@/routes";
+import { destinations, goTo, section, stackOf, type SectionId } from "@/routes";
 import { routePage } from "@/routes/page";
 
-import { AppSidebar } from "./app-sidebar";
 import { ColumnHeader } from "./column-header";
 import { ColumnPage } from "./page";
-
-/** The page a section's stack starts on. */
-function rootOf(id: string): Route {
-  return (SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]!).root;
-}
 
 /** A sidebar of the sections beside the section's pages. */
 export function SidebarShell() {
@@ -31,35 +22,26 @@ export function SidebarShell() {
   const chosen = signal<ColumnVisibility>("automatic");
   // A narrow desktop window starts with the sidebar folded away.
   const visibility = () => (narrowDesktop() && chosen() === "automatic" ? "detailOnly" : chosen());
-  const sidebarNav = createNavStack(["sections"]);
-  const nav = createNavStack<Route>([rootOf(untracked(section))]);
-  // Another section starts its own pages. Its root is the same value each time, so a section
-  // chosen again keeps the page it shows.
-  effect(() => {
-    const root = rootOf(section());
-    untracked(() => nav.setRoutes([root]));
-  });
   // The button changes the split's columns; the split reports them back to `chosen`.
   const trigger = () => <SplitViewTrigger />;
   return (
     <ColumnPage.Provider value={{ leading: trigger }}>
-      <SplitView
+      <NavColumns
+        testID="sidebar"
+        destinations={destinations()}
+        value={section()}
+        onValueChange={(id) => goTo(id as SectionId)}
+        sidebarTitle={t("app.name")}
+        sidebarHeader={<ColumnHeader column="sidebar" title={t("app.name")} />}
         columnVisibility={visibility()}
         onColumnVisibilityChange={(next) => chosen.set(next)}
-        sidebar={
-          <NavStack state={sidebarNav}>
-            {() => (
-              <SplitViewSidebar
-                title={t("app.name")}
-                header={<ColumnHeader column="sidebar" title={t("app.name")} />}
-              >
-                <AppSidebar />
-              </SplitViewSidebar>
-            )}
+      >
+        {(destination) => (
+          <NavStack state={stackOf(destination.id)}>
+            {(route) => routePage(route, stackOf(destination.id))}
           </NavStack>
-        }
-        detail={<NavStack state={nav}>{(route) => routePage(route, nav)}</NavStack>}
-      />
+        )}
+      </NavColumns>
     </ColumnPage.Provider>
   );
 }

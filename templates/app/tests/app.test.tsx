@@ -51,6 +51,17 @@ test("a desktop shows the sidebar, and its rows switch the page", async () => {
   await app.waitFor("text:Welcome back");
 });
 
+test("on a desktop each section keeps its own pages", async () => {
+  const app = await open("../App.tsx", desktop);
+  await app.press("id:sidebar-inbox");
+  await app.press("id:message-1");
+  await app.waitFor("label:Archive");
+  await app.press("id:sidebar-settings");
+  await app.waitFor("id:theme");
+  await app.press("id:sidebar-inbox");
+  await app.waitFor("label:Archive");
+});
+
 test("archiving a message takes it out of the inbox", async () => {
   const app = await open("../App.tsx", desktop);
   await app.press("id:sidebar-inbox");

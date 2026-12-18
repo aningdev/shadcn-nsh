@@ -586,6 +586,23 @@ export const components: ComponentDoc[] = [
       "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
   },
   {
+    slug: "nav-columns",
+    title: "NavColumns",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description: "An app's top-level destinations in a sidebar, the chosen one's stack beside it.",
+  },
+  {
+    slug: "nav-tabs",
+    title: "NavTabs",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "An app's top-level destinations as tabs, each keeping its own stack, with the system tab bar on iOS and Android.",
+  },
+  {
     slug: "password-input",
     title: "PasswordInput",
     kind: "own",

@@ -1595,6 +1595,32 @@
       ]
     },
     {
+      "name": "nav-tabs",
+      "type": "registry:ui",
+      "title": "NavTabs",
+      "description": "An app's top-level destinations as tabs: the system tab bar on iOS and Android, the theme's elsewhere.",
+      "files": [
+        {
+          "path": "packages/ui/nav-tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "nav-columns",
+      "type": "registry:ui",
+      "title": "NavColumns",
+      "description": "An app's top-level destinations in a sidebar, the chosen one's stack beside it.",
+      "files": [
+        {
+          "path": "packages/ui/nav-columns.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-columns.tsx"
+        }
+      ]
+    },
+    {
       "name": "split-view",
       "type": "registry:ui",
       "title": "SplitView",
@@ -1792,11 +1818,6 @@
           "target": "components/layout/app-shell.tsx"
         },
         {
-          "path": "templates/app/components/layout/app-sidebar.tsx",
-          "type": "registry:file",
-          "target": "components/layout/app-sidebar.tsx"
-        },
-        {
           "path": "templates/app/components/layout/column-header.tsx",
           "type": "registry:file",
           "target": "components/layout/column-header.tsx"
@@ -1810,11 +1831,6 @@
           "path": "templates/app/components/layout/sidebar-shell.tsx",
           "type": "registry:file",
           "target": "components/layout/sidebar-shell.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/tab-bar.tsx",
-          "type": "registry:file",
-          "target": "components/layout/tab-bar.tsx"
         },
         {
           "path": "templates/app/components/layout/tabs-shell.tsx",

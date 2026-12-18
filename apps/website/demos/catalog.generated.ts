@@ -73,6 +73,8 @@ export const componentIds = [
   "message-scroller",
   "terminal",
   "nav-stack",
+  "nav-tabs",
+  "nav-columns",
   "split-view",
   "code-block",
   "image-viewer",
