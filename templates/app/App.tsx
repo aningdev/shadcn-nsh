@@ -1,12 +1,12 @@
 // The app's entry. The kept theme, appearance and language are in before the first frame
-// (`preferences.restore()`), and the shell
+// (`preferences.restore()`), and the frame
 // that fits the window draws the rest: a sidebar on a desktop or a wide screen, tabs on a phone.
 //
 //   components/ui/  the shadcn-nsh components, copied in by `shadcn-nsh add`: yours to change
-//   components/     the app's own components (layout/: the shells, the page, the headers)
+//   components/     the app's own components (layout/: the frame, the page, the headers)
 //   features/       a feature's data, state and components (inbox/)
 //   routes/         the route table (index.ts) and one file per page
-//   lib/            the app's helpers (layout, preferences, icons); lib/ui/ is the library's
+//   lib/            the app's helpers (preferences, icons); lib/ui/ is the library's
 //   locales/        the app's words (app.yml) and the components' (ui.yml)
 import { ErrorBoundary, mount, View } from "nsh";
 

@@ -75,6 +75,8 @@ export const componentIds = [
   "nav-stack",
   "nav-tabs",
   "nav-columns",
+  "nav-drawer",
+  "adaptive-nav",
   "split-view",
   "code-block",
   "image-viewer",

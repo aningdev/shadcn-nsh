@@ -1112,6 +1112,26 @@ ui.messageScroller.toStart:
   fr: Aller au début
   es: Ir al principio
 
+ui.navDrawer.label:
+  en: Navigation
+  zh: 导航
+  zh-Hant: 導覽
+  ja: ナビゲーション
+  ko: 탐색
+  de: Navigation
+  fr: Navigation
+  es: Navegación
+
+ui.navDrawer.open:
+  en: Open menu
+  zh: 打开菜单
+  zh-Hant: 打開選單
+  ja: メニューを開く
+  ko: 메뉴 열기
+  de: Menü öffnen
+  fr: Ouvrir le menu
+  es: Abrir menú
+
 ui.navStack.back:
   en: Back
   zh: 返回
