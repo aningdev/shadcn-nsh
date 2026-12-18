@@ -11,6 +11,7 @@
     "prepare:types": "nsh check apps/gallery && nsh check apps/website/demos && nsh check apps/showcase && nsh check apps/studio && bun run template:prepare && nsh check templates/app",
     "dev:gallery": "nsh run apps/gallery",
     "dev:showcase": "nsh run apps/showcase",
+    "dev:ios": "bun scripts/dev/ios-device.ts",
     "dev:studio": "nsh run apps/studio",
     "dev:template": "bun run template:prepare && nsh run templates/app",
     "dev:docs": "bun --filter @shadcn-nsh/website dev",
