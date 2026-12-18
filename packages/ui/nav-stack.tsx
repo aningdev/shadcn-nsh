@@ -32,6 +32,7 @@ import { baseChange, type ChangeDetails, changeDetails, inputSource } from "./li
 import { type Live } from "./lib/utils";
 import {
   Menu,
+  MenuCheckboxItem,
   MenuContent,
   MenuItem,
   MenuSub,
@@ -88,6 +89,10 @@ export type NavPageActionItem = {
    * @default "primary"
    */
   placement?: "primary" | "secondary";
+  /** As a row of a menu: checked, with the platform's mark (a filter or a sort that is on). */
+  checked?: boolean;
+  /** As a row of a menu: in the danger tone, for what deletes or clears. */
+  destructive?: boolean;
   /** With any, it opens a menu of these instead of acting itself. */
   items?: readonly NavPageActionItem[];
 };
@@ -96,7 +101,10 @@ export type NavPageActionItem = {
 export type NavPageActionReason = "actionPress" | "menuSelect";
 
 /** `NavPageAction`'s props: the action's data, its label as the child, and what it does. */
-export type NavPageActionProps = Omit<NavPageActionItem, "id" | "label" | "items"> & {
+export type NavPageActionProps = Omit<
+  NavPageActionItem,
+  "id" | "label" | "items" | "checked" | "destructive"
+> & {
   /** What identifies it in the page's `onAction`; one is made up when left out. */
   id?: string;
   /** Its words. */
@@ -424,6 +432,8 @@ function menuItems(
     label: action.label,
     disabled: action.disabled,
     ...(action.symbol ? { symbol: action.symbol } : {}),
+    ...(action.checked != null ? { checked: action.checked } : {}),
+    ...(action.destructive ? { destructive: true } : {}),
     ...(action.items?.length
       ? { submenu: menuItems(action.items, act) }
       : { onSelect: () => act(action.id, "menuSelect") }),
@@ -509,13 +519,29 @@ function ActionMenuRows(props: {
         <If
           when={action().items?.length}
           else={
-            <MenuItem
-              icon={action().icon}
-              disabled={action().disabled}
-              onSelect={() => props.act(action().id, "menuSelect")}
+            <If
+              when={action().checked != null}
+              else={
+                <MenuItem
+                  icon={action().icon}
+                  disabled={action().disabled}
+                  destructive={action().destructive}
+                  onSelect={() => props.act(action().id, "menuSelect")}
+                >
+                  {action().label}
+                </MenuItem>
+              }
             >
-              {action().label}
-            </MenuItem>
+              <MenuCheckboxItem
+                icon={action().icon}
+                disabled={action().disabled}
+                destructive={action().destructive}
+                checked={action().checked}
+                onCheckedChange={() => props.act(action().id, "menuSelect")}
+              >
+                {action().label}
+              </MenuCheckboxItem>
+            </If>
           }
         >
           <MenuSub>

@@ -36,6 +36,35 @@ test("NavStack: unsaved changes ask before back pops", async () => {
   await app.waitFor("text:Native stack");
 });
 
+test("NavStack: a page's actions, as data and as parts, draw at the header's end and act", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:NavStack");
+  await app.press("label:Page actions");
+  await app.waitFor("text:Tap Edit, Filter or +");
+  await app.press("role:button[Edit]");
+  await app.waitFor("text:Editing");
+  await app.waitFor("role:button[Done]");
+  await app.press("label:Add");
+  await app.waitFor("text:Add");
+  await app.press("label:Filter");
+  await app.press("text:Open");
+  await app.waitFor("text:Filter: open");
+});
+
+test("NavStack: Android draws a page's actions in its system header", async () => {
+  // iOS hands them to UIKit as bar buttons, which a headless run does not draw.
+  const app = await open("../App.tsx", { platform: "android", clock: {} });
+  await app.setColorScheme("light");
+  await app.press("label:NavStack");
+  await app.press("label:Page actions");
+  await app.waitFor("text:Tap Edit, Filter or +");
+  await app.press("label:Add");
+  await app.waitFor("text:Add");
+  await app.press("role:button[Edit]");
+  await app.waitFor("text:Editing");
+});
+
 test("SplitView: a message shows in the detail, and the sidebar hides and shows", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");

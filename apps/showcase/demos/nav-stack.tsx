@@ -22,6 +22,7 @@ import {
   Component,
   List,
   Palette,
+  Plus,
   Smartphone,
   Sparkles,
   Star,
@@ -61,7 +62,13 @@ import { Button } from "@/packages/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
-import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
+import {
+  createNavStack,
+  NavPage,
+  NavPageAction,
+  type NavPageActionItem,
+  NavStack,
+} from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent, type SheetDetent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
@@ -566,116 +573,69 @@ function LongTitle(_props: { pop: () => void }) {
   );
 }
 
-/** Trailing iOS bar buttons with a native menu; other platforms keep the `headerRight` views. */
+/**
+ * The page's actions, described once: `actions` for Filter (a menu with checked rows and a
+ * destructive one) and the overflow row, `NavPageAction` parts for Edit and Add. iOS shows them as
+ * UIKit bar buttons with native menus; Android, the desktops and the web draw them at the header's
+ * end, and `PageBar` places them through `page.actions()`.
+ */
 function NativeBarButtons(_props: { pop: () => void }) {
   const filter = signal<"all" | "open" | "done">("all");
   const log = signal("Tap Edit, Filter or +");
   const editing = signal(false);
-  const right = () => (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-      <Text
-        onPress={() => {
-          editing.set(!editing());
-          log.set(editing() ? "Editing" : "Edit");
-        }}
-        hitSlop={10}
-        style={{ color: colors.primaryInk, fontSize: 17, fontWeight: "500" }}
-      >
-        {editing() ? "Done" : "Edit"}
-      </Text>
-      <Text
-        onPress={() => log.set(`Filter: ${filter()}`)}
-        hitSlop={10}
-        style={{ color: colors.primaryInk, fontSize: 17, fontWeight: "500" }}
-      >
-        Filter
-      </Text>
-      <Text
-        onPress={() => log.set("Add")}
-        hitSlop={10}
-        style={{ color: colors.primaryInk, fontSize: 22, fontWeight: "400" }}
-      >
-        +
-      </Text>
-    </View>
-  );
+  const filters = ["all", "open", "done"] as const;
+  const label = { all: "All", open: "Open", done: "Done" } as const;
+  const actions = (): NavPageActionItem[] => [
+    {
+      id: "filter",
+      label: "Filter",
+      icon: SlidersHorizontal,
+      symbol: "line.3.horizontal.decrease.circle",
+      items: [
+        ...filters.map((value) => ({
+          id: `filter-${value}`,
+          label: label[value],
+          checked: filter() === value,
+        })),
+        { id: "filter-clear", label: "Clear filters", symbol: "trash", destructive: true },
+      ],
+    },
+    { id: "export", label: "Export", symbol: "square.and.arrow.up", placement: "secondary" },
+  ];
+  const onAction = (id: string) => {
+    if (id.startsWith("filter-")) {
+      const value = id === "filter-clear" ? "all" : (id.slice(7) as "all" | "open" | "done");
+      filter.set(value);
+      log.set(id === "filter-clear" ? "Filters cleared" : `Filter: ${value}`);
+    } else if (id === "export") log.set("Export");
+  };
   return (
     <NavPage
       title="Bar buttons"
       headerStyle={header.headerStyle}
-      headerRight={right()}
-      header={(page) => <PageBar page={page} title="Bar buttons" right={right()} />}
-      ios={{
-        headerRightItems: [
-          {
-            key: "edit",
-            label: editing() ? "Done" : "Edit",
-            onPress: () => {
-              editing.set(!editing());
-              log.set(editing() ? "Editing" : "Edit");
-            },
-          },
-          {
-            key: "filter",
-            label: "Filter",
-            menu: [
-              {
-                label: "All",
-                checked: filter() === "all",
-                onSelect: () => {
-                  filter.set("all");
-                  log.set("Filter: all");
-                },
-              },
-              {
-                label: "Open",
-                checked: filter() === "open",
-                onSelect: () => {
-                  filter.set("open");
-                  log.set("Filter: open");
-                },
-              },
-              {
-                label: "Done",
-                checked: filter() === "done",
-                onSelect: () => {
-                  filter.set("done");
-                  log.set("Filter: done");
-                },
-              },
-              {
-                label: "Danger",
-                inline: true,
-                submenu: [
-                  {
-                    label: "Clear filters",
-                    destructive: true,
-                    symbol: "trash",
-                    onSelect: () => {
-                      filter.set("all");
-                      log.set("Filters cleared");
-                    },
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            key: "add",
-            systemItem: "add",
-            label: "Add",
-            onPress: () => log.set("Add"),
-          },
-        ],
-      }}
+      header={(page) => <PageBar page={page} title="Bar buttons" right={page.actions()} />}
+      actions={actions()}
+      onAction={onAction}
     >
+      <NavPageAction
+        id="edit"
+        onPress={() => {
+          editing.set(!editing());
+          log.set(editing() ? "Editing" : "Edit");
+        }}
+      >
+        {editing() ? "Done" : "Edit"}
+      </NavPageAction>
+      <NavPageAction id="add" icon={Plus} systemItem="add" onPress={() => log.set("Add")}>
+        Add
+      </NavPageAction>
       <Page
         intro={hint(
-          "iOS: Edit, Filter (a native menu with a check mark) and + share one Liquid Glass group on iOS 26. Android and the desktops show the same actions as headerRight views.",
-          "The trailing actions are views here; on iOS they are UIKit bar buttons with a native Filter menu.",
+          "iOS: Filter (a native menu with a check mark), Edit and + are UIKit bar buttons, and Export sits in the More menu. Android and the desktops draw the same actions from the same description.",
+          "Filter is a menu with a checked row, Edit a text button, + an icon button, and Export is in the More menu; on iOS they are UIKit bar buttons.",
         )}
       >
-        <SectionCard title="Last action" note="onPress / onSelect">
+        <SectionCard title="Last action" note="onAction / onPress">
           <Figure value={log()} />
         </SectionCard>
         <SectionCard title="Filter" note="checked menu item">
@@ -1497,8 +1457,8 @@ export function NavStackDemo() {
               />
               <LinkRow
                 icon={SlidersHorizontal}
-                title="Native bar buttons"
-                note="ios.headerRightItems"
+                title="Page actions"
+                note="actions / NavPageAction"
                 onPress={push(() => (
                   <NativeBarButtons pop={pop} />
                 ))}
