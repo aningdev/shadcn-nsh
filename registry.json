@@ -2141,6 +2141,105 @@
       ]
     },
     {
+      "name": "nav-tabs",
+      "type": "registry:ui",
+      "title": "NavTabs",
+      "description": "An app's top-level destinations as tabs: the system tab bar on iOS and Android, the theme's elsewhere.",
+      "registryDependencies": ["badge", "feedback", "icons", "state", "theme", "utils"],
+      "files": [
+        {
+          "path": "packages/ui/nav-tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "nav-columns",
+      "type": "registry:ui",
+      "title": "NavColumns",
+      "description": "An app's top-level destinations in a sidebar, the chosen one's stack beside it.",
+      "registryDependencies": [
+        "badge",
+        "icons",
+        "item",
+        "listbox",
+        "nav-stack",
+        "nav-tabs",
+        "split-view",
+        "state",
+        "theme",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/nav-columns.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-columns.tsx"
+        }
+      ]
+    },
+    {
+      "name": "nav-drawer",
+      "type": "registry:ui",
+      "title": "NavDrawer",
+      "description": "An app's top-level destinations in a drawer that slides in from the start edge over the page.",
+      "registryDependencies": [
+        "i18n",
+        "nav-columns",
+        "nav-tabs",
+        "sheet",
+        "state",
+        "theme",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/nav-drawer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "adaptive-nav",
+      "type": "registry:ui",
+      "title": "AdaptiveNav",
+      "description": "An app's top-level destinations in the frame that fits the window: a sidebar, tabs, or a drawer.",
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "nav-columns",
+        "nav-drawer",
+        "nav-stack",
+        "nav-tabs",
+        "split-view",
+        "state"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/adaptive-nav.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/adaptive-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "app-window",
+      "type": "registry:ui",
+      "title": "AppWindow",
+      "description": "The app's desktop window: the application menu from data, with a Go menu of its destinations, and a material that follows the theme.",
+      "registryDependencies": ["i18n", "menubar", "nav-stack", "nav-tabs", "state", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/app-window.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/app-window.tsx"
+        }
+      ]
+    },
+    {
       "name": "split-view",
       "type": "registry:ui",
       "title": "SplitView",
@@ -2408,10 +2507,11 @@
       "name": "template-app",
       "type": "registry:template",
       "title": "App template",
-      "description": "A whole app to start from: a sidebar on desktops, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
+      "description": "A whole app to start from: a sidebar on desktops and wide screens, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
       "registryDependencies": [
+        "adaptive-nav",
+        "app-window",
         "avatar",
-        "badge",
         "button",
         "card",
         "empty",
@@ -2422,6 +2522,7 @@
         "listbox",
         "motion",
         "nav-stack",
+        "nav-tabs",
         "preferences",
         "select",
         "split-view",
@@ -2456,11 +2557,6 @@
           "target": "components/layout/app-shell.tsx"
         },
         {
-          "path": "templates/app/components/layout/app-sidebar.tsx",
-          "type": "registry:file",
-          "target": "components/layout/app-sidebar.tsx"
-        },
-        {
           "path": "templates/app/components/layout/column-header.tsx",
           "type": "registry:file",
           "target": "components/layout/column-header.tsx"
@@ -2469,21 +2565,6 @@
           "path": "templates/app/components/layout/page.tsx",
           "type": "registry:file",
           "target": "components/layout/page.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/sidebar-shell.tsx",
-          "type": "registry:file",
-          "target": "components/layout/sidebar-shell.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/tab-bar.tsx",
-          "type": "registry:file",
-          "target": "components/layout/tab-bar.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/tabs-shell.tsx",
-          "type": "registry:file",
-          "target": "components/layout/tabs-shell.tsx"
         },
         {
           "path": "templates/app/features/inbox/data.ts",
@@ -2504,11 +2585,6 @@
           "path": "templates/app/lib/icons.ts",
           "type": "registry:file",
           "target": "lib/icons.ts"
-        },
-        {
-          "path": "templates/app/lib/layout.ts",
-          "type": "registry:file",
-          "target": "lib/layout.ts"
         },
         {
           "path": "templates/app/lib/preferences.ts",

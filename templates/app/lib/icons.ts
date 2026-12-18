@@ -1,6 +1,6 @@
 // The app's own icons: lucide's drawings (ISC license), as the `IconNode` the components take.
 // Add one by copying its `node` from lucide.dev, or import a whole set from the `lucide` package.
-import { iconImage, type IconNode } from "@/lib/ui/icons";
+import type { IconNode } from "@/lib/ui/icons";
 
 /** The `House` icon. */
 export const House: IconNode = [
@@ -51,14 +51,3 @@ export const Archive: IconNode = [
   ["path", { d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" }],
   ["path", { d: "M10 12h4" }],
 ];
-
-/** The prefix of the `data:` URL `iconImage` returns. */
-const SVG_DATA = "data:image/svg+xml,";
-
-/**
- * `icon` as an SVG document, the form the system tab bar's `<Icon svg={…} />` takes. The bar fits
- * it into its icon slot and tints it, so the stroke stays `currentColor`.
- */
-export function svgMarkup(icon: IconNode): string {
-  return decodeURIComponent(iconImage(icon).slice(SVG_DATA.length));
-}

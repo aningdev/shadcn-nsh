@@ -55,7 +55,31 @@ export type NavPageSlot = {
   /** The page's actions as the desktops and the web draw them, for a header of the app's own to
    * place: nothing when the page has none. iOS and Android show them in the system header. */
   actions: () => JSX.Element;
+  /** What a navigation shell puts before the title of a stack's first page (`NavRootItem`: a
+   * drawer's menu button, the sidebar's button), for a header of the app's own to place: nothing on
+   * a page with one below it, or outside such a shell. */
+  leading: () => JSX.Element;
 };
+
+/**
+ * The item a navigation shell (`AdaptiveNav`) puts at the start of the header of each stack's first
+ * page, where a back button goes on the pages above it: the drawer's menu button, the sidebar's
+ * button, the way back to the list of destinations. iOS shows it as a UIKit bar button (`symbol`);
+ * the other platforms draw `view`.
+ */
+export type NavRootItem = {
+  /** Its name: what screen readers say, and iOS's bar button's label. */
+  label: string;
+  /** Its SF Symbol on iOS (`"line.3.horizontal"`). Without one, iOS shows `view` instead. */
+  symbol?: string;
+  /** Its press, for iOS's bar button. */
+  onPress: () => void;
+  /** The button the desktops, the web and Android draw. */
+  view: () => JSX.Element;
+};
+
+/** What a navigation shell gives the pages of its stacks: the item before a first page's title. */
+export const NavRootItemContext = context<NavRootItem | null>(null);
 
 /** A bar button UIKit draws itself (`"add"`, `"share"`, `"trash"`, …). */
 export type NavPageSystemItem = NonNullable<
@@ -85,6 +109,9 @@ export type NavPageActionItem = {
   badge?: string;
   /** It cannot be pressed. */
   disabled?: boolean;
+  /** Its shortcut where the app puts it in the menu bar (`navPageActionMenu`): `"mod+n"`, as
+   * `nsh/desktop`'s menus take it. */
+  shortcut?: string;
   /** `primary` shows in the header; `secondary` goes in the page's More menu.
    * @default "primary"
    */
@@ -132,6 +159,8 @@ export type PageHeaderProps = {
   back?: () => void;
   /** Whether it has one: a page below the one shown. */
   above: () => boolean;
+  /** Drawn where the back button goes while there is no page below: a shell's `NavRootItem`. */
+  leading?: JSX.Element;
   /** Tailwind classes on the bar, after the look's. */
   class?: ViewProps["class"];
   /** Tailwind classes toggled on the bar. */
@@ -219,7 +248,7 @@ export function PageHeader(props: PageHeaderProps) {
       classList={props.classList}
       style={[bar().rest, props.style ?? null]}
     >
-      <If when={props.above()}>
+      <If when={props.above()} else={props.leading}>
         <IconButton
           icon={ChevronLeft}
           accessibilityLabel={t("ui.navStack.back")}
@@ -260,9 +289,17 @@ export function NavPage(props: NavPageProps) {
   const drawnActions = () => <NavPageActionBar actions={actions} act={act} />;
   /** Whether a page stands below this one, so the header has a back button to offer. */
   const above = () => slot != null && slot.pages() > 1;
+  /** The shell's item before the title, on a stack's first page. */
+  const shellItem = NavRootItemContext();
+  const rootItem = () => (shellItem != null && !above() ? shellItem : null);
+  const leading = () => rootItem()?.view() ?? null;
   /** Whether the page has a header to draw: a back button to offer, a title, or a trailing action. */
   const hasHeader = () =>
-    props.title != null || props.headerRight != null || actions().length > 0 || above();
+    props.title != null ||
+    props.headerRight != null ||
+    actions().length > 0 ||
+    above() ||
+    rootItem() != null;
   /** The user pressed back: `onBackPress` first, as the platform's back buttons do, then the pop
    * `popOnBack` allows. */
   const back = () => {
@@ -271,7 +308,12 @@ export function NavPage(props: NavPageProps) {
   };
   // The page hands a header of the app's own what it reads to draw a back button of its own: the
   // same depth and the same press the drawn header uses (a custom one replaces it, not what it does).
-  const pageSlot: NavPageSlot = { pages: () => slot?.pages() ?? 1, back, actions: drawnActions };
+  const pageSlot: NavPageSlot = {
+    pages: () => slot?.pages() ?? 1,
+    back,
+    actions: drawnActions,
+    leading,
+  };
   const own = props.header;
   // Read once, here where the header is drawn.
   const header =
@@ -287,6 +329,7 @@ export function NavPage(props: NavPageProps) {
           }
           back={slot ? back : undefined}
           above={above}
+          leading={leading()}
         />
       </If>
     ) : typeof own === "function" ? (
@@ -297,15 +340,35 @@ export function NavPage(props: NavPageProps) {
   const page = computed(() => lookClasses(look.page(handled())));
   const system = platform.os === "ios" || platform.os === "android";
   const ios = platform.os === "ios";
+  // iOS takes the actions as UIKit bar buttons, and the shell's item as a leading one; a non-empty
+  // list leaves `headerRight` (or `headerLeft`) out of its bar.
+  const iosOptions = (): BaseNavPageProps["ios"] => {
+    if (!ios) return props.ios;
+    const item = rootItem();
+    const left =
+      item?.symbol != null && props.headerLeft == null && !props.ios?.headerLeftItems?.length
+        ? {
+            headerLeftItems: [
+              { key: "navRoot", symbol: item.symbol, label: item.label, onPress: item.onPress },
+            ],
+          }
+        : {};
+    const right = actions().length > 0 ? { headerRightItems: headerItems(actions(), act) } : {};
+    return { ...props.ios, ...left, ...right };
+  };
   return (
     <BaseNavPage
       {...rest}
       // iOS takes the actions as UIKit bar buttons; a non-empty list leaves `headerRight` out of
       // its bar.
-      ios={
-        ios && actions().length > 0
-          ? { ...props.ios, headerRightItems: headerItems(actions(), act) }
-          : props.ios
+      ios={iosOptions()}
+      // The shell's item before the title, where the platform draws the header and the page gives
+      // no `headerLeft` of its own: Android's, and iOS's when the item has no symbol.
+      headerLeft={
+        props.headerLeft ??
+        (platform.os === "android" || (ios && rootItem()?.symbol == null)
+          ? (leading() ?? undefined)
+          : undefined)
       }
       // System headers take `headerRight`; the drawn header has it in `header`, where the same
       // element must not be mounted twice (the native slot would consume it first). Android's
@@ -664,7 +727,7 @@ const navStackLook: NavStackLook = {
 };
 
 /** What a stack gives its pages: its depth and its pop. Each page adds its own actions. */
-const NavPageSlotContext = context<Omit<NavPageSlot, "actions"> | null>(null);
+const NavPageSlotContext = context<Omit<NavPageSlot, "actions" | "leading"> | null>(null);
 
 /** A `SplitView` column, as pages inside it read it from `WindowPaneContext`. */
 export type WindowPane = {
