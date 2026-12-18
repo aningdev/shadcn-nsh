@@ -7,9 +7,11 @@ import {
   NavPage as BaseNavPage,
   type NavPageProps as BaseNavPageProps,
   SplitView as BaseSplitView,
+  TitleBar as BaseTitleBar,
   type ColumnVisibility,
   type SplitViewProps as BaseSplitViewProps,
 } from "nsh/base";
+import { titleBar } from "nsh/desktop";
 import { t } from "nsh/i18n";
 
 import {
@@ -137,9 +139,14 @@ export type SplitViewHeaderProps = Omit<ViewProps, "children"> & {
 };
 
 /**
- * The column header the desktops and the web draw. iOS and Android show the system header instead,
- * which takes the page's `title`, `leading` and `trailing` itself; a column page does not draw this
- * bar there.
+ * The column header the desktops and the web draw. Where the window's own title bar is hidden
+ * (`titleBar: { style: "hidden" }`, `titleBar().height` above 0), the header is that title bar:
+ * `nsh/base`'s `TitleBar` drags the window, double clicks as the system's bar does, and keeps the
+ * header's items clear of the system's window buttons only in the column at the window's edge that
+ * meets them, so the sidebar's title sits after macOS's traffic lights and the detail's actions
+ * before Windows' caption buttons. It is then as tall as the window's title bar area at least.
+ * iOS and Android show the system header instead, which takes the page's `title`, `leading` and
+ * `trailing` itself; a column page does not draw this bar there.
  */
 export function SplitViewHeader(props: SplitViewHeaderProps) {
   const look = splitViewHeaderLook(props.column ?? "content");
@@ -152,40 +159,68 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
     "classList",
     "style",
   ]);
-  const leading = props.leading;
-  const trailing = props.trailing;
-  const bar = computed(() => lookClasses(look.bar()));
+  const frame = computed(() => lookClasses(look.frame()));
+  const row = computed(() => lookClasses(look.row()));
   const title = computed(() => lookClasses(look.title()));
+  const barClass = () =>
+    joinClass(
+      joinClass(
+        frame().class,
+        // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
+        lookClasses({ color: colors.foreground } as TextStyle).class,
+      ),
+      props.class,
+    );
+  // The leading item, the title and the trailing item, made where the bar that holds them is.
+  const items = () => {
+    const leading = props.leading;
+    return (
+      <>
+        {leading}
+        <View
+          style={{
+            flex: 1,
+            minWidth: 0,
+            flexDirection: "row",
+            alignItems: "center",
+            paddingHorizontal: leading ? 0 : 4,
+          }}
+        >
+          <Text class={title().class} style={title().rest}>
+            {props.title ?? ""}
+          </Text>
+        </View>
+        {props.trailing}
+      </>
+    );
+  };
   return (
-    <View
-      {...rest}
-      class={joinClass(
-        joinClass(
-          bar().class,
-          // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
-          lookClasses({ color: colors.foreground } as TextStyle).class,
-        ),
-        props.class,
-      )}
-      classList={props.classList}
-      style={[bar().rest, props.style ?? null]}
+    <If
+      when={titleBar().height > 0}
+      else={
+        <View
+          {...rest}
+          class={joinClass(barClass(), row().class)}
+          classList={props.classList}
+          style={[frame().rest, row().rest, props.style ?? null]}
+        >
+          {items()}
+        </View>
+      }
     >
-      {leading}
-      <View
-        style={{
-          flex: 1,
-          minWidth: 0,
-          flexDirection: "row",
-          alignItems: "center",
-          paddingHorizontal: leading ? 0 : 4,
-        }}
+      {/* The window's title bar: `nsh/base` pads the bar itself clear of the window's buttons, so
+        the header's own padding goes on the row inside it, not over that inset. */}
+      <BaseTitleBar
+        {...rest}
+        class={barClass()}
+        classList={props.classList}
+        style={[frame().rest, { alignItems: "stretch" }, props.style ?? null]}
       >
-        <Text class={title().class} style={title().rest}>
-          {props.title ?? ""}
-        </Text>
-      </View>
-      {trailing}
-    </View>
+        <View class={row().class} style={[row().rest, { flex: 1 }]}>
+          {items()}
+        </View>
+      </BaseTitleBar>
+    </If>
   );
 }
 
@@ -307,21 +342,20 @@ function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
  * The header bar the desktops and the web draw, NSH Gallery's page header: 44 points, the title 15
  * semibold, on the page's fill — the sidebar's on the window's frame, a content column's on its
  * window content layer when stated. The sidebar's bar carries no hairline; the others draw the chrome
- * surface's `borderBottom` when the theme states one.
+ * surface's `borderBottom` when the theme states one. `frame` is the bar's box (its height, fill and
+ * hairline), `row` how it lays out its items; where the bar is the window's title bar, `row` goes on
+ * a row inside it.
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
   return {
-    bar: (): ViewStyle => {
+    frame: (): ViewStyle => {
       const edge = sidebar ? null : surfaceBorderBottom("chrome");
       return {
         // density: NSH Gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
+        // A window's title bar area that is taller raises it (`nsh/base`'s `TitleBar` minimum).
         height: 44,
         flexShrink: 0,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingHorizontal: 12,
         ...(sidebar
           ? layerSurface("chrome").materialStyle.backgroundColor === undefined
             ? {}
@@ -332,6 +366,12 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
         ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
       };
     },
+    row: (): ViewStyle => ({
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: 12,
+    }),
     title: (): TextStyle => ({
       flexGrow: 1,
       flexShrink: 1,

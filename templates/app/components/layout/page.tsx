@@ -1,14 +1,14 @@
 // A page of the app: its title in the header, its actions at the header's end, and its content,
 // scrolled, in a readable column. Every route renders one. iOS and Android show their system header,
 // with the frame's item (the drawer's menu button) before the title of a section's first page. A
-// desktop and the web draw the column header (`ColumnHeader`), which is the window's title bar
-// where the app has a window of its own. A route gives its actions as `NavPageAction` children: iOS
-// shows them as its own bar buttons, and the other platforms draw them where the header is.
+// desktop and the web draw the column header (`SplitViewHeader`), the same bar as the sidebar's,
+// which is the window's title bar where the app has a window of its own. A route gives its actions
+// as `NavPageAction` children: iOS shows them as its own bar buttons, and the other platforms draw
+// them where the header is.
 import { platform, Scroll, View, type JSX } from "nsh";
 
 import { NavPage } from "@/components/ui/nav-stack";
-
-import { ColumnHeader } from "./column-header";
+import { SplitViewHeader } from "@/components/ui/split-view";
 
 /** The system draws the header on iOS and Android; everywhere else the page draws its own. */
 const systemHeader = platform.os === "ios" || platform.os === "android";
@@ -31,7 +31,7 @@ export function Page(props: PageProps) {
       header={
         !systemHeader
           ? (slot) => (
-              <ColumnHeader
+              <SplitViewHeader
                 column="detail"
                 title={props.title}
                 leading={slot.leading()}

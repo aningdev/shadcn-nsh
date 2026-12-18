@@ -30,7 +30,7 @@ nsh test
 | `routes/*.tsx`       | One file per page (`routes/inbox/` holds a section with more than one page)     |
 | `features/`          | A feature's data, state and components, shared by its pages (`features/inbox/`) |
 | `components/ui/`     | The shadcn-nsh components, copied in by the CLI: yours to change                |
-| `components/layout/` | The app's frame (`AdaptiveNav`), the page, the headers                          |
+| `components/layout/` | The app's frame (`AdaptiveNav`), the page, the error screen                     |
 | `lib/`               | The app's helpers (`preferences.ts`, `icons.ts`); `lib/ui/` is the library's    |
 | `locales/`           | The app's words (`app.yml`) beside the components' (`ui.yml`)                   |
 | `tests/`             | `nsh test` scenarios: a phone, a phone-sized browser and a desktop window       |
@@ -41,7 +41,7 @@ Imports go through `@/` (the app's root), so a page imports `@/components/ui/but
 
 `components/layout/app-shell.tsx` gives the sections to the library's [`AdaptiveNav`](/docs/components/adaptive-nav), which picks the frame from the window's size class (UIKit's on iOS; elsewhere compact below 600 points across):
 
-- **Sidebar** (a regular window): a desktop window, an iPad, and a tablet or browser at least 600 points across. [`NavColumns`](/docs/components/nav-columns) lists the sections in a `SplitView` sidebar beside the section's page. Each column's header is part of the window's title bar (`ColumnHeader`), so the system's window buttons sit beside the sidebar's title.
+- **Sidebar** (a regular window): a desktop window, an iPad, and a tablet or browser at least 600 points across. [`NavColumns`](/docs/components/nav-columns) lists the sections in a `SplitView` sidebar beside the section's page. Each column's header ([`SplitViewHeader`](/docs/components/split-view)) is part of the window's title bar, so the system's window buttons sit beside the sidebar's title.
 - **Tabs** (a compact window): a phone, and a narrower browser. [`NavTabs`](/docs/components/nav-tabs) shows the sections as tabs: iOS and Android show their system tab bar (`nsh/mobile`'s `TabBar`, SF Symbols on iOS), and a browser shows a tab bar drawn in the theme. Set `compact="drawer"` for a menu button that opens the sections in a drawer instead.
 - **Drawer** (a compact desktop window): a desktop window too narrow for the sidebar. The page's menu button opens [`NavDrawer`](/docs/components/nav-drawer), the sections in a panel over the page.
 
