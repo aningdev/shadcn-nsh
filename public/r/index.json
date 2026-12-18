@@ -1634,6 +1634,45 @@
       ]
     },
     {
+      "name": "nav-drawer",
+      "type": "registry:ui",
+      "title": "NavDrawer",
+      "description": "An app's top-level destinations in a drawer that slides in from the start edge over the page.",
+      "files": [
+        {
+          "path": "packages/ui/nav-drawer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/nav-drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "adaptive-nav",
+      "type": "registry:ui",
+      "title": "AdaptiveNav",
+      "description": "An app's top-level destinations in the frame that fits the window: a sidebar, tabs, or a drawer.",
+      "files": [
+        {
+          "path": "packages/ui/adaptive-nav.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/adaptive-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "app-window",
+      "type": "registry:ui",
+      "title": "AppWindow",
+      "description": "The app's desktop window: the application menu from data, with a Go menu of its destinations, and a material that follows the theme.",
+      "files": [
+        {
+          "path": "packages/ui/app-window.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/app-window.tsx"
+        }
+      ]
+    },
+    {
       "name": "split-view",
       "type": "registry:ui",
       "title": "SplitView",
@@ -1808,7 +1847,7 @@
       "name": "template-app",
       "type": "registry:template",
       "title": "App template",
-      "description": "A whole app to start from: a sidebar on desktops, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
+      "description": "A whole app to start from: a sidebar on desktops and wide screens, a tab bar on phones, a list with a detail page, and settings for theme, appearance and language. `shadcn-nsh create` installs it.",
       "files": [
         {
           "path": "templates/app/App.tsx",
@@ -1841,16 +1880,6 @@
           "target": "components/layout/page.tsx"
         },
         {
-          "path": "templates/app/components/layout/sidebar-shell.tsx",
-          "type": "registry:file",
-          "target": "components/layout/sidebar-shell.tsx"
-        },
-        {
-          "path": "templates/app/components/layout/tabs-shell.tsx",
-          "type": "registry:file",
-          "target": "components/layout/tabs-shell.tsx"
-        },
-        {
           "path": "templates/app/features/inbox/data.ts",
           "type": "registry:file",
           "target": "features/inbox/data.ts"
@@ -1869,11 +1898,6 @@
           "path": "templates/app/lib/icons.ts",
           "type": "registry:file",
           "target": "lib/icons.ts"
-        },
-        {
-          "path": "templates/app/lib/layout.ts",
-          "type": "registry:file",
-          "target": "lib/layout.ts"
         },
         {
           "path": "templates/app/lib/preferences.ts",

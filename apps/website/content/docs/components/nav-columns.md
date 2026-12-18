@@ -91,6 +91,19 @@ Every prop of [`SplitView`](/docs/components/split-view) passes through but its 
 | ------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `NavColumns` | `destinations`, `value`, `onValueChange`, `sidebarTitle`, `sidebarHeader`, `children` | The destinations in a sidebar; `children` makes the chosen one's stack |
 
+### NavDestinationList
+
+<!-- api:NavDestinationList -->
+
+| Prop           | Type                                                       | Default |
+| -------------- | ---------------------------------------------------------- | ------- |
+| `destinations` | `readonly NavDestination[]`                                |         |
+| `value`        | `string`                                                   |         |
+| `onSelect`     | `(id: string, details: { source?: ChangeSource }) => void` |         |
+| `testID`       | `string`                                                   |         |
+
+<!-- /api -->
+
 ### NavColumns
 
 <!-- api:NavColumns -->
@@ -107,4 +120,6 @@ Every prop of [`SplitView`](/docs/components/split-view) passes through but its 
 
 <!-- /api -->
 
-`onValueChange` reports `details.reason: "rowPress"`, with the pointer or the keyboard as its source.
+`onValueChange` reports `details.reason: "rowPress"`, or `"reselect"` for the row already shown,
+with the pointer or the keyboard as its source. [`AdaptiveNav`](/docs/components/adaptive-nav) takes
+the stack back to its first page on a reselect.

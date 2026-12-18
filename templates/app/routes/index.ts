@@ -1,6 +1,6 @@
 // The route table: the app's sections (what the sidebar and the tab bar list) and the pages a
 // section's stack can show. Add a page by adding a route here and a case in `routes/page.tsx`;
-// add a section by adding it to `SECTIONS`, and both shells pick it up.
+// add a section by adding it to `SECTIONS`, and every frame picks it up.
 import { computed, signal } from "nsh";
 import { t } from "nsh/i18n";
 
@@ -20,7 +20,7 @@ export type Route =
 /** A top-level section: what the sidebar lists and the tab bar shows. */
 export type SectionId = "home" | "inbox" | "settings";
 
-/** A section as the shells draw it. */
+/** A section as the frame draws it. */
 export type Section = {
   id: SectionId;
   /** Its name, in the app's language. */
@@ -65,7 +65,7 @@ export const SECTIONS: readonly Section[] = [
   },
 ];
 
-/** The sections as the shells take them (`NavTabs`, `NavColumns`): plain data, in the app's
+/** The sections as the frame takes them (`AdaptiveNav`): plain data, in the app's
  * language, with the inbox's count. */
 export const destinations = computed<NavDestination[]>(() =>
   SECTIONS.map((item) => ({
@@ -78,7 +78,7 @@ export const destinations = computed<NavDestination[]>(() =>
   })),
 );
 
-// One stack per section, for the app's life: either shell shows it, so a section keeps its pages
+// One stack per section, for the app's life: every frame shows it, so a section keeps its pages
 // as the window grows from tabs into a sidebar and back.
 const stacks = new Map<string, NavStackState<Route>>(
   SECTIONS.map((item) => [item.id, createNavStack<Route>([item.root])]),
@@ -92,7 +92,7 @@ export function stackOf(id: string): NavStackState<Route> {
 /** The section shown. */
 export const section = signal<SectionId>("home");
 
-/** Shows `id`'s section, in whichever shell the app is in. */
+/** Shows `id`'s section, in whichever frame the app is in. */
 export function goTo(id: SectionId) {
   section.set(id);
 }

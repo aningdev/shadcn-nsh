@@ -10,7 +10,12 @@ import { colors } from "../theme";
 import { Badge } from "./badge";
 import { ItemContent, ItemTitle } from "./item";
 import { Icon } from "./lib/icons";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import {
+  createControllable,
+  inputSource,
+  type ChangeDetails,
+  type ChangeSource,
+} from "./lib/state";
 import { partTestID } from "./lib/utils";
 import { Listbox, ListboxItem } from "./listbox";
 import { createNavStack, NavStack } from "./nav-stack";
@@ -27,7 +32,8 @@ export type NavColumnsProps = Omit<SplitViewProps, "sidebar" | "content" | "deta
    * @default the first destination
    */
   defaultValue?: string;
-  /** A destination was chosen: its id, and `details.reason` (`"rowPress"`). */
+  /** A destination was chosen: its id, and `details.reason`, `"rowPress"`, or `"reselect"` for the
+   * row already shown (the place to take its stack back to its first page). */
   onValueChange?: (value: string, details: ChangeDetails<NavDestinationReason>) => void;
   /** The sidebar's title: the system's sidebar title on iOS, the drawn header's elsewhere. */
   sidebarTitle?: string;
@@ -80,41 +86,17 @@ export function NavColumns(props: NavColumnsProps) {
           {() => (
             <SplitViewSidebar title={props.sidebarTitle} header={props.sidebarHeader}>
               <Scroll style={{ flex: 1 }}>
-                <Listbox
-                  activation="automatic"
+                <NavDestinationList
+                  destinations={props.destinations}
                   value={state.value()}
-                  onValueChange={(next, details) => {
-                    if (typeof next !== "string" || next === state.value()) return;
-                    state.setValue(next, {
-                      reason: "rowPress",
-                      ...(details.source ? { source: details.source } : {}),
-                    });
-                  }}
-                  style={{ padding: 8, gap: 2 }}
-                >
-                  <Each of={props.destinations} key={(destination) => destination.id}>
-                    {(destination) => (
-                      <ListboxItem
-                        value={destination().id}
-                        textValue={destination().title}
-                        accessibilityLabel={destination().title}
-                        disabled={destination().disabled ?? false}
-                        size="sm"
-                        testID={partTestID(props.testID, destination().id)}
-                      >
-                        <If when={destination().icon}>
-                          {(icon) => <Icon icon={icon()} size={16} tint={colors.mutedForeground} />}
-                        </If>
-                        <ItemContent>
-                          <ItemTitle>{destination().title}</ItemTitle>
-                        </ItemContent>
-                        <If when={destination().badge}>
-                          <Badge size="sm">{destination().badge ?? ""}</Badge>
-                        </If>
-                      </ListboxItem>
-                    )}
-                  </Each>
-                </Listbox>
+                  testID={props.testID}
+                  onSelect={(id, details) =>
+                    state.setValue(id, {
+                      reason: id === state.value() ? "reselect" : "rowPress",
+                      ...details,
+                    })
+                  }
+                />
               </Scroll>
             </SplitViewSidebar>
           )}
@@ -122,5 +104,66 @@ export function NavColumns(props: NavColumnsProps) {
       }
       detail={detailOf(chosen())}
     />
+  );
+}
+
+/** `NavDestinationList`'s props: the destinations, the one shown, and the choice. */
+export type NavDestinationListProps = {
+  /** The destinations, in order. */
+  destinations: readonly NavDestination[];
+  /** The id of the destination shown: its row is the selected one. */
+  value: string;
+  /** A row was chosen (a press, or the keyboard's move): its id, and how. The row of `value` too,
+   * so a drawer can close and take its stack back to its first page. */
+  onSelect: (id: string, details: { source?: ChangeSource }) => void;
+  /** Each row's test id is `<testID>-<id>`. */
+  testID?: string;
+};
+
+/**
+ * The destinations as a list of rows, the shown one selected: the sidebar of `NavColumns` and the
+ * panel of `NavDrawer`. Each row has the destination's icon, title and badge, and is dimmed when
+ * it is disabled.
+ */
+export function NavDestinationList(props: NavDestinationListProps) {
+  return (
+    <Listbox
+      activation="automatic"
+      value={props.value}
+      onValueChange={(next, details) => {
+        if (typeof next !== "string") return;
+        props.onSelect(next, details.source ? { source: details.source } : {});
+      }}
+      style={{ padding: 8, gap: 2 }}
+    >
+      <Each of={props.destinations} key={(destination) => destination.id}>
+        {(destination) => (
+          <ListboxItem
+            value={destination().id}
+            textValue={destination().title}
+            accessibilityLabel={destination().title}
+            disabled={destination().disabled ?? false}
+            size="sm"
+            testID={partTestID(props.testID, destination().id)}
+            onPress={() => {
+              // A press on the row already shown changes no value: it still reaches the app.
+              if (destination().id === props.value) {
+                props.onSelect(destination().id, { source: inputSource() });
+              }
+            }}
+          >
+            <If when={destination().icon}>
+              {(icon) => <Icon icon={icon()} size={16} tint={colors.mutedForeground} />}
+            </If>
+            <ItemContent>
+              <ItemTitle>{destination().title}</ItemTitle>
+            </ItemContent>
+            <If when={destination().badge}>
+              <Badge size="sm">{destination().badge ?? ""}</Badge>
+            </If>
+          </ListboxItem>
+        )}
+      </Each>
+    </Listbox>
   );
 }

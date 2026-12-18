@@ -404,12 +404,30 @@ export const components: ComponentDoc[] = [
     description: "A virtualized tree with chevrons and folder icons.",
   },
   {
+    slug: "adaptive-nav",
+    title: "AdaptiveNav",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "An app's top-level destinations in the frame that fits the window: a sidebar, tabs, or a drawer.",
+  },
+  {
     slug: "alert",
     title: "Alert",
     kind: "own",
     shadcn: "alert",
     nshElement: null,
     description: "A notice of the whole page or form, read out when it appears.",
+  },
+  {
+    slug: "app-window",
+    title: "AppWindow",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The app's window on the desktops: its menu bar from data, and the material behind its content.",
   },
   {
     slug: "attachment",
@@ -592,6 +610,15 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "An app's top-level destinations in a sidebar, the chosen one's stack beside it.",
+  },
+  {
+    slug: "nav-drawer",
+    title: "NavDrawer",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "An app's top-level destinations in a drawer that slides in from the start edge over the page.",
   },
   {
     slug: "nav-tabs",

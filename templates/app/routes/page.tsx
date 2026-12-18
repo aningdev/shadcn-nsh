@@ -1,4 +1,4 @@
-// The page each route shows. The shells call this for every page of every stack, so a new route
+// The page each route shows. The frame calls this for every page of every stack, so a new route
 // needs a case here and nothing else.
 import type { JSX } from "nsh";
 

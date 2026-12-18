@@ -230,6 +230,13 @@ export const Lightbulb: IconNode = [
   ["path", { d: "M10 22h4" }],
 ];
 
+/** The `Menu` icon. */
+export const Menu: IconNode = [
+  ["path", { d: "M4 12h16" }],
+  ["path", { d: "M4 6h16" }],
+  ["path", { d: "M4 18h16" }],
+];
+
 /** The `Minus` icon. */
 export const Minus: IconNode = [["path", { d: "M5 12h14" }]];
 

@@ -272,6 +272,7 @@ of a route out.
 | `right`     | `JSX.Element`            |         |
 | `back`      | `() => void`             |         |
 | `above`     | `() => boolean`          |         |
+| `leading`   | `JSX.Element`            |         |
 | `class`     | `ViewProps["class"]`     |         |
 | `classList` | `ViewProps["classList"]` |         |
 | `style`     | `ViewProps["style"]`     |         |

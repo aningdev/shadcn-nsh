@@ -370,6 +370,8 @@ export function ListboxItem(props: ListboxItemProps) {
         ]}
         onPress={(event) => {
           if (disabled()) return;
+          // The row's own press first, as a trigger's is: it sees the value before this press.
+          props.onPress?.(event);
           owner.press(value, {
             reason: "itemPress",
             source: inputSource(),
