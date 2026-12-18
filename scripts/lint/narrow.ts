@@ -246,6 +246,9 @@ function main(): void {
     if (id in FILLS_THE_SCREEN) continue;
     const runs = overflow(decodePng(fs.readFileSync(path.join(shots, file))));
     if (runs.length === 0) continue;
+    // TEMP: print the shot so the failing frame can be seen from the CI log.
+    const b64 = fs.readFileSync(path.join(shots, file)).toString("base64");
+    for (let i = 0; i < b64.length; i += 4000) console.log(`PNG ${id} ${b64.slice(i, i + 4000)}`);
     wide.push(id);
     console.log(
       `narrow: ${id} runs into the margin at y ${runs.map(([a, b]) => `${a}–${b}`).join(", ")}`,
