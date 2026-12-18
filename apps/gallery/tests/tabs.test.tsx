@@ -117,3 +117,9 @@ test("a mounted tab follows changes to its string label", async () => {
   expect(app.shows("role:tab[Week]")).toBe(false);
   expect(app.texts()).toContain("value:week");
 });
+
+test("a hidden panel is out of the accessibility tree", async () => {
+  const app = await open("./tabs.fixture.tsx");
+  expect(app.accessibility("id:refused-day")).not.toBeNull();
+  expect(app.accessibility("id:refused-week")).toBeNull();
+});

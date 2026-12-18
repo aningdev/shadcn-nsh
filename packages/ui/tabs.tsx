@@ -376,6 +376,8 @@ export function TabsContent(props: TabsContentProps) {
       {...rest}
       ref={attach}
       role="tabpanel"
+      // Kept mounted while hidden: out of the accessibility tree too, not only off the screen.
+      accessibilityElementsHidden={!shown()}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={[{ display: shown() ? "flex" : "none" }, props.style ?? null]}
