@@ -22,29 +22,34 @@ nsh test
 
 `app` (the default) is an inbox app with three screens: a home page, a list of messages with a detail page, and settings for the theme, light or dark, and the language. It runs on macOS, Windows, Linux, iOS, Android and the web from one source, starts in the platform's own theme, and keeps the choices the user makes for the next start. Its words are in the eight languages the components ship.
 
-| Path                 | What it holds                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| `App.tsx`            | The entry: applies the saved preferences, then mounts the shell                           |
-| `routes/index.ts`    | The route table: the typed `Route`s and the sections the sidebar and tabs list            |
-| `routes/page.tsx`    | Which page draws each route                                                               |
-| `routes/*.tsx`       | One file per page (`routes/inbox/` holds a section with more than one page)               |
-| `features/`          | A feature's data, state and components, shared by its pages (`features/inbox/`)           |
-| `components/ui/`     | The shadcn-nsh components, copied in by the CLI: yours to change                          |
-| `components/layout/` | The app's frame: the two shells, the page, the sidebar, the tab bar, the headers          |
-| `lib/`               | The app's helpers (`layout.ts`, `preferences.ts`, `icons.ts`); `lib/ui/` is the library's |
-| `locales/`           | The app's words (`app.yml`) beside the components' (`ui.yml`)                             |
-| `tests/`             | `nsh test` scenarios: a phone, a phone-sized browser and a desktop window                 |
+| Path                 | What it holds                                                                   |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `App.tsx`            | The entry: applies the saved preferences, then mounts the frame                 |
+| `routes/index.ts`    | The route table: the typed `Route`s and the sections the frame lists            |
+| `routes/page.tsx`    | Which page draws each route                                                     |
+| `routes/*.tsx`       | One file per page (`routes/inbox/` holds a section with more than one page)     |
+| `features/`          | A feature's data, state and components, shared by its pages (`features/inbox/`) |
+| `components/ui/`     | The shadcn-nsh components, copied in by the CLI: yours to change                |
+| `components/layout/` | The app's frame (`AdaptiveNav`), the page, the headers                          |
+| `lib/`               | The app's helpers (`preferences.ts`, `icons.ts`); `lib/ui/` is the library's    |
+| `locales/`           | The app's words (`app.yml`) beside the components' (`ui.yml`)                   |
+| `tests/`             | `nsh test` scenarios: a phone, a phone-sized browser and a desktop window       |
 
 Imports go through `@/` (the app's root), so a page imports `@/components/ui/button` and `@/features/inbox/store` wherever it sits.
 
 ### The frame on each platform
 
-`lib/layout.ts` picks one of two shells from the window:
+`components/layout/app-shell.tsx` gives the sections to the library's [`AdaptiveNav`](/docs/components/adaptive-nav), which picks the frame from the window's size class (UIKit's on iOS; elsewhere compact below 600 points across):
 
-- **Sidebar**: a desktop app's window at any size, and a tablet or browser at least 900 points across. `SplitView` holds the sidebar and the page, and each column's header is part of the window's title bar, so the system's window buttons sit beside the sidebar's title. A desktop window narrower than 700 points folds the sidebar away behind its trigger.
-- **Tabs**: a phone, and a narrower browser. iOS and Android show their system tab bar (`nsh/mobile`'s `TabBar`, SF Symbols on iOS); a browser shows a tab bar the app draws in the theme. Each tab keeps its own `NavStack`, and pressing the tab shown again goes back to its first page.
+- **Sidebar** (a regular window): a desktop window, an iPad, and a tablet or browser at least 600 points across. [`NavColumns`](/docs/components/nav-columns) lists the sections in a `SplitView` sidebar beside the section's page. Each column's header is part of the window's title bar (`ColumnHeader`), so the system's window buttons sit beside the sidebar's title.
+- **Tabs** (a compact window): a phone, and a narrower browser. [`NavTabs`](/docs/components/nav-tabs) shows the sections as tabs: iOS and Android show their system tab bar (`nsh/mobile`'s `TabBar`, SF Symbols on iOS), and a browser shows a tab bar drawn in the theme. Set `compact="drawer"` for a menu button that opens the sections in a drawer instead.
+- **Drawer** (a compact desktop window): a desktop window too narrow for the sidebar. The page's menu button opens [`NavDrawer`](/docs/components/nav-drawer), the sections in a panel over the page.
 
-A page never knows which shell it is in. It renders a `Page` (`components/layout/page.tsx`), which gets the system header on iOS and Android, the page header on the web, and the column header in the sidebar.
+Every frame takes the same sections, as data (`destinations` in `routes/index.ts`), and the same stack per section (`stackOf`), so a section keeps its pages in any frame and as the window changes. Pressing the section shown again goes back to its first page.
+
+`App.tsx` wraps the app in [`AppWindow`](/docs/components/app-window). On the desktops it builds the menu bar from the same sections (a Go menu, ⌘1…⌘9) with Settings… (⌘,), and keeps the window's material in step with the theme. The phones and the web have no window of the app's own, and there it does nothing.
+
+A page never knows which frame it is in. It renders a `Page` (`components/layout/page.tsx`), which gets the system header on iOS and Android and the column header on a desktop and the web, with the frame's button before the title of a section's first page.
 
 ### Add a page
 
