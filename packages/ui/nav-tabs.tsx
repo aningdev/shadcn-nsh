@@ -7,7 +7,7 @@ import type { JSX, ViewProps } from "nsh";
 import { platform, split, Text, untracked, View } from "nsh";
 import {
   Icon as TabIcon,
-  isAvailable as tabBarAvailable,
+  isAvailable as systemTabBar,
   TabBar,
   type TabLabelVisibility,
 } from "nsh/mobile";
@@ -69,12 +69,6 @@ export type NavTabsProps = Omit<ViewProps, "children"> & {
    * kept while another tab shows, so a tab comes back with its pages as they were. */
   children: (destination: NavDestination) => JSX.Element;
 };
-
-/** Whether the system draws the tab bar: on an iPhone or an Android phone. `nsh/mobile` also reports
- * one on a Mac Catalyst build and on the web host when it plays macOS, where the bar stands at the
- * window's foot, outside the tabs' own frame; those draw the theme's bar in place. */
-// platform: UIKit's and Material's tab bars are the phones'; every other platform draws its own.
-const systemTabBar = tabBarAvailable && (platform.os === "ios" || platform.os === "android");
 
 /** An `IconNode`'s SVG document, for the system tab bar; an image source has none. */
 function navDestinationSvg(icon: IconSource | undefined): string | undefined {
