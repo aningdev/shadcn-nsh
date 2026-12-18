@@ -421,6 +421,15 @@ export const components: ComponentDoc[] = [
     description: "A notice of the whole page or form, read out when it appears.",
   },
   {
+    slug: "app-window",
+    title: "AppWindow",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The app's window on the desktops: its menu bar from data, and the material behind its content.",
+  },
+  {
     slug: "attachment",
     title: "Attachment",
     kind: "own",

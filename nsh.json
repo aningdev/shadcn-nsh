@@ -16,6 +16,7 @@
     "shadcn-nsh/adaptive-nav": "packages/ui/adaptive-nav.tsx",
     "shadcn-nsh/alert": "packages/ui/alert.tsx",
     "shadcn-nsh/alert-dialog": "packages/ui/alert-dialog.tsx",
+    "shadcn-nsh/app-window": "packages/ui/app-window.tsx",
     "shadcn-nsh/attachment": "packages/ui/attachment.tsx",
     "shadcn-nsh/avatar": "packages/ui/avatar.tsx",
     "shadcn-nsh/badge": "packages/ui/badge.tsx",
