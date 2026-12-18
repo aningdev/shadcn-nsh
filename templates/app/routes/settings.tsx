@@ -19,20 +19,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  APPEARANCES,
-  appearance,
-  chooseAppearance,
-  chooseLanguage,
-  chooseTheme,
-  language,
-  LANGUAGES,
-  theme,
-  THEMES,
-  type Appearance,
-  type Language,
-  type ThemeChoice,
-} from "@/lib/preferences";
+import { preferences, type ThemeChoice } from "@/lib/preferences";
+import { APPEARANCES, type Appearance } from "@/lib/ui/preferences";
+
+/** The languages the settings list: the device's own, then each the app is written in. */
+const LANGUAGES = ["device", ...preferences.spec.locale.options] as const;
+/** A language the settings list. */
+type Language = (typeof LANGUAGES)[number];
 
 /** What the theme menu calls each theme. The look's own names stay as they are. */
 function themeLabel(choice: ThemeChoice) {
@@ -85,17 +78,17 @@ export function SettingsPage() {
               <FieldDescription>{t("app.settings.themeHint")}</FieldDescription>
             </FieldContent>
             <Select
-              value={theme()}
+              value={preferences.value().theme}
               onValueChange={(value) => {
-                const next = THEMES.find((choice) => choice === value);
-                if (next) chooseTheme(next);
+                const next = preferences.spec.theme.options.find((choice) => choice === value);
+                if (next) preferences.set({ theme: next });
               }}
             >
               <SelectTrigger id="theme" testID="theme">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <Each of={THEMES}>
+                <Each of={preferences.spec.theme.options}>
                   {(choice) => <SelectItem value={choice()}>{themeLabel(choice())}</SelectItem>}
                 </Each>
               </SelectContent>
@@ -104,10 +97,10 @@ export function SettingsPage() {
           <Field orientation="responsive">
             <FieldLabel htmlFor="appearance">{t("app.settings.appearance")}</FieldLabel>
             <Select
-              value={appearance()}
+              value={preferences.value().appearance}
               onValueChange={(value) => {
                 const next = APPEARANCES.find((choice) => choice === value);
-                if (next) chooseAppearance(next);
+                if (next) preferences.set({ appearance: next });
               }}
             >
               <SelectTrigger id="appearance" testID="appearance">
@@ -125,10 +118,10 @@ export function SettingsPage() {
           <Field orientation="responsive">
             <FieldLabel htmlFor="language">{t("app.settings.language")}</FieldLabel>
             <Select
-              value={language()}
+              value={preferences.value().locale ?? "device"}
               onValueChange={(value) => {
                 const next = LANGUAGES.find((choice) => choice === value);
-                if (next) chooseLanguage(next);
+                if (next) preferences.set({ locale: next === "device" ? null : next });
               }}
             >
               <SelectTrigger id="language" testID="language">

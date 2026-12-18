@@ -69,6 +69,27 @@ test("the language setting switches the app's words", async () => {
   await app.waitFor("text:设置");
 });
 
+test("the kept theme, appearance and language are applied at start", async () => {
+  const preferences = JSON.stringify({ theme: "apple", appearance: "dark", locale: "zh" });
+  const app = await open("../App.tsx", { ...desktop, storage: { preferences } });
+  await app.waitFor("text:设置");
+  await app.press("id:sidebar-settings");
+  await app.waitFor("text:Apple");
+});
+
+test("a choice in the settings is kept for the next start", async () => {
+  const app = await open("../App.tsx", desktop);
+  await app.press("id:sidebar-settings");
+  await app.press("id:appearance");
+  await app.press("text:Dark");
+  await app.waitUntil(() => app.storage()["preferences"]?.includes('"appearance":"dark"') ?? false);
+  expect(JSON.parse(app.storage()["preferences"]!)).toEqual({
+    theme: "native",
+    appearance: "dark",
+    locale: null,
+  });
+});
+
 test("the root ErrorBoundary shows the app's empty-state fallback and retries", async () => {
   const app = await open("./error-boundary.fixture.tsx", { ...desktop, locale: "en" });
   await app.waitFor("text:Something went wrong");

@@ -57,4 +57,4 @@ Then `npx shadcn-nsh@latest add <name>` brings in any component it needs, and a 
 
 ### Another theme
 
-The settings screen offers the native theme and Apple, Material, WinUI 3 and NSH Gallery on every platform; `lib/preferences.ts` lists them. To offer another, add its theme item (`npx shadcn-nsh@latest add theme-shadcn`) and its entry in `THEMES` and `themeOf`. The build-time theme stays the native one `create` installed.
+The settings screen offers the native theme and Apple, Material, WinUI 3 and NSH Gallery on every platform; `lib/preferences.ts` lists them. To offer another, add its theme item (`npx shadcn-nsh@latest add theme-shadcn`), its id in the `theme` options of `preferences`, and its entry in `themeOf`. The choices are kept as [preferences](./customizing#keep-the-users-choice). The build-time theme stays the native one `create` installed.

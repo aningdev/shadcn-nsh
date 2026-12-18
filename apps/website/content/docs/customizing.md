@@ -94,6 +94,30 @@ import nativeTheme from "shadcn-nsh/themes/native";
 selectTheme(nativeTheme());
 ```
 
+### Keep the user's choice
+
+`selectTheme`, `setColorScheme` and `setLocale` last while the app runs. `createPreferences` keeps the theme, the appearance and the language the user chose and brings them back at the next start. What the app offers is plain data: a settings screen lists its options from it, and an agent can read or send the same JSON. The choices are kept as one JSON object under one `Storage` key: `storage.json` in the app's data directory on macOS, iOS, Windows, Linux and Android, `localStorage` on the web. Install it with `npx shadcn-nsh@latest add preferences`; as a TSX module it comes from `shadcn-nsh`.
+
+```tsx
+import { createPreferences } from "@/lib/ui/preferences";
+import apple from "@/themes/apple";
+import { nativeTheme } from "@/themes/native";
+
+export const preferences = createPreferences(
+  {
+    key: "preferences",
+    theme: { options: ["native", "apple"], default: "native" },
+    appearance: { default: "system" },
+    locale: { options: ["en", "zh"], default: null },
+  },
+  { theme: (id) => (id === "apple" ? apple : nativeTheme()) },
+);
+
+await preferences.restore();
+```
+
+Await `restore()` at the top of the entry, before `mount`: `Storage` answers with a promise, and the first frame then draws in the kept choices. Without `await`, the first frame shows the defaults and switches when storage answers. `preferences.value()` reads the choices in effect, and `preferences.set({ theme: "apple" })` applies one at once and keeps the set. A kept choice the app no longer offers falls back to its default. `null` as the language follows the device's. Another tab of the app on the web follows a choice one tab keeps. The window material is not a preference of its own: it follows the theme.
+
 ### What the build writes
 
 `theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/media.ts`, not theme keys. Edit keys, and keep the set. Both appearances need the same keys. Components refer to roles by name.

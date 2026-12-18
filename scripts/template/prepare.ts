@@ -5,7 +5,8 @@
  * `theme.json`, `locales/ui.yml`, `nsh-ui.json`, `DESIGN.md`) is ignored at the repository's root
  * and rebuilt from the committed registry (`public/r`) every time.
  *
- * The items are the ones the template imports: every `@/components/ui/<name>` in its sources.
+ * The items are the ones the template imports: every `@/components/ui/<name>` in its sources, and
+ * every `@/lib/ui/<name>` but the theme, which `init` installs.
  *
  *   bun run template:prepare
  */
@@ -37,8 +38,8 @@ async function items() {
   const names = new Set<string>();
   for (const file of await sources()) {
     const text = await readFile(file, "utf8");
-    for (const match of text.matchAll(/["']@\/components\/ui\/([a-z0-9-]+)["']/g)) {
-      names.add(match[1]);
+    for (const match of text.matchAll(/["']@\/(?:components|lib)\/ui\/([a-z0-9-]+)["']/g)) {
+      if (match[1] !== "theme") names.add(match[1]);
     }
   }
   return [...names].sort();

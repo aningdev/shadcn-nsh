@@ -529,6 +529,19 @@
       ]
     },
     {
+      "name": "preferences",
+      "type": "registry:lib",
+      "title": "Preferences",
+      "description": "The theme, light or dark, and the language the user chose, described as data, applied live and kept in the app's storage for the next start.",
+      "files": [
+        {
+          "path": "packages/ui/lib/preferences.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/preferences.ts"
+        }
+      ]
+    },
+    {
       "name": "haptics",
       "type": "registry:lib",
       "title": "Selection haptics",

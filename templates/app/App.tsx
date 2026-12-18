@@ -1,4 +1,5 @@
-// The app's entry. The theme is chosen before the first frame (`applyPreferences`), and the shell
+// The app's entry. The kept theme, appearance and language are in before the first frame
+// (`preferences.restore()`), and the shell
 // that fits the window draws the rest: a sidebar on a desktop or a wide screen, tabs on a phone.
 //
 //   components/ui/  the shadcn-nsh components, copied in by `shadcn-nsh add`: yours to change
@@ -11,11 +12,12 @@ import { ErrorBoundary, mount, View } from "nsh";
 
 import { AppErrorFallback } from "@/components/layout/app-error";
 import { AppShell } from "@/components/layout/app-shell";
-import { applyPreferences, followWindowBackdrop } from "@/lib/preferences";
+import { followWindowBackdrop, preferences } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
 import { activeTheme, colors, layerSurface } from "@/lib/ui/theme";
 
-applyPreferences();
+// Awaited at the top level, so the first frame draws in the kept choices, not the defaults.
+await preferences.restore();
 
 /** The app, with a failed screen replaced by the app's empty-state fallback. */
 function App() {
