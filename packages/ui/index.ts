@@ -95,6 +95,15 @@ export * from "./swipe-actions";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, Swap, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
+  APPEARANCES,
+  createPreferences,
+  type Appearance,
+  type Preferences,
+  type PreferencesOptions,
+  type PreferencesSpec,
+  type PreferencesStore,
+} from "./lib/preferences";
+export {
   ProgressiveBlur,
   ThemedSurface,
   type ProgressiveBlurOptions,
