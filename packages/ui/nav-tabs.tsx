@@ -5,12 +5,8 @@
 // the same data in a sidebar.
 import type { JSX, ViewProps } from "nsh";
 import { platform, split, Text, untracked, View } from "nsh";
-import {
-  Icon as TabIcon,
-  isAvailable as tabBarAvailable,
-  TabBar,
-  type TabLabelVisibility,
-} from "nsh/mobile";
+import * as mobile from "nsh/mobile";
+import { isAvailable as systemTabBar, TabBar, type TabLabelVisibility } from "nsh/mobile";
 
 import { colors, feedback, font, stroke } from "../theme";
 import { Badge } from "./badge";
@@ -70,12 +66,6 @@ export type NavTabsProps = Omit<ViewProps, "children"> & {
   children: (destination: NavDestination) => JSX.Element;
 };
 
-/** Whether the system draws the tab bar: on an iPhone or an Android phone. `nsh/mobile` also reports
- * one on a Mac Catalyst build and on the web host when it plays macOS, where the bar stands at the
- * window's foot, outside the tabs' own frame; those draw the theme's bar in place. */
-// platform: UIKit's and Material's tab bars are the phones'; every other platform draws its own.
-const systemTabBar = tabBarAvailable && (platform.os === "ios" || platform.os === "android");
-
 /** An `IconNode`'s SVG document, for the system tab bar; an image source has none. */
 function navDestinationSvg(icon: IconSource | undefined): string | undefined {
   if (icon === undefined || typeof icon === "string") return undefined;
@@ -84,6 +74,9 @@ function navDestinationSvg(icon: IconSource | undefined): string | undefined {
 
 /** A tab's icon on the system bar: an SF Symbol on iOS, the SVG of `icon` on Android. */
 function systemIcon(destination: NavDestination, selected: boolean): JSX.Element | null {
+  // NSH 0.10's web build of `nsh/mobile` has no `Icon`, and a named import of it stops the whole
+  // page from loading there; the namespace is read here, where only iOS and Android call it.
+  const TabIcon = mobile.Icon;
   // platform: SF Symbols exist on iOS alone; Android's bar takes the SVG.
   if (platform.os === "ios") {
     const symbol = selected
