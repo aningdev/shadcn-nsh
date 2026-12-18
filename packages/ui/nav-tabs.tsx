@@ -128,6 +128,9 @@ export function NavTabs(props: NavTabsProps) {
         <Each of={props.destinations} key={(destination) => destination.id}>
           {(destination) => (
             <View
+              // A page another tab hides stays mounted, so screen readers would still walk it:
+              // `display: "none"` takes it off the screen, not out of the accessibility tree.
+              accessibilityElementsHidden={state.value() !== destination().id}
               style={{ flex: 1, display: state.value() === destination().id ? "flex" : "none" }}
             >
               {contentOf(untracked(destination))}

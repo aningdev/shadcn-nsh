@@ -38,3 +38,14 @@ test("iOS and Android take the system tab bar, and the content still shows", asy
     expect(app.count("id:tabs-home")).toBe(0);
   }
 });
+
+test("only the shown tab's page is in the accessibility tree", async () => {
+  const app = await openGallery("./nav-tabs.fixture.tsx", narrowWeb);
+  await app.waitFor("text:Home body");
+  expect(app.accessibility("id:count-Home")).not.toBeNull();
+  expect(app.accessibility("id:count-Inbox")).toBeNull();
+  await app.press("id:tabs-inbox");
+  await app.waitFor("text:Inbox body");
+  expect(app.accessibility("id:count-Inbox")).not.toBeNull();
+  expect(app.accessibility("id:count-Home")).toBeNull();
+});
