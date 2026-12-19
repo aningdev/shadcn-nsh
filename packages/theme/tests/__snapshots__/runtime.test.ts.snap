@@ -35,9 +35,18 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "edge": {
           "borderColor": "oklch(0.84192 0.00298 264.54)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(0.84192 0.00298 264.54)",
         },
       },
@@ -673,9 +682,18 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "edge": {
           "borderColor": "oklch(0.32447 0.01141 264.404)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(0.32447 0.01141 264.404)",
         },
       },
@@ -1311,9 +1329,18 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "edge": {
           "borderColor": "oklch(0.922 0 0)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(0.922 0 0)",
         },
       },
@@ -1932,9 +1959,18 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "edge": {
           "borderColor": "oklch(1 0 0 / 0.1)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(1 0 0 / 0.1)",
         },
       },
@@ -5218,9 +5254,18 @@ exports[`resolved looks stay put material light 1`] = `
         "edge": {
           "borderColor": "oklch(0.56675 0.01627 308.142)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(0.56675 0.01627 308.142)",
         },
       },
@@ -5843,9 +5888,18 @@ exports[`resolved looks stay put material dark 1`] = `
         "edge": {
           "borderColor": "oklch(0.65664 0.01531 304.011)",
         },
-        "face": null,
-        "resolvedFace": null,
+        "face": "transparent",
+        "resolvedFace": {
+          "color": "transparent",
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "transparent",
+          },
+          "surface": null,
+        },
         "style": {
+          "backgroundColor": "transparent",
           "borderColor": "oklch(0.65664 0.01531 304.011)",
         },
       },

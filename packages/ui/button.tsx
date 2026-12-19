@@ -833,26 +833,22 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
           ? feedback.hoverStyle("destructive")
           : { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
       }
-      return raised() || (outline() && control("button").outline.face)
+      return raised()
         ? secondaryHoverStyle()
-        : feedback.hoverStyle();
+        : outline()
+          ? keepOutlineEdge(secondaryHoverStyle())
+          : feedback.hoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled) || read(o.pending)) return undefined;
-      const intent = destructive()
-        ? "destructive"
-        : raised() || (outline() && control("button").outline.face)
-          ? "surface"
-          : outline()
-            ? "outline"
-            : "ghost";
+      const intent = destructive() ? "destructive" : raised() || outline() ? "surface" : "ghost";
       const pressed = feedback.press(intent, {
         compact: true,
         ink: destructive() ? "destructive" : raised() ? "primary-foreground" : "foreground",
-        outlineBorder: control("button").outlineEdge,
       }).activeStyle;
-      const style = intent === "surface" || intent === "outline" ? stateShade(pressed) : pressed;
-      return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
+      const style = intent === "surface" ? stateShade(pressed) : pressed;
+      const painted = outline() ? keepOutlineEdge(style) : style;
+      return pressStretchOwnsPress() ? withoutPressTransform(painted) : painted;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -861,11 +857,9 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
     get disabledClass(): string {
       const disabled = feedback.disabled;
       if (destructive()) return disabledFaceClass(disabledFace("destructive"));
-      if (!disabled.replaceFace) return disabledFaceClass(null);
-      if (raised() || (outline() && control("button").outline.face)) {
-        return disabledFaceClass(replacedFace(disabled.style));
-      }
       if (outline()) return disabledFaceClass(outlineStyle());
+      if (!disabled.replaceFace) return disabledFaceClass(null);
+      if (raised()) return disabledFaceClass(replacedFace(disabled.style));
       return disabledFaceClass({
         borderColor: "transparent",
         backgroundColor: ghostFill(),
@@ -938,19 +932,25 @@ function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): s
  */
 const ghostFill = () => (terminal ? token("secondary") : "transparent");
 
-/** An outline control at rest: its face (bare unless the theme gives it one), shadow, sheen and edge. */
+/** An outline control at rest: its face (transparent where it draws none), shadow, sheen and edge. */
 function outlineStyle(): ViewStyle {
   return outlineFaceStyle();
 }
 
-/** How a press on an outline control paints: as a raised control where it has a face, else over
- * the bare ground with its edge kept. */
+/** A state paint over an outline control, keeping the outline's edge and the sides it states apart. */
+function keepOutlineEdge(style: ViewStyle): ViewStyle {
+  const edge = control("button").outline.edge;
+  return {
+    ...style,
+    borderColor: control("button").outlineEdge,
+    borderTopColor: edge.borderTopColor,
+    borderBottomColor: edge.borderBottomColor,
+  };
+}
+
+/** A press on an outline control: the raised press face, with the outline's edge kept. */
 function outlinePress() {
-  return control("button").outline.face
-    ? stateShade(feedback.press("surface").activeStyle)
-    : stateShade(
-        feedback.press("outline", { outlineBorder: control("button").outlineEdge }).activeStyle,
-      );
+  return keepOutlineEdge(stateShade(feedback.press("surface").activeStyle));
 }
 
 /**
@@ -1209,9 +1209,11 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
     // The theme states this wash as a share of the danger tone: `feedback.hoverDestructiveTint`.
     return { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
   }
-  return variant === "ghost" || (variant === "outline" && !control("button").outline.face)
+  return variant === "ghost"
     ? feedback.hoverStyle()
-    : secondaryHoverStyle();
+    : variant === "outline"
+      ? keepOutlineEdge(secondaryHoverStyle())
+      : secondaryHoverStyle();
 }
 
 /** The fill, edge and shade of a variant at rest: the face every other state paints over. A
@@ -1235,11 +1237,11 @@ function restFace(variant: ButtonVariant): ViewStyle {
  * the secondary surface. Else `undefined`: the rest face stands and only the content dims.
  */
 function disabledFace(variant: ButtonVariant): ViewStyle | undefined {
+  if (variant === "outline") return outlineStyle();
   if (feedback.disabled.replaceFace) {
     if (variant === "ghost") {
       return { backgroundColor: ghostFill(), borderColor: "transparent", boxShadow: "none" };
     }
-    if (variant === "outline" && !control("button").outline.face) return outlineStyle();
     return replacedFace(feedback.disabled.style);
   }
   return filled(variant) ? replacedFace(secondaryStyle()) : undefined;
