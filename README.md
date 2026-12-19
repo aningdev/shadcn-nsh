@@ -69,7 +69,7 @@ Copied files belong entirely to your app. `list`, `view <name>`, and `diff` comp
 
 ## Compatibility
 
-shadcn-nsh 0.21.x requires NSH CLI v0.10.0. Older releases: read the README at its tag.
+shadcn-nsh 0.21.x requires NSH CLI v0.10.1. Older releases: read the README at its tag.
 
 ## Developing in this repo
 
