@@ -10,7 +10,7 @@
       "path": "packages/ui/lib/outline-look.ts",
       "type": "registry:lib",
       "target": "lib/ui/outline-look.ts",
-      "content": "// The shared outline control look: the standard button's outline face, edge, shadow and sheen.\n// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.\n\nimport { token, type ViewStyle } from \"nsh\";\n\nimport { control, terminal } from \"../../theme\";\n\n/**\n * The resting paint of the standard outline control (`controls.button.outline`): its resolved face\n * (fill, shadow and sheen) under its whole edge, shared by Button and the Select outline trigger.\n */\nexport function outlineFaceStyle(): ViewStyle {\n  const { face, style } = control(\"button\").outline;\n  return {\n    backgroundColor: face ?? (terminal ? token(\"secondary\") : \"transparent\"),\n    ...style,\n  };\n}\n"
+      "content": "// The shared outline control look: the standard button's outline face, edge, shadow and sheen.\n// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.\n\nimport { token, type ViewStyle } from \"nsh\";\n\nimport { control, terminal } from \"../../theme\";\n\n/**\n * The resting paint of the standard outline control (`controls.button.outline`): its resolved face\n * (fill, shadow and sheen) under its whole edge, shared by Button and the Select outline trigger.\n */\nexport function outlineFaceStyle(): ViewStyle {\n  const { face, style } = control(\"button\").outline;\n  // The terminal shows no hover until the pointer is there: a soft `secondary` band, as a ghost\n  // control's, so the outline reads as pressable.\n  return { backgroundColor: terminal ? token(\"secondary\") : face, ...style };\n}\n"
     }
   ]
 }

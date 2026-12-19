@@ -291,7 +291,7 @@
 | `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `{"surface":"raised"}` | `{"surface":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"surface":"raised"}` |
-| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `{"surface":"raised"}` | `none` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.button.outline.face` | 描边按钮的底面 | `transparent` | `transparent` | `{"surface":"raised"}` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `foreground/14` | `input` | `{"surface":"raised"}` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |

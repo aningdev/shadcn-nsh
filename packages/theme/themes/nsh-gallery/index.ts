@@ -301,7 +301,7 @@ export const baseSpec: ThemeSpec = {
         edge: { color: "primary-ink", alpha: 0.45 },
       },
       secondary: { face: { surface: "raised" }, edge: "border" },
-      outline: { face: "none", edge: "border" },
+      outline: { face: "transparent", edge: "border" },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: "raised",
     },

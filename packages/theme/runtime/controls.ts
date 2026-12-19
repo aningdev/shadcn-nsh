@@ -175,7 +175,7 @@ const RESOLVERS: ResolverMap = {
         ink: secFace?.ink ?? pairedInk(secFace?.color, "secondary") ?? colors.foreground,
       },
       outline: {
-        face: outFace?.color ?? null,
+        face: outFace?.color ?? "transparent",
         resolvedFace: outFace,
         edge: edgeStyle(outEdge),
         style: { ...(outFace?.style ?? {}), ...edgeStyle(outEdge) },
@@ -491,9 +491,9 @@ export interface ResolvedControlMap {
       readonly ink: string;
       readonly face: ResolvedFace | null;
     };
-    /** The outline button's own face (`null` bare), full resolved face, its whole edge (bevel included), and its resting paint. */
+    /** The outline button's face colour (transparent where it draws none), full resolved face, its whole edge (bevel included), and its resting paint. */
     readonly outline: {
-      readonly face: string | null;
+      readonly face: string;
       readonly resolvedFace: ResolvedFace | null;
       readonly edge: ViewStyle;
       /** The resolved face's paint (fill, shadow, sheen) under the outline edge. */

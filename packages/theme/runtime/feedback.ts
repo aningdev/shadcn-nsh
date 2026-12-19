@@ -114,8 +114,8 @@ export const feedback = {
    * Unifies press scale/translateY, Material state layer, secondary press surface swap, and primary press.
    */
   press(
-    intent: "surface" | "primary" | "ghost" | "outline" | "destructive" = "surface",
-    o?: { compact?: boolean; also?: string; ink?: AnyColorKey; outlineBorder?: string },
+    intent: "surface" | "primary" | "ghost" | "destructive" = "surface",
+    o?: { compact?: boolean; also?: string; ink?: AnyColorKey },
   ): { readonly activeStyle: ViewStyle; readonly transition: ViewStyle } {
     const p = activeSpec().feedback.press;
     const sink = o?.compact ? p.compactScale : p.scale;
@@ -151,11 +151,6 @@ export const feedback = {
     } else if (intent === "ghost") {
       shade = {
         backgroundColor: alpha(resolveColor(o?.ink ?? "foreground") ?? colors.foreground, p.tint),
-      };
-    } else if (intent === "outline") {
-      shade = {
-        ...compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style,
-        ...(o?.outlineBorder ? { borderColor: o.outlineBorder } : {}),
       };
     } else {
       shade = compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style;

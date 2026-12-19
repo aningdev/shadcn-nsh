@@ -568,8 +568,8 @@ export interface ControlsSpec {
     readonly tint: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
     /** A `{ surface }` edge takes that surface's whole stroke: `border`, `borderTop`, `borderBottom`. */
     readonly secondary: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr | "none" };
-    /** `face: "none"` is bare until hovered; a face makes it a raised control in every state. */
-    readonly outline: { readonly face: ModeOrFlat<FaceExpr | "none">; readonly edge: FaceExpr };
+    /** The outline control's face, a transparent colour where it draws none, and its edge. */
+    readonly outline: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: SurfaceRole | "none";
   };
