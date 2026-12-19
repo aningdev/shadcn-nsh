@@ -309,6 +309,11 @@ const splitViewLook = {
 function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
   const framed = column === "sidebar";
   return {
+    /** The column page frame's material style: a terminal draws no material over its page. */
+    frameStyle: (): ViewStyle | null => {
+      if (terminal) return null;
+      return layerSurface("chrome").materialStyle;
+    },
     page: (): ViewStyle => {
       const chrome = layerSurface("chrome").materialStyle;
       const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
@@ -477,7 +482,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
           <SurfaceFrame
             look={layerSurface("chrome")}
             style={[
-              terminal ? null : layerSurface("chrome").materialStyle,
+              look.frameStyle(),
               {
                 flex: 1,
                 ...(look.page().backgroundColor === undefined

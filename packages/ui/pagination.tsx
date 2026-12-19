@@ -171,6 +171,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
 export function paginationArrows(item: PaginationItemState): JSX.Element {
   if (item.kind === "page") return <Text class={tabularNumerals}>{String(item.page)}</Text>;
   if (item.kind === "ellipsis") return <Text>…</Text>;
+  // A terminal draws no icons: Previous and Next are glyphs.
   if (terminal) return terminalArrow(item.kind === "previous");
   return (
     <View style={item.kind === "previous" ? { transform: [{ rotate: "180deg" }] } : undefined}>
