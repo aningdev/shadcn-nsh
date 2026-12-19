@@ -3,7 +3,13 @@ import { fileURLToPath } from "node:url";
 
 import { themeIds } from "../theme/theme-ids";
 import { demoSources } from "./ui";
-import { classViolations, copyViolations, layerViolations, violations } from "./ui-rules";
+import {
+  classViolations,
+  copyViolations,
+  layerViolations,
+  libLayersDocViolations,
+  violations,
+} from "./ui-rules";
 
 const THEME_IDS = themeIds(fileURLToPath(new URL("../../packages/theme/themes", import.meta.url)));
 
@@ -736,6 +742,79 @@ describe("the rules a component's look and copy are held to", () => {
       "size-vocabulary",
     ]);
     expect(rules(`type Props = { size?: "icon" | "lg" };`)).toEqual(["size-vocabulary"]);
+  });
+});
+
+describe("the lib layer list in docs/ARCHITECTURE.md", () => {
+  const bullet = (zero: string[], one: string[], two: string[]) =>
+    `- \`packages/ui/lib/\`：原语（零层 ${zero.map((name) => `\`${name}\``).join("、")}；` +
+    `一层 ${one.map((name) => `\`${name}\``).join("、")}；` +
+    `二层 ${two.map((name) => `\`${name}\``).join("、")}），作为 \`registry:lib\` 分发。`;
+  const zero = [
+    "utils",
+    "look",
+    "numerals",
+    "state",
+    "date-format",
+    "collection",
+    "selection",
+    "measure",
+    "haptics",
+  ];
+  const one = [
+    "feedback",
+    "motion",
+    "sizes",
+    "layer",
+    "surface",
+    "popup",
+    "icons",
+    "typography",
+    "reorder",
+    "outline-look",
+    "preferences",
+  ];
+  const two = [
+    "choice",
+    "field-edge",
+    "field-look",
+    "field-state",
+    "list-popup",
+    "rows",
+    "disclosure",
+    "calendar-look",
+    "table-look",
+    "progress-look",
+    "press-stretch",
+    "message",
+  ];
+  const drift = (source: string) => libLayersDocViolations(source).map((problem) => problem.match);
+
+  test("passes when the bullet names every module under its LAYERS layer", () => {
+    const paragraph = "  一层 `stale`；二层 `ghost`";
+    expect(libLayersDocViolations(`${paragraph}\n${bullet(zero, one, two)}\n`)).toEqual([]);
+  });
+
+  test("flags a missing, an extra or a misplaced module", () => {
+    expect(
+      drift(
+        bullet(
+          zero.filter((name) => name !== "look"),
+          one,
+          two,
+        ),
+      ),
+    ).toEqual(["look"]);
+    expect(drift(bullet(zero, [...one, "ghost"], two))).toEqual(["ghost"]);
+    expect(
+      drift(
+        bullet(
+          zero,
+          one.filter((name) => name !== "motion"),
+          [...two, "motion"],
+        ),
+      ),
+    ).toEqual(["motion"]);
   });
 });
 

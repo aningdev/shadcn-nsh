@@ -19,6 +19,7 @@ import {
   colourViolations,
   copyViolations,
   layerViolations,
+  libLayersDocViolations,
   violations as uiRuleViolations,
 } from "./ui-rules";
 
@@ -151,6 +152,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "`lib/` module imports its own layer or a lower one (0 `utils` / `look` / `state` / `measure` / " +
     "`haptics`; 1 `feedback` / `motion` / `sizes` / `surface` / `popup` / `icons`; 2 family looks " +
     "and parts), and every `lib/` module names its layer",
+  "lib-layers-doc":
+    "list every `packages/ui/lib/` module under its layer in the docs/ARCHITECTURE.md bullet, matching `LAYERS` in scripts/lint/ui-rules.ts",
   jsdoc: "say with a `/** … */` above it what the export is for",
   "private-look":
     "keep it private: a shared style or geometry goes to `lib/`, and only a whole public look an app or another component composes is on `allowlist` with its reason",
@@ -193,6 +196,7 @@ function runUiRules(): string[] {
       colourViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
     ),
     ...copyViolations(fs.readFileSync(path.join(repo, copyFile), "utf8"), copyFile),
+    ...libLayersDocViolations(fs.readFileSync(path.join(repo, "docs/ARCHITECTURE.md"), "utf8")),
   ];
   const stale = allowlist.filter((entry) => {
     const file = path.join(repo, entry.file);

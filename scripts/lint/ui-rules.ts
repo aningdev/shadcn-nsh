@@ -58,6 +58,7 @@ export interface Violation {
     | "motion-class"
     | "props-destructure"
     | "layer"
+    | "lib-layers-doc"
     | "jsdoc"
     | "private-look"
     | "lib-reexport"
@@ -377,6 +378,73 @@ const LAYERS: Record<string, number> = {
   "press-stretch": 2,
   message: 2,
 };
+
+/** The layer labels `docs/ARCHITECTURE.md` uses in its `packages/ui/lib/` bullet. */
+const LIB_LAYER_LABELS = ["零层", "一层", "二层"] as const;
+
+/**
+ * The `packages/ui/lib/` bullet of `docs/ARCHITECTURE.md` lists every `lib/` module under its
+ * layer (`零层` / `一层` / `二层`). It must name the same modules `LAYERS` places, in the same
+ * layers: a missing, extra or misplaced name fails `check:ui`.
+ */
+export function libLayersDocViolations(source: string, file = "docs/ARCHITECTURE.md"): Violation[] {
+  const lines = source.split("\n");
+  const index = lines.findIndex((line) => /^\s*-\s+`packages\/ui\/lib\/`/.test(line));
+  const found: Violation[] = [];
+  const report = (text: string, match?: string) => {
+    found.push({ file, line: index + 1 || 1, column: 1, rule: "lib-layers-doc", text, match });
+  };
+  if (index === -1) {
+    report("docs/ARCHITECTURE.md has no `packages/ui/lib/` bullet naming the lib modules by layer");
+    return found;
+  }
+  const listed = new Map<string, number[]>();
+  for (const [layer, label] of LIB_LAYER_LABELS.entries()) {
+    const at = lines[index].indexOf(label);
+    if (at === -1) continue;
+    const rest = lines[index].slice(at + label.length);
+    const end = rest.search(/[；）]/);
+    const segment = end === -1 ? rest : rest.slice(0, end);
+    for (const hit of segment.matchAll(/`([^`]+)`/g)) {
+      const name = hit[1];
+      listed.set(name, [...(listed.get(name) ?? []), layer]);
+    }
+  }
+  const label = (layer: number): string => LIB_LAYER_LABELS[layer] ?? `layer ${layer}`;
+  for (const [name, layer] of Object.entries(LAYERS)) {
+    const places = listed.get(name);
+    if (!places) {
+      report(
+        `LAYERS places \`${name}\` in ${label(layer)}; the docs bullet does not list it`,
+        name,
+      );
+    } else if (!places.includes(layer)) {
+      report(
+        `LAYERS places \`${name}\` in ${label(layer)}; the docs bullet lists it under ${places.map(label).join("、")}`,
+        name,
+      );
+    } else {
+      for (const place of places) {
+        if (place !== layer) {
+          report(
+            `LAYERS places \`${name}\` in ${label(layer)}; the docs bullet also lists it under ${label(place)}`,
+            name,
+          );
+        }
+      }
+    }
+  }
+  for (const [name, places] of listed) {
+    if (name in LAYERS) continue;
+    for (const place of places) {
+      report(
+        `the docs bullet lists \`${name}\` under ${label(place)}; LAYERS has no such lib module`,
+        name,
+      );
+    }
+  }
+  return found;
+}
 
 /** A module's name without its directory or extension: `packages/ui/lib/field-look.ts` → `field-look`. */
 const moduleOf = (path: string): string =>
