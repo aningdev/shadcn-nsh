@@ -651,6 +651,7 @@ export function Picker(props: PickerProps) {
       class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
+      {/* The terminal draws no icon: its title alone names the trigger. */}
       <If when={props.icon && !terminal}>
         <Icon icon={props.icon!} size={triggerIcon} tint={colors.mutedForeground} />
       </If>
@@ -660,12 +661,12 @@ export function Picker(props: PickerProps) {
           flex: 1,
           numberOfLines: 1,
           fontSize: fieldSize(props.size).font,
-          // A terminal draws the title's ink in style, as it did.
-          ...(terminal ? { color: pickerTextInk(options) } : {}),
+          ...look.titleStyle,
         }}
       >
         {props.title}
       </Text>
+      {/* The terminal draws its own ▾ in place of the chevron. */}
       <Chevron open={props.open} hidden={props.clearSpace || props.chevron === false || terminal} />
     </View>
   );
@@ -816,6 +817,11 @@ function pickerLook(o?: PickerLookOptions) {
       ]
         .filter(Boolean)
         .join(" ");
+    },
+    /** The title's ink in the terminal, where the trigger draws no ink classes; empty otherwise. */
+    get titleStyle() {
+      if (terminal) return { color: pickerTextInk(o) };
+      return {};
     },
     get hostProps() {
       if (terminal || triggerIsButton() || read(o?.variant) !== "outline") return {};

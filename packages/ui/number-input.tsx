@@ -125,71 +125,59 @@ export function NumberInput(props: NumberInputProps) {
   // number this component holds (this layer's value, not a base field's own state).
   const pairSteps = numberInputSteps({ kind: () => "pair" });
   const splitSteps = numberInputSteps({ kind: () => "split" });
-  const fieldNode = (buttons: ReturnType<typeof numberInputSteps>, pair: boolean) => (
-    <BaseNumberInput
-      {...rest}
-      readonly={props.readOnly}
-      ref={(view) => {
-        fieldRef.set(view);
-        if (typeof props.ref === "function") props.ref(view);
-      }}
-      disabled={field.disabled()}
-      value={number.value()}
-      onChange={(event) => {
-        // `nsh/base`'s step buttons never take the focus (so a touch brings up no keyboard). With
-        // a pointer a step press focuses the field, as a desktop number box's spin buttons do: the
-        // well shows its focus edge and the arrow keys go on stepping. Only a step changes the
-        // value of a field that is not focused.
-        if (pointer && !focused() && !field.disabled()) fieldRef()?.focus();
-        number.setValue(event.value, baseChange());
-      }}
-      accessibilityLabel={control.label()}
-      accessibilityDescribedBy={control.describedBy()}
-      accessibilityState={controlAccessibilityState(field, props)}
-      onFocus={() => {
-        focused.set(true);
-        props.onFocus?.();
-      }}
-      onBlur={() => {
-        focused.set(false);
-        props.onBlur?.();
-      }}
-      class={joinClass(
-        joinClass(look.class, invalid() && !field.disabled() ? numberInputInvalidClass() : null),
-        props.class,
-      )}
-      style={[
-        look.style ?? null,
-        pair && !terminal ? { position: "relative", paddingEnd: pairLane() } : null,
-        props.style ?? null,
-      ]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
-      disabledStyle={props.disabledStyle ?? null}
-      inputClass={joinClass(numberInputTextClass(), props.inputClass)}
-      inputStyle={[numberInputText(props.size), props.inputStyle ?? null]}
-      controlsRight={props.controlsRight ?? buttons.controlsRight}
-      controlsClass={props.controlsClass ?? buttons.controlsClass}
-      controlsStyle={[
-        pair && !terminal
-          ? { position: "absolute", top: 0, bottom: 0, end: 0, minHeight: 0 }
-          : null,
-        props.controlsStyle ?? null,
-      ]}
-      decrementButtonClass={props.decrementButtonClass ?? buttons.decrementButtonClass}
-      incrementButtonClass={props.incrementButtonClass ?? buttons.incrementButtonClass}
-      decrementButtonStyle={[
-        pair && !terminal ? { minHeight: 0 } : null,
-        props.decrementButtonStyle ?? null,
-      ]}
-      incrementButtonStyle={[
-        pair && !terminal ? { minHeight: 0 } : null,
-        props.incrementButtonStyle ?? null,
-      ]}
-      decrementButton={props.decrementButton ?? buttons.decrementButton}
-      incrementButton={props.incrementButton ?? buttons.incrementButton}
-    />
-  );
+  const fieldNode = (buttons: ReturnType<typeof numberInputSteps>, pair: boolean) => {
+    const lane = numberInputPairLook(pair);
+    return (
+      <BaseNumberInput
+        {...rest}
+        readonly={props.readOnly}
+        ref={(view) => {
+          fieldRef.set(view);
+          if (typeof props.ref === "function") props.ref(view);
+        }}
+        disabled={field.disabled()}
+        value={number.value()}
+        onChange={(event) => {
+          // `nsh/base`'s step buttons never take the focus (so a touch brings up no keyboard). With
+          // a pointer a step press focuses the field, as a desktop number box's spin buttons do: the
+          // well shows its focus edge and the arrow keys go on stepping. Only a step changes the
+          // value of a field that is not focused.
+          if (pointer && !focused() && !field.disabled()) fieldRef()?.focus();
+          number.setValue(event.value, baseChange());
+        }}
+        accessibilityLabel={control.label()}
+        accessibilityDescribedBy={control.describedBy()}
+        accessibilityState={controlAccessibilityState(field, props)}
+        onFocus={() => {
+          focused.set(true);
+          props.onFocus?.();
+        }}
+        onBlur={() => {
+          focused.set(false);
+          props.onBlur?.();
+        }}
+        class={joinClass(
+          joinClass(look.class, invalid() && !field.disabled() ? numberInputInvalidClass() : null),
+          props.class,
+        )}
+        style={[look.style ?? null, lane.field, props.style ?? null]}
+        hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+        focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
+        disabledStyle={props.disabledStyle ?? null}
+        inputClass={joinClass(numberInputTextClass(), props.inputClass)}
+        inputStyle={[numberInputText(props.size), props.inputStyle ?? null]}
+        controlsRight={props.controlsRight ?? buttons.controlsRight}
+        controlsClass={props.controlsClass ?? buttons.controlsClass}
+        controlsStyle={[lane.controls, props.controlsStyle ?? null]}
+        decrementButtonClass={props.decrementButtonClass ?? buttons.decrementButtonClass}
+        incrementButtonClass={props.incrementButtonClass ?? buttons.incrementButtonClass}
+        decrementButtonStyle={[lane.button, props.decrementButtonStyle ?? null]}
+        incrementButtonStyle={[lane.button, props.incrementButtonStyle ?? null]}
+        decrementButton={props.decrementButton ?? buttons.decrementButton}
+        incrementButton={props.incrementButton ?? buttons.incrementButton}
+      />
+    );
+  };
   return (
     <Each of={[kind()]} key={(step) => step}>
       {(step) => fieldNode(step() === "split" ? splitSteps : pairSteps, step() === "pair")}
@@ -241,6 +229,21 @@ const numberInputClasses = {
 };
 
 // Private helpers & looks
+
+/** The pair layout's overlay styles: lanes and zero minimums in a non-terminal field, none in the terminal or split. */
+function numberInputPairLook(pair: boolean): {
+  readonly field: ViewStyle | null;
+  readonly controls: ViewStyle | null;
+  readonly button: ViewStyle | null;
+} {
+  const none = { field: null, controls: null, button: null };
+  if (terminal || !pair) return none;
+  return {
+    field: { position: "relative", paddingEnd: pairLane() },
+    controls: { position: "absolute", top: 0, bottom: 0, end: 0, minHeight: 0 },
+    button: { minHeight: 0 },
+  };
+}
 
 /**
  * A number input's frame props (`style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, and
@@ -325,6 +328,7 @@ function NumberStep(props: { icon: IconNode; size: number }) {
 const pairLane = () => (pointer ? 24 : 36);
 
 function numberInputSteps(o: { kind: () => "split" | "pair" }) {
+  // The terminal always draws − and + at the band's end, its own element tree.
   if (terminal) return terminalNumberSteps();
   // Upstream's widths: a pair of chevrons sits in a narrower lane (`w-6` / `w-9`) than a − and
   // + either side of the field (`w-8` / `w-11`).

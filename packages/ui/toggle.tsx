@@ -360,6 +360,7 @@ function toggleContent(props: ToggleProps, options: ToggleLookOptions) {
   // Called from the toggle's reactive child, so the string is re-read when it changes.
   const kids = props.children;
   const icon = props.icon;
+  // The terminal draws no icons: an icon-only toggle shows its name, or nothing.
   if (terminal && icon && typeof kids !== "string") {
     return props.accessibilityLabel ? (
       <Text style={toggleLabel(options)}>{props.accessibilityLabel}</Text>
