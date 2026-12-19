@@ -82,7 +82,13 @@ test("a long German word is truncated inside a narrow Badge instead of overflowi
   assertNoClipOrOverflow(app, "narrow-badge-box");
 });
 
-// Observed: inside a 240-wide Item the unbreakable German word lays out 511 wide and spills past
-// the row (ItemTitle has no line limit; ItemDescription's two-line clamp does not break the word).
-// item.tsx is in another batch's forbidden files, so the fix cannot land here.
-test.todo("a long German word is truncated inside a narrow Item instead of overflowing");
+test("a long German word is truncated inside a narrow Item instead of overflowing", async () => {
+  const app = await open("./baseline-text.fixture.tsx", {
+    platform: "macos",
+    width: 390,
+    height: 1600,
+  });
+  expect(app.layout("id:narrow-box")?.width).toBe(240);
+  expect(app.layout("id:long-item")?.width).toBeLessThanOrEqual(240.5);
+  assertNoClipOrOverflow(app, "narrow-box");
+});
