@@ -77,6 +77,19 @@ test("Escape closes only the topmost layer and Tab stays inside the dialog", asy
   await app.waitFor("text:Layers", { state: "gone" });
 });
 
+test("on Windows the first Escape in a dialog's field closes the dialog", async () => {
+  const app = await open("./baseline-layers.fixture.tsx", {
+    platform: "windows",
+    width: 480,
+    height: 1100,
+  });
+  await app.press("id:open-dialog");
+  await app.waitFor("text:Layers");
+  await app.type("id:dialog-field", "draft");
+  await app.keyboard.press("escape");
+  await app.waitFor("text:Layers", { state: "gone" });
+});
+
 test("Menu and Popover stay above the dialog, Tooltip stays above the popover, and a toast does not take focus", async () => {
   const app = await open("./baseline-layers.fixture.tsx", {
     platform: "macos",
