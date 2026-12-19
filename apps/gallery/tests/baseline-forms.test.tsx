@@ -55,9 +55,24 @@ test("Return reports submit, keeps focus when asked, and only submits from the f
   expect(find(app.texts(), "ime=")).toBe("1");
 });
 
-// The platform hosts already commit the composition and submit nothing (`--target macos` passes),
-// but the headless test host submits and drops the composition: longbridge/nsh#6430.
-test.todo("Return during an input method's composition does not submit the field");
+test("Return during an input method's composition commits it and does not submit the field", async () => {
+  const app = await open("./baseline-forms.fixture.tsx", {
+    platform: "macos",
+    width: 360,
+    height: 800,
+  });
+
+  await app.type("id:ime", "hel");
+  await app.compose("id:ime", "ni");
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => app.value("id:ime") === "helni");
+  await app.wait(100);
+  expect(find(app.texts(), "ime=")).toBe("0");
+
+  // With the composition committed, the next Return submits.
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => find(app.texts(), "ime=") === "1");
+});
 
 test("the toast and the dialog card rise above the software keyboard", async () => {
   const app = await open("./baseline-forms.fixture.tsx", {
