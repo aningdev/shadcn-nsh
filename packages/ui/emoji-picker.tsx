@@ -137,6 +137,7 @@ export function EmojiTabs(props: {
             class={`${control("list").hoverClass} ${control("list").highlightClass(false)} items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
             {terminal ? (
+              // structural: a terminal has no icons, so the tab shows the group's emoji.
               <Text>{g().emoji}</Text>
             ) : (
               <Icon
@@ -346,23 +347,18 @@ export function EmojiPanel(props: {
       onPress={(id) => picker?.scrollToGroup(id, false)}
     />
   );
+  const look = () => emojiPickerLook(props.fill);
   return (
     <EmojiPicker
       {...rest}
       ref={(r) => (picker = r)}
-      // In the terminal as wide as its grid: twelve cells of three columns and the rows' padding.
-      // Elsewhere 342 points, or the container's width when that is narrower: the cells share it.
-      class={joinClass(
-        props.fill ? "flex-1" : terminal ? "h-[392px] w-[304px]" : "h-[392px] w-[342px] max-w-full",
-        props.class,
-      )}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={props.style}
       recent={props.recent ?? []}
       skinTone={tone()}
       groupLabels={emojiGroupLabels()}
-      // density: nine emoji a row with a pointer, eight on touch.
-      columns={terminal ? 12 : platform.desktop ? 9 : 8}
+      columns={look().columns}
       emojiVersion="15.1"
       autoFocus={platform.desktop}
       placeholder={t("ui.emojiPicker.search")}
@@ -465,6 +461,22 @@ const tones: { tone: EmojiSkinTone; hand: string; label: () => string }[] = [
 ];
 
 /**
+ * The picker's frame: in the terminal as wide as its grid, twelve cells of three columns and the
+ * rows' padding; elsewhere 342 points, or the container's width when that is narrower, so the
+ * cells share it. `fill` lets it share the container. The grid: twelve columns in the terminal,
+ * nine emoji a row with a pointer, eight on touch.
+ */
+function emojiPickerLook(fill: boolean | undefined): { class: string; columns: number } {
+  // fixed: the terminal's frame is as wide as its twelve-Cell grid.
+  if (terminal) return { class: fill ? "flex-1" : "h-[392px] w-[304px]", columns: 12 };
+  // density: nine emoji a row with a pointer, eight on touch.
+  return {
+    class: fill ? "flex-1" : "h-[392px] w-[342px] max-w-full",
+    columns: platform.desktop ? 9 : 8,
+  };
+}
+
+/**
  * The classes of NSH Gallery's picker. With a pointer the search bar is 32 points high with the
  * `label` role's 14-point text, a group's heading the detail role; on a touch screen 40 and 15. A
  * cell is 36 points with a 22-point glyph with a pointer, 48 and 28 on touch.
@@ -476,28 +488,33 @@ const emojiPickerClasses = {
   /** Eight points each side: some glyphs (🫡) reach past their cell. */
   row: "px-2",
   group: platform.desktop ? "px-3 pt-2.5 pb-1" : "px-3.5 pt-3 pb-1.5",
-  /**
-   * A cell: quiet until the pointer or the keys are on it (the list's hover wash and highlight, one
-   * gray for both, as Slack's), sunk while pressed; in the terminal three Cells, the emoji's two
-   * and a column between them. On touch a press is the wash (`active:`), since the cell never
-   * hovers. Its corner is the list row's (`itemRadius`, concentric with the panel), not the fixed
-   * `radius-md` of the square glyph buttons above: a glyph cell stretches with its column.
-   */
   get item(): string {
-    const corner = lookClasses(rounded(itemRadius())).class;
-    const activeHover = stateClass(
-      lookClasses({ backgroundColor: control("list").hover }).class,
-      "active",
-    );
-    return terminal
-      ? `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`
-      : platform.desktop
-        ? // font: an emoji is a glyph sized to its cell, not text.
-          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass(["colors", "transform"], motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
-        : // font: an emoji is a glyph sized to its cell, not text.
-          `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
+    return emojiItemLook();
   },
 };
+
+/**
+ * An emoji cell's look: quiet until the pointer or the keys are on it (the list's hover wash and
+ * highlight, one gray for both, as Slack's), sunk while pressed; in the terminal three Cells, the
+ * emoji's two and a column between them. On touch a press is the wash (`active:`), since the cell
+ * never hovers. Its corner is the list row's (`itemRadius`, concentric with the panel), not the
+ * fixed `radius-md` of the square glyph buttons above: a glyph cell stretches with its column.
+ */
+function emojiItemLook(): string {
+  if (terminal) {
+    return `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`;
+  }
+  const corner = lookClasses(rounded(itemRadius())).class;
+  const activeHover = stateClass(
+    lookClasses({ backgroundColor: control("list").hover }).class,
+    "active",
+  );
+  return platform.desktop
+    ? // font: an emoji is a glyph sized to its cell, not text.
+      `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass(["colors", "transform"], motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+    : // font: an emoji is a glyph sized to its cell, not text.
+      `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
+}
 
 /** A label's first letter up: the emoji's name as a sentence. */
 const capitalized = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);

@@ -61,6 +61,7 @@ export type TreeRowProps = Omit<ViewProps, "children"> & {
  * that opens with it or a file), its label and a `detail` at the end.
  */
 export function TreeRow(props: TreeRowProps) {
+  // structural: the terminal row draws its own marks as text and no icons.
   if (terminal) return <TerminalTreeRow {...props} />;
   const [, rest] = split(props, ["entry", "icon", "tint", "detail", "class", "classList", "style"]);
   return (
@@ -142,7 +143,7 @@ export function Tree(props: TreeProps) {
       reveal={props.reveal ?? true}
       class={joinClass(treeFrame().class, props.class)}
       classList={props.classList}
-      listClass={joinClass(terminal ? "" : "p-1.5", props.listClass)}
+      listClass={joinClass(treeListLook().class, props.listClass)}
       itemClass={joinClass(treeItemClass(), props.itemClass)}
       renderItem={
         props.renderItem === undefined ? (entry) => <TreeRow entry={entry} /> : props.renderItem
@@ -169,6 +170,15 @@ const desktop = platform.desktop;
 export const treeRowHeight = (): number => (desktop ? 32 - 4 : controlSize.row);
 
 // Private helpers & looks
+
+/**
+ * The list's inset: 6 points around the rows with a pointer or on touch, none on the terminal's
+ * own grid.
+ */
+function treeListLook(): { class: string } {
+  if (terminal) return { class: "" };
+  return { class: "p-1.5" };
+}
 
 /**
  * A row: quiet until hovered, the selected one in the list's selected fill with its label in the

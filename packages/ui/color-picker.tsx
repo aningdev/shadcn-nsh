@@ -489,6 +489,7 @@ export function ColorCopy(props: ColorCopyProps) {
             <Icon icon={Copy} size={16} tint={colors.mutedForeground} />
           ),
           copied: terminal ? (
+            // structural: a terminal draws its mark as text, no icons.
             <Text class={inkClass(colors.mutedForeground)}>{t("ui.copied")}</Text>
           ) : (
             <Icon icon={Check} size={16} tint={colors.primaryInk} />
@@ -1357,9 +1358,9 @@ function formatLabel(label: string): string {
 
 /** The format menu's button inside the fields' well: a quiet button, its name and a chevron. */
 function FormatButton(props: { label: string; size?: FieldSize }) {
-  const look = formatButtonLook(props.size);
+  const look = () => formatButtonLook(props.size);
   return (
-    <View class={look.class} hoverStyle={look.hoverStyle} style={look.style}>
+    <View class={look().class} hoverStyle={look().hoverStyle} style={look().style}>
       <Text
         class={fieldTextClass({ size: props.size })}
         style={{

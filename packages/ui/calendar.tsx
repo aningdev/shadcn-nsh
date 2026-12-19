@@ -1,6 +1,7 @@
 // A calendar: the parts (`CalendarItem`) and `Calendar` that wears the look in `lib/calendar-look`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
+import type { ViewStyle } from "nsh";
 import { computed, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
@@ -94,7 +95,7 @@ export function Calendar(props: CalendarProps) {
       firstDayOfWeek={firstDay()}
       style={[calendarLook.calendar, props.style ?? null]}
       headerStyle={[calendarLook.header, props.headerStyle ?? null]}
-      bodyStyle={[terminal ? null : { gap: calendarMonthGap }, props.bodyStyle ?? null]}
+      bodyStyle={[calendarBodyLook(), props.bodyStyle ?? null]}
       itemClass={joinClass(calendarLook.itemClass, props.itemClass)}
       renderItem={
         props.renderItem ??
@@ -130,6 +131,7 @@ export function Calendar(props: CalendarProps) {
  */
 export function CalendarItem(props: CalendarItemProps) {
   const kind = props.item.kind;
+  // structural: the terminal grid draws its labels as plain text, not the controls below.
   if (terminal) return terminalCalendarItem(props);
   if (kind === "previous" || kind === "next")
     return <Arrow at={kind === "previous" ? "start" : "end"} />;
@@ -165,6 +167,12 @@ function columnOf(date: string, firstDay: number) {
     Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))),
   ).getUTCDay();
   return (day - firstDay + 7) % 7;
+}
+
+/** The calendar body's gap between months: none on the terminal's own grid, `calendarMonthGap` otherwise. */
+function calendarBodyLook(): ViewStyle | null {
+  if (terminal) return null;
+  return { gap: calendarMonthGap };
 }
 
 // Private helpers

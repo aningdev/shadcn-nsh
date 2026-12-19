@@ -291,8 +291,7 @@ export function ComboToggle(props: {
   /** Over the square's look. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
 }) {
-  const side = () =>
-    terminal ? toggleSide : toggleSide + fieldSize(props.size).height - fieldSize().height;
+  const look = () => toggleLook(props.size);
   return (
     <View
       testID={props.id}
@@ -302,19 +301,18 @@ export function ComboToggle(props: {
       focusable
       accessibilityState={{ expanded: props.open, hasPopup: true }}
       class={joinClass(
-        joinClass(toggleLook().class, splitLook(feedback.hoverStyle(), "hover").class),
+        joinClass(look().class, splitLook(feedback.hoverStyle(), "hover").class),
         props.class,
       )}
       classList={props.classList}
       style={[
         {
-          width: side(),
-          height: side(),
+          width: look().side,
+          height: look().side,
           alignItems: "center",
           justifyContent: "center",
         },
-        // A step inside a control's corners (`radius-md`), in the look's class.
-        toggleLook().rest,
+        look().rest,
         props.style ?? null,
       ]}
       hoverStyle={splitLook(feedback.hoverStyle()).rest}
@@ -1196,9 +1194,22 @@ function splitLook(
   return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
-/** The toggle's look: a step inside a control's corners (`radius-md`), as a class. */
-const toggleLook = (): { class: string; rest: ViewStyle | undefined } =>
-  splitLook(rounded(shape.control, 1));
+/**
+ * The toggle's look: a step inside a control's corners (`radius-md`), as a class; a square around
+ * the 24-point `md` step for the field's own step, and the terminal keeps 24.
+ */
+function toggleLook(size?: FieldSize): {
+  class: string;
+  rest: ViewStyle | undefined;
+  side: number;
+} {
+  const base = splitLook(rounded(shape.control, 1));
+  if (terminal) return { ...base, side: toggleSide };
+  return {
+    ...base,
+    side: toggleSide + fieldSize(size).height - fieldSize().height,
+  };
+}
 
 /**
  * A chips row's look: the chosen values wrapped inside the field's start, so a field with more
