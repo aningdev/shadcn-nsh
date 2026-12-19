@@ -126,8 +126,8 @@ export function OtpInput(props: OtpInputProps) {
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}
       style={fieldStyle()}
-      class={joinClass(fit, props.class)}
-      groupClass={joinClass(fit, props.groupClass)}
+      class={joinClass(look.fit, props.class)}
+      groupClass={joinClass(look.fit, props.groupClass)}
       cellClass={joinClass(look.cellClass, props.cellClass)}
       cellStyle={[look.cellStyle, props.cellStyle ?? null]}
       caretClass={joinClass(look.caretClass, props.caretClass)}
@@ -191,6 +191,13 @@ const FILLED_FOCUS_CLASS = {
 function otpCellLook(o?: OtpCellOptions) {
   const cells = () => read(o?.cells) ?? otpCellsFor(read(o?.size));
   return {
+    /** The code and its groups never grow past the room they have: they shrink with the cells
+     * (`otpCells`) in front of the app's own `class` / `groupClass`, which lay them out; in the
+     * terminal the grid sizes them. */
+    get fit(): string {
+      if (terminal) return "";
+      return "max-w-full shrink min-w-0";
+    },
     // A cell is a field (its recipe), read here, where the classes are applied: a cell drawn
     // after the theme changed wears that theme's form (material's line, winui's box and line).
     get cellClass(): string {
@@ -240,12 +247,6 @@ function otpCellLook(o?: OtpCellOptions) {
     },
   };
 }
-
-/**
- * The code and its groups never grow past the room they have: they shrink with the cells
- * (`otpCells`) in front of the app's own `class` / `groupClass`, which lay them out.
- */
-const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 // Terminal
 

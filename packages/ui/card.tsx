@@ -140,11 +140,7 @@ export function CardContent(props: CardContentProps) {
   return (
     <View
       {...rest}
-      style={[
-        cardLook.content,
-        props.flush && !terminal ? { paddingHorizontal: 0, marginBottom: -pad() } : null,
-        props.style ?? null,
-      ]}
+      style={[cardLook.content, props.flush ? cardLook.contentFlush : null, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -190,6 +186,8 @@ interface CardLook {
   readonly chrome: ViewStyle;
   /** What the card is about: a column of parts a `gap` apart. */
   readonly content: ViewStyle;
+  /** A flush body meeting the card's side and bottom edges; none in the terminal. */
+  readonly contentFlush: ViewStyle | null;
   /** What goes under the content: a wrapping row, centred, `8` apart. */
   readonly footer: ViewStyle;
 }
@@ -263,6 +261,10 @@ const cardLook: CardLook = {
       ...(terminal ? {} : { gap: gap() }),
       flexDirection: "column",
     };
+  },
+  get contentFlush(): ViewStyle | null {
+    if (terminal) return null;
+    return { paddingHorizontal: 0, marginBottom: -pad() };
   },
   get footer(): ViewStyle {
     return {

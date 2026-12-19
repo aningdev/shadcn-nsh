@@ -137,6 +137,7 @@ export function Button(props: ButtonProps) {
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks. Pending,
   // the label stays in place unseen and the spinner swaps with the leading icon through `Swap`,
   // or sits centred over the unseen label when there is none, so its width never changes.
+  // The terminal draws no icons; its label alone carries the button.
   const hasIcon = () => !!props.icon && !terminal;
   const content = (
     <>
