@@ -227,22 +227,18 @@ function HunkAction(props: {
   index: number;
   onPress: () => void;
 }) {
-  // The chip's box over the button's small size: 20 points square on every platform, its corners
-  // tighter than a control's, and no room beside the glyph. The button's least height (36 on a touch
-  // screen) and least width are both pinned, or a touch chip grows tall and stays 20 wide.
-  const chip = terminal
-    ? undefined
-    : { width: 20, height: 20, minWidth: 20, minHeight: 20, paddingHorizontal: 0 };
+  const look = hunkActionLook();
   return (
     <Button
       variant={props.variant}
       size="sm"
       class="rounded-[5px]"
-      style={chip}
+      style={look.style}
       onPress={props.onPress}
       accessibilityLabel={t("ui.diffView.change", { label: props.label, index: props.index + 1 })}
     >
       {!terminal ? (
+        // structural: a terminal has no icons, so the chip spells the action's label instead.
         <Icon {...buttonGlyph(props.variant, { size: "sm" })} icon={props.icon} size={11} />
       ) : (
         <Text class="font-sans" style={buttonLabel({ size: "sm" })}>
@@ -273,6 +269,19 @@ function mergeClasses(base: DiffViewClasses, consumer?: DiffViewClasses | null):
 function mergeStyles(base: DiffViewStyles, consumer?: DiffViewStyles | null): DiffViewStyles {
   if (consumer == null) return base;
   return mergeParts(base, (part) => consumer[part] ?? base[part]);
+}
+
+/**
+ * An action's chip box over the button's small size: 20 points square on every platform, its
+ * corners tighter than a control's, and no room beside the glyph; the terminal's chip is its label
+ * text. The button's least height (36 on a touch screen) and least width are both pinned, or a
+ * touch chip grows tall and stays 20 wide.
+ */
+function hunkActionLook(): { style?: ViewStyle } {
+  if (terminal) return {};
+  return {
+    style: { width: 20, height: 20, minWidth: 20, minHeight: 20, paddingHorizontal: 0 },
+  };
 }
 
 /** The action row: a plain row in the terminal, a left fade over the change's tint elsewhere. */
