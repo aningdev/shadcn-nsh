@@ -12,14 +12,17 @@ const WINUI = {
   dark: { rest: "#2e2e2eff", hover: "#ffffff15" },
 };
 
+/** NSH Gallery's `finish.raised` fill, light and dark. */
+const GALLERY_RAISED = { light: "#f3f4f7ff", dark: "#33353bff" };
+
 for (const scheme of ["light", "dark"] as const) {
   test(`the WinUI standard button rests on the control fill and takes the secondary fill under the pointer, ${scheme}`, async () => {
     const app = await openGallery("./winui-button.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
     });
-    // The base theme: an outline button is bare until the pointer is over it.
-    expect(app.viewStyle("id:outline")?.backgroundColor ?? null).toBeNull();
+    // The base theme: an outline button rests on the official gallery's raised finish.
+    expect(app.viewStyle("id:outline")?.backgroundColor).toBe(GALLERY_RAISED[scheme]);
 
     await app.press("text:WinUI");
     const want = WINUI[scheme];
