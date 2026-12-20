@@ -803,12 +803,12 @@ export function MenuGroup(props: MenuGroupProps) {
 /** A hairline between groups. */
 export function MenuSeparator(props: MenuSeparatorProps = {}) {
   const [, rest] = split(props, ["class", "style"]);
-  const look = menuSeparator();
+  const look = () => menuSeparator();
   return (
     <BaseMenuSeparator
       {...rest}
-      class={joinClass(look.class, props.class)}
-      style={[look.rest, props.style ?? null]}
+      class={joinClass(look().class, props.class)}
+      style={[look().rest, props.style ?? null]}
     />
   );
 }
