@@ -3,6 +3,7 @@
 // The palette goes on as the page starts, before its frame is shown (every page reaches the kit):
 // the first frame the visitor can see is already the theme the docs site chose.
 import "./apply-palette";
+import "./language";
 import { colors, font, terminal, TERMINAL_COLUMN, TERMINAL_GAP } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
 import { platform, Scroll, Text, View } from "nsh";
