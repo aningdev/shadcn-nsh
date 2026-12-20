@@ -60,7 +60,12 @@ export function RowGroup(props: { children?: JSX.Element }) {
       return rows().find((item) => item.look === look);
     },
   };
-  return <RowGroupContext.Provider value={value}>{props.children}</RowGroupContext.Provider>;
+  // One block: its rows abut, their dividers between them, whatever gap the parent lays out.
+  return (
+    <RowGroupContext.Provider value={value}>
+      <View>{props.children}</View>
+    </RowGroupContext.Provider>
+  );
 }
 
 /** The row group around the current component, or `null` outside one. */

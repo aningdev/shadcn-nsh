@@ -221,23 +221,21 @@ export function CheckboxDemo() {
           </Text>
           <Badge>{`${shown().length} of ${KINDS.length}`}</Badge>
         </View>
-        <View>
-          <RowGroup>
-            {/* One group owns the filter: its `parent` row stands for every kind at once. */}
-            <CheckboxGroup
-              accessibilityLabel="Kinds of item"
-              value={shown()}
-              onValueChange={(value) => {
-                shown.set(value);
-                last.set(`${value.length} of ${KINDS.length} shown`);
-              }}
-              allValues={KINDS.map((k) => k.name)}
-            >
-              <FilterParent />
-              <Each of={KINDS}>{(kind) => <FilterRow kind={kind()} />}</Each>
-            </CheckboxGroup>
-          </RowGroup>
-        </View>
+        <RowGroup>
+          {/* One group owns the filter: its `parent` row stands for every kind at once. */}
+          <CheckboxGroup
+            accessibilityLabel="Kinds of item"
+            value={shown()}
+            onValueChange={(value) => {
+              shown.set(value);
+              last.set(`${value.length} of ${KINDS.length} shown`);
+            }}
+            allValues={KINDS.map((k) => k.name)}
+          >
+            <FilterParent />
+            <Each of={KINDS}>{(kind) => <FilterRow kind={kind()} />}</Each>
+          </CheckboxGroup>
+        </RowGroup>
         <Caption>{shown().length ? `Showing ${count(total())} items` : "Nothing to show"}</Caption>
       </DemoCard>
 
@@ -250,22 +248,20 @@ export function CheckboxDemo() {
             tone={left() === 0 ? "success" : "neutral"}
           >{`${done().length} of ${TASKS.length}`}</Badge>
         </View>
-        <View>
-          <RowGroup>
-            <Each of={TASKS} key="index">
-              {(task) => (
-                <TaskRow
-                  task={task()}
-                  done={hasTask(task())}
-                  onChange={(checked) => {
-                    done.set(checked ? [...done(), task()] : done().filter((t) => t !== task()));
-                    last.set(`${task()}: ${checked ? "done" : "to do"}`);
-                  }}
-                />
-              )}
-            </Each>
-          </RowGroup>
-        </View>
+        <RowGroup>
+          <Each of={TASKS} key="index">
+            {(task) => (
+              <TaskRow
+                task={task()}
+                done={hasTask(task())}
+                onChange={(checked) => {
+                  done.set(checked ? [...done(), task()] : done().filter((t) => t !== task()));
+                  last.set(`${task()}: ${checked ? "done" : "to do"}`);
+                }}
+              />
+            )}
+          </Each>
+        </RowGroup>
         <Progress
           value={(done().length / TASKS.length) * 100}
           height={4}
@@ -275,26 +271,24 @@ export function CheckboxDemo() {
       </DemoCard>
 
       <DemoCard title="Consent" subtitle="A description each; the necessary one stays on">
-        <View>
-          <RowGroup>
-            <Each of={COOKIES} key="index">
-              {(cookie) => (
-                <ConsentRow
-                  cookie={cookie()}
-                  checked={cookie().required || hasCookie(cookie().name)}
-                  onChange={(checked) => {
-                    setAllowed(
-                      checked
-                        ? [...allowed(), cookie().name]
-                        : allowed().filter((n) => n !== cookie().name),
-                    );
-                    last.set(`${cookie().name}: ${checked}`);
-                  }}
-                />
-              )}
-            </Each>
-          </RowGroup>
-        </View>
+        <RowGroup>
+          <Each of={COOKIES} key="index">
+            {(cookie) => (
+              <ConsentRow
+                cookie={cookie()}
+                checked={cookie().required || hasCookie(cookie().name)}
+                onChange={(checked) => {
+                  setAllowed(
+                    checked
+                      ? [...allowed(), cookie().name]
+                      : allowed().filter((n) => n !== cookie().name),
+                  );
+                  last.set(`${cookie().name}: ${checked}`);
+                }}
+              />
+            )}
+          </Each>
+        </RowGroup>
         <View style={{ flexDirection: "row", gap: controlSize.gap }}>
           <Button
             variant="secondary"
