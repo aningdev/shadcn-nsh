@@ -6,13 +6,13 @@ import { colors } from "@shadcn-nsh/theme";
 import { signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { Switch } from "@/packages/ui/switch";
+import { RowGroup } from "@/packages/ui/lib/rows";
 
 import { DemoCard, DemoPage, RowLabel } from "../kit";
 import { controlSize } from "../look";
 /** How far a row's hover fill reaches past its content on each side (none in the terminal). */
 import { settle, settleOn } from "./navigation-shared";
+import { ThemedSwitchRow } from "./system-controls";
 
 /** The page's sizes, as the controls' tier gives them. */
 const size = controlSize;
@@ -54,20 +54,13 @@ function KeepOriginalsSwitch(props: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
-  const row = listRow({ style: { flexDirection: "row-reverse" } });
   return (
-    <Switch
+    <ThemedSwitchRow
+      label="Keep originals"
+      detail={props.checked ? "Edits are saved as copies" : "Edits replace the photo"}
       checked={props.checked}
       onCheckedChange={props.onCheckedChange}
-      accessibilityLabel="Keep originals"
-      {...row}
-    >
-      <RowDivider row={row} />
-      <RowLabel
-        label="Keep originals"
-        detail={props.checked ? "Edits are saved as copies" : "Edits replace the photo"}
-      />
-    </Switch>
+    />
   );
 }
 

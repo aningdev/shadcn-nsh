@@ -20,11 +20,11 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
-import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, insetSurface, RowLabel } from "../kit";
 import { controlSize, motionClass } from "../look";
+import { ThemedSwitchRow } from "./system-controls";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
@@ -178,20 +178,16 @@ function Toggle(props: {
   set: (on: boolean) => void;
   log: (text: string) => void;
 }) {
-  const row = listRow({ style: { flexDirection: "row-reverse" } });
   return (
-    <Switch
+    <ThemedSwitchRow
+      label={props.label}
+      detail={props.detail}
       checked={props.on}
       onCheckedChange={(checked) => {
         props.set(checked);
         props.log(`${props.label}: ${checked ? "on" : "off"}`);
       }}
-      accessibilityLabel={props.label}
-      {...row}
-    >
-      <RowDivider row={row} />
-      <RowLabel label={props.label} detail={props.detail} />
-    </Switch>
+    />
   );
 }
 

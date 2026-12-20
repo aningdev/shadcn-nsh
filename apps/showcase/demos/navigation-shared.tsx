@@ -12,6 +12,9 @@ import type { AnimatedValue } from "nsh";
 
 import type { NavPageSlot } from "@/packages/ui/nav-stack";
 import { Switch } from "@/packages/ui/switch";
+import { SystemSwitch } from "@/packages/ui/system-switch";
+
+import { systemLook } from "./system-controls";
 
 /** The device's input: `touch` on phones and tablets, `pointer` on desktops. */
 export const hint = (touch: string, pointer: string) => (platform.desktop ? pointer : touch);
@@ -63,15 +66,33 @@ export function LabeledToggle(props: {
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const label = () => (
+    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.label}</Text>
+  );
+  // The system switch takes no label: it sits beside the text there, and the text alone doesn't toggle it.
   return (
-    <Switch
-      accessibilityLabel={props.label}
-      checked={props.value}
-      onCheckedChange={(checked) => props.onChange(checked)}
-      class="flex-row items-center gap-2"
+    <If
+      when={systemLook()}
+      else={
+        <Switch
+          accessibilityLabel={props.label}
+          checked={props.value}
+          onCheckedChange={(checked) => props.onChange(checked)}
+          class="flex-row items-center gap-2"
+        >
+          {label()}
+        </Switch>
+      }
     >
-      <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.label}</Text>
-    </Switch>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        {label()}
+        <SystemSwitch
+          accessibilityLabel={props.label}
+          checked={props.value}
+          onCheckedChange={(checked) => props.onChange(checked)}
+        />
+      </View>
+    </If>
   );
 }
 
