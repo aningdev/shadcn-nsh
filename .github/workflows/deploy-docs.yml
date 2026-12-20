@@ -150,21 +150,13 @@ jobs:
           path: apps/website/.output/public
           retention-days: 1
 
-  deploy:
+  # The Pages artifact is made in its own job so that a failed deploy can be re-run alone: a
+  # re-run job uploads again, and `deploy-pages` refuses a run holding two `github-pages`
+  # artifacts (run 50603857888).
+  assemble:
     needs: [plan, build]
     runs-on: ubuntu-latest
-    # One deployment at a time: Pages serves what the last deploy published, so two overlapping
-    # deployments race each other. A deploy is short, and cancelling one leaves the site uncertain.
-    concurrency:
-      group: pages-docs-deploy
-      cancel-in-progress: false
-    timeout-minutes: 15
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
     steps:
       # The release at the root, `dev/` beside it.
       - uses: actions/download-artifact@v8
@@ -202,8 +194,37 @@ jobs:
           echo "::error::no live github-pages artifact registered 30 seconds after the upload"
           exit 1
 
+  deploy:
+    needs: [plan, assemble]
+    runs-on: ubuntu-latest
+    # One deployment at a time: Pages serves what the last deploy published, so two overlapping
+    # deployments race each other. A deploy is short, and cancelling one leaves the site uncertain.
+    concurrency:
+      group: pages-docs-deploy
+      cancel-in-progress: false
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      # The OIDC token `deploy-pages` asks for, and the Pages API behind it, time out now and then
+      # (run 50603857888: "Failed to get ID Token … Request timeout"). Nothing was deployed then, so
+      # one more attempt a minute later is safe; a second failure fails the run.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages (retry)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # A deployment that reports success is not proof the root changed (see "What this run
@@ -212,7 +233,7 @@ jobs:
       # skips the CDN's cached copy.
       - name: The live root serves the release
         env:
-          URL: ${{ steps.deployment.outputs.page_url }}
+          URL: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
           TAG: ${{ needs.plan.outputs.release }}
         run: |
           set -euo pipefail
