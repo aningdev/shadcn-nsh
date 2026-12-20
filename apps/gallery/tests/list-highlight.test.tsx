@@ -102,6 +102,19 @@ test("a touch Combobox does not paint its initial highlight", async () => {
   expect(fill(pointer, "role:option[React]")).not.toBe("");
 });
 
+test("a touch Select's sheet shows the chosen row by its check alone", async () => {
+  const touch = await open("./list-highlight.fixture.tsx", { platform: "ios", width: 390 });
+  await touch.press("id:select");
+  await touch.waitFor("role:option[Pear]");
+  expect(fill(touch, "role:option[Pear]")).toBe("");
+  expect(fill(touch, "role:option[Plum]")).toBe("");
+
+  const pointer = await open("./list-highlight.fixture.tsx", { platform: "macos" });
+  await pointer.press("id:select");
+  await pointer.waitFor("role:option[Pear]");
+  expect(fill(pointer, "role:option[Pear]")).not.toBe("");
+});
+
 test("a card dialog centers itself with the app's own margins on a phone", async () => {
   const app = await open("./list-highlight.fixture.tsx", { platform: "ios", width: 390 });
   await app.press("text:Open palette dialog");

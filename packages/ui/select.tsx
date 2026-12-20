@@ -7,6 +7,8 @@ import {
   cleanup,
   context,
   effect,
+  inputModality,
+  platform,
   reduceMotion,
   signal,
   type Signal,
@@ -400,6 +402,10 @@ export function SelectContent(props: SelectContentProps) {
     get minWidth() {
       return props.minWidth;
     },
+    // On a touch screen a press opens the sheet with the chosen row highlighted as if a pointer
+    // were on it; with no pointer to move it, that row stays quiet (its check says what is
+    // chosen) until the keys drive the list.
+    highlight: () => platform.desktop || inputModality() === "keyboard",
   });
   const search = selectSearchLook();
   // The clear button of a cleanable trigger: over its end, in place of the chevron.

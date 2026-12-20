@@ -22,6 +22,11 @@ import {
   ItemTitle,
   Listbox,
   ListboxItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Tree,
 } from "../../../packages/ui";
 
@@ -58,6 +63,15 @@ function App() {
           <ComboboxItem value="vue">Vue</ComboboxItem>
         </ComboboxContent>
       </Combobox>
+      <Select defaultValue="pear">
+        <SelectTrigger testID="select" accessibilityLabel="Fruit">
+          <SelectValue placeholder="Fruit" />
+        </SelectTrigger>
+        <SelectContent listAccessibilityLabel="Fruit">
+          <SelectItem value="pear">Pear</SelectItem>
+          <SelectItem value="plum">Plum</SelectItem>
+        </SelectContent>
+      </Select>
       <Tree
         testID="tree"
         accessibilityLabel="Files"
