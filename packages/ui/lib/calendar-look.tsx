@@ -210,6 +210,11 @@ export const calendarLook = {
       ? { color: colors.mutedForeground, fontSize: controlSize.label }
       : { color: colors.mutedForeground, fontSize: controlSize.label, marginHorizontal: -1 };
   },
+  get segment(): TextStyle {
+    const base: TextStyle = { fontSize: controlSize.label, fontVariant: ["tabular-nums"] };
+    if (terminal) return { ...base, paddingHorizontal: 3 };
+    return { ...base, paddingHorizontal: 2 };
+  },
 };
 
 /**
@@ -230,14 +235,7 @@ export function TimeSegment(props: {
     <Text
       class={joinClass("text-foreground group-focus:text-primary-foreground", props.class)}
       classList={props.classList}
-      style={[
-        {
-          paddingHorizontal: terminal ? 3 : 2,
-          fontSize: controlSize.label,
-          fontVariant: ["tabular-nums"],
-        },
-        props.style ?? null,
-      ]}
+      style={[calendarLook.segment, props.style ?? null]}
     >
       {props.label}
     </Text>

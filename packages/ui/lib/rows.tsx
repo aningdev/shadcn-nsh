@@ -2,7 +2,7 @@
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, ViewStyle } from "nsh";
+import type { JSX, TextStyle, ViewStyle } from "nsh";
 import { cleanup, computed, context, inputModality, signal, Text, View } from "nsh";
 
 import {
@@ -272,6 +272,7 @@ export function RowDivider(props: { show?: boolean; row?: ListRowLook; testID?: 
     return Boolean(props.show);
   };
   return (
+    // The terminal draws no divider: its rows are lines of text, so the element is left out.
     <If when={shown() && !terminal}>
       <View
         testID={props.testID}
@@ -302,6 +303,27 @@ const LABEL_MIN = 96;
 /** The least a terminal's detail keeps beside its label: narrower, it wraps under it. */
 const DETAIL_WIDTH = 24 * TERMINAL_COLUMN;
 
+/** The label's column, its label and its detail: the terminal lays them out on one line. */
+function rowLabelLook(): { column: ViewStyle; label: TextStyle; detail: TextStyle } {
+  const label: TextStyle = {
+    flexShrink: 0,
+    fontSize: controlSize.label,
+    fontWeight: font.weight("body"),
+  };
+  const detail: TextStyle = { flexShrink: 1, fontSize: controlSize.detail };
+  // A terminal's gap is in the label's column: a row's gaps give first when its detail wraps,
+  // which would move the details off their column. The gap is the label's own end padding, so a
+  // label longer than its column still keeps it before the detail. With less than DETAIL_WIDTH
+  // beside the label, the detail goes under it, as elsewhere.
+  if (terminal)
+    return {
+      column: { flex: 1, flexDirection: "row", flexWrap: "wrap" },
+      label: { ...label, minWidth: LABEL_WIDTH + TERMINAL_GAP, paddingEnd: TERMINAL_GAP },
+      detail: { ...detail, flexGrow: 1, flexBasis: DETAIL_WIDTH },
+    };
+  return { column: { flex: 1, minWidth: pointer ? LABEL_MIN : undefined, gap: 2 }, label, detail };
+}
+
 /**
  * A row's label and a quieter line under it (after it in the terminal):
  * `controlSize.label`, regular weight, the detail 12 points with a
@@ -310,40 +332,13 @@ const DETAIL_WIDTH = 24 * TERMINAL_COLUMN;
  * `text-foreground`, and the accent pair under the pointer), so the label follows the fill it lies on.
  */
 export function RowLabel(props: { label: string; detail?: string }) {
+  const look = rowLabelLook();
   return (
-    // A terminal's gap is in the label's column: a row's gaps give first
-    // when its detail wraps, which would move the details off their column.
-    <View
-      style={
-        terminal
-          ? { flex: 1, flexDirection: "row", flexWrap: "wrap" }
-          : { flex: 1, minWidth: pointer ? LABEL_MIN : undefined, gap: 2 }
-      }
-    >
-      <Text
-        style={{
-          minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
-          // The gap is the label's own end padding, so a label longer than its column still keeps
-          // it before the detail.
-          paddingEnd: terminal ? TERMINAL_GAP : undefined,
-          flexShrink: 0,
-          fontSize: controlSize.label,
-          fontWeight: font.weight("body"),
-        }}
-      >
-        {props.label}
-      </Text>
+    <View style={look.column}>
+      <Text style={look.label}>{props.label}</Text>
       <If when={props.detail}>
-        {/* It wraps rather than lose its end to `…`. Beside the label in a terminal:
-            with less than DETAIL_WIDTH beside it, it goes under the label, as elsewhere. */}
-        <Text
-          class={inkClass(colors.mutedForeground)}
-          style={{
-            flexShrink: 1,
-            ...(terminal ? { flexGrow: 1, flexBasis: DETAIL_WIDTH } : {}),
-            fontSize: controlSize.detail,
-          }}
-        >
+        {/* It wraps rather than lose its end to `…`. */}
+        <Text class={inkClass(colors.mutedForeground)} style={look.detail}>
           {props.detail}
         </Text>
       </If>
