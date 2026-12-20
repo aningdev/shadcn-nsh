@@ -86,9 +86,9 @@ test("a SelectTrigger follows a variant set after mount", async () => {
     () => app.viewStyle("id:select-trigger")?.backgroundColor !== before?.backgroundColor,
   );
   const after = app.viewStyle("id:select-trigger");
-  // NSH Gallery's outline is bare, as its outline Button is; the edge changes from the field's to
-  // the outline's.
-  expect(after?.backgroundColor).toBeUndefined();
+  // NSH Gallery's outline rests on the raised finish, as its outline Button does; the edge changes
+  // from the field's to the outline's.
+  expect(after?.backgroundColor).toBe("#f3f4f7ff");
   expect(after?.borderColors).not.toEqual(before?.borderColors);
 });
 

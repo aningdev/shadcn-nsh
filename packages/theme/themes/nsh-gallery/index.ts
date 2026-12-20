@@ -562,6 +562,15 @@ const gallerySpec: ThemeSpec = {
     ...baseSpec.feedback,
     press: { ...baseSpec.feedback.press, compactScale: 0.95 },
   },
+  controls: {
+    ...baseSpec.controls,
+    button: {
+      ...baseSpec.controls.button,
+      // The official gallery has no bare outline: its outline control rests on the raised finish
+      // with the border edge, and under the pointer it lightens (`finish.hover`).
+      outline: { face: { surface: "raised" }, edge: "border" },
+    },
+  },
   motion: {
     ...baseSpec.motion,
     presets: {
