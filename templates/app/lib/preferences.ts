@@ -1,7 +1,7 @@
 // The choices the settings screen makes — the theme, light or dark, the language — as the library's
 // preferences store (`lib/ui/preferences`): what the app offers is data, each choice switches live
 // and is kept in the app's storage for the next start. The window's material follows the theme
-// (`AppWindow`).
+// (`components/layout/app-window.tsx`).
 import { createPreferences } from "@/lib/ui/preferences";
 import { declareWindowBackdrop, type AppTheme } from "@/lib/ui/theme";
 import apple from "@/themes/apple";
