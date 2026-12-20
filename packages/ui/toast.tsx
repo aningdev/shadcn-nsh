@@ -988,14 +988,15 @@ const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
  * pointer is over it, sinking by `press.compactScale` while pressed (none with reduced
  * motion); keyboard focus `feedback.focusRing()`. */
 function toastCloseLook() {
-  const look = lookClasses({
-    width: 24,
-    height: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    ...rounded(shape.container),
-    ...pressTransition("background-color"),
-  } as ViewStyle);
+  const look = () =>
+    lookClasses({
+      width: 24,
+      height: 24,
+      alignItems: "center",
+      justifyContent: "center",
+      ...rounded(shape.container),
+      ...pressTransition("background-color"),
+    } as ViewStyle);
   // Read where the cross is drawn, so a theme switch redraws them.
   const hover = (): ViewStyle => feedback.hoverStyle("foreground");
   const active = (): ViewStyle =>
@@ -1003,14 +1004,16 @@ function toastCloseLook() {
   return {
     get class(): string {
       return [
-        look.class,
+        look().class,
         lookClasses(hover(), "hover").class,
         lookClasses(active(), "active").class,
       ]
         .filter(Boolean)
         .join(" ");
     },
-    style: look.rest,
+    get style(): ViewStyle | undefined {
+      return look().rest;
+    },
     get hoverStyle(): ViewStyle | undefined {
       return lookClasses(hover()).rest;
     },

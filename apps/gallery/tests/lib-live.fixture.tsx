@@ -1,11 +1,31 @@
 import { colors, press, selectTheme } from "@shadcn-nsh/theme";
 import { Check, ChevronDown } from "lucide";
-import { mount, reduceMotion, signal, Text, View } from "nsh";
+import { effect, mount, reduceMotion, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
+import { Menu as NativeMenu } from "nsh/desktop";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import { Icon, ItemContent, ItemTitle, ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
+import winui from "../../../packages/theme/themes/winui/index";
+import {
+  Icon,
+  ItemContent,
+  ItemTitle,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Menubar,
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+  ProgressiveBlur,
+  ThemedSurface,
+  Toast,
+  ToastClose,
+  ToastTitle,
+} from "../../../packages/ui";
 import { Listbox, ListboxItem, ListboxSeparator } from "../../../packages/ui/listbox";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
@@ -21,6 +41,18 @@ function Counter(props: { label: string }) {
 function App() {
   const edge = signal<"top" | "bottom">("top");
   const size = signal(16);
+  effect(() => {
+    NativeMenu.setApplicationMenu([
+      {
+        label: "Bar",
+        submenu: [
+          { label: "Bar one", onSelect: () => {} },
+          { type: "separator" },
+          { label: "Bar two", onSelect: () => {} },
+        ],
+      },
+    ]);
+  });
 
   return (
     <View style={{ gap: 6 }}>
@@ -58,6 +90,26 @@ function App() {
         <Counter label="surface" />
       </ThemedSurface>
 
+      <Progress testID="live-progress" value={40} indeterminate style={{ width: 200 }}>
+        <ProgressLabel>Live label</ProgressLabel>
+        <ProgressValue />
+      </Progress>
+      <Menu>
+        <MenuTrigger>Live menu</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Live item</MenuItem>
+          <MenuSeparator testID="live-menu-separator" />
+          <BaseButton onPress={() => selectTheme(shadcn)}>
+            <Text>Menu Shadcn</Text>
+          </BaseButton>
+        </MenuContent>
+      </Menu>
+      <Menubar testID="live-menubar" />
+      <Toast testID="live-toast" type="success">
+        <ToastTitle>Live toast</ToastTitle>
+        <ToastClose onPress={() => {}} />
+      </Toast>
+
       <BaseButton onPress={() => edge.set(edge() === "top" ? "bottom" : "top")}>
         <Text>Flip edge</Text>
       </BaseButton>
@@ -69,6 +121,9 @@ function App() {
       </BaseButton>
       <BaseButton onPress={() => selectTheme(shadcn)}>
         <Text>Shadcn</Text>
+      </BaseButton>
+      <BaseButton onPress={() => selectTheme(winui)}>
+        <Text>WinUI</Text>
       </BaseButton>
       <BaseButton onPress={() => selectTheme(null)}>
         <Text>Gallery</Text>

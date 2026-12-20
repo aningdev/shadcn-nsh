@@ -45,6 +45,53 @@ test("a list's separator takes the line colour of a theme chosen after mount", a
   expect(fill()).not.toBe(before);
 });
 
+test("a menu's separator takes the line colour of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx");
+  await app.press("text:Live menu");
+  await app.waitFor("id:live-menu-separator");
+  const fill = () => app.viewStyle("id:live-menu-separator")?.backgroundColor;
+  const before = fill();
+  await app.press("text:Menu Shadcn");
+  await app.waitUntil(() => fill() !== before);
+  expect(fill()).not.toBe(before);
+});
+
+test("a menubar's title takes the ink of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx", { platform: "windows" });
+  const ink = () => app.spanStyle("text:Bar")?.color;
+  const before = ink();
+  await app.press("text:Shadcn");
+  await app.waitUntil(() => ink() !== before);
+  expect(ink()).not.toBe(before);
+});
+
+test("a progress label takes the ink of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx");
+  const ink = () => app.spanStyle("text:Live label")?.color;
+  const before = ink();
+  await app.press("text:Shadcn");
+  await app.waitUntil(() => ink() !== before);
+  expect(ink()).not.toBe(before);
+});
+
+test("a progress value takes the ink of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx");
+  const ink = () => app.spanStyle("text:—")?.color;
+  const before = ink();
+  await app.press("text:Shadcn");
+  await app.waitUntil(() => ink() !== before);
+  expect(ink()).not.toBe(before);
+});
+
+test("a toast's close button takes the corner of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx");
+  const corner = () => app.viewStyle("id:live-toast-close")?.cornerRadii?.[0];
+  const before = corner();
+  await app.press("text:WinUI");
+  await app.waitUntil(() => corner() !== before);
+  expect(corner()).not.toBe(before);
+});
+
 test("a theme with no stretch asks for none, and one with stretch asks for both", async () => {
   const app = await open("./lib-live.fixture.tsx");
   expect(read(app.texts(), "stretch")).toBe("0|0");

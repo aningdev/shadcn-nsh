@@ -174,17 +174,17 @@ export function Menubar(props: MenubarProps) {
     "separatorClass",
     "class",
   ]);
-  const look = menubarLook();
+  const look = () => menubarLook();
   return (
     <BaseMenubar
       {...rest}
-      class={joinClass(look.barClass, props.class)}
-      titleClass={joinClass(look.titleClass, props.titleClass)}
-      popupClass={joinClass(look.popupClass, props.popupClass)}
-      itemClass={joinClass(look.itemClass, props.itemClass)}
-      shortcutClass={joinClass(look.shortcutClass, props.shortcutClass)}
-      checkClass={joinClass(look.checkClass, props.checkClass)}
-      separatorClass={joinClass(look.separatorClass, props.separatorClass)}
+      class={joinClass(look().barClass, props.class)}
+      titleClass={joinClass(look().titleClass, props.titleClass)}
+      popupClass={joinClass(look().popupClass, props.popupClass)}
+      itemClass={joinClass(look().itemClass, props.itemClass)}
+      shortcutClass={joinClass(look().shortcutClass, props.shortcutClass)}
+      checkClass={joinClass(look().checkClass, props.checkClass)}
+      separatorClass={joinClass(look().separatorClass, props.separatorClass)}
     />
   );
 }

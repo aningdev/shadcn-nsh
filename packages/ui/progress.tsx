@@ -240,13 +240,13 @@ export function ProgressLabel(props: ProgressLabelProps) {
     ctx.setLabel(null);
     ctx.setLabelText(null);
   });
-  const look = progressLabelLook();
+  const look = () => progressLabelLook();
   ctx.setLabel(
     <AsText
       {...rest}
-      class={joinClass(look.class, props.class)}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look.rest, progressLabelStyle(), props.style ?? null]}
+      style={[look().rest, progressLabelStyle(), props.style ?? null]}
     >
       {readKids()}
     </AsText>,
@@ -263,9 +263,9 @@ export function ProgressValue(props: ProgressValueProps) {
   const ctx = useProgress();
   const [, rest] = split(props, ["format", "class", "classList", "style"]);
   cleanup(() => ctx.setValue(null));
-  const look = progressValueLook();
-  const textClass = joinClass(joinClass(look.class, tabularNumerals), props.class);
-  const textStyle = [look.rest, progressValueStyle(), props.style ?? null];
+  const look = () => progressValueLook();
+  const textClass = () => joinClass(joinClass(look().class, tabularNumerals), props.class);
+  const textStyle = () => [look().rest, progressValueStyle(), props.style ?? null];
   const valueText = (value: number) =>
     props.format ? props.format(value) : `${Math.round(value)}%`;
   ctx.setValue(
@@ -275,7 +275,7 @@ export function ProgressValue(props: ProgressValueProps) {
       timing={motion.fast}
       items={{
         indeterminate: (
-          <Text {...rest} class={textClass} classList={props.classList} style={textStyle}>
+          <Text {...rest} class={textClass()} classList={props.classList} style={textStyle()}>
             —
           </Text>
         ),
@@ -283,9 +283,9 @@ export function ProgressValue(props: ProgressValueProps) {
           <Roll
             {...rest}
             value={ctx.value()}
-            class={textClass}
+            class={textClass()}
             classList={props.classList}
-            style={textStyle}
+            style={textStyle()}
           >
             {valueText(ctx.value())}
           </Roll>
