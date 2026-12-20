@@ -26,6 +26,7 @@ import {
   type MotionSpringSpec,
   type Timing,
 } from "../../theme";
+import { inkClass, joinClass } from "./look";
 import { type Live, read } from "./utils";
 
 /**
@@ -330,7 +331,7 @@ export function Roll(
     children: string;
   },
 ) {
-  const [, rest] = split(props, ["value", "style", "children"]);
+  const [, rest] = split(props, ["value", "class", "style", "children"]);
   const offset = createAnimatedValue(0);
   const opacity = createAnimatedValue(1);
   const shown = signal(props.value);
@@ -365,13 +366,11 @@ export function Roll(
     );
   });
   return (
+    // The default ink is a class, so a caller's `class` (a muted value) wins over it.
     <Text
       {...rest}
-      style={[
-        { color: colors.foreground },
-        props.style ?? null,
-        { transform: [{ translateY: offset }], opacity },
-      ]}
+      class={joinClass(inkClass(colors.foreground), props.class)}
+      style={[props.style ?? null, { transform: [{ translateY: offset }], opacity }]}
     >
       {props.children}
     </Text>

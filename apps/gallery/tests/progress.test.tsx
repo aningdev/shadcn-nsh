@@ -15,6 +15,15 @@ test("a Progress draws a named progress bar on the theme's rail", async () => {
   expect(app.layout("id:bar")).toMatchObject({ width: 200, height: 6 });
 });
 
+test("a ProgressValue's figure is drawn quieter than its label, as its dash is", async () => {
+  const app = await open("./progress.fixture.tsx", tall);
+  const label = app.spanStyle("text:Uploaded")?.color;
+  const value = app.spanStyle("text:10 of 100")?.color;
+  expect(label).toBeTruthy();
+  expect(value).toBeTruthy();
+  expect(value).not.toBe(label);
+});
+
 test("ProgressLabel and ProgressValue head the bar and follow its value", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(has(app.texts(), "Photos sent")).toBe(true);
