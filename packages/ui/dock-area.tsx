@@ -163,7 +163,7 @@ export function DockDragPreview(props: {
   style?: StyleProp<ViewStyle>;
 }) {
   const [, rest] = split(props, ["title", "class", "classList", "style"]);
-  // Reads the raised control face for now; it belongs to the overlay layer later.
+  // A dock is a small control over the content: it wears the raised control face, not a layer.
   const material = computed(() => hostMaterial(controlFace("raised")));
   const chip = computed(() => lookClasses(material().style));
   return (

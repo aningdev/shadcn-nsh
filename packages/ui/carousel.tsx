@@ -308,7 +308,7 @@ type LiveArrowOptions = {
 function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
   // shadow and its glass stay style. Read where the arrow is drawn, so a theme switch redraws it.
-  // The opaque arrow reads the raised control face for now; it belongs to the overlay layer later.
+  // The opaque arrow is a control over the slide: it wears the raised control face, not a layer.
   const face = () => (read(o?.glass) ? layerSurface("dock") : controlFace("raised"));
   const look = () => {
     const diameter = read(o?.diameter) ?? carouselSizes.arrow;

@@ -27,7 +27,7 @@ flowchart TB
     direction LR
     S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
-    S_Surf["surfaces（9 个结构面）\n填充 + 材质通道"]
+    S_Surf["surfaces（7 个结构面）\n填充 + 材质通道"]
     S_Ctrl["controls（19 组槽位）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
@@ -80,17 +80,17 @@ flowchart TB
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段        | 内容                                                                                                                                                             |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accent`    | `"theme"`（默认，用主题自己的 `primary`）或 `"system"`（跟随平台系统强调色）                                                                                     |
-| `tokens`    | 上面的调色板，外加 `tintAlpha` 与可选的 `tints`                                                                                                                  |
-| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                |
-| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                       |
-| `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
-| `feedback`  | `hover` / `press` / `focus` / `disabled` / `passive`                                                                                                             |
-| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
-| `controls`  | 19 组控件槽                                                                                                                                                      |
-| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
+| 字段        | 内容                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accent`    | `"theme"`（默认，用主题自己的 `primary`）或 `"system"`（跟随平台系统强调色）                                                                      |
+| `tokens`    | 上面的调色板，外加 `tintAlpha` 与可选的 `tints`                                                                                                   |
+| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距 |
+| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                        |
+| `surfaces`  | 7 个结构面（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`glass`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）       |
+| `feedback`  | `hover` / `press` / `focus` / `disabled` / `passive`                                                                                              |
+| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                |
+| `controls`  | 19 组控件槽                                                                                                                                       |
+| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                         |
 
 **系统强调色。** `accent: "system"` 的内置主题 Apple、Material、WinUI 3 在运行时读取 NSH 的 `accentColor()`；值为 `null`（iOS、终端）或运行在 Web 上时用主题自己的 `primary`。Web 的 `accentColor()` 是浏览器的 `AccentColor`，页面分不出它是用户设置还是浏览器默认，所以不跟随。应用若要固定品牌色，在 patch 的 `tokens.light.primary` 或 `tokens.dark.primary` 里显式写出 `primary`：这样的 patch 解析为 `accent: "theme"`，除非它同时写了 `accent: "system"`；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。替换系统色时，`primary` 取系统色，`primary-foreground` 取白，只要白与系统色的对比度达到 `3:1`（平台在系统色按钮上都写白字，macOS 默认蓝对白约 4:1；不论主题自己的标签色，Material 与 WinUI 暗色下的深色标签也一样），达不到（如黄色）才按对比度选白或近黑，`ring` 与 `primary-ink` 在同一色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1` 对比度，`tints.primary` 等派生色一并重算。系统色变化通过响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。`packages/ui/system-*` 系统控件把 `accentColor` 设为当前主题的 `primary`，与库内控件保持一致。
 
@@ -161,24 +161,29 @@ flowchart TB
 
 ## 表面：role、layer 与材质
 
-先分清三个词，后面的规则都建立在它们之上：
+先分清四个词，后面的规则都建立在它们之上：
 
-| 词                                 | 回答的问题                                 | 谁定                                                   | 在哪                                           |
-| ---------------------------------- | ------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------- |
-| **surface role**（表面角色，9 个） | 这是哪一种面：卡片、输入框、菜单、对话框…… | **主题**填每个角色的值                                 | 主题 spec 的 `surfaces.<role>`                 |
-| **layer**（层级，8 个）            | 这块面浮在第几层、挂在什么宿主上           | **本库**，固定，不进主题                               | `packages/theme/runtime/layers.ts` 的 `LAYERS` |
-| **material**（材质）               | 半透明的面在这个平台上怎么画               | 主题写意图（`blur` / `glass`），**运行时**按平台选画法 | `surfaces.<role>.material` → `materialMode`    |
+| 词                                 | 回答的问题                                   | 谁定                                                   | 在哪                                              |
+| ---------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| **surface role**（表面角色，7 个） | 这是哪一种面：卡片、井、侧栏、菜单、对话框…… | **主题**填每个角色的值                                 | 主题 spec 的 `surfaces.<role>`                    |
+| **layer**（层级，8 个）            | 这块面浮在第几层、挂在什么宿主上             | **本库**，固定，不进主题                               | `packages/theme/runtime/layers.ts` 的 `LAYERS`    |
+| **material**（材质）               | 半透明的面在这个平台上怎么画                 | 主题写意图（`blur` / `glass`），**运行时**按平台选画法 | `surfaces.<role>.material` → `materialMode`       |
+| **control face**（控件面，2 个）   | 控件自己的填充：实心、选中、静止凸起         | **主题**填值                                           | 主题 spec 的 `controls.face.<face>`，**不是表面** |
 
 ```mermaid
 flowchart LR
-  T["主题 surfaces.&lt;role&gt;<br/>底色 · 墨色 · 边 · 投影 · material"] --> R["9 个 surface role"]
+  T["主题 surfaces.&lt;role&gt;<br/>底色 · 墨色 · 边 · 投影 · material"] --> R["7 个 surface role"]
   L["LAYERS（本库固定）<br/>layer → role + 宿主"] --> R
   R --> A["surface(role)<br/>页面里的面"]
   R --> B["layerSurface(layer)<br/>浮在页面上的层"]
   B --> P["按平台 × 宿主选画法<br/>系统玻璃 / 原生材质 / CSS 回退 / 不透明"]
-  A --> C1["Card、Button、输入框……"]
+  A --> C1["Card、CodeBlock、Plot……"]
   P --> C2["Dialog、Popover、Toast、Tooltip、侧栏……"]
+  F["主题 controls.face.&lt;face&gt;<br/>primary · raised"] --> G["controlFace(face)<br/>控件的填充，无材质、无层级"]
+  G --> C3["Button、Checkbox、Switch、Select 框、DockArea……"]
 ```
+
+控件的填充（实心按钮、选中的选择框、静止的凸起按钮与 chip，以及悬在内容上的小控件 DockArea、RefreshIndicator、不透明的 Carousel 箭头）是控件面，不是表面：它们没有层级、不带材质，不要把它们加回 `surfaces`。
 
 一句话：**主题只回答“每种面长什么样”，组件只回答“我是哪种面、在哪一层”，平台怎么画由运行时决定。** 组件不点名主题，主题不点名组件。
 
@@ -262,20 +267,20 @@ type MaterialSpec = {
 
 ### 层级与材质
 
-**层级是库决定的结构，不进主题。** 主题只填 9 个 `SurfaceRole` 的值；运行时由层级通过 `LAYERS` 推出角色、宿主与平台材质通道（指针/触屏判断沿用运行时已有的平台读法）。`layerRole(layer)` / `layerHost(layer)` 按当前指针/触屏读表，`layerSurface(layer, { nested })` 取有角色层解析后的表面；没有角色的 `base` / `sticky` 不走 `layerSurface`，只由组件在 in-flow 角色里选面或画页面底与分割线。
+**层级是库决定的结构，不进主题。** 主题只填 7 个 `SurfaceRole` 的值；运行时由层级通过 `LAYERS` 推出角色、宿主与平台材质通道（指针/触屏判断沿用运行时已有的平台读法）。`layerRole(layer)` / `layerHost(layer)` 按当前指针/触屏读表，`layerSurface(layer, { nested })` 取有角色层解析后的表面；没有角色的 `base` / `sticky` 不走 `layerSurface`，只由组件在 in-flow 角色里选面或画页面底与分割线。
 
-| 层级      | 角色（桌面 / 触屏）                   | host 桌面 | host 触屏 | windowLevel | scrim | macOS backdrop material                                               |
-| --------- | ------------------------------------- | --------- | --------- | ----------- | ----- | --------------------------------------------------------------------- |
-| `base`    | card/raised/inset/primary（组件自选） | view      | view      | –           | –     | 无材质                                                                |
-| `sticky`  | 无（页面 background + line）          | view      | view      | –           | –     | 无                                                                    |
-| `chrome`  | chrome                                | view      | view      | true        | –     | sidebar, behindWindow                                                 |
-| `dock`    | glass                                 | view      | view      | –           | –     | hudWindow, withinWindow                                               |
-| `modal`   | modal                                 | view      | view      | –           | true  | sheet, withinWindow                                                   |
-| `popover` | overlay / modal                       | popup     | view      | –           | –     | 桌面 menu（popup，behindWindow，state active）；触屏走 modal 的 sheet |
-| `toast`   | overlay                               | view      | view      | –           | –     | popover, withinWindow                                                 |
-| `tooltip` | hint                                  | popup     | view      | –           | –     | toolTip（popup，behindWindow，state active）                          |
+| 层级      | 角色（桌面 / 触屏）          | host 桌面 | host 触屏 | windowLevel | scrim | macOS backdrop material                                               |
+| --------- | ---------------------------- | --------- | --------- | ----------- | ----- | --------------------------------------------------------------------- |
+| `base`    | card/inset（组件自选）       | view      | view      | –           | –     | 无材质                                                                |
+| `sticky`  | 无（页面 background + line） | view      | view      | –           | –     | 无                                                                    |
+| `chrome`  | chrome                       | view      | view      | true        | –     | sidebar, behindWindow                                                 |
+| `dock`    | glass                        | view      | view      | –           | –     | hudWindow, withinWindow                                               |
+| `modal`   | modal                        | view      | view      | –           | true  | sheet, withinWindow                                                   |
+| `popover` | overlay / modal              | popup     | view      | –           | –     | 桌面 menu（popup，behindWindow，state active）；触屏走 modal 的 sheet |
+| `toast`   | overlay                      | view      | view      | –           | –     | popover, withinWindow                                                 |
+| `tooltip` | hint                         | popup     | view      | –           | –     | toolTip（popup，behindWindow，state active）                          |
 
-- **9 个角色分两族。** in-flow：`card` / `raised` / `inset` / `primary`，没有材质；layer 角色：`chrome` / `overlay` / `modal` / `hint` / `glass`。`base` 层由组件在自己的 in-flow 角色里选面；`sticky` 没有角色，只画页面底与分割线。`overlay` 不再分 `popover` 与 `toast`，`glass` 不再分 `dock` 与媒体控件——同层共用同一个角色与材质定义。
+- **7 个角色分两族。** in-flow：`card` / `inset`，没有材质；layer 角色：`chrome` / `overlay` / `modal` / `hint` / `glass`。`base` 层由组件在自己的 in-flow 角色里选面；`sticky` 没有角色，只画页面底与分割线。`overlay` 不再分 `popover` 与 `toast`，`glass` 不再分 `dock` 与媒体控件——同层共用同一个角色与材质定义。
 - **投影表示离页面的距离，不是堆叠次序。** `shadow` 字段（`dock` `md`、`modal` `xl`、`popover` / `toast` `lg`、`tooltip` `sm`，其余 `null`）只供文档与断言使用。
 - **scrim 只给 `modal`。** `windowLevel` 只给 `chrome`（侧栏与标题栏带，下面没有应用页面内容）。
 - **放置规则。** 桌面上锚定的浮层用 `popup` 窗口；无锚点的或触屏上的画进最上层 `modal` 层，没有 `modal` 时进根 `Overlay`。
@@ -397,14 +402,14 @@ Windows 11 的窗口级 Mica 与 macOS 的侧栏材质来自应用窗口自身�
 ```mermaid
 flowchart LR
   M["材质\n系统材质: blur 档位 + 可选 glass / tint\nCSS 回退预设由 glass / blur 推导"]
-  S["9 个语义表面\nsurfaces.&lt;role&gt;\n（不透明底色 + 可选 material）"]
+  S["7 个语义表面\nsurfaces.&lt;role&gt;\n（不透明底色 + 可选 material）"]
   F["控件面表达式 FaceExpr\nColorExpr | { surface: &lt;role&gt; }\n（resolveFaceExpr 保留 style 与 platformProps）"]
   U1["容器组件 & ThemedSurface\n通过 SurfaceFrame 绘制 surface(role) / layerSurface(layer)"]
   U2["Button / Slider / Switch / Tabs\n读取 control() 解析出的 Face"]
 
   M -- "主题定义" --> S
   S --> U1
-  S -- "{ surface: 'glass' | 'raised' | 'inset' }" --> F --> U2
+  S -- "{ surface: 'glass' | 'inset' }" --> F --> U2
 ```
 
 ### 三类组件宿主
