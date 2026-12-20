@@ -6,18 +6,18 @@ import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "l
 import { platform, signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
+import { RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 import { SystemSwitch } from "@/packages/ui/system-switch";
 
-import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { IconTile } from "./apps-shared";
 import {
   drawnCaption,
   systemCaption,
-  systemLook,
   SystemNote,
   ThemedSwitch,
+  ThemedSwitchRow,
 } from "./system-controls";
 
 const SIZES = ["sm", "md", "lg"] as const;
@@ -261,54 +261,22 @@ function Setting(props: {
   disabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
-  const row = listRow({
-    disabled: () => props.disabled,
-    style: { flexDirection: "row-reverse" },
-  });
-  const detail = () => (
-    <>
-      <RowDivider row={row} />
-      <RowLabel column="terminal" label={props.label} detail={props.detail} />
-      <IconTile
-        icon={props.icon}
-        size={platform.desktop ? 26 : 32}
-        tint={props.on ? colors.primaryInk : colors.mutedForeground}
-      />
-    </>
-  );
   return (
-    <If
-      when={systemLook()}
-      else={
-        <Switch
-          checked={props.on}
-          disabled={props.disabled}
-          accessibilityLabel={props.label}
-          onCheckedChange={props.onCheckedChange}
-          {...row}
-        >
-          {detail()}
-        </Switch>
-      }
-    >
-      <View
-        class={row.class}
-        style={{ ...row.style, flexDirection: "row", alignItems: "center", gap: 8 }}
-      >
+    <ThemedSwitchRow
+      label={props.label}
+      detail={props.detail}
+      column="terminal"
+      checked={props.on}
+      disabled={props.disabled}
+      onCheckedChange={props.onCheckedChange}
+      leading={() => (
         <IconTile
           icon={props.icon}
           size={platform.desktop ? 26 : 32}
           tint={props.on ? colors.primaryInk : colors.mutedForeground}
         />
-        <RowLabel column="terminal" label={props.label} detail={props.detail} />
-        <SystemSwitch
-          checked={props.on}
-          disabled={props.disabled}
-          accessibilityLabel={props.label}
-          onCheckedChange={props.onCheckedChange}
-        />
-      </View>
-    </If>
+      )}
+    />
   );
 }
 

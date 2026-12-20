@@ -31,9 +31,11 @@ import { Button } from "@/packages/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/packages/ui/dialog";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Switch } from "@/packages/ui/switch";
+import { SystemSwitch } from "@/packages/ui/system-switch";
 
 import logo from "../assets/logo-dark.svg";
 import { Caption, photoUrl, SceneCard, ScenePage } from "./graphics-shared";
+import { systemLook } from "./system-controls";
 
 /**
  * The theme's press at the depth a chip sinks: the theme's own unless a caller says otherwise,
@@ -581,13 +583,28 @@ function Screen() {
         <If when={on()}>
           <ScreenEffect source={DUOTONE} uniforms={{ a: colors.success, b: colors.warning }} />
         </If>
-        <Switch
-          checked={on()}
-          onCheckedChange={(checked) => on.set(checked)}
-          class="flex-row items-center gap-2"
+        <If
+          when={systemLook()}
+          else={
+            <Switch
+              checked={on()}
+              onCheckedChange={(checked) => on.set(checked)}
+              class="flex-row items-center gap-2"
+            >
+              <Text style={{ fontSize: 13, color: colors.foreground }}>Duotone</Text>
+            </Switch>
+          }
         >
-          <Text style={{ fontSize: 13, color: colors.foreground }}>Duotone</Text>
-        </Switch>
+          {/* The system switch takes no label: it sits beside the text. */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Text style={{ fontSize: 13, color: colors.foreground }}>Duotone</Text>
+            <SystemSwitch
+              accessibilityLabel="Duotone"
+              checked={on()}
+              onCheckedChange={(checked) => on.set(checked)}
+            />
+          </View>
+        </If>
         <Caption label="A ScreenEffect draws everything, dialogs included, in two inks." />
       </View>
     </SceneCard>

@@ -2,7 +2,8 @@
 // every other platform or theme it uses the drawn one. The wrappers below hold one value across
 // the swap, so a theme change never resets what the user chose.
 import { activeTheme } from "@shadcn-nsh/theme";
-import { platform, signal } from "nsh";
+import type { JSX } from "nsh";
+import { platform, signal, View } from "nsh";
 
 import {
   DatePicker,
@@ -10,6 +11,7 @@ import {
   DatePickerTrigger,
   type DateMatcher,
 } from "@/packages/ui/date-picker";
+import { listRow, RowDivider } from "@/packages/ui/lib/rows";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Switch } from "@/packages/ui/switch";
 import {
@@ -22,7 +24,7 @@ import {
 } from "@/packages/ui/system-segmented-control";
 import { SystemSwitch, type SystemSwitchProps } from "@/packages/ui/system-switch";
 
-import { Caption } from "../kit";
+import { Caption, RowLabel } from "../kit";
 
 export type { SystemDateTimePickerProps, SystemSegmentedControlProps, SystemSwitchProps };
 import { TimeField } from "@/packages/ui/time-field";
@@ -83,6 +85,63 @@ export function ThemedSwitch(props: SystemSwitchProps) {
       else={<Switch {...props} checked={checked()} onCheckedChange={change} />}
     >
       <SystemSwitch {...props} checked={checked()} onCheckedChange={change} />
+    </If>
+  );
+}
+
+/**
+ * A settings row whose switch is the system's where the platform and theme match. Drawn, the row
+ * is the switch (a press anywhere on it toggles), its track at the trailing edge; the system
+ * switch takes no children, so there the row lays out `leading`, the label and the switch
+ * itself. A hairline above all but a group's first row either way.
+ */
+export function ThemedSwitchRow(props: {
+  label: string;
+  detail?: string;
+  checked: boolean;
+  disabled?: boolean;
+  /** Before the label: an icon tile. */
+  leading?: () => JSX.Element;
+  /** The label's column (`RowLabel`'s). */
+  column?: "desktop" | "terminal" | "none";
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  const row = listRow({
+    disabled: () => props.disabled,
+    style: { flexDirection: "row-reverse" },
+  });
+  const label = () => <RowLabel column={props.column} label={props.label} detail={props.detail} />;
+  return (
+    <If
+      when={systemLook()}
+      else={
+        <Switch
+          checked={props.checked}
+          disabled={props.disabled}
+          accessibilityLabel={props.label}
+          onCheckedChange={props.onCheckedChange}
+          {...row}
+        >
+          <RowDivider row={row} />
+          {label()}
+          {props.leading?.()}
+        </Switch>
+      }
+    >
+      <View
+        class={row.class}
+        style={{ ...row.style, flexDirection: "row", alignItems: "center", gap: 8 }}
+      >
+        <RowDivider row={row} />
+        {props.leading?.()}
+        {label()}
+        <SystemSwitch
+          checked={props.checked}
+          disabled={props.disabled}
+          accessibilityLabel={props.label}
+          onCheckedChange={props.onCheckedChange}
+        />
+      </View>
     </If>
   );
 }
