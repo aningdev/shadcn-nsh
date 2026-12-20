@@ -36,6 +36,15 @@ test("a themed surface keeps its child across a theme switch without a shader", 
   expect(app.texts()).toContain("surface:1");
 });
 
+test("a list's separator takes the line colour of a theme chosen after mount", async () => {
+  const app = await open("./lib-live.fixture.tsx");
+  const fill = () => app.viewStyle("id:separator")?.backgroundColor;
+  const before = fill();
+  await app.press("text:Shadcn");
+  await app.waitUntil(() => fill() !== before);
+  expect(fill()).not.toBe(before);
+});
+
 test("a theme with no stretch asks for none, and one with stretch asks for both", async () => {
   const app = await open("./lib-live.fixture.tsx");
   expect(read(app.texts(), "stretch")).toBe("0|0");

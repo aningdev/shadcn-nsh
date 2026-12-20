@@ -415,16 +415,16 @@ export type ListboxGroupProps = ViewProps;
 export function ListboxGroup(props: ListboxGroupProps) {
   const label = signal("");
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const look = groupLook();
+  const look = () => groupLook();
   return (
     <ListboxGroupContext.Provider value={{ label }}>
       <View
         {...rest}
         role="group"
         accessibilityLabel={label() || undefined}
-        class={joinClass(look.class, props.class)}
+        class={joinClass(look().class, props.class)}
         classList={props.classList}
-        style={[look.rest, props.style ?? null]}
+        style={[look().rest, props.style ?? null]}
       >
         {props.children}
       </View>
@@ -462,14 +462,14 @@ export type ListboxSeparatorProps = ViewProps;
 /** A divider between a list's rows or sections. */
 export function ListboxSeparator(props: ListboxSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
-  const look = separatorLook();
+  const look = () => separatorLook();
   return (
     <View
       {...stateProps({}, { decorative: true })}
       {...rest}
-      class={joinClass(look.class, props.class)}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look.rest, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     />
   );
 }

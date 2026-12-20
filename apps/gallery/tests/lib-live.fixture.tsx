@@ -5,7 +5,8 @@ import { Button as BaseButton } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import { Icon, ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
+import { Icon, ItemContent, ItemTitle, ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
+import { Listbox, ListboxItem, ListboxSeparator } from "../../../packages/ui/listbox";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
 function Counter(props: { label: string }) {
@@ -38,6 +39,20 @@ function App() {
       <View testID="blur-area" style={{ position: "relative", height: 200, width: 200 }}>
         <ProgressiveBlur testID="blur" edge={edge()} />
       </View>
+
+      <Listbox accessibilityLabel="Rows">
+        <ListboxItem value="a">
+          <ItemContent>
+            <ItemTitle>A</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+        <ListboxSeparator testID="separator" />
+        <ListboxItem value="b">
+          <ItemContent>
+            <ItemTitle>B</ItemTitle>
+          </ItemContent>
+        </ListboxItem>
+      </Listbox>
 
       <ThemedSurface layer="toast" testID="surface">
         <Counter label="surface" />
