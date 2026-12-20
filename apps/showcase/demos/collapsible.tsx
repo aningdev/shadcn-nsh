@@ -159,7 +159,7 @@ function Faq(props: { log: (text: string) => void }) {
       >
         <Summary label={props.q} />
         <CollapsibleContent>
-          <View style={{ ...settle(t), paddingBottom: size.padding + 4, paddingEnd: 24 }}>
+          <View style={{ ...settle(t), paddingEnd: 24 }}>
             <Text
               style={{
                 fontSize: size.label,

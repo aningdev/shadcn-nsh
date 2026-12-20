@@ -537,11 +537,9 @@ function PlatformInfo() {
       subtitle="platform, pixelRatio, announce"
       right={<Badge tone="primary">{platform.os}</Badge>}
     >
-      <View>
-        <RowGroup>
-          <Each of={rows()}>{(row) => <PlatformRow label={row()[0]} value={row()[1]} />}</Each>
-        </RowGroup>
-      </View>
+      <RowGroup>
+        <Each of={rows()}>{(row) => <PlatformRow label={row()[0]} value={row()[1]} />}</Each>
+      </RowGroup>
       <View style={{ height: hairline(), backgroundColor: colors.primaryInk }} />
       <CaptionRow
         label="The line above is one device pixel tall"
