@@ -3,7 +3,7 @@
 // that fits the window draws the rest: a sidebar on a desktop or a wide screen, tabs on a phone.
 //
 //   components/ui/  the shadcn-nsh components, copied in by `shadcn-nsh add`: yours to change
-//   components/     the app's own components (layout/: the frame, the page, the headers)
+//   components/     the app's own components (layout/: the frame, the page, the headers, the window's menu)
 //   features/       a feature's data, state and components (inbox/)
 //   routes/         the route table (index.ts) and one file per page
 //   lib/            the app's helpers (preferences, icons); lib/ui/ is the library's
@@ -12,7 +12,7 @@ import { ErrorBoundary, mount, View } from "nsh";
 
 import { AppErrorFallback } from "@/components/layout/app-error";
 import { AppShell } from "@/components/layout/app-shell";
-import { AppWindow } from "@/components/ui/app-window";
+import { AppWindow } from "@/components/layout/app-window";
 import { preferences } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
 import { activeTheme, colors, layerSurface } from "@/lib/ui/theme";

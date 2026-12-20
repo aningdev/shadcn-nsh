@@ -3,14 +3,16 @@
  * an app receives them, so the template runs and type checks here. The template commits only its
  * own files; what `shadcn-nsh init` and `add` write (`components/ui/`, `lib/ui/`, `themes/`,
  * `theme.json`, `locales/ui.yml`, `nsh-ui.json`, `DESIGN.md`) is ignored at the repository's root
- * and rebuilt from the committed registry (`public/r`) every time.
+ * and rebuilt from the committed registry (`public/r`) every time: the installed directories are
+ * removed first, so an item the template no longer imports (or the registry no longer has) does not
+ * linger and break the type check.
  *
  * The items are the ones the template imports: every `@/components/ui/<name>` in its sources, and
  * every `@/lib/ui/<name>` but the theme, which `init` installs.
  *
  *   bun run template:prepare
  */
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 import { startRegistryServer } from "../../packages/cli/src/commands/serve";
@@ -58,6 +60,9 @@ const server = await startRegistryServer({ dir: path.join(repo, "public/r") });
 try {
   const registry = `${server.url}/{name}.json`;
   const names = await items();
+  for (const dir of ["components/ui", "lib/ui", "themes"]) {
+    await rm(path.join(template, dir), { recursive: true, force: true });
+  }
   console.log(`template: installing ${names.join(", ")}`);
   await run(["init", "--theme", "native", "--registry", registry, "--overwrite"]);
   await run(["add", ...names, "--registry", registry, "--overwrite"]);

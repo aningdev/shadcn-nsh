@@ -47,7 +47,7 @@ Imports go through `@/` (the app's root), so a page imports `@/components/ui/but
 
 Every frame takes the same sections, as data (`destinations` in `routes/index.ts`), and the same stack per section (`stackOf`), so a section keeps its pages in any frame and as the window changes. Pressing the section shown again goes back to its first page.
 
-`App.tsx` wraps the app in [`AppWindow`](/docs/components/app-window). On the desktops it builds the menu bar from the same sections (a Go menu, ⌘1…⌘9) with Settings… (⌘,), and keeps the window's material in step with the theme. The phones and the web have no window of the app's own, and there it does nothing.
+`App.tsx` wraps the app in `AppWindow` (`components/layout/app-window.tsx`, the template's own file to change). On the desktops it builds the menu bar from the same sections (a Go menu, ⌘1…⌘9) with Settings… (⌘,), and keeps the window's material in step with the theme. The phones and the web have no window of the app's own, and there it does nothing.
 
 A page never knows which frame it is in. It renders a `Page` (`components/layout/page.tsx`), which gets the system header on iOS and Android and the column header on a desktop and the web, with the frame's button before the title of a section's first page.
 

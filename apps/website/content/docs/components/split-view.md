@@ -195,8 +195,8 @@ its own; iOS draws the columns' edges itself, so no hairline shows there.
 
 <!-- /api -->
 
-Where the window's own title bar is hidden (`titleBar: { style: "hidden" }` in `nsh.json` or on
-[`AppWindow`](/docs/components/app-window)), the header is the window's title bar: it is
+Where the window's own title bar is hidden (`titleBar: { style: "hidden" }` in `nsh.json` or set
+by the app while it runs, `currentWindow().set({ titleBar })`), the header is the window's title bar: it is
 [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar), so it drags the window, double clicks
 as the system's bar does, and keeps its items clear of the window's buttons only in the column that
 meets them. It is then at least as tall as the window's title bar area. An app wraps it in no

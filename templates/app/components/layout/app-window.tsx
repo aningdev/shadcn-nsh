@@ -1,10 +1,11 @@
 // The app's window as the desktops have one: its menu bar and the material behind its content.
 //
-// `AppWindow` wraps the app's root. On macOS, Windows and Linux it sets the application menu from
-// data (`appMenuItems`): the app menu on macOS, File, Edit, View, the app's own menus, a Go menu made from
-// the app's destinations (⌘1…⌘9 for the first nine) and Window. It keeps the window's material in
-// step with the active theme (`windowBackdrop()`), so a theme switch changes the Mica or the
-// sidebar glass with it, and it can change the window's title bar while the app runs. What
+// This is the app's own file, yours to change: which menus an app has is its decision. `AppWindow`
+// wraps the app's root. On macOS, Windows and Linux it sets the application menu from data
+// (`appMenuItems`): the app menu on macOS, File, Edit, View, the app's own menus, a Go menu made
+// from the app's destinations (⌘1…⌘9 for the first nine) and Window. It keeps the window's
+// material in step with the active theme (`windowBackdrop()`), so a theme switch changes the Mica
+// or the sidebar glass with it, and it can change the window's title bar while the app runs. What
 // `nsh.json`'s `window` says is the window as it opens; `AppWindow` changes it from there.
 //
 // The phones and the web have no window of the app's own: there `AppWindow` draws its children
@@ -24,11 +25,11 @@ import {
 } from "nsh/desktop";
 import { t } from "nsh/i18n";
 
-import { windowBackdrop } from "../theme";
-import { changeDetails, inputSource, type ChangeDetails } from "./lib/state";
-import { menubarItems, type MenubarMenuItem } from "./menubar";
-import type { NavPageActionItem, NavPageActionReason } from "./nav-stack";
-import type { NavDestination } from "./nav-tabs";
+import { menubarItems, type MenubarMenuItem } from "@/components/ui/menubar";
+import type { NavPageActionItem, NavPageActionReason } from "@/components/ui/nav-stack";
+import type { NavDestination } from "@/components/ui/nav-tabs";
+import { changeDetails, inputSource, type ChangeDetails } from "@/lib/ui/state";
+import { windowBackdrop } from "@/lib/ui/theme";
 
 /** How the Go menu chose a destination: a row, or the row of the one already shown. */
 export type AppWindowMenuReason = "menuSelect" | "reselect";
@@ -83,7 +84,7 @@ export function appMenuItems(
 ): (ApplicationMenuItem | null | undefined | false)[] {
   const mac = platform.os === "macos";
   const settings = options.onSettings
-    ? { label: t("ui.appWindow.settings"), shortcut: "mod+,", onSelect: options.onSettings }
+    ? { label: t("app.menu.settings"), shortcut: "mod+,", onSelect: options.onSettings }
     : null;
   const appMenu: ApplicationMenuItem | null = mac
     ? {
@@ -116,13 +117,13 @@ export function appMenuItems(
       ];
   const file: ApplicationMenuItem | null =
     fileRows.length > 0 || fileTail.length > 0
-      ? { label: t("ui.appWindow.file"), submenu: [...fileRows, ...fileTail] }
+      ? { label: t("app.menu.file"), submenu: [...fileRows, ...fileTail] }
       : null;
   const destinations = options.destinations ?? [];
   const go: ApplicationMenuItem | null =
     destinations.length > 0
       ? {
-          label: t("ui.appWindow.go"),
+          label: t("app.menu.go"),
           submenu: destinations.map((destination, index) => ({
             label: destination.title,
             checked: destination.id === options.value,
@@ -143,7 +144,7 @@ export function appMenuItems(
     ...(appMenu ? [appMenu] : []),
     ...(file ? [file] : []),
     {
-      label: t("ui.appWindow.edit"),
+      label: t("app.menu.edit"),
       submenu: [
         { role: "undo" },
         { role: "redo" },
@@ -154,11 +155,11 @@ export function appMenuItems(
         { role: "selectAll" },
       ],
     },
-    { label: t("ui.appWindow.view"), submenu: [{ role: "toggleFullScreen" }] },
+    { label: t("app.menu.view"), submenu: [{ role: "toggleFullScreen" }] },
     ...menubarItems(options.menus ?? []),
     ...(go ? [go] : []),
     {
-      label: t("ui.appWindow.window"),
+      label: t("app.menu.window"),
       submenu: [{ role: "minimize" }, { role: "zoom" }, { type: "separator" }, { role: "close" }],
     },
   ];

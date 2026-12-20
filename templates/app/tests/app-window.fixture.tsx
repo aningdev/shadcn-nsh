@@ -1,9 +1,11 @@
-// Gallery fixture for AppWindow: the application menu it sets from the app's destinations, a File
-// menu of the app's rows and a page's actions put in the menu bar, drawn by a `Menubar` where the
-// platform draws the menu in the window (Windows, Linux). What a row or a shortcut chose is shown.
+// Fixture for AppWindow: the application menu it sets from the app's destinations, a File menu of
+// the app's rows and a page's actions put in the menu bar, drawn by a `Menubar` where the platform
+// draws the menu in the window (Windows, Linux). What a row or a shortcut chose is shown.
 import { mount, signal, Text, View } from "nsh";
 
-import { AppWindow, Menubar, navPageActionMenu, type NavDestination } from "../../../packages/ui";
+import { AppWindow, navPageActionMenu } from "@/components/layout/app-window";
+import { Menubar } from "@/components/ui/menubar";
+import type { NavDestination } from "@/components/ui/nav-tabs";
 
 const destinations: NavDestination[] = [
   { id: "home", title: "Home" },
