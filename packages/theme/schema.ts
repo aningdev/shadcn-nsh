@@ -131,10 +131,19 @@ export type ColorExpr =
   | { readonly tint: "primary" | ToneColorKey; readonly alpha?: number };
 
 /**
- * Reference to a surface or color face in a control slot. `{ surface }` takes that surface layer's
- * fill, so a groove that is a theme's inset well is written `{ surface: "inset" }`.
+ * Reference to a surface, control face, or color in a control slot. `{ surface }` takes that
+ * surface layer's fill, so a groove that is a theme's inset well is written
+ * `{ surface: "inset" }`; `{ face }` takes one of the controls' own faces.
  */
-export type FaceExpr = ColorExpr | { readonly surface: SurfaceRole };
+export type ControlFaceRole = "primary" | "raised";
+
+export type FaceExpr =
+  | ColorExpr
+  | { readonly surface: SurfaceRole }
+  | { readonly face: ControlFaceRole };
+
+/** A shade reference takes a structural surface or a control face, or draws none. */
+export type ShadeExpr = SurfaceRole | { readonly face: ControlFaceRole } | "none";
 
 /**
  * One edge on a control slot: a stroke `width` points wide in `color`, or no edge when `color` is
@@ -235,17 +244,8 @@ export type GradientSpec =
       readonly stops: readonly GradientStop[];
     };
 
-/** The 9 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` and `tabs.indicator` in controls). */
-export type SurfaceRole =
-  | "card"
-  | "chrome"
-  | "raised"
-  | "inset"
-  | "overlay"
-  | "modal"
-  | "hint"
-  | "glass"
-  | "primary";
+/** The 7 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb`, `tabs.indicator` and the control faces in controls). */
+export type SurfaceRole = "card" | "chrome" | "inset" | "overlay" | "modal" | "hint" | "glass";
 
 export interface SurfaceLayer {
   /** The surface's fill. A surface role's fill is opaque (alpha 1). */
@@ -282,6 +282,12 @@ type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "material"> &
 export type RoleSurfaceSpec<R extends SurfaceRole> = SurfaceLayerFor<R> & {
   readonly light?: Partial<SurfaceLayerFor<R>>;
   readonly dark?: Partial<SurfaceLayerFor<R>>;
+};
+
+/** A control face's spec: the same layer fields as a surface, without material. */
+export type ControlFaceSpec = Omit<SurfaceLayer, "material"> & {
+  readonly light?: Partial<Omit<SurfaceLayer, "material">>;
+  readonly dark?: Partial<Omit<SurfaceLayer, "material">>;
 };
 
 export interface Steps {
@@ -549,10 +555,12 @@ export interface TrackSpec {
   readonly edge: EdgeSpec;
   readonly corner: SlotCorner;
   /** The surface whose shadow the track takes. */
-  readonly shade: SurfaceRole | "none";
+  readonly shade: ShadeExpr;
 }
 
 export interface ControlsSpec {
+  /** The controls' own faces: the filled primary control and the raised resting control. */
+  readonly face: { readonly [F in ControlFaceRole]: ControlFaceSpec };
   readonly button: {
     readonly corner: {
       readonly sm: TieredOrFlat<SlotCorner>;
@@ -571,7 +579,7 @@ export interface ControlsSpec {
     /** The outline control's face, a transparent colour where it draws none, and its edge. */
     readonly outline: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr };
     readonly destructive: { readonly edge: ColorExpr | "none" };
-    readonly shade: SurfaceRole | "none";
+    readonly shade: ShadeExpr;
   };
   readonly badge: {
     readonly corner: SlotCorner;
@@ -606,7 +614,7 @@ export interface ControlsSpec {
       readonly edge: ModeOrFlat<ColorExpr | "none">;
     };
     /** The surface whose shadow a resting field takes; its fill is `face`, never the surface's. */
-    readonly shade: SurfaceRole | "none";
+    readonly shade: ShadeExpr;
     /** Width is `metrics.stroke.control`; the sides and the bottom line state their colours. */
     readonly edge: Omit<EdgeSpec, "width"> & {
       readonly sides: boolean;
@@ -633,7 +641,7 @@ export interface ControlsSpec {
     readonly cell: SlotCorner;
     /** The empty box's fill; a theme whose boxes rest in its well writes `{ surface: "inset" }`. */
     readonly face: ModeOrFlat<FaceExpr | "none">;
-    readonly shade: SurfaceRole | "none";
+    readonly shade: ShadeExpr;
     readonly edge: EdgeSpec & {
       /** A disabled box's edge; omitted, it is the enabled one. `"none"` draws none. */
       readonly disabled?: ModeOrFlat<ColorExpr | "none">;
@@ -708,7 +716,7 @@ export interface ControlsSpec {
     /** The groove's unfilled fill; `{ surface: "inset" }` is a theme's inset well. */
     readonly face: ModeOrFlat<FaceExpr>;
     /** The surface whose shadow the groove rests in; `"none"` draws none. */
-    readonly shade: SurfaceRole | "none";
+    readonly shade: ShadeExpr;
     readonly edge: EdgeSpec;
   };
   /**
@@ -869,6 +877,7 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly color: AnyColorKey; readonly alpha: number }
           | { readonly tint: "primary" | ToneColorKey }
           | { readonly surface: SurfaceRole }
+          | { readonly face: ControlFaceRole }
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
       ? T

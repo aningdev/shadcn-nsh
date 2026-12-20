@@ -98,6 +98,15 @@ function mergedSurface(
   return { ...s, ...s[mode] };
 }
 
+function mergedControlFace(
+  entry: AppTheme,
+  face: keyof AppTheme["spec"]["controls"]["face"],
+  mode: Mode,
+): SurfaceLayer {
+  const s = entry.spec.controls.face[face];
+  return { ...s, ...s[mode] };
+}
+
 /** Export a standalone W3C DTCG 2025.10 `{light,dark}.tokens.json` document at pointer tier. */
 export function exportDtcgTokens(entry: AppTheme, mode: Mode): Record<string, unknown> {
   const cssVars = resolvedCssVars(entry, mode);
@@ -326,21 +335,31 @@ export function exportDesignMd(entry: AppTheme): string {
   const surfaceFg = (role: keyof AppTheme["spec"]["surfaces"], fallback: string) =>
     colorHexOrRef(mergedSurface(entry, role, "light").foreground) ?? fallback;
 
-  // The face a control slot actually wears: a `{ surface }` face is that surface's background, so
-  // DESIGN.md cannot hard-code `raised` for every theme's secondary button.
+  const controlFaceBg = (face: keyof AppTheme["spec"]["controls"]["face"], fallback: string) =>
+    colorHexOrRef(mergedControlFace(entry, face, "light").background) ?? fallback;
+
+  const controlFaceFg = (face: keyof AppTheme["spec"]["controls"]["face"], fallback: string) =>
+    colorHexOrRef(mergedControlFace(entry, face, "light").foreground) ?? fallback;
+
+  // The face a control slot actually wears: a `{ surface }` face is that surface's background and a
+  // `{ face }` face is the control face's, so DESIGN.md cannot hard-code `raised` for every
+  // theme's secondary button.
   const faceBg = (face: ModeOrFlat<FaceExpr> | FaceExpr | "none" | null | undefined) => {
     if (!face || face === "none") return undefined;
     const expr = typeof face === "object" && "light" in face ? face.light : (face as FaceExpr);
     if (typeof expr === "object" && "surface" in expr) {
       return mergedSurface(entry, expr.surface, "light").background;
     }
+    if (typeof expr === "object" && "face" in expr) {
+      return mergedControlFace(entry, expr.face, "light").background;
+    }
     return expr;
   };
 
   const componentsYaml: Record<string, Record<string, string>> = {
     "button-primary": {
-      backgroundColor: surfaceBg("primary", "{colors.light.primary}"),
-      textColor: surfaceFg("primary", "{colors.light.primary-foreground}"),
+      backgroundColor: controlFaceBg("primary", "{colors.light.primary}"),
+      textColor: controlFaceFg("primary", "{colors.light.primary-foreground}"),
       typography: "{typography.label}",
       rounded: "{rounded.control}",
       height: "{spacing.height.md}",
@@ -349,7 +368,7 @@ export function exportDesignMd(entry: AppTheme): string {
     "button-secondary": {
       backgroundColor:
         colorHexOrRef(faceBg(spec.controls.button.secondary.face)) ??
-        surfaceBg("raised", "{colors.light.secondary}"),
+        controlFaceBg("raised", "{colors.light.secondary}"),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",

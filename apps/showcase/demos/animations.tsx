@@ -3,7 +3,17 @@
 // animation and a hiding header. The library has no motion API for a scene, so the motion runs
 // on `nsh` (`Animated`, `createMotion`, `LayoutAnimation`); the cards, buttons, badges and
 // segmented choices are this library's.
-import { feedback, surface, alpha, colors, isDark, tints, shape, font } from "@shadcn-nsh/theme";
+import {
+  feedback,
+  surface,
+  alpha,
+  colors,
+  isDark,
+  tints,
+  shape,
+  font,
+  controlFace,
+} from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Activity, Search, Star } from "lucide";
 import type {
@@ -166,7 +176,7 @@ function Hero() {
                 inputRange: [0, 1],
                 outputRange: [colors.primary, colors.success],
               }),
-              boxShadow: surface("primary").style.boxShadow,
+              boxShadow: controlFace("primary").style.boxShadow,
               scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] }),
             }}
           >
@@ -235,7 +245,7 @@ function PresetTile(props: { name: MotionName; tone: string; onPlay: (status: st
         borderRadius: 14,
         borderCurve: "continuous",
         backgroundColor: colors.secondary,
-        ...surface("raised").style,
+        ...controlFace("raised").style,
         borderWidth: 1,
         borderColor: looping() ? props.tone : colors.border,
         transitionProperty: "background-color, transform",
@@ -1424,7 +1434,7 @@ function Interpolations() {
               height: 12,
               borderRadius: 6,
               backgroundColor: colors.primary,
-              ...surface("primary").style,
+              ...controlFace("primary").style,
             }}
           />
         </View>
@@ -1558,7 +1568,7 @@ function HidingHeader() {
             gap: 10,
             paddingHorizontal: 14,
             backgroundColor: colors.secondary,
-            ...surface("raised").style,
+            ...controlFace("raised").style,
             borderBottomWidth: 1,
             borderBottomColor: colors.border,
             translate: [0, header.mul(-1)],

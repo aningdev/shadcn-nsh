@@ -34,10 +34,10 @@ import {
   rounded,
   shape,
   stroke,
-  surfaceHasEdgeLine,
   surfaceShadow,
   terminal,
   TERMINAL_COLUMN,
+  controlFaceHasEdgeLine,
 } from "../theme";
 import {
   fieldCorners,
@@ -778,7 +778,7 @@ function pickerLook(o?: PickerLookOptions) {
     if (triggerIsButton()) return feedback.hoverSurface();
     const field = fieldDrawn(control("field"));
     if (read(o?.variant) === "outline") {
-      return surfaceHasEdgeLine("raised")
+      return controlFaceHasEdgeLine("raised")
         ? feedback.hoverSurface()
         : field.hoverEdge === null
           ? undefined
@@ -968,7 +968,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
       : button || filled
         ? {}
         : read(o?.open) &&
-            (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
+            (drawnOutline ? !controlFaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
           ? field.hoverEdge === null
             ? {}
             : { borderColor: field.hoverEdge }

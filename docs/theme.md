@@ -100,7 +100,7 @@ flowchart TB
 
 `tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
-**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。页面里的 in-flow 面用 `surface(role)`（`card` / `raised` / `inset` / `primary`）；层级面用 `layerSurface(layer)`，由层级按当前输入档位推出角色、宿主与材质，组件不再用 `surface(role)` 代替层级。内联在页面上的浮层本体用 `layerSurfaceBody(layer)`（去掉阴影，材质自带的高光仍在，如 `Command`），浮起它的宿主用 `layerSurface(layer)`，阴影只出现一次；桌面对锚定弹层的平台通道用 `layerMaterial(layer)`，面内框用 `layerFrameLook(layer)`。`surface(role)` 仍按该角色在普通视图里的默认位置解析，供 in-flow 角色与主题/材质单测使用。
+**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。页面里的 in-flow 面用 `surface(role)`（`card` / `inset`），控件面用 `controlFace("primary")` / `controlFace("raised")`；层级面用 `layerSurface(layer)`，由层级按当前输入档位推出角色、宿主与材质，组件不再用 `surface(role)` 代替层级。内联在页面上的浮层本体用 `layerSurfaceBody(layer)`（去掉阴影，材质自带的高光仍在，如 `Command`），浮起它的宿主用 `layerSurface(layer)`，阴影只出现一次；桌面对锚定弹层的平台通道用 `layerMaterial(layer)`，面内框用 `layerFrameLook(layer)`。`surface(role)` 仍按该角色在普通视图里的默认位置解析，供 in-flow 角色与主题/材质单测使用。
 
 ## 颜色、对比度、圆角、线宽与刻度
 
@@ -182,23 +182,21 @@ flowchart LR
 
 一句话：**主题只回答“每种面长什么样”，组件只回答“我是哪种面、在哪一层”，平台怎么画由运行时决定。** 组件不点名主题，主题不点名组件。
 
-### 9 个表面角色
+### 7 个表面角色
 
-角色分两族：页面里的 4 个（in-flow，不带材质）与浮层的 5 个（layer 角色，可带材质）。
+角色分两族：页面里的 2 个（in-flow，不带材质）与浮层的 5 个（layer 角色，可带材质）。控件的两个面（`primary`、`raised`）另有 `controls.face` 契约，见下文[控件面](#控件面controlsface-的-2-个角色)。
 
 | 角色      | 语义                                                | 怎么取                                                 | 本库里的使用者                                                  | 材质               |
 | --------- | --------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | ------------------ |
 | `card`    | 承载内容的面：卡片、分区                            | `surface("card")`                                      | Card、Alert、Table、Tree、DiffView、SwipeActions 行底           | 不允许             |
-| `raised`  | 高出页面的小面：静止的按钮、chip、pill              | `surface("raised")`                                    | Select 框、DockArea、RefreshIndicator、Carousel（无玻璃时）     | 不允许             |
 | `inset`   | 沉入宿主的面：字段、轨道、井                        | `surface("inset")`                                     | CodeBlock、Item 凹槽、TitleBar 搜索框、Plot                     | 不允许             |
-| `primary` | 品牌自己的面：实心按钮、开启的开关、选中格          | `surface("primary")`                                   | Button 实心、Checkbox / Switch 选中、Pagination 当前页          | 不允许；可带渐变   |
 | `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影      | `layerSurface("chrome")`                               | SplitView 侧栏                                                  | 允许               |
 | `glass`   | 照片或媒体上的控件                                  | `layerSurface("dock")`                                 | Carousel 悬浮钮、ImageViewer 工具条                             | 允许（含系统玻璃） |
 | `modal`   | 页面等它的面：对话框、sheet、触屏菜单               | `layerSurface("modal")` / `layerMaterial("modal")`     | Dialog、Sheet；触屏上的 Menu、Select、Combobox、DatePicker 面板 | 允许               |
 | `overlay` | 页面浮在其下的面：菜单、popover、select 列表、toast | `layerMaterial("popover")` / `layerSurface("toast")`   | Popover、HoverCard、ColorPicker、桌面菜单与列表、Toast          | 允许               |
 | `hint`    | 反色的小提示面                                      | `layerMaterial("tooltip")` / `layerSurface("tooltip")` | Tooltip、Plot 读数                                              | 允许               |
 
-layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)）：`base` → 组件自选 4 个 in-flow 角色之一；`sticky` → 无角色（页面底 + 分割线）；`chrome` → `chrome`；`dock` → `glass`；`modal` → `modal`；`popover` → 桌面 `overlay`、触屏 `modal`；`toast` → `overlay`；`tooltip` → `hint`。
+layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)）：`base` → 组件自选 2 个 in-flow 角色之一；`sticky` → 无角色（页面底 + 分割线）；`chrome` → `chrome`；`dock` → `glass`；`modal` → `modal`；`popover` → 桌面 `overlay`、触屏 `modal`；`toast` → `overlay`；`tooltip` → `hint`。
 
 ### 一个角色能配什么
 
@@ -217,6 +215,10 @@ layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)
 省略的字段取中性值（无渐变、无投影、无材质）。
 
 **`chrome` 的两种边线。** `surfaces.chrome.border` 是侧栏对着页面的那条边：SplitView 侧栏取它，写 `null` 时不画边（WinUI、Material）。`surfaces.chrome.borderBottom` 是标题栏、SplitView 页头与 NavStack 页头下面的线：写 `null`（或 `"transparent"`）时不画线（Apple、WinUI、Material），写颜色时以 `stroke.hairline` 画（shadcn、NSH Gallery）。头部没有底线时，滚动内容贴着头部落下，应由该滚动区声明渐隐：库组件持有的、位于该头部下方的滚动区由该组件传入 `fadingEdgeLength={{ start: 12 }}`（当前这些头部不持有滚动区）；应用自己的滚动区同样传 `fadingEdgeLength={{ start: 12 }}`（有线时省略）。
+
+### 控件面：`controls.face` 的 2 个角色
+
+`primary` 与 `raised` 不是表面角色，不进 `surfaces`，也不参与层级材质。它们是控件自己的面，写在 `controls.face.primary` / `controls.face.raised`：前者是品牌自己的面（实心按钮、开启的开关、选中格），后者是高出页面的小面（静止的按钮、chip、pill）。两者共用[一个角色能配什么](#一个角色能配什么)里的字段（`background`、`foreground`、`gradient`、`border` / `borderTop` / `borderBottom`、`shadow`、`sheen`、`elevation`），可分别写进 `light` / `dark`；不支持 `material`，`background` 仍须不透明。控件槽位里的面写 `{ face: "primary" }` 或 `{ face: "raised" }` 引用它们，由 `controlFace()` 解析成带角色的控件面；`surface()` 不再接受这两个名字。
 
 ### 三种人各做什么
 
@@ -425,7 +427,7 @@ flowchart LR
 
 ### 19 组控件槽位
 
-面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style` 与 `platformProps`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与玻璃按钮复用 `{ surface: "glass" }` 或 `{ surface: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style` 与 `platformProps`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与玻璃按钮复用 `{ surface: "glass" }` 或 `{ face: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
 | 槽          | 主题通常在这里分叉                                                                                                                                                                                                                                               |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

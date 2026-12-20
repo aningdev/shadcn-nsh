@@ -152,9 +152,11 @@ const {
   materialMode,
   resolveEdge,
   resolveFill,
+  controlFace,
+  controlFaceHasEdgeLine,
+  controlFaceShadow,
   surface,
   surfaceBody,
-  surfaceHasEdgeLine,
   surfaceIsTranslucent,
   surfaceShadow,
   windowContentSurface,
@@ -783,21 +785,21 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const b2 = surfaceBody("card");
     expect(b1).toBe(b2);
 
-    const s1 = surfaceShadow("raised");
-    const s2 = surfaceShadow("raised");
+    const s1 = controlFaceShadow("raised");
+    const s2 = controlFaceShadow("raised");
     expect(s1).toBe(s2);
 
-    expect(surfaceHasEdgeLine("raised")).toBe(false);
+    expect(controlFaceHasEdgeLine("raised")).toBe(false);
     expect(surfaceIsTranslucent("glass")).toBe(true);
 
     // Theme with edge lines (winui) and translucent glass (apple)
     selectTheme(winui);
     expect(surface("card")).not.toBe(c1);
     expect(surfaceBody("card")).not.toBe(b1);
-    expect(surfaceHasEdgeLine("raised")).toBe(true);
-    expect(surfaceHasEdgeLine("raised")).toBe(true);
-    expect(surfaceShadow("raised")).toBe("none");
-    expect(surfaceShadow("raised")).toBe("none");
+    expect(controlFaceHasEdgeLine("raised")).toBe(true);
+    expect(controlFaceHasEdgeLine("raised")).toBe(true);
+    expect(controlFaceShadow("raised")).toBe("none");
+    expect(controlFaceShadow("raised")).toBe("none");
 
     // Apple's glass is the system glass on macOS: the platform draws it.
     selectTheme(apple);
@@ -815,10 +817,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
 
     // Appearance change invalidates memo tables
     const appleLightCard = surface("card");
-    const appleLightShadow = surfaceShadow("raised");
+    const appleLightShadow = controlFaceShadow("raised");
     colorSchemeSig.set("dark");
     expect(surface("card")).not.toBe(appleLightCard);
-    expect(surfaceShadow("raised")).not.toBe(appleLightShadow);
+    expect(controlFaceShadow("raised")).not.toBe(appleLightShadow);
 
     // Reduced motion change invalidates memo tables.
     selectTheme(winui);
@@ -853,8 +855,14 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       id: "borderless-probe",
       label: "Borderless Probe",
       extends: nshGallery.spec,
+      controls: {
+        face: { raised: { border: null, light: { border: null }, dark: { border: null } } },
+        button: {
+          outline: { edge: { face: "raised" } },
+          secondary: { edge: { face: "raised" } },
+        },
+      },
       surfaces: {
-        raised: { border: null, light: { border: null }, dark: { border: null } },
         card: {
           border: null,
           light: { border: null },
@@ -862,16 +870,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
           borderBottom: "line",
         },
       },
-      controls: {
-        button: {
-          outline: { edge: { surface: "raised" } },
-          secondary: { edge: { surface: "raised" } },
-        },
-      },
     });
 
     selectTheme(borderless);
-    expect(resolveEdge({ surface: "raised" })).toEqual({ borderColor: "transparent" });
+    expect(resolveEdge({ face: "raised" })).toEqual({ borderColor: "transparent" });
     expect(resolveEdge({ surface: "card" })).toEqual({
       borderColor: "transparent",
       borderBottomColor: colors.line,
@@ -1081,7 +1083,10 @@ describe("paired foregrounds", () => {
         name,
         ink: ink(colors.popoverForeground),
       });
-      expect({ name, ink: surface("raised").ink }).toEqual({ name, ink: ink(colors.foreground) });
+      expect({ name, ink: controlFace("raised").ink }).toEqual({
+        name,
+        ink: ink(colors.foreground),
+      });
       expect({ name, ink: layerSurface("modal").ink }).toEqual({
         name,
         ink: ink(colors.foreground),
@@ -1315,7 +1320,7 @@ describe("paired foregrounds", () => {
     // NSH Gallery lifts the face as the raised surface; Material fills with `secondary`.
     selectTheme(null);
     expect(control("button").secondary.face?.kind).toBe("surface");
-    expect(control("button").secondary.ink).toBe(surface("raised").ink);
+    expect(control("button").secondary.ink).toBe(controlFace("raised").ink);
     for (const theme of [material] as const) {
       selectTheme(theme);
       expect({ theme: theme.id, ink: control("button").secondary.ink }).toEqual({
@@ -1354,17 +1359,8 @@ describe("resolved looks stay put", () => {
     "toolbar",
     "well",
   ] as const;
-  const surfaceRoles = [
-    "card",
-    "chrome",
-    "raised",
-    "inset",
-    "overlay",
-    "modal",
-    "hint",
-    "glass",
-    "primary",
-  ] as const;
+  const surfaceRoles = ["card", "chrome", "inset", "overlay", "modal", "hint", "glass"] as const;
+  const controlFaces = ["primary", "raised"] as const;
   const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["md"], ["lg"]];
 
   /** A plain copy of a resolved value: a function is recorded by what it returns for the usual arguments. */
@@ -1407,7 +1403,8 @@ describe("resolved looks stay put", () => {
         selectTheme(theme);
         const controls = Object.fromEntries(controlNames.map((c) => [c, plain(control(c))]));
         const surfaces = Object.fromEntries(surfaceRoles.map((r) => [r, plain(surface(r))]));
-        expect({ controls, surfaces }).toMatchSnapshot();
+        const faces = Object.fromEntries(controlFaces.map((f) => [f, plain(controlFace(f))]));
+        expect({ controls, surfaces, controlFaces: faces }).toMatchSnapshot();
       });
     }
   }

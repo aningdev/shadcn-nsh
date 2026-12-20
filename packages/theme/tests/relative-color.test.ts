@@ -147,18 +147,18 @@ describe("theme primary-derived literals", () => {
       light: {
         "elevation.light.edgeAccent":
           "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-        "surfaces.primary.light.gradient":
+        "controls.face.primary.light.gradient":
           "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)",
-        "surfaces.primary.light.border": "oklch(0.72972 0.17559 126.067)",
+        "controls.face.primary.light.border": "oklch(0.72972 0.17559 126.067)",
         "controls.switch.thumb.checked.edge.light": "oklch(0.72099 0.15728 124.776)",
         "controls.fill.gradient.light":
           "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
         "controls.fill.edge.light": "oklch(0.72972 0.17559 126.067)",
       },
       dark: {
-        "surfaces.primary.dark.gradient":
+        "controls.face.primary.dark.gradient":
           "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)",
-        "surfaces.primary.dark.border": "oklch(0.83001 0.16421 124.587)",
+        "controls.face.primary.dark.border": "oklch(0.83001 0.16421 124.587)",
         "controls.switch.thumb.checked.edge.dark": "oklch(0.71963 0.15821 125.456)",
         "controls.fill.gradient.dark":
           "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
@@ -167,14 +167,14 @@ describe("theme primary-derived literals", () => {
     },
     winui: {
       light: {
-        "surfaces.primary.light.border": "oklch(0.52768 0.14982 252.341)",
-        "surfaces.primary.light.borderBottom": "oklch(0.34485 0.10621 252.962)",
+        "controls.face.primary.light.border": "oklch(0.52768 0.14982 252.341)",
+        "controls.face.primary.light.borderBottom": "oklch(0.34485 0.10621 252.962)",
         "feedback.press.primary.background.light": "oklch(0.5773 0.13223 250.006)",
         "feedback.press.primary.foreground.light": "oklch(0.87245 0.03754 247.003)",
       },
       dark: {
-        "surfaces.primary.dark.border": "oklch(0.81732 0.11439 230)",
-        "surfaces.primary.dark.borderBottom": "oklch(0.7208 0.10826 230.667)",
+        "controls.face.primary.dark.border": "oklch(0.81732 0.11439 230)",
+        "controls.face.primary.dark.borderBottom": "oklch(0.7208 0.10826 230.667)",
         "feedback.press.primary.background.dark": "oklch(0.70029 0.10192 230.522)",
         "feedback.press.primary.foreground.dark": "oklch(0.42706 0.05878 229.834)",
       },

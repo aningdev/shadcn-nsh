@@ -19,12 +19,10 @@
 | `card`    | —           | —         | —       | —        | —       |
 | `chrome`  | —           | —         | regular | —        | thick   |
 | `inset`   | —           | —         | —       | —        | —       |
-| `raised`  | —           | —         | —       | —        | —       |
 | `overlay` | —           | —         | regular | —        | regular |
 | `modal`   | —           | —         | thick   | —        | thick   |
 | `hint`    | —           | —         | regular | —        | regular |
 | `glass`   | regular     | —         | regular | —        | thin    |
-| `primary` | —           | —         | —       | —        | —       |
 
 ## 2 模糊档位与回退
 

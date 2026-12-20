@@ -164,7 +164,7 @@ describe("expandParadigm", () => {
       edgeAccent: null,
     });
     expect(small.spec.surfaces.card).toMatchObject({ border: "border", shadow: "sm" });
-    expect(small.spec.surfaces.raised).toMatchObject({ border: "border", shadow: "sm" });
+    expect(small.spec.controls.face.raised).toMatchObject({ border: "border", shadow: "sm" });
     expect(small.spec.surfaces.overlay).toMatchObject({ border: "border", shadow: "md" });
     expect(small.spec.surfaces.modal).toMatchObject({ border: "border", shadow: "lg" });
     expect(small.spec.controls.tabs.indicator.shadow).toBe("sm");
@@ -173,13 +173,13 @@ describe("expandParadigm", () => {
     expect(soft.spec.elevation.light.sm).toBe("0 1px 2px oklch(0 0 0 / 0.06)");
     expect(soft.spec.elevation.dark.xl).toBe("0 20px 48px oklch(0 0 0 / 0.56)");
     expect(soft.spec.surfaces.card.shadow).toBe("md");
-    expect(soft.spec.surfaces.raised.shadow).toBe("md");
+    expect(soft.spec.controls.face.raised.shadow).toBe("md");
     expect(soft.spec.surfaces.overlay.shadow).toBe("lg");
     expect(soft.spec.surfaces.modal.shadow).toBe("xl");
 
     const strong = themed("shadow-lg", { shadow: "lg" });
     expect(strong.spec.surfaces.card.shadow).toBe("lg");
-    expect(strong.spec.surfaces.raised.shadow).toBe("md");
+    expect(strong.spec.controls.face.raised.shadow).toBe("md");
     expect(strong.spec.surfaces.overlay.shadow).toBe("xl");
     expect(strong.spec.surfaces.modal.shadow).toBe("xl");
   });

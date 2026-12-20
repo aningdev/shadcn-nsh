@@ -3,7 +3,7 @@
 // `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `Badge`, `Button`, and `RadioGroup` parts.
 // Compact triggers sit at the end of `plainRow` rows (or `flex-start` in `Booking`) so every calendar
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
-import { colors, rounded, shape, surface, type Tone } from "@shadcn-nsh/theme";
+import { colors, rounded, shape, type Tone, controlFace } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { locale, localeSettings, platform, signal, Text, View, windowSize } from "nsh";
 import { availableLocales } from "nsh/i18n";
@@ -246,7 +246,7 @@ export function DatePickerDemo() {
     borderWidth: 1,
     borderColor: on ? colors.primary : colors.border,
     backgroundColor: on ? colors.primary : colors.secondary,
-    boxShadow: on ? "none" : surface("raised").style.boxShadow,
+    boxShadow: on ? "none" : controlFace("raised").style.boxShadow,
   });
 
   return (

@@ -2,6 +2,44 @@
 
 exports[`resolved looks stay put nshGallery light 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(0.19339 0.0197 121.819)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.84755 0.18012 124.318)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
+        "borderColor": "oklch(0.72972 0.17559 126.067)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.84755 0.18012 124.318)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
+        "borderColor": "oklch(0.72972 0.17559 126.067)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.18636 0.01318 264.182)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.96724 0.00414 271.369)",
+        "borderColor": "oklch(0.84192 0.00298 264.54)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.96724 0.00414 271.369)",
+        "borderColor": "oklch(0.84192 0.00298 264.54)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 8,
@@ -48,6 +86,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
             "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.18636 0.01318 264.182)",
             "material": null,
             "materialMode": "opaque",
@@ -57,7 +96,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
               "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.96724 0.00414 271.369)",
               "borderColor": "oklch(0.84192 0.00298 264.54)",
@@ -102,6 +140,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
             "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.18636 0.01318 264.182)",
             "material": null,
             "materialMode": "opaque",
@@ -111,7 +150,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
               "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.96724 0.00414 271.369)",
               "borderColor": "oklch(0.84192 0.00298 264.54)",
@@ -628,48 +666,50 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
     },
-    "primary": {
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.84755 0.18012 124.318)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
-        "borderColor": "oklch(0.72972 0.17559 126.067)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.84755 0.18012 124.318)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
-        "borderColor": "oklch(0.72972 0.17559 126.067)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.96724 0.00414 271.369)",
-        "borderColor": "oklch(0.84192 0.00298 264.54)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.96724 0.00414 271.369)",
-        "borderColor": "oklch(0.84192 0.00298 264.54)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put nshGallery dark 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(0.19339 0.0197 121.819)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
+        "borderColor": "oklch(0.83001 0.16421 124.587)",
+        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
+        "borderColor": "oklch(0.83001 0.16421 124.587)",
+        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.95193 0.00289 264.542)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+        "borderColor": "oklch(0 0 0 / 0.5)",
+        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+        "borderColor": "oklch(0 0 0 / 0.5)",
+        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 8,
@@ -716,6 +756,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
             "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.95193 0.00289 264.542)",
             "material": null,
             "materialMode": "opaque",
@@ -725,7 +766,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
               "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.32935 0.01092 271.072)",
               "borderColor": "oklch(0 0 0 / 0.5)",
@@ -770,6 +810,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
             "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.95193 0.00289 264.542)",
             "material": null,
             "materialMode": "opaque",
@@ -779,7 +820,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
               "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.32935 0.01092 271.072)",
               "borderColor": "oklch(0 0 0 / 0.5)",
@@ -1296,48 +1336,48 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
     },
-    "primary": {
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
-        "borderColor": "oklch(0.83001 0.16421 124.587)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
-        "borderColor": "oklch(0.83001 0.16421 124.587)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-        "borderColor": "oklch(0 0 0 / 0.5)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-        "borderColor": "oklch(0 0 0 / 0.5)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put shadcn light 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(0.985 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.205 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.205 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.145 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.97 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.97 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 999,
@@ -1417,6 +1457,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.145 0 0)",
             "material": null,
             "materialMode": "opaque",
@@ -1426,7 +1467,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
               "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.97 0 0)",
               "borderColor": "transparent",
@@ -1928,46 +1968,48 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
     },
-    "primary": {
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.205 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.205 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.145 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.97 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.97 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put shadcn dark 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(0.205 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.922 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.922 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.985 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.269 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.269 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 999,
@@ -2047,6 +2089,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0.985 0 0)",
             "material": null,
             "materialMode": "opaque",
@@ -2056,7 +2099,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
               "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.269 0 0)",
               "borderColor": "transparent",
@@ -2558,46 +2600,48 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
     },
-    "primary": {
-      "ink": "oklch(0.205 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.922 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.922 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.269 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.269 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put apple light 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(1 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(1 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 999,
@@ -2643,6 +2687,7 @@ exports[`resolved looks stay put apple light 1`] = `
             "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(0 0 0)",
             "material": null,
             "materialMode": "opaque",
@@ -2652,7 +2697,6 @@ exports[`resolved looks stay put apple light 1`] = `
               "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(1 0 0)",
               "borderColor": "transparent",
@@ -3229,46 +3273,48 @@ exports[`resolved looks stay put apple light 1`] = `
         "boxShadow": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
       },
     },
-    "primary": {
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(1 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(1 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put apple dark 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.36 0.004 286.1)",
+        "borderColor": "transparent",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.36 0.004 286.1)",
+        "borderColor": "transparent",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 999,
@@ -3314,6 +3360,7 @@ exports[`resolved looks stay put apple dark 1`] = `
             "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
           },
           "surface": {
+            "face": "raised",
             "ink": "oklch(1 0 0)",
             "material": null,
             "materialMode": "opaque",
@@ -3323,7 +3370,6 @@ exports[`resolved looks stay put apple dark 1`] = `
               "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
             },
             "platformProps": {},
-            "role": "raised",
             "style": {
               "backgroundColor": "oklch(0.36 0.004 286.1)",
               "borderColor": "transparent",
@@ -3900,46 +3946,52 @@ exports[`resolved looks stay put apple dark 1`] = `
         "boxShadow": "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
       },
     },
-    "primary": {
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.36 0.004 286.1)",
-        "borderColor": "transparent",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.36 0.004 286.1)",
-        "borderColor": "transparent",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put winui light 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
+        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
+        "borderColor": "oklch(0.52768 0.14982 252.341)",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
+        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
+        "borderColor": "oklch(0.52768 0.14982 252.341)",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.21779 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.98809 0 0)",
+        "borderBottomColor": "oklch(0 0 0 / 0.161)",
+        "borderColor": "oklch(0 0 0 / 0.059)",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.98809 0 0)",
+        "borderBottomColor": "oklch(0 0 0 / 0.161)",
+        "borderColor": "oklch(0 0 0 / 0.059)",
+        "boxShadow": "none",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 4,
@@ -4558,50 +4610,52 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
     },
-    "primary": {
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-        "borderColor": "oklch(0.52768 0.14982 252.341)",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-        "borderColor": "oklch(0.52768 0.14982 252.341)",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.21779 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.98809 0 0)",
-        "borderBottomColor": "oklch(0 0 0 / 0.161)",
-        "borderColor": "oklch(0 0 0 / 0.059)",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.98809 0 0)",
-        "borderBottomColor": "oklch(0 0 0 / 0.161)",
-        "borderColor": "oklch(0 0 0 / 0.059)",
-        "boxShadow": "none",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put winui dark 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(0 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
+        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
+        "borderColor": "oklch(0.81732 0.11439 230)",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
+        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
+        "borderColor": "oklch(0.81732 0.11439 230)",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.29716 0 0)",
+        "borderColor": "oklch(1 0 0 / 0.071)",
+        "borderTopColor": "oklch(1 0 0 / 0.094)",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.29716 0 0)",
+        "borderColor": "oklch(1 0 0 / 0.071)",
+        "borderTopColor": "oklch(1 0 0 / 0.094)",
+        "boxShadow": "none",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 4,
@@ -5220,50 +5274,52 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
     },
-    "primary": {
-      "ink": "oklch(0 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-        "borderColor": "oklch(0.81732 0.11439 230)",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-        "borderColor": "oklch(0.81732 0.11439 230)",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.29716 0 0)",
-        "borderColor": "oklch(1 0 0 / 0.071)",
-        "borderTopColor": "oklch(1 0 0 / 0.094)",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.29716 0 0)",
-        "borderColor": "oklch(1 0 0 / 0.071)",
-        "borderTopColor": "oklch(1 0 0 / 0.094)",
-        "boxShadow": "none",
-      },
-    },
   },
 }
 `;
 
 exports[`resolved looks stay put material light 1`] = `
 {
+  "controlFaces": {
+    "primary": {
+      "face": "primary",
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
+    "raised": {
+      "face": "raised",
+      "ink": "oklch(0.22652 0.00999 303.714)",
+      "material": null,
+      "materialMode": "opaque",
+      "materialStyle": {
+        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
+      },
+      "platformProps": {
+        "android": {
+          "elevation": 1,
+        },
+      },
+      "style": {
+        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+        "borderColor": "transparent",
+        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
+      },
+    },
+  },
   "controls": {
     "badge": {
       "corner": 999,
@@ -5854,29 +5910,37 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
+  },
+}
+`;
+
+exports[`resolved looks stay put material dark 1`] = `
+{
+  "controlFaces": {
     "primary": {
-      "ink": "oklch(1 0 0)",
+      "face": "primary",
+      "ink": "oklch(0.3251 0.13529 291.152)",
       "material": null,
       "materialMode": "opaque",
       "materialStyle": {
-        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
+        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
       "platformProps": {},
-      "role": "primary",
       "style": {
-        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
+        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
     "raised": {
-      "ink": "oklch(0.22652 0.00999 303.714)",
+      "face": "raised",
+      "ink": "oklch(0.91401 0.01366 314.754)",
       "material": null,
       "materialMode": "opaque",
       "materialStyle": {
-        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+        "backgroundColor": "oklch(0.40052 0.034 298.591)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },
@@ -5885,19 +5949,13 @@ exports[`resolved looks stay put material light 1`] = `
           "elevation": 1,
         },
       },
-      "role": "raised",
       "style": {
-        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+        "backgroundColor": "oklch(0.40052 0.034 298.591)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },
     },
   },
-}
-`;
-
-exports[`resolved looks stay put material dark 1`] = `
-{
   "controls": {
     "badge": {
       "corner": 999,
@@ -6486,44 +6544,6 @@ exports[`resolved looks stay put material dark 1`] = `
         "backgroundColor": "oklch(0.24451 0.01344 298.463)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
-      },
-    },
-    "primary": {
-      "ink": "oklch(0.3251 0.13529 291.152)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-      "platformProps": {},
-      "role": "primary",
-      "style": {
-        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
-    "raised": {
-      "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": null,
-      "materialMode": "opaque",
-      "materialStyle": {
-        "backgroundColor": "oklch(0.40052 0.034 298.591)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
-      },
-      "platformProps": {
-        "android": {
-          "elevation": 1,
-        },
-      },
-      "role": "raised",
-      "style": {
-        "backgroundColor": "oklch(0.40052 0.034 298.591)",
-        "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },
     },
   },

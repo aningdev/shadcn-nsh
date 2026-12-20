@@ -14,6 +14,7 @@ import {
   toneColor,
   type Tone,
   shape,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown } from "lucide";
@@ -118,7 +119,7 @@ function PhotoRow(props: { photo: Photo }) {
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.secondary,
-          ...surface("raised").style,
+          ...controlFace("raised").style,
         }}
       />
       <View
@@ -192,7 +193,7 @@ function PhotoTile(props: { photo: Photo }) {
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.secondary,
-          ...surface("raised").style,
+          ...controlFace("raised").style,
         }}
       />
       <View style={{ gap: 3, paddingHorizontal: 4, paddingBottom: 4 }}>
@@ -286,7 +287,7 @@ function Hero(props: {
               borderColor: colors.border,
               alignItems: "center",
               justifyContent: "center",
-              ...surface("raised").style,
+              ...controlFace("raised").style,
             }}
           >
             <Image src={logo} style={{ width: 24, height: 24 }} />

@@ -1,4 +1,11 @@
-import { colors, selectTheme, surface, type SurfaceRole } from "@shadcn-nsh/theme";
+import {
+  colors,
+  controlFace,
+  selectTheme,
+  surface,
+  type ControlFaceRole,
+  type SurfaceRole,
+} from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -8,7 +15,9 @@ import shadcn from "../../../packages/theme/themes/shadcn/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button } from "../../../packages/ui";
 
-const roles: SurfaceRole[] = [
+type Role = SurfaceRole | ControlFaceRole;
+
+const roles: Role[] = [
   "card",
   "raised",
   "inset",
@@ -20,11 +29,14 @@ const roles: SurfaceRole[] = [
   "chrome",
 ];
 
+const look = (role: Role) =>
+  role === "raised" || role === "primary" ? controlFace(role) : surface(role);
+
 /** The roles whose resolved style names a side color apart from the border. */
 function split(): string {
   return roles
     .filter((role) => {
-      const s = surface(role).style as Record<string, unknown>;
+      const s = look(role).style as Record<string, unknown>;
       return (
         (s.borderTopColor !== undefined && s.borderTopColor !== s.borderColor) ||
         (s.borderBottomColor !== undefined && s.borderBottomColor !== s.borderColor)
@@ -34,8 +46,8 @@ function split(): string {
 }
 
 /** A role's side colors, as the theme resolved them. */
-const sides = (role: SurfaceRole) => {
-  const s = surface(role).style as Record<string, unknown>;
+const sides = (role: Role) => {
+  const s = look(role).style as Record<string, unknown>;
   return JSON.stringify({
     border: s.borderColor ?? null,
     top: s.borderTopColor ?? null,

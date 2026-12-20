@@ -1,4 +1,13 @@
-import { surface, colors, type Tone, toneColor, toneTint, shape, font } from "@shadcn-nsh/theme";
+import {
+  surface,
+  colors,
+  type Tone,
+  toneColor,
+  toneTint,
+  shape,
+  font,
+  controlFace,
+} from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown, ArrowUp, Plus } from "lucide";
 // Lists: the official gallery's Lists scene (`references/nsh/examples/gallery/demos/Lists.tsx`)
@@ -145,7 +154,7 @@ function Grid(props: { width: () => number }) {
             borderWidth: 1,
             borderColor: item().id === 60 ? toneColor("primary") : colors.border,
             backgroundColor: colors.secondary,
-            ...surface("raised").style,
+            ...controlFace("raised").style,
             padding: 12,
             justifyContent: "space-between",
           }}
@@ -482,7 +491,7 @@ function EntryRow(props: { entry: Entry; label: string }) {
         backgroundColor: colors.secondary,
         borderWidth: 1,
         borderColor: colors.border,
-        ...surface("raised").style,
+        ...controlFace("raised").style,
       }}
     >
       <View
@@ -812,7 +821,7 @@ function More() {
                       borderRadius: shape.control,
                       borderCurve: "continuous",
                       backgroundColor: colors.secondary,
-                      ...surface("raised").style,
+                      ...controlFace("raised").style,
                       borderWidth: 1,
                       borderColor: colors.border,
                       padding: 12,
@@ -906,7 +915,7 @@ function More() {
                       borderRadius: 12,
                       borderCurve: "continuous",
                       backgroundColor: colors.secondary,
-                      ...surface("raised").style,
+                      ...controlFace("raised").style,
                       borderWidth: 1,
                       borderColor: colors.border,
                       alignItems: "center",

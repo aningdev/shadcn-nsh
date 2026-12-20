@@ -83,7 +83,9 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
     expect(button?.cornerRadii ?? []).toEqual(four(buttonCorner));
     expect(borderWidthsOf(button)).toEqual(four(strokeControl));
     expect(shadowOf(button)).toBe(
-      spec.controls.button.shade === "raised" && hasShadows(spec.surfaces.raised),
+      typeof spec.controls.button.shade === "object" &&
+        spec.controls.button.shade.face === "raised" &&
+        hasShadows(spec.controls.face.raised),
     );
 
     // Input: a field's sides are either all drawn (a boxed field) or its bottom edge alone (an

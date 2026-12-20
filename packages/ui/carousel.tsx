@@ -22,7 +22,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, feedback, layerSurface, stroke, surface, terminal } from "../theme";
+import { colors, controlFace, feedback, layerSurface, stroke, terminal } from "../theme";
 import { disabledFadeClass } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -308,7 +308,8 @@ type LiveArrowOptions = {
 function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
   // shadow and its glass stay style. Read where the arrow is drawn, so a theme switch redraws it.
-  const face = () => (read(o?.glass) ? layerSurface("dock") : surface("raised"));
+  // The opaque arrow reads the raised control face for now; it belongs to the overlay layer later.
+  const face = () => (read(o?.glass) ? layerSurface("dock") : controlFace("raised"));
   const look = () => {
     const diameter = read(o?.diameter) ?? carouselSizes.arrow;
     return lookClasses({

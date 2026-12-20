@@ -10,6 +10,7 @@ import {
   CAPSULE_RADIUS,
   colors,
   control,
+  controlFace,
   layerSurface,
   rounded,
   shape,
@@ -21,6 +22,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
+  type ControlFaceRole,
   type ResolvedSurface,
   type SurfaceLayerName,
   type SurfaceRole,
@@ -290,7 +292,7 @@ export function buttonMaterial(
   return null;
 }
 
-/** The in-flow surface roles (`card`, `raised`, `inset`, `primary`: on the page, not in a stacking layer). */
+/** The in-flow surface roles (`card`, `inset`: on the page, not in a stacking layer). */
 export type ViewSurfaceRole = Exclude<
   SurfaceRole,
   "chrome" | "glass" | "modal" | "overlay" | "hint"
@@ -307,11 +309,19 @@ export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> 
         /** Semantic surface the view paints (`surface(role)`), one of the in-flow roles. */
         readonly role: ViewSurfaceRole;
         readonly layer?: never;
+        readonly face?: never;
       }
     | {
         /** Stacking layer the view paints (`layerSurface(layer)`). */
         readonly layer: SurfaceLayerName;
         readonly role?: never;
+        readonly face?: never;
+      }
+    | {
+        /** Control face the view paints (`controlFace(face)`). */
+        readonly face: ControlFaceRole;
+        readonly role?: never;
+        readonly layer?: never;
       }
   ) & {
     /** What the view is for assistive technologies (a view's `role`). */
@@ -324,9 +334,20 @@ export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> 
 
 /** A view painted with one surface (`SurfaceFrame`), named by an in-flow `role` or a `layer`. */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  const [, rest] = split(props, ["role", "layer", "accessibilityRole", "style", "children"]);
+  const [, rest] = split(props, [
+    "role",
+    "layer",
+    "face",
+    "accessibilityRole",
+    "style",
+    "children",
+  ]);
   const look = () =>
-    props.layer !== undefined ? layerSurface(props.layer, { host: "view" }) : surface(props.role);
+    props.layer !== undefined
+      ? layerSurface(props.layer, { host: "view" })
+      : props.face !== undefined
+        ? controlFace(props.face)
+        : surface(props.role!);
   // The frame follows the role or layer across theme switches. Read it in the JSX expressions, not
   // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
   // stay inline so a nested frame reads the glass provider around them, not the default.

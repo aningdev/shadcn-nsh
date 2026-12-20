@@ -28,10 +28,10 @@ import {
   motion,
   rounded,
   stroke,
-  surface,
-  surfaceHasEdgeLine,
   terminal,
   TERMINAL_COLUMN,
+  controlFace,
+  controlFaceHasEdgeLine,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFaceClass } from "./lib/feedback";
@@ -960,7 +960,7 @@ function outlinePress() {
  */
 function stateShade(style: ViewStyle): ViewStyle {
   if (style.boxShadow !== undefined) return style;
-  if (!surfaceHasEdgeLine("raised")) return style;
+  if (!controlFaceHasEdgeLine("raised")) return style;
   return { ...style, boxShadow: control("button").shadow };
 }
 
@@ -1219,7 +1219,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
 /** The fill, edge and shade of a variant at rest: the face every other state paints over. A
  * disabled button's own face is `disabledFace`. */
 function restFace(variant: ButtonVariant): ViewStyle {
-  if (filled(variant)) return { ...surface("primary").style, opacity: 1 };
+  if (filled(variant)) return { ...controlFace("primary").style, opacity: 1 };
   if (variant === "destructive") return control("button").destructive.style;
   if (variant === "outline") return outlineStyle();
   if (variant === "ghost") {
@@ -1266,7 +1266,7 @@ type ButtonInkState = "rest" | "active" | "disabled";
 function buttonInkAt(variant: ButtonVariant, state: ButtonInkState): string {
   if (state === "disabled") return feedback.disabled.ink;
   if (filled(variant)) {
-    return state === "active" ? feedback.pressedInk("primary") : surface("primary").ink;
+    return state === "active" ? feedback.pressedInk("primary") : controlFace("primary").ink;
   }
   if (variant === "destructive") return control("button").destructive.ink;
   if (state === "active") return feedback.pressedInk("surface");
@@ -1360,7 +1360,7 @@ function roundButtonStyles(
         alignItems: "center",
         justifyContent: "center",
         borderWidth: stroke.control,
-        ...(primary() ? surface("primary").style : secondaryStyle()),
+        ...(primary() ? controlFace("primary").style : secondaryStyle()),
         ...buttonStateTransition(),
       };
     },

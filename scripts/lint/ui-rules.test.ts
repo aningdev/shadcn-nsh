@@ -841,7 +841,7 @@ describe("the surface layer rule", () => {
     expect(layerRules(`const look = layerSurface("toast");`)).toEqual([]);
     expect(layerRules(`const look = layerMaterial("popover");`)).toEqual([]);
     expect(layerRules(`const look = surface("card");`)).toEqual([]);
-    expect(layerRules(`const look = surface("raised", { nested: true });`)).toEqual([]);
+    expect(layerRules(`const look = controlFace("raised", { nested: true });`)).toEqual([]);
     expect(layerRules(`const look = <ThemedSurface role="primary" />;`)).toEqual([]);
     expect(layerRules(`const look = <ThemedSurface layer="popover" />;`)).toEqual([]);
     expect(layerRules(`const look = surface(role);`)).toEqual([]);

@@ -2,7 +2,7 @@
 // A card dragged on the UI thread and released into a spring, a decay or the nearest corner,
 // with a canvas tether drawn from the same animated values. The segmented choices, the badge
 // and the figures are this library's; the spring, the decay and the pan are `nsh`'s.
-import { surface, colors, terminal, tints, shape, font } from "@shadcn-nsh/theme";
+import { surface, colors, terminal, tints, shape, font, controlFace } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Hand, Orbit } from "lucide";
 import type { AnimatedValue, PanEvent } from "nsh";
@@ -228,7 +228,7 @@ export function PhysicsDemo() {
               inputRange: [0, 1],
               outputRange: [colors.primary, colors.info],
             }),
-            boxShadow: surface("primary").style.boxShadow,
+            boxShadow: controlFace("primary").style.boxShadow,
             transform: [
               ...follow,
               { scale: pressed.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) },

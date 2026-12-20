@@ -63,13 +63,11 @@ export const TYPE_ORDER: readonly TypeRole[] = [
 export const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
   "chrome",
-  "raised",
   "inset",
   "overlay",
   "modal",
   "hint",
   "glass",
-  "primary",
 ];
 
 function readTier<T>(v: TieredOrFlat<T>, tier: "pointer" | "touch"): T {
@@ -141,6 +139,7 @@ function inheritedAt(root: unknown, path: readonly string[]): unknown {
 
 const isSurfaceLayerPath = (path: readonly string[]): boolean =>
   (path[0] === "surfaces" && path.length >= 3) ||
+  (path[0] === "controls" && path[1] === "face" && path.length >= 4) ||
   (path[0] === "feedback" && path[2] === "surface" && path.length >= 4);
 
 /**

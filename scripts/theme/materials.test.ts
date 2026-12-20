@@ -18,7 +18,7 @@ describe("materialMatrix", () => {
   };
 
   test("one row per surface role and one cell per theme", () => {
-    expect(matrix.surfaces.length).toBe(9);
+    expect(matrix.surfaces.length).toBe(7);
     for (const row of matrix.surfaces) {
       expect(row.cells.length).toBe(MATRIX_THEMES.length);
     }
@@ -27,7 +27,7 @@ describe("materialMatrix", () => {
   test("NSH Gallery and shadcn/ui only wear glass on the glass role", () => {
     expect(cell("glass", "nsh-gallery")).toBe("regular");
     expect(cell("glass", "shadcn")).toBe(NONE);
-    for (const role of ["card", "chrome", "raised", "overlay", "modal", "hint", "primary"]) {
+    for (const role of ["card", "chrome", "overlay", "modal", "hint"]) {
       expect(cell(role, "nsh-gallery")).toBe(NONE);
       expect(cell(role, "shadcn")).toBe(NONE);
     }
@@ -35,7 +35,6 @@ describe("materialMatrix", () => {
 
   test("Apple wears glass on its chrome, floating roles and the glass role", () => {
     expect(cell("chrome", "apple")).toBe("regular");
-    expect(cell("raised", "apple")).toBe(NONE);
     expect(cell("overlay", "apple")).toBe("regular");
     expect(cell("modal", "apple")).toBe("thick");
     expect(cell("hint", "apple")).toBe("regular");

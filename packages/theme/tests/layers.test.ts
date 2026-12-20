@@ -55,8 +55,11 @@ describe("layers", () => {
 
   test("in-flow roles carry no material in any theme", () => {
     for (const theme of ALL_THEMES) {
-      for (const role of ["card", "raised", "inset", "primary"] as const) {
+      for (const role of ["card", "inset"] as const) {
         expect(theme.spec.surfaces?.[role]?.material ?? null).toBeNull();
+      }
+      for (const face of ["primary", "raised"] as const) {
+        expect("material" in theme.spec.controls.face[face]).toBe(false);
       }
     }
   });

@@ -1,4 +1,12 @@
-import { surface, alpha, colors, type Tone, toneColor, shape } from "@shadcn-nsh/theme";
+import {
+  surface,
+  alpha,
+  colors,
+  type Tone,
+  toneColor,
+  shape,
+  controlFace,
+} from "@shadcn-nsh/theme";
 // Scroll: the official gallery's Scrolling scene
 // (`references/nsh/examples/gallery/demos/Scrolling.tsx`): paging with parallax, snapping cards,
 // pinch zoom, the events and switches around a scroll view, NEW posts arriving on top, and taps
@@ -241,7 +249,7 @@ function Cards() {
                   ...circle(shape.control + 4),
                   backgroundColor: colors.secondary,
                   backgroundImage: `linear-gradient(145deg, ${alpha(toneColor(tone()), 0.2)} 0%, ${alpha(toneColor(tone()), 0)} 62%)`,
-                  ...surface("raised").style,
+                  ...controlFace("raised").style,
                   borderWidth: 1,
                   borderColor: colors.border,
                   padding: 16,

@@ -20,7 +20,7 @@ import {
   type DockTarget,
 } from "nsh/base";
 
-import { colors, feedback, font, stroke, surface, terminal } from "../theme";
+import { colors, controlFace, feedback, font, stroke, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -163,7 +163,8 @@ export function DockDragPreview(props: {
   style?: StyleProp<ViewStyle>;
 }) {
   const [, rest] = split(props, ["title", "class", "classList", "style"]);
-  const material = computed(() => hostMaterial(surface("raised")));
+  // Reads the raised control face for now; it belongs to the overlay layer later.
+  const material = computed(() => hostMaterial(controlFace("raised")));
   const chip = computed(() => lookClasses(material().style));
   return (
     <View

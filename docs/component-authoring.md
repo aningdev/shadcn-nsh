@@ -80,16 +80,16 @@ bun run new:component <id> --view [--family]
 
 **层级是结构，不是主题选项。** 组件画在哪一层由它在界面里的位置决定，只有 8 层：`base`、`sticky`、`chrome`、`dock`、`modal`、`popover`、`toast`、`tooltip`（表见 [`theme.md`](theme.md#层级与材质)）。层级决定角色、宿主（视图或弹窗）、平台材质与叠放次序；主题只填角色，不按层级分支。组件不写 `platform.macos` / `theme.id` 来挑材质，不手写 `macos.backdrop`、`backdropMaterial`、`materialMode` 或 `LAYERS` 扫描。
 
-| 层级      | 放什么                                                                               | 组件怎么取面                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `base`    | 页面与卡片的内容；组件在 in-flow 角色 `card` / `raised` / `inset` / `primary` 里自选 | `surface(role)`，卡片家族经 `cardSurface(...)`；不挂平台材质                                                         |
-| `sticky`  | 滚动时留在顶部的页面栏                                                               | 无角色：画页面底与分割线，不用 `layerSurface("sticky")`                                                              |
-| `chrome`  | 窗口框：侧栏、标题栏带                                                               | `layerSurface("chrome")`（如 `SplitViewSidebar`）                                                                    |
-| `dock`    | 照片或媒体上的玻璃控件                                                               | `layerSurface("dock")`（如 `Carousel` 悬浮钮、`ImageViewer` 关闭钮）                                                 |
-| `modal`   | 对话框、sheet、触屏菜单面                                                            | 真实视图宿主 `layerSurface("modal")` + `hostMaterial` / `<SurfaceFrame>`；弹层宿主 `layerMaterial("modal")`          |
-| `popover` | 锚定菜单、popover、hover card、select / combobox 列表、取色面板                      | 桌面弹层宿主 `layerMaterial("popover")`（取 `popupMacos` / `popupWindows` / `style`）；触屏自动降为 `modal` 的 sheet |
-| `toast`   | 通知条                                                                               | 桌面视图宿主 `layerSurface("toast")` + `hostMaterial`；浮层内联本体可 `layerSurfaceBody("toast")`                    |
-| `tooltip` | tooltip 气泡与 Plot tooltip                                                          | 锚定气泡 `layerMaterial("tooltip")`；固定标签用 `layerSurface("tooltip")`                                            |
+| 层级      | 放什么                                                                                  | 组件怎么取面                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `base`    | 页面与卡片的内容；组件在 in-flow 角色 `card` / `inset` 里自选，控件的面用 `controlFace` | `surface(role)`（卡片家族经 `cardSurface(...)`）或 `controlFace(face)`；不挂平台材质                                 |
+| `sticky`  | 滚动时留在顶部的页面栏                                                                  | 无角色：画页面底与分割线，不用 `layerSurface("sticky")`                                                              |
+| `chrome`  | 窗口框：侧栏、标题栏带                                                                  | `layerSurface("chrome")`（如 `SplitViewSidebar`）                                                                    |
+| `dock`    | 照片或媒体上的玻璃控件                                                                  | `layerSurface("dock")`（如 `Carousel` 悬浮钮、`ImageViewer` 关闭钮）                                                 |
+| `modal`   | 对话框、sheet、触屏菜单面                                                               | 真实视图宿主 `layerSurface("modal")` + `hostMaterial` / `<SurfaceFrame>`；弹层宿主 `layerMaterial("modal")`          |
+| `popover` | 锚定菜单、popover、hover card、select / combobox 列表、取色面板                         | 桌面弹层宿主 `layerMaterial("popover")`（取 `popupMacos` / `popupWindows` / `style`）；触屏自动降为 `modal` 的 sheet |
+| `toast`   | 通知条                                                                                  | 桌面视图宿主 `layerSurface("toast")` + `hostMaterial`；浮层内联本体可 `layerSurfaceBody("toast")`                    |
+| `tooltip` | tooltip 气泡与 Plot tooltip                                                             | 锚定气泡 `layerMaterial("tooltip")`；固定标签用 `layerSurface("tooltip")`                                            |
 
 - **统一从层级取。** 有角色的层级面用 `layerSurface(layer, { nested })`（含角色、宿主、材质与墨色）；内联在页面上的浮层本体用 `layerSurfaceBody(layer)`（去掉投影）；弹窗宿主用 `layerMaterial(layer)` 拿 `{ popupMacos?, popupWindows?, style }`；面内框用 `layerFrameLook(layer)`。不再用 `surface("chrome" | "overlay" | "modal" | "hint" | "glass")` 或 `surfaceBody(role)` 代替层级，也不要直接读 `activeSpec().surfaces[role]`。`surface(role)` 只留给 `base` 的 in-flow 角色，以及主题/材质单测与控件槽位的 `{ surface: role }`。
 - **宿主接平台通道。** 能写平台 props 的真实视图经 `hostMaterial(look)` 或 `<SurfaceFrame look={look}>` 接上 `props` 与 `materialStyle`；弹层盒把 `popupMacos` / `popupWindows` 交给宿主视图，样式用 `layerMaterial(layer).style`。只接样式的闭合部件用 `look.style`（自带不透明底色），不要拿它冒充已经接过平台材质。

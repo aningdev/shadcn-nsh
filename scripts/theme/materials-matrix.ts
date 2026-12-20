@@ -16,17 +16,15 @@ export const MATRIX_THEMES = [
   { id: "winui", label: "WinUI 3" },
 ] as const;
 
-/** The nine surface roles, in the order `docs/theme.md` lists them. */
+/** The seven structural surface roles, in the order `docs/theme.md` lists them. */
 export const MATRIX_ROLES = [
   "card",
   "chrome",
   "inset",
-  "raised",
   "overlay",
   "modal",
   "hint",
   "glass",
-  "primary",
 ] as const;
 
 /** Shown where a theme has no glass on a role (an opaque surface). */

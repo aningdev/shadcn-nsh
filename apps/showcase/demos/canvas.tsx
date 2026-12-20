@@ -2,12 +2,12 @@ import {
   alpha,
   chart,
   colors,
-  surface,
   isDark,
   terminal,
   type Tone,
   toneColor,
   shape,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import {
   Animated,
@@ -770,7 +770,7 @@ function Glyphs() {
                         borderRadius: 18,
                         borderCurve: "continuous",
                         backgroundColor: colors.secondary,
-                        ...surface("raised").style,
+                        ...controlFace("raised").style,
                         borderWidth: 1,
                         borderColor: colors.border,
                         alignItems: "center",

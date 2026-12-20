@@ -1,4 +1,14 @@
-import { animate, colors, surface, header, motion, rounded, tints, shape } from "@shadcn-nsh/theme";
+import {
+  animate,
+  colors,
+  surface,
+  header,
+  motion,
+  rounded,
+  tints,
+  shape,
+  controlFace,
+} from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
 // with this library's parts — the safe area it renders in, a page pushed for every header
@@ -880,8 +890,8 @@ function Deep(props: {
                     borderColor: colors.border,
                     backgroundColor: level() === props.depth ? colors.primary : colors.secondary,
                     ...(level() === props.depth
-                      ? surface("primary").style
-                      : surface("raised").style),
+                      ? controlFace("primary").style
+                      : controlFace("raised").style),
                   }}
                 >
                   <Text
@@ -1663,7 +1673,7 @@ export function NavStackDemo() {
                 backgroundColor: colors.secondary,
                 borderWidth: 1,
                 borderColor: colors.border,
-                ...surface("raised").style,
+                ...controlFace("raised").style,
               }}
             >
               <Icon icon={Trash} size={18} tint={colors.destructive} />
