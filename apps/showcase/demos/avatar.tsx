@@ -14,7 +14,7 @@ import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "../kit";
-import { motionClass } from "../look";
+import { controlSize, motionClass } from "../look";
 import { photoUrl } from "./graphics-shared";
 import { Choices, pointer, SceneCard } from "./overlays-shared";
 import { SystemNote } from "./system-controls";
@@ -172,7 +172,10 @@ export function AvatarDemo() {
 }
 
 function TeamRow(props: { member: (typeof TEAM)[number]; current: Presence; onPress: () => void }) {
-  const look = listRow({ style: { minHeight: pointer ? 44 : 60 } });
+  const look = listRow({
+    leading: row + controlSize.gap,
+    style: { minHeight: pointer ? 44 : 60 },
+  });
   return (
     <Pressable {...look} onPress={props.onPress}>
       <RowDivider row={look} />

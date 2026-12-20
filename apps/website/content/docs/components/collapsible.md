@@ -90,7 +90,9 @@ over the look's.
 does; `along` (the default) points it along the row, the way a folder's does. A trigger draws its
 divider inside its row, and `RowGroup` decides which triggers show it: the first has none, and a lit
 trigger hides the line above and below it. A lone trigger outside a group draws none. `start` keeps
-more room before the title for a row under a section's title, and `panel` pads the revealed content,
+more room before the title for a row under a section's title, and `leading` is the width plus gap of
+an app's leading block before it. The trigger's hairline starts where the title starts, past its
+bleed, `start`, `leading` and any marker the row draws, and keeps the trailing bleed. `panel` pads the revealed content,
 so a `listRow` inside it has room on both sides: `panel={{ start: 12, end: 12 }}`.
 
 ### Collapsible
@@ -142,6 +144,7 @@ panel as it was.
 | `accessibilityLabel` | `string \| null`                                     |           |
 | `testID`             | `string`                                             |           |
 | `start`              | `number`                                             |           |
+| `leading`            | `ListRowOptions["leading"]`                          |           |
 
 <!-- /api -->
 

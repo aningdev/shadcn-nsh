@@ -37,7 +37,9 @@ const size = controlSize;
 function Heading(props: { title: string; detail?: string; leading?: JSX.Element; level?: number }) {
   return (
     <AccordionHeader level={props.level}>
-      <AccordionTrigger>
+      <AccordionTrigger
+        leading={props.leading === undefined ? undefined : size.control + 6 + size.gap}
+      >
         {props.leading}
         <RowLabel label={props.title} detail={props.detail} />
       </AccordionTrigger>

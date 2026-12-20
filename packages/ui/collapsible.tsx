@@ -17,7 +17,7 @@ import {
   type DisclosurePanelOptions,
 } from "./lib/disclosure";
 import { joinClass, stateProps } from "./lib/look";
-import { RowDivider, RowLabel } from "./lib/rows";
+import { type ListRowOptions, RowDivider, RowLabel } from "./lib/rows";
 import {
   createOpenState,
   createReactiveSlot,
@@ -90,6 +90,8 @@ export type CollapsibleTriggerProps = {
   testID?: string;
   /** More room before the title (a child row under a section's title). */
   start?: number;
+  /** The app's leading block before the title: its width plus the row's gap. */
+  leading?: ListRowOptions["leading"];
 };
 
 /** Owns open state for `CollapsibleTrigger` and `CollapsibleContent`. */
@@ -126,6 +128,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
     "disabledStyle",
     "accessibilityLabel",
     "start",
+    "leading",
   ]);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the content without building it again
@@ -133,6 +136,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   // signal stays live.
   const look = disclosureTriggerLook({
     start: props.start,
+    leading: props.leading,
     disabled: () => Boolean(props.disabled),
     open: ctx.open,
   });

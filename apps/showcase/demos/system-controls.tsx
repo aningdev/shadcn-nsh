@@ -25,6 +25,7 @@ import {
 import { SystemSwitch, type SystemSwitchProps } from "@/packages/ui/system-switch";
 
 import { Caption, RowLabel } from "../kit";
+import { controlSize } from "../look";
 
 export type { SystemDateTimePickerProps, SystemSegmentedControlProps, SystemSwitchProps };
 import { TimeField } from "@/packages/ui/time-field";
@@ -102,12 +103,18 @@ export function ThemedSwitchRow(props: {
   disabled?: boolean;
   /** Before the label: an icon tile. */
   leading?: () => JSX.Element;
+  /** The leading block's width, without the row's gap. */
+  leadingWidth?: number;
   /** The label's column (`RowLabel`'s). */
   column?: "desktop" | "terminal" | "none";
   onCheckedChange: (checked: boolean) => void;
 }) {
   const row = listRow({
     disabled: () => props.disabled,
+    leading: () =>
+      props.leadingWidth === undefined
+        ? undefined
+        : props.leadingWidth + (systemLook() ? 8 : controlSize.gap),
     style: { flexDirection: "row-reverse" },
   });
   const label = () => <RowLabel column={props.column} label={props.label} detail={props.detail} />;
