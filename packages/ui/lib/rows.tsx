@@ -79,6 +79,9 @@ export interface ListRowOptions {
   first?: boolean;
   /** More room before the content (a child row under a "Select all"). */
   start?: number;
+  /** The app's own leading block before the row's text: its width plus the row's gap. The row's
+   * content still lays it out; `RowDivider` uses it to start at the text. */
+  leading?: Live<number | undefined>;
   /** No hover; dimmed to 50% (`disabledClass`). Pass the same value to the control's `disabled`. */
   disabled?: Live<boolean | undefined>;
   /** More style (`flexDirection: "row-reverse"` for a switch at the trailing edge, `alignItems`), over the row's. */
@@ -111,6 +114,13 @@ interface ListRowLook {
   /** Report the row blurred to its `RowGroup`. */
   readonly onBlur: () => void;
 }
+
+/**
+ * Each row look's options, kept off the look itself: a look is spread onto the row's element, so
+ * a field on it would reach the host as an unknown prop. `RowDivider` reads `start` and
+ * `leading` here.
+ */
+const rowOptions = new WeakMap<ListRowLook, ListRowOptions>();
 
 /**
  * A row that is a control (a `Switch`, `Checkbox`, `RadioGroupItem` or an accordion's
@@ -191,6 +201,7 @@ export function listRow(o?: ListRowOptions): ListRowLook {
       focused.set(false);
     },
   };
+  if (o) rowOptions.set(look, o);
   if (group) {
     record = { look, lit, open: () => Boolean(read(o?.open)) };
     group.register(record);
@@ -237,9 +248,8 @@ function listRowActive(): ViewStyle {
 }
 
 /**
- * The hairline above a `listRow` that is not the first, among its children:
- * as long as the row's content, inset `ROW_BLEED` from the hover fill's
- * edge on both sides (none in the terminal, whose rows are one row each).
+ * Whether the hairline above a `listRow` shows: never above the first row; hidden while the row
+ * or its neighbour is lit (none in the terminal, whose rows are one row each).
  */
 export function dividerShown(
   index: number,
@@ -252,10 +262,102 @@ export function dividerShown(
   return !lit[index] && (Boolean(open[index - 1]) || !lit[index - 1]);
 }
 
-/** The hairline above a `listRow`: hidden while the row or the row above it is lit. */
+/**
+ * What a control's row draws ahead of its label (`Checkbox`'s box, `RadioGroupItem`'s ring): its
+ * width plus the row's gap. Row-level components provide it; `RowDivider` reads it so the line
+ * starts at the text.
+ */
+export const RowLeadingContext = context<() => number>(() => 0);
+
+/**
+ * A private registry shared by an item list and its separators: rows register how far their
+ * content starts, and leading media register their static width. `ListboxSeparator` and
+ * `ItemSeparator` read it.
+ */
+interface ItemInsetRow {
+  readonly paddingStart: () => number;
+  readonly gap: () => number;
+}
+
+interface ItemInsetHandle {
+  /** A leading media/indicator reports its look's static width; returns its cleanup. */
+  readonly addMedia: (width: () => number | undefined) => () => void;
+  readonly unregister: () => void;
+}
+
+interface ItemInsetValue {
+  readonly insets: () => readonly (() => number)[];
+  readonly register: (row: ItemInsetRow) => ItemInsetHandle;
+}
+
+const ItemInsetContext = context<ItemInsetValue | null>(null);
+
+/**
+ * Private provider for an item list's inset registry. It reads each item's look's static start
+ * padding, gap and leading media width (no measuring): an item only registers its width when it
+ * draws before the content. The registry never depends on item order, so items may be inserted,
+ * filtered or reordered freely.
+ */
+export function ItemInsetProvider(props: { children?: JSX.Element }) {
+  const insets = signal<(() => number)[]>([]);
+  const value: ItemInsetValue = {
+    insets,
+    register(row) {
+      const media = signal<(() => number | undefined)[]>([]);
+      const inset = () => {
+        let offset = 0;
+        for (const readWidth of media()) {
+          const width = readWidth();
+          if (width !== undefined && width > 0) offset += width + row.gap();
+        }
+        return row.paddingStart() + offset;
+      };
+      insets.update((list) => [...list, inset]);
+      return {
+        addMedia(width) {
+          media.update((list) => [...list, width]);
+          return () => media.update((list) => list.filter((item) => item !== width));
+        },
+        unregister: () => insets.update((list) => list.filter((item) => item !== inset)),
+      };
+    },
+  };
+  return <ItemInsetContext.Provider value={value}>{props.children}</ItemInsetContext.Provider>;
+}
+
+/**
+ * Private to the item parts: register an item's start padding and gap; returns its media
+ * registration and cleanup, if inside a provider.
+ */
+export function registerItemInset(row: ItemInsetRow): ItemInsetHandle | undefined {
+  return ItemInsetContext()?.register(row);
+}
+
+/**
+ * Private to the separators: the leftmost item text start among the group's items (the minimum
+ * registered static inset), read reactively as items and media mount or leave.
+ */
+export function itemSeparatorInset(): number {
+  const registry = ItemInsetContext();
+  if (!registry) return 0;
+  let min: number | undefined;
+  for (const readInset of registry.insets()) {
+    const inset = readInset();
+    if (min === undefined || inset < min) min = inset;
+  }
+  return min ?? 0;
+}
+
+/**
+ * The hairline above a `listRow`: hidden while the row or the row above it is lit. Its left end
+ * starts where the row's text starts (past its bleed, `start`, the app's `leading` block and any
+ * marker the control draws); the right end keeps the row's bleed.
+ */
 export function RowDivider(props: { show?: boolean; row?: ListRowLook; testID?: string }) {
   const group = useRowGroup();
   const record = props.row && group ? group.find(props.row) : undefined;
+  const builtInLeading = RowLeadingContext();
+  const options = () => (props.row ? rowOptions.get(props.row) : undefined);
   const shown = () => {
     if (record && group) {
       const rows = group.rows();
@@ -281,8 +383,14 @@ export function RowDivider(props: { show?: boolean; row?: ListRowLook; testID?: 
           pointerEvents: "none",
           position: "absolute",
           top: 0,
-          left: ROW_BLEED,
-          right: ROW_BLEED,
+          // The line starts where the row's text starts: past the row's bleed, its own `start`,
+          // the app's leading block and any marker the row's control draws.
+          start:
+            ROW_BLEED +
+            (options()?.start ?? 0) +
+            (read(options()?.leading) ?? 0) +
+            builtInLeading(),
+          end: ROW_BLEED,
           height: stroke.hairline,
         }}
       />

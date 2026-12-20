@@ -250,18 +250,18 @@ screens a long press starts the drag.
 
 ## API
 
-| Part              | Props                                                                                             | Description                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop, `onReorder({ from, to })`                                                        | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
-| `ItemSeparator`   | every view prop                                                                                   | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
-| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"sm"`, `"md"`, or `"lg"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
-| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                     | What sits before the content                                                            |
-| `ItemContent`     | every view prop                                                                                   | A column that takes the room the row leaves                                             |
-| `ItemTitle`       | every text prop                                                                                   | The label's size, medium, in the text colour                                            |
-| `ItemDescription` | every text prop                                                                                   | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
-| `ItemActions`     | every view prop                                                                                   | A row, 8 points apart                                                                   |
-| `ItemHeader`      | every view prop                                                                                   | A line across the row, above the content                                                |
-| `ItemFooter`      | every view prop                                                                                   | A line across the row, under the content                                                |
+| Part              | Props                                                                                             | Description                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ItemGroup`       | every view prop, `onReorder({ from, to })`                                                        | `role="list"`, a column `density.gap` apart; a `ul` on the web                                                        |
+| `ItemSeparator`   | every view prop                                                                                   | A hairline starting at the group's leftmost item text, 4 points above and below; a `li` with `role="none"` on the web |
+| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"sm"`, `"md"`, or `"lg"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web                                           |
+| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                     | What sits before the content                                                                                          |
+| `ItemContent`     | every view prop                                                                                   | A column that takes the room the row leaves                                                                           |
+| `ItemTitle`       | every text prop                                                                                   | The label's size, medium, in the text colour                                                                          |
+| `ItemDescription` | every text prop                                                                                   | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows                               |
+| `ItemActions`     | every view prop                                                                                   | A row, 8 points apart                                                                                                 |
+| `ItemHeader`      | every view prop                                                                                   | A line across the row, above the content                                                                              |
+| `ItemFooter`      | every view prop                                                                                   | A line across the row, under the content                                                                              |
 
 ### ItemGroup
 
@@ -286,7 +286,10 @@ screens a long press starts the drag.
 <!-- /api -->
 
 An item's title and description are content and select on their own; its media (the icon's tile,
-the image's frame) and its actions stay out of a selection, so a copied row is its words. A row
+the image's frame) and its actions stay out of a selection, so a copied row is its words. An
+`ItemSeparator` starts at the group's leftmost item text: past the item's start padding and
+leading media (when present, with the gap that follows it); rows with the same leading share that
+start, while mixed rows fall back to the smallest inset. A row
 that is itself pressable takes `selectable={false}`, since its drag is the press. A row's ground,
 edge and corners are classes, so an app's `class` restyles them (`<Item class="bg-destructive" />`)
 and `style` wins over both.

@@ -19,7 +19,7 @@ import {
 import { ItemMedia } from "@/packages/ui/item";
 import { listRow, RowDivider } from "@/packages/ui/lib/rows";
 
-import { density } from "../look";
+import { controlSize, density } from "../look";
 
 /** A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
  * the head (a badge, a control), then the scene. `kit`'s `DemoCard` has no trailing slot. */
@@ -134,7 +134,10 @@ export function ActionRow(props: {
   detail: string;
   onPress: () => void;
 }) {
-  const row = listRow({ style: { minHeight: density.row } });
+  const row = listRow({
+    leading: 34 + controlSize.gap,
+    style: { minHeight: density.row },
+  });
   return (
     <View {...row} focusable accessibilityLabel={props.title} onPress={props.onPress}>
       <RowDivider row={row} />

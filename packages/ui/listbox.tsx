@@ -15,7 +15,15 @@ import {
 } from "nsh";
 
 import { colors, control, feedback, font, stroke } from "../theme";
-import { Item, ItemEnterContext, type ItemProps, listDrawn } from "./item";
+import {
+  Item,
+  ItemEnterContext,
+  type ItemProps,
+  itemBeforeContent,
+  itemMediaCoversLeading,
+  listDrawn,
+  registerLeadingMediaWidth,
+} from "./item";
 import { createCollection, type CollectionKeyDetails } from "./lib/collection";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
@@ -23,6 +31,7 @@ import { Check, Icon } from "./lib/icons";
 import { joinClass, lookClasses, stateProps, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { createReorder, ReorderContext, ReorderKeyContext, type ReorderEvent } from "./lib/reorder";
+import { ItemInsetProvider, itemSeparatorInset } from "./lib/rows";
 import { createSelection, type SelectionModel } from "./lib/selection";
 import { density } from "./lib/sizes";
 import {
@@ -301,7 +310,9 @@ export function Listbox(props: ListboxProps) {
             classList={props.classList}
             style={[look().rest, props.style ?? null]}
           >
-            <ItemEnterContext.Provider value={drawn}>{props.children}</ItemEnterContext.Provider>
+            <ItemEnterContext.Provider value={drawn}>
+              <ItemInsetProvider>{props.children}</ItemInsetProvider>
+            </ItemEnterContext.Provider>
           </View>
         </SwipeGroupProvider>
       </ListboxContext.Provider>
@@ -392,6 +403,13 @@ export type ListboxItemIndicatorProps = ViewProps;
 /** The check of a chosen `ListboxItem`. */
 export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
+  if (itemBeforeContent() && !itemMediaCoversLeading()) {
+    const unregister = registerLeadingMediaWidth(() => {
+      const width = indicatorStyle().width;
+      return typeof width === "number" ? width : undefined;
+    });
+    if (unregister) cleanup(unregister);
+  }
   return (
     <View
       {...stateProps({}, { decorative: true })}
@@ -459,7 +477,12 @@ export function ListboxGroupLabel(props: ListboxGroupLabelProps) {
 /** A line between a list's sections. */
 export type ListboxSeparatorProps = ViewProps;
 
-/** A divider between a list's rows or sections. */
+/**
+ * A divider between a list's rows or sections. It starts at the leftmost row text in the list,
+ * past the row's start padding and any leading media or indicator (plus the row's gap), keeping
+ * the row's trailing inset; rows with the same leading align, mixed rows fall back to the
+ * smallest inset.
+ */
 export function ListboxSeparator(props: ListboxSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   const look = () => separatorLook();
@@ -469,7 +492,7 @@ export function ListboxSeparator(props: ListboxSeparatorProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().rest, props.style ?? null]}
+      style={[look().rest, { marginStart: itemSeparatorInset() }, props.style ?? null]}
     />
   );
 }
@@ -560,7 +583,7 @@ function labelStyle(): TextStyle {
 function separatorLook() {
   return lookClasses({
     flexShrink: 0,
-    width: "100%",
+    alignSelf: "stretch",
     height: stroke.hairline,
     backgroundColor: colors.line,
     marginVertical: 4,

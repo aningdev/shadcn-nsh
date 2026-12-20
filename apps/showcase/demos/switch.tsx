@@ -269,6 +269,7 @@ function Setting(props: {
       checked={props.on}
       disabled={props.disabled}
       onCheckedChange={props.onCheckedChange}
+      leadingWidth={platform.desktop ? 26 : 32}
       leading={() => (
         <IconTile
           icon={props.icon}

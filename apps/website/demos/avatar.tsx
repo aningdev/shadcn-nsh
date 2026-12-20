@@ -11,7 +11,7 @@ import { listRow } from "@/packages/ui/lib/rows";
 
 import { AVATAR_BROKEN, avatarPortrait } from "./avatar-data";
 import { DemoPage, RowLabel } from "./kit";
-import { motionClass, sectionSurface } from "./look";
+import { controlSize, motionClass, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 
 type Presence = "online" | "away" | "busy";
@@ -132,7 +132,7 @@ function App() {
                 role="button"
                 accessibilityLabel={`${name}, ${presence()[i]}`}
                 onPress={() => next(i)}
-                {...listRow({ first: i === 0 })}
+                {...listRow({ first: i === 0, leading: side + controlSize.gap })}
               >
                 <Avatar
                   name={name}

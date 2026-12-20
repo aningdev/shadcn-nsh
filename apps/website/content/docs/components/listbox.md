@@ -341,7 +341,9 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 
 The list is a column of rows at the page's density (`density.gap` between them), the same in a
 section as a whole; a section's name is quiet and inset as the rows are, and a separator the
-theme's hairline. A row is the theme's list row (`control("list")`): the page's wash under a
+theme's hairline. A separator starts at the leftmost row text: past the row's start padding and
+any leading media or indicator, with the row's gap between them; rows with the same leading
+align, while mixed rows fall back to the smallest inset. A row is the theme's list row (`control("list")`): the page's wash under a
 pointer, the wash under a press, the row's fill and edge while the keys are on it — drawn directly,
 since the row under the keys is not the focused one — and the chosen row's fill with its title and
 description in the ink that fill takes, so a chosen row never wears the wash meant for a pointer.
