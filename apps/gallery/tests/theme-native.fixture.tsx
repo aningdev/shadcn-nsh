@@ -1,4 +1,10 @@
-import { layerSurface, selectTheme, surface, type MaterialSpec } from "@shadcn-nsh/theme";
+import {
+  layerSurface,
+  selectTheme,
+  surface,
+  type MaterialSpec,
+  controlFace,
+} from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { nativeTheme } from "../../../packages/theme/themes/native";
@@ -20,7 +26,7 @@ function App() {
       <Text>{`menuMode=${layerSurface("toast").materialMode}`}</Text>
       <Text>{`menuEffect=${layerSurface("toast").style.glassEffect ?? "none"}`}</Text>
       <Text>{`glassEffect=${layerSurface("dock").style.glassEffect ?? "none"}`}</Text>
-      <Text>{`raised=${materialLabel(surface("raised").material)}`}</Text>
+      <Text>{`raised=${materialLabel(controlFace("raised").material)}`}</Text>
       <Text>{`card=${glassKeys(surface("card").style)}|${JSON.stringify(surface("card").platformProps)}`}</Text>
       <Popover>
         <PopoverTrigger>Popover</PopoverTrigger>

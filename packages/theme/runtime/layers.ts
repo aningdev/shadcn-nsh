@@ -1,6 +1,6 @@
 /**
  * Stacking layers: the structure the library owns, ahead of the theme's surface roles. A theme
- * fills only the nine `SurfaceRole` values; the runtime derives the role, host and platform
+ * fills only the seven `SurfaceRole` values; the runtime derives the role, host and platform
  * channel from the layer (`docs/theme.md`). The table and the material ladder stay free of the
  * NSH runtime imports so build scripts can render the generated docs page from the same source.
  *

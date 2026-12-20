@@ -110,16 +110,14 @@ flowchart LR
 
 In one line: **a theme says what each kind of surface looks like, a component says which kind it is and which layer it sits on, and the runtime decides how the platform draws it.** Components never name a theme; themes never name a component.
 
-### The nine roles
+### The seven roles
 
-Four roles live in the page (in-flow, no material); five belong to layers over the page and may carry material.
+Two roles live in the page (in-flow, no material); five belong to layers over the page and may carry material. The two control faces (`primary`, `raised`) live in `controls.face`, below.
 
 | Role      | Use                                                                          | Read with                                              | Used by                                                              | Material                    |
 | --------- | ---------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------- |
 | `card`    | A surface that holds content: a card, a section                              | `surface("card")`                                      | Card, Alert, Table, Tree, DiffView, SwipeActions rows                | no                          |
-| `raised`  | A small surface above the page: a button at rest, a chip, a pill             | `surface("raised")`                                    | Select's box, DockArea, RefreshIndicator, Carousel without glass     | no                          |
 | `inset`   | A surface sunk into its host: a field, a track, a well                       | `surface("inset")`                                     | CodeBlock, Item wells, TitleBar search, Plot                         | no                          |
-| `primary` | The brand's own fill: a filled button, a switch that is on, a selected day   | `surface("primary")`                                   | Button (filled), Checkbox / Switch on, Pagination's current page     | no; may carry a gradient    |
 | `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it | `layerSurface("chrome")`                               | SplitView's sidebar                                                  | yes                         |
 | `glass`   | A control over a photo or media                                              | `layerSurface("dock")`                                 | Carousel's floating buttons, ImageViewer's toolbar                   | yes, including system glass |
 | `modal`   | A surface the page waits for: a dialog, a sheet, a touch menu                | `layerSurface("modal")` / `layerMaterial("modal")`     | Dialog, Sheet; Menu, Select, Combobox and DatePicker panels on touch | yes                         |
@@ -142,6 +140,10 @@ Every `surfaces.<role>` entry has the same fields, stated for both appearances o
 
 **Chrome's two edges.** `surfaces.chrome.border` is the sidebar's edge against the page: SplitView's sidebar reads it, and `null` draws no edge (WinUI, Material). `surfaces.chrome.borderBottom` is the line under the title bar, the SplitView page header and the NavStack page header: `null` (or `"transparent"`) draws no line (Apple, WinUI, Material), while a colour draws it at `stroke.hairline` (shadcn, NSH Gallery). When a header has no bottom line, scrolling content runs right up to it, so the scroll view should state the fade: a scroll view owned by a library component under that header passes `fadingEdgeLength={{ start: 12 }}` itself (these headers currently own no scroll view); an app-owned scroll view passes the same `fadingEdgeLength={{ start: 12 }}` (omit it when the header has a line).
 
+### Control faces
+
+`primary` and `raised` are not surface roles and never live in `surfaces` or carry a layer material. They are the controls' own faces, written in `controls.face.primary` (the brand's own face: a filled button, a switch that is on, a selected day) and `controls.face.raised` (a small face above the page: a button at rest, a chip, a pill). Both use the same fields as a role — `background`, `foreground`, `gradient`, `border` / `borderTop` / `borderBottom`, `shadow`, `sheen`, `elevation` — stated for both appearances or split into `light` and `dark`; `material` is not allowed, and `background` stays opaque. A control slot's face writes `{ face: "primary" }` or `{ face: "raised" }` to reference them, and `controlFace(face)` returns the resolved control face for component code. `surface()` no longer accepts either name.
+
 ### Who does what
 
 - **Theme authors** fill `surfaces.<role>`. A role that should be translucent states `material: { blur }` (add `glass` for system glass); the CSS fallback is derived, never written.
@@ -155,9 +157,9 @@ To see it, open the showcase's **Theme Specimen**: the "Surface roles" card labe
 In-flow surfaces use `surface(role, { nested })`; stack layers use `layerSurface(layer, { nested })` (or `layerSurfaceBody(layer)` when the shadow is drawn by an outer host), and popup hosts use `layerMaterial(layer)`. A resolved surface carries `style`, `materialStyle`, `ink`, `platformProps`, `role` and `layer`:
 
 ```tsx
-import { layerSurface, surface } from "@shadcn-nsh/theme";
+import { controlFace, layerSurface } from "@shadcn-nsh/theme";
 
-<View style={{ ...surface("raised").style, borderRadius: shape.control }} />;
+<View style={{ ...controlFace("raised").style, borderRadius: shape.control }} />;
 layerSurface("chrome").ink; // the ink that reads on the sidebar
 
 import { layerMaterial } from "@/lib/ui/layer";
@@ -177,7 +179,7 @@ const material = hostMaterial(layerSurface("modal"));
 <View {...material.props} style={material.style} />;
 ```
 
-`surface(role)` remains for the in-flow roles (`card` / `raised` / `inset` / `primary`) and for theme and material tests; a component that sits in a stack layer reads its layer (`layerSurface` / `layerMaterial`), not the old role, so the layer decides role, host and platform material.
+`surface(role)` remains for the in-flow roles (`card` / `inset`) and for theme and material tests; the control faces read `controlFace("primary")` / `controlFace("raised")`; a component that sits in a stack layer reads its layer (`layerSurface` / `layerMaterial`), not the old role, so the layer decides role, host and platform material.
 
 ### Material
 
@@ -200,20 +202,20 @@ type MaterialSpec = {
 
 ### Layers and material
 
-Layers are structure decided by the library, not theme data: a theme fills the nine `SurfaceRole` values, and the runtime derives role, host and platform channel from `LAYERS` for the run's pointer/touch tier. `layerRole(layer)` and `layerHost(layer)` read the table for that tier; `layerSurface(layer, { nested })` resolves a layer that has a role.
+Layers are structure decided by the library, not theme data: a theme fills the seven `SurfaceRole` values, and the runtime derives role, host and platform channel from `LAYERS` for the run's pointer/touch tier. `layerRole(layer)` and `layerHost(layer)` read the table for that tier; `layerSurface(layer, { nested })` resolves a layer that has a role.
 
-| Layer     | Role (pointer / touch)                                    | Host pointer | Host touch | windowLevel | scrim | macOS backdrop material                                                    |
-| --------- | --------------------------------------------------------- | ------------ | ---------- | ----------- | ----- | -------------------------------------------------------------------------- |
-| `base`    | `card` / `raised` / `inset` / `primary` (component picks) | view         | view       | –           | –     | none                                                                       |
-| `sticky`  | none (page background + line)                             | view         | view       | –           | –     | none                                                                       |
-| `chrome`  | `chrome`                                                  | view         | view       | true        | –     | sidebar, behindWindow                                                      |
-| `dock`    | `glass`                                                   | view         | view       | –           | –     | hudWindow, withinWindow                                                    |
-| `modal`   | `modal`                                                   | view         | view       | –           | true  | sheet, withinWindow                                                        |
-| `popover` | `overlay` / `modal`                                       | popup        | view       | –           | –     | pointer menu (popup, behindWindow, state active); touch uses modal's sheet |
-| `toast`   | `overlay`                                                 | view         | view       | –           | –     | popover, withinWindow                                                      |
-| `tooltip` | `hint`                                                    | popup        | view       | –           | –     | pointer toolTip (popup, behindWindow, state active)                        |
+| Layer     | Role (pointer / touch)             | Host pointer | Host touch | windowLevel | scrim | macOS backdrop material                                                    |
+| --------- | ---------------------------------- | ------------ | ---------- | ----------- | ----- | -------------------------------------------------------------------------- |
+| `base`    | `card` / `inset` (component picks) | view         | view       | –           | –     | none                                                                       |
+| `sticky`  | none (page background + line)      | view         | view       | –           | –     | none                                                                       |
+| `chrome`  | `chrome`                           | view         | view       | true        | –     | sidebar, behindWindow                                                      |
+| `dock`    | `glass`                            | view         | view       | –           | –     | hudWindow, withinWindow                                                    |
+| `modal`   | `modal`                            | view         | view       | –           | true  | sheet, withinWindow                                                        |
+| `popover` | `overlay` / `modal`                | popup        | view       | –           | –     | pointer menu (popup, behindWindow, state active); touch uses modal's sheet |
+| `toast`   | `overlay`                          | view         | view       | –           | –     | popover, withinWindow                                                      |
+| `tooltip` | `hint`                             | popup        | view       | –           | –     | pointer toolTip (popup, behindWindow, state active)                        |
 
-- **Two role families.** In-flow roles (`card` / `raised` / `inset` / `primary`) carry no material; layer roles (`chrome` / `overlay` / `modal` / `hint` / `glass`) carry it. `base` lets each component choose an in-flow role; `sticky` has no role and draws only the page background and line. `overlay` does not split into `popover` / `toast`, and `glass` does not split into `dock` / media controls — they share one role and material definition per layer.
+- **Two role families.** In-flow roles (`card` / `inset`) carry no material; layer roles (`chrome` / `overlay` / `modal` / `hint` / `glass`) carry it. `base` lets each component choose an in-flow role; `sticky` has no role and draws only the page background and line. `overlay` does not split into `popover` / `toast`, and `glass` does not split into `dock` / media controls — they share one role and material definition per layer.
 - **Shadow is distance from the page, not stacking order.** `shadow` is only for docs and assertions: `dock` `md`, `modal` `xl`, `popover` / `toast` `lg`, `tooltip` `sm`, otherwise `null`.
 - **`scrim` belongs only to `modal`;** `windowLevel` only to `chrome`.
 - **Placement.** Anchored popups on desktop use a `popup` window; unanchored ones, or popups on touch, draw into the topmost `modal` layer, falling back to the root `Overlay` when no modal is open.
@@ -261,7 +263,7 @@ The matrix is generated from the five theme specs (`scripts/theme/materials-matr
 
 <ThemeMaterialMatrix />
 
-NSH Gallery wears glass on its `glass` role only; shadcn/ui and Material are flat and opaque everywhere; Apple wears `regular` on `chrome`, `overlay`, `hint` and `glass` and `thick` on `modal`; WinUI 3 wears glass on its `chrome`, `overlay`, `modal`, `hint` and `glass` roles while keeping its `raised` and `inset` opaque.
+NSH Gallery wears glass on its `glass` role only; shadcn/ui and Material are flat and opaque everywhere; Apple wears `regular` on `chrome`, `overlay`, `hint` and `glass` and `thick` on `modal`; WinUI 3 wears glass on its `chrome`, `overlay`, `modal`, `hint` and `glass` roles while keeping its `inset` role and its `raised` control face opaque.
 
 The `apple` theme uses glass on its chrome, reading panels and glass layer over its opaque fills; `material` is Material 3 Expressive with opaque surfaces and Android elevation; `winui` uses WinUI 3 (Windows 11) fills, strokes, 4/8-point corners, Segoe UI Variable, double focus rings and glass on its allowed roles. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
 
@@ -304,7 +306,7 @@ How a control answers the pointer and the keyboard is stated once, per theme, in
 ```tsx
 import { feedback } from "@shadcn-nsh/theme";
 
-const hovered = { ...surface("raised").style, ...feedback.hoverStyle() };
+const hovered = { ...controlFace("raised").style, ...feedback.hoverStyle() };
 const pressed = feedback.press("surface").activeStyle;
 const ring = feedback.focusRing(); // the shared keyboard outline
 feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
@@ -368,7 +370,7 @@ const card = {
   ...rounded(shape.container),
 };
 
-const raised = { ...surface("raised").style }; // the same layer the theme states
+const raised = { ...controlFace("raised").style }; // the control face the theme states
 const ring = feedback.focusRing(); // the keyboard focus outline
 const dim = alpha(colors.foreground, 0.4); // a color at 40%
 ```

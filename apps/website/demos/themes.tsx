@@ -142,7 +142,7 @@ function App() {
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>overlay</Text>
                 </ThemedSurface>
                 <ThemedSurface
-                  role="raised"
+                  face="raised"
                   style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>raised</Text>

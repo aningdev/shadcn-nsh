@@ -4,7 +4,6 @@
 // keyboard, a view that keeps clear of the keyboard, a dialog's platform options, and the
 // platform itself read from the app.
 import {
-  surface,
   colors,
   feedback,
   tints,
@@ -13,6 +12,7 @@ import {
   type Tone,
   shape,
   font,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import {
   announce,
@@ -141,7 +141,7 @@ const tile = () => ({
   borderWidth: 1,
   borderColor: colors.border,
   backgroundColor: colors.card,
-  boxShadow: surface("raised").style.boxShadow,
+  boxShadow: controlFace("raised").style.boxShadow,
 });
 
 /**
@@ -216,7 +216,7 @@ function PressableSheet() {
       <Pressable
         onPress={() => open.set(true)}
         accessibilityLabel="Open a sheet"
-        style={{ boxShadow: surface("primary").style.boxShadow }}
+        style={{ boxShadow: controlFace("primary").style.boxShadow }}
         class="bg-primary h-12 flex-row items-center justify-center gap-2 rounded-[12px]"
       >
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primaryForeground }}>

@@ -9,9 +9,9 @@ import {
   font,
   press,
   shape,
-  surface,
   terminal,
   tints,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Bell, Play, Star, type IconNode } from "lucide";
@@ -447,7 +447,7 @@ function PressEvents() {
           borderCurve: "continuous",
           borderWidth: 1,
           backgroundColor: colors.primary,
-          ...surface("primary").style,
+          ...controlFace("primary").style,
           alignItems: "center",
           justifyContent: "center",
           transitionProperty: "opacity, transform",
@@ -515,7 +515,7 @@ function PressEvents() {
             borderCurve: "continuous",
             borderWidth: 1,
             backgroundColor: colors.secondary,
-            ...surface("raised").style,
+            ...controlFace("raised").style,
             flexDirection: "row",
             alignItems: "center",
             paddingHorizontal: 12,
@@ -549,7 +549,7 @@ function PressEvents() {
             borderCurve: "continuous",
             borderWidth: 1,
             backgroundColor: colors.secondary,
-            ...surface("raised").style,
+            ...controlFace("raised").style,
             alignItems: "center",
             justifyContent: "center",
             transitionProperty: "background-color, border-color, box-shadow",

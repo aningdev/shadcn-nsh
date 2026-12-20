@@ -7,7 +7,7 @@ import {
   layerSurface,
   motion,
   selectTheme,
-  surface,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import { createAnimatedValue, mount, signal, Text, token, View } from "nsh";
 
@@ -149,7 +149,7 @@ function App() {
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(feedback.hoverStyle())}`}</Text>
       <Text>{`menuMaterial=${JSON.stringify(layerSurface("toast").platformProps)}`}</Text>
-      <Text>{`tokens=${colors.primaryForeground}|${layerSurface("tooltip").ink}|${surface("primary").ink}`}</Text>
+      <Text>{`tokens=${colors.primaryForeground}|${layerSurface("tooltip").ink}|${controlFace("primary").ink}`}</Text>
       <Roll value={step()}>{`roll=${step()}`}</Roll>
       <View
         style={{

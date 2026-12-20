@@ -13,11 +13,11 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
-  surfaceShadow,
   terminal,
   TERMINAL_ROW,
   tints,
+  controlFace,
+  controlFaceShadow,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
 import { disabledClass } from "./feedback";
@@ -187,7 +187,7 @@ export function CheckboxMark(props: { mark: CheckboxMarkKind; testID?: string } 
   const innerW = () => d().control - 2 * look().edge.width;
   const innerH = () => d().height - 2 * look().edge.width;
   const glyph = (icon: IconNode) => (
-    <Icon icon={icon} size={d().check} tint={surface("primary").ink} weight={MARK_WEIGHT} />
+    <Icon icon={icon} size={d().check} tint={controlFace("primary").ink} weight={MARK_WEIGHT} />
   );
   return (
     <View testID={props.testID} style={{ width: innerW(), height: innerH() }}>
@@ -234,7 +234,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
             ? colors.primaryInk
             : colors.border,
       backgroundColor: on ? tints.primary : colors.secondary,
-      boxShadow: on ? "none" : surfaceShadow("raised"),
+      boxShadow: on ? "none" : controlFaceShadow("raised"),
       // motion: box-shadow is elevation, and the platform's indicator glide is a spring;
       // reduced motion falls back to an instant change.
       transitionProperty: reduceMotion()

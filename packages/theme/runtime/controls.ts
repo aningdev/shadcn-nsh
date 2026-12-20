@@ -5,7 +5,14 @@
  */
 import type { ViewStyle } from "nsh";
 
-import type { ColorExpr, ControlsSpec, ModeOrFlat, SlotSize, TrackSpec } from "../schema";
+import type {
+  ColorExpr,
+  ControlsSpec,
+  ModeOrFlat,
+  ShadeExpr,
+  SlotSize,
+  TrackSpec,
+} from "../schema";
 import { colors, pairedInk, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
@@ -15,6 +22,7 @@ import {
   faceColor,
   mergeSurfaceSpec,
   optionalEdgeShadow,
+  controlFaceShadow,
   resolveEdge,
   resolveFaceExpr,
   resolveFill,
@@ -23,6 +31,12 @@ import {
   type ResolvedSurface,
   surfaceShadow,
 } from "./surfaces";
+
+/** The shadow a shade expression draws: a structural surface's, a control face's, or none. */
+function shadeShadow(shade: ShadeExpr): ViewStyle["boxShadow"] {
+  if (shade === "none") return undefined;
+  return typeof shade === "string" ? surfaceShadow(shade) : controlFaceShadow(shade.face);
+}
 
 /** A track as a component draws it: its parts, and the style that paints them. */
 export interface ResolvedTrack {
@@ -43,7 +57,7 @@ function resolveTrack(t: TrackSpec): ResolvedTrack {
   const face = faceColor(t.face);
   const edge = t.edge.color === "none" ? null : resolveColor(t.edge.color);
   const width = snapStroke(readTiered(t.edge.width));
-  const shadow = t.shade === "none" ? undefined : surfaceShadow(t.shade);
+  const shadow = shadeShadow(t.shade);
   return {
     face,
     edge,
@@ -131,7 +145,7 @@ type ResolverMap = {
 const RESOLVERS: ResolverMap = {
   button(c) {
     const b = c.button;
-    const shadeStyle = b.shade === "none" ? "none" : (surfaceShadow(b.shade) ?? "none");
+    const shadeStyle = shadeShadow(b.shade) ?? "none";
     const secFace = resolveFaceExpr(readMode(b.secondary.face));
     const secEdge = b.secondary.edge === "none" ? null : resolveEdge(b.secondary.edge);
     const outFace = resolveFaceExpr(readMode(b.outline.face));
@@ -225,7 +239,7 @@ const RESOLVERS: ResolverMap = {
       hoverFace: resolveColor(f.hover.face),
       hoverEdge: resolveColor(f.hover.edge),
       focusFace: resolveColor(f.focus.face),
-      shadow: f.shade === "none" ? "none" : (surfaceShadow(f.shade) ?? "none"),
+      shadow: shadeShadow(f.shade) ?? "none",
       focusLine: f.focus.line,
       focusWidth: f.focus.width,
       focusRing: f.focus.shape === "ring",
@@ -248,7 +262,7 @@ const RESOLVERS: ResolverMap = {
       corner,
       cell: resolveCorner(ch.cell),
       face: faceColor(ch.face),
-      shadow: ch.shade === "none" ? "none" : (surfaceShadow(ch.shade) ?? "none"),
+      shadow: shadeShadow(ch.shade) ?? "none",
       edge: {
         width: edgeColor === null ? 0 : snapStroke(readTiered(ch.edge.width)),
         color: edgeColor,
@@ -343,13 +357,13 @@ const RESOLVERS: ResolverMap = {
   track(c) {
     const r = c.track;
     const grooveColor = faceColor(r.face) ?? colors.muted;
-    const shadeShadow = r.shade === "none" ? "none" : (surfaceShadow(r.shade) ?? "none");
+    const trackShade = shadeShadow(r.shade) ?? "none";
     const edgeColor = r.edge.color === "none" ? null : resolveColor(r.edge.color);
     return {
       face: grooveColor,
       shadow: optionalEdgeShadow(
         edgeColor ?? undefined,
-        typeof shadeShadow === "string" ? shadeShadow : undefined,
+        typeof trackShade === "string" ? trackShade : undefined,
         readTiered(r.edge.width),
       ),
       hasShade: r.shade !== "none",

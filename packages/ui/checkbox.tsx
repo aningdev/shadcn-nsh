@@ -5,7 +5,7 @@ import type { JSX, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { cleanup, context, reduceMotion, signal, split, View } from "nsh";
 import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } from "nsh/base";
 
-import { colors, feedback, motion, surface } from "../theme";
+import { colors, controlFace, feedback, motion } from "../theme";
 import {
   CheckboxMark,
   type CheckboxMarkKind,
@@ -400,7 +400,7 @@ interface CheckboxLook {
  */
 function checkboxLook(o?: ChoiceOptions): CheckboxLook {
   /** The face a chosen box turns over to; the `primary` surface where the theme states none. */
-  const face = (): ViewStyle => choiceLook().checkedStyle ?? surface("primary").style;
+  const face = (): ViewStyle => choiceLook().checkedStyle ?? controlFace("primary").style;
   const box = (): ViewStyle => {
     const scale = read(o?.scale);
     const { control: box, height } = choiceDims(scale);

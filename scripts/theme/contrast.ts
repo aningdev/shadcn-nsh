@@ -64,13 +64,11 @@ const roles: [string, string, number, string][] = [
 const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
   "chrome",
-  "raised",
   "inset",
   "overlay",
   "modal",
   "hint",
   "glass",
-  "primary",
 ];
 
 function varsFor(entry: AppTheme, mode: Mode): Record<string, string> {
@@ -213,6 +211,10 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
       const layer = entry.spec.surfaces[face.surface];
       return resolveExprColor({ ...layer, ...layer[mode] }.background, entry, mode, vars);
     }
+    if (typeof face === "object" && "face" in face) {
+      const layer = entry.spec.controls.face[face.face];
+      return resolveExprColor({ ...layer, ...layer[mode] }.background, entry, mode, vars);
+    }
     return resolveExprColor(face, entry, mode, vars);
   };
   const edges: [string, ColorExpr | "none", Rgb | undefined][] = [
@@ -253,11 +255,20 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   }
 
   // The surfaces, and the selected tab's indicator, a surface kept in the `tabs` slot.
-  const layers: [string, SurfaceSpec][] = [
-    ...SURFACE_ROLES.map((role): [string, SurfaceSpec] => [role, entry.spec.surfaces[role]]),
-    ["tabs.indicator", entry.spec.controls.tabs.indicator],
+  const layers: [string, string, SurfaceSpec][] = [
+    ...SURFACE_ROLES.map((role): [string, string, SurfaceSpec] => [
+      `surface.${role}`,
+      role,
+      entry.spec.surfaces[role],
+    ]),
+    ...(["primary", "raised"] as const).map((face): [string, string, SurfaceSpec] => [
+      `controls.face.${face}`,
+      `control face ${face}`,
+      entry.spec.controls.face[face],
+    ]),
+    ["tabs.indicator", "tabs.indicator", entry.spec.controls.tabs.indicator],
   ];
-  for (const [role, s] of layers) {
+  for (const [label, role, s] of layers) {
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const fillRgb = resolveExprColor(merged.background, entry, mode, vars);
     if (!fillRgb) continue;
@@ -266,10 +277,10 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     if (!inkRgb) continue;
     const back = parseColor(over(css(fillRgb), css(page)));
     const ratio = ratioOn(inkRgb, back);
-    const fgName = typeof fgExpr === "string" ? fgExpr : `surface.${role}.foreground`;
+    const fgName = typeof fgExpr === "string" ? fgExpr : `${label}.foreground`;
     results.push({
       fg: fgName,
-      bg: `surface.${role}`,
+      bg: label,
       required: TEXT,
       why: `text on ${role}`,
       theme: entry.id,

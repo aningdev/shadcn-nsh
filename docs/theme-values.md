@@ -202,7 +202,7 @@
 
 ## 7 surfaces
 
-9 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`），亮暗差异折在一格。
+7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`glass`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -218,10 +218,6 @@
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
 | `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
-| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `secondary` |
-| `surfaces.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0.5px 1px oklch(0 0 0 / 0.12)` / — | `sm` | — |
-| `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover` | `popover` | `popover` |
 | `surfaces.overlay.foreground` | 菜单与浮层面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.overlay.border` | 菜单与浮层面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
@@ -239,28 +235,18 @@
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
 | `surfaces.glass.material` | 玻璃面的材质 | `{"glass":"regular","blur":"regular"}` | — | `{"glass":"regular","blur":"regular"}` | — | `{"blur":"thin"}` |
 | `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
-| `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
-| `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
-| `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
-| `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
-| `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
 | `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"thick"}` |
-| `surfaces.raised.sheen` | 凸起控件面的内高光 | — | — | `[{"y":1,"blur":0,"color":{"color":"foreground","alpha":0.08}}]` | — | — |
 | `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
 | `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"blur":"thick"}` | — | `{"blur":"thick"}` |
 | `surfaces.hint.material` | 提示面的材质 | — | — | `{"blur":"regular"}` | — | `{"blur":"regular"}` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
-| `surfaces.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.modal.elevation` | 对话框与抽屉面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.hint.elevation` | 提示面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.chrome.sheen` | 窗口边框面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
-| `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
-| `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
 | `surfaces.glass.sheen` | 玻璃面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
-| `surfaces.primary.borderBottom` | 主色填充面（含进度与选中填充）的下边 | — | — | — | — | `oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))` / `oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))` |
 
 ## 8 elevation
 
@@ -278,10 +264,19 @@
 
 ## 9 controls
 
-19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。
+19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。`face.primary` 是主色控件面，`face.raised` 是凸起控件面，二者的层级、边框与投影与表面角色同构。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
+| `controls.face.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `secondary` |
+| `controls.face.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
+| `controls.face.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0.5px 1px oklch(0 0 0 / 0.12)` / — | `sm` | — |
+| `controls.face.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `controls.face.primary.background` | 主色控件面的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
+| `controls.face.primary.foreground` | 主色控件面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
+| `controls.face.primary.shadow` | 主色控件面的投影 | `edgeAccent` | — | — | — | — |
+| `controls.face.primary.gradient` | 主色控件面的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
+| `controls.face.primary.border` | 主色控件面的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
@@ -289,12 +284,12 @@
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
 | `controls.button.tint.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
 | `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
-| `controls.button.secondary.face` | 次要按钮的底面 | `{"surface":"raised"}` | `{"surface":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"surface":"raised"}` |
-| `controls.button.outline.face` | 描边按钮的底面 | `{"surface":"raised"}` | `transparent` | `{"surface":"raised"}` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `foreground/14` | `input` | `{"surface":"raised"}` |
+| `controls.button.secondary.face` | 次要按钮的底面 | `{"face":"raised"}` | `{"face":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"face":"raised"}` |
+| `controls.button.outline.face` | 描边按钮的底面 | `{"face":"raised"}` | `transparent` | `{"face":"raised"}` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `foreground/14` | `input` | `{"face":"raised"}` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
-| `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
+| `controls.button.shade` | 按钮使用的表面角色 | `{"face":"raised"}` | `{"face":"raised"}` | `none` | `none` | `{"face":"raised"}` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
 | `controls.badge.field.corner` | 字段内徽章（组合框已选值）的圆角策略 | `control` | 6 | `full` | 8 | `control` |
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
@@ -322,8 +317,8 @@
 | `controls.choice.edge.width` | 选择框描边宽 | 1 | 1 | 1 | 2 | 1 |
 | `controls.choice.edge.color` | 选择框默认描边色 | `input` / `foreground/20` | `input` / `foreground/20` | `none` | `muted-foreground` | `input` |
 | `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `none` | `muted-foreground` | `input` |
-| `controls.choice.checked.face` | 复选框选中底面 | `{"surface":"primary"}` | `{"surface":"primary"}` | `{"surface":"primary"}` | `primary` | `primary` |
-| `controls.choice.radio.checked.face` | 单选框选中面 | `{"surface":"primary"}` | `none` | `{"surface":"primary"}` | `none` | `primary` |
+| `controls.choice.checked.face` | 复选框选中底面 | `{"face":"primary"}` | `{"face":"primary"}` | `{"face":"primary"}` | `primary` | `primary` |
+| `controls.choice.radio.checked.face` | 单选框选中面 | `{"face":"primary"}` | `none` | `{"face":"primary"}` | `none` | `primary` |
 | `controls.dot.inset` | 单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值 | 5 / 7 | 4 / 6 | 5 / 7 | 5 / 6 | 4 / 5 |
 | `controls.switch.size` | 默认开关轨道宽高 `[w, h]` | `[36,20]` / `[44,24]` | `[32,18]` / `[44,24]` | `[54,24]` / `[63,28]` | `[40,24]` / `[52,32]` | `[40,20]` / `[44,22]` |
 | `controls.switch.trackOffFace` | 开关关闭态轨道底色 | `{"surface":"inset"}` | `input` / `oklch(0.28969 0 0)` | `oklch(0.928 0.004 286.3)` / `{"surface":"inset"}` | `muted` | `{"surface":"inset"}` |
@@ -345,7 +340,7 @@
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
-| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用强调面（surface(primary)）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l - 0.04283) calc(c + 0.00138) calc(h + 1.743)) 0%, oklch(from {primary} calc(l - 0.09682) calc(c + 0.00453) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l - 0.00489) calc(c - 0.00396) calc(h - 0.022)) 0%, oklch(from {primary} calc(l - 0.04864) calc(c + 0.00145) calc(h + 0.178)) 100%)` | — | — | — | — |
+| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用主色控件面（`controlFace(primary)`）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l - 0.04283) calc(c + 0.00138) calc(h + 1.743)) 0%, oklch(from {primary} calc(l - 0.09682) calc(c + 0.00453) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l - 0.00489) calc(c - 0.00396) calc(h - 0.022)) 0%, oklch(from {primary} calc(l - 0.04864) calc(c + 0.00145) calc(h + 0.178)) 100%)` | — | — | — | — |
 | `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `none` | `none` | `none` | `none` |
 | `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(1 0 0 / 0.3)` | `none` | `none` | `none` | `none` |
 | `controls.slider.height` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
@@ -390,10 +385,15 @@
 | `controls.toolbar.track.corner` | 工具栏与 ToggleGroup 轨道圆角策略 | `control` | `control` | `control` | `control` | `control` |
 | `controls.toolbar.track.shade` | 工具栏与 ToggleGroup 轨道投影所借的表面角色（`none` 为无投影） | `none` | `none` | `none` | `none` | `none` |
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
+| `controls.face.raised.sheen` | 凸起控件面的内高光 | — | — | `[{"y":1,"blur":0,"color":{"color":"foreground","alpha":0.08}}]` | — | — |
 | `controls.switch.thumb.pressOpacity` | 开关滑块按下时的不透明度（Liquid Glass 抬起变透明；省略为 1） | — | — | 0.5 | — | — |
 | `controls.slider.thumb.draggingOpacity` | 滑杆手柄拖动时的不透明度（省略为 1） | — | — | 0.5 | — | — |
 | `controls.tabs.selectedWeight` | 选中标签的文字字重（缺省为 `label` 字重） | — | — | 400 / 600 | — | — |
+| `controls.face.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `controls.tabs.indicator.elevation` | 标签栏选中滑块的平台阴影高度（dp） | — | — | — | 0 | — |
+| `controls.face.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
+| `controls.face.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
+| `controls.face.primary.borderBottom` | 主色控件面的下边 | — | — | — | — | `oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))` / `oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))` |
 | `controls.dot.hover` | 外围环悬停宽度（缺省与静止相同） | — | — | — | — | 3 / 4 |
 | `controls.dot.pressed` | 外围环按下宽度（缺省与静止相同） | — | — | — | — | 5 / 6 |
 | `controls.dot.edge.width` | 指示点内描边线宽 | — | — | — | — | 1 |

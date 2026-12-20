@@ -3,7 +3,7 @@
 import type { AnimatedValue, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";
 
-import { colors, controlHeight, iconSize, stroke, surface } from "../theme";
+import { colors, controlFace, controlHeight, iconSize, stroke } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { hostMaterial } from "./lib/surface";
@@ -79,7 +79,8 @@ export const REFRESH_INDICATOR_HEIGHT = 72;
 
 /** The raised surface material a refresh chip sits on, read where it is drawn. */
 function raisedMaterial() {
-  return hostMaterial(surface("raised"));
+  // Reads the raised control face for now; it belongs to the overlay layer later.
+  return hostMaterial(controlFace("raised"));
 }
 
 /**

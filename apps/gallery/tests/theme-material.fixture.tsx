@@ -1,9 +1,11 @@
 import {
   control,
+  controlFace,
   layerSurface,
   motion,
   selectTheme,
   surface,
+  type ControlFaceRole,
   type MaterialSpec,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
@@ -29,7 +31,7 @@ const ROLES = [
   "glass",
   "hint",
   "indicator",
-] as const satisfies readonly (SurfaceRole | "indicator")[];
+] as const satisfies readonly (SurfaceRole | ControlFaceRole | "indicator")[];
 
 /** One surface as it reaches the view: its material, style, platform props and blur. */
 const materialLabel = (material: MaterialSpec | null | undefined): string | null =>
@@ -43,13 +45,15 @@ const LAYER_NAMES = {
   hint: "tooltip",
 } as const;
 
-const roleLine = (role: SurfaceRole | "indicator") => {
+const roleLine = (role: SurfaceRole | ControlFaceRole | "indicator") => {
   const { material, materialMode, materialStyle, platformProps } =
     role === "indicator"
       ? control("tabs").indicator
-      : role in LAYER_NAMES
-        ? layerSurface(LAYER_NAMES[role as keyof typeof LAYER_NAMES])
-        : surface(role);
+      : role === "raised" || role === "primary"
+        ? controlFace(role)
+        : role in LAYER_NAMES
+          ? layerSurface(LAYER_NAMES[role as keyof typeof LAYER_NAMES])
+          : surface(role);
   return JSON.stringify({
     material: materialLabel(material),
     mode: materialMode,

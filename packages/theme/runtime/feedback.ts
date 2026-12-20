@@ -11,7 +11,7 @@ import { alpha, colors, resolveColor } from "./colors";
 import { hitTarget } from "./metrics";
 import { motion } from "./motion";
 import { activeSpec, cache, terminal } from "./state";
-import { compileSurfaceLayer, mergeSurfaceSpec, surface, surfaceShadow } from "./surfaces";
+import { compileSurfaceLayer, controlFace, controlFaceShadow, mergeSurfaceSpec } from "./surfaces";
 
 function stateLayerColor(
   kind: "hover" | "pressed",
@@ -136,15 +136,15 @@ export const feedback = {
       const pressedBg = resolveColor(p.primary.background);
       if (pressedBg !== null) {
         shade = {
-          ...surface("primary").style,
+          ...controlFace("primary").style,
           opacity: p.primary.opacity,
           backgroundColor: pressedBg,
           backgroundImage: "none",
           borderColor: "transparent",
-          boxShadow: surfaceShadow("primary") ?? "none",
+          boxShadow: controlFaceShadow("primary") ?? "none",
         };
       } else {
-        shade = { ...surface("primary").style, opacity: p.primary.opacity };
+        shade = { ...controlFace("primary").style, opacity: p.primary.opacity };
       }
     } else if (intent === "destructive") {
       shade = { backgroundColor: alpha(colors.destructive, p.destructiveTint), boxShadow: "none" };
@@ -165,7 +165,7 @@ export const feedback = {
   pressedInk(intent: "primary" | "surface"): string {
     const p = activeSpec().feedback.press;
     if (intent === "primary") {
-      return resolveColor(p.primary.foreground) ?? surface("primary").ink;
+      return resolveColor(p.primary.foreground) ?? controlFace("primary").ink;
     }
     return compileSurfaceLayer(mergeSurfaceSpec(p.surface)).ink;
   },

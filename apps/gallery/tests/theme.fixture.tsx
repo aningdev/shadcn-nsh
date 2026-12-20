@@ -1,6 +1,12 @@
 import { mount, Text, View } from "nsh";
 
-import { colors, layerSurface, MEDIA_GROUND, MEDIA_INK, surface } from "../../../packages/theme";
+import {
+  colors,
+  layerSurface,
+  MEDIA_GROUND,
+  MEDIA_INK,
+  controlFace,
+} from "../../../packages/theme";
 
 /** The value as the string NSH writes: a style's colour keeps `{ animated }` in its type. */
 const css = (value: unknown) => value as string;
@@ -8,7 +14,7 @@ const css = (value: unknown) => value as string;
 function App() {
   return (
     <View>
-      <Text>{`raised=${css(surface("raised").style.backgroundColor)}`}</Text>
+      <Text>{`raised=${css(controlFace("raised").style.backgroundColor)}`}</Text>
       <Text>{`menu=${css(layerSurface("toast").style.borderColor)}`}</Text>
       <Text>{`text=${colors.foreground}`}</Text>
       <Text>{`primary=${colors.primary}`}</Text>

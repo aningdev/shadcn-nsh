@@ -1,13 +1,13 @@
 import {
   alpha,
   colors,
-  surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
   terminal,
   tints,
   shape,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Check, Minus, Plus } from "lucide";
@@ -126,7 +126,7 @@ function Step(props: { plus: boolean; label: string; onPress: () => void }) {
           alignItems: "center",
           justifyContent: "center",
           borderRadius: shape.control,
-          ...surface("raised").style,
+          ...controlFace("raised").style,
           borderWidth: 1,
         }}
       >

@@ -1,6 +1,6 @@
 // What the two apps of the Apps group share: the shell pieces the gallery keeps in its own `ui.tsx` (an entering block, an icon tile, a caps label). Nothing
 // here belongs to a component: it is the scene's, drawn over this library's theme.
-import { surface, alpha, colors, terminal } from "@shadcn-nsh/theme";
+import { alpha, colors, terminal, controlFace } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import type { IconNode } from "lucide";
 import { pixelRatio, View } from "nsh";
@@ -23,7 +23,7 @@ export function IconTile(props: { icon: IconNode; tint?: string; size?: number }
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.secondary,
-        ...surface("raised").style,
+        ...controlFace("raised").style,
         alignItems: "center",
         justifyContent: "center",
       }}

@@ -4,6 +4,7 @@ import {
   activeSpec,
   activeTheme,
   colors,
+  controlFace,
   defineTheme,
   font,
   isDark,
@@ -16,6 +17,7 @@ import {
   selectTheme,
   shape,
   surface,
+  type ControlFaceRole,
   type SurfaceLayerName,
   type ResolvedSurface,
   type SurfaceRole,
@@ -62,7 +64,7 @@ const SURFACES = [
   { name: "glass", layer: "dock" },
   { name: "overlay", layer: "toast" },
   { name: "card", role: "card" },
-  { name: "raised", role: "raised" },
+  { name: "raised", face: "raised" },
 ] as const;
 
 /** What a surface draws, as three lines: its material, its CSS fallback, and what this run draws. */
@@ -91,20 +93,23 @@ function nativeLabel(resolved: ResolvedSurface, blur: string): string {
   return `system ${blur}`;
 }
 
-/** A tile's resolved surface: a layer in a view of the page, or a role. */
-function resolvedOf(item: { layer: SurfaceLayerName } | { role: SurfaceRole }): ResolvedSurface {
-  return "layer" in item ? layerSurface(item.layer, { host: "view" }) : surface(item.role);
+type SurfaceItem = { layer: SurfaceLayerName } | { role: SurfaceRole } | { face: ControlFaceRole };
+
+/** A tile's resolved surface: a layer in a view of the page, a role, or a control face. */
+function resolvedOf(item: SurfaceItem): ResolvedSurface {
+  if ("layer" in item) return layerSurface(item.layer, { host: "view" });
+  if ("face" in item) return controlFace(item.face);
+  return surface(item.role);
 }
 
 /** A tile's name over its layer, role and material lines. */
-function SurfaceLabel(props: {
-  name: string;
-  item: { layer: SurfaceLayerName } | { role: SurfaceRole };
-}) {
+function SurfaceLabel(props: { name: string; item: SurfaceItem }) {
   const where = () =>
     "layer" in props.item
       ? `layer ${props.item.layer} · role ${LAYERS[props.item.layer].role}`
-      : `role ${props.item.role}`;
+      : "face" in props.item
+        ? `face ${props.item.face}`
+        : `role ${props.item.role}`;
   return (
     <View style={{ gap: 2 }}>
       <Text style={{ color: colors.foreground, fontWeight: "600" }}>{props.name}</Text>
@@ -364,6 +369,10 @@ export function SpecimenDemo() {
                         <ThemedSurface layer={item.layer} style={style}>
                           <SurfaceLabel name={item.name} item={item} />
                         </ThemedSurface>
+                      ) : "face" in item ? (
+                        <ThemedSurface face={item.face} style={style}>
+                          <SurfaceLabel name={item.name} item={item} />
+                        </ThemedSurface>
                       ) : (
                         <ThemedSurface role={item.role} style={style}>
                           <SurfaceLabel name={item.name} item={item} />
@@ -411,10 +420,10 @@ export function SpecimenDemo() {
                   <SurfaceLabel name="overlay" item={{ layer: "popover" }} />
                 </ThemedSurface>
                 <ThemedSurface
-                  role="raised"
+                  face="raised"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
-                  <SurfaceLabel name="raised" item={{ role: "raised" }} />
+                  <SurfaceLabel name="raised" item={{ face: "raised" }} />
                 </ThemedSurface>
               </View>
               <DemoRow>

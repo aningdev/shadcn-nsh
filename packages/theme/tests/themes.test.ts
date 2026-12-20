@@ -14,13 +14,11 @@ const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(root, rel
 const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
   "chrome",
-  "raised",
   "inset",
   "overlay",
   "modal",
   "hint",
   "glass",
-  "primary",
 ];
 
 const TYPE_ROLES: readonly TypeRole[] = [

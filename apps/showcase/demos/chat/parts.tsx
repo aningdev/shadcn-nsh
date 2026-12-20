@@ -5,7 +5,6 @@
 import {
   alpha,
   colors,
-  surface,
   feedback,
   rounded,
   toneColor,
@@ -14,6 +13,7 @@ import {
   font,
   motion,
   press,
+  controlFace,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { File, Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
@@ -98,7 +98,7 @@ export function FileChip(props: { file: FileRef; onRemove?: () => void }) {
       style={{
         alignSelf: "flex-start",
         backgroundColor: colors.secondary,
-        ...surface("raised").style,
+        ...controlFace("raised").style,
         borderWidth: 1,
         borderColor: colors.border,
       }}
@@ -377,7 +377,7 @@ export function ErrorRow(props: { message: string; onRetry: () => void }) {
           alignItems: "center",
           gap: 6,
           backgroundColor: colors.primary,
-          ...surface("primary").style,
+          ...controlFace("primary").style,
         }}
         hoverStyle={{ opacity: 0.86 }}
         activeStyle={sink()}
@@ -403,7 +403,7 @@ export function Avatar() {
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colors.secondary,
-        ...surface("raised").style,
+        ...controlFace("raised").style,
         borderWidth: 1,
         borderColor: colors.border,
       }}

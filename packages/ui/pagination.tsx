@@ -16,8 +16,8 @@ import {
   pairedInk,
   rounded,
   stroke,
-  surface,
   terminal,
+  controlFace,
 } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { fieldSize } from "./lib/field-look";
@@ -155,8 +155,8 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
     padding,
     pageItem(),
     edge,
-    lookClasses(surface("primary").style, "selected").class,
-    inkClass(surface("primary").ink, "selected"),
+    lookClasses(controlFace("primary").style, "selected").class,
+    inkClass(controlFace("primary").ink, "selected"),
   ]
     .filter(Boolean)
     .join(" ");

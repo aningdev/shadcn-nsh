@@ -1,7 +1,7 @@
 // A collapsing header's scenes: a week's page under a header that shrinks into a bar as it
 // scrolls, and the same header with a page action in the bar. The scroll link is `nsh`'s
 // (`scrollValue`); each scene bounds its page so the header has a window to collapse in.
-import { alpha, colors, stroke, surface } from "@shadcn-nsh/theme";
+import { alpha, colors, stroke, controlFace } from "@shadcn-nsh/theme";
 import { createAnimatedValue, List, mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -58,7 +58,7 @@ function Week() {
                   height: n() * 104,
                   borderRadius: n() * 52,
                   borderWidth: 1,
-                  borderColor: alpha(surface("primary").ink, 0.1 - n() * 0.015),
+                  borderColor: alpha(controlFace("primary").ink, 0.1 - n() * 0.015),
                 }}
               />
             )}
@@ -160,7 +160,7 @@ function Starred() {
                       height: n() * 104,
                       borderRadius: n() * 52,
                       borderWidth: 1,
-                      borderColor: alpha(surface("primary").ink, 0.1 - n() * 0.015),
+                      borderColor: alpha(controlFace("primary").ink, 0.1 - n() * 0.015),
                     }}
                   />
                 )}

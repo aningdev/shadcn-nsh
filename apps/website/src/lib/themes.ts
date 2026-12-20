@@ -140,10 +140,6 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
       "The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page.",
     reads: "`SplitView`'s sidebar",
   },
-  raised: {
-    draws: "A tile standing on a card: the lifted face with a lit top edge and a soft shadow.",
-    reads: "`Button` (raised), `Tabs`' track and thumb",
-  },
   inset: {
     draws: "A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.",
     reads: "`Input`, `Textarea`, a code block",
@@ -163,11 +159,6 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   glass: {
     draws: "A translucent pane over content: blurred, tinted, lit along its top edge.",
     reads: "A title bar, a floating toolbar",
-  },
-  primary: {
-    draws:
-      "The primary fill and the ink that sits on it: its colour, and where a theme draws one, a gradient, a firm edge and a shadow under it.",
-    reads: "A primary `Button`, `Badge` (accent), a switch's track and a slider's run (on)",
   },
 };
 
@@ -241,9 +232,9 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
     if (Array.isArray(value)) return value.forEach(visit);
     if (value === null || typeof value !== "object") return;
     for (const [key, entry] of Object.entries(value)) {
-      // `{surface: "primary"}` is a reference to a surface, not to the `primary` role; `{tint: "primary"}`
+      // `{face: "primary"}` is a reference to a control face, not to the `primary` role; `{tint: "primary"}`
       // is the role at its tint alpha.
-      if (key === "surface") continue;
+      if (key === "surface" || key === "face") continue;
       if (key === "tint" && typeof entry === "string") add(entry);
       else visit(entry);
     }
@@ -316,7 +307,7 @@ function colorCss(theme: AppTheme, scheme: Mode, expression: ColorExpr | FaceExp
   const vars = varsOf(theme.theme, scheme);
   const base = (value: string) => filled(vars[value] ?? value, vars);
   if (typeof expression === "string") return base(expression);
-  if ("surface" in expression) return null;
+  if ("surface" in expression || "face" in expression) return null;
   if ("tint" in expression) {
     const alpha = expression.alpha ?? theme.spec.tokens.tintAlpha[scheme];
     return `color-mix(in srgb, ${base(expression.tint)} ${Math.round(alpha * 100)}%, transparent)`;

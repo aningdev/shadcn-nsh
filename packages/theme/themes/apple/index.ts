@@ -113,22 +113,6 @@ export const apple = defineTheme({
       light: { background: "oklch(0.96257 0.00665 286.274)" },
       dark: { background: "oklch(0.29471 0.00718 285.951)" },
     },
-    // NSPopUpButton / NSButton (rounded bezel): white face in light with a hairline edge and a small
-    // drop shadow; a lighter grey lift in dark with a top highlight and no cast shadow. The edge
-    // comes from `controls.button.outline.edge` where the border stays transparent.
-    raised: {
-      light: {
-        background: "oklch(1 0 0)",
-        border: "transparent",
-        shadow: "0 0.5px 1px oklch(0 0 0 / 0.12)",
-      },
-      dark: {
-        background: "oklch(0.36 0.004 286.1)",
-        border: "transparent",
-        shadow: null,
-        sheen: [{ y: 1, blur: 0, color: { color: "foreground", alpha: 0.08 } }],
-      },
-    },
     // Reading panels (menus, popovers, dialogs, tooltips) draw the system material; where the ladder
     // falls back to CSS they draw the preset derived from their blur tier.
     overlay: {
@@ -145,11 +129,6 @@ export const apple = defineTheme({
       material: { blur: "regular" },
       light: { border: "transparent" },
       dark: { border: "transparent" },
-    },
-    primary: {
-      shadow: null,
-      light: { gradient: null, border: "transparent" },
-      dark: { gradient: null, border: "transparent" },
     },
   },
   feedback: {
@@ -206,6 +185,29 @@ export const apple = defineTheme({
     },
   },
   controls: {
+    face: {
+      // NSPopUpButton / NSButton (rounded bezel): white face in light with a hairline edge and a small
+      // drop shadow; a lighter grey lift in dark with a top highlight and no cast shadow. The edge
+      // comes from `controls.button.outline.edge` where the border stays transparent.
+      raised: {
+        light: {
+          background: "oklch(1 0 0)",
+          border: "transparent",
+          shadow: "0 0.5px 1px oklch(0 0 0 / 0.12)",
+        },
+        dark: {
+          background: "oklch(0.36 0.004 286.1)",
+          border: "transparent",
+          shadow: null,
+          sheen: [{ y: 1, blur: 0, color: { color: "foreground", alpha: 0.08 } }],
+        },
+      },
+      primary: {
+        shadow: null,
+        light: { gradient: null, border: "transparent" },
+        dark: { gradient: null, border: "transparent" },
+      },
+    },
     button: {
       corner: {
         sm: { pointer: 5, touch: "full" },
@@ -214,7 +216,7 @@ export const apple = defineTheme({
       },
       // On is the system blue with white, as NSSegmentedControl and a toolbar's selected tool draw it.
       pressed: { face: "primary", ink: "primary-foreground" },
-      outline: { face: { surface: "raised" }, edge: { color: "foreground", alpha: 0.14 } },
+      outline: { face: { face: "raised" }, edge: { color: "foreground", alpha: 0.14 } },
       secondary: { face: "secondary", edge: "none" },
       destructive: { edge: "none" },
       shade: "none",
@@ -350,7 +352,11 @@ export const apple = defineTheme({
       },
       { fg: "muted-foreground", bg: "muted", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
-      { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
+      {
+        fg: "primary-foreground",
+        bg: "controls.face.primary",
+        source: "white on Apple systemBlue",
+      },
       { fg: "primary-ink", bg: "background", source: APPLE_ACCENT_INK },
       { fg: "primary-ink", bg: "card", source: APPLE_ACCENT_INK },
       { fg: "primary-ink", bg: "popover", source: APPLE_ACCENT_INK },

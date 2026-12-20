@@ -1,4 +1,4 @@
-import { colors, rounded, surface } from "@shadcn-nsh/theme";
+import { colors, rounded, controlFace } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Accordion: the official gallery's scene (`references/nsh/examples/gallery/demos/AccordionDemo.tsx`)
 // with this library's parts — an FAQ that opens one answer at a time (gift wrap coming later), and
@@ -125,8 +125,8 @@ function Faq(props: { log: (text: string) => void }) {
                         ? colors.primary
                         : colors.secondary,
                       boxShadow: open().includes(q().value)
-                        ? surface("primary").style.boxShadow
-                        : surface("raised").style.boxShadow,
+                        ? controlFace("primary").style.boxShadow
+                        : controlFace("raised").style.boxShadow,
                     }}
                     class={motionClass("colors")}
                   >

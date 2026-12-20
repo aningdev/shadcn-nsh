@@ -1,4 +1,4 @@
-import { alpha, colors, feedback, font, rounded, surface, toneColor } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, font, rounded, toneColor, controlFace } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card and its panel
@@ -478,7 +478,7 @@ function Preview(props: {
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: colors.secondary,
-              ...surface("raised").style,
+              ...controlFace("raised").style,
             }}
           >
             <Icon icon={site.icon} size={16} tint={colors.foreground} />

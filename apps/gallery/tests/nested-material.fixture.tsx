@@ -40,12 +40,12 @@ function App() {
       <Text>{`overlay-filter=${blur(layerSurface("toast"))}`}</Text>
       <Text>{`nested-overlay-filter=${blur(layerSurface("toast", { nested: true }))}`}</Text>
       {/* On the page: each frame draws its glass whole. */}
-      <ThemedSurface role="raised" testID="page-raised">
+      <ThemedSurface face="raised" testID="page-raised">
         <Text>raised</Text>
       </ThemedSurface>
       <ThemedSurface layer="chrome" testID="page-glass">
         {/* Inside glass: the frame keeps its fill and paints nothing of its own. */}
-        <ThemedSurface role="raised" testID="nested-raised">
+        <ThemedSurface face="raised" testID="nested-raised">
           <Text>raised in glass</Text>
         </ThemedSurface>
         {/* Nested glass is opaque too. */}

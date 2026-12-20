@@ -95,25 +95,31 @@ describe("validateThemeInvariants", () => {
 
   test("rejects a mode override that restates the merged parent value", () => {
     const restated = patch({
-      surfaces: {
-        raised: {
-          light: { shadow: ["edgeSurface", "sm"] },
-          dark: { shadow: ["edgeSurface", "sm"] },
+      controls: {
+        face: {
+          raised: {
+            light: { shadow: ["edgeSurface", "sm"] },
+            dark: { shadow: ["edgeSurface", "sm"] },
+          },
         },
       },
     });
     expect(validateThemeInvariants(restated)).toContainEqual(
       expect.stringContaining(
-        "overrides `surfaces.raised.light.shadow` with the value it inherits",
+        "overrides `controls.face.raised.light.shadow` with the value it inherits",
       ),
     );
     expect(validateThemeInvariants(restated)).toContainEqual(
-      expect.stringContaining("overrides `surfaces.raised.dark.shadow` with the value it inherits"),
+      expect.stringContaining(
+        "overrides `controls.face.raised.dark.shadow` with the value it inherits",
+      ),
     );
 
     // A mode value that differs from the flat one is a real override.
     expect(
-      validateThemeInvariants(patch({ surfaces: { raised: { light: { shadow: "sm" } } } })),
+      validateThemeInvariants(
+        patch({ controls: { face: { raised: { light: { shadow: "sm" } } } } }),
+      ),
     ).toEqual([]);
   });
 

@@ -124,16 +124,6 @@ export const material = defineTheme({
       },
     },
     inset: { background: "popover", border: "muted-foreground", shadow: null },
-    raised: {
-      shadow: "sm",
-      elevation: 1,
-      light: {
-        border: "transparent",
-      },
-      dark: {
-        border: "transparent",
-      },
-    },
     overlay: {
       elevation: 3,
       light: {
@@ -176,11 +166,6 @@ export const material = defineTheme({
         background: "popover",
         border: "transparent",
       },
-    },
-    primary: {
-      shadow: null,
-      light: { gradient: null, border: "transparent" },
-      dark: { gradient: null, border: "transparent" },
     },
   },
   feedback: {
@@ -257,6 +242,23 @@ export const material = defineTheme({
     },
   },
   controls: {
+    face: {
+      raised: {
+        shadow: "sm",
+        elevation: 1,
+        light: {
+          border: "transparent",
+        },
+        dark: {
+          border: "transparent",
+        },
+      },
+      primary: {
+        shadow: null,
+        light: { gradient: null, border: "transparent" },
+        dark: { gradient: null, border: "transparent" },
+      },
+    },
     button: {
       corner: { sm: "full", md: "full", lg: "full" },
       // A selected filter chip or segment is the secondary container (`secondary`) with its on-ink.

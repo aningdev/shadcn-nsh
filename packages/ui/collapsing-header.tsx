@@ -12,7 +12,7 @@ import type {
 } from "nsh";
 import { computed, context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
-import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
+import { alpha, colors, font, stroke, terminal, TERMINAL_ROW, controlFace } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -132,7 +132,7 @@ export type CollapsingHeaderTitleProps = Omit<TextProps, "children"> & {
 /**
  * The header's backdrop: the picture behind the title, and the surface of the header's fill that
  * fades in over it as the header collapses. The picture moves and stretches as the page scrolls;
- * draw it in `surface("primary").ink`, or in a color of the app's that reads on the accent. A
+ * draw it in `controlFace("primary").ink`, or in a color of the app's that reads on the accent. A
  * terminal draws no picture (nothing is drawn, and the space is the header's own).
  */
 export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
@@ -276,7 +276,7 @@ interface CollapsingHeaderLook {
  * frame. With reduced motion the picture stands still; a terminal draws whole rows and no picture.
  */
 const collapsingHeaderLook: CollapsingHeaderLook = {
-  ink: (): string => surface("primary").ink,
+  ink: (): string => controlFace("primary").ink,
   heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {
     const open = terminal ? wholeRows(expandedHeight) : expandedHeight;
     const bar = Math.min(terminal ? wholeRows(collapsedHeight) : collapsedHeight, open);
@@ -287,7 +287,7 @@ const collapsingHeaderLook: CollapsingHeaderLook = {
     top: -heights.range,
     height: heights.open,
     overflow: "hidden",
-    ...surface("primary").style,
+    ...controlFace("primary").style,
     borderBottomWidth: stroke.hairline,
   }),
   backdrop: (scroll: AnimatedValue, heights: CollapsingHeaderHeights): ViewStyle => ({

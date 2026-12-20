@@ -11,9 +11,9 @@
  * 4. metrics   (`metrics` dimensions, split by pointer/touch)
  * 5. feedback  (`feedback` hover/press/focus/disabled/passive)
  * 6. motion    (`motion` timings, spring, and presets)
- * 7. surfaces  (9 surface roles, light/dark folded)
+ * 7. surfaces  (7 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (19 sparse control recipes)
+ * 9. controls  (19 sparse control recipes and the 2 control faces)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -135,7 +135,10 @@ const isExprLeaf = (value: unknown): boolean =>
     typeof value.color === "string" &&
     Object.keys(value).every((k) => k === "color" || k === "alpha")) ||
     ("tint" in value && typeof value.tint === "string") ||
-    ("surface" in value && typeof value.surface === "string" && Object.keys(value).length === 1));
+    ("surface" in value && typeof value.surface === "string" && Object.keys(value).length === 1) ||
+    ("face" in value &&
+      (value.face === "primary" || value.face === "raised") &&
+      Object.keys(value).length === 1));
 
 const isModePair = (value: unknown): value is { light: unknown; dark: unknown } =>
   isObject(value) && "light" in value && "dark" in value && Object.keys(value).length === 2;
@@ -178,7 +181,8 @@ function resolveSurfaceSide(spec: SurfaceSpec, mode: "light" | "dark"): Json {
 /** Walk a Theme v7 sub-object, folding `{ pointer, touch }`, `{ light, dark }`, and `SurfaceSpec`. */
 export function walkCells(node: unknown, prefix: string, cells: Cells = new Map()): Cells {
   if (isObject(node)) {
-    if (isExprLeaf(node)) {
+    const faceField = /(?:^|\.)(?:face|edge|shade|[A-Za-z]+Face)$/.test(prefix);
+    if (isExprLeaf(node) && (!("face" in node) || faceField)) {
       cells.set(prefix, format(node));
       return cells;
     }
@@ -299,7 +303,7 @@ export const SECTIONS: Section[] = [
   {
     id: "surfaces",
     field: "字段",
-    note: "9 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`），亮暗差异折在一格。",
+    note: "7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`glass`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。",
     rows: surfaceCells,
   },
   {
@@ -311,7 +315,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
+    note: "19 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。`face.primary` 是主色控件面，`face.raised` 是凸起控件面，二者的层级、边框与投影与表面角色同构。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -546,7 +550,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.track.edge.color": "轨道边色",
   "controls.track.edge.width": "轨道边宽",
   "controls.fill.gradient":
-    "滑杆与进度条填充的底色/渐变；null 沿用强调面（surface(primary)）的渐变或纯色",
+    "滑杆与进度条填充的底色/渐变；null 沿用主色控件面（`controlFace(primary)`）的渐变或纯色",
   "controls.fill.edge": "滑杆与进度条填充的描边色；none 不描边",
   "controls.fill.highlight": "滑杆与进度条填充的内高光阴影；none 无高光",
   "controls.spinner.trackOpacity": "环形加载器底环透明度",
@@ -642,6 +646,21 @@ export function meaning(at: string): string {
 
 function composed(at: string): string | undefined {
   const parts = at.split(".");
+  const tail = parts.slice(-2);
+  if (parts[0] === "controls" && tail[0] === "face" && tail[1] === "face") {
+    return "控件底面（`primary` 主色面 / `raised` 凸起面）";
+  }
+  if (parts[0] === "controls" && tail[0] === "shade" && tail[1] === "face") {
+    return "控件投影所借的控件面（`primary` / `raised`）";
+  }
+  if (parts[0] === "controls" && parts.at(-1) === "face") {
+    return "控件引用的控件面（`primary` / `raised`）";
+  }
+  if (parts[0] === "controls" && parts[1] === "face" && parts.length === 4) {
+    const owner = parts[2] === "primary" ? "主色控件面" : "凸起控件面";
+    const leaf = FIELD_NOUNS.surfaces?.[parts[3]!];
+    if (leaf) return `${owner}的${leaf}`;
+  }
   if (parts[0] === "feedback" && parts[2] === "surface" && parts.length === 4) {
     const owner = FEEDBACK_SURFACE_NOUNS[parts[1]!];
     const leaf = FIELD_NOUNS.surfaces?.[parts[3]!];

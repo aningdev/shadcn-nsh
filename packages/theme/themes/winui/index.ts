@@ -173,17 +173,6 @@ export const winui = defineTheme({
         borderBottom: "oklch(1 0 0 / 0.545)",
       },
     },
-    raised: {
-      shadow: null,
-      light: {
-        border: "oklch(0 0 0 / 0.059)",
-        borderBottom: "oklch(0 0 0 / 0.161)",
-      },
-      dark: {
-        border: "oklch(1 0 0 / 0.071)",
-        borderTop: "oklch(1 0 0 / 0.094)",
-      },
-    },
     // Flyouts, dialogs and tooltips: one stroke (`SurfaceStrokeColorFlyoutBrush`, `FLYOUT_STROKE`), no top
     // sheen: a dark hairline, not the glass chrome's white one.
     overlay: {
@@ -207,20 +196,6 @@ export const winui = defineTheme({
       shadow: null,
       light: { sheen: sheen.light },
       dark: { background: "popover", sheen: sheen.dark },
-    },
-    primary: {
-      shadow: null,
-      // WinUI's accent rims follow primary.
-      light: {
-        gradient: null,
-        border: "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
-        borderBottom: "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))",
-      },
-      dark: {
-        gradient: null,
-        border: "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
-        borderBottom: "oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))",
-      },
     },
   },
   feedback: {
@@ -320,11 +295,38 @@ export const winui = defineTheme({
     },
   },
   controls: {
+    face: {
+      raised: {
+        shadow: null,
+        light: {
+          border: "oklch(0 0 0 / 0.059)",
+          borderBottom: "oklch(0 0 0 / 0.161)",
+        },
+        dark: {
+          border: "oklch(1 0 0 / 0.071)",
+          borderTop: "oklch(1 0 0 / 0.094)",
+        },
+      },
+      primary: {
+        shadow: null,
+        // WinUI's accent rims follow primary.
+        light: {
+          gradient: null,
+          border: "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
+          borderBottom: "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))",
+        },
+        dark: {
+          gradient: null,
+          border: "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
+          borderBottom: "oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))",
+        },
+      },
+    },
     button: {
       // A checked ToggleButton / AppBarToggleButton is AccentFillColorDefault with TextOnAccentFillColorPrimary.
       pressed: { face: "primary", ink: "primary-foreground" },
-      secondary: { face: controlFill, edge: { surface: "raised" } },
-      outline: { face: controlFill, edge: { surface: "raised" } },
+      secondary: { face: controlFill, edge: { face: "raised" } },
+      outline: { face: controlFill, edge: { face: "raised" } },
       destructive: { edge: "none" },
     },
     field: {
