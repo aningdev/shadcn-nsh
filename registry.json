@@ -452,7 +452,7 @@
       "title": "Motion and press",
       "description": "Shared CSS transitions, press sink feedback, reject shake, and rolling counter.",
       "dependencies": [],
-      "registryDependencies": ["theme", "utils"],
+      "registryDependencies": ["look", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/motion.tsx",
