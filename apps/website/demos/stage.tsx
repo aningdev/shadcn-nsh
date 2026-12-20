@@ -18,6 +18,8 @@ import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
 import { platform as __platform, windowSize as __windowSize } from "nsh";
 
+import "./language";
+
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Toggle } from "@/packages/ui/toggle";
 
