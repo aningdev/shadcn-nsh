@@ -79,7 +79,7 @@ export const REFRESH_INDICATOR_HEIGHT = 72;
 
 /** The raised surface material a refresh chip sits on, read where it is drawn. */
 function raisedMaterial() {
-  // Reads the raised control face for now; it belongs to the overlay layer later.
+  // The chip is a small control over the list: it wears the raised control face, not a layer.
   return hostMaterial(controlFace("raised"));
 }
 

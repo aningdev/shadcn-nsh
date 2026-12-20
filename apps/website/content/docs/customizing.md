@@ -165,7 +165,7 @@ import { colors, control, shape } from "@/lib/ui/theme";
 
 With `nshm` the same values are `import { colors, control, shape } from "shadcn-nsh/theme"`.
 
-What `theme.json` does not carry is the spec's depth: the nine `surfaces` (card, chrome, raised, inset, overlay, modal, hint, glass, primary — each a fill, gradient, shadow, edges, material), `feedback` (hover, press, focus, disabled, passive), `controls` (a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
+What `theme.json` does not carry is the spec's depth: the seven `surfaces` (card, chrome, inset, overlay, modal, hint, glass — each a fill, gradient, shadow, edges, material), `feedback` (hover, press, focus, disabled, passive), `controls` (the `primary` and `raised` control faces, a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
 
 ### One control's look
 
