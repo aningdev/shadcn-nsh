@@ -981,6 +981,7 @@ function SlashMenu(props: {
       >
         <ThemedSurface
           layer="popover"
+          popup
           accessibilityRole="listbox"
           testID="slash-menu"
           accessibilityLabel="Blocks"
@@ -1056,6 +1057,7 @@ function SlashMenu(props: {
         <If when={pointer && lit()}>
           <ThemedSurface
             layer="popover"
+            popup
             testID="slash-preview"
             style={[panelFrame(), { width: PREVIEW_WIDTH, padding: 14, gap: 12 }]}
           >
@@ -1123,6 +1125,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
   return (
     <ThemedSurface
       layer="popover"
+      popup
       testID="link-menu"
       style={[panelFrame(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
     >
@@ -1829,6 +1832,7 @@ export function BlockEditorDemo() {
       <PopIn side="top">
         <ThemedSurface
           layer="popover"
+          popup
           accessibilityRole="toolbar"
           testID="format-bar"
           accessibilityLabel="Format"
@@ -2034,6 +2038,7 @@ export function BlockEditorDemo() {
               <Room>
                 <ThemedSurface
                   layer="popover"
+                  popup
                   testID="block-ghost"
                   style={[
                     panelFrame(),

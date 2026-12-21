@@ -14,6 +14,7 @@ import {
 // with this library's editor and dock. The session around it — find bar, problems, hover,
 // code actions, the simulated language server — is the app's, as upstream's is. The shell gives
 // the screen a flex view, so the editor fills it as upstream's does.
+import { ThemedSurface } from "@shadcn-nsh/ui";
 import { Code, Search, SlidersHorizontal } from "lucide";
 import type { Bounds, Point, ViewRef, ViewStyle } from "nsh";
 import {
@@ -71,22 +72,27 @@ import { LanguageServer, type CodeAction, type DocumentColor, type Problem } fro
 /** A panel's room around its rows, as every popup of the library keeps. */
 const PANEL_PAD = 4;
 
-/** The surface the editor's own panels share: the overlay tier, the popup's corners and room. */
-function popupSurface(): ViewStyle {
+/**
+ * The frame the editor's own panels share on their overlay surface (`ThemedSurface layer="popover"
+ * popup`): the popup's corners, its edge and room. A terminal draws a panel as its line alone, over
+ * no fill of its own.
+ */
+function panelFrame(): ViewStyle {
   const overlay = layerSurface("popover");
-  // A terminal draws a panel as its line alone, over no fill of its own.
   return terminal
     ? {
         ...rounded(control("popup").corner),
         borderWidth: stroke.hairline,
         padding: PANEL_PAD,
-        borderColor: overlay.style.borderColor as string | undefined,
+        borderColor: colors.line,
+        backgroundColor: "transparent",
+        backgroundImage: "none",
+        boxShadow: "none",
       }
     : {
         ...rounded(control("popup").corner),
-        borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+        borderWidth: surfaceBorderWidth(overlay.materialStyle.borderColor as string | undefined),
         padding: PANEL_PAD,
-        ...overlay.style,
       };
 }
 
@@ -496,12 +502,14 @@ function HoverCardView() {
     <If when={m.hover()}>
       {(card) => (
         <Overlay anchor={card().anchor} placement="top" align="start" offset={4} margin={8}>
-          <View
+          <ThemedSurface
+            layer="popover"
+            popup
             testID="hover-card"
             onMouseEnter={() => m.overCard(true)}
             onMouseLeave={() => m.overCard(false)}
             style={{
-              ...popupSurface(),
+              ...panelFrame(),
               padding: 0,
               overflow: "hidden",
               maxWidth: Math.min(440, windowSize().width - 16),
@@ -564,7 +572,7 @@ function HoverCardView() {
                 />
               )}
             </If>
-          </View>
+          </ThemedSurface>
         </Overlay>
       )}
     </If>

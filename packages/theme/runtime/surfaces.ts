@@ -458,8 +458,8 @@ export function windowContentSurface(options: WindowContentSurfaceOptions = {}):
 export interface LayerSurfaceOptions extends SurfaceOptions {
   /**
    * The host the material draws in, over the layer's own host on this run's tier: `"view"` for a
-   * panel an app lays in a view of its window (`ThemedSurface layer`), where a desktop `popover`
-   * would otherwise take a popup window's material; `"popup"` for an `nsh/base` popup box
+   * panel an app lays in a view of its window (`ThemedSurface layer`, without `popup`), where a
+   * desktop `popover` would otherwise take a popup window's material; `"popup"` for an `nsh/base` popup box
    * (`layerMaterial`), which takes a style and the desktop popup props but no iOS or Android
    * material, so a touch sheet of a menu or a select draws its CSS fallback, not a clear box.
    */
