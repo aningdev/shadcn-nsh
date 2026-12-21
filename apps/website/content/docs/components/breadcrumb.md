@@ -1,6 +1,7 @@
 ---
 title: Breadcrumb
 description: The trail from where the app starts to the page it shows.
+related: [tabs]
 component: true
 demo: breadcrumb
 ---

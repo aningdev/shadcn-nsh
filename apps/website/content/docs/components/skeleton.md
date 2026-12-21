@@ -1,6 +1,7 @@
 ---
 title: Skeleton
 description: The shape of content that is still coming.
+related: [spinner]
 component: true
 demo: skeleton
 ---

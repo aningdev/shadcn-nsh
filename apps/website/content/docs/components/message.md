@@ -1,6 +1,7 @@
 ---
 title: Message
 description: "One row of a conversation: the sender's avatar, who they are, the turn, and what is under it."
+related: [bubble]
 component: true
 demo: message
 ---

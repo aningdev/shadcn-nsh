@@ -1,6 +1,7 @@
 ---
 title: ImageViewer
 description: One image full screen over a dimmed ground, fitted, with pinch and keyboard zoom, drag to pan and swipe down to close.
+related: [dialog, text-view]
 component: true
 demo: image-viewer
 ---

@@ -40,7 +40,7 @@ function ComponentsIndexPage() {
 
         <div className="mt-10 flex flex-col gap-10">
           {groups.map((group) => (
-            <section key={group.kind}>
+            <section key={group.kind} id={group.kind} className="scroll-mt-24">
               <div className="mb-3 flex items-baseline gap-2">
                 <h2 className="text-fd-foreground text-lg font-semibold tracking-tight">
                   {KIND_LABELS[group.kind]}

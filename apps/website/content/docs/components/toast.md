@@ -1,6 +1,7 @@
 ---
 title: Toast
 description: A raised surface of parts — title, description, icon, progress, action and close — and a toaster that queues them.
+related: [alert]
 component: true
 demo: toast
 ---

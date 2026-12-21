@@ -1,6 +1,7 @@
 ---
 title: Marker
 description: "A line in a conversation that is not a message: a status, a note, a labeled separator."
+related: [badge, status]
 component: true
 demo: marker
 ---

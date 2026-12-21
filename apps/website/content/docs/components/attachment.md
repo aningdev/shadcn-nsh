@@ -1,6 +1,7 @@
 ---
 title: Attachment
 description: "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it."
+related: [message]
 component: true
 demo: attachment
 ---

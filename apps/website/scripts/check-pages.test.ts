@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { readPageMeta, validateRelated } from "./build-components";
 import { exportNames, exportsOf, fences, outline } from "./check-pages";
 
 describe("fences", () => {
@@ -221,5 +222,45 @@ describe("exportsOf", () => {
 
   test("reads a destructured re-export's names only", () => {
     expect([...exportNames('export { type A, B } from "./x";')]).toEqual(["A", "B"]);
+  });
+});
+
+describe("readPageMeta", () => {
+  test("reads a related list and trims quoted slugs", () => {
+    const source = [
+      "---",
+      "title: Dialog",
+      'description: "A dialog card."',
+      "related: ['sheet', dialog, 'alert-dialog']",
+      "---",
+      "",
+      "## Usage",
+    ].join("\n");
+    expect(readPageMeta(source)).toEqual({
+      title: "Dialog",
+      description: "A dialog card.",
+      related: ["sheet", "dialog", "alert-dialog"],
+    });
+  });
+
+  test("reads an empty related list", () => {
+    expect(readPageMeta("---\nrelated: []\n---\n").related).toEqual([]);
+  });
+
+  test("rejects a related value that is not a one-line list", () => {
+    expect(() => readPageMeta("---\nrelated: dialog\n---\n")).toThrow(
+      "related must be a one-line list",
+    );
+  });
+
+  test("rejects related slugs that do not exist or name the page itself", () => {
+    const known = new Set(["dialog", "sheet"]);
+    expect(() => validateRelated("dialog", ["sheet"], known)).not.toThrow();
+    expect(() => validateRelated("dialog", ["dialog"], known)).toThrow(
+      '"dialog": related cannot name the page itself',
+    );
+    expect(() => validateRelated("dialog", ["drawer"], known)).toThrow(
+      '"dialog": related "drawer" is not a component page',
+    );
   });
 });

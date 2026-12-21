@@ -1,6 +1,7 @@
 ---
 title: SystemDateTimePicker
 description: The platform's date and time picker on iOS and Android, this library's date picker and time field elsewhere.
+related: [date-picker, time-field]
 component: true
 demo: system-date-time-picker
 ---

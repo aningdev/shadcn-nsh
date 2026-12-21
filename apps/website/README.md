@@ -4,6 +4,8 @@ TanStack Start + Fumadocs 的静态文档站。页面写安装、用法、示例
 
 页面在 `content/docs/`，由 `src/routes/docs/$.tsx` 渲染。组件页的章节次序见 [`docs/component-authoring.md`](../../docs/component-authoring.md#文档页)。首页 `/` 与 `/components`（及其组件页）在 `src/routes/index.tsx`、`src/routes/components/`；组件页读同一份 MDX，由 `src/lib/remark-sections.ts` 标出章节后重排。`src/lib/official.ts` 是唯一手写的来源表；`src/lib/components.generated.ts` 由 `docs:components` 生成，不手改。
 
+组件页标题上方有面包屑，正文之后有编辑链接、Related 卡片和上一个 / 下一个；frontmatter 的 `related` 键列出相关组件 slug（最多 4 个），由 `docs:components` 写入 `src/lib/components.generated.ts`。
+
 ```sh
 bun run dev:docs         # vite dev，:4321
 bun run check:pages      # registry ↔ 页面 ↔ 演示

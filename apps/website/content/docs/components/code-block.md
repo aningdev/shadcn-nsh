@@ -1,6 +1,7 @@
 ---
 title: CodeBlock
 description: Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.
+related: [button, diff-view]
 component: true
 demo: code-block
 ---

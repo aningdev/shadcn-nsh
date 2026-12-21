@@ -1,6 +1,7 @@
 ---
 title: Table
 description: Composition parts for a bordered table card using the shared data-table classes.
+related: [data-table]
 component: true
 demo: table
 ---

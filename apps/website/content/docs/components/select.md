@@ -1,6 +1,7 @@
 ---
 title: Select
 description: A list of choices from a field trigger, on the shared listbox look.
+related: [combobox, listbox, menu, command]
 component: true
 demo: select
 ---

@@ -1,6 +1,7 @@
 ---
 title: Editor
 description: An editor on the field's well, with line numbers, diagnostics and a find bar.
+related: [input]
 component: true
 demo: editor
 ---

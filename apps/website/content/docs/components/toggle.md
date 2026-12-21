@@ -1,6 +1,7 @@
 ---
 title: Toggle
 description: A two-state button, in three variants and three sizes, and a group of them.
+related: [button]
 component: true
 demo: toggle
 ---

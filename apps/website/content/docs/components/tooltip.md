@@ -1,6 +1,7 @@
 ---
 title: Tooltip
 description: A popover-coloured hint bubble — a `Tooltip` around a trigger, or `tooltipBubble` on any element's `tooltip` prop.
+related: [popover, hover-card]
 component: true
 demo: tooltip
 ---

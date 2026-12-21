@@ -1,6 +1,7 @@
 ---
 title: Link
 description: A text link with underline motion, on the shared nav look.
+related: [button]
 component: true
 demo: link
 ---

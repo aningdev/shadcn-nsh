@@ -1,6 +1,7 @@
 ---
 title: OTP Input
 description: One-time code cells that lift out of sunk wells as digits fill in.
+related: [input, label]
 component: true
 demo: otp-input
 ---

@@ -1,6 +1,7 @@
 ---
 title: Number Input
 description: A sunk number field with − / + or stacked chevron steppers.
+related: [input, label]
 component: true
 demo: number-input
 ---

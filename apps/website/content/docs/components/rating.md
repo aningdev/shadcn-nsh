@@ -1,6 +1,7 @@
 ---
 title: Rating
 description: A row of stars, filled up to a score — five radios, or a score shown and not taken.
+related: [field]
 component: true
 demo: rating
 ---

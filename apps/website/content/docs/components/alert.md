@@ -1,6 +1,7 @@
 ---
 title: Alert
 description: A notice of the whole page or form, read out when it appears.
+related: [alert-dialog]
 component: true
 demo: alert
 ---

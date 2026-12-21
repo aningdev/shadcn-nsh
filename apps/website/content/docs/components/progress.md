@@ -1,6 +1,7 @@
 ---
 title: Progress
 description: A determinate or indeterminate progress bar.
+related: [spinner]
 component: true
 demo: progress
 ---

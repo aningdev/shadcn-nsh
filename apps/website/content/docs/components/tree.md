@@ -1,6 +1,7 @@
 ---
 title: Tree
 description: A virtualized tree with chevrons and folder icons.
+related: [table]
 component: true
 demo: tree
 ---

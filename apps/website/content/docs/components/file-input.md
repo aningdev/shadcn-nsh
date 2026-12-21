@@ -1,6 +1,7 @@
 ---
 title: FileInput
 description: "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame."
+related: [attachment]
 component: true
 demo: file-input
 ---

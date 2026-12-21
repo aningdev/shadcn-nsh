@@ -1,6 +1,7 @@
 ---
 title: Label
 description: The visible name of a control, beside it or over a group of them.
+related: [input, input-group, field]
 component: true
 demo: label
 ---

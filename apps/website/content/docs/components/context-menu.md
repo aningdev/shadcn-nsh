@@ -1,6 +1,7 @@
 ---
 title: Context Menu
 description: A menu at the pointer, on the shared menu look.
+related: [menu]
 component: true
 demo: context-menu
 ---

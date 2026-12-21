@@ -1,6 +1,7 @@
 ---
 title: Listbox
 description: A column of rows, one of them chosen, walked with the arrow keys while the list has the focus.
+related: [select, combobox, menu, command]
 component: true
 demo: listbox
 ---

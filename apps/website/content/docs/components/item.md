@@ -1,6 +1,7 @@
 ---
 title: Item
 description: "A row of a list: what sits before its content, a title with a note, and controls after it."
+related: [listbox, pressable]
 component: true
 demo: item
 ---

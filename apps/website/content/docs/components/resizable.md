@@ -1,6 +1,7 @@
 ---
 title: Resizable
 description: Resize handles with a quiet hairline and a growing thumb.
+related: [separator]
 component: true
 demo: resizable
 ---

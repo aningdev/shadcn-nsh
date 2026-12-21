@@ -1,6 +1,7 @@
 ---
 title: SystemSwitch
 description: The platform's own switch on iOS and Android, this library's Switch everywhere else.
+related: [switch]
 component: true
 demo: system-switch
 ---

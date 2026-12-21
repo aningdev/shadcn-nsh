@@ -1,6 +1,7 @@
 ---
 title: Popover
 description: A popup panel that grows from its trigger, on the shared menu surface.
+related: [hover-card, tooltip, dialog, menu]
 component: true
 demo: popover
 ---

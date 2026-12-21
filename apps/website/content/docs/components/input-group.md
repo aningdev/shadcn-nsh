@@ -1,6 +1,7 @@
 ---
 title: InputGroup
 description: A field's frame around an input and what sits beside it — an icon, a unit, a button.
+related: [input, label, field]
 component: true
 demo: input-group
 ---

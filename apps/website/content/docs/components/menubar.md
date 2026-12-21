@@ -1,6 +1,7 @@
 ---
 title: Menubar
 description: The application menu as a bar of titles in the app's title bar, on the shared menu look.
+related: [menu]
 component: true
 demo: menubar
 ---
