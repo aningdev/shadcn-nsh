@@ -135,3 +135,13 @@ jobs:
           else
             gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file "${notes}" --verify-tag
           fi
+
+  # Packages the showcase apps and attaches them to the release created above. Runs after
+  # `publish` so the release exists; the stable asset names keep releases/latest/download valid.
+  package-showcase:
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/package-showcase.yml
+    with:
+      tag: ${{ github.ref_name }}
