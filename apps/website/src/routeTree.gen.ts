@@ -17,6 +17,7 @@ import { Route as Char123Char125DotmdRouteImport } from './routes/{$}[.]md'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as ComponentsIndexRouteImport } from './routes/components/index'
 import { Route as ComponentsSlugRouteImport } from './routes/components/$slug'
+import { Route as ComponentsChar123slugChar125DotmdRouteImport } from './routes/components/{$slug}[.]md'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as DocsChar123Char125DotmdRouteImport } from './routes/docs/{$}[.]md'
 import { Route as DocsChar123Char125DottxtRouteImport } from './routes/docs/{$}[.]txt'
@@ -61,6 +62,12 @@ const ComponentsSlugRoute = ComponentsSlugRouteImport.update({
   path: '/components/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComponentsChar123slugChar125DotmdRoute =
+  ComponentsChar123slugChar125DotmdRouteImport.update({
+    id: '/components/{$slug}.md',
+    path: '/components/{$slug}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: '/docs/$',
   path: '/docs/$',
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search': typeof ApiSearchRoute
   '/components/$slug': typeof ComponentsSlugRoute
+  '/components/{$slug}.md': typeof ComponentsChar123slugChar125DotmdRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
@@ -99,6 +107,7 @@ export interface FileRoutesByTo {
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search': typeof ApiSearchRoute
   '/components/$slug': typeof ComponentsSlugRoute
+  '/components/{$slug}.md': typeof ComponentsChar123slugChar125DotmdRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
@@ -113,6 +122,7 @@ export interface FileRoutesById {
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search': typeof ApiSearchRoute
   '/components/$slug': typeof ComponentsSlugRoute
+  '/components/{$slug}.md': typeof ComponentsChar123slugChar125DotmdRoute
   '/docs/$': typeof DocsSplatRoute
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/{$}.md'
     | '/api/search'
     | '/components/$slug'
+    | '/components/{$slug}.md'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/{$}.md'
     | '/api/search'
     | '/components/$slug'
+    | '/components/{$slug}.md'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
@@ -154,6 +166,7 @@ export interface FileRouteTypes {
     | '/{$}.md'
     | '/api/search'
     | '/components/$slug'
+    | '/components/{$slug}.md'
     | '/docs/$'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
@@ -168,6 +181,7 @@ export interface RootRouteChildren {
   Char123Char125DotmdRoute: typeof Char123Char125DotmdRoute
   ApiSearchRoute: typeof ApiSearchRoute
   ComponentsSlugRoute: typeof ComponentsSlugRoute
+  ComponentsChar123slugChar125DotmdRoute: typeof ComponentsChar123slugChar125DotmdRoute
   DocsSplatRoute: typeof DocsSplatRoute
   DocsChar123Char125DotmdRoute: typeof DocsChar123Char125DotmdRoute
   DocsChar123Char125DottxtRoute: typeof DocsChar123Char125DottxtRoute
@@ -232,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComponentsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/components/{$slug}.md': {
+      id: '/components/{$slug}.md'
+      path: '/components/{$slug}.md'
+      fullPath: '/components/{$slug}.md'
+      preLoaderRoute: typeof ComponentsChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/$': {
       id: '/docs/$'
       path: '/docs/$'
@@ -264,6 +285,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char123Char125DotmdRoute: Char123Char125DotmdRoute,
   ApiSearchRoute: ApiSearchRoute,
   ComponentsSlugRoute: ComponentsSlugRoute,
+  ComponentsChar123slugChar125DotmdRoute:
+    ComponentsChar123slugChar125DotmdRoute,
   DocsSplatRoute: DocsSplatRoute,
   DocsChar123Char125DotmdRoute: DocsChar123Char125DotmdRoute,
   DocsChar123Char125DottxtRoute: DocsChar123Char125DottxtRoute,

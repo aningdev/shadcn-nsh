@@ -9,16 +9,15 @@ Styled UI for [Native Shell (NSH)](https://nsh.dev) built on `nsh/base`: behavio
 
 Use this skill when working in an app that uses `shadcn-nsh`: an app with `nsh-ui.json` (and its `nsh.json`), or one importing from `shadcn-nsh`, `@/components/ui/*`, or `@/lib/ui/*`. This skill covers using the library in an app, not developing the library itself. For NSH itself — project layout, `nsh run`, base elements, Rust/TSX — use the NSH skill: `npx skills add longbridge/nsh`.
 
-## Start with the docs
+## Reference files
 
-- Read <https://shadcn-nsh.aning.dev/llms.txt> first: it is the small index of every docs and component page.
-- Fetch only the page you need as Markdown:
-  - component: `/components/<id>.md` (for example <https://shadcn-nsh.aning.dev/components/button.md>)
-  - docs page: `/docs/<page>.md` (for example <https://shadcn-nsh.aning.dev/docs/customizing.md>)
-- Use `/llms-full.txt` only for broad exploration, since it is much larger.
-- The generated local component index is [references/components.md](references/components.md): every component's id, title, description, kind group, install command, and docs link.
+This skill ships self-contained Markdown references under `references/`, generated from the public docs. Read these local files first; no network fetch is needed for the material here. The online docs root (<https://shadcn-nsh.aning.dev/>) remains available for the latest version or anything not covered locally.
 
-Key docs pages: [getting started](https://shadcn-nsh.aning.dev/docs/getting-started), [CLI](https://shadcn-nsh.aning.dev/docs/cli), [customizing](https://shadcn-nsh.aning.dev/docs/customizing), [theme specification](https://shadcn-nsh.aning.dev/docs/theme), [icons](https://shadcn-nsh.aning.dev/docs/icons), [architecture](https://shadcn-nsh.aning.dev/docs/architecture).
+- [references/components.md](references/components.md) — component index: every component's id, title, description, kind group, install command, and link to its own page under `references/components/<id>.md`.
+- Component pages: `references/components/<id>.md` — parts, props, usage, examples, composition, and API tables for each component (for example [references/components/button.md](references/components/button.md)).
+- [references/themes.md](references/themes.md) and `references/themes/<id>.md` — the theme overview, radius layers, the surface/material matrix, per-theme installation, every token for light and dark, and every surface.
+- Guides and specifications: [references/getting-started.md](references/getting-started.md), [references/cli.md](references/cli.md), [references/customizing.md](references/customizing.md), [references/theme.md](references/theme.md), [references/icons.md](references/icons.md), [references/architecture.md](references/architecture.md), [references/templates.md](references/templates.md).
+- [references/README.md](references/README.md) — the full list of reference files.
 
 ## Pick the install model
 
@@ -133,4 +132,4 @@ selectTheme(blueTheme);
 - **Missing capability: edit the copied component.** With copy-into-app, the file is yours: the public shell (exports, props, parts) is at the top, and private `*Look` helpers are at the bottom. Change the shell for API/structure, the private look for one control's appearance, or shared helpers in `lib/ui/`. Keep `nsh/base` behavior props intact.
 - **Behavior stays in `nsh/base`.** Keyboard navigation, focus, dismissal, and accessibility are provided by `nsh/base`; do not reimplement them in app code. If a base capability is missing or wrong, report it to NSH rather than faking it in a component shell.
 - **After an update**, run `npx shadcn-nsh@latest diff` to see how the app's copies drifted; `add <name> --overwrite` replaces a file when you want the registry version back. Preserve intentional local edits; `theme.json` is merged by key unless `--overwrite`.
-- Look at the copied component before editing it, and check its `.md` page for the current props, parts, and examples. For deeper theme keys and overrides, read the [theme specification](https://shadcn-nsh.aning.dev/docs/theme) and [customizing guide](https://shadcn-nsh.aning.dev/docs/customizing).
+- Look at the copied component before editing it, and check its reference page (`references/components/<id>.md`) for the current props, parts, and examples. For deeper theme keys and overrides, read the [theme specification](references/theme.md) and [customizing guide](references/customizing.md).
