@@ -188,13 +188,19 @@ export function NumberInput(props: NumberInputProps) {
 // Private number-input primitives.
 
 /** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing.
- * Their wash is the neutral one (`muted`, then the control surface), not the accent: a glyph's ink is
- * a prop (a node strokes on a canvas) and cannot follow a state class, so it keeps the muted ink it
- * is drawn for and the fill behind it stays a ground `muted-foreground` is read on. */
+ * Their wash is the page's ink thinned over the well's face (`foreground/6`, then `/10`), not the
+ * accent and not an opaque fill: the well's own face changes under the pointer (a theme such as WinUI
+ * lightens it), so an opaque `muted` could read darker than the face around it. A glyph's ink is a
+ * prop (a node strokes on a canvas) and cannot follow a state class, so it keeps the muted ink it
+ * is drawn for. */
 const stepPress = () =>
   terminal
     ? `justify-center ${disabledClass()}`
-    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-muted enabled:active:bg-secondary ${disabledClass()}`;
+    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-foreground/6 enabled:active:bg-foreground/10 ${disabledClass()}`;
+
+/** The rule between a step and the field: the page's ink thinned, so it reads over the well's face
+ * at rest and under the pointer alike (`line` is an opaque grey a lit face can match). */
+const DIVIDER = "border-foreground/10";
 
 /**
  * A number input's parts as classes (`NumberInput`'s `class` and its
@@ -219,13 +225,13 @@ const numberInputClasses = {
     ].join(" ");
   },
   stepBefore: (width: string) =>
-    `${width} ${stepPress()} ${strokeWidthClass("right", stroke.hairline)} border-line`,
+    `${width} ${stepPress()} ${strokeWidthClass("right", stroke.hairline)} ${DIVIDER}`,
   stepAfter: (width: string) =>
-    `${width} ${stepPress()} ${strokeWidthClass("left", stroke.hairline)} border-line`,
+    `${width} ${stepPress()} ${strokeWidthClass("left", stroke.hairline)} ${DIVIDER}`,
   pair: (width: string) =>
-    `min-h-0 ${width} ${strokeWidthClass("left", stroke.hairline)} border-line`,
+    `min-h-0 ${width} ${strokeWidthClass("left", stroke.hairline)} ${DIVIDER}`,
   pairButton: (top: boolean) =>
-    `min-h-0 flex-1 ${stepPress()}${top ? ` ${strokeWidthClass("bottom", stroke.hairline)} border-line` : ""}`,
+    `min-h-0 flex-1 ${stepPress()}${top ? ` ${strokeWidthClass("bottom", stroke.hairline)} ${DIVIDER}` : ""}`,
 };
 
 // Private helpers & looks
