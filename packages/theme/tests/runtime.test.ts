@@ -1416,3 +1416,43 @@ describe("resolved looks stay put", () => {
     }
   }
 });
+
+describe("platform spinner, progress sweep and focus", () => {
+  test("spinner shape and progress sweep resolve per theme", () => {
+    const expected = [
+      [null, { shape: "ring", sweep: "single" }],
+      [shadcn, { shape: "ring", sweep: "single" }],
+      [material, { shape: "ring", sweep: "single" }],
+      [apple, { shape: "petals", sweep: "single" }],
+      [winui, { shape: "arc", sweep: "dual" }],
+    ] as const;
+    for (const [theme, values] of expected) {
+      selectTheme(theme);
+      expect({
+        theme: theme?.id ?? "base",
+        shape: controlsMod.control("spinner").shape,
+        sweep: controlsMod.control("progress").sweep,
+      }).toEqual({ theme: theme?.id ?? "base", ...values });
+    }
+    selectTheme(null);
+  });
+
+  test("Apple's focus ring resolves to its halo", () => {
+    selectTheme(apple);
+    expect(apple.spec.feedback.focus).toMatchObject({
+      style: "halo",
+      width: 3,
+      offset: 0,
+      haloOpacity: 0.5,
+    });
+    const { colors, alpha } = colorsMod;
+    expect(feedbackMod.feedback.focusRing()).toMatchObject({
+      borderColor: colors.ring,
+      outlineStyle: "solid",
+      outlineWidth: 3,
+      outlineOffset: 0,
+      outlineColor: alpha(colors.ring, 0.5),
+    });
+    selectTheme(null);
+  });
+});
