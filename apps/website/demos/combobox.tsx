@@ -47,7 +47,7 @@ const NEW_TONES: Tone[] = ["primary", "info", "success", "warning", "destructive
 const NEW_TAG = "new:";
 
 const PEOPLE = [
-  { value: "ada", title: "Small", team: "Mathematics" },
+  { value: "ada", title: "Ada Lovelace", team: "Mathematics" },
   { value: "grace", title: "Grace Hopper", team: "Compilers" },
   { value: "linus", title: "Linus Torvalds", team: "Kernel" },
   { value: "margaret", title: "Margaret Hamilton", team: "Flight software" },
@@ -63,7 +63,11 @@ const SECTIONS = ["Type", "Platform", "Status"] as const;
 
 /** A tone dot used inside label/tag options and chips. */
 function Dot(props: { tone: Tone }) {
-  return <View style={{ width: "100%" }} />;
+  return (
+    <View
+      style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: toneColor(props.tone) }}
+    />
+  );
 }
 
 function App() {
@@ -104,7 +108,7 @@ function App() {
 
   return (
     <DemoPage title="Combobox">
-      <Text style={{ width: "100%" }}>
+      <Text style={{ color: ui().muted }}>
         {desktop
           ? "Pick several labels without the list closing; Cmd+Return confirms"
           : "Tap labels to toggle them; tap outside to finish"}
@@ -115,11 +119,21 @@ function App() {
         inspector={
           <>
             <Panel title="value">
-              <Text style={{ width: "100%" }}>{`labels [${labels().join(", ")}]`}</Text>
-              <Text style={{ width: "100%" }}>{`assignee ${assignee() ?? "null"}`}</Text>
-              <Text style={{ width: "100%" }}>{`tags [${tags().join(", ")}]`}</Text>
-              <Text style={{ width: "100%" }}>{`reviewers [${reviewers().join(", ")}]`}</Text>
-              <Text style={{ width: "100%" }}>{`archived [${archived().join(", ")}]`}</Text>
+              <Text
+                style={{ fontSize: 13, color: ui().text }}
+              >{`labels [${labels().join(", ")}]`}</Text>
+              <Text
+                style={{ fontSize: 13, color: ui().text }}
+              >{`assignee ${assignee() ?? "null"}`}</Text>
+              <Text
+                style={{ fontSize: 13, color: ui().text }}
+              >{`tags [${tags().join(", ")}]`}</Text>
+              <Text
+                style={{ fontSize: 13, color: ui().text }}
+              >{`reviewers [${reviewers().join(", ")}]`}</Text>
+              <Text
+                style={{ fontSize: 13, color: ui().text }}
+              >{`archived [${archived().join(", ")}]`}</Text>
             </Panel>
             <Log title="onChange · onConfirm" lines={events()} minHeight={120} />
           </>
@@ -152,7 +166,7 @@ function App() {
                   <ComboboxOption
                     item={item}
                     lead={
-                      <View style={{ width: "100%" }}>
+                      <View style={{ paddingStart: 2 }}>
                         <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                       </View>
                     }
@@ -227,7 +241,7 @@ function App() {
                   <ComboboxChip
                     value={value}
                     lead={
-                      <View style={{ width: "100%" }}>
+                      <View style={{ paddingStart: 4 }}>
                         <Dot tone={tagOf(value)?.tone ?? "neutral"} />
                       </View>
                     }
@@ -253,7 +267,7 @@ function App() {
                     <ComboboxOption
                       item={item}
                       lead={
-                        <View style={{ width: "100%" }}>
+                        <View style={{ paddingStart: 2 }}>
                           <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                         </View>
                       }
@@ -279,7 +293,12 @@ function App() {
                 {(value) => (
                   <ComboboxChip
                     value={value}
-                    lead={<Avatar name={titlesOf(PEOPLE, [value])[0]} style={{ width: "100%" }} />}
+                    lead={
+                      <Avatar
+                        name={titlesOf(PEOPLE, [value])[0]}
+                        style={{ width: 16, height: 16 }}
+                      />
+                    }
                     showRemove={value !== "ada"}
                   />
                 )}
@@ -306,7 +325,7 @@ function App() {
                   <ComboboxOption
                     item={item}
                     lead={
-                      <View style={{ width: "100%" }}>
+                      <View style={{ paddingStart: 2 }}>
                         <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                       </View>
                     }
