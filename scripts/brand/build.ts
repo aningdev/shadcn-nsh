@@ -26,6 +26,7 @@ export const colors = {
 const outlines = JSON.parse(await readFile(path.join(brand, "outlines.json"), "utf8")) as {
   wordmark: { name: string; suffix: string; width: number; ascent: number };
   tagline: { d: string; width: number };
+  themes: { d: string; width: number };
   platforms: { d: string; width: number };
 };
 
@@ -124,9 +125,10 @@ out["icon-android-monochrome.png"] = png(mono, 432);
     1200,
     630,
     `<rect width="1200" height="630" fill="${colors.paperDark}"/>` +
-      `<g transform="translate(96 180) scale(${s})">${l.body}</g>` +
-      line(outlines.tagline.d, 96, 400, 40, colors.inkDark) +
-      line(outlines.platforms.d, 96, 460, 30, colors.muted),
+      `<g transform="translate(96 140) scale(${s})">${l.body}</g>` +
+      line(outlines.tagline.d, 96, 380, 40, colors.inkDark) +
+      line(outlines.themes.d, 96, 440, 30, colors.inkDark) +
+      line(outlines.platforms.d, 96, 490, 30, colors.muted),
   );
   out["social.svg"] = card;
   out["social.png"] = png(card, 1200);

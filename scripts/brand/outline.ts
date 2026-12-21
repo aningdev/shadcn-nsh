@@ -33,7 +33,8 @@ const outlines = {
     // The tallest letters (h, d) reach this far above the baseline.
     ascent: -mono.getPath("shadcn-nsh", 0, 0, 100).getBoundingBox().y1,
   },
-  tagline: run(sans, "Native UI components for NSH, copied into your app"),
+  tagline: run(sans, "Native UI for NSH, copied into your app like shadcn/ui"),
+  themes: run(sans, "5 built-in themes: NSH Gallery · shadcn · Apple · Material · WinUI"),
   platforms: run(sans, "macOS · iOS · Windows · Android · Linux · Web"),
 };
 const out = path.join(import.meta.dir, "../../brand/outlines.json");
