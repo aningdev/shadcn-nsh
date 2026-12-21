@@ -412,7 +412,7 @@ export const components: ComponentDoc[] = [
     shadcn: "toast",
     nshElement: "toast",
     description:
-      "A raised surface of parts — title, description, icon, progress, action and close — and a toaster that queues them.",
+      "A raised surface of parts — title, description, icon, progress, action and close — and a toaster that stacks them.",
     related: ["alert"],
   },
   {

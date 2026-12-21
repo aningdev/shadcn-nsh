@@ -14,18 +14,21 @@ const log = (line: string) => events.set([...events(), line]);
 const reasonOf = (details: ToastDismissDetails) =>
   `${details.reason}${details.actionLabel ? `:${details.actionLabel}` : ""}`;
 
-/** A toaster of the app's own: its own queue, at the window's top start. */
+/** A toaster of the app's own: its own toasts, at the window's top start. */
 const second = createToaster({ side: "start", align: "start", duration: 8000 });
 const SecondToaster = second.toaster;
 
-/** Two toasts pushed at once: the second waits, its time starting when it enters. */
-function queueTwo() {
-  for (const n of [1, 2]) {
-    toast(`Queued ${n}`, {
-      id: `q${n}`,
-      testID: `q${n}`,
-      duration: 500,
-      onDismiss: (details) => log(`q${n}:${reasonOf(details)}`),
+/** Two toasts raised at once: the newer shows, the older (with the longer stay) waits out of sight. */
+function raiseTwo() {
+  for (const [n, duration] of [
+    [1, 1000],
+    [2, 500],
+  ] as const) {
+    toast(`Raised ${n}`, {
+      id: `r${n}`,
+      testID: `r${n}`,
+      duration,
+      onDismiss: (details) => log(`r${n}:${reasonOf(details)}`),
     });
   }
 }
@@ -34,7 +37,7 @@ function App() {
   return (
     <View style={{ flex: 1, gap: 8, padding: 12 }}>
       <Text testID="events">{`events:${events().join(" | ")}`}</Text>
-      <Button onPress={queueTwo}>Queue two</Button>
+      <Button onPress={raiseTwo}>Raise two</Button>
       <Button
         onPress={() => {
           toast("Time ran out", {
