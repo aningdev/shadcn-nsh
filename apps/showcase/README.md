@@ -30,11 +30,11 @@ bun scripts/showcase/release-config.ts --tag v0.25.0 --build 42 --out apps/showc
 nsh package apps/showcase --target macos --sign - -o .nsh/out
 ```
 
-Assets use stable, version-less names so `releases/latest/download/<asset>` always serves the
-latest release:
+Each platform gets one file, named for the version; the desktop ones are the self-update archives
+`nsh package` writes, listed in the signed `latest.json` installed showcases check:
 
-- `shadcn-nsh-showcase-macos.zip` — ad hoc signed `.app` (not notarized; on first launch open
-  System Settings › Privacy & Security and click "Open Anyway")
-- `shadcn-nsh-showcase-windows.zip`
-- `shadcn-nsh-showcase-linux.tar.gz`
-- `shadcn-nsh-showcase-android.apk` — debug key
+- `shadcn-nsh-Showcase-<version>-macos-aarch64.tar.gz` — ad hoc signed `.app` (not notarized; on first
+  launch open System Settings › Privacy & Security and click "Open Anyway")
+- `shadcn-nsh-Showcase-<version>-windows-x86_64.zip`
+- `shadcn-nsh-Showcase-<version>-linux-x86_64.tar.gz`
+- `shadcn-nsh-Showcase-<version>-android-aarch64.apk` — debug key, 64-bit ARM only

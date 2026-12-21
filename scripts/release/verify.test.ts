@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { SHOWCASE_ASSETS, distTag, releaseStatus, runsStatus, servesVersion } from "./verify";
+import { distTag, releaseStatus, runsStatus, servesVersion, showcaseAssets } from "./verify";
 
 describe("release:verify", () => {
   test("a pre-release goes to next", () => {
@@ -14,19 +14,19 @@ describe("release:verify", () => {
   });
 
   test("a release is done once published with every showcase app and the update manifest", () => {
-    const assets = SHOWCASE_ASSETS.map((name) => ({ name }));
-    expect(releaseStatus({ isDraft: true, url: "u", assets }).detail).toStartWith("draft");
-    expect(releaseStatus({ isDraft: false, url: "u", assets: assets.slice(1) }).detail).toContain(
-      "shadcn-nsh-showcase-macos.zip",
-    );
+    const assets = showcaseAssets("1.2.0").map((name) => ({ name }));
+    expect(releaseStatus("1.2.0", { isDraft: true, url: "u", assets }).detail).toStartWith("draft");
     expect(
-      releaseStatus({
+      releaseStatus("1.2.0", { isDraft: false, url: "u", assets: assets.slice(1) }).detail,
+    ).toContain("shadcn-nsh-Showcase-1.2.0-macos-aarch64.tar.gz");
+    expect(
+      releaseStatus("1.2.0", {
         isDraft: false,
         url: "u",
         assets: assets.filter((a) => a.name !== "latest.json.sig"),
       }).detail,
     ).toContain("latest.json.sig");
-    expect(releaseStatus({ isDraft: false, url: "u", assets }).ok).toBe(true);
+    expect(releaseStatus("1.2.0", { isDraft: false, url: "u", assets }).ok).toBe(true);
   });
 
   test("runs: pending, failed, done", () => {

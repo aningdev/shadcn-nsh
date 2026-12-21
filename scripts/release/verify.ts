@@ -32,27 +32,34 @@ export function servesVersion(html: string, tag: string): boolean {
 }
 
 /**
- * What package-showcase.yml attaches to every release: the showcase apps, and the signed update
- * manifest installed showcases check (its versioned archives are named in it).
+ * What package-showcase.yml attaches to a release of `version`: one app per platform, each named
+ * for its version (the desktops' are the self-update archives `nsh package` writes), and the
+ * signed update manifest installed showcases check.
  */
-export const SHOWCASE_ASSETS = [
-  "shadcn-nsh-showcase-macos.zip",
-  "shadcn-nsh-showcase-windows.zip",
-  "shadcn-nsh-showcase-linux.tar.gz",
-  "shadcn-nsh-showcase-android.apk",
-  "latest.json",
-  "latest.json.sig",
-] as const;
+export function showcaseAssets(version: string): string[] {
+  const app = `shadcn-nsh-Showcase-${version}`;
+  return [
+    `${app}-macos-aarch64.tar.gz`,
+    `${app}-windows-x86_64.zip`,
+    `${app}-linux-x86_64.tar.gz`,
+    `${app}-android-aarch64.apk`,
+    "latest.json",
+    "latest.json.sig",
+  ];
+}
 
 /** A release is done when it is published with every showcase app attached. */
-export function releaseStatus(release: {
-  isDraft: boolean;
-  url: string;
-  assets: { name: string }[];
-}): Status {
+export function releaseStatus(
+  version: string,
+  release: {
+    isDraft: boolean;
+    url: string;
+    assets: { name: string }[];
+  },
+): Status {
   if (release.isDraft) return { ok: false, detail: `draft ${release.url}` };
   const names = new Set(release.assets.map((a) => a.name));
-  const missing = SHOWCASE_ASSETS.filter((a) => !names.has(a));
+  const missing = showcaseAssets(version).filter((a) => !names.has(a));
   if (missing.length > 0)
     return { ok: false, detail: `missing ${missing.join(", ")} ${release.url}` };
   return { ok: true, detail: release.url };
@@ -107,7 +114,8 @@ function checks(tag: string): Check[] {
           .nothrow();
         if (out.exitCode !== 0) return { ok: false, detail: "no release yet" };
         return releaseStatus(
-          JSON.parse(out.stdout.toString()) as Parameters<typeof releaseStatus>[0],
+          version,
+          JSON.parse(out.stdout.toString()) as Parameters<typeof releaseStatus>[1],
         );
       },
     },

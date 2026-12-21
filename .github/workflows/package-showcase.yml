@@ -43,16 +43,12 @@ jobs:
         include:
           - target: macos
             os: macos-latest
-            asset: shadcn-nsh-showcase-macos.zip
           - target: windows
             os: windows-latest
-            asset: shadcn-nsh-showcase-windows.zip
           - target: linux
             os: ubuntu-24.04
-            asset: shadcn-nsh-showcase-linux.tar.gz
           - target: android
             os: ubuntu-latest
-            asset: shadcn-nsh-showcase-android.apk
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -99,7 +95,6 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           TAG: ${{ inputs.tag || 'v0.0.0' }}
-          ASSET: ${{ matrix.asset }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/out"
@@ -137,47 +132,28 @@ jobs:
             --build "${{ github.run_number }}" \
             "${extra[@]}" \
             -o "$out"
-          mkdir -p "$RUNNER_TEMP/asset" "$RUNNER_TEMP/update"
-          # With the release overlay's "updater", `nsh package` also writes the self-update
-          # archive, named for its platform (`<name>-<version>-<os>-<arch>.zip|tar.gz`). Android
-          # has none: the manifest links its users to the APK.
-          if [ "$TARGET" != "android" ]; then
+          mkdir -p "$RUNNER_TEMP/asset"
+          # One file per platform, named for its version: the desktops' is the self-update archive
+          # `nsh package` writes with the release overlay's "updater"
+          # (`<name>-<version>-<os>-<arch>.zip|tar.gz`), which is also what a person downloads;
+          # Android has no update archive, so its APK takes the same pattern.
+          if [ "$TARGET" = "android" ]; then
+            cp "$out/shadcn-nsh Showcase.apk" "$RUNNER_TEMP/asset/shadcn-nsh-Showcase-${TAG#v}-android-aarch64.apk"
+          else
             shopt -s nullglob
             archives=("$out"/*-"${TAG#v}"-*.zip "$out"/*-"${TAG#v}"-*.tar.gz)
-            if [ "${#archives[@]}" -eq 0 ]; then
-              echo "::error::nsh package wrote no update archive for $TARGET" >&2
+            if [ "${#archives[@]}" -ne 1 ]; then
+              echo "::error::nsh package wrote ${#archives[@]} update archives for $TARGET, not one" >&2
               exit 1
             fi
-            cp "${archives[@]}" "$RUNNER_TEMP/update/"
+            cp "${archives[0]}" "$RUNNER_TEMP/asset/"
           fi
-          case "$TARGET" in
-            macos)
-              ditto -c -k --keepParent "$out/shadcn-nsh Showcase.app" "$RUNNER_TEMP/asset/$ASSET"
-              ;;
-            windows)
-              cp "$out/shadcn-nsh Showcase.zip" "$RUNNER_TEMP/asset/$ASSET"
-              ;;
-            linux)
-              cp "$out/shadcn-nsh Showcase.tar.gz" "$RUNNER_TEMP/asset/$ASSET"
-              ;;
-            android)
-              cp "$out/shadcn-nsh Showcase.apk" "$RUNNER_TEMP/asset/$ASSET"
-              ;;
-          esac
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}
-          path: ${{ runner.temp }}/asset/${{ matrix.asset }}
-          if-no-files-found: error
-
-      - name: Upload update archive
-        if: matrix.target != 'android'
-        uses: actions/upload-artifact@v4
-        with:
-          name: update-${{ matrix.target }}
-          path: ${{ runner.temp }}/update/*
+          name: showcase-${{ matrix.target }}
+          path: ${{ runner.temp }}/asset/*
           if-no-files-found: error
 
   release:
@@ -224,7 +200,7 @@ jobs:
             --entry apps/showcase \
             --key "$key" \
             --notes "$RUNNER_TEMP/notes.md" \
-            --link "android=$base/shadcn-nsh-showcase-android.apk" \
+            --link "android=$base/shadcn-nsh-Showcase-${TAG#v}-android-aarch64.apk" \
             --base-url "$base" \
             -o dist
           rm -f "$key"
