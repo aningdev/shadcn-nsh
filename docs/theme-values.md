@@ -113,7 +113,7 @@
 | `feedback.hover.grow` | 指针下的放大倍数（1 不放大） | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
-| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
+| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `card` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
 | `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.95 | 0.9 | 0.9 | 0.9 | 0.9 |
@@ -125,7 +125,7 @@
 | `feedback.press.destructiveTint` | 破坏性控件按下时的蒙色浓度 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 |
 | `feedback.press.surface.foreground` | 按下表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `muted-foreground` |
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
-| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
+| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `card` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
@@ -211,23 +211,23 @@
 | `surfaces.card.border` | 卡片面的边 | `border` | `border` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.102)` |
 | `surfaces.card.shadow` | 卡片面的投影 | `md` | `md` | — | `md` | — |
 | `surfaces.chrome.foreground` | 窗口边框面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.chrome.background` | 窗口边框面的底 | `oklch(0.94619 0.00416 271.368)` / `oklch(0.18636 0.01318 264.182)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.22728 0.00382 286.092)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.93911 0 0)` / `oklch(0.2178 0 0)` |
+| `surfaces.chrome.background` | 窗口边框面的底 | `oklch(0.94619 0.00416 271.368)` / `oklch(0.18636 0.01318 264.182)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.22728 0.00382 286.092)` | `card` | `oklch(0.93911 0 0)` / `oklch(0.2178 0 0)` |
 | `surfaces.chrome.border` | 窗口边框面的边 | `oklch(0.90146 0.00405 286.318)` / `oklch(0.27221 0.01194 264.355)` | `border` / `oklch(1 0 0 / 0.1)` | `oklch(0 0 0 / 0.1)` / `oklch(1 0 0 / 0.1)` | — | — |
 | `surfaces.chrome.borderBottom` | 窗口边框面的下边 | `line` | `line` | — | — | — |
 | `surfaces.inset.foreground` | 凹槽井面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
-| `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
+| `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(from {primary} 0.96124 calc(c * 0.03173386) calc(h - 22.34))` / `oklch(from {primary} 0.23027 calc(c * 0.13186) calc(h - 33.725))` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
 | `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover` | `popover` | `popover` |
 | `surfaces.overlay.foreground` | 菜单与浮层面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.overlay.border` | 菜单与浮层面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
 | `surfaces.overlay.shadow` | 菜单与浮层面的投影 | `lg` | `lg` | `lg` | `lg` | `lg` |
-| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card` / `popover` | `oklch(0.93251 0.01479 312.24)` / `oklch(0.2859 0.01293 298.633)` | `background` |
+| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card` / `popover` | `oklch(from {primary} 0.93251 calc(c * 0.11336808) calc(h + 18.531))` / `oklch(from {primary} 0.2859 calc(c * 0.13672412) calc(h + 0.615))` | `background` |
 | `surfaces.modal.foreground` | 对话框与抽屉面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.modal.border` | 对话框与抽屉面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
 | `surfaces.modal.shadow` | 对话框与抽屉面的投影 | `xl` | `xl` | `xl` | `xl` | `xl` |
-| `surfaces.hint.background` | 提示面的底 | `card` | `foreground` | `card` | `oklch(0.31066 0.01135 308.056)` / `oklch(0.91401 0.01366 314.754)` | `popover` |
-| `surfaces.hint.foreground` | 提示面的前景色 | `foreground` | `background` | `foreground` | `oklch(0.95906 0.01235 317.742)` / `oklch(0.31066 0.01135 308.056)` | `foreground` |
+| `surfaces.hint.background` | 提示面的底 | `card` | `foreground` | `card` | `oklch(from {primary} 0.31066 calc(c * 0.08699985) calc(h + 14.347))` / `foreground` | `popover` |
+| `surfaces.hint.foreground` | 提示面的前景色 | `foreground` | `background` | `foreground` | `oklch(from {primary} 0.95906 calc(c * 0.09466503) calc(h + 24.033))` / `oklch(from {primary} 0.31066 calc(c * 0.12001692) calc(h + 10.038))` | `foreground` |
 | `surfaces.hint.border` | 提示面的边 | `border` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
 | `surfaces.hint.shadow` | 提示面的投影 | `lg` | `none` | `lg` | `xl` | `md` |
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |

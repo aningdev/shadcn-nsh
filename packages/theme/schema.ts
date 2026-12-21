@@ -17,6 +17,7 @@ import type { BackdropMaterial } from "nsh";
 import { MATERIAL_PRESETS, isMaterialRecipe, isPairedPreset } from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
+import { evaluateRelativeOklch, parseOklchValue, parseRelativeOklch } from "./relative-color";
 import { applySeeds, type ThemeSeeds } from "./seeds";
 
 /** Both appearances. */
@@ -978,15 +979,72 @@ const CHART_RAMP: readonly CoreColorKey[] = [
   "destructive",
 ];
 
+/** Whether a palette entry is written as a relative colour (or tries to reference a token). */
+function isRelativePaletteValue(value: string): boolean {
+  return /^oklch\(\s*from\b/i.test(value.trim()) || value.includes("{");
+}
+
+/**
+ * A palette may derive entries from its own `primary` with `oklch(from {primary} <L> <C> <H>)`.
+ * `primary` itself is the one seed and stays plain: no chains, cycles or other token references.
+ */
+function validatePalette(palette: CorePalette, where: string): void {
+  const primary = palette.primary;
+  if (isRelativePaletteValue(primary)) {
+    throw new Error(`${where}: palette.primary must be a plain colour, not a relative colour`);
+  }
+  let usesRelative = false;
+  for (const [key, value] of Object.entries(palette) as [keyof CorePalette, string | undefined][]) {
+    if (key === "primary" || typeof value !== "string" || !isRelativePaletteValue(value)) continue;
+    usesRelative = true;
+    const parsed = parseRelativeOklch(value);
+    if (!parsed) {
+      throw new Error(
+        `${where}: palette.${key} is not a valid relative colour; expected oklch(from {primary} <L> <C> <H>)`,
+      );
+    }
+    if (parsed.token !== "primary") {
+      throw new Error(
+        `${where}: palette.${key} references {${parsed.token}}; a palette entry may only reference {primary}`,
+      );
+    }
+  }
+  if (usesRelative && parseOklchValue(primary) === undefined) {
+    throw new Error(
+      `${where}: palette.primary "${primary}" must be a parseable colour to resolve relative entries`,
+    );
+  }
+}
+
+/**
+ * Resolve a palette's relative entries against its own `primary`. Palette sources keep their
+ * expressions so a changed `primary` (system accent or patch) re-tints them without extra code;
+ * every consumer that reads palette colours resolves them through here.
+ */
+export function resolvePalette(palette: CorePalette): CorePalette {
+  validatePalette(palette, "palette");
+  const base = parseOklchValue(palette.primary);
+  let out: Record<string, string | undefined> | undefined;
+  for (const [key, value] of Object.entries(palette) as [keyof CorePalette, string | undefined][]) {
+    if (typeof value !== "string" || !isRelativePaletteValue(value)) continue;
+    const parsed = parseRelativeOklch(value);
+    if (!parsed || !base) continue;
+    out ??= { ...palette };
+    out[key] = evaluateRelativeOklch(parsed, base);
+  }
+  return (out ?? palette) as CorePalette;
+}
+
 function compilePalette(palette: CorePalette): Record<string, string> {
+  const resolved = resolvePalette(palette);
   const out: Record<string, string> = {};
   for (const key of CORE_KEYS) {
     if (key === "primary-ink") continue;
-    out[key] = palette[key];
+    out[key] = resolved[key];
   }
-  out["primary-ink"] = palette["primary-ink"] ?? "var(--primary)";
+  out["primary-ink"] = resolved["primary-ink"] ?? "var(--primary)";
   for (const key of PAIRED_FOREGROUNDS) {
-    out[key] = palette[key] ?? "var(--foreground)";
+    out[key] = resolved[key] ?? "var(--foreground)";
   }
   CHART_KEYS.forEach((key, index) => {
     out[key] = `var(--${CHART_RAMP[index]})`;
@@ -1141,6 +1199,8 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
     spec = input;
   }
   validateMaterialReferences(spec);
+  validatePalette(spec.tokens.light, `theme(${spec.id}): tokens.light`);
+  validatePalette(spec.tokens.dark, `theme(${spec.id}): tokens.dark`);
   const theme: AppTheme = {
     id: spec.id,
     label: spec.label,
