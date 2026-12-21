@@ -52,7 +52,7 @@ import {
 ```
 
 The parts give screen readers a table; the look gives it the card and its hairlines. The table is
-static: selection belongs to [`DataTable`](/docs/components/data-table).
+static: selection belongs to [`DataTable`](/components/data-table).
 
 ## Composition
 
@@ -117,7 +117,7 @@ Table
 | `TableCaption` | `children`                     | The caption under the rows; a string is drawn muted                   |
 
 A static table has no selected row: `selected` used to say so on `TableRow`, but a row's state belongs
-to whoever owns the set, and here that is [`DataTable`](/docs/components/data-table) — its
+to whoever owns the set, and here that is [`DataTable`](/components/data-table) — its
 `selection` is heard as selected and painted by the look's `rowSelected` fill. A `Table` row the app
 wants to call out takes its own `class` (the example above): the look's classes come first, so the
 app's win. A cell's text selects on its own, so a drag or a double click copies just that cell, and

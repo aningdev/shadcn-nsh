@@ -24,7 +24,7 @@ import { Sheet } from "shadcn-nsh/sheet";
 ## Usage
 
 A sheet comes in from an edge of the screen over a scrim, the page left behind it; a
-[Dialog](/docs/components/dialog) is a card in the middle of the screen instead.
+[Dialog](/components/dialog) is a card in the middle of the screen instead.
 
 ```tsx
 import {

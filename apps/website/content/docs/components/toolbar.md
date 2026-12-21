@@ -54,7 +54,7 @@ the bar's own `disabled`, folds as one item when the bar runs out of room, and s
 toggles are pressed. A lone toggle takes `pressed` and reports it.
 
 A toolbar holds a row of related tools, with groups, hairlines and folding; a
-[ToggleGroup](/docs/components/toggle) is one run of toggles without them. `toolbarTrack` and
+[ToggleGroup](/components/toggle) is one run of toggles without them. `toolbarTrack` and
 `toolbarRule` (`@/lib/ui/surface`) draw the track and the hairline for a bar you build yourself.
 
 ## Composition
@@ -352,7 +352,7 @@ name and `accessibilityState`.
 <!-- /api -->
 
 The "⋯" menu folds lower-priority tools as the bar narrows and carries the hairline rules between
-visible units. Its trigger is a ghost [`IconButton`](/docs/components/button#icon-button) drawing `"⋯"`,
+visible units. Its trigger is a ghost [`IconButton`](/components/button#icon-button) drawing `"⋯"`,
 named by `accessibilityLabel` (`"More"`) and marked `expanded` while the menu is open; `icon` and
 `variant` restyle it through the same props, so a bar has no trigger of its own to draw. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides
 until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds:

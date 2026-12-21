@@ -24,7 +24,7 @@ import { NumberInput } from "shadcn-nsh/number-input";
 ## Usage
 
 A number field with − / + steppers, for a value the user nudges as much as types; a plain
-[`Input`](/docs/components/input) takes text the app parses.
+[`Input`](/components/input) takes text the app parses.
 
 ```tsx
 import { NumberInput } from "@/components/ui/number-input";
@@ -34,7 +34,7 @@ import { NumberInput } from "@/components/ui/number-input";
 <NumberInput value={n()} onValueChange={(value) => n.set(value)} min={0} max={10} />
 ```
 
-Give the number field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
+Give the number field an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel`
 can focus it on press.
 
 ## Examples

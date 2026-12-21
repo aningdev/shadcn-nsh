@@ -7,9 +7,9 @@
  *   bun run check:first-frame [--only sidebar,plot] [--budget 2000] [--deadline 20000]
  *                             [--json <file>]
  *
- * Each demo is a run of its own (`demo-frames.ts`): its packaged page (`public/demos/<id>/`,
- * `bun run docs:demos`) in headless Chrome, at desktop size with the light theme and reduced
- * motion — the same window `check:palette` measures in, so the numbers here and there agree. The
+ * Each demo is a run of its own (`demo-frames.ts`): the shared player page
+ * (`public/player/?demo=<id>`, `bun run docs:player`) in headless Chrome, at desktop size with
+ * the light theme and reduced motion — the same window `check:palette` measures in, so the numbers here and there agree. The
  * recorder counts, frame by frame, the draws the page makes on its canvases and the views it has
  * put on screen; the first frame with either is the first frame.
  *
@@ -21,12 +21,12 @@
  * demo slower than that is reported as over budget, unnamed by a number.
  * `--json <file>` also writes every demo's first frame, for a before-and-after beside it.
  *
- * Nothing here compiles NSH or needs the site built: it reads the packaged demos.
+ * Nothing here compiles NSH or needs the site built: it reads the packaged player.
  */
 import fs from "node:fs";
-import path from "node:path";
 
-import { packagedDemo, publicRoot, servePackagedDemos, watchDemo } from "./demo-frames";
+import { catalog, PAGE_DEMOS } from "../../../scripts/registry/catalog";
+import { packagedPlayer, servePackagedSite, watchDemo } from "./demo-frames";
 
 /** What a demo's first frame may take, in milliseconds. */
 const BUDGET = 2000;
@@ -51,19 +51,16 @@ type Frame = {
   views: number;
 };
 
-const demos = fs
-  .readdirSync(path.join(publicRoot, "demos"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
+const demos = [...catalog().components.map((component) => component.id), ...PAGE_DEMOS]
   .filter((name) => !only || only.includes(name))
   .sort();
 if (demos.length === 0) {
   console.error(`check:first-frame: no demo to run${only ? ` (--only ${only.join(",")})` : ""}`);
   process.exit(1);
 }
-for (const demo of demos) packagedDemo("check:first-frame", demo);
+packagedPlayer("check:first-frame");
 
-const server = servePackagedDemos();
+const server = servePackagedSite();
 type Result = { demo: string; ms: number | null; views: number };
 const results: Result[] = [];
 let failed = 0;
@@ -93,7 +90,8 @@ console.log(`first frame: every demo is drawn within ${budget} ms (${demos.lengt
 
 /** One demo's first painted frame: its time, or `null` if it stayed empty past the deadline. */
 async function measure(demo: string): Promise<{ ms: number | null; views: number }> {
-  const url = `${server.origin}/demos/${demo}/index.html?idiom=desktop&theme=light`;
+  const params = new URLSearchParams({ demo, idiom: "desktop", theme: "light" });
+  const url = `${server.origin}/player/index.html?${params.toString()}`;
   let first: Frame | undefined;
   await watchDemo({
     label: "check:first-frame",

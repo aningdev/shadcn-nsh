@@ -23,7 +23,7 @@ import { Spinner } from "shadcn-nsh/spinner";
 
 ## Usage
 
-A spinner says work is going on; a [Progress](/docs/components/progress) says how much of it is
+A spinner says work is going on; a [Progress](/components/progress) says how much of it is
 left.
 
 ```tsx

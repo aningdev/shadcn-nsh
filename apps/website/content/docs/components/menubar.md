@@ -47,7 +47,7 @@ effect(() => {
 </TitleBar>
 ```
 
-It draws the menu the app registered, so it takes no children: the items, their shortcuts, checks, separators and submenus are the platform's menu data, and the rows are [`Menu`](/docs/components/menu)'s. A title's fill and the rows inside follow `Menu`'s look, so a bar and a menu beside it wear the same surface.
+It draws the menu the app registered, so it takes no children: the items, their shortcuts, checks, separators and submenus are the platform's menu data, and the rows are [`Menu`](/components/menu)'s. A title's fill and the rows inside follow `Menu`'s look, so a bar and a menu beside it wear the same surface.
 
 `menubarItems` resolves an item's `command` through `keymap.keystrokesFor(command)`: when no explicit `shortcut` is given, the first keystroke becomes the item's shortcut (in the platform form the system menu reads), at every nesting level. An unbound command shows no shortcut, and an explicit `shortcut` wins.
 

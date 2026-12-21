@@ -25,8 +25,8 @@ import { Pressable } from "shadcn-nsh/pressable";
 
 A region that takes presses and adds only their feedback: no fill, no padding, no height, and its
 appearance is its content's. Use it for a row, a picture or a paragraph that should respond; a
-[`Button`](/docs/components/button) draws its own, and an on/off setting is a
-[`Switch`](/docs/components/switch).
+[`Button`](/components/button) draws its own, and an on/off setting is a
+[`Switch`](/components/switch).
 
 ```tsx
 import { Pressable } from "@/components/ui/pressable";
@@ -124,9 +124,9 @@ screen readers; children drawn as given give it no name, so one that draws no te
 `accessibilityLabel`. `role` says what it is — `"button"` unless it says otherwise, `"link"`,
 `"tab"` — and React Native's `accessibilityRole` is not it; a pressable's state is `disabled`,
 which screen readers read, not `accessibilityState`, and it has no chosen state of its own;
-`accessibilityHint` says what a press does, after the name. An icon with no text is an [`IconButton`](/docs/components/button#icon-button),
+`accessibilityHint` says what a press does, after the name. An icon with no text is an [`IconButton`](/components/button#icon-button),
 where the label is required. A pressable is not an on/off control — `role="switch"` does not make
-one a switch and it has no `checked` — so a setting is a [`Switch`](/docs/components/switch), whose
+one a switch and it has no `checked` — so a setting is a [`Switch`](/components/switch), whose
 children are its label, so a tap anywhere on the row toggles it, or a `Field` with the switch at the
 end. Its look is the theme's control corner, hover fill, press sink and focus ring, and `class`,
 `classList` and `style` go over them. `scale` is how far a press sinks it — 0.98 by default,

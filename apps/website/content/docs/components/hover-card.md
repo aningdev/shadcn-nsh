@@ -24,8 +24,8 @@ import { HoverCard } from "shadcn-nsh/hover-card";
 ## Usage
 
 A preview of where its trigger goes — a person, a page — that leaves the trigger working. A tip on
-a control is a [`Tooltip`](/docs/components/tooltip); a panel that stays until it is dismissed is a
-[`Popover`](/docs/components/popover).
+a control is a [`Tooltip`](/components/tooltip); a panel that stays until it is dismissed is a
+[`Popover`](/components/popover).
 
 ```tsx
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";

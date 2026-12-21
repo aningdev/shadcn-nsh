@@ -1,30 +1,31 @@
 /**
- * One copy of what the packaged apps share.
+ * One copy of what the packaged site pages share.
  *
  * `nsh package --target web` writes a whole static site per app, and the runtime in it is the
  * same bytes every time: `nsh.<hash>.js` and its `browser.<hash>/` modules, the syntax and math
- * tables, the preload/start scripts. The wasm differs only by the features the app links — 25
- * distinct wasms across the 84 demos, 42 of them on one. Copied per app, that was 966 MB of the
- * 1.1 GB the docs build deployed, and `docs` deploys two channels of it.
+ * tables, the preload/start scripts. The wasm differs only by the features the app links. Copied
+ * per page, that is the bulk of the deployed site (and `docs` deploys two channels of it).
  *
- * So every file whose bytes another app also has keeps one copy, under `public/_nsh/<path inside
+ * So every file whose bytes another page also has keeps one copy, under `public/_nsh/<path inside
  * the package>`; the other copies are deleted and the pages name `../_nsh/<path>` instead. `nsh`
- * names each file after its content, so two apps writing the same name write the same bytes —
+ * names each file after its content, so two pages writing the same name write the same bytes —
  * checked here (size, then sha256) rather than assumed.
  *
- * What stays with its app: the page (`index.html`), the app's own bundle (`app.<hash>.js`), the
+ * What stays with its page: the page (`index.html`), the app's own bundle (`app.<hash>.js`), the
  * chunks its page lists (`chunks` in the page's `nsh-app` manifest: the theme files a palette
  * imports), the `facades/` the bundle imports, and the `manifest.webmanifest`. Their references
- * are module imports resolved from the file — a chunk imports `./bundle.js`, which only the app's
- * own directory answers — so moving them would mean rewriting the bundle; they are ~120 KB an app.
- * A chunk has the same bytes in every app that splits it, so only the manifest tells it apart.
+ * are module imports resolved from the file — a chunk imports `./bundle.js`, which only the page's
+ * own directory answers — so moving them would mean rewriting the bundle; they are ~120 KB a
+ * page. A chunk has the same bytes in every page that splits it, so only the manifest tells it
+ * apart.
  *
  * The precompressed `.gz`/`.br` siblings go: the page names only the plain file and nothing
- * requests the others, while GitHub Pages compresses on the wire. They were 414 MB a channel.
+ * requests the others, while GitHub Pages compresses on the wire.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { WebPackage } from "./package-web";
 
@@ -172,4 +173,50 @@ function hash(file: string): string {
 
 function count(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
+}
+
+if (import.meta.main) {
+  const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repoRoot = path.resolve(docsRoot, "../..");
+  const publicRoot = path.join(docsRoot, "public");
+  const apps: WebPackage[] = [
+    {
+      name: "showcase",
+      entry: "App.tsx",
+      cwd: path.join(repoRoot, "apps/showcase"),
+      outDir: path.join(publicRoot, "showcase"),
+    },
+    {
+      name: "studio",
+      entry: "App.tsx",
+      cwd: path.join(repoRoot, "apps/studio"),
+      outDir: path.join(publicRoot, "studio-app"),
+    },
+    {
+      name: "player",
+      entry: "App.tsx",
+      cwd: path.join(docsRoot, "demos"),
+      outDir: path.join(publicRoot, "player"),
+    },
+  ];
+  for (const app of apps) {
+    if (!fs.existsSync(path.join(app.outDir, "index.html"))) {
+      console.error(
+        `docs:share: ${app.name} is not packaged — run docs:apps and docs:player first`,
+      );
+      process.exit(1);
+    }
+  }
+  const sharing = sharePackaged(apps, publicRoot);
+  const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
+  console.log(
+    `${sharing.files} files kept once under public/_nsh/: ${mb(sharing.saved)} MB not copied per page, ` +
+      `${mb(sharing.dropped)} MB of .gz/.br dropped`,
+  );
+  if (sharing.differing.length > 0) {
+    console.error(
+      `Same name, different bytes (kept with each page): ${sharing.differing.join(", ")}`,
+    );
+    process.exit(1);
+  }
 }

@@ -57,7 +57,7 @@ import {
 ```
 
 A card over a dimmed backdrop, opened by a trigger button. For a panel that slides in from an edge
-of the screen, use [Sheet](/docs/components/sheet).
+of the screen, use [Sheet](/components/sheet).
 
 ## Composition
 
@@ -98,7 +98,7 @@ Dialog
 itself as a page; desktops and the web draw the card. The page's look is the shell's: it fills the
 window, with no edge, no corners and the page's fill, and the app passes `class`, `style` or
 `boxStyle` only to change it — there is nothing to dress. A sheet that rests at heights of its own
-is [Sheet](/docs/components/sheet), not a dialog.
+is [Sheet](/components/sheet), not a dialog.
 
 ### Scrolling
 
@@ -135,7 +135,7 @@ is [Sheet](/docs/components/sheet), not a dialog.
 ```
 
 A dialog does not follow a swipe: it is a card in the middle of the window, or a page the system
-presents. A panel that a drag closes is [Sheet](/docs/components/sheet).
+presents. A panel that a drag closes is [Sheet](/components/sheet).
 
 ### Card and backdrop
 

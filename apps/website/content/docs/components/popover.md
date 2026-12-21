@@ -24,7 +24,7 @@ import { Popover } from "shadcn-nsh/popover";
 ## Usage
 
 A panel of its own that opens from a control and stays anchored to it. A list of what to do is a
-[`Menu`](/docs/components/menu); a panel that holds the flow is [`Dialog`](/docs/components/dialog).
+[`Menu`](/components/menu); a panel that holds the flow is [`Dialog`](/components/dialog).
 
 ```tsx
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -128,7 +128,7 @@ const anchor = signal<ViewRef | null>(null);
 
 ## API
 
-The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it. A panel the pointer opens on its own is a [`HoverCard`](/docs/components/hover-card).
+The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it. A panel the pointer opens on its own is a [`HoverCard`](/components/hover-card).
 
 | Part                 | Props                                                                                                                           | Description                                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

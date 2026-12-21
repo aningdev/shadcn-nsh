@@ -5,7 +5,7 @@
  *   bun run check:palette [--only button,card] [--schemes dark,light] [--shots <dir>]
  *                         [--wait 1200] [--deadline 8000]
  *
- * Opens the packaged demos (`public/demos/<id>/`, `bun run docs:demos`) in one headless Chrome over
+ * Opens the shared player (`public/player/?demo=<id>`, `bun run docs:player`) in one headless Chrome over
  * the DevTools protocol (`demo-frames.ts`), with the palette seeded in localStorage before any page
  * script runs — what the site's switch does before it loads a panel again — and records what each
  * display frame paints: the colors the app writes into the page (its views' inline styles) and into
@@ -30,7 +30,7 @@
  * never paints fails the run rather than holding the check open.
  *
  * Chrome: `NSH_BROWSER` or `CHROME_PATH` names it, else the usual install paths are tried.
- * Nothing here compiles NSH or needs the site built: it reads a packaged demo and the theme files.
+ * Nothing here compiles NSH or needs the site built: it reads the packaged player and the theme files.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
 import { PALETTES, PALETTE_KEY, type PaletteId } from "../demos/palettes";
-import { openBrowser, packagedDemo, servePackagedDemos } from "./demo-frames";
+import { openBrowser, packagedPlayer, servePackagedSite } from "./demo-frames";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
     return at < 0 ? undefined : args[at + 1];
   };
   const demos = demoIds(named("--only"));
-  for (const demo of demos) packagedDemo("check:palette", demo);
+  packagedPlayer("check:palette");
   const schemes = (named("--schemes") ?? "dark,light").split(",").map((scheme) => scheme.trim());
   const shots = named("--shots");
   /** How long to keep recording after the first painted frame, in milliseconds. */
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
   const palettes = PALETTES.map((palette) => ({ ...palette, ...themeColors(palette.id) }));
   const skipped = new Set(palettes.flatMap((palette) => palette.skipped));
 
-  const server = servePackagedDemos();
+  const server = servePackagedSite();
   const origin = server.origin;
   let failed = 0;
   let runs = 0;
@@ -305,7 +305,8 @@ async function run({
   deadline: number;
   shots: string | undefined;
 }): Promise<Frame[]> {
-  const url = `${origin}/demos/${demo}/index.html?idiom=desktop&theme=${scheme}`;
+  const params = new URLSearchParams({ demo, idiom: "desktop", theme: scheme });
+  const url = `${origin}/player/index.html?${params.toString()}`;
   const dir = shots ? path.join(shots, `palette-${demo}-${palette}-${scheme}`) : undefined;
   if (dir) fs.mkdirSync(dir, { recursive: true });
   let frames: Frame[] = [];

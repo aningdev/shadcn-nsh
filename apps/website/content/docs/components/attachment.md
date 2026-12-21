@@ -45,7 +45,7 @@ import {
 </Attachment>
 ```
 
-An attachment carries one file beside or under a [Message](/docs/components/message): its media, its name, how it is doing, and what can be done to it. Several files from one turn are an `AttachmentGroup`.
+An attachment carries one file beside or under a [Message](/components/message): its media, its name, how it is doing, and what can be done to it. Several files from one turn are an `AttachmentGroup`.
 
 ## Composition
 

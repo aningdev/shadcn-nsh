@@ -29,7 +29,7 @@ export const STUDIO_LINK = { text: "Theme Studio", url: "/studio" } as const;
  */
 export const TOP_LINKS = [
   { text: "Get started", url: "/docs/getting-started" },
-  { text: "Components", url: "/docs/components" },
+  { text: "Components", url: "/components" },
   { text: "Themes", url: "/docs/themes" },
   { text: "Architecture", url: "/docs/architecture" },
   STUDIO_LINK,
@@ -44,8 +44,7 @@ export const NPM_URL = "https://www.npmjs.com/package/shadcn-nsh";
 /**
  * The chrome the home layout and the docs layout share: the name linking home and the version it
  * documents next to it. The links are not here: the docs layout draws `links` in its sidebar,
- * whose tree already starts with Get started, Theming and the components, so it takes only
- * `STUDIO_LINK`.
+ * whose tree already starts with Get started and Theming, so it takes only `STUDIO_LINK`.
  */
 export function baseOptions(): BaseLayoutProps {
   return {

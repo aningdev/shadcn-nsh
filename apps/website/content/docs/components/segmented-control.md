@@ -41,8 +41,8 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmente
 
 A segmented control picks one of a few options, all of them visible, and the plate slides to the
 one chosen: a calendar's view, a list or a grid, the small size across the room. For an option set
-too long for one track, use a [Select](/docs/components/select); for a page's views, a
-[Tabs](/docs/components/tabs) whose panels follow it.
+too long for one track, use a [Select](/components/select); for a page's views, a
+[Tabs](/components/tabs) whose panels follow it.
 
 The control owns which segment is chosen: each item carries its `value`, and the control reports
 the chosen one through `onValueChange(value, details)`. Leave `value` out and the control keeps it,
@@ -103,7 +103,7 @@ SegmentedControl
 Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) passes through, its group's and
 each item's, except `checked`, `onChange` and `children`; style props go over the look's. Give the control an `accessibilityLabel`: a track
 of segments has no visible name to take one from. Inside a
-[Field](/docs/components/field) the control takes the field's `FieldLabel` and reports an invalid
+[Field](/components/field) the control takes the field's `FieldLabel` and reports an invalid
 state for the field.
 
 | Part                   | Props                                                                                                                                                                                                                                 | Description                                 |

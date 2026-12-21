@@ -27,10 +27,10 @@ One list of destinations (`NavDestination`) and each one's content, shown in the
 calls for. The frame follows the platform's size class: UIKit's on iOS, and on the other platforms
 compact below 600 points across.
 
-- A regular window gets [`NavColumns`](/docs/components/nav-columns): the destinations in a
+- A regular window gets [`NavColumns`](/components/nav-columns): the destinations in a
   sidebar, the chosen one's stack beside it.
-- A compact window gets `compact`'s frame: [`NavTabs`](/docs/components/nav-tabs) (the default),
-  or [`NavDrawer`](/docs/components/nav-drawer).
+- A compact window gets `compact`'s frame: [`NavTabs`](/components/nav-tabs) (the default),
+  or [`NavDrawer`](/components/nav-drawer).
 - A desktop app's own window has no tab bar of its platform's, so a compact one gets the drawer.
 
 The frame changes as the window is resized, turned or split, and the destination's content is made
@@ -138,4 +138,4 @@ const form = AdaptiveNavContext();
 <!-- /api -->
 
 `drawer` takes `header`, `footer`, `edgeSwipe` (`true`, `false` or `"auto"`), `width` and `title`,
-as [`NavDrawer`](/docs/components/nav-drawer) does.
+as [`NavDrawer`](/components/nav-drawer) does.

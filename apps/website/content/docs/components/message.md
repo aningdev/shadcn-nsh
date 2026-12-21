@@ -24,7 +24,7 @@ import { Message } from "shadcn-nsh/message";
 ## Usage
 
 One row of a conversation — the avatar, who sent it, the turn, and what is under it; the turn's
-own look is [`Bubble`](/docs/components/bubble).
+own look is [`Bubble`](/components/bubble).
 
 ```tsx
 import { Bot } from "lucide";

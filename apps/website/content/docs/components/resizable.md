@@ -38,7 +38,7 @@ import { ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
 Panels side by side or, with `axis="vertical"`, stacked, a draggable handle between them. The group
 draws its handles, the app owns each panel's `size`; for a line that does not move, use a
-[Separator](/docs/components/separator).
+[Separator](/components/separator).
 
 ## Composition
 

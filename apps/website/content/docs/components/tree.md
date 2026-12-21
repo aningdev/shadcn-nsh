@@ -31,7 +31,7 @@ import { Tree, type TreeItem } from "@/components/ui/tree";
 <Tree items={items} defaultExpanded={["src"]} />
 ```
 
-A tree lists nested items, and only the rows in view are made. A [Table](/docs/components/table) is
+A tree lists nested items, and only the rows in view are made. A [Table](/components/table) is
 for rows that do not nest.
 
 ## Examples

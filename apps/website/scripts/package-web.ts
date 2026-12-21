@@ -1,10 +1,10 @@
 /**
  * The steps every `nsh package --target web` in this repo shares: the web runtime added first, one
- * package at a time (its output flattened), a pool that runs several at once. `build-demos.ts`
- * packages the docs demos and the showcase app (`apps/showcase`) through this module, so the
+ * package at a time (its output flattened), a pool that runs several at once. `build-apps.ts`
+ * packages the standalone apps and `build-player.ts` the docs player through this module, so the
  * concurrency and the flattening live in one place.
  *
- *   bun apps/website/scripts/build-demos.ts [--only <id>,<id>]   # the whole set, or a few of it
+ *   bun apps/website/scripts/build-apps.ts [--only <id>,<id>]   # the whole set, or a few of it
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";

@@ -36,10 +36,10 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 ```
 
 A radio group picks one of a few options, all of them visible; for a long list, use a
-[Select](/docs/components/select). The group owns which option is checked: each `RadioGroupItem`
+[Select](/components/select). The group owns which option is checked: each `RadioGroupItem`
 carries its `value`, and the group reports the chosen one through `onValueChange(value, details)`.
 Leave `value` out and the group keeps it, starting from `defaultValue`. Give a radio an `id` so a
-[Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can select it on press.
+[Label](/components/label) with `htmlFor` or a `FieldLabel` can select it on press.
 
 ## Composition
 

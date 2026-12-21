@@ -33,7 +33,7 @@ import { toast, Toaster } from "@/components/ui/toast";
 toast("Copied", { description: "The link is on the clipboard." });
 ```
 
-A toast arrives over the page and leaves on its own; an [Alert](/docs/components/alert) stays in the
+A toast arrives over the page and leaves on its own; an [Alert](/components/alert) stays in the
 layout. `Toast` is the item itself, drawn from parts, so a raised note of your own is the same
 surface the toaster raises:
 

@@ -23,8 +23,8 @@ import { NavColumns } from "shadcn-nsh/nav-columns";
 
 ## Usage
 
-The destinations [`NavTabs`](/docs/components/nav-tabs) shows as tabs (`NavDestination`), listed in a
-sidebar with the chosen one beside it: [`SplitView`](/docs/components/split-view)'s two columns,
+The destinations [`NavTabs`](/components/nav-tabs) shows as tabs (`NavDestination`), listed in a
+sidebar with the chosen one beside it: [`SplitView`](/components/split-view)'s two columns,
 `UISplitViewController` on an iPad and a Mac, columns the app lays out on the other desktops, the
 web and an Android tablet. The detail column is one `NavStack`, as the platforms expect, so only
 the chosen destination's content is mounted; keep a stack state per destination and it shows its
@@ -85,7 +85,7 @@ const shown = signal("home");
 
 ## API
 
-Every prop of [`SplitView`](/docs/components/split-view) passes through but its columns.
+Every prop of [`SplitView`](/components/split-view) passes through but its columns.
 
 | Part         | Props                                                                                 | Description                                                            |
 | ------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -121,5 +121,5 @@ Every prop of [`SplitView`](/docs/components/split-view) passes through but its 
 <!-- /api -->
 
 `onValueChange` reports `details.reason: "rowPress"`, or `"reselect"` for the row already shown,
-with the pointer or the keyboard as its source. [`AdaptiveNav`](/docs/components/adaptive-nav) takes
+with the pointer or the keyboard as its source. [`AdaptiveNav`](/components/adaptive-nav) takes
 the stack back to its first page on a reselect.

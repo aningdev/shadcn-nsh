@@ -32,7 +32,7 @@ import { DataTable } from "@/components/ui/data-table";
 ```
 
 A table that fills and scrolls in the box it is given, with sortable, resizable columns. For a card
-of bordered rows, use [Table](/docs/components/table).
+of bordered rows, use [Table](/components/table).
 
 ## Examples
 

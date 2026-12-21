@@ -15,7 +15,7 @@ npx shadcn-nsh@latest add system-switch
 
 There is no TSX-module install: `shadcn-nsh` does not export `SystemSwitch`, because a TSX install
 carries no `nshm` for the platform's control to draw. Copy the file in with the CLI, or keep the
-library's [`Switch`](/docs/components/switch).
+library's [`Switch`](/components/switch).
 
 ## Usage
 
@@ -34,7 +34,7 @@ import { SystemSwitch } from "@/components/ui/system-switch";
 </Field>
 ```
 
-The platform's own switch on iOS and Android, this library's [`Switch`](/docs/components/switch)
+The platform's own switch on iOS and Android, this library's [`Switch`](/components/switch)
 everywhere else (a terminal on iOS or Android included), behind one set of props. Which one is drawn is decided once, when the module is
 read, so an app writes one import and keeps its code.
 

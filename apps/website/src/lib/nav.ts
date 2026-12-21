@@ -1,22 +1,17 @@
-import { components } from "./components";
-import type { ComponentKindId } from "./kinds";
-
-export type SidebarGroupId = "start" | "theming" | "components";
+export type SidebarGroupId = "start" | "theming";
 
 export type SidebarPage = {
-  /** Route, e.g. `/docs/components/button`. */
+  /** Route, e.g. `/docs/getting-started`. */
   route: string;
   title: string;
   group: SidebarGroupId;
-  /** The kind a component page is listed under; the sidebar labels each run of them. */
-  kind?: ComponentKindId;
   /** Route of the page this one is listed under. The sidebar folds those pages beneath it. */
   parent?: string;
 };
 
 /**
- * Flat docs pages in sidebar / pager order. Get started, then theming (the theme pages stay
- * immediately under Themes, in palette order), then the components one run per kind.
+ * Flat docs pages in sidebar / pager order: Get started, then Theming (the theme pages stay
+ * immediately under Themes, in palette order). Component pages live at `/components`.
  */
 export const SIDEBAR_PAGES: SidebarPage[] = [
   {
@@ -91,15 +86,4 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
     title: "Customizing",
     group: "theming",
   },
-  {
-    route: "/docs/components",
-    title: "All components",
-    group: "components",
-  },
-  ...components.map((c): SidebarPage => ({
-    route: `/docs/components/${c.slug}`,
-    title: c.title,
-    group: "components",
-    kind: c.kind,
-  })),
 ];

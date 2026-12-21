@@ -24,7 +24,7 @@ import { Calendar } from "shadcn-nsh/calendar";
 ## Usage
 
 A calendar picks a date, or a range of dates with `range`, from a month of days. A date in a form is
-a [Date picker](/docs/components/date-picker), which puts this calendar behind a button.
+a [Date picker](/components/date-picker), which puts this calendar behind a button.
 
 Month and weekday names come from `Intl` in the user's locale. List the languages the app offers in
 `nsh.json`'s `locales` (for example

@@ -38,7 +38,7 @@ A calendar in a popup from a field trigger. Every platform draws this control â€
 date control on iOS or Android, add
 [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)
 (`nsh add nsh-system-controls`) and pick it by platform. An always-visible calendar is
-[Calendar](/docs/components/calendar).
+[Calendar](/components/calendar).
 
 The trigger writes a date in the user's own short date pattern and clock (`localeSettings()`'s
 `shortDatePattern` and `hourCycle`), with month names in the language the app's text is shown in

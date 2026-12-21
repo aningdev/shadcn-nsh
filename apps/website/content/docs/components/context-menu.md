@@ -44,7 +44,7 @@ import {
 ```
 
 A menu at the pointer: a secondary click or a long press on any view opens it. For a menu from a
-button, use [Menu](/docs/components/menu).
+button, use [Menu](/components/menu).
 
 ## Composition
 

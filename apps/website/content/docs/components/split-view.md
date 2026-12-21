@@ -26,7 +26,7 @@ import { SplitView } from "shadcn-nsh/split-view";
 The columns, the header a desktop draws and the button that hides the sidebar, over
 [`nsh/base`'s split view](https://nsh.dev/elements/split-view), which owns which columns show and
 how a phone collapses them. A pane the reader drags to resize is
-[`Resizable`](/docs/components/resizable). `sidebar`, `content` and `detail` are each a `NavStack`,
+[`Resizable`](/components/resizable). `sidebar`, `content` and `detail` are each a `NavStack`,
 and these parts are the pages inside it, not wrappers around it; leave `content` out for two
 columns.
 
@@ -137,14 +137,14 @@ const visibility = signal<ColumnVisibility>("all");
 
 `SplitView` takes every prop of [`nsh/base`'s SplitView](https://nsh.dev/elements/split-view); `style` goes over the look's. A column page takes every prop of [`nsh/base`'s NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the column's. `ColumnVisibility` is `nsh/base`'s, re-exported.
 
-| Part               | Props                                                                                                                        | Description                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                                                           | The columns. `content` is optional: without it the view has two                                                          |
-| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                                                     | The sidebar's page: its fill, a hairline after it                                                                        |
-| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                                                     | The middle page: the page's fill, a hairline after it                                                                    |
-| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                                                     | The detail's page: the page's fill                                                                                       |
-| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                                                                | The bar a desktop draws. `header` on a column page replaces it                                                           |
-| `SplitViewTrigger` | `accessibilityLabel`, `tooltip`, and every [`IconButton`](/docs/components/button) prop but `icon`, `onPress` and `children` | The sidebar button. It reports `expanded` while the sidebar shows; a press switches it, and the split reports the change |
+| Part               | Props                                                                                                                   | Description                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                                                      | The columns. `content` is optional: without it the view has two                                                          |
+| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                                                | The sidebar's page: its fill, a hairline after it                                                                        |
+| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                                                | The middle page: the page's fill, a hairline after it                                                                    |
+| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                                                | The detail's page: the page's fill                                                                                       |
+| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                                                           | The bar a desktop draws. `header` on a column page replaces it                                                           |
+| `SplitViewTrigger` | `accessibilityLabel`, `tooltip`, and every [`IconButton`](/components/button) prop but `icon`, `onPress` and `children` | The sidebar button. It reports `expanded` while the sidebar shows; a press switches it, and the split reports the change |
 
 ### SplitView
 

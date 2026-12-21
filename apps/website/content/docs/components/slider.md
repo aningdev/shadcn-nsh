@@ -23,8 +23,8 @@ import { Slider } from "shadcn-nsh/slider";
 
 ## Usage
 
-A slider picks a number by dragging along a track; a [NumberInput](/docs/components/number-input)
-takes an exact one. Give it an `id` so a [Label](/docs/components/label) with `htmlFor` or a
+A slider picks a number by dragging along a track; a [NumberInput](/components/number-input)
+takes an exact one. Give it an `id` so a [Label](/components/label) with `htmlFor` or a
 `FieldLabel` focuses it on press.
 
 ```tsx

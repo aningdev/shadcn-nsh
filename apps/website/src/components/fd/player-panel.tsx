@@ -3,14 +3,14 @@
 /**
  * A component page's demo panel, running the shared player (`/player/?demo=<id>`) in a frame:
  * Preview | Source, Phone | Desktop, Light | Dark (the site's theme), the demo palette, and an
- * "Open alone" link. The theme message logic follows `demo-panel.tsx`: the first load carries
+ * "Open alone" link. The theme message logic follows the former per-demo panel: the first load carries
  * `?theme=`, later switches are posted to the running frame, and a palette switch remounts it.
  */
 import { useTheme } from "fumadocs-ui/provider/base";
 import type { ComponentProps, ComponentType } from "react";
 import { useEffect, useRef, useState } from "react";
 
-import { siteTheme, ToggleGroup } from "@/components/fd/demo-panel";
+import { siteTheme, ToggleGroup } from "@/components/fd/frame-controls";
 import { PaletteSwitch } from "@/components/fd/palette-switch";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
 import { onPaletteChange } from "@/lib/palette";

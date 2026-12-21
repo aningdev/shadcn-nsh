@@ -38,7 +38,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons
 
 The group draws the field — its fill, its edge and, while the input inside has the keys, the focus
 edge and its ring — and the input inside draws none of that, so a group has one frame, not two. A
-field that is only its text is an [`Input`](/docs/components/input); reach for a group when something else belongs
+field that is only its text is an [`Input`](/components/input); reach for a group when something else belongs
 inside the frame. `variant="soft"` rests the frame on the theme's faint fill with no edge, for a
 sidebar search or toolbar filter; `ghost` draws nothing at rest.
 

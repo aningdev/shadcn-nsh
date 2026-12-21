@@ -32,7 +32,7 @@ import { TimeField } from "@/components/ui/time-field";
 ```
 
 A time of day in the input's well, one segment at a time. For the platform's own picker on iOS and
-Android, use [`SystemDateTimePicker`](/docs/components/system-date-time-picker) with `mode="time"`.
+Android, use [`SystemDateTimePicker`](/components/system-date-time-picker) with `mode="time"`.
 
 ## Examples
 

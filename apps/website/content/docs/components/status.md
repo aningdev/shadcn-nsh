@@ -24,8 +24,8 @@ import { Status } from "shadcn-nsh/status";
 ## Usage
 
 A status is the quietest of the three: a dot and a word that sit in a row or a header. A short label
-that must stand out takes a [Badge](/docs/components/badge); a line in a conversation that is not a
-message takes a [Marker](/docs/components/marker).
+that must stand out takes a [Badge](/components/badge); a line in a conversation that is not a
+message takes a [Marker](/components/marker).
 
 ```tsx
 import { Status } from "@/components/ui/status";

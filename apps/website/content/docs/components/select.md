@@ -46,8 +46,8 @@ import {
 ```
 
 A picker that opens a listbox of choices from a field trigger; for a long list the user filters,
-use a [Combobox](/docs/components/combobox). Give `SelectTrigger` an `id` so a
-[Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can focus it on press.
+use a [Combobox](/components/combobox). Give `SelectTrigger` an `id` so a
+[Label](/components/label) with `htmlFor` or a `FieldLabel` can focus it on press.
 
 ## Composition
 

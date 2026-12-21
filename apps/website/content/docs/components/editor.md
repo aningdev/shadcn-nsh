@@ -32,7 +32,7 @@ import { Editor } from "@/components/ui/editor";
 ```
 
 `Editor` puts [`nsh/base` Editor](https://nsh.dev/elements/editor) on the field's well, with the
-library's look for its parts. A note or a comment is an [`Input`](/docs/components/input) —
+library's look for its parts. A note or a comment is an [`Input`](/components/input) —
 `multiline` for several lines; the editor is for code, where highlighting and diagnostics matter.
 
 ## Composition

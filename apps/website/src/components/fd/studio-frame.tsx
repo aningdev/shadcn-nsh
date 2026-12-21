@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * The Theme Studio app running in a frame: the packaged `apps/studio` (built by `docs:demos`
+ * The Theme Studio app running in a frame: the packaged `apps/studio` (built by `docs:apps`
  * into `public/studio-app/`). Desktop | Phone and Open in new tab sit over the frame; the app reloads
  * when the idiom changes, and the site's theme rides in `?theme=` and later messages, as on the
  * showcase frame.
  */
 import { useEffect, useRef, useState } from "react";
 
-import { siteTheme, ToggleGroup, withParam } from "@/components/fd/demo-panel";
+import { siteTheme, ToggleGroup, withParam } from "@/components/fd/frame-controls";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
 
-/** The app's packaged page, under the site's own origin (`build-demos.ts`). */
+/** The app's packaged page, under the site's own origin (`build-apps.ts`). */
 const APP_HREF = "/studio-app/index.html";
 
 const LAYOUTS = {

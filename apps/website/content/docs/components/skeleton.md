@@ -23,7 +23,7 @@ import { Skeleton } from "shadcn-nsh/skeleton";
 
 ## Usage
 
-A skeleton is the shape of content that is still coming; a [Spinner](/docs/components/spinner)
+A skeleton is the shape of content that is still coming; a [Spinner](/components/spinner)
 stands in where the shape is not known. It has no variant or size: the box is the caller's `style`.
 
 ```tsx

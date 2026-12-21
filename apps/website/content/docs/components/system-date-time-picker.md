@@ -15,14 +15,14 @@ npx shadcn-nsh@latest add system-date-time-picker
 
 There is no TSX-module install: `shadcn-nsh` does not export `SystemDateTimePicker`, because a TSX
 install carries no `nshm` for the platform's control to draw. Copy the file in with the CLI, or use
-[`DatePicker`](/docs/components/date-picker) and [`TimeField`](/docs/components/time-field).
+[`DatePicker`](/components/date-picker) and [`TimeField`](/components/time-field).
 
 ## Usage
 
 A day, a time of day, or both, from the platform's own picker on iOS and Android and this library's
 controls elsewhere (a terminal on iOS or Android included), behind one set of props. One string carries the value in every mode —
 `"2026-11-17"`, `"09:30"`, `"2026-11-17T09:30"` — wall-clock, and the form
-[`DatePicker`](/docs/components/date-picker) and [`TimeField`](/docs/components/time-field) write.
+[`DatePicker`](/components/date-picker) and [`TimeField`](/components/time-field) write.
 
 ```tsx
 import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
@@ -89,8 +89,8 @@ value is not a bound there — the API section below says why.
 Which control is drawn is fixed when the module is read: `platform.os` `ios` or `android` draws
 `nsh-system-controls`, every other platform this library's controls. On iOS that is a compact
 `UIDatePicker`; on Android, fields that open the platform's dialogs. Elsewhere `mode="time"` is a
-[`TimeField`](/docs/components/time-field), and a day or both is a
-[`DatePicker`](/docs/components/date-picker) whose popup holds the calendar and, for both, a time
+[`TimeField`](/components/time-field), and a day or both is a
+[`DatePicker`](/components/date-picker) whose popup holds the calendar and, for both, a time
 row.
 
 | Part                   | Props                                                                                                                                                                                                                                                                                                 | Description                                                                                                      |

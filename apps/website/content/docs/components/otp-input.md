@@ -24,7 +24,7 @@ import { OtpInput } from "shadcn-nsh/otp-input";
 ## Usage
 
 A one-time code's cells, for a code the app checks once it is complete; a plain
-[`Input`](/docs/components/input) takes text of any length.
+[`Input`](/components/input) takes text of any length.
 
 ```tsx
 import { OtpInput } from "@/components/ui/otp-input";
@@ -34,7 +34,7 @@ import { OtpInput } from "@/components/ui/otp-input";
 <OtpInput maxLength={6} value={code()} onValueChange={(value) => code.set(value)} />
 ```
 
-Give the code field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
+Give the code field an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel`
 can focus it on press.
 
 ## Examples

@@ -23,7 +23,7 @@ import { Switch } from "shadcn-nsh/switch";
 
 ## Usage
 
-A switch takes effect at once; a [Checkbox](/docs/components/checkbox) is a choice confirmed with a
+A switch takes effect at once; a [Checkbox](/components/checkbox) is a choice confirmed with a
 form.
 
 ```tsx
@@ -36,7 +36,7 @@ import { Switch } from "@/components/ui/switch";
 </Switch>
 ```
 
-Give the switch an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+Give the switch an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel` can
 toggle it on press.
 
 ## Examples
@@ -161,5 +161,5 @@ rather than its checked one.
 In the terminal the track is the character grid's: five columns by one row.
 
 An app that wants the platform's own switch on iOS or Android adds
-[`SystemSwitch`](/docs/components/system-switch) instead: it draws the system control where there
+[`SystemSwitch`](/components/system-switch) instead: it draws the system control where there
 is one and this switch elsewhere, behind the same props.
