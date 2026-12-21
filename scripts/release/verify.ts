@@ -31,12 +31,17 @@ export function servesVersion(html: string, tag: string): boolean {
   return html.includes(`>${tag}<`);
 }
 
-/** The showcase apps package-showcase.yml attaches to every release. */
+/**
+ * What package-showcase.yml attaches to every release: the showcase apps, and the signed update
+ * manifest installed showcases check (its versioned archives are named in it).
+ */
 export const SHOWCASE_ASSETS = [
   "shadcn-nsh-showcase-macos.zip",
   "shadcn-nsh-showcase-windows.zip",
   "shadcn-nsh-showcase-linux.tar.gz",
   "shadcn-nsh-showcase-android.apk",
+  "latest.json",
+  "latest.json.sig",
 ] as const;
 
 /** A release is done when it is published with every showcase app attached. */

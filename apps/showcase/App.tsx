@@ -42,6 +42,7 @@ import {
 } from "nsh";
 import { TitleBar as WindowTitleBar } from "nsh/base";
 import { Application, isAvailable, titleBar } from "nsh/desktop";
+import { promptForUpdate } from "nsh/updater";
 
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
@@ -57,6 +58,7 @@ import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/package
 import {
   Menu,
   MenuContent,
+  MenuItem,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
@@ -231,6 +233,11 @@ function SettingsMenu(props: { bar?: boolean }) {
               {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
+          {/* A packaged app updates itself from the GitHub release; a browser tab never does. */}
+          <If when={platform.os !== "web"}>
+            <MenuSeparator />
+            <MenuItem onSelect={() => void promptForUpdate()}>Check for Updates…</MenuItem>
+          </If>
         </>
       </MenuContent>
     </Menu>
@@ -763,6 +770,10 @@ function rememberSidebar() {
 function App() {
   followWindowBackdrop();
   rememberSidebar();
+  // NSH's own prompt, as Sparkle's: shown only when the latest release is newer and not skipped,
+  // or installed on quit once the user chose automatic updates. A development run or the web
+  // resolves without asking.
+  void promptForUpdate({ quiet: true });
   return (
     <View
       style={{

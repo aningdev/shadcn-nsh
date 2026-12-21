@@ -5,6 +5,8 @@ name: Package showcase
 # GitHub release exists as a draft; the assets are attached to it under stable names (no version in
 # the file name, so `releases/latest/download/<asset>` always points at the latest) and then the
 # draft is published. Releases are immutable once published, so the assets must land first.
+# Beside them go the desktop self-update archives and `latest.json` with its signature, which
+# installed showcases check (`nsh/updater`, `updater` in release.json).
 # Pull requests and manual runs only build and upload workflow artifacts.
 
 on:
@@ -15,6 +17,10 @@ on:
         required: false
         type: string
         default: ""
+    secrets:
+      SHOWCASE_UPDATE_KEY:
+        description: The `nsh keygen` secret key that signs the update manifest; needed with a tag.
+        required: false
   pull_request:
     paths:
       - .github/workflows/package-showcase.yml
@@ -113,7 +119,19 @@ jobs:
             --build "${{ github.run_number }}" \
             "${sign[@]}" \
             -o "$out"
-          mkdir -p "$RUNNER_TEMP/asset"
+          mkdir -p "$RUNNER_TEMP/asset" "$RUNNER_TEMP/update"
+          # With the release overlay's "updater", `nsh package` also writes the self-update
+          # archive, named for its platform (`<name>-<version>-<os>-<arch>.zip|tar.gz`). Android
+          # has none: the manifest links its users to the APK.
+          if [ "$TARGET" != "android" ]; then
+            shopt -s nullglob
+            archives=("$out"/*-"${TAG#v}"-*.zip "$out"/*-"${TAG#v}"-*.tar.gz)
+            if [ "${#archives[@]}" -eq 0 ]; then
+              echo "::error::nsh package wrote no update archive for $TARGET" >&2
+              exit 1
+            fi
+            cp "${archives[@]}" "$RUNNER_TEMP/update/"
+          fi
           case "$TARGET" in
             macos)
               ditto -c -k --keepParent "$out/shadcn-nsh Showcase.app" "$RUNNER_TEMP/asset/$ASSET"
@@ -136,6 +154,14 @@ jobs:
           path: ${{ runner.temp }}/asset/${{ matrix.asset }}
           if-no-files-found: error
 
+      - name: Upload update archive
+        if: matrix.target != 'android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-${{ matrix.target }}
+          path: ${{ runner.temp }}/update/*
+          if-no-files-found: error
+
   release:
     needs: package
     if: inputs.tag != ''
@@ -144,11 +170,48 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+
+      # The manifest installed showcases read at `releases/latest/download/latest.json`, signed
+      # with the key whose public half is `updater.publicKey` in release.json: an unsigned or
+      # foreign manifest is refused. Its archives point at this release's own URLs, so the next
+      # release does not move them.
+      - name: Write the update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          UPDATE_KEY: ${{ secrets.SHOWCASE_UPDATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$UPDATE_KEY" ]; then
+            echo "::error::the SHOWCASE_UPDATE_KEY secret is not set" >&2
+            exit 1
+          fi
+          bun scripts/showcase/release-config.ts --tag "$TAG" --build "${{ github.run_number }}" --out apps/showcase/nsh.json
+          key="$RUNNER_TEMP/update.secret"
+          printf '%s\n' "$UPDATE_KEY" > "$key"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body > "$RUNNER_TEMP/notes.md"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          nsh update-manifest dist/*-"${TAG#v}"-*.zip dist/*-"${TAG#v}"-*.tar.gz \
+            --entry apps/showcase \
+            --key "$key" \
+            --notes "$RUNNER_TEMP/notes.md" \
+            --link "android=$base/shadcn-nsh-showcase-android.apk" \
+            --base-url "$base" \
+            -o dist
+          rm -f "$key"
+          test -f dist/latest.json
+          test -f dist/latest.json.sig
 
       - name: Upload to the draft release and publish it
         env:
