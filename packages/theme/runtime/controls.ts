@@ -460,6 +460,8 @@ const RESOLVERS: ResolverMap = {
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
       selectedInk: pairedInk(resolveColor(selected), "accent") ?? colors.foreground,
       selectedMark: c.list.item.selectedMark,
+      selectedWeight:
+        c.list.item.selectedWeight === undefined ? null : readTiered(c.list.item.selectedWeight),
       rowHeight,
       option: {
         highlightClass: (withEdge = true) =>
@@ -705,6 +707,8 @@ export interface ResolvedControlMap {
     readonly selectedInk: string;
     /** How a chosen row marks itself. */
     readonly selectedMark: "check" | "pill";
+    /** A chosen row's title weight, for `group-selected:`; `null` keeps the rows' own. */
+    readonly selectedWeight: number | null;
     /** A popup row's least height, alone and with a second line. */
     readonly rowHeight: { readonly title: number; readonly detail: number };
     /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */

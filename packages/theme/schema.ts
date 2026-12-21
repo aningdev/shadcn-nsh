@@ -788,6 +788,8 @@ export interface ControlsSpec {
       readonly edge: ColorExpr | "none";
       /** How a chosen row marks itself: a trailing check, or a leading 3×16 accent pill. */
       readonly selectedMark: "check" | "pill";
+      /** A chosen row's title weight (shadcn's active sidebar item is a step heavier); omitted, the rows' own. */
+      readonly selectedWeight?: TieredOrFlat<number>;
       /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
       readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };

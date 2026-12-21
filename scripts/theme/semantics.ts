@@ -561,6 +561,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.list.item.edge": "列表高亮项描边色",
   "controls.list.item.selectedMark":
     "列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill）",
+  "controls.list.item.selectedWeight": "列表选中行标题字重（缺省为行自身字重）",
   "controls.list.item.rowHeight.title": "列表单行行的最小高度（指针 / 触屏）",
   "controls.list.item.rowHeight.detail": "列表双行行的最小高度（指针 / 触屏）",
   "controls.list.option.highlight": "弹出选项与 Command 行聚焦高亮底色",
