@@ -232,6 +232,8 @@ export default defineConfig({
         // The old component URLs render a redirect stub to `/components/…`.
         { path: "/docs/components" },
         ...components.map((component) => ({ path: `/docs/components/${component.slug}` })),
+        // `/docs` has no page of its own: a redirect stub to the first one.
+        { path: "/docs" },
         { path: "/docs/getting-started" },
         { path: "/api/search" },
         { path: "/docs/themes" },
