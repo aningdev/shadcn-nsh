@@ -27,14 +27,13 @@ import {
   SheetContent,
   SheetFooter,
   SheetTitle,
-  SheetTrigger,
   type SheetOpenChangeReason,
   type SheetSide,
   type SheetDetent,
 } from "@/packages/ui/sheet";
 import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
-import { DemoCard, DemoPage, DemoRow } from "../kit";
+import { DemoCard, DemoPage } from "../kit";
 import { desktop } from "../layout";
 import {
   Choices,
@@ -182,33 +181,6 @@ function Group(props: { title: string; children: JSX.Element }) {
   );
 }
 
-function Sizes() {
-  type SheetSize = "sm" | "md" | "lg";
-  const open = signal<SheetSize | null>(null);
-  return (
-    <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
-      <DemoRow>
-        <Each of={["sm", "md", "lg"] as const}>
-          {(size) => (
-            <View style={{ alignItems: "center", gap: 6 }}>
-              <Sheet
-                open={open() === size()}
-                onOpenChange={(next) => open.set(next ? size() : null)}
-              >
-                <SheetTrigger size={size()}>Open sheet</SheetTrigger>
-                <SheetContent accessibilityLabel="Sizes sheet">
-                  <SheetTitle>Sizes</SheetTitle>
-                </SheetContent>
-              </Sheet>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
-            </View>
-          )}
-        </Each>
-      </DemoRow>
-    </DemoCard>
-  );
-}
-
 export function SheetDemo() {
   const { log, Events } = createEvents("Open a sheet");
   const { toast, Toaster } = createToastHost();
@@ -227,7 +199,6 @@ export function SheetDemo() {
       <ProfileSheet wide={wide} log={log} toast={toast} changed={changed} />
       <CommentsSheet log={log} changed={changed} />
       <Drawer log={log} changed={changed} />
-      <Sizes />
       <Events />
       <Toaster />
     </DemoPage>
