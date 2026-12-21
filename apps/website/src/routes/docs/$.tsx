@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
+import { SidebarTrigger } from "fumadocs-ui/components/sidebar/base";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import {
   DocsBody,
@@ -10,19 +11,14 @@ import {
   DocsTitle,
   MarkdownCopyButton,
 } from "fumadocs-ui/layouts/docs/page";
-import { ArrowUpRight } from "lucide-react";
-import { Suspense, use, type ReactNode } from "react";
+import { ArrowUpRight, Menu } from "lucide-react";
+import { Suspense, use, type CSSProperties, type ReactNode } from "react";
 
 import { useMDXComponents } from "@/components/fd/mdx";
+import { SiteShell } from "@/components/fd/site-shell";
 import { getComponentBySlug } from "@/lib/components";
 import { CONTENT_PATHS } from "@/lib/content-paths";
-import {
-  baseOptions,
-  COMPONENTS_LINK,
-  EDIT_BASE,
-  SITE_TITLE,
-  STUDIO_LINK,
-} from "@/lib/layout.shared";
+import { EDIT_BASE, SITE_TITLE } from "@/lib/layout.shared";
 import { nshElementUrl, shadcnUrl } from "@/lib/official";
 import { docs, pageTree, source } from "@/lib/source";
 
@@ -126,6 +122,12 @@ function Content({ path, markdownUrl }: { path: string; markdownUrl: string }) {
 
   return (
     <DocsPage toc={toc}>
+      <div className="mb-4 md:hidden">
+        <SidebarTrigger className="border-fd-border text-fd-foreground hover:bg-fd-accent inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-sm font-medium">
+          <Menu aria-hidden="true" className="size-4" />
+          Docs menu
+        </SidebarTrigger>
+      </div>
       <DocsTitle>{page.title}</DocsTitle>
       <DocsDescription>{page.description}</DocsDescription>
       <div className="flex flex-wrap items-center gap-2">
@@ -155,23 +157,37 @@ function Page() {
 
 function RedirectStub({ to }: { to: string }) {
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <p>
-        This page moved to <a href={to}>{to}</a>.
-      </p>
-    </main>
+    <SiteShell>
+      <div className="mx-auto max-w-xl p-8">
+        <p>
+          This page moved to <a href={to}>{to}</a>.
+        </p>
+      </div>
+    </SiteShell>
   );
 }
+
+/** The site header is 3.5rem tall plus its bottom border; the docs sidebar and TOC stick below it. */
+const DOCS_LAYOUT_STYLE = { "--fd-docs-row-1": "calc(3.5rem + 1px)" } as CSSProperties;
 
 function DocsShell({ data }: { data: PageData }) {
   const { pageTree: tree, path, markdownUrl } = useFumadocsLoader(data);
 
   return (
-    <DocsLayout {...baseOptions()} tree={tree} links={[COMPONENTS_LINK, STUDIO_LINK]}>
-      <Suspense>
-        <Content path={path} markdownUrl={markdownUrl} />
-      </Suspense>
-    </DocsLayout>
+    <SiteShell main={false}>
+      <DocsLayout
+        tree={tree}
+        nav={{ enabled: false }}
+        searchToggle={{ enabled: false }}
+        themeSwitch={{ enabled: false }}
+        slots={{ navTitle: () => null }}
+        containerProps={{ style: DOCS_LAYOUT_STYLE }}
+      >
+        <Suspense>
+          <Content path={path} markdownUrl={markdownUrl} />
+        </Suspense>
+      </DocsLayout>
+    </SiteShell>
   );
 }
 

@@ -137,7 +137,7 @@ export function PlayerPanel({ name }: { name: string }) {
   const id = `demo-${name.replace(/[^a-z0-9_-]/gi, "-")}`;
 
   return (
-    <div className="not-prose">
+    <div id={id} className="not-prose scroll-mt-15">
       <div className="bg-fd-background/90 border-fd-border sticky top-14 z-30 flex flex-wrap items-center gap-2 rounded-xl border p-2 backdrop-blur">
         <ToggleGroup
           label="View"

@@ -4,7 +4,7 @@ import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 
-import { SIDEBAR_PAGES, type SidebarPage } from "./nav";
+import { SIDEBAR_GROUPS, SIDEBAR_PAGES, type SidebarPage } from "./nav";
 
 /**
  * A component page's frontmatter, declared once: Fumadocs' own fields plus the three the old
@@ -67,7 +67,7 @@ function nodes(pages: SidebarPage[]): Node[] {
 }
 
 /**
- * The sidebar, in the order `src/lib/nav.ts` keeps: Get started, then Theming (Themes folds its
+ * The sidebar, in the order `src/lib/nav.ts` keeps: its groups and their pages (Themes folds its
  * pages). Component pages live at `/components`, outside the docs layout. Pages the content does
  * not have yet are left out: the tree is the pages that exist, ordered by the list.
  */
@@ -75,18 +75,11 @@ export function pageTree(): Root {
   const existing = new Set(source.getPages().map((page) => page.url));
   const listed = SIDEBAR_PAGES.filter((page) => existing.has(page.route));
 
-  const start = listed.filter((page) => page.group === "start");
-  const theming = listed.filter((page) => page.group === "theming");
-
-  const children: Node[] = [];
-  if (start.length > 0) {
-    children.push({ type: "separator", name: "Get started" });
-    children.push(...nodes(start));
-  }
-  if (theming.length > 0) {
-    children.push({ type: "separator", name: "Theming" });
-    children.push(...nodes(theming));
-  }
+  const children = SIDEBAR_GROUPS.flatMap((group): Node[] => {
+    const pages = listed.filter((page) => page.group === group.id);
+    if (pages.length === 0) return [];
+    return [{ type: "separator", name: group.title }, ...nodes(pages)];
+  });
 
   return { name: "Docs", children };
 }

@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { HomeLayout } from "fumadocs-ui/layouts/home";
 
+import { SiteShell } from "@/components/fd/site-shell";
 import { StudioExport } from "@/components/fd/studio-export";
 import { StudioFrame } from "@/components/fd/studio-frame";
-import { baseOptions, TOP_LINKS } from "@/lib/layout.shared";
 
 export const Route = createFileRoute("/studio")({
   component: Studio,
@@ -20,8 +19,8 @@ export const Route = createFileRoute("/studio")({
 
 function Studio() {
   return (
-    <HomeLayout {...baseOptions()} links={TOP_LINKS}>
-      <main className="mx-auto flex w-full max-w-(--fd-layout-width) min-w-0 flex-col gap-6 px-4 py-10 md:px-8 md:py-14">
+    <SiteShell>
+      <div className="mx-auto flex w-full max-w-(--fd-layout-width) min-w-0 flex-col gap-6 px-4 py-10 md:px-8 md:py-14">
         <div className="flex max-w-3xl flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Theme Studio</h1>
           <p className="text-fd-muted-foreground">
@@ -40,7 +39,7 @@ function Studio() {
           </a>
           .
         </p>
-      </main>
-    </HomeLayout>
+      </div>
+    </SiteShell>
   );
 }
