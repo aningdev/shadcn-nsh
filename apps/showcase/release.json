@@ -1,6 +1,6 @@
 {
   "name": "shadcn-nsh Showcase",
-  "id": "dev.shadcn-nsh.showcase",
+  "id": "dev.shadcnnsh.showcase",
   "icon": {
     "macos": "../../brand/icon-macos.svg",
     "windows": "../../brand/icon.svg",

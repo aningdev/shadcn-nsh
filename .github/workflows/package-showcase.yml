@@ -104,7 +104,7 @@ jobs:
           nsh package apps/showcase \
             --target "$TARGET" \
             --name "shadcn-nsh Showcase" \
-            --id "dev.shadcn-nsh.showcase" \
+            --id "dev.shadcnnsh.showcase" \
             --app-version "${TAG#v}" \
             --build "${{ github.run_number }}" \
             "${sign[@]}" \

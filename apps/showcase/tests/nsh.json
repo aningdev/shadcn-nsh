@@ -1,6 +1,6 @@
 {
   "name": "shadcn-nsh Showcase tests",
-  "id": "dev.shadcn-nsh.showcase-tests",
+  "id": "dev.shadcnnsh.showcase-tests",
   "version": "0.0.0",
   "build": 1,
   "appearance": "system",

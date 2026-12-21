@@ -24,7 +24,7 @@ describe("showcase release config", () => {
       42,
     );
     expect(merged.name).toBe("shadcn-nsh Showcase");
-    expect(merged.id).toBe("dev.shadcn-nsh.showcase");
+    expect(merged.id).toBe("dev.shadcnnsh.showcase");
     expect(merged.version).toBe("0.25.0");
     expect(merged.build).toBe(42);
     expect(merged.theme).toBe("../../packages/theme/theme.json");
