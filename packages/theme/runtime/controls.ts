@@ -91,7 +91,7 @@ function resolveBoxSize(
 function paintClass(
   color: ModeOrFlat<ColorExpr>,
   variant: "bg" | "border",
-  state?: "focus" | "hover" | "selected",
+  state?: "focus" | "hover" | "selected" | "selected:hover",
 ): string {
   const resolved = resolveColor(color) ?? colors.primaryInk;
   return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
@@ -445,7 +445,9 @@ const RESOLVERS: ResolverMap = {
     const optionEdgeCls = optionEdgeFill === null ? null : `focus:${optionEdgeFill}`;
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
-      selectedClass: paintClass(selected, "bg", "selected"),
+      // `selected:` ranks below `hover:` in the variant order, so the chosen fill is restated under
+      // the pointer: a chosen row keeps its fill, not the hover wash.
+      selectedClass: `${paintClass(selected, "bg", "selected")} ${paintClass(selected, "bg", "selected:hover")}`,
       selectedFillClass: paintClass(selected, "bg"),
       fillClass: paintClass(highlight, "bg"),
       /**
@@ -669,8 +671,9 @@ export interface ResolvedControlMap {
   list: {
     readonly highlightClass: (withEdge?: boolean) => string;
     /**
-     * The selected fill under `selected:`, for a persistent selection (a listbox row, a tree's row,
-     * a table's row, a pagination page). No edge: the edge marks the transient highlight only.
+     * The selected fill under `selected:` and `selected:hover:` (a chosen row keeps it under the
+     * pointer), for a persistent selection (a listbox row, a tree's row, a table's row, a pagination
+     * page). No edge: the edge marks the transient highlight only.
      */
     readonly selectedClass: string;
     /**
