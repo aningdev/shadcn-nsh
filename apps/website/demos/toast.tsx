@@ -1,7 +1,7 @@
 // The official toast scene (`references/nsh/website/demos/el-toast.tsx`) with this library's
 // parts: three buttons that raise a toast with a title, a description or an undo, the toast stack
 // at the foot (bottom-right in a wide window, bottom-centre otherwise), and a log of what the
-// queue's lifecycle and each dismissal did.
+// toaster's lifecycle and each dismissal did.
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";

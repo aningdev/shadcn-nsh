@@ -1,18 +1,19 @@
 import { expect, open, test } from "nsh/test";
 
-test("a toaster's maxVisible queues the rest, and their time starts when they enter", async () => {
+test("past maxVisible the oldest steps out of sight, its time running, and comes back", async () => {
   const app = await open("./toast-queue.fixture.tsx", { clock: {} });
-  await app.press("Queue two");
-  await app.waitFor("text:Queued 1");
-  expect(app.shows("text:Queued 2")).toBe(false);
-  // The first one's time runs out (the toaster's 500), and only then does the second enter.
+  await app.press("Raise two");
+  // The newer one shows at once; the older steps out of sight under the toaster's limit of one.
+  await app.waitFor("text:Raised 2");
+  expect(app.shows("text:Raised 1")).toBe(false);
+  // The newer one's 500 runs out first, and the older one, still counting, comes back.
   await app.clock!.runFor(500);
-  await app.waitFor("text:Queued 1", { state: "gone" });
-  await app.waitFor("text:Queued 2");
-  expect(app.shows("text:Queued 2")).toBe(true);
+  await app.waitFor("text:Raised 2", { state: "gone" });
+  await app.waitFor("text:Raised 1");
+  // Its 1000 started when it was raised, so 500 more ends it.
   await app.clock!.runFor(500);
-  await app.waitFor("text:Queued 2", { state: "gone" });
-  expect(app.texts()).toContain("events:q1:timeout | q2:timeout");
+  await app.waitFor("text:Raised 1", { state: "gone" });
+  expect(app.texts()).toContain("events:r2:timeout | r1:timeout");
 });
 
 test("onDismiss hears why a toast went, with the action's label", async () => {
@@ -41,13 +42,13 @@ test("onDismiss hears why a toast went, with the action's label", async () => {
   expect(app.texts()).toContain("events:t:timeout | c:close-press | a:action:Undo | i:imperative");
 });
 
-test("createToaster keeps its own queue, and its side and align place it", async () => {
+test("createToaster keeps its own toasts, and its side and align place it", async () => {
   const app = await open("./toast-queue.fixture.tsx", { clock: {} });
   await app.press("Drop here");
   await app.waitFor("text:Here");
   await app.press("Drop there");
   await app.waitFor("text:There");
-  // Two toasters, two queues: a toast shows in one stack, not in both.
+  // Two toasters, two stacks: a toast shows in one stack, not in both.
   expect(app.count("text:Here")).toBe(1);
   expect(app.count("text:There")).toBe(1);
   const here = app.layout("id:here");

@@ -1,6 +1,6 @@
 ---
 title: Toast
-description: A raised surface of parts — title, description, icon, progress, action and close — and a toaster that queues them.
+description: A raised surface of parts — title, description, icon, progress, action and close — and a toaster that stacks them.
 related: [alert]
 component: true
 demo: toast
@@ -124,7 +124,7 @@ second.toast("On the left", { testID: "left" });
 Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through. `style` goes over
 the surface's own look.
 
-`Toaster` mounts the stack once per queue: `side` is the window's edge (`start` or `end`, default
+`Toaster` mounts the stack once per toaster: `side` is the window's edge (`start` or `end`, default
 `end`) and `align` the stack's place along the opposite edge — by default `end` in a window 700
 points wide or more and `center` in a narrower one, so bottom-right in a wide window and
 bottom-centre on a phone — and it sits above the home indicator and the software keyboard. An
@@ -133,10 +133,9 @@ an app with a tab bar or another bar at the foot of the window. `maxVisible` (de
 show at once, `duration` (default 4000) how long one stays when the toast names no duration of its
 own.
 
-A toast raised beyond `maxVisible` waits outside `nsh/base`'s manager, with its time stopped, and
-enters when a slot frees, its wait starting then — it is not a toast that arrived and expired
-unseen. A new toast enters with a short fade and 8pt rise, and leaves through the theme's exit
-transition; reduced motion makes both instant. `createToaster()` returns `{ toast, toaster }` with a queue of its own, so a second
+A new toast always shows at once. Past `maxVisible` the oldest steps out of sight with its time
+still running, and comes back if a newer one leaves before it does. A new toast enters with a short fade and 8pt rise, and leaves through the theme's exit
+transition; reduced motion makes both instant. `createToaster()` returns `{ toast, toaster }` with toasts of its own, so a second
 `<Toaster />` in an app shows only what its own `toast` raised; the module's `toast` and `Toaster`
 are the default instance of it.
 
@@ -171,9 +170,9 @@ Swiping follows the stack's side: a toast at the start (top) swipes up to dismis
 | `toast`            | `(title, options?)` → `string`                                                            | Shows one and returns its id. `success`, `error`, `warning`, `info`, `loading` set `type`                                                     |
 | `options`          | `id`, `description`, `duration`, `type`, `action`, `closeButton`, `progress`, `onDismiss` | `duration` defaults to the toaster's. `progress` runs 0 to 1. `closeButton: {}` is labelled "Close"                                           |
 | `toast.update`     | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`                                                                 |
-| `toast.dismiss`    | `(id?)`                                                                                   | Closes one toast, or every toast of its queue when `id` is omitted                                                                            |
+| `toast.dismiss`    | `(id?)`                                                                                   | Closes one toast, or every toast of its toaster when `id` is omitted                                                                          |
 | `Toaster`          | `side`, `align`, `maxVisible`, `duration`, `class`, `style`                               | The stack at the foot of the window. Mount it once                                                                                            |
-| `createToaster`    | `(props?) → { toast, toaster }`                                                           | A queue of its own and the `Toaster` that shows it                                                                                            |
+| `createToaster`    | `(props?) → { toast, toaster }`                                                           | A toaster of its own and the `Toaster` that shows it                                                                                          |
 | `onToastEvent`     | `(listener: (event: ToastEvent) => void) => () => void`                                   | Hears every push, present, end, removal and expand; returns the unsubscribe                                                                   |
 
 ### Toast

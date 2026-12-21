@@ -1,4 +1,4 @@
-// A toast: its parts, the queue and the stack. The item's look is private to this file.
+// A toast: its parts, the toaster and the stack. The item's look is private to this file.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { Component, JSX, Signal, StyleProp, TextStyle, ViewStyle } from "nsh";
@@ -121,7 +121,7 @@ export type ToastUpdate = {
   duration?: number;
 };
 
-/** One moment of a toaster's queue, for a log. `expanded` is the stack opening or closing. */
+/** One moment of a toaster, for a log. `expanded` is the stack opening or closing. */
 export interface ToastEvent {
   phase: "push" | "presented" | "ending" | "removed" | "expanded";
   id?: string;
@@ -377,8 +377,8 @@ export interface ToasterProps {
    */
   align?: ToastAlign;
   /**
-   * How many show at once (default 3). The rest wait outside the stack, their timers stopped, and
-   * enter as slots free, their time starting then.
+   * How many show at once (default 3). A new toast always shows at once; past the limit the oldest
+   * steps out of sight, its timer still running, and comes back if a newer one leaves first.
    */
   maxVisible?: number;
   /** How long each stays, in milliseconds (default 4000); `Infinity` stays until dismissed. */
@@ -390,7 +390,7 @@ export interface ToasterProps {
 }
 
 /**
- * A toaster of its own: its `toast` shows only in its `toaster`, with its own queue, its own
+ * A toaster of its own: its `toast` shows only in its `toaster`, with its own stack, its own
  * timers and its own placement. `toaster` is a component, so JSX needs a capitalized name:
  *
  * ```tsx
@@ -413,7 +413,7 @@ export function createToaster(props?: ToasterProps): {
   };
 }
 
-/** How many show at once, how long one stays, and how often the queue advances. */
+/** How many show at once, how long one stays, and how often the timers advance. */
 const DEFAULT_LIMIT = 3;
 const DEFAULT_DURATION = 4000;
 const TICK = 50;
@@ -474,10 +474,7 @@ const kinds: Record<Exclude<ToastType, "loading">, { icon: IconNode; tint: () =>
   info: { icon: Info, tint: () => colors.info },
 };
 
-/**
- * What one toaster owns: the manager holding the toasts it shows, the records of what they say,
- * and the queue of toasts waiting for a slot.
- */
+/** What one toaster owns: the manager holding its toasts, and the records of what they say. */
 interface ToasterStore {
   defaults: ToasterProps;
   manager: ToastManager;
@@ -491,10 +488,6 @@ interface ToasterStore {
   /** Time left for a toast whose duration changed after it was pushed. */
   lingering: Map<string, number>;
   listeners: Set<(event: ToastEvent) => void>;
-  /** The ids the manager holds. */
-  active: Set<string>;
-  /** The ids waiting for a slot, oldest first: not in the manager, so no timer runs for them. */
-  waiting: string[];
   /** How many show at once, and how long one stays: the toaster's own props, over its defaults. */
   limits: Signal<{ maxVisible: number; duration: number }>;
   count: number;
@@ -512,8 +505,6 @@ function createStore(defaults: ToasterProps): ToasterStore {
     dismissals: new Map<string, ToastDismissDetails>(),
     lingering: new Map<string, number>(),
     listeners: new Set<(event: ToastEvent) => void>(),
-    active: new Set<string>(),
-    waiting: [],
     limits: signal({
       maxVisible: defaults.maxVisible ?? DEFAULT_LIMIT,
       duration: defaults.duration ?? DEFAULT_DURATION,
@@ -539,47 +530,20 @@ function timeoutOf(duration: number | undefined, fallback: number): number | und
   return Number.isFinite(value) ? value : undefined;
 }
 
-/**
- * Fills the free slots from the queue: a toast that waited gets its timer now, not when it was
- * pushed. True when one entered, so the stack is drawn again.
- */
-function promote(store: ToasterStore): boolean {
-  let entered = false;
-  while (store.active.size < store.limits().maxVisible && store.waiting.length) {
-    const id = store.waiting.shift();
-    if (id === undefined) break;
-    const record = store.records()[id];
-    if (!record) continue;
-    store.active.add(id);
-    store.manager.push(id, id, { timeout: timeoutOf(record.timeout, store.limits().duration) });
-    entered = true;
-  }
-  return entered;
-}
-
 /** Takes a toast out for good: its record goes, its `onDismiss` hears why, the log sees it. */
 function finish(store: ToasterStore, id: string, details: ToastDismissDetails) {
   const record = store.records()[id];
   store.dismissals.delete(id);
   store.lingering.delete(id);
-  store.active.delete(id);
   const { [id]: _gone, ...rest } = store.records();
   store.records.set(rest);
   record?.onDismiss?.(details);
   emit(store, { phase: "removed", id });
 }
 
-/** Takes a toast away, recording why: from the manager when it shows, straight out when it waits. */
+/** Takes a toast away, recording why; the manager plays its exit. */
 function dismiss(store: ToasterStore, id: string, details: ToastDismissDetails) {
   store.dismissals.set(id, details);
-  if (!store.active.has(id)) {
-    const at = store.waiting.indexOf(id);
-    if (at !== -1) {
-      store.waiting.splice(at, 1);
-      finish(store, id, details);
-      return;
-    }
-  }
   store.manager.dismiss(id);
   run(store);
 }
@@ -614,11 +578,8 @@ function update(store: ToasterStore, id: string, change: ToastUpdate): boolean {
   }
   if (change.duration !== undefined) {
     next.timeout = change.duration;
-    // A toast still waiting takes its new stay when it enters; only a showing one counts down.
-    if (store.active.has(id)) {
-      if (Number.isFinite(change.duration)) store.lingering.set(id, change.duration);
-      else store.lingering.delete(id);
-    }
+    if (Number.isFinite(change.duration)) store.lingering.set(id, change.duration);
+    else store.lingering.delete(id);
   }
   remember(store, id, next);
   const after = [next.title, next.description].filter(Boolean).join(". ");
@@ -648,13 +609,9 @@ function raise(store: ToasterStore, title: string, options?: ToastOptions): stri
   if (record.type === "success") notificationHaptic("success");
   else if (record.type === "error") notificationHaptic("error");
   emit(store, { phase: "push", id });
-  if (store.active.has(id)) {
-    // The same id replaces it where it shows, and the manager starts its wait again.
-    store.manager.push(id, id, { timeout: timeoutOf(record.timeout, store.limits().duration) });
-  } else if (!store.waiting.includes(id)) {
-    store.waiting.push(id);
-    promote(store);
-  }
+  // Every toast enters the manager at once, so it shows at once; the same id replaces the toast
+  // that held it and starts its wait again. Past `maxVisible` the oldest steps out of sight.
+  store.manager.push(id, id, { timeout: timeoutOf(record.timeout, store.limits().duration) });
   run(store);
   return id;
 }
@@ -677,10 +634,10 @@ function createToast(store: ToasterStore): ToastApi {
       dismiss(store, id, { reason: "imperative" });
       return;
     }
-    const queued = store.waiting.splice(0);
-    for (const active of store.active) store.dismissals.set(active, { reason: "imperative" });
+    for (const held of Object.keys(store.records())) {
+      store.dismissals.set(held, { reason: "imperative" });
+    }
     store.manager.dismissAll();
-    for (const waiting of queued) finish(store, waiting, { reason: "imperative" });
     run(store);
   };
   return api;
@@ -703,9 +660,8 @@ function tick(store: ToasterStore) {
   for (const gone of advanced.removed) {
     finish(store, gone.id, store.dismissals.get(gone.id) ?? { reason: "timeout" });
   }
-  const entered = promote(store);
-  if (advanced.changed || entered) sync(store);
-  if (store.manager.isEmpty() && store.waiting.length === 0 && store.ticking !== undefined) {
+  if (advanced.changed) sync(store);
+  if (store.manager.isEmpty() && store.ticking !== undefined) {
     clearInterval(store.ticking);
     store.ticking = undefined;
   }
@@ -770,7 +726,7 @@ function applyLimits(store: ToasterStore, maxVisible: number, duration: number) 
   store.limits.set({ maxVisible, duration });
 }
 
-/** A toaster's own view: its queue's stack, at its side and alignment of the window. */
+/** A toaster's own view: its stack, at its side and alignment of the window. */
 function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
   const limit = () =>
     props.overrides.maxVisible ?? props.store.defaults.maxVisible ?? DEFAULT_LIMIT;
@@ -782,7 +738,7 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
     (windowSize().width >= 700 ? "end" : "center");
   const skin = () => props.overrides.class ?? props.store.defaults.class;
   const inset = () => props.overrides.style ?? props.store.defaults.style;
-  // The props this view is drawn with are what its queue counts by: a toast raised before it
+  // The props this view is drawn with are what its stack counts by: a toast raised before it
   // mounts took the store's defaults, one raised after it takes these.
   applyLimits(props.store, limit(), stay());
   const newest = () =>
