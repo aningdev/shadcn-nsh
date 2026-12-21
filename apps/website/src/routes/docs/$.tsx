@@ -34,8 +34,12 @@ type PageData = {
 type RedirectData = { redirect: string };
 type RouteData = PageData | RedirectData;
 
-/** Old `/docs/components` URLs, sent to the component pages (a prerendered redirect stub). */
+/**
+ * Where a URL with no page of its own goes (a prerendered redirect stub): `/docs` to its first
+ * page, and old `/docs/components` URLs to the component pages.
+ */
 function redirectTarget(slugs: string[]): string | undefined {
+  if (slugs.length === 0) return "/docs/getting-started";
   if (slugs[0] !== "components") return undefined;
   if (slugs.length === 1) return "/components";
   if (slugs.length === 2 && getComponentBySlug(slugs[1]!)) return `/components/${slugs[1]}`;
