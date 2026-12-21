@@ -31,7 +31,7 @@ import { Check, Icon } from "./lib/icons";
 import { joinClass, lookClasses, stateProps, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { createReorder, ReorderContext, ReorderKeyContext, type ReorderEvent } from "./lib/reorder";
-import { ItemInsetProvider, itemSeparatorInset } from "./lib/rows";
+import { ItemInsetProvider, itemSeparatorEnd, itemSeparatorInset } from "./lib/rows";
 import { createSelection, type SelectionModel } from "./lib/selection";
 import { density } from "./lib/sizes";
 import {
@@ -492,7 +492,11 @@ export function ListboxSeparator(props: ListboxSeparatorProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().rest, { marginStart: itemSeparatorInset() }, props.style ?? null]}
+      style={[
+        look().rest,
+        { marginStart: itemSeparatorInset(), marginEnd: itemSeparatorEnd() },
+        props.style ?? null,
+      ]}
     />
   );
 }

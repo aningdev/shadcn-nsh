@@ -26,7 +26,12 @@ import {
   type ReorderEvent,
   useReorderRow,
 } from "./lib/reorder";
-import { ItemInsetProvider, itemSeparatorInset, registerItemInset } from "./lib/rows";
+import {
+  ItemInsetProvider,
+  itemSeparatorEnd,
+  itemSeparatorInset,
+  registerItemInset,
+} from "./lib/rows";
 import { controlSize, density } from "./lib/sizes";
 
 /**
@@ -219,8 +224,8 @@ export function ItemGroup(props: ItemGroupProps) {
 }
 
 /**
- * A hairline between items, starting at the group's leftmost item text: its start padding plus
- * any leading media and the gap that follows it. Rows with the same leading inset share that
+ * A hairline between items, from the group's leftmost item text (its start padding plus any
+ * leading media and the gap that follows it) to the rows' end padding, as a phone's list draws it. Rows with the same leading inset share that
  * start; mixed rows fall back to the smallest inset. On the web it is a `li` with `role="none"`:
  * a list's children are `li`s, and a separator is none of its items.
  */
@@ -234,7 +239,11 @@ export function ItemSeparator(props: ItemSeparatorProps) {
       web={{ element: "li", ...own.web }}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().rest, { marginStart: itemSeparatorInset() }, props.style ?? null]}
+      style={[
+        look().rest,
+        { marginStart: itemSeparatorInset(), marginEnd: itemSeparatorEnd() },
+        props.style ?? null,
+      ]}
     />
   );
 }
@@ -279,6 +288,7 @@ export function Item(props: ItemProps) {
   const variant = (): ItemVariant => props.variant ?? "default";
   const inset = {
     paddingStart: () => itemStartPadding(variant(), size(), props.style),
+    paddingEnd: () => itemEndPadding(variant(), size(), props.style),
     gap: () => itemGap(variant(), size(), props.style),
   };
   const insetHandle = registerItemInset(inset);
@@ -344,15 +354,22 @@ export function ItemMedia(props: ItemMediaProps) {
   const size = ItemSizeContext();
   // The tile's fill, edge and corners are classes, so an app's `class` restyles them.
   const look = () => lookClasses(itemLook.media(props.variant ?? "default", size()));
+  // A plain media's width is its content's (an avatar, a logo): the look claims none, so the
+  // laid-out width stands in until the separators can read it.
+  const laidOut = signal<number | undefined>(undefined);
   if (itemBeforeContent()) {
-    const unregister = registerLeadingMediaWidth(() =>
-      itemMediaWidth(props.variant ?? "default", size(), props.style),
+    const unregister = registerLeadingMediaWidth(
+      () => itemMediaWidth(props.variant ?? "default", size(), props.style) ?? laidOut(),
     );
     if (unregister) cleanup(unregister);
   }
   return (
     <View
       {...rest}
+      onLayout={(event) => {
+        laidOut.set(event.bounds.size.width);
+        props.onLayout?.(event);
+      }}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}
@@ -606,6 +623,22 @@ function itemStartPadding(variant: ItemVariant, size: ItemSize, style: unknown):
     numeric(flat.padding) ??
     numeric(base.paddingStart) ??
     numeric(base.paddingLeft) ??
+    numeric(base.paddingHorizontal) ??
+    0
+  );
+}
+
+/** An item row's end padding, after the app's style overrides. */
+function itemEndPadding(variant: ItemVariant, size: ItemSize, style: unknown): number {
+  const base = itemLook.item(variant, size);
+  const flat = flattenStyle(style);
+  return (
+    numeric(flat.paddingEnd) ??
+    numeric(flat.paddingRight) ??
+    numeric(flat.paddingHorizontal) ??
+    numeric(flat.padding) ??
+    numeric(base.paddingEnd) ??
+    numeric(base.paddingRight) ??
     numeric(base.paddingHorizontal) ??
     0
   );

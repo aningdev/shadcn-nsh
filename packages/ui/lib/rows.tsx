@@ -276,6 +276,7 @@ export const RowLeadingContext = context<() => number>(() => 0);
  */
 interface ItemInsetRow {
   readonly paddingStart: () => number;
+  readonly paddingEnd: () => number;
   readonly gap: () => number;
 }
 
@@ -287,6 +288,7 @@ interface ItemInsetHandle {
 
 interface ItemInsetValue {
   readonly insets: () => readonly (() => number)[];
+  readonly ends: () => readonly (() => number)[];
   readonly register: (row: ItemInsetRow) => ItemInsetHandle;
 }
 
@@ -300,8 +302,10 @@ const ItemInsetContext = context<ItemInsetValue | null>(null);
  */
 export function ItemInsetProvider(props: { children?: JSX.Element }) {
   const insets = signal<(() => number)[]>([]);
+  const ends = signal<(() => number)[]>([]);
   const value: ItemInsetValue = {
     insets,
+    ends,
     register(row) {
       const media = signal<(() => number | undefined)[]>([]);
       const inset = () => {
@@ -313,12 +317,16 @@ export function ItemInsetProvider(props: { children?: JSX.Element }) {
         return row.paddingStart() + offset;
       };
       insets.update((list) => [...list, inset]);
+      ends.update((list) => [...list, row.paddingEnd]);
       return {
         addMedia(width) {
           media.update((list) => [...list, width]);
           return () => media.update((list) => list.filter((item) => item !== width));
         },
-        unregister: () => insets.update((list) => list.filter((item) => item !== inset)),
+        unregister: () => {
+          insets.update((list) => list.filter((item) => item !== inset));
+          ends.update((list) => list.filter((item) => item !== row.paddingEnd));
+        },
       };
     },
   };
@@ -344,6 +352,21 @@ export function itemSeparatorInset(): number {
   for (const readInset of registry.insets()) {
     const inset = readInset();
     if (min === undefined || inset < min) min = inset;
+  }
+  return min ?? 0;
+}
+
+/**
+ * Private to the separators: where the group's items end their content (the least registered end
+ * padding), so a separator stops where the rows' trailing parts stop.
+ */
+export function itemSeparatorEnd(): number {
+  const registry = ItemInsetContext();
+  if (!registry) return 0;
+  let min: number | undefined;
+  for (const row of registry.ends()) {
+    const end = row();
+    if (min === undefined || end < min) min = end;
   }
   return min ?? 0;
 }
