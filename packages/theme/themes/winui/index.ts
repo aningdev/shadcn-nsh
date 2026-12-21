@@ -423,8 +423,10 @@ export const winui = defineTheme({
     },
     progress: {
       height: 3,
+      // WinUI's indeterminate ProgressBar is two bars (ProgressBar.xaml).
+      sweep: "dual",
     },
-    spinner: { trackOpacity: 0 },
+    spinner: { trackOpacity: 0, shape: "arc" },
     list: {
       item: {
         // WinUI's ListViewItemBackgroundSelected is SubtleFillColorSecondary (`subtleFill`).

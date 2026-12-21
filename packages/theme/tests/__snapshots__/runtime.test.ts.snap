@@ -332,6 +332,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     },
     "progress": {
       "height": 6,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -366,6 +367,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "thumbWidth": 14,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0.25,
     },
     "splitter": {
@@ -1003,6 +1005,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     },
     "progress": {
       "height": 6,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -1037,6 +1040,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "thumbWidth": 14,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0.25,
     },
     "splitter": {
@@ -1643,6 +1647,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
     },
     "progress": {
       "height": 6,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -1676,6 +1681,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "thumbWidth": 16,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0.25,
     },
     "splitter": {
@@ -2276,6 +2282,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     },
     "progress": {
       "height": 6,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -2309,6 +2316,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "thumbWidth": 16,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0.25,
     },
     "splitter": {
@@ -2913,6 +2921,7 @@ exports[`resolved looks stay put apple light 1`] = `
     },
     "progress": {
       "height": 8,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -2946,6 +2955,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "thumbWidth": 20,
     },
     "spinner": {
+      "shape": "petals",
       "trackOpacity": 0,
     },
     "splitter": {
@@ -3587,6 +3597,7 @@ exports[`resolved looks stay put apple dark 1`] = `
     },
     "progress": {
       "height": 8,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -3620,6 +3631,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "thumbWidth": 20,
     },
     "spinner": {
+      "shape": "petals",
       "trackOpacity": 0,
     },
     "splitter": {
@@ -4247,6 +4259,7 @@ exports[`resolved looks stay put winui light 1`] = `
     },
     "progress": {
       "height": 3,
+      "sweep": "dual",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -4280,6 +4293,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "thumbWidth": 20,
     },
     "spinner": {
+      "shape": "arc",
       "trackOpacity": 0,
     },
     "splitter": {
@@ -4912,6 +4926,7 @@ exports[`resolved looks stay put winui dark 1`] = `
     },
     "progress": {
       "height": 3,
+      "sweep": "dual",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -4945,6 +4960,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "thumbWidth": 20,
     },
     "spinner": {
+      "shape": "arc",
       "trackOpacity": 0,
     },
     "splitter": {
@@ -5568,6 +5584,7 @@ exports[`resolved looks stay put material light 1`] = `
     },
     "progress": {
       "height": 4,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -5601,6 +5618,7 @@ exports[`resolved looks stay put material light 1`] = `
       "thumbWidth": 16,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0,
     },
     "splitter": {
@@ -6205,6 +6223,7 @@ exports[`resolved looks stay put material dark 1`] = `
     },
     "progress": {
       "height": 4,
+      "sweep": "single",
       "thinHeight": 4,
     },
     "scrollbar": {
@@ -6238,6 +6257,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "thumbWidth": 16,
     },
     "spinner": {
+      "shape": "ring",
       "trackOpacity": 0,
     },
     "splitter": {

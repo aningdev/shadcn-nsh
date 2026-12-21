@@ -407,6 +407,7 @@ const RESOLVERS: ResolverMap = {
     return {
       height: c.progress.height,
       thinHeight: c.progress.thinHeight,
+      sweep: c.progress.sweep,
     };
   },
   scrollbar(c) {
@@ -424,7 +425,7 @@ const RESOLVERS: ResolverMap = {
     };
   },
   spinner(c) {
-    return { trackOpacity: c.spinner.trackOpacity };
+    return { trackOpacity: c.spinner.trackOpacity, shape: c.spinner.shape };
   },
   popup(c) {
     return { corner: resolveCorner(c.popup.corner) };
@@ -659,6 +660,7 @@ export interface ResolvedControlMap {
   progress: {
     readonly height: number;
     readonly thinHeight: number;
+    readonly sweep: "single" | "dual";
   };
   scrollbar: { readonly thickness: number };
   splitter: { readonly handleWidth: number };
@@ -668,7 +670,10 @@ export interface ResolvedControlMap {
     readonly legendSize: number;
     readonly legendCorner: number;
   };
-  spinner: { readonly trackOpacity: number };
+  spinner: {
+    readonly trackOpacity: number;
+    readonly shape: "ring" | "arc" | "petals";
+  };
   popup: { readonly corner: number };
   list: {
     readonly highlightClass: (withEdge?: boolean) => string;

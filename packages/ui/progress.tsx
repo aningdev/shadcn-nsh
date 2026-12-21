@@ -44,6 +44,12 @@ export interface ProgressSweep {
   readonly sweep: AnimatedValue;
   /** Two thirds of the track: how far the third that sweeps crosses. */
   readonly travel: AnimatedValue;
+  /** The two bars a dual sweep moves (`progress.sweep: "dual"`): present only while the active
+   * theme sweeps two bars. */
+  readonly dual?: {
+    readonly lead: AnimatedValue;
+    readonly follow: AnimatedValue;
+  };
 }
 
 /**
@@ -177,7 +183,13 @@ export function Progress(props: ProgressProps) {
           {...rest}
           class={heading() ? undefined : props.class}
           classList={heading() ? undefined : props.classList}
-          style={heading() ? undefined : props.style}
+          style={
+            look.secondary
+              ? [{ position: "relative" }, heading() ? null : (props.style ?? null)]
+              : heading()
+                ? undefined
+                : props.style
+          }
           value={props.value}
           indeterminate={props.indeterminate}
           accessibilityLabel={props.accessibilityLabel ?? labelString() ?? undefined}
@@ -190,6 +202,13 @@ export function Progress(props: ProgressProps) {
           indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
           indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
         >
+          <If when={look.secondary}>
+            {(secondary) => (
+              <View style={secondary().trackStyle}>
+                <View class={secondary().indicatorClass} style={secondary().indicatorStyle} />
+              </View>
+            )}
+          </If>
           {props.children}
         </BaseProgress>
       </View>
@@ -454,11 +473,65 @@ export function progressSweep(): ProgressSweep {
 function sweepLoop(active: () => boolean): ProgressSweep {
   const sweep = createAnimatedValue(0);
   const travel = createAnimatedValue(0);
+  let dual:
+    | {
+        readonly lead: AnimatedValue;
+        readonly follow: AnimatedValue;
+      }
+    | undefined;
+  let trackWidth = 0;
+  let previous: "single" | "dual" | undefined;
+  const dualValues = () =>
+    (dual ??= {
+      lead: createAnimatedValue(0),
+      follow: createAnimatedValue(0),
+    });
   effect(() => {
+    const mode = control("progress").sweep;
     if (!active()) {
       void sweep.stop();
+      if (dual) {
+        void dual.lead.stop();
+        void dual.follow.stop();
+      }
+      previous = undefined;
       return;
     }
+    if (mode === "dual") {
+      const pair = dualValues();
+      if (previous === "single") void sweep.stop();
+      if (trackWidth) travel.set(trackWidth);
+      if (reduceMotion()) {
+        // A 40% and a 60% bar centred in the track.
+        pair.lead.set(0.3);
+        pair.follow.set(0.2);
+      } else {
+        const timing = motion.sweep;
+        const options = {
+          duration: timing.duration,
+          easing: timing.timingFunction,
+          iterations: "infinite" as const,
+        };
+        // WinUI's indeterminate ProgressBar (ProgressBar.xaml / ProgressBar.cpp): a 40% lead bar
+        // moves from -100% to 300% of its own width over the first 75% of the cycle, then holds;
+        // a 60% follow bar holds at -150% for the first 37.5%, then moves to 166% of its width.
+        void pair.lead.keyframes(
+          [-0.4, { offset: 0.75, value: 1.2 }, { offset: 1, value: 1.2 }],
+          options,
+        );
+        void pair.follow.keyframes(
+          [{ offset: 0, value: -0.9 }, { offset: 0.375, value: -0.9 }, 0.996],
+          options,
+        );
+      }
+      previous = "dual";
+      return;
+    }
+    if (previous === "dual" && dual) {
+      void dual.lead.stop();
+      void dual.follow.stop();
+    }
+    if (trackWidth) travel.set((trackWidth * 2) / 3);
     if (reduceMotion()) sweep.set(0.5);
     else {
       const timing = motion.sweep;
@@ -469,12 +542,25 @@ function sweepLoop(active: () => boolean): ProgressSweep {
         direction: "alternate",
       });
     }
+    previous = "single";
   });
-  cleanup(() => void sweep.stop());
+  cleanup(() => {
+    void sweep.stop();
+    if (dual) {
+      void dual.lead.stop();
+      void dual.follow.stop();
+    }
+  });
   return {
-    onLayout: ({ bounds }) => travel.set((bounds.size.width * 2) / 3),
+    onLayout: ({ bounds }) => {
+      trackWidth = bounds.size.width;
+      travel.set(control("progress").sweep === "dual" ? trackWidth : (trackWidth * 2) / 3);
+    },
     sweep,
     travel,
+    get dual() {
+      return control("progress").sweep === "dual" ? dualValues() : undefined;
+    },
   };
 }
 

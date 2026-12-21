@@ -12,6 +12,11 @@ import { type Live, read } from "./utils";
 interface BarSweep {
   readonly sweep: AnimatedValue;
   readonly travel: AnimatedValue;
+  /** The two channels of a dual sweep (`progress.sweep: "dual"`), when a shared or own sweep has them. */
+  readonly dual?: {
+    readonly lead: AnimatedValue;
+    readonly follow: AnimatedValue;
+  };
 }
 
 /** Options of a bar's look. */
@@ -36,6 +41,12 @@ interface BarLook {
   readonly indicatorClass: string;
   /** The fill's style: its height, corners and paint, and where it stands. */
   readonly indicatorStyle: ViewStyle;
+  /** The second bar of a dual sweep (`progress.sweep: "dual"`): its clip and moving fill. */
+  readonly secondary?: {
+    readonly trackStyle: ViewStyle;
+    readonly indicatorClass: string;
+    readonly indicatorStyle: ViewStyle;
+  };
 }
 
 /** The `progress` recipe's track height (points), unless a caller states one. */
@@ -83,6 +94,11 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
   const indeterminate = () => !!read(o?.indeterminate);
   const track = () => lookClasses(barTrack(height()));
   const fill = () => lookClasses(barFill(height(), read(o?.tone)));
+  const dual = () => {
+    if (!indeterminate() || control("progress").sweep !== "dual") return undefined;
+    const sweep = read(o?.sweep);
+    return sweep?.dual ? { sweep, branch: sweep.dual } : undefined;
+  };
   return {
     get trackClass(): string {
       return track().class ?? "";
@@ -91,15 +107,46 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
       return track().rest ?? {};
     },
     get indicatorClass(): string {
-      return joinClass(indeterminate() ? "w-1/3" : glide(), fill().class) ?? "";
+      const width = dual() ? "w-2/5" : "w-1/3";
+      return joinClass(indeterminate() ? width : glide(), fill().class) ?? "";
     },
     get indicatorStyle(): ViewStyle {
       const body = fill().rest ?? {};
       if (!indeterminate()) return { ...body, translate: remaining(read(value) ?? 0) };
+      const useDual = dual();
+      if (useDual) {
+        return {
+          ...body,
+          transform: [{ translateX: useDual.branch.lead.mul(useDual.sweep.travel) }],
+        };
+      }
       const sweep = read(o?.sweep);
       return sweep
         ? { ...body, transform: [{ translateX: sweep.sweep.mul(sweep.travel) }] }
         : { ...body, translate: "100% 0" };
+    },
+    get secondary(): BarLook["secondary"] {
+      const useDual = dual();
+      if (!useDual) return undefined;
+      const h = height();
+      const body = fill().rest ?? {};
+      return {
+        trackStyle: {
+          position: "absolute",
+          top: 0,
+          start: 0,
+          end: 0,
+          height: h,
+          borderRadius: h / 2,
+          overflow: "hidden",
+          pointerEvents: "none",
+        },
+        indicatorClass: joinClass("w-3/5", fill().class) ?? "",
+        indicatorStyle: {
+          ...body,
+          transform: [{ translateX: useDual.branch.follow.mul(useDual.sweep.travel) }],
+        },
+      };
     },
   };
 }
