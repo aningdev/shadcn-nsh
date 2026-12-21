@@ -74,7 +74,7 @@ npx shadcn-nsh@latest add theme-material   # 额外安装一套主题供运行�
 
 ## 兼容性
 
-shadcn-nsh 0.24.x 需要 NSH CLI v0.10.1。旧版本的要求见对应 tag 下的 README。
+shadcn-nsh 0.25.x 需要 NSH CLI v0.10.1。旧版本的要求见对应 tag 下的 README。
 
 ## 本地开发
 
