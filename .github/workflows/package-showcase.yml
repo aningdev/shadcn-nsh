@@ -62,12 +62,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # GTK 4 and WebKitGTK are what `nsh package --target linux` builds against
-      # (mirrors native-shell/nsh's package.yml).
-      - name: Linux build dependencies
-        if: matrix.target == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev
-
       - name: Setup Java
         if: matrix.target == 'android'
         uses: actions/setup-java@v5
@@ -86,9 +80,9 @@ jobs:
           yes | "$sdkmanager" --licenses > /dev/null || true
           "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
-          # nsh-system-controls is a Rust crate, built for the ABIs `nsh package`
-          # ships by default.
-          rustup target add aarch64-linux-android armv7-linux-androideabi
+          # nsh-system-controls is a Rust crate linked on Android, so the APK's libnsh.so is
+          # built from source, for the one ABI it ships (`--abi arm64-v8a` below).
+          rustup target add aarch64-linux-android
 
       - name: Merge release config
         shell: bash
@@ -109,15 +103,39 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/out"
-          sign=()
-          if [ "$TARGET" = "macos" ]; then sign=(--sign -); fi
+          extra=()
+          case "$TARGET" in
+            macos) extra=(--sign -) ;;
+            # 64-bit phones only: one libnsh.so to build instead of two, half the APK. 32-bit
+            # ARM phones are long gone and Google Play has required 64-bit since 2019.
+            android) extra=(--abi arm64-v8a) ;;
+          esac
+          # A TSX app's package builds its own runner from source wherever cargo is (NSH's
+          # packaging docs: "when Cargo is on the machine"), a full fat-LTO build of NSH. The
+          # desktops link no Rust of ours (nsh-system-controls is iOS and Android only), so take
+          # cargo off the PATH and they get the prebuilt runner, relinked on macOS and Windows to
+          # the parts the app imports: the CLI installs, never compiles (docs/ARCHITECTURE.md).
+          if [ "$TARGET" != "android" ]; then
+            # Every PATH entry that holds a cargo: ~/.cargo/bin, and Homebrew's rustup on macOS.
+            kept=()
+            IFS=: read -ra dirs <<< "$PATH"
+            for dir in "${dirs[@]}"; do
+              [ -x "$dir/cargo" ] || [ -x "$dir/cargo.exe" ] || kept+=("$dir")
+            done
+            PATH="$(IFS=:; printf '%s' "${kept[*]}")"
+            unset CARGO
+            if command -v cargo > /dev/null; then
+              echo "::error::cargo is still on the PATH at $(command -v cargo)" >&2
+              exit 1
+            fi
+          fi
           nsh package apps/showcase \
             --target "$TARGET" \
             --name "shadcn-nsh Showcase" \
             --id "dev.shadcnnsh.showcase" \
             --app-version "${TAG#v}" \
             --build "${{ github.run_number }}" \
-            "${sign[@]}" \
+            "${extra[@]}" \
             -o "$out"
           mkdir -p "$RUNNER_TEMP/asset" "$RUNNER_TEMP/update"
           # With the release overlay's "updater", `nsh package` also writes the self-update
