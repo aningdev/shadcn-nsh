@@ -29,18 +29,15 @@ const outlines = JSON.parse(await readFile(path.join(brand, "outlines.json"), "u
   platforms: { d: string; width: number };
 };
 
-/**
- * The mark on its 64-unit grid; its shapes span 6 to 58: four 21-unit facets with a 10-unit gap,
- * so the ground between them reads as clearly as the facets do.
- */
+/** The mark on its 64-unit grid; its shapes span 6 to 58. */
 const MARK_BOX = { min: 6, size: 52 };
 function mark(ink: string, dot: string, inkClass = "") {
   const c = inkClass ? ` class="${inkClass}"` : "";
   return [
-    `<rect${c} x="6" y="6" width="21" height="21" fill="${ink}"/>`,
-    `<rect${c} x="37" y="6" width="21" height="21" rx="4.5" fill="${ink}"/>`,
-    `<rect${c} x="6" y="37" width="21" height="21" rx="8" fill="${ink}"/>`,
-    `<circle cx="47.5" cy="47.5" r="10.5" fill="${dot}"/>`,
+    `<rect${c} x="6" y="6" width="23" height="23" fill="${ink}"/>`,
+    `<rect${c} x="35" y="6" width="23" height="23" rx="5" fill="${ink}"/>`,
+    `<rect${c} x="6" y="35" width="23" height="23" rx="9" fill="${ink}"/>`,
+    `<circle cx="46.5" cy="46.5" r="11.5" fill="${dot}"/>`,
   ].join("");
 }
 
@@ -99,20 +96,21 @@ for (const [name, ink, suffix] of [
 
 // App icons (nsh.json `icon`): full-bleed for the platforms that mask or fill it, inset for macOS
 // (824 of 1024), and Android's adaptive layers (artwork inside the 264-pixel safe circle of 432).
+// The mark takes under half of each tile, so the ground around it frames it.
 const tile = (x: number, size: number, rx: number) =>
   `<rect x="${x}" y="${x}" width="${size}" height="${size}" rx="${rx}" fill="${colors.ink}"/>`;
 out["icon.svg"] = svg(
   1024,
   1024,
-  tile(0, 1024, 0) + placeMark(256, 256, 512, colors.inkDark, colors.citrus),
+  tile(0, 1024, 0) + placeMark(288, 288, 448, colors.inkDark, colors.citrus),
 );
 out["icon-macos.svg"] = svg(
   1024,
   1024,
-  tile(100, 824, 185) + placeMark(307, 307, 410, colors.inkDark, colors.citrus),
+  tile(100, 824, 185) + placeMark(332, 332, 360, colors.inkDark, colors.citrus),
 );
-const fg = svg(432, 432, placeMark(108, 108, 216, colors.inkDark, colors.citrus));
-const mono = svg(432, 432, placeMark(108, 108, 216, "#FFFFFF", "#FFFFFF"));
+const fg = svg(432, 432, placeMark(120, 120, 192, colors.inkDark, colors.citrus));
+const mono = svg(432, 432, placeMark(120, 120, 192, "#FFFFFF", "#FFFFFF"));
 out["icon-android-foreground.png"] = png(fg, 432);
 out["icon-android-monochrome.png"] = png(mono, 432);
 
@@ -137,11 +135,12 @@ out["icon-android-monochrome.png"] = png(mono, 432);
 await mkdir(brand, { recursive: true });
 for (const [name, data] of Object.entries(out)) await writeFile(path.join(brand, name), data);
 
-// The docs site's favicon: the mark, its ink following the browser's scheme.
+// The docs site's favicon: the mark on its whole 64-unit grid (a margin of 6 around it), its ink
+// following the browser's scheme.
 const favicon = svg(
-  52,
-  52,
-  `<style>.ink{fill:${colors.ink}}@media (prefers-color-scheme:dark){.ink{fill:${colors.inkDark}}}</style><g transform="translate(-6 -6)">${mark("", colors.citrus, "ink").replaceAll(' fill=""', "")}</g>`,
+  64,
+  64,
+  `<style>.ink{fill:${colors.ink}}@media (prefers-color-scheme:dark){.ink{fill:${colors.inkDark}}}</style><g>${mark("", colors.citrus, "ink").replaceAll(' fill=""', "")}</g>`,
 );
 await writeFile(path.join(root, "apps/website/public/favicon.svg"), favicon);
 await writeFile(path.join(root, "apps/website/public/social.png"), out["social.png"]);
