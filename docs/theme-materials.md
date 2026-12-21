@@ -38,18 +38,18 @@
 
 ## 3 层级 × 平台
 
-`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按推导出的回退预设画 CSS，`opaque` 只画不透明底色。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、Windows 窗口级 `chrome` 永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。
+`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`glass` 系统玻璃，`native` 原生材质，`css` 按推导出的回退预设画 CSS，`opaque` 只画不透明底色。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层，即角色 `chrome` / `glass`，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、Android ≤ 12、Windows 窗口级 `chrome`、Linux（后端不画 `backdropFilter`）、Web 的阅读面板（`modal` / `popover` / `toast` / `tooltip`：Safari 不模糊其背后，薄底色会让背后内容透进文字）永远是 `opaque`；`windowLevel` 为真表示窗口级层级（`chrome`：侧栏与标题栏带，下面没有应用页面内容）。
 
-| 层级      | iOS    | macOS  | Windows | Android | Linux | Web | macOS backdrop material             |
-| --------- | ------ | ------ | ------- | ------- | ----- | --- | ----------------------------------- |
-| `base`    | native | native | css     | opaque  | css   | css | 无材质                              |
-| `sticky`  | native | native | css     | opaque  | css   | css | 无                                  |
-| `chrome`  | glass  | glass  | opaque  | glass   | css   | css | sidebar，behindWindow               |
-| `dock`    | glass  | glass  | css     | glass   | css   | css | hudWindow，withinWindow             |
-| `modal`   | native | native | css     | opaque  | css   | css | sheet，withinWindow                 |
-| `popover` | css    | native | native  | opaque  | css   | css | menu，behindWindow，state active    |
-| `toast`   | native | native | css     | opaque  | css   | css | popover，withinWindow               |
-| `tooltip` | css    | native | native  | opaque  | css   | css | toolTip，behindWindow，state active |
+| 层级      | iOS    | macOS  | Windows | Android | Linux  | Web    | macOS backdrop material             |
+| --------- | ------ | ------ | ------- | ------- | ------ | ------ | ----------------------------------- |
+| `base`    | native | native | css     | opaque  | opaque | css    | 无材质                              |
+| `sticky`  | native | native | css     | opaque  | opaque | css    | 无                                  |
+| `chrome`  | glass  | glass  | opaque  | glass   | opaque | css    | sidebar，behindWindow               |
+| `dock`    | glass  | glass  | css     | glass   | opaque | css    | hudWindow，withinWindow             |
+| `modal`   | native | native | css     | opaque  | opaque | opaque | sheet，withinWindow                 |
+| `popover` | css    | native | native  | opaque  | opaque | opaque | menu，behindWindow，state active    |
+| `toast`   | native | native | css     | opaque  | opaque | opaque | popover，withinWindow               |
+| `tooltip` | css    | native | native  | opaque  | opaque | opaque | toolTip，behindWindow，state active |
 
 表里的档位使用系统形式 `{ glass: "regular", blur: "regular" }` 与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `css`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `sheet`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）。Windows 盖在应用内容上的 `view` 走 `css` 模糊；窗口级 `chrome` 下面没有内容可模糊，走 `opaque`。
 

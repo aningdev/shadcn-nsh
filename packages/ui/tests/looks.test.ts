@@ -376,7 +376,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI carries its blur tiers with native backdrops on macOS and fallback presets on the web", () => {
+test("WinUI carries its blur tiers with native backdrops on macOS, and on the web blurs only its chrome and glass", () => {
   withTheme(winui, () => {
     for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
       const layer = layerSurface(layerName);
@@ -404,13 +404,17 @@ test("WinUI carries its blur tiers with native backdrops on macOS and fallback p
     selectTheme(null);
     selectTheme(winui);
     try {
-      for (const layerName of ["toast", "dock", "tooltip", "modal"] as const) {
-        const layer = layerSurface(layerName);
-        const filter = String(layer.style.backdropFilter ?? "");
+      // Satin and clear are plain blur presets.
+      for (const layerName of ["chrome", "dock"] as const) {
+        const filter = String(layerSurface(layerName).style.backdropFilter ?? "");
         expect(filter).toContain("blur(");
-        // Frosted carries saturate(140%); satin and clear are plain blur presets.
-        if (layerName === "toast" || layerName === "tooltip") expect(filter).toContain("saturate(");
-        else expect(filter).not.toContain("saturate(");
+        expect(filter).not.toContain("saturate(");
+      }
+      // Reading panels are opaque on the web: Safari leaves their backdrop unblurred.
+      for (const layerName of ["toast", "tooltip", "modal"] as const) {
+        const layer = layerSurface(layerName);
+        expect(layer.materialMode).toBe("opaque");
+        expect(layer.style.backdropFilter).toBeUndefined();
       }
     } finally {
       Object.assign(nsh.platform, desktop);

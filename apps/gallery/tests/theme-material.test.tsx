@@ -1,6 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
+import { parseCssColorToRgba } from "../../../packages/theme/effects";
 import { findRequired } from "./kit";
 
 type Line = {
@@ -77,20 +78,23 @@ test("themes paint material on the platform's terms and never a shader", async (
   expect(app.texts()).toContain("live");
 });
 
-test("material on the web is a CSS blur that blends the role's fill", async () => {
+test("on the web chrome and glass blur, and reading panels are opaque", async () => {
   const app = await launch({ platform: "web" });
   await app.press("text:Apple");
-  expect(role(app, "overlay")).toMatchObject({
-    material: "regular",
-    mode: "css",
-    props: {},
-  });
-  expect(role(app, "overlay").filter).toContain("blur(");
-  expect(role(app, "overlay").effect).toBeNull();
-  expect(role(app, "overlay").background).toBeDefined();
-  for (const name of ["overlay", "modal", "hint"]) {
+  for (const name of ["chrome", "glass"]) {
     expect(role(app, name).mode).toBe("css");
     expect(role(app, name).filter?.includes("blur(")).toBe(true);
+  }
+  // Safari leaves a backdrop filter's backdrop unblurred, and a thin fill alone lets the content
+  // behind show through the text: menus, dialogs and tooltips draw their solid fill.
+  for (const name of ["overlay", "modal", "hint"]) {
+    expect(role(app, name)).toMatchObject({
+      mode: "opaque",
+      filter: null,
+      effect: null,
+      props: {},
+    });
+    expect(parseCssColorToRgba(role(app, name).background!)[3]).toBe(1);
   }
 
   // Material has no material: its surfaces are opaque with no blur anywhere.
