@@ -13,4 +13,4 @@ bun run docs:demos
 bun run build:docs
 ```
 
-`DOCS_BASE` 决定站点根：发布为 `/`，`main` 为 `/dev/`。代码里的站点路径过 `sitePath()`。
+站点部署在 Pages 根（`/`）：`v*` tag 推送时由 `.github/workflows/deploy-docs.yml` 构建并部署，`main` 推送不部署。

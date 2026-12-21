@@ -3,7 +3,6 @@ import { HomeLayout } from "fumadocs-ui/layouts/home";
 
 import { StudioExport } from "@/components/fd/studio-export";
 import { StudioFrame } from "@/components/fd/studio-frame";
-import { sitePath } from "@/lib/base";
 import { baseOptions, TOP_LINKS } from "@/lib/layout.shared";
 
 export const Route = createFileRoute("/studio")({
@@ -36,10 +35,7 @@ function Studio() {
         <p className="text-fd-muted-foreground max-w-3xl text-sm leading-6">
           Paste the copied source into <code>themes/custom.ts</code> and apply it with{" "}
           <code>selectTheme()</code>; see{" "}
-          <a
-            href={sitePath("/docs/customizing")}
-            className="font-medium underline underline-offset-4"
-          >
+          <a href="/docs/customizing" className="font-medium underline underline-offset-4">
             Customizing
           </a>
           .

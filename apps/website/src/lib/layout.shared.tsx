@@ -1,8 +1,6 @@
 import Link from "fumadocs-core/link";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 
-import { VersionSwitch } from "@/components/fd/version-switch";
-
 /** The site's name and description, for the chrome and every page's head. */
 export const SITE_TITLE = "shadcn-nsh";
 
@@ -27,8 +25,7 @@ export const STUDIO_LINK = { text: "Theme Studio", url: "/studio" } as const;
 
 /**
  * The top navigation of the pages outside the docs (home, studio). Router paths: the layout
- * renders these through the router's `Link`, which adds the basepath itself — as the sidebar's
- * `/docs/…` from `source.ts`.
+ * renders these through the router's `Link` — as the sidebar's `/docs/…` from `source.ts`.
  */
 export const TOP_LINKS = [
   { text: "Get started", url: "/docs/getting-started" },
@@ -38,22 +35,27 @@ export const TOP_LINKS = [
   STUDIO_LINK,
 ];
 
+/** The released version the site documents, read at build time (`vite.config.ts`). */
+const VERSION_LABEL = `v${import.meta.env.DOCS_VERSION}`;
+
 /**
- * The chrome the home layout and the docs layout share: the name linking home and a version
- * selector next to it to switch between the latest release (`/`) and `dev` (`/dev/`). The
- * links are not here: the docs layout draws `links` in its sidebar, whose tree already starts
- * with Get started, Theming and the components, so it takes only `STUDIO_LINK`.
+ * The chrome the home layout and the docs layout share: the name linking home and the version it
+ * documents next to it. The links are not here: the docs layout draws `links` in its sidebar,
+ * whose tree already starts with Get started, Theming and the components, so it takes only
+ * `STUDIO_LINK`.
  */
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      // A function so the name stays the home link while the version selector sits beside it.
+      // A function so the name stays the home link while the version label sits beside it.
       title: ({ href, ...props }) => (
         <span className="flex items-center gap-2">
           <Link href={href} {...props}>
             {SITE_TITLE}
           </Link>
-          <VersionSwitch />
+          <span className="text-fd-muted-foreground inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs font-normal">
+            {VERSION_LABEL}
+          </span>
         </span>
       ),
     },

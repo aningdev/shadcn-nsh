@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { DualInstallTabs } from "@/components/fd/dual-install";
 import { ShowcaseFrame } from "@/components/fd/showcase-frame";
 import { ThemeCardGrid } from "@/components/fd/theme-cards";
-import { sitePath } from "@/lib/base";
 import {
   NSH_SITE_URL,
   REPO_URL,
@@ -92,8 +91,7 @@ const FAQ: { question: string; answer: ReactNode }[] = [
       <>
         No. Each theme distills the colors, radii, surfaces, and motion of its design system onto
         the same <code>nsh/base</code> controls. It does not replicate every platform widget. The
-        mapping and the deliberate trade-offs are on each{" "}
-        <a href={sitePath("/docs/themes")}>theme page</a>.
+        mapping and the deliberate trade-offs are on each <a href="/docs/themes">theme page</a>.
       </>
     ),
   },
@@ -103,7 +101,7 @@ const FAQ: { question: string; answer: ReactNode }[] = [
       <>
         Yes. <code>defineTheme()</code> takes a built-in theme&apos;s spec and the fields you
         change; <code>selectTheme()</code> applies it while the app runs. See{" "}
-        <a href={sitePath("/docs/customizing")}>Customizing</a>.
+        <a href="/docs/customizing">Customizing</a>.
       </>
     ),
   },
@@ -112,8 +110,8 @@ const FAQ: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         Every docs page is also Markdown: add <code>.md</code> to its URL.{" "}
-        <a href={sitePath("/llms.txt")}>/llms.txt</a> indexes them and{" "}
-        <a href={sitePath("/llms-full.txt")}>/llms-full.txt</a> holds them all in one file.
+        <a href="/llms.txt">/llms.txt</a> indexes them and{" "}
+        <a href="/llms-full.txt">/llms-full.txt</a> holds them all in one file.
       </>
     ),
   },
@@ -146,19 +144,19 @@ function Home() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href={sitePath("/docs/getting-started")}
+              href="/docs/getting-started"
               className="bg-fd-primary text-fd-primary-foreground rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
             >
               Get started
             </a>
             <a
-              href={sitePath("/docs/components")}
+              href="/docs/components"
               className="border-fd-border bg-fd-card hover:bg-fd-accent rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
             >
               Browse components
             </a>
             <a
-              href={sitePath("/docs/architecture")}
+              href="/docs/architecture"
               className="text-fd-muted-foreground hover:text-fd-foreground px-2 py-2 text-sm font-medium"
             >
               Architecture
@@ -192,16 +190,10 @@ function Home() {
                 your own.
               </p>
               <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <a
-                  href={sitePath("/docs/customizing")}
-                  className="font-medium underline underline-offset-4"
-                >
+                <a href="/docs/customizing" className="font-medium underline underline-offset-4">
                   Customizing
                 </a>
-                <a
-                  href={sitePath("/docs/architecture")}
-                  className="font-medium underline underline-offset-4"
-                >
+                <a href="/docs/architecture" className="font-medium underline underline-offset-4">
                   Architecture
                 </a>
               </p>
@@ -228,16 +220,10 @@ function Home() {
             surfaces, and motion — rather than replicating every platform widget 1:1.
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <a
-              href={sitePath("/docs/customizing")}
-              className="font-medium underline underline-offset-4"
-            >
+            <a href="/docs/customizing" className="font-medium underline underline-offset-4">
               Custom themes
             </a>
-            <a
-              href={sitePath("/docs/architecture")}
-              className="font-medium underline underline-offset-4"
-            >
+            <a href="/docs/architecture" className="font-medium underline underline-offset-4">
               Architecture
             </a>
           </p>
@@ -272,7 +258,7 @@ function Home() {
             ))}
           </div>
           <a
-            href={sitePath("/docs/getting-started")}
+            href="/docs/getting-started"
             className="self-start font-medium underline underline-offset-4"
           >
             Get started →

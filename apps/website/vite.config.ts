@@ -12,21 +12,6 @@ import { PALETTES } from "./demos/palettes";
 import { PACKAGE_MANAGER_GROUP, PACKAGE_MANAGERS } from "./src/lib/package-managers";
 
 /**
- * The path the site is served under, from `DOCS_BASE`; both Vite (assets) and the router
- * (basepath) read it, and `import.meta.env.BASE_URL` carries it to the code. The deploy workflow
- * sets it to `/` for a `v*` tag (the release docs at the root) and `/dev/` for `main`.
- */
-function normalizeBase(value: string): string {
-  const path = value.trim().replace(/^\/+|\/+$/g, "");
-  return path === "" ? "/" : `/${path}/`;
-}
-
-const BASE = normalizeBase(process.env.DOCS_BASE ?? "/");
-
-/** Which of the two docs sites this build is; the label next to the name and its link follow it. */
-const CHANNEL = BASE.endsWith("/dev/") ? "dev" : "release";
-
-/**
  * The one MDX setup: Fumadocs' plugin with the site's npm-tab options. A factory, because it is
  * used twice — once to read the page list before the config is built, once by the build itself —
  * and each Vite instance needs its own plugin.
@@ -201,15 +186,11 @@ function devGzip(): Plugin {
 }
 
 /**
- * Two docs sites, one build: the root holds the latest release (built from its `v*` tag), `/dev/`
- * holds `main`. `base` and `basepath` are wired to `DOCS_BASE`; `import.meta.env.BASE_URL`
- * prefixes the URLs written in code.
+ * One docs site at the root: the latest release, built from its `v*` tag.
  */
 export default defineConfig({
-  base: BASE,
   define: {
     "import.meta.env.DOCS_VERSION": JSON.stringify(DOCS_VERSION),
-    "import.meta.env.DOCS_CHANNEL": JSON.stringify(CHANNEL),
   },
   server: {
     port: 4321,
@@ -219,7 +200,6 @@ export default defineConfig({
     docsMdx(),
     tailwindcss(),
     tanstackStart({
-      router: { basepath: BASE.replace(/\/+$/, "") },
       // The shell is prerendered as a page whose path is `maskPath`, and pages are deduplicated by
       // path: at the default `/` it takes the front page's place, and `/` is written as
       // `_shell.html` with no `index.html`. The query keeps the paths apart; it still renders `/`.
@@ -251,9 +231,8 @@ export default defineConfig({
     }),
     react(),
     // The Markdown files for agents are served by routes that read a path, so Nitro prerenders
-    // them with the same base the site is served under; it strips the base before writing them, so
-    // they land beside the HTML.
-    nitro({ baseURL: BASE, prerender: { routes: await docsLlms.files() } }),
+    // them beside the HTML.
+    nitro({ prerender: { routes: await docsLlms.files() } }),
   ],
   resolve: {
     tsconfigPaths: true,
