@@ -16,7 +16,7 @@ import {
   terminal,
 } from "../theme";
 import { fillInkClass } from "./lib/feedback";
-import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { joinClass, lookClasses, selectionClass, weightClass } from "./lib/look";
 import { mountEnter } from "./lib/motion";
 import {
   createReorder,
@@ -409,7 +409,10 @@ export function ItemTitle(props: ItemTitleProps) {
     <Text
       {...rest}
       class={joinClass(
-        joinClass(look().class, fillInkClass(control("list").selectedInk, "group-selected")),
+        joinClass(
+          joinClass(look().class, fillInkClass(control("list").selectedInk, "group-selected")),
+          weightClass(control("list").selectedWeight, "group-selected"),
+        ),
         props.class,
       )}
       classList={props.classList}
