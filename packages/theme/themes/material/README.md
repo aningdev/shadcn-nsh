@@ -4,14 +4,14 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 
 ## 核心实现映射
 
-**色彩。** 亮色 `background` `#FEF7FF`（`oklch(0.98379 0.01284 321.894)`），`primary` `#6750A4`（`oklch(0.49552 0.13046 293.709)`），`secondary` `#E8DEF8`（`oklch(0.91633 0.03651 303.106)`）。暗色 `primary` 为 `oklch(0.83493 0.09457 298.018)`。`scrim` 为 `oklch(0 0 0 / 0.32)`。`tints` 是实色 Tonal Container（`primary` / `info` / `success` / `warning` / `destructive` 各有亮暗），不是 `tintAlpha` 叠出来的。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
+**色彩。** 亮色 `background` `#FEF7FF`（`oklch(0.98379 0.01284 321.894)`），`primary` `#6750A4`（`oklch(0.49552 0.13046 293.709)`），`secondary` `#E8DEF8`（`oklch(0.91633 0.03651 303.106)`）。暗色 `primary` 为 `oklch(0.83493 0.09457 298.018)`。中性色调色板、`tints.primary` 与表面/反馈中独有的中性色都写成相对 `{primary}` 的 `oklch(from {primary} …)`，彩度按 `primary` 缩放、色相按固定偏移跟随：默认紫下解析为上面的原值，系统强调色或应用 patch 换了 `primary` 后一并跟随重染（M3 dynamic colour）。`scrim` 为 `oklch(0 0 0 / 0.32)`。`tints` 是实色 Tonal Container（`primary` / `info` / `success` / `warning` / `destructive` 各有亮暗），不是 `tintAlpha` 叠出来的。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
 **Surface 与阴影。** Material 保持 M3 的不透明色调面：九个角色全部不透明，没有玻璃，没有 backdrop blur；Android 用 elevation 表达层级，其他平台画同一不透明填充。`sm` 与 `md` 同级；`inset` 与边光为空。
 
 | 角色             | 做法                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
 | `card`           | 边透明，`elevation` 1                                                                             |
-| `inset`          | 底 `popover`，边 `muted-foreground`                                                               |
+| `inset`          | 底按 `primary` 推导，边 `muted-foreground`                                                        |
 | `raised`         | `shadow: "sm"`，`elevation` 1，边全透明                                                           |
 | `tabs.indicator` | 底 `secondary`，`elevation` 0                                                                     |
 | `overlay`        | `elevation` 3                                                                                     |

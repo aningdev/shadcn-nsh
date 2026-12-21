@@ -55,7 +55,7 @@ describe("system accent", () => {
   });
 
   test("static primary tints are re-derived from the chosen accent", () => {
-    const effective = withSystemAccent(material, "#1d4ed8");
+    const effective = withSystemAccent(winui, "#1d4ed8");
     const tint = effective.spec.tokens.tints?.light?.primary;
     expect(tint).toContain("color-mix");
     expect(tint).toContain("#1d4ed8");
