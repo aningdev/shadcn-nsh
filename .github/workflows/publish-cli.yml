@@ -122,7 +122,9 @@ jobs:
 
       # The notes are the pull request titles merged since the previous tag, grouped by type
       # (cliff.toml); nothing is written by hand. Re-running the job edits the notes instead of
-      # failing on an existing release.
+      # failing on an existing release. The release starts as a draft: releases here are immutable,
+      # so no asset can be attached once it is published. package-showcase attaches the apps and
+      # then publishes it.
       - name: Create the GitHub release
         working-directory: .
         env:
@@ -133,11 +135,11 @@ jobs:
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release edit "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file "${notes}"
           else
-            gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file "${notes}" --verify-tag
+            gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file "${notes}" --verify-tag --draft
           fi
 
-  # Packages the showcase apps and attaches them to the release created above. Runs after
-  # `publish` so the release exists; the stable asset names keep releases/latest/download valid.
+  # Packages the showcase apps, attaches them to the draft release created above and publishes it.
+  # Runs after `publish` so the draft exists; the stable asset names keep releases/latest/download valid.
   package-showcase:
     needs: publish
     permissions:

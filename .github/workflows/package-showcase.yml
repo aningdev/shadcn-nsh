@@ -2,8 +2,9 @@ name: Package showcase
 
 # Builds the showcase app for macOS, Windows, Linux and Android with its release overlay
 # (`apps/showcase/release.json`). A `v*` tag release calls this from publish-cli.yml, after the
-# GitHub release exists, and the assets are attached to that release under stable names (no
-# version in the file name, so `releases/latest/download/<asset>` always points at the latest).
+# GitHub release exists as a draft; the assets are attached to it under stable names (no version in
+# the file name, so `releases/latest/download/<asset>` always points at the latest) and then the
+# draft is published. Releases are immutable once published, so the assets must land first.
 # Pull requests and manual runs only build and upload workflow artifacts.
 
 on:
@@ -149,8 +150,14 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Upload to the release
+      - name: Upload to the draft release and publish it
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          case "$TAG" in
+            *-*) gh release edit "$TAG" --draft=false --prerelease --repo "$GITHUB_REPOSITORY" ;;
+            *) gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY" ;;
+          esac
