@@ -79,6 +79,9 @@ jobs:
           yes | "$sdkmanager" --licenses > /dev/null || true
           "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          # nsh-system-controls is a Rust crate, built for the ABIs `nsh package`
+          # ships by default.
+          rustup target add aarch64-linux-android armv7-linux-androideabi
 
       - name: Merge release config
         shell: bash
