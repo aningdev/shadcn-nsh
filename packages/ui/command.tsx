@@ -18,7 +18,13 @@ import { colors, control, layerSurfaceBody, rounded, stroke, terminal, font } fr
 import { Kbd } from "./kbd";
 import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
-import { hairlineSize, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
+import {
+  hairlineSize,
+  joinClass,
+  lookClasses,
+  placeholderInkClass,
+  strokeWidthClass,
+} from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { itemRadius, itemSpacing, listPadding, rowVerticalPad } from "./lib/popup";
@@ -297,7 +303,7 @@ const commandClasses = {
    * on a touch screen; its text is the `label` role, 14 with a pointer and 15 on touch.
    */
   get search(): string {
-    return `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11" : "h-12"} ${typeClass("label", "body")} text-popover-foreground placeholder:text-muted-foreground`;
+    return `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11" : "h-12"} ${typeClass("label", "body")} text-popover-foreground placeholder:${placeholderInkClass}`;
   },
   /** A section's header: its sides are the group's padding. */
   group: "pt-2.5 pb-1",

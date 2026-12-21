@@ -76,7 +76,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/list-popup";
-import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
+import { inkClass, joinClass, lookClasses, placeholderInkClass, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { outlineFaceStyle } from "./lib/outline-look";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
@@ -730,7 +730,7 @@ interface PickerLookOptions {
 function selectSearchLook() {
   return {
     get class(): string {
-      return `${typeClass("label", "body")} text-foreground placeholder:text-muted-foreground`;
+      return `${typeClass("label", "body")} text-foreground placeholder:${placeholderInkClass}`;
     },
     get style(): InputStyle {
       // The field's own well: its fill, its edge (the theme decides how many sides it draws and in

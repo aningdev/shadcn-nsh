@@ -11,7 +11,7 @@ import {
 } from "nsh/base";
 
 import { motion, stroke } from "../theme";
-import { hairlineSize, mergeClasses, strokeWidthClass } from "./lib/look";
+import { hairlineSize, mergeClasses, placeholderInkClass, strokeWidthClass } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
 
 /** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
@@ -96,7 +96,7 @@ export type {
  */
 const richEditorClasses: RichEditorClasses = {
   content: "gap-3 px-6 py-5",
-  placeholder: "text-muted-foreground",
+  placeholder: placeholderInkClass,
   bulletMarker: "text-muted-foreground",
   orderedMarker: "text-muted-foreground",
   get taskCheckbox(): string {

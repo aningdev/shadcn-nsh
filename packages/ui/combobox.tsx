@@ -79,7 +79,14 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/list-popup";
-import { inkClass, joinClass, lookClasses, strokeWidthClass, type LookState } from "./lib/look";
+import {
+  inkClass,
+  joinClass,
+  lookClasses,
+  placeholderInkClass,
+  strokeWidthClass,
+  type LookState,
+} from "./lib/look";
 import { cssMotion, motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
@@ -952,7 +959,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
             : typeClass("label", "body");
       const prompt = read(o?.filled)
         ? "placeholder:text-foreground"
-        : "placeholder:text-muted-foreground";
+        : `placeholder:${placeholderInkClass}`;
       // A theme that turns a field it cannot use over to its own brushes inks the input (its prompt
       // too) with them; its `color` is style, which would beat every class, so it is a class.
       if (read(o?.disabled) && feedback.disabled.replaceFace) {
