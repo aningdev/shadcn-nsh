@@ -34,7 +34,7 @@ function App() {
               footer={<Text style={{ padding: 16 }}>Signed in as Ada</Text>}
             >
               <View style={{ flex: 1, padding: 16, gap: 8, alignItems: "flex-start" }}>
-                <Text>{`Showing ${shown()}`}</Text>
+                <Text class="text-foreground">{`Showing ${shown()}`}</Text>
                 <Button onPress={() => open.set(true)}>Open the menu</Button>
               </View>
             </NavDrawer>
