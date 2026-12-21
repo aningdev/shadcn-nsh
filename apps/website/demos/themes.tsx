@@ -4,7 +4,7 @@
 // imports `apply-palette.ts`): a page switched to a theme draws it from its first frame.
 import { activeTheme, chart, colors, shape } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { ProgressiveBlur, ThemeTransition, ThemedSurface } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
@@ -24,6 +24,7 @@ import { Progress, ProgressLabel } from "@/packages/ui/progress";
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 /** A card beside its sibling in a wide window, across the whole of a phone. */
@@ -250,4 +251,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

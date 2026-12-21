@@ -3,10 +3,11 @@
 // range, a locked one and an equalizer of three vertical bands), each named above its track, and
 // what the app heard from the drags beside them.
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Slider, SliderValue, type SliderNumbers } from "@/packages/ui/slider";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
@@ -147,4 +148,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

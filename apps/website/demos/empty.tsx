@@ -1,7 +1,7 @@
 // shadcn's empty scenes with this library's parts: the empty state of a search, the `icon` variant
 // over a list that has nothing in it, and a state that is the app's own art and nothing else.
 import { Inbox, Plus, Search } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
   EmptyTitle,
 } from "@/packages/ui/empty";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -84,4 +85,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

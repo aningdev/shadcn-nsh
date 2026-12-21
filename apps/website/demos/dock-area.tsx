@@ -1,7 +1,7 @@
 // The official dock scene (`references/nsh/website/demos/el-dock.tsx`) with this library's dock
 // area: a workspace of six panels in three groups and two docks, tabs dragged between groups, the
 // docks toggled from the inspector, the workspace locked, and every change logged.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/packages/ui/dock-area";
 import { Toggle } from "@/packages/ui/toggle";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, wide } from "./stage";
@@ -151,4 +152,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

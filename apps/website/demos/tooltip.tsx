@@ -5,11 +5,12 @@
 // the state below that; a wide window puts the state beside them.
 import { Share, Star, Trash, type IconNode } from "lucide";
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button, IconButton } from "@/packages/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/packages/ui/tooltip";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
@@ -170,4 +171,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

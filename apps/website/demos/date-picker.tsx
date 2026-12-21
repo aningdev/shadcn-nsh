@@ -3,7 +3,7 @@
 // stay picked as a range over two months in a wide window, and a meeting's date and time on the
 // clock the inspector picks; the values and every `onChange` beside them.
 import type { JSX } from "nsh";
-import { locale, localeSettings, mount, signal, Text, View } from "nsh";
+import { locale, localeSettings, signal, Text, View } from "nsh";
 import { availableLocales } from "nsh/i18n";
 
 import {
@@ -15,6 +15,7 @@ import {
   type HourCycle,
 } from "@/packages/ui/date-picker";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, Field } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -237,4 +238,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

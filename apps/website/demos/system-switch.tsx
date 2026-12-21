@@ -2,11 +2,12 @@
 // everywhere else, behind one set of props. The demos run on the web, where there is no system
 // control, so this page draws the fallback — and says so, because that is the point of the
 // component: the same code, the system's control on a phone.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/packages/ui/field";
 import { SystemSwitch } from "@/packages/ui/system-switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -113,4 +114,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

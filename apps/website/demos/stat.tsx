@@ -2,11 +2,12 @@
 // (a tone each), the display whose name runs long and ends in an ellipsis, and the period the
 // inspector sets over them.
 import { alpha, type Tone } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Area, Dot, Grid, Line, Plot, plotReference, plotWash } from "@/packages/ui/plot";
 import { Stat, StatGroup } from "@/packages/ui/stat";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { Log, Panel, Segmented, Split, ui } from "./stage";
@@ -199,4 +200,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

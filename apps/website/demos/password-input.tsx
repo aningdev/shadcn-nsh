@@ -1,12 +1,13 @@
 // The library's own page: a password field at sign-in, one for a password being chosen (its text
 // cleared beside the eye), and one whose shown state the app keeps itself; a card shows the field
 // rejected and the field not ready. The inspector logs every change and what the field reads.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { InputClear } from "@/packages/ui/input-group";
 import { PasswordInput, PasswordInputToggle } from "@/packages/ui/password-input";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -91,4 +92,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

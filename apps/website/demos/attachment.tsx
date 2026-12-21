@@ -2,7 +2,7 @@
 // under a message, every state an upload goes through, the three sizes, a strip of pictures, and a
 // frame that opens when pressed. Pressing anything writes to the log beside it.
 import { FileArchive, FileImage, FileText, RotateCcw, X } from "lucide";
-import { mount, signal, Text } from "nsh";
+import { signal, Text } from "nsh";
 
 import {
   Attachment,
@@ -19,6 +19,7 @@ import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { IconButton } from "@/packages/ui/button";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -195,4 +196,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

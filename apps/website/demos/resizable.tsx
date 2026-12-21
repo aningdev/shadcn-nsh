@@ -2,10 +2,11 @@
 // library's panels: a sidebar beside an editor with a console under it, the sizes the app's (the
 // group reports them when a drag ends and the app passes them back), and an inspector with the
 // sizes, the console's visibility and the resize events.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { ResizablePanel, ResizablePanelGroup } from "@/packages/ui/resizable";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -113,4 +114,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

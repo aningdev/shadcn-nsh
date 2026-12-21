@@ -3,7 +3,7 @@
 // side are set below, and every change is logged with the reason `nsh/base` gave.
 import { alpha, feedback } from "@shadcn-nsh/theme";
 import { Code, MapPin } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
@@ -15,6 +15,7 @@ import {
   type HoverCardOpenChangeReason,
 } from "@/packages/ui/hover-card";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { desktop, Log, Segmented, Split, ui } from "./stage";
 
@@ -256,4 +257,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

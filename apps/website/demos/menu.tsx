@@ -3,7 +3,7 @@
 // menu (`MenuButton`) beside them, a dashed area that opens the same rows as a context menu, and an
 // inspector holding the last choice, the settings and the last eight open or close lines.
 import { Ellipsis, Share2 } from "lucide";
-import { mount, platform, signal, Text, View } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -31,6 +31,7 @@ import {
   MenuTrigger,
 } from "@/packages/ui/menu";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, ContextMenuTarget } from "./kit";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
@@ -185,4 +186,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

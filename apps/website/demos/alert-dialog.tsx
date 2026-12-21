@@ -4,7 +4,7 @@
 // one resolved with. The parts register the text; `AlertDialogContent` shows the system's alert,
 // which waits for one of its actions: a sheet that a dismissal closes is a `Sheet role="alertdialog"`.
 import { Trash } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   AlertDialog,
@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/packages/ui/alert-dialog";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { Panel, Split, ui } from "./stage";
@@ -185,4 +186,4 @@ function TheAlert(props: { alert: Alert }) {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -2,11 +2,12 @@
 // runs on, each with its state and detail, the seven states in the inspector (a chip each), and a
 // check that reports what it found.
 import { type Tone } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Status } from "@/packages/ui/status";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { Chips, Log, Panel, plainRow, Split, ui } from "./stage";
@@ -81,4 +82,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

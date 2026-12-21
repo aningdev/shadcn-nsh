@@ -4,11 +4,12 @@
 // keeps the last three changes. A second card lists the sizes, the round box and the states, every
 // one of them a row with its label beside the box.
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -163,4 +164,4 @@ function App() {
     </DemoPage>
   );
 }
-mount(App);
+runDemo(App);

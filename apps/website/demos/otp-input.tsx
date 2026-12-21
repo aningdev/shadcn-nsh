@@ -2,13 +2,14 @@
 // library's parts: six cells in two groups, a masked switch, a disabled switch, a verdict that
 // arrives a moment after the code is complete, Copy the code and Clear; the inspector says what
 // the field holds and logs every event. A second card shows the seven verdict tones.
-import { Clipboard, cleanup, mount, signal, Text, View } from "nsh";
+import { Clipboard, cleanup, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
 import { OtpInput } from "@/packages/ui/otp-input";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -198,4 +199,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

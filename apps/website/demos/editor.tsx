@@ -2,7 +2,7 @@
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
 import { control, layerSurface, rounded } from "@shadcn-nsh/theme";
-import { type Bounds, cleanup, keymap, mount, Overlay, signal, Text, View } from "nsh";
+import { type Bounds, cleanup, keymap, Overlay, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -15,6 +15,7 @@ import {
   type EditorRange,
 } from "@/packages/ui/editor";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
@@ -314,4 +315,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

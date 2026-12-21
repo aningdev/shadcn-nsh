@@ -2,10 +2,11 @@
 // library's Scrollbar: a list of messages in a card whose own indicator is off, the app's bar over
 // its edge, and an inspector that switches when the bar shows and follows the list's offset.
 // The messages are a `List`: only the rows on screen mount, not all 60.
-import { List, mount, signal, Text, View, type ListRef } from "nsh";
+import { List, signal, Text, View, type ListRef } from "nsh";
 
 import { Scrollbar, type ScrollbarMode } from "@/packages/ui/scrollbar";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Panel, Segmented, Split, ui } from "./stage";
@@ -102,4 +103,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

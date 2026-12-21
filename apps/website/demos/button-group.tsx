@@ -3,7 +3,7 @@
 // and a split button (a main action, a hairline, and the menu or icon button).
 import { colors, iconSize } from "@shadcn-nsh/theme";
 import { ArrowLeft, ArrowRight, ChevronDown, Plus } from "lucide";
-import { mount, Text } from "nsh";
+import { Text } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
@@ -14,6 +14,7 @@ import {
   ButtonGroupText,
 } from "@/packages/ui/button-group";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -121,4 +122,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

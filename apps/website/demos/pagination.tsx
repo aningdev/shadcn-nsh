@@ -2,13 +2,14 @@
 // library's Pagination: search results paged with a count and a compact pager beside them, and an
 // archive whose ellipsis opens the pages it leaves out. An inspector holds the page of the total
 // and the events.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Toggle } from "@/packages/ui/toggle";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -238,4 +239,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

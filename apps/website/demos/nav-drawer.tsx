@@ -1,12 +1,13 @@
 // NavDrawer: the destinations in a panel that slides in from the start edge over the page. The
 // page's menu button opens it; a row, the backdrop, Escape or a drag toward the edge closes it.
 import { Archive, House, Inbox } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { NavDrawer } from "@/packages/ui/nav-drawer";
 import type { NavDestination } from "@/packages/ui/nav-tabs";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 const destinations: NavDestination[] = [
@@ -44,4 +45,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

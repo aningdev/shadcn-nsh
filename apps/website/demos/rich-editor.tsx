@@ -14,7 +14,7 @@ import {
   Unlink,
   X,
 } from "lucide";
-import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
+import { openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
@@ -36,6 +36,7 @@ import {
 import { Toggle, toggleLabel } from "@/packages/ui/toggle";
 import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
@@ -565,4 +566,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

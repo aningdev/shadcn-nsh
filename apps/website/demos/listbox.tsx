@@ -1,6 +1,6 @@
 // Listbox: one list of rows, one of them chosen; the keys walk the rows while the list has the
 // focus. The inspector holds the value and the log of every change, the press and the key.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { ItemContent, ItemDescription, ItemTitle } from "@/packages/ui/item";
 import {
@@ -12,6 +12,7 @@ import {
   ListboxSeparator,
 } from "@/packages/ui/listbox";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -271,4 +272,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

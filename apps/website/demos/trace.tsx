@@ -2,7 +2,7 @@
 // that counts and then opens onto its text, a tool call that goes from queued to running to done
 // and opens onto its code, a row of sources — and a step that failed.
 import { Brain, CircleAlert, FileText, Terminal } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -25,6 +25,7 @@ import {
   TraceTitle,
 } from "@/packages/ui/trace";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 import { createTurn, failure, reasoning, sources, toolCode } from "./trace-data";
@@ -138,4 +139,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

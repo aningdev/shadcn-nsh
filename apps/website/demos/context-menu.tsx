@@ -2,7 +2,7 @@
 // (`references/nsh/website/demos/el-menu.tsx`): a surface that opens the rows at the pointer (a
 // right click, a long press), one setting that keeps it open, and an inspector holding the last
 // choice, the setting and the last six open or close lines.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   ContextMenu,
@@ -13,6 +13,7 @@ import {
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, ContextMenuTarget } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
@@ -85,4 +86,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

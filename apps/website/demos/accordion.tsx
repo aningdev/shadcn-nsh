@@ -1,7 +1,7 @@
 // The official accordion scene (`references/nsh/website/demos/el-accordion.tsx`) with this
 // library's parts: an FAQ, one item open at a time or several (`multiple`), the app owning which
 // are open and logging what `onChange` reports beside it.
-import { mount, signal, Text } from "nsh";
+import { signal, Text } from "nsh";
 
 import {
   Accordion,
@@ -11,6 +11,7 @@ import {
   AccordionTrigger,
 } from "@/packages/ui/accordion";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
@@ -111,4 +112,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

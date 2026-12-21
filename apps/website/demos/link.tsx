@@ -3,10 +3,11 @@
 // site outside the app with its arrow, and an archived page that takes no press; the route and
 // what the app heard beside them.
 import { font } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Link } from "@/packages/ui/link";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -105,4 +106,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

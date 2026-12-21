@@ -2,10 +2,11 @@
 // notice with a title and no note, and the destructive one — an icon at the leading edge, the
 // title beside it, the note under it.
 import { AlertCircle, CheckCircle2 } from "lucide";
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -58,4 +59,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

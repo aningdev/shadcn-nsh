@@ -5,10 +5,11 @@
 // this preview has no window of the app's own. Run the page in an app (`nsh run`) and its bar is
 // above the sections.
 import { colors, stroke } from "@shadcn-nsh/theme";
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { WindowControls, type WindowControlsVariant } from "@/packages/ui/title-bar";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 /** A window as a page can draw one: a bar over a document, the shell a window's parts sit in. */
@@ -92,4 +93,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

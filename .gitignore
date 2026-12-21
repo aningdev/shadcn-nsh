@@ -156,6 +156,11 @@ target/
 
 # Docs web demos (nsh package --target web)
 apps/website/public/demos/
+
+# The docs player: one web package of `apps/website/demos/App.tsx` for every demo
+# (`bun run docs:player`), fetched lazily by the demos' chunks.
+apps/website/public/player/
+
 # The runtime the packaged demos and the showcase share (apps/website/scripts/share-packaged.ts)
 apps/website/public/_nsh/
 # The packaged showcase app (same packager, run by the site's /showcase page)

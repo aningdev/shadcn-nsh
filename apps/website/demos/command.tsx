@@ -20,7 +20,7 @@ import {
   Terminal,
   type IconNode,
 } from "lucide";
-import { keymap, mount, signal, Text, View } from "nsh";
+import { keymap, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -32,6 +32,7 @@ import {
   type CommandRef,
 } from "@/packages/ui/command";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
@@ -224,4 +225,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

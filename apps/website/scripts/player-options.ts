@@ -29,6 +29,12 @@ export interface PlayerTheme {
   readonly appearance?: string;
   /** Theme Studio's saved configuration, which can override the base palette and background. */
   readonly studio?: string;
+  /**
+   * The Storage key the hosted page writes `?demo=` to, which the player reads: the page is one
+   * app for every demo, so the demo is an option of the page, like the theme. Absent, the page
+   * does not touch Storage.
+   */
+  readonly demo?: string;
 }
 
 /** A theme's background per appearance, as the 8-bit sRGB hex a meta and CSS can both carry. */
@@ -70,6 +76,15 @@ function headScript(theme: PlayerTheme): string {
       const theme = params.get("theme");
       const forced = theme === "dark" || theme === "light" ? theme : undefined;
       window.nshDemo = { idiom: params.get("idiom") || undefined, theme: forced };
+      // The player reads its demo through NSH Storage (nsh:<app id>:<key> in the browser's
+      // localStorage). A page with no demo forgets the last one, so it lists the demos.
+      if (DATA.demo) {
+        try {
+          const demo = params.get("demo");
+          if (demo) localStorage.setItem(DATA.demo, demo);
+          else localStorage.removeItem(DATA.demo);
+        } catch {}
+      }
       const read = (key) => {
         try {
           return localStorage.getItem(key);

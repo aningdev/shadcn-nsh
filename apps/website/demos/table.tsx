@@ -1,7 +1,7 @@
 // The official table scene (`references/nsh/website/demos/el-table.tsx`) with this library's
 // parts: four invoices, their status and method, a footer with the total and a caption under
 // them, in the table's own card on a stage.
-import { mount, Text } from "nsh";
+import { Text } from "nsh";
 
 import {
   Table,
@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/packages/ui/table";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { controlSize } from "./look";
 import { Stage, wide } from "./stage";
@@ -100,4 +101,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

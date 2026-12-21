@@ -3,7 +3,7 @@
 // stopped, a turn that fails and is retried, the rating a reply carries, and the actions under it.
 // Pressing an action writes to the log beside it.
 import { AlertCircle, Bot, Check, Copy, RefreshCcw, Square, ThumbsDown, ThumbsUp } from "lucide";
-import { cleanup, Clipboard, mount, signal, Text, View } from "nsh";
+import { cleanup, Clipboard, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
@@ -23,6 +23,7 @@ import { Spinner } from "@/packages/ui/spinner";
 import { TextView, TextViewCaret } from "@/packages/ui/text-view";
 import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -429,4 +430,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

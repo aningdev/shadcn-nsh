@@ -9,12 +9,13 @@
 import { alpha } from "@shadcn-nsh/theme";
 import { Check } from "lucide";
 import type { InputRef, JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { buttonStyle, desktop, Panel, Split, ui } from "./stage";
 
@@ -343,4 +344,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

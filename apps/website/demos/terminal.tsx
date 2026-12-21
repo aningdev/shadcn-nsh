@@ -3,10 +3,11 @@
 // the ref's `write` and `onData` to a pseudo-terminal, a WebSocket or an SSH channel — so nothing
 // here touches the network. The inspector reports the size in cells the terminal asks the program
 // to keep. The card below is the `ghost` variant: the same output with no surface of its own.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Terminal, type TerminalRef } from "@/packages/ui/terminal";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage } from "./kit";
 import { Log, Panel, Split, ui } from "./stage";
 
@@ -147,4 +148,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

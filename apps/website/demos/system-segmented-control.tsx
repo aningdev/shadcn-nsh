@@ -1,13 +1,14 @@
 // SystemSegmentedControl: the system's segmented control on iOS, this library's `SegmentedControl`
 // everywhere else, behind one set of props. The demos run on the web, where that control is drawn,
 // so this page shows the fallback and the same items the system's control would get.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   SystemSegmentedControl,
   type SystemSegmentedItem,
 } from "@/packages/ui/system-segmented-control";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -103,4 +104,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

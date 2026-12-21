@@ -1,7 +1,7 @@
 // shadcn/ui's bubble page has no example in this repo, so this page is the library's own: a short
 // conversation, every fill a bubble can wear, reactions hanging off either edge, and a quick reply
 // that acts. Pressing the quick reply writes to the log beside it.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   Bubble,
@@ -12,6 +12,7 @@ import {
   BubbleText,
 } from "@/packages/ui/bubble";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -174,4 +175,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

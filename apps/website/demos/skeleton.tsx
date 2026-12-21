@@ -1,12 +1,13 @@
 // A skeleton has no official example here, so this page is the library's own: a profile row, a
 // list of rows and a card, each in the blocks the content will fill. Sizes are the caller's
 // `style`, as shadcn's `className` is.
-import { Loading, mount, resource, signal, Text, View } from "nsh";
+import { Loading, resource, signal, Text, View } from "nsh";
 
 import { Swap } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
 import { Skeleton } from "@/packages/ui/skeleton";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 /**
@@ -133,4 +134,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

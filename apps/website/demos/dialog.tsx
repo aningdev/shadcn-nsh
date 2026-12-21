@@ -3,7 +3,7 @@ import { X } from "lucide";
 // parts: a card opened from a button and a page the system shows opened from another, a switch for whether
 // the backdrop closes the card, and an inspector holding both open flags, the cancel count and
 // the last lifecycle line.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   Dialog,
@@ -17,6 +17,7 @@ import {
 import { listRow } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
@@ -178,4 +179,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

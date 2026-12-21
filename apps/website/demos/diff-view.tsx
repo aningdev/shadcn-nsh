@@ -2,11 +2,12 @@
 // library's DiffView: a Rust file changed in two places, reverted or kept a change at a time, with
 // the layout, the inline style and the stats in the inspector. The icon chips over a change are
 // the shared look's, backed by the row they sit on.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { DiffHunkActions, DiffView, diffHunkRow, type DiffViewRef } from "@/packages/ui/diff-view";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -141,4 +142,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -1,12 +1,13 @@
 // The official radio scene (`references/nsh/website/demos/el-radio.tsx`) with this library's parts:
 // the billing cycle as a segmented control, the plans as a list of rows with their prices
 // (Team locked), and the inspector holding both values beside the log of every change.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -122,4 +123,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

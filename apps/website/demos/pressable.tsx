@@ -6,7 +6,7 @@
 // `images-ready` once it has loaded (or failed), and the render check waits for that before the
 // screenshot, so a demo, its reference page and the baseline draw the same picture at every run.
 import { Bell } from "lucide";
-import { Image, mount, signal, Text, View } from "nsh";
+import { Image, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
@@ -20,6 +20,7 @@ import {
 } from "@/packages/ui/item";
 import { Pressable } from "@/packages/ui/pressable";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage } from "./kit";
 import { photoUrl } from "./photos";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -130,4 +131,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

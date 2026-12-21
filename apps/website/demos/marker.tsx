@@ -2,11 +2,12 @@
 // run's lines, the status lines of one that is still going, the separators between turns, and
 // bordered rows. Pressing the marker that acts writes to the log beside it.
 import { ExternalLink, FileText, GitBranch, Search } from "lucide";
-import { mount, signal, Text } from "nsh";
+import { signal, Text } from "nsh";
 
 import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
 import { Spinner } from "@/packages/ui/spinner";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -87,4 +88,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

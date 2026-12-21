@@ -3,11 +3,12 @@
 // inspector with what the page heard; a second card lists the kinds, the sizes and the icon
 // buttons. A button only acts; one that stays on is a `Toggle`, shown on its own page.
 import { Play, Plus, Save, Search, Trash } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -184,4 +185,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

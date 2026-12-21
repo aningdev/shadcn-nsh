@@ -1,11 +1,12 @@
 // A label has no official example of its own, so this page is the library's own: shadcn's pair of
 // a checkbox and its label, a caption over a group of choices, and the pair with the choice off.
 // `htmlFor` lets a press activate the control with that `id`.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Checkbox } from "@/packages/ui/checkbox";
 import { Label } from "@/packages/ui/label";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -74,4 +75,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -7,7 +7,7 @@
 // what four do.
 import { alpha } from "@shadcn-nsh/theme";
 import { ArrowUp, FileText, GitPullRequest, Sparkles } from "lucide";
-import { cleanup, mount, signal, Text, View } from "nsh";
+import { cleanup, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -30,6 +30,7 @@ import {
 } from "@/packages/ui/message-scroller";
 import { Pressable } from "@/packages/ui/pressable";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Split, ui } from "./stage";
 
@@ -423,4 +424,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -3,7 +3,7 @@
 // and puts the choice at the end of the message, and a message with quick reactions and a picker
 // that adds one. The inspector says what is typed, what was chosen and who reacted.
 import { Plus, Smile } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { IconButton } from "@/packages/ui/button";
@@ -19,6 +19,7 @@ import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Toggle } from "@/packages/ui/toggle";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -261,4 +262,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

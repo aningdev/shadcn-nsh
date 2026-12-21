@@ -21,7 +21,7 @@ import {
   Square,
   X,
 } from "lucide";
-import { cleanup, mount, signal, Text, View } from "nsh";
+import { cleanup, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
@@ -42,6 +42,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Pressable } from "@/packages/ui/pressable";
 import { Spinner } from "@/packages/ui/spinner";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -656,4 +657,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

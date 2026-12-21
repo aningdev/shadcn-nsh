@@ -5,7 +5,7 @@ import { colors, stroke } from "@shadcn-nsh/theme";
 // row's header naming its axis and its footer holding its controls. Every row is layout only;
 // what a row does when pressed is the container's call (`Item` takes no presses).
 import { Bell, Image as ImageIcon } from "lucide";
-import { List, mount, signal, Text, View } from "nsh";
+import { List, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
@@ -25,6 +25,7 @@ import {
 } from "@/packages/ui/item";
 
 import { type Contact, type ContactHeading, contactRows } from "./contacts";
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { ui } from "./stage";
@@ -238,4 +239,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -3,11 +3,12 @@
 // already registered and takes no children. macOS keeps the same menu in the system's menu bar, and
 // a page has no window of the app's own, so the bar below is empty here.
 import { colors, stroke } from "@shadcn-nsh/theme";
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Menubar } from "@/packages/ui/menubar";
 import { TITLE_BAR_HEIGHT, WindowControls } from "@/packages/ui/title-bar";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 /** A window as a page can draw one: the bar a `Menubar` sits in, over a document. */
@@ -75,4 +76,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

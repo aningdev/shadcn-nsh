@@ -2,10 +2,11 @@
 // list or a grid, the small size across the room. The inspector holds the value and the log of every
 // change, refusal included.
 import { Calendar, LayoutList, Settings } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -127,4 +128,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

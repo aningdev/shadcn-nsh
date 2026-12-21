@@ -3,7 +3,7 @@
 // them on a phone), a comments sheet resting at its medium detent, and a filter sheet whose footer
 // applies a draft. Each keeps an inspector holding what the app read back and the last six lines.
 import { Check } from "lucide";
-import { mount, Scroll, signal, Text, View } from "nsh";
+import { Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
@@ -20,6 +20,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -445,4 +446,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

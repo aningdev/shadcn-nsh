@@ -3,12 +3,13 @@
 // beside the field) and a temperature that allows halves and nothing at first; a switch disables
 // all three, and the inspector says what each holds and logs every change.
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { listRow } from "@/packages/ui/lib/rows";
 import { NumberInput } from "@/packages/ui/number-input";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
@@ -129,4 +130,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -29,7 +29,7 @@ import {
   type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
-import { Image, mount, Scroll, signal, Text, View } from "nsh";
+import { Image, Scroll, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -58,6 +58,7 @@ import { createNavStack, NavPage, NavStack, PageHeader } from "@/packages/ui/nav
 import { Pressable } from "@/packages/ui/pressable";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { density, sectionSurface } from "./look";
 import { photoUrl, type PhotoName } from "./photos";
 
@@ -590,4 +591,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);
