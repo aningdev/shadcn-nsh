@@ -63,22 +63,22 @@ jobs:
 
       - name: Setup Java
         if: matrix.target == 'android'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        if: matrix.target == 'android'
-        uses: android-actions/setup-android@v3
-
+      # GitHub's image has the Android SDK (`$ANDROID_HOME`); add the platform and
+      # build-tools `nsh package --target android` compiles against
+      # (mirrors native-shell/nsh's android.yml).
       - name: Android SDK packages
         if: matrix.target == 'android'
         run: |
           set -euo pipefail
-          # The platform and build-tools `nsh package --target android` compiles against.
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
 
       - name: Merge release config
         shell: bash
