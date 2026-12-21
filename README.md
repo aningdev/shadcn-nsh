@@ -1,4 +1,9 @@
-# shadcn-nsh
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
+    <img alt="shadcn-nsh" src="brand/lockup.svg" height="44">
+  </picture>
+</h1>
 
 [中文](./README.zh.md)
 
