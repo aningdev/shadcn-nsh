@@ -1,6 +1,7 @@
 ---
 title: Tabs
 description: A pill track or underlined row with a traveling indicator.
+related: [badge, system-segmented-control]
 component: true
 demo: tabs
 ---

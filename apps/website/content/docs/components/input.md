@@ -1,6 +1,7 @@
 ---
 title: Input
 description: A text field — sunk, soft, ghost, multiline, masked, or invalid.
+related: [input-group, label, field]
 component: true
 demo: input
 ---

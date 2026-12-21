@@ -16,6 +16,8 @@ export type ComponentDoc = {
   /** Path under https://nsh.dev/elements/; null for a piece with no nsh/base element. */
   nshElement: string | null;
   description: string;
+  /** Slugs of related component pages, from the page's frontmatter `related` key. */
+  related: string[];
 };
 
 export function getComponentBySlug(slug: string): ComponentDoc | undefined {

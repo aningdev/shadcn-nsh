@@ -301,6 +301,8 @@ const rows = resource(() => fetchRows());
 
 网站的新组件页（`/components/<id>`）复用同一份 MDX，但只展示 Examples、Composition 与 API：Installation 与 Usage 隐藏，Examples 按 `###` 拆成单列卡片，Composition 并入可折叠的 API。`bun run check:pages` 仍按上表校验 Markdown 结构。
 
+组件页标题上方有面包屑 Components › <Kind> › <Title>（Kind 链到 `/components#<kind>`），标题下方是预览与正文，正文之后是 Edit this page on GitHub（链到 `EDIT_BASE + "apps/website/content/docs/components/<id>.md"`）、Related 卡片和上一个 / 下一个（顺序与 `components.generated.ts` 一致）。frontmatter 可选一行 `related: [dialog, sheet]`，列出相关组件的 slug（最多 4 个）；`docs:components` 校验每个 slug 存在且不是自己，没有 related 就不渲染 Related 区块。
+
 ## 提交前
 
 ```sh

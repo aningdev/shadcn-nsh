@@ -1,6 +1,7 @@
 ---
 title: Alert Dialog
 description: "A confirmation of the platform's own."
+related: [dialog, sheet]
 component: true
 demo: alert-dialog
 ---

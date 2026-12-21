@@ -1,6 +1,7 @@
 ---
 title: Time Field
 description: A sunk well for a time of day, one segment at a time.
+related: [system-date-time-picker]
 component: true
 demo: time-field
 ---

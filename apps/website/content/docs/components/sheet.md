@@ -1,6 +1,7 @@
 ---
 title: Sheet
 description: A panel that slides in from an edge of the screen over a scrim.
+related: [dialog, alert-dialog, nav-drawer]
 component: true
 demo: sheet
 ---

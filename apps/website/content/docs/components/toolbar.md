@@ -1,6 +1,7 @@
 ---
 title: Toolbar
 description: An inset track of tools, with groups and hairline separators.
+related: [toggle, button]
 component: true
 demo: toolbar
 ---

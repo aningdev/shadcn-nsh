@@ -1,6 +1,7 @@
 ---
 title: Radio
 description: A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.
+related: [label, select]
 component: true
 demo: radio-group
 ---

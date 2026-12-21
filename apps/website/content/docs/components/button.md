@@ -1,6 +1,7 @@
 ---
 title: Button
 description: A button, an icon button, and a round button.
+related: [button-group, segmented-control, toggle]
 component: true
 demo: button
 ---

@@ -1,6 +1,7 @@
 ---
 title: Slider
 description: A sunk track, citrus fill, and round thumb with a focus ring.
+related: [label, number-input]
 component: true
 demo: slider
 ---

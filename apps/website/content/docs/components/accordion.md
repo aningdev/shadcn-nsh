@@ -1,6 +1,7 @@
 ---
 title: Accordion
 description: List rows that reveal panels with a turning chevron.
+related: [collapsible]
 component: true
 demo: accordion
 ---

@@ -1,6 +1,7 @@
 ---
 title: Trace
 description: An agent's steps, one line each — reasoning, a tool call, a source, a failed step — where a line can open onto what it did.
+related: [code-block, item]
 component: true
 demo: trace
 ---

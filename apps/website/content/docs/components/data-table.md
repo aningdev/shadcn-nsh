@@ -1,6 +1,7 @@
 ---
 title: DataTable
 description: A striped table with sortable, resizable columns.
+related: [table]
 component: true
 demo: data-table
 ---

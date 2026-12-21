@@ -1,6 +1,7 @@
 ---
 title: Switch
 description: An on / off switch whose thumb springs across a sunk track.
+related: [checkbox, label, system-switch]
 component: true
 demo: switch
 ---

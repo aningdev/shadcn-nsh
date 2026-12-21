@@ -1,6 +1,7 @@
 ---
 title: Dialog
 description: A dialog card with a trigger, a header, a body and a footer — or a page the system presents.
+related: [sheet, alert-dialog, image-viewer, popover]
 component: true
 demo: dialog
 demoHeight: 480

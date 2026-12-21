@@ -1,6 +1,7 @@
 ---
 title: Spinner
 description: "A turning ring: work going on."
+related: [progress]
 component: true
 demo: spinner
 ---

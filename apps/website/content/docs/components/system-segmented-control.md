@@ -1,6 +1,7 @@
 ---
 title: SystemSegmentedControl
 description: The platform's segmented control on iOS, this library's SegmentedControl elsewhere.
+related: [segmented-control]
 component: true
 demo: system-segmented-control
 ---

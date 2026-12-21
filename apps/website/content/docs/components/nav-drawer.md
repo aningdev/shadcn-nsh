@@ -1,6 +1,7 @@
 ---
 title: NavDrawer
 description: An app's top-level destinations in a drawer that slides in from the start edge over the page.
+related: [adaptive-nav, nav-columns, nav-tabs, sheet]
 component: true
 demo: nav-drawer
 ---

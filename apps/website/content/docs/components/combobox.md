@@ -1,6 +1,7 @@
 ---
 title: Combobox
 description: A searchable field with a list of choices and chips for the values chosen, on the shared listbox look.
+related: [select, listbox, menu, command]
 component: true
 demo: combobox
 ---

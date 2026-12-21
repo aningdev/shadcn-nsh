@@ -1,6 +1,7 @@
 ---
 title: Status
 description: A dot and label for quiet state in rows or headers.
+related: [badge, marker]
 component: true
 demo: status
 ---

@@ -1,6 +1,7 @@
 ---
 title: NavColumns
 description: An app's top-level destinations in a sidebar, the chosen one's stack beside it.
+related: [adaptive-nav, nav-drawer, nav-tabs, split-view]
 component: true
 demo: nav-columns
 ---

@@ -1,6 +1,7 @@
 ---
 title: Calendar
 description: A month of days to pick a date or a range.
+related: [date-picker]
 component: true
 demo: calendar
 ---

@@ -1,6 +1,7 @@
 ---
 title: Menu
 description: A menu of items, separators and submenus on the shared menu look.
+related: [select, combobox, listbox, command]
 component: true
 demo: menu
 ---

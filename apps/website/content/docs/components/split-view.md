@@ -1,6 +1,7 @@
 ---
 title: SplitView
 description: Two or three columns of navigation stacks, with the column header and the sidebar button in the theme's look.
+related: [button, resizable]
 component: true
 demo: split-view
 ---

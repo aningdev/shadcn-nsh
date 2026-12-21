@@ -1,6 +1,7 @@
 ---
 title: HoverCard
 description: A preview panel that opens while the pointer rests on its trigger.
+related: [popover, tooltip]
 component: true
 demo: hover-card
 ---

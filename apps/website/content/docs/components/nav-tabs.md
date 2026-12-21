@@ -1,6 +1,7 @@
 ---
 title: NavTabs
 description: An app's top-level destinations as tabs, each keeping its own stack, with the system tab bar on iOS and Android.
+related: [adaptive-nav, nav-columns, nav-drawer, tabs]
 component: true
 demo: nav-tabs
 ---

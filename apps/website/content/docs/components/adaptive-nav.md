@@ -1,6 +1,7 @@
 ---
 title: AdaptiveNav
 description: "An app's top-level destinations in the frame that fits the window: a sidebar, tabs, or a drawer."
+related: [nav-columns, nav-drawer, nav-tabs]
 component: true
 demo: adaptive-nav
 ---

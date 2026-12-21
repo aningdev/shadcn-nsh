@@ -10,6 +10,7 @@ export const components: ComponentDoc[] = [
     shadcn: "accordion",
     nshElement: "accordion",
     description: "List rows that reveal panels with a turning chevron.",
+    related: ["collapsible"],
   },
   {
     slug: "alert-dialog",
@@ -18,6 +19,7 @@ export const components: ComponentDoc[] = [
     shadcn: "alert-dialog",
     nshElement: "alert-dialog",
     description: "A confirmation of the platform's own.",
+    related: ["dialog", "sheet"],
   },
   {
     slug: "avatar",
@@ -26,6 +28,7 @@ export const components: ComponentDoc[] = [
     shadcn: "avatar",
     nshElement: "avatar",
     description: "A round picture or name-colored initials on the identity ring.",
+    related: [],
   },
   {
     slug: "button",
@@ -34,6 +37,7 @@ export const components: ComponentDoc[] = [
     shadcn: "button",
     nshElement: "button",
     description: "A button, an icon button, and a round button.",
+    related: ["button-group", "segmented-control", "toggle"],
   },
   {
     slug: "calendar",
@@ -42,6 +46,7 @@ export const components: ComponentDoc[] = [
     shadcn: "calendar",
     nshElement: "calendar",
     description: "A month of days to pick a date or a range.",
+    related: ["date-picker"],
   },
   {
     slug: "carousel",
@@ -50,6 +55,7 @@ export const components: ComponentDoc[] = [
     shadcn: "carousel",
     nshElement: "carousel",
     description: "Snapping slides with arrows and a traveling dot pill.",
+    related: [],
   },
   {
     slug: "checkbox",
@@ -58,6 +64,7 @@ export const components: ComponentDoc[] = [
     shadcn: "checkbox",
     nshElement: "checkbox",
     description: "A sunk box that fills in citrus, with a check or a dash springing in.",
+    related: ["label", "switch"],
   },
   {
     slug: "collapsible",
@@ -66,6 +73,7 @@ export const components: ComponentDoc[] = [
     shadcn: "collapsible",
     nshElement: "collapsible",
     description: "A disclosure row that reveals a panel beneath it.",
+    related: [],
   },
   {
     slug: "color-picker",
@@ -74,6 +82,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "color-picker",
     description: "Area, sliders, joined fields, swatches, and a popover trigger.",
+    related: [],
   },
   {
     slug: "combobox",
@@ -83,6 +92,7 @@ export const components: ComponentDoc[] = [
     nshElement: "combobox",
     description:
       "A searchable field with a list of choices and chips for the values chosen, on the shared listbox look.",
+    related: ["select", "listbox", "menu", "command"],
   },
   {
     slug: "command",
@@ -91,6 +101,7 @@ export const components: ComponentDoc[] = [
     shadcn: "command",
     nshElement: "command",
     description: "A search palette with sectioned, virtualized rows.",
+    related: ["select", "combobox", "listbox", "menu"],
   },
   {
     slug: "context-menu",
@@ -99,6 +110,7 @@ export const components: ComponentDoc[] = [
     shadcn: "context-menu",
     nshElement: "menu",
     description: "A menu at the pointer, on the shared menu look.",
+    related: ["menu"],
   },
   {
     slug: "data-table",
@@ -107,6 +119,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "data-table",
     description: "A striped table with sortable, resizable columns.",
+    related: ["table"],
   },
   {
     slug: "date-picker",
@@ -115,6 +128,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "date-picker",
     description: "A calendar in a popup from a field trigger, on the shared listbox look.",
+    related: ["calendar"],
   },
   {
     slug: "dialog",
@@ -124,6 +138,7 @@ export const components: ComponentDoc[] = [
     nshElement: "dialog",
     description:
       "A dialog card with a trigger, a header, a body and a footer — or a page the system presents.",
+    related: ["sheet", "alert-dialog", "image-viewer", "popover"],
   },
   {
     slug: "diff-view",
@@ -133,6 +148,7 @@ export const components: ComponentDoc[] = [
     nshElement: "diff-view",
     description:
       "Two versions of a text, or a patch, line by line, with revert and keep on each change.",
+    related: [],
   },
   {
     slug: "dock-area",
@@ -141,6 +157,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "dock",
     description: "Dockable workspace chrome for tabs, splits, and edge docks.",
+    related: [],
   },
   {
     slug: "editor",
@@ -149,6 +166,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "editor",
     description: "An editor on the field's well, with line numbers, diagnostics and a find bar.",
+    related: ["input"],
   },
   {
     slug: "emoji-picker",
@@ -157,6 +175,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "emoji-picker",
     description: "Tabs, search, skin tones and grid styled for nsh/base EmojiPicker.",
+    related: [],
   },
   {
     slug: "hover-card",
@@ -165,6 +184,7 @@ export const components: ComponentDoc[] = [
     shadcn: "hover-card",
     nshElement: "hover-card",
     description: "A preview panel that opens while the pointer rests on its trigger.",
+    related: ["popover", "tooltip"],
   },
   {
     slug: "input",
@@ -173,6 +193,7 @@ export const components: ComponentDoc[] = [
     shadcn: "input",
     nshElement: "input",
     description: "A text field — sunk, soft, ghost, multiline, masked, or invalid.",
+    related: ["input-group", "label", "field"],
   },
   {
     slug: "link",
@@ -181,6 +202,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "link",
     description: "A text link with underline motion, on the shared nav look.",
+    related: ["button"],
   },
   {
     slug: "menu",
@@ -189,6 +211,7 @@ export const components: ComponentDoc[] = [
     shadcn: "dropdown-menu",
     nshElement: "menu",
     description: "A menu of items, separators and submenus on the shared menu look.",
+    related: ["select", "combobox", "listbox", "command"],
   },
   {
     slug: "nav-stack",
@@ -198,6 +221,7 @@ export const components: ComponentDoc[] = [
     nshElement: "nav-stack",
     description:
       "Pages pushed on a stack — the system header on a phone, the app's own themed header on a desktop.",
+    related: [],
   },
   {
     slug: "number-input",
@@ -206,6 +230,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "number-input",
     description: "A sunk number field with − / + or stacked chevron steppers.",
+    related: ["input", "label"],
   },
   {
     slug: "otp-input",
@@ -214,6 +239,7 @@ export const components: ComponentDoc[] = [
     shadcn: "input-otp",
     nshElement: "otp-input",
     description: "One-time code cells that lift out of sunk wells as digits fill in.",
+    related: ["input", "label"],
   },
   {
     slug: "pagination",
@@ -222,6 +248,7 @@ export const components: ComponentDoc[] = [
     shadcn: "pagination",
     nshElement: "pagination",
     description: "Page numbers and chevrons with the current page outlined.",
+    related: [],
   },
   {
     slug: "plot",
@@ -230,6 +257,7 @@ export const components: ComponentDoc[] = [
     shadcn: "chart",
     nshElement: "plot",
     description: "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
+    related: [],
   },
   {
     slug: "popover",
@@ -238,6 +266,7 @@ export const components: ComponentDoc[] = [
     shadcn: "popover",
     nshElement: "popover",
     description: "A popup panel that grows from its trigger, on the shared menu surface.",
+    related: ["hover-card", "tooltip", "dialog", "menu"],
   },
   {
     slug: "progress",
@@ -246,6 +275,7 @@ export const components: ComponentDoc[] = [
     shadcn: "progress",
     nshElement: "progress",
     description: "A determinate or indeterminate progress bar.",
+    related: ["spinner"],
   },
   {
     slug: "radio-group",
@@ -255,6 +285,7 @@ export const components: ComponentDoc[] = [
     nshElement: "radio",
     description:
       "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
+    related: ["label", "select"],
   },
   {
     slug: "resizable",
@@ -263,6 +294,7 @@ export const components: ComponentDoc[] = [
     shadcn: "resizable",
     nshElement: "resizable",
     description: "Resize handles with a quiet hairline and a growing thumb.",
+    related: ["separator"],
   },
   {
     slug: "rich-editor",
@@ -271,6 +303,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "rich-editor",
     description: "Rich document typography and its session API, on nsh/base's RichEditor.",
+    related: [],
   },
   {
     slug: "scrollbar",
@@ -279,6 +312,7 @@ export const components: ComponentDoc[] = [
     shadcn: "scroll-area",
     nshElement: "scrollbar",
     description: "A hover scroll bar in the shared gallery theme.",
+    related: [],
   },
   {
     slug: "select",
@@ -287,6 +321,7 @@ export const components: ComponentDoc[] = [
     shadcn: "select",
     nshElement: "select",
     description: "A list of choices from a field trigger, on the shared listbox look.",
+    related: ["combobox", "listbox", "menu", "command"],
   },
   {
     slug: "sheet",
@@ -295,6 +330,7 @@ export const components: ComponentDoc[] = [
     shadcn: "sheet",
     nshElement: "sheet",
     description: "A panel that slides in from an edge of the screen over a scrim.",
+    related: ["dialog", "alert-dialog", "nav-drawer"],
   },
   {
     slug: "slider",
@@ -303,6 +339,7 @@ export const components: ComponentDoc[] = [
     shadcn: "slider",
     nshElement: "slider",
     description: "A sunk track, citrus fill, and round thumb with a focus ring.",
+    related: ["label", "number-input"],
   },
   {
     slug: "split-view",
@@ -312,6 +349,7 @@ export const components: ComponentDoc[] = [
     nshElement: "split-view",
     description:
       "Two or three columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
+    related: ["button", "resizable"],
   },
   {
     slug: "switch",
@@ -320,6 +358,7 @@ export const components: ComponentDoc[] = [
     shadcn: "switch",
     nshElement: "switch",
     description: "An on / off switch whose thumb springs across a sunk track.",
+    related: ["checkbox", "label", "system-switch"],
   },
   {
     slug: "table",
@@ -328,6 +367,7 @@ export const components: ComponentDoc[] = [
     shadcn: "table",
     nshElement: "table",
     description: "Composition parts for a bordered table card using the shared data-table classes.",
+    related: ["data-table"],
   },
   {
     slug: "tabs",
@@ -336,6 +376,7 @@ export const components: ComponentDoc[] = [
     shadcn: "tabs",
     nshElement: "tabs",
     description: "A pill track or underlined row with a traveling indicator.",
+    related: ["badge", "system-segmented-control"],
   },
   {
     slug: "terminal",
@@ -344,6 +385,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "terminal",
     description: "A program's output on the theme's field surface, the keys typed back to it.",
+    related: [],
   },
   {
     slug: "text-view",
@@ -352,6 +394,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "text-view",
     description: "Primary-colored links and a pulsing streaming caret.",
+    related: ["image-viewer"],
   },
   {
     slug: "time-field",
@@ -360,6 +403,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "time-field",
     description: "A sunk well for a time of day, one segment at a time.",
+    related: ["system-date-time-picker"],
   },
   {
     slug: "toast",
@@ -369,6 +413,7 @@ export const components: ComponentDoc[] = [
     nshElement: "toast",
     description:
       "A raised surface of parts — title, description, icon, progress, action and close — and a toaster that queues them.",
+    related: ["alert"],
   },
   {
     slug: "toggle",
@@ -377,6 +422,7 @@ export const components: ComponentDoc[] = [
     shadcn: "toggle",
     nshElement: "toggle",
     description: "A two-state button, in three variants and three sizes, and a group of them.",
+    related: ["button"],
   },
   {
     slug: "toolbar",
@@ -385,6 +431,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "toolbar",
     description: "An inset track of tools, with groups and hairline separators.",
+    related: ["toggle", "button"],
   },
   {
     slug: "tooltip",
@@ -394,6 +441,7 @@ export const components: ComponentDoc[] = [
     nshElement: "tooltip",
     description:
       "A popover-coloured hint bubble — a `Tooltip` around a trigger, or `tooltipBubble` on any element's `tooltip` prop.",
+    related: ["popover", "hover-card"],
   },
   {
     slug: "tree",
@@ -402,6 +450,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: "tree",
     description: "A virtualized tree with chevrons and folder icons.",
+    related: ["table"],
   },
   {
     slug: "adaptive-nav",
@@ -411,6 +460,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "An app's top-level destinations in the frame that fits the window: a sidebar, tabs, or a drawer.",
+    related: ["nav-columns", "nav-drawer", "nav-tabs"],
   },
   {
     slug: "alert",
@@ -419,6 +469,7 @@ export const components: ComponentDoc[] = [
     shadcn: "alert",
     nshElement: null,
     description: "A notice of the whole page or form, read out when it appears.",
+    related: ["alert-dialog"],
   },
   {
     slug: "attachment",
@@ -428,6 +479,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
+    related: ["message"],
   },
   {
     slug: "badge",
@@ -436,6 +488,7 @@ export const components: ComponentDoc[] = [
     shadcn: "badge",
     nshElement: null,
     description: "A small capsule label in a neutral, toned, or outline style.",
+    related: ["marker", "status"],
   },
   {
     slug: "breadcrumb",
@@ -444,6 +497,7 @@ export const components: ComponentDoc[] = [
     shadcn: "breadcrumb",
     nshElement: null,
     description: "The trail from where the app starts to the page it shows.",
+    related: ["tabs"],
   },
   {
     slug: "bubble",
@@ -453,6 +507,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The framed surface of one turn of a conversation, and the reactions that hang off it.",
+    related: ["message", "message-scroller"],
   },
   {
     slug: "button-group",
@@ -461,6 +516,7 @@ export const components: ComponentDoc[] = [
     shadcn: "button-group",
     nshElement: null,
     description: "Buttons joined into one control, in a row or a column.",
+    related: [],
   },
   {
     slug: "card",
@@ -470,6 +526,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A flat surface that groups related content: a header with its action, a body and a footer.",
+    related: [],
   },
   {
     slug: "code-block",
@@ -479,6 +536,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
+    related: ["button", "diff-view"],
   },
   {
     slug: "collapsing-header",
@@ -488,6 +546,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
+    related: [],
   },
   {
     slug: "empty",
@@ -496,6 +555,7 @@ export const components: ComponentDoc[] = [
     shadcn: "empty",
     nshElement: null,
     description: "A centered block that says there is nothing here yet, and what to do about it.",
+    related: [],
   },
   {
     slug: "field",
@@ -505,6 +565,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A set of fields under a legend: a label, its control, a description and errors that are read out.",
+    related: ["input", "input-group", "label"],
   },
   {
     slug: "file-input",
@@ -514,6 +575,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame.",
+    related: ["attachment"],
   },
   {
     slug: "image-viewer",
@@ -523,6 +585,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "One image full screen over a dimmed ground, fitted, with pinch and keyboard zoom, drag to pan and swipe down to close.",
+    related: ["dialog", "text-view"],
   },
   {
     slug: "input-group",
@@ -532,6 +595,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
+    related: ["input", "label", "field"],
   },
   {
     slug: "item",
@@ -541,6 +605,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A row of a list: what sits before its content, a title with a note, and controls after it.",
+    related: ["listbox", "pressable"],
   },
   {
     slug: "kbd",
@@ -549,6 +614,7 @@ export const components: ComponentDoc[] = [
     shadcn: "kbd",
     nshElement: null,
     description: "A key of a shortcut, alone or in a group.",
+    related: [],
   },
   {
     slug: "label",
@@ -557,6 +623,7 @@ export const components: ComponentDoc[] = [
     shadcn: "label",
     nshElement: null,
     description: "The visible name of a control, beside it or over a group of them.",
+    related: ["input", "input-group", "field"],
   },
   {
     slug: "listbox",
@@ -566,6 +633,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A column of rows, one of them chosen, walked with the arrow keys while the list has the focus.",
+    related: ["select", "combobox", "menu", "command"],
   },
   {
     slug: "marker",
@@ -575,6 +643,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A line in a conversation that is not a message: a status, a note, a labeled separator.",
+    related: ["badge", "status"],
   },
   {
     slug: "message",
@@ -584,6 +653,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "One row of a conversation: the sender's avatar, who they are, the turn, and what is under it.",
+    related: ["bubble"],
   },
   {
     slug: "message-scroller",
@@ -593,6 +663,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
+    related: [],
   },
   {
     slug: "nav-columns",
@@ -601,6 +672,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "An app's top-level destinations in a sidebar, the chosen one's stack beside it.",
+    related: ["adaptive-nav", "nav-drawer", "nav-tabs", "split-view"],
   },
   {
     slug: "nav-drawer",
@@ -610,6 +682,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "An app's top-level destinations in a drawer that slides in from the start edge over the page.",
+    related: ["adaptive-nav", "nav-columns", "nav-tabs", "sheet"],
   },
   {
     slug: "nav-tabs",
@@ -619,6 +692,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "An app's top-level destinations as tabs, each keeping its own stack, with the system tab bar on iOS and Android.",
+    related: ["adaptive-nav", "nav-columns", "nav-drawer", "tabs"],
   },
   {
     slug: "password-input",
@@ -628,6 +702,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
+    related: [],
   },
   {
     slug: "pressable",
@@ -636,6 +711,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "A region that takes presses and adds only their feedback.",
+    related: ["button", "switch"],
   },
   {
     slug: "rating",
@@ -645,6 +721,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A row of stars, filled up to a score — five radios, or a score shown and not taken.",
+    related: ["field"],
   },
   {
     slug: "segmented-control",
@@ -654,6 +731,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "A track of segments with the theme's plate sliding under the chosen one, its ground the indicator's.",
+    related: ["field", "select", "tabs"],
   },
   {
     slug: "separator",
@@ -662,6 +740,7 @@ export const components: ComponentDoc[] = [
     shadcn: "separator",
     nshElement: null,
     description: "A hairline across the content, or down a row.",
+    related: [],
   },
   {
     slug: "skeleton",
@@ -670,6 +749,7 @@ export const components: ComponentDoc[] = [
     shadcn: "skeleton",
     nshElement: null,
     description: "The shape of content that is still coming.",
+    related: ["spinner"],
   },
   {
     slug: "spinner",
@@ -678,6 +758,7 @@ export const components: ComponentDoc[] = [
     shadcn: "spinner",
     nshElement: null,
     description: "A turning ring: work going on.",
+    related: ["progress"],
   },
   {
     slug: "stat",
@@ -686,6 +767,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "A label above a value for metric grids.",
+    related: [],
   },
   {
     slug: "status",
@@ -694,6 +776,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "A dot and label for quiet state in rows or headers.",
+    related: ["badge", "marker"],
   },
   {
     slug: "swipe-actions",
@@ -702,6 +785,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description: "A row that slides aside to reveal actions on its leading or trailing edge.",
+    related: [],
   },
   {
     slug: "trace",
@@ -711,6 +795,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "An agent's steps, one line each — reasoning, a tool call, a source, a failed step — where a line can open onto what it did.",
+    related: ["code-block", "item"],
   },
   {
     slug: "menubar",
@@ -720,6 +805,7 @@ export const components: ComponentDoc[] = [
     nshElement: "menu",
     description:
       "The application menu as a bar of titles in the app's title bar, on the shared menu look.",
+    related: ["menu"],
   },
   {
     slug: "title-bar",
@@ -729,6 +815,7 @@ export const components: ComponentDoc[] = [
     nshElement: "title-bar",
     description:
       "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
+    related: [],
   },
   {
     slug: "refresh-indicator",
@@ -738,6 +825,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
+    related: [],
   },
   {
     slug: "system-date-time-picker",
@@ -747,6 +835,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The platform's date and time picker on iOS and Android, this library's date picker and time field elsewhere.",
+    related: ["date-picker", "time-field"],
   },
   {
     slug: "system-segmented-control",
@@ -756,6 +845,7 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The platform's segmented control on iOS, this library's SegmentedControl elsewhere.",
+    related: ["segmented-control"],
   },
   {
     slug: "system-switch",
@@ -765,5 +855,6 @@ export const components: ComponentDoc[] = [
     nshElement: null,
     description:
       "The platform's own switch on iOS and Android, this library's Switch everywhere else.",
+    related: ["switch"],
   },
 ];

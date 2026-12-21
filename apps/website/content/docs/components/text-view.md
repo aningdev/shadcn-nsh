@@ -1,6 +1,7 @@
 ---
 title: TextView
 description: Primary-colored links and a pulsing streaming caret.
+related: [image-viewer]
 component: true
 demo: text-view
 ---

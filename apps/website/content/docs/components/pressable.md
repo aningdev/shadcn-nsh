@@ -1,6 +1,7 @@
 ---
 title: Pressable
 description: A region that takes presses and adds only their feedback.
+related: [button, switch]
 component: true
 demo: pressable
 ---

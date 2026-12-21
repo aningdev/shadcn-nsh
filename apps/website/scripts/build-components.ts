@@ -29,7 +29,29 @@ type PageMeta = {
   title?: string;
   description?: string;
   demo?: string;
+  related?: string[];
 };
+
+/** Splits a one-line `[a, b]` frontmatter list, stripping optional quotes around each slug. */
+function parseRelated(value: string): string[] {
+  if (!value.startsWith("[") || !value.endsWith("]")) {
+    throw new Error(
+      `related must be a one-line list like [dialog, sheet], got ${JSON.stringify(value)}`,
+    );
+  }
+  const inner = value.slice(1, -1).trim();
+  if (!inner) return [];
+  return inner.split(",").map((part) => {
+    const item = part.trim();
+    if (
+      (item.startsWith('"') && item.endsWith('"')) ||
+      (item.startsWith("'") && item.endsWith("'"))
+    ) {
+      return item.slice(1, -1);
+    }
+    return item;
+  });
+}
 
 /** The frontmatter lines this build needs. Values are one line, optionally quoted. */
 export function readPageMeta(source: string): PageMeta {
@@ -48,15 +70,36 @@ export function readPageMeta(source: string): PageMeta {
       value = value.slice(1, -1);
     }
     if (key === "title" || key === "description" || key === "demo") meta[key] = value;
+    else if (key === "related") meta.related = parseRelated(value);
   }
   return meta;
 }
 
+/** Rejects a page's `related` list naming itself or a slug with no component page. */
+export function validateRelated(
+  slug: string,
+  related: readonly string[],
+  known: ReadonlySet<string>,
+): void {
+  for (const target of related) {
+    if (target === slug) {
+      throw new Error(`"${slug}": related cannot name the page itself`);
+    }
+    if (!known.has(target)) {
+      throw new Error(`"${slug}": related "${target}" is not a component page`);
+    }
+  }
+}
+
 /** Every component, as the site should list it: by kind, then title. */
 export function componentPlan(): ComponentDoc[] {
+  const entries = catalog().components;
+  const known = new Set(entries.map(({ id }) => id));
   const plan: ComponentDoc[] = [];
-  for (const { id, item, page } of catalog().components) {
+  for (const { id, item, page } of entries) {
     const meta = readPageMeta(fs.readFileSync(page, "utf8"));
+    const related = meta.related ?? [];
+    validateRelated(id, related, known);
     plan.push({
       slug: id,
       title: meta.title ?? item.title ?? id,
@@ -64,6 +107,7 @@ export function componentPlan(): ComponentDoc[] {
       shadcn: shadcnOf(id) ?? null,
       nshElement: nshElementOf(id) ?? null,
       description: meta.description ?? item.description ?? "",
+      related,
     });
   }
   const rank = (kind: ComponentDoc["kind"]) => KINDS.indexOf(kind);
@@ -84,6 +128,7 @@ export function renderComponents(plan: ComponentDoc[]): string {
     shadcn: ${entry.shadcn === null ? "null" : JSON.stringify(entry.shadcn)},
     nshElement: ${entry.nshElement === null ? "null" : JSON.stringify(entry.nshElement)},
     ${descriptionLine(entry.description)}
+    related: [${entry.related.map((slug) => JSON.stringify(slug)).join(", ")}],
   },`,
     )
     .join("\n");

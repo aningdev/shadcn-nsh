@@ -5,13 +5,16 @@ import { ArrowUpRight } from "lucide-react";
 import { Suspense, use, type ReactNode } from "react";
 
 import { CommandBlock } from "@/components/fd/command-block";
+import { ComponentBreadcrumb } from "@/components/fd/component-breadcrumb";
 import { ComponentSelect, ComponentSidebar } from "@/components/fd/component-nav";
+import { ComponentPager } from "@/components/fd/component-pager";
 import { getMDXComponents } from "@/components/fd/mdx";
 import { PlayerPanel } from "@/components/fd/player-panel";
+import { RelatedComponents } from "@/components/fd/related-components";
 import { SiteShell } from "@/components/fd/site-shell";
 import { getComponentBySlug } from "@/lib/components";
 import { KIND_LABELS } from "@/lib/kinds";
-import { SITE_TITLE } from "@/lib/layout.shared";
+import { EDIT_BASE, SITE_TITLE } from "@/lib/layout.shared";
 import { nshElementUrl, shadcnUrl } from "@/lib/official";
 import { docs, source } from "@/lib/source";
 
@@ -126,6 +129,7 @@ function Content({ slug, path, title, description }: ComponentPageData) {
       </aside>
       <div className="min-w-0 flex-1">
         <ComponentSelect current={slug} />
+        <ComponentBreadcrumb kind={component.kind} title={title} />
         <header>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-fd-foreground text-3xl font-semibold tracking-tight">{title}</h1>
@@ -147,6 +151,20 @@ function Content({ slug, path, title, description }: ComponentPageData) {
 
         <div className="mt-2">
           <MDX components={COMPONENT_MDX} />
+        </div>
+
+        <div className="mt-8 flex flex-col gap-8">
+          <p className="text-sm">
+            <a
+              href={`${EDIT_BASE}apps/website/content/docs/components/${slug}.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Edit this page on GitHub
+            </a>
+          </p>
+          <RelatedComponents slugs={component.related} />
+          <ComponentPager slug={slug} />
         </div>
       </div>
     </div>

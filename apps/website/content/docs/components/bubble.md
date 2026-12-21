@@ -1,6 +1,7 @@
 ---
 title: Bubble
 description: "The framed surface of one turn of a conversation, and the reactions that hang off it."
+related: [message, message-scroller]
 component: true
 demo: bubble
 ---

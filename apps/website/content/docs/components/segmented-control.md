@@ -1,6 +1,7 @@
 ---
 title: SegmentedControl
 description: A track of segments with the theme's plate sliding under the chosen one, its ground the indicator's.
+related: [field, select, tabs]
 component: true
 demo: segmented-control
 ---

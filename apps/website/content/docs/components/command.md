@@ -1,6 +1,7 @@
 ---
 title: Command
 description: A search palette with sectioned, virtualized rows.
+related: [select, combobox, listbox, menu]
 component: true
 demo: command
 ---

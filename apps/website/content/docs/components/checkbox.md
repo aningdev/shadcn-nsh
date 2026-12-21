@@ -1,6 +1,7 @@
 ---
 title: Checkbox
 description: A sunk box that fills in citrus, with a check or a dash springing in.
+related: [label, switch]
 component: true
 demo: checkbox
 ---
