@@ -116,7 +116,13 @@ jobs:
           # cargo off the PATH and they get the prebuilt runner, relinked on macOS and Windows to
           # the parts the app imports: the CLI installs, never compiles (docs/ARCHITECTURE.md).
           if [ "$TARGET" != "android" ]; then
-            PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/\.cargo/bin$' | paste -sd: -)"
+            # Every PATH entry that holds a cargo: ~/.cargo/bin, and Homebrew's rustup on macOS.
+            kept=()
+            IFS=: read -ra dirs <<< "$PATH"
+            for dir in "${dirs[@]}"; do
+              [ -x "$dir/cargo" ] || [ -x "$dir/cargo.exe" ] || kept+=("$dir")
+            done
+            PATH="$(IFS=:; printf '%s' "${kept[*]}")"
             unset CARGO
             if command -v cargo > /dev/null; then
               echo "::error::cargo is still on the PATH at $(command -v cargo)" >&2
