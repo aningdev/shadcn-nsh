@@ -38,7 +38,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 A pill track or an underlined row of tabs, with a plate that travels to the selected one. For the
 platform's own segmented control on iOS, use
-[`SystemSegmentedControl`](/docs/components/system-segmented-control).
+[`SystemSegmentedControl`](/components/system-segmented-control).
 
 ## Composition
 
@@ -88,7 +88,7 @@ Tabs
 
 ### Count
 
-A count is the app's own [`Badge`](/docs/components/badge) after the label: the words stay the tab's label, and
+A count is the app's own [`Badge`](/components/badge) after the label: the words stay the tab's label, and
 the badge follows them in the row with its own look.
 
 ```tsx

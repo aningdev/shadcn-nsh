@@ -1,6 +1,6 @@
 /**
- * The frame recorder the docs checks share: a packaged demo (`public/demos/<id>/`, `bun run
- * docs:demos`) in headless Chrome over the DevTools protocol, with a script of the caller's
+ * The frame recorder the docs checks share: the shared player (`public/player/`, `bun run
+ * docs:player`) in headless Chrome over the DevTools protocol, with a script of the caller's
  * installed before any page script runs, and a poll that reads what that script recorded.
  *
  * `check-palette.ts` asks which colors the first frame paints; `check-first-frame.ts` asks how long
@@ -17,7 +17,7 @@
  *
  * Chrome: `NSH_BROWSER` or `CHROME_PATH` names it, else the usual install paths are tried
  * (`findChrome` in `scripts/lint/browser.ts`).
- * Nothing here compiles NSH or needs the site built: it reads a packaged demo.
+ * Nothing here compiles NSH or needs the site built: it reads the packaged player.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -29,15 +29,15 @@ import { findChrome } from "../../../scripts/lint/browser";
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const publicRoot = path.join(docsRoot, "public");
 
-/** A packaged demo's `index.html` is built, or the check cannot read it. */
-export function packagedDemo(label: string, demo: string): void {
-  if (fs.existsSync(path.join(publicRoot, "demos", demo, "index.html"))) return;
-  console.error(`${label}: public/demos/${demo}/ is not built — run \`bun run docs:demos\``);
+/** The player's `index.html` is built, or the check cannot read it. */
+export function packagedPlayer(label: string): void {
+  if (fs.existsSync(path.join(publicRoot, "player", "index.html"))) return;
+  console.error(`${label}: public/player/ is not built — run \`bun run docs:player\``);
   process.exit(1);
 }
 
-/** The packaged demos as a static site: what a demo's page fetches, off a port of its own. */
-export function servePackagedDemos(): { origin: string; stop: () => void } {
+/** The packaged site as a static server: what a player page fetches, off a port of its own. */
+export function servePackagedSite(): { origin: string; stop: () => void } {
   const server = Bun.serve({
     port: 0,
     fetch(request) {

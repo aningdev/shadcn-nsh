@@ -6,7 +6,7 @@
  *
  * A choice is written before the panels load again: a running app reads its storage once, when it
  * starts, and cannot see a later write. Each panel subscribes to `onPaletteChange` and loads its
- * frame again (`src/components/fd/demo-panel.tsx`).
+ * frame again (`src/components/fd/player-panel.tsx`).
  */
 import demos from "../../demos/nsh.json";
 import { PALETTES, PALETTE_KEY, type PaletteId } from "../../demos/palettes";

@@ -154,9 +154,6 @@ vite.config.ts.timestamp-*
 # Native build output (Cargo's target directory, e.g. apps/showcase/target)
 target/
 
-# Docs web demos (nsh package --target web)
-apps/website/public/demos/
-
 # The docs player: one web package of `apps/website/demos/App.tsx` for every demo
 # (`bun run docs:player`), fetched lazily by the demos' chunks.
 apps/website/public/player/

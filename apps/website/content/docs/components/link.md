@@ -31,7 +31,7 @@ import { Link } from "@/components/ui/link";
 <Link href="https://nsh.dev">Native Shell</Link>
 ```
 
-A text link, for a press that goes somewhere; a press that acts is a [Button](/docs/components/button).
+A text link, for a press that goes somewhere; a press that acts is a [Button](/components/button).
 
 ## Examples
 

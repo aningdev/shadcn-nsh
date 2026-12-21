@@ -48,7 +48,7 @@ import {
 </Breadcrumb>
 ```
 
-A breadcrumb is the trail from where the app starts to the page it shows, its last step the current page. A row that switches between sibling pages is a [Tabs](/docs/components/tabs).
+A breadcrumb is the trail from where the app starts to the page it shows, its last step the current page. A row that switches between sibling pages is a [Tabs](/components/tabs).
 
 ## Composition
 

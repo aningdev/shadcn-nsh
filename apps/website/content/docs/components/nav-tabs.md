@@ -28,8 +28,8 @@ so the list can be built, kept, or taken from an agent. `NavTabs` shows them as 
 the window: `nsh/mobile`'s `TabBar` on iOS (`UITabBar`, SF Symbols from `symbol` and
 `selectedSymbol`) and Android (Material 3's navigation bar, the SVG of `icon`), and a bar in the
 theme's look in a browser, which has no system bar. Each destination's content is made once and
-kept while another tab shows. The same data in a sidebar is [`NavColumns`](/docs/components/nav-columns);
-tabs inside a page are [`Tabs`](/docs/components/tabs).
+kept while another tab shows. The same data in a sidebar is [`NavColumns`](/components/nav-columns);
+tabs inside a page are [`Tabs`](/components/tabs).
 
 | Platform      | The bar                                             | A destination's glyph      |
 | ------------- | --------------------------------------------------- | -------------------------- |
@@ -123,7 +123,7 @@ the tab already shown (with the same id: the place to go back to the stack's fir
 
 ### NavDestination
 
-Plain values, shared with [`NavColumns`](/docs/components/nav-columns).
+Plain values, shared with [`NavColumns`](/components/nav-columns).
 
 | Field            | Type         | What it is                                                                 |
 | ---------------- | ------------ | -------------------------------------------------------------------------- |

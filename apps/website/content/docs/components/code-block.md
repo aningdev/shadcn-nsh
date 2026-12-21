@@ -165,7 +165,7 @@ const code = signal<ViewRef>();
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part but
 `CodeBlockTitle` (a [`nsh` Text](https://nsh.dev/elements/text)), `CodeBlockCopyButton` (an
-[`IconButton`](/docs/components/button)) and `CodeBlockContent` (a [`nsh` Scroll](https://nsh.dev/elements/scroll));
+[`IconButton`](/components/button)) and `CodeBlockContent` (a [`nsh` Scroll](https://nsh.dev/elements/scroll));
 `style` goes over the look's.
 
 | Part                  | Props                                                                                                                                                                                                                         | Description                                                                                                                                                          |
@@ -250,4 +250,4 @@ default, leaves the edges crisp.
 
 `added` and `removed` mark a diff with a `+` or a `−`. A `lineNumber` names the gutter number of a
 line of your own; without one the lines number in the order they are drawn. A block that shows a
-whole diff is [`DiffView`](/docs/components/diff-view).
+whole diff is [`DiffView`](/components/diff-view).

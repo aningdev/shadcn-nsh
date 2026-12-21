@@ -24,7 +24,7 @@ import { Button } from "shadcn-nsh/button";
 ## Usage
 
 A button presses to act: `Button` for a label, `IconButton` and `RoundButton` for an icon alone. A
-main action with the menu of its variants in one control is a [Button group](/docs/components/button-group) used as
+main action with the menu of its variants in one control is a [Button group](/components/button-group) used as
 a split button.
 
 ```tsx
@@ -93,7 +93,7 @@ it off) for work the button does not start.
 
 ### Stays on? Use a Toggle
 
-A button only acts: its states are hover, press, focus, `disabled`, `pending` and `expanded`. It has no `selected` or `pressed` look and never stays on. A control that stays on or off (bold, pin, favorite, a filter) is a [Toggle](/docs/components/toggle), and one choice among several is a [ToggleGroup](/docs/components/toggle) or [SegmentedControl](/docs/components/segmented-control):
+A button only acts: its states are hover, press, focus, `disabled`, `pending` and `expanded`. It has no `selected` or `pressed` look and never stays on. A control that stays on or off (bold, pin, favorite, a filter) is a [Toggle](/components/toggle), and one choice among several is a [ToggleGroup](/components/toggle) or [SegmentedControl](/components/segmented-control):
 
 ```tsx
 <Toggle variant="outline" pressed={pinned()} onPressedChange={(pressed) => pinned.set(pressed)}>

@@ -65,12 +65,12 @@ jobs:
         id: nsh
         uses: ./.ci/.github/actions/setup
         with:
-          # `build:docs` packages the demos with `nsh package --target web`.
+          # `build:docs` packages the apps and the player with `nsh package --target web`.
           web: true
 
-      # The packaged demos cost minutes. `_nsh` is the runtime they share
+      # The packaged apps and player cost minutes. `_nsh` is the runtime they share
       # (`share-packaged.ts`), so it is cached with them.
-      - name: Cache packaged demos
+      - name: Cache packaged docs apps
         id: demos
         uses: ./.ci/.github/actions/demos-cache
         with:
@@ -80,9 +80,9 @@ jobs:
         if: steps.demos.outputs.cache-hit != 'true'
         run: bun run build:docs
 
-      - name: Build docs (demos from the cache)
+      - name: Build docs (packages from the cache)
         if: steps.demos.outputs.cache-hit == 'true'
-        run: nsh check apps/website/demos && bun run docs:player && bun --filter @shadcn-nsh/website build && bun run check:size
+        run: bun --filter @shadcn-nsh/website build && bun run check:size
 
       - uses: actions/upload-artifact@v7
         with:

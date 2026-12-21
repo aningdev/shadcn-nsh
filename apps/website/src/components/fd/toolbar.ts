@@ -1,5 +1,5 @@
 /**
- * What the demo panel's toolbar controls share (`demo-panel.tsx`, `palette-switch.tsx`): one width,
+ * What the frame panels' toolbar controls share (`frame-controls.tsx`, `palette-switch.tsx`): one width,
  * so a narrow screen that wraps the row stacks them in one even column, and one focus ring.
  */
 

@@ -32,14 +32,14 @@ import { Input } from "@/components/ui/input";
 ```
 
 A field for one line, or several with `multiline`; a frame that also holds an icon, a button or a
-key hint is [`InputGroup`](/docs/components/input-group), since a `ghost` input keeps its own focus ring. `variant="soft"` rests on the theme's faint fill with no edge, deepening under the pointer, for a sidebar search or toolbar filter. Give the
-input an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can focus it on
+key hint is [`InputGroup`](/components/input-group), since a `ghost` input keeps its own focus ring. `variant="soft"` rests on the theme's faint fill with no edge, deepening under the pointer, for a sidebar search or toolbar filter. Give the
+input an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel` can focus it on
 press.
 
 `onChange` is `onValueChange(value, details)`: `value` with `onValueChange` makes a controlled
 field, `defaultValue` an uncontrolled one. `details.reason` says where the change came from —
 `"inputChange"` for typing or editing the text, `"clearPress"` for an
-[`InputClear`](/docs/components/input-group#clear), or `"escapeKey"` for Escape in a filled control
+[`InputClear`](/components/input-group#clear), or `"escapeKey"` for Escape in a filled control
 beside one — and `details.source` is `"keyboard"` or `"pointer"` from the input modality.
 
 ## Examples
@@ -135,7 +135,7 @@ and shows the danger edge when invalid.
 With `multiline` the content starts at the top and Return writes a line break; `grow` sizes the box from the text it reports, up to five lines unless a number caps it, and a `style` `height` wins.
 
 `multiline` takes `invalid`, `readOnly` and `disabled` as the one-line field does, and inside a
-[`Field`](/docs/components/field) the field's own invalid and disabled join it. Return is
+[`Field`](/components/field) the field's own invalid and disabled join it. Return is
 `submitBehavior`'s — `blurAndSubmit` on one line by default, `newline` on several — and a multiline
 field that submits still takes Shift + Return for a break.
 

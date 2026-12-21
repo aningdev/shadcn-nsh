@@ -31,7 +31,7 @@ import { Label } from "@/components/ui/label";
 <Label>Accept terms and conditions</Label>
 ```
 
-Inside a form, [`FieldLabel`](/docs/components/field) is the same line with its field's spacing and errors.
+Inside a form, [`FieldLabel`](/components/field) is the same line with its field's spacing and errors.
 
 ## Examples
 
@@ -94,4 +94,4 @@ Give the control an `id` and the label an `htmlFor`: a press activates that cont
 Only a string child is a name: an icon or a note says nothing to a reader, and a control with
 content of its own keeps the label the app gives it.
 
-Set `disabled` where the control's own is set — the label does not press it then, and it dims to half; a disabled [`Field`](/docs/components/field) dims it too.
+Set `disabled` where the control's own is set — the label does not press it then, and it dims to half; a disabled [`Field`](/components/field) dims it too.

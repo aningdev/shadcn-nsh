@@ -6,8 +6,8 @@
  * at every deploy and fails the upload past it). Half a gigabyte a channel leaves the artifact
  * room for two, so `BUDGET` is what one channel may take.
  *
- * The bytes that mattered were the runtime copied into each of the 80 demos
- * (`share-packaged.ts`); this check is what keeps a new per-app copy from creeping back.
+ * The bytes that mattered were the runtime copied into every packaged page
+ * (`share-packaged.ts`); this check is what keeps a new per-page copy from creeping back.
  *
  *   bun apps/website/scripts/check-site-size.ts   # after `bun run build:docs`
  */
@@ -15,8 +15,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** What one channel of the site may take: two fit in GitHub Pages' 1 GB artifact. */
-export const BUDGET = 450 * 1024 * 1024;
+/** What one channel of the site may take: the measured 85 MB plus ~25% headroom. */
+export const BUDGET = 106 * 1024 * 1024;
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.output/public");
 

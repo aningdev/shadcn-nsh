@@ -107,7 +107,7 @@ and `children` excepted: the stars are always a row. `class`, `classList` and `s
 — in `readOnly`, the picture's. Each star is the component's, drawn from the library's `Star` glyph
 and the theme's ink roles; there is no part to compose. Give the rating an `accessibilityLabel`: a
 row of stars has no text to take a name from. Inside a
-[Field](/docs/components/field) the rating takes the field's `FieldLabel`, its `description` and
+[Field](/components/field) the rating takes the field's `FieldLabel`, its `description` and
 its `disabled`.
 
 | Part     | Props                                                                                                                                                                                                                                                | Description                      |

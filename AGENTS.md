@@ -43,8 +43,10 @@ nsh test apps/showcase
 bun run test:install
 bun run test:template        # 应用模板：装组件后 nsh test templates/app
 nsh run apps/website/demos/button.tsx
-bun run docs:demos           # 启动文档站前先打包演示进 apps/website/public/demos（被忽略），否则页面里的演示 404
-bun run dev:docs             # 文档站；演示改过后再跑一次 docs:demos
+bun run docs:apps            # 打包 showcase 与 studio 到 apps/website/public（被忽略）
+bun run docs:player          # 打包共享演示 player 到 apps/website/public/player（被忽略）
+bun run docs:share           # 把 apps 与 player 的共同运行时收进 public/_nsh
+bun run dev:docs             # 文档站；演示或脚本改过后重跑 docs:apps、docs:player、docs:share
 ```
 
 `create` / `init` / `add` 用法见 [`README.md`](README.md)。

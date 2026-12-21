@@ -59,9 +59,9 @@ typing jumps to a row whose title starts with the typed text (case-insensitively
 are skipped, and the buffer resets after a short pause). With `activation="automatic"` on a
 single-select list (a source list or sidebar), the arrow keys, Home, End and typeahead choose the
 row they move to; the default `"manual"` moves only the highlight and Space or Enter chooses. A
-list of actions is a [DropdownMenu](/docs/components/menu), a few options side by side a
-[SegmentedControl](/docs/components/segmented-control), and an option set too long to show a
-[Select](/docs/components/select).
+list of actions is a [DropdownMenu](/components/menu), a few options side by side a
+[SegmentedControl](/components/segmented-control), and an option set too long to show a
+[Select](/components/select).
 
 The list owns which row is chosen: each row carries its `value`, and the list reports the chosen
 one through `onValueChange(value, details)`. Leave `value` out and the list keeps it, starting
@@ -81,7 +81,7 @@ Every row a screen reader reads is an `option` with its `selected` and `disabled
 disabled row is skipped by the keys and tells no press. A row added, removed or disabled later
 needs no bookkeeping: the list resolves where the keys are each time it is asked.
 
-A row is an [Item](/docs/components/item): its `ItemMedia`, `ItemContent` and `ItemActions` wear
+A row is an [Item](/components/item): its `ItemMedia`, `ItemContent` and `ItemActions` wear
 the row's look, and its `ItemTitle` and `ItemDescription` the selection's ink. A
 `ListboxItemIndicator` beside them is the check on a chosen row; it is the only mark a chosen row
 adds beyond the selected fill. Rows enter on mount with a shared fade and short rise over

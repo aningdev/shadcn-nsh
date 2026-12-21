@@ -64,7 +64,7 @@ const image = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`ImageViewer` is a [`Dialog`](/docs/components/dialog) drawn as a page of its own on every platform —
+`ImageViewer` is a [`Dialog`](/components/dialog) drawn as a page of its own on every platform —
 the shell's page look, filled transparent over the image's ground, with `scroll={false}` — so every
 prop of `DialogContent` passes through but `width`, `scroll` and `children`; `style` goes over the
 page's, and `animation` defaults to `"fade"`.
@@ -92,5 +92,5 @@ the caption is always the `alt`, which is also the image's name for screen reade
 the fixed `MEDIA_GROUND`, dark in either appearance, with `MEDIA_INK` ink, and `groundClass`,
 `captionClass` and `closeClass` paint over the ground, the caption's strip and the close button's
 chip. A gallery of images in one viewer is the app's — set `image` to the next one. A
-[`TextView`](/docs/components/text-view) reports the image it was pressed on (`onImagePress`) in
+[`TextView`](/components/text-view) reports the image it was pressed on (`onImagePress`) in
 this shape.

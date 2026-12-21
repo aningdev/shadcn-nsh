@@ -51,7 +51,7 @@ import {
 </FileInput>
 ```
 
-A file input is the files a form, a message or a cover picture takes: a `FileInputTrigger` that opens the system's picker, a `FileInputDropzone` that takes what is dragged onto it, and a `FileInputList` of what it holds, each row an [Attachment](/docs/components/attachment) — the file's glyph, its name, how large it is, and a Remove. What `accept`, `maxSize` and `maxFiles` leave out is refused, never held, and reported to `onReject`.
+A file input is the files a form, a message or a cover picture takes: a `FileInputTrigger` that opens the system's picker, a `FileInputDropzone` that takes what is dragged onto it, and a `FileInputList` of what it holds, each row an [Attachment](/components/attachment) — the file's glyph, its name, how large it is, and a Remove. What `accept`, `maxSize` and `maxFiles` leave out is refused, never held, and reported to `onReject`.
 
 There is no paste: a file input takes the picker's files and the ones dragged onto it, and `value` takes the ones a drop's `File` cannot carry — a link, or a file named by its address.
 

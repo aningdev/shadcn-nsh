@@ -46,8 +46,8 @@ import { colors } from "@/lib/ui/theme";
 ```
 
 `Item` is layout only: media, content, actions, header and footer, with `variant` and `size`. It has
-no chosen state, no role and no press. For a chosen row use a [`Listbox`](/docs/components/listbox) with
-`ListboxItem`; for a pressable row wrap an `Item` in [`Pressable`](/docs/components/pressable).
+no chosen state, no role and no press. For a chosen row use a [`Listbox`](/components/listbox) with
+`ListboxItem`; for a pressable row wrap an `Item` in [`Pressable`](/components/pressable).
 
 ```tsx
 <ItemGroup>
@@ -70,8 +70,8 @@ no chosen state, no role and no press. For a chosen row use a [`Listbox`](/docs/
 ```
 
 An `Item` draws a row; it has no chosen state and takes no presses. A row that picks a value is
-a `ListboxItem` in a [`Listbox`](/docs/components/listbox); a row that runs an action is a
-[`Pressable`](/docs/components/pressable) holding the row's parts. Icons come from [`Icon`](/docs/icons).
+a `ListboxItem` in a [`Listbox`](/components/listbox); a row that runs an action is a
+[`Pressable`](/components/pressable) holding the row's parts. Icons come from [`Icon`](/docs/icons).
 
 ## Composition
 
@@ -158,7 +158,7 @@ ItemGroup
 
 ### Selected
 
-Chosen rows belong to a [`Listbox`](/docs/components/listbox): the list owns the value and gives each
+Chosen rows belong to a [`Listbox`](/components/listbox): the list owns the value and gives each
 `ListboxItem` its selected fill and ink.
 
 ```tsx
@@ -185,7 +185,7 @@ composition and never carries a chosen state.
 
 ### A row that takes presses
 
-Wrap an `Item` in a [`Pressable`](/docs/components/pressable). The pressable adds the hover, the sink and the
+Wrap an `Item` in a [`Pressable`](/components/pressable). The pressable adds the hover, the sink and the
 keyboard's ring; the item draws the row's parts.
 
 ```tsx

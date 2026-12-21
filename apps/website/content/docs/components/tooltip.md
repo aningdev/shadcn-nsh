@@ -38,7 +38,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons
 ```
 
 A tooltip names or hints the element under the pointer or the keyboard's focus; anything the reader
-must press belongs in a [Popover](/docs/components/popover). Hover shows it on desktops; a touch
+must press belongs in a [Popover](/components/popover). Hover shows it on desktops; a touch
 screen has no hover, so a control that only works with a hint must also carry it in its label.
 
 ## Composition

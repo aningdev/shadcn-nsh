@@ -32,7 +32,7 @@ import { Command } from "@/components/ui/command";
 ```
 
 A palette of actions, in sections, filtered as you type. Use it for commands; to pick a value for a
-field, use [Combobox](/docs/components/combobox).
+field, use [Combobox](/components/combobox).
 
 ## Examples
 

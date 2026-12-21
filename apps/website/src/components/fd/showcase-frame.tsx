@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The showcase app running in a frame: the packaged `apps/showcase` (built by `docs:demos` into
+ * The showcase app running in a frame: the packaged `apps/showcase` (built by `docs:apps` into
  * `public/showcase/`). Clicking the placeholder mounts the frame, so the home page does not
  * download the NSH runtime or WASM until the visitor asks for it. The layout's idiom rides in
  * `?idiom=` and the site's theme rides in `?theme=`; later theme switches are posted to the
@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-import { siteTheme, ToggleGroup, withParam } from "@/components/fd/demo-panel";
+import { siteTheme, ToggleGroup, withParam } from "@/components/fd/frame-controls";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
 
 const APP_HREF = "/showcase/index.html";

@@ -138,8 +138,8 @@ const NON_COMPONENT_DEMOS = new Set(["App.tsx", "kit.tsx", "stage.tsx"]);
 
 /**
  * Demos that belong to a page of the site rather than to a component: the themes page's showcase.
- * They are packaged like the component demos (`build-demos.ts`), and the registry does not list
- * them, because they are not a control an app installs.
+ * They ride in the same shared player as the component demos (the player's catalog), and the
+ * registry does not list them, because they are not a control an app installs.
  */
 export const PAGE_DEMOS = ["themes"] as const;
 

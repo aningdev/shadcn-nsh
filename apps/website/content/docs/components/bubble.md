@@ -40,7 +40,7 @@ import {
 </Bubble>
 ```
 
-A bubble is one turn of a conversation, as wide as what it holds and on its sender's side. The names, avatars, times and actions around it belong to [Message](/docs/components/message); a run of turns that scrolls is a [MessageScroller](/docs/components/message-scroller).
+A bubble is one turn of a conversation, as wide as what it holds and on its sender's side. The names, avatars, times and actions around it belong to [Message](/components/message); a run of turns that scrolls is a [MessageScroller](/components/message-scroller).
 
 ## Composition
 

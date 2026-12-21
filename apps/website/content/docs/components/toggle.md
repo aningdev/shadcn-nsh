@@ -33,7 +33,7 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 </Toggle>
 ```
 
-A toggle is a button that stays pressed while a mode is on; a [Button](/docs/components/button)
+A toggle is a button that stays pressed while a mode is on; a [Button](/components/button)
 acts once. A user change plays the platform's selection feedback where haptics are available; a
 value the app sets does not.
 

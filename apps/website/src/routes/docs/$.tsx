@@ -13,7 +13,6 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { Suspense, use, type ReactNode } from "react";
 
-import { DemoPanel } from "@/components/fd/demo-panel";
 import { useMDXComponents } from "@/components/fd/mdx";
 import { getComponentBySlug } from "@/lib/components";
 import { CONTENT_PATHS } from "@/lib/content-paths";
@@ -30,19 +29,31 @@ type PageData = {
   pageTree: Awaited<ReturnType<typeof source.serializePageTree>>;
 };
 
-/**
- * The demo sources, for the panel's Source tab: the same files the demos are packaged from, read
- * when the tab opens (`?raw`, lazily — the page's script should not carry every demo).
- */
-const DEMO_SOURCES = import.meta.glob("../../../demos/*.tsx", {
-  query: "?raw",
-  import: "default",
-}) as Record<string, () => Promise<string>>;
+type RedirectData = { redirect: string };
+type RouteData = PageData | RedirectData;
+
+/** Old `/docs/components` URLs, sent to the component pages (a prerendered redirect stub). */
+function redirectTarget(slugs: string[]): string | undefined {
+  if (slugs[0] !== "components") return undefined;
+  if (slugs.length === 1) return "/components";
+  if (slugs.length === 2 && getComponentBySlug(slugs[1]!)) return `/components/${slugs[1]}`;
+  return undefined;
+}
 
 export const Route = createFileRoute("/docs/$")({
   component: Page,
   head: ({ loaderData }) => {
-    const page = loaderData as PageData | undefined;
+    const data = loaderData as RouteData | undefined;
+    if (data && "redirect" in data) {
+      return {
+        meta: [
+          { title: `Redirecting — ${SITE_TITLE}` },
+          { httpEquiv: "refresh", content: `0; url=${data.redirect}` },
+        ],
+        links: [{ rel: "canonical", href: data.redirect }],
+      };
+    }
+    const page = data as PageData | undefined;
     return {
       meta: page
         ? [
@@ -54,6 +65,8 @@ export const Route = createFileRoute("/docs/$")({
   },
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/").filter(Boolean) ?? [];
+    const redirect = redirectTarget(slugs);
+    if (redirect) return { redirect } satisfies RedirectData;
     // An unknown path is the router's not-found here: a static build has no server function
     // answer for a page it did not prerender (`content-paths.ts`).
     if (!CONTENT_PATHS.has(slugs.length === 0 ? "index.md" : `${slugs.join("/")}.md`)) {
@@ -102,7 +115,6 @@ function Content({ path, markdownUrl }: { path: string; markdownUrl: string }) {
   const shadcnHref = componentDoc?.shadcn ? shadcnUrl(componentDoc.shadcn) : undefined;
   const nshHref =
     componentDoc?.nshElement != null ? nshElementUrl(componentDoc.nshElement) : undefined;
-  const demo = page.demo;
   // The page's own file, in the content folder the site reads.
   const editPath = `apps/website/content/docs/${path}`;
 
@@ -116,11 +128,6 @@ function Content({ path, markdownUrl }: { path: string; markdownUrl: string }) {
         {shadcnHref ? <DocLink href={shadcnHref}>shadcn/ui</DocLink> : null}
       </div>
       <DocsBody>
-        {demo ? (
-          <div id="preview">
-            <DemoPanel name={demo} loadSource={DEMO_SOURCES[`../../../demos/${demo}.tsx`]} />
-          </div>
-        ) : null}
         <MDX components={useMDXComponents()} />
         {editPath ? (
           <p className="text-sm">
@@ -135,7 +142,22 @@ function Content({ path, markdownUrl }: { path: string; markdownUrl: string }) {
 }
 
 function Page() {
-  const data = Route.useLoaderData() as PageData;
+  const data = Route.useLoaderData() as RouteData;
+  if ("redirect" in data) return <RedirectStub to={data.redirect} />;
+  return <DocsShell data={data} />;
+}
+
+function RedirectStub({ to }: { to: string }) {
+  return (
+    <main className="mx-auto max-w-xl p-8">
+      <p>
+        This page moved to <a href={to}>{to}</a>.
+      </p>
+    </main>
+  );
+}
+
+function DocsShell({ data }: { data: PageData }) {
   const { pageTree: tree, path, markdownUrl } = useFumadocsLoader(data);
 
   return (

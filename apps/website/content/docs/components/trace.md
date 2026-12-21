@@ -48,7 +48,7 @@ import {
 ```
 
 A trace shows an agent's steps, one line each, and a line opens onto what it did. The body is
-yours: a [CodeBlock](/docs/components/code-block), a list of [Item](/docs/components/item)s, a card.
+yours: a [CodeBlock](/components/code-block), a list of [Item](/components/item)s, a card.
 
 ## Composition
 

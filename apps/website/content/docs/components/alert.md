@@ -36,7 +36,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 </Alert>
 ```
 
-An alert is a notice on the page or in a form, read out by its `role="alert"` and asking nothing: the page stays usable under it. A question that must be answered before anything else is an [AlertDialog](/docs/components/alert-dialog).
+An alert is a notice on the page or in a form, read out by its `role="alert"` and asking nothing: the page stays usable under it. A question that must be answered before anything else is an [AlertDialog](/components/alert-dialog).
 
 ## Composition
 

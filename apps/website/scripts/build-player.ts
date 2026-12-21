@@ -2,11 +2,10 @@
  * Package the docs player (`apps/website/demos/App.tsx`) once for the web into
  * `apps/website/public/player/`: one app that hosts every demo, each demo's module a chunk of its
  * own fetched when the page names it, so the runtime is downloaded once and cached across demos
- * (unlike `build-demos.ts`, which packages each demo as a page of its own).
+ * (instead of packaging each demo as a page of its own).
  *
  * The page takes the panel's `?demo=<id>` (written to NSH Storage for the player to read),
- * `?idiom=phone|desktop` and `?theme=light|dark` through `player-options.ts`, like every packaged
- * demo page. The shared steps (the runtime, the flattening) are `package-web.ts`'s.
+ * `?idiom=phone|desktop` and `?theme=light|dark` through `player-options.ts`. The shared steps (the runtime, the flattening) are `package-web.ts`'s.
  *
  *   bun apps/website/scripts/build-player.ts
  */

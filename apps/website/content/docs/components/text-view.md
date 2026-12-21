@@ -188,5 +188,5 @@ action's `label`, while other ids take an icon from `renderCodeBlockAction` and 
 `onCodeBlockAction`. Keep an inline chip's `verticalAlign` at `middle` and its height under the line
 height so the paragraph keeps its spacing, with `styles.root.lineHeight` giving the chip its room.
 `onImagePress` reports `{ image }` with its `src` and `alt` — the shape
-[`ImageViewer`](/docs/components/image-viewer) takes — and a press on an image inside a link reports
+[`ImageViewer`](/components/image-viewer) takes — and a press on an image inside a link reports
 the link instead.

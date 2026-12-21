@@ -4,7 +4,6 @@ import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 
-import { KIND_LABELS, KINDS } from "./kinds";
 import { SIDEBAR_PAGES, type SidebarPage } from "./nav";
 
 /**
@@ -28,8 +27,18 @@ export const docs = defineDocs({
   },
 });
 
+/**
+ * Component markdown lives at `/components/<id>` (the page route) and its `.md` beside it
+ * (`/components/<id>.md`), not under `/docs`. Every other page keeps `/docs/…`.
+ */
+function pageUrl(slugs: string[]): string {
+  if (slugs[0] === "components" && slugs.length === 2) return `/components/${slugs[1]}`;
+  return `/docs/${slugs.join("/")}`;
+}
+
 export const source = loader({
   baseUrl: "/docs",
+  url: pageUrl,
   source: docs.toFumadocsSource(),
 });
 
@@ -58,10 +67,9 @@ function nodes(pages: SidebarPage[]): Node[] {
 }
 
 /**
- * The sidebar, in the order `src/lib/nav.ts` keeps: Get started, Theming (Themes folds its
- * pages), then the component pages one run per kind ("Base", "Enhanced", "Desktop", "Mobile",
- * "System"). Pages the content
- * does not have yet are left out: the tree is the pages that exist, ordered by the list.
+ * The sidebar, in the order `src/lib/nav.ts` keeps: Get started, then Theming (Themes folds its
+ * pages). Component pages live at `/components`, outside the docs layout. Pages the content does
+ * not have yet are left out: the tree is the pages that exist, ordered by the list.
  */
 export function pageTree(): Root {
   const existing = new Set(source.getPages().map((page) => page.url));
@@ -69,7 +77,6 @@ export function pageTree(): Root {
 
   const start = listed.filter((page) => page.group === "start");
   const theming = listed.filter((page) => page.group === "theming");
-  const components = listed.filter((page) => page.group === "components");
 
   const children: Node[] = [];
   if (start.length > 0) {
@@ -79,21 +86,6 @@ export function pageTree(): Root {
   if (theming.length > 0) {
     children.push({ type: "separator", name: "Theming" });
     children.push(...nodes(theming));
-  }
-  // "All components" is the group's own page, above the kind runs (it carries no kind: it lists
-  // the set rather than belonging to one).
-  const group = components.filter((page) => page.kind === undefined);
-  if (components.length > 0) {
-    children.push({ type: "separator", name: "Components" });
-    children.push(...nodes(group));
-  }
-  const runs = KINDS.map((kind) => ({
-    kind,
-    pages: components.filter((page) => page.kind === kind),
-  })).filter((run) => run.pages.length > 0);
-  for (const run of runs) {
-    children.push({ type: "separator", name: KIND_LABELS[run.kind] });
-    children.push(...nodes(run.pages));
   }
 
   return { name: "Docs", children };

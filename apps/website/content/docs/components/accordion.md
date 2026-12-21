@@ -44,7 +44,7 @@ import {
 </Accordion>
 ```
 
-An accordion stacks sections that each open on their own, one at a time unless `multiple`. A single section that opens on a button is a [Collapsible](/docs/components/collapsible).
+An accordion stacks sections that each open on their own, one at a time unless `multiple`. A single section that opens on a button is a [Collapsible](/components/collapsible).
 
 ## Composition
 

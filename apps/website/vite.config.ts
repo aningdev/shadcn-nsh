@@ -210,14 +210,13 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
-        // The pages link packaged apps: every demo (`demos/<name>/index.html`), the shared
-        // player (`player/index.html`) and its `?demo=` links, the home page the showcase app
-        // (`showcase/index.html`) and `/studio` the studio app (`studio-app/index.html`). The
-        // crawler would follow them and write the page back without the script
-        // `player-options.ts` put in its head, so every preview failed on `window.nshDemo` (and
-        // the player's copied `index.html` was truncated). Those pages are built, not rendered.
+        // The pages link packaged apps: the shared player (`player/index.html`) and its
+        // `?demo=` links, the home page the showcase app (`showcase/index.html`) and `/studio`
+        // the studio app (`studio-app/index.html`). The crawler would follow them and write the
+        // page back without the script `player-options.ts` put in its head, so every preview
+        // failed on `window.nshDemo` (and the player's copied `index.html` was truncated).
+        // Those pages are built, not rendered.
         filter: ({ path }) =>
-          !path.includes("/demos/") &&
           !path.includes("/player/") &&
           !path.includes("/showcase/") &&
           !path.includes("/studio-app/"),
@@ -230,6 +229,9 @@ export default defineConfig({
         { path: "/" },
         { path: "/components" },
         ...components.map((component) => ({ path: `/components/${component.slug}` })),
+        // The old component URLs render a redirect stub to `/components/…`.
+        { path: "/docs/components" },
+        ...components.map((component) => ({ path: `/docs/components/${component.slug}` })),
         { path: "/docs/getting-started" },
         { path: "/api/search" },
         { path: "/docs/themes" },

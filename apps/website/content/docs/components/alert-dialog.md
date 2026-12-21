@@ -97,8 +97,8 @@ AlertDialog
 ### A panel instead
 
 An alert waits for one of its actions: neither Escape nor a press outside dismisses it. A
-confirmation that can be dismissed is a [Dialog](/docs/components/dialog) with
-`role="alertdialog"`, or a [Sheet](/docs/components/sheet) for a panel at an edge.
+confirmation that can be dismissed is a [Dialog](/components/dialog) with
+`role="alertdialog"`, or a [Sheet](/components/sheet) for a panel at an edge.
 
 ### Trigger
 

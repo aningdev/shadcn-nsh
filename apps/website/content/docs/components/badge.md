@@ -31,7 +31,7 @@ import { Badge } from "@/components/ui/badge";
 <Badge tone="primary">Beta</Badge>
 ```
 
-A Badge is a capsule that stands out beside what it labels. Quiet state in a row or header takes a [Status](/docs/components/status); a line in a conversation that is not a message takes a [Marker](/docs/components/marker).
+A Badge is a capsule that stands out beside what it labels. Quiet state in a row or header takes a [Status](/components/status); a line in a conversation that is not a message takes a [Marker](/components/marker).
 
 ## Examples
 

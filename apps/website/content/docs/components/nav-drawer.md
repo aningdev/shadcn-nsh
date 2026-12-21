@@ -23,14 +23,14 @@ import { NavDrawer } from "shadcn-nsh/nav-drawer";
 
 ## Usage
 
-The destinations [`NavTabs`](/docs/components/nav-tabs) shows as tabs (`NavDestination`), listed in
+The destinations [`NavTabs`](/components/nav-tabs) shows as tabs (`NavDestination`), listed in
 a panel that slides in from the start edge over the page: a phone's way to keep a sidebar's list,
 and the room under it for an account or the settings. NSH has no drawer of its own, so the panel
-is a [`Sheet`](/docs/components/sheet) at the left edge, a modal dialog on every platform: screen
+is a [`Sheet`](/components/sheet) at the left edge, a modal dialog on every platform: screen
 readers and the keyboard's focus stay in it, and the backdrop, Escape and Android's back button
 close it. Choosing a row closes it too, and a drag toward the edge does.
 
-[`AdaptiveNav`](/docs/components/adaptive-nav) puts a menu button on each stack's first page that
+[`AdaptiveNav`](/components/adaptive-nav) puts a menu button on each stack's first page that
 opens it; on its own, the app opens it with `open`.
 
 ```tsx

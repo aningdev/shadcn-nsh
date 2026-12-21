@@ -23,7 +23,7 @@ import { Checkbox } from "shadcn-nsh/checkbox";
 
 ## Usage
 
-A checkbox is a choice confirmed with a form; a [Switch](/docs/components/switch) takes effect at
+A checkbox is a choice confirmed with a form; a [Switch](/components/switch) takes effect at
 once.
 
 ```tsx
@@ -36,7 +36,7 @@ import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
 </Checkbox>
 ```
 
-Give the box an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+Give the box an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel` can
 toggle it on press through its own change handler. Leave `checked` out and the box keeps its own
 value, starting from `defaultChecked`.
 

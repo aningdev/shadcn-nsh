@@ -69,38 +69,34 @@ function App() {
     return <Screen />;
   }
 
+  // Nothing is drawn while the demo module loads: the first painted frame must be the demo's
+  // own theme, not a loading screen in the player's build-time colors (check:palette).
   return (
-    <If
-      when={state() === "index"}
-      else={
-        <If
-          when={state() === "ready"}
-          else={
-            <View
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.background,
-                padding: 20,
-              }}
-            >
-              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-                {state() === "unavailable"
-                  ? `No demo named “${requested()}”`
-                  : state() === "failed"
-                    ? `The demo could not load: ${failure()}`
-                    : "Loading…"}
-              </Text>
-            </View>
-          }
+    <>
+      <If when={state() === "index"}>
+        <Index />
+      </If>
+      <If when={state() === "ready"}>
+        <Loaded />
+      </If>
+      <If when={state() === "unavailable" || state() === "failed"}>
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: colors.background,
+            padding: 20,
+          }}
         >
-          <Loaded />
-        </If>
-      }
-    >
-      <Index />
-    </If>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+            {state() === "unavailable"
+              ? `No demo named “${requested()}”`
+              : `The demo could not load: ${failure()}`}
+          </Text>
+        </View>
+      </If>
+    </>
   );
 }
 
