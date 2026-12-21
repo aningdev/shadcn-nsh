@@ -15,7 +15,7 @@
     "dev:studio": "nsh run apps/studio",
     "dev:template": "bun run template:prepare && nsh run templates/app",
     "dev:docs": "bun --filter @shadcn-nsh/website dev",
-    "build:docs": "nsh check apps/website/demos && bun run docs:demos && bun --filter @shadcn-nsh/website build && bun run check:size",
+    "build:docs": "nsh check apps/website/demos && bun run docs:demos && bun run docs:player && bun --filter @shadcn-nsh/website build && bun run check:size",
     "check:docs": "bun --filter @shadcn-nsh/website check",
     "docs:demos": "bun apps/website/scripts/build-demos.ts",
     "docs:player": "bun apps/website/scripts/build-player.ts",

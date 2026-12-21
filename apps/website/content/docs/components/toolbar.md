@@ -352,7 +352,7 @@ name and `accessibilityState`.
 <!-- /api -->
 
 The "⋯" menu folds lower-priority tools as the bar narrows and carries the hairline rules between
-visible units. Its trigger is a ghost [`IconButton`](/docs/components/icon-button) drawing `"⋯"`,
+visible units. Its trigger is a ghost [`IconButton`](/docs/components/button#icon-button) drawing `"⋯"`,
 named by `accessibilityLabel` (`"More"`) and marked `expanded` while the menu is open; `icon` and
 `variant` restyle it through the same props, so a bar has no trigger of its own to draw. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides
 until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds:

@@ -59,7 +59,7 @@ typing jumps to a row whose title starts with the typed text (case-insensitively
 are skipped, and the buffer resets after a short pause). With `activation="automatic"` on a
 single-select list (a source list or sidebar), the arrow keys, Home, End and typeahead choose the
 row they move to; the default `"manual"` moves only the highlight and Space or Enter chooses. A
-list of actions is a [DropdownMenu](/docs/components/dropdown-menu), a few options side by side a
+list of actions is a [DropdownMenu](/docs/components/menu), a few options side by side a
 [SegmentedControl](/docs/components/segmented-control), and an option set too long to show a
 [Select](/docs/components/select).
 

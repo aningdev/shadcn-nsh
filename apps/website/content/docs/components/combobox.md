@@ -28,7 +28,7 @@ import { Combobox, ComboboxContent, ComboboxItem, ComboboxTrigger } from "@/comp
 import { Icon } from "@/lib/ui/icons";
 ```
 
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) for adding it and picking a size and color.
+The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons) for adding it and picking a size and color.
 
 ```tsx
 <Combobox value={value} onValueChange={(value) => setValue(value)}>

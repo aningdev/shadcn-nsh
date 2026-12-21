@@ -36,7 +36,10 @@ export const TOP_LINKS = [
 ];
 
 /** The released version the site documents, read at build time (`vite.config.ts`). */
-const VERSION_LABEL = `v${import.meta.env.DOCS_VERSION}`;
+export const VERSION_LABEL = `v${import.meta.env.DOCS_VERSION}`;
+
+/** The npm package an app installs the components from. */
+export const NPM_URL = "https://www.npmjs.com/package/shadcn-nsh";
 
 /**
  * The chrome the home layout and the docs layout share: the name linking home and the version it

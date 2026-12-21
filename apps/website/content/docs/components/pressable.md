@@ -124,7 +124,7 @@ screen readers; children drawn as given give it no name, so one that draws no te
 `accessibilityLabel`. `role` says what it is — `"button"` unless it says otherwise, `"link"`,
 `"tab"` — and React Native's `accessibilityRole` is not it; a pressable's state is `disabled`,
 which screen readers read, not `accessibilityState`, and it has no chosen state of its own;
-`accessibilityHint` says what a press does, after the name. An icon with no text is an [`IconButton`](/docs/components/icon-button),
+`accessibilityHint` says what a press does, after the name. An icon with no text is an [`IconButton`](/docs/components/button#icon-button),
 where the label is required. A pressable is not an on/off control — `role="switch"` does not make
 one a switch and it has no `checked` — so a setting is a [`Switch`](/docs/components/switch), whose
 children are its label, so a tap anywhere on the row toggles it, or a `Field` with the switch at the
