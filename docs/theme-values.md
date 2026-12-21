@@ -362,7 +362,7 @@
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
 | `controls.list.item.highlight` | 列表临时高亮（键盘或指针）底色 | `foreground/5` | `foreground/5` | `foreground/5` | `foreground/8` | `foreground/8` |
-| `controls.list.item.selected` | 列表持久选中项底色 | `accent` | `accent` | `accent` | `muted` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
+| `controls.list.item.selected` | 列表持久选中项底色 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `accent` | `muted` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `foreground/8` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.edge` | 列表高亮项描边色 | `none` | `none` | `none` | `none` | `none` |
 | `controls.list.item.selectedMark` | 列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill） | `check` | `check` | `check` | `check` | `pill` |

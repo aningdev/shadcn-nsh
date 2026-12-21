@@ -1140,11 +1140,12 @@ describe("paired foregrounds", () => {
   });
 
   test("a list's highlight and selected fills name the ink of their fills", () => {
-    // A fill that is `accent` states its pair; a state layer or another role's fill does not.
+    // A fill that is `accent` states its pair; a state layer or another role's fill does not
+    // (the gallery's chosen row is its neutral `on` ground, so it takes the text's ink).
     for (const theme of [null, shadcn, apple, material, winui] as const) {
       selectTheme(theme);
       const id = theme?.id ?? "nsh-gallery";
-      const accentSelected = id !== "material" && id !== "winui";
+      const accentSelected = id === "shadcn" || id === "apple";
       expect({ id, ink: control("list").highlightInk }).toEqual({ id, ink: colors.foreground });
       expect({ id, ink: control("list").selectedInk }).toEqual({
         id,
