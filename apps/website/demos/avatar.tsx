@@ -22,9 +22,10 @@ const PRESENCE: Presence[] = ["online", "away", "busy"];
 const dotColor = (p: Presence) =>
   p === "online" ? ui().up : p === "away" ? ui().warn : ui().danger;
 
-const TEAM = ["Jason Lee", "Sunli", "Floyd Wang"];
+const TEAM = ["aningdev", "Sunli", "Floyd Wang"];
 
 const MEMBERS = [
+  "aningdev",
   "Jason Lee",
   "Sunli",
   "Floyd Wang",
