@@ -289,7 +289,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`${motionClass("colors")} ${calendarQuietHover()} group-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
+        class={`${motionClass("colors")} ${calendarQuietHover()} group-selected:bg-primary group-selected:group-hover:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
         style={{
           height: calendarCell(),
           alignItems: "center",
@@ -341,8 +341,9 @@ function Toggle(props: CalendarItemProps & { kind: "monthToggle" | "yearToggle" 
  * it), a week's gap over it. The band spans a range's middle days and reaches
  * from its ends' middles (a range of one day has none), rounded where a week
  * starts or ends. The square takes the quiet fill under the pointer and for
- * today, `primary` for the selected date and a range's ends (`aria-selected`,
- * which ranks over the hover; a range's middle days keep the band). A disabled
+ * today, `primary` for the selected date and a range's ends (`selected:`, which
+ * ranks below `hover:`, so `group-selected:group-hover:` keeps `primary` under the
+ * pointer; a range's middle days keep the band). A disabled
  * day takes no hover fill, unless it is today. The keyboard's day takes the
  * list's transient highlight: its fill and, where the theme draws one, its edge.
  */
@@ -366,7 +367,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     const disabledFocusFill = props.item.today
       ? `group-disabled:group-focus-visible:${todayFace}`
       : "group-disabled:group-focus-visible:bg-transparent";
-    return `${restBase} ${disabledClass("group-disabled")} ${colorsMotion} ${hoverCls} group-selected:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
+    return `${restBase} ${disabledClass("group-disabled")} ${colorsMotion} ${hoverCls} group-selected:bg-primary group-selected:group-hover:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.

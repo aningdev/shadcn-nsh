@@ -155,8 +155,10 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
     padding,
     pageItem(),
     edge,
-    lookClasses(controlFace("primary").style, "selected").class,
-    inkClass(controlFace("primary").ink, "selected"),
+    currentPage("selected"),
+    // `selected:` ranks below `hover:`: under the pointer the current page stays lit, not the
+    // list's hover fill under the primary ink.
+    currentPage("selected:hover"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -201,6 +203,15 @@ const pageItem = () =>
     focusRingClass(),
   ]
     .filter(Boolean)
+    .join(" ");
+
+/** The current page lit as a primary button (its fill, edge and ink), every class under `state`. */
+const currentPage = (state: string) =>
+  [lookClasses(controlFace("primary").style).class, inkClass(controlFace("primary").ink)]
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((name) => `${state}:${name}`)
     .join(" ");
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`

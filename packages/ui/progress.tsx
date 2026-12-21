@@ -16,8 +16,18 @@ import {
 } from "nsh";
 import { Progress as BaseProgress, type ProgressProps as BaseProgressProps } from "nsh/base";
 
-import { animate, colors, control, follow, font, motion, stroke, type Tone } from "../theme";
-import { CheckboxMark } from "./lib/choice";
+import {
+  animate,
+  colors,
+  control,
+  controlFace,
+  follow,
+  font,
+  motion,
+  stroke,
+  type Tone,
+} from "../theme";
+import { CheckboxMark, choiceFaceStyle } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, motionScale, Roll, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
@@ -551,6 +561,12 @@ interface ProgressStepsLook {
 }
 
 /** The look of the steps on a bar. */
+/** A done step's ring: the checked face's fill, edge and shadow. */
+const doneFace = (): ViewStyle => {
+  const face = control("choice").checkedStyle ?? controlFace("primary").style;
+  return { ...choiceFaceStyle(face), boxShadow: face.boxShadow };
+};
+
 const progressStepsLook: ProgressStepsLook = {
   steps: (height: number): ViewStyle => ({
     alignSelf: "stretch",
@@ -582,6 +598,9 @@ const progressStepsLook: ProgressStepsLook = {
       // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
       // draws, so it is read here rather than said in a state style.
       ...(state === "current" ? { borderColor: colors.primaryInk } : {}),
+      // Done, the ring turns over to a checked box's face (the `primary` surface where the theme
+      // states none), so the steps behind the reader are lit as a checkbox that is ticked.
+      ...(state === "done" ? doneFace() : {}),
     };
   },
   get dot(): ViewStyle {
