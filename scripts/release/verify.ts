@@ -5,7 +5,7 @@
  *
  * - the tag's workflow runs (`Publish shadcn-nsh CLI`, `Deploy docs`) finished and succeeded;
  * - npm has the version under its dist-tag (`latest`, or `next` for a pre-release);
- * - the GitHub release exists and is not a draft;
+ * - the GitHub release exists, is not a draft and carries the four showcase apps;
  * - the docs root names the version.
  *
  * `--wait <minutes>` (default 20) bounds the wait; `--wait 0` checks once. Reading the runs and the
@@ -29,6 +29,28 @@ export function distTag(version: string): string {
 /** Whether a page's HTML carries the header's version label for `tag` (layout.shared.tsx). */
 export function servesVersion(html: string, tag: string): boolean {
   return html.includes(`>${tag}<`);
+}
+
+/** The showcase apps package-showcase.yml attaches to every release. */
+export const SHOWCASE_ASSETS = [
+  "shadcn-nsh-showcase-macos.zip",
+  "shadcn-nsh-showcase-windows.zip",
+  "shadcn-nsh-showcase-linux.tar.gz",
+  "shadcn-nsh-showcase-android.apk",
+] as const;
+
+/** A release is done when it is published with every showcase app attached. */
+export function releaseStatus(release: {
+  isDraft: boolean;
+  url: string;
+  assets: { name: string }[];
+}): Status {
+  if (release.isDraft) return { ok: false, detail: `draft ${release.url}` };
+  const names = new Set(release.assets.map((a) => a.name));
+  const missing = SHOWCASE_ASSETS.filter((a) => !names.has(a));
+  if (missing.length > 0)
+    return { ok: false, detail: `missing ${missing.join(", ")} ${release.url}` };
+  return { ok: true, detail: release.url };
 }
 
 type Run = { name: string; status: string; conclusion: string; url: string };
@@ -75,13 +97,13 @@ function checks(tag: string): Check[] {
     {
       name: "GitHub release",
       run: async () => {
-        const out = await $`gh release view ${tag} -R ${REPO} --json isDraft,url`.quiet().nothrow();
+        const out = await $`gh release view ${tag} -R ${REPO} --json isDraft,url,assets`
+          .quiet()
+          .nothrow();
         if (out.exitCode !== 0) return { ok: false, detail: "no release yet" };
-        const release = JSON.parse(out.stdout.toString()) as { isDraft: boolean; url: string };
-        return {
-          ok: !release.isDraft,
-          detail: release.isDraft ? `draft ${release.url}` : release.url,
-        };
+        return releaseStatus(
+          JSON.parse(out.stdout.toString()) as Parameters<typeof releaseStatus>[0],
+        );
       },
     },
     {
