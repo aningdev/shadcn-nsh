@@ -133,11 +133,12 @@ export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
 export function fieldRing(tone: string): ViewStyle {
   const { width, offset } = activeSpec().feedback.focus;
   return {
-    outlineStyle: "solid",
+    // No ring drawn at rest: a solid one would show the 100% `currentcolor` it starts from while the
+    // frame's colour transition runs on mount. The width, offset and a near-zero tone stay, so focus
+    // only turns the style on and the colour fades in from the ring's hue.
+    outlineStyle: "none",
     outlineWidth: width,
     outlineOffset: offset,
-    // Keep a non-zero alpha so the renderer retains `outlineStyle: solid` and interpolates from the
-    // ring hue rather than flashing from 100% `currentcolor` on focus; it is a near-zero, not a tint.
     outlineColor: alpha(tone, 0.004),
   };
 }
