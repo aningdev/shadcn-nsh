@@ -1,4 +1,3 @@
-import { sitePath } from "@/lib/base";
 import { THEME_META } from "@/lib/theme-meta";
 import { themePages, type ThemePage } from "@/lib/themes";
 
@@ -30,7 +29,7 @@ function ThemeCard({ theme }: { theme: ThemePage }) {
   const glass = theme.surfaces
     .filter((surface) => surface.translucent)
     .map((surface) => surface.role);
-  const pageHref = sitePath(`/docs/themes/${theme.palette.id}`);
+  const pageHref = `/docs/themes/${theme.palette.id}`;
 
   return (
     <li

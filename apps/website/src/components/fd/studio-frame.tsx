@@ -10,10 +10,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { siteTheme, ToggleGroup, withParam } from "@/components/fd/demo-panel";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
-import { sitePath } from "@/lib/base";
 
-/** The app's packaged page, under the site's own origin and base (`build-demos.ts`). */
-const APP_HREF = sitePath("/studio-app/index.html");
+/** The app's packaged page, under the site's own origin (`build-demos.ts`). */
+const APP_HREF = "/studio-app/index.html";
 
 const LAYOUTS = {
   desktop: { width: undefined, idiom: "desktop" },

@@ -24,7 +24,7 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: appCss },
       // The shadcn-nsh mark (`public/favicon.svg`, made by `bun run brand:build`).
-      { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   component: RootComponent,

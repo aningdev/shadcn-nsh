@@ -49,8 +49,7 @@ jobs:
         run: |
           # A `push` to `main` is a squash-merged pull request that branch protection let through:
           # its tree is the one the pull request ran every check on, so repeating them there only
-          # spends runners. It would also race `deploy-docs.yml`, which the same push triggers, for
-          # the one packaged-demos cache key: neither run finds it, both package, one write is lost.
+          # spends runners.
           if [ "$EVENT" = "push" ]; then
             echo "install=false" >> "$GITHUB_OUTPUT"
             echo "gallery=false" >> "$GITHUB_OUTPUT"

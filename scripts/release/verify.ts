@@ -6,7 +6,7 @@
  * - the tag's workflow runs (`Publish shadcn-nsh CLI`, `Deploy docs`) finished and succeeded;
  * - npm has the version under its dist-tag (`latest`, or `next` for a pre-release);
  * - the GitHub release exists and is not a draft;
- * - the docs root names the version, and `/dev/` answers.
+ * - the docs root names the version.
  *
  * `--wait <minutes>` (default 20) bounds the wait; `--wait 0` checks once. Reading the runs and the
  * release uses `gh`, logged in as you.
@@ -26,7 +26,7 @@ export function distTag(version: string): string {
   return version.includes("-") ? "next" : "latest";
 }
 
-/** Whether a page's HTML carries the header's version label for `tag` (version-switch.tsx). */
+/** Whether a page's HTML carries the header's version label for `tag` (layout.shared.tsx). */
 export function servesVersion(html: string, tag: string): boolean {
   return html.includes(`>${tag}<`);
 }
@@ -91,13 +91,6 @@ function checks(tag: string): Check[] {
         if (!res.ok) return { ok: false, detail: `${SITE} answered ${res.status}` };
         const ok = servesVersion(await res.text(), tag);
         return { ok, detail: ok ? `${SITE} serves ${tag}` : `${SITE} does not serve ${tag} yet` };
-      },
-    },
-    {
-      name: "docs /dev/",
-      run: async () => {
-        const res = await fetch(`${SITE}dev/?release=${Date.now()}`);
-        return { ok: res.ok, detail: `${SITE}dev/ answered ${res.status}` };
       },
     },
   ];

@@ -1,33 +1,20 @@
 name: Deploy docs
 
-# Two docs sites, one Pages site (CONTRIBUTING.md, Releasing): the root is the latest `v*` tag —
-# the docs of what `npm i shadcn-nsh` installs — and `/dev/` is `main`. Nothing built is kept in
-# git: every run builds both from source and deploys them together as one Pages artifact.
+# One docs site (CONTRIBUTING.md, Releasing): the Pages root is the latest `v*` tag — the docs of
+# what `npm i shadcn-nsh` installs. Only a `v*` tag push deploys; a push to `main` does not.
+# Nothing built is kept in git: every run builds the tag from its own tree and deploys it as one
+# Pages artifact.
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-    # Repository-only files do not reach the site (its pages are `apps/website/content/docs`), so a
-    # commit touching only them does not redeploy. Path filters are not evaluated for tag pushes,
-    # so a release still publishes whatever it touches.
-    paths-ignore:
-      - "AGENTS.md"
-      - "CONTRIBUTING.md"
-      - ".agents/**"
-      - "apps/gallery/**"
-      - "docs/**"
-      - "README*.md"
-      - "NOTICE"
-      - "cliff.toml"
 
 permissions:
   contents: read
 
-# The locks are on the jobs, not on the workflow: `build` is cancelled by a newer commit on the
-# same branch, so consecutive pushes to `main` do not each queue a full build behind a lock they
-# will never read; `deploy` stays serial and uncancelled, because a half-deployed Pages site is
-# worse than a later one.
+# The locks are on the jobs, not on the workflow: a tag build is never cancelled by another tag's
+# run; `deploy` stays serial and uncancelled, because a half-deployed Pages site is worse than a
+# later one.
 
 jobs:
   plan:
@@ -35,24 +22,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       release: ${{ steps.plan.outputs.release }}
-      dev: ${{ steps.plan.outputs.dev }}
-      deploy: ${{ steps.plan.outputs.deploy }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          # The parent too: a release commit is told apart by the version it changes.
-          fetch-depth: 2
 
-      # Pages names a deployment after the commit (`GITHUB_SHA`) and treats a second deployment of
-      # the same commit as done without serving it. A release commit is pushed to `main` first and
-      # tagged after, so if the `main` run deployed it, the tag run's new root never went live
-      # (v0.12.1). The `main` run of a release commit therefore deploys nothing; the tag run, which
-      # builds `/dev/` from the same `main`, is the commit's one deployment.
+      # The newest `v*` tag is what the root publishes: a tag push may arrive out of order, and the
+      # root is always the latest release.
       - name: What this run builds
         id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-          REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
           release="$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -n 1)"
@@ -60,53 +36,21 @@ jobs:
             echo "::error::No v* tag to publish at the root."
             exit 1
           fi
-          # A `main` push documents its own commit; a tag documents `main` as it is.
-          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
-            dev="$GITHUB_SHA"
-          else
-            dev="main"
-          fi
-          deploy=true
-          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ] && git rev-parse -q --verify HEAD^ >/dev/null; then
-            now="$(git show HEAD:packages/cli/package.json | jq -r .version)"
-            before="$(git show HEAD^:packages/cli/package.json | jq -r .version)"
-            if [ "$now" != "$before" ]; then
-              deploy=false
-              echo "::notice::Release commit (v$before → v$now): the v$now tag run deploys it."
-            fi
-          fi
-          {
-            echo "release=$release"
-            echo "dev=$dev"
-            echo "deploy=$deploy"
-          } >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
-    if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-latest
-    # Only a same-branch push replaces a running build; a tag build is never cancelled by
-    # another tag's run. The channel is in the group: the two matrix builds of one run share the
-    # ref, and in one group the second cancelled the first, so a branch push never deployed.
     concurrency:
-      group: pages-docs-build-${{ github.ref }}-${{ matrix.channel }}
-      cancel-in-progress: ${{ github.ref_type == 'branch' }}
+      group: pages-docs-build-${{ github.ref }}
+      cancel-in-progress: false
     timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          # A release is built from its tag's tree: that tree's CLI (`engines.nsh`), lockfile and
-          # demos are what the release documents.
-          - channel: release
-            ref: ${{ needs.plan.outputs.release }}
-            base: /
-          - channel: dev
-            ref: ${{ needs.plan.outputs.dev }}
-            base: /dev/
     steps:
+      # A release is built from its tag's tree: that tree's CLI (`engines.nsh`), lockfile and
+      # demos are what the release documents.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ matrix.ref }}
+          ref: ${{ needs.plan.outputs.release }}
 
       # A local action is read from the checked-out tree, and the release tree is an older tag
       # that may predate an action this workflow uses (v0.20.0 has no `demos-cache`). The actions
@@ -124,8 +68,8 @@ jobs:
           # `build:docs` packages the demos with `nsh package --target web`.
           web: true
 
-      # The packaged demos cost minutes; nothing in them depends on the docs base. `_nsh` is the
-      # runtime they share (`share-packaged.ts`), so it is cached with them.
+      # The packaged demos cost minutes. `_nsh` is the runtime they share
+      # (`share-packaged.ts`), so it is cached with them.
       - name: Cache packaged demos
         id: demos
         uses: ./.ci/.github/actions/demos-cache
@@ -134,19 +78,15 @@ jobs:
 
       - name: Build docs
         if: steps.demos.outputs.cache-hit != 'true'
-        env:
-          DOCS_BASE: ${{ matrix.base }}
         run: bun run build:docs
 
       - name: Build docs (demos from the cache)
         if: steps.demos.outputs.cache-hit == 'true'
-        env:
-          DOCS_BASE: ${{ matrix.base }}
         run: nsh check apps/website/demos && bun --filter @shadcn-nsh/website build && bun run check:size
 
       - uses: actions/upload-artifact@v7
         with:
-          name: docs-${{ matrix.channel }}
+          name: docs-release
           path: apps/website/.output/public
           retention-days: 1
 
@@ -154,19 +94,15 @@ jobs:
   # re-run job uploads again, and `deploy-pages` refuses a run holding two `github-pages`
   # artifacts (run 50603857888).
   assemble:
-    needs: [plan, build]
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The release at the root, `dev/` beside it.
+      # The release at the root.
       - uses: actions/download-artifact@v8
         with:
           name: docs-release
           path: site
-      - uses: actions/download-artifact@v8
-        with:
-          name: docs-dev
-          path: site/dev
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -227,10 +163,9 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
-      # A deployment that reports success is not proof the root changed (see "What this run
-      # builds"): the run passes only once the live root names the release. The version label is
-      # the header's version switch (apps/website/src/components/fd/version-switch.tsx); the query
-      # skips the CDN's cached copy.
+      # A deployment that reports success is not proof the live root changed: the run passes only
+      # once the live root names the release. The version label is the header's static version
+      # label (apps/website/src/lib/layout.shared.tsx); the query skips the CDN's cached copy.
       - name: The live root serves the release
         env:
           URL: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
