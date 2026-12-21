@@ -9,7 +9,9 @@ import { nitro } from "nitro/vite";
 import { defineConfig, type Plugin, runnerImport } from "vite";
 
 import { PALETTES } from "./demos/palettes";
+import { components } from "./src/lib/components.generated";
 import { PACKAGE_MANAGER_GROUP, PACKAGE_MANAGERS } from "./src/lib/package-managers";
+import { remarkSections } from "./src/lib/remark-sections";
 
 /**
  * The one MDX setup: Fumadocs' plugin with the site's npm-tab options. A factory, because it is
@@ -27,6 +29,7 @@ function docsMdx() {
           persist: { id: PACKAGE_MANAGER_GROUP },
           packageManagers: PACKAGE_MANAGERS,
         },
+        remarkPlugins: [remarkSections],
       },
     },
   });
@@ -207,13 +210,15 @@ export default defineConfig({
       prerender: {
         enabled: true,
         crawlLinks: true,
-        // The demo panel links each packaged demo (`demos/<name>/index.html`), the home page the
-        // showcase app (`showcase/index.html`) and `/studio` the studio app
-        // (`studio-app/index.html`); the crawler would follow them and write the
-        // page back without the script `player-options.ts` put in its head, so every preview
-        // failed on `window.nshDemo`. Those pages are built, not rendered.
+        // The pages link packaged apps: every demo (`demos/<name>/index.html`), the shared
+        // player (`player/index.html`) and its `?demo=` links, the home page the showcase app
+        // (`showcase/index.html`) and `/studio` the studio app (`studio-app/index.html`). The
+        // crawler would follow them and write the page back without the script
+        // `player-options.ts` put in its head, so every preview failed on `window.nshDemo` (and
+        // the player's copied `index.html` was truncated). Those pages are built, not rendered.
         filter: ({ path }) =>
           !path.includes("/demos/") &&
+          !path.includes("/player/") &&
           !path.includes("/showcase/") &&
           !path.includes("/studio-app/"),
       },
@@ -222,6 +227,9 @@ export default defineConfig({
       // Theme pages are listed from the same palettes as the docs, so a new palette is prerendered
       // once its page exists. The crawl still walks every other link.
       pages: [
+        { path: "/" },
+        { path: "/components" },
+        ...components.map((component) => ({ path: `/components/${component.slug}` })),
         { path: "/docs/getting-started" },
         { path: "/api/search" },
         { path: "/docs/themes" },

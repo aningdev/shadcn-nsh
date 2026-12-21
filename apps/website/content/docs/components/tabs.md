@@ -88,7 +88,7 @@ Tabs
 
 ### Count
 
-A count is the app's own [`Badge`](./badge) after the label: the words stay the tab's label, and
+A count is the app's own [`Badge`](/docs/components/badge) after the label: the words stay the tab's label, and
 the badge follows them in the row with its own look.
 
 ```tsx

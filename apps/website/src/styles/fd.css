@@ -2,6 +2,54 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
+:root {
+  --brand-citrus: #a9d63f;
+  --brand-citrus-ink: #4a840a;
+  --brand-ink: #18181b;
+  --brand-ink-dark: #f4f4f5;
+  --brand-ground: #0b0b0d;
+}
+
+/* Brand lockups swap with the site's light/dark class (next-themes, via Fumadocs). */
+.brand-for-dark {
+  display: none;
+}
+
+html.dark .brand-for-light {
+  display: none;
+}
+
+html.dark .brand-for-dark {
+  display: block;
+}
+
+/* The home page's always-dark hero band, in both site themes. */
+.home-hero {
+  background:
+    radial-gradient(
+      ellipse 80% 70% at 50% 0%,
+      color-mix(in oklab, var(--brand-citrus) 16%, transparent),
+      transparent 70%
+    ),
+    var(--brand-ground);
+  border-bottom: 1px solid color-mix(in oklab, var(--brand-ink-dark) 10%, transparent);
+}
+
+/* A command block on the always-dark hero band. */
+.hero-command {
+  border-color: color-mix(in oklab, var(--brand-ink-dark) 18%, transparent);
+  background: color-mix(in oklab, var(--brand-ink-dark) 8%, transparent);
+  color: var(--brand-ink-dark);
+}
+
+.hero-command button {
+  color: var(--brand-ink-dark);
+}
+
+.hero-command button:hover {
+  background: color-mix(in oklab, var(--brand-ink-dark) 12%, transparent);
+}
+
 html {
   scrollbar-gutter: stable;
 }

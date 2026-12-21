@@ -82,7 +82,7 @@ jobs:
 
       - name: Build docs (demos from the cache)
         if: steps.demos.outputs.cache-hit == 'true'
-        run: nsh check apps/website/demos && bun --filter @shadcn-nsh/website build && bun run check:size
+        run: nsh check apps/website/demos && bun run docs:player && bun --filter @shadcn-nsh/website build && bun run check:size
 
       - uses: actions/upload-artifact@v7
         with:

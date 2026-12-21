@@ -299,6 +299,8 @@ const rows = resource(() => fetchRows());
 
 对得上某个官方组件时，在 `apps/website/src/lib/official.ts` 登记。分类由 `kinds.ts` 推出，页面不手写。
 
+网站的新组件页（`/components/<id>`）复用同一份 MDX，但只展示 Examples、Composition 与 API：Installation 与 Usage 隐藏，Examples 按 `###` 拆成单列卡片，Composition 并入可折叠的 API。`bun run check:pages` 仍按上表校验 Markdown 结构。
+
 ## 提交前
 
 ```sh
