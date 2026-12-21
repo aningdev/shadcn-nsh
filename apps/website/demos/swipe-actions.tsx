@@ -1,6 +1,6 @@
 // SwipeActions: a list row slides aside to reveal actions; past the threshold it opens, a full
 // swipe runs the first action. The inspector holds the side open and the log of every change.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/packages/ui/item";
 import { Listbox, ListboxItem } from "@/packages/ui/listbox";
@@ -11,6 +11,7 @@ import {
   SwipeActionsTrailing,
 } from "@/packages/ui/swipe-actions";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -145,4 +146,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

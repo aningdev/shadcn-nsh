@@ -3,11 +3,12 @@
 // format, a toggle on its own whose star fills on its accent wash, a chooser of the variants and
 // the sizes, and a row of tinted chips; an inspector logs what each reported.
 import { Star, TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Toggle, ToggleGroup, toggleLabel, type ToggleVariant } from "@/packages/ui/toggle";
 import { Toolbar, ToolbarSeparator } from "@/packages/ui/toolbar";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Split, ui } from "./stage";
@@ -222,4 +223,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -3,7 +3,7 @@
 // capacity, a clear button, an empty answer), a switch that disables the region, and the
 // inspector's value, Clear region and event log.
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
@@ -20,6 +20,7 @@ import {
 } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel, Field } from "./kit";
 import { sectionSurface } from "./look";
 import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
@@ -287,4 +288,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

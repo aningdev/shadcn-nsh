@@ -2,12 +2,13 @@
 // library's parts: a storage summary that opens onto its breakdown, an advanced section that
 // opens onto a switch, a trash section whose chevron points down and turns over (`chevron="down"`),
 // and an inspector holding which are open and the last four trigger lines.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -150,4 +151,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

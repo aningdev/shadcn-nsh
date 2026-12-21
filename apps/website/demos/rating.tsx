@@ -1,10 +1,11 @@
 // Rating: five stars, one score. The inspector holds the value and the log of every change; a
 // filled star is the score, a press takes a new one, and a read-only rating shows one it does not
 // take.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Rating } from "@/packages/ui/rating";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -90,4 +91,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

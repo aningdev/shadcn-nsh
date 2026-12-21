@@ -2,7 +2,7 @@
 // parts: one panel over a trigger, its side and offset chosen in the inspector, a button below
 // that counts the presses a press outside costs it, and the last lifecycle lines.
 import { Ellipsis } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -15,6 +15,7 @@ import {
   type PopoverOpenChangeReason,
 } from "@/packages/ui/popover";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { desktop, Log, Segmented, Split, ui, wide } from "./stage";
 
@@ -126,4 +127,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

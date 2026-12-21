@@ -2,10 +2,11 @@
 // is a badge, a row of tags, the seven tones beside them in the inspector, and where a badge's
 // outline and tone can be watched change.
 import { type Tone } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { Chips, Log, Panel, plainRow, Segmented, Split, ui } from "./stage";
@@ -107,4 +108,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

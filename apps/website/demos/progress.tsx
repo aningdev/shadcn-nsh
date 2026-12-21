@@ -3,7 +3,7 @@
 // standing for a library) with Start, Pause and Reset, a switch for the unknown size, and what the
 // app heard beside them. The tones below are the axis the scene itself does not use.
 import { type Tone } from "@shadcn-nsh/theme";
-import { cleanup, mount, signal, Text, View } from "nsh";
+import { cleanup, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
@@ -17,6 +17,7 @@ import {
 } from "@/packages/ui/progress";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
@@ -214,4 +215,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

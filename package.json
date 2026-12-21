@@ -18,6 +18,7 @@
     "build:docs": "nsh check apps/website/demos && bun run docs:demos && bun --filter @shadcn-nsh/website build && bun run check:size",
     "check:docs": "bun --filter @shadcn-nsh/website check",
     "docs:demos": "bun apps/website/scripts/build-demos.ts",
+    "docs:player": "bun apps/website/scripts/build-player.ts",
     "docs:components": "bun apps/website/scripts/build-components.ts",
     "docs:semantics": "bun scripts/theme/semantics.ts",
     "docs:materials": "bun scripts/theme/materials.ts",

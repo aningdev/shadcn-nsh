@@ -2,7 +2,7 @@
 // parts: a login card (a title, a description, a sign-up action, a form and two buttons at the
 // foot) beside a deployments card (a badge as its action, a list of environments, a footer).
 import type { JSX } from "nsh";
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -17,6 +17,7 @@ import {
 } from "@/packages/ui/card";
 import { Input } from "@/packages/ui/input";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { density } from "./look";
 import { ui } from "./stage";
@@ -122,4 +123,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

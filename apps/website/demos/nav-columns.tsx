@@ -1,7 +1,7 @@
 // NavColumns: the same destinations as NavTabs, listed in a sidebar, the chosen one's stack beside
 // it. Each destination keeps a stack state of its own, so choosing it again shows its pages.
 import { Archive, House, Inbox } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { NavColumns } from "@/packages/ui/nav-columns";
@@ -9,6 +9,7 @@ import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import type { NavDestination } from "@/packages/ui/nav-tabs";
 import { SplitViewDetail } from "@/packages/ui/split-view";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 const destinations: NavDestination[] = [
@@ -60,4 +61,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

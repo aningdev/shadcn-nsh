@@ -1,10 +1,11 @@
 // The time field has no official example of its own: the scene below is this library's, on the demo
 // adapter the official examples are written against — a start and an end with the clock and the
 // precision the inspector picks, a disabled one, and the values and changes beside them.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { TimeField } from "@/packages/ui/time-field";
 
+import { runDemo } from "./demo-entry";
 import { DemoSection, DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
@@ -99,4 +100,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

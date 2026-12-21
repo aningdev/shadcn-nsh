@@ -1,10 +1,11 @@
 // A key has no official example here, so this page is the library's own: the modifier keys of a
 // shortcut as caps of their own, a shortcut inside a sentence, and keys beside a button's label.
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Kbd, KbdGroup } from "@/packages/ui/kbd";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -55,4 +56,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

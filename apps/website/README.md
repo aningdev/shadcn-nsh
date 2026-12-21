@@ -10,7 +10,10 @@ bun run check:pages      # registry ↔ 页面 ↔ 演示
 bun run check:docs
 bun run docs:components
 bun run docs:demos
+bun run docs:player      # 一个 Web 包承载全部演示，按需加载各演示的 chunk
 bun run build:docs
 ```
+
+`docs:demos` 把每个组件演示各打一份 Web 包到 `public/demos/`；`docs:player` 把 `demos/App.tsx` 打成一个 player 到 `public/player/`，页面用 `?demo=<id>` 选演示（`?idiom=`、`?theme=` 同前），各演示按需加载。
 
 站点部署在 Pages 根（`/`）：`v*` tag 推送时由 `.github/workflows/deploy-docs.yml` 构建并部署，`main` 推送不部署。

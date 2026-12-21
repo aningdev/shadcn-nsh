@@ -1,7 +1,7 @@
 // A breadcrumb has no official example here, so this page is the library's own: the trail from the
 // app's root to the page it shows, one with the steps it leaves out, and a separator of the
 // caller's own. A press on a step is reported under the page.
-import { mount, signal, Text } from "nsh";
+import { signal, Text } from "nsh";
 
 import {
   Breadcrumb,
@@ -13,6 +13,7 @@ import {
   BreadcrumbSeparator,
 } from "@/packages/ui/breadcrumb";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, ui } from "./stage";
 
@@ -108,4 +109,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

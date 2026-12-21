@@ -1,10 +1,11 @@
 // A separator has no official example, so this page is the library's own: a heading parted from
 // the note under it, a row of words parted from each other, and a separator a screen reader still
 // reaches (`decorative={false}`).
-import { mount, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Separator } from "@/packages/ui/separator";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -64,4 +65,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

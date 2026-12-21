@@ -2,7 +2,7 @@
 // scrolls, and the same header with a page action in the bar. The scroll link is `nsh`'s
 // (`scrollValue`); each scene bounds its page so the header has a window to collapse in.
 import { alpha, colors, stroke, controlFace } from "@shadcn-nsh/theme";
-import { createAnimatedValue, List, mount, Scroll, signal, Text, View } from "nsh";
+import { createAnimatedValue, List, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
   CollapsingHeaderTitle,
 } from "@/packages/ui/collapsing-header";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { density, sectionSurface } from "./look";
 import { desktop, ui } from "./stage";
@@ -219,4 +220,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

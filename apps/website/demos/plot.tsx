@@ -6,7 +6,7 @@
 // pointer, its options and its log.
 import { alpha } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { ItemContent } from "@/packages/ui/item";
 import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
@@ -33,6 +33,7 @@ import {
   seriesColor,
 } from "@/packages/ui/plot";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { controlSize, motionClass, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -2432,4 +2433,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

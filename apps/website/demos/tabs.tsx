@@ -3,11 +3,12 @@ import { CalendarDays, Columns3, Inbox, LayoutList, Send, Trash2 } from "lucide"
 // a pill strip as wide as its tabs switching a card of figures, an underlined strip with counts
 // (one folder disabled), and a small filled strip used as a value picker (`Tabs` without panels).
 // Every change is added to the inspector's log.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, DemoSection } from "./kit";
 import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, plainRow, Split, ui } from "./stage";
@@ -226,4 +227,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

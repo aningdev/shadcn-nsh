@@ -2,10 +2,11 @@
 // the scene below is this library's, on the demo adapter the official examples are written against
 // — a day and a range, the week's start in the inspector, the value in a `Panel` and every pick in
 // the `Log`.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Calendar } from "@/packages/ui/calendar";
 
+import { runDemo } from "./demo-entry";
 import { DemoSection, DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
@@ -83,4 +84,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

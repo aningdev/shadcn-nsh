@@ -2,11 +2,12 @@
 // parts: three buttons that raise a toast with a title, a description or an undo, the toast stack
 // at the foot (bottom-right in a wide window, bottom-centre otherwise), and a log of what the
 // queue's lifecycle and each dismissal did.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { onToastEvent, toast, Toaster } from "@/packages/ui/toast";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { desktop, Log, ui } from "./stage";
 
@@ -67,4 +68,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

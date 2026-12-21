@@ -5,7 +5,7 @@
 // fetched, so the page draws the same before and after the network; the headline's ink is the one
 // that reads over the overlay the user picks.
 import type { JSX } from "nsh";
-import { Image, mount, signal, Text, View } from "nsh";
+import { Image, signal, Text, View } from "nsh";
 
 import {
   ColorPanel,
@@ -15,6 +15,7 @@ import {
   inkOn,
 } from "@/packages/ui/color-picker";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { photoUrl } from "./photos";
@@ -219,4 +220,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

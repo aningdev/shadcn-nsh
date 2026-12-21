@@ -8,7 +8,7 @@
 // demo, its reference page and the baseline draw the same slide at every run.
 import { alpha, MEDIA_INK } from "@shadcn-nsh/theme";
 import { Pause, Play } from "lucide";
-import { cleanup, effect, Image, mount, reduceMotion, signal, Text, token, View } from "nsh";
+import { cleanup, effect, Image, reduceMotion, signal, Text, token, View } from "nsh";
 
 import { IconButton } from "@/packages/ui/button";
 import {
@@ -22,6 +22,7 @@ import {
   CarouselPrevious,
 } from "@/packages/ui/carousel";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { photoUrl, type PhotoName } from "./photos";
 import { desktop, Log, Split, ui } from "./stage";
@@ -310,4 +311,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

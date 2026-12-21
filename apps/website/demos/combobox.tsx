@@ -6,7 +6,7 @@
 import { colors, toneColor, type Tone } from "@shadcn-nsh/theme";
 import { Plus } from "lucide";
 import type { JSX } from "nsh";
-import { computed, mount, signal, Text, View } from "nsh";
+import { computed, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
@@ -24,6 +24,7 @@ import {
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage, Field } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -351,4 +352,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

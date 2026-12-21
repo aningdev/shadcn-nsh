@@ -1,11 +1,12 @@
 // The official tree scene (`references/nsh/website/demos/el-tree.tsx`) with this library's Tree:
 // a project's files with their sizes, a folder the app keeps out of reach, a file revealed from
 // the toolbar, and an inspector with the selection, the open folders and the events.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
@@ -185,4 +186,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

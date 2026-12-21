@@ -1,12 +1,13 @@
 // A refresh indicator's scenes: a list that reloads when it is pulled (or when Reload is pressed),
 // with the system's spinner or the chip, and the chip at four pulls. A headless run cannot pull, so
 // the second scene fixes `pull` to show what the pull draws.
-import { createAnimatedValue, mount, Scroll, signal, Text, View } from "nsh";
+import { createAnimatedValue, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Item, ItemContent, ItemGroup, ItemTitle } from "@/packages/ui/item";
 import { RefreshIndicator } from "@/packages/ui/refresh-indicator";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, insetSurface, Segmented, ui } from "./stage";
@@ -130,4 +131,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

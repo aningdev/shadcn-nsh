@@ -4,11 +4,12 @@
 // The photos are the gallery's URLs (`photos.ts`); the page marks itself `images-ready` once all
 // three have loaded or failed, and the render check waits for that before the screenshot, so a
 // demo, its reference page and the baseline draw the same row at every run.
-import { Image, mount, signal, Text, View } from "nsh";
+import { Image, signal, Text, View } from "nsh";
 
 import { ImageViewer, type ImageViewerImage } from "@/packages/ui/image-viewer";
 import { Pressable } from "@/packages/ui/pressable";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { photoUrl } from "./photos";
 import { desktop, ui } from "./stage";
@@ -68,4 +69,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

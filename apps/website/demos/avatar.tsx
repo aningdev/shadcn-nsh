@@ -3,13 +3,14 @@
 // failed to load, and what the app heard beside them. The portraits are GitHub's (`avatarPortrait`),
 // so the page marks itself `images-ready` once all of them have loaded or failed, and the render
 // check waits for that before the screenshot: a run draws the same faces every time.
-import { Image, mount, signal, Text, View } from "nsh";
+import { Image, signal, Text, View } from "nsh";
 
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";
 
 import { AVATAR_BROKEN, avatarPortrait } from "./avatar-data";
+import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";
 import { controlSize, motionClass, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
@@ -225,4 +226,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

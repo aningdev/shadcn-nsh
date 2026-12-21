@@ -2,7 +2,7 @@
 // picker or dropped on its frame, listing what it holds and saying what it refused; and one that
 // holds a single file. Every change and every refusal writes to the log beside them.
 import { FileImage, FileText } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   FileInput,
@@ -12,6 +12,7 @@ import {
   FileInputTrigger,
 } from "@/packages/ui/file-input";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
 
@@ -91,4 +92,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

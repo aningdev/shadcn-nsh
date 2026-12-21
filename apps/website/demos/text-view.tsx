@@ -2,13 +2,14 @@ import { colors, font } from "@shadcn-nsh/theme";
 // The official text-view scenes: the website's reply, streamed again a few characters at a time
 // (`references/nsh/website/demos/text-view.tsx`), and a card that is one selection across its
 // texts with what was pasted back (`el-text-selection.tsx`), with this library's `TextView`.
-import { cleanup, Image, mount, signal, Text, View } from "nsh";
+import { cleanup, Image, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { ImageViewer, type ImageViewerImage } from "@/packages/ui/image-viewer";
 import { Input } from "@/packages/ui/input";
 import { TextView } from "@/packages/ui/text-view";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { photoUrl } from "./photos";
 import { desktop, ui } from "./stage";
@@ -245,4 +246,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -6,13 +6,14 @@
 // right-to-left app.
 import { colors } from "@shadcn-nsh/theme";
 import { Check } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -238,4 +239,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

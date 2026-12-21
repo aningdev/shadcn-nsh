@@ -2,7 +2,7 @@
 // library's `DataTable`: two thousand rows, two columns pinned at the leading edge while the rest
 // scroll, a sort the app applies and reports, selection by row, cell or column that the app owns,
 // and an inspector beside it that follows both.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import {
   DataTable,
@@ -11,6 +11,7 @@ import {
   type DataTableSort,
 } from "@/packages/ui/data-table";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Segmented, Split, ui, wide } from "./stage";
 
@@ -160,4 +161,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -2,7 +2,7 @@
 // picker and time field everywhere else, behind one wall-clock string. The demos run on the web,
 // where the library's picker is drawn, so this page shows the fallback and the same value the
 // system's picker would get.
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Field, FieldDescription, FieldLabel } from "@/packages/ui/field";
 import {
@@ -10,6 +10,7 @@ import {
   type SystemDateTimePickerMode,
 } from "@/packages/ui/system-date-time-picker";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
@@ -124,4 +125,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

@@ -4,7 +4,7 @@
 // row brings the next column in front. A window too narrow for three columns starts on two.
 import { colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 import { ChevronLeft } from "lucide";
-import { horizontalSizeClass, mount, Scroll, signal, Text, View, windowSize } from "nsh";
+import { horizontalSizeClass, Scroll, signal, Text, View, windowSize } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { ItemContent, ItemTitle } from "@/packages/ui/item";
@@ -19,6 +19,7 @@ import {
   type ColumnVisibility,
 } from "@/packages/ui/split-view";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -226,4 +227,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

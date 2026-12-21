@@ -7,7 +7,7 @@
 // the danger tone on its OTP cells. A wide window holds the two halves side by side. A FieldLabel
 // presses the field's one control without `htmlFor`.
 import type { JSX } from "nsh";
-import { mount, View } from "nsh";
+import { View } from "nsh";
 
 import { Checkbox } from "@/packages/ui/checkbox";
 import {
@@ -28,6 +28,7 @@ import { OtpInput } from "@/packages/ui/otp-input";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { wide } from "./stage";
 
@@ -134,4 +135,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

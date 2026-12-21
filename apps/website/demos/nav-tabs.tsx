@@ -2,12 +2,13 @@
 // browser the bar is drawn in the theme; on iOS and Android it is the system's. Pressing the tab
 // shown takes its stack back to its first page.
 import { Archive, House, Inbox } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { NavTabs, type NavDestination } from "@/packages/ui/nav-tabs";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 const unread = signal(3);
@@ -74,4 +75,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

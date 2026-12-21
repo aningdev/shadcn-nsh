@@ -2,13 +2,14 @@
 // regular window, tabs or a drawer in a compact one. The inspector pins a frame, as `form` does,
 // and logs the destinations chosen.
 import { Archive, House, Inbox } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { AdaptiveNav, type AdaptiveNavForm } from "@/packages/ui/adaptive-nav";
 import { Button } from "@/packages/ui/button";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import type { NavDestination } from "@/packages/ui/nav-tabs";
 
+import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
 import { Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -100,4 +101,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);

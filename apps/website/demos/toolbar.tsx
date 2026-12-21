@@ -3,7 +3,7 @@
 // palette of tools beside it, and an inspector logging every edit. One stop of Tab per toolbar;
 // its arrows move between the tools.
 import { Redo2, Undo2 } from "lucide";
-import { mount, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -26,6 +26,7 @@ import {
   ToolbarSeparator,
 } from "@/packages/ui/toolbar";
 
+import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { labelInk, sectionSurface } from "./look";
 import { desktop, Log, Segmented, Split, ui, wide } from "./stage";
@@ -559,4 +560,4 @@ function App() {
   );
 }
 
-mount(App);
+runDemo(App);
