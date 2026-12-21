@@ -23,7 +23,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      // The app icon's mark, in the arch it has on nsh (`public/favicon.svg`).
+      // The shadcn-nsh mark (`public/favicon.svg`, made by `bun run brand:build`).
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
     ],
   }),
