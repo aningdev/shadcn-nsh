@@ -1,0 +1,42 @@
+{
+  "name": "shadcn-nsh Showcase",
+  "id": "dev.shadcn-nsh.showcase",
+  "icon": {
+    "macos": "../../brand/icon-macos.svg",
+    "windows": "../../brand/icon.svg",
+    "linux": "../../brand/icon.svg",
+    "android": {
+      "foreground": "../../brand/icon-android-foreground.png",
+      "background": "#18181B",
+      "monochrome": "../../brand/icon-android-monochrome.png"
+    }
+  },
+  "capabilities": {
+    "network": {
+      "hosts": ["*"]
+    },
+    "fs": {
+      "read": ["${dataDir}"],
+      "write": ["${dataDir}"]
+    },
+    "process": {
+      "exit": false,
+      "execute": ["echo", "cat"]
+    },
+    "webview": {
+      "hosts": ["*"]
+    },
+    "statusBar": true,
+    "clipboard": true,
+    "openUrl": {
+      "schemes": ["https", "shadcn-nsh"]
+    },
+    "picker": true,
+    "notifications": true,
+    "windows": {
+      "kinds": ["normal", "dialog", "panel", "popup"]
+    },
+    "application": true,
+    "homeDir": true
+  }
+}

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const RELEASES_URL = `${REPO_URL}/releases`;
+const RELEASES_DOWNLOAD_URL = `${REPO_URL}/releases/latest/download`;
 
 function Capability({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -25,21 +25,15 @@ function Capability({ title, children }: { title: string; children: ReactNode })
   );
 }
 
-function DownloadItem({
-  name,
-  status,
-  href,
-}: {
-  name: string;
-  status: "coming soon" | "later";
-  href?: string;
-}) {
+function DownloadItem({ name, status, href }: { name: string; status?: "later"; href?: string }) {
   const body = (
     <>
       <span className="text-fd-foreground text-sm font-medium">{name}</span>
-      <span className="bg-fd-secondary text-fd-secondary-foreground rounded-full px-2 py-0.5 text-xs">
-        {status}
-      </span>
+      {status ? (
+        <span className="bg-fd-secondary text-fd-secondary-foreground rounded-full px-2 py-0.5 text-xs">
+          {status}
+        </span>
+      ) : null}
     </>
   );
   const className =
@@ -139,16 +133,33 @@ function Home() {
         <div className="mb-4 max-w-2xl">
           <h2 className="text-fd-foreground text-2xl font-semibold tracking-tight">Download</h2>
           <p className="text-fd-muted-foreground mt-2 text-sm leading-6">
-            The desktop and mobile apps are on the way. Links go to GitHub Releases for now.
+            The showcase app, packaged for desktop and Android. Links go to the latest GitHub
+            Release.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <DownloadItem name="macOS" status="coming soon" href={RELEASES_URL} />
-          <DownloadItem name="Windows" status="coming soon" href={RELEASES_URL} />
-          <DownloadItem name="Linux" status="coming soon" href={RELEASES_URL} />
-          <DownloadItem name="Android" status="coming soon" href={RELEASES_URL} />
+          <DownloadItem
+            name="macOS"
+            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-macos.zip`}
+          />
+          <DownloadItem
+            name="Windows"
+            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-windows.zip`}
+          />
+          <DownloadItem
+            name="Linux"
+            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-linux.tar.gz`}
+          />
+          <DownloadItem
+            name="Android"
+            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-android.apk`}
+          />
           <DownloadItem name="iOS" status="later" />
         </div>
+        <p className="text-fd-muted-foreground mt-3 text-xs leading-5">
+          macOS: the app is unsigned. On first launch, open System Settings › Privacy & Security and
+          click "Open Anyway".
+        </p>
       </section>
     </SiteShell>
   );

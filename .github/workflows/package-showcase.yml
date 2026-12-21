@@ -1,0 +1,153 @@
+name: Package showcase
+
+# Builds the showcase app for macOS, Windows, Linux and Android with its release overlay
+# (`apps/showcase/release.json`). A `v*` tag release calls this from publish-cli.yml, after the
+# GitHub release exists, and the assets are attached to that release under stable names (no
+# version in the file name, so `releases/latest/download/<asset>` always points at the latest).
+# Pull requests and manual runs only build and upload workflow artifacts.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to attach the assets to; empty to build artifacts only.
+        required: false
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - .github/workflows/package-showcase.yml
+      - apps/showcase/release.json
+      - scripts/showcase/release-config.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-showcase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos
+            os: macos-latest
+            asset: shadcn-nsh-showcase-macos.zip
+          - target: windows
+            os: windows-latest
+            asset: shadcn-nsh-showcase-windows.zip
+          - target: linux
+            os: ubuntu-24.04
+            asset: shadcn-nsh-showcase-linux.tar.gz
+          - target: android
+            os: ubuntu-latest
+            asset: shadcn-nsh-showcase-android.apk
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # GTK 4 and WebKitGTK are what `nsh package --target linux` builds against
+      # (mirrors native-shell/nsh's package.yml).
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y clang libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Setup Java
+        if: matrix.target == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        if: matrix.target == 'android'
+        uses: android-actions/setup-android@v3
+
+      - name: Android SDK packages
+        if: matrix.target == 'android'
+        run: |
+          set -euo pipefail
+          # The platform and build-tools `nsh package --target android` compiles against.
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
+
+      - name: Merge release config
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || 'v0.0.0' }}
+        run: >
+          bun scripts/showcase/release-config.ts
+          --tag "$TAG"
+          --build "${{ github.run_number }}"
+          --out apps/showcase/nsh.json
+
+      - name: Package
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          TAG: ${{ inputs.tag || 'v0.0.0' }}
+          ASSET: ${{ matrix.asset }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out"
+          sign=()
+          if [ "$TARGET" = "macos" ]; then sign=(--sign -); fi
+          nsh package apps/showcase \
+            --target "$TARGET" \
+            --name "shadcn-nsh Showcase" \
+            --id "dev.shadcn-nsh.showcase" \
+            --app-version "${TAG#v}" \
+            --build "${{ github.run_number }}" \
+            "${sign[@]}" \
+            -o "$out"
+          mkdir -p "$RUNNER_TEMP/asset"
+          case "$TARGET" in
+            macos)
+              ditto -c -k --keepParent "$out/shadcn-nsh Showcase.app" "$RUNNER_TEMP/asset/$ASSET"
+              ;;
+            windows)
+              cp "$out/shadcn-nsh Showcase.zip" "$RUNNER_TEMP/asset/$ASSET"
+              ;;
+            linux)
+              cp "$out/shadcn-nsh Showcase.tar.gz" "$RUNNER_TEMP/asset/$ASSET"
+              ;;
+            android)
+              cp "$out/shadcn-nsh Showcase.apk" "$RUNNER_TEMP/asset/$ASSET"
+              ;;
+          esac
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ runner.temp }}/asset/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

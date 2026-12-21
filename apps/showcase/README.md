@@ -1,12 +1,40 @@
 # Showcase
 
-用本库组件重建 NSH Gallery（`references/nsh/examples/gallery`）的壳与场景。网站首页 “See it running” 嵌入其打包产物。见 [#78](https://github.com/aningdev/shadcn-nsh/issues/78)。
+Rebuilds NSH Gallery (`references/nsh/examples/gallery`) with this library's components: the shell
+and its scenes. The site's home page ("See it running") embeds its web package. See
+[#78](https://github.com/aningdev/shadcn-nsh/issues/78).
 
-- `App.tsx` 是壳；`layout.ts` 定桌面布局与侧栏宽度；`theme.ts` 选调色板与外观，两者都即时切换。
-- `look.ts` 是场景自用的样式，`kit.tsx` 是每个场景共用的排版零件（页面、卡片、行、计时器），只取主题的角色。`groups/<group>.ts` 按用途做索引；`demos/` 一文件一场景，经 `kit` 排版；不进 `Stage`，也不播声音。
-- `assets/` 是场景用的图、字体与媒体，`locales/` 是文案，`tests/` 是壳的行为测试。
+- `App.tsx` is the shell; `layout.ts` sets the desktop layout and sidebar width, and `theme.ts` picks
+  the palette and appearance, both switchable at runtime.
+- `look.ts` holds the scenes' own styles; `kit.tsx` is the typography and layout parts shared by
+  every scene (page, card, row, timer), taking only theme roles. `groups/<group>.ts` indexes scenes
+  by purpose; `demos/` is one scene per file, laid out through `kit`; it does not enter `Stage` and
+  plays no sound.
+- `assets/` holds the images, fonts and media the scenes use; `locales/` holds the strings;
+  `tests/` holds the shell's behavioural tests.
 
 ```sh
 bun run dev:showcase
 nsh check apps/showcase
 ```
+
+## Releasing
+
+Tag releases build packaged showcase apps in `.github/workflows/package-showcase.yml` and attach
+them to the GitHub Release. The development `nsh.json` stays as it is; release-only fields live in
+`release.json` (name, icon, trimmed capabilities), and `scripts/showcase/release-config.ts` merges
+them over `nsh.json` with the tag's version and CI's build number:
+
+```sh
+bun scripts/showcase/release-config.ts --tag v0.25.0 --build 42 --out apps/showcase/nsh.json
+nsh package apps/showcase --target macos --sign - -o .nsh/out
+```
+
+Assets use stable, version-less names so `releases/latest/download/<asset>` always serves the
+latest release:
+
+- `shadcn-nsh-showcase-macos.zip` — ad hoc signed `.app` (not notarized; on first launch open
+  System Settings › Privacy & Security and click "Open Anyway")
+- `shadcn-nsh-showcase-windows.zip`
+- `shadcn-nsh-showcase-linux.tar.gz`
+- `shadcn-nsh-showcase-android.apk` — debug key
