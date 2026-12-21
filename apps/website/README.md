@@ -6,6 +6,8 @@ TanStack Start + Fumadocs 的静态文档站。页面写安装、用法、示例
 
 组件页标题上方有面包屑，正文之后有编辑链接、Related 卡片和上一个 / 下一个；frontmatter 的 `related` 键列出相关组件 slug（最多 4 个），由 `docs:components` 写入 `src/lib/components.generated.ts`。
 
+全站页面共用 `src/components/fd/site-shell.tsx` 的页头、搜索入口和页脚。docs 页在它的外壳下保留 Fumadocs 的侧栏、TOC、pager、Copy markdown 与 Edit on GitHub，关闭 `DocsLayout` 自带页头与搜索/主题开关；侧栏分组与顺序定义在 `src/lib/nav.ts`。
+
 ```sh
 bun run dev:docs         # vite dev，:4321
 bun run check:pages      # registry ↔ 页面 ↔ 演示

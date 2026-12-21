@@ -1,4 +1,12 @@
-export type SidebarGroupId = "start" | "theming";
+/** The sidebar sections, in the order they appear and the pager walks them. */
+export const SIDEBAR_GROUPS = [
+  { id: "start", title: "Get started" },
+  { id: "how", title: "How it works" },
+  { id: "theming", title: "Theming" },
+  { id: "reference", title: "Reference" },
+] as const;
+
+export type SidebarGroupId = (typeof SIDEBAR_GROUPS)[number]["id"];
 
 export type SidebarPage = {
   /** Route, e.g. `/docs/getting-started`. */
@@ -10,8 +18,7 @@ export type SidebarPage = {
 };
 
 /**
- * Flat docs pages in sidebar / pager order: Get started, then Theming (the theme pages stay
- * immediately under Themes, in palette order). Component pages live at `/components`.
+ * Flat docs pages in sidebar / pager order. Component pages live at `/components`.
  */
 export const SIDEBAR_PAGES: SidebarPage[] = [
   {
@@ -27,17 +34,7 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
   {
     route: "/docs/architecture",
     title: "Architecture",
-    group: "start",
-  },
-  {
-    route: "/docs/cli",
-    title: "CLI",
-    group: "start",
-  },
-  {
-    route: "/docs/icons",
-    title: "Icons",
-    group: "start",
+    group: "how",
   },
   // The overview and each theme page are `.mdx`. A theme page's headings are markdown, so they
   // land in the table of contents; the rows are still drawn from the palette list.
@@ -77,13 +74,23 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
     parent: "/docs/themes",
   },
   {
-    route: "/docs/theme",
-    title: "Theme specification",
-    group: "theming",
-  },
-  {
     route: "/docs/customizing",
     title: "Customizing",
     group: "theming",
+  },
+  {
+    route: "/docs/cli",
+    title: "CLI",
+    group: "reference",
+  },
+  {
+    route: "/docs/theme",
+    title: "Theme specification",
+    group: "reference",
+  },
+  {
+    route: "/docs/icons",
+    title: "Icons",
+    group: "reference",
   },
 ];

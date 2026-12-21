@@ -64,7 +64,7 @@ function Reads({ text }: { text: string }) {
 function ShowInPreview({ id }: { id: PaletteId }) {
   return (
     <a
-      href="/docs/themes#preview"
+      href="/docs/themes#demo-themes"
       className="border-fd-border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground inline-block rounded-md border px-2.5 py-1 text-sm font-medium whitespace-nowrap no-underline"
       onClick={() => choosePalette(id)}
     >
