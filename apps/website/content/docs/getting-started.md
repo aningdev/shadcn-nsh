@@ -84,6 +84,16 @@ bun run shadcn-nsh -- add button -c apps/web --registry "http://127.0.0.1:4173/{
 
 The look is `theme.json` (the roles of both appearances, the `radius-*` lengths, the fixed `scrim`, and any font families), the constants `MEDIA_GROUND` / `MEDIA_INK` in `lib/ui/media.ts`, and `lib/ui/theme.ts`, the readers; the deeper half of a theme — surfaces, feedback, controls, metrics — is the spec in `themes/<id>.ts`, which `add theme-<id>` installs beside the build-time theme. `init` installs the build-time theme and points each `nsh.json` at `theme.json`; in a monorepo they live under `packages/ui`. See [Theme specification](./theme) for the keys, and [Customizing](./customizing) to derive a theme or to change a copied component.
 
+## Use with an AI agent
+
+Install the shadcn-nsh agent skill:
+
+```npm
+npx skills add aningdev/shadcn-nsh --skill shadcn-nsh
+```
+
+The skill covers the copy-into-app model, component API conventions, themes, icons, and the rules for styling in an app, and includes a generated component index. Agents should start at <https://shadcn-nsh.aning.dev/llms.txt>, then fetch single pages as Markdown at `/components/<id>.md` or `/docs/<page>.md`; `/llms-full.txt` is for broad exploration. For NSH itself, use the NSH skill (`npx skills add longbridge/nsh`).
+
 ## Behavior, previews and native tests
 
 | Surface        | Role                                                             |

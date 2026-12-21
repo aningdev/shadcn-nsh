@@ -72,6 +72,10 @@ npx shadcn-nsh@latest add theme-material   # adds another theme to switch with s
 
 Copied files belong entirely to your app. `list`, `view <name>`, and `diff` compare them with the registry. Each CLI version reads its matching release tag (`v<version>/public/r/{name}.json`); see the [CLI reference](https://shadcn-nsh.aning.dev/docs/cli).
 
+### Use with an AI agent
+
+Install the [shadcn-nsh agent skill](https://github.com/aningdev/shadcn-nsh/tree/main/skills/shadcn-nsh) with `npx skills add aningdev/shadcn-nsh --skill shadcn-nsh`. Agents can start at <https://shadcn-nsh.aning.dev/llms.txt> for the docs index, then read individual component and docs pages as Markdown.
+
 ## Compatibility
 
 shadcn-nsh 0.24.x requires NSH CLI v0.10.1. Older releases: read the README at its tag.

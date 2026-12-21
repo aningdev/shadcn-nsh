@@ -11,6 +11,8 @@ TanStack Start + Fumadocs 的静态文档站。页面写安装、用法、示例
 ```sh
 bun run dev:docs         # vite dev，:4321
 bun run check:pages      # registry ↔ 页面 ↔ 演示
+bun run docs:skill       # skills/shadcn-nsh/references/components.md
+bun run check:skill      # skill 组件索引是否最新
 bun run check:docs
 bun run docs:components
 bun run docs:apps        # showcase、studio 两个独立 app
