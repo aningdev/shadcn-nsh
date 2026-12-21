@@ -20,6 +20,9 @@ export const EDIT_BASE = `${REPO_URL}/edit/${gitConfig.branch}/`;
 
 export const NSH_SITE_URL = "https://nsh.dev";
 
+/** The component pages, outside the docs layout (`/components`). */
+export const COMPONENTS_LINK = { text: "Components", url: "/components" } as const;
+
 /** The Theme Studio, a page of its own (`/studio`) rather than a docs page. */
 export const STUDIO_LINK = { text: "Theme Studio", url: "/studio" } as const;
 
@@ -29,7 +32,7 @@ export const STUDIO_LINK = { text: "Theme Studio", url: "/studio" } as const;
  */
 export const TOP_LINKS = [
   { text: "Get started", url: "/docs/getting-started" },
-  { text: "Components", url: "/components" },
+  COMPONENTS_LINK,
   { text: "Themes", url: "/docs/themes" },
   { text: "Architecture", url: "/docs/architecture" },
   STUDIO_LINK,
@@ -44,7 +47,8 @@ export const NPM_URL = "https://www.npmjs.com/package/shadcn-nsh";
 /**
  * The chrome the home layout and the docs layout share: the name linking home and the version it
  * documents next to it. The links are not here: the docs layout draws `links` in its sidebar,
- * whose tree already starts with Get started and Theming, so it takes only `STUDIO_LINK`.
+ * whose tree already starts with Get started and Theming, so it takes only `COMPONENTS_LINK` and
+ * `STUDIO_LINK`.
  */
 export function baseOptions(): BaseLayoutProps {
   return {

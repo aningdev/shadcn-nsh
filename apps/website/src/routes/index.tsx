@@ -97,7 +97,7 @@ function Home() {
             See it running
           </h2>
           <p className="text-fd-muted-foreground mt-2 text-sm leading-6">
-            The showcase app is the library in a full shell. It loads only when you ask for it.
+            The showcase app is the library in a full shell. It loads as you scroll to it.
           </p>
         </div>
         <ShowcaseFrame />
