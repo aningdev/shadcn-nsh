@@ -14,7 +14,9 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const RELEASES_DOWNLOAD_URL = `${REPO_URL}/releases/latest/download`;
+/** The release this site documents: its apps are named for its version. */
+const RELEASE_DOWNLOAD_URL = `${REPO_URL}/releases/download/v${import.meta.env.DOCS_VERSION}`;
+const SHOWCASE_APP = `shadcn-nsh-Showcase-${import.meta.env.DOCS_VERSION}`;
 
 function Capability({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -133,26 +135,26 @@ function Home() {
         <div className="mb-4 max-w-2xl">
           <h2 className="text-fd-foreground text-2xl font-semibold tracking-tight">Download</h2>
           <p className="text-fd-muted-foreground mt-2 text-sm leading-6">
-            The showcase app, packaged for desktop and Android. Links go to the latest GitHub
-            Release.
+            The showcase app, packaged for desktop and Android. Links go to the GitHub Release of
+            the version these docs describe.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DownloadItem
             name="macOS"
-            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-macos.zip`}
+            href={`${RELEASE_DOWNLOAD_URL}/${SHOWCASE_APP}-macos-aarch64.tar.gz`}
           />
           <DownloadItem
             name="Windows"
-            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-windows.zip`}
+            href={`${RELEASE_DOWNLOAD_URL}/${SHOWCASE_APP}-windows-x86_64.zip`}
           />
           <DownloadItem
             name="Linux"
-            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-linux.tar.gz`}
+            href={`${RELEASE_DOWNLOAD_URL}/${SHOWCASE_APP}-linux-x86_64.tar.gz`}
           />
           <DownloadItem
             name="Android"
-            href={`${RELEASES_DOWNLOAD_URL}/shadcn-nsh-showcase-android.apk`}
+            href={`${RELEASE_DOWNLOAD_URL}/${SHOWCASE_APP}-android-aarch64.apk`}
           />
           <DownloadItem name="iOS" status="later" />
         </div>
