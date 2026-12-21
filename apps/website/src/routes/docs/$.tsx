@@ -16,7 +16,13 @@ import { Suspense, use, type ReactNode } from "react";
 import { useMDXComponents } from "@/components/fd/mdx";
 import { getComponentBySlug } from "@/lib/components";
 import { CONTENT_PATHS } from "@/lib/content-paths";
-import { baseOptions, EDIT_BASE, SITE_TITLE, STUDIO_LINK } from "@/lib/layout.shared";
+import {
+  baseOptions,
+  COMPONENTS_LINK,
+  EDIT_BASE,
+  SITE_TITLE,
+  STUDIO_LINK,
+} from "@/lib/layout.shared";
 import { nshElementUrl, shadcnUrl } from "@/lib/official";
 import { docs, pageTree, source } from "@/lib/source";
 
@@ -161,7 +167,7 @@ function DocsShell({ data }: { data: PageData }) {
   const { pageTree: tree, path, markdownUrl } = useFumadocsLoader(data);
 
   return (
-    <DocsLayout {...baseOptions()} tree={tree} links={[STUDIO_LINK]}>
+    <DocsLayout {...baseOptions()} tree={tree} links={[COMPONENTS_LINK, STUDIO_LINK]}>
       <Suspense>
         <Content path={path} markdownUrl={markdownUrl} />
       </Suspense>
