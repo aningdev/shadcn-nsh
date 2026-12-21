@@ -6,6 +6,7 @@ import type { InputStyle, KeyboardAppearance, ViewStyle } from "nsh";
 import { reduceMotion } from "nsh";
 
 import {
+  alpha,
   colors,
   control,
   isDark,
@@ -38,7 +39,7 @@ import {
   fieldRing,
   fieldShade,
 } from "./field-edge";
-import { inkClass, lookClasses } from "./look";
+import { inkClass, lookClasses, PLACEHOLDER_ALPHA } from "./look";
 import { cssMotion } from "./motion";
 import { outlineFaceStyle } from "./outline-look";
 import { type Live, pointer, read } from "./utils";
@@ -394,7 +395,7 @@ export function fieldTextClass(o?: FieldTextOptions): string {
 
 /**
  * An input's text in a field: the field's size and padding, the placeholder in the muted colour
- * (shadcn's `muted-foreground`), the caret and selection in the accent. Call it where the style is
+ * a step quieter (`PLACEHOLDER_ALPHA`), the caret and selection in the accent. Call it where the style is
  * read, so it follows the theme. The ink is `fieldTextClass`, a class on the same node.
  */
 export function fieldText(o?: FieldTextOptions): InputStyle {
@@ -430,7 +431,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
     flex: 1,
     paddingHorizontal: size.pad,
     fontSize: size.font,
-    placeholderColor: colors.mutedForeground,
+    placeholderColor: alpha(colors.mutedForeground, PLACEHOLDER_ALPHA),
     caretColor: colors.primaryInk,
     selectionColor: colors.primaryInk,
     // The text starts where the writing direction does: a right-to-left app types from the right.

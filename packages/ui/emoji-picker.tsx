@@ -38,6 +38,7 @@ import {
   inkClass,
   joinClass,
   lookClasses,
+  placeholderInkClass,
   stateClass,
   stateProps,
   strokeWidthClass,
@@ -483,7 +484,7 @@ function emojiPickerLook(fill: boolean | undefined): { class: string; columns: n
  */
 const emojiPickerClasses = {
   searchBar: `flex-row items-center gap-2 rounded-(--radius-md) bg-secondary ${platform.desktop ? "mx-2.5 mt-2 h-8 pl-2.5 pr-1" : "mx-3 mt-1 h-10 pl-3 pr-1.5"}`,
-  search: `flex-1 ${typeClass("label", "body")} text-foreground placeholder:text-muted-foreground`,
+  search: `flex-1 ${typeClass("label", "body")} text-foreground placeholder:${placeholderInkClass}`,
   list: "mt-1 flex-1",
   /** Eight points each side: some glyphs (🫡) reach past their cell. */
   row: "px-2",

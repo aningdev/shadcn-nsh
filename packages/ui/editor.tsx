@@ -16,7 +16,7 @@ import { control, font, layerSurfaceBody, rounded, surfaceShadow } from "../them
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
-import { mergeClasses, joinClass, lookClasses } from "./lib/look";
+import { mergeClasses, joinClass, lookClasses, placeholderInkClass } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { hostMaterial } from "./lib/surface";
@@ -345,7 +345,7 @@ const editorClasses: EditorClasses = {
   currentSearchMatch: "bg-warning/40",
   matchingBracket: "border-border",
   indentGuide: "bg-line",
-  placeholder: "text-muted-foreground",
+  placeholder: placeholderInkClass,
   diagnosticError: "text-destructive",
   diagnosticWarning: "text-warning",
   diagnosticInfo: "text-info",

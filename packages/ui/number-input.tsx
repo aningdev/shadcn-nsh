@@ -9,7 +9,7 @@ import {
   type NumberInputRef,
 } from "nsh/base";
 
-import { colors, control, stroke, terminal } from "../theme";
+import { alpha, colors, control, stroke, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import {
@@ -20,7 +20,7 @@ import {
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
-import { inkClass, joinClass, strokeWidthClass } from "./lib/look";
+import { inkClass, joinClass, PLACEHOLDER_ALPHA, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
@@ -300,7 +300,7 @@ function numberInputText(size?: FieldSize): InputStyle {
     minWidth: 0,
     paddingHorizontal: 8 + fieldPadStep(size),
     fontSize: metrics.font,
-    placeholderColor: colors.mutedForeground,
+    placeholderColor: alpha(colors.mutedForeground, PLACEHOLDER_ALPHA),
     ...terminalNumberAlign(),
   };
 }
