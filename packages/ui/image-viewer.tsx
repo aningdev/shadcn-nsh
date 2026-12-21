@@ -16,8 +16,8 @@ import {
 } from "nsh";
 import { t } from "nsh/i18n";
 
-import { animate, font, layerSurface, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
-import { IconButton } from "./button";
+import { animate, font, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
+import { IconButton, iconButtonGlyph } from "./button";
 import { Dialog, DialogContent, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -51,7 +51,7 @@ export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | 
   groundClass?: string;
   /** Classes of the caption's strip, over its scrim. */
   captionClass?: string;
-  /** Classes of the close button's chip, over its wash. */
+  /** Classes of the close button, a ghost `IconButton` in the media ink. */
   closeClass?: string;
 };
 
@@ -298,12 +298,11 @@ export function ImageViewer(props: ImageViewerProps) {
           <View style={look.closeCorner()}>
             <IconButton
               accessibilityLabel={t("ui.close")}
-              size="sm"
+              variant="ghost"
               onPress={props.onClose}
-              class={joinClass(look.close().class, props.closeClass)}
-              style={look.close().rest}
+              class={props.closeClass}
             >
-              <Icon icon={X} size={16} tint={layerSurface("dock").ink} />
+              <Icon icon={X} size={iconButtonGlyph().size} tint={MEDIA_INK} />
             </IconButton>
           </View>
         </View>
@@ -326,16 +325,14 @@ interface ImageViewerLook {
   captionText(): { class: string; rest: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area and the hidden title bar's area. */
   closeCorner(): ViewStyle;
-  /** The close button's chip: the theme's `glass` surface. */
-  close(): { class: string; rest: ViewStyle | undefined };
 }
 
 /**
  * An image viewer's look: the dialog as a page on the fixed `MEDIA_GROUND`, which is dark in
- * either appearance, with the ink `MEDIA_INK` on it; the caption carries a wash of that ink and the
- * close chip the dock layer so they read over any photograph. The ground's fill, the
- * caption's scrim and ink and the chip's layer are classes (so an app's `class` per part restyles
- * them); the placement and the type's size stay in the style.
+ * either appearance, with the ink `MEDIA_INK` on it; the caption carries a wash of that ink so it
+ * reads over any photograph, and the close button is a ghost `IconButton` in that ink. The ground's
+ * fill and the caption's scrim and ink are classes (so an app's `class` per part restyles them);
+ * the placement and the type's size stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
   page: () => dialogPage("transparent"),
@@ -370,7 +367,6 @@ const imageViewerLook: ImageViewerLook = {
     top: safeArea().top + titleBarInset("top") + 12,
     end: safeArea().right + 12,
   }),
-  close: () => lookClasses({ ...layerSurface("dock").style, borderRadius: 999 }),
 };
 
 /** The deepest zoom, and where a double tap zooms in to. */
