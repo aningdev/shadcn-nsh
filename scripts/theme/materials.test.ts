@@ -78,7 +78,7 @@ describe("materialMatrix", () => {
     expect(page.replace(/ {2,}/g, " ")).toContain("| `glass` | regular | — | regular | — | thin |");
     expect(page.replace(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `popover` | css | native | native | opaque | css | css | menu，behindWindow，state active |",
+      "| `popover` | css | native | native | opaque | opaque | opaque | menu，behindWindow，state active |",
     );
   });
 });

@@ -136,13 +136,18 @@ function supportsGlassEffect(platformOs: string, version: string): boolean {
  *    draws `glassEffect` (iOS/macOS 26+, Android 13+).
  * 3. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
  *    iOS popup has no native popup props, so it falls to `css`.)
- * 4. `css`: web, Linux, and a Windows non-window-level view.
+ * 4. `css`: web content, chrome and dock layers, and a Windows non-window-level view.
  * 5. `opaque`: nested in another material, terminal, Android <= 12, Windows window-level,
- *    and anything else.
+ *    Linux (its backend draws no `backdropFilter`), a web reading panel (overlay, modal, hint:
+ *    Safari leaves its backdrop unblurred, and the thin fill alone lets the content behind show
+ *    through the text), and anything else.
  *
  * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
  * beneath it.
  */
+/** The roles people read through: menus, toasts, dialogs and tooltips. */
+const READING_ROLES: ReadonlySet<SurfaceRole | null> = new Set(["overlay", "modal", "hint"]);
+
 function materialLadder(
   platformOs: string,
   version: string,
@@ -150,6 +155,7 @@ function materialLadder(
   nested: boolean,
   windowLevel: boolean,
   glassAllowed: boolean,
+  reading: boolean,
   spec: MaterialSpec | null | undefined,
   options: MaterialModeOptions,
 ): MaterialMode {
@@ -179,8 +185,7 @@ function materialLadder(
       if (host === "popup") return "native";
       return host === "view" && !windowLevel ? "css" : "opaque";
     case "web":
-    case "linux":
-      return "css";
+      return reading ? "opaque" : "css";
     default:
       return "opaque";
   }
@@ -210,6 +215,7 @@ export function layerMaterialMode(
     nested,
     layerSpec.windowLevel,
     glassAllowed,
+    READING_ROLES.has(layerSpec.role),
     spec,
     options,
   );

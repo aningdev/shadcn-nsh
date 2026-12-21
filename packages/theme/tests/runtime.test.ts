@@ -314,14 +314,17 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(blurOf(layerSurface("toast"))).toContain("blur(");
       colorSchemeSig.set("light");
 
-      // Web and Linux blur; Android is opaque below API 33 and draws glass on 33+.
-      platformMock.os = "web";
-      selectTheme(null);
-      selectTheme(materialTheme());
-      const web = layerSurface("toast");
-      expect(web.materialMode).toBe("css");
-      expect(blurOf(web)).toContain("blur(");
-      expect(alphaOf(web.style.backgroundColor)).toBeLessThan(1);
+      // A web reading panel is opaque (Safari leaves its backdrop unblurred) and so is Linux (no
+      // backdrop filter); Android is opaque below API 33 and draws glass on 33+.
+      for (const os of ["web", "linux"]) {
+        platformMock.os = os;
+        selectTheme(null);
+        selectTheme(materialTheme());
+        const panel = layerSurface("toast");
+        expect(panel.materialMode).toBe("opaque");
+        expect(panel.style.backdropFilter).toBeUndefined();
+        expect(alphaOf(panel.style.backgroundColor)).toBe(1);
+      }
       platformMock.os = "android";
       platformMock.version = "33";
       selectTheme(null);
@@ -334,10 +337,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "1";
       selectTheme(null);
       selectTheme(materialTheme());
-      const flatLinux = layerSurface("toast");
-      expect(flatLinux.materialMode).toBe("css");
-      expect(blurOf(flatLinux)).toContain("blur(");
-      expect(alphaOf(flatLinux.style.backgroundColor)).toBeLessThan(1);
+      expect(layerSurface("chrome").materialMode).toBe("opaque");
       platformMock.os = "android";
       platformMock.version = "33";
       selectTheme(null);
@@ -455,21 +455,16 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(alphaOf(overlay.materialStyle.backgroundColor)).toBeCloseTo(0.25, 2);
     expect(typeof overlay.style.backgroundColor).toBe("string");
 
-    platformMock.os = "web";
-    platformMock.version = "1";
-    selectTheme(null);
-    selectTheme(themed);
-    const webOverlay = layerSurface("toast");
-    expect(webOverlay.materialMode).toBe("css");
-    expect(webOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-    // Frosted's 35% fill is raised to the smallest alpha that passes readability.
-    expect(alphaOf(webOverlay.style.backgroundColor)).toBeGreaterThanOrEqual(0.35);
-    expect(webOverlay.style.borderColor).toBeDefined();
-
     platformMock.os = "windows";
     platformMock.version = "11";
     selectTheme(null);
     selectTheme(themed);
+    const cssOverlay = layerSurface("toast");
+    expect(cssOverlay.materialMode).toBe("css");
+    expect(cssOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+    // Frosted's 35% fill is raised to the smallest alpha that passes readability.
+    expect(alphaOf(cssOverlay.style.backgroundColor)).toBeGreaterThanOrEqual(0.35);
+    expect(cssOverlay.style.borderColor).toBeDefined();
     const winModal = layerSurface("modal");
     expect(winModal.materialMode).toBe("css");
     expect(winModal.style.backdropFilter).toBe("blur(48px)");
@@ -490,16 +485,25 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         glass: { material: { glass: "regular", blur: "regular" } },
       },
     });
+    platformMock.os = "windows";
+    platformMock.version = "11";
+    selectTheme(null);
     selectTheme(themed);
+    const cssOverlay = layerSurface("toast");
+    expect(cssOverlay.materialMode).toBe("css");
+    expect(cssOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
+    expect(String(cssOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
+    const cssModal = layerSurface("modal");
+    expect(cssModal.materialMode).toBe("css");
+    expect(cssModal.style.backdropFilter).toBe("blur(48px)");
+
+    // The web keeps the CSS blur for its chrome and dock; its reading panels are opaque.
     platformMock.os = "web";
     platformMock.version = "1";
-    const webOverlay = layerSurface("toast");
-    expect(webOverlay.materialMode).toBe("css");
-    expect(webOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-    expect(String(webOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
-    const webModal = layerSurface("modal");
-    expect(webModal.materialMode).toBe("css");
-    expect(webModal.style.backdropFilter).toBe("blur(48px)");
+    selectTheme(null);
+    selectTheme(themed);
+    expect(layerSurface("toast").materialMode).toBe("opaque");
+    expect(layerSurface("modal").materialMode).toBe("opaque");
     const webGlass = layerSurface("dock");
     expect(webGlass.materialMode).toBe("css");
     expect(webGlass.style.backdropFilter).toBe("blur(4px) saturate(180%)");
@@ -610,7 +614,9 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         if (host === "popup") return "native";
         return host === "view" && !windowLevel ? "css" : "opaque";
       }
-      if (os === "web" || os === "linux") return "css";
+      // Linux draws no backdrop filter; a web reading panel cannot count on Safari's blur.
+      if (os === "web")
+        return ["modal", "popover", "toast", "tooltip"].includes(place) ? "opaque" : "css";
       return "opaque";
     };
     for (const os of ["ios", "macos", "windows", "android", "linux", "web"]) {
