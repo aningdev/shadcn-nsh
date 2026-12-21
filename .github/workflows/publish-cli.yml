@@ -147,3 +147,5 @@ jobs:
     uses: ./.github/workflows/package-showcase.yml
     with:
       tag: ${{ github.ref_name }}
+    secrets:
+      SHOWCASE_UPDATE_KEY: ${{ secrets.SHOWCASE_UPDATE_KEY }}

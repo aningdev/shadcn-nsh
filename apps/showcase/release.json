@@ -1,6 +1,10 @@
 {
   "name": "shadcn-nsh Showcase",
   "id": "dev.shadcnnsh.showcase",
+  "updater": {
+    "github": "aningdev/shadcn-nsh",
+    "publicKey": "WLD43WliOmmkJYx0b+FJUQRFiBtFNsAI/HUKc0bX938="
+  },
   "icon": {
     "macos": "../../brand/icon-macos.svg",
     "windows": "../../brand/icon.svg",

@@ -1,6 +1,7 @@
 // nsh/updater: asks the source in nsh.json's "updater" for a newer version, then downloads it and
 // replaces the app, or sends the user to its link where the app cannot replace itself. The
-// showcase names no source, so here the check answers that there is nothing to install.
+// released showcase checks its GitHub releases (`apps/showcase/release.json`); a development run
+// names no source, so there the check answers that there is nothing to install.
 import { colors } from "@shadcn-nsh/theme";
 import { signal } from "nsh";
 import { Text } from "nsh";
@@ -60,8 +61,8 @@ export function UpdaterDemo() {
           <Button onPress={() => void install()}>Install</Button>
         </If>
         <Note>
-          This package names no updater source, so the check reports no update; a release app checks
-          the source in its nsh.json.
+          The released showcase checks its GitHub releases for a newer version, signed with the
+          project's key; a development run names no source, so the check reports no update.
         </Note>
       </Card>
     </DemoPage>

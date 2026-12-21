@@ -13,12 +13,19 @@ describe("release:verify", () => {
     expect(servesVersion("<span>v0.12.10</span>", "v0.12.1")).toBe(false);
   });
 
-  test("a release is done once published with every showcase app", () => {
+  test("a release is done once published with every showcase app and the update manifest", () => {
     const assets = SHOWCASE_ASSETS.map((name) => ({ name }));
     expect(releaseStatus({ isDraft: true, url: "u", assets }).detail).toStartWith("draft");
     expect(releaseStatus({ isDraft: false, url: "u", assets: assets.slice(1) }).detail).toContain(
       "shadcn-nsh-showcase-macos.zip",
     );
+    expect(
+      releaseStatus({
+        isDraft: false,
+        url: "u",
+        assets: assets.filter((a) => a.name !== "latest.json.sig"),
+      }).detail,
+    ).toContain("latest.json.sig");
     expect(releaseStatus({ isDraft: false, url: "u", assets }).ok).toBe(true);
   });
 
