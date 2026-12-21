@@ -179,6 +179,8 @@ export const shadcn = defineTheme({
     },
     popup: { corner: "control" },
     list: {
+      // The platform's own chosen row: `accent`, not the gallery's darker `on` ground.
+      item: { selected: "accent" },
       option: { highlight: "accent" },
     },
     tabs: {

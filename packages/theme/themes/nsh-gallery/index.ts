@@ -6,6 +6,13 @@
 import { GLASS_EDGE } from "../../materials";
 import { defineTheme, type ThemeSpec } from "../../schema";
 
+// The official gallery's neutral `on` ground (light `#dbdce0`, dark `#4b4f57`): what it draws
+// under a chosen tool, and here under a pressed button and a list's chosen row.
+const ON = {
+  light: "oklch(0.89487 0.00554 274.959)",
+  dark: "oklch(0.42689 0.01421 264.414)",
+};
+
 export const baseSpec: ThemeSpec = {
   id: "nsh-gallery",
   label: "NSH Gallery",
@@ -291,10 +298,7 @@ export const baseSpec: ThemeSpec = {
       // The chosen ground is the gallery's neutral `on` (light `#dbdce0`, dark `#4b4f57`), not the
       // citrus: the accent stays the warning's and the filled button's.
       pressed: {
-        face: {
-          light: "oklch(0.89487 0.00554 274.959)",
-          dark: "oklch(0.42689 0.01421 264.414)",
-        },
+        face: ON,
         ink: "foreground",
       },
       // The gallery's tinted chip: the accent at a wash and an edge over it.
@@ -450,8 +454,10 @@ export const baseSpec: ThemeSpec = {
         // gallery, which tints both and rims them in the brand ink).
         // The keys' transient highlight is a lighter state layer on the foreground, so it stays apart
         // from the chosen rows' grey (the baseline keeps both visible).
+        // The chosen row takes the `on` ground, a step below the hover's `accent`: `accent` alone
+        // sits within 0.01 lightness of the sidebar's `chrome` in light and the choice vanished.
         highlight: { color: "foreground", alpha: 0.05 },
-        selected: "accent",
+        selected: ON,
         hover: "accent",
         edge: "none",
         selectedMark: "check",
