@@ -29,15 +29,18 @@ const outlines = JSON.parse(await readFile(path.join(brand, "outlines.json"), "u
   platforms: { d: string; width: number };
 };
 
-/** The mark on its 64-unit grid; its shapes span 6 to 58. */
+/**
+ * The mark on its 64-unit grid; its shapes span 6 to 58: four 21-unit facets with a 10-unit gap,
+ * so the ground between them reads as clearly as the facets do.
+ */
 const MARK_BOX = { min: 6, size: 52 };
 function mark(ink: string, dot: string, inkClass = "") {
   const c = inkClass ? ` class="${inkClass}"` : "";
   return [
-    `<rect${c} x="6" y="6" width="23" height="23" fill="${ink}"/>`,
-    `<rect${c} x="35" y="6" width="23" height="23" rx="5" fill="${ink}"/>`,
-    `<rect${c} x="6" y="35" width="23" height="23" rx="9" fill="${ink}"/>`,
-    `<circle cx="46.5" cy="46.5" r="11.5" fill="${dot}"/>`,
+    `<rect${c} x="6" y="6" width="21" height="21" fill="${ink}"/>`,
+    `<rect${c} x="37" y="6" width="21" height="21" rx="4.5" fill="${ink}"/>`,
+    `<rect${c} x="6" y="37" width="21" height="21" rx="8" fill="${ink}"/>`,
+    `<circle cx="47.5" cy="47.5" r="10.5" fill="${dot}"/>`,
   ].join("");
 }
 
@@ -101,15 +104,15 @@ const tile = (x: number, size: number, rx: number) =>
 out["icon.svg"] = svg(
   1024,
   1024,
-  tile(0, 1024, 0) + placeMark(232, 232, 560, colors.inkDark, colors.citrus),
+  tile(0, 1024, 0) + placeMark(256, 256, 512, colors.inkDark, colors.citrus),
 );
 out["icon-macos.svg"] = svg(
   1024,
   1024,
-  tile(100, 824, 185) + placeMark(287, 287, 450, colors.inkDark, colors.citrus),
+  tile(100, 824, 185) + placeMark(307, 307, 410, colors.inkDark, colors.citrus),
 );
-const fg = svg(432, 432, placeMark(96, 96, 240, colors.inkDark, colors.citrus));
-const mono = svg(432, 432, placeMark(96, 96, 240, "#FFFFFF", "#FFFFFF"));
+const fg = svg(432, 432, placeMark(108, 108, 216, colors.inkDark, colors.citrus));
+const mono = svg(432, 432, placeMark(108, 108, 216, "#FFFFFF", "#FFFFFF"));
 out["icon-android-foreground.png"] = png(fg, 432);
 out["icon-android-monochrome.png"] = png(mono, 432);
 
@@ -142,6 +145,12 @@ const favicon = svg(
 );
 await writeFile(path.join(root, "apps/website/public/favicon.svg"), favicon);
 await writeFile(path.join(root, "apps/website/public/social.png"), out["social.png"]);
+// The site's header and home page draw the mark and the lockup from public/brand/.
+const siteBrand = path.join(root, "apps/website/public/brand");
+await mkdir(siteBrand, { recursive: true });
+for (const name of ["mark.svg", "mark-dark.svg", "lockup.svg", "lockup-dark.svg"]) {
+  await writeFile(path.join(siteBrand, name), out[name] as string);
+}
 
 console.log(
   `wrote ${Object.keys(out).length} files in brand/, favicon.svg and social.png in apps/website/public/`,
