@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AccessibilityRole, JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { context, split, untracked, View } from "nsh";
+import { context, platform, split, untracked, View } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import {
@@ -309,11 +309,20 @@ export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> 
         /** Semantic surface the view paints (`surface(role)`), one of the in-flow roles. */
         readonly role: ViewSurfaceRole;
         readonly layer?: never;
+        readonly popup?: never;
         readonly face?: never;
       }
     | {
         /** Stacking layer the view paints (`layerSurface(layer)`). */
         readonly layer: SurfaceLayerName;
+        /**
+         * The view is the panel an anchored `Overlay` floats. On the desktops that overlay is a
+         * popup window of its own, with nothing of the window behind it to blend: the panel
+         * takes the layer's popup material (the system's menu material on macOS, its blur on
+         * Windows), as an `nsh/base` popover does. Without it the panel blends with the view
+         * of the window it is laid in.
+         */
+        readonly popup?: boolean;
         readonly role?: never;
         readonly face?: never;
       }
@@ -322,6 +331,7 @@ export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> 
         readonly face: ControlFaceRole;
         readonly role?: never;
         readonly layer?: never;
+        readonly popup?: never;
       }
   ) & {
     /** What the view is for assistive technologies (a view's `role`). */
@@ -337,6 +347,7 @@ export function ThemedSurface(props: ThemedSurfaceProps) {
   const [, rest] = split(props, [
     "role",
     "layer",
+    "popup",
     "face",
     "accessibilityRole",
     "style",
@@ -344,7 +355,7 @@ export function ThemedSurface(props: ThemedSurfaceProps) {
   ]);
   const look = () =>
     props.layer !== undefined
-      ? layerSurface(props.layer, { host: "view" })
+      ? layerSurface(props.layer, { host: props.popup && platform.desktop ? "popup" : "view" })
       : props.face !== undefined
         ? controlFace(props.face)
         : surface(props.role!);

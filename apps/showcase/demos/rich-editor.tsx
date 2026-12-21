@@ -10,7 +10,7 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+import { Icon, ThemedSurface } from "@shadcn-nsh/ui";
 // RichEditor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/RichEditorDemo.tsx`, with its link menu, toolbar and
 // node views). The document is this library's session API (`nsh/base`'s, re-exported beside the
@@ -222,24 +222,26 @@ function ToolbarSeparator() {
 type LinkMenu = ReturnType<typeof createLinkMenu>;
 
 /**
- * The bubble's chrome: the theme's popup surface — its corners, its edge and a little padding
- * around what it holds; a terminal draws the line alone, with no fill of its own.
+ * The bubble's frame on its popup surface (`ThemedSurface layer="popover" popup`): its corners,
+ * its edge and a little padding around what it holds; a terminal draws the line alone, with no fill
+ * of its own.
  */
 const bubble = (): ViewStyle => {
-  const overlay = layerSurface("popover").style;
-  const edge = overlay.borderColor as string | undefined;
+  const edge = layerSurface("popover").materialStyle.borderColor as string | undefined;
   return terminal
     ? {
         ...rounded(control("popup").corner),
         borderWidth: stroke.hairline,
         borderColor: edge,
         padding: 4,
+        backgroundColor: "transparent",
+        backgroundImage: "none",
+        boxShadow: "none",
       }
     : {
         ...rounded(control("popup").corner),
         borderWidth: surfaceBorderWidth(edge),
         padding: 4,
-        ...overlay,
       };
 };
 
@@ -247,9 +249,11 @@ const bubble = (): ViewStyle => {
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <View
+    <ThemedSurface
+      layer="popover"
+      popup
       testID="link-menu"
-      style={{ ...bubble(), flexDirection: "row", alignItems: "center", gap: 2 }}
+      style={[bubble(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
     >
       <If
         when={menu.mode() === "edit"}
@@ -292,7 +296,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <ToolIcon icon={Check} label="Apply link" onPress={menu.apply} />
         <ToolIcon icon={X} label="Cancel" onPress={menu.close} />
       </If>
-    </View>
+    </ThemedSurface>
   );
 }
 
