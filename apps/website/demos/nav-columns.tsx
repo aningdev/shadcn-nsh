@@ -42,7 +42,7 @@ function App() {
                   {(route) => (
                     <SplitViewDetail title={destination.title}>
                       <View style={{ padding: 16, gap: 8, alignItems: "flex-start" }}>
-                        <Text>{`Page ${route.depth + 1} of ${destination.title}`}</Text>
+                        <Text class="text-foreground">{`Page ${route.depth + 1} of ${destination.title}`}</Text>
                         <Button
                           onPress={() => stackOf(destination.id).push({ depth: route.depth + 1 })}
                         >

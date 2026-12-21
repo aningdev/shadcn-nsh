@@ -8,7 +8,7 @@ import { computed, Scroll, split, untracked } from "nsh";
 
 import { colors } from "../theme";
 import { Badge } from "./badge";
-import { ItemContent, ItemTitle } from "./item";
+import { ItemActions, ItemContent, ItemMedia, ItemTitle } from "./item";
 import { Icon } from "./lib/icons";
 import {
   createControllable,
@@ -134,7 +134,7 @@ export function NavDestinationList(props: NavDestinationListProps) {
         if (typeof next !== "string") return;
         props.onSelect(next, details.source ? { source: details.source } : {});
       }}
-      style={{ padding: 8, gap: 2 }}
+      style={{ padding: 8 }}
     >
       <Each of={props.destinations} key={(destination) => destination.id}>
         {(destination) => (
@@ -143,7 +143,6 @@ export function NavDestinationList(props: NavDestinationListProps) {
             textValue={destination().title}
             accessibilityLabel={destination().title}
             disabled={destination().disabled ?? false}
-            size="sm"
             testID={partTestID(props.testID, destination().id)}
             onPress={() => {
               // A press on the row already shown changes no value: it still reaches the app.
@@ -153,13 +152,19 @@ export function NavDestinationList(props: NavDestinationListProps) {
             }}
           >
             <If when={destination().icon}>
-              {(icon) => <Icon icon={icon()} size={16} tint={colors.mutedForeground} />}
+              {(icon) => (
+                <ItemMedia>
+                  <Icon icon={icon()} size={16} tint={colors.mutedForeground} />
+                </ItemMedia>
+              )}
             </If>
             <ItemContent>
               <ItemTitle>{destination().title}</ItemTitle>
             </ItemContent>
             <If when={destination().badge}>
-              <Badge size="sm">{destination().badge ?? ""}</Badge>
+              <ItemActions>
+                <Badge size="sm">{destination().badge ?? ""}</Badge>
+              </ItemActions>
             </If>
           </ListboxItem>
         )}

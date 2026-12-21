@@ -39,7 +39,7 @@ function App() {
       <DemoCard>
         <DemoSection title="Example" axis="block">
           <View style={{ height: 420, gap: 8 }}>
-            <Text>{`Last: ${last()}`}</Text>
+            <Text class="text-foreground">{`Last: ${last()}`}</Text>
             <NavTabs
               destinations={destinations()}
               value={shown()}

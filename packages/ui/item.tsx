@@ -679,6 +679,9 @@ function pointerItem(variant: ItemVariant, size: ItemSize): ViewStyle {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    // A wrapping row packs its lines at the top: a row taller than its one line (a touch row's
+    // least height) keeps it in the middle.
+    alignContent: "center",
     minHeight: controlSize.row,
     ...rounded(shape.control),
     borderWidth: stroke.hairline,
