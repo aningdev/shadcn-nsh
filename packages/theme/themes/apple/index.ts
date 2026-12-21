@@ -289,7 +289,7 @@ export const apple = defineTheme({
       },
     },
     progress: { height: 8 },
-    spinner: { trackOpacity: 0 },
+    spinner: { trackOpacity: 0, shape: "petals" },
     // The inherited `selected` is the neutral grey, AppKit's unemphasizedSelectedContentBackgroundColor;
     // an app that wants the emphasized accent selection sets it on the row.
     list: {

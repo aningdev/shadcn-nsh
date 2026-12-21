@@ -750,6 +750,8 @@ export interface ControlsSpec {
     readonly height: number;
     /** The bar inside a card's content (a toast's own bar): 4 points. */
     readonly thinHeight: number;
+    /** How an indeterminate bar crosses the track: one bar (`single`) or a pair (`dual`). */
+    readonly sweep: "single" | "dual";
   };
   /**
    * A scrollbar's thumb: thin under a pointer, thicker on touch. A theme states the two widths
@@ -773,6 +775,8 @@ export interface ControlsSpec {
   };
   readonly spinner: {
     readonly trackOpacity: number;
+    /** The spinner's drawn shape: a ring, one arc, or twelve fading petals. */
+    readonly shape: "ring" | "arc" | "petals";
   };
   readonly popup: {
     readonly corner: SlotCorner;

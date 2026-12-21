@@ -353,6 +353,7 @@
 | `controls.slider.thumb.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
 | `controls.progress.thinHeight` | 卡片内容里的细进度条高度（toast） | 4 | 4 | 4 | 4 | 4 |
+| `controls.progress.sweep` | 不确定进度条扫动方式：单条或双条 | `single` | `single` | `single` | `single` | `dual` |
 | `controls.scrollbar.thickness` | 滚动条拇指粗细（指针 / 触屏） | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 |
 | `controls.splitter.handleWidth` | 分隔条手柄宽度 | 3 | 3 | 3 | 3 | 3 |
 | `controls.chart.mark.size` | 图表标记（悬停点）的尺寸 | 10 | 10 | 10 | 10 | 10 |
@@ -360,6 +361,7 @@
 | `controls.chart.legend.size` | 图例色块边长 | 9 | 9 | 9 | 9 | 9 |
 | `controls.chart.legend.corner` | 图例色块圆角策略 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
+| `controls.spinner.shape` | 加载器形状：环、缺口弧或十二辐花瓣 | `ring` | `ring` | `petals` | `ring` | `arc` |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
 | `controls.list.item.highlight` | 列表临时高亮（键盘或指针）底色 | `foreground/5` | `foreground/5` | `foreground/5` | `foreground/8` | `foreground/8` |
 | `controls.list.item.selected` | 列表持久选中项底色 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `accent` | `muted` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
