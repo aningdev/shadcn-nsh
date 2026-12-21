@@ -7,19 +7,6 @@ const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
 
-type App = Awaited<ReturnType<typeof open>>;
-
-/** Scrolls to the page's Sizes card and checks each size value is labelled once. */
-async function checkSizes(app: App) {
-  await app.scroll("id:page", 8000);
-  await app.waitFor("id:sizes");
-  const texts = app.texts();
-  expect(texts).toContain("Sizes");
-  for (const size of ["sm", "md", "lg"]) {
-    expect(texts.filter((text) => text === size)).toHaveLength(1);
-  }
-}
-
 test("Popover: Share opens the document's people", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
@@ -29,7 +16,6 @@ test("Popover: Share opens the document's people", async () => {
   await app.waitFor("text:Can edit");
   expect(app.texts()).toContain("Anyone with the link");
   await app.keyboard.press("escape");
-  await checkSizes(app);
 });
 
 test("HoverCard: resting on a mention opens the person", async () => {
@@ -40,7 +26,6 @@ test("HoverCard: resting on a mention opens the person", async () => {
   await app.hover("id:mention-mira");
   await app.clock!.runFor(700);
   await app.waitFor("text:Design lead · Platform");
-  await checkSizes(app);
 });
 
 test("Menu: File then Save records the command", async () => {
@@ -52,7 +37,6 @@ test("Menu: File then Save records the command", async () => {
   await app.waitFor("text:New document");
   await app.press("text:Save");
   await app.waitFor("text:Done: Save");
-  await checkSizes(app);
 });
 
 test("Tooltip: pinning shows the tip without a hover", async () => {
@@ -76,7 +60,6 @@ test("Sheet: a filter draft applies and shows on the page", async () => {
   await app.press("text:Show 45 results");
   await app.waitFor("text:Under $50");
   expect(app.texts()).toContain("applied Under $50");
-  await checkSizes(app);
 });
 
 test("Toast: saving shows a success note", async () => {

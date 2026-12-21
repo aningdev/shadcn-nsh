@@ -33,7 +33,7 @@ import {
 } from "@/packages/ui/popover";
 import { Stat } from "@/packages/ui/stat";
 
-import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
+import { Caption, DemoCard, DemoPage } from "../kit";
 import {
   Choices,
   createEvents,
@@ -72,29 +72,6 @@ function Head(props: { title: string; note?: string }) {
   );
 }
 
-function Sizes() {
-  const opened = ["sm", "md", "lg"].map(() => signal(false));
-  return (
-    <DemoCard title="Sizes" subtitle="The trigger's three heights" testID="sizes">
-      <DemoRow>
-        <Each of={["sm", "md", "lg"] as const}>
-          {(size, i) => (
-            <View style={{ alignItems: "center", gap: 6 }}>
-              <Popover open={opened[i()]()} onOpenChange={(open) => opened[i()].set(open)}>
-                <PopoverTrigger size={size()}>Open</PopoverTrigger>
-                <PopoverContent compact width={200}>
-                  <Text style={{ fontSize: 13, color: colors.foreground }}>A popover</Text>
-                </PopoverContent>
-              </Popover>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
-            </View>
-          )}
-        </Each>
-      </DemoRow>
-    </DemoCard>
-  );
-}
-
 export function PopoverDemo() {
   const { log, Events } = createEvents("Open a popover");
   const { toast, dismissToast, Toaster } = createToastHost();
@@ -109,7 +86,6 @@ export function PopoverDemo() {
       <Profile log={log} changed={changed} />
       <Reminder log={log} toast={toast} dismissToast={dismissToast} changed={changed} />
       <Placement changed={changed} />
-      <Sizes />
       <Events />
       <Toaster />
     </DemoPage>
