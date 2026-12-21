@@ -4,11 +4,8 @@
 // switch that keeps its own value, then shadcn's settings row — a `Field` in a row,
 // its title and description beside a switch that carries the row's name — and that row in a
 // right-to-left app.
-import { colors } from "@shadcn-nsh/theme";
-import { Check } from "lucide";
 import { signal, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
@@ -77,8 +74,6 @@ function App() {
   const ask = signal(true);
   const extract = signal(true);
   const usage = signal(false);
-  const iconThumb = signal(true);
-  const textThumb = signal(true);
   const events = signal<string[]>([]);
   const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
     set(checked);
@@ -160,25 +155,6 @@ function App() {
           />
           <Text style={{ fontSize: 13, color: ui().muted }}>
             Bluetooth {bluetooth() ? "on" : "off"}
-          </Text>
-        </DemoSection>
-
-        <DemoSection title="Thumb content" axis="block">
-          <Switch
-            accessibilityLabel="Remember the window size"
-            checked={iconThumb()}
-            onCheckedChange={iconThumb.set}
-            thumbContent={<Icon icon={Check} size={10} tint={colors.foreground} />}
-          />
-          <Switch
-            accessibilityLabel="Show check mark"
-            size="lg"
-            checked={textThumb()}
-            onCheckedChange={textThumb.set}
-            thumbContent="✓"
-          />
-          <Text style={{ fontSize: 13, color: ui().muted }}>
-            Text or an element sits on the thumb and travels with it
           </Text>
         </DemoSection>
 

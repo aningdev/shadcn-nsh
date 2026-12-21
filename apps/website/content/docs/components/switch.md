@@ -57,20 +57,6 @@ toggle it on press.
 </Switch>
 ```
 
-### Thumb content
-
-```tsx
-<Switch checked={on()} onCheckedChange={(checked) => on.set(checked)} thumbContent="✓" />
-<Switch
-  checked={on()}
-  onCheckedChange={(checked) => on.set(checked)}
-  thumbContent={<Icon icon={Check} size={10} tint={colors.foreground} />}
-/>
-```
-
-`thumbContent` takes a string or an element drawn on the thumb; it travels with the thumb whose
-size the switch's `size` sets.
-
 ### In a row
 
 ```tsx
@@ -123,9 +109,9 @@ own states while the thumb keeps the theme's travel.
 
 `Switch` keeps its own value when `checked` is left out, starting from `defaultChecked`; a press or a tap on its label sets it and reports it in `onCheckedChange(checked, details)`, whose `details.reason` is `"itemPress"` for a label press and `"none"` when only `nsh/base` reported the change (the switch's own press, a key, a controller). It reports before it writes its own value, so `details.cancel()` keeps the old one while `checked` is not set.
 
-| Part     | Props                                                                                                                                                                                               | Description                                                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Switch` | `id`: `string`, `checked`, `defaultChecked`, `onCheckedChange(checked, details)`, `size`, `disabled`, `children`, `thumbContent`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
+| Part     | Props                                                                                                                                                                               | Description                                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Switch` | `id`: `string`, `checked`, `defaultChecked`, `onCheckedChange(checked, details)`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
 
 ### Switch
 
@@ -136,7 +122,6 @@ own states while the thumb keeps the theme's travel.
 | `id`              | `string`                                                                 |         |
 | `size`            | `"sm" \| "md" \| "lg"`                                                   | `"md"`  |
 | `children`        | `string \| JSX.Element`                                                  |         |
-| `thumbContent`    | `string \| JSX.Element`                                                  |         |
 | `checked`         | `boolean`                                                                |         |
 | `defaultChecked`  | `boolean`                                                                | `false` |
 | `onCheckedChange` | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |         |

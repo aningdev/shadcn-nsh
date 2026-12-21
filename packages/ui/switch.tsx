@@ -61,10 +61,6 @@ export type SwitchProps = Omit<BaseSwitchProps, "children" | "checked" | "onChan
   size?: SwitchSize;
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;
-  /** Content inside the thumb, drawn in its ink and carried with it as the switch changes. A
-   * string is drawn as text; anything else is drawn as given, with the switch's `group-*` state
-   * available for styling. */
-  thumbContent?: string | JSX.Element;
   /** On (controlled). Leave it out and the switch keeps its own state, from `defaultChecked`. */
   checked?: boolean;
   /** On at first, while `checked` is not set.
@@ -100,7 +96,6 @@ export function Switch(props: SwitchProps) {
     "defaultChecked",
     "onCheckedChange",
     "children",
-    "thumbContent",
     "trackClass",
     "trackStyle",
     "thumbClass",
@@ -176,9 +171,7 @@ export function Switch(props: SwitchProps) {
                 <View
                   class={joinClass(look.thumbFaceClass, props.thumbClass)}
                   style={[look.thumbFaceStyle, props.thumbStyle ?? null]}
-                >
-                  {props.thumbContent == null ? null : <AsText>{props.thumbContent}</AsText>}
-                </View>
+                />
               </View>
             }
             checked={checked()}
