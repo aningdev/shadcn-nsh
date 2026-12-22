@@ -2,7 +2,7 @@
 // what the app offers now, every choice applied at once and kept as one JSON entry, a theme still
 // loading dropped when another is chosen, and the choices another tab keeps followed.
 
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, mock, spyOn, test } from "bun:test";
 
 const makeSignal = <T>(initial: T) => {
   let value = initial;
@@ -125,6 +125,31 @@ test("a theme still loading is dropped when another is chosen", async () => {
   resolveLazy({ id: "lazy" });
   await Promise.resolve();
   expect(applied).toEqual(["theme:apple"]);
+});
+
+test("restore waits for a kept theme that is still loading", async () => {
+  stored.preferences = JSON.stringify({ theme: "lazy", appearance: "dark" });
+  const preferences = createPreferences(spec, { theme: themeOf });
+  let settled = false;
+  const restoring = preferences.restore().then(() => (settled = true));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(settled).toBe(false);
+  expect(preferences.value().theme).toBe("lazy");
+  resolveLazy({ id: "lazy" });
+  await restoring;
+  expect(applied).toEqual(["scheme:dark", "locale:null", "theme:lazy"]);
+});
+
+test("a theme that does not load is logged, and restore still settles", async () => {
+  stored.preferences = JSON.stringify({ theme: "lazy" });
+  const logged = spyOn(console, "error").mockImplementation(() => {});
+  const preferences = createPreferences(spec, {
+    theme: () => Promise.reject(new Error("offline")),
+  });
+  await preferences.restore();
+  expect(applied).toEqual(["scheme:system", "locale:null"]);
+  expect(logged.mock.calls[0]?.[0]).toBe('The theme "lazy" did not load.');
+  logged.mockRestore();
 });
 
 const accented = {
