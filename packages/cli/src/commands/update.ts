@@ -165,7 +165,7 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
     );
     for (const file of kept) console.log(`  ${file.path}`);
     console.log(
-      "Run shadcn-nsh diff <item> to see the changes, or update --overwrite to replace them.",
+      "Run shadcn-nsh diff <item> to see the changes, or shadcn-nsh update --overwrite to replace them.",
     );
   }
 
