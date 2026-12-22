@@ -1,12 +1,13 @@
-import process, { type ChildProcess } from "process";
-
-import { colors } from "@shadcn-nsh/theme";
-// Terminal: the official gallery's scene (`references/nsh/examples/gallery/demos/TerminalDemo.tsx`)
+// Terminal: NSH Gallery's scene
 // with this library's terminal — a small shell, the 16 ANSI colors and a 24-bit ramp, a progress
 // bar redrawn in place, and on the desktop any other command through the system shell.
+
+import process, { type ChildProcess } from "process";
+
 import { platform, signal, Text, View } from "nsh";
 
-import { Terminal, type TerminalRef } from "@/packages/ui/terminal";
+import { Terminal, type TerminalRef } from "@/components/ui/terminal";
+import { colors } from "@/lib/ui/theme";
 
 const PROMPT = "\x1b[32mnsh\x1b[0m:\x1b[34m~\x1b[0m$ ";
 

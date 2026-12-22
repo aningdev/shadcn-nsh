@@ -1,24 +1,17 @@
-// Physics: the official gallery's scene (`references/nsh/examples/gallery/demos/Physics.tsx`).
+// Physics: NSH Gallery's scene.
 // A card dragged on the UI thread and released into a spring, a decay or the nearest corner,
 // with a canvas tether drawn from the same animated values. The segmented choices, the badge
 // and the figures are this library's; the spring, the decay and the pan are `nsh`'s.
-import {
-  colors,
-  terminal,
-  tints,
-  shape,
-  font,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { Hand, Orbit } from "lucide";
 import type { AnimatedValue, PanEvent } from "nsh";
 import { Canvas, computed, createAnimatedValue, Scroll, signal, Text, View, windowSize } from "nsh";
 
-import { ItemMedia } from "@/packages/ui/item";
-import { Stat } from "@/packages/ui/stat";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { ItemMedia } from "@/components/ui/item";
+import { Stat } from "@/components/ui/stat";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Icon } from "@/lib/ui/icons";
+import { colors, terminal, tints, shape, font, controlFace, resolveSurface } from "@/lib/ui/theme";
 
 import { Appear, hint, StatusBadge } from "../../components/motion";
 

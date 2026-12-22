@@ -1,6 +1,4 @@
-import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Tabs: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`, the
+// Tabs: NSH Gallery's scene (the
 // Tabs demo) with this library's parts — a section switcher on a pill track whose tabs share the
 // width (`fill`) with their icons showing while they fit, and an underlined strip as wide as its
 // labels that scrolls and carries the line to the selected tab; the rows of the tab shown settling
@@ -17,8 +15,10 @@ import {
 } from "lucide";
 import { signal, Scroll, Text, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Icon } from "@/lib/ui/icons";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow, plainRow } from "../../components/kit";
 import { settle, settleOn } from "../../components/navigation";

@@ -1,12 +1,11 @@
-// Windows: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/WindowsDemo.tsx`), ported to this library. A small writing
+// Windows: NSH Gallery's scene,
+// ported to this library. A small writing
 // app whose workspace is the shell's window: the document opens in a frameless window of its own, an
 // inspector floats beside it, preferences open as a dialog sized to their rows and a command palette
 // pops up over everything. Every window reads the same signals, so the inspector's edits show in the
 // document at once. The windows, their state and the palette's search are `nsh/desktop` and
 // `nsh/base`'s; the cards, buttons, badges, stats and command rows are this library's.
-import { colors, alpha, resolveSurface, terminal, font as themeFont } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   AppWindow,
   Check,
@@ -47,20 +46,22 @@ import {
   windows,
 } from "nsh/desktop";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
-import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
-import { Input } from "@/packages/ui/input";
-import { ItemMedia } from "@/packages/ui/item";
-import { Pressable } from "@/packages/ui/pressable";
-import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
-import { Stat } from "@/packages/ui/stat";
-import { Status } from "@/packages/ui/status";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { TitleBar, WindowControls, WindowResizeEdges } from "@/packages/ui/title-bar";
-import { toast, Toaster } from "@/packages/ui/toast";
-import { Toggle } from "@/packages/ui/toggle";
-import { Toolbar } from "@/packages/ui/toolbar";
+import { Badge } from "@/components/ui/badge";
+import { Button, IconButton } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { ItemMedia } from "@/components/ui/item";
+import { Pressable } from "@/components/ui/pressable";
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { Stat } from "@/components/ui/stat";
+import { Status } from "@/components/ui/status";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TitleBar, WindowControls, WindowResizeEdges } from "@/components/ui/title-bar";
+import { toast, Toaster } from "@/components/ui/toast";
+import { Toggle } from "@/components/ui/toggle";
+import { Toolbar } from "@/components/ui/toolbar";
+import { Icon } from "@/lib/ui/icons";
+import { colors, alpha, resolveSurface, terminal, font as themeFont } from "@/lib/ui/theme";
 
 import { Tip } from "../../components/actions";
 import { CaptionLine, DeskCard } from "../../components/desktop";
@@ -1064,8 +1065,8 @@ function DocumentWindow() {
       style={{ flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
     >
       {/* The title bar: dragging it moves the window, a double click zooms or maximizes it; its
-          buttons stay buttons. Its padding is the writing app's own: 14 points before the document's
-          name, and the caption buttons flush against the window's corner. */}
+ buttons stay buttons. Its padding is the writing app's own: 14 points before the document's
+ name, and the caption buttons flush against the window's corner. */}
       <TitleBar contentStyle={{ paddingStart: 14, paddingEnd: mac ? 10 : 0 }}>
         <If when={mac}>
           <WindowControls />

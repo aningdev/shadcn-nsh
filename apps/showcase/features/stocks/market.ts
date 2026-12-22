@@ -1,5 +1,6 @@
-import { colors } from "@shadcn-nsh/theme";
 import { batch, type Signal, signal } from "nsh";
+
+import { colors } from "@/lib/ui/theme";
 
 /** A simulated market: fictional companies whose prices walk every 50 ms.
  * The clock runs 20× real time (a 50 ms tick is one market second), so a

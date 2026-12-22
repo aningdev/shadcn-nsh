@@ -1,11 +1,12 @@
 // Notifications of nsh: the permission asked for when the user wants notifications, one shown and
 // replaced under its id, its press, and the badge on the app's icon.
-import { colors } from "@shadcn-nsh/theme";
+
 import { cleanup, signal, Text, View } from "nsh";
 import { Notifications } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { Caption, Card, Note, Row } from "../../components/platform";

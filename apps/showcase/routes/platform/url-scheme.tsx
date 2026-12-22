@@ -1,19 +1,20 @@
-// `UrlScheme` of nsh: the links of the app's scheme (`shadcn-nsh`, in nsh.json `schemes`) that open
-// the app, from a browser, another app or the button here.
+// `UrlScheme` of nsh: the links of the app's scheme (`nsh.json` `schemes`) that open the app, from
+// a browser, another app or the button here.
 import { cleanup, openUrl, signal } from "nsh";
 import { UrlScheme } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 
 import { DemoPage } from "../../components/kit";
 import { Caption, Card, Row } from "../../components/platform";
+import { appScheme } from "../../lib/app";
 
 /** The link's timestamp, read through a function so no press calls the clock itself. */
 function stamp(): number {
   return Date.now();
 }
 
-/** `shadcn-nsh://` links, the last five the app was handed. */
+/** Links of this app's scheme (`nsh.json` `schemes`), the last five the app was handed. */
 export function UrlSchemeDemo() {
   const urls = signal<string[]>([]);
   const refused = signal<string | null>(null);
@@ -24,11 +25,11 @@ export function UrlSchemeDemo() {
   }
   return (
     <DemoPage title="URL scheme">
-      <Card title="Links" subtitle="shadcn-nsh:// links open the app">
+      <Card title="Links" subtitle={`${appScheme}:// links open the app`}>
         <Row first>
           <Button
             onPress={() =>
-              void openUrl(`shadcn-nsh://demo/linking?at=${stamp()}`).catch((error: unknown) =>
+              void openUrl(`${appScheme}://demo/linking?at=${stamp()}`).catch((error: unknown) =>
                 refused.set(error instanceof Error ? error.message : String(error)),
               )
             }

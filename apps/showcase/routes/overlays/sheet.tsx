@@ -1,6 +1,4 @@
-import { alpha, colors, feedback } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Sheet: the official gallery's scene (`references/nsh/examples/gallery/demos/Sheets.tsx`).
+// Sheet: NSH Gallery's scene.
 // Filters, a profile form, comments at two heights, and a mailbox drawer. Edge panels on a wide
 // window, bottom panels on a narrow one. The Comments sheet rests at detents: it drags by the
 // grabber the shell's `SheetContent` gives the bottom sheet (`nsh/base`'s own handle, styled).
@@ -19,9 +17,9 @@ import {
 import type { JSX } from "nsh";
 import { safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
 
-import { Avatar } from "@/packages/ui/avatar";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -30,8 +28,10 @@ import {
   type SheetOpenChangeReason,
   type SheetSide,
   type SheetDetent,
-} from "@/packages/ui/sheet";
-import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
+} from "@/components/ui/sheet";
+import { Toggle, ToggleGroup, toggleLabel } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, feedback } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 import {

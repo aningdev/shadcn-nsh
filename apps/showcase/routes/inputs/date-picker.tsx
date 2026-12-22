@@ -1,14 +1,14 @@
-// DatePicker: the official gallery's calendar scenes (`references/nsh/examples/gallery/demos/Controls.tsx`:
-// `Dates`, `Booking`, `Deadline`, `Slots`) with this library's
+// DatePicker: NSH Gallery's calendar scenes
+// (`Dates`, `Booking`, `Deadline`, `Slots`) with this library's
 // `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `Badge`, `Button`, and `RadioGroup` parts.
 // Compact triggers sit at the end of `plainRow` rows (or `flex-start` in `Booking`) so every calendar
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
-import { colors, rounded, shape, type Tone, controlFace } from "@shadcn-nsh/theme";
+
 import type { JSX } from "nsh";
 import { platform, signal, Text, View, windowSize } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   DatePicker,
   DatePickerContent,
@@ -16,11 +16,14 @@ import {
   type DatePickerValue,
   type DateMatcher,
   type DateRangePreset,
-} from "@/packages/ui/date-picker";
-import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
-import { Separator } from "@/packages/ui/separator";
-import { SystemDateTimePicker } from "@/packages/ui/system-date-time-picker";
-import { TimeField } from "@/packages/ui/time-field";
+} from "@/components/ui/date-picker";
+import { RadioGroupItem, RadioGroup } from "@/components/ui/radio-group";
+import { Separator } from "@/components/ui/separator";
+import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
+import { TimeField } from "@/components/ui/time-field";
+import { controlSize, density } from "@/lib/ui/sizes";
+import { cardSurface } from "@/lib/ui/surface-look";
+import { colors, rounded, shape, type Tone, controlFace } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, plainRow, RowLabel } from "../../components/kit";
 import {
@@ -29,7 +32,6 @@ import {
   SystemNote,
   ThemedDateTimePicker,
 } from "../../components/system-controls";
-import { controlSize, density, sectionSurface } from "../../lib/look";
 
 const pointer = platform.desktop;
 
@@ -73,7 +75,7 @@ function SectionCard(props: {
   children: JSX.Element;
 }) {
   return (
-    <View style={[sectionSurface({ padded: true }), { gap: density.gap + 4 }]}>
+    <View style={[cardSurface({ padded: true }), { gap: density.gap + 4 }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>

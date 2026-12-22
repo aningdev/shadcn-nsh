@@ -1,8 +1,9 @@
-import { colors, resolveSurface, stroke, surfaceBorderBottom } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
 import { ChevronRight } from "lucide";
 import { keymap, Text, untracked, View } from "nsh";
 import { TitleBar as WindowTitleBar } from "nsh/base";
+
+import { Icon } from "@/lib/ui/icons";
+import { colors, resolveSurface, stroke, surfaceBorderBottom } from "@/lib/ui/theme";
 
 import { setPaneWidth } from "../../lib/layout";
 import {

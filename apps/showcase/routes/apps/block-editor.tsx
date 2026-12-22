@@ -1,18 +1,5 @@
-import {
-  alpha,
-  colors,
-  control,
-  feedback,
-  resolveSurface,
-  motion,
-  rounded,
-  stroke,
-  surfaceBorderWidth,
-  terminal,
-} from "@shadcn-nsh/theme";
-import { Icon, Surface } from "@shadcn-nsh/ui";
-// The block editor: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/BlockEditorDemo.tsx`), ported to this library. A document
+// The block editor: NSH Gallery's scene,
+// ported to this library. A document
 // in the manner of Notion, built from `nsh/base`'s `RichEditor` and Tiptap's extensions; the view is
 // this library's `RichEditor`, the toolbar, block menu and slash menu are drawn over its theme.
 import {
@@ -93,8 +80,8 @@ import {
   type RichEditorSession,
 } from "nsh/base";
 
-import { Button, IconButton, iconButtonGlyph, iconButtonLook } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+import { Button, IconButton, iconButtonGlyph, iconButtonLook } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Menu,
   MenuAnchor,
@@ -102,9 +89,23 @@ import {
   MenuItem,
   MenuGroupLabel,
   MenuSeparator,
-} from "@/packages/ui/menu";
-import { RichEditor } from "@/packages/ui/rich-editor";
-import { Toggle } from "@/packages/ui/toggle";
+} from "@/components/ui/menu";
+import { RichEditor } from "@/components/ui/rich-editor";
+import { Surface } from "@/components/ui/surface";
+import { Toggle } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  colors,
+  control,
+  feedback,
+  resolveSurface,
+  motion,
+  rounded,
+  stroke,
+  surfaceBorderWidth,
+  terminal,
+} from "@/lib/ui/theme";
 
 import { createLinkMenu } from "../../features/editors/editor-link";
 

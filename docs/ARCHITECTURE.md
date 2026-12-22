@@ -60,7 +60,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `layer`：层级材质（`resolveSurface`、`popupHost`）与根层登记，按叠放顺序画已登记的层，所以 toast 在打开的对话框之上
   - `surface-look`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `Surface`、`PopIn`、`DialogContent` 与 `SplitView` 侧栏共用的表面渲染器
 
-  有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在各自应用的 `look.ts`（`apps/website/demos/look.ts`、`apps/showcase/lib/look.ts`），从主题角色搭出来，不进 `lib`，也不从 `lib` 取。
+  有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在 `apps/website/demos/look.ts`，从主题角色搭出来，不进 `lib`，也不从 `lib` 取。showcase 与用户的应用一样，直接用安装进来的 `@/lib/ui/*`。
 
   命名：只画一组外观的模块叫 `<family>-look`，外观加同族共用部件的就是族名（`choice`、`rows`、`list-popup`）；基础模块叫 `look`、`measure`、`state`、`utils`；组件自己的 look 是文件第一节的 `function <component>Look()`。拆分时机见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 分四层，`check:ui` 只放行向下的 import：零层（`utils`、`look`、`state`、`measure`、`haptics`、`numerals`、`date-format` 与 `collection` 等行为原语）不读主题；一层 `feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences` 从主题搭；二层各族 look 与共用部件；组件在最上。新增 `lib/` 模块要在 `scripts/lint/ui-rules.ts` 的 `LAYERS` 里写明层，没写就过不了 `check:ui`。
 
@@ -69,7 +69,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `apps/website/content/docs/`：文档页，路由在 `apps/website/src/routes/`。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 是唯一手写的来源表，登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 据此与条目上的 `meta.platform` 区分 Base / Enhanced / Desktop / Mobile / System，`components.generated.ts` 由 `docs:components` 生成，不手改。
 - `apps/website/public/player/`：`docs:player` 把所有演示打成一个 player 的产物，不进仓库；页面用 `?demo=<id>` 选演示，`player-options.ts` 让它认面板的 `?idiom=` / `?theme=`。`public/showcase/`、`public/studio-app/` 是 `docs:apps` 的产物。
 - `apps/website/public/_nsh/`：打包产物共用的运行时与表（`browser.<hash>/`、启动与预取脚本、语法与数学表、按内容去重的 wasm）。`share-packaged.ts` 把各 app 的 `index.html` 指向 `../_nsh/`，每个包只留差异部分；`check:size` 守住单通道的体积预算。
-- `apps/showcase/`：展示应用，目录照 `templates/app`（`routes/`、`features/`、`components/`、`lib/`）。壳与场景用 `packages/ui` 重建，只用产品公开的组件与 `lib/` 模块，`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。
+- `apps/showcase/`：展示应用，目录照 `templates/app`（`routes/`、`features/`、`components/`、`lib/`）。壳与场景按安装路径取组件（`@/components/ui`、`@/lib/ui/<name>`、`@/lib/ui/theme`、`@/themes/<id>`）；仓内 `nsh.json` 的 `resolve.alias` 把这些前缀指回 `packages/ui` 与 `packages/theme`，发布进模板时去掉。调色板与强调色清单在 `apps/showcase/lib/palettes.ts`、`accents.ts`，文档站与 studio 读这一份。`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。
 - `apps/gallery/`：原生行为测试与冒烟，不比截图。部件按 `<testID>-<part>` 找。
 - `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
 - 根 `nsh.json`：TSX `nshm` 清单。`version` 与 `packages/cli/package.json` 相同，`bun run catalog` 按 CLI 版本重写它。`exports` 覆盖 `shadcn-nsh`、主题和每个 `registry:ui` 组件。

@@ -1,10 +1,11 @@
 // `Menu.setDockMenu` of nsh/desktop: the menu macOS shows when the app's Dock icon is right-clicked,
 // with the item chosen recorded in the scene's log.
-import { colors } from "@shadcn-nsh/theme";
+
 import { cleanup, platform, signal, Text, View } from "nsh";
 import { isAvailable, Menu, type MenuItem } from "nsh/desktop";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import { Caption, Card, monoText, Note, Row } from "../../components/platform";

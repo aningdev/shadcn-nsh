@@ -8,7 +8,7 @@ import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig, type Plugin, runnerImport } from "vite";
 
-import { PALETTES } from "./demos/palettes";
+import { PALETTES } from "../showcase/lib/palettes";
 import { components } from "./src/lib/components.generated";
 import { PACKAGE_MANAGER_GROUP, PACKAGE_MANAGERS } from "./src/lib/package-managers";
 import { remarkSections } from "./src/lib/remark-sections";

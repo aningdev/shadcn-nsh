@@ -1,5 +1,6 @@
-import { isDark } from "@shadcn-nsh/theme";
 import { Image } from "nsh";
+
+import { isDark } from "@/lib/ui/theme";
 
 import brandMarkDark from "../../assets/brand-mark-dark.svg";
 import brandMark from "../../assets/brand-mark.svg";

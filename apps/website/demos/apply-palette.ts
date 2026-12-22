@@ -1,7 +1,7 @@
 // The theme a demo draws, as the docs site chose it: the palette and the accent color in this app's
-// storage, which the site's switches write before they load a panel again (`nsh:<nsh.json's id>:palette`
-// and `:accent` in the page's localStorage). A page that is not switched to anything loads no theme file and keeps the
-// build-time theme.
+// preferences, which the site's switches write before they load a panel again
+// (`nsh:<nsh.json's id>:preferences` in the page's localStorage). A page that is not switched to
+// anything loads no theme file and keeps the build-time theme.
 //
 // Every demo imports this module before it mounts (`kit.tsx` and the pages that skip the kit), and
 // the palette is applied as the app starts. `Storage.getItem` answers a promise (an app's entries
@@ -29,10 +29,9 @@
 import { selectTheme } from "@shadcn-nsh/theme";
 import { Storage } from "nsh";
 
-import { themeInColor } from "./accent-theme";
-import { ACCENT_KEY, accentColorOf } from "./accents";
+import { accentColorOf } from "../../showcase/lib/accents";
+import { PALETTES, PREFERENCES_KEY } from "../../showcase/lib/palettes";
 import { paletteTheme } from "./palette-themes";
-import { PALETTES, PALETTE_KEY } from "./palettes";
 
 /** `#app`, the element the player draws an app into. */
 type Frame = { style: { visibility: string } };
@@ -66,17 +65,26 @@ void start();
 /** Applies the palette and the accent this page was switched to and shows the page once it is drawn. */
 async function start() {
   try {
-    const stored = await Storage.getItem(PALETTE_KEY);
+    const stored = kept(await Storage.getItem(PREFERENCES_KEY));
     /** An id nothing offers is as good as none: the page keeps the build-time theme. */
-    const chosen = PALETTES.find((palette) => palette.id === stored);
-    const accent = accentColorOf(await Storage.getItem(ACCENT_KEY));
-    if (chosen || accent) {
-      const theme = await paletteTheme(chosen?.id ?? "nsh-gallery");
-      selectTheme(accent ? themeInColor(theme, accent.color) : theme);
+    const id = PALETTES.find((palette) => palette.id === stored.theme)?.id ?? "nsh-gallery";
+    const accent = accentColorOf(stored.accent);
+    if (id !== "nsh-gallery" || accent) {
+      selectTheme(await paletteTheme(id), accent);
       await themeDrawn();
     }
   } finally {
     if (page) page.frame.style.visibility = "";
+  }
+}
+
+/** The preferences an entry holds; none for a missing entry or one that is not an object. */
+function kept(entry: string | null): { theme?: unknown; accent?: unknown } {
+  try {
+    const value: unknown = JSON.parse(entry ?? "null");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
   }
 }
 

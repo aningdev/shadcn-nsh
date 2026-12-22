@@ -5,16 +5,12 @@
       "nsh": ["./.nsh/types/nsh/index.d.ts"],
       "nsh/*": ["./.nsh/types/nsh/*.d.ts"],
       "*": ["./.nsh/types/*.d.ts"],
+      "@/lib/ui/theme": ["../../packages/theme/index.ts"],
+      "@/components/ui/*": ["../../packages/ui/*"],
+      "@/lib/ui/*": ["../../packages/ui/lib/*"],
+      "@/themes/*": ["../../packages/theme/themes/*/index.ts"],
       "@shadcn-nsh/theme": ["../../packages/theme/index.ts"],
-      "@shadcn-nsh/theme/*": ["../../packages/theme/*"],
-      "@shadcn-nsh/ui": ["../../packages/ui/index.ts"],
-      "@shadcn-nsh/ui/*": ["../../packages/ui/*"],
-      "@shadcn-nsh/theme-nsh-gallery": ["../../packages/theme/themes/nsh-gallery/index.ts"],
-      "@shadcn-nsh/theme-shadcn": ["../../packages/theme/themes/shadcn/index.ts"],
-      "@shadcn-nsh/theme-apple": ["../../packages/theme/themes/apple/index.ts"],
-      "@shadcn-nsh/theme-material": ["../../packages/theme/themes/material/index.ts"],
-      "@shadcn-nsh/theme-winui": ["../../packages/theme/themes/winui/index.ts"],
-      "@/*": ["../../*"]
+      "@/*": ["./*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"]

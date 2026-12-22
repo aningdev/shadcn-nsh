@@ -1,15 +1,15 @@
-import { colors } from "@shadcn-nsh/theme";
-// Radio: the official gallery's scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Plans`, `Delivery`) with this library's parts — a plan picker of rows, and delivery options as
+// Radio: NSH Gallery's scenes
+// (`Plans`, `Delivery`) with this library's parts — a plan picker of rows, and delivery options as
 // choice cards whose whole surface is the radio.
 import { signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
+import { Button } from "@/components/ui/button";
+import { RadioGroupItem, RadioGroup, RadioRing } from "@/components/ui/radio-group";
+import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
+import { colors } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const SIZES = ["sm", "md", "lg"] as const;
 

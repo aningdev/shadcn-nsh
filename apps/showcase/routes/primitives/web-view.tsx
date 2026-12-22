@@ -1,13 +1,14 @@
-import { colors, isDark, shape, resolveSurface } from "@shadcn-nsh/theme";
-import { ChevronLeft, ChevronRight } from "lucide";
-// Web view: the official gallery's Media scene
-// (`references/nsh/examples/gallery/demos/Media.tsx`) — inline HTML that messages the app both
+// Web view: NSH Gallery's Media scene
+// — inline HTML that messages the app both
 // ways, and a web site with its navigation. `WebView` is `nsh`'s; the buttons, badges, icons and
 // cards are this library's.
+
+import { ChevronLeft, ChevronRight } from "lucide";
 import { signal, Text, View, WebView, type WebViewNavigation, type WebViewRef } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, IconButton } from "@/components/ui/button";
+import { colors, isDark, shape, resolveSurface } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choice } from "../../components/primitives";

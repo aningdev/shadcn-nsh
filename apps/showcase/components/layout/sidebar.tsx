@@ -1,5 +1,3 @@
-import { colors, resolveSurface, stroke, surfaceBorderWidth } from "@shadcn-nsh/theme";
-import { Icon, Surface } from "@shadcn-nsh/ui";
 import { PanelLeft, Search as SearchIcon } from "lucide";
 import type { Bounds, InputRef, ScrollRef } from "nsh";
 import {
@@ -19,18 +17,21 @@ import {
 import { TitleBar as WindowTitleBar } from "nsh/base";
 import { titleBar } from "nsh/desktop";
 
-import { IconButton } from "@/packages/ui/button";
+import { IconButton } from "@/components/ui/button";
 import {
   InputClear,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@/packages/ui/input-group";
-import { ItemContent, ItemTitle } from "@/packages/ui/item";
-import { Link } from "@/packages/ui/link";
-import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/packages/ui/listbox";
-import { tooltipBubble } from "@/packages/ui/tooltip";
+} from "@/components/ui/input-group";
+import { ItemContent, ItemTitle } from "@/components/ui/item";
+import { Link } from "@/components/ui/link";
+import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/components/ui/listbox";
+import { Surface } from "@/components/ui/surface";
+import { tooltipBubble } from "@/components/ui/tooltip";
+import { Icon } from "@/lib/ui/icons";
+import { colors, resolveSurface, stroke, surfaceBorderWidth } from "@/lib/ui/theme";
 
 import { SIDEBAR } from "../../lib/layout";
 import { found, query, select, selected, sidebarOpen, toggleSidebar } from "../../lib/navigation";
@@ -266,7 +267,7 @@ export function Sidebar() {
         }}
       >
         {/* The sidebar's part of the window's title bar: it steps aside of the window's controls
-            only where it meets them. */}
+ only where it meets them. */}
         <WindowTitleBar>
           <View
             style={{

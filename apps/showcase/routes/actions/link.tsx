@@ -1,15 +1,16 @@
-// Link: the official gallery's scene (`references/nsh/examples/gallery/demos/LinkDemo.tsx`) with
+// Link: NSH Gallery's scene with
 // this library's parts — links inline on a paragraph's baseline, a navigation the app routes
 // (`openWith="app"`, `current` marking the page shown), sites outside the app (`openWith="system"`
 // with the arrow that nudges out under the pointer), a footer of quiet links with one closed page,
 // the addresses a hint shows, and the events a link reports. `nsh/base`'s Link owns the press,
 // Return and Space, the focus and the disabled state; `linkLook` / `LinkText` are the look.
-import { colors, font } from "@shadcn-nsh/theme";
+
 import { platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Link } from "@/packages/ui/link";
-import { TextView } from "@/packages/ui/text-view";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
+import { TextView } from "@/components/ui/text-view";
+import { colors, font } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import { CaptionRow, LabeledToggle } from "../../components/navigation";

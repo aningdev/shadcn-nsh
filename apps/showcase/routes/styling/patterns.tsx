@@ -1,19 +1,9 @@
-// Patterns: the official gallery's scene (`references/nsh/examples/gallery/demos/Components.tsx`,
-// the gallery's "Components") with this library's parts — press feedback drawn natively, a sheet a
+// Patterns: NSH Gallery's scene
+// (the gallery's "Components") with this library's parts — press feedback drawn natively, a sheet a
 // pressed row opens, a layout animation between tree changes, an input accessory over the iOS
 // keyboard, a view that keeps clear of the keyboard, a dialog's platform options, and the
 // platform itself read from the app.
-import {
-  colors,
-  feedback,
-  tints,
-  toneColor,
-  toneTint,
-  type Tone,
-  shape,
-  font,
-  controlFace,
-} from "@shadcn-nsh/theme";
+
 import {
   announce,
   type InputRef,
@@ -38,20 +28,31 @@ import {
   AlertDialogContent,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/packages/ui/alert-dialog";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/packages/ui/dialog";
-import { Input } from "@/packages/ui/input";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { Pressable } from "@/packages/ui/pressable";
-import { Sheet, SheetContent } from "@/packages/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Pressable } from "@/components/ui/pressable";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
+import {
+  colors,
+  feedback,
+  tints,
+  toneColor,
+  toneTint,
+  type Tone,
+  shape,
+  font,
+  controlFace,
+} from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";
 import { Card } from "../../components/platform";
-import { controlSize } from "../../lib/look";
 
 // One device pixel, in points (reading it in a binding follows the screen).
 const hairline = () => 1 / pixelRatio();

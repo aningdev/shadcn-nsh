@@ -1,6 +1,4 @@
-import { feedback, motion, press } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Tailwind: the official gallery's scene (`references/nsh/examples/gallery/demos/Tailwind.tsx`)
+// Tailwind: NSH Gallery's scene
 // drawn from class strings alone — theme tokens switch with the appearance by themselves, the depth
 // is arbitrary shadows, everything else is stock Tailwind resolved natively.
 import {
@@ -20,6 +18,9 @@ import {
 } from "lucide";
 import { Image, type JSX, platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 import { Input } from "nsh/base";
+
+import { Icon } from "@/lib/ui/icons";
+import { feedback, motion, press } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 

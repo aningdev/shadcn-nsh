@@ -4,11 +4,9 @@ import type {
   EditorDiagnostic,
   EditorPosition,
   EditorRange,
-} from "@/packages/ui/editor";
+} from "@/components/ui/editor";
 
-// A language server for the Editor demo, the gallery's simulator
-// (`references/nsh/examples/gallery/demos/lsp/server.ts`), kept beside the demo because a showcase
-// scene cannot import `references/`. What a
+// A language server for the Editor scene, kept beside it. What a
 // TypeScript server answers (symbols, hover, definitions, completion,
 // inline completion, a linter's diagnostics and their quick fixes,
 // document colors), found with a few regular expressions over the text.

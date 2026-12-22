@@ -1,20 +1,8 @@
-import {
-  colors,
-  control,
-  feedback,
-  font,
-  iconSize,
-  rounded,
-  resolveSurface,
-  stroke,
-  surfaceBorderWidth,
-  terminal,
-} from "@shadcn-nsh/theme";
-// Editor: the official gallery's scene (`references/nsh/examples/gallery/demos/EditorDemo.tsx`)
+// Editor: NSH Gallery's scene
 // with this library's editor and dock. The session around it — find bar, problems, hover,
 // code actions, the simulated language server — is the app's, as upstream's is. The shell gives
 // the screen a flex view, so the editor fills it as upstream's does.
-import { Surface } from "@shadcn-nsh/ui";
+
 import { Code, Search, SlidersHorizontal } from "lucide";
 import type { Bounds, Point, ViewRef, ViewStyle } from "nsh";
 import {
@@ -38,7 +26,7 @@ import {
   type MenuItem as NativeMenuItem,
 } from "nsh/desktop";
 
-import { DockArea, type DockAreaRef, type DockTabValue } from "@/packages/ui/dock-area";
+import { DockArea, type DockAreaRef, type DockTabValue } from "@/components/ui/dock-area";
 import {
   Editor,
   EditorFindBar,
@@ -49,7 +37,7 @@ import {
   type EditorRef,
   type EditorSearchResult,
   type EditorSelection,
-} from "@/packages/ui/editor";
+} from "@/components/ui/editor";
 import {
   Menu,
   MenuAnchor,
@@ -62,9 +50,22 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
-} from "@/packages/ui/menu";
-import { TextView } from "@/packages/ui/text-view";
-import { Toggle } from "@/packages/ui/toggle";
+} from "@/components/ui/menu";
+import { Surface } from "@/components/ui/surface";
+import { TextView } from "@/components/ui/text-view";
+import { Toggle } from "@/components/ui/toggle";
+import {
+  colors,
+  control,
+  feedback,
+  font,
+  iconSize,
+  rounded,
+  resolveSurface,
+  stroke,
+  surfaceBorderWidth,
+  terminal,
+} from "@/lib/ui/theme";
 
 import { SAMPLE } from "../../features/editors/editor-sample";
 import {

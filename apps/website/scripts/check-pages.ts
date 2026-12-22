@@ -28,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { catalog } from "../../../scripts/registry/catalog";
-import { PALETTES } from "../demos/palettes";
+import { PALETTES } from "../../showcase/lib/palettes";
 import { components } from "../src/lib/components.generated";
 import { NSH_ELEMENTS, SHADCN_UI, type OfficialEntry } from "../src/lib/official";
 import { componentPlan, isCurrent, readPageMeta } from "./build-components";
@@ -433,7 +433,7 @@ function main(): void {
   // The themes pages and the registry: every palette the site switches to has its `theme-<id>` item
   // and a page, and every `theme-*` item is one of those palettes. Each page's headings are the same
   // list, in the same order, so the table of contents matches; the rows are `themePages()` over
-  // `demos/palettes.ts`. A palette without a page, or a page without a palette, fails.
+  // `apps/showcase/lib/palettes.ts`. A palette without a page, or a page without a palette, fails.
   const THEME_OUTLINE = [
     "## Installation",
     "## Tokens",
@@ -488,7 +488,7 @@ function main(): void {
       );
     }
     if (description !== palette.description) {
-      fail(`${where}: description does not match demos/palettes.ts`);
+      fail(`${where}: description does not match apps/showcase/lib/palettes.ts`);
     }
     const outline = themeOutline(source);
     outlines.push(outline);
@@ -574,7 +574,7 @@ function main(): void {
     if (item === "theme-native") continue;
     const id = item.slice("theme-".length);
     if (!PALETTES.some((palette) => palette.id === id)) {
-      fail(`registry.json: "${item}" is no palette in apps/website/demos/palettes.ts`);
+      fail(`registry.json: "${item}" is no palette in apps/showcase/lib/palettes.ts`);
     }
   }
 

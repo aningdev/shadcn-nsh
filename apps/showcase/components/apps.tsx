@@ -1,10 +1,12 @@
 // What the two apps of the Apps group share: the shell pieces the gallery keeps in its own `ui.tsx` (an entering block, an icon tile, a caps label). Nothing
 // here belongs to a component: it is the scene's, drawn over this library's theme.
-import { alpha, colors, terminal, controlFace } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import type { IconNode } from "lucide";
 import { pixelRatio, View } from "nsh";
 import type { ViewStyle } from "nsh";
+
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, terminal, controlFace } from "@/lib/ui/theme";
 
 /** One device pixel, in points (reading it in a binding follows the screen). */
 export const hairline = () => 1 / pixelRatio();

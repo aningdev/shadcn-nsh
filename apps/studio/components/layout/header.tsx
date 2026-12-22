@@ -2,7 +2,7 @@ import { colors, stroke, surfaceBorderBottom } from "@shadcn-nsh/theme";
 import { Clipboard, signal, Text, View, windowSize, type JSX } from "nsh";
 import { isAvailable as hasWindow } from "nsh/desktop";
 
-import { PALETTES, type PaletteId } from "@/apps/website/demos/palettes";
+import { PALETTES, type PaletteId } from "@/apps/showcase/lib/palettes";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Check, Copy, Undo2 } from "@/packages/ui/lib/icons";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";

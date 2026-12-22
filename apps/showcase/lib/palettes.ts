@@ -1,20 +1,14 @@
-// The themes a demo can be drawn in, and the key the docs site keeps the choice under. One list
-// for both sides: the demos read it when they start (`apply-palette.ts`), the site's switch offers
-// it and builds the storage key from it, and neither names a palette of its own.
+// The palettes an app can draw in, and the key a choice is kept under. One list, shared with the
+// docs site: nothing here imports a module, so either side can read it.
 //
-// A palette's `label` is what the switch shows, and the title of its docs page
-// (`content/docs/themes/<id>.mdx`). The theme itself names itself too, longer (`AppTheme.label`:
-// "shadcn neutral"); that name is the theme's, not the switch's. One more palette here needs its
-// page: `check:pages` fails when the pages and this list disagree.
-//
-// This module imports nothing, so the site can read it as well as the demos: no `nsh`, no theme
-// data, nothing of the app.
-/** The key an app's `Storage` keeps the palette under (the site prefixes it with the app's id:
- * `nsh:<nsh.json's id>:palette`). */
-export const PALETTE_KEY = "palette";
+// A palette's `label` is what a switch shows. The theme itself names itself too, longer
+// (`AppTheme.label`).
 
-/** The palettes, in the switch's order. `nsh-gallery` is the theme the demos are built with
- * (`packages/theme/theme.json`), which an app needs no theme file for. */
+/** The key an app's `Storage` keeps its choices under, as one JSON object (`theme`, `accent`,
+ * `appearance`). In a browser it is prefixed with the app's id: `nsh:<nsh.json's id>:preferences`. */
+export const PREFERENCES_KEY = "preferences";
+
+/** The palettes, in the switch's order. `nsh-gallery` is the theme the app is built with, so that choice loads no theme file. */
 export const PALETTES = [
   {
     id: "nsh-gallery",

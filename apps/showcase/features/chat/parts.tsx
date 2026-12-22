@@ -2,6 +2,32 @@
 // file, a photo, a tool call with its result, a source, an error and the assistant's avatar.
 // Ported from the gallery's `demos/chat/parts.tsx`, in the theme's roles and this library's parts
 // (a file is an `Attachment`, a tool call a `Trace` line, a press a `Pressable`).
+
+import { File, Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
+import { type JSX, Image, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
+
+import {
+  Attachment,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
+import { IconButton } from "@/components/ui/button";
+import { CodeBlock, CodeBlockContent, CodeBlockFooter } from "@/components/ui/code-block";
+import { ItemMedia } from "@/components/ui/item";
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace";
+import { Icon } from "@/lib/ui/icons";
 import {
   alpha,
   colors,
@@ -14,32 +40,7 @@ import {
   motion,
   press,
   controlFace,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { File, Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
-import { type JSX, Image, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
-
-import {
-  Attachment,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/packages/ui/attachment";
-import { IconButton } from "@/packages/ui/button";
-import { CodeBlock, CodeBlockContent, CodeBlockFooter } from "@/packages/ui/code-block";
-import { ItemMedia } from "@/packages/ui/item";
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/packages/ui/trace";
+} from "@/lib/ui/theme";
 
 /** A pressed target's sink, as deep as `scale` (default the theme's press): none under reduced motion,
  * or on a theme that draws none. */

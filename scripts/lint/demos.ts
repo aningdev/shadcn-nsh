@@ -207,8 +207,8 @@ function functionsIn(node: Node, out: Node[] = []): Node[] {
   return out;
 }
 
-/** Modules the shared `Tone` comes from: the relative theme entry, or the package name. */
-const THEME_MODULES = new Set(["../theme", "../../theme", "@shadcn-nsh/theme"]);
+/** Modules the shared `Tone` comes from: the relative theme entry, the package name, or the installed path. */
+const THEME_MODULES = new Set(["../theme", "../../theme", "@shadcn-nsh/theme", "@/lib/ui/theme"]);
 
 /** Whether a type names the theme's shared `Tone`, imported into this module (`Tone`, `Live<Tone>`). */
 function namesTone(node: Node, module: Module): boolean {

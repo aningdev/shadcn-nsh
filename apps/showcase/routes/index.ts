@@ -74,7 +74,7 @@ import { lazy, type DemoEntry } from "../components/lazy";
 
 // The Apps group: The apps built on NSH, with this library's components.
 
-/** The Apps demos, in the official gallery's order. */
+/** The Apps demos, in NSH Gallery's order. */
 export const apps: DemoEntry[] = [
   {
     name: "Stocks",
@@ -105,7 +105,7 @@ export const apps: DemoEntry[] = [
 
 // The Primitives group: `nsh`'s primitives, under this library's theme.
 
-/** The Primitives demos, in the official gallery's order. */
+/** The Primitives demos, in NSH Gallery's order. */
 export const primitives: DemoEntry[] = [
   {
     name: "Text",
@@ -158,7 +158,7 @@ export const primitives: DemoEntry[] = [
 ];
 
 // The Actions group: what starts work — a button, a link, a toggle, a bar of tools, a command.
-// The details are the official gallery's; the screens are ours, built as this library's parts.
+// The details are NSH Gallery's; the screens are ours, built as this library's parts.
 
 /** The Actions demos, in the index's order. */
 export const actions: DemoEntry[] = [
@@ -462,7 +462,7 @@ export const documents: DemoEntry[] = [
 
 // The Styling group: Styles, Tailwind classes and patterns, in this library's theme.
 
-/** The Styling demos, in the official gallery's order. */
+/** The Styling demos, in NSH Gallery's order. */
 export const styling: DemoEntry[] = [
   {
     name: "Styles",
@@ -492,7 +492,7 @@ export const styling: DemoEntry[] = [
 
 // The Motion group: Animation, gestures and physics.
 
-/** The Motion demos, in the official gallery's order. */
+/** The Motion demos, in NSH Gallery's order. */
 export const motion: DemoEntry[] = [
   {
     name: "Animations",
@@ -522,7 +522,7 @@ export const motion: DemoEntry[] = [
 
 // The Platform group: The platform's APIs, behind this library's controls.
 
-/** The Platform demos, in the official gallery's order. */
+/** The Platform demos, in NSH Gallery's order. */
 export const platform: DemoEntry[] = [
   {
     name: "System",
@@ -600,7 +600,7 @@ export const platform: DemoEntry[] = [
   },
 ];
 
-/** Every group of the official gallery, in its order: the apps, the primitives, the components by
+/** Every group of NSH Gallery, in its order: the apps, the primitives, the components by
  * purpose, styling, motion and the platform's APIs. */
 export const groups: { title: string; demos: DemoEntry[] }[] = [
   { title: "Apps", demos: apps },

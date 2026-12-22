@@ -1,15 +1,4 @@
 import {
-  alpha,
-  colors,
-  feedback,
-  MEDIA_GROUND,
-  MEDIA_INK,
-  motion,
-  press,
-  shape,
-  font,
-} from "@shadcn-nsh/theme";
-import {
   Animated,
   cleanup,
   createAnimatedValue,
@@ -27,13 +16,24 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@/packages/ui/dialog";
-import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
-import { Switch } from "@/packages/ui/switch";
-import { SystemSwitch } from "@/packages/ui/system-switch";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { createNavStack, NavPage, NavStack } from "@/components/ui/nav-stack";
+import { Switch } from "@/components/ui/switch";
+import { SystemSwitch } from "@/components/ui/system-switch";
+import {
+  alpha,
+  colors,
+  feedback,
+  MEDIA_GROUND,
+  MEDIA_INK,
+  motion,
+  press,
+  shape,
+  font,
+} from "@/lib/ui/theme";
 
-import logo from "../../assets/logo-dark.svg";
+import brandMarkDark from "../../assets/brand-mark-dark.svg";
 import { Caption, photoUrl, SceneCard, ScenePage } from "../../components/graphics";
 import { systemLook } from "../../components/system-controls";
 
@@ -424,7 +424,7 @@ function Holo() {
           })}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Image src={logo} style={{ width: 26, height: 26 }} />
+            <Image src={brandMarkDark} style={{ width: 26, height: 26 }} />
             <Text style={{ flex: 1, color: MEDIA_INK, fontSize: 15, fontWeight: "700" }}>
               Native Shell
             </Text>

@@ -1,5 +1,5 @@
 /**
- * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
+ * The themes the docs site shows: each palette of the demos (`apps/showcase/lib/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
  * `theme.json` that `bun run theme:build` exports from the same spec. `ALL_THEMES` is imported
  * once, eagerly, so a theme page is drawn from the same data at build time and in the browser — no
@@ -27,7 +27,7 @@ import type {
   ThemeSpec,
 } from "../../../../packages/theme/schema";
 import { ALL_THEMES } from "../../../../packages/theme/themes/index";
-import { PALETTES, type Palette, type PaletteId } from "../../demos/palettes";
+import { PALETTES, type Palette, type PaletteId } from "../../../showcase/lib/palettes";
 
 /** A theme file in shadcn's `cssVars` shape, as `theme.json` writes it. */
 export type ThemeFile = AppTheme["theme"];

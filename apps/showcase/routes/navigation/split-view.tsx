@@ -1,7 +1,5 @@
-import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// SplitView: the official gallery's mail scene
-// (`references/nsh/examples/gallery/demos/SplitViewDemo.tsx`) in three columns — the mailboxes, a
+// SplitView: NSH Gallery's mail scene
+// in three columns — the mailboxes, a
 // mailbox's messages, the message, which pushes a reply — each a stack of its own. The columns,
 // their headers and the sidebar button are this library's `SplitView`; the rows, the reply and
 // which column is in front stay this scene's.
@@ -10,17 +8,17 @@ import { effect, platform, Scroll, signal, Text, untracked, View } from "nsh";
 import { horizontalSizeClass } from "nsh";
 import { BackHandler } from "nsh/mobile";
 
-import { IconButton } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+import { IconButton } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/packages/ui/item";
-import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
-import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
+} from "@/components/ui/item";
+import { Listbox, ListboxItem, ListboxSeparator } from "@/components/ui/listbox";
+import { createNavStack, NavStack } from "@/components/ui/nav-stack";
 import {
   SplitView,
   SplitViewContent,
@@ -28,9 +26,10 @@ import {
   SplitViewSidebar,
   SplitViewTrigger,
   type ColumnVisibility,
-} from "@/packages/ui/split-view";
-
-import { density } from "../../lib/look";
+} from "@/components/ui/split-view";
+import { Icon } from "@/lib/ui/icons";
+import { density } from "@/lib/ui/sizes";
+import { alpha, colors, feedback, rounded, shape } from "@/lib/ui/theme";
 
 type Mailbox = { id: string; title: string; icon: typeof Inbox };
 
@@ -364,7 +363,7 @@ export function SplitViewDemo() {
                         <>
                           <If when={i() > 0}>
                             {/* Mail's divider: under the words only, and gone beside the chosen
-                                row, whose fill already parts it from its neighbours. */}
+ row, whose fill already parts it from its neighbours. */}
                             <ListboxSeparator
                               style={{
                                 marginVertical: 0,

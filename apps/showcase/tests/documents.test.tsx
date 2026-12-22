@@ -1,7 +1,9 @@
 // The Documents and workspaces demos' behavior, one test per demo: each opens from the navigation column
-// (a phone pushes it onto its stack) and its main scene works as the official gallery's does.
+// (a phone pushes it onto its stack) and its main scene works as NSH Gallery's does.
 // Timers stay real: the editor's language server and the terminal answer on their own clocks.
 import { expect, open, test } from "nsh/test";
+
+import { kept } from "./kept";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -123,10 +125,10 @@ test("the shadcn palette redraws a TextView heading", async () => {
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.waitUntil(
-    () => app.storage()["palette"] === "shadcn" && app.spanStyle("text:Native Shell").color !== ink,
+    () => kept(app).theme === "shadcn" && app.spanStyle("text:Native Shell").color !== ink,
   );
   expect(app.spanStyle("text:Native Shell").color).not.toBe(ink);
-  expect(app.storage()["palette"]).toBe("shadcn");
+  expect(kept(app).theme).toBe("shadcn");
 });
 
 test("a phone lays out TextView and Resizable", async () => {

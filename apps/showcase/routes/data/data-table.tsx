@@ -13,7 +13,7 @@
 // and Shift and the command key are the app's.
 import { cleanup, platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DataTable,
   type DataTableColumn,
@@ -22,7 +22,7 @@ import {
   type DataTableRef,
   type DataTableSelection,
   type DataTableSort,
-} from "@/packages/ui/data-table";
+} from "@/components/ui/data-table";
 
 import { Choice, ToggleButton, random } from "../../components/data";
 import { SystemNote } from "../../components/system-controls";
@@ -466,7 +466,7 @@ export function DataTableDemo() {
         />
       </View>
       {/* One row in a terminal too: a line that wrapped as the counts grow would move the table
-          under the pointer dragging its bar. The tick gives way first. */}
+ under the pointer dragging its bar. The tick gives way first. */}
       <View class="flex-1 gap-3">
         <View class="flex-row items-center gap-3">
           {/* Muted as the rest of the line; only a selection, a value, in the text color. */}

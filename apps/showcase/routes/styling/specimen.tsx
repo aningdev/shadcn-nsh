@@ -1,5 +1,17 @@
 // Theme Specimen: the five built-in themes beside one L1 paradigm theme, switched live.
 // ThemeTransition has no children; it sits beside the page and watches `shown`.
+
+import { signal, Text, View } from "nsh";
+
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import { Surface } from "@/components/ui/surface";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProgressiveBlur } from "@/lib/ui/surface-look";
 import {
   activeSpec,
   activeTheme,
@@ -16,20 +28,11 @@ import {
   type ResolvedSurface,
   type ThemeParadigm,
   type ViewSurfaceRole,
-} from "@shadcn-nsh/theme";
-import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
-import { ProgressiveBlur, Surface } from "@shadcn-nsh/ui";
-import { signal, Text, View } from "nsh";
-
-import { Button } from "@/packages/ui/button";
-import { Checkbox } from "@/packages/ui/checkbox";
-import { Input } from "@/packages/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Slider } from "@/packages/ui/slider";
-import { Switch } from "@/packages/ui/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+} from "@/lib/ui/theme";
+import nshGallery from "@/themes/nsh-gallery";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
+import { THEMES } from "../../lib/themes";
 
 /** L1 showcase theme: hairline paper, small corners, normal motion, airy touch targets. */
 const PAPER_AXES = {
@@ -49,7 +52,7 @@ const editorialPaper = defineTheme({
 });
 
 const CHOICES = [
-  ...ALL_THEMES.map((theme) => ({ name: theme.label, theme, axes: null })),
+  ...Object.values(THEMES).map((theme) => ({ name: theme.label, theme, axes: null })),
   { name: "Editorial Paper (L1 Paradigm)", theme: editorialPaper, axes: PAPER_AXES },
 ];
 

@@ -1,11 +1,10 @@
-// Toggle: the official gallery's scene (`references/nsh/examples/gallery/demos/ToggleDemo.tsx`) with
+// Toggle: NSH Gallery's scene with
 // this library's parts — a text formatting toolbar (any number of marks, exactly one alignment),
 // a view switcher of two icon-only tabs whose thumb springs between grid and list, a favorite star
 // that fills its accent wash, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle
 // owns the pressed state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of
 // them and the arrow keys move within it. Which toggles are on is the app's.
-import { colors, terminal } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   Bell,
   Blocks,
@@ -32,17 +31,19 @@ import {
 } from "lucide";
 import { platform, signal, Text, View, type ViewStyle } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Toggle,
   ToggleGroup,
   toggleLabel,
   type ToggleLookOptions,
   type ToggleSize,
-} from "@/packages/ui/toggle";
-import { Toolbar, ToolbarSeparator } from "@/packages/ui/toolbar";
-import { tooltipBubble } from "@/packages/ui/tooltip";
+} from "@/components/ui/toggle";
+import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
+import { tooltipBubble } from "@/components/ui/tooltip";
+import { Icon } from "@/lib/ui/icons";
+import { colors, terminal } from "@/lib/ui/theme";
 
 import { LastEvent } from "../../components/actions";
 import { DemoPage } from "../../components/kit";

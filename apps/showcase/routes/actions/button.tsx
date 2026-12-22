@@ -1,4 +1,4 @@
-// Button: the official gallery's scene (`references/nsh/examples/gallery/demos/ButtonDemo.tsx`)
+// Button: NSH Gallery's scene
 // with this library's parts, card by card in its order — the kinds and a link that opens outside the
 // app, every variant of the three buttons (this library's own card), a split button with a menu
 // (busy, then done in the `up` tone), work that takes a while (a spinner, an upload's progress
@@ -7,18 +7,7 @@
 // `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the library's
 // `Button` and `IconButton` wear the themes' looks. `FillButton` is the scene's own: a raised
 // `Button` with a run of color filling it. The upstream's sounds are not played.
-import {
-  alpha,
-  animate,
-  colors,
-  controlHeight,
-  iconSize,
-  motion,
-  terminal,
-  tints,
-  font,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   ArrowUp,
   Check,
@@ -55,7 +44,7 @@ import {
   View,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import {
   Button,
   type ButtonVariant,
@@ -65,13 +54,25 @@ import {
   type IconButtonVariant,
   RoundButton,
   type RoundButtonVariant,
-} from "@/packages/ui/button";
-import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/ui/button-group";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
-import { Link } from "@/packages/ui/link";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
-import { Spinner, type SpinnerSize } from "@/packages/ui/spinner";
-import { tooltipBubble } from "@/packages/ui/tooltip";
+} from "@/components/ui/button";
+import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/components/ui/button-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Link } from "@/components/ui/link";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { Spinner, type SpinnerSize } from "@/components/ui/spinner";
+import { tooltipBubble } from "@/components/ui/tooltip";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  animate,
+  colors,
+  controlHeight,
+  iconSize,
+  motion,
+  terminal,
+  tints,
+  font,
+} from "@/lib/ui/theme";
 
 import { LastEvent } from "../../components/actions";
 import { DemoPage, DemoRow, timers } from "../../components/kit";

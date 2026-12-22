@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Switch } from "@/packages/ui/switch";
 
-import { ACCENT_COLORS } from "../../../website/demos/accents";
+import { ACCENT_COLORS } from "../../../showcase/lib/accents";
 import { RowField } from "../../components/field";
 import {
   accentChanged,

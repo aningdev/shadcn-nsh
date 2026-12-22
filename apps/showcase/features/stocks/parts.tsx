@@ -1,12 +1,3 @@
-import {
-  alpha,
-  colors,
-  isDark,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-} from "@shadcn-nsh/theme";
 // The pieces the stocks screens share that no component owns: a quote's flash, the live dot, a bar
 // that springs to its share, and the flat section the details are stacked in. Ported from the
 // gallery's `stocks/parts.tsx`, on this library's theme.
@@ -22,6 +13,16 @@ import {
   untracked,
   View,
 } from "nsh";
+
+import {
+  alpha,
+  colors,
+  isDark,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+} from "@/lib/ui/theme";
 
 import type { Quote } from "./market";
 

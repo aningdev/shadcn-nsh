@@ -6,17 +6,18 @@
 // The gallery's `DiffDemo`, rebuilt on this library's `DiffView` (the same `nsh/base` view wearing
 // the library's diff look), its `DiffHunkActions` (two icon chips over a fading row, backed
 // by the row `diffHunkRow` names), its `Segmented` for the source and the layout, and its `Button` for the tools.
-import { colors, terminal } from "@shadcn-nsh/theme";
+
 import { fontScale, platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DiffHunkActions,
   DiffView,
   diffHunkRow,
   type DiffStats,
   type DiffViewRef,
-} from "@/packages/ui/diff-view";
+} from "@/components/ui/diff-view";
+import { colors, terminal } from "@/lib/ui/theme";
 
 import { Choice } from "../../components/data";
 import { SystemNote } from "../../components/system-controls";
@@ -205,9 +206,9 @@ export function DiffViewDemo() {
       </If>
 
       {/* As tall as the room, but no taller than the diff's rows (20 points each, and its border),
-          so a short diff leaves no empty frame under its last line: a texts' diff split pairs its
-          deleted lines with its added ones (as many rows as the longer text), unified lists both
-          (its new lines and the deleted ones); a patch at most its own lines. */}
+ so a short diff leaves no empty frame under its last line: a texts' diff split pairs its
+ deleted lines with its added ones (as many rows as the longer text), unified lists both
+ (its new lines and the deleted ones); a patch at most its own lines. */}
       <View
         class="border-border bg-card flex-1 overflow-hidden rounded-lg border"
         style={

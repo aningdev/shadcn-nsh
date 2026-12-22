@@ -1,19 +1,20 @@
-// EmojiPicker: the official gallery's emoji scene (`references/nsh/examples/gallery/demos/EmojiPickerDemo.tsx`)
+// EmojiPicker: NSH Gallery's emoji scene
 // with this library's parts — `PickerFrom` opens `EmojiPanel` in a `Popover` anchored on the smile button
 // with a pointer (or a bottom `Sheet` on touch), a composer field with the smile button inside it, and a
 // message with toggleable reaction chips and a quick-reactions bar.
-import { colors, controlHeight, stroke } from "@shadcn-nsh/theme";
+
 import { Smile } from "lucide";
 import type { JSX } from "nsh";
 import { platform, signal, Text, View } from "nsh";
 
-import { IconButton } from "@/packages/ui/button";
-import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
-import { EmojiPanel } from "@/packages/ui/emoji-picker";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
-import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Sheet, SheetContent } from "@/packages/ui/sheet";
-import { Toggle } from "@/packages/ui/toggle";
+import { IconButton } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
+import { EmojiPanel } from "@/components/ui/emoji-picker";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Toggle } from "@/components/ui/toggle";
+import { colors, controlHeight, stroke } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 
@@ -238,10 +239,10 @@ function Reactions() {
           </Each>
         </View>
         {/*
-          One grid: the emoji cells are an `IconButton`'s own size (`md`), the smile takes the same,
-          and the row centers them. A group's layout is the look's `style`, so its centering, sizes
-          and the separator's margin are given as `style`; a `class` would be left unread.
-        */}
+ One grid: the emoji cells are an `IconButton`'s own size (`md`), the smile takes the same,
+ and the row centers them. A group's layout is the look's `style`, so its centering, sizes
+ and the separator's margin are given as `style`; a `class` would be left unread.
+ */}
         <View
           testID="emoji-quick-reactions-row"
           style={{ marginLeft: 42 }}

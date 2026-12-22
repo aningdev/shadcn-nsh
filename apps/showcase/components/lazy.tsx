@@ -1,15 +1,16 @@
-import { colors } from "@shadcn-nsh/theme";
 // The index's one entry shape and the lazy screens the demos are. Every group's list
 // (`routes/index.ts`) holds its `DemoEntry[]` in these terms.
 import type { IconNode } from "lucide";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
+import { colors } from "@/lib/ui/theme";
+
 /** A demo of the index: its name, one line of what it shows, its icon and its screen. */
 export interface DemoEntry {
   /** The demo's name, as the index and the page header show it. */
   name: string;
-  /** One line of what it shows, as the official gallery's index says it. */
+  /** One line of what it shows, as NSH Gallery's index says it. */
   detail: string;
   /** Its icon, as lucide exports it. */
   icon: IconNode;

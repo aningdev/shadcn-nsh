@@ -1,5 +1,4 @@
-import { colors } from "@shadcn-nsh/theme";
-// Tooltip: the official gallery's scene (`references/nsh/examples/gallery/demos/Tooltips.tsx`)
+// Tooltip: NSH Gallery's scene
 // with this library's parts. A toolbar, delays, sides, a rich card of reviewers, and one the app
 // pins open. Touch screens show a tooltip only when the app opens it.
 import {
@@ -18,12 +17,13 @@ import {
 } from "lucide";
 import { keymap, signal, Text, View } from "nsh";
 
-import { Avatar } from "@/packages/ui/avatar";
-import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
-import { Toggle, toggleLabel } from "@/packages/ui/toggle";
-import { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
-import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button, IconButton } from "@/components/ui/button";
+import { Toggle, toggleLabel } from "@/components/ui/toggle";
+import { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar";
+import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/components/ui/tooltip";
+import { colors } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { createEvents, pointer } from "../../components/overlays";

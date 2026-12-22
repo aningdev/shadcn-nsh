@@ -1,5 +1,4 @@
-import { colors } from "@shadcn-nsh/theme";
-// ColorPicker: the official gallery's color scenes (`references/nsh/website/demos/el-color-picker.tsx`) with this
+// ColorPicker: NSH Gallery's color scenes with this
 // library's parts — an area with its sliders, hue and opacity, the fields in the format the menu picks, presets, a
 // field that opens the picker in a popover, and an overlay read over artwork.
 import type { JSX } from "nsh";
@@ -12,7 +11,8 @@ import {
   type ColorFormat,
   formatColor,
   inkOn,
-} from "@/packages/ui/color-picker";
+} from "@/components/ui/color-picker";
+import { colors } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, insetSurface } from "../../components/kit";
 

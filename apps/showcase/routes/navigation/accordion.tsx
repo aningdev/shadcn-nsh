@@ -1,6 +1,4 @@
-import { colors, rounded, controlFace } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Accordion: the official gallery's scene (`references/nsh/examples/gallery/demos/AccordionDemo.tsx`)
+// Accordion: NSH Gallery's scene
 // with this library's parts — an FAQ that opens one answer at a time (gift wrap coming later), and
 // a settings page whose sections open together, with switches, a radio group and a nested accordion
 // inside. `nsh/base`'s Accordion owns the expanded state screen readers hear and the panels'
@@ -15,16 +13,19 @@ import {
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
-} from "@/packages/ui/accordion";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { RadioGroupItem, RadioGroup, RadioRing } from "@/components/ui/radio-group";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Icon } from "@/lib/ui/icons";
+import { motionClass } from "@/lib/ui/motion";
+import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
+import { colors, rounded, controlFace } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, insetSurface, RowLabel } from "../../components/kit";
 import { ThemedSwitchRow } from "../../components/system-controls";
-import { controlSize, motionClass } from "../../lib/look";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
@@ -329,7 +330,7 @@ function Settings(props: { log: (text: string) => void }) {
           <Heading title="Advanced" detail="Options most people leave alone" />
           <AccordionPanel reveal accessibilityLabel="Advanced" start={size.gap}>
             {/* An accordion inside a panel: its own value, one section at a time, headings a
-                  level down. */}
+ level down. */}
             <Accordion
               value={nested()}
               onValueChange={(value) => {

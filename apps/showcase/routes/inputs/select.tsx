@@ -1,13 +1,11 @@
-import { colors, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Select: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Choices`, `Downloads`, `Shipping`, `Issue`) with this library's parts — a sort order, fonts in
+// Select: NSH Gallery's four scenes
+// (`Choices`, `Downloads`, `Shipping`, `Issue`) with this library's parts — a sort order, fonts in
 // sections with search, countries by region with flags, and a status whose dot follows it beside a
 // team that is required.
 import { ArrowDown, Archive, Check, File, FileText, Film, Folder } from "lucide";
 import { computed, platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -18,10 +16,12 @@ import {
   SelectOption,
   SelectTrigger,
   type SelectTriggerProps,
-} from "@/packages/ui/select";
+} from "@/components/ui/select";
+import { Icon } from "@/lib/ui/icons";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
+import { colors, motion, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 /** The trigger's sizes, read from the select's `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";

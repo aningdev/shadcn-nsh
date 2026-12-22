@@ -1,15 +1,7 @@
-import {
-  colors,
-  resolveSurface,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { ArrowDown, ArrowUp, ChevronLeft, Pause, Play } from "lucide";
 // A stock, opened: the quote, the chart with its ranges, and the book, the tape, the flow beside it
 // — all live, with Buy / Sell raising the order ticket. Ported from `stocks/Detail.tsx`.
+
+import { ArrowDown, ArrowUp, ChevronLeft, Pause, Play } from "lucide";
 import {
   Canvas,
   cleanup,
@@ -25,11 +17,20 @@ import {
   View,
 } from "nsh";
 
-import { Button, RoundButton } from "@/packages/ui/button";
-import { Dialog, DialogContent } from "@/packages/ui/dialog";
-import { Pressable } from "@/packages/ui/pressable";
-import { Sheet, SheetContent } from "@/packages/ui/sheet";
-import { Stat } from "@/packages/ui/stat";
+import { Button, RoundButton } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Pressable } from "@/components/ui/pressable";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import {
+  colors,
+  resolveSurface,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+} from "@/lib/ui/theme";
 
 import { Depth, OrderBook } from "./book";
 import { Chart } from "./chart";
@@ -628,9 +629,9 @@ export function StockView(props: {
       </View>
       {banner.view}
       {/* The ticket: a bottom sheet on phones, a dialog card in the middle of the window on
-          desktops (Escape or a click outside closes it). The ticket scrolls inside either, under
-          the height cap the keyboard and the status bar leave, so all of it shows on a short
-          window too. */}
+ desktops (Escape or a click outside closes it). The ticket scrolls inside either, under
+ the height cap the keyboard and the status bar leave, so all of it shows on a short
+ window too. */}
       <If
         when={props.wide}
         else={

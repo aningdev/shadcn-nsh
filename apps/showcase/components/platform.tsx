@@ -2,8 +2,7 @@
 // figure, a caption, a row, a legend, an icon tile and the action row its scenes are made of.
 // They are rebuilt here rather than reused from another batch's shared file, so this batch owns
 // what it draws. Colors come from the theme only, never a literal.
-import { alpha, colors, toneColor, type Tone, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { ChevronRight, type IconNode } from "lucide";
 import type { JSX, TextStyle } from "nsh";
 import { Text, View } from "nsh";
@@ -15,11 +14,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/packages/ui/card";
-import { ItemMedia } from "@/packages/ui/item";
-import { listRow, RowDivider } from "@/packages/ui/lib/rows";
-
-import { controlSize, density } from "../lib/look";
+} from "@/components/ui/card";
+import { ItemMedia } from "@/components/ui/item";
+import { Icon } from "@/lib/ui/icons";
+import { listRow, RowDivider } from "@/lib/ui/rows";
+import { controlSize, density } from "@/lib/ui/sizes";
+import { alpha, colors, toneColor, type Tone, font } from "@/lib/ui/theme";
 
 /** A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
  * the head (a badge, a control), then the scene. `kit`'s `DemoCard` has no trailing slot. */

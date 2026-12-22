@@ -1,20 +1,9 @@
-// Animations: the official gallery's scene (`references/nsh/examples/gallery/demos/Animations.tsx`).
+// Animations: NSH Gallery's scene.
 // Easing, sequence / parallel / stagger / loop, springs, interpolation, keyframes, layout
 // animation and a hiding header. The library has no motion API for a scene, so the motion runs
 // on `nsh` (`Animated`, `createMotion`, `LayoutAnimation`); the cards, buttons, badges and
 // segmented choices are this library's.
-import {
-  feedback,
-  alpha,
-  colors,
-  isDark,
-  tints,
-  shape,
-  font,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { Activity, Search, Star } from "lucide";
 import type {
   AnimatedNode,
@@ -43,9 +32,21 @@ import {
   View,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Pressable } from "@/packages/ui/pressable";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Pressable } from "@/components/ui/pressable";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Icon } from "@/lib/ui/icons";
+import {
+  feedback,
+  alpha,
+  colors,
+  isDark,
+  tints,
+  shape,
+  font,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import {

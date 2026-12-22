@@ -1,4 +1,4 @@
-import type { Tone } from "@shadcn-nsh/theme";
+import type { Tone } from "@/lib/ui/theme";
 
 /** Fictional models: the picker changes the voice and whether the reply thinks first. */
 export type Model = "Swift" | "Deep" | "Vision";

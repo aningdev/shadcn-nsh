@@ -8,14 +8,14 @@ import { surfaceSampleCss, themePages, type ThemePage, type TokenGroup } from "@
 /**
  * The pieces of one theme's docs page (`content/docs/themes/<id>.mdx`). The headings live in the
  * markdown, so the table of contents lists them; these components only fill a section. The list is
- * `demos/palettes.ts`, the values are each theme's spec (`packages/theme/themes/<id>/index.ts`,
+ * `apps/showcase/lib/palettes.ts`, the values are each theme's spec (`packages/theme/themes/<id>/index.ts`,
  * compiled by `defineTheme()`), and what a surface is for is `SURFACE_DUTIES` in `lib/themes.ts`.
  *
  * The showcase preview is the overview's (`demo: themes` on `/docs/themes`). A demo panel follows
  * the palette stored for every demo, not the page it sits on, so "Show it in the preview" stores
  * this theme and opens that overview.
  */
-import type { PaletteId } from "../../../demos/palettes";
+import type { PaletteId } from "../../../../showcase/lib/palettes";
 import { CommandBlock } from "./command-block";
 import { InstallTabs } from "./install-tabs";
 

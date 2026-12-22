@@ -1,16 +1,4 @@
-import {
-  animate,
-  colors,
-  header,
-  motion,
-  rounded,
-  tints,
-  shape,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
+// NavStack: NSH Gallery's scene
 // with this library's parts — the safe area it renders in, a page pushed for every header
 // option (a large title, a transparent or custom header, native bar buttons, no swipe back,
 // unsaved changes asked about first), the modal presentations over the page, a stack whose
@@ -66,27 +54,39 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/packages/ui/alert-dialog";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
-import { Dialog, DialogContent } from "@/packages/ui/dialog";
-import { Input } from "@/packages/ui/input";
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   createNavStack,
   NavPage,
   NavPageAction,
   type NavPageActionItem,
   NavStack,
-} from "@/packages/ui/nav-stack";
-import { Pressable } from "@/packages/ui/pressable";
-import { Sheet, SheetContent, type SheetDetent } from "@/packages/ui/sheet";
-import { Stat } from "@/packages/ui/stat";
+} from "@/components/ui/nav-stack";
+import { Pressable } from "@/components/ui/pressable";
+import { Sheet, SheetContent, type SheetDetent } from "@/components/ui/sheet";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import { cardSurface } from "@/lib/ui/surface-look";
+import {
+  animate,
+  colors,
+  header,
+  motion,
+  rounded,
+  tints,
+  shape,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import { Figure, photoUrl, type PhotoName } from "../../components/graphics";
 import { PAGE_WIDTH } from "../../components/kit";
 import { hint, LabeledToggle, PageBar } from "../../components/navigation";
-import { sectionSurface } from "../../lib/look";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */
 const pointer = platform.desktop;
@@ -128,7 +128,7 @@ function SectionCard(props: {
       </View>
       <View
         style={[
-          sectionSurface(),
+          cardSurface(),
           { overflow: "hidden" },
           props.flush ? null : { padding: 14, gap: 12 },
         ]}
@@ -1358,7 +1358,7 @@ function ZoomDetail(props: { place: Place; pop: () => void }) {
 type Route = { name: "index" } | { name: "page"; page: () => JSX.Element };
 
 /**
- * NavStack, as the official gallery draws it: the index of its cards, the pages pushed over it
+ * NavStack, as NSH Gallery draws it: the index of its cards, the pages pushed over it
  * (one per header option), and the modals over those — on a stack the scene owns, filling the
  * screen the shell gave it.
  */
@@ -1645,7 +1645,7 @@ export function NavStackDemo() {
         </SheetContent>
       </Sheet>
       {/* A card in the middle of the window over the scrim: the backdrop, Escape and back close
-          it. */}
+ it. */}
       <Dialog open={sheet() === "dialog"} onOpenChange={(open) => !open && close()}>
         <DialogContent
           animation="fade"

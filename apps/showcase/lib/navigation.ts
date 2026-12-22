@@ -3,7 +3,7 @@
 import { cleanup, computed, signal, Storage, untracked } from "nsh";
 import { Application, isAvailable } from "nsh/desktop";
 
-import { createNavStack } from "@/packages/ui/nav-stack";
+import { createNavStack } from "@/components/ui/nav-stack";
 
 import { type DemoEntry } from "../components/lazy";
 import { groups } from "../routes/index";
@@ -59,7 +59,7 @@ export const toggleSidebar = () => sidebarOpen.set(!untracked(sidebarOpen));
 const SIDEBAR_OPEN = "sidebarOpen";
 
 /**
- * Remembers the sidebar through the app's own quit, as the official gallery does: it is read again
+ * Remembers the sidebar through the app's own quit, as NSH Gallery does: it is read again
  * at the next launch. The window has to be the app's own; a browser keeps its own.
  */
 export function rememberSidebar() {

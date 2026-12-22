@@ -1,8 +1,10 @@
 // The Actions and Styling demos' behavior, one test per demo: each opens from the navigation column (a phone
-// pushes it onto its stack) and its scenes work as the official gallery's do, built with this
+// pushes it onto its stack) and its scenes work as NSH Gallery's do, built with this
 // library's parts. The app itself is the fixture (`../App.tsx`); the gallery's own tests are the
 // pattern these follow.
 import { expect, open, test } from "nsh/test";
+
+import { kept } from "./kept";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -279,7 +281,7 @@ test("a demo redraws in the shadcn palette, its colors from the theme's roles", 
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
-  expect(app.storage()["palette"]).toBe("shadcn");
+  expect(kept(app).theme).toBe("shadcn");
   expect(app.texts()).toContain("Corners");
   expect(app.spanStyle("text:borderRadius · borderCurve · per corner").color).not.toBe(ink);
 });

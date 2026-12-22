@@ -1,18 +1,19 @@
-import { colors, toneColor } from "@shadcn-nsh/theme";
-import { Icon, Roll } from "@shadcn-nsh/ui";
-// Number input: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Quantities`, `Cart`, `Units`) with this library's parts — seats typed or stepped inside a range, a cart
+// Number input: NSH Gallery's three scenes
+// (`Quantities`, `Cart`, `Units`) with this library's parts — seats typed or stepped inside a range, a cart
 // held to its stock with totals that follow, and the awkward units a number carries.
 import { Check } from "lucide";
 import { computed, platform, signal, Text, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { NumberInput } from "@/packages/ui/number-input";
-import { Progress } from "@/packages/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { NumberInput } from "@/components/ui/number-input";
+import { Progress } from "@/components/ui/progress";
+import { Icon } from "@/lib/ui/icons";
+import { Roll } from "@/lib/ui/motion";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
+import { colors, toneColor } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, LabeledRow } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const CART = [
   { name: "Linen shirt", detail: "Sand, M", price: 48, stock: 10 },

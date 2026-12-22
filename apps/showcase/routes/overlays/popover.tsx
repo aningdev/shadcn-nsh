@@ -1,6 +1,4 @@
-import { alpha, colors, feedback } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Popover: the official gallery's scene (`references/nsh/examples/gallery/demos/Popovers.tsx`)
+// Popover: NSH Gallery's scene
 // with this library's parts. The trigger is one of the scene's own views, handed to
 // `PopoverTrigger` as its element: `nsh/base` puts the press, focus and open state on it, so its
 // look, name and hover stay as the scene draws them.
@@ -22,16 +20,18 @@ import {
 } from "lucide";
 import { signal, Text, View } from "nsh";
 
-import { Avatar } from "@/packages/ui/avatar";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
   type PopoverOpenChangeReason,
-} from "@/packages/ui/popover";
-import { Stat } from "@/packages/ui/stat";
+} from "@/components/ui/popover";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, feedback } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import {

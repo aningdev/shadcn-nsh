@@ -1,21 +1,21 @@
-import { colors, rounded, tints, shape, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// TextView: the official gallery's scene (`references/nsh/examples/gallery/demos/TextViewDemo.tsx`)
+// TextView: NSH Gallery's scene
 // with this library's text view — Markdown, HTML, extensions, a streaming reply, and a selection
 // that crosses views. Images open in this library's `ImageViewer`.
 import { Code, Play } from "lucide";
 import { cleanup, keymap, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
-import { ImageViewer } from "@/packages/ui/image-viewer";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ImageViewer } from "@/components/ui/image-viewer";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   TextView,
   type TextViewRef,
   type TextViewImage,
   type TextViewCustomNode,
-} from "@/packages/ui/text-view";
+} from "@/components/ui/text-view";
+import { Icon } from "@/lib/ui/icons";
+import { colors, rounded, tints, shape, font } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 

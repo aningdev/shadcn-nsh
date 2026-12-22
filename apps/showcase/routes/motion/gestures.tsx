@@ -1,19 +1,8 @@
-// Gestures: the official gallery's scene (`references/nsh/examples/gallery/demos/Gestures.tsx`).
+// Gestures: NSH Gallery's scene.
 // Pan, pinch and rotation on one photo, a PanResponder ball, hover, wheel, raw touches, press
 // events, hit slop, pointer events and accessibility. Recognizers and the responder system are
 // `nsh`'s; buttons, badges, stats and press targets are this library's.
-import {
-  alpha,
-  colors,
-  feedback,
-  font,
-  press,
-  shape,
-  terminal,
-  tints,
-  controlFace,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { Bell, Play, Star, type IconNode } from "lucide";
 import type { GestureResponderEvent, JSX, MouseButton } from "nsh";
 import {
@@ -31,10 +20,23 @@ import {
 } from "nsh";
 import { Animated } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { ItemMedia } from "@/packages/ui/item";
-import { Pressable } from "@/packages/ui/pressable";
-import { Stat } from "@/packages/ui/stat";
+import { Button } from "@/components/ui/button";
+import { ItemMedia } from "@/components/ui/item";
+import { Pressable } from "@/components/ui/pressable";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import { density } from "@/lib/ui/sizes";
+import {
+  alpha,
+  colors,
+  feedback,
+  font,
+  press,
+  shape,
+  terminal,
+  tints,
+  controlFace,
+} from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import {
@@ -47,7 +49,6 @@ import {
   stage,
   StatusBadge,
 } from "../../components/motion";
-import { density } from "../../lib/look";
 
 /** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
 const sink = (scale: number): ViewStyle =>

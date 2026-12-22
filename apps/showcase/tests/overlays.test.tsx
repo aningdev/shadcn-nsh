@@ -2,6 +2,8 @@
 // its colors follow the scheme and the palette. The app is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
+import { kept } from "./kept";
+
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
@@ -115,7 +117,7 @@ test("the shadcn palette redraws an overlay demo's themed color", async () => {
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
   expect(app.spanStyle("text:Share a document").color).not.toBe(ink);
-  expect(app.storage()["palette"]).toBe("shadcn");
+  expect(kept(app).theme).toBe("shadcn");
 });
 
 test("a phone pushes Sheet and Menu, and their sheets still work", async () => {

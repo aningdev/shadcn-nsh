@@ -80,6 +80,8 @@ CI jobs in `check.yml` run by changed paths:
 
 Outside `check.yml`, `package-showcase.yml` packages the showcase apps: pull requests touching that workflow, `apps/showcase/release.json` or `scripts/showcase/release-config.ts`, manual dispatches, and every `v*` tag release (called by `publish-cli.yml` after the draft release exists, uploading the assets to it and then publishing it).
 
+In this repo the showcase resolves installed paths back to the packages. `apps/showcase/nsh.json` `resolve.alias` (and the same prefixes in `apps/showcase/tests/nsh.json` and `tsconfig.json` `paths`) maps `@/components/ui` to `packages/ui`, `@/lib/ui` to `packages/ui/lib`, `@/themes` to `packages/theme/themes`, and both `@/lib/ui/theme` and `@shadcn-nsh/theme` to the same `packages/theme/index.ts`. Theme state is a module singleton, so those two specifiers are one file. Specific prefixes come before wider ones, and `@` is last (`./` for the app, `../` for the tests). A copy published as a template drops the package aliases and keeps `"@": "./"`. Run it here with `bun run dev:showcase`. The palette and accent lists live in `apps/showcase/lib/palettes.ts` and `accents.ts`; the docs site and studio import that copy. `nsh.json` `theme` still points at `packages/theme/theme.json` here; that field is package config, not a source import. `schemes` and `openUrl.schemes` name the same scheme and change together.
+
 ## Adding a Component
 
 1. Run `bun run new:component <id> --base <Symbol>` (or `--view`), adding `--family` for multi-part components.

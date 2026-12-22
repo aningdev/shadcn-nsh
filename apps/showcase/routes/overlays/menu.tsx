@@ -1,6 +1,4 @@
-import { alpha, colors, font, isDark, terminal } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Menu: the official gallery's scene (`references/nsh/examples/gallery/demos/Menus.tsx`).
+// Menu: NSH Gallery's scene.
 // The rows, marks, popup and labels are this library's, and so are its `MenuTrigger`,
 // `MenuSubTrigger` and `MenuButton`; the trigger is one of the scene's own chips or rows, which
 // `nsh/base` makes the pressable without a wrapper. (The system menu's content is
@@ -48,15 +46,15 @@ import {
 } from "nsh";
 import { Toolbar } from "nsh/base";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
   type ContextMenuOpenChangeReason,
   ContextMenuRadioGroup,
   ContextMenuTrigger,
-} from "@/packages/ui/context-menu";
-import { Kbd } from "@/packages/ui/kbd";
+} from "@/components/ui/context-menu";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Menu,
   MenuButton,
@@ -74,7 +72,9 @@ import {
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
-} from "@/packages/ui/menu";
+} from "@/components/ui/menu";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, font, isDark, terminal } from "@/lib/ui/theme";
 
 import { Caption, DemoPage } from "../../components/kit";
 import {
@@ -87,7 +87,7 @@ import {
   type ToastContent,
 } from "../../components/overlays";
 import { SystemNote } from "../../components/system-controls";
-import { setAppearance } from "../../lib/theme";
+import { preferences } from "../../lib/preferences";
 
 const ZONES = [
   "UTC−10 Honolulu",
@@ -830,7 +830,7 @@ function Commands(props: {
             label={isDark() ? "Light appearance" : "Dark appearance"}
             icon={isDark() ? Sun : Moon}
             onSelect={() => {
-              setAppearance(isDark() ? "light" : "dark");
+              preferences.set({ appearance: isDark() ? "light" : "dark" });
               log("ran Toggle theme");
             }}
           />

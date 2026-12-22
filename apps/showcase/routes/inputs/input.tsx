@@ -1,7 +1,5 @@
-import { alpha, colors, toneColor, type Tone } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Input: the official gallery's form scenes (`references/nsh/examples/gallery/demos/Form.tsx`,
-// `Form`, `Search`, `SelectionDemo`) with this library's parts — a field that checks itself as it is
+// Input: NSH Gallery's form scenes
+// (`Form`, `Search`, `SelectionDemo`) with this library's parts — a field that checks itself as it is
 // typed, input groups with a prefix and a suffix, a search that waits for the typing to stop, and
 // the text a field carries (uppercased, read-only, disabled, a growing message).
 import { Check, Eye, EyeOff, Lock, Mail, Search } from "lucide";
@@ -19,14 +17,14 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   FileInput,
   FileInputDropzone,
   FileInputTrigger,
   type FileInputFile,
-} from "@/packages/ui/file-input";
-import { Input, type InputProps } from "@/packages/ui/input";
+} from "@/components/ui/file-input";
+import { Input, type InputProps } from "@/components/ui/input";
 import {
   InputClear,
   InputGroup,
@@ -34,12 +32,14 @@ import {
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
-} from "@/packages/ui/input-group";
-import { PasswordInput } from "@/packages/ui/password-input";
-import { Progress } from "@/packages/ui/progress";
+} from "@/components/ui/input-group";
+import { PasswordInput } from "@/components/ui/password-input";
+import { Progress } from "@/components/ui/progress";
+import { Icon } from "@/lib/ui/icons";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
+import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

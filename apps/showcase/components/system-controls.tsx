@@ -1,7 +1,7 @@
 // System controls: on the platform whose theme is on, the showcase uses the system's control; on
 // every other platform or theme it uses the drawn one. The wrappers below hold one value across
 // the swap, so a theme change never resets what the user chose.
-import { activeTheme } from "@shadcn-nsh/theme";
+
 import type { JSX } from "nsh";
 import { platform, signal, View } from "nsh";
 
@@ -10,25 +10,26 @@ import {
   DatePickerContent,
   DatePickerTrigger,
   type DateMatcher,
-} from "@/packages/ui/date-picker";
-import { listRow, RowDivider } from "@/packages/ui/lib/rows";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
-import { Switch } from "@/packages/ui/switch";
+} from "@/components/ui/date-picker";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
 import {
   SystemDateTimePicker,
   type SystemDateTimePickerProps,
-} from "@/packages/ui/system-date-time-picker";
+} from "@/components/ui/system-date-time-picker";
 import {
   SystemSegmentedControl,
   type SystemSegmentedControlProps,
-} from "@/packages/ui/system-segmented-control";
-import { SystemSwitch, type SystemSwitchProps } from "@/packages/ui/system-switch";
+} from "@/components/ui/system-segmented-control";
+import { SystemSwitch, type SystemSwitchProps } from "@/components/ui/system-switch";
+import { listRow, RowDivider } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
+import { activeTheme } from "@/lib/ui/theme";
 
-import { controlSize } from "../lib/look";
 import { Caption, RowLabel } from "./kit";
 
 export type { SystemDateTimePickerProps, SystemSegmentedControlProps, SystemSwitchProps };
-import { TimeField } from "@/packages/ui/time-field";
+import { TimeField } from "@/components/ui/time-field";
 
 type SwitchChange = NonNullable<SystemSwitchProps["onCheckedChange"]>;
 type SegmentedChange = NonNullable<SystemSegmentedControlProps["onValueChange"]>;

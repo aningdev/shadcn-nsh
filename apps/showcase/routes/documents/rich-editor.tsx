@@ -1,18 +1,5 @@
-import {
-  alpha,
-  colors,
-  control,
-  rounded,
-  shape,
-  font,
-  stroke,
-  resolveSurface,
-  surfaceBorderWidth,
-  terminal,
-} from "@shadcn-nsh/theme";
-import { Icon, Surface } from "@shadcn-nsh/ui";
-// RichEditor: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/RichEditorDemo.tsx`, with its link menu, toolbar and
+// RichEditor: NSH Gallery's scene
+// (with its link menu, toolbar and
 // node views). The document is this library's session API (`nsh/base`'s, re-exported beside the
 // view), and the view is this library's `RichEditor`. The shell gives the screen a flex view, so
 // the document and the node views split it as upstream's do.
@@ -61,8 +48,8 @@ import {
 } from "lucide";
 import { openUrl, Overlay, signal, Text, View, type ViewStyle } from "nsh";
 
-import { IconButton } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+import { IconButton } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   command,
   createRichEditor,
@@ -77,10 +64,24 @@ import {
   StarterKit,
   TableKit,
   undo,
-} from "@/packages/ui/rich-editor";
-import { Separator } from "@/packages/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { Toggle, ToggleGroup, toggleGlyph } from "@/packages/ui/toggle";
+} from "@/components/ui/rich-editor";
+import { Separator } from "@/components/ui/separator";
+import { Surface } from "@/components/ui/surface";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Toggle, ToggleGroup, toggleGlyph } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  colors,
+  control,
+  rounded,
+  shape,
+  font,
+  stroke,
+  resolveSurface,
+  surfaceBorderWidth,
+  terminal,
+} from "@/lib/ui/theme";
 
 import { createLinkMenu } from "../../features/editors/editor-link";
 

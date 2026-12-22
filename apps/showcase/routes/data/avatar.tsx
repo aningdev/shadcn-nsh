@@ -1,23 +1,25 @@
-import { colors } from "@shadcn-nsh/theme";
-import { Trash2 } from "lucide";
-// Avatar: the official gallery's scene (`references/nsh/examples/gallery/demos/AvatarDemo.tsx`).
+// Avatar: NSH Gallery's scene.
 // The picture, the initials and the identity colors are this library's `Avatar`. A stacked row
 // is `AvatarGroup`, the overflow count `AvatarGroupCount`, and the presence mark `AvatarBadge`.
 // A team row is the library's `Pressable`: `Button` is a filled control, not a list row.
+
+import { Trash2 } from "lucide";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
-import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
-import { Badge } from "@/packages/ui/badge";
-import { Button as UiButton } from "@/packages/ui/button";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { Pressable } from "@/packages/ui/pressable";
+import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button as UiButton } from "@/components/ui/button";
+import { Pressable } from "@/components/ui/pressable";
+import { motionClass } from "@/lib/ui/motion";
+import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
+import { colors } from "@/lib/ui/theme";
 
 import { photoUrl } from "../../components/graphics";
 import { DemoPage } from "../../components/kit";
 import { Choices, pointer, SceneCard } from "../../components/overlays";
 import { SystemNote } from "../../components/system-controls";
-import { controlSize, motionClass } from "../../lib/look";
 
 /** NSH's maintainers, by name: their GitHub logins and account ids. */
 const MAINTAINERS = [

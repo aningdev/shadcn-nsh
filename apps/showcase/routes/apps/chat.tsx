@@ -9,19 +9,7 @@
 // as well (the engine picker by the composer): the showcase runs on machines without either CLI,
 // so every scene has to be walkable there. Scenario chips and the long conversation are always the
 // scripted tour; a typed message goes to the engine chosen.
-import {
-  alpha,
-  colors,
-  resolveSurface,
-  feedback,
-  follow,
-  motion,
-  rounded,
-  terminal,
-  tints,
-  shape,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   Brain,
   FileText,
@@ -53,25 +41,25 @@ import {
   safeAreaInsets,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
-import { Button, IconButton } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Bubble, BubbleContent, BubbleText } from "@/components/ui/bubble";
+import { Button, IconButton } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupTextarea,
-} from "@/packages/ui/input-group";
-import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
-import { MessageActions } from "@/packages/ui/message";
+} from "@/components/ui/input-group";
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+import { MessageActions } from "@/components/ui/message";
 import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerViewport,
-} from "@/packages/ui/message-scroller";
-import { Pressable } from "@/packages/ui/pressable";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { Toggle } from "@/packages/ui/toggle";
+} from "@/components/ui/message-scroller";
+import { Pressable } from "@/components/ui/pressable";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Toggle } from "@/components/ui/toggle";
 import {
   Trace,
   TraceCollapsible,
@@ -80,7 +68,20 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "@/packages/ui/trace";
+} from "@/components/ui/trace";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  colors,
+  resolveSurface,
+  feedback,
+  follow,
+  motion,
+  rounded,
+  terminal,
+  tints,
+  shape,
+} from "@/lib/ui/theme";
 
 import { IconTile } from "../../components/apps";
 import { Appear } from "../../components/motion";
@@ -1004,7 +1005,7 @@ export function ChatDemo() {
           </View>
 
           {/* The "+" menu: attachments and the scenarios, to replay them. It leaves the tree when
-              closed, so nothing hidden sits under the pointer or in front of VoiceOver. */}
+ closed, so nothing hidden sits under the pointer or in front of VoiceOver. */}
           <If when={menu()}>
             <View
               onPress={() => menu.set(false)}

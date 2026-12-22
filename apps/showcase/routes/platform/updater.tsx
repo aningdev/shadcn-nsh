@@ -1,17 +1,19 @@
 // nsh/updater: asks the source in nsh.json's "updater" for a newer version, then downloads it and
-// replaces the app, or sends the user to its link where the app cannot replace itself. The
-// released showcase checks its GitHub releases (`apps/showcase/release.json`); a development run
-// names no source, so there the check answers that there is nothing to install.
-import { colors } from "@shadcn-nsh/theme";
+// replaces the app, or sends the user to its link where the app cannot replace itself. That field
+// needs `github` (an owner and a repo) or `url`, plus `publicKey`. Without it, the check has
+// nothing to ask.
+
 import { signal } from "nsh";
 import { Text } from "nsh";
 import { openUrl } from "nsh";
 import { checkForUpdate, downloadUpdate, installAndRestart, type AppUpdate } from "nsh/updater";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import { Card, Note } from "../../components/platform";
+import { updatesConfigured } from "../../lib/app";
 
 /** `nsh/updater`'s check, download and replacement, with what each step reported. */
 export function UpdaterDemo() {
@@ -65,8 +67,9 @@ export function UpdaterDemo() {
           <Button onPress={install}>Install</Button>
         </If>
         <Note>
-          The released showcase checks its GitHub releases for a newer version, signed with the
-          project's key; a development run names no source, so the check reports no update.
+          {updatesConfigured
+            ? "This build checks the source named in nsh.json's updater, signed with that config's public key."
+            : 'nsh.json needs an "updater" with github (an owner and a repo) or url, plus publicKey.'}
         </Note>
       </Card>
     </DemoPage>

@@ -1,14 +1,5 @@
-import {
-  alpha,
-  colors,
-  type Tone,
-  toneColor,
-  shape,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-// Scroll: the official gallery's Scrolling scene
-// (`references/nsh/examples/gallery/demos/Scrolling.tsx`): paging with parallax, snapping cards,
+// Scroll: NSH Gallery's Scrolling scene:
+// paging with parallax, snapping cards,
 // pinch zoom, the events and switches around a scroll view, NEW posts arriving on top, and taps
 // with the keyboard up. `Scroll` and `List` are `nsh`'s primitives; the cards, buttons, input and
 // progress come from this library.
@@ -25,9 +16,18 @@ import {
   View,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  alpha,
+  colors,
+  type Tone,
+  toneColor,
+  shape,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Api, Choice, Figure, FigureBar, SwitchRow } from "../../components/primitives";
@@ -726,7 +726,7 @@ export function ScrollDemo() {
       </DemoCard>
       <DemoCard title="Taps with the keyboard up" subtitle="keyboardShouldPersistTaps">
         {/* The page's scroll is `kit`'s; this box is its own scroll view so the setting has one
-            to apply to (the gallery sets it on its page). */}
+ to apply to (the gallery sets it on its page). */}
         <Scroll keyboardShouldPersistTaps={taps()} style={{ height: 250 }} scrollbar={false}>
           <View style={{ gap: 12 }}>
             <Choice

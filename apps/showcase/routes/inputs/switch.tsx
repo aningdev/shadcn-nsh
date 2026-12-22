@@ -1,14 +1,20 @@
-import { colors } from "@shadcn-nsh/theme";
-// Switch: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`)
+// Switch: NSH Gallery's scene
 // with this library's parts — settings that take effect at once, two of them needing another on,
 // the settings row shadcn composes (a Field in a row with the control), and the sizes.
 import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
-import { RowGroup } from "@/packages/ui/lib/rows";
-import { Switch } from "@/packages/ui/switch";
-import { SystemSwitch } from "@/packages/ui/system-switch";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
+import { SystemSwitch } from "@/components/ui/system-switch";
+import { RowGroup } from "@/lib/ui/rows";
+import { colors } from "@/lib/ui/theme";
 
 import { IconTile } from "../../components/apps";
 import { Caption, DemoCard, DemoPage, DemoRow } from "../../components/kit";
@@ -74,7 +80,7 @@ export function SwitchDemo() {
       <SystemNote />
       <DemoCard title="Settings" subtitle="Two groups; two settings need another on">
         {/* Each row is the switch itself, straight in the card's padding, which the
-            hover fill reaches into: its icon leads, its track at the trailing edge. */}
+ hover fill reaches into: its icon leads, its track at the trailing edge. */}
         <View>
           <RowGroup>
             <Group first title="Alerts" />

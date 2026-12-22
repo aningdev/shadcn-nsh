@@ -1,9 +1,9 @@
-// Styles: the official gallery's scene (`references/nsh/examples/gallery/demos/Styles.tsx`) with
+// Styles: NSH Gallery's scene with
 // this library's theme. Every specimen stands on a stage so one style at a time reads: corners
 // (circular and continuous, per corner), a progressive blur that layers `backdropFilter` under
 // masks, borders per side in each style, shadows that glow rather than darken, clipping and
 // stacking order, 3D transforms with two faces, numerals, and a right-to-left layout.
-import { alpha, colors, isDark, tints, shape, font, resolveSurface } from "@shadcn-nsh/theme";
+
 import {
   Animated,
   cleanup,
@@ -21,9 +21,10 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { alpha, colors, isDark, tints, shape, font, resolveSurface } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";

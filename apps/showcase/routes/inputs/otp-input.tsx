@@ -1,17 +1,17 @@
-import { colors, toneColor, type Tone } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// One-time code: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Verify`, `SignIn`, `Pin`) with this library's parts — six cells in two groups with a verdict, a code sent
+// One-time code: NSH Gallery's three scenes
+// (`Verify`, `SignIn`, `Pin`) with this library's parts — six cells in two groups with a verdict, a code sent
 // on request with a countdown and three tries, and a PIN chosen then confirmed.
 import { Check, Clock } from "lucide";
 import { cleanup, computed, platform, signal, Text, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { OtpInput } from "@/packages/ui/otp-input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { OtpInput } from "@/components/ui/otp-input";
+import { Icon } from "@/lib/ui/icons";
+import { controlSize } from "@/lib/ui/sizes";
+import { colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
-import { controlSize } from "../../lib/look";
 
 const CODE = "246810";
 const SIGN_IN_CODE = "135790";
