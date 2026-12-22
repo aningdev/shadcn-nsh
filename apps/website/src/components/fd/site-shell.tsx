@@ -63,23 +63,23 @@ export function SiteShell({ children, main = true }: { children: ReactNode; main
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <Link to="/" aria-label={`${SITE_TITLE} home`} className="flex shrink-0 items-center">
             <span className="inline-flex sm:hidden">
-              <img src="/brand/mark.svg" alt={SITE_TITLE} className="brand-for-light h-7 w-auto" />
+              <img src="/brand/mark.svg" alt={SITE_TITLE} className="brand-for-light h-6 w-auto" />
               <img
                 src="/brand/mark-dark.svg"
                 alt={SITE_TITLE}
-                className="brand-for-dark h-7 w-auto"
+                className="brand-for-dark h-6 w-auto"
               />
             </span>
             <span className="hidden sm:inline-flex">
               <img
                 src="/brand/lockup.svg"
                 alt={SITE_TITLE}
-                className="brand-for-light h-7 w-auto"
+                className="brand-for-light h-5 w-auto"
               />
               <img
                 src="/brand/lockup-dark.svg"
                 alt={SITE_TITLE}
-                className="brand-for-dark h-7 w-auto"
+                className="brand-for-dark h-5 w-auto"
               />
             </span>
           </Link>
