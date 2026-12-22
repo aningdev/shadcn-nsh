@@ -346,14 +346,8 @@ function Hero(props: {
             : `Pull to refresh. Scrolling to the end loads ${PAGE} more.`}
         </Text>
         <If when={platform.desktop}>
-          <Button
-            accessibilityLabel="Refresh"
-            size="sm"
-            variant="secondary"
-            disabled={props.refreshing}
-            onPress={props.refresh}
-          >
-            {props.refreshing ? "Refreshing…" : "Refresh"}
+          <Button size="sm" variant="secondary" pending={props.refreshing} onPress={props.refresh}>
+            Refresh
           </Button>
         </If>
       </View>

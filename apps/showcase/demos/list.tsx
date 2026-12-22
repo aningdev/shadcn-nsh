@@ -767,7 +767,7 @@ function More() {
             />
             {/* The mouse does not pull scroll views down: desktops refresh here. */}
             <If when={desk}>
-              <Button variant="secondary" disabled={refreshing()} onPress={refresh}>
+              <Button variant="secondary" pending={refreshing()} onPress={refresh}>
                 Refresh
               </Button>
             </If>

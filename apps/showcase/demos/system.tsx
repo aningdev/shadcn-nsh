@@ -632,8 +632,8 @@ function Network() {
       </If>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Button disabled={result.loading()} onPress={load}>
-            {result.loading() ? "Loading…" : "fetch()"}
+          <Button pending={result.loading()} onPress={load}>
+            fetch()
           </Button>
         </View>
         <View style={{ flex: 1 }}>

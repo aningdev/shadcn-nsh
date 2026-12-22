@@ -89,10 +89,8 @@ function Action(props: {
   return (
     <Card title={props.name} subtitle={props.detail}>
       <Button
-        disabled={props.scene.busy()[props.name] ?? false}
-        onPress={() => {
-          void props.scene.run(props.name, props.action);
-        }}
+        pending={props.scene.busy()[props.name] ?? false}
+        onPress={() => props.scene.run(props.name, props.action)}
       >
         {`Run ${props.name}`}
       </Button>
@@ -377,12 +375,7 @@ function WebSockets() {
       title="WebSockets"
       subtitle="websocket module and global WebSocket · local echo on 127.0.0.1:9877"
     >
-      <Button
-        disabled={busy()}
-        onPress={() => {
-          void run();
-        }}
-      >
+      <Button pending={busy()} onPress={run}>
         Run WebSockets
       </Button>
       <View>

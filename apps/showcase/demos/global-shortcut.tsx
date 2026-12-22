@@ -39,7 +39,7 @@ export function GlobalShortcutDemo() {
         }
       >
         <Row first>
-          <Button disabled={!isAvailable || status() === "on"} onPress={() => void register()}>
+          <Button disabled={!isAvailable || status() === "on"} onPress={register}>
             Register
           </Button>
           <Button variant="ghost" disabled={status() !== "on"} onPress={unregister}>

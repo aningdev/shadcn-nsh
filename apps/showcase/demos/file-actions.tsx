@@ -56,6 +56,8 @@ export function FileActionsDemo() {
     disposed.set(true);
     void removeSample();
   });
+  /** No press while another action runs; the one that runs shows its own pending look. */
+  const blocked = (name: string) => !available || (busy() !== null && busy() !== name);
   const run = async (name: string, action: () => Promise<string>) => {
     if (busy()) return;
     busy.set(name);
@@ -78,9 +80,10 @@ export function FileActionsDemo() {
         <Row first>
           <Button
             variant="secondary"
-            disabled={!available || busy() !== null}
+            disabled={blocked("Create sample")}
+            pending={busy() === "Create sample"}
             onPress={() =>
-              void run("Create sample", async () => {
+              run("Create sample", async () => {
                 const file = await ensureSample();
                 return `Created ${file}`;
               })
@@ -89,9 +92,10 @@ export function FileActionsDemo() {
             Create sample
           </Button>
           <Button
-            disabled={!available || busy() !== null}
+            disabled={blocked("Open")}
+            pending={busy() === "Open"}
             onPress={() =>
-              void run("Open", async () => {
+              run("Open", async () => {
                 const file = await ensureSample();
                 await openPath(file);
                 return `Opened ${file}`;
@@ -101,9 +105,10 @@ export function FileActionsDemo() {
             Open
           </Button>
           <Button
-            disabled={!available || busy() !== null}
+            disabled={blocked("Reveal")}
+            pending={busy() === "Reveal"}
             onPress={() =>
-              void run("Reveal", async () => {
+              run("Reveal", async () => {
                 const file = await ensureSample();
                 await revealPath(file);
                 return `Revealed ${file}`;
@@ -113,9 +118,10 @@ export function FileActionsDemo() {
             Reveal
           </Button>
           <Button
-            disabled={!available || busy() !== null}
+            disabled={blocked("Pick save path")}
+            pending={busy() === "Pick save path"}
             onPress={() =>
-              void run("Pick save path", async () => {
+              run("Pick save path", async () => {
                 const directory = tempDirectory();
                 await mkdir(directory, { recursive: true });
                 const chosen = await pickSavePath({
