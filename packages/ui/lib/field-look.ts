@@ -166,7 +166,7 @@ export interface FieldLookOptions {
   /**
    * `default`: the field's fill and edge. `soft`: the theme's faint fill and no resting edge,
    * hover deepening the fill, the focus edge kept without a focus fill (a search field, a
-   * toolbar filter); invalid and disabled still show. `ghost`: nothing at rest — no fill, no
+   * toolbar filter); invalid still draws its edge and disabled only fades. `ghost`: nothing at rest — no fill, no
    * edge — with the text and the placeholder as they are and the focus ring kept (a title that
    * turns into a field); disabled and invalid still show.
    */
@@ -218,7 +218,8 @@ function fieldFlags(o: FieldLookOptions | undefined) {
 function fieldEdge(o: FieldLookOptions | undefined): string {
   const { invalid, ghost, soft, disabled, flat } = fieldFlags(o);
   if (invalid) return wellEdgeClasses({ rest: "border-destructive", invalid });
-  if (ghost || (soft && !flat)) return wellEdgeClasses({ rest: "border-transparent" });
+  if (ghost || (soft && (disabled || !flat)))
+    return wellEdgeClasses({ rest: "border-transparent" });
   if (disabled && feedback.disabled.replaceFace) {
     return wellEdgeClasses({ rest: "border-transparent" });
   }
@@ -271,10 +272,10 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
         ? { borderColor: colors.destructive, ...fieldShade(shade) }
         : ghost
           ? { borderColor: "transparent" }
-          : flat
-            ? { borderColor: colors.line }
-            : soft
-              ? { borderColor: "transparent" }
+          : soft && (disabled || !flat)
+            ? { borderColor: "transparent" }
+            : flat
+              ? { borderColor: colors.line }
               : fieldRestEdge(field, shade);
   const tone = fieldFocusTone(field, invalid);
   const ringInit: ViewStyle = terminal
