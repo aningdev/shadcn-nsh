@@ -78,10 +78,13 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await app.press("text:Apple palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") !== gallery);
   await frameFollowsCard(app);
-  await sameFill(app, () => listFill(app));
-  expect(treeFill(app)).toBe(listFill(app));
-  // Apple's popup option is the solid accent; the selection stays neutral.
-  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
+  // On macOS the system's selection material stands in for the fill of the rows the library draws.
+  await app.waitUntil(() => treeFill(app) === "" && listFill(app) === "");
+  // A row the app draws itself carries no material, so it keeps the neutral fill: never none, and
+  // never the popup option's solid accent.
+  const own = app.viewStyle("role:treeitem[own row]")?.backgroundColor ?? "";
+  expect(own).not.toBe("");
+  expect(own).not.toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);

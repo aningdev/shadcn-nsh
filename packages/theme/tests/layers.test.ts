@@ -5,7 +5,15 @@
 import { describe, expect, test } from "bun:test";
 
 import { materials } from "../materials";
-import { LAYERS, macosMaterial, materialMode, type Layer, type LayerSpec } from "../runtime/layers";
+import {
+  LAYERS,
+  PART_MATERIALS,
+  layerMaterialMode,
+  macosMaterial,
+  materialMode,
+  type Layer,
+  type LayerSpec,
+} from "../runtime/layers";
 import type { SurfaceRole } from "../schema";
 import { ALL_THEMES } from "../themes";
 
@@ -122,6 +130,78 @@ describe("layers", () => {
     ]) {
       expect(mode("macos", "chrome", options)).not.toBe("window");
       expect(mode("windows", "chrome", options)).not.toBe("window");
+    }
+  });
+
+  test("parts map macOS material names, Windows strategies and defaults", () => {
+    expect(PART_MATERIALS).toEqual({
+      chrome: {
+        sidebar: { macos: "sidebar", windows: "window" },
+        titlebar: { macos: "titlebar", windows: "window" },
+        header: { macos: "headerView", windows: "surface" },
+      },
+      popover: {
+        menu: { macos: "menu", windows: "popup-blur" },
+        popover: { macos: "popover", windows: "popup-blur" },
+      },
+      modal: {
+        dialog: { macos: "sheet", windows: "surface" },
+        fullscreen: { macos: "fullScreenUI", windows: "surface" },
+      },
+    });
+    for (const [layer, part] of [
+      ["chrome", "sidebar"],
+      ["popover", "menu"],
+      ["modal", "dialog"],
+    ] as const) {
+      const host = LAYERS[layer].host.desktop;
+      expect(macosMaterial(layer, host, false, glassSpec, part)).toEqual(
+        macosMaterial(layer, host, false, glassSpec),
+      );
+    }
+    expect(macosMaterial("chrome", "view", false, glassSpec, "titlebar")?.material).toBe(
+      "titlebar",
+    );
+    expect(macosMaterial("chrome", "view", false, glassSpec, "header")).toEqual({
+      material: "headerView",
+      blending: "withinWindow",
+    });
+    expect(macosMaterial("popover", "popup", false, glassSpec, "popover")).toMatchObject({
+      material: "popover",
+      blending: "behindWindow",
+      state: "active",
+    });
+    expect(macosMaterial("popover", "view", true, glassSpec, "popover")?.material).toBe("sheet");
+    expect(macosMaterial("modal", "view", false, glassSpec, "fullscreen")?.material).toBe(
+      "fullScreenUI",
+    );
+  });
+
+  test("the header part never takes window material or system glass", () => {
+    const both = { declaredWindowBackdrop: "sidebar", themeWindowBackdrop: "window" } as const;
+    const cases = [
+      ["ios", "26.0"],
+      ["macos", "26.0"],
+      ["windows", "11"],
+      ["android", "33"],
+      ["linux", "1"],
+      ["web", "1"],
+    ] as const;
+    for (const [os, version] of cases) {
+      for (const host of ["view", "popup"] as const) {
+        const mode = layerMaterialMode(
+          os,
+          version,
+          "chrome",
+          host,
+          false,
+          glassSpec,
+          both,
+          "header",
+        );
+        expect(mode).not.toBe("window");
+        expect(mode).not.toBe("glass");
+      }
     }
   });
 });

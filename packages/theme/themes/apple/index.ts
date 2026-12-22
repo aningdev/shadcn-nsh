@@ -16,7 +16,7 @@ export const apple = defineTheme({
   id: "apple",
   label: "Apple",
   accent: "system",
-  window: { backdrop: "sidebar" },
+  window: { backdrop: "sidebar", parts: "system" },
   extends: base,
   tokens: {
     radius: { modal: 16 },
@@ -300,7 +300,9 @@ export const apple = defineTheme({
     // The gallery's neutral state layers are inherited; an app that wants AppKit's emphasized accent
     // selection sets it on the row.
     list: {
-      // An AppKit menu's current row: the solid accent under white content.
+      // A selected row in a sidebar or list is AppKit's own selection material; popup rows keep
+      // the solid accent under white content.
+      item: { selectedMaterial: "system" },
       option: { highlight: "primary" },
     },
     // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at

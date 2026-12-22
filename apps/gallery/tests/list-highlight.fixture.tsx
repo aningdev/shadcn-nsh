@@ -35,6 +35,8 @@ const items: CommandItem[] = [
   { id: "two", label: "Second command" },
 ];
 
+const drawn: TreeItem[] = [{ id: "own", label: "own row" }];
+
 const files: TreeItem[] = [
   { id: "src", label: "src" },
   { id: "notes", label: "notes.txt" },
@@ -78,6 +80,13 @@ function App() {
         items={files}
         defaultSelected="src"
         style={{ width: 240, height: 120 }}
+      />
+      <Tree
+        accessibilityLabel="App rows"
+        items={drawn}
+        defaultSelected="own"
+        renderItem={(entry) => <Text>{entry.label}</Text>}
+        style={{ width: 240, height: 48 }}
       />
       <Listbox accessibilityLabel="Frameworks" defaultValue="react">
         <ListboxItem value="react" testID="list-selected">

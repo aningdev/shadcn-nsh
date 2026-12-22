@@ -25,7 +25,17 @@ import type {
   WindowContentSpec,
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
-import { LAYERS, type Layer, layerMaterialMode, macosMaterial } from "./layers";
+import {
+  LAYERS,
+  LAYER_DEFAULT_PART,
+  type Layer,
+  type LayerPart,
+  type ChromePart,
+  type PopoverPart,
+  type ModalPart,
+  layerMaterialMode,
+  macosMaterial,
+} from "./layers";
 import { resolveCorner, snapStroke, stroke } from "./metrics";
 import {
   activeSpec,
@@ -166,6 +176,7 @@ const VIEW_HOST: MaterialHost = "view";
 interface SurfacePlace {
   readonly layer: Layer;
   readonly host: MaterialHost;
+  readonly part?: LayerPart;
 }
 
 export function compileSurfaceLayer(
@@ -248,6 +259,7 @@ function compileSurfaceLayerAt(
       declaredWindowBackdrop: declaredWindowBackdrop(),
       themeWindowBackdrop: windowBackdrop(),
     },
+    place.part,
   );
 
   const scheme = isDark() ? "dark" : "light";
@@ -317,7 +329,13 @@ function compileSurfaceLayerAt(
         break;
       }
       case "macos": {
-        const backdrop = macosMaterial(place.layer, place.host, tier === "touch", material);
+        const backdrop = macosMaterial(
+          place.layer,
+          place.host,
+          tier === "touch",
+          material,
+          place.part,
+        );
         if (backdrop !== null) platformProps.macos = { backdrop };
         break;
       }
@@ -384,14 +402,40 @@ export type SurfaceRequest = {
       readonly layer?: never;
       readonly host?: never;
       readonly material?: never;
+      readonly part?: never;
     }
   | {
-      readonly layer: SurfaceLayerName;
+      readonly layer: "chrome";
       readonly role?: never;
       /** The host the material draws in, over the layer's own host on this run's tier. */
       readonly host?: MaterialHost;
       /** Override the layer's declared material; `null` draws none. */
       readonly material?: MaterialName | null;
+      /** The named part of the window frame; defaults to `"sidebar"`. */
+      readonly part?: ChromePart;
+    }
+  | {
+      readonly layer: "popover";
+      readonly role?: never;
+      readonly host?: MaterialHost;
+      readonly material?: MaterialName | null;
+      /** The named part of the popover layer; defaults to `"menu"`. */
+      readonly part?: PopoverPart;
+    }
+  | {
+      readonly layer: "modal";
+      readonly role?: never;
+      readonly host?: MaterialHost;
+      readonly material?: MaterialName | null;
+      /** The named part of the modal layer; defaults to `"dialog"`. */
+      readonly part?: ModalPart;
+    }
+  | {
+      readonly layer: Exclude<SurfaceLayerName, "chrome" | "popover" | "modal">;
+      readonly role?: never;
+      readonly host?: MaterialHost;
+      readonly material?: MaterialName | null;
+      readonly part?: never;
     }
 );
 
@@ -412,7 +456,11 @@ function requestKey(request: SurfaceRequest): string {
       : request.material === null
         ? "null"
         : request.material;
-  return `layer:${request.layer}|n:${nested}|e:${elevation}|h:${host}|m:${material}`;
+  const part =
+    request.layer === "chrome" || request.layer === "popover" || request.layer === "modal"
+      ? (request.part ?? LAYER_DEFAULT_PART[request.layer])
+      : "";
+  return `layer:${request.layer}|n:${nested}|e:${elevation}|h:${host}|m:${material}|p:${part}`;
 }
 
 /**
@@ -438,7 +486,15 @@ export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
     const resolved = layerRole(request.layer);
     if (resolved === null) throw new Error(`layer ${request.layer} has no surface role`);
     role = resolved;
-    place = { layer: request.layer, host: request.host ?? layerHost(request.layer) };
+    const part =
+      request.layer === "chrome" || request.layer === "popover" || request.layer === "modal"
+        ? (request.part ?? LAYER_DEFAULT_PART[request.layer])
+        : undefined;
+    place = {
+      layer: request.layer,
+      host: request.host ?? layerHost(request.layer),
+      ...(part === undefined ? {} : { part }),
+    };
     material = request.material;
   }
   const out: ResolvedSurface = {
@@ -452,6 +508,26 @@ export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
   };
   m.surfaces.set(key, out);
   return out;
+}
+
+/**
+ * A part that leaves its usual ground for the system's own material: only where the theme asks for
+ * it (`window.parts: "system"`) and macOS draws it, else `null` and the component keeps its ground.
+ */
+function systemPart(request: SurfaceRequest): ResolvedSurface | null {
+  if (platform.os !== "macos" || activeSpec().window?.parts !== "system") return null;
+  const surface = resolveSurface(request);
+  return surface.materialMode === "native" ? surface : null;
+}
+
+/** The header of a content column in the system's header material, or `null` (it keeps the page's fill). */
+export function contentHeaderSurface(): ResolvedSurface | null {
+  return systemPart({ layer: "chrome", host: VIEW_HOST, part: "header" });
+}
+
+/** A full-window viewer's ground in the system's full-screen material, or `null` (it keeps its opaque ground). */
+export function fullscreenModalSurface(): ResolvedSurface | null {
+  return systemPart({ layer: "modal", host: VIEW_HOST, part: "fullscreen" });
 }
 
 /** The pane layer a theme draws over the window material (`window.content`). */

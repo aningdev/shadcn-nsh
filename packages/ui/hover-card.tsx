@@ -175,11 +175,11 @@ export function HoverCardContent(props: HoverCardContentProps) {
       onClose={ctx.onClose}
       popupMacos={
         props.popupMacos ??
-        popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupMacos
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupMacos
       }
       popupWindows={
         props.popupWindows ??
-        popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupWindows
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
       }
       popupStyle={{
         ...rounded(control("popup").corner),

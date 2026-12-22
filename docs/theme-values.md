@@ -394,6 +394,7 @@
 | `controls.face.raised.sheen` | 凸起控件面的内高光 | — | — | `[{"y":1,"blur":0,"color":{"color":"foreground","alpha":0.08}}]` | — | — |
 | `controls.switch.thumb.pressOpacity` | 开关滑块按下时的不透明度（Liquid Glass 抬起变透明；省略为 1） | — | — | 0.5 | — | — |
 | `controls.slider.thumb.draggingOpacity` | 滑杆手柄拖动时的不透明度（省略为 1） | — | — | 0.5 | — | — |
+| `controls.list.item.selectedMaterial` | 列表持久选中项材质：system 在 macOS 上让列表行与树行用系统选中材质代替选中底色；省略用选中底色 | — | — | `system` | — | — |
 | `controls.tabs.selectedWeight` | 选中标签的文字字重（缺省为 `label` 字重） | — | — | 400 / 600 | — | — |
 | `controls.face.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `controls.tabs.indicator.elevation` | 标签栏选中滑块的平台阴影高度（dp） | — | — | — | 0 | — |

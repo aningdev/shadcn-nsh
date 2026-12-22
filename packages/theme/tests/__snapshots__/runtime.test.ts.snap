@@ -264,6 +264,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.18636 0.01318 264.182) 10%, transparent)",
       "selectedInk": "oklch(0.18636 0.01318 264.182)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -909,6 +913,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 10%, transparent)",
       "selectedInk": "oklch(0.95193 0.00289 264.542)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -1544,6 +1552,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.145 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.145 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": 600,
     },
     "popup": {
@@ -2165,6 +2177,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.985 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.985 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": 600,
     },
     "popup": {
@@ -2789,6 +2805,17 @@ exports[`resolved looks stay put apple light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0 0 0) 10%, transparent)",
       "selectedInk": "oklch(0 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "",
+        "platformProps": {
+          "macos": {
+            "backdrop": {
+              "blending": "withinWindow",
+              "material": "selection",
+            },
+          },
+        },
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -3485,6 +3512,17 @@ exports[`resolved looks stay put apple dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(1 0 0) 10%, transparent)",
       "selectedInk": "oklch(1 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "",
+        "platformProps": {
+          "macos": {
+            "backdrop": {
+              "blending": "withinWindow",
+              "material": "selection",
+            },
+          },
+        },
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -4185,6 +4223,10 @@ exports[`resolved looks stay put winui light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.21779 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.21779 0 0)",
       "selectedMark": "pill",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -4890,6 +4932,10 @@ exports[`resolved looks stay put winui dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(1 0 0) 10%, transparent)",
       "selectedInk": "oklch(1 0 0)",
       "selectedMark": "pill",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -5589,6 +5635,10 @@ exports[`resolved looks stay put material light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 14.000000000000002%, transparent)",
       "selectedInk": "oklch(0.22652 0.00999 303.714)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_12%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_14.000000000000002%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -6234,6 +6284,10 @@ exports[`resolved looks stay put material dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 14.000000000000002%, transparent)",
       "selectedInk": "oklch(0.91401 0.01366 314.754)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_12%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_14.000000000000002%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {

@@ -5,7 +5,7 @@ import { materialOf, materials, tintOf } from "../materials";
 import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
-import { apple, material, nshGallery, shadcn, winui } from "../themes";
+import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
 
 // Minimal reactive NSH mock installed before dynamically importing `../runtime/*`.
 type Listener = () => void;
@@ -146,8 +146,16 @@ const {
   tints,
 } = colorsMod;
 const { LAYERS } = layersMod;
-const { fillStyle, materialMode, resolveFill, resolveSurface, controlFace, windowContentSurface } =
-  surfacesMod;
+const {
+  contentHeaderSurface,
+  controlFace,
+  fillStyle,
+  fullscreenModalSurface,
+  materialMode,
+  resolveFill,
+  resolveSurface,
+  windowContentSurface,
+} = surfacesMod;
 const { control } = controlsMod;
 const { snapStroke, stroke } = metricsMod;
 const { follow, motion } = motionMod;
@@ -619,6 +627,16 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       resolveSurface({ role: "card", layer: "toast" });
       // @ts-expect-error — a stacking layer's role is not an in-flow role.
       resolveSurface({ role: "overlay" });
+      // @ts-expect-error — a part belongs to its layer: chrome has sidebar/titlebar/header.
+      resolveSurface({ layer: "chrome", part: "menu" });
+      // @ts-expect-error — popover has menu/popover, not header.
+      resolveSurface({ layer: "popover", part: "header" });
+      // @ts-expect-error — modal has dialog/fullscreen, not sidebar.
+      resolveSurface({ layer: "modal", part: "sidebar" });
+      // @ts-expect-error — toast has no parts.
+      resolveSurface({ layer: "toast", part: "menu" });
+      // @ts-expect-error — a role request has no layer part.
+      resolveSurface({ role: "inset", part: "header" });
     };
     expect(typeof invalidRequests).toBe("function");
   });
@@ -1460,5 +1478,139 @@ describe("platform spinner, progress sweep and focus", () => {
       outlineColor: alpha(colors.ring, 0.5),
     });
     selectTheme(null);
+  });
+
+  test("part defaults match omitted parts and keep macOS material names per layer", () => {
+    const originalOs = platformMock.os;
+    const originalVersion = platformMock.version;
+    try {
+      stateMod.declareWindowBackdrop("none");
+      for (const theme of ALL_THEMES) {
+        for (const scheme of ["light", "dark"] as const) {
+          colorSchemeSig.set(scheme);
+          for (const [os, version] of [
+            ["macos", "26.0"],
+            ["ios", "26.0"],
+            ["windows", "11"],
+            ["web", "1"],
+          ] as const) {
+            platformMock.os = os;
+            platformMock.version = version;
+            selectTheme(null);
+            selectTheme(theme);
+            expect(resolveSurface({ layer: "chrome", part: "sidebar" })).toEqual(
+              resolveSurface({ layer: "chrome" }),
+            );
+            expect(resolveSurface({ layer: "popover", part: "menu" })).toEqual(
+              resolveSurface({ layer: "popover" }),
+            );
+            expect(resolveSurface({ layer: "modal", part: "dialog" })).toEqual(
+              resolveSurface({ layer: "modal" }),
+            );
+          }
+        }
+      }
+
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+      colorSchemeSig.set("light");
+      selectTheme(apple);
+      const materialOfPart = (layer: "chrome" | "popover" | "modal", part: string) =>
+        resolveSurface({ layer, part } as never).platformProps.macos?.backdrop;
+      expect(materialOfPart("chrome", "sidebar")).toMatchObject({
+        material: "sidebar",
+        blending: "behindWindow",
+      });
+      expect(materialOfPart("chrome", "titlebar")).toMatchObject({ material: "titlebar" });
+      const header = resolveSurface({ layer: "chrome", part: "header" });
+      const nestedHeader = resolveSurface({ layer: "chrome", part: "header", nested: true });
+      const nestedSidebar = resolveSurface({ layer: "chrome", nested: true });
+      expect(nestedHeader.request).toMatchObject({ layer: "chrome", part: "header", nested: true });
+      expect(nestedSidebar.request).toEqual({ layer: "chrome", nested: true });
+      expect(nestedHeader).not.toBe(nestedSidebar);
+      expect(header.platformProps.macos?.backdrop).toEqual({
+        material: "headerView",
+        blending: "withinWindow",
+      });
+      expect(materialOfPart("popover", "menu")).toMatchObject({ material: "menu" });
+      expect(materialOfPart("popover", "popover")).toMatchObject({ material: "popover" });
+      expect(materialOfPart("modal", "dialog")).toMatchObject({ material: "sheet" });
+      expect(materialOfPart("modal", "fullscreen")).toMatchObject({
+        material: "fullScreenUI",
+      });
+    } finally {
+      stateMod.declareWindowBackdrop("none");
+      platformMock.os = originalOs;
+      platformMock.version = originalVersion;
+      selectTheme(null);
+    }
+  });
+
+  test("header never takes window material or system glass", () => {
+    const originalOs = platformMock.os;
+    const originalVersion = platformMock.version;
+    try {
+      stateMod.declareWindowBackdrop("sidebar");
+      for (const theme of ALL_THEMES) {
+        for (const [os, version] of [
+          ["macos", "26.0"],
+          ["ios", "26.0"],
+          ["windows", "11"],
+          ["android", "33"],
+          ["linux", "1"],
+          ["web", "1"],
+        ] as const) {
+          platformMock.os = os;
+          platformMock.version = version;
+          selectTheme(null);
+          selectTheme(theme);
+          const header = resolveSurface({ layer: "chrome", part: "header" });
+          expect(header.materialMode).not.toBe("window");
+          expect(header.materialMode).not.toBe("glass");
+        }
+      }
+    } finally {
+      stateMod.declareWindowBackdrop("none");
+      platformMock.os = originalOs;
+      platformMock.version = originalVersion;
+      selectTheme(null);
+    }
+  });
+
+  test("only Apple on macOS draws the selection, header and full-screen materials, and no theme loses its selected fill", () => {
+    const originalOs = platformMock.os;
+    const originalVersion = platformMock.version;
+    try {
+      for (const theme of ALL_THEMES) {
+        for (const platform of ["macos", "ios", "windows", "web"] as const) {
+          platformMock.os = platform;
+          platformMock.version = platform === "windows" ? "11" : "26.0";
+          colorSchemeSig.set("light");
+          selectTheme(null);
+          selectTheme(theme);
+          const list = control("list");
+          const selected = theme.id === "apple" && platform === "macos";
+          // The fills never change: a table's rows take classes only and still read them.
+          expect(list.selectedClass).toContain("selected:bg-");
+          expect(list.selected).not.toBe("transparent");
+          expect(list.selectedRow).toEqual(
+            selected
+              ? {
+                  class: "",
+                  platformProps: {
+                    macos: { backdrop: { material: "selection", blending: "withinWindow" } },
+                  },
+                }
+              : { class: list.selectedClass, platformProps: {} },
+          );
+          expect(contentHeaderSurface() !== null).toBe(selected);
+          expect(fullscreenModalSurface() !== null).toBe(selected);
+        }
+      }
+    } finally {
+      platformMock.os = originalOs;
+      platformMock.version = originalVersion;
+      selectTheme(null);
+    }
   });
 });

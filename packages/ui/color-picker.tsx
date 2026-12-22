@@ -870,8 +870,12 @@ function FieldPopover(props: {
       align="start"
       offset={4}
       margin={8}
-      popupMacos={popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupMacos}
-      popupWindows={popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupWindows}
+      popupMacos={
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupMacos
+      }
+      popupWindows={
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
+      }
       popupStyle={{
         ...rounded(controlLook("popup").corner),
         ...popInStyles("bottom").style,

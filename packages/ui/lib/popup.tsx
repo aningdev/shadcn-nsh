@@ -126,6 +126,8 @@ interface PopupSurfaceOptions {
    * palette laid inline on a page, whose shadow belongs to the container that floats it.
    */
   readonly elevation?: boolean;
+  /** The named part of the popover layer; defaults to `"menu"`. */
+  readonly part?: "menu" | "popover";
 }
 
 /**
@@ -144,6 +146,7 @@ export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
     resolveSurface({
       layer: "popover",
       host: "popup",
+      ...(o?.part === undefined ? {} : { part: o.part }),
       ...(o?.elevation === false ? { elevation: false } : {}),
     }),
   ).style;
@@ -186,7 +189,7 @@ export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
       ? { padding: 12, gap: 4 }
       : // density: a popover's 14-point padding with a pointer, 16 on touch, over NSH Gallery's 12-point rows.
         { padding: platform.desktop ? 14 : 16, gap: 12 };
-  return { ...popupSurface(), ...room, width: o?.width };
+  return { ...popupSurface({ part: "popover" }), ...room, width: o?.width };
 }
 
 /**
@@ -316,11 +319,11 @@ export function PopIn(props: {
   testID?: string;
   children: JSX.Element;
 }) {
-  const base = lookClasses(popupSurface());
+  const base = lookClasses(popupSurface({ part: "popover" }));
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
-      look={popupContentLook(resolveSurface({ layer: "popover", host: "popup" }))}
+      look={popupContentLook(resolveSurface({ layer: "popover", host: "popup", part: "popover" }))}
       testID={props.testID}
       class={joinClass(base.class, props.class)}
       classList={props.classList}

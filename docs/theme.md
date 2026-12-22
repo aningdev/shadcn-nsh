@@ -161,6 +161,8 @@ flowchart TB
 
 组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项的持久选中铺 `list.option.selected`（比高亮轻一档；触屏的 sheet 不铺，只留标记），并按 `list.item.selectedMark` 留标记（`check` 为尾随对勾，`pill` 为前置 3×16 强调竖条，WinUI 用后者）；Command 行只报语义；弹出选项（含 Combobox）的最小行高取 `list.item.rowHeight` 的 `title` / `detail`。临时高亮铺 `list.option.highlight`，菜单行也读它；官方画廊里是品牌着色 wash；Apple 是实心 `primary`（AppKit 菜单的当前行），行内的标题、备注、图标、标记与危险色一并换成 `primary-foreground`（`control("list").option.contentInk`，组件经 `currentRowInk` 取用）；其余主题是前景色的透明叠加，因为弹层常是玻璃，不透明的中性灰会和面板同色。持续列表的悬停、临时高亮与选中都是主题前景色（`foreground`）的中性状态层，不使用 `accent` 或 `primary` 着色，行内文字也保持 `foreground`；选中比悬停与临时高亮重，选中行在指针下换成更重的 `selectedHover`，靠标记与悬停行区分；选中与键盘高亮同时成立时保留选中底色，靠焦点环区分；要彩色选中由应用在行上设置。五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：列表里的行不描边，描一圈会像多出来的框。
 
+**系统选中材质（`list.item.selectedMaterial`）。** Apple 写 `"system"`：macOS 上 Listbox 行（侧栏导航也是它）与 Tree 的默认行选中时，用系统的 `selection` 材质（`withinWindow`）代替 `list.item.selected` 填充，悬停在材质上叠 `list.item.hover`。组件读 `control("list").selectedRow` 的 `class` 与 `platformProps`；只收 class 的行（`DataTable`、应用自绘的树行）读 `selectedClass`，保持填充。其他平台与主题、终端、弹出选项、日历格、分页都用填充。
+
 ## 表面：role、layer 与材质
 
 先分清四个词，后面的规则都建立在它们之上：
@@ -297,6 +299,7 @@ interface Material extends MaterialFields {
 - **投影表示离页面的距离，不是堆叠次序。** `shadow` 字段（`dock` `md`、`modal` `xl`、`popover` / `toast` `lg`、`tooltip` `sm`，其余 `null`）只供文档与断言使用。
 - **scrim 只给 `modal`。** `windowLevel` 只给 `chrome`（侧栏与标题栏带，下面没有应用页面内容）。
 - **放置规则。** 桌面上锚定的浮层用 `popup` 窗口；无锚点的或触屏上的画进最上层 `modal` 层，没有 `modal` 时进根 `Overlay`。
+- **部件（`part`）**：`chrome`、`popover`、`modal` 三层的 `resolveSurface` 可带 `part`，缺省 `chrome: sidebar`、`popover: menu`、`modal: dialog`。`part` 只决定 macOS 材质名与 Windows 画法（`window` 窗口材质、`popup-blur` 弹层模糊、`surface` 不透明表面），不加主题角色；完整表见 [`theme-materials.md`](theme-materials.md#4-部件part)。`chrome.header` 永不取窗口材质或系统玻璃（内容层 `window.content` 已是它的底）；`macos` 触屏 `popover` 仍是 `sheet`。TitleBar 用 `chrome.titlebar`，Popover / HoverCard / ColorPicker 的面板用 `popover.popover`，菜单与列表弹层保持缺省 `popover.menu`；主题写了 `window.parts: "system"`（Apple）时，macOS 上 SplitView 内容栏的页头用 `chrome.header`，ImageViewer 的底用 `modal.fullscreen`；其余情况保持页面底色与不透明底。
 - **已知缺口。** 桌面上打开的 `popup` 菜单会盖住 `toast`（需要 `nsh/base` 的非激活 `popup`，记为能力缺口）。
 
 ### 材质落在哪个通道：`materialMode`

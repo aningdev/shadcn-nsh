@@ -23,6 +23,60 @@ export type Layer =
   | "toast"
   | "tooltip";
 
+/** Parts a chrome surface can name; each picks a system material for the role it draws in. */
+export type ChromePart = "sidebar" | "titlebar" | "header";
+/** Parts a popover surface can name. */
+export type PopoverPart = "menu" | "popover";
+/** Parts a modal surface can name. */
+export type ModalPart = "dialog" | "fullscreen";
+
+/** The named part of each layer that has parts. */
+export interface LayerParts {
+  readonly chrome: ChromePart;
+  readonly popover: PopoverPart;
+  readonly modal: ModalPart;
+}
+
+/** A named part of a stacking layer (`SurfaceRequest.part`). */
+export type LayerPart = ChromePart | PopoverPart | ModalPart;
+
+/** The default part of a layer that has parts (`undefined` for layers without parts). */
+export const LAYER_DEFAULT_PART: { readonly [L in keyof LayerParts]: LayerParts[L] } = {
+  chrome: "sidebar",
+  popover: "menu",
+  modal: "dialog",
+};
+
+/** How a part's material draws on Windows. */
+export type WindowsPartDraw = "window" | "popup-blur" | "surface";
+
+/** One row of the part table: the macOS material name and the Windows drawing. */
+export interface PartMaterial {
+  readonly macos: NonNullable<MacOsBackdrop["material"]>;
+  readonly windows: WindowsPartDraw;
+}
+
+/** The structural part table, shared by the theme runtime and the materials docs generator. */
+export const PART_MATERIALS: {
+  readonly chrome: { readonly [P in ChromePart]: PartMaterial };
+  readonly popover: { readonly [P in PopoverPart]: PartMaterial };
+  readonly modal: { readonly [P in ModalPart]: PartMaterial };
+} = {
+  chrome: {
+    sidebar: { macos: "sidebar", windows: "window" },
+    titlebar: { macos: "titlebar", windows: "window" },
+    header: { macos: "headerView", windows: "surface" },
+  },
+  popover: {
+    menu: { macos: "menu", windows: "popup-blur" },
+    popover: { macos: "popover", windows: "popup-blur" },
+  },
+  modal: {
+    dialog: { macos: "sheet", windows: "surface" },
+    fullscreen: { macos: "fullScreenUI", windows: "surface" },
+  },
+};
+
 export interface LayerSpec {
   /** Stacking order 0..7, in the order the layers are listed. */
   readonly order: number;
@@ -195,15 +249,17 @@ export function layerMaterialMode(
   nested: boolean,
   spec: Material | null | undefined,
   options: MaterialModeOptions,
+  part?: LayerPart,
 ): MaterialMode {
   const layerSpec = LAYERS[layer];
-  const glassAllowed = layerSpec.role === "chrome" || layerSpec.role === "glass";
+  const headerPart = layer === "chrome" && part === "header";
+  const glassAllowed = !headerPart && (layerSpec.role === "chrome" || layerSpec.role === "glass");
   return materialLadder(
     platformOs,
     version,
     host,
     nested,
-    layerSpec.windowLevel,
+    !headerPart && layerSpec.windowLevel,
     glassAllowed,
     spec,
     options,
@@ -222,27 +278,28 @@ export function materialMode(
   nested = false,
   spec: Material | null | undefined = null,
   options: MaterialModeOptions = {},
+  part?: LayerPart,
 ): MaterialMode {
   const layer = LAYERS[place];
   const touch = options.touch ?? false;
   const host = touch ? layer.host.touch : layer.host.desktop;
-  return layerMaterialMode(platformOs, version, place, host, nested, spec, options);
+  return layerMaterialMode(platformOs, version, place, host, nested, spec, options, part);
 }
 
 function macosMaterialName(
   layer: Layer,
   touch: boolean,
+  part?: LayerPart,
 ): NonNullable<MacOsBackdrop["material"]> | undefined {
+  if (layer === "chrome" || layer === "popover" || layer === "modal") {
+    // A touch popover is a modal sheet.
+    if (layer === "popover" && touch) return PART_MATERIALS.modal.dialog.macos;
+    const parts: Readonly<Partial<Record<LayerPart, PartMaterial>>> = PART_MATERIALS[layer];
+    return parts[part ?? LAYER_DEFAULT_PART[layer]]?.macos;
+  }
   switch (layer) {
-    case "chrome":
-      return "sidebar";
     case "dock":
       return "hudWindow";
-    case "modal":
-      return "sheet";
-    case "popover":
-      // A touch popover is a modal sheet; on a pointer it is a menu, in a popup or in a view.
-      return touch ? "sheet" : "menu";
     case "toast":
       return "popover";
     case "tooltip":
@@ -263,10 +320,12 @@ export function macosMaterial(
   host: MaterialHost,
   touch = false,
   material?: Material | null,
+  part?: LayerPart,
 ): MacOsBackdrop | null {
-  const name = material?.macos ?? macosMaterialName(layer, touch);
+  const name = material?.macos ?? macosMaterialName(layer, touch, part);
   if (name === undefined) return null;
-  const behindWindow = host === "popup" || layer === "chrome";
+  const header = layer === "chrome" && part === "header";
+  const behindWindow = !header && (host === "popup" || layer === "chrome");
   return {
     material: name,
     blending: behindWindow ? "behindWindow" : "withinWindow",

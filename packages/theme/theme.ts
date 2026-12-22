@@ -74,7 +74,16 @@ export {
   type WindowsMaterial,
 } from "./materials";
 
-export { LAYERS, type Layer, type LayerSpec } from "./runtime/layers";
+export {
+  LAYERS,
+  PART_MATERIALS,
+  type ChromePart,
+  type Layer,
+  type LayerPart,
+  type LayerSpec,
+  type ModalPart,
+  type PopoverPart,
+} from "./runtime/layers";
 
 export {
   activeSpec,
@@ -121,9 +130,11 @@ export {
 export {
   EDGE_WIDTH,
   compileSurfaceLayer,
+  contentHeaderSurface,
   controlFace,
   faceColor,
   fillStyle,
+  fullscreenModalSurface,
   insetEdge,
   layerHost,
   layerRole,

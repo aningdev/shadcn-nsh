@@ -53,6 +53,36 @@ test("themes paint material on the platform's terms and never a shader", async (
     background: null,
     props: { macos: { backdrop: { material: "sidebar", blending: "behindWindow" } } },
   });
+  const menuPart = JSON.parse(findRequired(app, "menu-part=")) as {
+    props: Record<string, unknown>;
+  };
+  const popoverPart = JSON.parse(findRequired(app, "popover-part=")) as {
+    props: Record<string, unknown>;
+  };
+  expect(menuPart.props).toEqual({
+    macos: { backdrop: { material: "menu", blending: "behindWindow", state: "active" } },
+  });
+  expect(popoverPart.props).toEqual({
+    macos: { backdrop: { material: "popover", blending: "behindWindow", state: "active" } },
+  });
+  const titlebarPart = JSON.parse(findRequired(app, "titlebar-part=")) as {
+    props: Record<string, unknown>;
+  };
+  expect(titlebarPart.props).toEqual({
+    macos: { backdrop: { material: "titlebar", blending: "behindWindow" } },
+  });
+  const headerPart = JSON.parse(findRequired(app, "header-part=")) as {
+    props: Record<string, unknown>;
+  };
+  expect(headerPart.props).toEqual({
+    macos: { backdrop: { material: "headerView", blending: "withinWindow" } },
+  });
+  const fullscreenPart = JSON.parse(findRequired(app, "fullscreen-part=")) as {
+    props: Record<string, unknown>;
+  };
+  expect(fullscreenPart.props).toEqual({
+    macos: { backdrop: { material: "fullScreenUI", blending: "withinWindow" } },
+  });
   expect(role(app, "raised")).toMatchObject({ material: null, mode: "opaque" });
   expect(findRequired(app, "sw=")).toBe("dissolve:shader");
   expect(app.texts()).toContain("live");

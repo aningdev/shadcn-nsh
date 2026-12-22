@@ -6,6 +6,7 @@ import {
   selectTheme,
   type ControlFaceRole,
   type Material,
+  type ResolvedSurface,
   type SurfaceRole,
   type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
@@ -64,6 +65,14 @@ const roleLine = (role: SurfaceRole | ControlFaceRole | "indicator") => {
   });
 };
 
+const partLine = (surface: ResolvedSurface) =>
+  JSON.stringify({
+    material: materialLabel(surface.material),
+    mode: surface.materialMode,
+    background: surface.materialStyle.backgroundColor ?? null,
+    props: surface.platformProps,
+  });
+
 const switchLine = () => {
   const sw = motion.themeSwitch;
   const shader =
@@ -104,6 +113,17 @@ function App() {
       <Each of={ROLES} key="index">
         {(role) => <Text>{`${role()}=${roleLine(role())}`}</Text>}
       </Each>
+      <Text>{`menu-part=${partLine(resolveSurface({ layer: "popover", part: "menu" }))}`}</Text>
+      <Text>
+        {`popover-part=${partLine(resolveSurface({ layer: "popover", part: "popover" }))}`}
+      </Text>
+      <Text>
+        {`titlebar-part=${partLine(resolveSurface({ layer: "chrome", part: "titlebar" }))}`}
+      </Text>
+      <Text>{`header-part=${partLine(resolveSurface({ layer: "chrome", part: "header" }))}`}</Text>
+      <Text>
+        {`fullscreen-part=${partLine(resolveSurface({ layer: "modal", part: "fullscreen" }))}`}
+      </Text>
       <Text>{`sw=${switchLine()}`}</Text>
       {/* The view a component draws: the props on the view, the material's keys in its style. */}
       <View

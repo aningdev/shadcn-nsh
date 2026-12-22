@@ -768,6 +768,8 @@ export interface ControlsSpec {
       readonly selectedMark: "check" | "pill";
       /** A chosen row's title weight (shadcn's active sidebar item is a step heavier); omitted, the rows' own. */
       readonly selectedWeight?: TieredOrFlat<number>;
+      /** A chosen row's native material where the platform draws one (`"system"`: macOS's selection backdrop replaces the selected fill on a list's and a tree's rows; a table's rows keep the fill). Omitted, every row keeps the fill. */
+      readonly selectedMaterial?: "system";
       /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
       readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };
@@ -821,6 +823,11 @@ export type WindowBackdrop = "none" | "window" | "sidebar" | "popover" | "hud";
 /** A theme's window material. */
 export interface WindowSpec {
   readonly backdrop: WindowBackdrop;
+  /**
+   * `"system"`: on macOS a content column's header and a full-window viewer draw the system's own
+   * material for that part. Omitted, they keep the page's fill and the opaque media ground.
+   */
+  readonly parts?: "system";
   /** The content pane's own layer over the window material; omitted, the pane stays opaque. */
   readonly content?: WindowContentSpec;
 }

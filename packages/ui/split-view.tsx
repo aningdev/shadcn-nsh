@@ -16,6 +16,7 @@ import { t } from "nsh/i18n";
 
 import {
   colors,
+  contentHeaderSurface,
   font,
   header,
   stroke,
@@ -24,6 +25,7 @@ import {
   terminal,
   windowContentSurface,
   resolveSurface,
+  type ResolvedSurface,
 } from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
@@ -159,6 +161,8 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
     "classList",
     "style",
   ]);
+  const surface = computed(() => look.surface());
+  const platformProps = computed(() => surface()?.platformProps ?? {});
   const frame = computed(() => lookClasses(look.frame()));
   const row = computed(() => lookClasses(look.row()));
   const title = computed(() => lookClasses(look.title()));
@@ -200,6 +204,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
       else={
         <View
           {...rest}
+          {...platformProps()}
           class={joinClass(barClass(), row().class)}
           classList={props.classList}
           style={[frame().rest, row().rest, props.style ?? null]}
@@ -212,6 +217,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
         the header's own padding goes on the row inside it, not over that inset. */}
       <BaseTitleBar
         {...rest}
+        {...platformProps()}
         class={barClass()}
         classList={props.classList}
         style={[frame().rest, { alignItems: "stretch" }, props.style ?? null]}
@@ -353,21 +359,29 @@ function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
+  const headerSurface = (): ResolvedSurface | null => (sidebar ? null : contentHeaderSurface());
   return {
+    surface: (): ResolvedSurface | null => headerSurface(),
     frame: (): ViewStyle => {
       const edge = sidebar ? null : surfaceBorderBottom("chrome");
+      const surface = headerSurface();
       return {
         // density: NSH Gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
         // A window's title bar area that is taller raises it (`nsh/base`'s `TitleBar` minimum).
         height: 44,
         flexShrink: 0,
-        ...(sidebar
-          ? resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor === undefined
-            ? {}
-            : { backgroundColor: resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor }
-          : windowContentSurface() !== null
-            ? {}
-            : { backgroundColor: colors.background }),
+        ...(surface !== null
+          ? surface.materialStyle
+          : sidebar
+            ? resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor === undefined
+              ? {}
+              : {
+                  backgroundColor: resolveSurface({ layer: "chrome" }).materialStyle
+                    .backgroundColor,
+                }
+            : windowContentSurface() !== null
+              ? {}
+              : { backgroundColor: colors.background }),
         ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
       };
     },
