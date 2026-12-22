@@ -10,6 +10,7 @@
 import {
   activeTheme,
   colors,
+  isDark,
   resolveSurface,
   rounded,
   shape,
@@ -73,7 +74,8 @@ import { Pressable } from "@/packages/ui/pressable";
 import { TitleBar } from "@/packages/ui/title-bar";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
-import logo from "./assets/logo-dark.svg";
+import brandMarkDark from "./assets/brand-mark-dark.svg";
+import brandMark from "./assets/brand-mark.svg";
 import { actions } from "./groups/actions";
 import { apps } from "./groups/apps";
 import { data } from "./groups/data";
@@ -175,6 +177,17 @@ function SidebarToggle() {
       })}
       onPress={toggleSidebar}
       icon={PanelLeft}
+    />
+  );
+}
+
+/** shadcn-nsh's own mark, in the ink of the appearance shown: `brand/`'s files, copied into
+ * `assets` since an app ships only what is in its directory. */
+function BrandMark(props: { size: number }) {
+  return (
+    <Image
+      src={isDark() ? brandMarkDark : brandMark}
+      style={{ width: props.size, height: props.size, flexShrink: 0 }}
     />
   );
 }
@@ -516,7 +529,7 @@ function Sidebar() {
               paddingEnd: 10,
             }}
           >
-            <Image src={logo} style={{ width: 22, height: 22 }} />
+            <BrandMark size={18} />
             <Text
               style={{
                 marginStart: 8,
@@ -835,7 +848,7 @@ function App() {
       {/* The phone layout in a desktop window is still the window's: its own title bar drags it. */}
       <If when={!desktop()}>
         <TitleBar>
-          <Image src={logo} style={{ width: 20, height: 20 }} />
+          <BrandMark size={16} />
           <Text
             style={{
               flex: 1,
