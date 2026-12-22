@@ -492,7 +492,7 @@
       "title": "Choice",
       "description": "The well, edge, press, fill and tile a checkbox and a radio share, and the mark a checkbox draws.",
       "dependencies": [],
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils", "look"],
+      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/lib/choice.tsx",

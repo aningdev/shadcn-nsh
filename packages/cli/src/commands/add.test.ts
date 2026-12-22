@@ -242,6 +242,7 @@ describe("add with an item that declares an nshm", () => {
         "motion",
         "press-stretch",
         "icons",
+        "sizes",
         "choice",
         "field-state",
         "haptics",

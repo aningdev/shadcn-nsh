@@ -12,11 +12,13 @@ import {
 
 import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
+  CHOICE_LABEL,
   choiceDims,
   choiceFaceStyle,
   choiceHitSlop,
   choiceInvalidFocus,
   choiceLook,
+  choiceRow,
   choiceScales,
   choiceSink,
   choiceStep,
@@ -236,7 +238,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
             .join(" "),
           props.class,
         )}
-        style={[tile() ? look.style : null, props.style ?? null]}
+        style={[tile() ? look.style : choiceRow(), props.style ?? null]}
         hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
         activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
         focusVisibleStyle={[
@@ -255,7 +257,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           />
         </If>
         {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-        <AsText>{readKids()}</AsText>
+        <AsText style={CHOICE_LABEL}>{readKids()}</AsText>
       </BaseRadioGroupItem>
     </RowLeadingContext.Provider>
   );

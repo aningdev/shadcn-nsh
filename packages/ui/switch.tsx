@@ -19,7 +19,7 @@ import {
   controlFace,
   resolveSurface,
 } from "../theme";
-import { choiceInvalidFocus } from "./lib/choice";
+import { CHOICE_LABEL, choiceInvalidFocus, choiceRow } from "./lib/choice";
 import { disabledFadeClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
@@ -89,6 +89,7 @@ export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
     "id",
     "class",
+    "style",
     "size",
     "invalid",
     "checked",
@@ -165,6 +166,7 @@ export function Switch(props: SwitchProps) {
                 .join(" "),
               props.class,
             )}
+            style={[alone ? null : choiceRow(), props.style ?? null]}
             thumb={
               <View class={look.thumbXClass} style={look.thumbXStyle}>
                 <View
@@ -186,7 +188,7 @@ export function Switch(props: SwitchProps) {
             thumbClass={look.thumbClass}
             thumbStyle={look.thumbStyle}
           >
-            {alone ? null : <AsText>{kids}</AsText>}
+            {alone ? null : <AsText style={CHOICE_LABEL}>{kids}</AsText>}
           </BaseSwitch>
         );
       })()}
