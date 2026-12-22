@@ -17,6 +17,7 @@ import {
   SelectLabel,
   SelectOption,
   SelectTrigger,
+  type SelectTriggerProps,
 } from "@/packages/ui/select";
 
 import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../kit";
@@ -25,6 +26,10 @@ import { controlSize, narrowWindow } from "../look";
 /** The trigger's sizes, read from the select's `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";
 const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
+
+/** The trigger's variants and the states each is shown in, in the Variants card's order. */
+const SELECT_VARIANTS: NonNullable<SelectTriggerProps["variant"]>[] = ["default", "soft", "ghost"];
+const VARIANT_STATES = ["resting", "invalid", "disabled"] as const;
 
 const SORTS = [
   { value: "newest", title: "Newest first" },
@@ -246,6 +251,7 @@ export function SelectDemo() {
     md: "name",
     lg: "name",
   });
+  const variantValues = signal<Record<string, string | null>>({});
   const sort = signal<string | null>("newest");
   const font = signal<string | null>("inter");
   const sortOpen = signal(false);
@@ -681,6 +687,58 @@ export function SelectDemo() {
               </Text>
             </View>
           </If>
+        </View>
+      </DemoCard>
+
+      <DemoCard
+        title="Variants"
+        subtitle="Default, soft and ghost: resting, invalid, disabled"
+        testID="variants"
+      >
+        <View style={{ gap: 16 }}>
+          <Each of={SELECT_VARIANTS}>
+            {(variant) => (
+              <View style={{ gap: 8 }}>
+                <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+                  {variant()}
+                </Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                  <Each of={VARIANT_STATES}>
+                    {(state) => {
+                      const key = () => `${variant()}-${state()}`;
+                      const label = () => `Sort order ${variant()} ${state()}`;
+                      return (
+                        <View style={{ flex: 1, minWidth: 150 }}>
+                          <Select
+                            value={variantValues()[key()] ?? "name"}
+                            disabled={state() === "disabled"}
+                            onValueChange={(value) => {
+                              variantValues.update((current) => ({ ...current, [key()]: value }));
+                              last.set(`Sort (${variant()}): ${titleOf(SORTS, value)}`);
+                            }}
+                          >
+                            <SelectTrigger
+                              variant={variant()}
+                              invalid={state() === "invalid"}
+                              accessibilityLabel={label()}
+                              style={{ width: "100%" }}
+                            />
+                            <SelectContent listAccessibilityLabel={label()}>
+                              <Each of={SORTS}>
+                                {(item) => (
+                                  <SelectItem value={item().value}>{item().title}</SelectItem>
+                                )}
+                              </Each>
+                            </SelectContent>
+                          </Select>
+                        </View>
+                      );
+                    }}
+                  </Each>
+                </View>
+              </View>
+            )}
+          </Each>
         </View>
       </DemoCard>
 

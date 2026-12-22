@@ -119,6 +119,21 @@ test("Select: a sort order is chosen from the list", async () => {
   await app.waitFor("text:Oldest first");
 });
 
+test("Select: the Variants card shows each variant, and its triggers stay controlled", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await show(app, "Select", "Sort by");
+  await app.scroll("id:page", 8000);
+  await app.waitFor("id:variants");
+  const texts = app.texts();
+  for (const variant of ["default", "soft", "ghost"]) {
+    expect(texts.filter((text) => text === variant)).toHaveLength(1);
+  }
+  await app.press("label:Sort order soft resting");
+  await app.press("text:Kind");
+  await app.waitFor("text:Sort (soft): Kind");
+});
+
 test("Combobox: a chosen topic comes off, another goes on", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

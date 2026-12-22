@@ -136,7 +136,7 @@ const { colors, control, defineTheme, feedback, layerSurface, motion, press, sel
   await import("@shadcn-nsh/theme");
 const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
-const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
+const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
 const { lookClasses } = await import("../lib/look");
 const { focusRingClass } = await import("../lib/feedback");
@@ -240,6 +240,15 @@ test("a row's divider hides while it or the row above it is lit", () => {
   expect(dividerShown(1, [false, true, false], [false, true, false])).toBe(false);
   expect(dividerShown(2, [false, true, false], [false, true, false])).toBe(true);
   expect(dividerShown(2, [false, true, true], [false, true, true])).toBe(false);
+});
+
+test("a soft field draws no edge while disabled, and still draws the danger edge while invalid", () => {
+  for (const theme of [null, shadcn, apple, material]) {
+    withTheme(theme, () => {
+      expect(fieldFrame({ variant: "soft", disabled: true }).borderColor).toBe("transparent");
+      expect(fieldFrame({ variant: "soft", invalid: true }).borderColor).toBe(colors.destructive);
+    });
+  }
 });
 
 test("a field has no black outline flash, and focuses through its theme's shape", () => {
