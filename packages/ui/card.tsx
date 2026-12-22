@@ -4,7 +4,7 @@
 import type { TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
-import { colors, surface, TERMINAL_GAP, terminal, font } from "../theme";
+import { colors, TERMINAL_GAP, terminal, font, resolveSurface } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
 import { cardSurface, SurfaceFrame } from "./lib/surface";
@@ -58,7 +58,7 @@ export type CardFooterProps = ViewProps;
 /** A card's surface: the theme's card face, with its material where the theme gives one. */
 export function Card(props: CardProps) {
   const [, rest] = split(props, ["style", "hoverStyle", "children"]);
-  // The frame follows `surface("card")` across theme switches and keeps its children where they
+  // The frame follows `resolveSurface({ role: "card" })` across theme switches and keeps its children where they
   // are (`SurfaceFrame`).
   // The card's ground, edge and corners are classes: `cardSurface` reads the theme's card face,
   // the app's `class` comes after it (and `SurfaceFrame` reads its corner from that class for the
@@ -67,7 +67,7 @@ export function Card(props: CardProps) {
   return (
     <SurfaceFrame
       {...rest}
-      look={surface("card")}
+      look={resolveSurface({ role: "card" })}
       class={joinClass(skin().class, props.class)}
       style={[skin().rest, props.style ?? null]}
       hoverStyle={props.hoverStyle}

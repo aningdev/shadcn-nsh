@@ -1,4 +1,4 @@
-import { layerSurface, selectTheme, surface, type Material, controlFace } from "@shadcn-nsh/theme";
+import { resolveSurface, selectTheme, type Material, controlFace } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { nativeTheme } from "../../../packages/theme/themes/native";
@@ -16,12 +16,12 @@ function App() {
   return (
     <View>
       <Text>{`native=${nativeTheme().id}`}</Text>
-      <Text>{`menu=${materialLabel(layerSurface("toast").material)}`}</Text>
-      <Text>{`menuMode=${layerSurface("toast").materialMode}`}</Text>
-      <Text>{`menuEffect=${layerSurface("toast").style.glassEffect ?? "none"}`}</Text>
-      <Text>{`glassEffect=${layerSurface("dock").style.glassEffect ?? "none"}`}</Text>
+      <Text>{`menu=${materialLabel(resolveSurface({ layer: "toast" }).material)}`}</Text>
+      <Text>{`menuMode=${resolveSurface({ layer: "toast" }).materialMode}`}</Text>
+      <Text>{`menuEffect=${resolveSurface({ layer: "toast" }).style.glassEffect ?? "none"}`}</Text>
+      <Text>{`glassEffect=${resolveSurface({ layer: "dock" }).style.glassEffect ?? "none"}`}</Text>
       <Text>{`raised=${materialLabel(controlFace("raised").material)}`}</Text>
-      <Text>{`card=${glassKeys(surface("card").style)}|${JSON.stringify(surface("card").platformProps)}`}</Text>
+      <Text>{`card=${glassKeys(resolveSurface({ role: "card" }).style)}|${JSON.stringify(resolveSurface({ role: "card" }).platformProps)}`}</Text>
       <Popover>
         <PopoverTrigger>Popover</PopoverTrigger>
         <PopoverContent>

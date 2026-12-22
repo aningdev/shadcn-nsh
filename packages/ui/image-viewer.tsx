@@ -3,6 +3,7 @@
 
 import type { TextStyle, ViewStyle, WheelEvent } from "nsh";
 import {
+  computed,
   createAnimatedValue,
   effect,
   Image,
@@ -16,7 +17,15 @@ import {
 } from "nsh";
 import { t } from "nsh/i18n";
 
-import { animate, font, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
+import {
+  alpha,
+  animate,
+  font,
+  fullscreenModalSurface,
+  MEDIA_GROUND,
+  MEDIA_INK,
+  motion,
+} from "../theme";
 import { IconButton, iconButtonGlyph } from "./button";
 import { Dialog, DialogContent, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
@@ -81,6 +90,7 @@ export function ImageViewer(props: ImageViewerProps) {
     "closeClass",
   ]);
   const look = imageViewerLook;
+  const fullscreen = computed(() => fullscreenModalSurface());
   const shown = signal<ImageViewerImage | null>(null);
   const natural = signal<{ width: number; height: number } | null>(null);
   const viewportSize = createMeasure();
@@ -259,6 +269,7 @@ export function ImageViewer(props: ImageViewerProps) {
               return props.onClose();
             settle({ scale: atScale(), x: e.value?.x ?? atX(), y: e.value?.y ?? atY() });
           }}
+          macos={fullscreen()?.platformProps.macos}
           class={joinClass(look.ground().class, props.groundClass)}
           style={look.ground().rest}
         >
@@ -341,7 +352,7 @@ const imageViewerLook: ImageViewerLook = {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: MEDIA_GROUND,
+      backgroundColor: fullscreenModalSurface() === null ? MEDIA_GROUND : alpha(MEDIA_GROUND, 0.7),
     }),
   caption: () =>
     lookClasses({

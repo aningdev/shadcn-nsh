@@ -5,7 +5,7 @@
 // pops up over everything. Every window reads the same signals, so the inspector's edits show in the
 // document at once. The windows, their state and the palette's search are `nsh/desktop` and
 // `nsh/base`'s; the cards, buttons, badges, stats and command rows are this library's.
-import { colors, alpha, layerSurface, terminal, font as themeFont } from "@shadcn-nsh/theme";
+import { colors, alpha, resolveSurface, terminal, font as themeFont } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import {
   AppWindow,
@@ -903,7 +903,7 @@ const actions = (): Action[] => [
  * material, the transparent palette window is blurred behind and nothing else. A window's
  * backdrop belongs to the app, so it is asked for here. Read where the window is drawn. */
 function paletteBackdrop() {
-  return layerSurface("toast").material !== null
+  return resolveSurface({ layer: "toast" }).material !== null
     ? ({ backdrop: { material: "blur" } } as const)
     : undefined;
 }

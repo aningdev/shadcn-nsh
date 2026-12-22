@@ -4,7 +4,7 @@ import {
   defineTheme,
   feedback,
   follow,
-  layerSurface,
+  resolveSurface,
   motion,
   selectTheme,
   controlFace,
@@ -148,8 +148,8 @@ function App() {
       <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(feedback.hoverStyle())}`}</Text>
-      <Text>{`menuMaterial=${JSON.stringify(layerSurface("toast").platformProps)}`}</Text>
-      <Text>{`tokens=${colors.primaryForeground}|${layerSurface("tooltip").ink}|${controlFace("primary").ink}`}</Text>
+      <Text>{`menuMaterial=${JSON.stringify(resolveSurface({ layer: "toast" }).platformProps)}`}</Text>
+      <Text>{`tokens=${colors.primaryForeground}|${resolveSurface({ layer: "tooltip" }).ink}|${controlFace("primary").ink}`}</Text>
       <Roll value={step()}>{`roll=${step()}`}</Roll>
       <View
         style={{

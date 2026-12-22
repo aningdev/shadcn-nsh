@@ -1,4 +1,4 @@
-import { activeTheme, declareWindowBackdrop, layerSurface, selectTheme } from "@shadcn-nsh/theme";
+import { activeTheme, declareWindowBackdrop, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { effect, mount, signal, Text } from "nsh";
 
 import shadcn from "../../../packages/theme/themes/shadcn/index";
@@ -34,7 +34,9 @@ function App() {
           {() => (
             <SplitViewDetail testID="detail" title="Detail">
               <Text>{() => `theme=${activeTheme().id}`}</Text>
-              <Text testID="material">{() => `fill=${layerSurface("chrome").materialMode}`}</Text>
+              <Text testID="material">
+                {() => `fill=${resolveSurface({ layer: "chrome" }).materialMode}`}
+              </Text>
               <Button
                 testID="toggle"
                 onPress={() => themed.set(themed() === "winui" ? "shadcn" : "winui")}

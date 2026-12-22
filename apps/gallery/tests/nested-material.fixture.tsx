@@ -2,10 +2,10 @@
  * A glass frame inside a glass frame. The inner one keeps the fill it draws and drops its glass:
  * no second `backdropFilter` and no platform material, because a glass surface is drawn once.
  *
- * The lines print the theme's own answer (`surface(role, { nested: true })`) beside the frames
+ * The lines print the theme's own answer (`resolveSurface({ role, nested: true })`) beside the frames
  * that paint it.
  */
-import { defineTheme, layerSurface, selectTheme } from "@shadcn-nsh/theme";
+import { defineTheme, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
@@ -30,15 +30,15 @@ const fill = (look: { style: { backgroundColor?: unknown } }) =>
 const blur = (look: { style: { backdropFilter?: string } }) => look.style.backdropFilter ?? "none";
 
 function App() {
-  const page = layerSurface("chrome");
-  const inside = layerSurface("chrome", { nested: true });
+  const page = resolveSurface({ layer: "chrome" });
+  const inside = resolveSurface({ layer: "chrome", nested: true });
   return (
     <View>
       <Text>{`page-filter=${blur(page)}`}</Text>
       <Text>{`nested-filter=${blur(inside)}`}</Text>
       <Text>{`nested-fill=${fill(inside)}`}</Text>
-      <Text>{`overlay-filter=${blur(layerSurface("toast"))}`}</Text>
-      <Text>{`nested-overlay-filter=${blur(layerSurface("toast", { nested: true }))}`}</Text>
+      <Text>{`overlay-filter=${blur(resolveSurface({ layer: "toast" }))}`}</Text>
+      <Text>{`nested-overlay-filter=${blur(resolveSurface({ layer: "toast", nested: true }))}`}</Text>
       {/* On the page: each frame draws its glass whole. */}
       <ThemedSurface face="raised" testID="page-raised">
         <Text>raised</Text>

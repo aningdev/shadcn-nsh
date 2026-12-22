@@ -13,12 +13,11 @@ import {
   hitTarget,
   motion,
   stroke,
-  surfaceShadow,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
   controlFace,
-  controlFaceShadow,
+  resolveSurface,
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
 import { disabledFadeClass } from "./lib/feedback";
@@ -491,8 +490,8 @@ function switchLook(
         boxShadow: offSurface
           ? "none"
           : checked
-            ? controlFaceShadow("primary")
-            : surfaceShadow("inset"),
+            ? controlFace("primary").style.boxShadow
+            : resolveSurface({ role: "inset" }).style.boxShadow,
         // motion: box-shadow is elevation and eases with the track's fill and edge.
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),

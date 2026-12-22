@@ -32,9 +32,9 @@ import {
   feedback,
   motion,
   stroke,
-  surfaceShadow,
   terminal,
   TERMINAL_COLUMN,
+  resolveSurface,
 } from "../theme";
 import {
   fieldCorners,
@@ -725,7 +725,7 @@ function selectSearchLook() {
         marginBottom: 6,
         backgroundColor: field.face,
         ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surfaceShadow("inset")),
+        ...fieldRestEdge(field, resolveSurface({ role: "inset" }).style.boxShadow),
         ...fieldCorners(field),
       };
     },

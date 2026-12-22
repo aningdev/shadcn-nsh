@@ -1,4 +1,4 @@
-import { layerSurface, layerSurfaceBody, selectTheme } from "@shadcn-nsh/theme";
+import { resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 import type { CommandItem } from "nsh/base";
 
@@ -31,11 +31,11 @@ function App() {
           />
         </DialogContent>
       </Dialog>
-      <Text>{`body-fill=${dump(layerSurfaceBody("toast").style.backgroundColor)}`}</Text>
-      <Text>{`dialog-frame=${dump(layerSurface("modal").style.boxShadow)}`}</Text>
+      <Text>{`body-fill=${dump(resolveSurface({ layer: "toast", elevation: false }).style.backgroundColor)}`}</Text>
+      <Text>{`dialog-frame=${dump(resolveSurface({ layer: "modal" }).style.boxShadow)}`}</Text>
       {/* Material states its overlay's elevation for Android; the inline palette's body drops it. */}
-      <Text>{`inline-elevation=${dump(layerSurfaceBody("toast").platformProps.android)}`}</Text>
-      <Text>{`overlay-elevation=${dump(layerSurface("toast").platformProps.android)}`}</Text>
+      <Text>{`inline-elevation=${dump(resolveSurface({ layer: "toast", elevation: false }).platformProps.android)}`}</Text>
+      <Text>{`overlay-elevation=${dump(resolveSurface({ layer: "toast" }).platformProps.android)}`}</Text>
       <Text onPress={() => selectTheme(material)}>Material</Text>
     </View>
   );

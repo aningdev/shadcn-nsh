@@ -8,15 +8,14 @@ import {
   defineTheme,
   font,
   LAYERS,
-  layerSurface,
+  resolveSurface,
   selectTheme,
   shape,
-  surface,
   type ControlFaceRole,
   type SurfaceLayerName,
   type ResolvedSurface,
-  type SurfaceRole,
   type ThemeParadigm,
+  type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
 import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
 import { ProgressiveBlur, ThemedSurface } from "@shadcn-nsh/ui";
@@ -85,13 +84,16 @@ function nativeLabel(resolved: ResolvedSurface, material: string): string {
   return `system ${material}`;
 }
 
-type SurfaceItem = { layer: SurfaceLayerName } | { role: SurfaceRole } | { face: ControlFaceRole };
+type SurfaceItem =
+  | { layer: SurfaceLayerName }
+  | { role: ViewSurfaceRole }
+  | { face: ControlFaceRole };
 
 /** A tile's resolved surface: a layer in a view of the page, a role, or a control face. */
 function resolvedOf(item: SurfaceItem): ResolvedSurface {
-  if ("layer" in item) return layerSurface(item.layer, { host: "view" });
+  if ("layer" in item) return resolveSurface({ layer: item.layer, host: "view" });
   if ("face" in item) return controlFace(item.face);
-  return surface(item.role);
+  return resolveSurface({ role: item.role });
 }
 
 /** A tile's name over its layer, role and material lines. */
@@ -221,8 +223,8 @@ export function SpecimenDemo() {
         >
           <DemoRow>
             <Each of={SURFACES} key="index">
-              {(surface) => {
-                const item = surface();
+              {(entry) => {
+                const item = entry();
                 const style = { minHeight: 76, padding: 12, borderRadius: shape.control };
                 return (
                   <View style={{ gap: 6, flexGrow: 1, flexBasis: 180 }}>

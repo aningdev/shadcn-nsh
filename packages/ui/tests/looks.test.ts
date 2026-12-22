@@ -133,8 +133,17 @@ await mock.module("nsh/desktop", () => ({
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { colors, control, defineTheme, feedback, layerSurface, motion, press, selectTheme, shape } =
-  await import("@shadcn-nsh/theme");
+const {
+  colors,
+  control,
+  defineTheme,
+  feedback,
+  resolveSurface,
+  motion,
+  press,
+  selectTheme,
+  shape,
+} = await import("@shadcn-nsh/theme");
 const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize, timeFieldStyle } =
@@ -145,7 +154,7 @@ const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { calendarDayColorsClass } = await import("../lib/calendar-look");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
-const { classCornerStyle, hostMaterial } = await import("../lib/surface");
+const { classCornerStyle } = await import("../lib/surface");
 const { dividerShown, listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
@@ -382,31 +391,33 @@ test("a divided field names its side and bottom colors; a single line names its 
 
 test("Apple's surfaces wear glass and the system's backdrops, and its springs", () => {
   withTheme(apple, () => {
-    expect(layerSurface("dock").style.glassEffect).toBe("regular");
+    expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBe("regular");
     // Reading panels are platform backdrops, not Liquid Glass.
-    expect(layerSurface("toast").style.glassEffect).toBeUndefined();
-    expect(layerSurface("modal").style.glassEffect).toBeUndefined();
-    expect(layerSurface("toast").platformProps.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "toast" }).style.glassEffect).toBeUndefined();
+    expect(resolveSurface({ layer: "modal" }).style.glassEffect).toBeUndefined();
+    expect(resolveSurface({ layer: "toast" }).platformProps.macos?.backdrop).toEqual({
       material: "popover",
       blending: "withinWindow",
     });
-    expect(layerSurface("modal").platformProps.macos?.backdrop.material).toBe("sheet");
-    expect(layerSurface("tooltip").platformProps.macos?.backdrop.material).toBe("toolTip");
-    expect(layerSurface("chrome").platformProps.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop.material).toBe("sheet");
+    expect(resolveSurface({ layer: "tooltip" }).platformProps.macos?.backdrop.material).toBe(
+      "toolTip",
+    );
+    expect(resolveSurface({ layer: "chrome" }).platformProps.macos?.backdrop).toEqual({
       material: "sidebar",
       blending: "behindWindow",
     });
     for (const layerName of ["dock", "toast", "modal"] as const) {
-      const layer = layerSurface(layerName);
+      const layer = resolveSurface({ layer: layerName });
       // The standalone style keeps the theme's opaque layer fill; the material style leaves the
       // fill to the native material unless the spec carries its own tint. Web never runs here.
       expect(typeof layer.style.backgroundColor, layerName).toBe("string");
       expect(layer.materialStyle.backgroundColor, layerName).toBeUndefined();
       expect(layer.style.backdropFilter).toBeUndefined();
     }
-    expect(layerSurface("dock").platformProps.macos).toBeUndefined();
-    expect(layerSurface("toast").platformProps.macos).toBeDefined();
-    expect(layerSurface("modal").platformProps.macos).toBeDefined();
+    expect(resolveSurface({ layer: "dock" }).platformProps.macos).toBeUndefined();
+    expect(resolveSurface({ layer: "toast" }).platformProps.macos).toBeDefined();
+    expect(resolveSurface({ layer: "modal" }).platformProps.macos).toBeDefined();
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1 })).toBe("spring(360, 30)");
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1.2 })).toBe(
       "spring(360, 30, 1.2)",
@@ -419,26 +430,26 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
 test("WinUI carries native backdrops on macOS, and on the web every surface is opaque", () => {
   withTheme(winui, () => {
     for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
-      const layer = layerSurface(layerName);
+      const layer = resolveSurface({ layer: layerName });
       expect(layer.platformProps.macos).toBeDefined();
       expect("windows" in layer.platformProps).toBe(false);
     }
     // The sheen tops the chrome and the glass layer; flyouts, dialogs and tooltips have one stroke.
     for (const layerName of ["chrome", "dock"] as const) {
-      expect(JSON.stringify(layerSurface(layerName).style.boxShadow ?? null)).toContain(
-        "inset 0 1px 0",
-      );
+      expect(
+        JSON.stringify(resolveSurface({ layer: layerName }).style.boxShadow ?? null),
+      ).toContain("inset 0 1px 0");
     }
     for (const layerName of ["toast", "tooltip", "modal"] as const) {
-      expect(JSON.stringify(layerSurface(layerName).style.boxShadow ?? null)).not.toContain(
-        "inset 0 1px 0",
-      );
+      expect(
+        JSON.stringify(resolveSurface({ layer: layerName }).style.boxShadow ?? null),
+      ).not.toContain("inset 0 1px 0");
     }
     // The WinUI glass role draws no system glass: it names the clear material and wears the
     // native backdrop on macOS, and an opaque surface on the web.
-    expect(layerSurface("dock").style.glassEffect).toBeUndefined();
-    expect(layerSurface("dock").materialStyle.backgroundColor).toBeUndefined();
-    expect(typeof layerSurface("dock").style.backgroundColor).toBe("string");
+    expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
+    expect(resolveSurface({ layer: "dock" }).materialStyle.backgroundColor).toBeUndefined();
+    expect(typeof resolveSurface({ layer: "dock" }).style.backgroundColor).toBe("string");
     const desktop = { ...nsh.platform };
     Object.assign(nsh.platform, { os: "web", desktop: true });
     selectTheme(null);
@@ -446,7 +457,7 @@ test("WinUI carries native backdrops on macOS, and on the web every surface is o
     try {
       // The web has no material path: every layer paints its opaque role surface.
       for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
-        const layer = layerSurface(layerName);
+        const layer = resolveSurface({ layer: layerName });
         expect(layer.materialMode).toBe("opaque");
         expect(layer.style.backdropFilter).toBeUndefined();
         expect(layer.materialStyle.backdropFilter).toBeUndefined();
@@ -632,14 +643,14 @@ test("a material popup keeps its style separate from its platform props", () => 
     const popup = popupSurface();
     expect(popup.backdropFilter).toBeUndefined();
     expect(popup.backgroundColor).toBeUndefined();
-    expect(typeof layerSurface("toast").style.backgroundColor).toBe("string");
-    expect(layerSurface("popover").platformProps.macos?.backdrop).toEqual({
+    expect(typeof resolveSurface({ layer: "toast" }).style.backgroundColor).toBe("string");
+    expect(resolveSurface({ layer: "popover" }).platformProps.macos?.backdrop).toEqual({
       material: "menu",
       blending: "behindWindow",
       state: "active",
     });
     // The modal panel read as a view wears the platform's sheet backdrop.
-    expect(hostMaterial(layerSurface("modal")).props.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop).toEqual({
       material: "sheet",
       blending: "withinWindow",
     });
@@ -662,16 +673,15 @@ test("a material popup keeps its style separate from its platform props", () => 
   try {
     withTheme(apple, () => {
       for (const layerName of ["toast", "modal"] as const) {
-        const raw = layerSurface(layerName);
-        const drawn = hostMaterial(raw);
-        expect(drawn.props.ios).toBeDefined();
+        const raw = resolveSurface({ layer: layerName });
+        expect(raw.platformProps.ios).toBeDefined();
         expect(typeof raw.style.backgroundColor).toBe("string");
-        expect(drawn.style.backgroundColor).toBeUndefined();
+        expect(raw.materialStyle.backgroundColor).toBeUndefined();
       }
       // A tooltip's pointer-tier host is a popup, which takes no iOS material and draws opaque.
-      const tooltip = layerSurface("tooltip");
+      const tooltip = resolveSurface({ layer: "tooltip" });
       expect(tooltip.materialMode).toBe("opaque");
-      expect(hostMaterial(tooltip).props.ios).toBeUndefined();
+      expect(tooltip.platformProps.ios).toBeUndefined();
       expect(tooltip.style.backdropFilter).toBeUndefined();
     });
   } finally {

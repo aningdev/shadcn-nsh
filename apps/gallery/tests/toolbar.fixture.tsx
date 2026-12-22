@@ -1,4 +1,4 @@
-import { surface } from "@shadcn-nsh/theme";
+import { resolveSurface } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -29,7 +29,11 @@ function App() {
       <Text>{() => `marks ${marks() ? "on" : "off"}`}</Text>
       <View
         testID="track-swatch"
-        style={{ width: 1, height: 1, backgroundColor: surface("inset").style.backgroundColor }}
+        style={{
+          width: 1,
+          height: 1,
+          backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor,
+        }}
       />
       <Toolbar testID="formatting" accessibilityLabel="Formatting">
         <ToolbarGroup accessibilityLabel="Marks">

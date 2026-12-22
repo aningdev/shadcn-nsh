@@ -19,11 +19,11 @@ import {
   controlHeight,
   font,
   header,
-  layerSurface,
   stroke,
   surfaceBorderBottom,
   tier,
   windowContentSurface,
+  resolveSurface,
 } from "../theme";
 import { Button, IconButton } from "./button";
 import { ChevronLeft, Ellipsis, type IconSource } from "./lib/icons";
@@ -234,7 +234,7 @@ export function PageHeader(props: PageHeaderProps) {
   const look = navPageLook;
   const covered = () =>
     windowContentSurface() !== null ||
-    (pane != null && layerSurface("chrome").materialMode === "window");
+    (pane != null && resolveSurface({ layer: "chrome" }).materialMode === "window");
   const bar = computed(() => lookClasses(look.header(covered())));
   return (
     <View
@@ -264,7 +264,8 @@ export function NavPage(props: NavPageProps) {
   const pane = WindowPaneContext();
   const look = navPageLook;
   /** A `SplitView` column already handles the window material surface. */
-  const handled = () => pane != null && layerSurface("chrome").materialMode === "window";
+  const handled = () =>
+    pane != null && resolveSurface({ layer: "chrome" }).materialMode === "window";
   const content = () => (handled() ? null : windowContentSurface({ rounded: false }));
   const [, rest] = split(props, ["header", "class", "style", "children", "actions", "onAction"]);
   const registered = signal<ActionEntry[]>([]);
@@ -727,13 +728,13 @@ interface NavStackLook {
 /**
  * The look of a stack: nothing of its own, the fill of the page. The pages are the stack's, drawn
  * one at a time by `nsh/base`; the stack itself only says what its ground is. On a window material
- * (`layerSurface("chrome").materialMode === "window"`) the stack leaves the ground to the system
+ * (`resolveSurface({ layer: "chrome" }).materialMode === "window"`) the stack leaves the ground to the system
  * window material, and each page takes the theme's `window.content` layer when it states one.
  */
 const navStackLook: NavStackLook = {
   root: (): ViewStyle => ({
     flex: 1,
-    ...(layerSurface("chrome").materialMode === "window"
+    ...(resolveSurface({ layer: "chrome" }).materialMode === "window"
       ? {}
       : { backgroundColor: colors.background }),
   }),

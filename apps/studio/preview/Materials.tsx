@@ -6,7 +6,7 @@ import {
   LAYERS,
   layerHost,
   layerRole,
-  layerSurface,
+  resolveSurface,
   shape,
   type Layer,
   type MaterialHost,
@@ -200,7 +200,7 @@ function opaqueReason(role: SurfaceRole, host: MaterialHost): string {
 }
 
 function drawingOf(layer: LayerWithRole): string {
-  const mode = layerSurface(layer).materialMode;
+  const mode = resolveSurface({ layer: layer }).materialMode;
   const role = layerRole(layer);
   if (role === null) return "no material";
   if (mode === "opaque") return `opaque - ${opaqueReason(role, layerHost(layer))}`;

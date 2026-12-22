@@ -1,4 +1,4 @@
-import { activeTheme, declareWindowBackdrop, layerSurface, selectTheme } from "@shadcn-nsh/theme";
+import { activeTheme, declareWindowBackdrop, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { effect, mount, signal, Text } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -35,7 +35,7 @@ function App() {
             <SplitViewDetail testID="detail" title="Detail">
               <Text>{() => `theme=${activeTheme().id}`}</Text>
               <Text testID="chrome-fill">
-                {() => `fill=${layerSurface("chrome").materialMode}`}
+                {() => `fill=${resolveSurface({ layer: "chrome" }).materialMode}`}
               </Text>
               <Button
                 testID="toggle"

@@ -15,7 +15,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AppWindow } from "@/components/layout/app-window";
 import { preferences } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
-import { activeTheme, colors, layerSurface } from "@/lib/ui/theme";
+import { activeTheme, colors, resolveSurface } from "@/lib/ui/theme";
 import { destinations, goTo, section, stackOf, type SectionId } from "@/routes";
 
 // Awaited at the top level, so the first frame draws in the kept choices, not the defaults.
@@ -23,7 +23,7 @@ await preferences.restore();
 
 /** The app, with a failed screen replaced by the app's empty-state fallback. */
 function App() {
-  const onWindowMaterial = layerSurface("chrome").materialMode === "window";
+  const onWindowMaterial = resolveSurface({ layer: "chrome" }).materialMode === "window";
   return (
     // On the desktops: the menu bar, with a Go menu of the sections, and the window's material,
     // which follows the theme.

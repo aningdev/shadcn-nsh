@@ -12,8 +12,8 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   terminal,
+  resolveSurface,
 } from "../theme";
 import { fillInkClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass, weightClass } from "./lib/look";
@@ -742,7 +742,7 @@ function iconMedia(side: number): ViewStyle {
     ...rounded(shape.control),
     borderWidth: stroke.hairline,
     borderColor: colors.border,
-    backgroundColor: surface("inset").style.backgroundColor,
+    backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor,
     userSelect: "none",
   };
 }
@@ -757,7 +757,7 @@ function imageMedia(side: number): ViewStyle {
     justifyContent: "center",
     overflow: "hidden",
     ...rounded(shape.control),
-    backgroundColor: surface("inset").style.backgroundColor,
+    backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor,
     userSelect: "none",
   };
 }

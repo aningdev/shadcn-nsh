@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewProps } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { platform, signal, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
 import { control, colors, rounded, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
@@ -117,6 +117,10 @@ export function TreeRow(props: TreeRowProps) {
 
 /** A tree in a card: base's virtualized list of rows, `TreeRow` by default. */
 export function Tree(props: TreeProps) {
+  // Which row is chosen, for the material its own view draws (a class cannot carry one).
+  const lastSelected = signal<string | null>(props.defaultSelected ?? null);
+  const chosen = (id: string) =>
+    (props.selected !== undefined ? props.selected : lastSelected()) === id;
   const [, rest] = split(props, [
     "class",
     "classList",
@@ -136,7 +140,10 @@ export function Tree(props: TreeProps) {
     <BaseTree
       {...rest}
       onExpandedChange={(event) => props.onExpandedChange?.(event.expanded, baseChange())}
-      onSelectedChange={(event) => props.onSelectedChange?.(event.selected, baseChange())}
+      onSelectedChange={(event) => {
+        lastSelected.set(event.selected);
+        props.onSelectedChange?.(event.selected, baseChange());
+      }}
       onExpand={(event) => props.onExpand?.(event.id, baseChange())}
       onCollapse={(event) => props.onCollapse?.(event.id, baseChange())}
       onAction={(event) => props.onAction?.(event.id, baseChange())}
@@ -144,9 +151,11 @@ export function Tree(props: TreeProps) {
       class={joinClass(treeFrame().class, props.class)}
       classList={props.classList}
       listClass={joinClass(treeListLook().class, props.listClass)}
-      itemClass={joinClass(treeItemClass(), props.itemClass)}
+      itemClass={joinClass(treeItemClass(props.renderItem === undefined), props.itemClass)}
       renderItem={
-        props.renderItem === undefined ? (entry) => <TreeRow entry={entry} /> : props.renderItem
+        props.renderItem === undefined
+          ? (entry) => <TreeRow entry={entry} {...chosenRowLook(() => chosen(entry.id))} />
+          : props.renderItem
       }
       style={[treeFrame().style, props.style ?? null]}
     />
@@ -189,10 +198,32 @@ function treeListLook(): { class: string } {
  * The ring is drawn inside the row: the rows fill the list's width, whose
  * scroll view clips what reaches past its sides.
  */
-const treeItemClass = () =>
+const treeItemClass = (ownRows: boolean) =>
   `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ` +
-  `${control("list").selectedClass} ${lookClasses(rounded(itemRadius())).class} ` +
+  `${ownRows ? control("list").selectedRow.class : control("list").selectedClass} ${lookClasses(rounded(itemRadius())).class} ` +
   `${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
+
+/**
+ * The chosen row in the platform's selection material, where the theme asks for it: drawn on the
+ * row's content, which fills the item, with the item's corners and the hover wash over it. Rows an
+ * app draws itself (`renderItem`) keep the item's selected fill.
+ */
+const chosenRowLook = (chosen: () => boolean) => {
+  const material = () => (chosen() ? control("list").selectedRow.platformProps.macos : undefined);
+  return {
+    get macos() {
+      return material();
+    },
+    get class() {
+      if (material() === undefined) return undefined;
+      const corner = lookClasses(rounded(itemRadius())).class;
+      return joinClass(
+        corner,
+        lookClasses({ backgroundColor: control("list").hover }, "group-hover").class,
+      );
+    },
+  };
+};
 
 /**
  * A row's label: quiet until the row is selected, the selected row's fill's own ink then (`list.item.selectedInk`, the foreground for a neutral selected wash).

@@ -5,7 +5,6 @@
 // segmented choices are this library's.
 import {
   feedback,
-  surface,
   alpha,
   colors,
   isDark,
@@ -13,6 +12,7 @@ import {
   shape,
   font,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Activity, Search, Star } from "lucide";
@@ -657,7 +657,7 @@ function Keyframes() {
             borderRadius: 7,
             overflow: "hidden",
             backgroundColor: colors.background,
-            ...surface("inset").style,
+            ...resolveSurface({ role: "inset" }).style,
           }}
         >
           <View
@@ -1327,7 +1327,7 @@ function Springs() {
                 justifyContent: "center",
                 borderRadius: 14,
                 backgroundColor: colors.background,
-                ...surface("inset").style,
+                ...resolveSurface({ role: "inset" }).style,
               }}
             >
               <View
@@ -1512,7 +1512,7 @@ function HidingHeader() {
           borderRadius: shape.control,
           overflow: "hidden",
           backgroundColor: colors.background,
-          ...surface("inset").style,
+          ...resolveSurface({ role: "inset" }).style,
         }}
       >
         <Scroll style={{ flex: 1 }} scrollValue={scroll}>
@@ -1623,7 +1623,7 @@ function BoundedDrag() {
           paddingHorizontal: 14,
           borderRadius: shape.control,
           backgroundColor: colors.background,
-          ...surface("inset").style,
+          ...resolveSurface({ role: "inset" }).style,
         }}
       >
         <View

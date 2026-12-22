@@ -12,14 +12,13 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { control, font, layerSurfaceBody, rounded, surfaceShadow } from "../theme";
+import { control, font, resolveSurface, rounded } from "../theme";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
 import { mergeClasses, joinClass, lookClasses, placeholderInkClass } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
@@ -180,7 +179,8 @@ export function EditorFindBar(props: EditorFindBarProps) {
       ? matchLabel(search(), props.result)
       : t("ui.editor.replaced", { count: replaces });
   };
-  const material = hostMaterial(layerSurfaceBody("toast"));
+  const look = resolveSurface({ layer: "toast", elevation: false });
+  const material = { style: look.materialStyle, props: look.platformProps };
   return (
     <View
       {...material.props}
@@ -367,7 +367,7 @@ function editorFrame(): { class: string; style: ViewStyle } {
   const look = lookClasses({
     ...(field.face ? { backgroundColor: field.face } : {}),
     ...fieldEdgeWidths(field),
-    ...fieldRestEdge(field, surfaceShadow("inset")),
+    ...fieldRestEdge(field, resolveSurface({ role: "inset" }).style.boxShadow),
     ...fieldCorners(field),
   });
   return { class: look.class, style: look.rest ?? {} };

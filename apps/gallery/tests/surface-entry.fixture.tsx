@@ -1,4 +1,4 @@
-import { layerSurface, layerSurfaceBody, selectTheme } from "@shadcn-nsh/theme";
+import { resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -34,7 +34,7 @@ import {
   SheetTrigger,
 } from "../../../packages/ui";
 
-// The probes resolve as an `nsh/base` popup box does (`layerMaterial`).
+// The probes resolve as an `nsh/base` popup box does (`popupHost`).
 const POPUP = { host: "popup" } as const;
 
 const themes = [
@@ -61,15 +61,27 @@ function App() {
       </View>
       <View
         testID="probe-view-overlay"
-        style={{ width: 2, height: 2, ...layerSurfaceBody("toast").materialStyle }}
+        style={{
+          width: 2,
+          height: 2,
+          ...resolveSurface({ layer: "toast", elevation: false }).materialStyle,
+        }}
       />
       <View
         testID="probe-overlay"
-        style={{ width: 2, height: 2, ...layerSurface("popover", POPUP).materialStyle }}
+        style={{
+          width: 2,
+          height: 2,
+          ...resolveSurface({ layer: "popover", ...POPUP }).materialStyle,
+        }}
       />
       <View
         testID="probe-modal"
-        style={{ width: 2, height: 2, ...layerSurface("modal", POPUP).materialStyle }}
+        style={{
+          width: 2,
+          height: 2,
+          ...resolveSurface({ layer: "modal", ...POPUP }).materialStyle,
+        }}
       />
       <Menu>
         <MenuTrigger testID="menu-toggle">Open Menu</MenuTrigger>

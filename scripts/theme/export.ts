@@ -493,7 +493,7 @@ export function exportDesignMd(entry: AppTheme): string {
   lines.push("## Components");
   lines.push("");
   lines.push(
-    "Components read semantic `surface()`, `feedback`, `motion`, and `control()` primitives.",
+    "Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control()` primitives.",
   );
   lines.push("");
   lines.push("## Do's and Don'ts");

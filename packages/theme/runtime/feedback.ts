@@ -11,7 +11,7 @@ import { alpha, colors, resolveColor } from "./colors";
 import { hitTarget } from "./metrics";
 import { motion } from "./motion";
 import { activeSpec, cache, terminal } from "./state";
-import { compileSurfaceLayer, controlFace, controlFaceShadow, mergeSurfaceSpec } from "./surfaces";
+import { compileSurfaceLayer, controlFace, mergeSurfaceSpec } from "./surfaces";
 
 function stateLayerColor(
   kind: "hover" | "pressed",
@@ -141,7 +141,7 @@ export const feedback = {
           backgroundColor: pressedBg,
           backgroundImage: "none",
           borderColor: "transparent",
-          boxShadow: controlFaceShadow("primary") ?? "none",
+          boxShadow: controlFace("primary").style.boxShadow ?? "none",
         };
       } else {
         shade = { ...controlFace("primary").style, opacity: p.primary.opacity };

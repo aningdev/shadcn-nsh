@@ -2,7 +2,7 @@ import type { TextStyle, ViewStyle } from "nsh";
 import { Text, View, mount, safeArea, windowSize } from "nsh";
 
 // Family 6: tooltip, popover, dialog, sheet, toast — every surface, in the first screen.
-import { alpha, colors, font, layerSurface, rounded, shape, stroke } from "../../packages/theme";
+import { alpha, colors, font, resolveSurface, rounded, shape, stroke } from "../../packages/theme";
 import {
   Button,
   DialogDescription,
@@ -23,7 +23,7 @@ function dialogFace(width: number): ViewStyle {
     margin: "auto",
     width,
     maxWidth: "90%",
-    ...layerSurface("modal").style,
+    ...resolveSurface({ layer: "modal" }).style,
     ...rounded(shape.modal),
     borderWidth: stroke.hairline,
     padding: 20,
@@ -35,7 +35,7 @@ function dialogFace(width: number): ViewStyle {
 /** A sheet's panel: the modal surface against the edge it slides in from. */
 function sheetFace(side: "bottom" | "right"): ViewStyle {
   return {
-    ...layerSurface("modal").style,
+    ...resolveSurface({ layer: "modal" }).style,
     ...rounded(shape.modal),
     borderWidth: stroke.hairline,
     paddingTop: 8,
@@ -58,7 +58,7 @@ function tooltipNoteFace(): TextStyle {
   return {
     fontSize: font.size("detail"),
     lineHeight: font.lineHeight("detail"),
-    color: alpha(layerSurface("tooltip").ink, 0.72),
+    color: alpha(resolveSurface({ layer: "tooltip" }).ink, 0.72),
   };
 }
 

@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, isDark, surface, terminal, toneColor, type Tone } from "../theme";
+import { alpha, colors, isDark, terminal, toneColor, type Tone, resolveSurface } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -204,7 +204,7 @@ const WORD_TINT = { light: 35, dark: 40 } as const;
  * opaque: for what overlaps, such as stacked avatars or the actions over a
  * changed line, where a translucent tint would let what is under it show
  * through. */
-const cardFill = () => surface("card").style.backgroundColor as string;
+const cardFill = () => resolveSurface({ role: "card" }).style.backgroundColor as string;
 
 const solidTint = (
   tone: Tone,

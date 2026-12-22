@@ -265,7 +265,7 @@ Voice & Content Strategy is intentionally omitted; copy and tone belong to the h
 
 ## Components
 
-Components read semantic `surface()`, `feedback`, `motion`, and `control()` primitives.
+Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control()` primitives.
 
 ## Do's and Don'ts
 

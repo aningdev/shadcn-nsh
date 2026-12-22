@@ -2,9 +2,8 @@ import {
   colors,
   control,
   defineTheme,
-  layerSurface,
+  resolveSurface,
   selectTheme,
-  surface,
   surfaceHasEdgeLine,
 } from "@shadcn-nsh/theme";
 import { mount, Text, View, type ViewStyle } from "nsh";
@@ -61,12 +60,12 @@ function frameLine() {
 function App() {
   return (
     <View>
-      <Text testID="hint">{`hint:${layerSurface("tooltip").ink}`}</Text>
-      <Text testID="modal">{`modal:${css(layerSurface("modal").style.borderColor)}`}</Text>
-      <Text testID="tooltip">{`tooltip:${css(layerSurface("tooltip").style.backgroundColor)}`}</Text>
-      <Text testID="hint-fill">{`hint-fill:${css(layerSurface("tooltip").style.backgroundColor)}`}</Text>
+      <Text testID="hint">{`hint:${resolveSurface({ layer: "tooltip" }).ink}`}</Text>
+      <Text testID="modal">{`modal:${css(resolveSurface({ layer: "modal" }).style.borderColor)}`}</Text>
+      <Text testID="tooltip">{`tooltip:${css(resolveSurface({ layer: "tooltip" }).style.backgroundColor)}`}</Text>
+      <Text testID="hint-fill">{`hint-fill:${css(resolveSurface({ layer: "tooltip" }).style.backgroundColor)}`}</Text>
       <Text testID="field">{`field:${control("field").width}|${control("field").edges === "all" ? control("field").width : 0}`}</Text>
-      <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...surface("inset").style }}|${surfaceHasEdgeLine("inset")}|${bottomLine(surface("inset").style).color !== undefined}`}</Text>
+      <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...resolveSurface({ role: "inset" }).style }}|${surfaceHasEdgeLine("inset")}|${bottomLine(resolveSurface({ role: "inset" }).style).color !== undefined}`}</Text>
       <Text testID="frame">{`frame:${frameLine()}`}</Text>
       <Text testID="corners">{`corners:${fieldCorners().borderBottomLeftRadius}|${fieldCorners().borderTopLeftRadius}`}</Text>
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>

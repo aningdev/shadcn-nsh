@@ -1,13 +1,14 @@
 import {
   control,
   controlFace,
-  layerSurface,
+  resolveSurface,
   motion,
   selectTheme,
-  surface,
   type ControlFaceRole,
   type Material,
+  type ResolvedSurface,
   type SurfaceRole,
+  type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
@@ -52,8 +53,8 @@ const roleLine = (role: SurfaceRole | ControlFaceRole | "indicator") => {
       : role === "raised" || role === "primary"
         ? controlFace(role)
         : role in LAYER_NAMES
-          ? layerSurface(LAYER_NAMES[role as keyof typeof LAYER_NAMES])
-          : surface(role);
+          ? resolveSurface({ layer: LAYER_NAMES[role as keyof typeof LAYER_NAMES] })
+          : resolveSurface({ role: role as ViewSurfaceRole });
   return JSON.stringify({
     material: materialLabel(material),
     mode: materialMode,
@@ -63,6 +64,14 @@ const roleLine = (role: SurfaceRole | ControlFaceRole | "indicator") => {
     props: platformProps,
   });
 };
+
+const partLine = (surface: ResolvedSurface) =>
+  JSON.stringify({
+    material: materialLabel(surface.material),
+    mode: surface.materialMode,
+    background: surface.materialStyle.backgroundColor ?? null,
+    props: surface.platformProps,
+  });
 
 const switchLine = () => {
   const sw = motion.themeSwitch;
@@ -104,11 +113,22 @@ function App() {
       <Each of={ROLES} key="index">
         {(role) => <Text>{`${role()}=${roleLine(role())}`}</Text>}
       </Each>
+      <Text>{`menu-part=${partLine(resolveSurface({ layer: "popover", part: "menu" }))}`}</Text>
+      <Text>
+        {`popover-part=${partLine(resolveSurface({ layer: "popover", part: "popover" }))}`}
+      </Text>
+      <Text>
+        {`titlebar-part=${partLine(resolveSurface({ layer: "chrome", part: "titlebar" }))}`}
+      </Text>
+      <Text>{`header-part=${partLine(resolveSurface({ layer: "chrome", part: "header" }))}`}</Text>
+      <Text>
+        {`fullscreen-part=${partLine(resolveSurface({ layer: "modal", part: "fullscreen" }))}`}
+      </Text>
       <Text>{`sw=${switchLine()}`}</Text>
       {/* The view a component draws: the props on the view, the material's keys in its style. */}
       <View
-        {...layerSurface("toast").platformProps}
-        style={{ ...layerSurface("toast").materialStyle }}
+        {...resolveSurface({ layer: "toast" }).platformProps}
+        style={{ ...resolveSurface({ layer: "toast" }).materialStyle }}
       >
         <Text>panel</Text>
       </View>

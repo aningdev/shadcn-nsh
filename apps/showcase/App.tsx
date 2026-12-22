@@ -10,11 +10,10 @@
 import {
   activeTheme,
   colors,
-  layerSurface,
+  resolveSurface,
   rounded,
   shape,
   stroke,
-  surface,
   surfaceBorderBottom,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
@@ -483,7 +482,7 @@ function Sidebar() {
       easing: Easing.out(Easing.cubic),
     }).start(settled);
   });
-  const chrome = () => layerSurface("chrome");
+  const chrome = () => resolveSurface({ layer: "chrome" });
   const frameEdge = () => {
     const color = chrome().style.borderColor;
     return typeof color === "string" ? color : undefined;
@@ -629,7 +628,7 @@ function DemoPane() {
 }
 
 /** True while the system window material is the backdrop the chrome column lets through. */
-const onWindowMaterial = () => layerSurface("chrome").materialMode === "window";
+const onWindowMaterial = () => resolveSurface({ layer: "chrome" }).materialMode === "window";
 
 /** The desktop layout: a sidebar of demos and the chosen one beside it, no index to go back to. */
 function Desktop() {
@@ -710,7 +709,7 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
 
 /** The phone's index: the demos by group, a card of rows per group. */
 function Index() {
-  const card = () => surface("card").style;
+  const card = () => resolveSurface({ role: "card" }).style;
   const cardEdge = () => {
     const color = card().borderColor;
     return typeof color === "string" ? color : undefined;

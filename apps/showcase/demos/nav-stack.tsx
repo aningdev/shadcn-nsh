@@ -1,13 +1,13 @@
 import {
   animate,
   colors,
-  surface,
   header,
   motion,
   rounded,
   tints,
   shape,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
@@ -758,7 +758,7 @@ function Unsaved(props: { pop: () => void }) {
               borderWidth: 1,
               borderColor: focused() ? colors.primaryInk : colors.input,
               ...rounded(shape.control),
-              ...surface("inset").style,
+              ...resolveSurface({ role: "inset" }).style,
             }}
           />
           <Text style={{ fontSize: 13, color: colors.mutedForeground }}>

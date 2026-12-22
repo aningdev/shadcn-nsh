@@ -9,6 +9,7 @@ import {
   colors,
   control,
   cornerCurve,
+  resolveSurface,
   rounded,
   stroke,
   surfaceBorderWidth,
@@ -25,7 +26,7 @@ import {
 } from "./feedback";
 import { fieldSize, type FieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
-import { layerMaterial } from "./layer";
+import { popupHost } from "./layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
 import { motionClass } from "./motion";
 import { tabularNumerals } from "./numerals";
@@ -76,7 +77,7 @@ export function listPopup(o?: ListboxPopupOptions): ViewStyle {
       ...popInStyles().style,
     };
   }
-  const modal = layerMaterial("modal").style;
+  const modal = popupHost(resolveSurface({ layer: "modal", host: "popup" })).style;
   return {
     ...modal,
     borderTopWidth: surfaceBorderWidth(modal.borderColor as string | undefined),
@@ -124,7 +125,12 @@ const optionBase = (o?: ListboxPopupOptions) =>
  */
 /** The material of a list popup: the popup on a pointer, the sheet's modal surface on touch. */
 export function listPopupMaterial(o?: ListboxPopupOptions) {
-  return layerMaterial(menuPresentsPopup(o?.presentation) ? "popover" : "modal");
+  return popupHost(
+    resolveSurface({
+      layer: menuPresentsPopup(o?.presentation) ? "popover" : "modal",
+      host: "popup",
+    }),
+  );
 }
 /**
  * Base listbox popup props for selects and comboboxes: placement, the popup material

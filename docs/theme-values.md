@@ -337,7 +337,7 @@
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.switch.thumb.checked.face` | 开关滑块打开态底色 | `oklch(1 0 0)` | `background` / `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(from {primary} calc(l - 0.12656) calc(c - 0.02284) calc(h + 0.458))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `transparent` | `transparent` | `transparent` | `transparent` |
-| `controls.track.face` | 滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
+| `controls.track.face` | 滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
@@ -394,6 +394,7 @@
 | `controls.face.raised.sheen` | 凸起控件面的内高光 | — | — | `[{"y":1,"blur":0,"color":{"color":"foreground","alpha":0.08}}]` | — | — |
 | `controls.switch.thumb.pressOpacity` | 开关滑块按下时的不透明度（Liquid Glass 抬起变透明；省略为 1） | — | — | 0.5 | — | — |
 | `controls.slider.thumb.draggingOpacity` | 滑杆手柄拖动时的不透明度（省略为 1） | — | — | 0.5 | — | — |
+| `controls.list.item.selectedMaterial` | 列表持久选中项材质：system 在 macOS 上让列表行与树行用系统选中材质代替选中底色；省略用选中底色 | — | — | `system` | — | — |
 | `controls.tabs.selectedWeight` | 选中标签的文字字重（缺省为 `label` 字重） | — | — | 400 / 600 | — | — |
 | `controls.face.raised.elevation` | 凸起控件面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `controls.tabs.indicator.elevation` | 标签栏选中滑块的平台阴影高度（dp） | — | — | — | 0 | — |

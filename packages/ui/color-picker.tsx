@@ -36,6 +36,7 @@ import {
   control as controlLook,
   feedback,
   motion,
+  resolveSurface,
   rounded,
   terminal,
   TERMINAL_COLUMN,
@@ -56,7 +57,7 @@ import {
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
-import { layerMaterial } from "./lib/layer";
+import { popupHost } from "./lib/layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
@@ -869,8 +870,12 @@ function FieldPopover(props: {
       align="start"
       offset={4}
       margin={8}
-      popupMacos={layerMaterial("popover").popupMacos}
-      popupWindows={layerMaterial("popover").popupWindows}
+      popupMacos={
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupMacos
+      }
+      popupWindows={
+        popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
+      }
       popupStyle={{
         ...rounded(controlLook("popup").corner),
         ...popInStyles("bottom").style,

@@ -1,7 +1,7 @@
 // `Tray` of nsh/desktop: the app's icon in the system tray with a tooltip, a click and a menu. A
 // click opens a panel next to the icon, placed from the frame the click reports (macOS, Windows);
 // where the system reports no frame (Linux), it brings the showcase forward.
-import { surface, alpha, colors, motion } from "@shadcn-nsh/theme";
+import { alpha, colors, motion, resolveSurface } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Star } from "lucide";
 import {
@@ -189,7 +189,7 @@ function TrayPanel(props: {
   return (
     <View
       style={[
-        surface("card").style,
+        resolveSurface({ role: "card" }).style,
         {
           padding: 14,
           gap: 12,

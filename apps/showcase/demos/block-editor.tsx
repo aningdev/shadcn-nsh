@@ -3,7 +3,7 @@ import {
   colors,
   control,
   feedback,
-  layerSurface,
+  resolveSurface,
   motion,
   rounded,
   stroke,
@@ -649,7 +649,7 @@ type PopupSide = keyof typeof ORIGINS;
  * room around its rows. A terminal draws its line alone.
  */
 function panelFrame(): ViewStyle {
-  const overlay = layerSurface("popover");
+  const overlay = resolveSurface({ layer: "popover" });
   return terminal
     ? {
         ...rounded(control("popup").corner),

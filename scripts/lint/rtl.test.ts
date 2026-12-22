@@ -35,8 +35,7 @@ describe("rtl rules", () => {
     const source = `
 const s = {
   // physical: the window's edge
-  ...(side === "left" ? { borderRightWidth: 1 } : { borderLeftWidth: 1 }),
-};
+  ...(side === "left" ? { borderRightWidth: 1 } : { borderLeftWidth: 1 }), };
 `;
     expect(scan(source)).toEqual([]);
   });
@@ -45,8 +44,7 @@ const s = {
     const source = `
 const a = {
   // physical: something else
-  left: 8,
-};
+  left: 8, };
 const b = { right: 4 };
 `;
     expect(scan(source).map((v) => v.property)).toEqual(["right"]);

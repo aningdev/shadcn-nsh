@@ -548,7 +548,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.chart.mark.ring": "图表标记切出线外的环宽",
   "controls.chart.legend.size": "图例色块边长",
   "controls.chart.legend.corner": "图例色块圆角策略",
-  "controls.track.face": "滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽",
+  "controls.track.face":
+    '滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽',
   "controls.track.shade": "轨道借用的表面角色阴影（none 无阴影）",
   "controls.track.edge.color": "轨道边色",
   "controls.track.edge.width": "轨道边宽",
@@ -561,6 +562,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.popup.corner": "弹出层圆角策略",
   "controls.list.item.highlight": "列表临时高亮（键盘或指针）底色",
   "controls.list.item.selected": "列表持久选中项底色",
+  "controls.list.item.selectedMaterial":
+    "列表持久选中项材质：system 在 macOS 上让列表行与树行用系统选中材质代替选中底色；省略用选中底色",
   "controls.list.item.selectedHover": "列表选中项在指针下的底色",
   "controls.list.item.hover": "列表行指针悬停底色",
   "controls.list.item.edge": "列表高亮项描边色",

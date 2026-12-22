@@ -1,4 +1,4 @@
-import { surface, colors, isDark, shape } from "@shadcn-nsh/theme";
+import { colors, isDark, shape, resolveSurface } from "@shadcn-nsh/theme";
 import { ChevronLeft, ChevronRight } from "lucide";
 // Web view: the official gallery's Media scene
 // (`references/nsh/examples/gallery/demos/Media.tsx`) — inline HTML that messages the app both
@@ -97,7 +97,7 @@ function Site() {
           paddingHorizontal: 14,
           borderRadius: 20,
           backgroundColor: colors.muted,
-          ...surface("inset").style,
+          ...resolveSurface({ role: "inset" }).style,
           borderWidth: 1,
           borderColor: colors.border,
         }}

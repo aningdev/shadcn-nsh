@@ -1,8 +1,8 @@
 import {
   colors,
   controlFace,
+  resolveSurface,
   selectTheme,
-  surface,
   type ControlFaceRole,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
@@ -29,8 +29,20 @@ const roles: Role[] = [
   "chrome",
 ];
 
+const LAYER_OF = {
+  chrome: "chrome",
+  overlay: "toast",
+  modal: "modal",
+  hint: "tooltip",
+  glass: "dock",
+} as const;
+
 const look = (role: Role) =>
-  role === "raised" || role === "primary" ? controlFace(role) : surface(role);
+  role === "raised" || role === "primary"
+    ? controlFace(role)
+    : role === "card" || role === "inset"
+      ? resolveSurface({ role })
+      : resolveSurface({ layer: LAYER_OF[role], host: "view" });
 
 /** The roles whose resolved style names a side color apart from the border. */
 function split(): string {

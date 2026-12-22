@@ -264,6 +264,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.18636 0.01318 264.182) 10%, transparent)",
       "selectedInk": "oklch(0.18636 0.01318 264.182)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -493,6 +497,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04)",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -511,6 +518,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.94619 0.00416 271.368)",
@@ -539,6 +550,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "glassEffect": "regular",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.97997 0.00397 286.326)",
@@ -557,6 +572,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -574,6 +593,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.96124 0.00414 271.369)",
@@ -591,6 +613,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -608,6 +634,10 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "toast",
+      },
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(0.97997 0.00397 286.326)",
@@ -883,6 +913,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 10%, transparent)",
       "selectedInk": "oklch(0.95193 0.00289 264.542)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -1112,6 +1146,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.35)",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
@@ -1130,6 +1167,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.18636 0.01318 264.182)",
@@ -1158,6 +1199,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "glassEffect": "regular",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
@@ -1176,6 +1221,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
@@ -1193,6 +1242,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "inset 0 1px 1px oklch(0 0 0 / 0.2)",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.23027 0.01247 264.293)",
@@ -1210,6 +1262,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
@@ -1227,6 +1283,10 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "toast",
+      },
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
@@ -1492,6 +1552,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.145 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.145 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": 600,
     },
     "popup": {
@@ -1720,6 +1784,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -1737,6 +1804,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.985 0 0)",
@@ -1754,6 +1825,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -1771,6 +1846,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.145 0 0)",
@@ -1788,6 +1867,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.97 0 0)",
@@ -1805,6 +1887,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -1822,6 +1908,10 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "toast",
+      },
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -2087,6 +2177,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.985 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.985 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": 600,
     },
     "popup": {
@@ -2315,6 +2409,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.205 0 0)",
@@ -2332,6 +2429,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.205 0 0)",
@@ -2349,6 +2450,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.205 0 0)",
@@ -2366,6 +2471,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.985 0 0)",
@@ -2383,6 +2492,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.269 0 0)",
@@ -2400,6 +2512,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.205 0 0)",
@@ -2417,6 +2533,10 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "toast",
+      },
       "role": "overlay",
       "style": {
         "backgroundColor": "oklch(0.205 0 0)",
@@ -2685,6 +2805,17 @@ exports[`resolved looks stay put apple light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0 0 0) 10%, transparent)",
       "selectedInk": "oklch(0 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "",
+        "platformProps": {
+          "macos": {
+            "backdrop": {
+              "blending": "withinWindow",
+              "material": "selection",
+            },
+          },
+        },
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -2914,6 +3045,9 @@ exports[`resolved looks stay put apple light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -2946,6 +3080,10 @@ exports[`resolved looks stay put apple light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.96257 0.00665 286.274)",
@@ -2973,6 +3111,10 @@ exports[`resolved looks stay put apple light 1`] = `
         "glassEffect": "regular",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -3006,6 +3148,10 @@ exports[`resolved looks stay put apple light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -3023,6 +3169,9 @@ exports[`resolved looks stay put apple light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.96257 0.00665 286.274)",
@@ -3055,6 +3204,10 @@ exports[`resolved looks stay put apple light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(1 0 0)",
@@ -3086,6 +3239,10 @@ exports[`resolved looks stay put apple light 1`] = `
             "material": "popover",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {
@@ -3355,6 +3512,17 @@ exports[`resolved looks stay put apple dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(1 0 0) 10%, transparent)",
       "selectedInk": "oklch(1 0 0)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "",
+        "platformProps": {
+          "macos": {
+            "backdrop": {
+              "blending": "withinWindow",
+              "material": "selection",
+            },
+          },
+        },
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -3584,6 +3752,9 @@ exports[`resolved looks stay put apple dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
@@ -3616,6 +3787,10 @@ exports[`resolved looks stay put apple dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
@@ -3643,6 +3818,10 @@ exports[`resolved looks stay put apple dark 1`] = `
         "glassEffect": "regular",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "dock",
+      },
       "role": "glass",
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
@@ -3676,6 +3855,10 @@ exports[`resolved looks stay put apple dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
@@ -3693,6 +3876,9 @@ exports[`resolved looks stay put apple dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.29471 0.00718 285.951)",
@@ -3725,6 +3911,10 @@ exports[`resolved looks stay put apple dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.2939 0.00358 286.177)",
@@ -3756,6 +3946,10 @@ exports[`resolved looks stay put apple dark 1`] = `
             "material": "popover",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {
@@ -4029,6 +4223,10 @@ exports[`resolved looks stay put winui light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.21779 0 0) 10%, transparent)",
       "selectedInk": "oklch(0.21779 0 0)",
       "selectedMark": "pill",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -4259,6 +4457,9 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.98809 0 0)",
@@ -4290,6 +4491,10 @@ exports[`resolved looks stay put winui light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.93911 0 0)",
@@ -4320,6 +4525,10 @@ exports[`resolved looks stay put winui light 1`] = `
             "material": "hudWindow",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "dock",
       },
       "role": "glass",
       "style": {
@@ -4353,6 +4562,10 @@ exports[`resolved looks stay put winui light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.98212 0 0)",
@@ -4371,6 +4584,9 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.94611 0 0)",
@@ -4404,6 +4620,10 @@ exports[`resolved looks stay put winui light 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.96415 0 0)",
@@ -4435,6 +4655,10 @@ exports[`resolved looks stay put winui light 1`] = `
             "material": "popover",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {
@@ -4708,6 +4932,10 @@ exports[`resolved looks stay put winui dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(1 0 0) 10%, transparent)",
       "selectedInk": "oklch(1 0 0)",
       "selectedMark": "pill",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_10%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -4938,6 +5166,9 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.28908 0 0)",
@@ -4969,6 +5200,10 @@ exports[`resolved looks stay put winui dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.2178 0 0)",
@@ -4999,6 +5234,10 @@ exports[`resolved looks stay put winui dark 1`] = `
             "material": "hudWindow",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "dock",
       },
       "role": "glass",
       "style": {
@@ -5032,6 +5271,10 @@ exports[`resolved looks stay put winui dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.29313 0 0)",
@@ -5050,6 +5293,9 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.23075 0 0)",
@@ -5083,6 +5329,10 @@ exports[`resolved looks stay put winui dark 1`] = `
           },
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.24353 0 0)",
@@ -5114,6 +5364,10 @@ exports[`resolved looks stay put winui dark 1`] = `
             "material": "popover",
           },
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {
@@ -5381,6 +5635,10 @@ exports[`resolved looks stay put material light 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 14.000000000000002%, transparent)",
       "selectedInk": "oklch(0.22652 0.00999 303.714)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_12%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_14.000000000000002%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -5618,6 +5876,9 @@ exports[`resolved looks stay put material light 1`] = `
           "elevation": 1,
         },
       },
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.96728 0.01181 313.217)",
@@ -5634,6 +5895,10 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.96728 0.01181 313.217)",
@@ -5653,6 +5918,10 @@ exports[`resolved looks stay put material light 1`] = `
         "android": {
           "elevation": 3,
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "dock",
       },
       "role": "glass",
       "style": {
@@ -5675,6 +5944,10 @@ exports[`resolved looks stay put material light 1`] = `
           "elevation": 6,
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.31066 0.01135 308.056)",
@@ -5692,6 +5965,9 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.96124 0.00414 271.369)",
@@ -5713,6 +5989,10 @@ exports[`resolved looks stay put material light 1`] = `
           "elevation": 6,
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.93251 0.01479 312.24)",
@@ -5733,6 +6013,10 @@ exports[`resolved looks stay put material light 1`] = `
         "android": {
           "elevation": 3,
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {
@@ -6000,6 +6284,10 @@ exports[`resolved looks stay put material dark 1`] = `
       "selectedHover": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 14.000000000000002%, transparent)",
       "selectedInk": "oklch(0.91401 0.01366 314.754)",
       "selectedMark": "check",
+      "selectedRow": {
+        "class": "selected:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_12%,_transparent)] selected:hover:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_14.000000000000002%,_transparent)]",
+        "platformProps": {},
+      },
       "selectedWeight": null,
     },
     "popup": {
@@ -6237,6 +6525,9 @@ exports[`resolved looks stay put material dark 1`] = `
           "elevation": 1,
         },
       },
+      "request": {
+        "role": "card",
+      },
       "role": "card",
       "style": {
         "backgroundColor": "oklch(0.22652 0.00999 303.714)",
@@ -6253,6 +6544,10 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "host": "view",
+        "layer": "chrome",
+      },
       "role": "chrome",
       "style": {
         "backgroundColor": "oklch(0.22652 0.00999 303.714)",
@@ -6272,6 +6567,10 @@ exports[`resolved looks stay put material dark 1`] = `
         "android": {
           "elevation": 3,
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "dock",
       },
       "role": "glass",
       "style": {
@@ -6294,6 +6593,10 @@ exports[`resolved looks stay put material dark 1`] = `
           "elevation": 6,
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "tooltip",
+      },
       "role": "hint",
       "style": {
         "backgroundColor": "oklch(0.91401 0.01366 314.754)",
@@ -6311,6 +6614,9 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "none",
       },
       "platformProps": {},
+      "request": {
+        "role": "inset",
+      },
       "role": "inset",
       "style": {
         "backgroundColor": "oklch(0.23027 0.01247 264.293)",
@@ -6332,6 +6638,10 @@ exports[`resolved looks stay put material dark 1`] = `
           "elevation": 6,
         },
       },
+      "request": {
+        "host": "view",
+        "layer": "modal",
+      },
       "role": "modal",
       "style": {
         "backgroundColor": "oklch(0.2859 0.01293 298.633)",
@@ -6352,6 +6662,10 @@ exports[`resolved looks stay put material dark 1`] = `
         "android": {
           "elevation": 3,
         },
+      },
+      "request": {
+        "host": "view",
+        "layer": "toast",
       },
       "role": "overlay",
       "style": {

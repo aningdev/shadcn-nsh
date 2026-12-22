@@ -22,13 +22,12 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlFace, feedback, layerSurface, stroke, terminal } from "../theme";
+import { colors, controlFace, feedback, resolveSurface, stroke, terminal } from "../theme";
 import { disabledFadeClass } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
@@ -309,7 +308,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
   // shadow and its glass stay style. Read where the arrow is drawn, so a theme switch redraws it.
   // The opaque arrow is a control over the slide: it wears the raised control face, not a layer.
-  const face = () => (read(o?.glass) ? layerSurface("dock") : controlFace("raised"));
+  const face = () => (read(o?.glass) ? resolveSurface({ layer: "dock" }) : controlFace("raised"));
   const look = () => {
     const diameter = read(o?.diameter) ?? carouselSizes.arrow;
     return lookClasses({
@@ -319,7 +318,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       alignItems: "center",
       justifyContent: "center",
       borderWidth: stroke.control,
-      ...hostMaterial(face()).style,
+      ...face().materialStyle,
       ...fade(),
     });
   };
@@ -334,7 +333,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
   return {
     get props() {
       if (terminal) return {};
-      return hostMaterial(face()).props;
+      return face().platformProps;
     },
     get class(): string {
       if (terminal) return "";

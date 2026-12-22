@@ -1,4 +1,4 @@
-import { colors, rounded, shape, font, toneColor, surface } from "@shadcn-nsh/theme";
+import { colors, rounded, shape, font, toneColor, resolveSurface } from "@shadcn-nsh/theme";
 import type { IconNode } from "lucide";
 // Helpers the overlay demos share: a trigger, a field, the event log, and a toast host that
 // delegates to the library's `toast` / `Toaster`. Menu, popover and sheet still call
@@ -131,7 +131,7 @@ export function Field(props: InputProps & { prefix?: string }) {
         flex: 1,
         ...rounded(shape.control),
         backgroundColor: colors.card,
-        ...surface("inset").style,
+        ...resolveSurface({ role: "inset" }).style,
       }}
     >
       <If when={props.prefix}>

@@ -74,7 +74,16 @@ export {
   type WindowsMaterial,
 } from "./materials";
 
-export { LAYERS, type Layer, type LayerSpec } from "./runtime/layers";
+export {
+  LAYERS,
+  PART_MATERIALS,
+  type ChromePart,
+  type Layer,
+  type LayerPart,
+  type LayerSpec,
+  type ModalPart,
+  type PopoverPart,
+} from "./runtime/layers";
 
 export {
   activeSpec,
@@ -121,16 +130,14 @@ export {
 export {
   EDGE_WIDTH,
   compileSurfaceLayer,
+  contentHeaderSurface,
   controlFace,
-  controlFaceShadow,
   faceColor,
   fillStyle,
+  fullscreenModalSurface,
   insetEdge,
   layerHost,
-  layerIsTranslucent,
   layerRole,
-  layerSurface,
-  layerSurfaceBody,
   materialMode,
   type MaterialHost,
   type MaterialMode,
@@ -140,16 +147,13 @@ export {
   type ResolvedFace,
   type ResolvedSurface,
   resolveFaceExpr,
-  surface,
-  surfaceBody,
-  type LayerSurfaceOptions,
+  resolveSurface,
   type SurfaceLayerName,
-  type SurfaceOptions,
+  type SurfaceRequest,
   surfaceBorderBottom,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
-  surfaceIsTranslucent,
-  surfaceShadow,
+  type ViewSurfaceRole,
   windowContentSurface,
   type WindowContentSurfaceOptions,
 } from "./runtime/surfaces";

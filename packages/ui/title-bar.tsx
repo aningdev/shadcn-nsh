@@ -19,10 +19,10 @@ import {
   feedback,
   motion,
   stroke,
-  surface,
   surfaceBorderBottom,
   tints,
   windowChrome,
+  resolveSurface,
 } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -264,11 +264,15 @@ function activeWindow(): WindowRef | null {
 const titleBarLook: TitleBarLook = {
   root: (): ViewStyle => {
     const edge = surfaceBorderBottom("chrome");
+    const windowed =
+      resolveSurface({ layer: "chrome", part: "titlebar" }).materialMode === "window";
     return {
       minHeight: Math.max(TITLE_BAR_HEIGHT, titleBar().height),
       flexShrink: 0,
       alignItems: "stretch",
-      backgroundColor: surface("inset").style.backgroundColor,
+      ...(windowed
+        ? {}
+        : { backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor }),
       ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
     };
   },

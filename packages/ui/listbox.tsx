@@ -357,6 +357,7 @@ export function ListboxItem(props: ListboxItemProps) {
   return (
     <ReorderKeyContext.Provider value={value}>
       <Item
+        macos={chosen() ? control("list").selectedRow.platformProps.macos : undefined}
         {...rest}
         disabled={disabled()}
         // The list is the Tab stop; its rows are walked by its keys.
@@ -561,7 +562,7 @@ function rowClass(highlighted: boolean, chosen: boolean): string {
     row.hoverClass,
     pressedClass(),
     disabledClass(),
-    row.selectedClass,
+    row.selectedRow.class,
     highlighted && !chosen ? row.fillClass : "",
     highlighted ? row.edgeClass : "",
   ]

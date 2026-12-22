@@ -8,9 +8,9 @@ import {
   font,
   rounded,
   shape,
-  surface,
   surfaceBorderWidth,
   terminal,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
 import { cleanup, platform, Scroll, Text, View } from "nsh";
@@ -36,7 +36,7 @@ export function timers() {
  */
 export function insetSurface(): ViewStyle {
   const edge = control("well").edge ?? undefined;
-  const inset = surface("inset");
+  const inset = resolveSurface({ role: "inset" });
   return {
     backgroundColor: inset.style.backgroundColor,
     borderWidth: surfaceBorderWidth(edge),

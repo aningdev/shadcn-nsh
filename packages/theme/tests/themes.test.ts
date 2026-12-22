@@ -84,7 +84,7 @@ describe("theme definitions & exported theme.json", () => {
 
   test("only Apple and WinUI ask for a window material", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
-    expect(byId.apple!.spec.window).toEqual({ backdrop: "sidebar" });
+    expect(byId.apple!.spec.window).toEqual({ backdrop: "sidebar", parts: "system" });
     expect(byId.winui!.spec.window).toEqual({
       backdrop: "window",
       content: {

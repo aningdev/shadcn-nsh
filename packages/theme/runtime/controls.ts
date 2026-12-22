@@ -3,7 +3,7 @@
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
-import type { ViewStyle } from "nsh";
+import { platform, type ViewStyle } from "nsh";
 
 import type {
   ColorExpr,
@@ -15,25 +15,38 @@ import type {
 } from "../schema";
 import { colors, pairedInk, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
-import { activeSpec, cache, readMode, readTiered } from "./state";
+import { activeSpec, cache, readMode, readTiered, terminal } from "./state";
 import {
   compileSurfaceLayer,
+  controlFace,
   faceColor,
   mergeSurfaceSpec,
   optionalEdgeShadow,
-  controlFaceShadow,
   resolveFaceExpr,
   resolveFill,
   resolveShadow,
+  resolveSurface,
+  type PlatformMaterialProps,
   type ResolvedFace,
   type ResolvedSurface,
-  surfaceShadow,
 } from "./surfaces";
 
 /** The shadow a shade expression draws: a structural surface's, a control face's, or none. */
 function shadeShadow(shade: ShadeExpr): ViewStyle["boxShadow"] {
   if (shade === "none") return undefined;
-  return typeof shade === "string" ? surfaceShadow(shade) : controlFaceShadow(shade.face);
+  if (typeof shade !== "string") return controlFace(shade.face).style.boxShadow;
+  if (shade === "card" || shade === "inset") return resolveSurface({ role: shade }).style.boxShadow;
+  const layer =
+    shade === "chrome"
+      ? "chrome"
+      : shade === "glass"
+        ? "dock"
+        : shade === "modal"
+          ? "modal"
+          : shade === "overlay"
+            ? "toast"
+            : "tooltip";
+  return resolveSurface({ layer, host: "view" }).style.boxShadow;
 }
 
 /** A track as a component draws it: its parts, and the style that paints them. */
@@ -429,6 +442,9 @@ const RESOLVERS: ResolverMap = {
     const selectedColor = resolveColor(selected) ?? "transparent";
     const selectedHoverColor = resolveColor(c.list.item.selectedHover) ?? selectedColor;
     const rowHeight = readTiered(c.list.item.rowHeight);
+    const systemSelected =
+      c.list.item.selectedMaterial === "system" && platform.os === "macos" && !terminal;
+    const selectedClass = `${paintClass(selected, "bg", "selected")} ${paintClass(c.list.item.selectedHover, "bg", "selected:hover")}`;
     const optionHighlight = c.list.option.highlight;
     const optionSolidInk = pairedInk(resolveColor(optionHighlight), "primary");
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
@@ -439,8 +455,16 @@ const RESOLVERS: ResolverMap = {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
       // `selected:` ranks below `hover:` in the variant order, so the chosen fill is restated under
       // the pointer: a chosen row takes `selectedHover`, a step above its resting selected fill.
-      selectedClass: `${paintClass(selected, "bg", "selected")} ${paintClass(c.list.item.selectedHover, "bg", "selected:hover")}`,
+      selectedClass,
       selectedFillClass: paintClass(selected, "bg"),
+      selectedRow: systemSelected
+        ? {
+            class: "",
+            platformProps: {
+              macos: { backdrop: { material: "selection", blending: "withinWindow" } },
+            },
+          }
+        : { class: selectedClass, platformProps: {} },
       fillClass: paintClass(highlight, "bg"),
       /**
        * The highlight's edge with no state prefix, for a component that composes its own variant
@@ -699,6 +723,12 @@ export interface ResolvedControlMap {
     readonly selected: string;
     /** The selected-under-pointer fill as a color, for an opaque face that layers it before showing. */
     readonly selectedHover: string;
+    /**
+     * How a chosen row whose own view the component draws shows it: `class` is `selectedClass`, or
+     * empty where the platform's selection material (`platformProps`, `selectedMaterial`) takes its
+     * place. A row that takes classes only (a table's) reads `selectedClass`.
+     */
+    readonly selectedRow: { readonly class: string; readonly platformProps: PlatformMaterialProps };
     /**
      * The ink the highlight's fill takes: `accent-foreground` where the theme fills with `accent`
      * itself, else the text's own ink (a tint or a wash of another colour names no pair).

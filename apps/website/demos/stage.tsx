@@ -9,10 +9,10 @@ import {
   MEDIA_INK,
   rounded,
   shape,
-  surface,
   surfaceBorderWidth,
   terminal,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
@@ -51,7 +51,7 @@ const sideBySide = () => __windowSize().width >= 900;
  */
 export function insetSurface(): ViewStyle {
   const edge = control("well").edge ?? undefined;
-  const inset = surface("inset");
+  const inset = resolveSurface({ role: "inset" });
   return {
     backgroundColor: inset.style.backgroundColor,
     borderWidth: surfaceBorderWidth(edge),
@@ -334,7 +334,7 @@ export const ui = () => ({
   row: { ...sectionSurface(), backgroundColor: colors.card },
   // Upstream's `ui().inset` is a well's colors, not a well: no corners, so a demo that has its
   // own (a row, a picture frame) keeps them (`insetSurface()` is a well with its corners).
-  inset: { borderWidth: 1, ...surface("inset").style },
+  inset: { borderWidth: 1, ...resolveSurface({ role: "inset" }).style },
   raised: { borderWidth: 1, ...controlFace("raised").style },
   primary: { borderWidth: 1, ...controlFace("primary").style },
   accentFill: { borderWidth: 1, ...controlFace("primary").style },

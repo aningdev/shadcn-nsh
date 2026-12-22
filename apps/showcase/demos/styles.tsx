@@ -3,7 +3,7 @@
 // (circular and continuous, per corner), a progressive blur that layers `backdropFilter` under
 // masks, borders per side in each style, shadows that glow rather than darken, clipping and
 // stacking order, 3D transforms with two faces, numerals, and a right-to-left layout.
-import { surface, alpha, colors, isDark, tints, shape, font } from "@shadcn-nsh/theme";
+import { alpha, colors, isDark, tints, shape, font, resolveSurface } from "@shadcn-nsh/theme";
 import {
   Animated,
   cleanup,
@@ -601,7 +601,7 @@ function FlipCard() {
           ...face,
           backgroundColor: tints.info,
           borderColor: alpha(colors.info, 0.6),
-          boxShadow: surface("card").style.boxShadow,
+          boxShadow: resolveSurface({ role: "card" }).style.boxShadow,
           transform: [{ perspective: 800 }, { rotateY: angle }],
         }}
       >
@@ -627,7 +627,7 @@ function FlipCard() {
           ...face,
           backgroundColor: tints.primary,
           borderColor: alpha(colors.primary, 0.5),
-          boxShadow: surface("card").style.boxShadow,
+          boxShadow: resolveSurface({ role: "card" }).style.boxShadow,
           transform: [
             { perspective: 800 },
             { rotateY: angle.interpolate({ inputRange: [0, 180], outputRange: [180, 360] }) },

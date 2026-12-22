@@ -14,7 +14,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, layerSurfaceBody, rounded, stroke, terminal, font } from "../theme";
+import { colors, control, resolveSurface, rounded, stroke, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import {
   currentRowInk,
@@ -36,7 +36,6 @@ import { tabularNumerals } from "./lib/numerals";
 import { itemRadius, itemSpacing, listPadding, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { hostMaterial } from "./lib/surface";
 import { typeClass } from "./lib/typography";
 
 /** Every prop of `nsh/base` Command, its row choice in the standard's form. */
@@ -238,13 +237,13 @@ export function Command(props: CommandProps) {
   // The overlay's look, read where it is applied: fill, edge, corner and ink are classes, the
   // shadow and the material's blur stay style.
   const material = computed(() => {
-    const body = hostMaterial(layerSurfaceBody("toast"));
+    const look = resolveSurface({ layer: "toast", elevation: false });
     return {
-      ...body,
       style: {
         ...rounded(control("popup").corner),
-        ...body.style,
+        ...look.materialStyle,
       },
+      props: look.platformProps,
     };
   });
   const overlay = () => lookClasses(material().style);
