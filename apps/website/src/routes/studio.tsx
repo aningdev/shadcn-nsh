@@ -24,10 +24,8 @@ function Studio() {
         <div className="flex max-w-3xl flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Theme Studio</h1>
           <p className="text-fd-muted-foreground">
-            Change a base theme, colors, the eight paradigm axes (corner, size, border,
-            borderContrast, shadow, interaction, speed, bounce), fonts and materials — the App,
-            Components and Surfaces previews update live. Copy the generated{" "}
-            <code>defineTheme</code> source below.
+            Start from a base theme, change its colors, shape, surfaces, motion and fonts, and watch
+            a working app follow. Copy the <code>defineTheme</code> source below.
           </p>
         </div>
         <StudioFrame />
