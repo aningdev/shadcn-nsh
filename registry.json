@@ -19,6 +19,11 @@
           "target": "DESIGN.md"
         },
         {
+          "path": "NOTICE",
+          "type": "registry:file",
+          "target": "lib/ui/NOTICE"
+        },
+        {
           "path": "packages/theme/schema.ts",
           "type": "registry:lib",
           "target": "lib/ui/schema.ts"
