@@ -1,6 +1,15 @@
 {
   "name": "shadcn-nsh",
   "homepage": "https://github.com/aningdev/shadcn-nsh",
+  "moved": [
+    {
+      "from": "lib/ui/material-resolve.ts"
+    },
+    {
+      "from": "lib/ui/surface.tsx",
+      "to": "lib/ui/surface-look.tsx"
+    }
+  ],
   "items": [
     {
       "name": "theme",
@@ -532,7 +541,7 @@
       "name": "preferences",
       "type": "registry:lib",
       "title": "Preferences",
-      "description": "The theme, light or dark, and the language the user chose, described as data, applied live and kept in the app's storage for the next start.",
+      "description": "The theme, its accent, light or dark, and the language the user chose, described as data, applied live and kept in the app's storage for the next start.",
       "files": [
         {
           "path": "packages/ui/lib/preferences.ts",

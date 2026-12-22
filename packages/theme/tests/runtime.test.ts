@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials, tintOf } from "../materials";
 import { contrastRatio, over, parseOklchValue } from "../relative-color";
-import { defineTheme, type NshThemeFile } from "../schema";
+import { defineTheme, resolvePalette, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
 
@@ -800,6 +800,27 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(pinned);
     accentColorSig.set("#22c55e");
     expect(resolveColor("primary")).toBe("#3b82f6");
+  });
+
+  test("an accent chosen with the theme wins over what the theme states", () => {
+    accentColorSig.set("#b91c1c");
+    for (const theme of [apple, shadcn, material, winui, nshGallery]) {
+      selectTheme(theme, "#af52de");
+      expect(resolveColor("primary")).toBe("#af52de");
+      selectTheme(theme, "theme");
+      expect(resolveColor("primary")).toBe(resolvePalette(theme.spec.tokens.light).primary);
+      selectTheme(theme, "system");
+      expect(resolveColor("primary")).toBe("#b91c1c");
+    }
+    // The build-time theme takes one too, and is itself again without it.
+    selectTheme(null, "#af52de");
+    expect(resolveColor("primary")).toBe("#af52de");
+    selectTheme(null, "theme");
+    expect(stateMod.currentTheme()).toBeNull();
+    // A colour that does not parse leaves the theme's own primary.
+    selectTheme(shadcn, "#nothing");
+    expect(resolveColor("primary")).toBe(shadcn.spec.tokens.light.primary);
+    accentColorSig.set(null);
   });
 
   test("feedback.hoverClass names the theme's hover fill for class-only nodes", () => {

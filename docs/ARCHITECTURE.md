@@ -56,7 +56,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `outline-look`：`outline` 变体的唯一画法（主题的边、无底、无影），`Button`、`Toggle` 与 `Bubble` 共用
   - `date-format`：按语言与用户区域设置写日期与月份（`Intl`、ICU 短日期样式、`hourCycle`），月份名用应用文字的语言；`numerals`：等宽数字的类（`tabular-nums`）
   - `list-popup`：弹层里的选项列表（`Select`、`Combobox`、`DatePicker` 共用的面与行）
-  - `preferences`：用户选的主题、明暗与语言，写成数据描述，立即生效并存进 app 的 `Storage`，下次启动先读回；不是组件用的原语，是给应用的，只被模板用
+  - `preferences`：用户选的主题、强调色、明暗与语言，写成数据描述，立即生效并存进 app 的 `Storage`，下次启动先读回；不是组件用的原语，是给应用的，只被模板用
   - `layer`：层级材质（`resolveSurface`、`popupHost`）与根层登记，按叠放顺序画已登记的层，所以 toast 在打开的对话框之上
   - `surface-look`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `Surface`、`PopIn`、`DialogContent` 与 `SplitView` 侧栏共用的表面渲染器
 
@@ -134,7 +134,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | **构建时主题** | `nsh.json` 指向的 `theme.json`，以及 `init` 装上的读取层 | `init --theme <name>`（记在 `nsh-ui.json`）                         |
 | **AppTheme**   | `{ id, label, theme, spec }`                             | `theme-<name>` 条目；`add theme-<name>` 多装一套到 `themes/<name>/` |
 
-`selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题。圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（主题按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`。`resolveSurface({ role })` / `resolveSurface({ layer })` / `popupHost(...)` / `control()` 在 JSX 里读；存进模块级常量后，运行时切换不会跟着变。层级面的角色、宿主与材质由 `LAYERS` 决定，组件按视觉位置读 `resolveSurface({ layer })` / `popupHost(...)`，不读 `resolveSurface({ role })` 的旧层级角色，见 [`theme.md`](theme.md#层级与材质) 与 [`component-authoring.md`](component-authoring.md#层级)。派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次：`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废，所以一次提交读上千次也只是查表。新增派生值时同样走这张表，不在 getter 里重算。键与角色见 [`theme.md`](theme.md)。
+`selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题；第二个参数是用户选的强调色（`"theme"`、`"system"` 或一个颜色），不传时按主题自己的 `accent`。圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（主题按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`。`resolveSurface({ role })` / `resolveSurface({ layer })` / `popupHost(...)` / `control()` 在 JSX 里读；存进模块级常量后，运行时切换不会跟着变。层级面的角色、宿主与材质由 `LAYERS` 决定，组件按视觉位置读 `resolveSurface({ layer })` / `popupHost(...)`，不读 `resolveSurface({ role })` 的旧层级角色，见 [`theme.md`](theme.md#层级与材质) 与 [`component-authoring.md`](component-authoring.md#层级)。派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次：`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废，所以一次提交读上千次也只是查表。新增派生值时同样走这张表，不在 getter 里重算。键与角色见 [`theme.md`](theme.md)。
 
 ## Rules
 

@@ -5,15 +5,18 @@
  */
 import path from "node:path";
 
-import type {
-  NshDependency,
-  Registry,
-  RegistryFile,
-  RegistryIndex,
-  RegistryIndexItem,
-  RegistryItem,
-  RegistryMeta,
+import {
+  DEFAULT_CONFIG,
+  type NshDependency,
+  type Registry,
+  type RegistryFile,
+  type RegistryIndex,
+  type RegistryIndexItem,
+  type RegistryItem,
+  type RegistryMeta,
+  type RegistryMove,
 } from "../types";
+import { defaultTarget } from "./paths";
 
 /** A registry file or item that does not have the shape; `where` names the place. */
 export class RegistryShapeError extends Error {
@@ -115,6 +118,59 @@ function assertSafeRelativeTarget(target: string, where: string) {
   }
 }
 
+/** Install paths the items ship with the default aliases: what `moved.from` / `moved.to` name. */
+function installTargets(items: { files: RegistryFile[] }[]): Set<string> {
+  const aliases = DEFAULT_CONFIG().aliases;
+  const targets = new Set<string>();
+  for (const item of items) {
+    for (const file of item.files) targets.add(defaultTarget(file, aliases).replace(/^\.\//, ""));
+  }
+  return targets;
+}
+
+function movedAt(value: unknown, where: string): RegistryMove[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) throw new RegistryShapeError(`${where}: expected a list of moves`);
+  const seen = new Set<string>();
+  return value.map((entry, at) => {
+    const entryWhere = `${where}[${at}]`;
+    if (!isRecord(entry)) throw new RegistryShapeError(`${entryWhere}: expected an object`);
+    const from = stringAt(entry.from, `${entryWhere}.from`);
+    assertSafeRelativeTarget(from, `${entryWhere}.from`);
+    if (seen.has(from)) {
+      throw new RegistryShapeError(`${entryWhere}.from: "${from}" is already listed`);
+    }
+    seen.add(from);
+    const move: RegistryMove = { from };
+    if (entry.to !== undefined) {
+      const to = stringAt(entry.to, `${entryWhere}.to`);
+      assertSafeRelativeTarget(to, `${entryWhere}.to`);
+      move.to = to;
+    }
+    return move;
+  });
+}
+
+/**
+ * `from` is a path the registry no longer installs; `to`, when present, is one it still does.
+ * A deletion omits `to`.
+ */
+function assertMovedTargets(
+  moved: RegistryMove[] | undefined,
+  targets: Set<string>,
+  where: string,
+) {
+  if (moved === undefined) return;
+  moved.forEach((move, at) => {
+    if (targets.has(move.from)) {
+      throw new RegistryShapeError(`${where}: moved[${at}].from "${move.from}" is still a target`);
+    }
+    if (move.to !== undefined && !targets.has(move.to)) {
+      throw new RegistryShapeError(`${where}: moved[${at}].to "${move.to}" is not a target`);
+    }
+  });
+}
+
 function fileAt(value: unknown, where: string): RegistryFile {
   if (!isRecord(value)) throw new RegistryShapeError(`${where}: not an object`);
   const file: RegistryFile = {
@@ -198,27 +254,43 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
   return inSourceOrder(source, item);
 }
 
-/** `index.json`: a name, a homepage and its catalog items, each checked. */
+/** `index.json`: a name, a homepage and its catalog items, each checked. `moved` is checked too. */
 export function parseRegistryIndex(value: unknown, where = "index.json"): RegistryIndex {
   if (!isRecord(value)) throw new RegistryShapeError(`${where}: not a JSON object`);
   if (!Array.isArray(value.items)) throw new RegistryShapeError(`${where}: no items list`);
-  return {
+  const items = value.items.map((item, at) => {
+    const { source, item: parsed } = itemCoreAt(item, `${where}: items[${at}]`);
+    return inSourceOrder(source, parsed);
+  });
+  const moved = movedAt(value.moved, `${where}: moved`);
+  assertMovedTargets(moved, installTargets(items), where);
+  const index: RegistryIndex = {
     name: stringAt(value.name, `${where}: name`),
     homepage: stringAt(value.homepage, `${where}: homepage`),
-    items: value.items.map((item, at) => {
-      const { source, item: parsed } = itemCoreAt(item, `${where}: items[${at}]`);
-      return inSourceOrder(source, parsed);
-    }),
+    items,
   };
+  if (moved !== undefined) index.moved = moved;
+  return index;
 }
 
-/** `registry.json`: a name, a homepage and its items, each checked. */
+/** `registry.json`: a name, a homepage and its items, each checked. `moved` is checked too. */
 export function parseRegistry(value: unknown, where: string): Registry {
   if (!isRecord(value)) throw new RegistryShapeError(`${where}: not a JSON object`);
   if (!Array.isArray(value.items)) throw new RegistryShapeError(`${where}: no items list`);
+  const items = value.items.map((item, at) => parseRegistryItem(item, `${where}: items[${at}]`));
+  const moved = movedAt(value.moved, `${where}: moved`);
+  assertMovedTargets(moved, installTargets(items), where);
+  if (moved === undefined) {
+    return {
+      name: stringAt(value.name, `${where}: name`),
+      homepage: stringAt(value.homepage, `${where}: homepage`),
+      items,
+    };
+  }
   return {
     name: stringAt(value.name, `${where}: name`),
     homepage: stringAt(value.homepage, `${where}: homepage`),
-    items: value.items.map((item, at) => parseRegistryItem(item, `${where}: items[${at}]`)),
+    moved,
+    items,
   };
 }

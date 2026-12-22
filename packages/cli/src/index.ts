@@ -8,6 +8,7 @@ import { diff } from "./commands/diff";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { serve } from "./commands/serve";
+import { update } from "./commands/update";
 import { view } from "./commands/view";
 
 const program = new Command()
@@ -18,6 +19,7 @@ const program = new Command()
 program.addCommand(create);
 program.addCommand(init);
 program.addCommand(add);
+program.addCommand(update);
 program.addCommand(list);
 program.addCommand(view);
 program.addCommand(diff);
