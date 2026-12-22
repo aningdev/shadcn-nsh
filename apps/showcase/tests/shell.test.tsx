@@ -2,7 +2,7 @@
 // selected one, the toggle in the sidebar's top row hides it (the demo pane's row then carries the
 // toggle), `mod+b` does the same, the demo list is one stop of Tab with the arrows moving through it,
 // the settings menu at the sidebar's foot switches the palette (a themed color redraws at once) and
-// the appearance, and a narrow window shows the phone layout with the open demo kept, both ways. The
+// the appearance, and offers no accent source where the platform reports no accent, and a narrow window shows the phone layout with the open demo kept, both ways. The
 // app itself is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
@@ -40,6 +40,13 @@ test("the settings menu at the sidebar's foot switches the palette and the appea
   await app.press("text:Dark");
   await app.waitUntil(() => app.storage()["appearance"] === "dark");
   expect(app.storage()["appearance"]).toBe("dark");
+});
+
+test("a phone offers no accent choice: iOS reports no system accent", async () => {
+  const app = await open("../App.tsx", phone);
+  await app.press("label:App settings");
+  await app.waitFor("text:Dark");
+  expect(app.shows("text:System accent")).toBe(false);
 });
 
 test("the toggle in the sidebar's top row hides it, and the pane's row shows it again", async () => {

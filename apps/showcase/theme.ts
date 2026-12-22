@@ -1,15 +1,23 @@
 // The showcase's theme, chosen in the app and kept in its storage: which palette it draws in
-// (`PALETTES` of `apps/website/demos/palettes.ts`, the one list both sides share) and which
-// appearance (the system's, or light or dark whatever it shows). Both switch live — `selectTheme`
-// for the palette, `setColorScheme` for the appearance — so no reload is ever needed.
+// (`PALETTES` of `apps/website/demos/palettes.ts`, the one list both sides share), where its
+// primary comes from (the palette's own or the system accent: `AppTheme.spec.accent`), and which
+// appearance (the system's, or light or dark whatever it shows). All switch live — `selectTheme`
+// for the palette and the accent, `setColorScheme` for the appearance — so no reload is ever needed.
 //
 // The start-up palette follows the docs demos' approach (`apps/website/demos/apply-palette.ts`):
 // the choice in this app's storage, applied as the app starts, the page hidden until it is in so
 // no visitor sees a frame of the build-time theme — and a page that carries the website's palette
 // key (same origin, so the entry the site keeps for the docs demos is this page's localStorage
 // too) starts in that palette when the app has none of its own.
-import { declareWindowBackdrop, selectTheme, windowBackdrop } from "@shadcn-nsh/theme";
-import { effect, platform, setColorScheme, signal } from "nsh";
+import {
+  defineTheme,
+  declareWindowBackdrop,
+  selectTheme,
+  windowBackdrop,
+  type AccentSource,
+  type AppTheme,
+} from "@shadcn-nsh/theme";
+import { accentColor, effect, platform, setColorScheme, signal } from "nsh";
 import { Storage } from "nsh";
 import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 
@@ -25,6 +33,9 @@ const APPEARANCE_KEY = "appearance";
 /** Where the website keeps the docs demos' palette: `nsh:<the demos' id>:palette`
  * (`apps/website/src/lib/palette.ts` builds the same key). */
 const SITE_PALETTE_KEY = `nsh:${demos.id}:${PALETTE_KEY}`;
+
+/** Where the app keeps the accent choice (`"theme"` or `"system"`; none follows the palette). */
+const ACCENT_KEY = "accent";
 
 /** The appearance the app is shown in: the system's, or light or dark whatever the system shows. */
 export type Appearance = "system" | "light" | "dark";
@@ -42,6 +53,52 @@ export function setAppearance(next: Appearance) {
 /** The palette chosen, as `palettes.ts` names it. */
 export const palette = signal<PaletteId>("nsh-gallery");
 
+/** The accent chosen in the menu; `null` keeps the palette's own (`AppTheme.spec.accent`). */
+const accentChoice = signal<AccentSource | null>(null);
+
+/** The chosen palette's theme as it ships, once loaded; `null` until then. */
+const paletteBase = signal<AppTheme | null>(null);
+
+/** Where the primary comes from now: the menu's choice, else the palette's own. */
+export const accent = (): AccentSource => accentChoice() ?? paletteBase()?.spec.accent ?? "theme";
+
+/**
+ * Whether the accent choice can show anything: the theme runtime reads the platform's accent only
+ * off the web, and NSH reports none on iOS and in the terminal (`packages/theme/runtime/state.ts`).
+ */
+export const accentChoosable = () => platform.os !== "web" && accentColor() !== null;
+
+/** A palette's theme with its primary taken from `source`, made once per theme and source. */
+const retinted = new WeakMap<AppTheme, Partial<Record<AccentSource, AppTheme>>>();
+function withAccent(theme: AppTheme, source: AccentSource): AppTheme {
+  if (theme.spec.accent === source) return theme;
+  const made = retinted.get(theme) ?? {};
+  made[source] ??= defineTheme({
+    id: theme.id,
+    label: theme.label,
+    extends: theme.spec,
+    accent: source,
+  });
+  retinted.set(theme, made);
+  return made[source];
+}
+
+/** Draws `id`'s theme under the accent chosen; the build-time theme as it ships is `null`. */
+function apply(id: PaletteId, theme: AppTheme) {
+  paletteBase.set(theme);
+  const effective = withAccent(theme, accent());
+  selectTheme(id === "nsh-gallery" && effective === theme ? null : effective);
+}
+
+/** Takes the primary from `source` in every palette, and keeps the choice. */
+export function chooseAccent(source: AccentSource) {
+  accentChoice.set(source);
+  void Storage.setItem(ACCENT_KEY, source);
+  const id = palette();
+  const theme = paletteBase();
+  if (theme) apply(id, theme);
+}
+
 // The window keeps the material `nsh.json` declares while the active theme asks for one, and the
 // theme can change it while the app runs (macOS's visual effect materials; Windows 11's Mica,
 // Mica Alt and Acrylic). Windows needs the declaration at window creation.
@@ -58,21 +115,16 @@ export function followWindowBackdrop() {
   effect(() => win.set({ backdrop: windowBackdrop() }));
 }
 
-/** Draws the app in `id` while it runs and keeps the choice; `nsh-gallery` needs no theme file. */
+/** Draws the app in `id` while it runs and keeps the choice; `nsh-gallery` is the build-time theme,
+ * so it keeps no entry. */
 export function choosePalette(id: PaletteId) {
   palette.set(id);
-  if (id === "nsh-gallery") {
-    selectTheme(null);
-    void Storage.removeItem(PALETTE_KEY);
-    return;
-  }
   void paletteTheme(id).then((theme) => {
     // Another choice arrived while this one is loading: it applies its own.
-    if (palette() === id) {
-      selectTheme(theme);
-    }
+    if (palette() === id) apply(id, theme);
   });
-  void Storage.setItem(PALETTE_KEY, id);
+  if (id === "nsh-gallery") void Storage.removeItem(PALETTE_KEY);
+  else void Storage.setItem(PALETTE_KEY, id);
 }
 
 /** `#app`, the element the player draws an app into. */
@@ -140,10 +192,13 @@ async function start() {
     appearance.set(chosen);
     setColorScheme(chosen);
 
-    if (start !== "nsh-gallery") {
-      selectTheme(await paletteTheme(start));
-      themed = true;
-    }
+    // An accent kept from an earlier run; none follows the palette.
+    const keptAccent = await Storage.getItem(ACCENT_KEY);
+    if (keptAccent === "theme" || keptAccent === "system") accentChoice.set(keptAccent);
+
+    const theme = await paletteTheme(start);
+    apply(start, theme);
+    themed = start !== "nsh-gallery" || accent() !== theme.spec.accent;
   } finally {
     show(themed);
   }

@@ -26,7 +26,7 @@ import {
   FileInputTrigger,
   type FileInputFile,
 } from "@/packages/ui/file-input";
-import { Input } from "@/packages/ui/input";
+import { Input, type InputProps } from "@/packages/ui/input";
 import {
   InputClear,
   InputGroup,
@@ -119,6 +119,9 @@ const DEBOUNCE = 300;
 /** The field sizes every input on this page takes, read from `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";
 const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
+
+/** The input variants, in the Variants card's order (`Input`'s `variant`). */
+const INPUT_VARIANTS: NonNullable<InputProps["variant"]>[] = ["default", "soft", "ghost"];
 
 /** A field's label above it, what describes it below: a hint, an error, or its count. */
 function Field(props: {
@@ -255,6 +258,7 @@ function Strength(props: { password: string }) {
 
 export function InputDemo() {
   const last = signal("—");
+  const variantValues = signal<Record<string, string>>({});
   const inputSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
   const groupSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
   const passwordSizes = signal<Record<SizeValue, string>>({ sm: "", md: "", lg: "" });
@@ -807,6 +811,83 @@ export function InputDemo() {
               }}
             />
           </Field>
+        </View>
+      </DemoCard>
+
+      <DemoCard
+        title="Variants"
+        subtitle="Default, soft and ghost: resting, in a group, invalid, disabled"
+        testID="variants"
+      >
+        <View style={{ gap: 16 }}>
+          <Each of={INPUT_VARIANTS}>
+            {(variant) => {
+              const value = (slot: string) => variantValues()[`${variant()}-${slot}`] ?? "";
+              const setValue = (slot: string) => (next: string) =>
+                variantValues.update((current) => ({ ...current, [`${variant()}-${slot}`]: next }));
+              return (
+                <View style={{ gap: 8 }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: "500", color: colors.foreground }}>
+                    {variant()}
+                  </Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      gap: 12,
+                      alignItems: "center",
+                    }}
+                  >
+                    <View style={{ flex: 1, minWidth: 150 }}>
+                      <Input
+                        variant={variant()}
+                        value={value("plain")}
+                        onValueChange={setValue("plain")}
+                        placeholder="Type here"
+                        accessibilityLabel={`Input ${variant()}`}
+                      />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 150 }}>
+                      <InputGroup variant={variant()}>
+                        <InputGroupAddon align="inline-start">
+                          <InputGroupText>
+                            <Icon icon={Search} size={14} tint={colors.mutedForeground} />
+                          </InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          value={value("group")}
+                          onValueChange={setValue("group")}
+                          placeholder="Search"
+                          accessibilityLabel={`Input group ${variant()}`}
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputClear />
+                        </InputGroupAddon>
+                      </InputGroup>
+                    </View>
+                    <View style={{ flex: 1, minWidth: 150 }}>
+                      <Input
+                        variant={variant()}
+                        invalid
+                        value={value("invalid")}
+                        onValueChange={setValue("invalid")}
+                        placeholder="Invalid"
+                        accessibilityLabel={`Invalid input ${variant()}`}
+                      />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 150 }}>
+                      <Input
+                        variant={variant()}
+                        disabled
+                        value="Disabled"
+                        accessibilityLabel={`Disabled input ${variant()}`}
+                      />
+                    </View>
+                  </View>
+                </View>
+              );
+            }}
+          </Each>
         </View>
       </DemoCard>
 

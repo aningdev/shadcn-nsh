@@ -190,6 +190,20 @@ test("Input: the Sizes card shows each field at every step", async () => {
   await checkSizes(app, "Input", "Account", 4);
 });
 
+test("Input: the Variants card shows each variant, and its fields stay controlled", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await show(app, "Input", "Account");
+  await app.scroll("id:page", 6000);
+  await app.waitFor("id:variants");
+  const texts = app.texts();
+  for (const variant of ["default", "soft", "ghost"]) {
+    expect(texts.filter((text) => text === variant)).toHaveLength(1);
+  }
+  await app.type("label:Input soft", "Typed softly");
+  await app.waitFor("text:Typed softly");
+});
+
 test("NumberInput: the Sizes card shows each step", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
