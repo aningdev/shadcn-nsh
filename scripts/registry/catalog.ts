@@ -7,8 +7,8 @@
  * The NSH runtime cannot import this module (`node:fs`), so the runtime's list is generated:
  * `apps/website/demos/catalog.generated.ts`, read by `App.tsx`.
  *
- *   bun run catalog           # write catalog.generated.ts and the root nsh.json
- *   bun run catalog --check   # fail when the set is inconsistent or either file is stale
+ *   bun run catalog           # write catalog.generated.ts, the root nsh.json, and template items
+ *   bun run catalog --check   # fail when the set is inconsistent or a generated file is stale
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +22,7 @@ import {
   parseRegistryItem,
   RegistryShapeError,
 } from "../../packages/cli/src/utils/registry-schema";
+import { syncRegistryTemplates } from "./templates";
 
 export type { Registry, RegistryItem };
 
@@ -589,6 +590,9 @@ export function writeNshManifest(cat: Catalog): void {
 if (import.meta.main) {
   const cat = catalog();
   const problems = checkCatalog(cat);
+  const registryText = fs.readFileSync(cat.paths.registry, "utf8");
+  const templates = await syncRegistryTemplates(cat.root, registryText);
+  problems.push(...templates.problems);
   // The site's own page demos are not components, so the catalog does not require them: this does.
   for (const id of PAGE_DEMOS) {
     const file = path.join(cat.paths.demos, `${id}.tsx`);
@@ -616,13 +620,21 @@ if (import.meta.main) {
       console.error("nsh.json is out of date; run `bun run catalog`.");
       stale = true;
     }
+    if (templates.text !== registryText) {
+      console.error("registry.json template items are out of date; run `bun run catalog`.");
+      stale = true;
+    }
     if (stale) process.exit(1);
     console.log(
-      `catalog ok — ${cat.components.length} components; catalog.generated.ts and nsh.json are current.`,
+      `catalog ok — ${cat.components.length} components; catalog.generated.ts, nsh.json and template items are current.`,
     );
   } else {
     writeGenerated(cat);
     writeNshManifest(cat);
+    if (templates.text !== registryText) {
+      fs.writeFileSync(cat.paths.registry, templates.text);
+      console.log("catalog: updated registry.json template items.");
+    }
     console.log(
       `catalog: wrote ${path.relative(cat.root, cat.paths.generated)} and nsh.json (${cat.components.length} components).`,
     );

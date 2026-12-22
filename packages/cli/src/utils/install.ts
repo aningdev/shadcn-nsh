@@ -3,7 +3,7 @@ import path from "node:path";
 
 import type { NshUiConfig, RegistryItem } from "../types";
 import { changeSummary } from "./diff";
-import { isThemeFile, planItems, type PlannedFile } from "./plan";
+import { binaryLabel, isThemeFile, planItems, type PlannedFile } from "./plan";
 
 export type InstallOptions = {
   /** Replace files the app has changed. Without it they are kept and reported. */
@@ -67,7 +67,9 @@ export async function installItems(
     }
 
     // `differs`, or a `theme.json` the app has changed and `--overwrite` was given.
-    const summary = changeSummary(file.added, file.removed);
+    const summary = file.bytes
+      ? binaryLabel(file.bytes.length)
+      : changeSummary(file.added, file.removed);
     if (!opts.overwrite) {
       // A recolored or customized theme.json is the app's own and `diff` reports no difference
       // for it, so do not send the reader there.
@@ -90,5 +92,6 @@ export async function installItems(
 
 async function write(file: PlannedFile, content: string) {
   await fs.mkdir(path.dirname(file.absolute), { recursive: true });
-  await fs.writeFile(file.absolute, content, "utf8");
+  if (file.bytes) await fs.writeFile(file.absolute, file.bytes);
+  else await fs.writeFile(file.absolute, content, "utf8");
 }

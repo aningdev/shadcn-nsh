@@ -25,9 +25,12 @@ shadcn-nsh@latest create [options] <dir>
 
 ```npm
 npx shadcn-nsh@latest create my-app
+npx shadcn-nsh@latest create my-app -t app
 ```
 
-`<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
+`create` reads the registry's `index.json` and refuses a name that is not a published template (`Unknown template "…"`, then the names that are) before it writes a file. When `-t` is omitted, both standard input and standard output are a terminal, and the registry publishes more than one template, it lists each name and description and waits (`Template [app]:`; an empty answer is `app`). Otherwise it uses `app`.
+
+`<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. The template's `nsh.json` is merged into that file. The new app keeps its own `name`, `id`, `version` and `build`, and the `theme` and `resolve` that `init` wrote. It does not take the template's `dependencies` (the NSH modules the items install), nor `updater`, `store`, `extensions` or `minRuntime` (the app's own release). A template that registers URL `schemes` gives them up: the new app's scheme is its directory name in lower case, a letter first, and only letters, digits and `-` (`My Notes` becomes `my-notes`; a name that does not start with a letter gains an `a`; an empty name is `app`). The same names inside `capabilities.openUrl.schemes` change with it, so two apps do not register one scheme. `create` always installs the native theme; the template already brings every theme it offers. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
 
 ## init
 
@@ -93,17 +96,19 @@ Lists the registry's items, marking the ones the app has.
 shadcn-nsh@latest list [options]
 ```
 
-| Flag               | What it does                               | Default                                       |
-| ------------------ | ------------------------------------------ | --------------------------------------------- |
-| `-c, --cwd <cwd>`  | App or monorepo directory.                 | The current directory                         |
-| `--json`           | Print the catalog as JSON.                 | `false`                                       |
-| `--registry <url>` | Registry URL template containing `{name}`. | `nsh-ui.json`'s registry, else the public one |
+| Flag               | What it does                                       | Default                                       |
+| ------------------ | -------------------------------------------------- | --------------------------------------------- |
+| `-c, --cwd <cwd>`  | App or monorepo directory.                         | The current directory                         |
+| `--json`           | Print the catalog as JSON.                         | `false`                                       |
+| `--type <type>`    | Only one kind: `ui`, `lib`, `theme` or `template`. | The text list's kinds                         |
+| `--registry <url>` | Registry URL template containing `{name}`.         | `nsh-ui.json`'s registry, else the public one |
 
 ```npm
 npx shadcn-nsh@latest list
+npx shadcn-nsh@latest list --type template
 ```
 
-`✓` marks an item when any of its files is in the app; the last line counts the items and the installed ones.
+The text list groups items under Components, Themes, Templates, Files and Libraries, in that order, and leaves out the internal `registry:lib` items. `--type lib` shows those, under Libraries. `--json` prints every item in catalog order, and `--type` filters that list too. `✓` marks an item when any of its files is in the app; the last line counts the rows that were printed and how many of them the app has.
 
 ## view
 
@@ -121,6 +126,8 @@ shadcn-nsh@latest view [options] <items...>
 ```npm
 npx shadcn-nsh@latest view button
 ```
+
+A binary file — one that is not valid UTF-8, or that contains a NUL — is one line, `file <path>  binary, 8.4 KB`, and its bytes are not printed.
 
 ## diff
 
@@ -140,7 +147,7 @@ npx shadcn-nsh@latest diff
 npx shadcn-nsh@latest diff button
 ```
 
-Without an item it lists the installed items that differ; with one it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is.
+Without an item it lists the installed items that differ; with one it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is. A binary file is one line, `<path>  binary, 8.4 KB`, and its bytes are not printed.
 
 | Exit | Meaning                                                                 |
 | ---- | ----------------------------------------------------------------------- |
@@ -170,7 +177,7 @@ Builds a registry into one JSON per item plus the `index.json` that `list` and `
 shadcn-nsh@latest build [options] [registry]
 ```
 
-The argument is the registry file (default `./registry.json`). It fails when an item's `registryDependencies` disagree with its imports.
+The argument is the registry file (default `./registry.json`). It fails when an item's `registryDependencies` disagree with its imports. A text file is stored as its source bytes. A file that is not UTF-8, or that contains a NUL, is stored as base64 with `"encoding": "base64"` and written back as those bytes.
 
 | Flag                  | What it does       | Default               |
 | --------------------- | ------------------ | --------------------- |

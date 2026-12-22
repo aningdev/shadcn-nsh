@@ -92,7 +92,7 @@ Outside `check.yml`, `package-showcase.yml` packages the showcase apps: pull req
 
 The app template lives in `templates/app/`. Commit only the template's own files; `components/ui/`, `lib/ui/`, `themes/` and the like are installed from `public/r` by `bun run template:prepare` and are ignored.
 
-The template's file list and dependency record live in the `template-app` item in `registry.json` (`registry:template`, read by `shadcn-nsh create`): after adding or removing a template file, or changing a component it imports, update that item and run `bun run registry:build`. Run `bun run test:template` after changing the template.
+The `template-app` item in `registry.json` (`registry:template`, read by `shadcn-nsh create`) keeps its `title` and `description` by hand. Its `files` and `registryDependencies` are written by `bun run catalog` from `scripts/registry/templates.ts`: `files` are the tracked files under `templates/app` (`tsconfig.json` and `.gitignore` stay out; `nsh init` writes those), and `registryDependencies` are the items the template's TypeScript imports (`@/components/ui/<x>`, `@/lib/ui/<x>`, `@/themes/<x>`, static and dynamic). After adding or removing a template file, or changing a component it imports, run `bun run catalog`, then `bun run registry:build`. `bun run catalog --check` fails when that record is stale. Run `bun run test:template` after changing the template.
 
 ## Releasing
 

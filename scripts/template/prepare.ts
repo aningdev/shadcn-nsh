@@ -7,44 +7,35 @@
  * removed first, so an item the template no longer imports (or the registry no longer has) does not
  * linger and break the type check.
  *
- * The items are the ones the template imports: every `@/components/ui/<name>` in its sources, and
- * every `@/lib/ui/<name>` but the theme, which `init` installs.
+ * The items are the ones the template imports (`scripts/registry/templates.ts`). `init` installs
+ * the build-time theme, so `theme` itself is not added again.
  *
  *   bun run template:prepare
  */
-import { readdir, readFile, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 
 import { startRegistryServer } from "../../packages/cli/src/commands/serve";
+import { readRegistry } from "../registry/catalog";
+import { TEMPLATES, analyzeTemplate } from "../registry/templates";
 
 const repo = path.resolve(import.meta.dir, "../..");
 const template = path.join(repo, "templates/app");
 const cli = path.join(repo, "packages/cli/src/index.ts");
-/** What `shadcn-nsh` writes: not the template's own sources. */
-const GENERATED = new Set(["components/ui", "lib/ui", "themes", ".nsh", "node_modules"]);
 
-/** The template's own `.ts` and `.tsx` files. */
-async function sources(dir = template): Promise<string[]> {
-  const files: string[] = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (GENERATED.has(path.relative(template, full))) continue;
-    if (entry.isDirectory()) files.push(...(await sources(full)));
-    else if (/\.tsx?$/.test(entry.name)) files.push(full);
+/** The registry items the app template imports, apart from the theme `init` writes. */
+function items(): string[] {
+  const spec = TEMPLATES.find((entry) => entry.name === "app");
+  if (!spec) throw new Error("templates: no app template");
+  const analyzed = analyzeTemplate(
+    repo,
+    spec,
+    readRegistry(path.join(repo, "registry.json")).items,
+  );
+  if (analyzed.problems.length > 0) {
+    throw new Error(analyzed.problems.join("\n"));
   }
-  return files;
-}
-
-/** The registry items the template imports. */
-async function items() {
-  const names = new Set<string>();
-  for (const file of await sources()) {
-    const text = await readFile(file, "utf8");
-    for (const match of text.matchAll(/["']@\/(?:components|lib)\/ui\/([a-z0-9-]+)["']/g)) {
-      if (match[1] !== "theme") names.add(match[1]);
-    }
-  }
-  return [...names].sort();
+  return analyzed.dependencies.filter((name) => name !== "theme");
 }
 
 async function run(args: string[]) {
@@ -59,7 +50,7 @@ async function run(args: string[]) {
 const server = await startRegistryServer({ dir: path.join(repo, "public/r") });
 try {
   const registry = `${server.url}/{name}.json`;
-  const names = await items();
+  const names = items();
   for (const dir of ["components/ui", "lib/ui", "themes"]) {
     await rm(path.join(template, dir), { recursive: true, force: true });
   }

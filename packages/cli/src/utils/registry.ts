@@ -208,7 +208,8 @@ export async function resolveTree(
   return out;
 }
 
-const IMPORT_RE = /(?:import|export)\s[^;]*?from\s+["']([^"']+)["']|import\s+["']([^"']+)["']/g;
+const IMPORT_RE =
+  /(?:import|export)\s[^;]*?from\s+["']([^"']+)["']|import\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
 /**
  * A call to the runtime's translator, `t("ui.editor.next")`: the words it looks up come from the
  * app's `locales/`, which one registry item ships.
@@ -318,7 +319,7 @@ export async function checkRegistryDependencies(
         usedSets.push(new Set([translationsItem]));
       }
       for (const match of source.matchAll(IMPORT_RE)) {
-        const spec = match[1] ?? match[2];
+        const spec = match[1] ?? match[2] ?? match[3];
         if (spec == null) continue;
         // Exact theme entry only. `../theme/theme.json` stays a relative file import.
         // With no theme item, a relative theme import is ignored, same as the package name.
