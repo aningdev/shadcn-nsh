@@ -36,7 +36,7 @@ async function closeMenu(app: App): Promise<string> {
   return row;
 }
 
-test("WinUI popups share one Acrylic face, with focus and pointer fills apart", async () => {
+test("WinUI popups share one Acrylic face and one current-row fill", async () => {
   const app = await openGallery("./winui-flyout.fixture.tsx", {
     platform: "windows",
     width: 880,
@@ -73,14 +73,13 @@ test("WinUI popups share one Acrylic face, with focus and pointer fills apart", 
     expect(commandRow).not.toBe("");
     expect(commandRow.endsWith("ff")).toBe(false);
     expect(commandRow).not.toBe(accent);
-    // Command and list-popup option rows take the transient neutral state layer; the menu
-    // pointer wash keeps WinUI's subtle fill, a step apart.
+    // Command, list-popup and menu rows take one transient neutral state layer.
     expect(selectRow).toBe(commandRow);
-    expect(menuRow).not.toBe(commandRow);
+    expect(menuRow).toBe(commandRow);
   }
 });
 
-test("other themes draw the command palette on the overlay face, with the brand tint option wash", async () => {
+test("other themes draw the command palette on the overlay face, with the brand tint on every popup row", async () => {
   const app = await openGallery("./winui-flyout.fixture.tsx", {
     platform: "windows",
     width: 880,
@@ -99,13 +98,14 @@ test("other themes draw the command palette on the overlay face, with the brand 
   await app.waitFor("text:Menu row");
   await app.hover("text:Menu row");
   await app.waitUntil(
-    () => background(app, "role:menuitem[Menu row]") === background(app, "id:accent-swatch"),
+    () => background(app, "role:menuitem[Menu row]") === background(app, "id:brand-tint-swatch"),
   );
-  expect(background(app, "role:menuitem[Menu row]")).toBe(background(app, "id:accent-swatch"));
+  expect(background(app, "role:menuitem[Menu row]")).toBe(background(app, "id:brand-tint-swatch"));
+  expect(background(app, "role:menuitem[Menu row]")).not.toBe(background(app, "id:accent-swatch"));
 
   const commandRow = background(app, "role:option[Alpha command]");
   expect(commandRow).not.toBe("");
-  // nsh-gallery paints popup options with its brand tint, apart from the neutral menu wash.
+  // nsh-gallery paints popup options with its brand tint, as it does menu rows.
   expect(commandRow).toBe(background(app, "id:brand-tint-swatch"));
   expect(commandRow).not.toBe(background(app, "id:accent-swatch"));
 });

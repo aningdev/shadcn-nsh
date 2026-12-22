@@ -292,12 +292,10 @@ export const apple = defineTheme({
     },
     progress: { height: 8 },
     spinner: { trackOpacity: 0, shape: "petals" },
-    // The inherited `selected` is the neutral grey, AppKit's unemphasizedSelectedContentBackgroundColor;
-    // an app that wants the emphasized accent selection sets it on the row.
+    // The gallery's neutral state layers are inherited; an app that wants AppKit's emphasized accent
+    // selection sets it on the row.
     list: {
-      // The platform's own chosen row: `accent`, not the gallery's darker `on` ground.
-      item: { selected: "accent" },
-      option: { highlight: "accent" },
+      option: { highlight: { color: "foreground", alpha: 0.08 } },
     },
     // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at
     // 12% light, 24% dark) with no edge, so it reads on any ground; the selected segment is white in

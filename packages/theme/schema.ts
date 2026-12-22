@@ -788,7 +788,9 @@ export interface ControlsSpec {
       readonly highlight: ModeOrFlat<ColorExpr>;
       /** Persistent selected row (a listbox, tree, table or pagination page). */
       readonly selected: ModeOrFlat<ColorExpr>;
-      /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
+      /** Selected row under the pointer, a step above `selected` so the state stays distinct. */
+      readonly selectedHover: ModeOrFlat<ColorExpr>;
+      /** Pointer-over row: in the built-in themes a state layer of `foreground`, a step below `selected`. */
       readonly hover: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
       /** How a chosen row marks itself: a trailing check, or a leading 3×16 accent pill. */
@@ -798,9 +800,14 @@ export interface ControlsSpec {
       /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
       readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };
-    /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
+    /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
     readonly option: {
+      /** The row the pointer or the keys are on, in every popup (Select, Combobox, Command, menus). A
+       * popup's ground is often glass, so a built-in theme lays a translucent wash on it: an opaque
+       * neutral vanishes on a panel of its own lightness. */
       readonly highlight: ModeOrFlat<ColorExpr>;
+      /** The chosen option at rest, a step below `highlight`; its mark is `item.selectedMark`. */
+      readonly selected: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
     };
   };

@@ -1,7 +1,7 @@
 // Every face names the ink its content takes: a card's title, a row's label and a popup's item
-// follow the pair their theme states, and a fill the pointer puts on them (`accent`) brings that
-// fill's own ink with it. The `Pairs` theme gives each pair a colour of its own, so content that
-// still read the plain text colour would show.
+// follow the pair their theme states. List and menu rows take the neutral foreground state layer,
+// so their content keeps the foreground ink even under a row wash. The `Pairs` theme gives each
+// pair a colour of its own, so content that still read the plain text colour would show.
 import { defineTheme, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
@@ -43,8 +43,8 @@ const pairs = defineTheme({
 });
 
 /**
- * The same colours, but the pointer washes a row with a primary tint instead of the accent: an ink
- * that pairs with the accent must not follow a fill the accent does not paint.
+ * The same colours, but the pointer washes a list row with a primary tint: its content still keeps
+ * the foreground ink because the wash is not the accent itself.
  */
 const wash = defineTheme({
   extends: pairs.spec,

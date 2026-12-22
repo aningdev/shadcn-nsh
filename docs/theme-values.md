@@ -363,14 +363,16 @@
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.spinner.shape` | 加载器形状：环、缺口弧或十二辐花瓣 | `ring` | `ring` | `petals` | `ring` | `arc` |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
-| `controls.list.item.highlight` | 列表临时高亮（键盘或指针）底色 | `foreground/5` | `foreground/5` | `foreground/5` | `foreground/8` | `foreground/8` |
-| `controls.list.item.selected` | 列表持久选中项底色 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `accent` | `muted` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
-| `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `foreground/8` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
+| `controls.list.item.highlight` | 列表临时高亮（键盘或指针）底色 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
+| `controls.list.item.selected` | 列表持久选中项底色 | `foreground/8` | `foreground/8` | `foreground/8` | `foreground/12` | `foreground/8` |
+| `controls.list.item.selectedHover` | 列表选中项在指针下的底色 | `foreground/10` | `foreground/10` | `foreground/10` | `foreground/14` | `foreground/10` |
+| `controls.list.item.hover` | 列表行指针悬停底色 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
 | `controls.list.item.edge` | 列表高亮项描边色 | `none` | `none` | `none` | `none` | `none` |
 | `controls.list.item.selectedMark` | 列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill） | `check` | `check` | `check` | `check` | `pill` |
 | `controls.list.item.rowHeight.title` | 列表单行行的最小高度（指针 / 触屏） | 32 / 44 | 32 / 44 | 32 / 44 | 32 / 44 | 36 / 44 |
 | `controls.list.item.rowHeight.detail` | 列表双行行的最小高度（指针 / 触屏） | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 |
-| `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `accent` | `accent` | `foreground/8` | `foreground/8` |
+| `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `foreground/8` | `foreground/8` | `foreground/12` | `foreground/8` |
+| `controls.list.option.selected` | 弹出选项已选行底色，比高亮轻一档 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
 | `controls.list.option.edge` | 弹出选项与 Command 行高亮描边色；none 不描边 | `none` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `{"surface":"inset"}` |
 | `controls.tabs.track.edge.color` | 标签栏轨道边色 | `none` | `none` | `none` | `border` | `line` |

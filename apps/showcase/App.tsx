@@ -306,15 +306,13 @@ function Search() {
 }
 
 /** A demo in the sidebar: 28 pt, a `ListboxItem` so the list owns its role, title ink, pointer
- * wash and keys' highlight. No stop of Tab: the list is. The chosen demo is this app's own, as a
- * macOS source list draws it: a grey a step heavier than the list's (`foreground` at 10%, which
- * also reads on a dark sidebar), and its glyph in the theme's `primary-ink`. */
+ * wash and keys' highlight. No stop of Tab: the list is. The chosen demo takes the list's own
+ * selected wash (and its selected-under-pointer step), with its glyph in the theme's `primary-ink`. */
 function SidebarRow(props: { demo: DemoEntry; onLayout: (bounds: Bounds) => void }) {
   return (
     <ListboxItem
       value={props.demo.name}
       accessibilityLabel={props.demo.name}
-      class="selected:bg-foreground/10"
       onLayout={({ bounds }) => props.onLayout(bounds)}
       style={{
         height: 28,

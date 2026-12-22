@@ -195,8 +195,7 @@ const treeItemClass = () =>
   `${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
 
 /**
- * A row's label: quiet until the row is selected, the selected row's fill's own ink then (the
- * `list.item.selected` slot's, `accent-foreground` where the theme fills it with `accent`).
+ * A row's label: quiet until the row is selected, the selected row's fill's own ink then (`list.item.selectedInk`, the foreground for a neutral selected wash).
  */
 const treeLabelClass = () =>
   `text-muted-foreground ${fillInkClass(control("list").selectedInk, "group-selected")} flex-1`;

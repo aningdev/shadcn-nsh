@@ -179,11 +179,12 @@ export const shadcn = defineTheme({
     },
     popup: { corner: "control" },
     list: {
-      // The platform's own chosen row: `accent`, not the gallery's darker `on` ground.
+      // The gallery's neutral foreground state layers (hover/highlight 4%, selected 8%, selected
+      // under the pointer 10%) are inherited unchanged.
       // shadcn's active sidebar item is a step heavier (font-medium over normal); rows here are
       // already `label` (500), so the step is 600.
-      item: { selected: "accent", selectedWeight: 600 },
-      option: { highlight: "accent" },
+      item: { selectedWeight: 600 },
+      option: { highlight: { color: "foreground", alpha: 0.08 } },
     },
     tabs: {
       // shadcn's strip keeps the base well's inset shade; only the gallery's strip is flat.

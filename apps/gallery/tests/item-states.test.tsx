@@ -26,7 +26,7 @@ test("a chosen listbox row keeps its selected fill while a combobox option highl
   expect(fill(app, "id:list-plain")).toBe("");
   expect(fill(app, "id:item-plain")).toBe("");
 
-  // Apple's persistent selection and its popup option wash are the same neutral `accent`.
+  // Apple's popup option is the neutral foreground layer too, as strong as a chosen list row.
   await app.press("text:Apple palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");

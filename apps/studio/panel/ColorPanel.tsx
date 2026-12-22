@@ -62,8 +62,8 @@ const KEY_HINTS: Record<string, string> = {
   line: "Divider and separator lines in tables, menus and layouts.",
   input: "Field border for inputs, selects and editable controls.",
   ring: "Keyboard focus ring around controls.",
-  secondary: "Tinted fill for secondary buttons, raised surfaces and selected rows.",
-  accent: "Hover and selected row wash for menus, lists and tabs.",
+  secondary: "Tinted fill for secondary buttons and raised surfaces.",
+  accent: "Accent wash for option highlights, accents and indicators.",
 };
 
 function hintOf(key: string): string {

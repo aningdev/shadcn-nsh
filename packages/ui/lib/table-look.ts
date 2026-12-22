@@ -32,8 +32,23 @@ export const tableFrame = () => {
   };
 };
 
+/**
+ * A list wash laid over the row's own ground, so a striped row under it still steps: a layer
+ * (`backgroundImage`), since a fill would take the stripe's place. A terminal draws no layers and
+ * takes the fill.
+ */
+const wash = (fill: string, state?: "hover") =>
+  lookClasses(
+    terminal ? { backgroundColor: fill } : { backgroundImage: `linear-gradient(${fill}, ${fill})` },
+    state,
+  ).class;
+
 /** The list's pointer wash, as a plain class: `rowHover` is the slot the base paints only then. */
-const listHover = () => lookClasses({ backgroundColor: control("list").hover }).class;
+const listHover = () => wash(control("list").hover);
+
+/** The selected row or cell, with its selected-under-pointer wash in the `hover:` variant. */
+const listSelected = () =>
+  joinClass(wash(control("list").selected), wash(control("list").selectedHover, "hover"));
 
 /** The shared table look. nsh/base owns its structure and interaction. */
 export const dataTableClasses: DataTableClasses = {
@@ -66,14 +81,14 @@ export const dataTableClasses: DataTableClasses = {
     return listHover();
   },
   get rowSelected() {
-    return control("list").selectedFillClass;
+    return listSelected();
   },
   get rowActive() {
     return listHover();
   },
   cell: "px-2",
   get cellSelected() {
-    return control("list").selectedFillClass;
+    return listSelected();
   },
   cellColumnSelected: "bg-primary/8",
   // The cell a context menu was asked for: the row's active look (the list's pointer wash), not a

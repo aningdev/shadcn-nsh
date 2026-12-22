@@ -353,18 +353,18 @@ export const material = defineTheme({
     popup: { corner: "control" },
     list: {
       item: {
-        // Material 3 focus/hover state layer on the foreground, over the selected container.
+        // Material 3 state layers on the foreground, one step each above hover/highlight:
+        // focus/hover 8%, selected 12%, selected under the pointer 14%.
         // https://github.com/material-components/material-web/blob/main/docs/theming/color.md
         highlight: { color: "foreground", alpha: 0.08 },
-        // The neutral surface container (`muted`): Material 3 paints a selected item in the
-        // secondary container, but its `secondary` and `accent` are tinted, and a library's
-        // default selection is the neutral grey; an app that wants the container sets it on the row.
-        selected: "muted",
-        // Pointer-over is Material 3's hover state layer, as the highlight; the inherited `accent`
-        // here would be the tinted secondary container.
+        selected: { color: "foreground", alpha: 0.12 },
+        selectedHover: { color: "foreground", alpha: 0.14 },
         hover: { color: "foreground", alpha: 0.08 },
       },
-      option: { highlight: { color: "foreground", alpha: 0.08 } },
+      option: {
+        highlight: { color: "foreground", alpha: 0.12 },
+        selected: { color: "foreground", alpha: 0.08 },
+      },
     },
     tabs: {
       // Material's strip keeps the base's edge and inset shade (its face is bare), and the selected

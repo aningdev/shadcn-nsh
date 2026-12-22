@@ -169,20 +169,15 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
-  // The list's transient highlight and persistent selected fills sit under body text: body ink
-  // must read on each fill composited over the grounds a list can rest on.
+  // The list's state fills sit under body text: body ink must read on each fill composited over
+  // the grounds a list can rest on, including the sidebar's chrome.
   const foreground = resolveCssValue(vars.foreground ?? "#000000", vars);
   if (foreground) {
-    const slots: ["highlight" | "selected", ModeOrFlat<ColorExpr>][] = [
-      ["highlight", entry.spec.controls.list.item.highlight],
-      ["selected", entry.spec.controls.list.item.selected],
-    ];
-    for (const [slot, raw] of slots) {
+    for (const [slot, raw] of listSlots(entry)) {
       const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
       if (!fill) continue;
-      for (const ground of ["background", "card", "popover"]) {
-        if (!(ground in vars)) continue;
-        const groundRgb = resolveCssValue(vars[ground]!, vars);
+      for (const ground of listGrounds) {
+        const groundRgb = listGround(entry, mode, vars, ground);
         if (!groundRgb) continue;
         const base = parseColor(over(css(groundRgb), css(page)));
         const painted = parseColor(over(css(fill), css(base)));
@@ -478,6 +473,40 @@ const fillPairs: [string, string][] = [
   ["accent", "card"],
   ["accent", "popover"],
 ];
+const listGrounds = ["chrome", "background", "card", "popover"];
+const listSlots = (entry: AppTheme): [string, ModeOrFlat<ColorExpr>][] => {
+  const item = entry.spec.controls.list.item;
+  return [
+    ["hover", item.hover],
+    ["highlight", item.highlight],
+    ["selected", item.selected],
+    ["selectedHover", item.selectedHover],
+  ];
+};
+/** A popup row's fills: the chosen option's and the current row's. */
+const optionSlots = (entry: AppTheme): [string, ModeOrFlat<ColorExpr>][] => {
+  const option = entry.spec.controls.list.option;
+  return [
+    ["option.selected", option.selected],
+    ["option.highlight", option.highlight],
+  ];
+};
+const listGround = (
+  entry: AppTheme,
+  mode: Mode,
+  vars: Record<string, string>,
+  role: string,
+): Rgb | undefined => {
+  if (role === "chrome") {
+    const chrome = entry.spec.surfaces.chrome;
+    return (
+      resolveExprColor({ ...chrome, ...chrome[mode] }.background, entry, mode, vars) ??
+      resolveExprColor("background", entry, mode, vars)
+    );
+  }
+  if (!(role in vars)) return undefined;
+  return resolveCssValue(vars[role]!, vars);
+};
 
 export type FillPair = { fill: string; ground: string; floor: number; why: string };
 export type FillResult = FillPair & {
@@ -504,21 +533,39 @@ export function themeFills(entry: AppTheme, mode: Mode): FillResult[] {
     if (!fill || !ground) continue;
     results.push(fillResult(entry, mode, fillRole, groundRole, fill, ground, page));
   }
-  // The list's transient highlight and persistent selected fills must separate from the grounds
-  // they are drawn on, just as `accent` does above.
-  const slots: [string, ModeOrFlat<ColorExpr>][] = [
-    ["list.highlight", entry.spec.controls.list.item.highlight],
-    ["list.selected", entry.spec.controls.list.item.selected],
+  // The list's hover, highlight, selected and selected-under-pointer fills must separate from
+  // every ground they can rest on, just as `accent` does above; a popup row's only from the popup.
+  const slots = [
+    ...listSlots(entry).map(([slot, raw]) => [slot, raw, listGrounds] as const),
+    ...optionSlots(entry).map(([slot, raw]) => [slot, raw, ["popover"]] as const),
   ];
-  for (const [fillRole, raw] of slots) {
+  for (const [slot, raw, grounds] of slots) {
     const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
     if (!fill) continue;
-    for (const groundRole of ["background", "card", "popover"]) {
-      if (!(groundRole in vars)) continue;
-      const ground = resolveCssValue(vars[groundRole]!, vars);
+    for (const groundRole of grounds) {
+      const ground = listGround(entry, mode, vars, groundRole);
       if (!ground) continue;
-      results.push(fillResult(entry, mode, fillRole, groundRole, fill, ground, page));
+      results.push(fillResult(entry, mode, `list.${slot}`, groundRole, fill, ground, page));
     }
+  }
+  return results;
+}
+
+/** List state fills over an explicit ground (e.g. a measured sidebar composite). */
+export function listFillsOn(
+  entry: AppTheme,
+  mode: Mode,
+  groundColor: Rgb,
+  groundRole = "sidebar",
+): FillResult[] {
+  const vars = varsFor(entry, mode);
+  const page = resolveCssValue(vars.background ?? "#ffffff", vars);
+  if (!page) return [];
+  const results: FillResult[] = [];
+  for (const [slot, raw] of [...listSlots(entry), ...optionSlots(entry)]) {
+    const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
+    if (!fill) continue;
+    results.push(fillResult(entry, mode, `list.${slot}`, groundRole, fill, groundColor, page));
   }
   return results;
 }
