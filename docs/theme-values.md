@@ -260,7 +260,7 @@
 | `elevation.xl` | 模态框投影 | `0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)` / `0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)` | `0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)` | `0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)` | `0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)` / `0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)` |
 | `elevation.inset` | 凹槽内阴影 | `inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)` / `inset 0 1px 1px oklch(0 0 0 / 0.2)` | — | — | — | — |
 | `elevation.edgeSurface` | 凸起表面的高光硬边 | `inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6)` / `inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08)` | — | `0 0 0 0.5px oklch(0 0 0 / 0.08)` / `0 0 0 0.5px oklch(1 0 0 / 0.1)` | — | — |
-| `elevation.edgeAccent` | 强调面的高光与投影边 | `inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.12), 0 1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.14)` / `inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)` | — | — | — | — |
+| `elevation.edgeAccent` | 强调面的高光与投影边 | `inset 0 1px 0 oklch(from {primary} calc(l * 1.094) calc(c * 0.496) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9448) calc(c * 0.96) h), 0 1px 0 oklch(from {primary} calc(l * 0.5045) calc(c * 0.625) h / 0.14)` / `inset 0 1px 0 oklch(from {primary} calc(l * 1.0644) calc(c * 0.476) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9078) calc(c * 0.932) h), 0 1px 0 oklch(0 0 0 / 0.35)` | — | — | — | — |
 
 ## 9 controls
 
@@ -275,8 +275,7 @@
 | `controls.face.primary.background` | 主色控件面的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `controls.face.primary.foreground` | 主色控件面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.face.primary.shadow` | 主色控件面的投影 | `edgeAccent` | — | — | — | — |
-| `controls.face.primary.gradient` | 主色控件面的渐变 | `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)` | — | — | — | — |
-| `controls.face.primary.border` | 主色控件面的边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
+| `controls.face.primary.border` | 主色控件面的边 | `oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))` / `oklch(from {primary} calc(l * 0.9343) calc(c * 1.006) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
@@ -336,14 +335,14 @@
 | `controls.switch.thumb.edge` | 开关滑块常态边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.switch.thumb.checked.face` | 开关滑块打开态底色 | `oklch(1 0 0)` | `background` / `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
-| `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(from {primary} calc(l - 0.12656) calc(c - 0.02284) calc(h + 0.458))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `transparent` | `transparent` | `transparent` | `transparent` |
+| `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(from {primary} calc(l * 0.8507) calc(c * 0.873) calc(h + 0.458))` / `oklch(from {primary} calc(l * 0.8101) calc(c * 0.969) calc(h + 1.497))` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.track.face` | 滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
-| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用主色控件面（`controlFace(primary)`）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l - 0.04283) calc(c + 0.00138) calc(h + 1.743)) 0%, oklch(from {primary} calc(l - 0.09682) calc(c + 0.00453) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l - 0.00489) calc(c - 0.00396) calc(h - 0.022)) 0%, oklch(from {primary} calc(l - 0.04864) calc(c + 0.00145) calc(h + 0.178)) 100%)` | — | — | — | — |
-| `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `none` | `none` | `none` | `none` |
-| `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(1 0 0 / 0.3)` | `none` | `none` | `none` | `none` |
+| `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用主色控件面（`controlFace(primary)`）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l * 0.9495) calc(c * 1.008) calc(h + 1.743)) 0%, oklch(from {primary} calc(l * 0.8858) calc(c * 1.025) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l * 0.9945) calc(c * 0.976) calc(h - 0.022)) 0%, oklch(from {primary} calc(l * 0.9453) calc(c * 1.009) calc(h + 0.178)) 100%)` | — | — | — | — |
+| `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))` / `oklch(from {primary} calc(l * 0.8101) calc(c * 0.969) calc(h + 1.497))` | `none` | `none` | `none` | `none` |
+| `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(from {primary} calc(l * 1.0138) calc(c * 0.763) h)` / `inset 0 1px 0 oklch(from {primary} calc(l * 1.0304) calc(c * 0.71) h)` | `none` | `none` | `none` | `none` |
 | `controls.slider.height` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |
 | `controls.slider.thumb.size` | 滑杆手柄尺寸 | 14 / 20 | 16 / 20 | `[20,16]` / `[37,24]` | 16 / 20 | 20 / 26 |

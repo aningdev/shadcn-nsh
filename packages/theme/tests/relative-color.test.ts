@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  contrastRatio,
   evaluateRelativeOklch,
   oklchColor,
   parseColor,
@@ -29,6 +30,12 @@ function readPath(root: unknown, path: string): unknown {
   return path
     .split(".")
     .reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], root);
+}
+
+/** A hex color as the `oklch()` a palette holds. */
+function rgbToOklchText(hex: string): string {
+  const { l, c, h } = rgbToOklch(parseColor(hex));
+  return oklchColor(l, c, h);
 }
 
 /** Every `oklch(…)` literal in a string, in written order. */
@@ -146,23 +153,23 @@ describe("theme primary-derived literals", () => {
     "nsh-gallery": {
       light: {
         "elevation.light.edgeAccent":
-          "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-        "controls.face.primary.light.gradient":
-          "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)",
+          "inset 0 1px 0 oklch(0.92723 0.08941 124.318), inset 0 -1px 0 oklch(0.80077 0.17287 124.318), 0 1px 0 oklch(0.42761 0.11265 124.318 / 0.14)",
         "controls.face.primary.light.border": "oklch(0.72972 0.17559 126.067)",
         "controls.switch.thumb.checked.edge.light": "oklch(0.72099 0.15728 124.776)",
         "controls.fill.gradient.light":
           "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
         "controls.fill.edge.light": "oklch(0.72972 0.17559 126.067)",
+        "controls.fill.highlight.light": "inset 0 1px 0 oklch(0.85928 0.13746 124.318)",
       },
       dark: {
-        "controls.face.primary.dark.gradient":
-          "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)",
+        "elevation.dark.edgeAccent":
+          "inset 0 1px 0 oklch(0.94556 0.07774 123.959), inset 0 -1px 0 oklch(0.80642 0.15222 123.959), 0 1px 0 oklch(0 0 0 / 0.35)",
         "controls.face.primary.dark.border": "oklch(0.83001 0.16421 124.587)",
         "controls.switch.thumb.checked.edge.dark": "oklch(0.71963 0.15821 125.456)",
         "controls.fill.gradient.dark":
           "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
         "controls.fill.edge.dark": "oklch(0.71963 0.15821 125.456)",
+        "controls.fill.highlight.dark": "inset 0 1px 0 oklch(0.91536 0.11595 123.959)",
       },
     },
     winui: {
@@ -219,6 +226,27 @@ describe("theme primary-derived literals", () => {
       });
     }
   }
+
+  // The finish was tuned on the lime; a fixed white line glared on darker accents (over 2:1).
+  test("nsh-gallery's rim, top line and bottom line stay as quiet on any accent as on the lime", () => {
+    const { spec } = ALL_THEMES.find((entry) => entry.id === "nsh-gallery")!;
+    const accents = ["#007aff", "#af52de", "#ff2d55", "#e5342b", "#ff9500", "#ffcc00", "#28a745"];
+    for (const mode of ["light", "dark"] as const) {
+      const lines = (primary: string) => {
+        const resolve = (path: string) =>
+          literals(replaceRelativeColors(readPath(spec, path) as string, () => primary));
+        const [top, bottom] = resolve(`elevation.${mode}.edgeAccent`);
+        const [rim] = resolve(`controls.face.primary.${mode}.border`);
+        return [rim!, top!, bottom!].map((line) => contrastRatio(line, primary));
+      };
+      const lime = lines(spec.tokens[mode].primary);
+      for (const accent of [...accents, "#6e6e73"]) {
+        lines(rgbToOklchText(accent)).forEach((ratio, index) =>
+          expect(ratio, `${mode} ${accent} line ${index}`).toBeLessThan(lime[index]! + 0.15),
+        );
+      }
+    }
+  });
 
   test("every relative expression in the built-in themes is one audited above", () => {
     const countPaths = (value: unknown, path: string, out: string[]) => {

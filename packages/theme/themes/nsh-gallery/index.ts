@@ -122,9 +122,11 @@ export const baseSpec: ThemeSpec = {
       xl: "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       inset: "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
       edgeSurface: "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6)",
-      // The accent rim shadow follows primary.
+      // The official finish (a lit top line, a shaded bottom line, a 1-point drop), each a share of
+      // primary's own lightness: a fixed white or a fixed step is faint on the lime and glares on a
+      // blue or a red accent.
       edgeAccent:
-        "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.12), 0 1px 0 oklch(from {primary} calc(l - 0.41994) calc(c - 0.06747) calc(h + 4.216) / 0.14)",
+        "inset 0 1px 0 oklch(from {primary} calc(l * 1.094) calc(c * 0.496) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9448) calc(c * 0.96) h), 0 1px 0 oklch(from {primary} calc(l * 0.5045) calc(c * 0.625) h / 0.14)",
     },
     dark: {
       sm: "0 1px 1px oklch(0 0 0 / 0.12)",
@@ -134,7 +136,7 @@ export const baseSpec: ThemeSpec = {
       inset: "inset 0 1px 1px oklch(0 0 0 / 0.2)",
       edgeSurface: "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08)",
       edgeAccent:
-        "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "inset 0 1px 0 oklch(from {primary} calc(l * 1.0644) calc(c * 0.476) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9078) calc(c * 0.932) h), 0 1px 0 oklch(0 0 0 / 0.35)",
     },
   },
   surfaces: {
@@ -278,18 +280,12 @@ export const baseSpec: ThemeSpec = {
         background: "primary",
         foreground: "primary-foreground",
         shadow: "edgeAccent",
-        // The lime role itself, with a light sheen at the top: buttons, checked choices and
-        // progress runs all read as the one lime.
-        // The sheen top and rim follow primary.
+        // The lime role itself, flat, in a rim a share darker than primary.
         light: {
-          gradient:
-            "linear-gradient(180deg, oklch(from {primary} calc(l + 0.02945) c h) 0%, {primary} 100%)",
-          border: "oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))",
+          border: "oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))",
         },
         dark: {
-          gradient:
-            "linear-gradient(180deg, oklch(from {primary} calc(l + 0.02963) c h) 0%, {primary} 100%)",
-          border: "oklch(from {primary} calc(l - 0.05836) calc(c + 0.00097) calc(h + 0.628))",
+          border: "oklch(from {primary} calc(l * 0.9343) calc(c * 1.006) calc(h + 0.628))",
         },
       },
     },
@@ -401,8 +397,8 @@ export const baseSpec: ThemeSpec = {
           },
           // The checked rim follows primary.
           edge: {
-            light: "oklch(from {primary} calc(l - 0.12656) calc(c - 0.02284) calc(h + 0.458))",
-            dark: "oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))",
+            light: "oklch(from {primary} calc(l * 0.8507) calc(c * 0.873) calc(h + 0.458))",
+            dark: "oklch(from {primary} calc(l * 0.8101) calc(c * 0.969) calc(h + 1.497))",
           },
           gradient: null,
         },
@@ -418,17 +414,20 @@ export const baseSpec: ThemeSpec = {
     },
     // The official gallery's finish.fill: the citrus run's gradient, its edge and its inner highlight.
     fill: {
-      // The fill gradient and its edge follow primary.
+      // The fill gradient, its edge and its highlight follow primary.
       gradient: {
         light:
-          "linear-gradient(180deg, oklch(from {primary} calc(l - 0.04283) calc(c + 0.00138) calc(h + 1.743)) 0%, oklch(from {primary} calc(l - 0.09682) calc(c + 0.00453) calc(h + 2.476)) 100%)",
-        dark: "linear-gradient(180deg, oklch(from {primary} calc(l - 0.00489) calc(c - 0.00396) calc(h - 0.022)) 0%, oklch(from {primary} calc(l - 0.04864) calc(c + 0.00145) calc(h + 0.178)) 100%)",
+          "linear-gradient(180deg, oklch(from {primary} calc(l * 0.9495) calc(c * 1.008) calc(h + 1.743)) 0%, oklch(from {primary} calc(l * 0.8858) calc(c * 1.025) calc(h + 2.476)) 100%)",
+        dark: "linear-gradient(180deg, oklch(from {primary} calc(l * 0.9945) calc(c * 0.976) calc(h - 0.022)) 0%, oklch(from {primary} calc(l * 0.9453) calc(c * 1.009) calc(h + 0.178)) 100%)",
       },
       edge: {
-        light: "oklch(from {primary} calc(l - 0.11783) calc(c - 0.00453) calc(h + 1.749))",
-        dark: "oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))",
+        light: "oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))",
+        dark: "oklch(from {primary} calc(l * 0.8101) calc(c * 0.969) calc(h + 1.497))",
       },
-      highlight: "inset 0 1px 0 oklch(1 0 0 / 0.3)",
+      highlight: {
+        light: "inset 0 1px 0 oklch(from {primary} calc(l * 1.0138) calc(c * 0.763) h)",
+        dark: "inset 0 1px 0 oklch(from {primary} calc(l * 1.0304) calc(c * 0.71) h)",
+      },
     },
     slider: {
       height: { pointer: 6, touch: 8 },
