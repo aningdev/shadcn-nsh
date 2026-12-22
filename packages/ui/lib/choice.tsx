@@ -23,6 +23,7 @@ import { disabledClass } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
 import { lookClasses } from "./look";
 import { compactSinkClass, cssMotion, motionClass, pressSink, Swap } from "./motion";
+import { controlSize } from "./sizes";
 import { type Live, read } from "./utils";
 
 /** A choice control resolved recipe (`control("choice")`). */
@@ -36,6 +37,17 @@ export const choiceLook = (): ChoiceLook => control("choice");
 
 /** A choice's variants: `default` a box or ring beside the label, `tile` the whole surface the control. */
 export type ChoiceVariant = "default" | "tile";
+
+/** The row of a box, a ring or a switch's track and its label: beside each other, the label's room what is left. An
+ * app's `style` (a `listRow`, a column) goes over it. */
+export const choiceRow = (): ViewStyle => ({
+  flexDirection: "row",
+  alignItems: "center",
+  gap: controlSize.gap,
+});
+
+/** A string label in `choiceRow`: it takes the room left and wraps, rather than run past the row. */
+export const CHOICE_LABEL: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /**
  * The fill of a box or ring that is off, as the theme's `choice.*` slots state it: a face where it

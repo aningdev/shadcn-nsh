@@ -7,6 +7,7 @@ import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } fro
 
 import { colors, controlFace, feedback, motion } from "../theme";
 import {
+  CHOICE_LABEL,
   CheckboxMark,
   type CheckboxMarkKind,
   type ChoiceOptions,
@@ -14,6 +15,7 @@ import {
   choiceFaceStyle,
   choiceHitSlop,
   choiceLook,
+  choiceRow,
   choiceScales,
   choiceSink,
   choiceTileLook,
@@ -345,7 +347,7 @@ export function Checkbox(props: CheckboxProps) {
             .join(" "),
           props.class,
         )}
-        style={[tile() ? card.style : null, tile() ? TILE_ROW : null, props.style ?? null]}
+        style={[tile() ? card.style : choiceRow(), tile() ? TILE_ROW : null, props.style ?? null]}
         hoverStyle={[tile() ? card.hoverStyle : null, props.hoverStyle ?? null]}
         activeStyle={[tile() ? card.activeStyle : null, props.activeStyle ?? null]}
         focusVisibleStyle={[
@@ -368,7 +370,7 @@ export function Checkbox(props: CheckboxProps) {
         }
       >
         {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-        <AsText>{readKids()}</AsText>
+        <AsText style={CHOICE_LABEL}>{readKids()}</AsText>
       </BaseCheckbox>
     </RowLeadingContext.Provider>
   );
