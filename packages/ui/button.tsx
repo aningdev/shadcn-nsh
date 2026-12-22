@@ -621,7 +621,7 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * state are `class` (under NSH's state variants), so an app's `class` overrides them — `hover:bg-primary` on a
  * button, `text-primary` on its label; the rest is style.
  */
-export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
+export function buttonLook(variant: Live<ButtonVariant> = "default", o?: ButtonLookOptions) {
   return lookAsClasses(
     buttonStyles(variant, o),
     () => read(o?.style),
@@ -639,7 +639,7 @@ function buttonClasses(
   o?: ButtonLookOptions,
 ): (string | undefined)[] {
   const weight = weightClass(font.weight("label"));
-  const v = read(variant) ?? "secondary";
+  const v = read(variant) ?? "default";
   const open = openFill(o, v);
   // One ink while disabled: it must beat the pressed ink, and two state classes do not order
   // against each other (a theme that replaces the face dims the content only).
@@ -666,8 +666,8 @@ function openFill(o: ButtonLookOptions | undefined, variant: ButtonVariant | und
 }
 
 /** `buttonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
-function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
-  const v = () => read(variant) ?? "secondary";
+function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOptions) {
+  const v = () => read(variant) ?? "default";
   const idle = () => !!read(o?.disabled) || !!read(o?.pending);
   return {
     get style(): ViewStyle {
@@ -733,7 +733,7 @@ export function buttonLabel(o?: ButtonLookOptions): TextStyle {
 }
 
 /** An icon beside the label of a `buttonLook` (`<Icon {...buttonGlyph(..)} />`): its size and color. */
-export function buttonGlyph(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
+export function buttonGlyph(variant: Live<ButtonVariant> = "default", o?: ButtonLookOptions) {
   return {
     get size() {
       return dimensions(o).icon;
@@ -1285,7 +1285,7 @@ function ink(live: Live<ButtonVariant>, o?: ButtonLookOptions) {
     : read(o?.pressed)
       ? "active"
       : "rest";
-  return buttonInkAt(read(live) ?? "secondary", state);
+  return buttonInkAt(read(live) ?? "default", state);
 }
 
 /**

@@ -34,7 +34,7 @@ test("a tinted toggle takes the theme's wash while on, and the text's ink in bot
   expect(ink("tinted on")).toBe(colors.foreground);
   expect(ink("tinted off")).toBe(colors.foreground);
   expect(ink("tinted on")).not.toBe(colors.mutedForeground);
-  // The wash is not the chosen ground an `outline` or a `default` toggle takes while on.
+  // The wash is not the chosen ground an `outline` or a `ghost` toggle takes while on.
   expect(wash).not.toBe(style("outline-on")?.backgroundColor);
 });
 

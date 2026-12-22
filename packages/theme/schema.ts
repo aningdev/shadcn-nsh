@@ -375,7 +375,7 @@ export interface FeedbackSpec {
     readonly tint: number;
     /** The wash a destructive control takes while pressed, in `destructive`. */
     readonly destructiveTint: number;
-    /** Secondary/raised control pressed surface. */
+    /** Pressed surface of a neutral control (a secondary button or a raised surface). */
     readonly surface: SurfaceSpec;
     /** Filled primary button/control press behavior. */
     readonly primary: {

@@ -49,15 +49,16 @@ import { type Live, pointer, read } from "./lib/utils";
  * and over it). */
 export type ToggleSize = "sm" | "md" | "lg";
 
-/** A toggle's variants: `default` bare while off, `outline` on a field's edge while off, `tinted` a
- * field's edge while off and a wash of the theme's chosen tint while on (a reaction chip). */
-export type ToggleVariant = "default" | "outline" | "tinted";
+/** A toggle's variants: `ghost` (the default) has no fill and no edge while off, `outline` on a
+ * field's edge while off, `tinted` a field's edge while off and a wash of the theme's chosen tint
+ * while on (a reaction chip). */
+export type ToggleVariant = "ghost" | "outline" | "tinted";
 
 /** Options of `toggleLook`, `toggleLabel` and `toggleGlyph` (the same object for all three). */
 export interface ToggleLookOptions {
-  /** Default `default`. */
+  /** Default `md`. */
   size?: Live<ToggleSize | undefined>;
-  /** `default`: bare while off, a toolbar's tool. `outline`: on a field's
+  /** Default `ghost`: no fill and no edge while off, a toolbar's tool. `outline`: on a field's
    * edge while off, a toggle standing on its own among buttons. `tinted`: on
    * that edge while off, a wash of the theme's tint (`button.tint`) while
    * on, its label's ink the same in both states. */
@@ -101,9 +102,9 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
    * @default false
    */
   defaultPressed?: boolean;
-  /** Default `default`: bare while off. `outline`: on a field's edge while off.
+  /** Default `ghost`: no fill and no edge while off. `outline`: on a field's edge while off.
    * `tinted`: on that edge while off, a wash of the theme's tint while on.
-   * @default "default"
+   * @default "ghost"
    */
   variant?: ToggleVariant;
   /** Default `md`.
@@ -450,8 +451,8 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
 /**
  * A toggle's props: its classes and its states. A square the theme's middle height across (`sm`
  * and `lg` its steps under and over), padded at its sides when it carries text, its corners a
- * quarter of its side; a hit slop makes a touch target 44 points. Off, a default toggle is bare
- * and an `outline` or a `tinted` sits on a field's edge; on (`aria-pressed:`), a default toggle
+ * quarter of its side; a hit slop makes a touch target 44 points. Off, a `ghost` toggle has no fill
+ * and no edge and an `outline` or a `tinted` sits on a field's edge; on (`aria-pressed:`), a `ghost` toggle
  * takes the chosen ground (`control("button").pressed.style`, the accent unless a theme says
  * otherwise) and its ink (`control("button").pressed.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. A `tinted` instead takes a wash of the
