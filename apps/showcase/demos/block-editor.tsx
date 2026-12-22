@@ -100,7 +100,7 @@ import {
   MenuAnchor,
   MenuContent,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuSeparator,
 } from "@/packages/ui/menu";
 import { RichEditor } from "@/packages/ui/rich-editor";
@@ -2091,7 +2091,7 @@ export function BlockEditorDemo() {
                 <MenuAnchor />
                 <MenuContent side="bottom" align="start" sideOffset={0} style={{ width: 220 }}>
                   <View testID="block-menu">
-                    <MenuLabel>TURN INTO</MenuLabel>
+                    <MenuGroupLabel>TURN INTO</MenuGroupLabel>
                     <Each of={BLOCKS.slice(0, 8)}>
                       {(block) => (
                         <MenuItem

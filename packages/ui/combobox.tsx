@@ -107,7 +107,7 @@ import { Spinner } from "./spinner";
 export type ComboboxOpenChangeReason = OpenChangeReason;
 
 /** An option of the list (`items`): `nsh/base`'s `SelectItem`, under this part's name. */
-export type ComboboxSelectItem = SelectItemData;
+export type ComboboxItemData = SelectItemData;
 
 /** What every combobox root takes, apart from the value `multiple` decides. */
 type ComboboxSharedProps = {
@@ -210,7 +210,7 @@ export type ComboboxContentProps = Omit<
      * at the next opening. */
     presentation?: MenuPresentation;
     /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
-    items?: ComboboxSelectItem[];
+    items?: ComboboxItemData[];
     /** Least popup width with a pointer (forwarded to `listPopupProps`). */
     minWidth?: number;
     /** The field's step: `sm`, `md` or `lg`, over the root's. */
@@ -232,7 +232,7 @@ export type ComboboxContentProps = Omit<
 
 /**
  * The disclosure at the field's end: the chevron in a square. A string child is a `Button`'s
- * label; anything else is drawn as given (the default is a `ComboToggle`). An element child
+ * label; anything else is drawn as given (the default is a `ComboboxToggle`). An element child
  * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `pending`,
  * `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
  * accessibility props land on whichever node the child is.
@@ -254,7 +254,7 @@ export type ComboboxChipProps = Omit<ViewProps, "children"> & {
   /** The chip's text (default: the item's title, else the value). */
   children?: string;
   /** A mark at its start (an avatar, a dot). */
-  lead?: JSX.Element;
+  leading?: JSX.Element;
   /** The remove button (default `true`).
    * @default true
    */
@@ -275,13 +275,13 @@ export type ComboboxEmptyProps = {
   children?: string;
 };
 
-/** A section of options under `ComboboxLabel`'s name (the list's header). */
+/** A section of options under `ComboboxGroupLabel`'s name (the list's header). */
 export type ComboboxGroupProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
 };
 
 /** A section's name. It draws nothing itself: the list's header shows it. */
-export type ComboboxLabelProps = {
+export type ComboboxGroupLabelProps = {
   children?: string;
 };
 
@@ -289,7 +289,7 @@ export type ComboboxLabelProps = {
 const toggleSide = 24;
 
 /** A combobox's toggle (`triggerButton`): the chevron in a square that lights under the pointer. */
-export function ComboToggle(props: {
+export function ComboboxToggle(props: {
   open: boolean;
   id?: string;
   label?: string;
@@ -400,7 +400,7 @@ export function Combobox(props: ComboboxProps) {
 }
 
 /**
- * The disclosure at the field's end: a `ComboToggle` unless the app gives another (a string is drawn
+ * The disclosure at the field's end: a `ComboboxToggle` unless the app gives another (a string is drawn
  * as a `Button`). It registers with the root and draws nothing itself.
  */
 export function ComboboxTrigger(props: ComboboxTriggerProps) {
@@ -418,7 +418,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
       when={typeof readKids() === "string"}
       else={
         readKids() ?? (
-          <ComboToggle
+          <ComboboxToggle
             open={ctx.open()}
             size={props.size ?? ctx.root.size}
             id={props.testID}
@@ -466,7 +466,7 @@ export function ComboboxChips(props: ComboboxChipsProps) {
 }
 
 /**
- * One chosen value as a chip, on `chipLook`: its title (or the app's string), an optional `lead`,
+ * One chosen value as a chip, on `chipLook`: its title (or the app's string), an optional `leading`,
  * and a remove button whose label is `Remove <title>` — a press hands the root its value without
  * this one. It pops in when it appears (still, with reduced motion). While the root is disabled
  * the chip dims and the button takes no press.
@@ -476,7 +476,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
   const [, rest] = split(props, [
     "value",
     "children",
-    "lead",
+    "leading",
     "showRemove",
     "class",
     "classList",
@@ -487,7 +487,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
   const showRemove = () => props.showRemove ?? true;
   const look = chipLook({
     disabled: () => ctx.field.disabled(),
-    hasLead: () => props.lead != null,
+    hasLeading: () => props.leading != null,
     removable: showRemove,
   });
   const pop = chipPop();
@@ -506,7 +506,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
       classList={props.classList}
       style={[look.style, pop, props.style ?? null]}
     >
-      {props.lead ?? null}
+      {props.leading ?? null}
       <Text style={look.textStyle} maxFontSizeMultiplier={BAR_TEXT_CAP}>
         {title()}
       </Text>
@@ -701,41 +701,48 @@ export type ComboboxOptionProps = {
   /** A trailing note (a count, a shortcut), in the note's type and color. */
   note?: string;
   /** Drawn before the title: a flag, a dot, a face, an `Icon`. */
-  lead?: JSX.Element;
+  leading?: JSX.Element;
   /** A second line under the title, the row taller for it. */
-  detail?: string;
+  description?: string;
 };
 
 /**
  * A row of the list, as `renderItem` draws it by default: the title with a check while chosen
- * (`group-selected:`), `lead` before it, `detail` under it and `note` after it.
+ * (`group-selected:`), `leading` before it, `description` under it and `note` after it.
  *
  * ```tsx
- * <ComboboxContent renderItem={(item) => <ComboboxOption item={item} detail={places[item.value]} />} />
+ * <ComboboxContent renderItem={(item) => <ComboboxOption item={item} description={places[item.value]} />} />
  * ```
  */
 export function ComboboxOption(props: ComboboxOptionProps) {
-  return <OptionRow item={props.item} note={props.note} lead={props.lead} detail={props.detail} />;
+  return (
+    <OptionRow
+      item={props.item}
+      note={props.note}
+      leading={props.leading}
+      description={props.description}
+    />
+  );
 }
 
-/** The props of `ComboboxGroupLabel`. */
-export type ComboboxGroupLabelProps = {
-  /** The group the list hands `renderGroup`, named as `ComboboxLabel` named it. */
+/** The props of `ComboboxGroupHeader`. */
+export type ComboboxGroupHeaderProps = {
+  /** The group the list hands `renderGroup`, named as `ComboboxGroupLabel` named it. */
   group: SelectGroup;
 };
 
 /** A group's header, as `renderGroup` draws it by default. */
-export function ComboboxGroupLabel(props: ComboboxGroupLabelProps) {
+export function ComboboxGroupHeader(props: ComboboxGroupHeaderProps) {
   return <ListPopupHeader group={props.group} />;
 }
 
-/** A section of options: its items take `ComboboxLabel`'s name as their group. */
+/** A section of options: its items take `ComboboxGroupLabel`'s name as their group. */
 export function ComboboxGroup(props: ComboboxGroupProps) {
   const group: ComboboxGroupValue = { label: signal<string | undefined>(undefined) };
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   // The children sit in a `View`: an nsh web-target bug drops a `context()` provider's value for
   // children that reach it through a nested array (items from a `.map()` beside the
-  // `ComboboxLabel`), and a real element between the provider and the array keeps the scope.
+  // `ComboboxGroupLabel`), and a real element between the provider and the array keeps the scope.
   return (
     <ComboboxGroupContext.Provider value={group}>
       <View {...rest} class={props.class} classList={props.classList} style={props.style ?? null}>
@@ -746,7 +753,7 @@ export function ComboboxGroup(props: ComboboxGroupProps) {
 }
 
 /** A section's name: the list's header. It draws nothing itself. */
-export function ComboboxLabel(props: ComboboxLabelProps) {
+export function ComboboxGroupLabel(props: ComboboxGroupLabelProps) {
   const group = ComboboxGroupContext();
   effect(() => {
     // children-lint: a string for the group's rows, never drawn; re-read when it changes.
@@ -834,11 +841,11 @@ function promptOf(ctx: ComboboxContextValue): string {
   return values.map((value) => titleOf(ctx, value)).join(", ");
 }
 
-/** The toggle the base root draws: the app's `ComboboxTrigger`, or a `ComboToggle`. */
+/** The toggle the base root draws: the app's `ComboboxTrigger`, or a `ComboboxToggle`. */
 function triggerOf(ctx: ComboboxContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
-  return <ComboToggle open={ctx.open()} size={ctx.root.size} />;
+  return <ComboboxToggle open={ctx.open()} size={ctx.root.size} />;
 }
 
 // Private helpers & looks
@@ -875,7 +882,7 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
 /**
  * A combobox's field, shadcn's input group (spread it on `Combobox`): the root draws the well, its edge
  * stronger under the pointer and while the list is open, the fields' focus edge while its input has the
- * keys; the input types inside it in the label size, the toggle (`ComboToggle`) at its end. As wide as a
+ * keys; the input types inside it in the label size, the toggle (`ComboboxToggle`) at its end. As wide as a
  * select's trigger with a pointer, the row's on a touch screen and in a narrow window (`narrowWindow`),
  * where the row puts it under the label. A placeholder that sums up the chosen values (`filled`)
  * reads as a value, in the text color.
@@ -1085,7 +1092,7 @@ interface ChipLookOptions {
   /** The root is disabled: the chip dims, and its remove button takes no press. */
   disabled?: Live<boolean | undefined>;
   /** The chip carries a leading element (`Avatar`, status dot) before its label, keeping tight start padding. */
-  hasLead?: Live<boolean | undefined>;
+  hasLeading?: Live<boolean | undefined>;
   /** The chip shows a trailing remove button (default `true`); `false` gives the end the start's padding. */
   removable?: Live<boolean | undefined>;
 }
@@ -1109,7 +1116,7 @@ function chipBoxHeight(): number {
 /**
  * A chip's look, shadcn/ui's: one chosen value as a badge inside the field (`badge.field`), flat,
  * on the slot's ground and edge, with its corner; the label in the badge's size and weight, stopped
- * at `BAR_TEXT_CAP` with the chip growing to hold it. `lead`
+ * at `BAR_TEXT_CAP` with the chip growing to hold it. `leading`
  * goes at the start, the remove button at the end: a square as tall as the chip, its mark in the
  * text color at half strength, whole under the pointer (a terminal's mark is text, so that part
  * draws it). A disabled chip dims to half.
@@ -1156,7 +1163,7 @@ function chipLook(o?: ChipLookOptions) {
 /** A chip's frame in style, before `chipLook` splits it into classes and the rest. */
 function chipFrame(o?: ChipLookOptions): ViewStyle {
   const chip = control("badge").field;
-  const hasLead = !!read(o?.hasLead);
+  const hasLeading = !!read(o?.hasLeading);
   const removable = read(o?.removable) ?? true;
   const face: ViewStyle = {
     flexDirection: "row",
@@ -1176,7 +1183,7 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
   return {
     ...face,
     height: boxHeight,
-    paddingStart: hasLead ? 2 : textPad,
+    paddingStart: hasLeading ? 2 : textPad,
     paddingEnd: removable ? 0 : textPad,
     ...rounded(Math.min(chip.corner, boxHeight / 2)),
     borderWidth: chip.edge ? stroke.control : 0,

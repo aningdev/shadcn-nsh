@@ -108,19 +108,19 @@ let palette: CommandRef | undefined;
 
 ## API
 
-`CommandRow`, `CommandHeading` and `CommandEmpty` are the parts it draws by default. Every prop of
+`CommandRow`, `CommandGroupLabel` and `CommandEmpty` are the parts it draws by default. Every prop of
 [`nsh/base` Command](https://nsh.dev/elements/command) passes through except `onSelect`, which
 reports the chosen row's `id` and `details` (`reason: "none"`: `nsh/base` carries no reason for a
 choice). The palette wears the overlay's body — its fill, edge, corner and material — with no
 elevation of its own, so inline on a page it casts no shadow and the dialog or popover that floats it
 draws the shadow.
 
-| Part             | Props                             | Description                                                                                                                                                                      |
-| ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Command`        | —                                 | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row. |
-| `CommandRow`     | `entry`, `icon`, `detail`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                               |
-| `CommandHeading` | `group`                           | A section's heading: small capitals in the muted text color.                                                                                                                     |
-| `CommandEmpty`   | `label`                           | What the palette shows while nothing matches.                                                                                                                                    |
+| Part                | Props                                  | Description                                                                                                                                                                      |
+| ------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Command`           | —                                      | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row. |
+| `CommandRow`        | `entry`, `icon`, `description`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                               |
+| `CommandGroupLabel` | `group`                                | A section's heading: small capitals in the muted text color.                                                                                                                     |
+| `CommandEmpty`      | `label`                                | What the palette shows while nothing matches.                                                                                                                                    |
 
 ### Command
 

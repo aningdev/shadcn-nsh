@@ -53,17 +53,25 @@ export type TreeRowProps = Omit<ViewProps, "children"> & {
    * image source, such as a set's SVG `data:` URI. */
   icon?: IconSource;
   tint?: string;
-  detail?: string;
+  description?: string;
 };
 
 /**
  * A row's content: its chevron (folders), its icon (`icon`, else a folder
- * that opens with it or a file), its label and a `detail` at the end.
+ * that opens with it or a file), its label and a `description` at the end.
  */
 export function TreeRow(props: TreeRowProps) {
   // structural: the terminal row draws its own marks as text and no icons.
   if (terminal) return <TerminalTreeRow {...props} />;
-  const [, rest] = split(props, ["entry", "icon", "tint", "detail", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "entry",
+    "icon",
+    "tint",
+    "description",
+    "class",
+    "classList",
+    "style",
+  ]);
   return (
     <View
       {...rest}
@@ -106,9 +114,9 @@ export function TreeRow(props: TreeRowProps) {
       <Text class={treeLabelClass()} style={{ fontSize: font.size("body"), numberOfLines: 1 }}>
         {props.entry.label}
       </Text>
-      {props.detail ? (
+      {props.description ? (
         <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: controlSize.detail }}>
-          {props.detail}
+          {props.description}
         </Text>
       ) : null}
     </View>
@@ -260,7 +268,15 @@ const treeFrame = () => {
  */
 function TerminalTreeRow(props: TreeRowProps) {
   const indent = props.entry.depth * 2 * TERMINAL_COLUMN;
-  const [, rest] = split(props, ["entry", "icon", "tint", "detail", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "entry",
+    "icon",
+    "tint",
+    "description",
+    "class",
+    "classList",
+    "style",
+  ]);
   return (
     <View
       {...rest}
@@ -280,9 +296,9 @@ function TerminalTreeRow(props: TreeRowProps) {
       <Text class={treeLabelClass()} style={{ numberOfLines: 1 }}>
         {props.entry.label}
       </Text>
-      {props.detail ? (
+      {props.description ? (
         <Text class={inkClass(colors.mutedForeground)} style={{ marginStart: TERMINAL_GAP }}>
-          {props.detail}
+          {props.description}
         </Text>
       ) : null}
     </View>

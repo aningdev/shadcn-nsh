@@ -60,7 +60,7 @@ import {
   MenuContent,
   MenuItem,
   menuItemLabel,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -238,7 +238,7 @@ function SettingsMenu(props: { bar?: boolean }) {
         popupStyle={{ width: 220 }}
       >
         <>
-          <MenuLabel>Palette</MenuLabel>
+          <MenuGroupLabel>Palette</MenuGroupLabel>
           <MenuRadioGroup
             value={palette()}
             onValueChange={(next) => {
@@ -286,7 +286,7 @@ function SettingsMenu(props: { bar?: boolean }) {
             </MenuSubContent>
           </MenuSub>
           <MenuSeparator />
-          <MenuLabel>Appearance</MenuLabel>
+          <MenuGroupLabel>Appearance</MenuGroupLabel>
           <MenuRadioGroup
             value={appearance()}
             onValueChange={(next) => {

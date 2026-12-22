@@ -58,7 +58,7 @@ ContextMenu
 ├── ContextMenuTrigger
 └── ContextMenuContent
     ├── ContextMenuGroup
-    │   ├── ContextMenuLabel
+    │   ├── ContextMenuGroupLabel
     │   ├── ContextMenuItem
     │   │   └── ContextMenuShortcut
     │   ├── ContextMenuCheckboxItem
@@ -221,7 +221,7 @@ its press alone through `onSelect(details)`.
 
 Every row closes the menu when chosen, a checkable one too; `closeOnSelect={false}` leaves it up. A checkable row keeps its mark's
 room whether it is checked or not, so its label stays put as it is toggled; `inset` gives the plain
-rows that room too, and `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
+rows that room too, and `ContextMenuGroupLabel` and `ContextMenuSubTrigger` take it as well.
 
 ### ContextMenuTrigger
 

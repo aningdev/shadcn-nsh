@@ -141,7 +141,7 @@ function App() {
                     if (next) opened(alert.id);
                     else if (open() === alert.id) open.set(null);
                   }}
-                  onAction={({ action }) => chose(action)}
+                  onAction={(id) => chose(id)}
                 >
                   {/* The warning's trigger is the square one a heading holds, named for screen readers. */}
                   <If

@@ -218,7 +218,7 @@ function Files(props: { log: (text: string) => void }) {
         // them to the row around it.
         renderItem={(entry) => (
           <View onLongPress={() => props.log(`Long pressed ${entry.id}`)}>
-            <TreeRow entry={entry} detail={entry.disabled ? "excluded" : sizes[entry.id]} />
+            <TreeRow entry={entry} description={entry.disabled ? "excluded" : sizes[entry.id]} />
           </View>
         )}
       />
@@ -254,7 +254,7 @@ function Settings(props: { log: (text: string) => void }) {
                 entry={entry}
                 icon={s.icon}
                 tint={colors.mutedForeground}
-                detail={entry.disabled ? "Admin" : undefined}
+                description={entry.disabled ? "Admin" : undefined}
               />
             );
           }}

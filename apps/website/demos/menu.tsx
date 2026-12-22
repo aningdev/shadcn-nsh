@@ -21,7 +21,7 @@ import {
   MenuContent,
   MenuItem,
   menuItemGlyph,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -95,7 +95,7 @@ function App() {
               <MenuItem disabled>Paste</MenuItem>
               <MenuSeparator />
               <MenuSub>
-                <MenuSubTrigger lead={<Icon icon={Share2} {...menuItemGlyph()} />}>
+                <MenuSubTrigger leading={<Icon icon={Share2} {...menuItemGlyph()} />}>
                   Share
                 </MenuSubTrigger>
                 <MenuSubContent sideOffset={4}>
@@ -135,7 +135,7 @@ function App() {
                 Show hidden files
               </MenuCheckboxItem>
               <MenuSeparator />
-              <MenuLabel>Sort by</MenuLabel>
+              <MenuGroupLabel>Sort by</MenuGroupLabel>
               {/* One choice of a group: choosing closes the menu. */}
               <MenuRadioGroup value={sort()} onValueChange={(next) => sort.set(next)}>
                 {SORTS.map((by) => (

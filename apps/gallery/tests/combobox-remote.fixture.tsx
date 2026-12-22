@@ -4,10 +4,10 @@ import {
   Combobox,
   ComboboxContent,
   ComboboxTrigger,
-  type ComboboxSelectItem,
+  type ComboboxItemData,
 } from "../../../packages/ui";
 
-const ALL: ComboboxSelectItem[] = [
+const ALL: ComboboxItemData[] = [
   { value: "apple", title: "Apple" },
   { value: "apricot", title: "Apricot" },
   { value: "zurich", title: "Zurich" },

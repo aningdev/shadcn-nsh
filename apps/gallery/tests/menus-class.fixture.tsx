@@ -11,7 +11,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuSeparator,
   MenuTrigger,
 } from "../../../packages/ui";
@@ -75,10 +75,10 @@ function App() {
             <MenuCheckboxItem testID="check-off" checked={false} class="checked:bg-destructive">
               Check off
             </MenuCheckboxItem>
-            <MenuLabel testID="label-plain">Plain label</MenuLabel>
-            <MenuLabel testID="label-over" class="text-destructive">
+            <MenuGroupLabel testID="label-plain">Plain label</MenuGroupLabel>
+            <MenuGroupLabel testID="label-over" class="text-destructive">
               Over label
-            </MenuLabel>
+            </MenuGroupLabel>
             <MenuSeparator testID="sep-plain" />
             <MenuSeparator testID="sep-over" class="bg-destructive" />
           </MenuContent>

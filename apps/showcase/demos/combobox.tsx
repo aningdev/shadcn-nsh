@@ -26,9 +26,9 @@ import {
   ComboboxContent,
   ComboboxGroup,
   ComboboxEmpty,
-  ComboboxGroupLabel,
+  ComboboxGroupHeader,
   ComboboxItem,
-  ComboboxLabel,
+  ComboboxGroupLabel,
   ComboboxOption,
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
@@ -253,7 +253,7 @@ export function ComboboxDemo() {
                 <Each of={["Core", "Platforms"]}>
                   {(group) => (
                     <ComboboxGroup>
-                      <ComboboxLabel>{group()}</ComboboxLabel>
+                      <ComboboxGroupLabel>{group()}</ComboboxGroupLabel>
                       <Each of={TOPICS.filter((t) => t.group === group())}>
                         {(item) => (
                           <ComboboxItem value={item().value} disabled={item().disabled}>
@@ -312,7 +312,7 @@ export function ComboboxDemo() {
               {(value) => (
                 <ComboboxChip
                   value={value}
-                  lead={
+                  leading={
                     <Avatar
                       name={person(value).title}
                       tone={person(value).tone}
@@ -330,7 +330,7 @@ export function ComboboxDemo() {
               renderItem={(item) => (
                 <ComboboxOption
                   item={item}
-                  lead={
+                  leading={
                     <Avatar
                       name={item.title}
                       tone={person(item.value).tone}
@@ -392,7 +392,7 @@ export function ComboboxDemo() {
               {(value) => (
                 <ComboboxChip
                   value={value}
-                  lead={
+                  leading={
                     <View style={{ paddingLeft: 4 }}>
                       <Dot tone={label(value)?.tone ?? "neutral"} />
                     </View>
@@ -410,13 +410,13 @@ export function ComboboxDemo() {
                 item.value.startsWith(NEW_LABEL) && !label(item.value) ? (
                   <ComboboxOption
                     item={item}
-                    lead={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
+                    leading={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
                     note={platform.desktop ? "Return" : undefined}
                   />
                 ) : (
                   <ComboboxOption
                     item={item}
-                    lead={
+                    leading={
                       <View style={{ paddingLeft: 2 }}>
                         <Dot tone={label(item.value)?.tone ?? "neutral"} />
                       </View>
@@ -450,11 +450,11 @@ export function ComboboxDemo() {
             accessibilityLabel="Command"
             minWidth={240}
             empty={<ComboboxEmpty>No command matches</ComboboxEmpty>}
-            renderGroup={(group) => <ComboboxGroupLabel group={group} />}
+            renderGroup={(group) => <ComboboxGroupHeader group={group} />}
             renderItem={(item) => (
               <ComboboxOption
                 item={item}
-                lead={
+                leading={
                   <Icon
                     icon={COMMANDS.find((c) => c.value === item.value)!.icon}
                     size={14}
@@ -474,7 +474,7 @@ export function ComboboxDemo() {
             <Each of={["Suggestions", "View", "Appearance"]}>
               {(group) => (
                 <ComboboxGroup>
-                  <ComboboxLabel>{group()}</ComboboxLabel>
+                  <ComboboxGroupLabel>{group()}</ComboboxGroupLabel>
                   <Each of={COMMANDS.filter((c) => c.group === group())}>
                     {(item) => (
                       <ComboboxItem value={item().value} disabled={item().disabled}>

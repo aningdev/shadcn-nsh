@@ -14,7 +14,7 @@ import {
   SelectEmpty,
   SelectGroup,
   SelectItem,
-  SelectLabel,
+  SelectGroupLabel,
   SelectOption,
   SelectTrigger,
   type SelectTriggerProps,
@@ -351,7 +351,7 @@ export function SelectDemo() {
                 <Each of={["Sans serif", "Serif", "Monospace"]}>
                   {(group) => (
                     <SelectGroup>
-                      <SelectLabel>{group()}</SelectLabel>
+                      <SelectGroupLabel>{group()}</SelectGroupLabel>
                       <Each of={FONTS.filter((f) => f.group === group())}>
                         {(item) => (
                           <SelectItem value={item().value} disabled={item().disabled}>
@@ -499,7 +499,10 @@ export function SelectDemo() {
             }}
             onOpenChange={(open) => countryOpen.set(open)}
           >
-            <SelectTrigger style={{ width: controlWidth() }} lead={<Flag country={chosen()} />} />
+            <SelectTrigger
+              style={{ width: controlWidth() }}
+              leading={<Flag country={chosen()} />}
+            />
             <SelectContent
               listAccessibilityLabel="Country"
               searchable
@@ -510,7 +513,7 @@ export function SelectDemo() {
               renderItem={(item) => (
                 <SelectOption
                   item={item}
-                  lead={<Flag country={COUNTRIES.find((c) => c.value === item.value)!} />}
+                  leading={<Flag country={COUNTRIES.find((c) => c.value === item.value)!} />}
                   note={
                     item.disabled ? "Not yet" : COUNTRIES.find((c) => c.value === item.value)!.dial
                   }
@@ -520,7 +523,7 @@ export function SelectDemo() {
               <Each of={["Asia", "Europe", "Americas"]}>
                 {(group) => (
                   <SelectGroup>
-                    <SelectLabel>{group()}</SelectLabel>
+                    <SelectGroupLabel>{group()}</SelectGroupLabel>
                     <Each of={COUNTRIES.filter((c) => c.group === group())}>
                       {(item) => (
                         <SelectItem value={item().value} disabled={item().disabled}>
@@ -595,13 +598,13 @@ export function SelectDemo() {
             >
               <SelectTrigger
                 style={{ width: controlWidth() }}
-                lead={<Dot color={statusColor(status())} />}
+                leading={<Dot color={statusColor(status())} />}
               />
               <SelectContent
                 listAccessibilityLabel="Status"
                 minWidth={180}
                 renderItem={(item) => (
-                  <SelectOption item={item} lead={<Dot color={statusColor(item.value)} />} />
+                  <SelectOption item={item} leading={<Dot color={statusColor(item.value)} />} />
                 )}
               >
                 <Each of={STATUSES}>

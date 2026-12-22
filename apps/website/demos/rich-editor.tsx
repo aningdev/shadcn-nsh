@@ -18,7 +18,7 @@ import { openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/packages/ui/menu";
 import {
   chain,
   command,
@@ -542,7 +542,7 @@ function App() {
             <Menu>
               <MenuTrigger>Mention a team</MenuTrigger>
               <MenuContent collisionPadding={8}>
-                <MenuLabel>Teams</MenuLabel>
+                <MenuGroupLabel>Teams</MenuGroupLabel>
                 <MenuItem onSelect={() => insertMention("runtime")}>{TEAMS.runtime}</MenuItem>
                 <MenuItem onSelect={() => insertMention("design")}>{TEAMS.design}</MenuItem>
                 <MenuItem onSelect={() => insertMention("docs")}>{TEAMS.docs}</MenuItem>

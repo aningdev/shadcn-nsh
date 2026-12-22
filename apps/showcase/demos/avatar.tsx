@@ -173,7 +173,7 @@ export function AvatarDemo() {
 
 function TeamRow(props: { member: (typeof TEAM)[number]; current: Presence; onPress: () => void }) {
   const look = listRow({
-    leading: row + controlSize.gap,
+    leadingWidth: row + controlSize.gap,
     style: { minHeight: pointer ? 44 : 60 },
   });
   return (

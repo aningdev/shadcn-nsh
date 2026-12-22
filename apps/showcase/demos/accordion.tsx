@@ -38,7 +38,7 @@ function Heading(props: { title: string; detail?: string; leading?: JSX.Element;
   return (
     <AccordionHeader level={props.level}>
       <AccordionTrigger
-        leading={props.leading === undefined ? undefined : size.control + 6 + size.gap}
+        leadingWidth={props.leading === undefined ? undefined : size.control + 6 + size.gap}
       >
         {props.leading}
         <RowLabel label={props.title} detail={props.detail} />

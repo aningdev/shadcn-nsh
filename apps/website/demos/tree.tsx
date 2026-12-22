@@ -160,7 +160,7 @@ function App() {
             onCollapse={(id) => log(`onCollapse("${id}")`)}
             onAction={(id) => log(`onAction("${id}")`)}
             renderItem={(entry) => (
-              <TreeRow entry={entry} detail={entry.disabled ? "excluded" : sizes[entry.id]} />
+              <TreeRow entry={entry} description={entry.disabled ? "excluded" : sizes[entry.id]} />
             )}
           />
         </View>

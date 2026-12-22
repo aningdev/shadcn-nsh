@@ -155,7 +155,7 @@ export type PageHeaderProps = {
   /** The title: text, or a function of what it reads, re-read as that changes. */
   title?: Live<string>;
   /** The page's `headerRight`: the system header's trailing item, and this one's. */
-  right?: JSX.Element;
+  trailing?: JSX.Element;
   /** The page below this one, when there is one: the back button's press. */
   back?: () => void;
   /** Whether it has one: a page below the one shown. */
@@ -253,7 +253,7 @@ export function PageHeader(props: PageHeaderProps) {
         <BackButton onPress={() => props.back?.()} />
       </If>
       <Text style={lookClasses(look.title()).rest}>{props.title ?? ""}</Text>
-      <If when={props.right}>{props.right}</If>
+      <If when={props.trailing}>{props.trailing}</If>
     </View>
   );
 }
@@ -324,7 +324,7 @@ export function NavPage(props: NavPageProps) {
       <If when={hasHeader()}>
         <PageHeader
           title={props.title}
-          right={
+          trailing={
             <>
               {drawnActions()}
               {props.headerRight}

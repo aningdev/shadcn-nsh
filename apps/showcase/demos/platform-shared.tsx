@@ -135,7 +135,7 @@ export function ActionRow(props: {
   onPress: () => void;
 }) {
   const row = listRow({
-    leading: 34 + controlSize.gap,
+    leadingWidth: 34 + controlSize.gap,
     style: { minHeight: density.row },
   });
   return (

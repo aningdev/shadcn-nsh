@@ -562,9 +562,9 @@ function App() {
       <AlertDialog
         open={ask()}
         onOpenChange={(open) => ask.set(open)}
-        onAction={({ action }) => {
+        onAction={(id) => {
           ask.set(false);
-          if (action === "discard") {
+          if (id === "discard") {
             draft.set("");
             nav.pop();
           }

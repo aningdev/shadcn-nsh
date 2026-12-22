@@ -258,7 +258,7 @@ export function clearButtonLook(o?: ClearButtonOptions) {
 
 /**
  * A row's content (`renderItem`): the title with its chosen mark (`group-selected:`), without a
- * weight change; `lead` before it (a flag, a dot, a face, an icon), `detail` under it, `note`
+ * weight change; `leading` before it (a flag, a dot, a face, an icon), `description` under it, `note`
  * after it. The least height and the chosen mark come from `controls.list.item` the theme's
  * `rowHeight` and `selectedMark` — so a theme can use a leading pill and its own pointer height
  * without components branching on the trigger's look.
@@ -266,8 +266,8 @@ export function clearButtonLook(o?: ClearButtonOptions) {
 export function OptionRow(props: {
   item: SelectEntry;
   note?: string;
-  lead?: JSX.Element;
-  detail?: string;
+  leading?: JSX.Element;
+  description?: string;
 }) {
   const list = control("list");
   return (
@@ -277,13 +277,13 @@ export function OptionRow(props: {
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        minHeight: list.rowHeight[props.detail ? "detail" : "title"],
+        minHeight: list.rowHeight[props.description ? "detail" : "title"],
         paddingVertical: rowVerticalPad(),
         // With the popup's inset, the trigger's text inset (`triggerPadding`): a select's chosen row lies over the trigger, title on title.
         paddingHorizontal: itemSpacing.pad,
       }}
     >
-      {props.lead}
+      {props.leading}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           class={weightClass(font.weight("body"))}
@@ -291,7 +291,7 @@ export function OptionRow(props: {
         >
           {props.item.title}
         </Text>
-        <If when={props.detail}>
+        <If when={props.description}>
           <Text
             class={joinClass("text-muted-foreground", currentRowInk("color"))}
             style={{
@@ -299,7 +299,7 @@ export function OptionRow(props: {
               fontSize: font.size("detail"),
             }}
           >
-            {props.detail}
+            {props.description}
           </Text>
         </If>
       </View>

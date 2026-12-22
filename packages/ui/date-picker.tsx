@@ -132,7 +132,7 @@ export type DatePickerContentProps = Omit<
   };
 
 /**
- * The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron).
+ * The pressed field (a calendar, the value or the placeholder, no chevron).
  * `class`, `classList`, `style`, `testID` and the accessibility props land on it.
  */
 export type DatePickerTriggerProps = {
@@ -257,7 +257,7 @@ export function DatePicker(props: DatePickerProps) {
   return <DatePickerContext.Provider value={ctx}>{props.children}</DatePickerContext.Provider>;
 }
 
-/** The pressed field: a `DateTrigger` that follows the root's open state, value and `disabled`. */
+/** The pressed field: it follows the root's open state, value and `disabled`. */
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const ctx = useDatePicker();
   const field = joinFieldState({
@@ -278,7 +278,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // title reads it where it is drawn and follows a child that changes.
   ctx.triggerSize.set(props.size ?? "md");
   ctx.trigger.set(
-    <DateTrigger
+    <DateTriggerField
       title={props.children ?? titleOf(ctx)}
       muted={props.muted ?? ctx.value() == null}
       open={ctx.open()}
@@ -422,7 +422,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
  * muted placeholder, and no chevron (a clear button goes over the end while
  * it has a value, `clearSpace`).
  */
-export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead">) {
+function DateTriggerField(props: Omit<PickerProps, "icon" | "chevron" | "leading">) {
   // The calendar and the missing chevron are the trigger's own: every other prop is `Picker`'s.
   return (
     <Picker
@@ -465,13 +465,13 @@ function titleOf(ctx: DatePickerContextValue): string {
   return ctx.root.placeholder ?? t("ui.datePicker.placeholder");
 }
 
-/** The trigger the base root draws: the app's `DatePickerTrigger`, or a `DateTrigger` of the value. */
+/** The trigger the base root draws: the app's `DatePickerTrigger`, or one of the value. */
 function triggerOf(ctx: DatePickerContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
   const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   return (
-    <DateTrigger
+    <DateTriggerField
       title={titleOf(ctx)}
       muted={ctx.value() == null}
       open={ctx.open()}

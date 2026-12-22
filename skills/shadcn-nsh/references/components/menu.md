@@ -51,7 +51,7 @@ Menu
 ├── MenuTrigger
 └── MenuContent
     ├── MenuGroup
-    │   ├── MenuLabel
+    │   ├── MenuGroupLabel
     │   ├── MenuItem
     │   │   └── MenuShortcut
     │   ├── MenuCheckboxItem
@@ -138,7 +138,7 @@ command shows no shortcut; `shortcut` wins when both are given.
 
 ```tsx
 <MenuSub>
-  <MenuSubTrigger lead={<Icon icon={Share2} {...menuItemGlyph()} />}>Share</MenuSubTrigger>
+  <MenuSubTrigger leading={<Icon icon={Share2} {...menuItemGlyph()} />}>Share</MenuSubTrigger>
   <MenuSubContent sideOffset={4}>
     <MenuItem onSelect={() => choose("Mail")}>Mail</MenuItem>
   </MenuSubContent>
@@ -186,7 +186,7 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 `MenuShortcut` writes a shortcut once for every platform: `shortcut="mod+n"` reads ⌘N on Apple's platforms and Ctrl+N elsewhere, and `mod`, `shift`, `alt`, `ctrl` are the keys it spells. A `command` instead resolves its binding in the app's `keymap` (`keymap.keystrokesFor(command)[0]`, formatted with `keymap.label`); an unbound command shows nothing, and `shortcut` wins when both are given. Both only show the keys: the app binds the action itself.
 
-`Menu` and `MenuSub` draw no view of their own, so they take no view props: an app gives those to the trigger or the content. `menuIsPopup()` (in `lib/popup`, shared with the list popups) answers whether a menu draws as a popup at its trigger or as a sheet — read it in a getter or a binding, since an iPad's window can be resized across it. `SubmenuRow` draws a submenu's trigger row and `SubmenuBack` its touch back row; `menuHighlight()` is the fill to spread on a row of the app's own while the pointer is over it.
+`Menu` and `MenuSub` draw no view of their own, so they take no view props: an app gives those to the trigger or the content. `menuIsPopup()` (in `lib/popup`, shared with the list popups) answers whether a menu draws as a popup at its trigger or as a sheet — read it in a getter or a binding, since an iPad's window can be resized across it. `menuHighlight()` is the fill to spread on a row of the app's own while the pointer is over it.
 
 | Part               | Props                                                                                                                                                                                | Description                                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -199,15 +199,15 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 | `MenuCheckboxItem` | as `MenuItem`, plus `checked`, `defaultChecked`, `onCheckedChange(checked, details)`                                                                                                 | A checkable row                                                                                                      |
 | `MenuRadioGroup`   | `value`, `defaultValue`, `onValueChange(value, details)`, `label`                                                                                                                    | The rows one value is chosen from                                                                                    |
 | `MenuRadioItem`    | as `MenuItem`, plus `value`, and `checked` when it stands alone                                                                                                                      | One of that group                                                                                                    |
-| `MenuLabel`        | `children`, `inset`; every `nsh` text prop                                                                                                                                           | A group's title                                                                                                      |
+| `MenuGroupLabel`   | `children`, `inset`; every `nsh` text prop                                                                                                                                           | A group's title                                                                                                      |
 | `MenuSeparator`    | every `nsh/base` MenuSeparator prop                                                                                                                                                  | A hairline                                                                                                           |
 | `MenuShortcut`     | `shortcut`, `command`, `children`; every `nsh` view prop (`style` is type, a `TextStyle`)                                                                                            | A trailing note                                                                                                      |
 | `MenuSub`          | `children`, `disabled`                                                                                                                                                               | A nested menu's root                                                                                                 |
-| `MenuSubTrigger`   | `SubmenuRow`'s props (`children`, `lead`, `inset`, `disabled`, `style`, every view prop)                                                                                             | The row that opens a submenu                                                                                         |
+| `MenuSubTrigger`   | `children`, `leading`, `inset`, `disabled`, `style`, every view prop                                                                                                                 | The row that opens a submenu                                                                                         |
 | `MenuSubContent`   | every `nsh/base` Submenu prop but `trigger`; `back` on a touch screen                                                                                                                | The nested menu's popup                                                                                              |
 | `MenuButton`       | `items`, `title`, `disabled`, `accessibilityLabel`, `onSelect(id, details)`, `variant`, `size`; the rest of `nsh/base` MenuButton                                                    | The platform's pull-down menu; a string child is its label                                                           |
 
-### MenuLabel
+### MenuGroupLabel
 
 | Prop       | Type      | Default |
 | ---------- | --------- | ------- |
@@ -224,15 +224,6 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 | `children` | `JSX.Element` |         |
 
 `label` draws the group's own title and names the group for a screen reader, which is what a set of rows needs when it is not the only one.
-
-### SubmenuRow
-
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
-| `lead`     | `JSX.Element`           |         |
-| `disabled` | `boolean`               |         |
-| `inset`    | `boolean`               |         |
 
 ### Menu
 
@@ -321,7 +312,7 @@ A string child is the row's label and its name for screen readers unless `access
 | `label`         | `string`                                                                 |         |
 | `children`      | `JSX.Element`                                                            |         |
 
-One value for its rows: `value` with `onValueChange(value, details)`, or `defaultValue` alone. `label` names the group and draws its title, so radio rows need neither a `MenuLabel` nor a `MenuGroup` around them.
+One value for its rows: `value` with `onValueChange(value, details)`, or `defaultValue` alone. `label` names the group and draws its title, so radio rows need neither a `MenuGroupLabel` nor a `MenuGroup` around them.
 
 ### MenuRadioItem
 
@@ -352,11 +343,14 @@ One value for its rows: `value` with `onValueChange(value, details)`, or `defaul
 
 ### MenuSubTrigger
 
-| Prop       | Type      | Default |
-| ---------- | --------- | ------- |
-| `disabled` | `boolean` |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `leading`  | `JSX.Element`           |         |
+| `disabled` | `boolean`               |         |
+| `inset`    | `boolean`               |         |
 
-`lead` sits before the label, and a string child also names the touch sheet's back row.
+`leading` sits before the label, and a string child also names the touch sheet's back row.
 
 ### MenuSubContent
 

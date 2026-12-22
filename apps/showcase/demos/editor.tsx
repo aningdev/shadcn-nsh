@@ -57,7 +57,7 @@ import {
   MenuContent,
   MenuTrigger,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -690,7 +690,9 @@ function EditorToolbar() {
             <MenuShortcut>{keymap.label("mod+f")}</MenuShortcut>
           </MenuItem>
           <MenuSeparator />
-          <MenuLabel inset>{m.typescript() ? "TypeScript language server" : "Keys"}</MenuLabel>
+          <MenuGroupLabel inset>
+            {m.typescript() ? "TypeScript language server" : "Keys"}
+          </MenuGroupLabel>
           <Each of={m.tips()}>
             {(tip) => (
               <Text

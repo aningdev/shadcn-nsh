@@ -38,7 +38,7 @@ import { Button } from "@/packages/ui/button";
 import {
   Command,
   CommandEmpty,
-  CommandHeading,
+  CommandGroupLabel,
   CommandRow,
   type CommandItem,
   type CommandRef,
@@ -305,7 +305,7 @@ function Palette() {
             listClass={desktop ? "max-h-96" : "max-h-80"}
             searchPrefix={<Icon icon={Search} size={16} tint={colors.mutedForeground} />}
             empty={<CommandEmpty label="No commands match" />}
-            renderGroup={(group) => <CommandHeading group={group} />}
+            renderGroup={(group) => <CommandGroupLabel group={group} />}
             renderItem={(entry) => (
               <CommandRow
                 entry={entry}
@@ -387,7 +387,7 @@ function MoveTo() {
         empty={<CommandEmpty label="No folder matches" />}
         renderItem={(entry) => {
           const f = FOLDERS.find((x) => x.id === entry.id)!;
-          return <CommandRow entry={entry} icon={f.icon} detail={f.detail} />;
+          return <CommandRow entry={entry} icon={f.icon} description={f.detail} />;
         }}
       />
       <CaptionRow
@@ -421,7 +421,7 @@ function Files() {
         listClass="h-72"
         searchPrefix={<Icon icon={Search} size={16} tint={colors.mutedForeground} />}
         empty={<CommandEmpty label="No file matches" />}
-        renderGroup={(group) => <CommandHeading group={group} />}
+        renderGroup={(group) => <CommandGroupLabel group={group} />}
         renderItem={(entry) => (
           <CommandRow
             entry={entry}
@@ -496,7 +496,9 @@ function Directory() {
             }
           />
         }
-        renderItem={(entry) => <CommandRow entry={entry} icon={Mail} detail={entry.keywords![0]} />}
+        renderItem={(entry) => (
+          <CommandRow entry={entry} icon={Mail} description={entry.keywords![0]} />
+        )}
       />
       <CaptionRow
         label={loading() ? "Searching…" : `${results().length} found`}

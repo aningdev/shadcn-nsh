@@ -197,9 +197,9 @@ export function StorageDemo() {
       <AlertDialog
         open={asking()}
         onOpenChange={(open) => asking.set(open)}
-        onAction={({ action }) => {
+        onAction={(id) => {
           asking.set(false);
-          if (action === "clear") void clearAll();
+          if (id === "clear") void clearAll();
         }}
       >
         <AlertDialogContent>

@@ -9,7 +9,7 @@ import {
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuLabel,
+  ContextMenuGroupLabel,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
@@ -20,7 +20,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -43,7 +43,7 @@ mount(() => (
         <Menu defaultOpen>
           <MenuTrigger>File</MenuTrigger>
           <MenuContent popupStyle={popup}>
-            <MenuLabel>File</MenuLabel>
+            <MenuGroupLabel>File</MenuGroupLabel>
             <MenuItem>
               New window
               <MenuShortcut shortcut="mod+n" />
@@ -64,7 +64,7 @@ mount(() => (
             <MenuCheckboxItem checked={false}>
               <Text>Show minimap</Text>
             </MenuCheckboxItem>
-            <MenuLabel>Sort by</MenuLabel>
+            <MenuGroupLabel>Sort by</MenuGroupLabel>
             <MenuRadioGroup defaultValue="name">
               <MenuRadioItem value="name">
                 <Text>Name</Text>
@@ -106,7 +106,7 @@ mount(() => (
           </View>
         </ContextMenuTrigger>
         <ContextMenuContent popupStyle={popup}>
-          <ContextMenuLabel>Edit</ContextMenuLabel>
+          <ContextMenuGroupLabel>Edit</ContextMenuGroupLabel>
           <ContextMenuItem>
             <Text>Copy</Text>
             <ContextMenuShortcut shortcut="mod+c" />

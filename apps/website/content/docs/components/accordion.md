@@ -152,11 +152,11 @@ does nothing.
 
 <!-- api:AccordionTrigger -->
 
-| Prop       | Type                                                 | Default |
-| ---------- | ---------------------------------------------------- | ------- |
-| `children` | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
-| `start`    | `number`                                             |         |
-| `leading`  | `ListRowOptions["leading"]`                          |         |
+| Prop           | Type                                                 | Default |
+| -------------- | ---------------------------------------------------- | ------- |
+| `children`     | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
+| `start`        | `number`                                             |         |
+| `leadingWidth` | `ListRowOptions["leadingWidth"]`                     |         |
 
 <!-- /api -->
 

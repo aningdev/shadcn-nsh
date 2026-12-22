@@ -12,9 +12,9 @@ import {
   SelectContent,
   SelectEmpty,
   SelectGroup,
-  SelectGroupLabel,
+  SelectGroupHeader,
   SelectItem,
-  SelectLabel,
+  SelectGroupLabel,
   SelectOption,
   SelectTrigger,
 } from "@/packages/ui/select";
@@ -154,7 +154,9 @@ function App() {
               <SelectTrigger variant="default" style={trigger} />
               <SelectContent
                 listAccessibilityLabel="Language"
-                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
+                renderItem={(item) => (
+                  <SelectOption item={item} description={englishOf(item.value)} />
+                )}
               >
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>
@@ -187,22 +189,22 @@ function App() {
                 renderItem={(item) => (
                   <SelectOption item={item} note={item.disabled ? "At capacity" : item.value} />
                 )}
-                renderGroup={(group) => <SelectGroupLabel group={group} />}
+                renderGroup={(group) => <SelectGroupHeader group={group} />}
               >
                 <SelectGroup>
-                  <SelectLabel>Americas</SelectLabel>
+                  <SelectGroupLabel>Americas</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Americas").map((item) => (
                     <SelectItem value={item.value}>{item.title}</SelectItem>
                   ))}
                 </SelectGroup>
                 <SelectGroup>
-                  <SelectLabel>Europe</SelectLabel>
+                  <SelectGroupLabel>Europe</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Europe").map((item) => (
                     <SelectItem value={item.value}>{item.title}</SelectItem>
                   ))}
                 </SelectGroup>
                 <SelectGroup>
-                  <SelectLabel>Asia Pacific</SelectLabel>
+                  <SelectGroupLabel>Asia Pacific</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Asia Pacific").map((item) => (
                     <SelectItem value={item.value} disabled={item.disabled}>
                       {item.title}
@@ -224,7 +226,9 @@ function App() {
               <SelectTrigger style={trigger} />
               <SelectContent
                 listAccessibilityLabel="Language, outline"
-                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
+                renderItem={(item) => (
+                  <SelectOption item={item} description={englishOf(item.value)} />
+                )}
               >
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>
@@ -247,7 +251,9 @@ function App() {
               <SelectTrigger variant="soft" style={trigger} />
               <SelectContent
                 listAccessibilityLabel="Language, filled"
-                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
+                renderItem={(item) => (
+                  <SelectOption item={item} description={englishOf(item.value)} />
+                )}
               >
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>
