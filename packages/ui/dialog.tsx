@@ -1,6 +1,5 @@
 // A card dialog: the parts that wear the look (`dialogCard`, `dialogTitle`, `dialogText`), then the
 // look below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ScrollingHostProps, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {

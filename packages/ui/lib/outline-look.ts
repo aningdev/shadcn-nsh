@@ -1,5 +1,4 @@
 // The one outline look: an edge with no fill, in every theme.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewStyle } from "nsh";
 

@@ -1,5 +1,4 @@
 // The avatars' people, by name (`avatarPortrait`): demo content only, never in the registry.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 /** The people with a portrait, by name: this library's author and NSH's maintainers, with their
  * GitHub logins and account ids. */

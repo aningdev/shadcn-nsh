@@ -1,5 +1,4 @@
 // The demo's photographs, by name (`photoUrl`): demo content only, never in the registry.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 // The gallery's photographs: SpaceX's launches, one set for every demo, so a
 // session downloads few images.

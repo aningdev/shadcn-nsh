@@ -819,6 +819,9 @@ export interface ThemeMeta {
 /** Where the theme's primary colour comes from: its own palette or the platform's system accent. */
 export type AccentSource = "theme" | "system";
 
+/** An accent the user chose: a source, or a colour every theme takes as its primary. */
+export type AccentChoice = AccentSource | `#${string}`;
+
 /** The window material a theme asks for, as `nsh.json`'s `window.backdrop` names it. */
 export type WindowBackdrop = "none" | "window" | "sidebar" | "popover" | "hud";
 

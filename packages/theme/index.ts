@@ -4,12 +4,11 @@
  * components use
  * (`docs/theme.md`). Internal machinery (compilers, shader tables, invariant helpers) stays in its
  * own module and is imported from there by scripts and tests.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 
 /* Authoring types: everything a theme spec is written from (`schema.ts`). */
 export type {
+  AccentChoice,
   AccentSource,
   AnyColorKey,
   AppTheme,

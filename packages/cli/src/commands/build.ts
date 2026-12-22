@@ -3,9 +3,31 @@ import path from "node:path";
 
 import { Command } from "commander";
 
-import type { RegistryIndexItem, RegistryItem } from "../types";
+import type { RegistryFile, RegistryIndex, RegistryIndexItem, RegistryItem } from "../types";
 import { checkRegistryDependencies } from "../utils/registry";
 import { parseRegistry, parseRegistryItem, RegistryShapeError } from "../utils/registry-schema";
+
+/**
+ * The file's text when it is UTF-8 and contains no NUL; otherwise null, and `build` stores the
+ * raw bytes as base64. A round trip catches a decode that would not write the same bytes back.
+ */
+export function utf8Text(bytes: Buffer): string | null {
+  if (bytes.includes(0)) return null;
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return Buffer.from(text, "utf8").equals(bytes) ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `file` as `build` writes it: text stays the source bytes, anything else is base64. */
+function builtFile(file: RegistryFile, bytes: Buffer): RegistryFile {
+  const { content: _content, encoding: _encoding, ...rest } = file;
+  const text = utf8Text(bytes);
+  if (text != null) return { ...rest, content: text };
+  return { ...rest, content: bytes.toString("base64"), encoding: "base64" };
+}
 
 export type BuildOptions = {
   /** Directory the items are written to (created if missing). */
@@ -37,8 +59,9 @@ async function holdsItem(file: string, name: string): Promise<boolean> {
  * `registry.json` no longer lists: an orphan would still answer `add`, installing a component
  * nothing in the registry keeps up to date any more.
  *
- * A file's content is the source's, byte for byte: what an app copies is what this repository
- * holds, headers and all.
+ * A text file's content is the source's, byte for byte: what an app copies is what this
+ * repository holds, headers and all. A file that is not UTF-8, or that contains a NUL, is stored
+ * as base64 (`encoding`) and copied back as those bytes.
  *
  * Only this tool's own items are removed: a `.json` whose content is a registry item named after
  * its file. `-o` may point at a directory holding other JSON (`public`, or `.` with
@@ -67,7 +90,7 @@ export async function runBuild(registryFile: string, opts: BuildOptions): Promis
         files: await Promise.all(
           item.files.map(async (file) => {
             const abs = path.resolve(path.dirname(registryPath), file.path);
-            return { ...file, content: await fs.readFile(abs, "utf8") };
+            return builtFile(file, await fs.readFile(abs));
           }),
         ),
       };
@@ -94,11 +117,15 @@ export async function runBuild(registryFile: string, opts: BuildOptions): Promis
   });
 
   const indexPath = path.join(outputDir, "index.json");
-  await fs.writeFile(
-    indexPath,
-    `${JSON.stringify({ name: registry.name, homepage: registry.homepage, items: catalog }, null, 2)}\n`,
-    "utf8",
-  );
+  // `moved` is checked by `parseRegistry`: `from` is not a target, `to` is one. It is copied
+  // here so `diff` and `update`, which read the index, can name the old path.
+  const index: RegistryIndex = {
+    name: registry.name,
+    homepage: registry.homepage,
+    ...(registry.moved && registry.moved.length > 0 ? { moved: registry.moved } : {}),
+    items: catalog,
+  };
+  await fs.writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, "utf8");
   console.log(`built ${path.relative(cwd, indexPath)}`);
 
   const written = new Set([...registry.items.map((item) => `${item.name}.json`), "index.json"]);

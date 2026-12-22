@@ -1,5 +1,4 @@
 // A tree: the row (`TreeRow`) and the `Tree` that wears it.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewProps } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";

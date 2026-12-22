@@ -1,6 +1,5 @@
 // Command: the palette's parts (`CommandRow`, `CommandGroupLabel`, `CommandEmpty`) and the `Command`
 // that wears its look.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { computed, platform, signal, split, Text, View } from "nsh";

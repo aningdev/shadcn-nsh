@@ -1,6 +1,5 @@
 // A table row takes no chosen fill in any palette: the highlight belongs to the list option, and a
 // static row stays clear.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 

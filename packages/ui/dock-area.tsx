@@ -1,5 +1,4 @@
 // Dock area: tabs, splits and edge docks. `DockTab` draws a tab; `DockArea` spreads the chrome.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { computed, platform, split, Text, View } from "nsh";

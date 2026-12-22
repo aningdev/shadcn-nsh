@@ -1,13 +1,12 @@
 /**
  * Theme v7 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
  * and control recipes (`docs/theme.md`). The sections live in `runtime/`.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 
 export type {
   AccentSource,
   AnyColorKey,
+  AccentChoice,
   AppTheme,
   ColorExpr,
   ControlFaceRole,

@@ -4,6 +4,7 @@ import path from "node:path";
 
 import {
   DEFAULT_THEME,
+  TEMPLATE_TYPE,
   type NshUiConfig,
   type RegistryFile,
   type RegistryIndexItem,
@@ -44,7 +45,22 @@ export type PlannedFile = {
   missing?: string[];
   /** For `merge`: pre-serialized JSON with missing keys filled in. */
   merged?: string;
+  /**
+   * Set when the registry file is base64: the bytes `add` writes. Imports are not rewritten, and
+   * `diff` / `view` print a size instead of the bytes.
+   */
+  bytes?: Buffer;
+  /** With `bytes`: the app's file as it is on disk, or null when it has none. */
+  existingBytes?: Buffer | null;
 };
+
+/** One line for a binary file (`binary, 8.4 KB`): what `diff` and `view` print instead of its bytes. */
+export function binaryLabel(size: number): string {
+  if (size < 1024) return `binary, ${size} B`;
+  const kb = size / 1024;
+  if (kb < 1024) return `binary, ${kb.toFixed(1)} KB`;
+  return `binary, ${(kb / 1024).toFixed(1)} MB`;
+}
 
 /** `theme.json` is merged by key, never compared by value: the app owns its look. */
 export function isThemeFile(file: PlannedFile) {
@@ -61,6 +77,14 @@ export function hasChange(file: PlannedFile) {
 async function readOrNull(file: string): Promise<string | null> {
   try {
     return await fsPromises.readFile(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+async function readBytesOrNull(file: string): Promise<Buffer | null> {
+  try {
+    return await fsPromises.readFile(file);
   } catch {
     return null;
   }
@@ -98,6 +122,26 @@ export async function planItems(
 
       const target = defaultTarget(file, config.aliases);
       const absolute = resolveSafeTarget(uiRoot, target, item.name);
+      if (file.encoding === "base64") {
+        const bytes = Buffer.from(file.content, "base64");
+        const existingBytes = await readBytesOrNull(absolute);
+        const relative = path.relative(uiRoot, absolute) || path.basename(absolute);
+        planned.push({
+          item: item.name,
+          file,
+          path: relative,
+          absolute,
+          content: "",
+          existing: null,
+          status:
+            existingBytes == null ? "create" : existingBytes.equals(bytes) ? "same" : "differs",
+          added: 0,
+          removed: 0,
+          bytes,
+          existingBytes,
+        });
+        continue;
+      }
       const content = transformContent(file.content, absolute, config, uiRoot);
       const existing = await readOrNull(absolute);
       const relative = path.relative(uiRoot, absolute) || path.basename(absolute);
@@ -149,12 +193,16 @@ const BUILD_TIME_THEME_FILES = new Set(["theme.json", "DESIGN.md"]);
 /**
  * True when the app has an item installed (what `list` marks and `diff` compares).
  *
+ * A template never is: its files (`App.tsx`, `nsh.json`) are the app's own from the start, and every
+ * app has some of that name.
+ *
  * Build-time theme files (`theme.json`, `DESIGN.md`) belong only to `config.theme`, while
  * additional themes installed for runtime switching (`add theme-shadcn`) are detected by their
  * TypeScript module (`themes/<id>.ts`). Depends on the index carrying `files`, which
  * `registry:build` writes.
  */
 export function isItemInstalled(uiRoot: string, config: NshUiConfig, item: RegistryIndexItem) {
+  if (item.type === TEMPLATE_TYPE) return false;
   const files = item.files ?? [];
   const candidateFiles =
     item.type !== "registry:theme" || item.name === config.theme

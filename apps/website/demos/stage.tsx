@@ -1,6 +1,5 @@
 // The demo adapter the official examples are written against (stage, inspector, split, panel,
 // log, segmented, desktop, wide).
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import {
   alpha as tint,

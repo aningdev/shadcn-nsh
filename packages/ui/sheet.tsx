@@ -1,5 +1,4 @@
 // A sheet: the panel (`sheetPanel`) and the parts that wear it. The grabber is this file's own.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, Signal, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
