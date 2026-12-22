@@ -128,6 +128,12 @@ function fileAt(value: unknown, where: string): RegistryFile {
   }
   const content = optionalString(value.content, `${where}.content`);
   if (content !== undefined) file.content = content;
+  if (value.encoding !== undefined) {
+    if (value.encoding !== "base64") {
+      throw new RegistryShapeError(`${where}.encoding: expected "base64"`);
+    }
+    file.encoding = "base64";
+  }
   return inSourceOrder(value, file);
 }
 

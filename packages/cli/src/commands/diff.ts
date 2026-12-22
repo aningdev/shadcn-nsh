@@ -3,7 +3,13 @@ import { Command } from "commander";
 import { readApp } from "../utils/app";
 import { changeSummary, diffLines, formatDiff } from "../utils/diff";
 import { RegistryUnreachable } from "../utils/fetch-cached";
-import { hasChange, isItemInstalled, planItems, type PlannedFile } from "../utils/plan";
+import {
+  binaryLabel,
+  hasChange,
+  isItemInstalled,
+  planItems,
+  type PlannedFile,
+} from "../utils/plan";
 import { fetchIndex, resolveTree } from "../utils/registry";
 
 export type DiffOptions = {
@@ -76,6 +82,11 @@ async function compare(names: string[], opts: DiffOptions): Promise<number> {
   }
 
   for (const file of changed) {
+    if (file.bytes) {
+      console.log(`${file.path}  ${binaryLabel(file.bytes.length)}`);
+      console.log();
+      continue;
+    }
     console.log(`${file.path} ${summary([file])}`);
     console.log(formatDiff(diffLines(file.existing ?? "", file.content)));
     console.log();

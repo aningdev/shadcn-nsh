@@ -15,13 +15,14 @@ const program = new Command()
   .description("Add styled NSH components (copy-into-app) from the shadcn-nsh registry")
   .version(packageJson.version);
 
-program.addCommand(build);
 program.addCommand(create);
 program.addCommand(init);
 program.addCommand(add);
 program.addCommand(list);
 program.addCommand(view);
 program.addCommand(diff);
+program.commandsGroup("Hosting a registry:");
+program.addCommand(build);
 program.addCommand(serve);
 
 program.parseAsync().catch((error: unknown) => {

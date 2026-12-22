@@ -73,8 +73,8 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `apps/gallery/`：原生行为测试与冒烟，不比截图。部件按 `<testID>-<part>` 找。
 - `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
 - 根 `nsh.json`：TSX `nshm` 清单。`version` 与 `packages/cli/package.json` 相同，`bun run catalog` 按 CLI 版本重写它。`exports` 覆盖 `shadcn-nsh`、主题和每个 `registry:ui` 组件。
-- `scripts/registry/catalog.ts`：读写 `registry.json` 的唯一入口，并生成 `catalog.generated.ts` 与根 `nsh.json`（不手改）。
-- `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`template/`（应用模板装配）、`docs/`（组件 API 表）、`release/`（发版校验）。
+- `scripts/registry/catalog.ts`：读写 `registry.json` 的唯一入口，并生成 `catalog.generated.ts` 与根 `nsh.json`（不手改）。模板条目的 `files` 与 `registryDependencies` 也由它按 `scripts/registry/templates.ts` 写入：文件来自源目录里 `git ls-files` 的路径，依赖来自源码里 `@/components/ui/`、`@/lib/ui/`、`@/themes/` 的静态与动态 import。条目的 `title` 与 `description` 仍手写。
+- `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`template/`（应用模板装配，与 `templates.ts` 读同一份模板清单和同一份 import 分析）、`docs/`（组件 API 表）、`release/`（发版校验）。
 
 ## Layers
 
