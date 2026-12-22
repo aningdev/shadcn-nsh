@@ -25,12 +25,12 @@ shadcn-nsh@latest create [options] <dir>
 
 ```npm
 npx shadcn-nsh@latest create my-app
-npx shadcn-nsh@latest create my-app -t app
+npx shadcn-nsh@latest create my-showcase -t showcase
 ```
 
 `create` reads the registry's `index.json` and refuses a name that is not a published template (`Unknown template "…"`, then the names that are) before it writes a file. When `-t` is omitted, both standard input and standard output are a terminal, and the registry publishes more than one template, it lists each name and description and waits (`Template [app]:`; an empty answer is `app`). Otherwise it uses `app`.
 
-`<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
+`<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. The `showcase` template is a scene for every component; see [Templates](templates.md#the-showcase-template). `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
 
 The template's other `nsh.json` settings (window, locales, capabilities) are merged in. Its `updater`, `store`, `extensions` and `minRuntime` are not: those belong to your own release. A template's URL scheme is replaced with one made from the directory's name (`My Notes` becomes `my-notes`), so two apps never claim the same links.
 

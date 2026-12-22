@@ -3,11 +3,12 @@
  * `registryDependencies` from this list; the title and description stay as they are written in
  * `registry.json`.
  *
- * A template is a directory plus, optionally, files from outside it (`extra`: a later template
- * ships the repository's `NOTICE`). `omit` is committed with the template and left for `nsh init`
- * (`tsconfig.json`, `.gitignore`). `files` are `git ls-files` of the directory, each target the
+ * A template is a directory plus, optionally, files from outside it (`extra`). `omit` is committed with the
+ * template and not copied: what `nsh init` writes (`tsconfig.json`, `.gitignore`), and what only
+ * this repository runs on. `files` are `git ls-files` of the directory, each target the
  * path relative to it. `registryDependencies` are the items those sources import through
  * `@/components/ui/`, `@/lib/ui/` and `@/themes/`, static and dynamic, read with oxc.
+ * `dependencies` are the packages the directory's `package.json` names, but for the workspace's.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -33,6 +34,23 @@ export const TEMPLATES: readonly TemplateSpec[] = [
     name: "app",
     source: "templates/app",
     omit: ["tsconfig.json", ".gitignore"],
+    extra: [],
+  },
+  {
+    name: "showcase",
+    source: "apps/showcase",
+    omit: [
+      "tsconfig.json",
+      // `create` installs the packages it names into the app's own.
+      "package.json",
+      // The release build of the showcase itself: its updater, icons and store id.
+      "release.json",
+      "nsh.lock",
+      // The tests' aliases to `packages/`; in an app they run on its own `nsh.json`.
+      "tests/nsh.json",
+      // Checks that both of this repository's names for the theme module are one module.
+      "tests/theme-singleton.test.tsx",
+    ],
     extra: [],
   },
 ];
@@ -173,6 +191,15 @@ export function filesFromList(spec: TemplateSpec, committed: readonly string[]):
   return files;
 }
 
+/** The packages a `package.json` depends on (`lucide@^1.92.0`), without the workspace's own. */
+export function packagesOf(manifest: string): string[] {
+  const { dependencies = {} } = JSON.parse(manifest) as { dependencies?: Record<string, string> };
+  return Object.entries(dependencies)
+    .filter(([, version]) => !version.startsWith("workspace:"))
+    .map(([name, version]) => `${name}@${version}`)
+    .sort();
+}
+
 function gitList(root: string, dir: string): string[] {
   const listed = Bun.spawnSync(["git", "ls-files", "-z", "--", dir], { cwd: root });
   if (listed.exitCode !== 0) {
@@ -183,7 +210,10 @@ function gitList(root: string, dir: string): string[] {
 
 export type TemplateRecord = {
   files: RegistryFile[];
+  /** The registry items its sources import. */
   dependencies: string[];
+  /** The npm packages it needs. */
+  packages: string[];
   problems: string[];
 };
 
@@ -209,16 +239,18 @@ export function analyzeTemplate(
       source: fs.readFileSync(path.join(root, file.path), "utf8"),
     }));
   const analyzed = dependenciesOf(sources, owners);
+  const manifest = path.join(root, spec.source, "package.json");
   return {
     files,
     dependencies: analyzed.dependencies,
+    packages: fs.existsSync(manifest) ? packagesOf(fs.readFileSync(manifest, "utf8")) : [],
     problems: [...problems, ...analyzed.problems.map((problem) => `${name}: ${problem}`)],
   };
 }
 
 /**
- * `registry.json`'s text with each template's `files` and `registryDependencies` filled in, in the
- * repository's formatting; titles and descriptions stay as written. With a problem (an import no
+ * `registry.json`'s text with each template's `files`, `registryDependencies` and `dependencies`
+ * filled in, in the repository's formatting; titles and descriptions stay as written. With a problem (an import no
  * item ships, a template with no item) the text comes back unchanged.
  */
 export async function syncRegistryTemplates(
@@ -231,13 +263,17 @@ export async function syncRegistryTemplates(
     const name = templateItemName(spec);
     const item = registry.items.find((entry) => entry.name === name);
     if (!item) {
-      problems.push(`${name}: registry.json has no item; add its title and description by hand`);
+      problems.push(
+        `${name}: registry.json has no item; add one by hand with its title, description and any one file`,
+      );
       continue;
     }
     const analyzed = analyzeTemplate(root, spec, registry.items);
     problems.push(...analyzed.problems);
     item.files = analyzed.files;
     item.registryDependencies = analyzed.dependencies;
+    if (analyzed.packages.length > 0) item.dependencies = analyzed.packages;
+    else delete item.dependencies;
   }
   if (problems.length > 0) return { text, problems };
   const formatted = await format("registry.json", JSON.stringify(registry, null, 2));

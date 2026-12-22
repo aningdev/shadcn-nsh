@@ -386,6 +386,23 @@ describe("checkRegistryDependencies", () => {
     expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
   });
 
+  test("the runtime's standard modules need no dependencies entry, by NSH's names only", async () => {
+    fs.writeFileSync(
+      path.join(dir, "std.ts"),
+      'import { readFile } from "fs/promises";\nimport net from "net";\nimport old from "fs";\n',
+    );
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        { name: "std", type: "registry:file", files: [{ path: "std.ts", type: "registry:file" }] },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'std: imports "fs" but does not declare it in dependencies',
+    ]);
+  });
+
   test("a second theme importing schema/base resolves cleanly against theme", async () => {
     const registry: Registry = {
       name: "t",

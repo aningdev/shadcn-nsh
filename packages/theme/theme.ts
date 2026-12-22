@@ -1,45 +1,80 @@
 /**
- * Theme v7 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
- * and control recipes (`docs/theme.md`). The sections live in `runtime/`.
+ * The theme module an app has as `lib/ui/theme.ts`: what a theme is written with (`defineTheme`,
+ * the spec's types, the L1 axes and seeds) and the runtime reader for colors, shape, metrics,
+ * surfaces, feedback, motion and control recipes (`docs/theme.md`). The sections live in
+ * `runtime/`. The package's entry (`index.ts`) re-exports from here, so nothing is public in one
+ * and missing in the other.
  */
 
 export type {
+  AccentChoice,
   AccentSource,
   AnyColorKey,
-  AccentChoice,
+  Appearance,
   AppTheme,
   ColorExpr,
+  ContrastWaiver,
   ControlFaceRole,
+  ControlFaceSpec,
+  ControlsSpec,
   CoreColorKey,
+  CorePalette,
+  DeepPartial,
+  EasingName,
   EdgeSpec,
   ElevationScale,
   FaceExpr,
+  FeedbackSpec,
+  FixedColorKey,
   GlassEffectName,
   GlassRole,
-  RoleSurfaceSpec,
-  SheenSpec,
   GradientSpec,
   GradientStop,
+  MetricsSpec,
   Mode,
   ModeOrFlat,
+  MotionSpec,
   MotionSpringSpec,
-  SpringRole,
+  MotionSpringsSpec,
+  NshThemeFile,
+  RoleSurfaceSpec,
+  ShadeExpr,
+  ShadowExpr,
+  ShadowPart,
+  SheenSpec,
   SlotCorner,
   SlotSize,
+  SpringRole,
+  Steps,
+  SurfaceLayer,
   SurfaceRole,
   SurfaceSpec,
+  ThemeMeta,
+  ThemePatch,
   ThemeSpec,
   ThemeSwitchKind,
   Tiered,
+  TieredOrFlat,
   TimingSpec,
+  TokensSpec,
   ToneColorKey,
+  TrackSpec,
   TypeRole,
+  TypographyMetric,
   WindowBackdrop,
   WindowContentSpec,
   WindowSpec,
 } from "./schema";
+export { defineTheme } from "./schema";
 
-export { TRANSITION_SHADERS, parseCssColorToRgba, resolveTransitionShader } from "./effects";
+export { chooseSystemAccent, withSystemAccent } from "./accent";
+
+export {
+  TRANSITION_SHADERS,
+  parseCssColorToRgba,
+  resolveTransitionShader,
+  type Vec4,
+} from "./effects";
 export { CAPSULE_RADIUS } from "./corners";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
@@ -56,6 +91,8 @@ export type {
   ThemeParadigm,
 } from "./paradigm";
 export { expandParadigm } from "./paradigm";
+/** The knobs a sparse patch turns instead of restating its L2 fields. */
+export type { ThemeSeeds } from "./seeds";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
 export {
   GLASS_EDGE,

@@ -24,7 +24,7 @@
  * - **one at a time**: a fresh app per `registry:ui` item, `add <item>` and `nsh check`: an
  *   import no item delivers (a missing `registryDependencies` entry or lib file), or a file the
  *   transform points at the wrong place, shows up only when the item is installed alone;
- * - **the app template**: `create`, from the served registry, into a new directory, then
+ * - **each template**: `create -t <name>`, from the served registry, into a new directory, then
  *   `nsh check` and `nsh test` on what it made: the template's own tests run on it;
  * - **tsx nshm**: `nsh add --path` this repository into an app with no `package.json`, no
  *   `node_modules` and no `theme.json`, then `nsh check` and `nsh test`. The components ship
@@ -60,6 +60,7 @@ import {
 } from "../../packages/cli/src/utils/registry-schema";
 import { buildRegistry, compareRegistry, StepFailure } from "./build";
 import { components } from "./catalog";
+import { TEMPLATES } from "./templates";
 
 const repo = path.resolve(import.meta.dir, "../..");
 const cli = path.join(repo, "packages/cli/src/index.ts");
@@ -70,7 +71,7 @@ const HELP = `The registry as an app receives it: install every item into a fres
   --filter <name>  only the registry:ui items whose name contains this (skips the other passes)
   --filter all     only the all-at-once pass
   --filter nshm    only the zero-dependency TSX nshm pass
-  --filter create  only the app template pass (shadcn-nsh create)
+  --filter create  only the templates pass (shadcn-nsh create, each template)
   --jobs <n>       how many items to install at a time (default: 8)
   --keep           keep the temporary apps (they are removed even when the run fails)
   -h, --help       this
@@ -468,11 +469,11 @@ async function installNshm(dir: string, nsh: string) {
 }
 
 /**
- * The app template, as a new app gets it: `create` into an empty directory (it runs `nsh init`,
+ * One template (`-t <name>`), as a new app gets it: `create` into an empty directory (it runs `nsh init`,
  * `init --theme native` and installs the template's files and components), then `nsh check` and
  * the template's own tests.
  */
-async function createFromTemplate(dir: string, registry: string, nsh: string) {
+async function createFromTemplate(name: string, dir: string, registry: string, nsh: string) {
   // `create` runs `nsh init` by name: the `nsh` this run drives comes first on PATH.
   if (path.isAbsolute(nsh)) {
     process.env.PATH = `${path.dirname(nsh)}${path.delimiter}${process.env.PATH ?? ""}`;
@@ -481,11 +482,32 @@ async function createFromTemplate(dir: string, registry: string, nsh: string) {
   await step(
     "shadcn-nsh create",
     "bun",
-    [cli, "create", path.basename(dir), "--registry", registry],
+    [cli, "create", path.basename(dir), "-t", name, "--registry", registry],
     path.dirname(dir),
   );
   await step("nsh check", nsh, ["check", "."], dir);
   await step("nsh test", nsh, ["test", "."], dir);
+}
+
+/** Every template through `createFromTemplate`, each into its own directory; false when one fails. */
+async function createEveryTemplate(root: string, registry: string, nsh: string): Promise<boolean> {
+  for (const { name } of TEMPLATES) {
+    console.log(`the ${name} template`);
+    const start = performance.now();
+    try {
+      await createFromTemplate(name, path.join(root, name, "my-app"), registry, nsh);
+    } catch (thrown) {
+      const failure = failureOf(thrown);
+      console.error(`  ✗ ${failure.step} ${seconds(performance.now() - start)}`);
+      console.error(failure.detail);
+      console.error(
+        `\ninstall test: an app made by create -t ${name} does not type check or pass its tests`,
+      );
+      return false;
+    }
+    console.log(`  ✓ create, nsh check, nsh test ${seconds(performance.now() - start)}\n`);
+  }
+  return true;
 }
 
 /**
@@ -981,21 +1003,8 @@ async function main(): Promise<number> {
 
     if (opts.filter === "create") {
       console.log(`install test: temporary apps in ${tmp}\n`);
-      console.log("the app template");
-      const startedCreate = performance.now();
-      try {
-        await createFromTemplate(path.join(tmp, "create", "my-app"), registry, nsh);
-      } catch (thrown) {
-        const failure = failureOf(thrown);
-        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedCreate)}`);
-        console.error(failure.detail);
-        console.error(
-          "\ninstall test: an app made by create does not type check or pass its tests",
-        );
-        return 1;
-      }
-      console.log(`  ✓ create, nsh check, nsh test ${seconds(performance.now() - startedCreate)}`);
-      console.log(`\ninstall test: create pass (${seconds(performance.now() - started)})`);
+      if (!(await createEveryTemplate(path.join(tmp, "create"), registry, nsh))) return 1;
+      console.log(`install test: create pass (${seconds(performance.now() - started)})`);
       return 0;
     }
 
@@ -1188,25 +1197,7 @@ async function main(): Promise<number> {
       );
     }
 
-    if (wholeSet) {
-      console.log("the app template");
-      const startedCreate = performance.now();
-      try {
-        await createFromTemplate(path.join(tmp, "create", "my-app"), registry, nsh);
-      } catch (thrown) {
-        const failure = failureOf(thrown);
-        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedCreate)}`);
-        console.error(failure.detail);
-        console.error(
-          "\ninstall test: an app made by create does not type check or pass its tests",
-        );
-        return 1;
-      }
-      console.log(
-        `  ✓ create, nsh check, nsh test ${seconds(performance.now() - startedCreate)}\n`,
-      );
-    }
-
+    if (wholeSet && !(await createEveryTemplate(path.join(tmp, "create"), registry, nsh))) return 1;
     if (wholeSet) {
       console.log("update, after the registry's button changes");
       const startedUpdate = performance.now();

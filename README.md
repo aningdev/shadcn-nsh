@@ -41,6 +41,8 @@ Start a new app from the app template — a sidebar on desktops, a tab bar on ph
 npx shadcn-nsh@latest create my-app   # runs nsh init for you; then cd my-app && nsh run
 ```
 
+`-t showcase` starts from the showcase instead: a scene for every component, to read or to cut down.
+
 To add shadcn-nsh to an app you have, either workflow runs the same component source.
 
 ### Option 1: TSX `nshm` (zero npm dependencies)

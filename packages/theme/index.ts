@@ -2,7 +2,8 @@
  * Public entry of the theme package: the authoring types (`ThemeSpec` and everything it is built
  * from), the L1 paradigm axes, the L1 seeds, `defineTheme`, and the runtime reader apps and
  * components use
- * (`docs/theme.md`). Internal machinery (compilers, shader tables, invariant helpers) stays in its
+ * (`docs/theme.md`). Every name comes from `./theme`, the module an app installs, so the two
+ * cannot drift apart. Internal machinery (compilers, shader tables, invariant helpers) stays in its
  * own module and is imported from there by scripts and tests.
  */
 
@@ -65,7 +66,7 @@ export type {
   WindowBackdrop,
   WindowContentSpec,
   WindowSpec,
-} from "./schema";
+} from "./theme";
 
 /* L1 paradigm axes and their patch. */
 export type {
@@ -79,10 +80,10 @@ export type {
   ParadigmSize,
   ParadigmSpeed,
   ThemeParadigm,
-} from "./paradigm";
+} from "./theme";
 
 /* Continuous knobs a sparse patch turns instead of restating its L2 fields. */
-export type { ThemeSeeds } from "./seeds";
+export type { ThemeSeeds } from "./theme";
 
 /* Resolved shapes handed back by the runtime reader, and the values it exposes. */
 export type {
@@ -98,11 +99,11 @@ export type {
   Tone,
 } from "./theme";
 
-export type { Vec4 } from "./effects";
+export type { Vec4 } from "./theme";
 
-export { defineTheme } from "./schema";
-export { chooseSystemAccent, withSystemAccent } from "./accent";
-export { MEDIA_GROUND, MEDIA_INK } from "./media";
+export { defineTheme } from "./theme";
+export { chooseSystemAccent, withSystemAccent } from "./theme";
+export { MEDIA_GROUND, MEDIA_INK } from "./theme";
 export {
   GLASS_EDGE,
   defineMaterials,
@@ -117,7 +118,7 @@ export {
   type MaterialOverride,
   type MaterialTint,
   type WindowsMaterial,
-} from "./materials";
+} from "./theme";
 
 export {
   CAPSULE_RADIUS,
