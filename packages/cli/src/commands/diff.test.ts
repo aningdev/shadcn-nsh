@@ -34,6 +34,31 @@ async function installed(): Promise<Fixture> {
   return app;
 }
 
+/** Append a comment to the fixture registry's button, the way a later release would. */
+function bumpButton(app: Fixture) {
+  const file = path.join(app.registry, "button.json");
+  const item = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    files: { target?: string; content?: string }[];
+  };
+  const own = item.files.find((entry) => entry.target === "components/ui/button.tsx");
+  if (own?.content == null) throw new Error("fixture button has no content");
+  own.content = `${own.content}\n// registry-changed\n`;
+  fs.writeFileSync(file, `${JSON.stringify(item, null, 2)}\n`);
+}
+
+/** The moves since v0.27.0, on the fixture catalog. `surface-look` is already a target. */
+function withMoves(app: Fixture) {
+  const file = path.join(app.registry, "index.json");
+  const index = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    moved?: { from: string; to?: string }[];
+  };
+  index.moved = [
+    { from: "lib/ui/material-resolve.ts" },
+    { from: "lib/ui/surface.tsx", to: "lib/ui/surface-look.tsx" },
+  ];
+  fs.writeFileSync(file, `${JSON.stringify(index, null, 2)}\n`);
+}
+
 let current: Fixture | null = null;
 
 afterEach(() => {
@@ -61,8 +86,9 @@ describe("diff", () => {
 
     expect(out.result).toBe(1);
     expect(out.text).toContain("button (+0 -1)");
-    expect(out.text).toContain("  components/ui/button.tsx");
+    expect(out.text).toContain("  components/ui/button.tsx changed");
     expect(out.text).toContain("Run shadcn-nsh diff <item> to see the changes.");
+    expect(out.text).toContain("Run shadcn-nsh update to bring outdated files up to date.");
   });
 
   test("prints the changed lines for an item", async () => {
@@ -97,7 +123,7 @@ describe("diff", () => {
     );
     expect(missing.result).toBe(1);
     expect(missing.text).toContain("theme (+");
-    expect(missing.text).toContain("  theme.json");
+    expect(missing.text).toContain("  theme.json changed");
   });
 
   test("compares DESIGN.md by content like any other registry:file", async () => {
@@ -116,6 +142,63 @@ describe("diff", () => {
 
     expect(out.result).toBe(1);
     expect(out.text).toBe("No nsh-ui.json — run init first.");
+  });
+
+  test("marks a file the app has not edited as outdated", async () => {
+    current = await installed();
+    bumpButton(current);
+
+    const out = await captured(() => runDiff([], { cwd: current!.app }));
+
+    expect(out.result).toBe(1);
+    expect(out.text).toContain("  components/ui/button.tsx outdated");
+    expect(out.text).toContain("Run shadcn-nsh update to bring outdated files up to date.");
+  });
+
+  test("marks a file with no install record as changed", async () => {
+    current = await installed();
+    const config = JSON.parse(current.read("nsh-ui.json")) as { files?: unknown };
+    delete config.files;
+    current.write("nsh-ui.json", `${JSON.stringify(config, null, 2)}\n`);
+    bumpButton(current);
+
+    const out = await captured(() => runDiff([], { cwd: current!.app }));
+
+    expect(out.result).toBe(1);
+    expect(out.text).toContain("  components/ui/button.tsx changed");
+    expect(out.text).not.toContain("  components/ui/button.tsx outdated");
+  });
+
+  test("lists a file the registry moved, through the app's aliases, and leaves it", async () => {
+    current = fixture();
+    current.write(
+      "nsh-ui.json",
+      `${JSON.stringify(
+        {
+          registry: current.url,
+          aliases: {
+            components: "./src/components",
+            ui: "./src/components/ui",
+            lib: "./src/lib/ui",
+            theme: "./src/lib/ui/theme",
+          },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    current.write("src/lib/ui/surface.tsx", "export const surface = 1;\n");
+    current.write("src/lib/ui/material-resolve.ts", "export const gone = 1;\n");
+    withMoves(current);
+
+    const out = await captured(() => runDiff([], { cwd: current!.app }));
+
+    expect(out.result).toBe(1);
+    expect(out.text).toContain("  src/lib/ui/surface.tsx → src/lib/ui/surface-look.tsx");
+    expect(out.text).toContain("  src/lib/ui/material-resolve.ts → deleted");
+    expect(out.text).toContain("These files moved. Update your imports, then delete the old file:");
+    expect(current.exists("src/lib/ui/surface.tsx")).toBe(true);
+    expect(current.exists("src/lib/ui/material-resolve.ts")).toBe(true);
   });
 });
 

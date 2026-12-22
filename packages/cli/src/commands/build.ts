@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Command } from "commander";
 
-import type { RegistryIndexItem, RegistryItem } from "../types";
+import type { RegistryIndex, RegistryIndexItem, RegistryItem } from "../types";
 import { checkRegistryDependencies } from "../utils/registry";
 import { parseRegistry, parseRegistryItem, RegistryShapeError } from "../utils/registry-schema";
 
@@ -94,11 +94,15 @@ export async function runBuild(registryFile: string, opts: BuildOptions): Promis
   });
 
   const indexPath = path.join(outputDir, "index.json");
-  await fs.writeFile(
-    indexPath,
-    `${JSON.stringify({ name: registry.name, homepage: registry.homepage, items: catalog }, null, 2)}\n`,
-    "utf8",
-  );
+  // `moved` is checked by `parseRegistry`: `from` is not a target, `to` is one. It is copied
+  // here so `diff` and `update`, which read the index, can name the old path.
+  const index: RegistryIndex = {
+    name: registry.name,
+    homepage: registry.homepage,
+    ...(registry.moved && registry.moved.length > 0 ? { moved: registry.moved } : {}),
+    items: catalog,
+  };
+  await fs.writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`, "utf8");
   console.log(`built ${path.relative(cwd, indexPath)}`);
 
   const written = new Set([...registry.items.map((item) => `${item.name}.json`), "index.json"]);

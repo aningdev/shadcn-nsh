@@ -147,6 +147,44 @@ describe("build", () => {
     expect(out.text).not.toContain("removed");
   });
 
+  test("copies moved onto the index", async () => {
+    current = project();
+    const registryPath = path.join(current.root, "registry.json");
+    const registry = JSON.parse(fs.readFileSync(registryPath, "utf8")) as {
+      moved?: { from: string; to?: string }[];
+    };
+    registry.moved = [{ from: "lib/ui/old.tsx", to: "components/ui/button.tsx" }];
+    fs.writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
+
+    const out = await captured(() =>
+      runBuild("./registry.json", { cwd: current!.root, output: "./public/r" }),
+    );
+
+    expect(out.result).toBe(0);
+    const index = JSON.parse(fs.readFileSync(path.join(current.output, "index.json"), "utf8"));
+    expect(index.moved).toEqual([{ from: "lib/ui/old.tsx", to: "components/ui/button.tsx" }]);
+  });
+
+  test("writes nothing when moved names a path that is still a target", async () => {
+    current = project();
+    const registryPath = path.join(current.root, "registry.json");
+    const registry = JSON.parse(fs.readFileSync(registryPath, "utf8")) as {
+      moved?: { from: string }[];
+    };
+    registry.moved = [{ from: "components/ui/button.tsx" }];
+    fs.writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
+
+    let error: unknown;
+    try {
+      await runBuild("./registry.json", { cwd: current.root, output: "./public/r" });
+    } catch (caught) {
+      error = caught;
+    }
+    expect(String(error)).toContain('moved[0].from "components/ui/button.tsx" is still a target');
+    expect(fs.existsSync(path.join(current.output, "index.json"))).toBe(false);
+    expect(fs.existsSync(path.join(current.output, "button.json"))).toBe(false);
+  });
+
   test("writes nothing when an item imports what no item ships", async () => {
     current = project();
     fs.writeFileSync(

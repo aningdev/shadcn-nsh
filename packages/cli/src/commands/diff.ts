@@ -3,6 +3,12 @@ import { Command } from "commander";
 import { readApp } from "../utils/app";
 import { changeSummary, diffLines, formatDiff } from "../utils/diff";
 import { RegistryUnreachable } from "../utils/fetch-cached";
+import {
+  matchesRecord,
+  readInstalled,
+  relocationLines,
+  relocationReport,
+} from "../utils/installed";
 import { hasChange, isItemInstalled, planItems, type PlannedFile } from "../utils/plan";
 import { fetchIndex, resolveTree } from "../utils/registry";
 
@@ -14,8 +20,10 @@ export type DiffOptions = {
 /**
  * Compare the app's files with the registry's, after the same import rewriting `add` does.
  *
- * Without an item, list the installed items that differ; with items, print the changed files
- * line by line. `theme.json` compares keys, not values: it belongs to
+ * Without an item, list the installed items that differ and mark each file `outdated` (the bytes
+ * still match the install record) or `changed` (the app edited it, or the app has no record).
+ * A file the registry has renamed or dropped is listed too, and counts as a difference. With
+ * items, print the changed files line by line. `theme.json` compares keys, not values: it belongs to
  * the app (only `add --overwrite` replaces it), so a theme that is only recolored or restyled is not
  * a difference. Of the themes, only the app's own counts as installed: they all land at `theme.json`.
  *
@@ -43,35 +51,49 @@ async function compare(names: string[], opts: DiffOptions): Promise<number> {
     return 1;
   }
 
-  // Named items need no catalog — offline, only their own copies.
-  const targets = names.length
-    ? names
-    : (await fetchIndex(config, opts.registry)).items
-        .filter((item) => isItemInstalled(ws.uiRoot, config, item))
-        .map((item) => item.name);
+  // Named items need no catalog — offline, only their own copies. The catalog is what says
+  // which files moved, so an unnamed diff reads it even when it already knows the items.
+  const index = names.length === 0 ? await fetchIndex(config, opts.registry) : null;
+  const targets =
+    index == null
+      ? names
+      : index.items
+          .filter((item) => isItemInstalled(ws.uiRoot, config, item))
+          .map((item) => item.name);
+  const relocated =
+    index == null ? { moves: [], orphans: [] } : await relocationReport(ws.uiRoot, config, index);
 
   if (targets.length === 0) {
-    console.log("Nothing installed.");
-    return 0;
+    if (relocated.moves.length === 0 && relocated.orphans.length === 0) {
+      console.log("Nothing installed.");
+      return 0;
+    }
+    for (const line of relocationLines(relocated.moves, relocated.orphans)) console.log(line);
+    return 1;
   }
 
   const items = await resolveTree(config, targets, opts.registry);
   const changed = (await planItems(ws.uiRoot, config, items)).filter(hasChange);
 
-  if (changed.length === 0) {
+  if (changed.length === 0 && relocated.moves.length === 0 && relocated.orphans.length === 0) {
     console.log("No differences.");
     return 0;
   }
 
   if (names.length === 0) {
+    const record = readInstalled(config);
     for (const name of targets) {
       const files = changed.filter((file) => file.item === name);
       if (files.length === 0) continue;
-      const lines = files.map((file) => `  ${file.path}`);
+      const lines = files.map((file) => `  ${file.path} ${drift(file, record)}`);
       console.log(`${name} ${summary(files)}`);
       console.log(lines.join("\n"));
     }
-    console.log(`\nRun shadcn-nsh diff <item> to see the changes.`);
+    if (changed.length > 0) {
+      console.log(`\nRun shadcn-nsh diff <item> to see the changes.`);
+      console.log(`Run shadcn-nsh update to bring outdated files up to date.`);
+    }
+    for (const line of relocationLines(relocated.moves, relocated.orphans)) console.log(line);
     return 1;
   }
 
@@ -81,6 +103,12 @@ async function compare(names: string[], opts: DiffOptions): Promise<number> {
     console.log();
   }
   return 1;
+}
+
+/** `outdated` still matches the install record; `changed` was edited, or was never recorded. */
+function drift(file: PlannedFile, record: Record<string, string>): "outdated" | "changed" {
+  if (file.existing != null && matchesRecord(file.existing, record, file.path)) return "outdated";
+  return "changed";
 }
 
 const summary = (files: PlannedFile[]) =>

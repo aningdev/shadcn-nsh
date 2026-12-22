@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { NshUiConfig, RegistryItem } from "../types";
 import { changeSummary } from "./diff";
+import { contentHash, isThemeJson, recordInstalled, recordKey } from "./installed";
 import { isThemeFile, planItems, type PlannedFile } from "./plan";
 
 export type InstallOptions = {
@@ -35,11 +36,18 @@ export async function installItems(
 ): Promise<InstallResult> {
   const planned = await planItems(uiRoot, config, items);
   const written: string[] = [];
+  // Hashes of content that now matches the registry. A file the app edited is left out, so its
+  // record stays the hash of the last content this CLI wrote. `theme.json` is never recorded.
+  const updates: Record<string, string> = {};
+  const remember = (file: PlannedFile, content: string) => {
+    if (!isThemeJson(file.path)) updates[recordKey(file.path)] = contentHash(content);
+  };
 
   for (const file of planned) {
     const shown = file.path;
 
     if (file.status === "same") {
+      remember(file, file.content);
       console.log(`skip ${shown} (identical)`);
       continue;
     }
@@ -49,6 +57,7 @@ export async function installItems(
       else {
         await write(file, file.content);
         written.push(shown);
+        remember(file, file.content);
         console.log(`write ${shown}`);
       }
       continue;
@@ -59,8 +68,10 @@ export async function installItems(
       if (opts.dryRun) {
         console.log(`would merge ${shown} (${count} keys missing)`);
       } else {
-        await write(file, file.merged ?? file.content);
+        const merged = file.merged ?? file.content;
+        await write(file, merged);
         written.push(shown);
+        remember(file, merged);
         console.log(`merge ${shown} (added ${count} keys)`);
       }
       continue;
@@ -81,9 +92,12 @@ export async function installItems(
     } else {
       await write(file, file.content);
       written.push(shown);
+      remember(file, file.content);
       console.log(`overwrite ${shown} ${summary}`);
     }
   }
+
+  if (!opts.dryRun) await recordInstalled(uiRoot, config, updates);
 
   return { planned, written };
 }

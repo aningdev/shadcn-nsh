@@ -62,6 +62,34 @@ function writeOldConfig(app: Fixture) {
 const recordedTheme = (app: Fixture) =>
   (JSON.parse(app.read("nsh-ui.json")) as { theme?: string }).theme;
 
+/** `nsh-ui.json` kept the fields this CLI owns, the app's own key, and an install record. */
+function expectConfig(
+  app: Fixture,
+  expected: {
+    registry: string;
+    theme: string;
+    aliases: Record<string, string>;
+    note: string;
+  },
+) {
+  const config = JSON.parse(app.read("nsh-ui.json")) as {
+    registry: string;
+    theme: string;
+    aliases: Record<string, string>;
+    note: string;
+    files?: Record<string, string>;
+  };
+  expect(config.registry).toBe(expected.registry);
+  expect(config.theme).toBe(expected.theme);
+  expect(config.aliases).toEqual(expected.aliases);
+  expect(config.note).toBe(expected.note);
+  expect(Object.keys(config).sort()).toEqual(["aliases", "files", "note", "registry", "theme"]);
+  const files = config.files ?? {};
+  expect(files["theme.json"]).toBeUndefined();
+  expect(files["DESIGN.md"]).toMatch(/^[0-9a-f]{16}$/);
+  expect(Object.keys(files)).toEqual([...Object.keys(files)].sort());
+}
+
 describe("init --theme", () => {
   test("installs the theme's own files, and records which one", async () => {
     current = fixture();
@@ -638,11 +666,12 @@ describe("init config preservation and option cleanup", () => {
         lib: "./src/lib/ui",
         theme: "./src/lib/ui/theme",
       },
+      note: "keep",
     };
     current.write("nsh-ui.json", `${JSON.stringify(customConfig, null, 2)}\n`);
 
     await captured(() => runInit({ cwd: current!.app }));
-    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual(customConfig);
+    expectConfig(current, customConfig);
     expect(current.exists("src/lib/ui/preset.ts")).toBe(true);
     expect(current.read("theme.json")).toBe(neutralTheme);
 
@@ -651,14 +680,12 @@ describe("init config preservation and option cleanup", () => {
 
     // Passing only --theme updates theme while preserving custom aliases and registry.
     await captured(() => runInit({ cwd: current!.app, theme: "apple" }));
-    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual({
-      ...customConfig,
-      theme: "theme-apple",
-    });
+    expectConfig(current, { ...customConfig, theme: "theme-apple" });
 
     // Passing --overwrite resets aliases back to defaults and installs the requested/default theme.
+    // A key the CLI does not own (`note`) stays, and so does the install record.
     await captured(() => runInit({ cwd: current!.app, registry: current!.url, overwrite: true }));
-    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual({
+    expectConfig(current, {
       registry: current.url,
       theme: "theme",
       aliases: {
@@ -667,6 +694,7 @@ describe("init config preservation and option cleanup", () => {
         lib: "./lib/ui",
         theme: "./lib/ui/theme",
       },
+      note: "keep",
     });
     expect(current.read("theme.json")).toBe(rootTheme);
   });

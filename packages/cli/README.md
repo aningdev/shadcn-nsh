@@ -10,9 +10,9 @@ bunx shadcn-nsh@latest add button
 
 Default registry: `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json`, where `<version>` is this package's version. A CLI reads the files its own release published.
 
-`create <dir>` makes a new app: `nsh init`, then `init --theme native`, then the template's files and the components they use (`--template`, default `app`). `init` writes `nsh-ui.json`, installs a theme (`theme.json`, `DESIGN.md`, the readers under `lib/ui/`), points each `nsh.json` at it, and sets up the `@/` alias in an app. `add [items…]` copies the items and their `registryDependencies` into the app, dependencies first. `list`, `view` and `diff` mark what the app has, print what `add` would write, and show where the copies drifted; `build` and `serve` maintain a registry.
+`create <dir>` makes a new app: `nsh init`, then `init --theme native`, then the template's files and the components they use (`--template`, default `app`). `init` writes `nsh-ui.json`, installs a theme (`theme.json`, `DESIGN.md`, the readers under `lib/ui/`), points each `nsh.json` at it, and sets up the `@/` alias in an app. `add [items…]` copies the items and their `registryDependencies` into the app, dependencies first. `update [items…]` replaces a file the app has not edited since it was installed and keeps one it has. `list`, `view` and `diff` mark what the app has, print what `add` would write, and show where the copies drifted; `build` and `serve` maintain a registry.
 
-Every command takes `-c, --cwd <cwd>`, and `create`, `init`, `add`, `list`, `view` and `diff` take `--registry <url>`, a template with `{name}` in it. [Every command, flag and default](https://shadcn-nsh.aning.dev/docs/cli) is in the docs.
+Every command takes `-c, --cwd <cwd>`, and `create`, `init`, `add`, `update`, `list`, `view` and `diff` take `--registry <url>`, a template with `{name}` in it. [Every command, flag and default](https://shadcn-nsh.aning.dev/docs/cli) is in the docs.
 
 ## add
 
@@ -42,6 +42,30 @@ shadcn-nsh add button --overwrite
   manager, keeping existing versions already in range (`keep <pkg> (package.json has it in range)`).
 - `--dry-run` prints the same lines as `would write …` / `would overwrite …` and writes nothing —
   not even `nsh-ui.json` or the theme `init` would install first.
+- A file written, or skipped because it matches, is recorded in `nsh-ui.json`'s `files`. A file
+  the app changed is not. `theme.json` is never recorded.
+
+## update
+
+```sh
+shadcn-nsh update
+shadcn-nsh update button
+shadcn-nsh update button --overwrite
+shadcn-nsh update --dry-run
+```
+
+- With no names, every installed item. Dependencies come along, and a new one is installed.
+  A name the app does not have is an error and points at `add`. No `nsh-ui.json` points at `init`.
+- A missing file is written. An identical one is skipped and recorded. One whose bytes still
+  match `files` is updated. One the app edited is kept unless `--overwrite`.
+- `theme.json` only gains keys it lacks. `--overwrite` does not replace its colors.
+- The summary is `Updated N, added N, kept N.` Kept paths name `diff <item>` and `--overwrite`.
+- With no names, a file the registry has renamed or removed is listed (`from → to`, or
+  `from → deleted`) when it is still on disk. The file is not deleted and imports are not rewritten.
+- A stored public registry of `…/main/…` or an older `…/v<version>/…` is read from this CLI's
+  release instead, and `nsh-ui.json` is updated. A URL the app chose is left as it is.
+- Exit `0` when files were kept. Exit `1` when a package or `nshm` install fails.
+- `--dry-run` writes nothing: no files, no `files` record, no registry field.
 
 ## nsh-ui.json
 
@@ -56,6 +80,10 @@ shadcn-nsh add button --overwrite
     "ui": "./components/ui",
     "lib": "./lib/ui",
     "theme": "./lib/ui/theme"
+  },
+  "files": {
+    "DESIGN.md": "<sha256, first 16 hex chars>",
+    "components/ui/button.tsx": "<sha256, first 16 hex chars>"
   }
 }
 ```
@@ -63,6 +91,10 @@ shadcn-nsh add button --overwrite
 `theme` is the `registry:theme` item the app's **build-time** theme came from (`theme`, or
 `theme-shadcn` after `init --theme shadcn`); a file without it is on `theme`. A theme added later
 (`add theme-shadcn`) changes nothing here: it lives in `themes/shadcn.ts`, and the app lists it.
+
+`files` records the content last written, keyed by the posix path relative to this file. `update`
+replaces a file whose bytes still match and keeps one that does not. `theme.json` is absent.
+An app installed before the record existed has no `files`; `update` then keeps every difference.
 
 In a monorepo (`apps/*` + `packages/ui`) it lives in `packages/ui`, and `add -c apps/web`
 installs there.

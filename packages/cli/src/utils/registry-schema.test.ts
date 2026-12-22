@@ -131,6 +131,56 @@ describe("parseRegistry", () => {
       "registry.json: items[0]",
     );
   });
+
+  test("keeps a move whose from is gone and whose to is still installed", () => {
+    const registry = {
+      name: "r",
+      homepage: "https://example.com",
+      moved: [
+        { from: "lib/ui/material-resolve.ts" },
+        { from: "lib/ui/surface.tsx", to: "components/ui/button.tsx" },
+      ],
+      items: [item],
+    };
+    expect(parseRegistry(registry, "registry.json")).toEqual(registry);
+    expect(
+      parseRegistryIndex(
+        { name: "r", homepage: "https://example.com", moved: registry.moved, items: [item] },
+        "index.json",
+      ).moved,
+    ).toEqual(registry.moved);
+  });
+
+  test("rejects a move that is not a list, repeats a path, or names a live target wrong", () => {
+    const registry = { name: "r", homepage: "https://example.com", items: [item] };
+    expect(() =>
+      parseRegistry({ ...registry, moved: { from: "lib/ui/a.tsx" } }, "registry.json"),
+    ).toThrow("registry.json: moved: expected a list of moves");
+    expect(() =>
+      parseRegistry(
+        {
+          ...registry,
+          moved: [
+            { from: "lib/ui/a.tsx" },
+            { from: "lib/ui/a.tsx", to: "components/ui/button.tsx" },
+          ],
+        },
+        "registry.json",
+      ),
+    ).toThrow('registry.json: moved[1].from: "lib/ui/a.tsx" is already listed');
+    expect(() =>
+      parseRegistry(
+        { ...registry, moved: [{ from: "components/ui/button.tsx" }] },
+        "registry.json",
+      ),
+    ).toThrow('registry.json: moved[0].from "components/ui/button.tsx" is still a target');
+    expect(() =>
+      parseRegistry(
+        { ...registry, moved: [{ from: "lib/ui/old.tsx", to: "lib/ui/missing.tsx" }] },
+        "registry.json",
+      ),
+    ).toThrow('registry.json: moved[0].to "lib/ui/missing.tsx" is not a target');
+  });
 });
 
 describe("isNotFound", () => {
