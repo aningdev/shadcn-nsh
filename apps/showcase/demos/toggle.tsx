@@ -326,12 +326,12 @@ function StarToggle(props: {
   onChange: (on: boolean) => void;
 }) {
   // The toggle's own look: the star fills with its ink while on, the count is its label.
-  const o: ToggleLookOptions = { text: true, variant: "tint", on: () => props.on };
+  const o: ToggleLookOptions = { text: true, variant: "tinted", on: () => props.on };
   return (
     <Toggle
       pressed={props.on}
       text
-      variant="tint"
+      variant="tinted"
       icon={terminal ? undefined : Star}
       iconFill
       accessibilityLabel={props.label}

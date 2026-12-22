@@ -310,7 +310,7 @@ function Tool(props: {
 }) {
   return (
     <Toggle
-      variant="tint"
+      variant="tinted"
       pressed={!!props.on}
       onPressedChange={() => props.onPress()}
       icon={props.icon}
@@ -1111,7 +1111,7 @@ function DocumentWindow() {
           Export
         </Button>
         <Toggle
-          variant="tint"
+          variant="tinted"
           pressed={inspectorOpen()}
           onPressedChange={toggleInspector}
           icon={PanelLeft}

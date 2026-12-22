@@ -1,4 +1,4 @@
-// A pressed `tint` toggle's glyph met its `fill`: the same scene twice, so a screenshot test can
+// A pressed `tinted` toggle's glyph met its `fill`: the same scene twice, so a screenshot test can
 // see that only `iconFill` fills the star. A headless run has no picture and skips the comparison.
 import { Star } from "lucide";
 import { mount, View } from "nsh";
@@ -10,7 +10,7 @@ function App() {
     <View testID="page" style={{ gap: 8, padding: 12 }}>
       <Toggle
         testID="star"
-        variant="tint"
+        variant="tinted"
         pressed
         icon={Star}
         iconFill

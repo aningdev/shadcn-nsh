@@ -123,11 +123,11 @@ function App() {
           </Text>
         </View>
 
-        {/* A toggle on its own: a star that fills on the accent's wash (`variant="tint"`), the
-            label the word it stands for. A tint keeps the text's ink in both states. */}
+        {/* A toggle on its own: a star that fills on the accent's wash (`variant="tinted"`), the
+            label the word it stands for. A tinted toggle keeps the text's ink in both states. */}
         <Toggle
           text
-          variant="tint"
+          variant="tinted"
           icon={Star}
           iconFill
           accessibilityLabel="Star"
@@ -161,8 +161,8 @@ function App() {
             <Toggle variant="outline" value="outline">
               Outline
             </Toggle>
-            <Toggle variant="tint" value="tint">
-              Tint
+            <Toggle variant="tinted" value="tinted">
+              Tinted
             </Toggle>
           </ToggleGroup>
         </DemoSection>
@@ -212,7 +212,7 @@ function App() {
             }}
           >
             {CHIPS.map((name) => (
-              <Toggle variant="tint" size="lg" value={name} style={{ borderRadius: 999 }}>
+              <Toggle variant="tinted" size="lg" value={name} style={{ borderRadius: 999 }}>
                 {name}
               </Toggle>
             ))}

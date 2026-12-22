@@ -68,10 +68,10 @@ ToggleGroup
 ```tsx
 <Toggle>Bold</Toggle>
 <Toggle variant="outline">Bold</Toggle>
-<Toggle variant="tint">Bold</Toggle>
+<Toggle variant="tinted">Bold</Toggle>
 ```
 
-A `tint` is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the
+A `tinted` toggle is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the
 theme's `primary` (`button.tint.{face,edge}`) instead of the chosen ground, and its label keeps the
 text's ink in both states so a color emoji in it stays a picture; its glyph takes the `primary`
 while on. An app may restyle either with its own `class`.
@@ -158,7 +158,7 @@ import { Toolbar } from "@/components/ui/toolbar";
   onValueChange={(next) => next[0] && chip.set(next[0])}
   style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}
 >
-  <Toggle value="Orbit" variant="tint" size="lg" style={{ borderRadius: 999 }}>
+  <Toggle value="Orbit" variant="tinted" size="lg" style={{ borderRadius: 999 }}>
     Orbit
   </Toggle>
 </ToggleGroup>
@@ -185,7 +185,7 @@ import { Toolbar } from "@/components/ui/toolbar";
   onPressedChange={(pressed) => bold.set(pressed)}
 />
 <Toggle
-  variant="tint"
+  variant="tinted"
   text
   icon={Star}
   iconFill
@@ -221,7 +221,7 @@ look's.
 | Prop              | Type                                                 | Default     |
 | ----------------- | ---------------------------------------------------- | ----------- |
 | `defaultPressed`  | `boolean`                                            | `false`     |
-| `variant`         | `"default" \| "outline" \| "tint"`                   | `"default"` |
+| `variant`         | `"default" \| "outline" \| "tinted"`                 | `"default"` |
 | `size`            | `"sm" \| "md" \| "lg"`                               | `"md"`      |
 | `tone`            | `Live<Tone \| undefined>`                            | `undefined` |
 | `text`            | `boolean`                                            |             |
