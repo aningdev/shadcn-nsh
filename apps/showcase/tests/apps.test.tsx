@@ -109,6 +109,17 @@ test("AI Chat: typing in the composer sends a message", async () => {
   await app.waitFor("text:Hello from composer", { timeout: 8000 });
 });
 
+test("AI Chat: the composer grows with a long message", async () => {
+  const app = await open("../App.tsx", wide);
+  await show(app, "AI Chat", "How can I help?");
+  const height = () => app.layout("text:Message Swift")?.height ?? 0;
+  const empty = height();
+  expect(empty).toBeGreaterThan(0);
+  const long = "A message long enough to need several lines of the composer. ".repeat(5).trim();
+  await app.type("text:Message Swift", long);
+  await app.waitUntil(() => (app.layout(`text:${long}`)?.height ?? 0) > empty);
+});
+
 test("AI Chat: a reasoning line counts, then reads what it took and opens onto its text", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

@@ -31,6 +31,7 @@ import {
   Sparkles,
   Square,
   ArrowUp as ArrowUpIcon,
+  X,
   type IconNode,
 } from "lucide";
 import {
@@ -54,8 +55,13 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
-import { Button, IconButton, RoundButton } from "@/packages/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@/packages/ui/input-group";
+import { Button, IconButton } from "@/packages/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/packages/ui/input-group";
 import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
 import { MessageActions } from "@/packages/ui/message";
 import {
@@ -97,6 +103,9 @@ import {
 } from "./chat/scripts";
 import { Appear } from "./motion-shared";
 
+/** The room a composer's text keeps above and below itself, together: a group's control's own. */
+const COMPOSER_ROOM = platform.desktop ? 14 : 26;
+
 type Assistant = Extract<Msg, { kind: "assistant" }>;
 type User = Extract<Msg, { kind: "user" }>;
 type Engine = "scripted" | "claude" | "codex";
@@ -133,7 +142,7 @@ export function ChatDemo() {
     engineLabel,
     messages,
     draft,
-    inputHeight,
+    textHeight,
     attachment,
     menu,
     bannerKind,
@@ -179,7 +188,8 @@ export function ChatDemo() {
     const model = signal<Model>("Swift");
     let cancelLocal: (() => void) | undefined;
     const draft = signal("");
-    const inputHeight = signal(20);
+    /** The draft's height as laid out, which the composer grows with. */
+    const textHeight = signal(0);
     const attachment = signal<{ image: string; file: FileRef } | null>(null);
     const menu = signal(false);
     const banner = signal<"offline" | "online" | null>(null);
@@ -537,7 +547,7 @@ export function ChatDemo() {
       messages,
       model,
       draft,
-      inputHeight,
+      textHeight,
       attachment,
       menu,
       banner,
@@ -1120,18 +1130,7 @@ export function ChatDemo() {
               </View>
             </Appear>
           </If>
-          <InputGroup
-            style={{
-              borderRadius: terminal ? 0 : 24,
-              ...(terminal ? {} : rounded(24)),
-              // Glass like the menu above it, without the blur: nothing scrolls under it.
-              ...resolveSurface({ layer: "dock" }).style,
-              backdropFilter: undefined,
-              borderWidth: 1,
-              padding: 6,
-              gap: 4,
-            }}
-          >
+          <InputGroup>
             <InputGroupTextarea
               value={draft()}
               onValueChange={(value) => draft.set(value)}
@@ -1142,38 +1141,17 @@ export function ChatDemo() {
               }}
               placeholder={`Message ${engineLabel()}`}
               onFocus={() => menu.set(false)}
-              onContentSizeChange={({ size }) =>
-                inputHeight.set(Math.min(100, Math.max(20, size.height)))
-              }
-              style={{
-                minHeight: 0,
-                height: inputHeight() + 20,
-                fontSize: 15,
-                lineHeight: 20,
-                paddingHorizontal: 10,
-                paddingTop: 10,
-                paddingBottom: 10,
-              }}
+              onContentSizeChange={({ size }) => textHeight.set(size.height)}
+              // It grows with the text up to six lines or so, then scrolls.
+              style={{ height: Math.min(140, textHeight() + COMPOSER_ROOM) }}
             />
-            <InputGroupAddon
-              align="block-end"
-              style={{ paddingHorizontal: 0, paddingBottom: 0, gap: 8 }}
-            >
-              <View
-                style={{
-                  transform: menu() ? "rotate(45deg)" : "rotate(0deg)",
-                  transitionProperty: "transform",
-                  transitionDuration: 200,
-                  transitionTimingFunction: "ease-out",
-                }}
-              >
-                <RoundButton
-                  variant="secondary"
-                  accessibilityLabel="Add"
-                  icon={Plus}
-                  onPress={() => menu.set(!menu())}
-                />
-              </View>
+            <InputGroupAddon align="block-end">
+              <InputGroupButton
+                accessibilityLabel="Add"
+                accessibilityState={{ expanded: menu() }}
+                icon={menu() ? X : Plus}
+                onPress={() => menu.set(!menu())}
+              />
               <View style={{ flex: 1 }}>
                 <Tabs
                   value={engine()}
@@ -1191,17 +1169,21 @@ export function ChatDemo() {
               <If
                 when={streaming()}
                 else={
-                  <View
-                    style={{
-                      pointerEvents: canSend() ? "auto" : "none",
-                      opacity: canSend() ? 1 : 0.35,
-                    }}
-                  >
-                    <RoundButton accessibilityLabel="Send" icon={ArrowUpIcon} onPress={send} />
-                  </View>
+                  <InputGroupButton
+                    variant="default"
+                    accessibilityLabel="Send"
+                    icon={ArrowUpIcon}
+                    disabled={!canSend()}
+                    onPress={send}
+                  />
                 }
               >
-                <RoundButton accessibilityLabel="Stop generating" icon={Square} onPress={stop} />
+                <InputGroupButton
+                  variant="default"
+                  accessibilityLabel="Stop generating"
+                  icon={Square}
+                  onPress={stop}
+                />
               </If>
             </InputGroupAddon>
           </InputGroup>
