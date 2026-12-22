@@ -10,7 +10,6 @@
 import {
   activeTheme,
   colors,
-  font,
   layerSurface,
   rounded,
   shape,
@@ -60,6 +59,7 @@ import {
   Menu,
   MenuContent,
   MenuItem,
+  menuItemLabel,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
@@ -253,15 +253,7 @@ function SettingsMenu(props: { bar?: boolean }) {
                   {(entry) => (
                     <MenuRadioItem value={entry().id}>
                       <>
-                        <Text
-                          style={{
-                            flexGrow: 1,
-                            fontSize: font.size("body"),
-                            color: colors.foreground,
-                          }}
-                        >
-                          {entry().label}
-                        </Text>
+                        <Text style={menuItemLabel()}>{entry().label}</Text>
                         <If when={entry().color}>
                           {(color) => (
                             <View

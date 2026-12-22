@@ -803,8 +803,9 @@ export interface ControlsSpec {
     /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
     readonly option: {
       /** The row the pointer or the keys are on, in every popup (Select, Combobox, Command, menus). A
-       * popup's ground is often glass, so a built-in theme lays a translucent wash on it: an opaque
-       * neutral vanishes on a panel of its own lightness. */
+       * popup's ground is often glass, so a neutral here is a translucent wash: an opaque one
+       * vanishes on a panel of its own lightness. Solid `"primary"` puts the whole row, notes and
+       * icons too, in `primary-foreground`. */
       readonly highlight: ModeOrFlat<ColorExpr>;
       /** The chosen option at rest, a step below `highlight`; its mark is `item.selectedMark`. */
       readonly selected: ModeOrFlat<ColorExpr>;

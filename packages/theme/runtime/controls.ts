@@ -442,6 +442,7 @@ const RESOLVERS: ResolverMap = {
     const selectedHoverColor = resolveColor(c.list.item.selectedHover) ?? selectedColor;
     const rowHeight = readTiered(c.list.item.rowHeight);
     const optionHighlight = c.list.option.highlight;
+    const optionSolidInk = pairedInk(resolveColor(optionHighlight), "primary");
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
     const optionEdge = c.list.option.edge;
     const optionEdgeFill = optionEdge === "none" ? null : paintClass(optionEdge, "border");
@@ -475,7 +476,9 @@ const RESOLVERS: ResolverMap = {
         highlight: resolveColor(optionHighlight) ?? "transparent",
         selectedClass: paintClass(c.list.option.selected, "bg", "selected"),
         edgeClass: optionEdgeFill,
-        highlightInk: pairedInk(resolveColor(optionHighlight), "accent") ?? colors.foreground,
+        highlightInk:
+          optionSolidInk ?? pairedInk(resolveColor(optionHighlight), "accent") ?? colors.foreground,
+        contentInk: optionSolidInk ?? null,
       },
     };
   },
@@ -735,7 +738,14 @@ export interface ResolvedControlMap {
       /** The chosen option's fill under `selected:`, a step below the highlight. */
       readonly selectedClass: string;
       readonly edgeClass: string | null;
+      /** The label's ink on the highlight: the pair of a solid `primary` or `accent`, else the text's own. */
       readonly highlightInk: string;
+      /**
+       * The ink a row's notes, icons, mark and danger tone take on the highlight too: `primary`'s
+       * pair where the highlight is solid `primary`, which no muted or toned ink reads on; `null`
+       * where they keep their own.
+       */
+      readonly contentInk: string | null;
     };
   };
   tabs: {

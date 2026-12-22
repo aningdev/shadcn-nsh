@@ -16,7 +16,13 @@ import { t } from "nsh/i18n";
 
 import { colors, control, layerSurfaceBody, rounded, stroke, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
-import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
+import {
+  currentRowInk,
+  disabledClass,
+  fillInkClass,
+  popupRowGroup,
+  pressedClass,
+} from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import {
   hairlineSize,
@@ -101,8 +107,8 @@ export function CommandHeading(props: {
 /**
  * A row's content: an icon, the label (and a `detail` under it), a `note`
  * at the end, the shortcut's keys with a pointer, and a check for the
- * item in effect. The icon and label take the accent ink while
- * highlighted (`group-focus:`).
+ * item in effect. On a theme whose highlight is solid `primary`, every part takes its ink while
+ * the row is highlighted (`group-focus:`).
  */
 export function CommandRow(props: {
   entry: CommandEntry;
@@ -134,18 +140,31 @@ export function CommandRow(props: {
         props.style ?? null,
       ]}
     >
-      {props.icon ? <Icon icon={props.icon} size={16} tint={colors.mutedForeground} /> : null}
+      {props.icon ? (
+        <Icon
+          icon={props.icon}
+          size={16}
+          tint={colors.mutedForeground}
+          class={currentRowInk("tintColor")}
+        />
+      ) : null}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <Text style={{ fontSize: font.size("body"), numberOfLines: 1 }}>{props.entry.label}</Text>
         {props.detail ? (
-          <Text class="text-muted-foreground" style={{ fontSize: size.detail, numberOfLines: 1 }}>
+          <Text
+            class={joinClass("text-muted-foreground", currentRowInk("color"))}
+            style={{ fontSize: size.detail, numberOfLines: 1 }}
+          >
             {props.detail}
           </Text>
         ) : null}
       </View>
       {props.note ? (
         <Text
-          class={joinClass("text-muted-foreground", tabularNumerals)}
+          class={joinClass(
+            joinClass("text-muted-foreground", currentRowInk("color")),
+            tabularNumerals,
+          )}
           style={{ fontSize: size.detail }}
         >
           {props.note}
@@ -154,7 +173,9 @@ export function CommandRow(props: {
       {desktop && props.entry.shortcutLabel ? (
         <CommandKeys label={props.entry.shortcutLabel} />
       ) : null}
-      {props.entry.checked ? <Icon icon={Check} size={14} tint={colors.primaryInk} /> : null}
+      {props.entry.checked ? (
+        <Icon icon={Check} size={14} tint={colors.primaryInk} class={currentRowInk("tintColor")} />
+      ) : null}
     </View>
   );
 }
@@ -315,7 +336,7 @@ const commandClasses = {
   get item(): string {
     const option = control("list").option;
     return (
-      `group ${strokeWidthClass("all", stroke.hairline)} border-transparent text-popover-foreground ${motionClass("colors")} ` +
+      `${popupRowGroup} ${strokeWidthClass("all", stroke.hairline)} border-transparent text-popover-foreground ${motionClass("colors")} ` +
       `${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")} ${pressedClass()} ${disabledClass()} ` +
       lookClasses(rounded(itemRadius())).class
     );

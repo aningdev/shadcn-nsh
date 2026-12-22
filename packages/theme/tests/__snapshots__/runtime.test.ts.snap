@@ -303,6 +303,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "hover": "color-mix(in srgb, oklch(0.18636 0.01318 264.182) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.18636_0.01318_264.182)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.84755_0.18012_124.318)_22%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 22%, transparent)",
@@ -980,6 +981,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "hover": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.95193_0.00289_264.542)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.88837_0.16324_123.959)_14%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 14%, transparent)",
@@ -1626,6 +1628,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "hover": "color-mix(in srgb, oklch(0.145 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.145_0_0)_8%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.145 0 0) 8%, transparent)",
@@ -2265,6 +2268,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "hover": "color-mix(in srgb, oklch(0.985 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.985_0_0)_8%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.985 0 0) 8%, transparent)",
@@ -2908,20 +2912,21 @@ exports[`resolved looks stay put apple light 1`] = `
       "hover": "color-mix(in srgb, oklch(0 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": "oklch(1 0 0)",
         "edgeClass": null,
-        "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-        "highlight": "color-mix(in srgb, oklch(0 0 0) 8%, transparent)",
+        "fillClass": "bg-[color:oklch(0.60276_0.21771_257.424)]",
+        "highlight": "oklch(0.60276 0.21771 257.424)",
         "highlightClass": {
           "fn": {
-            "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-            "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-            "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-            "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
-            "[true]": "focus:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_8%,_transparent)]",
+            "[\\"lg\\"]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
+            "[\\"sm\\"]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
+            "[]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
+            "[false]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
+            "[true]": "focus:bg-[color:oklch(0.60276_0.21771_257.424)]",
           },
         },
-        "highlightInk": "oklch(0 0 0)",
+        "highlightInk": "oklch(1 0 0)",
         "selectedClass": "selected:bg-[color:color-mix(in_srgb,_oklch(0_0_0)_4%,_transparent)]",
       },
       "rowHeight": {
@@ -3588,17 +3593,18 @@ exports[`resolved looks stay put apple dark 1`] = `
       "hover": "color-mix(in srgb, oklch(1 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": "oklch(1 0 0)",
         "edgeClass": null,
-        "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-        "highlight": "color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
+        "fillClass": "bg-[color:oklch(0.62425_0.20558_255.486)]",
+        "highlight": "oklch(0.62425 0.20558 255.486)",
         "highlightClass": {
           "fn": {
-            "[\\"lg\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-            "[\\"md\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-            "[\\"sm\\"]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-            "[]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-            "[false]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
-            "[true]": "focus:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
+            "[\\"lg\\"]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
+            "[\\"md\\"]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
+            "[\\"sm\\"]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
+            "[]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
+            "[false]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
+            "[true]": "focus:bg-[color:oklch(0.62425_0.20558_255.486)]",
           },
         },
         "highlightInk": "oklch(1 0 0)",
@@ -4254,6 +4260,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "hover": "color-mix(in srgb, oklch(0.21779 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.21779_0_0)_8%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.21779 0 0) 8%, transparent)",
@@ -4925,6 +4932,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "hover": "color-mix(in srgb, oklch(1 0 0) 4%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(1_0_0)_4%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(1_0_0)_8%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
@@ -5587,6 +5595,7 @@ exports[`resolved looks stay put material light 1`] = `
       "hover": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 8%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_8%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.22652_0.00999_303.714)_12%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 12%, transparent)",
@@ -6230,6 +6239,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "hover": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 8%, transparent)",
       "hoverClass": "hover:bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_8%,_transparent)]",
       "option": {
+        "contentInk": null,
         "edgeClass": null,
         "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.91401_0.01366_314.754)_12%,_transparent)]",
         "highlight": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 12%, transparent)",

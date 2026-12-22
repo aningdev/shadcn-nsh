@@ -371,7 +371,7 @@
 | `controls.list.item.selectedMark` | 列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill） | `check` | `check` | `check` | `check` | `pill` |
 | `controls.list.item.rowHeight.title` | 列表单行行的最小高度（指针 / 触屏） | 32 / 44 | 32 / 44 | 32 / 44 | 32 / 44 | 36 / 44 |
 | `controls.list.item.rowHeight.detail` | 列表双行行的最小高度（指针 / 触屏） | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 |
-| `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `foreground/8` | `foreground/8` | `foreground/12` | `foreground/8` |
+| `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `foreground/8` | `primary` | `foreground/12` | `foreground/8` |
 | `controls.list.option.selected` | 弹出选项已选行底色，比高亮轻一档 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
 | `controls.list.option.edge` | 弹出选项与 Command 行高亮描边色；none 不描边 | `none` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `{"surface":"inset"}` |

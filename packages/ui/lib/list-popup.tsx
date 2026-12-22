@@ -16,7 +16,13 @@ import {
   font,
   shape,
 } from "../../theme";
-import { disabledClass, fillInkClass, pressedClass } from "./feedback";
+import {
+  currentRowInk,
+  disabledClass,
+  fillInkClass,
+  popupRowGroup,
+  pressedClass,
+} from "./feedback";
 import { fieldSize, type FieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { layerMaterial } from "./layer";
@@ -109,7 +115,7 @@ export function listPopupEnding(): ViewStyle | undefined {
  * the card's where a touch screen turns the list into a sheet.
  */
 const optionBase = (o?: ListboxPopupOptions) =>
-  `group ${strokeWidthClass("all", stroke.hairline)} border-transparent ${menuPresentsPopup(o?.presentation) ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
+  `${popupRowGroup} ${strokeWidthClass("all", stroke.hairline)} border-transparent ${menuPresentsPopup(o?.presentation) ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):
@@ -281,7 +287,7 @@ export function OptionRow(props: {
         </Text>
         <If when={props.detail}>
           <Text
-            class="text-muted-foreground"
+            class={joinClass("text-muted-foreground", currentRowInk("color"))}
             style={{
               numberOfLines: 1,
               fontSize: font.size("detail"),
@@ -293,7 +299,10 @@ export function OptionRow(props: {
       </View>
       <If when={props.note}>
         <Text
-          class={joinClass("text-muted-foreground", tabularNumerals)}
+          class={joinClass(
+            joinClass("text-muted-foreground", currentRowInk("color")),
+            tabularNumerals,
+          )}
           style={{
             fontSize: font.size("detail"),
           }}
@@ -307,12 +316,18 @@ export function OptionRow(props: {
           style={{ position: "absolute", top: 0, bottom: 0, start: 0, alignItems: "center" }}
         >
           <View
-            style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: colors.primary }}
+            class={joinClass("bg-primary", currentRowInk("backgroundColor"))}
+            style={{ width: 3, height: 16, borderRadius: 2 }}
           />
         </View>
       ) : (
         <View class="group-selected:flex hidden" style={{ width: 16, alignItems: "center" }}>
-          <Icon icon={Check} size={14} tint={colors.primaryInk} />
+          <Icon
+            icon={Check}
+            size={14}
+            tint={colors.primaryInk}
+            class={currentRowInk("tintColor")}
+          />
         </View>
       )}
     </View>

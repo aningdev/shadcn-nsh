@@ -639,7 +639,16 @@
       "title": "Popup",
       "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "surface", "theme", "look", "utils", "layer"],
+      "registryDependencies": [
+        "feedback",
+        "icons",
+        "motion",
+        "surface",
+        "theme",
+        "look",
+        "utils",
+        "layer"
+      ],
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",
@@ -1211,7 +1220,7 @@
       "meta": {
         "platform": "desktop"
       },
-      "registryDependencies": ["button", "look", "menu", "theme"],
+      "registryDependencies": ["feedback", "button", "look", "menu", "theme"],
       "files": [
         {
           "path": "packages/ui/menubar.tsx",

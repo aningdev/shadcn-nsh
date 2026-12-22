@@ -1,4 +1,4 @@
-import { alpha, colors, font, iconSize, isDark, terminal } from "@shadcn-nsh/theme";
+import { alpha, colors, font, isDark, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Menu: the official gallery's scene (`references/nsh/examples/gallery/demos/Menus.tsx`).
 // The rows, marks, popup and labels are this library's, and so are its `MenuTrigger`,
@@ -45,7 +45,6 @@ import {
   Text,
   token,
   View,
-  type TextStyle,
 } from "nsh";
 import { Toolbar } from "nsh/base";
 
@@ -64,6 +63,8 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
+  menuItemGlyph,
+  menuItemLabel,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
@@ -142,21 +143,6 @@ const menuIsPopup = () =>
     ? horizontalSizeClass() === "regular"
     : false);
 
-/** A row's icon: the theme's menu touch, in the danger ink on a destructive row. */
-const itemGlyph = (o?: { destructive?: boolean }) => ({
-  size: iconSize.md,
-  tint: o?.destructive ? colors.destructive : colors.mutedForeground,
-});
-
-/** A row's label: one line taking the row's free width, in the danger ink on a destructive row. */
-const itemLabel = (o?: { destructive?: boolean }): TextStyle => ({
-  numberOfLines: 1,
-  flexGrow: 1,
-  flexShrink: 0,
-  fontSize: font.size("body"),
-  color: o?.destructive ? colors.destructive : colors.foreground,
-});
-
 /** A row with an icon, a label and a note. A checkable row is `MarkItem`, a radio row `ChoiceItem`. */
 function Item(props: {
   label: string;
@@ -171,9 +157,9 @@ function Item(props: {
     <MenuItem onSelect={props.onSelect} disabled={props.disabled} destructive={props.danger}>
       <>
         <If when={props.icon}>
-          <Icon icon={props.icon!} {...itemGlyph({ destructive: props.danger })} />
+          <Icon icon={props.icon!} {...menuItemGlyph({ destructive: props.danger })} />
         </If>
-        <Text style={itemLabel({ destructive: props.danger })}>{props.label}</Text>
+        <Text style={menuItemLabel()}>{props.label}</Text>
         <If when={props.shortcut ?? props.note}>
           <MenuShortcut>{props.shortcut ?? props.note}</MenuShortcut>
         </If>
@@ -196,7 +182,7 @@ function MarkItem(props: {
       closeOnSelect={!props.keepOpen}
       onCheckedChange={props.onCheckedChange}
     >
-      <Text style={itemLabel()}>{props.label}</Text>
+      <Text style={menuItemLabel()}>{props.label}</Text>
       <If when={props.shortcut}>
         <MenuShortcut>{props.shortcut}</MenuShortcut>
       </If>
@@ -208,7 +194,7 @@ function MarkItem(props: {
 function ChoiceItem(props: { label: string; value: string; keepOpen?: boolean }) {
   return (
     <MenuRadioItem value={props.value} closeOnSelect={!props.keepOpen}>
-      <Text style={itemLabel()}>{props.label}</Text>
+      <Text style={menuItemLabel()}>{props.label}</Text>
     </MenuRadioItem>
   );
 }
@@ -222,7 +208,9 @@ function SubmenuOf(props: {
 }) {
   return (
     <MenuSub disabled={props.disabled}>
-      <MenuSubTrigger lead={props.icon ? <Icon icon={props.icon} {...itemGlyph()} /> : undefined}>
+      <MenuSubTrigger
+        lead={props.icon ? <Icon icon={props.icon} {...menuItemGlyph()} /> : undefined}
+      >
         {props.label}
       </MenuSubTrigger>
       <MenuSubContent sideOffset={4}>{props.children}</MenuSubContent>

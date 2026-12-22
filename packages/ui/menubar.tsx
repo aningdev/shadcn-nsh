@@ -10,6 +10,7 @@ import type { MenuItem as ApplicationMenuItem } from "nsh/desktop";
 
 import { colors, metrics } from "../theme";
 import { buttonLook } from "./button";
+import { currentRowInk } from "./lib/feedback";
 import { joinClass, lookClasses } from "./lib/look";
 import { menuItemLook, menuItemNote, menuItemSize, menuPopup, menuSeparator } from "./menu";
 
@@ -105,7 +106,7 @@ function menubarLook(): {
     itemClass: joinClass(joinClass("flex-row items-center", boxClasses(item.style)), item.class),
     shortcutClass: joinClass(note.class, boxClasses(note.style)),
     checkClass: joinClass(
-      lookClasses({ color: colors.primaryInk }).class,
+      joinClass(lookClasses({ color: colors.primaryInk }).class, currentRowInk("color")),
       [`w-[${mark}px]`, `text-[${menuItemSize.font}px]`].join(" "),
     ),
     separatorClass: joinClass(separator.class, boxClasses(separator.rest ?? {})),
