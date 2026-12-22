@@ -13,6 +13,23 @@ test("a group draws the frame and the control in it draws nothing", async () => 
   expect(control?.width).toBeLessThan(frame?.width ?? 0);
 });
 
+test("a block addon stands clear of the control's text", async () => {
+  // A pointer's text keeps 7 points around it, so the addon adds 6; a touch screen's keeps 13.
+  for (const [platform, gap] of [
+    ["macos", 6],
+    ["ios", 0],
+  ] as const) {
+    const app = await open("./input-group.fixture.tsx", { platform });
+    const at = (id: string) => {
+      const box = app.layout(`id:${id}`);
+      if (!box) throw new Error(`${id} is not laid out`);
+      return { top: box.y, bottom: box.y + box.height };
+    };
+    expect(Math.round(at("between").top - at("over-text").bottom)).toBe(gap);
+    expect(Math.round(at("under-text").top - at("between").bottom)).toBe(gap);
+  }
+});
+
 test("a disabled group dims what it holds", async () => {
   const app = await open("./input-group.fixture.tsx");
   expect(app.viewStyle("id:off")?.effectiveOpacity).toBe(0.5);
