@@ -45,7 +45,50 @@ const followSystem = defineTheme({
 });
 ```
 
-For a whole-family change, state the eight `paradigm` axes as sparse deltas: `corner` (`none` / `sm` / `md` / `lg` / `full`), `size` (`sm` / `md` / `lg`), `border` (`thin` / `regular`), `borderContrast` (`low` / `high`), `shadow` (`none` / `sm` / `md` / `lg`), `interaction` (`tint` / `underline` / `lift` / `ring`), `speed` (`off` / `fast` / `normal` / `slow`) and `bounce` (`none` / `low` / `high`). Each level is ordered S < M < L in radius, height, duration and shadow; `speed` changes timing only and `bounce` changes springs and press deformation only, so the two compose. `corner` does not change `tokens.radius.curve`, which stays with the base theme.
+For a whole-family change, state one or more of the eight `paradigm` axes. An omitted axis keeps the base theme's fields.
+
+| Axis             | Value       | What it sets                                                       |
+| ---------------- | ----------- | ------------------------------------------------------------------ |
+| `corner`         | `none`      | Square everywhere                                                  |
+|                  | `sm`        | Radii 4, 4 and 6 (control, container, modal)                       |
+|                  | `md`        | Radii 8, 12 and 14                                                 |
+|                  | `lg`        | Radii 12, 16 and 20                                                |
+|                  | `full`      | Capsule buttons, badges and tabs; containers keep the base's radii |
+| `size`           | `sm`        | Controls 24 high with a pointer, 40 on touch                       |
+|                  | `md`        | 28 and 44                                                          |
+|                  | `lg`        | 36 and 52, with wider padding                                      |
+| `border`         | `thin`      | Half-point hairlines                                               |
+|                  | `regular`   | One-point hairlines                                                |
+| `borderContrast` | `low`       | Translucent edges on cards, panels, fields and choices             |
+|                  | `high`      | The solid `border` colour on the same edges                        |
+| `shadow`         | `none`      | No shadows; edges alone separate                                   |
+|                  | `sm`        | A faint lift                                                       |
+|                  | `md`        | Cards and panels float softly                                      |
+|                  | `lg`        | Deeper shadows on the same surfaces                                |
+| `speed`          | `off`       | 40 to 220 ms, and the theme switches at once                       |
+|                  | `fast`      | 80 to 400 ms, and the theme fades                                  |
+|                  | `normal`    | 120 to 500 ms, and the theme dissolves                             |
+|                  | `slow`      | 160 to 720 ms, and the theme wipes from a point                    |
+| `bounce`         | `none`      | No springs                                                         |
+|                  | `low`       | Springs that barely overshoot                                      |
+|                  | `high`      | Springs that overshoot a little; a press stretches                 |
+| `interaction`    | `tint`      | Hover and press wash the control                                   |
+|                  | `underline` | Fields show their bottom edge only, and focus thickens it          |
+|                  | `lift`      | A pressed control shrinks and rises a point                        |
+|                  | `ring`      | Focus is a ring, two points off the control                        |
+
+`speed` changes timing only and `bounce` changes springs and press deformation only, so the two compose. `interaction` wins the press over `bounce`. `corner` does not change `tokens.radius.curve`, and no axis sets a material: give one per role in `surfaces`.
+
+```tsx
+const paperTheme = defineTheme({
+  id: "paper",
+  label: "Paper",
+  extends: shadcnTheme.spec,
+  paradigm: { corner: "sm", shadow: "none", borderContrast: "high", speed: "fast" },
+});
+```
+
+`defineTheme` lays the parts in this order, the later over the earlier: `extends`, `paradigm`, `seeds`, then the fields the call states itself.
 
 For a brand tweak that moves a whole family at once, pass `seeds`: `radius` sets the control radius and shifts `container`, `modal` and every control corner by the same delta; `controlHeight` sets the `md` control height (a number for the pointer tier, or `{ pointer, touch }`); `duration` sets `motion.base.duration` in ms and scales every timing and the theme switch by the same ratio. Seeds derive from the expanded `extends` spec, and fields you state explicitly still win.
 

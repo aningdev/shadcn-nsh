@@ -12,7 +12,7 @@ Theme v7 的现行契约。**材质**是一个可选通道，表面写材质名�
 | `{light,dark}.tokens.json` | W3C DTCG 2025.10 交换文件，运行时不读    |
 | `DESIGN.md`                | 随 registry 分发的设计说明，生成，不手改 |
 
-解析后的全表是 [`theme-values.md`](theme-values.md)（`bun run docs:semantics` 生成，不手改）。写一套新主题的轴与检查见 `.agents/skills/theme-designer/SKILL.md`。
+解析后的全表是 [`theme-values.md`](theme-values.md)（`bun run docs:semantics` 生成，不手改）。写一套新主题的步骤见 [`skills/shadcn-nsh/SKILL.md`](../skills/shadcn-nsh/SKILL.md)，八个轴各取值的效果见 [`customizing.md`](../apps/website/content/docs/customizing.md)。
 
 ## 垂直四层架构
 
