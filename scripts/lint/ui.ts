@@ -76,7 +76,7 @@ export function demoSources(): string[] {
  * code the demo shows, so its `#ff8800` is content, as a photo's pixels are, and the marker cannot
  * sit inside the string it lives in. Each entry must still hold a colour literal to stay.
  */
-const COLOUR_CONTENT = new Set(["apps/showcase/demos/editor-sample.ts"]);
+const COLOUR_CONTENT = new Set(["apps/showcase/features/editors/editor-sample.ts"]);
 
 function parseOnly(argv: string[]): CheckKind[] {
   const at = argv.indexOf("--only");

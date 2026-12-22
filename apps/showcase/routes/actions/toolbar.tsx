@@ -1,0 +1,1094 @@
+// Toolbar: the official gallery's scene (`references/nsh/examples/gallery/demos/ToolbarDemo.tsx`)
+// with this library's parts. `nsh/base`'s Toolbar owns the keyboard and the semantics of a bar of
+// controls: one Tab stop whose arrow keys (along its `axis`) move between the Buttons, Toggles and
+// Links inside it, its `ToolbarGroup`s and `ToggleGroup`s included; screen readers hear a toolbar,
+// its groups by name. What each control does and how it all looks are the library's and the app's:
+// the library's Toggle (bare tools that take the on fill when pressed, a press that sinks), the
+// trigger parts' own buttons, a thumb that springs to the tool chosen; none of the motion with
+// reduced motion.
+import {
+  alpha,
+  animate,
+  chart,
+  colors,
+  font,
+  motion,
+  stroke,
+  terminal,
+  TERMINAL_GAP,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
+import {
+  Bold,
+  Check,
+  Copy,
+  Download,
+  Eraser,
+  Hand,
+  Heading2,
+  Italic,
+  Link as LinkIcon,
+  MessageCircle,
+  MousePointer,
+  Pause,
+  Pencil,
+  Pilcrow,
+  Play,
+  Repeat,
+  Repeat1,
+  Share2,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Square,
+  Strikethrough,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
+  TextQuote,
+  Type,
+  Underline,
+  Undo2,
+  Redo2,
+  Volume2,
+  VolumeX,
+  X,
+  ZoomIn,
+  ZoomOut,
+  type IconNode,
+} from "lucide";
+import {
+  cleanup,
+  createAnimatedValue,
+  Easing,
+  effect,
+  Image,
+  keymap,
+  platform,
+  reduceMotion,
+  signal,
+  Text,
+  View,
+  type ViewStyle,
+} from "nsh";
+
+import { Badge } from "@/packages/ui/badge";
+import { Button, IconButton, RoundButton } from "@/packages/ui/button";
+import { Input } from "@/packages/ui/input";
+import { Link } from "@/packages/ui/link";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "@/packages/ui/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
+import { Slider } from "@/packages/ui/slider";
+import { Toggle, ToggleGroup, toggleSizes } from "@/packages/ui/toggle";
+import {
+  Toolbar,
+  ToolbarGroup,
+  ToolbarItem,
+  ToolbarOverflow,
+  ToolbarSeparator,
+} from "@/packages/ui/toolbar";
+
+import { LastEvent, Tip } from "../../components/actions";
+import { DemoPage } from "../../components/kit";
+import { CaptionRow, LabeledToggle } from "../../components/navigation";
+import { Card } from "../../components/platform";
+
+const pointer = platform.idiom === "desktop";
+
+/** A whole number below `n`: a shuffle is random by nature, and nothing about it is reactive. */
+const below = (n: number) => Math.floor(Math.random() * n);
+
+/** A tool's icon size and label type, from the toggle's sizes (its square is the theme's). */
+const toolIcon = () => toggleSizes.md.icon;
+const toolText = () => toggleSizes.md.text;
+
+/** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
+const GAP = terminal ? TERMINAL_GAP : 2;
+
+/** The fades of a tool's parts (a caret that turns, a zoomed preview); nothing moves with reduced motion. */
+const transition = (): ViewStyle => ({
+  transitionProperty: "background-color, border-color, box-shadow, transform, opacity",
+  transitionDuration: reduceMotion() ? 0 : 140,
+  transitionTimingFunction: "ease-out",
+});
+
+/** A hairline between runs of a toolbar's items: across a row, down a column. */
+const rule = (vertical?: boolean): ViewStyle =>
+  vertical
+    ? {
+        height: stroke.hairline,
+        alignSelf: "stretch",
+        marginVertical: 4,
+        marginHorizontal: 6,
+        backgroundColor: colors.line,
+      }
+    : { width: stroke.hairline, height: 18, marginHorizontal: 4, backgroundColor: colors.line };
+
+function Rule(props: { vertical?: boolean }) {
+  return <ToolbarSeparator style={rule(props.vertical)} />;
+}
+
+/**
+ * A tool's icon. A terminal draws no icons: there it is the tool's `label`, as text.
+ */
+function ToolIcon(props: { icon: IconNode; tint: string; size?: number; label: string }) {
+  if (terminal) {
+    return <Text style={{ fontSize: toolText(), color: props.tint }}>{props.label}</Text>;
+  }
+  return <Icon icon={props.icon} size={props.size ?? toolIcon()} tint={props.tint} />;
+}
+
+/**
+ * A command of a toolbar: an `IconButton`, its label what screen readers say, and a tooltip that
+ * carries its shortcut.
+ */
+function Command(props: {
+  icon: IconNode;
+  label: string;
+  shortcut?: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <IconButton
+      variant="ghost"
+      icon={props.icon}
+      accessibilityLabel={props.label}
+      disabled={props.disabled}
+      tooltip={props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined}
+      onPress={props.onPress}
+    />
+  );
+}
+
+/**
+ * An on / off tool of a toolbar: a `Toggle`, the on fill while pressed; an icon, and a label after
+ * it when `text` is set. Its label is what screen readers say and, with a pointer, its tooltip.
+ * In a `ToggleGroup` it is given its `value` and the group holds whether it is pressed.
+ */
+function Mark(props: {
+  icon: IconNode;
+  label: string;
+  text?: string;
+  shortcut?: string;
+  value?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onChange?: (pressed: boolean) => void;
+}) {
+  return (
+    <Toggle
+      icon={props.icon}
+      value={props.value}
+      pressed={props.pressed}
+      disabled={props.disabled}
+      accessibilityLabel={props.label}
+      tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
+      onPressedChange={(on) => props.onChange?.(on)}
+      text={!!props.text}
+    >
+      <If when={props.text}>
+        <Text
+          style={{
+            fontSize: toolText(),
+            fontWeight: font.weight("label"),
+          }}
+        >
+          {props.text}
+        </Text>
+      </If>
+    </Toggle>
+  );
+}
+
+type Align = "left" | "center" | "right" | "justify";
+
+/** An alignment in words, for the caption. */
+const ALIGNED: Record<Align, string> = {
+  left: "left aligned",
+  center: "centered",
+  right: "right aligned",
+  justify: "justified",
+};
+type Block = "Paragraph" | "Heading" | "Quote";
+
+const MARKS: { value: string; icon: IconNode; label: string; shortcut: string }[] = [
+  { value: "bold", icon: Bold, label: "Bold", shortcut: keymap.label("mod+b") },
+  { value: "italic", icon: Italic, label: "Italic", shortcut: keymap.label("mod+i") },
+  { value: "underline", icon: Underline, label: "Underline", shortcut: keymap.label("mod+u") },
+  {
+    value: "strike",
+    icon: Strikethrough,
+    label: "Strikethrough",
+    shortcut: keymap.label("mod+shift+x"),
+  },
+];
+const ALIGNS: { value: Align; label: string; icon: IconNode }[] = [
+  { value: "left", label: "Align left", icon: TextAlignStart },
+  { value: "center", label: "Align center", icon: TextAlignCenter },
+  { value: "right", label: "Align right", icon: TextAlignEnd },
+  { value: "justify", label: "Justify", icon: TextAlignJustify },
+];
+const BLOCKS: { value: Block; icon: IconNode }[] = [
+  { value: "Paragraph", icon: Pilcrow },
+  { value: "Heading", icon: Heading2 },
+  { value: "Quote", icon: TextQuote },
+];
+
+/**
+ * A row of a toolbar's menu: the icon and the label, a press that runs the command and closes the
+ * menu, as choosing a command of a bar does.
+ */
+function Item(props: { label: string; icon?: IconNode; onSelect: () => void; disabled?: boolean }) {
+  return (
+    <MenuItem onSelect={props.onSelect} disabled={props.disabled} icon={props.icon}>
+      {props.label}
+    </MenuItem>
+  );
+}
+
+const TRACKS = [
+  {
+    title: "Night Drive",
+    artist: "Halcyon Arcade",
+    length: 214,
+    art: "https://pbs.twimg.com/media/HS6UIKjWcAAIFCz?format=jpg&name=360x360",
+  },
+  {
+    title: "Paper Lanterns",
+    artist: "Mira Sol",
+    length: 187,
+    art: "https://pbs.twimg.com/media/HS8AAMSWwAEg-aG?format=jpg&name=360x360",
+  },
+  {
+    title: "Low Tide",
+    artist: "The Quiet Fields",
+    length: 243,
+    art: "https://pbs.twimg.com/media/HUgxtn0WYAAHEl8?format=jpg&name=360x360",
+  },
+] as const;
+
+/**
+ * Toolbar, ToolbarGroup and ToolbarSeparator: a text editor's formatting bar (history, a block
+ * menu, marks, an alignment that folds into the overflow menu on a narrow pane, a link popover),
+ * a media player's transport, a vertical palette of tools, and a toolbar the app locks.
+ */
+function Formatting() {
+  type State = { marks: string[]; align: Align; block: Block; link: string };
+  const state = signal<State>({ marks: ["bold"], align: "left", block: "Paragraph", link: "" });
+  const past = signal<State[]>([]);
+  const future = signal<State[]>([]);
+  const commit = (next: Partial<State>, what: string) => {
+    past.set([...past(), state()].slice(-50));
+    future.set([]);
+    state.set({ ...state(), ...next });
+    last.set(what);
+  };
+  const undo = () => {
+    const prev = past().at(-1);
+    if (!prev) return;
+    future.set([state(), ...future()]);
+    past.set(past().slice(0, -1));
+    state.set(prev);
+    last.set("Undo");
+  };
+  const redo = () => {
+    const next = future()[0];
+    if (!next) return;
+    past.set([...past(), state()]);
+    future.set(future().slice(1));
+    state.set(next);
+    last.set("Redo");
+  };
+  const has = (m: string) => state().marks.includes(m);
+  const toggleMark = (m: { value: string; label: string }, on: boolean) =>
+    commit(
+      { marks: on ? [...state().marks, m.value] : state().marks.filter((v) => v !== m.value) },
+      `${m.label}: ${on ? "on" : "off"}`,
+    );
+  const blockOpen = signal(false);
+  const linkOpen = signal(false);
+  const draft = signal("");
+  const applyLink = () => {
+    commit({ link: draft().trim() }, draft().trim() ? `Link: ${draft().trim()}` : "Link removed");
+    linkOpen.set(false);
+  };
+  const decoration = () =>
+    has("underline") && has("strike")
+      ? "underline line-through"
+      : has("underline")
+        ? "underline"
+        : has("strike")
+          ? "line-through"
+          : "none";
+  const block = () => state().block;
+  return (
+    <Card
+      title="Text formatting"
+      subtitle="Marks, blocks, alignment: one Tab stop"
+      right={<Badge>{`${past().length} edits`}</Badge>}
+    >
+      <Toolbar accessibilityLabel="Formatting" style={{ alignSelf: "stretch" }}>
+        <ToolbarGroup accessibilityLabel="History" fold="none" style={{ gap: GAP }}>
+          <ToolbarItem
+            priority={4}
+            menu={<Item label="Undo" icon={Undo2} disabled={past().length === 0} onSelect={undo} />}
+          >
+            <Command
+              icon={Undo2}
+              label="Undo"
+              shortcut={keymap.label("mod+z")}
+              disabled={past().length === 0}
+              onPress={undo}
+            />
+          </ToolbarItem>
+          <ToolbarItem
+            priority={3}
+            menu={
+              <Item label="Redo" icon={Redo2} disabled={future().length === 0} onSelect={redo} />
+            }
+          >
+            <Command
+              icon={Redo2}
+              label="Redo"
+              shortcut={keymap.label("mod+shift+z")}
+              disabled={future().length === 0}
+              onPress={redo}
+            />
+          </ToolbarItem>
+        </ToolbarGroup>
+        <ToolbarItem foldable={false}>
+          <Menu onOpenChange={(open) => blockOpen.set(open)}>
+            <MenuTrigger>
+              <Button
+                variant="ghost"
+                icon={BLOCKS.find((b) => b.value === block())!.icon}
+                expanded={blockOpen()}
+                accessibilityLabel={`Block: ${block()}`}
+              >
+                <If when={pointer || terminal}>
+                  <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
+                </If>
+                <View
+                  style={{
+                    transform: [{ rotate: blockOpen() ? "180deg" : "0deg" }],
+                    ...transition(),
+                  }}
+                >
+                  <Text style={{ fontSize: 9, color: colors.mutedForeground }}>▾</Text>
+                </View>
+              </Button>
+            </MenuTrigger>
+            <MenuContent sideOffset={6} collisionPadding={8} minWidth={190}>
+              {/* One choice of a group: the group says which block is on, a press closes the menu. */}
+              <MenuRadioGroup
+                value={block()}
+                onValueChange={(next) => {
+                  const chosen = BLOCKS.find((b) => b.value === next);
+                  if (chosen) commit({ block: chosen.value }, `Block: ${chosen.value}`);
+                }}
+              >
+                <Each of={BLOCKS}>
+                  {(b) => (
+                    <MenuRadioItem value={b().value} icon={b().icon}>
+                      {b().value}
+                    </MenuRadioItem>
+                  )}
+                </Each>
+              </MenuRadioGroup>
+            </MenuContent>
+          </Menu>
+        </ToolbarItem>
+        <ToolbarGroup accessibilityLabel="Marks" fold="none" style={{ gap: GAP }}>
+          <ToggleGroup
+            inset={false}
+            multiple
+            value={state().marks}
+            onValueChange={(next) => {
+              // The mark whose press changed the set: the group reports the set, not the press.
+              const changed = MARKS.find((m) => next.includes(m.value) !== has(m.value));
+              if (changed) toggleMark(changed, next.includes(changed.value));
+            }}
+            style={{ gap: GAP }}
+          >
+            <Each of={MARKS}>
+              {(m) => (
+                <ToolbarItem
+                  foldable={m().value !== "bold"}
+                  priority={m().value === "italic" ? 5 : m().value === "underline" ? 1 : 0}
+                  menu={
+                    <MenuCheckboxItem
+                      checked={has(m().value)}
+
+                      icon={m().icon}
+                      onCheckedChange={(next) => toggleMark(m(), next)}
+                    >
+                      {m().label}
+                    </MenuCheckboxItem>
+                  }
+                >
+                  <Mark
+                    icon={m().icon}
+                    label={m().label}
+                    shortcut={m().shortcut}
+                    value={m().value}
+                  />
+                </ToolbarItem>
+              )}
+            </Each>
+          </ToggleGroup>
+        </ToolbarGroup>
+        <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit" style={{ gap: GAP }}>
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            value={[state().align]}
+            onValueChange={(next) => {
+              const align = ALIGNS.find((a) => a.value === next[0]);
+              if (align) commit({ align: align.value }, `Align: ${align.value}`);
+            }}
+            style={{ gap: GAP }}
+          >
+            <Each of={ALIGNS}>
+              {(a) => (
+                <ToolbarItem
+                  menu={
+                    // The alignment folded into the overflow menu: one row, the choice the bar shows.
+                    <MenuRadioItem
+                      value={a().value}
+                      checked={state().align === a().value}
+
+                      onSelect={() => commit({ align: a().value }, `Align: ${a().value}`)}
+                    >
+                      {a().label}
+                    </MenuRadioItem>
+                  }
+                >
+                  <Toggle
+                    icon={a().icon}
+                    value={a().value}
+                    accessibilityLabel={a().label}
+                    tooltip={<Tip label={a().label} />}
+                  />
+                </ToolbarItem>
+              )}
+            </Each>
+          </ToggleGroup>
+        </ToolbarGroup>
+        <ToolbarItem foldable={false}>
+          <Popover
+            open={linkOpen()}
+            onOpenChange={(open) => {
+              if (open) draft.set(state().link);
+              linkOpen.set(open);
+            }}
+          >
+            <PopoverTrigger
+              variant="ghost"
+              expanded={linkOpen()}
+              icon={LinkIcon}
+              accessibilityLabel="Link"
+              tooltip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
+            />
+            {/* The popover's field and buttons are stops of their own, not the toolbar's items. */}
+            <PopoverContent
+              side="bottom"
+              align="start"
+              sideOffset={6}
+              collisionPadding={8}
+              width={pointer ? 280 : 320}
+            >
+              <Text
+                style={{ fontSize: pointer ? 12 : 14, fontWeight: "600", color: colors.foreground }}
+              >
+                Link to
+              </Text>
+              <Input
+                value={draft()}
+                onValueChange={(value) => draft.set(value)}
+                onSubmit={applyLink}
+                placeholder="https://"
+                keyboardType="url"
+                autoCapitalize="none"
+                accessibilityLabel="Link address"
+                autoFocus
+              />
+              <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 6 }}>
+                <Button
+                  variant="ghost"
+                  accessibilityLabel="Remove link"
+                  disabled={!state().link}
+                  onPress={() => {
+                    draft.set("");
+                    applyLink();
+                  }}
+                >
+                  Remove
+                </Button>
+                <Button accessibilityLabel="Apply link" onPress={applyLink}>
+                  Apply
+                </Button>
+              </View>
+            </PopoverContent>
+          </Popover>
+        </ToolbarItem>
+        <ToolbarOverflow accessibilityLabel="More formatting" style={{ marginStart: "auto" }}>
+          <Item
+            label="Clear formatting"
+            icon={X}
+            disabled={state().marks.length === 0 && state().block === "Paragraph"}
+            onSelect={() => commit({ marks: [], block: "Paragraph" }, "Clear formatting")}
+          />
+          <Item
+            label="Copy as Markdown"
+            icon={Copy}
+            onSelect={() => last.set("Copied as Markdown")}
+          />
+        </ToolbarOverflow>
+      </Toolbar>
+      <View
+        style={{
+          padding: 12,
+          borderRadius: 8,
+          backgroundColor: colors.muted,
+          borderWidth: 1,
+          borderColor: colors.line,
+          borderLeftWidth: block() === "Quote" ? 3 : 1,
+          borderLeftColor: block() === "Quote" ? colors.primaryInk : colors.line,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: block() === "Heading" ? (pointer ? 20 : 22) : pointer ? 14 : 16,
+            lineHeight: block() === "Heading" ? (pointer ? 26 : 30) : pointer ? 21 : 24,
+            color: block() === "Quote" ? colors.mutedForeground : colors.foreground,
+            fontWeight: has("bold") || block() === "Heading" ? "700" : "400",
+            fontStyle: has("italic") || block() === "Quote" ? "italic" : "normal",
+            textDecorationLine: decoration(),
+            textAlign: state().align,
+          }}
+        >
+          The quick brown fox jumps over{" "}
+          <Text
+            style={{
+              color: state().link ? colors.primaryInk : undefined,
+              textDecorationLine: state().link ? "underline" : decoration(),
+            }}
+          >
+            the lazy dog
+          </Text>
+          , then naps in the sun until the evening breeze comes in.
+        </Text>
+      </View>
+      <CaptionRow
+        label={
+          pointer
+            ? "Tab in, ← → to move"
+            : "Press a tool; what the bar has no room for folds into ⋯"
+        }
+        note={`${state().marks.length} ${state().marks.length === 1 ? "mark" : "marks"}, ${ALIGNED[state().align]}`}
+      />
+    </Card>
+  );
+}
+
+function Player() {
+  const index = signal(0);
+  const playing = signal(false);
+  const shuffle = signal(false);
+  const repeat = signal<"off" | "all" | "one">("off");
+  const muted = signal(false);
+  const volume = signal(70);
+  const elapsed = signal(0);
+  // The bar moves natively from where it is to the end over what is left; JS only ticks the
+  // clock once a second.
+  const progress = createAnimatedValue(0);
+  const track = () => TRACKS[index()];
+  const timer = signal<ReturnType<typeof setInterval> | undefined>(undefined);
+  const stop = () => {
+    clearInterval(timer());
+    timer.set(undefined);
+    void progress.stop();
+  };
+  cleanup(stop);
+  const run = () => {
+    stop();
+    const left = track().length - elapsed();
+    progress.set(elapsed() / track().length);
+    void progress.timing(1, { duration: left * 1000, easing: Easing.linear });
+    timer.set(
+      setInterval(() => {
+        if (elapsed() + 1 >= track().length) return next(true);
+        elapsed.set(elapsed() + 1);
+      }, 1000),
+    );
+  };
+  const load = (i: number) => {
+    index.set((i + TRACKS.length) % TRACKS.length);
+    elapsed.set(0);
+    progress.set(0);
+    if (playing()) run();
+  };
+  function next(ended = false) {
+    if (ended && repeat() === "one") return load(index());
+    if (ended && repeat() === "off" && index() === TRACKS.length - 1) {
+      playing.set(false);
+      stop();
+      return;
+    }
+    load(shuffle() ? index() + 1 + below(TRACKS.length - 1) : index() + 1);
+    last.set(`Next: ${track().title}`);
+  }
+  const previous = () => {
+    // Past the first seconds, back to the start of the track.
+    load(elapsed() > 3 ? index() : index() - 1);
+    last.set(`Previous: ${track().title}`);
+  };
+  const play = () => {
+    playing.set(!playing());
+    if (playing()) run();
+    else stop();
+    last.set(playing() ? `Play: ${track().title}` : "Pause");
+  };
+  // The play button's icon pops as it swaps.
+  const pop = createAnimatedValue(1);
+  effect(() => {
+    playing();
+    if (reduceMotion()) return;
+    pop.set(0.7);
+    void animate(pop, 1, motion.base);
+  });
+  const time = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const cycle = () => {
+    repeat.set(repeat() === "off" ? "all" : repeat() === "all" ? "one" : "off");
+    last.set(`Repeat: ${repeat()}`);
+  };
+  const big = pointer ? 40 : 52;
+  return (
+    <Card title="Media player" subtitle="Buttons, toggles and a slider in one bar">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {/* The cover: one of the gallery's photos, the raised fill under it while it loads. */}
+        <Image
+          src={track().art}
+          style={{
+            width: pointer ? 56 : 64,
+            height: pointer ? 56 : 64,
+            borderRadius: 10,
+            borderCurve: "continuous",
+            objectFit: "cover",
+            backgroundColor: colors.secondary,
+          }}
+        />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text
+            style={{
+              fontSize: pointer ? 14 : 16,
+              fontWeight: "600",
+              color: colors.foreground,
+              numberOfLines: 1,
+            }}
+          >
+            {track().title}
+          </Text>
+          <Text
+            style={{
+              fontSize: pointer ? 12 : 14,
+              color: colors.mutedForeground,
+              numberOfLines: 1,
+            }}
+          >
+            {track().artist}
+          </Text>
+        </View>
+        <Badge>{`${index() + 1} / ${TRACKS.length}`}</Badge>
+      </View>
+      <View style={{ gap: 4 }}>
+        <View
+          style={{
+            height: 4,
+            borderRadius: 2,
+            overflow: "hidden",
+            backgroundColor: colors.muted,
+          }}
+        >
+          <View
+            style={{
+              height: 4,
+              width: "100%",
+              borderRadius: 2,
+              backgroundColor: colors.primary,
+              transformOrigin: "left",
+              transform: [{ scaleX: progress }],
+            }}
+          />
+        </View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Text
+            style={{ fontSize: 11, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
+            {time(elapsed())}
+          </Text>
+          <Text
+            style={{ fontSize: 11, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
+            -{time(track().length - elapsed())}
+          </Text>
+        </View>
+      </View>
+      <Toolbar
+        accessibilityLabel="Playback"
+        style={{
+          alignItems: "center",
+          gap: terminal ? TERMINAL_GAP : pointer ? 4 : 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <Mark
+          icon={Shuffle}
+          label="Shuffle"
+          pressed={shuffle()}
+          onChange={(on) => {
+            shuffle.set(on);
+            last.set(`Shuffle: ${on ? "on" : "off"}`);
+          }}
+        />
+        <ToolbarGroup
+          accessibilityLabel="Transport"
+          style={{ alignItems: "center", gap: terminal ? TERMINAL_GAP : pointer ? 4 : 8 }}
+        >
+          <Command icon={SkipBack} label="Previous" onPress={previous} />
+          <RoundButton
+            accessibilityLabel={playing() ? "Pause" : "Play"}
+            tooltip={<Tip label={playing() ? "Pause" : "Play"} shortcut="Space" />}
+            onPress={play}
+            diameter={big}
+            style={terminal ? undefined : { ...transition() }}
+          >
+            <View style={{ transform: [{ scale: pop }] }}>
+              <If
+                when={playing()}
+                else={
+                  <ToolIcon
+                    icon={Play}
+                    label="Play"
+                    size={pointer ? 18 : 22}
+                    tint={colors.primaryForeground}
+                  />
+                }
+              >
+                <ToolIcon
+                  icon={Pause}
+                  label="Pause"
+                  size={pointer ? 18 : 22}
+                  tint={colors.primaryForeground}
+                />
+              </If>
+            </View>
+          </RoundButton>
+          <Command icon={SkipForward} label="Next" onPress={() => next()} />
+        </ToolbarGroup>
+        <Mark
+          icon={repeat() === "one" ? Repeat1 : Repeat}
+          label={`Repeat: ${repeat()}`}
+          pressed={repeat() !== "off"}
+          onChange={() => cycle()}
+        />
+        <View style={{ flex: 1 }} />
+        <ToolbarGroup
+          accessibilityLabel="Volume"
+          style={{ alignItems: "center", gap: terminal ? TERMINAL_GAP : 6 }}
+        >
+          <Mark
+            icon={muted() || volume() === 0 ? VolumeX : Volume2}
+            label="Mute"
+            pressed={muted()}
+            onChange={(on) => {
+              muted.set(on);
+              last.set(on ? "Muted" : "Unmuted");
+            }}
+          />
+          {/* A slider keeps its own arrow keys: it is a stop of its own, after the toolbar's. */}
+          <Slider
+            value={volume()}
+            step={5}
+            accessibilityLabel="Volume"
+            disabled={muted()}
+            onValueChange={(value) => volume.set(value as number)}
+            onValueCommit={(value) => last.set(`Volume: ${String(value)}`)}
+            style={{ width: pointer ? 96 : 120 }}
+          />
+        </ToolbarGroup>
+      </Toolbar>
+    </Card>
+  );
+}
+
+function Palette() {
+  const TOOLS: {
+    value: string;
+    label: string;
+    key: string;
+    icon: IconNode;
+    hint: string;
+  }[] = [
+    {
+      value: "select",
+      label: "Select",
+      key: "V",
+      icon: MousePointer,
+      hint: "Click a shape to select it; drag to move it",
+    },
+    {
+      value: "hand",
+      label: "Hand",
+      key: "H",
+      icon: Hand,
+      hint: "Drag the canvas to pan around it",
+    },
+    { value: "pen", label: "Pen", key: "P", icon: Pencil, hint: "Draw freehand strokes" },
+    {
+      value: "shape",
+      label: "Rectangle",
+      key: "R",
+      icon: Square,
+      hint: "Drag out a rectangle",
+    },
+    { value: "text", label: "Text", key: "T", icon: Type, hint: "Click to place a text box" },
+    {
+      value: "eraser",
+      label: "Eraser",
+      key: "E",
+      icon: Eraser,
+      hint: "Locked: the document is read-only for erasing",
+    },
+  ];
+  const tool = signal("select");
+  const zoom = signal(100);
+  const at = () => TOOLS.findIndex((t) => t.value === tool());
+  const current = () => TOOLS[at()];
+  return (
+    <Card title="Tool palette" subtitle="A vertical toolbar: ↑ ↓ move, ← → are left alone">
+      <View
+        style={{ flexDirection: "row", gap: terminal ? TERMINAL_GAP : 12, alignItems: "stretch" }}
+      >
+        <Toolbar
+          axis="vertical"
+          accessibilityLabel="Tools"
+          style={{ alignSelf: "flex-start", gap: 2 }}
+        >
+          <ToggleGroup
+            orientation="vertical"
+            inset={false}
+            deselectable={false}
+            value={[tool()]}
+            onValueChange={(next) => {
+              const chosen = TOOLS.find((t) => t.value === next[0]);
+              if (!chosen) return;
+              tool.set(chosen.value);
+              last.set(`Tool: ${chosen.label}`);
+            }}
+            style={{ gap: 2 }}
+          >
+            <Each of={TOOLS}>
+              {(t) => (
+                <Mark
+                  icon={t().icon}
+                  label={t().label}
+                  shortcut={t().key}
+                  value={t().value}
+                  disabled={t().value === "eraser"}
+                />
+              )}
+            </Each>
+          </ToggleGroup>
+          <Rule vertical />
+          <Command
+            icon={ZoomIn}
+            label="Zoom in"
+            disabled={zoom() >= 200}
+            onPress={() => {
+              zoom.set(zoom() + 25);
+              last.set(`Zoom: ${zoom()}%`);
+            }}
+          />
+          <Command
+            icon={ZoomOut}
+            label="Zoom out"
+            disabled={zoom() <= 50}
+            onPress={() => {
+              zoom.set(zoom() - 25);
+              last.set(`Zoom: ${zoom()}%`);
+            }}
+          />
+        </Toolbar>
+        <View
+          style={{
+            flex: 1,
+            minHeight: 200,
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: colors.line,
+            backgroundColor: colors.muted,
+            overflow: "hidden",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            padding: 12,
+          }}
+        >
+          <View
+            style={{
+              transform: [{ scale: zoom() / 100 }],
+              ...transition(),
+              flexDirection: "row",
+              gap: 8,
+              alignItems: "flex-end",
+            }}
+          >
+            <View
+              style={{
+                width: 44,
+                height: 30,
+                borderRadius: 6,
+                backgroundColor: alpha(chart.chart1, 0.3),
+                borderWidth: 1,
+                borderColor: alpha(chart.chart1, 0.6),
+              }}
+            />
+            <View
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 14,
+                backgroundColor: alpha(chart.chart3, 0.3),
+                borderWidth: 1,
+                borderColor: alpha(chart.chart3, 0.6),
+              }}
+            />
+            <View
+              style={{
+                width: 36,
+                height: 46,
+                borderRadius: 6,
+                backgroundColor: alpha(chart.chart2, 0.3),
+                borderWidth: 1,
+                borderColor: alpha(chart.chart2, 0.6),
+              }}
+            />
+          </View>
+          <Text
+            style={{ fontSize: pointer ? 13 : 15, fontWeight: "600", color: colors.foreground }}
+          >
+            {current().label}
+          </Text>
+          <Text
+            style={{
+              fontSize: pointer ? 12 : 13,
+              color: colors.mutedForeground,
+              textAlign: "center",
+            }}
+          >
+            {current().hint}
+          </Text>
+          <Text
+            style={{ fontSize: 11, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
+            {`${zoom()}%`}
+          </Text>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+function Disabled() {
+  const locked = signal(false);
+  const approved = signal(false);
+  const comments = signal(true);
+  return (
+    <Card
+      title="Disabled"
+      subtitle="Everything in it locks, link included"
+      right={<LabeledToggle label="Lock" value={locked()} onChange={(v) => locked.set(v)} />}
+    >
+      <Toolbar
+        accessibilityLabel="Review"
+        disabled={locked()}
+        style={{ alignSelf: "stretch", flexWrap: "wrap" }}
+      >
+        {/* Approved or not is on or off: a toggle, as the comments are. */}
+        <Mark
+          icon={Check}
+          text="Approve"
+          label="Approve"
+          pressed={approved()}
+          onChange={(on) => {
+            approved.set(on);
+            last.set(on ? "Approved" : "Approval withdrawn");
+          }}
+        />
+        <Mark
+          icon={MessageCircle}
+          label="Show comments"
+          pressed={comments()}
+          onChange={(on) => {
+            comments.set(on);
+            last.set(`Comments: ${on ? "shown" : "hidden"}`);
+          }}
+        />
+        <Rule />
+        <ToolbarGroup accessibilityLabel="Share" disabled style={{ gap: GAP }}>
+          <Command icon={Share2} label="Share (needs edit access)" onPress={() => {}} />
+          <Command icon={Download} label="Download (needs edit access)" onPress={() => {}} />
+        </ToolbarGroup>
+        <View style={{ flex: 1 }} />
+        <Link
+          href="https://nsh.dev/docs/review"
+          openWith="app"
+          onOpen={({ href }) => last.set(`Open: ${href}`)}
+        >
+          Review guide
+        </Link>
+      </Toolbar>
+      <CaptionRow
+        label={
+          locked()
+            ? "Locked: no presses, no Tab stop, dimmed for screen readers"
+            : "The share group is disabled on its own; Tab skips it"
+        }
+      />
+    </Card>
+  );
+}
+
+function Last() {
+  return (
+    <Card title="Last event">
+      <LastEvent value={last()} hint="Use a tool" />
+    </Card>
+  );
+}
+
+/** What the demo's cards report last: one line under the title. */
+const last = signal("—");
+
+export function ToolbarDemo() {
+  return (
+    <DemoPage title="Toolbar">
+      <Formatting />
+      <Player />
+      <Palette />
+      <Disabled />
+      <Last />
+    </DemoPage>
+  );
+}

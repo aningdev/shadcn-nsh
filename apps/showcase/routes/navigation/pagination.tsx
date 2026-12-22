@@ -1,0 +1,395 @@
+import { colors, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
+// Pagination: the official gallery's scene
+// (`references/nsh/examples/gallery/demos/PaginationDemo.tsx`) with this library's parts — search
+// results with a count, a table's footer with its page size, a compact pager for a phone, and an
+// archive of ten thousand pages, with an offline state. `nsh/base`'s `Pagination` owns which pages
+// show; the page is the app's.
+import { ChevronRight } from "lucide";
+import { platform, signal, Text, View } from "nsh";
+
+import { Button } from "@/packages/ui/button";
+import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
+
+import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
+import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";
+import { SystemNote, ThemedSegmentedControl } from "../../components/system-controls";
+
+const pointer = platform.desktop;
+const SIZES = ["sm", "md", "lg"] as const;
+
+/** `n` with thousands separators, the same on every platform. */
+const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/**
+ * Pagination: search results with a count, a table's footer with its page size, a compact pager
+ * for a phone, and an archive of ten thousand pages with static ellipses and an offline state.
+ */
+/** Search results with a count: seven pages where the card is wide, five in a phone-wide one. */
+function Results() {
+  const total = 238;
+  const perPage = 10;
+  const pages = Math.ceil(total / perPage);
+  const page = signal(1);
+  const first = () => (page() - 1) * perPage + 1;
+  const last = () => Math.min(page() * perPage, total);
+  const rows = () => Array.from({ length: last() - first() + 1 }, (_, i) => first() + i);
+  return (
+    <DemoCard title="Search results" subtitle={`“native shell”: ${total} results`}>
+      <View style={{ gap: 6, minHeight: pointer ? 260 : 320 }}>
+        <Each of={rows()} key={(n) => n}>
+          {(n) => (
+            <View style={{ gap: 2, paddingVertical: 4 }}>
+              <Text
+                style={{ fontSize: 13, fontWeight: "500", color: colors.primaryInk }}
+              >{`Result ${n()}: Native views for generated UI`}</Text>
+              <Text
+                style={{ fontSize: 12, color: colors.mutedForeground }}
+              >{`docs.example.com/guide/${n()}`}</Text>
+            </View>
+          )}
+        </Each>
+      </View>
+      <View
+        style={{
+          gap: 10,
+          paddingTop: 10,
+          borderTopWidth: 1,
+          borderTopColor: colors.line,
+          alignItems: pointer ? "flex-start" : "center",
+        }}
+      >
+        <Pagination
+          page={page()}
+          totalPages={pages}
+          visiblePages={pointer ? 7 : 5}
+          compact={!pointer}
+          accessibilityLabel="Search results pages"
+          previousAccessibilityLabel="Previous"
+          nextAccessibilityLabel="Next"
+          class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
+          variant={pointer ? "default" : "outline"}
+          renderItem={paginationArrows}
+          onPageChange={(next) => page.set(next)}
+        >
+          <If when={!pointer}>
+            <Text
+              style={{
+                fontSize: 13,
+                color: colors.mutedForeground,
+                fontVariant: ["tabular-nums"],
+              }}
+            >{`${page()} / ${pages}`}</Text>
+          </If>
+        </Pagination>
+        {/* Full width: the caption's label grows, which a centered column would squeeze to nothing. */}
+        <View style={{ alignSelf: "stretch" }}>
+          <CaptionRow
+            label={`Showing ${first()}–${last()} of ${total}`}
+            note={`page ${page()} of ${pages}`}
+          />
+        </View>
+      </View>
+    </DemoCard>
+  );
+}
+
+/** A table's footer: the page size beside the pager, the first row staying in view. */
+function TableFooter() {
+  const orders = 1284;
+  const sizes = ["10", "25", "50"] as const;
+  const size = signal<(typeof sizes)[number]>("25");
+  const page = signal(1);
+  const per = () => Number(size());
+  const pages = () => Math.ceil(orders / per());
+  const first = () => (page() - 1) * per() + 1;
+  const last = () => Math.min(page() * per(), orders);
+  const shown = () =>
+    Array.from({ length: Math.min(4, last() - first() + 1) }, (_, i) => first() + i);
+  return (
+    <DemoCard title="Table footer" subtitle="Newest first; the first row stays in view">
+      <View style={{ gap: 2 }}>
+        <Each of={shown()} key={(n) => n}>
+          {(n) => (
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                paddingVertical: 6,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.line,
+              }}
+            >
+              <Text
+                style={{ fontSize: 13, color: colors.foreground, fontFamily: font.mono }}
+              >{`#${20000 - n()}`}</Text>
+              <Text
+                style={{
+                  fontSize: 13,
+                  color: colors.mutedForeground,
+                  fontVariant: ["tabular-nums"],
+                }}
+              >{`$${((n() * 37) % 900) + 20}.00`}</Text>
+            </View>
+          )}
+        </Each>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, paddingTop: 4 }}>
+          {`and ${last() - first() + 1 - shown().length} more on this page`}
+        </Text>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Rows per page</Text>
+          <ThemedSegmentedControl
+            accessibilityLabel="Rows per page"
+            size="sm"
+            value={size()}
+            items={sizes.map((s) => ({ value: s, label: s }))}
+            onValueChange={(next) => {
+              // The row at the top stays on the page shown.
+              const row = first();
+              size.set(next as (typeof sizes)[number]);
+              page.set(Math.floor((row - 1) / Number(next)) + 1);
+            }}
+          />
+        </View>
+        <Pagination
+          page={page()}
+          totalPages={pages()}
+          accessibilityLabel="Orders pages"
+          previousAccessibilityLabel="Newer"
+          nextAccessibilityLabel="Older"
+          compact={!pointer}
+          class={pointer ? "gap-1" : "items-center justify-between self-stretch"}
+          variant={pointer ? "default" : "outline"}
+          renderItem={paginationArrows}
+          onPageChange={(next) => page.set(next)}
+        >
+          <If when={!pointer}>
+            <Text
+              style={{
+                fontSize: 13,
+                color: colors.mutedForeground,
+                fontVariant: ["tabular-nums"],
+              }}
+            >{`${page()} / ${pages()}`}</Text>
+          </If>
+        </Pagination>
+      </View>
+      <CaptionRow
+        label={`Rows ${grouped(first())}–${grouped(last())} of ${grouped(orders)}`}
+        note={`${pages()} pages`}
+      />
+    </DemoCard>
+  );
+}
+
+/** A compact pager: Previous, the page in words, Next — a reader on a phone. */
+function Compact() {
+  const chapters = [
+    "Arrival",
+    "The Harbor",
+    "Old Maps",
+    "Low Tide",
+    "The Lighthouse",
+    "Fog",
+    "Signals",
+    "The Crossing",
+    "North Shore",
+    "Embers",
+    "Return",
+    "Afterword",
+  ];
+  const page = signal(1);
+  return (
+    <DemoCard title="Compact" subtitle="Previous, the page in words, Next: a reader on a phone">
+      <View style={{ gap: 4, paddingVertical: 8 }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, letterSpacing: 0.4 }}>
+          {`CHAPTER ${page()}`}
+        </Text>
+        <Text style={{ fontSize: 20, fontWeight: "600", color: colors.foreground }}>
+          {chapters[page() - 1]}
+        </Text>
+      </View>
+      <Pagination
+        compact
+        page={page()}
+        totalPages={chapters.length}
+        accessibilityLabel="Chapters"
+        previousAccessibilityLabel="Previous chapter"
+        nextAccessibilityLabel="Next chapter"
+        class="items-center justify-between"
+        variant="outline"
+        renderItem={paginationArrows}
+        onPageChange={(next) => page.set(next)}
+      >
+        <Text
+          style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >{`${page()} / ${chapters.length}`}</Text>
+      </Pagination>
+    </DemoCard>
+  );
+}
+
+/** An archive of ten thousand pages: the one pagination that draws its items, numbers with
+ * separators and the component's static ellipsis. */
+function Archive() {
+  const pages = 10000;
+  const page = signal(5000);
+  // Five pages fit a two-column card's width at five-digit page numbers; more wrap to a second row.
+  const visible = signal<"5" | "7" | "9">("5");
+  const offline = signal(false);
+  const log = signal<string[]>([]);
+  const go = (next: number) => {
+    page.set(next);
+    log.set([`onPageChange(${next})`, ...log()].slice(0, 3));
+  };
+  // Numbers get separators, Previous and Next are chevrons; the ellipsis stays the component's.
+  const draw = (item: PaginationItemState) => {
+    if (item.kind === "ellipsis") return <Text>…</Text>;
+    if (item.kind === "page")
+      return <Text style={{ fontVariant: ["tabular-nums"] }}>{grouped(item.page)}</Text>;
+    return (
+      <View style={item.kind === "previous" ? { transform: [{ rotate: "180deg" }] } : undefined}>
+        <Icon icon={ChevronRight} size={pointer ? 14 : 16} tint={colors.foreground} />
+      </View>
+    );
+  };
+  return (
+    <DemoCard
+      title="Ten thousand pages"
+      subtitle="Ellipses mark the pages they hide"
+      style={{ gap: 12 }}
+    >
+      <View style={{ flexDirection: "row" }}>
+        <View style={{ flex: 1 }} />
+        <LabeledToggle label="Offline" value={offline()} onChange={(v) => offline.set(v)} />
+      </View>
+      <If when={pointer}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Pages shown</Text>
+          <ThemedSegmentedControl
+            accessibilityLabel="Pages shown"
+            size="sm"
+            value={visible()}
+            items={[
+              { value: "5", label: "5" },
+              { value: "7", label: "7" },
+              { value: "9", label: "9" },
+            ]}
+            onValueChange={(v) => visible.set(v as "5" | "7" | "9")}
+          />
+        </View>
+      </If>
+      <Pagination
+        page={page()}
+        totalPages={pages}
+        visiblePages={Number(visible())}
+        disabled={offline()}
+        accessibilityLabel="Archive pages"
+        previousAccessibilityLabel="Previous archive page"
+        nextAccessibilityLabel="Next archive page"
+        compact={!pointer}
+        class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
+        variant={pointer ? "default" : "outline"}
+        size={pointer ? "sm" : "md"}
+        renderItem={draw}
+        onPageChange={(next) => go(next)}
+      >
+        <If when={!pointer}>
+          <Text
+            style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >{`${grouped(page())} / ${grouped(pages)}`}</Text>
+        </If>
+      </Pagination>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={offline() || page() === 1}
+          onPress={() => go(1)}
+        >
+          First page
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={offline() || page() === pages}
+          onPress={() => go(pages)}
+        >
+          Last page
+        </Button>
+      </View>
+      <CaptionRow
+        label={
+          offline()
+            ? "Offline: no presses, no focus, dimmed for screen readers"
+            : `Page ${grouped(page())} of ${grouped(pages)}`
+        }
+      />
+      <View style={{ gap: 2, display: log().length ? "flex" : "none" }}>
+        <Each of={log()}>
+          {(line, i) => (
+            <Text
+              style={{
+                fontSize: 12,
+                fontFamily: font.mono,
+                color: i() === 0 ? colors.foreground : colors.mutedForeground,
+              }}
+            >
+              {line()}
+            </Text>
+          )}
+        </Each>
+      </View>
+    </DemoCard>
+  );
+}
+
+function Sizes() {
+  const pages = SIZES.map(() => signal(1));
+  return (
+    <DemoCard title="Sizes" subtitle="sm, md and lg pagers">
+      <DemoRow>
+        <Each of={SIZES}>
+          {(size, i) => (
+            <View style={{ alignItems: "center", gap: 6 }}>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
+              <Pagination
+                page={pages[i()]()}
+                totalPages={3}
+                size={size()}
+                accessibilityLabel={`Pagination sizes ${size()}`}
+                onPageChange={(next) => pages[i()].set(next)}
+              />
+            </View>
+          )}
+        </Each>
+      </DemoRow>
+    </DemoCard>
+  );
+}
+
+export function PaginationDemo() {
+  return (
+    <DemoPage
+      title="Pagination"
+      note={hint("Swipe or tap the pages", "Click the pages, or focus them and use the arrows")}
+    >
+      <SystemNote />
+      <Results />
+      <TableFooter />
+      <Compact />
+      <Archive />
+      <Sizes />
+    </DemoPage>
+  );
+}

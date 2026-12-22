@@ -2,7 +2,7 @@
 // and the error of a theme that could not be applied. Every commit applies the sparse patch with
 // `selectTheme(defineTheme(...))` and keeps the configuration in the app's storage (`config`).
 //
-// The start-up configuration follows the showcase app (`apps/showcase/theme.ts`): the page is
+// The start-up configuration follows the showcase app (`apps/showcase/lib/theme.ts`): the page is
 // hidden until the stored theme is in, so no visitor sees a frame of the build-time theme.
 import { defineTheme, selectTheme } from "@shadcn-nsh/theme";
 import { setColorScheme, signal, Storage } from "nsh";

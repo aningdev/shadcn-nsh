@@ -4,13 +4,17 @@ Rebuilds NSH Gallery (`references/nsh/examples/gallery`) with this library's com
 and its scenes. The site's home page ("See it running") embeds its web package. See
 [#78](https://github.com/aningdev/shadcn-nsh/issues/78).
 
-- `App.tsx` is the shell; `layout.ts` sets the desktop layout and sidebar width, and `theme.ts` picks
-  the palette, the accent (the palette's built-in primary, the system accent where the platform
-  reports one, or a colour to try) and the appearance, all switchable at runtime.
-- `look.ts` holds the scenes' own styles; `kit.tsx` is the typography and layout parts shared by
-  every scene (page, card, row, timer), taking only theme roles. `groups/<group>.ts` indexes scenes
-  by purpose; `demos/` is one scene per file, laid out through `kit`; it does not enter `Stage` and
-  plays no sound.
+- `App.tsx` is the entry; `components/layout/` is the shell (sidebar, demo pane, phone, settings
+  menu, brand mark), `lib/layout.ts` sets the desktop layout and sidebar width, `lib/navigation.ts`
+  holds the shell's shared state, and `lib/theme.ts` picks the palette, the accent (the palette's
+  built-in primary, the system accent where the platform reports one, or a colour to try) and the
+  appearance, all switchable at runtime.
+- `lib/look.ts` holds the scenes' own styles; `components/kit.tsx` is the typography and layout
+  parts shared by every scene (page, card, row, timer), taking only theme roles, and
+  `components/<group>.tsx` holds each group's shared parts; `components/lazy.tsx` loads a scene on
+  demand. `routes/index.ts` lists the scenes by group; `routes/<group>/<scene>.tsx` is
+  one scene per file, laid out through `kit`; it does not enter `Stage` and plays no sound.
+  `features/` holds the apps' own parts (`chat/`, `stocks/`, `editors/`).
 - `assets/` holds the images, fonts and media the scenes use; `locales/` holds the strings;
   `tests/` holds the shell's behavioural tests.
 

@@ -57,14 +57,14 @@ export default defineConfig({
     // A few looks keep a pattern the rule would reject. Each entry names the file, so a change
     // is made in that look, not by turning the rule off everywhere (`docs/ARCHITECTURE.md`).
     overrides: [
-      // showcase App.tsx, animations.tsx and gestures.tsx: a `let` in the body is reassigned from
+      // showcase sidebar.tsx, animations.tsx and gestures.tsx: a `let` in the body is reassigned from
       // callbacks (a ref, a layout or a scroll handler). An NSH body runs once, so no later render
       // can disagree.
       {
         files: [
-          "apps/showcase/App.tsx",
-          "apps/showcase/demos/animations.tsx",
-          "apps/showcase/demos/gestures.tsx",
+          "apps/showcase/components/layout/sidebar.tsx",
+          "apps/showcase/routes/motion/animations.tsx",
+          "apps/showcase/routes/motion/gestures.tsx",
         ],
         rules: { "react/immutability": "off" },
       },
