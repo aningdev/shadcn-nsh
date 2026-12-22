@@ -14,13 +14,14 @@ import { CAPSULE_RADIUS, colors, feedback, rounded, tints, shape, stroke } from 
 import { disabledClass, pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { MessageContext } from "./lib/message";
+import { outlineStyle } from "./lib/outline-look";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /**
- * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the raised neutral
+ * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the grey neutral
  * of a page's own content; `muted`, a quieter fill; `tinted`, the accent as a soft wash;
- * `outline`, a hairline around the page's fill; `ghost`, no frame at all (assistant text that
+ * `outline`, a hairline with no fill; `ghost`, no frame at all (assistant text that
  * runs the full width); `destructive`, a failed or dangerous turn.
  */
 export type BubbleVariant =
@@ -417,8 +418,8 @@ function ink(variant: BubbleVariant): string {
   }
 }
 
-/** The fill a bubble's frame takes, before its edge (none but `outline` has one). */
-function fill(variant: BubbleVariant): string {
+/** The fill of a bubble's frame; `outline` wears `outlineStyle` instead. */
+function fill(variant: Exclude<BubbleVariant, "outline">): string {
   switch (variant) {
     case "default":
       return token("primary");
@@ -428,8 +429,6 @@ function fill(variant: BubbleVariant): string {
       return token("muted");
     case "tinted":
       return tints.primary;
-    case "outline":
-      return token("background");
     case "ghost":
       return "transparent";
     case "destructive":
@@ -441,8 +440,8 @@ function fill(variant: BubbleVariant): string {
  * A bubble's look, after shadcn/ui's: what it holds at its own width, up to 80% of the column
  * (all of it for `ghost`), on the sender's side; the frame a card's corners, 12 points of room
  * either side and 8 above and below, in the variant's fill and ink — the accent's fill and ink for
- * `default`, the raised neutral for `secondary`, the muted fill for `muted`, the accent's wash for
- * `tinted`, a hairline on the page's fill for `outline`, and the danger's wash for `destructive`.
+ * `default`, the grey neutral for `secondary`, the muted fill for `muted`, the accent's wash for
+ * `tinted`, a hairline with no fill for `outline`, and the danger's wash for `destructive`.
  * A `ghost` bubble has no frame and no room of its own: the content stands on the page. Reactions
  * are a pill 6 points either side and 3 above and below in the muted fill, 4 points apart, ringed
  * 3 points in the card's color where they cross the bubble, hung three quarters of their height off
@@ -483,8 +482,9 @@ const bubbleLook: BubbleLook = {
         : { borderBottomStartRadius: shape.control / 2 }
       : {}),
     borderWidth: stroke.hairline,
-    borderColor: variant === "outline" ? colors.border : "transparent",
-    backgroundColor: fill(variant),
+    ...(variant === "outline"
+      ? outlineStyle()
+      : { borderColor: "transparent", backgroundColor: fill(variant) }),
     ...(variant === "ghost" ? {} : { paddingHorizontal: padX, paddingVertical: padY }),
   }),
   text: (variant: BubbleVariant): TextStyle => ({

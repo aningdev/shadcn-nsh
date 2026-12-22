@@ -92,7 +92,7 @@ describe("one-way DTCG & DESIGN.md exports", () => {
     });
   }
 
-  test("button-secondary names the face the control reads, not always `raised`", () => {
+  test("button-secondary names the fill the theme states", () => {
     const secondaryBg = (id: string) => {
       const entry = ALL_THEMES.find((theme) => theme.id === id)!;
       return exportDesignMd(entry).match(
@@ -102,7 +102,7 @@ describe("one-way DTCG & DESIGN.md exports", () => {
     expect(secondaryBg("shadcn")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("apple")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("material")).toBe('"{colors.light.secondary}"');
-    expect(secondaryBg("winui")).toBe('"#ffffff"');
+    expect(secondaryBg("winui")).toBe('"#1a1a1a12"');
   });
 
   test("DESIGN.md names the theme radius layer, not a stray `A-layer`", () => {

@@ -306,8 +306,23 @@ export const baseSpec: ThemeSpec = {
         face: { color: "primary", alpha: 0.12 },
         edge: { color: "primary-ink", alpha: 0.45 },
       },
-      secondary: { face: { face: "raised" }, edge: "border" },
-      outline: { face: "transparent", edge: "border" },
+      // A wash of the ink, so the grey shows on the page and on a card alike.
+      secondary: {
+        face: {
+          light: { color: "foreground", alpha: 0.07 },
+          dark: { color: "foreground", alpha: 0.1 },
+        },
+        hover: {
+          light: { color: "foreground", alpha: 0.1 },
+          dark: { color: "foreground", alpha: 0.14 },
+        },
+        press: {
+          light: { color: "foreground", alpha: 0.14 },
+          dark: { color: "foreground", alpha: 0.18 },
+        },
+        disabled: "none",
+      },
+      outline: { edge: { light: "border", dark: { color: "foreground", alpha: 0.18 } } },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: { face: "raised" },
     },
@@ -575,12 +590,6 @@ const gallerySpec: ThemeSpec = {
   },
   controls: {
     ...baseSpec.controls,
-    button: {
-      ...baseSpec.controls.button,
-      // The official gallery has no bare outline: its outline control rests on the raised finish
-      // with the border edge, and under the pointer it lightens (`finish.hover`).
-      outline: { face: { face: "raised" }, edge: "border" },
-    },
   },
   motion: {
     ...baseSpec.motion,

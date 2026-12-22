@@ -290,10 +290,12 @@ export const winui = defineTheme({
       raised: {
         shadow: null,
         light: {
+          background: controlFill.light,
           border: "oklch(0 0 0 / 0.059)",
           borderBottom: "oklch(0 0 0 / 0.161)",
         },
         dark: {
+          background: controlFill.dark,
           border: "oklch(1 0 0 / 0.071)",
           borderTop: "oklch(1 0 0 / 0.094)",
         },
@@ -316,8 +318,14 @@ export const winui = defineTheme({
     button: {
       // A checked ToggleButton / AppBarToggleButton is AccentFillColorDefault with TextOnAccentFillColorPrimary.
       pressed: { face: "primary", ink: "primary-foreground" },
-      secondary: { face: controlFill, edge: { face: "raised" } },
-      outline: { face: controlFill, edge: { face: "raised" } },
+      // The disabled surface is a fill told from the page by its edge, which a secondary never has.
+      secondary: {
+        disabled: {
+          light: { color: "foreground", alpha: 0.04 },
+          dark: { color: "foreground", alpha: 0.06 },
+        },
+      },
+      outline: { edge: { light: "line" } },
       destructive: { edge: "none" },
     },
     field: {

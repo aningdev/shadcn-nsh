@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
+import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials, tintOf } from "../materials";
 import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
@@ -150,10 +151,8 @@ const {
   layerSurface,
   layerSurfaceBody,
   materialMode,
-  resolveEdge,
   resolveFill,
   controlFace,
-  controlFaceHasEdgeLine,
   controlFaceShadow,
   surface,
   surfaceBody,
@@ -744,15 +743,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const s2 = controlFaceShadow("raised");
     expect(s1).toBe(s2);
 
-    expect(controlFaceHasEdgeLine("raised")).toBe(false);
     expect(surfaceIsTranslucent("glass")).toBe(true);
 
     // Theme with edge lines (winui) and translucent glass (apple)
     selectTheme(winui);
     expect(surface("card")).not.toBe(c1);
     expect(surfaceBody("card")).not.toBe(b1);
-    expect(controlFaceHasEdgeLine("raised")).toBe(true);
-    expect(controlFaceHasEdgeLine("raised")).toBe(true);
     expect(controlFaceShadow("raised")).toBe("none");
     expect(controlFaceShadow("raised")).toBe("none");
 
@@ -804,41 +800,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(afterFirstRead).toBe(1);
     expect(surfaceShadow("card")).toBeUndefined();
     expect(tokenCalls.get("card")).toBe(afterFirstRead);
-  });
-
-  test("resolveEdge with border: null returns transparent rather than falling back to colors.border", () => {
-    const borderless = defineTheme({
-      id: "borderless-probe",
-      label: "Borderless Probe",
-      extends: nshGallery.spec,
-      controls: {
-        face: { raised: { border: null, light: { border: null }, dark: { border: null } } },
-        button: {
-          outline: { edge: { face: "raised" } },
-          secondary: { edge: { face: "raised" } },
-        },
-      },
-      surfaces: {
-        card: {
-          border: null,
-          light: { border: null },
-          dark: { border: null },
-          borderBottom: "line",
-        },
-      },
-    });
-
-    selectTheme(borderless);
-    expect(resolveEdge({ face: "raised" })).toEqual({ borderColor: "transparent" });
-    expect(resolveEdge({ surface: "card" })).toEqual({
-      borderColor: "transparent",
-      borderBottomColor: colors.line,
-    });
-
-    const btn = control("button");
-    expect(btn.outlineEdge).toBe("transparent");
-    expect(btn.outline.edge.borderColor).toBe("transparent");
-    expect(btn.secondary.style.borderColor).toBe("transparent");
   });
 
   test("relativeAlpha handles oklch(...) tokens via alpha() and routes alias/color reads through readToken cache", () => {
@@ -1269,18 +1230,52 @@ describe("paired foregrounds", () => {
     expect(fallback.style.borderWidth).toBe(0);
   });
 
-  test("a secondary button's content takes its face's ink", () => {
-    // NSH Gallery lifts the face as the raised surface; Material fills with `secondary`.
-    selectTheme(null);
-    expect(control("button").secondary.face?.kind).toBe("surface");
-    expect(control("button").secondary.ink).toBe(controlFace("raised").ink);
-    for (const theme of [material] as const) {
+  test("in every theme a secondary control is a visible grey fill with no edge or shadow, and an outline shows an edge", () => {
+    const luminance = (rgb: readonly number[]) => {
+      const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const over = (paint: string, ground: string) => {
+      const [gr, gg, gb] = parseCssColorToRgba(ground, 1);
+      const [r, g, b, a] = parseCssColorToRgba(paint, 1);
+      return luminance([r * a + gr * (1 - a), g * a + gg * (1 - a), b * a + gb * (1 - a)]);
+    };
+    const contrast = (one: number, other: number) =>
+      (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+    for (const theme of [nshGallery, apple, material, shadcn, winui]) {
       selectTheme(theme);
-      expect({ theme: theme.id, ink: control("button").secondary.ink }).toEqual({
-        theme: theme.id,
-        ink: colors.secondaryForeground,
-      });
+      for (const mode of ["light", "dark"] as const) {
+        colorSchemeSig.set(mode);
+        const { secondary, outlineEdge } = control("button");
+        const at = `${theme.id} ${mode}`;
+        expect({
+          at,
+          border: secondary.style.borderColor,
+          shadow: secondary.style.boxShadow,
+        }).toEqual({
+          at,
+          border: "transparent",
+          shadow: "none",
+        });
+        for (const ground of [colors.background, colors.card]) {
+          const page = over(ground, ground);
+          const rest = over(secondary.style.backgroundColor as string, ground);
+          expect(contrast(rest, page), at).toBeGreaterThan(1.07);
+          expect(contrast(over(outlineEdge, ground), page), `${at} outline`).toBeGreaterThan(1.2);
+          if (secondary.hover === null) continue;
+          expect(contrast(over(secondary.hover, ground), rest), `${at} hover`).toBeGreaterThan(
+            1.05,
+          );
+        }
+      }
     }
+  });
+
+  test("a secondary control's content takes the pair of its fill, else the text's ink", () => {
+    selectTheme(null);
+    expect(control("button").secondary.ink).toBe(colors.foreground);
+    selectTheme(material);
+    expect(control("button").secondary.ink).toBe(colors.secondaryForeground);
   });
 });
 

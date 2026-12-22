@@ -138,7 +138,6 @@ export {
   compileSurfaceLayer,
   control,
   controlFace,
-  controlFaceHasEdgeLine,
   controlFaceShadow,
   controlHeight,
   cornerCurve,

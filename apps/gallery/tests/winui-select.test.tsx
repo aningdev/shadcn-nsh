@@ -56,29 +56,23 @@ for (const scheme of ["light", "dark"] as const) {
     expect(focused?.borderColors).toEqual(WINUI[scheme].edges);
   });
 
-  test(`the WinUI outline button and the default select share the standard Button face, ${scheme}`, async () => {
+  test(`the WinUI default select rests on the standard Button face, ${scheme}`, async () => {
     const app = await openGallery("./winui-select.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
     });
     const want = WINUI[scheme];
-    const button = app.viewStyle("id:button-outline");
     const select = app.viewStyle("id:select");
-    expect(button?.backgroundColor).toBe(want.rest);
-    expect(select?.backgroundColor).toBe(button?.backgroundColor);
-    expect(select?.borderColors).toEqual(button?.borderColors);
-    expect(select?.borderWidths).toEqual(button?.borderWidths);
-    expect(select?.boxShadow).toEqual(button?.boxShadow);
-    expect(select?.cornerRadii).toEqual(button?.cornerRadii);
+    expect(select?.backgroundColor).toBe(want.rest);
+    expect(select?.borderWidths).toEqual([1, 1, 1, 1]);
+    expect(select?.boxShadow ?? []).toEqual([]);
+    expect(select?.cornerRadii).toEqual([4, 4, 4, 4]);
     expect(select?.borderColors).toEqual(want.edges);
     expect(app.layout("id:button-outline")?.height).toBe(32);
     expect(app.layout("id:select")?.height).toBe(32);
     expect(app.spanStyle("id:select >> text:Email").fontSize).toBe(14);
 
-    await app.hover("id:button-outline");
-    const buttonHover = app.viewStyle("id:button-outline")?.backgroundColor;
     await app.hover("id:select");
-    expect(app.viewStyle("id:select")?.backgroundColor).toBe(buttonHover);
     expect(app.viewStyle("id:select")?.backgroundColor).toBe(want.hover);
   });
 }

@@ -274,24 +274,6 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   );
 }
 
-/**
- * The material a quiet button or toggle wears: the theme's face of its `secondary` or `outline`
- * variant, or of its on state. `null` for the filled and destructive variants, a bare one at
- * rest, a disabled one, and a face with no surface of its own.
- */
-export function buttonMaterial(
-  variant: string,
-  on: boolean,
-  disabled: boolean,
-): ResolvedSurface | null {
-  if (disabled || variant === "default" || variant === "destructive") return null;
-  const button = control("button");
-  if (on) return button.pressed.face?.surface ?? null;
-  if (variant === "outline") return button.outline.resolvedFace?.surface ?? null;
-  if (variant === "secondary") return button.secondary.face?.surface ?? null;
-  return null;
-}
-
 /** The in-flow surface roles (`card`, `inset`: on the page, not in a stacking layer). */
 export type ViewSurfaceRole = Exclude<
   SurfaceRole,

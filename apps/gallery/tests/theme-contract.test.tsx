@@ -76,17 +76,13 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
       return transparent(border) ? ZERO : strokeControl;
     };
 
-    // Button: md size, pointer tier; its fill is the raised surface when the button's shade
-    // is `raised`, and the shadow follows that surface's elevation.
+    // Secondary button: md size, pointer tier; a grey fill with no shadow in any theme.
     const button = app.viewStyle("id:button");
     const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);
     expect(button?.cornerRadii ?? []).toEqual(four(buttonCorner));
     expect(borderWidthsOf(button)).toEqual(four(strokeControl));
-    expect(shadowOf(button)).toBe(
-      typeof spec.controls.button.shade === "object" &&
-        spec.controls.button.shade.face === "raised" &&
-        hasShadows(spec.controls.face.raised),
-    );
+    expect(button?.backgroundColor).toBeDefined();
+    expect(shadowOf(button)).toBe(false);
 
     // Input: a field's sides are either all drawn (a boxed field) or its bottom edge alone (an
     // underline field, whose bottom corners are square).

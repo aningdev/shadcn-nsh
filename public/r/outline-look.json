@@ -2,7 +2,7 @@
   "name": "outline-look",
   "type": "registry:lib",
   "title": "Outline look",
-  "description": "The resting outline control face, edge, shadow and sheen shared by Button and form triggers.",
+  "description": "The one outline look, an edge with no fill, shared by Button, Toggle and Bubble.",
   "dependencies": [],
   "registryDependencies": ["theme"],
   "files": [
@@ -10,7 +10,7 @@
       "path": "packages/ui/lib/outline-look.ts",
       "type": "registry:lib",
       "target": "lib/ui/outline-look.ts",
-      "content": "// The shared outline control look: the standard button's outline face, edge, shadow and sheen.\n// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.\n\nimport { token, type ViewStyle } from \"nsh\";\n\nimport { control, terminal } from \"../../theme\";\n\n/**\n * The resting paint of the standard outline control (`controls.button.outline`): its resolved face\n * (fill, shadow and sheen) under its whole edge, shared by Button and the Select outline trigger.\n */\nexport function outlineFaceStyle(): ViewStyle {\n  const { face, style } = control(\"button\").outline;\n  // The terminal shows no hover until the pointer is there: a soft `secondary` band, as a ghost\n  // control's, so the outline reads as pressable.\n  return { backgroundColor: terminal ? token(\"secondary\") : face, ...style };\n}\n"
+      "content": "// The one outline look: an edge with no fill, in every theme.\n// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.\n\nimport type { ViewStyle } from \"nsh\";\n\nimport { control } from \"../../theme\";\n\n/**\n * The resting paint of an `outline` variant, shared by `Button`, `Toggle` and `Bubble`: the theme's\n * edge (`controls.button.outline.edge`) round no fill and no shadow.\n */\nexport function outlineStyle(): ViewStyle {\n  return {\n    backgroundColor: \"transparent\",\n    borderColor: control(\"button\").outlineEdge,\n    boxShadow: \"none\",\n  };\n}\n"
     }
   ]
 }
