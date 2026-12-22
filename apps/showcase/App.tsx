@@ -55,6 +55,7 @@ import {
   InputGroupText,
 } from "@/packages/ui/input-group";
 import { ItemContent, ItemTitle } from "@/packages/ui/item";
+import { Link } from "@/packages/ui/link";
 import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/packages/ui/listbox";
 import {
   Menu,
@@ -561,19 +562,12 @@ function Sidebar() {
             borderTopColor: frameEdge() ?? colors.line,
           }}
         >
-          {/* Where the library lives, for screenshots of the showcase. */}
-          <Text
-            style={{
-              flex: 1,
-              minWidth: 0,
-              numberOfLines: 1,
-              fontSize: 13,
-              fontWeight: "500",
-              color: colors.mutedForeground,
-            }}
-          >
-            shadcn-nsh
-          </Text>
+          {/* Where the library lives: the name shows in screenshots, a press opens its site. */}
+          <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+            <Link quiet href="https://shadcn-nsh.aning.dev/">
+              shadcn-nsh
+            </Link>
+          </View>
           <SettingsMenu />
         </View>
       </ThemedSurface>
