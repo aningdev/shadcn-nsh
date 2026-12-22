@@ -2,8 +2,9 @@
 // selected one, the toggle in the sidebar's top row hides it (the demo pane's row then carries the
 // toggle), `mod+b` does the same, the demo list is one stop of Tab with the arrows moving through it,
 // the settings menu at the sidebar's foot switches the palette (a themed color redraws at once) and
-// the appearance, and offers no accent source where the platform reports no accent, and a narrow window shows the phone layout with the open demo kept, both ways. The
-// app itself is the fixture (`../App.tsx`).
+// the appearance, its accent submenu recolours every palette and offers the system accent only where the
+// platform reports one, and a narrow window shows the phone layout with the open demo kept, both
+// ways. The app itself is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the sidebar and the chosen demo beside it. */
@@ -42,10 +43,36 @@ test("the settings menu at the sidebar's foot switches the palette and the appea
   expect(app.storage()["appearance"]).toBe("dark");
 });
 
-test("a phone offers no accent choice: iOS reports no system accent", async () => {
-  const app = await open("../App.tsx", phone);
+test("the accent submenu recolours the app, across palettes and back to the built-in", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  const primary = () => app.viewStyle("role:button[Save]")?.backgroundColor;
+  const builtIn = primary();
+  const choose = async (label: string) => {
+    await app.press("label:App settings");
+    await app.press("text:Accent color");
+    await app.waitFor("text:Graphite");
+    await app.press(`text:${label}`);
+  };
+  await choose("Purple");
+  await app.waitUntil(() => app.storage()["accent"] === "purple" && primary() !== builtIn);
+  const purple = primary();
+  // Another palette keeps the colour picked.
   await app.press("label:App settings");
-  await app.waitFor("text:Dark");
+  await app.press("text:shadcn/ui");
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
+  expect(primary()).toBe(purple);
+  await choose("Built-in");
+  await app.waitUntil(() => app.storage()["accent"] === "theme" && primary() !== purple);
+});
+
+test("a phone offers colours but no system accent: iOS reports none", async () => {
+  const app = await open("../App.tsx", phone);
+  await app.press("label:App settings >> nth=0");
+  await app.press("text:Accent color");
+  await app.waitFor("text:Purple");
   expect(app.shows("text:System accent")).toBe(false);
 });
 

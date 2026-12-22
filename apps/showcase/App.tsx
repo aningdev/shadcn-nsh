@@ -10,6 +10,7 @@
 import {
   activeTheme,
   colors,
+  font,
   layerSurface,
   rounded,
   shape,
@@ -63,6 +64,9 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
 } from "@/packages/ui/menu";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
@@ -86,13 +90,15 @@ import { styling } from "./groups/styling";
 import { desktop, setPaneWidth, SIDEBAR } from "./layout";
 import {
   accent,
-  accentChoosable,
+  ACCENT_COLORS,
   appearance,
   chooseAccent,
   choosePalette,
   followWindowBackdrop,
   palette,
   setAppearance,
+  systemAccentShown,
+  type Accent,
   type Appearance,
 } from "./theme";
 
@@ -174,10 +180,12 @@ function SidebarToggle() {
   );
 }
 
-/** Where the primary comes from, in the menu's order: the palette's own colour or the system accent. */
-const ACCENTS: { id: "theme" | "system"; label: string }[] = [
+/** Where the primary comes from, in the menu's order: the palette's own colour, the system accent
+ * where the platform reports one (not the web or iOS), then the colours to try. */
+const accents = (): { id: Accent; label: string; color?: string }[] => [
   { id: "theme", label: "Built-in" },
-  { id: "system", label: "System accent" },
+  ...(systemAccentShown() ? [{ id: "system" as const, label: "System accent" }] : []),
+  ...ACCENT_COLORS,
 ];
 
 /** The appearance choices, in the menu's order. */
@@ -188,9 +196,10 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
 ];
 
 /**
- * The app's settings, after the official gallery's: one gear opening the palettes, the accent
- * (where the platform reports one) and the appearances, each a radio group. At the foot of the sidebar it opens upward; in a phone's system
- * header (`bar`) the trigger draws no fill of its own, the header's item does.
+ * The app's settings, after the official gallery's: one gear opening the palettes, the
+ * accents (a submenu) and the appearances, each a radio group. At the foot of the sidebar it opens
+ * upward; in a phone's system header (`bar`) the trigger draws no fill of its own, the header's item
+ * does.
  */
 function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
@@ -229,22 +238,49 @@ function SettingsMenu(props: { bar?: boolean }) {
               {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
-          {/* The system accent exists only where the platform reports one (not the web or iOS). */}
-          <If when={accentChoosable()}>
-            <MenuSeparator />
-            <MenuLabel>Accent</MenuLabel>
-            <MenuRadioGroup
-              value={accent()}
-              onValueChange={(next) => {
-                const chosen = ACCENTS.find((entry) => entry.id === next);
-                if (chosen) chooseAccent(chosen.id);
-              }}
-            >
-              <Each of={ACCENTS}>
-                {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
-              </Each>
-            </MenuRadioGroup>
-          </If>
+          <MenuSeparator />
+          <MenuSub>
+            <MenuSubTrigger>Accent color</MenuSubTrigger>
+            <MenuSubContent sideOffset={4}>
+              <MenuRadioGroup
+                value={accent()}
+                onValueChange={(next) => {
+                  const chosen = accents().find((entry) => entry.id === next);
+                  if (chosen) chooseAccent(chosen.id);
+                }}
+              >
+                <Each of={accents()}>
+                  {(entry) => (
+                    <MenuRadioItem value={entry().id}>
+                      <>
+                        <Text
+                          style={{
+                            flexGrow: 1,
+                            fontSize: font.size("body"),
+                            color: colors.foreground,
+                          }}
+                        >
+                          {entry().label}
+                        </Text>
+                        <If when={entry().color}>
+                          {(color) => (
+                            <View
+                              style={{
+                                width: 12,
+                                height: 12,
+                                borderRadius: 6,
+                                backgroundColor: color(),
+                              }}
+                            />
+                          )}
+                        </If>
+                      </>
+                    </MenuRadioItem>
+                  )}
+                </Each>
+              </MenuRadioGroup>
+            </MenuSubContent>
+          </MenuSub>
           <MenuSeparator />
           <MenuLabel>Appearance</MenuLabel>
           <MenuRadioGroup

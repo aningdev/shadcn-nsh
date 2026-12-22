@@ -5,8 +5,8 @@ and its scenes. The site's home page ("See it running") embeds its web package. 
 [#78](https://github.com/aningdev/shadcn-nsh/issues/78).
 
 - `App.tsx` is the shell; `layout.ts` sets the desktop layout and sidebar width, and `theme.ts` picks
-  the palette, the accent source (the palette's built-in primary or the system accent, offered
-  where the platform reports one) and the appearance, all switchable at runtime.
+  the palette, the accent (the palette's built-in primary, the system accent where the platform
+  reports one, or a colour to try) and the appearance, all switchable at runtime.
 - `look.ts` holds the scenes' own styles; `kit.tsx` is the typography and layout parts shared by
   every scene (page, card, row, timer), taking only theme roles. `groups/<group>.ts` indexes scenes
   by purpose; `demos/` is one scene per file, laid out through `kit`; it does not enter `Stage` and
