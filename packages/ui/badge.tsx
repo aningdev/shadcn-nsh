@@ -1,5 +1,4 @@
 // A small capsule label.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { reduceMotion, split, View, Text, type ViewProps } from "nsh";
 

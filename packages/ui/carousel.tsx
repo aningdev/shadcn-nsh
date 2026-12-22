@@ -1,6 +1,5 @@
 // A carousel: the look (arrows, the pagination's pill and its dots) and the parts on `nsh/base`'s
 // carousel.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

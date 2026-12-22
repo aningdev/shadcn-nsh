@@ -1,5 +1,4 @@
 // A progress: the look and the `Progress` that wears it.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AnimatedValue, JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {

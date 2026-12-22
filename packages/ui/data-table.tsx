@@ -1,5 +1,4 @@
 // Data table: the `DataTable` that wears the shared table look.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { split } from "nsh";
 import {

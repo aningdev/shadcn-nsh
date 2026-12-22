@@ -1,7 +1,5 @@
 /**
  * Elevation, the semantic surface layers, the edge shadows they draw, and resolved faces.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsProps } from "nsh";
 import { platform } from "nsh";

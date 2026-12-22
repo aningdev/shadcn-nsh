@@ -1,5 +1,4 @@
 // A stat: a small muted label over a value, for grids of figures.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";

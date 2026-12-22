@@ -1,6 +1,5 @@
 // What a section's surface looks like: the flat section finish, a themed surface and the
 // renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { context, split, untracked, View } from "nsh";

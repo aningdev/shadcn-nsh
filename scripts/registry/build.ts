@@ -4,7 +4,7 @@
  * `bun run test:install` calls the same function to build a fresh copy in a temporary directory,
  * so the committed artifact and what the test compares it with cannot be built two ways.
  *
- * A copied file is the file itself, headers and credit line included: an app that reads a
+ * A copied file is the file itself, header comment included: an app that reads a
  * copied file reads the same text as this repository.
  *
  *   bun run registry:build

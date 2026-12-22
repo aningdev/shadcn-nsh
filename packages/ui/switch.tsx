@@ -1,5 +1,4 @@
 // A switch: the look (`switchLook`) and the `Switch` that wears it.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
 import { reduceMotion, split, View } from "nsh";

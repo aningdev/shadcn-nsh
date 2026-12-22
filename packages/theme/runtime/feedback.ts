@@ -1,7 +1,5 @@
 /**
  * Hover, press, focus, disabled and passive feedback drawn from the theme's `feedback` values.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { ViewStyle } from "nsh";
 import { reduceMotion } from "nsh";

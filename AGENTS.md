@@ -14,7 +14,7 @@
 - 除演示、showcase、gallery fixture 外，不在应用里给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道交给组件，覆盖只用 `class` / `style`。见 [`docs/component-authoring.md`](docs/component-authoring.md#外观与覆盖)
 - 把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）放进组件库或 registry
 - 为旧 registry id 提供别名
-- 删掉根目录 `NOTICE` 或已有文件头的 Apache-2.0 致谢行（`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.`）。带这行的文件代码仍归本库，可以直接改
+- 删掉根目录 `NOTICE`，或在文件头写来源致谢：改编自 NSH 的文件只在 `NOTICE` 里列出，改名或删除时同步那份清单。这些文件的代码归本库，可以直接改
 
 ## 工作约定
 

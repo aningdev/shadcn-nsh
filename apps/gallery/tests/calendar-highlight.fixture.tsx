@@ -1,5 +1,4 @@
 // A calendar's keyboard highlight takes the list's transient highlight, not its selected fill.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { control } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 

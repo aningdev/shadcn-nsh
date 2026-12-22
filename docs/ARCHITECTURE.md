@@ -15,7 +15,7 @@ _Avoid_: Prettier、npm / pnpm 脚本
 **分发**：Copy-into-app 走 shadcn registry（`registry.json` → `public/r`）与 CLI `shadcn-nsh`；TSX `nshm` 走根 `nsh.json`（`nsh add github:aningdev/shadcn-nsh`），零 npm 依赖。
 _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 
-**许可**：MIT。改编自 NSH 的文件保持 Apache-2.0，由文件头致谢行与根 `NOTICE` 注明。
+**许可**：MIT。改编自 NSH 的文件保持 Apache-2.0，由根 `NOTICE` 列出。
 
 ## 产品与应用
 
@@ -40,7 +40,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
 - `packages/theme/`：五套主题（`nsh-gallery`、`shadcn`、`apple`、`material`、`winui`）与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。`apple` 与 `winui` 在 `chrome`、`overlay`、`modal`、`hint`、`glass` 上声明玻璃（`modal` 为 `thick`，其余为 `regular`）；`nsh-gallery` 只在 `glass` 上声明；`shadcn` 与 `material` 不透明。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。契约见 [`theme.md`](theme.md)。
-- `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件在文件头一行致谢，代码归本库。
+- `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
 - `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：look 的类与内联样式怎么分（`lookClasses`）、类合并（`joinClass`、`mergeClasses`）、状态写法（`lookStateClass`、`inkClass`、`tintClass`、`weightClass`）、颜色类的任意值转义（`arbitraryValue`）、部件映射，以及 `stateProps`（自绘部件的无障碍状态）
   - `utils`：反应值（`Live`、`read`）、字符串子节点的 `AsText`、`pointer` 与部件的测试 id
@@ -178,8 +178,6 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 **Shell（外壳）** 读 props、展开 look、提供组合角色。与 look 同文件。
 
 **Component（组件）** 一个文件：look 加外壳。以 copy-into-app 交付。
-
-**Credit Line（致谢行）** 起源于 NSH gallery 的文件头那一行：`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.` 它是来源标注，不是只读区；本库自己的组件没有这一行。
 
 **Demo Adapter（演示适配层）** `Stage`、`Split`、`Inspector`、`Panel`、`Log`、`Segmented`、`Chips`，只在 `apps/website/demos/stage.tsx`。
 

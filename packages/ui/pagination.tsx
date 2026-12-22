@@ -1,5 +1,4 @@
 // A pagination: `Pagination` wearing its item look, `paginationArrows` by default.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle } from "nsh";
 import { split, Text, View } from "nsh";
