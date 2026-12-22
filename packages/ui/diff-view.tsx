@@ -1,5 +1,4 @@
 // Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkRow`.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

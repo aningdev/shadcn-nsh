@@ -4,7 +4,6 @@
 // `hourCycle`. Month and weekday names are in the language the app's text is shown in
 // (`textLocale()`), not the region format's (`locale()`): an English app on a Chinese region
 // writes `Dec 15, 2026` in the user's order, not `12月15日, 2026`.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { locale, localeSettings } from "nsh";
 import { availableLocales } from "nsh/i18n";

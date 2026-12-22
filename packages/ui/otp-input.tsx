@@ -1,5 +1,4 @@
 // An OTP input: `OtpInput`. `otpCells` is shared; `otpCellLook` is private.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, ViewStyle } from "nsh";
 import { signal, split } from "nsh";

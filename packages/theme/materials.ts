@@ -2,8 +2,6 @@
  * The material table: one definition per material, shared by every theme. A material carries the
  * system parameters for each platform. Themes and roles name a material; a theme may override a
  * few fields of one.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 
 import type { BackdropMaterial, MacOsBackdrop } from "nsh";

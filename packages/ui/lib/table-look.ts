@@ -1,6 +1,5 @@
 // The class map of a table's parts: `dataTableClasses`, worn by `DataTable` and by the `Table`
 // composition, which is `nsh/base` Table in the same card.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { DataTableClasses } from "nsh/base";
 

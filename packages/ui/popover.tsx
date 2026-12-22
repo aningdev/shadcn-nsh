@@ -1,6 +1,5 @@
 // A popover: the parts first. Its panel's surface is `popoverSurface` in `lib/popup`, shared with
 // a hover card and a color picker.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextProps, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";

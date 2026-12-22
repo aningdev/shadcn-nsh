@@ -1,7 +1,5 @@
 /**
  * The active theme and the per-theme memo tables every runtime module derives from.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { Theme, ViewStyle } from "nsh";
 import {
