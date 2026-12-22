@@ -38,6 +38,18 @@ function rgbToOklchText(hex: string): string {
   return oklchColor(l, c, h);
 }
 
+/** Accents an app or the system may pick, from blue to graphite, as a palette holds them. */
+const ACCENTS = [
+  "#007aff",
+  "#af52de",
+  "#ff2d55",
+  "#e5342b",
+  "#ff9500",
+  "#ffcc00",
+  "#28a745",
+  "#6e6e73",
+].map(rgbToOklchText);
+
 /** Every `oklch(…)` literal in a string, in written order. */
 function literals(value: string): string[] {
   return value.match(/oklch\([^()]*(?:\([^()]*\)[^()]*)*\)/gi) ?? [];
@@ -175,7 +187,7 @@ describe("theme primary-derived literals", () => {
     winui: {
       light: {
         "controls.face.primary.light.border": "oklch(0.52768 0.14982 252.341)",
-        "controls.face.primary.light.borderBottom": "oklch(0.34485 0.10621 252.962)",
+        "controls.face.primary.light.borderBottom": "oklch(0.42758 0.14363 252.962)",
         "feedback.press.primary.face.light": "oklch(0.5773 0.13223 250.006)",
         "feedback.press.primary.ink.light": "oklch(0.87245 0.03754 247.003)",
       },
@@ -230,7 +242,6 @@ describe("theme primary-derived literals", () => {
   // The finish was tuned on the lime; a fixed white line glared on darker accents (over 2:1).
   test("nsh-gallery's rim, top line and bottom line stay as quiet on any accent as on the lime", () => {
     const { spec } = ALL_THEMES.find((entry) => entry.id === "nsh-gallery")!;
-    const accents = ["#007aff", "#af52de", "#ff2d55", "#e5342b", "#ff9500", "#ffcc00", "#28a745"];
     for (const mode of ["light", "dark"] as const) {
       const lines = (primary: string) => {
         const resolve = (path: string) =>
@@ -240,10 +251,23 @@ describe("theme primary-derived literals", () => {
         return [rim!, top!, bottom!].map((line) => contrastRatio(line, primary));
       };
       const lime = lines(spec.tokens[mode].primary);
-      for (const accent of [...accents, "#6e6e73"]) {
-        lines(rgbToOklchText(accent)).forEach((ratio, index) =>
+      for (const accent of ACCENTS) {
+        lines(accent).forEach((ratio, index) =>
           expect(ratio, `${mode} ${accent} line ${index}`).toBeLessThan(lime[index]! + 0.15),
         );
+      }
+    }
+  });
+
+  test("winui's bottom line stays a hint of depth on any accent", () => {
+    const { spec } = ALL_THEMES.find((entry) => entry.id === "winui")!;
+    for (const mode of ["light", "dark"] as const) {
+      const path = `controls.face.primary.${mode}.borderBottom`;
+      for (const accent of [spec.tokens[mode].primary, ...ACCENTS]) {
+        const line = replaceRelativeColors(readPath(spec, path) as string, () => accent);
+        const ratio = contrastRatio(line, accent);
+        expect(ratio, `${mode} ${accent}`).toBeGreaterThan(1.2);
+        expect(ratio, `${mode} ${accent}`).toBeLessThan(1.5);
       }
     }
   });

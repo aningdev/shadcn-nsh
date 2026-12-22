@@ -46,6 +46,8 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **文本框。** `Input`、`NumberInput`、`Textarea`、`InputGroup`、`ColorFields` 与可编辑 combobox 依据 `controls/dev/CommonStyles/TextBox_themeresources.xaml`，色值取同目录 `Common_themeresources_any.xaml`。`TextControlBackground` 静止为 `ControlFillColorDefault`（`controls.field.face`），`PointerOver` 为 `ControlFillColorSecondary`（`field.hover.face`），`Focused` 为 `ControlFillColorInputActive`（`field.focus.face`：亮 `#FFFFFF`、暗 `#1E1E1E` α 0.7），`Disabled` 为 `ControlFillColorDisabled`（`disabled.surface`）。`field.shade` 为 `"none"`：TextBox 没有内阴影。边是 `TextControlElevationBorderBrush`，四边 `ControlStrokeColorDefault`、底边 `ControlStrongStrokeColorDefault`（`line` / `input`）；焦点时 `TextControlElevationBorderFocusedBrush` 换成 2px 的 Accent 底线，本主题取 `primary`。
 
+强调按钮的底线比原版淡：`AccentControlElevationBorder` 的亮色底线是 40% 黑（默认蓝上 1.84:1），在鲜艳的强调色上太显眼；这里取 `primary` 亮度的 0.87 倍（约 1.3:1），与暗色相当。四边都按 `primary` 的亮度比例算，换强调色时强度不变。
+
 对比度豁免：按下强调面的前景对背景（`TextOnAccentFillColorSecondary` on `AccentFillColorTertiary`）。
 
 ## 验证

@@ -275,7 +275,7 @@
 | `controls.face.primary.background` | 主色控件面的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `controls.face.primary.foreground` | 主色控件面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.face.primary.shadow` | 主色控件面的投影 | `edgeAccent` | — | — | — | — |
-| `controls.face.primary.border` | 主色控件面的边 | `oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))` / `oklch(from {primary} calc(l * 0.9343) calc(c * 1.006) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))` / `oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))` |
+| `controls.face.primary.border` | 主色控件面的边 | `oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))` / `oklch(from {primary} calc(l * 0.9343) calc(c * 1.006) calc(h + 0.628))` | `transparent` | `transparent` | `transparent` | `oklch(from {primary} calc(l * 1.0737) calc(c * 0.939) calc(h - 2.253))` / `oklch(from {primary} calc(l * 1.0165) calc(c * 0.938) calc(h - 0.822))` |
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
@@ -399,7 +399,7 @@
 | `controls.tabs.indicator.elevation` | 标签栏选中滑块的平台阴影高度（dp） | — | — | — | 0 | — |
 | `controls.face.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `controls.face.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `controls.face.primary.borderBottom` | 主色控件面的下边 | — | — | — | — | `oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))` / `oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))` |
+| `controls.face.primary.borderBottom` | 主色控件面的下边 | — | — | — | — | `oklch(from {primary} calc(l * 0.87) calc(c * 0.9) calc(h - 1.632))` / `oklch(from {primary} calc(l * 0.8965) calc(c * 0.8875) calc(h - 0.155))` |
 | `controls.dot.hover` | 外围环悬停宽度（缺省与静止相同） | — | — | — | — | 3 / 4 |
 | `controls.dot.pressed` | 外围环按下宽度（缺省与静止相同） | — | — | — | — | 5 / 6 |
 | `controls.dot.edge.width` | 指示点内描边线宽 | — | — | — | — | 1 |

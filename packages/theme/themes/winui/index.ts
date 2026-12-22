@@ -302,16 +302,18 @@ export const winui = defineTheme({
       },
       primary: {
         shadow: null,
-        // WinUI's accent rims follow primary.
+        // AccentControlElevationBorder, each side a share of primary's own lightness. The light bottom
+        // line is quieter than WinUI's 40% black (1.84:1 on the default blue), which stands out on a
+        // vivid accent: about the dark appearance's strength.
         light: {
           gradient: null,
-          border: "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
-          borderBottom: "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))",
+          border: "oklch(from {primary} calc(l * 1.0737) calc(c * 0.939) calc(h - 2.253))",
+          borderBottom: "oklch(from {primary} calc(l * 0.87) calc(c * 0.9) calc(h - 1.632))",
         },
         dark: {
           gradient: null,
-          border: "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
-          borderBottom: "oklch(from {primary} calc(l - 0.08323) calc(c - 0.01373) calc(h - 0.155))",
+          border: "oklch(from {primary} calc(l * 1.0165) calc(c * 0.938) calc(h - 0.822))",
+          borderBottom: "oklch(from {primary} calc(l * 0.8965) calc(c * 0.8875) calc(h - 0.155))",
         },
       },
     },
