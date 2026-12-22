@@ -11,7 +11,7 @@ import {
   type RegistryItem,
 } from "../types";
 import { countChanges, diffLines } from "./diff";
-import { defaultTarget, resolveSafeTarget } from "./paths";
+import { defaultTarget, placed, resolveSafeTarget } from "./paths";
 import { mergeTheme } from "./theme-merge";
 import { transformContent } from "./transform";
 
@@ -120,8 +120,8 @@ export async function planItems(
         throw new Error(`Item ${item.name} file ${file.path} has no content (run registry:build)`);
       }
 
-      const target = defaultTarget(file, config.aliases);
-      const absolute = resolveSafeTarget(uiRoot, target, item.name);
+      const target = defaultTarget(file);
+      const absolute = resolveSafeTarget(uiRoot, placed(target, config.aliases), item.name);
       if (file.encoding === "base64") {
         const bytes = Buffer.from(file.content, "base64");
         const existingBytes = await readBytesOrNull(absolute);
@@ -147,7 +147,7 @@ export async function planItems(
       const content =
         item.type === TEMPLATE_TYPE
           ? file.content
-          : transformContent(file.content, absolute, config, uiRoot);
+          : transformContent(file.content, target, config.aliases);
       const existing = await readOrNull(absolute);
       const relative = path.relative(uiRoot, absolute) || path.basename(absolute);
 
@@ -218,7 +218,7 @@ export function isItemInstalled(uiRoot: string, config: NshUiConfig, item: Regis
             (file) => !BUILD_TIME_THEME_FILES.has(path.posix.basename(file.target ?? file.path)),
           );
   return candidateFiles.some((file) => {
-    const target = defaultTarget(file, config.aliases);
+    const target = placed(defaultTarget(file), config.aliases);
     return fs.existsSync(resolveSafeTarget(uiRoot, target, item.name));
   });
 }

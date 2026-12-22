@@ -187,7 +187,6 @@ describe("init --theme", () => {
           registry: current.url,
           theme: "theme-shadcn",
           aliases: {
-            components: "./src/components",
             ui: "./src/components/ui",
             lib: "./src/lib",
             theme: "./src/lib/theme",
@@ -206,7 +205,6 @@ describe("init --theme", () => {
     };
     expect(written.theme).toBe("theme-shadcn");
     expect(written.aliases).toEqual({
-      components: "./src/components",
       ui: "./src/components/ui",
       lib: "./src/lib",
       theme: "./src/lib/theme",
@@ -670,7 +668,6 @@ describe("init config preservation and option cleanup", () => {
       registry: current.url,
       theme: "theme-shadcn",
       aliases: {
-        components: "./src/components",
         ui: "./src/components/ui",
         lib: "./src/lib/ui",
         theme: "./src/lib/ui/theme",
@@ -685,7 +682,7 @@ describe("init config preservation and option cleanup", () => {
     expect(current.read("theme.json")).toBe(neutralTheme);
 
     await captured(() => runAdd(["button"], { cwd: current!.app }));
-    expect(current.read("components/ui/button.tsx")).toContain('from "../../src/lib/ui/theme"');
+    expect(current.read("src/components/ui/button.tsx")).toContain('from "../../lib/ui/theme"');
 
     // Passing only --theme updates theme while preserving custom aliases and registry.
     await captured(() => runInit({ cwd: current!.app, theme: "apple" }));
@@ -698,7 +695,6 @@ describe("init config preservation and option cleanup", () => {
       registry: current.url,
       theme: "theme",
       aliases: {
-        components: "./components",
         ui: "./components/ui",
         lib: "./lib/ui",
         theme: "./lib/ui/theme",

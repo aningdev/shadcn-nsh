@@ -4,8 +4,9 @@ import path from "node:path";
 
 import { parse } from "jsonc-parser";
 
-import type { NshDependency, RegistryItem } from "../types";
+import { DEFAULT_CONFIG, type NshDependency, type NshUiConfig, type RegistryItem } from "../types";
 import { setJsonValue } from "./jsonc-edit";
+import { placed } from "./paths";
 import { declaredPackage, nshDependencySpec } from "./registry";
 import { isRecord } from "./registry-schema";
 
@@ -152,6 +153,8 @@ export type DependencyOptions = {
   dryRun?: boolean;
   /** App directories carrying `nsh.json` to update (`ws.apps` in CLI). Defaults to `nshAppOf(dir)`. */
   apps?: string[];
+  /** Where the app keeps the library's files, for a stand-in's `resolve.alias`. The defaults without it. */
+  aliases?: NshUiConfig["aliases"];
 };
 
 /**
@@ -416,7 +419,12 @@ export async function installNshDependencies(
   items: RegistryItem[],
   opts: DependencyOptions = {},
 ): Promise<NshDependencyInstall | null> {
-  const declared = nshDependenciesOf(items);
+  const aliases = opts.aliases ?? DEFAULT_CONFIG().aliases;
+  const declared = nshDependenciesOf(items).map((entry) =>
+    typeof entry === "string" || entry.alias === undefined
+      ? entry
+      : { ...entry, alias: placed(entry.alias, aliases) },
+  );
   if (declared.length === 0) return null;
 
   const uiRoot = path.resolve(dir);

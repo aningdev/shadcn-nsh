@@ -95,8 +95,7 @@ function codeOnly(item: RegistryItem): RegistryItem {
 }
 
 /** A theme item's build-time files at app root (`theme.json`, `DESIGN.md`) plus `lib/ui/preset.ts` pointing at `themes/<id>`. */
-function atBuildTime(item: RegistryItem, config: NshUiConfig): RegistryItem {
-  const lib = config.aliases.lib.replace(/^\.\//, "");
+function atBuildTime(item: RegistryItem): RegistryItem {
   const themeTs = item.files.find((file) => file.type === "registry:lib");
   const files = item.files.flatMap((file) => {
     const name = path.posix.basename(file.path);
@@ -106,7 +105,7 @@ function atBuildTime(item: RegistryItem, config: NshUiConfig): RegistryItem {
     return [];
   });
   if (themeTs) {
-    const presetTarget = path.posix.join(lib, "preset.ts");
+    const presetTarget = "lib/ui/preset.ts";
     const themeTarget = themeTs.target ?? themeTs.path;
     let rel = path.posix
       .relative(path.posix.dirname(`/${presetTarget}`), `/${themeTarget}`)
@@ -191,7 +190,7 @@ export async function resolveTree(
       await walk(config.theme);
       const chosen = rawCache.get(config.theme);
       if (chosen == null) throw new Error(`The registry has no item ${config.theme}.`);
-      out.push(atBuildTime(chosen, config));
+      out.push(atBuildTime(chosen));
       return;
     }
     await Promise.all(deps.map(load));

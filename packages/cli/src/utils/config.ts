@@ -24,6 +24,17 @@ export function sortedFiles(files: Record<string, string>): Record<string, strin
   return sorted;
 }
 
+/** The aliases the file states, over the defaults. A key this CLI has no use for is dropped. */
+function aliasesFrom(value: unknown): NshUiConfig["aliases"] {
+  const { ui, lib, theme } = DEFAULT_CONFIG().aliases;
+  const stated = isRecord(value) ? value : {};
+  const at = (key: string, fallback: string) => {
+    const alias = stated[key];
+    return typeof alias === "string" && alias.trim() !== "" ? alias : fallback;
+  };
+  return { ui: at("ui", ui), lib: at("lib", lib), theme: at("theme", theme) };
+}
+
 export async function readConfig(cwd: string): Promise<NshUiConfig | null> {
   const file = path.join(cwd, CONFIG_FILE);
   try {
@@ -36,10 +47,7 @@ export async function readConfig(cwd: string): Promise<NshUiConfig | null> {
     return {
       ...defaults,
       ...rest,
-      aliases: {
-        ...defaults.aliases,
-        ...(isRecord(rawAliases) ? rawAliases : {}),
-      },
+      aliases: aliasesFrom(rawAliases),
       ...(files ? { files } : {}),
     } as NshUiConfig;
   } catch {

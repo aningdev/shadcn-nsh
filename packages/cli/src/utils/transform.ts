@@ -1,49 +1,45 @@
 import path from "node:path";
 
 import type { NshUiConfig } from "../types";
-import { relativeImport, resolveAlias } from "./paths";
+import { placed, relativeImport } from "./paths";
+
+/** Imports as the sources write them, and the module of the registry's layout each one names. */
+const SOURCE_MODULES: Record<string, string> = {
+  "@shadcn-nsh/theme": "lib/ui/theme",
+  "../../theme": "lib/ui/theme",
+  "../theme": "lib/ui/theme",
+  "../../schema": "lib/ui/schema",
+  "../../materials": "lib/ui/materials",
+  "../nsh-gallery": "lib/ui/base",
+  "./themes/nsh-gallery": "lib/ui/base",
+};
 
 /**
- * Rewrite monorepo / package imports to the consumer project's aliases.
+ * A registry file's imports, rewritten for the app it lands in.
  *
- * `./lib/*` covers every shared module the registry ships (`state`, `utils`, `surface`, etc.):
- * each is installed under the app's `lib` alias, while the importing component
- * sits under `components/ui`, so the relative import must be recomputed.
- * Without it, `./lib/state` from `components/ui/x.tsx` would resolve to
- * `components/ui/lib/state`.
+ * The sources import across this repository (`../theme`, `./lib/state`); an app has those modules at
+ * other paths, and the app's `aliases` can move them again, or move the file itself. So each import
+ * is first resolved to a module of the registry's layout, then written relative to where the file
+ * and that module are in the app. An import neither step moves stays as it is.
+ *
+ * `target` is where the file lands with the default aliases.
  */
 export function transformContent(
   content: string,
-  absoluteTargetFile: string,
-  config: NshUiConfig,
-  cwd: string,
-) {
-  const themeModule = resolveAlias(cwd, config.aliases.theme);
-  const themeImport = relativeImport(absoluteTargetFile, themeModule);
-  const libDir = resolveAlias(cwd, config.aliases.lib);
-  const schemaImport = relativeImport(absoluteTargetFile, path.join(libDir, "schema"));
-  const baseImport = relativeImport(absoluteTargetFile, path.join(libDir, "base"));
-  const materialsImport = relativeImport(absoluteTargetFile, path.join(libDir, "materials"));
-
-  const rewritten = content
-    .replaceAll(`from "@shadcn-nsh/theme"`, `from "${themeImport}"`)
-    .replaceAll(`from '@shadcn-nsh/theme'`, `from '${themeImport}'`)
-    .replaceAll(`from "../../theme"`, `from "${themeImport}"`)
-    .replaceAll(`from '../../theme'`, `from '${themeImport}'`)
-    .replaceAll(`from "../theme"`, `from "${themeImport}"`)
-    .replaceAll(`from '../theme'`, `from '${themeImport}'`)
-    .replaceAll(`from "../../schema"`, `from "${schemaImport}"`)
-    .replaceAll(`from '../../schema'`, `from '${schemaImport}'`)
-    .replaceAll(`from "../../materials"`, `from "${materialsImport}"`)
-    .replaceAll(`from '../../materials'`, `from '${materialsImport}'`)
-    .replaceAll(`from "../nsh-gallery"`, `from "${baseImport}"`)
-    .replaceAll(`from '../nsh-gallery'`, `from '${baseImport}'`)
-    .replaceAll(`from "./themes/nsh-gallery"`, `from "${baseImport}"`)
-    .replaceAll(`from './themes/nsh-gallery'`, `from '${baseImport}'`);
-
-  return rewritten.replace(
-    /from (["'])\.\/lib\/([\w-]+)\1/g,
-    (_match, quote: string, name: string) =>
-      `from ${quote}${relativeImport(absoluteTargetFile, path.join(libDir, name))}${quote}`,
+  target: string,
+  aliases: NshUiConfig["aliases"],
+): string {
+  const file = placed(target, aliases);
+  return content.replace(
+    /\b(from\s+|import\s+|import\()(["'])([^"'\n]+)\2/g,
+    (match, keyword: string, quote: string, spec: string) => {
+      const lib = /^\.\/lib\/([\w-]+)$/.exec(spec);
+      const source = SOURCE_MODULES[spec] ?? (lib ? `lib/ui/${lib[1]}` : undefined);
+      if (source === undefined && !spec.startsWith(".")) return match;
+      const module = source ?? path.posix.join(path.posix.dirname(target), spec);
+      const at = placed(module, aliases);
+      if (source === undefined && at === module && file === target) return match;
+      return `${keyword}${quote}${relativeImport(file, at)}${quote}`;
+    },
   );
 }

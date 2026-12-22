@@ -1,86 +1,72 @@
 import { describe, expect, test } from "bun:test";
-import path from "node:path";
 
-import { DEFAULT_CONFIG, type NshUiConfig } from "../types";
+import { DEFAULT_CONFIG } from "../types";
 import { transformContent } from "./transform";
 
-const config: NshUiConfig = {
-  ...DEFAULT_CONFIG(),
-  registry: "https://example.test/{name}.json",
-};
-
-const cwd = path.resolve("/app");
+const { aliases } = DEFAULT_CONFIG();
+const BUTTON = "components/ui/button.tsx";
 
 describe("transformContent", () => {
-  test("rewrites the theme package import relative to the component", () => {
-    const out = transformContent(
-      'import { colors } from "@shadcn-nsh/theme";',
-      path.join(cwd, "components/ui/button.tsx"),
-      config,
-      cwd,
-    );
-    expect(out).toBe('import { colors } from "../../lib/ui/theme";');
+  test("rewrites the theme's imports relative to the component", () => {
+    for (const spec of ["@shadcn-nsh/theme", "../theme"]) {
+      expect(transformContent(`import { colors } from "${spec}";`, BUTTON, aliases)).toBe(
+        'import { colors } from "../../lib/ui/theme";',
+      );
+    }
+    expect(
+      transformContent("import { colors } from '../../theme';", "lib/ui/icons.tsx", aliases),
+    ).toBe("import { colors } from './theme';");
   });
 
-  test("rewrites ../theme and ../../theme, and leaves a theme file alone", () => {
-    expect(
-      transformContent(
-        'import { colors } from "../theme";',
-        path.join(cwd, "components/ui/button.tsx"),
-        config,
-        cwd,
-      ),
-    ).toBe('import { colors } from "../../lib/ui/theme";');
-
-    expect(
-      transformContent(
-        "import { colors } from '../../theme';",
-        path.join(cwd, "lib/ui/icons.tsx"),
-        config,
-        cwd,
-      ),
-    ).toBe("import { colors } from './theme';");
-
-    expect(
-      transformContent(
-        'import data from "../theme/theme.json";',
-        path.join(cwd, "components/ui/button.tsx"),
-        config,
-        cwd,
-      ),
-    ).toBe('import data from "../theme/theme.json";');
+  test("leaves a package, a theme file and an import already right as they are", () => {
+    for (const line of [
+      'import { View } from "nsh";',
+      'import data from "../theme/theme.json";',
+      'import { Badge } from "./badge";',
+    ]) {
+      expect(transformContent(line, BUTTON, aliases)).toBe(line);
+    }
   });
 
   test("rewrites ./lib/* relative to the component", () => {
-    const out = transformContent(
-      'import { createOpenState } from "./lib/state";',
-      path.join(cwd, "components/ui/popover.tsx"),
-      config,
-      cwd,
-    );
-    expect(out).toBe('import { createOpenState } from "../../lib/ui/state";');
+    expect(
+      transformContent('import { createOpenState } from "./lib/state";', BUTTON, aliases),
+    ).toBe('import { createOpenState } from "../../lib/ui/state";');
   });
 
-  test("rewrites monorepo theme relative imports for themes/<id>.ts and lib/ui/*", () => {
-    const themeFile = path.join(cwd, "themes/shadcn.ts");
+  test("rewrites a theme module's and the preset's imports", () => {
     expect(
       transformContent(
         'import { defineTheme } from "../../schema";\nimport { base } from "../nsh-gallery";',
-        themeFile,
-        config,
-        cwd,
+        "themes/shadcn.ts",
+        aliases,
       ),
     ).toBe(
       'import { defineTheme } from "../lib/ui/schema";\nimport { base } from "../lib/ui/base";',
     );
-
     expect(
       transformContent(
         'export { nshGallery as presetTheme } from "./themes/nsh-gallery";',
-        path.join(cwd, "lib/ui/preset.ts"),
-        config,
-        cwd,
+        "lib/ui/preset.ts",
+        aliases,
       ),
     ).toBe('export { nshGallery as presetTheme } from "./base";');
+  });
+
+  test("follows every module the app's aliases move", () => {
+    const own = { ui: "./src/ui", lib: "./src/shared/kit", theme: "./src/look" };
+    const at = (spec: string, target: string) =>
+      /"(.+)"/.exec(transformContent(`import { x } from "${spec}";`, target, own))?.[1];
+
+    expect(at("../theme", BUTTON)).toBe("../look");
+    expect(at("./lib/state", BUTTON)).toBe("../shared/kit/state");
+    expect(at("./badge", BUTTON)).toBe("./badge");
+    // The theme module leaves `lib`, so its own imports and the ones naming it change.
+    expect(at("./runtime/colors", "lib/ui/theme.ts")).toBe("./shared/kit/runtime/colors");
+    expect(at("./theme", "lib/ui/icons.tsx")).toBe("../../look");
+    expect(at("../schema", "lib/ui/runtime/colors.ts")).toBe("../schema");
+    // Themes stay at the app's root.
+    expect(at("../../themes/shadcn", "lib/ui/preset.ts")).toBe("../../../themes/shadcn");
+    expect(at("../../schema", "themes/shadcn.ts")).toBe("../src/shared/kit/schema");
   });
 });

@@ -94,7 +94,6 @@ export type NshUiConfig = {
    */
   theme: string;
   aliases: {
-    components: string;
     ui: string;
     lib: string;
     theme: string;
@@ -155,7 +154,6 @@ export const DEFAULT_CONFIG = (): NshUiConfig => ({
   registry: DEFAULT_REGISTRY,
   theme: DEFAULT_THEME,
   aliases: {
-    components: "./components",
     ui: "./components/ui",
     lib: "./lib/ui",
     theme: "./lib/ui/theme",

@@ -9,7 +9,7 @@ import {
   type RegistryMove,
 } from "../types";
 import { patchConfig, sortedFiles } from "./config";
-import { defaultTarget, isSubpath } from "./paths";
+import { defaultTarget, isSubpath, placed } from "./paths";
 import type { PlannedFile } from "./plan";
 
 /**
@@ -134,12 +134,12 @@ async function exists(file: string | null): Promise<boolean> {
   }
 }
 
-/** Install paths the index still ships (`defaultTarget`). */
+/** Install paths the index still ships, where the app's aliases put them. */
 function currentTargets(index: RegistryIndex, aliases: NshUiConfig["aliases"]): Set<string> {
   const targets = new Set<string>();
   for (const item of index.items) {
     for (const file of item.files ?? []) {
-      targets.add(recordKey(defaultTarget(file, aliases).replace(/^\.\//, "")));
+      targets.add(recordKey(placed(defaultTarget(file), aliases)));
     }
   }
   return targets;
@@ -156,7 +156,11 @@ export async function relocationReport(
   index: RegistryIndex,
 ): Promise<{ moves: RegistryMove[]; orphans: string[] }> {
   const moves: RegistryMove[] = [];
-  for (const move of index.moved ?? []) {
+  for (const { from, to } of index.moved ?? []) {
+    const move = {
+      from: placed(from, config.aliases),
+      ...(to === undefined ? {} : { to: placed(to, config.aliases) }),
+    };
     if (await exists(locate(uiRoot, move.from))) moves.push(move);
   }
   const explained = new Set(moves.map((move) => move.from));

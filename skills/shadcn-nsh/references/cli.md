@@ -57,6 +57,18 @@ It writes `theme.json`, `DESIGN.md` and the theme's TypeScript under `lib/ui/` i
 
 In an app, `init` also sets up the `@/` import alias the docs' snippets use (`@/components/ui/<name>`, `@/lib/ui/theme`): `tsconfig.json` gains `"@/*": ["./*"]` under `compilerOptions.paths` — restating the NSH mappings `.nsh/tsconfig.json` declares, because a child's `paths` replace the base's — and `nsh.json` gains `"resolve": { "alias": { "@": "./" } }` for `nsh run`/`build`/`test`, which read `nsh.json`, not tsconfig. Values it finds already there are left alone with a warning. A monorepo imports from `@workspace/ui` instead, so it is not touched.
 
+To keep the library in other directories, write `nsh-ui.json` before you run `init`. `ui` is where components go, `lib` the modules they share, and `theme` the theme module, each relative to the file; leave one out and it keeps its default. Every import between the installed files follows. Files already installed are not moved, and `themes/`, `locales/`, `theme.json` and `DESIGN.md` stay at the top of the app.
+
+```json
+{
+  "aliases": {
+    "ui": "./src/components/ui",
+    "lib": "./src/lib/ui",
+    "theme": "./src/lib/ui/theme"
+  }
+}
+```
+
 If `nsh.json` names `tailwind.colors`, `init` ends with one line naming the theme tokens those colors shadow — a class takes the Tailwind color while `token()` and the theme take the theme's ([Override from `nsh.json`](theme.md#override-from-nshjson)). It is a warning: the command never fails over it, and `add` prints the same line.
 
 ## add

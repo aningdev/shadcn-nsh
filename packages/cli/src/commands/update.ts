@@ -154,7 +154,11 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
   }
 
   const installed = await installDependencies(ws.uiRoot, items, { dryRun });
-  const nshInstalled = await installNshDependencies(ws.uiRoot, items, { dryRun, apps: ws.apps });
+  const nshInstalled = await installNshDependencies(ws.uiRoot, items, {
+    dryRun,
+    apps: ws.apps,
+    aliases: config.aliases,
+  });
 
   console.log(`\nUpdated ${updated}, added ${added}, kept ${kept.length}.`);
   if (kept.length > 0) {
