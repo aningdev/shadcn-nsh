@@ -26,7 +26,7 @@ import {
   FileInputTrigger,
   type FileInputFile,
 } from "@/packages/ui/file-input";
-import { Input } from "@/packages/ui/input";
+import { Input, type InputProps } from "@/packages/ui/input";
 import {
   InputClear,
   InputGroup,
@@ -35,7 +35,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
-import type { InputVariant } from "@/packages/ui/lib/field-look";
 import { PasswordInput } from "@/packages/ui/password-input";
 import { Progress } from "@/packages/ui/progress";
 
@@ -121,8 +120,8 @@ const DEBOUNCE = 300;
 type SizeValue = "sm" | "md" | "lg";
 const SIZE_VALUES: SizeValue[] = ["sm", "md", "lg"];
 
-/** The input variants, in the Variants card's order (`InputVariant` of `packages/ui/lib/field-look.ts`). */
-const INPUT_VARIANTS: InputVariant[] = ["default", "soft", "ghost"];
+/** The input variants, in the Variants card's order (`Input`'s `variant`). */
+const INPUT_VARIANTS: NonNullable<InputProps["variant"]>[] = ["default", "soft", "ghost"];
 
 /** A field's label above it, what describes it below: a hint, an error, or its count. */
 function Field(props: {
