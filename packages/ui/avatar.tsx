@@ -1,5 +1,4 @@
 // An avatar: picture or named initials on the identity ring (`identityColor`, from the theme).
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextProps, ViewProps, ViewStyle } from "nsh";
 import { computed, context, split, Text, token, View } from "nsh";

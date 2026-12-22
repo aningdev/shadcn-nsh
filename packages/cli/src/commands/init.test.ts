@@ -91,6 +91,15 @@ function expectConfig(
 }
 
 describe("init --theme", () => {
+  test("every theme brings the credits the components are copied under", async () => {
+    for (const theme of ["nsh-gallery", "shadcn", "native"]) {
+      current?.remove();
+      current = fixture();
+      await captured(() => runInit({ cwd: current!.app, registry: current!.url, theme }));
+      expect(current.read("lib/ui/NOTICE")).toBe(source("NOTICE"));
+    }
+  });
+
   test("installs the theme's own files, and records which one", async () => {
     current = fixture();
     const out = await captured(() =>

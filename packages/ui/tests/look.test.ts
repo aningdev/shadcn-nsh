@@ -1,7 +1,6 @@
 // The look core's merge rules: a tailwind part added to a base's part, a null removing one, and a
 // map merged key by key without touching the base it came from; the look's split into classes and
 // the style a class cannot say; and the one writer of a self-drawn part's accessibility state.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { expect, mock, test } from "bun:test";
 

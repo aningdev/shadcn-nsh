@@ -3,8 +3,6 @@
  * fills only the seven `SurfaceRole` values; the runtime derives the role, host and platform
  * channel from the layer (`docs/theme.md`). The table and the material ladder stay free of the
  * NSH runtime imports so build scripts can render the generated docs page from the same source.
- *
- * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { MacOsBackdrop } from "nsh";
 

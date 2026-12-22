@@ -1,6 +1,5 @@
 // An emoji picker panel: the tabs, the skin tone hand, the preview, and the panel that composes
 // them, each a part of its own over `nsh/base`'s picker.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";

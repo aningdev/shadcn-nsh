@@ -1,6 +1,5 @@
 // The calendar's look: a day's cell, the time row's well, its segments and the presets column,
 // shared by the calendar, the date picker and the time field.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { localeSettings, Text } from "nsh";

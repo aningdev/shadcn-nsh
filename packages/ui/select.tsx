@@ -1,6 +1,5 @@
 // A select: the trigger's look (`pickerLook`, `Picker`) and the parts of the list (`Select`,
 // `SelectTrigger`, `SelectContent`), which wear the shared popup list look.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {

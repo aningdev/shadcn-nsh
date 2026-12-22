@@ -1,7 +1,6 @@
 // A plot: `nsh/base/plot`'s marks re-exported, and its `Plot` as a shell that wears the library's
 // cross line and hover dot, with the look this library gives every mark (series and category
 // colors, grid, baseline, wash, axis text, tooltip), plus `Legend`.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

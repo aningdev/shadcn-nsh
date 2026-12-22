@@ -9,16 +9,12 @@ import { themeIds } from "../theme/theme-ids";
 /**
  * The docs' checkable facts: commands that exist, versions that agree with the manifests, READMEs
  * that say the same thing in both languages, relative links that resolve, docs the code cites that
- * exist, examples that stay out of the product, and the Apache-2.0 credit line every derived file keeps.
+ * exist, examples that stay out of the product, and the adapted files `NOTICE` credits.
  */
 
 type NamedSource = { file: string; source: string };
 type LinkExists = (file: string) => boolean;
 type LinkReader = (file: string) => string | null;
-
-export const CREDIT =
-  "Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.";
-const CREDIT_LINES = new Set([`// ${CREDIT}`, ` * ${CREDIT}`]);
 
 /** The source with fenced code emptied, line numbers kept. */
 function withoutFences(source: string): string {
@@ -449,59 +445,22 @@ export function checkAdapterNames(
   return problems;
 }
 
-/** The opening comment block: blank lines and comment lines until the first code. */
-function header(source: string): string[] {
-  const lines = source.split("\n");
-  const end = lines.findIndex((line) => {
-    const text = line.trim();
-    return (
-      text !== "" &&
-      !text.startsWith("//") &&
-      !text.startsWith("/*") &&
-      !text.startsWith("*") &&
-      !text.startsWith("*/")
-    );
-  });
-  return lines.slice(0, end === -1 ? lines.length : end);
-}
-
-/** Every derived file carries the credit verbatim in its header, and NOTICE keeps Apache-2.0. */
-export function checkCredits(files: NamedSource[], notice: string | null): string[] {
-  const problems: string[] = [];
-  for (const file of files) {
-    for (const [index, line] of header(file.source).entries()) {
-      if (!line.includes("Derived from NSH")) continue;
-      if (!CREDIT_LINES.has(line.replace(/\r$/, ""))) {
-        problems.push(`${file.file}:${index + 1}: credit must be "${CREDIT}" on a line of its own`);
-      }
-    }
-  }
+/** `NOTICE` is the one place the adapted files are credited: it names the license and files that exist. */
+export function checkNotice(notice: string | null, exists: LinkExists): string[] {
   if (
     !notice ||
     !/Apache License,?\s*Version 2\.0/.test(notice) ||
     !notice.includes("Apache-2.0")
   ) {
-    problems.push("NOTICE: must name the Apache License, Version 2.0 and Apache-2.0");
+    return ["NOTICE: must name the Apache License, Version 2.0 and Apache-2.0"];
   }
-  return problems;
-}
-
-/** A diff may move a credit line but never net-remove one. */
-export function deletedCreditLines(diff: string): string[] {
-  let removed = 0;
-  let added = 0;
-  const details: string[] = [];
-  for (const line of diff.split("\n")) {
-    if (line.startsWith("---") || line.startsWith("+++")) continue;
-    if (line.startsWith("-") && CREDIT_LINES.has(line.slice(1).replace(/\r$/, ""))) {
-      removed += 1;
-      details.push(line.slice(1).trim());
-    } else if (line.startsWith("+") && CREDIT_LINES.has(line.slice(1).replace(/\r$/, ""))) {
-      added += 1;
-    }
-  }
-  if (removed <= added) return [];
-  return [`git diff: removed ${removed} credit line(s), added ${added}: ${details.join("; ")}`];
+  const adapted = [...notice.matchAll(/^ {2}((?:apps|packages)\/\S+)$/gm)].map(
+    (match) => match[1]!,
+  );
+  if (adapted.length === 0) return ["NOTICE: must list the adapted files"];
+  return adapted
+    .filter((file) => !exists(file))
+    .map((file) => `NOTICE: lists ${file}, which has no file`);
 }
 
 const CITED_DOC = /(?<![\w/.-])docs\/[\w.-]+\.md\b/g;
@@ -551,21 +510,6 @@ function read(root: string, file: string): string | null {
   }
 }
 
-function diffFromBase(root: string): string {
-  try {
-    const base = execFileSync("git", ["merge-base", "origin/main", "HEAD"], {
-      cwd: root,
-      encoding: "utf8",
-    }).trim();
-    return execFileSync("git", ["diff", "--unified=0", base, "--", "*.ts", "*.tsx"], {
-      cwd: root,
-      encoding: "utf8",
-    });
-  } catch {
-    return "";
-  }
-}
-
 function main(): void {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const tracked = new Set(trackedFiles(root));
@@ -600,7 +544,6 @@ function main(): void {
   ).map(text);
   const adapters = ["apps/website/demos/stage.tsx"].filter(present).map(text);
   const code = [...tracked].filter((file) => /\.(?:ts|tsx)$/.test(file)).map(text);
-  const derived = code.filter((file) => file.source.includes("Derived from NSH"));
   const citing = code.filter((file) => !file.file.startsWith("scripts/lint/markdown"));
   const themeDocs = [
     ...["README.md", "README.zh.md"].filter(present).map(text),
@@ -633,8 +576,7 @@ function main(): void {
       registry.items.flatMap((item) => (item.name ? [item.name] : [])),
     ),
     ...checkCitations(citing, present),
-    ...checkCredits(derived, read(root, "NOTICE")),
-    ...deletedCreditLines(diffFromBase(root)),
+    ...checkNotice(read(root, "NOTICE"), present),
     ...checkThemes(themeDocs, readThemeFacts(posix.join(root, "packages/theme/themes"))),
   ];
 

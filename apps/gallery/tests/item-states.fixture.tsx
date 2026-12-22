@@ -1,6 +1,5 @@
 // A chosen listbox row keeps its selected fill while a combobox option highlights in every palette,
 // and an unchosen row and a plain Item stay clear.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 

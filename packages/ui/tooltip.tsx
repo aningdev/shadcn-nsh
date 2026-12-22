@@ -1,6 +1,5 @@
 // A tooltip: the parts first. Everything it paints is private; a shortcut and a rich bubble's rows
 // are props (`shortcut`, `title`, `TooltipRow`), not looks an app reaches for.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, split, View } from "nsh";
