@@ -472,6 +472,8 @@ const RESOLVERS: ResolverMap = {
         highlightClass: (withEdge = true) =>
           (withEdge && optionEdgeCls ? `${optionEdgeCls} ` : "") + optionBgCls,
         fillClass: paintClass(optionHighlight, "bg"),
+        highlight: resolveColor(optionHighlight) ?? "transparent",
+        selectedClass: paintClass(c.list.option.selected, "bg", "selected"),
         edgeClass: optionEdgeFill,
         highlightInk: pairedInk(resolveColor(optionHighlight), "accent") ?? colors.foreground,
       },
@@ -724,10 +726,14 @@ export interface ResolvedControlMap {
     readonly selectedWeight: number | null;
     /** A popup row's least height, alone and with a second line. */
     readonly rowHeight: { readonly title: number; readonly detail: number };
-    /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
+    /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
     readonly option: {
       readonly highlightClass: (withEdge?: boolean) => string;
       readonly fillClass: string;
+      /** The highlight wash as a color, for a row that paints it on a state of its own (a menu's). */
+      readonly highlight: string;
+      /** The chosen option's fill under `selected:`, a step below the highlight. */
+      readonly selectedClass: string;
       readonly edgeClass: string | null;
       readonly highlightInk: string;
     };

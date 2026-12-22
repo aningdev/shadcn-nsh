@@ -184,7 +184,7 @@ export const shadcn = defineTheme({
       // shadcn's active sidebar item is a step heavier (font-medium over normal); rows here are
       // already `label` (500), so the step is 600.
       item: { selectedWeight: 600 },
-      option: { highlight: "accent" },
+      option: { highlight: { color: "foreground", alpha: 0.08 } },
     },
     tabs: {
       // shadcn's strip keeps the base well's inset shade; only the gallery's strip is flat.

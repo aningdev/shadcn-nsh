@@ -568,6 +568,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.list.item.rowHeight.title": "列表单行行的最小高度（指针 / 触屏）",
   "controls.list.item.rowHeight.detail": "列表双行行的最小高度（指针 / 触屏）",
   "controls.list.option.highlight": "弹出选项与 Command 行聚焦高亮底色",
+  "controls.list.option.selected": "弹出选项已选行底色，比高亮轻一档",
   "controls.list.option.edge": "弹出选项与 Command 行高亮描边色；none 不描边",
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge.color": "标签栏轨道边色",

@@ -178,6 +178,8 @@ describe("themeFills", () => {
       ["list.selectedHover", "background"],
       ["list.selectedHover", "card"],
       ["list.selectedHover", "popover"],
+      ["list.option.selected", "popover"],
+      ["list.option.highlight", "popover"],
     ]);
     for (const r of results) {
       expect(r.pass).toBe(true);
@@ -219,6 +221,28 @@ describe("themeFills", () => {
       expect(selectedHover.deltaL).toBeLessThan(0);
       expect(Math.abs(selected.deltaL)).toBeGreaterThan(Math.abs(hover.deltaL));
       expect(Math.abs(selectedHover.deltaL)).toBeGreaterThan(Math.abs(selected.deltaL));
+    }
+  });
+
+  test("a popup's current row is stronger than its chosen row, on the popup and on glass", () => {
+    // Measured on the Apple theme's glass popup over a light page.
+    const glass = { r: 231, g: 231, b: 231, a: 1 };
+    for (const theme of ALL_THEMES) {
+      const popups = [
+        ...(["light", "dark"] as const).map((mode) =>
+          themeFills(theme, mode).filter((r) => r.ground === "popover"),
+        ),
+        listFillsOn(theme, "light", glass, "glass"),
+      ];
+      for (const fills of popups) {
+        const chosen = fills.find((r) => r.fill === "list.option.selected")!;
+        const current = fills.find((r) => r.fill === "list.option.highlight")!;
+        expect(chosen.pass).toBe(true);
+        expect(current.pass).toBe(true);
+        // nsh-gallery's current row differs by its brand hue, not only by lightness.
+        if (theme.id === nshGallery.id) continue;
+        expect(Math.abs(current.deltaL)).toBeGreaterThan(Math.abs(chosen.deltaL));
+      }
     }
   });
 

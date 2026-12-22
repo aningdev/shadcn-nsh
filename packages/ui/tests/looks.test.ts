@@ -673,7 +673,7 @@ test("a material popup keeps its style separate from its platform props", () => 
 
 test("popup rows carry the theme's option wash and ink, and no rim", () => {
   // A popup that lists rows names the pair a popover states in the row's class; the focused row
-  // takes the theme's option slot (a brand tint wash in nsh-gallery, the accent pair in shadcn),
+  // takes the theme's option slot (a brand tint wash in nsh-gallery, a foreground layer in shadcn),
   // with no rim in any theme. Both are classes, so an app's class overrides them.
   const rows = listPopupProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
@@ -686,6 +686,21 @@ test("popup rows carry the theme's option wash and ink, and no rim", () => {
     expect(listPopupProps({ highlight: true }).itemClass).not.toContain("focus:text-");
   });
   withTheme(shadcn, () => {
+    const { itemClass } = listPopupProps({ highlight: true });
+    expect(itemClass).toContain("focus:bg-[color:color-mix(in_srgb,_foreground_8%,_transparent)]");
+    expect(itemClass).toContain(
+      "selected:bg-[color:color-mix(in_srgb,_foreground_4%,_transparent)]",
+    );
+    expect(itemClass).not.toContain("focus:text-");
+  });
+  // A theme that fills the row with `accent` gets the ink paired with it.
+  const accented = defineTheme({
+    id: "accented",
+    label: "accented",
+    extends: shadcn.spec,
+    controls: { list: { option: { highlight: "accent" } } },
+  });
+  withTheme(accented, () => {
     expect(listPopupProps({ highlight: true }).itemClass).toContain(
       "focus:text-[accent-foreground]",
     );

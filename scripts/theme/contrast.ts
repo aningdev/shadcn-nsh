@@ -483,6 +483,14 @@ const listSlots = (entry: AppTheme): [string, ModeOrFlat<ColorExpr>][] => {
     ["selectedHover", item.selectedHover],
   ];
 };
+/** A popup row's fills: the chosen option's and the current row's. */
+const optionSlots = (entry: AppTheme): [string, ModeOrFlat<ColorExpr>][] => {
+  const option = entry.spec.controls.list.option;
+  return [
+    ["option.selected", option.selected],
+    ["option.highlight", option.highlight],
+  ];
+};
 const listGround = (
   entry: AppTheme,
   mode: Mode,
@@ -526,11 +534,15 @@ export function themeFills(entry: AppTheme, mode: Mode): FillResult[] {
     results.push(fillResult(entry, mode, fillRole, groundRole, fill, ground, page));
   }
   // The list's hover, highlight, selected and selected-under-pointer fills must separate from
-  // every ground they can rest on, just as `accent` does above.
-  for (const [slot, raw] of listSlots(entry)) {
+  // every ground they can rest on, just as `accent` does above; a popup row's only from the popup.
+  const slots = [
+    ...listSlots(entry).map(([slot, raw]) => [slot, raw, listGrounds] as const),
+    ...optionSlots(entry).map(([slot, raw]) => [slot, raw, ["popover"]] as const),
+  ];
+  for (const [slot, raw, grounds] of slots) {
     const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
     if (!fill) continue;
-    for (const groundRole of listGrounds) {
+    for (const groundRole of grounds) {
       const ground = listGround(entry, mode, vars, groundRole);
       if (!ground) continue;
       results.push(fillResult(entry, mode, `list.${slot}`, groundRole, fill, ground, page));
@@ -550,7 +562,7 @@ export function listFillsOn(
   const page = resolveCssValue(vars.background ?? "#ffffff", vars);
   if (!page) return [];
   const results: FillResult[] = [];
-  for (const [slot, raw] of listSlots(entry)) {
+  for (const [slot, raw] of [...listSlots(entry), ...optionSlots(entry)]) {
     const fill = resolveExprColor(pickMode(raw, mode), entry, mode, vars);
     if (!fill) continue;
     results.push(fillResult(entry, mode, `list.${slot}`, groundRole, fill, groundColor, page));

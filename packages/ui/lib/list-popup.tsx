@@ -101,8 +101,8 @@ export function listPopupEnding(): ViewStyle | undefined {
  * A row of the list, its look on the row (`itemClass`; its corners are
  * `listPopupProps`'s `itemStyle`, concentric with the popup's): the theme's
  * highlight wash while highlighted (`focus:`, the keys or the pointer on it),
- * the fill and edge fading between rows as the highlight moves, dimmed while
- * disabled. Every state is the row's class (`group`), so the list draws a
+ * the fill and edge fading between rows as the highlight moves, a quieter wash while chosen in a popup, dimmed
+ * while disabled. Every state is the row's class (`group`), so the list draws a
  * row's content once per item and the highlight moves without drawing.
  *
  * The row's ink is the ink of the face it lies on: the popup's with a pointer (`popover-foreground`),
@@ -154,10 +154,14 @@ export function listPopupProps(o?: ListboxPopupOptions) {
     },
     get itemClass(): string {
       const option = control("list").option;
+      // A sheet marks the chosen row by its check alone; a popup's row wears the quieter wash too.
+      const base = menuPresentsPopup(o?.presentation)
+        ? `${optionBase(o)} ${option.selectedClass}`
+        : optionBase(o);
       const row =
         read(o?.highlight) === false
-          ? optionBase(o)
-          : `${optionBase(o)} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
+          ? base
+          : `${base} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
       return `${row} ${lookClasses(rounded(itemRadius())).class}`;
     },
     get itemStyle(): ViewStyle {

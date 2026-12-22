@@ -471,6 +471,7 @@ export const baseSpec: ThemeSpec = {
       // Popup option rows keep the official brand tint, without its rim.
       option: {
         highlight: { tint: "primary" },
+        selected: { color: "foreground", alpha: 0.04 },
         edge: "none",
       },
     },

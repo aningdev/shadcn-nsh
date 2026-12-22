@@ -800,9 +800,14 @@ export interface ControlsSpec {
       /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
       readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };
-    /** Transient popup option rows (Select, Combobox, Command): the focused row's wash and edge. */
+    /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
     readonly option: {
+      /** The row the pointer or the keys are on, in every popup (Select, Combobox, Command, menus). A
+       * popup's ground is often glass, so a built-in theme lays a translucent wash on it: an opaque
+       * neutral vanishes on a panel of its own lightness. */
       readonly highlight: ModeOrFlat<ColorExpr>;
+      /** The chosen option at rest, a step below `highlight`; its mark is `item.selectedMark`. */
+      readonly selected: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
     };
   };

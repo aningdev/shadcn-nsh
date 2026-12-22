@@ -61,8 +61,8 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   expect(gallery).not.toBe("");
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  // In every palette the selection is the neutral foreground state layer while the popup option
-  // keeps the theme's option wash (nsh-gallery's brand tint, Apple's `accent`).
+  // The selection is the neutral foreground state layer in every palette; nsh-gallery's popup
+  // option is its brand tint.
   expect(treeFill(app)).not.toBe(gallery);
   expect(app.viewStyle("role:treeitem[notes.txt]")?.backgroundColor ?? "").toBe("");
 
@@ -80,7 +80,8 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
+  // Apple's popup option is the same neutral layer, as strong as the selection.
+  expect(treeFill(app)).toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);
@@ -113,6 +114,25 @@ test("a touch Select's sheet shows the chosen row by its check alone", async () 
   await pointer.press("id:select");
   await pointer.waitFor("role:option[Pear]");
   expect(fill(pointer, "role:option[Pear]")).not.toBe("");
+});
+
+test("a popup's current row is stronger than its chosen row, and both are visible", async () => {
+  const app = await open("./list-highlight.fixture.tsx", { platform: "macos" });
+  await app.setColorScheme("light");
+  for (const palette of ["Gallery palette", "Apple palette"]) {
+    await app.press(`text:${palette}`);
+    await app.press("id:select");
+    await app.waitFor("role:option[Pear]");
+    // The chosen row opens as the current one: the highlight wins over the chosen wash.
+    const current = fill(app, "role:option[Pear]");
+    await app.hover("role:option[Plum]");
+    await app.waitUntil(() => fill(app, "role:option[Plum]") === current);
+    const chosen = fill(app, "role:option[Pear]");
+    expect(chosen).not.toBe("");
+    expect(chosen).not.toBe(current);
+    await app.keyboard.press("escape");
+    await app.waitUntil(() => !app.shows("role:option[Pear]"));
+  }
 });
 
 test("a card dialog centers itself with the app's own margins on a phone", async () => {

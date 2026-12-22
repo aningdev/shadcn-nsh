@@ -968,10 +968,11 @@ export const menuItemSize: MenuItemDimensions = {
   },
 };
 
-/** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): the list's pointer
- * wash (`list.item.hover`, the foreground at the theme's hover strength). A list's focused row
- * still uses the transient `list.item.highlight` wash. */
-export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list").hover });
+/** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): the wash every popup's
+ * row takes (`list.option.highlight`), so a menu and a select light alike. */
+export const menuHighlight = (): ViewStyle => ({
+  backgroundColor: control("list").option.highlight,
+});
 
 /**
  * A menu row's props (spread them on `nsh/base`'s `MenuItem`, or on a
@@ -998,7 +999,7 @@ function menuRowLook(o: MenuItemLookOptions | undefined, fade: number) {
   // The popup's ink while the row rests, and the ink paired with whichever wash the row takes
   // while the pointer or the keys are on it (`accent-foreground` only where a theme paints that
   // wash with solid `accent`).
-  const hoverInk = () => pairedInk(control("list").hover, "accent");
+  const hoverInk = () => pairedInk(control("list").option.highlight, "accent");
   return {
     get class(): string {
       return [

@@ -361,7 +361,10 @@ export const material = defineTheme({
         selectedHover: { color: "foreground", alpha: 0.14 },
         hover: { color: "foreground", alpha: 0.08 },
       },
-      option: { highlight: { color: "foreground", alpha: 0.08 } },
+      option: {
+        highlight: { color: "foreground", alpha: 0.12 },
+        selected: { color: "foreground", alpha: 0.08 },
+      },
     },
     tabs: {
       // Material's strip keeps the base's edge and inset shade (its face is bare), and the selected
