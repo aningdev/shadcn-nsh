@@ -27,6 +27,7 @@ import {
   keymap,
   LayoutAnimation,
   type LayoutAnimationConfig,
+  locale,
   platform,
   reduceMotion,
   Scroll,
@@ -1038,11 +1039,8 @@ function BlockInput(props: { block: Block; first: boolean }) {
   );
 }
 
-const TODAY = new Date().toLocaleDateString("en-US", {
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
+/** Today in the user's region format. */
+const today = () => new Intl.DateTimeFormat(locale(), { dateStyle: "long" }).format(new Date());
 
 function DocumentWindow() {
   const win = currentWindow();
@@ -1154,7 +1152,7 @@ function DocumentWindow() {
                 fontVariant: ["tabular-nums"],
               }}
             >
-              {`${TODAY} · ${minutes()} min read`}
+              {`${today()} · ${minutes()} min read`}
             </Text>
             <Each of={doc.blocks}>{(b, i) => <BlockInput block={b()} first={i() === 0} />}</Each>
           </View>
