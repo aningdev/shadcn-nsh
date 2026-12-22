@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { PaletteId } from "../../showcase/lib/palettes";
+import { PREFERENCES_KEY, type PaletteId } from "../../showcase/lib/palettes";
 import {
   ensureWebRuntime,
   PACKAGE_CONCURRENCY,
@@ -38,11 +38,9 @@ function appId(cwd: string): string {
 
 const showcaseId = appId(path.join(repoRoot, "apps/showcase"));
 const studioId = appId(path.join(repoRoot, "apps/studio"));
-const docsId = appId(path.join(docsRoot, "demos"));
 const showcasePlayer = {
   base: "nsh-gallery" as PaletteId,
-  palettes: [`nsh:${showcaseId}:palette`, `nsh:${docsId}:palette`],
-  appearance: `nsh:${showcaseId}:appearance`,
+  preferences: `nsh:${showcaseId}:${PREFERENCES_KEY}`,
 };
 const studioPlayer = {
   base: "nsh-gallery" as PaletteId,

@@ -71,6 +71,7 @@ import { Pressable } from "@/components/ui/pressable";
 import { Sheet, SheetContent, type SheetDetent } from "@/components/ui/sheet";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
+import { cardSurface } from "@/lib/ui/surface-look";
 import {
   animate,
   colors,
@@ -86,7 +87,6 @@ import {
 import { Figure, photoUrl, type PhotoName } from "../../components/graphics";
 import { PAGE_WIDTH } from "../../components/kit";
 import { hint, LabeledToggle, PageBar } from "../../components/navigation";
-import { sectionSurface } from "../../lib/look";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */
 const pointer = platform.desktop;
@@ -128,7 +128,7 @@ function SectionCard(props: {
       </View>
       <View
         style={[
-          sectionSurface(),
+          cardSurface(),
           { overflow: "hidden" },
           props.flush ? null : { padding: 14, gap: 12 },
         ]}
@@ -587,7 +587,7 @@ function LongTitle(_props: { pop: () => void }) {
  * The page's actions, described once: `actions` for Filter (a menu with checked rows and a
  * destructive one) and the overflow row, `NavPageAction` parts for Edit and Add. iOS shows them as
  * UIKit bar buttons with native menus; Android, the desktops and the web draw them at the header's
- * end, and `PageBar` places them through `page.actions`.
+ * end, and `PageBar` places them through `page.actions()`.
  */
 function NativeBarButtons(_props: { pop: () => void }) {
   const filter = signal<"all" | "open" | "done">("all");
@@ -1143,7 +1143,7 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
 }
 
 /** A stack's pages and the app's address, the same code on every platform: the app maps its own
- * routes to an address (`#/messages/Invoice`), opens at `UrlScheme.url`, gives each page its
+ * routes to an address (`#/messages/Invoice`), opens at `UrlScheme.url()`, gives each page its
  * address as the stack changes (`onChange` → `UrlScheme.setUrl`, the browser's back included,
  * which pops the stack) and hears links (`UrlScheme.on("open")`) and the moves the stack does not
  * account for (`UrlScheme.on("change")`). Only the web shows the address. */

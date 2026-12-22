@@ -240,7 +240,6 @@ describe("checkCatalog", () => {
         "apps/website/demos/kit.tsx": "",
         "apps/website/demos/stage.tsx": "",
         "apps/website/demos/photos.ts": "",
-        "apps/website/demos/palettes.ts": "",
         "apps/website/demos/apply-palette.ts": "",
         "apps/website/demos/avatar-data.ts": "",
         "apps/website/demos/editor-sample.ts": "",

@@ -10,10 +10,10 @@ import { NumberInput } from "@/components/ui/number-input";
 import { Progress } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
 import { Roll } from "@/lib/ui/motion";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { colors, toneColor } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, LabeledRow } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const CART = [
   { name: "Linen shirt", detail: "Sand, M", price: 48, stock: 10 },

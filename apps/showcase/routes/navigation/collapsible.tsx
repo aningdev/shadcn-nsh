@@ -6,13 +6,13 @@ import { signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, RowLabel } from "../../components/kit";
 /** How far a row's hover fill reaches past its content on each side (none in the terminal). */
 import { settle, settleOn } from "../../components/navigation";
 import { ThemedSwitchRow } from "../../components/system-controls";
-import { controlSize } from "../../lib/look";
 
 /** The page's sizes, as the controls' tier gives them. */
 const size = controlSize;

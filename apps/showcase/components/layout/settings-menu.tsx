@@ -1,5 +1,5 @@
 import { Settings } from "lucide";
-import { platform, signal, Text, View } from "nsh";
+import { accentColor, platform, signal, Text, View } from "nsh";
 import { promptForUpdate } from "nsh/updater";
 
 import { IconButton } from "@/components/ui/button";
@@ -18,30 +18,28 @@ import {
   menuItemLabel,
 } from "@/components/ui/menu";
 import { Icon } from "@/lib/ui/icons";
-import { colors } from "@/lib/ui/theme";
+import type { Appearance } from "@/lib/ui/preferences";
+import { activeTheme, colors, type AccentChoice, type AccentSource } from "@/lib/ui/theme";
 
-import { ACCENT_COLORS } from "../../lib/accents";
+import { ACCENT_COLORS, type AccentColor } from "../../lib/accents";
 import { updatesConfigured } from "../../lib/app";
 import { PALETTES } from "../../lib/palettes";
-import {
-  accent,
-  appearance,
-  chooseAccent,
-  choosePalette,
-  palette,
-  setAppearance,
-  systemAccentShown,
-  type Accent,
-  type Appearance,
-} from "../../lib/theme";
+import { preferences } from "../../lib/preferences";
 
-/** Where the primary comes from, in the menu's order: the palette's own colour, the system accent
- * where the platform reports one (not the web or iOS), then the colours to try. */
-const accents = (): { id: Accent; label: string; color?: string }[] => [
-  { id: "theme", label: "Built-in" },
-  ...(systemAccentShown() ? [{ id: "system" as const, label: "System accent" }] : []),
-  ...ACCENT_COLORS,
+/** Whether the system accent can show anything: the web, iOS and the terminal report none. */
+const systemAccentShown = () => platform.os !== "web" && accentColor() !== null;
+
+/** Where the primary comes from, in the menu's order: the palette's own color, the system accent
+ * where the platform reports one, then the colors to try. */
+const accents = (): { value: AccentSource | AccentColor; label: string; color?: string }[] => [
+  { value: "theme", label: "Built-in" },
+  ...(systemAccentShown() ? [{ value: "system" as const, label: "System accent" }] : []),
+  ...ACCENT_COLORS.map((entry) => ({ ...entry, value: entry.color })),
 ];
+
+/** The accent in effect: the one chosen, else the one the palette states itself. */
+const accent = (): AccentChoice =>
+  preferences.value().accent ?? activeTheme().spec.accent ?? "theme";
 
 /** The appearance choices, in the menu's order. */
 const APPEARANCES: { id: Appearance; label: string }[] = [
@@ -83,10 +81,10 @@ export function SettingsMenu(props: { bar?: boolean }) {
         <>
           <MenuGroupLabel>Palette</MenuGroupLabel>
           <MenuRadioGroup
-            value={palette()}
+            value={preferences.value().theme}
             onValueChange={(next) => {
               const chosen = PALETTES.find((entry) => entry.id === next);
-              if (chosen) choosePalette(chosen.id);
+              if (chosen) preferences.set({ theme: chosen.id });
             }}
           >
             <Each of={PALETTES}>
@@ -100,13 +98,13 @@ export function SettingsMenu(props: { bar?: boolean }) {
               <MenuRadioGroup
                 value={accent()}
                 onValueChange={(next) => {
-                  const chosen = accents().find((entry) => entry.id === next);
-                  if (chosen) chooseAccent(chosen.id);
+                  const chosen = accents().find((entry) => entry.value === next);
+                  if (chosen) preferences.set({ accent: chosen.value });
                 }}
               >
                 <Each of={accents()}>
                   {(entry) => (
-                    <MenuRadioItem value={entry().id}>
+                    <MenuRadioItem value={entry().value}>
                       <>
                         <Text style={menuItemLabel()}>{entry().label}</Text>
                         <If when={entry().color}>
@@ -131,10 +129,10 @@ export function SettingsMenu(props: { bar?: boolean }) {
           <MenuSeparator />
           <MenuGroupLabel>Appearance</MenuGroupLabel>
           <MenuRadioGroup
-            value={appearance()}
+            value={preferences.value().appearance}
             onValueChange={(next) => {
               const chosen = APPEARANCES.find((entry) => entry.id === next);
-              if (chosen) setAppearance(chosen.id);
+              if (chosen) preferences.set({ appearance: chosen.id });
             }}
           >
             <Each of={APPEARANCES}>

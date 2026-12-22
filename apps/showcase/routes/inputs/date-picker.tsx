@@ -21,6 +21,8 @@ import { RadioGroupItem, RadioGroup } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
 import { TimeField } from "@/components/ui/time-field";
+import { controlSize, density } from "@/lib/ui/sizes";
+import { cardSurface } from "@/lib/ui/surface-look";
 import { colors, rounded, shape, type Tone, controlFace } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, plainRow, RowLabel } from "../../components/kit";
@@ -30,7 +32,6 @@ import {
   SystemNote,
   ThemedDateTimePicker,
 } from "../../components/system-controls";
-import { controlSize, density, sectionSurface } from "../../lib/look";
 
 const pointer = platform.desktop;
 
@@ -74,7 +75,7 @@ function SectionCard(props: {
   children: JSX.Element;
 }) {
   return (
-    <View style={[sectionSurface({ padded: true }), { gap: density.gap + 4 }]}>
+    <View style={[cardSurface({ padded: true }), { gap: density.gap + 4 }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>

@@ -439,7 +439,7 @@ const PHASES = 8;
 const shadowAt = (k: number) =>
   k <= PHASES / 2 ? (k / (PHASES / 2)) * MOON : -((PHASES - k) / (PHASES / 2)) * MOON;
 
-/** Sprites and ticks with `steps`, and a like made of chained motions. */
+/** Sprites and ticks with `steps()`, and a like made of chained motions. */
 function Keyframes() {
   const sprite = createAnimatedValue(0);
   const tick = createAnimatedValue(0);

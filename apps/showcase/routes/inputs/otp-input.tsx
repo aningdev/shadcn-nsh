@@ -8,10 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
-import { controlSize } from "../../lib/look";
 
 const CODE = "246810";
 const SIGN_IN_CODE = "135790";

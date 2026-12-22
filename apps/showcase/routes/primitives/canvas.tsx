@@ -27,7 +27,8 @@ import {
   controlFace,
 } from "@/lib/ui/theme";
 
-import logo from "../../assets/logo@2x.png";
+import brandMarkDark from "../../assets/brand-mark-dark@2x.png";
+import brandMark from "../../assets/brand-mark@2x.png";
 import mark from "../../assets/mark.svg";
 import { Caption, Figure, Legend, SceneCard, ScenePage } from "../../components/graphics";
 import { desktop } from "../../lib/layout";
@@ -837,7 +838,7 @@ function Compositing() {
           disc.addColorStop(1, colors.muted);
           cx.fillStyle = disc;
           cx.fillRect(first - 40, centerY - 40, 80, 80);
-          cx.drawImage(logo, first - 46, centerY - 46, 92, 92);
+          cx.drawImage(isDark() ? brandMarkDark : brandMark, first - 24, centerY - 24, 48, 48);
           cx.restore();
           cx.strokeStyle = alpha(colors.primaryInk, 0.55);
           cx.lineWidth = 1.5;

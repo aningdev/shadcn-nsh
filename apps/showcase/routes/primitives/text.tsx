@@ -8,9 +8,9 @@ import { Pressable } from "@/components/ui/pressable";
 import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@/lib/ui/theme";
 
 import pacifico from "../../assets/fonts/Pacifico-Regular.ttf";
-import logo from "../../assets/logo@2x.png";
 import { photoUrl, type PhotoName } from "../../components/graphics";
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
+import { BrandMark } from "../../components/layout/brand-mark";
 
 const LOREM =
   "Native text, typeset once on the engine thread with the platform's text engine and drawn on the main thread without any layout work.";
@@ -110,7 +110,7 @@ function Inline() {
       <Text style={{ ...body(), fontSize: 16, lineHeight: 28 }}>
         {"Made with "}
         <View style={{ verticalAlign: "middle" }}>
-          <Image src={logo} style={{ width: 18, height: 18, borderRadius: 5 }} />
+          <BrandMark size={18} />
         </View>
         {" nsh. Status "}
         <View

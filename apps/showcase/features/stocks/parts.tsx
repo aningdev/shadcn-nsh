@@ -56,7 +56,7 @@ export function flash(quote: () => Quote): () => AnimatedNode {
 }
 
 /**
- * A pulse that loops natively while `running`: 0 → 1 over 1.4 s, for a ring that grows and fades
+ * A pulse that loops natively while `running()`: 0 → 1 over 1.4 s, for a ring that grows and fades
  * around a live dot.
  */
 export function pulse(running: () => boolean) {
@@ -114,7 +114,7 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
 export const grid = () => (isDark() ? colors.line : colors.border);
 
 /**
- * A bar that grows from one edge of its track to `share` (0..1) with a native spring: the bar is
+ * A bar that grows from one edge of its track to `share()` (0..1) with a native spring: the bar is
  * the track's width and slides in, clipped.
  */
 export function SpringBar(props: {

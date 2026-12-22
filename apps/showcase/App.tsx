@@ -5,7 +5,7 @@
 //
 // The parts are the installed components, and the colors come from the theme, never a literal; the
 // palette and the appearance are chosen from one settings menu, at the foot of the sidebar or in a
-// phone's header (`lib/theme.ts`), and switch live. What is not here: sounds, and the Gallery's own
+// phone's header (`lib/preferences.ts`), and switch live. What is not here: sounds, and the Gallery's own
 // demo-adapter layer (`Stage`, `Split`, …), which belongs to the docs demos alone.
 
 import { mount, Text, View } from "nsh";
@@ -21,7 +21,11 @@ import { Phone } from "./components/layout/phone";
 import { updatesConfigured } from "./lib/app";
 import { desktop } from "./lib/layout";
 import { rememberSidebar } from "./lib/navigation";
-import { followWindowBackdrop } from "./lib/theme";
+import { preferences } from "./lib/preferences";
+import { followWindowBackdrop } from "./lib/window-backdrop";
+
+// Awaited at the top level, so the first frame draws in the kept choices, not the defaults.
+await preferences.restore();
 
 function App() {
   followWindowBackdrop();

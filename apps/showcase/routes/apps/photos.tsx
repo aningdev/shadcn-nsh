@@ -40,8 +40,8 @@ import {
   resolveSurface,
 } from "@/lib/ui/theme";
 
-import logo from "../../assets/logo@2x.png";
 import { columnsFor, photoNames, photoUrl } from "../../components/graphics";
+import { BrandMark } from "../../components/layout/brand-mark";
 import { desktop, paneWidth } from "../../lib/layout";
 
 /**
@@ -291,7 +291,7 @@ function Hero(props: {
               ...controlFace("raised").style,
             }}
           >
-            <Image src={logo} style={{ width: 24, height: 24 }} />
+            <BrandMark size={24} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: 17, fontWeight: "600", color: colors.foreground }}>

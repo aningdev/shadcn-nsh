@@ -29,15 +29,10 @@ import {
   type ThemeParadigm,
   type ViewSurfaceRole,
 } from "@/lib/ui/theme";
-import apple from "@/themes/apple";
-import material from "@/themes/material";
 import nshGallery from "@/themes/nsh-gallery";
-import shadcn from "@/themes/shadcn";
-import winui from "@/themes/winui";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
-
-const ALL_THEMES = [nshGallery, shadcn, apple, material, winui] as const;
+import { THEMES } from "../../lib/themes";
 
 /** L1 showcase theme: hairline paper, small corners, normal motion, airy touch targets. */
 const PAPER_AXES = {
@@ -57,7 +52,7 @@ const editorialPaper = defineTheme({
 });
 
 const CHOICES = [
-  ...ALL_THEMES.map((theme) => ({ name: theme.label, theme, axes: null })),
+  ...Object.values(THEMES).map((theme) => ({ name: theme.label, theme, axes: null })),
   { name: "Editorial Paper (L1 Paradigm)", theme: editorialPaper, axes: PAPER_AXES },
 ];
 

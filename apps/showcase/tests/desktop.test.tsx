@@ -3,6 +3,8 @@
 // exercised once. The last tests open them as a phone does, and in the dark and the shadcn palette.
 import { expect, open, test } from "nsh/test";
 
+import { kept } from "./kept";
+
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
@@ -97,7 +99,7 @@ test("the three demos draw in the dark and the shadcn palette", async () => {
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
+  await app.waitUntil(() => kept(app).theme === "shadcn");
   for (const [name, marker] of [
     ["Windows", "Written in a window of its own"],
     ["Keyboard", "Held arrows"],

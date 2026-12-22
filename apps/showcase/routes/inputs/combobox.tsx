@@ -31,10 +31,10 @@ import {
   ComboboxTrigger,
 } from "@/components/ui/combobox";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 /** The field sizes this combobox takes, read from `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";

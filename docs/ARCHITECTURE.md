@@ -60,7 +60,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `layer`：层级材质（`resolveSurface`、`popupHost`）与根层登记，按叠放顺序画已登记的层，所以 toast 在打开的对话框之上
   - `surface-look`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `Surface`、`PopIn`、`DialogContent` 与 `SplitView` 侧栏共用的表面渲染器
 
-  有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在各自应用的 `look.ts`（`apps/website/demos/look.ts`、`apps/showcase/lib/look.ts`），从主题角色搭出来，不进 `lib`，也不从 `lib` 取。
+  有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在 `apps/website/demos/look.ts`，从主题角色搭出来，不进 `lib`，也不从 `lib` 取。showcase 与用户的应用一样，直接用安装进来的 `@/lib/ui/*`。
 
   命名：只画一组外观的模块叫 `<family>-look`，外观加同族共用部件的就是族名（`choice`、`rows`、`list-popup`）；基础模块叫 `look`、`measure`、`state`、`utils`；组件自己的 look 是文件第一节的 `function <component>Look()`。拆分时机见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 分四层，`check:ui` 只放行向下的 import：零层（`utils`、`look`、`state`、`measure`、`haptics`、`numerals`、`date-format` 与 `collection` 等行为原语）不读主题；一层 `feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences` 从主题搭；二层各族 look 与共用部件；组件在最上。新增 `lib/` 模块要在 `scripts/lint/ui-rules.ts` 的 `LAYERS` 里写明层，没写就过不了 `check:ui`。
 

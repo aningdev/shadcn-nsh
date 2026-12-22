@@ -19,7 +19,7 @@ export interface DemoEntry {
 }
 
 /**
- * A screen whose module loads the first time it is shown: `load` is an `import` of it. Native
+ * A screen whose module loads the first time it is shown: `load` is an `import()` of it. Native
  * bundles hold every module (the import resolves at once); on the web each demo is a chunk of its
  * own, downloaded when opened, so the first load fetches only the index and the demo shown.
  */

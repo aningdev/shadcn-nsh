@@ -87,7 +87,7 @@ import {
   type ToastContent,
 } from "../../components/overlays";
 import { SystemNote } from "../../components/system-controls";
-import { setAppearance } from "../../lib/theme";
+import { preferences } from "../../lib/preferences";
 
 const ZONES = [
   "UTC−10 Honolulu",
@@ -830,7 +830,7 @@ function Commands(props: {
             label={isDark() ? "Light appearance" : "Dark appearance"}
             icon={isDark() ? Sun : Moon}
             onSelect={() => {
-              setAppearance(isDark() ? "light" : "dark");
+              preferences.set({ appearance: isDark() ? "light" : "dark" });
               log("ran Toggle theme");
             }}
           />

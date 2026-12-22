@@ -37,6 +37,7 @@ import { Pressable } from "@/components/ui/pressable";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
 import {
   colors,
   feedback,
@@ -52,7 +53,6 @@ import {
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";
 import { Card } from "../../components/platform";
-import { controlSize } from "../../lib/look";
 
 // One device pixel, in points (reading it in a binding follows the screen).
 const hairline = () => 1 / pixelRatio();

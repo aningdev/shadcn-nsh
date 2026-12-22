@@ -12,10 +12,10 @@ import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const KINDS = [
   { name: "Photos", count: 1204 },

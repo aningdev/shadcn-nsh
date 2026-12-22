@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import { PALETTES, PALETTE_KEY, type PaletteId } from "../../showcase/lib/palettes";
+import { PALETTES, PREFERENCES_KEY, type PaletteId } from "../../showcase/lib/palettes";
 import { openBrowser, packagedPlayer, servePackagedSite } from "./demo-frames";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
   const nsh = JSON.parse(fs.readFileSync(path.join(docsRoot, "demos", "nsh.json"), "utf8")) as {
     id: string;
   };
-  const storageKey = `nsh:${nsh.id}:${PALETTE_KEY}`;
+  const storageKey = `nsh:${nsh.id}:${PREFERENCES_KEY}`;
 
   const palettes = PALETTES.map((palette) => ({ ...palette, ...themeColors(palette.id) }));
   const skipped = new Set(palettes.flatMap((palette) => palette.skipped));
@@ -347,7 +347,7 @@ async function inPool(jobs: (() => Promise<void>)[], limit: number): Promise<voi
 
 function sampler(palette: string, key: string): string {
   return `(() => {
-  try { localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(palette)}); } catch {}
+  try { localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(JSON.stringify({ theme: palette }))}); } catch {}
   const frames = [];
   Object.defineProperty(window, "__paletteFrames", { value: frames });
   let pending = { t: performance.now(), draws: 0, views: 0, colors: [] };

@@ -5,6 +5,8 @@
 import type { JSX } from "nsh";
 import { Scroll, Text, View } from "nsh";
 
+import { density } from "@/lib/ui/sizes";
+import { cardSurface } from "@/lib/ui/surface-look";
 import {
   colors,
   terminal,
@@ -15,7 +17,6 @@ import {
 } from "@/lib/ui/theme";
 
 import { desktop, paneWidth } from "../lib/layout";
-import { density, sectionSurface } from "../lib/look";
 import { PAGE_WIDTH } from "./kit";
 import { Appear } from "./motion";
 
@@ -156,7 +157,7 @@ export function SceneCard(props: {
       </View>
       <View
         style={{
-          ...sectionSurface(),
+          ...cardSurface(),
           overflow: "hidden",
           flexDirection: "column",
           gap: density.gap,

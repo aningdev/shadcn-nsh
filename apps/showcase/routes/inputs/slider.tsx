@@ -10,10 +10,10 @@ import { Rating } from "@/components/ui/rating";
 import { Slider, SliderValue, sliderFill } from "@/components/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize } from "@/lib/ui/sizes";
 import { alpha, colors, motion, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, DemoRow, RowLabel } from "../../components/kit";
-import { controlSize } from "../../lib/look";
 
 const HISTOGRAM = [3, 6, 11, 18, 26, 31, 34, 29, 24, 22, 19, 15, 12, 10, 8, 6, 5, 3, 2, 1];
 const HISTOGRAM_MAX = Math.max(...HISTOGRAM);

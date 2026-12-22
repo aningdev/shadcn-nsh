@@ -19,7 +19,7 @@ import {
   storedPalette,
 } from "@/lib/palette";
 
-import { ACCENT_COLORS, accentColorOf, type AccentColorId } from "../../../../showcase/lib/accents";
+import { ACCENT_COLORS, type AccentColor } from "../../../../showcase/lib/accents";
 import { PALETTES, type PaletteId } from "../../../../showcase/lib/palettes";
 
 /** The accent switch's value for the palette's own primary: no entry in the demos' storage. */
@@ -93,24 +93,26 @@ export function PaletteSwitch() {
 }
 
 export function AccentSwitch() {
-  const [current, setCurrent] = useState<AccentColorId | null>(null);
+  const [current, setCurrent] = useState<AccentColor | null>(null);
   useEffect(() => {
     setCurrent(storedAccent());
     return onDemoThemeChange(() => setCurrent(storedAccent()));
   }, []);
 
-  const picked = accentColorOf(current);
   return (
     <ToolbarSelect
       label="Demo accent color"
       value={current ?? OWN_ACCENT}
-      options={[{ id: OWN_ACCENT, label: "Built-in" }, ...ACCENT_COLORS]}
-      onChange={(id) => chooseAccent(id === OWN_ACCENT ? null : (id as AccentColorId))}
+      options={[
+        { id: OWN_ACCENT, label: "Built-in" },
+        ...ACCENT_COLORS.map(({ color, label }) => ({ id: color, label })),
+      ]}
+      onChange={(id) => chooseAccent(id === OWN_ACCENT ? null : (id as AccentColor))}
       leading={
         <span
           aria-hidden="true"
-          className={`block size-3 rounded-full ${picked ? "" : "border-fd-muted-foreground border border-dashed"}`}
-          style={picked ? { backgroundColor: picked.color } : undefined}
+          className={`block size-3 rounded-full ${current ? "" : "border-fd-muted-foreground border border-dashed"}`}
+          style={current ? { backgroundColor: current } : undefined}
         />
       }
     />

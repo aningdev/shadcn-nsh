@@ -7,6 +7,8 @@
 // ways. The app itself is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
+import { kept } from "./kept";
+
 /** A desktop window: the sidebar and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
@@ -56,15 +58,15 @@ test("the settings menu at the sidebar's foot switches the palette and the appea
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.waitUntil(
-    () => app.storage()["palette"] === "shadcn" && app.spanStyle("text:Showcase").color !== ink,
+    () => kept(app).theme === "shadcn" && app.spanStyle("text:Showcase").color !== ink,
   );
   expect(app.spanStyle("text:Showcase").color).not.toBe(ink);
   // The choice is kept in the app's storage.
-  expect(app.storage()["palette"]).toBe("shadcn");
+  expect(kept(app).theme).toBe("shadcn");
   await app.press("label:App settings");
   await app.press("text:Dark");
-  await app.waitUntil(() => app.storage()["appearance"] === "dark");
-  expect(app.storage()["appearance"]).toBe("dark");
+  await app.waitUntil(() => kept(app).appearance === "dark");
+  expect(kept(app).appearance).toBe("dark");
 });
 
 test("the accent submenu recolours the app, across palettes and back to the built-in", async () => {
@@ -81,15 +83,15 @@ test("the accent submenu recolours the app, across palettes and back to the buil
     await app.press(`text:${label}`);
   };
   await choose("Purple");
-  await app.waitUntil(() => app.storage()["accent"] === "purple" && primary() !== builtIn);
+  await app.waitUntil(() => kept(app).accent === "#af52de" && primary() !== builtIn);
   const purple = primary();
   // Another palette keeps the colour picked.
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
+  await app.waitUntil(() => kept(app).theme === "shadcn");
   expect(primary()).toBe(purple);
   await choose("Built-in");
-  await app.waitUntil(() => app.storage()["accent"] === "theme" && primary() !== purple);
+  await app.waitUntil(() => kept(app).accent === "theme" && primary() !== purple);
 });
 
 test("a phone offers colours but no system accent: iOS reports none", async () => {
@@ -170,8 +172,8 @@ test("a phone shows the index and pushes a demo onto the stack", async () => {
   // twice (the header and its menu), so the first one opens it.
   await app.press("label:App settings >> nth=0");
   await app.press("text:Dark");
-  await app.waitUntil(() => app.storage()["appearance"] === "dark");
-  expect(app.storage()["appearance"]).toBe("dark");
+  await app.waitUntil(() => kept(app).appearance === "dark");
+  expect(kept(app).appearance).toBe("dark");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
   await app.back();

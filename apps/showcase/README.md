@@ -5,8 +5,8 @@ A Native Shell app of scenes built from the installed components. Copy it and de
 ## Where things are
 
 - `App.tsx` is the entry. `components/layout/` is the shell: sidebar, demo pane, phone, settings menu, brand mark.
-- `lib/layout.ts` sets the desktop layout and the sidebar width. `lib/navigation.ts` holds the shell's shared state and saves the sidebar when the app quits. `lib/theme.ts` picks the palette, the accent, and the appearance, and switches them live. `lib/palettes.ts` and `lib/accents.ts` are those lists. `lib/app.ts` reads this build's URL scheme and whether `nsh.json` names an updater.
-- `lib/look.ts` holds styles the scenes own. `components/kit.tsx` is the page, card, row, and timer every scene shares. `components/<group>.tsx` holds parts one group shares. `components/lazy.tsx` loads a scene when it is opened.
+- `lib/layout.ts` sets the desktop layout and the sidebar width. `lib/navigation.ts` holds the shell's shared state and saves the sidebar when the app quits. `lib/preferences.ts` is the palette, the accent, and the appearance the user chose: kept, and switched live. `lib/palettes.ts` and `lib/accents.ts` are the lists it offers, `lib/themes.ts` the theme behind each palette. `lib/window-backdrop.ts` turns the window's material on for the themes that ask for one. `lib/app.ts` reads this build's URL scheme and whether `nsh.json` names an updater.
+- `components/kit.tsx` is the page, card, row, and timer every scene shares. `components/<group>.tsx` holds parts one group shares. `components/lazy.tsx` loads a scene when it is opened.
 - `routes/index.ts` lists the scenes by group. `routes/<group>/<scene>.tsx` is one scene.
 - `features/` holds parts only some scenes use: `chat/`, `stocks/`, `editors/`.
 - `assets/` holds images, fonts, and media. `locales/` holds strings. `nsh.json` holds the id, the schemes, and the capabilities.

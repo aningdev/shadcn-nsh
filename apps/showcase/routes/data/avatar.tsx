@@ -11,14 +11,15 @@ import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/components
 import { Badge } from "@/components/ui/badge";
 import { Button as UiButton } from "@/components/ui/button";
 import { Pressable } from "@/components/ui/pressable";
+import { motionClass } from "@/lib/ui/motion";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";
 
 import { photoUrl } from "../../components/graphics";
 import { DemoPage } from "../../components/kit";
 import { Choices, pointer, SceneCard } from "../../components/overlays";
 import { SystemNote } from "../../components/system-controls";
-import { controlSize, motionClass } from "../../lib/look";
 
 /** NSH's maintainers, by name: their GitHub logins and account ids. */
 const MAINTAINERS = [

@@ -18,9 +18,8 @@ import {
 import { ItemMedia } from "@/components/ui/item";
 import { Icon } from "@/lib/ui/icons";
 import { listRow, RowDivider } from "@/lib/ui/rows";
+import { controlSize, density } from "@/lib/ui/sizes";
 import { alpha, colors, toneColor, type Tone, font } from "@/lib/ui/theme";
-
-import { controlSize, density } from "../lib/look";
 
 /** A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
  * the head (a badge, a control), then the scene. `kit`'s `DemoCard` has no trailing slot. */

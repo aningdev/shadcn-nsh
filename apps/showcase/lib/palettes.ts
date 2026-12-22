@@ -1,11 +1,12 @@
-// The palettes an app can draw in, and the key a choice is kept under. One list, shared with
-// the docs site: nothing here imports a module, so either side can read it.
+// The palettes an app can draw in, and the key a choice is kept under. One list, shared with the
+// docs site: nothing here imports a module, so either side can read it.
 //
 // A palette's `label` is what a switch shows. The theme itself names itself too, longer
 // (`AppTheme.label`).
-/** The key an app's `Storage` keeps the palette under (the site prefixes it with the app's id:
- * `nsh:<nsh.json's id>:palette`). */
-export const PALETTE_KEY = "palette";
+
+/** The key an app's `Storage` keeps its choices under, as one JSON object (`theme`, `accent`,
+ * `appearance`). In a browser it is prefixed with the app's id: `nsh:<nsh.json's id>:preferences`. */
+export const PREFERENCES_KEY = "preferences";
 
 /** The palettes, in the switch's order. `nsh-gallery` is the theme the app is built with, so that choice loads no theme file. */
 export const PALETTES = [

@@ -7,10 +7,11 @@ import { Image, type JSX, signal, Text, View } from "nsh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
-import { alpha, colors, rounded, toneColor, type Tone, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, isDark, rounded, toneColor, type Tone, shape, font } from "@/lib/ui/theme";
 
 import bounce from "../../assets/bounce.gif";
-import logo from "../../assets/logo@2x.png";
+import brandMarkDark from "../../assets/brand-mark-dark@2x.png";
+import brandMark from "../../assets/brand-mark@2x.png";
 import mark from "../../assets/mark.svg";
 import spinner from "../../assets/spinner.webp";
 import star from "../../assets/star.svg";
@@ -143,15 +144,15 @@ const TINTS: { label: string; tone: Tone }[] = [
 
 function Assets() {
   return (
-    <DemoCard title="Assets and tint" subtitle="logo@2x.png, tinted natively">
+    <DemoCard title="Assets and tint" subtitle="brand-mark@2x.png, tinted natively">
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Tile note="Original">
-          <Image src={logo} />
+          <Image src={isDark() ? brandMarkDark : brandMark} />
         </Tile>
         <Each of={TINTS}>
           {(tint) => (
             <Tile note={tint().label}>
-              <Image src={logo} style={{ tintColor: toneColor(tint().tone) }} />
+              <Image src={brandMark} style={{ tintColor: toneColor(tint().tone) }} />
             </Tile>
           )}
         </Each>
@@ -255,7 +256,7 @@ function Placeholders() {
             <View style={{ flex: 1, gap: 8 }}>
               <Image
                 src={photoUrl(fade().name, sizes[(seed() - 1) % sizes.length])}
-                placeholder={logo}
+                placeholder={isDark() ? brandMarkDark : brandMark}
                 fadeDuration={fade().ms}
                 style={{ ...frame(), height: 100 }}
               />

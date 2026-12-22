@@ -30,12 +30,12 @@ import {
 } from "@/components/ui/hover-card";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
+import { motionClass } from "@/lib/ui/motion";
 import { alpha, colors, feedback, font, rounded, toneColor, controlFace } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choices, createEvents, hint, pointer } from "../../components/overlays";
 import { SystemNote, ThemedSwitch } from "../../components/system-controls";
-import { motionClass } from "../../lib/look";
 
 /** The side of its trigger a popup opens on. */
 type PopupSide = "top" | "bottom" | "left" | "right";

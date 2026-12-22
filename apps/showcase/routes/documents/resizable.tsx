@@ -5,10 +5,10 @@ import { signal, Text, untracked, View, windowSize } from "nsh";
 
 import { ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Toggle } from "@/components/ui/toggle";
+import { cardSurface } from "@/lib/ui/surface-look";
 import { colors } from "@/lib/ui/theme";
 
 import { hint } from "../../components/documents";
-import { sectionSurface } from "../../lib/look";
 
 /** Two panels' sizes in words: `sidebar 220 pt, editor area 580 pt`. */
 const sized = (names: [string, string], sizes: number[]) =>
@@ -69,7 +69,7 @@ export function ResizableDemo() {
         style={{
           flex: 1,
           overflow: "hidden",
-          ...sectionSurface(),
+          ...cardSurface(),
           backgroundColor: colors.background,
         }}
       >

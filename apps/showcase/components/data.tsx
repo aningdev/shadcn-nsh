@@ -1,8 +1,8 @@
 // What the Data group's demos share (not shipped anywhere): the gallery's card header over a
-// `sectionSurface`, the segmented choice and its toggle, and the number and axis formatting the
+// `cardSurface`, the segmented choice and its toggle, and the number and axis formatting the
 // charts read. A chart's figures are `Stat` (`plot.tsx`). The gallery's `Card` puts a title and its one line
 // above a padded surface; our `Card` is header/content, so this draws the gallery's arrangement
-// from the same `sectionSurface` and `density`.
+// from the same `cardSurface` and `density`.
 
 import { Circle } from "lucide";
 import { Text, View, type ViewStyle } from "nsh";
@@ -10,9 +10,10 @@ import type { JSX } from "nsh";
 
 import { plotAxisText } from "@/components/ui/plot";
 import { Toggle } from "@/components/ui/toggle";
+import { density } from "@/lib/ui/sizes";
+import { cardSurface } from "@/lib/ui/surface-look";
 import { alpha, colors } from "@/lib/ui/theme";
 
-import { density, sectionSurface } from "../lib/look";
 import { ThemedSegmentedControl } from "./system-controls";
 
 /** The type of an axis' labels (d3's default family and size). */
@@ -85,7 +86,7 @@ export function ChartCard(props: {
       </View>
       <View
         style={{
-          ...sectionSurface(),
+          ...cardSurface(),
           overflow: "hidden",
           flexDirection: "column",
           gap: density.gap,

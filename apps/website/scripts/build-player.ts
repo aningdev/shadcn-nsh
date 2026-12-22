@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { catalog } from "../../../scripts/registry/catalog";
-import type { PaletteId } from "../../showcase/lib/palettes";
+import { PREFERENCES_KEY, type PaletteId } from "../../showcase/lib/palettes";
 import { ensureWebRuntime, packageOne } from "./package-web";
 import { addPlayerOptions } from "./player-options";
 
@@ -29,7 +29,7 @@ const cat = catalog();
 const docsId = appId(cat.paths.demos);
 const playerTheme = {
   base: "nsh-gallery" as PaletteId,
-  palettes: [`nsh:${docsId}:palette`],
+  preferences: `nsh:${docsId}:${PREFERENCES_KEY}`,
   demo: `nsh:${docsId}:demo`,
 };
 const outDir = path.join(docsRoot, "public", "player");

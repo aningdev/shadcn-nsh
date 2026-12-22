@@ -19,12 +19,13 @@ import { Button } from "@/components/ui/button";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/components/ui/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
+import { motionClass } from "@/lib/ui/motion";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors, rounded, controlFace } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, insetSurface, RowLabel } from "../../components/kit";
 import { ThemedSwitchRow } from "../../components/system-controls";
-import { controlSize, motionClass } from "../../lib/look";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */

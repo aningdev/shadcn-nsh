@@ -4,6 +4,8 @@
 // tests are the pattern these follow.
 import { expect, open, test } from "nsh/test";
 
+import { kept } from "./kept";
+
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
@@ -102,7 +104,7 @@ test("the shadcn palette redraws an Animations caption", async () => {
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
-  expect(app.storage()["palette"]).toBe("shadcn");
+  expect(kept(app).theme).toBe("shadcn");
   expect(app.shows("text:Native motion")).toBe(true);
   expect(app.spanStyle("text:Orbits, one turn in 3.2 s").color).not.toBe(ink);
 });

@@ -33,7 +33,7 @@ import {
   font,
 } from "@/lib/ui/theme";
 
-import logo from "../../assets/logo-dark.svg";
+import brandMarkDark from "../../assets/brand-mark-dark.svg";
 import { Caption, photoUrl, SceneCard, ScenePage } from "../../components/graphics";
 import { systemLook } from "../../components/system-controls";
 
@@ -424,7 +424,7 @@ function Holo() {
           })}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Image src={logo} style={{ width: 26, height: 26 }} />
+            <Image src={brandMarkDark} style={{ width: 26, height: 26 }} />
             <Text style={{ flex: 1, color: MEDIA_INK, fontSize: 15, fontWeight: "700" }}>
               Native Shell
             </Text>

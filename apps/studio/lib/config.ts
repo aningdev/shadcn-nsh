@@ -26,7 +26,7 @@ import winuiTheme from "../../../packages/theme/themes/winui";
 // The Theme Studio's configuration: the state the inspector edits and the two forms it takes —
 // a sparse `ThemePatch` to apply live, and the TypeScript source of the theme it describes.
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
-import { PALETTES, type PaletteId } from "../../website/demos/palettes";
+import { PALETTES, type PaletteId } from "../../showcase/lib/palettes";
 
 export type { GlassRole };
 

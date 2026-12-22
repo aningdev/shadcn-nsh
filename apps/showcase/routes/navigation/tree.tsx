@@ -21,11 +21,11 @@ import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
 import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/components/ui/tree";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 import { CaptionRow, LabeledToggle } from "../../components/navigation";
-import { controlSize } from "../../lib/look";
 
 const pointer = platform.desktop;
 

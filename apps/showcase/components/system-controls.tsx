@@ -23,9 +23,9 @@ import {
 } from "@/components/ui/system-segmented-control";
 import { SystemSwitch, type SystemSwitchProps } from "@/components/ui/system-switch";
 import { listRow, RowDivider } from "@/lib/ui/rows";
+import { controlSize } from "@/lib/ui/sizes";
 import { activeTheme } from "@/lib/ui/theme";
 
-import { controlSize } from "../lib/look";
 import { Caption, RowLabel } from "./kit";
 
 export type { SystemDateTimePickerProps, SystemSegmentedControlProps, SystemSwitchProps };

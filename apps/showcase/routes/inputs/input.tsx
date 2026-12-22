@@ -36,10 +36,10 @@ import {
 import { PasswordInput } from "@/components/ui/password-input";
 import { Progress } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

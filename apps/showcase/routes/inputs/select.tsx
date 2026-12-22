@@ -18,10 +18,10 @@ import {
   type SelectTriggerProps,
 } from "@/components/ui/select";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { colors, motion, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../../components/kit";
-import { controlSize, narrowWindow } from "../../lib/look";
 
 /** The trigger's sizes, read from the select's `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";

@@ -4,6 +4,8 @@
 // last two tests open the same demos as a phone does, and in the other appearance and palette.
 import { expect, open, test } from "nsh/test";
 
+import { kept } from "./kept";
+
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
@@ -270,7 +272,7 @@ test("every Inputs demo draws in the dark and the shadcn palette", async () => {
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
+  await app.waitUntil(() => kept(app).theme === "shadcn");
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);

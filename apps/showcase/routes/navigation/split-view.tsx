@@ -28,9 +28,8 @@ import {
   type ColumnVisibility,
 } from "@/components/ui/split-view";
 import { Icon } from "@/lib/ui/icons";
+import { density } from "@/lib/ui/sizes";
 import { alpha, colors, feedback, rounded, shape } from "@/lib/ui/theme";
-
-import { density } from "../../lib/look";
 
 type Mailbox = { id: string; title: string; icon: typeof Inbox };
 

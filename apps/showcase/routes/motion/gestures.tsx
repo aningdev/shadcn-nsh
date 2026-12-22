@@ -25,6 +25,7 @@ import { ItemMedia } from "@/components/ui/item";
 import { Pressable } from "@/components/ui/pressable";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
+import { density } from "@/lib/ui/sizes";
 import {
   alpha,
   colors,
@@ -48,7 +49,6 @@ import {
   stage,
   StatusBadge,
 } from "../../components/motion";
-import { density } from "../../lib/look";
 
 /** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
 const sink = (scale: number): ViewStyle =>

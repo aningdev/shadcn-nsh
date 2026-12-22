@@ -23,8 +23,9 @@ import type { PaletteId } from "../../showcase/lib/palettes";
 export interface PlayerTheme {
   /** The build-time theme, used when no stored palette answers. */
   readonly base: PaletteId;
-  /** Palette keys to read from localStorage, highest priority first. */
-  readonly palettes?: readonly string[];
+  /** The localStorage key of the app's preferences (one JSON object), whose `theme` is the palette
+   * and `appearance` the appearance it starts in. */
+  readonly preferences?: string;
   /** Where the app keeps its appearance (`system|light|dark`), if it keeps one. */
   readonly appearance?: string;
   /** Theme Studio's saved configuration, which can override the base palette and background. */
@@ -92,6 +93,13 @@ function headScript(theme: PlayerTheme): string {
           return null;
         }
       };
+      let kept = {};
+      if (DATA.preferences) {
+        try {
+          const stored = JSON.parse(read(DATA.preferences) || "null");
+          if (stored && typeof stored === "object") kept = stored;
+        } catch {}
+      }
       let studio;
       if (DATA.studio) {
         try {
@@ -99,17 +107,15 @@ function headScript(theme: PlayerTheme): string {
           if (stored && typeof stored === "object" && (stored.v === undefined || stored.v === 1)) studio = stored;
         } catch {}
       }
-      const palette = DATA.palettes?.map((key) => read(key)).find((id) => id && DATA.backgrounds[id]) ||
+      const palette = (Object.hasOwn(DATA.backgrounds, kept.theme) && kept.theme) ||
         (studio && typeof studio.base === "string" && DATA.backgrounds[studio.base] ? studio.base : DATA.base);
       const media = matchMedia("(prefers-color-scheme: dark)");
       let messageMode;
       const mode = () => {
         if (messageMode) return messageMode;
         if (forced) return forced;
-        if (DATA.appearance) {
-          const chosen = read(DATA.appearance);
-          if (chosen === "light" || chosen === "dark") return chosen;
-        }
+        const chosen = DATA.appearance ? read(DATA.appearance) : kept.appearance;
+        if (chosen === "light" || chosen === "dark") return chosen;
         return media.matches ? "dark" : "light";
       };
       const color = (next) => {

@@ -24,11 +24,11 @@ import {
   type ProgressSweep,
 } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
+import { controlSize } from "@/lib/ui/sizes";
 import { colors, type Tone } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 import { pointer, SceneCard } from "../../components/overlays";
-import { controlSize } from "../../lib/look";
 
 const FILES: { name: string; size: string; icon: IconNode; pace: number }[] = [
   { name: "Lisbon, 48 photos", size: "212 MB", icon: ImageIcon, pace: 9 },
