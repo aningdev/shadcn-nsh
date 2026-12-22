@@ -122,7 +122,6 @@ export {
   EDGE_WIDTH,
   compileSurfaceLayer,
   controlFace,
-  controlFaceHasEdgeLine,
   controlFaceShadow,
   faceColor,
   fillStyle,

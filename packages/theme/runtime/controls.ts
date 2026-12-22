@@ -18,12 +18,10 @@ import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metric
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
   compileSurfaceLayer,
-  type EdgeSides,
   faceColor,
   mergeSurfaceSpec,
   optionalEdgeShadow,
   controlFaceShadow,
-  resolveEdge,
   resolveFaceExpr,
   resolveFill,
   resolveShadow,
@@ -146,11 +144,8 @@ const RESOLVERS: ResolverMap = {
   button(c) {
     const b = c.button;
     const shadeStyle = shadeShadow(b.shade) ?? "none";
-    const secFace = resolveFaceExpr(readMode(b.secondary.face));
-    const secEdge = b.secondary.edge === "none" ? null : resolveEdge(b.secondary.edge);
-    const outFace = resolveFaceExpr(readMode(b.outline.face));
-    const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border };
-    const edgeStyle = (e: { borderColor: string } & EdgeSides): ViewStyle => ({ ...e });
+    const secondaryFace = resolveColor(readMode(b.secondary.face)) ?? colors.secondary;
+    const outlineEdge = resolveColor(readMode(b.outline.edge)) ?? colors.border;
     const pressFace = resolveFaceExpr(readMode(b.pressed.face));
     const tintFace = resolveFaceExpr(readMode(b.tint.face));
     const tintEdge = resolveColor(readMode(b.tint.edge)) ?? colors.primaryInk;
@@ -177,24 +172,17 @@ const RESOLVERS: ResolverMap = {
       },
       secondary: {
         style: {
-          ...(secFace?.style ?? {}),
-          ...(secEdge ? edgeStyle(secEdge) : { borderColor: "transparent" }),
-          boxShadow: shadeStyle,
+          backgroundColor: secondaryFace,
+          borderColor: "transparent",
+          boxShadow: "none",
         } satisfies ViewStyle,
-        face: secFace,
-        /**
-         * Its content's ink: the face's own where it is a surface (`surface(role).ink`), the pair the
-         * theme names where it fills with `secondary` itself, else the text's.
-         */
-        ink: secFace?.ink ?? pairedInk(secFace?.color, "secondary") ?? colors.foreground,
+        hover: resolveColor(readMode(b.secondary.hover)),
+        press: resolveColor(readMode(b.secondary.press)),
+        disabled: resolveColor(readMode(b.secondary.disabled)),
+        /** The pair the theme names where the face is `secondary` itself, else the text's. */
+        ink: pairedInk(secondaryFace, "secondary") ?? colors.foreground,
       },
-      outline: {
-        face: outFace?.color ?? "transparent",
-        resolvedFace: outFace,
-        edge: edgeStyle(outEdge),
-        style: { ...(outFace?.style ?? {}), ...edgeStyle(outEdge) },
-      },
-      outlineEdge: outEdge.borderColor,
+      outlineEdge,
       destructive: {
         edge: desEdge,
         style: {
@@ -514,20 +502,18 @@ export interface ResolvedControlMap {
       readonly edge: string;
     };
     readonly secondary: {
+      /** Its resting fill, with no edge and no shadow. */
       readonly style: ViewStyle;
-      /** Its content's ink: the face's own, the `secondary-foreground` pair, or the text's. */
+      /** Its fill under the pointer; `null` where `feedback`'s state layer lies over it instead. */
+      readonly hover: string | null;
+      /** Its fill while pressed; `null` where `feedback`'s state layer lies over it instead. */
+      readonly press: string | null;
+      /** Its disabled fill where the theme replaces the face; `null` takes the disabled surface's. */
+      readonly disabled: string | null;
+      /** Its content's ink: the `secondary-foreground` pair, or the text's. */
       readonly ink: string;
-      readonly face: ResolvedFace | null;
     };
-    /** The outline button's face colour (transparent where it draws none), full resolved face, its whole edge (bevel included), and its resting paint. */
-    readonly outline: {
-      readonly face: string;
-      readonly resolvedFace: ResolvedFace | null;
-      readonly edge: ViewStyle;
-      /** The resolved face's paint (fill, shadow, sheen) under the outline edge. */
-      readonly style: ViewStyle;
-    };
-    /** The outline edge's side color, for a rule or a frame drawn beside outline buttons. */
+    /** The outline control's edge, its only paint at rest; also a rule's or a frame's beside one. */
     readonly outlineEdge: string;
     readonly destructive: {
       readonly edge: string | null;

@@ -144,7 +144,7 @@ const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { calendarDayColorsClass } = await import("../lib/calendar-look");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
-const { buttonMaterial, classCornerStyle, hostMaterial } = await import("../lib/surface");
+const { classCornerStyle, hostMaterial } = await import("../lib/surface");
 const { dividerShown, listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
@@ -156,6 +156,8 @@ const { sliderFill } = await import("../slider");
 const { dataTableClasses } = await import("../lib/table-look");
 const { scrollbarTheme } = await import("../scrollbar");
 const { toggleGlyph } = await import("../toggle");
+const { buttonLook } = await import("../button");
+const { ALL_THEMES } = await import("../../../packages/theme/themes");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
 const material = (await import("../../../packages/theme/themes/material/index")).default;
 const shadcn = (await import("../../../packages/theme/themes/shadcn/index")).default;
@@ -753,17 +755,14 @@ test("a theme with stretch owns the press, and one without gives it back", () =>
   withTheme(apple, () => expect(pressStretchOwnsPress()).toBe(true));
 });
 
-test("a button lays a material only under a variant whose face is a surface", () => {
-  // A chosen ground is a fill, not a surface (the gallery's neutral `on`, or a tint's wash).
-  expect(buttonMaterial("ghost", true, false)).toBeNull();
-  expect(control("button").pressed.face!.surface).toBeNull();
-  expect(buttonMaterial("secondary", false, false)).toEqual(
-    control("button").secondary.face!.surface,
-  );
-  expect(buttonMaterial("secondary", false, true)).toBeNull();
-  expect(buttonMaterial("default", true, false)).toBeNull();
-  expect(buttonMaterial("destructive", true, false)).toBeNull();
-  expect(buttonMaterial("ghost", false, false)).toBeNull();
+test("an outline button has no fill at rest, and keeps its edge in every state", () => {
+  for (const theme of ALL_THEMES) {
+    withTheme(theme, () => {
+      const look = buttonLook("outline");
+      expect(look.class.split(" ")).toContain("bg-[transparent]");
+      expect(look.class).not.toMatch(/(?:^| )(?:hover|active):border-\[transparent\]/);
+    });
+  }
 });
 
 test("a tinted toggle's glyph takes the primary ink while on, and fills only while pressed with fill set", () => {

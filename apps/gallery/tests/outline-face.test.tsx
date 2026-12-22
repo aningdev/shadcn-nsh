@@ -2,16 +2,15 @@ import { expect, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
-// The outline/raised face: Apple's NSPopUpButton and NSButton share it, and Material 3's outlined
-// button and exposed dropdown rest on the same bare outlined face.
+// An outline button is an edge with no fill in every theme; Material 3's exposed dropdown rests on
+// the same bare outlined face.
 type Gallery = Awaited<ReturnType<typeof openGallery>>;
 const styleOf = (app: Gallery, id: string) => app.viewStyle(`id:${id}`);
 const alpha = (hex: string) => parseInt(hex.slice(-2), 16) / 255;
-const red = (hex: string) => parseInt(hex.slice(1, 3), 16) / 255;
 const shadows = (style: ReturnType<typeof styleOf>) => style?.boxShadow ?? [];
 
 for (const scheme of ["light", "dark"] as const) {
-  test(`Apple outline face: white / lifted grey, hairline edge, small shadow, ${scheme}`, async () => {
+  test(`Apple outline face: a bare control inside a hairline edge, ${scheme}`, async () => {
     const app = await openGallery("./outline-face.fixture.tsx", {
       colorScheme: scheme,
       width: 460,
@@ -28,38 +27,16 @@ for (const scheme of ["light", "dark"] as const) {
     expect(select?.borderColors).toEqual(input?.borderColors);
     expect(select?.borderWidths).toEqual(input?.borderWidths);
     expect(select?.boxShadow).toEqual(input?.boxShadow);
-    // Button outline keeps the raised face.
+    // An outline button is its edge alone: no fill, no shadow.
+    expect(button?.backgroundColor).toBeUndefined();
+    expect(shadows(button)).toEqual([]);
     expect(button?.borderWidths).toEqual([1, 1, 1, 1]);
     expect(button?.cornerRadii).toEqual([6, 6, 6, 6]);
-    expect(button?.boxShadow?.length ?? 0).toBe(1);
     const edge = button?.borderColors?.[0] ?? "";
+    expect(edge.startsWith(scheme === "light" ? "#000000" : "#ffffff")).toBe(true);
     expect(alpha(edge)).toBeGreaterThanOrEqual(0.1);
     expect(alpha(edge)).toBeLessThanOrEqual(0.15);
-
-    const drop = shadows(button)[0]!;
-    if (scheme === "light") {
-      expect(button?.backgroundColor).toBe("#ffffffff");
-      expect(shadows(button).length).toBe(1);
-      expect(drop.inset).toBe(false);
-      expect(drop.x).toBe(0);
-      expect(drop.y).toBeLessThanOrEqual(0.5);
-      expect(drop.blur).toBeLessThanOrEqual(1);
-      expect(alpha(drop.color)).toBeGreaterThanOrEqual(0.1);
-      expect(alpha(drop.color)).toBeLessThanOrEqual(0.15);
-      expect(app.spanStyle("text:Open")?.color).toBe("#000000ff");
-    } else {
-      // Lighter grey over the window: about white 18–25%.
-      const face = button?.backgroundColor ?? "";
-      expect(red(face)).toBeGreaterThanOrEqual(0.18);
-      expect(red(face)).toBeLessThanOrEqual(0.25);
-      // The dark edge is a faint white highlight; the lift is an inset top highlight, not a shadow.
-      expect(edge.startsWith("#ffffff")).toBe(true);
-      expect(shadows(button).filter((s) => !s.inset).length).toBe(0);
-      expect(drop.inset).toBe(true);
-      expect(drop.y).toBe(1);
-      expect(alpha(drop.color)).toBeLessThanOrEqual(0.1);
-      expect(app.spanStyle("text:Open")?.color).toBe("#ffffffff");
-    }
+    expect(app.spanStyle("text:Open")?.color).toBe(scheme === "light" ? "#000000ff" : "#ffffffff");
     // The theme's existing control-height ladder and 13-point label stay.
     expect(app.layout("id:select-default")?.height).toBe(28);
     expect(app.spanStyle("text:Open")?.fontSize).toBe(13);

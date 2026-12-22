@@ -169,6 +169,8 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | `pending`  | `boolean`                                                           | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
 
+`secondary` is a grey fill with no edge and `outline` an edge with no fill, in every theme.
+
 A string child is the label and the button's name for screen readers; drawn children are named by
 the texts inside them, and `accessibilityLabel` wins — a test finds a string label as
 `role:button[Retry]`. `buttonLabel` and `buttonGlyph` give drawn children the button's type and icon

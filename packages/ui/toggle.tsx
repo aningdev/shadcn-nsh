@@ -33,6 +33,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { buttonStateTransition, pressSink } from "./lib/motion";
+import { outlineStyle } from "./lib/outline-look";
 import {
   PressStretchContent,
   pressStretch,
@@ -500,9 +501,7 @@ function toggleLook(o?: ToggleLookOptions) {
       const face: ViewStyle = {
         ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
-        ...(outline || tinted
-          ? { borderColor: control("button").outlineEdge, backgroundColor: "transparent" }
-          : { borderColor: "transparent" }),
+        ...(outline || tinted ? outlineStyle() : { borderColor: "transparent" }),
       };
       const classes: (string | undefined)[] = [lookClasses(face).class];
       if (!split) classes.push(lookClasses(onFill(o), "aria-pressed").class);

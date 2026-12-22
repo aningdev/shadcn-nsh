@@ -9,6 +9,7 @@ import {
   alpha,
   colors,
   control,
+  controlFace,
   isDark,
   controlHeight,
   feedback,
@@ -41,7 +42,6 @@ import {
 } from "./field-edge";
 import { inkClass, lookClasses, PLACEHOLDER_ALPHA } from "./look";
 import { cssMotion } from "./motion";
-import { outlineFaceStyle } from "./outline-look";
 import { type Live, pointer, read } from "./utils";
 
 /**
@@ -58,15 +58,15 @@ export function triggerIsButton(): boolean {
 }
 
 /**
- * The standard button's resting box, for a trigger that rests as one: the outline button's face
- * and edge (`button.outline`) and the control's corners. `off` is the theme's disabled box, where
+ * The standard button's resting box, for a trigger that rests as one: the raised control face
+ * with its edge (`face.raised`) and the control's corners. `off` is the theme's disabled box, where
  * it states one: it takes the face's and the edge's place.
  */
 export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
   return {
     borderWidth: stroke.control,
     ...rounded(shape.control),
-    ...(off ?? outlineFaceStyle()),
+    ...(off ?? controlFace("raised").style),
   };
 }
 

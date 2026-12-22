@@ -30,7 +30,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 
 | 控件        | 本主题怎么画                                                                                                                  | 为什么这样做 / 不做什么                                                   |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Button      | 全尺寸胶囊。次要面 `secondary`、无边。轮廓边 `input`。破坏性无边。`shade: "none"`                                             | 填充按钮走 M3 的 full 圆角。按下是 state layer，不是 Android ripple       |
+| Button      | 全尺寸胶囊。次要面 `secondary`、无边。轮廓边 `input`、无底。破坏性无边。`shade: "none"`                                       | 填充按钮走 M3 的 full 圆角。按下是 state layer，不是 Android ripple       |
 | Field       | 底 `muted`，两侧无边，底边 `muted-foreground`；焦点下划线宽 2、色 `primary`                                                   | M3 filled field 的底边，不是四边盒                                        |
 | Choice      | 盒 18 / 22，角 2 / 3，边宽 2。选中面 `primary`；radio 选中面 `none`。勾 10 / 12                                               | 方框勾选；radio 不填满盘面                                                |
 | Switch      | 轨道 40×24 / 52×32。关态边 2、开态边 0。旋钮 16 / 20 → 开 20 / 24 → 按下 22 / 28（`expand`）。选中旋钮底 `primary-foreground` | M3 不给 Switch 单独密度，指针档是同一形状缩小一档。不画可选的 `thumbIcon` |

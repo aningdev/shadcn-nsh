@@ -268,7 +268,7 @@
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
-| `controls.face.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `secondary` |
+| `controls.face.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.face.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `controls.face.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0.5px 1px oklch(0 0 0 / 0.12)` / — | `sm` | — |
 | `controls.face.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
@@ -284,10 +284,11 @@
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
 | `controls.button.tint.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
 | `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
-| `controls.button.secondary.face` | 次要按钮的底面 | `{"face":"raised"}` | `{"face":"raised"}` | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `{"face":"raised"}` |
-| `controls.button.outline.face` | 描边按钮的底面 | `{"face":"raised"}` | `transparent` | `{"face":"raised"}` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `foreground/14` | `input` | `{"face":"raised"}` |
+| `controls.button.secondary.face` | 次要按钮的底面；所有主题都无边、无投影 | `foreground/7` / `foreground/10` | `secondary` | `secondary` | `secondary` | `foreground/7` / `foreground/10` |
+| `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层 | `foreground/10` / `foreground/14` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `foreground/10` / `foreground/14` |
+| `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层 | `foreground/14` / `foreground/18` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `foreground/14` / `foreground/18` |
+| `controls.button.secondary.disabled` | 主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底 | `none` | `none` | `none` | `none` | `foreground/4` / `foreground/6` |
+| `controls.button.outline.edge` | 描边按钮的边；所有主题静止时都无底 | `border` / `foreground/18` | `border` / `foreground/18` | `foreground/14` | `input` | `line` / `foreground/18` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `{"face":"raised"}` | `{"face":"raised"}` | `none` | `none` | `{"face":"raised"}` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |

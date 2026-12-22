@@ -18,7 +18,6 @@ import {
   SHARED_TYPE_SCALE,
   type AppTheme,
   type ColorExpr,
-  type FaceExpr,
   type Mode,
   type ModeOrFlat,
   type SurfaceLayer,
@@ -341,20 +340,9 @@ export function exportDesignMd(entry: AppTheme): string {
   const controlFaceFg = (face: keyof AppTheme["spec"]["controls"]["face"], fallback: string) =>
     colorHexOrRef(mergedControlFace(entry, face, "light").foreground) ?? fallback;
 
-  // The face a control slot actually wears: a `{ surface }` face is that surface's background and a
-  // `{ face }` face is the control face's, so DESIGN.md cannot hard-code `raised` for every
-  // theme's secondary button.
-  const faceBg = (face: ModeOrFlat<FaceExpr> | FaceExpr | "none" | null | undefined) => {
-    if (!face || face === "none") return undefined;
-    const expr = typeof face === "object" && "light" in face ? face.light : (face as FaceExpr);
-    if (typeof expr === "object" && "surface" in expr) {
-      return mergedSurface(entry, expr.surface, "light").background;
-    }
-    if (typeof expr === "object" && "face" in expr) {
-      return mergedControlFace(entry, expr.face, "light").background;
-    }
-    return expr;
-  };
+  /** A slot's colour in the light appearance. */
+  const faceColor = (face: ModeOrFlat<ColorExpr>): ColorExpr =>
+    typeof face === "object" && "light" in face ? face.light : (face as ColorExpr);
 
   const componentsYaml: Record<string, Record<string, string>> = {
     "button-primary": {
@@ -367,8 +355,7 @@ export function exportDesignMd(entry: AppTheme): string {
     },
     "button-secondary": {
       backgroundColor:
-        colorHexOrRef(faceBg(spec.controls.button.secondary.face)) ??
-        controlFaceBg("raised", "{colors.light.secondary}"),
+        colorHexOrRef(faceColor(spec.controls.button.secondary.face)) ?? "{colors.light.secondary}",
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",
@@ -388,11 +375,7 @@ export function exportDesignMd(entry: AppTheme): string {
         ? {}
         : {
             backgroundColor:
-              colorHexOrRef(
-                typeof spec.controls.field.face === "object" && "light" in spec.controls.field.face
-                  ? spec.controls.field.face.light
-                  : (spec.controls.field.face as ColorExpr),
-              ) ?? "{colors.light.card}",
+              colorHexOrRef(faceColor(spec.controls.field.face)) ?? "{colors.light.card}",
           }),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",

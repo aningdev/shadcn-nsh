@@ -598,17 +598,6 @@ export function controlFaceShadow(face: ControlFaceRole): ViewStyle["boxShadow"]
   return out;
 }
 
-/** Whether a control face draws a bevel: a top or bottom side in a color other than its `border`. */
-export function controlFaceHasEdgeLine(face: ControlFaceRole): boolean {
-  const m = cache();
-  const key = `face:${face}`;
-  const cached = m.edgeFlags.get(key);
-  if (cached !== undefined) return cached;
-  const out = Object.keys(edgeSides(mergeSurfaceSpec(activeSpec().controls.face[face]))).length > 0;
-  m.edgeFlags.set(key, out);
-  return out;
-}
-
 /**
  * A surface's shadow alone: its own shadow and highlight, without the sides its `borderTop` /
  * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
@@ -849,18 +838,4 @@ function resolveFaceFill(expr: FaceExpr | "none" | null | undefined): string | n
  */
 export function faceColor(expr: ModeOrFlat<FaceExpr | "none">): string | null {
   return resolveFaceFill(readMode(expr));
-}
-
-/** An edge's stroke: its `borderColor` and the sides a surface states apart from it. */
-export function resolveEdge(expr: FaceExpr): ({ borderColor: string } & EdgeSides) | null {
-  if (typeof expr === "object" && ("surface" in expr || "face" in expr)) {
-    const layer = mergeSurfaceSpec(
-      "surface" in expr
-        ? activeSpec().surfaces[expr.surface]
-        : activeSpec().controls.face[expr.face],
-    );
-    return { borderColor: resolveColor(layer.border) ?? "transparent", ...edgeSides(layer) };
-  }
-  const color = resolveColor(expr);
-  return color === null ? null : { borderColor: color };
 }

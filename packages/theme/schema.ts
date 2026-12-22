@@ -534,10 +534,22 @@ export interface ControlsSpec {
      * share (`{ color, alpha }`), so the page shows through both.
      */
     readonly tint: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
-    /** A `{ surface }` edge takes that surface's whole stroke: `border`, `borderTop`, `borderBottom`. */
-    readonly secondary: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr | "none" };
-    /** The outline control's face, a transparent colour where it draws none, and its edge. */
-    readonly outline: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr };
+    /**
+     * The secondary control: a neutral fill, with no edge and no shadow in any theme. `hover` and
+     * `press` are the fill in those states; `"none"` leaves them to `feedback`'s state layer.
+     */
+    readonly secondary: {
+      readonly face: ModeOrFlat<ColorExpr>;
+      readonly hover: ModeOrFlat<ColorExpr | "none">;
+      readonly press: ModeOrFlat<ColorExpr | "none">;
+      /**
+       * The fill while disabled in a theme that replaces a disabled face
+       * (`feedback.disabled.replaceFace`); `"none"` takes `feedback.disabled.surface`'s fill.
+       */
+      readonly disabled: ModeOrFlat<ColorExpr | "none">;
+    };
+    /** The outline control: an edge, with no fill at rest in any theme. */
+    readonly outline: { readonly edge: ModeOrFlat<ColorExpr> };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: ShadeExpr;
   };
@@ -556,7 +568,7 @@ export interface ControlsSpec {
   readonly field: {
     /**
      * How a picker's trigger rests: `field` is the field's own well; `button` is the standard
-     * button's face and edge (`button.outline`), and a combobox shows the field's edge only
+     * button's raised face and edge (`face.raised`), and a combobox shows the field's edge only
      * while its input has the keys.
      */
     readonly trigger: "field" | "button";
