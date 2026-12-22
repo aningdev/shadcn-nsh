@@ -2968,8 +2968,8 @@ exports[`resolved looks stay put apple light 1`] = `
         "on": 0,
       },
       "height": 24,
-      "smallHeight": 18,
-      "smallWidth": 40,
+      "smallHeight": 20,
+      "smallWidth": 44,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -3036,8 +3036,8 @@ exports[`resolved looks stay put apple light 1`] = `
       "thumbPressHeight": 27,
       "thumbPressOpacity": 0.5,
       "thumbPressWidth": 41,
-      "thumbSmallHeight": 14,
-      "thumbSmallWidth": 23,
+      "thumbSmallHeight": 16,
+      "thumbSmallWidth": 26,
       "thumbStyle": {
         "fn": {
           "[\\"lg\\"]": {
@@ -3644,8 +3644,8 @@ exports[`resolved looks stay put apple dark 1`] = `
         "on": 0,
       },
       "height": 24,
-      "smallHeight": 18,
-      "smallWidth": 40,
+      "smallHeight": 20,
+      "smallWidth": 44,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -3712,8 +3712,8 @@ exports[`resolved looks stay put apple dark 1`] = `
       "thumbPressHeight": 27,
       "thumbPressOpacity": 0.5,
       "thumbPressWidth": 41,
-      "thumbSmallHeight": 14,
-      "thumbSmallWidth": 23,
+      "thumbSmallHeight": 16,
+      "thumbSmallWidth": 26,
       "thumbStyle": {
         "fn": {
           "[\\"lg\\"]": {
