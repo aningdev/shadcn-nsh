@@ -7,7 +7,7 @@ import type { DataTableClasses } from "nsh/base";
 import { control, feedback, stroke, terminal } from "../../theme";
 import { joinClass, lookClasses, strokeWidthClass } from "./look";
 import { motionClass } from "./motion";
-import { cardSurface } from "./surface";
+import { cardSurface } from "./surface-look";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
 const sortChosen = `text-muted-foreground opacity-[${feedback.passive.valueOpacity}] selected:text-foreground selected:opacity-100`;

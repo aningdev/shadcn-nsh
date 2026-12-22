@@ -13,7 +13,7 @@ import { motionClass } from "./lib/motion";
 import { itemRadius } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { cardSurface } from "./lib/surface";
+import { cardSurface } from "./lib/surface-look";
 
 /** An item of a tree (`items`), from `nsh/base`. */
 export type { TreeItem } from "nsh/base";

@@ -2,7 +2,7 @@
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
 import { control, rounded } from "@shadcn-nsh/theme";
-import { ThemedSurface } from "@shadcn-nsh/ui";
+import { Surface } from "@shadcn-nsh/ui";
 import { type Bounds, cleanup, keymap, Overlay, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -264,7 +264,7 @@ function App() {
       <If when={card()}>
         {(c) => (
           <Overlay anchor={c().anchor} placement="top" align="start" offset={4} margin={8}>
-            <ThemedSurface
+            <Surface
               layer="popover"
               popup
               onMouseEnter={() => {
@@ -309,7 +309,7 @@ function App() {
                   </View>
                 )}
               </Each>
-            </ThemedSurface>
+            </Surface>
           </Overlay>
         )}
       </If>

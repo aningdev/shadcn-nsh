@@ -10,7 +10,7 @@ import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { loopMotionStyle } from "./lib/motion";
 import { density } from "./lib/sizes";
-import { cardSurface } from "./lib/surface";
+import { cardSurface } from "./lib/surface-look";
 import { Spinner } from "./spinner";
 
 /** How an attachment is doing: `idle`, not sent yet; `uploading` and `processing`, on their way;

@@ -93,6 +93,7 @@ Every shadcn-nsh component, grouped by kind. Use the component id with `add`; ea
 - **Spinner** (`spinner`) — A turning ring: work going on. · `bunx shadcn-nsh@latest add spinner` · [spinner.md](components/spinner.md)
 - **Stat** (`stat`) — A label above a value for metric grids. · `bunx shadcn-nsh@latest add stat` · [stat.md](components/stat.md)
 - **Status** (`status`) — A dot and label for quiet state in rows or headers. · `bunx shadcn-nsh@latest add status` · [status.md](components/status.md)
+- **Surface** (`surface`) — A view painted as one of the theme's surfaces: a card or an inset in the page, or a layer over it with its material. · `bunx shadcn-nsh@latest add surface` · [surface.md](components/surface.md)
 - **SwipeActions** (`swipe-actions`) — A row that slides aside to reveal actions on its leading or trailing edge. · `bunx shadcn-nsh@latest add swipe-actions` · [swipe-actions.md](components/swipe-actions.md)
 - **Trace** (`trace`) — An agent's steps, one line each — reasoning, a tool call, a source, a failed step — where a line can open onto what it did. · `bunx shadcn-nsh@latest add trace` · [trace.md](components/trace.md)
 

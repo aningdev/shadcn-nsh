@@ -143,7 +143,7 @@ await mock.module("nsh/base", () => ({
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
 const { sheetPanel } = await import("../sheet");
-const { titleBarInset } = await import("../lib/surface");
+const { titleBarInset } = await import("../lib/surface-look");
 const { shape } = await import("../../theme");
 
 const withTitleBar = <T>(area: ReturnType<typeof areaOf>, fn: () => T): T => {

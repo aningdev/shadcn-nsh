@@ -154,7 +154,7 @@ const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { calendarDayColorsClass } = await import("../lib/calendar-look");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
-const { classCornerStyle } = await import("../lib/surface");
+const { classCornerStyle } = await import("../lib/surface-look");
 const { dividerShown, listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");

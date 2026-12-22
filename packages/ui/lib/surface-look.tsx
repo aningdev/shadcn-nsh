@@ -2,15 +2,14 @@
 // renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { AccessibilityRole, JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { context, platform, split, untracked, View } from "nsh";
+import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
+import { context, split, untracked, View } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import {
   CAPSULE_RADIUS,
   colors,
   control,
-  controlFace,
   resolveSurface,
   rounded,
   shape,
@@ -20,12 +19,9 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  type ControlFaceRole,
   type ResolvedSurface,
-  type SurfaceLayerName,
-  type ViewSurfaceRole,
 } from "../../theme";
-import { lookClasses } from "./look";
+import { joinClass, lookClasses } from "./look";
 import { density } from "./sizes";
 
 /**
@@ -198,6 +194,9 @@ function drawnSurface(look: ResolvedSurface, nested = false): ResolvedSurface {
 interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
   /** The resolved surface to paint (`resolveSurface`). */
   readonly look: ResolvedSurface;
+  /** The frame's own style; the caller's `class` and `style` go over it. Inside another glass
+   * frame its fill and glass give way to the opaque fill. */
+  readonly skin: ViewStyle;
   /** Content drawn in the surface. Read once. */
   readonly children?: JSX.Element;
 }
@@ -208,32 +207,23 @@ interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
  * outer node and the children's parent stay put when the theme changes.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
-  const [, rest] = split(props, ["look", "children"]);
-  // Whether the frame around this one is glass; read before this frame provides its own.
+  const [, rest] = split(props, ["look", "skin", "class", "style", "children"]);
+  // Whether the frame around this one is glass. Read when the frame draws, not in the body: the
+  // parent frame's provider is set only then.
   const parent = GlassContext();
   const look = () => drawnSurface(props.look, parent());
   const ownsGlass = untracked(() => props.look.material !== null);
   const inside = () => ownsGlass || parent();
-  // A nested glass frame draws the opaque fill instead of the outer tinted one, even when the
-  // caller passed the surface's own style (which still carries the glass tint and blur). Read
-  // when the frame draws, not in the body: the parent frame's provider is set only then.
-  const frameStyle = () => {
-    if (props.look.material === null || !parent()) return rest.style;
-    const resolved = look();
-    const baseStyle = Array.isArray(rest.style)
-      ? [...rest.style]
-      : rest.style != null
-        ? [rest.style]
-        : [];
-    return [
-      ...baseStyle,
-      {
-        backgroundColor: resolved.materialStyle.backgroundColor,
-        backdropFilter: resolved.materialStyle.backdropFilter,
-        glassEffect: resolved.materialStyle.glassEffect,
-        glassTintColor: resolved.materialStyle.glassTintColor,
-      },
-    ];
+  const skin = () => {
+    if (props.look.material === null || !parent()) return lookClasses(props.skin);
+    const { backgroundColor, backdropFilter, glassEffect, glassTintColor } = look().materialStyle;
+    return lookClasses({
+      ...props.skin,
+      backgroundColor,
+      backdropFilter,
+      glassEffect,
+      glassTintColor,
+    });
   };
   return (
     <GlassContext.Provider value={inside}>
@@ -243,90 +233,12 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         windows={look().platformProps.windows}
         android={look().platformProps.android}
         {...rest}
-        style={frameStyle()}
+        class={joinClass(skin().class, props.class)}
+        style={[skin().rest, props.style ?? null]}
       >
         {props.children}
       </View>
     </GlassContext.Provider>
-  );
-}
-
-/**
- * Props of `ThemedSurface`: every view prop, naming either a role in the flow (`role`) or a
- * stacking layer (`layer`). The view's accessibility role is `accessibilityRole`, since `role` is
- * already the surface's own.
- */
-export type ThemedSurfaceProps = Omit<ViewProps, "role" | "style" | "children"> &
-  (
-    | {
-        /** Semantic surface the view paints (`resolveSurface({ role })`), one of the in-flow roles. */
-        readonly role: ViewSurfaceRole;
-        readonly layer?: never;
-        readonly popup?: never;
-        readonly face?: never;
-      }
-    | {
-        /** Stacking layer the view paints (`resolveSurface({ layer })`). */
-        readonly layer: SurfaceLayerName;
-        /**
-         * The view is the panel an anchored `Overlay` floats. On the desktops that overlay is a
-         * popup window of its own, with nothing of the window behind it to blend: the panel
-         * takes the layer's popup material (the system's menu material on macOS, its blur on
-         * Windows), as an `nsh/base` popover does. Without it the panel blends with the view
-         * of the window it is laid in.
-         */
-        readonly popup?: boolean;
-        readonly role?: never;
-        readonly face?: never;
-      }
-    | {
-        /** Control face the view paints (`controlFace(face)`). */
-        readonly face: ControlFaceRole;
-        readonly role?: never;
-        readonly layer?: never;
-        readonly popup?: never;
-      }
-  ) & {
-    /** What the view is for assistive technologies (a view's `role`). */
-    readonly accessibilityRole?: AccessibilityRole | null;
-    /** Style laid over the surface's own style. */
-    readonly style?: StyleProp<ViewStyle>;
-    /** Content drawn in the surface. Read once and passed to whichever view paints it. */
-    readonly children?: JSX.Element;
-  };
-
-/** A view painted with one surface (`SurfaceFrame`), named by an in-flow `role` or a `layer`. */
-export function ThemedSurface(props: ThemedSurfaceProps) {
-  const [, rest] = split(props, [
-    "role",
-    "layer",
-    "popup",
-    "face",
-    "accessibilityRole",
-    "style",
-    "children",
-  ]);
-  const look = () =>
-    props.layer !== undefined
-      ? resolveSurface({
-          layer: props.layer,
-          host: props.popup && platform.desktop ? "popup" : "view",
-        })
-      : props.face !== undefined
-        ? controlFace(props.face)
-        : resolveSurface({ role: props.role! });
-  // The frame follows the role or layer across theme switches. Read it in the JSX expressions, not
-  // into a local: a local snapshot keeps the first look after a theme or appearance change. Children
-  // stay inline so a nested frame reads the glass provider around them, not the default.
-  return (
-    <SurfaceFrame
-      {...rest}
-      look={look()}
-      role={props.accessibilityRole ?? undefined}
-      style={[look().materialStyle, props.style ?? null]}
-    >
-      {props.children}
-    </SurfaceFrame>
   );
 }
 

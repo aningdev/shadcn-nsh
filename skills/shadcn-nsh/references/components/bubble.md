@@ -251,7 +251,19 @@ A turn is one selection — its paragraphs and links together, in the primary's 
 
 ### BubbleButton
 
+| Prop                 | Type                    | Default |
+| -------------------- | ----------------------- | ------- |
+| `children`           | `string \| JSX.Element` |         |
+| `accessibilityLabel` | `string`                |         |
+| `tail`               | `boolean`               |         |
+
 ### BubbleLink
+
+| Prop                 | Type                    | Default |
+| -------------------- | ----------------------- | ------- |
+| `children`           | `string \| JSX.Element` |         |
+| `accessibilityLabel` | `string`                |         |
+| `tail`               | `boolean`               |         |
 
 ### BubbleText
 

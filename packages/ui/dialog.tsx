@@ -37,7 +37,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, dialogPage, SurfaceFrame, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, dialogPage, SurfaceFrame, titleBarInset } from "./lib/surface-look";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -64,7 +64,7 @@ export type DialogProps = {
  * stay at its ends, and its body scrolls between them inside the card's height cap (`dialogCard`).
  * `systemPresentation` (iOS and Android) hands the dialog to the system as a page of its own
  * (`fullScreen`): no card is drawn there, and the shell wears the page's look (`dialogPage`, in
- * `lib/surface`) by itself — the app passes its `class`, `style` and `boxStyle` only to change it.
+ * `lib/surface-look`) by itself — the app passes its `class`, `style` and `boxStyle` only to change it.
  * Every prop of `nsh/base`'s
  * Dialog passes through but the ones the root owns, and the ones a card has no use for: the heights
  * a sheet rests at (`detents`, `detent`, `defaultDetent`, `onDetentChange`,
@@ -362,9 +362,6 @@ export function DialogContent(props: DialogContentProps) {
       {ctx.footer()}
     </>
   );
-  // The card's look as classes, read where the card is drawn (a theme switch re-reads it); the
-  // theme's modal material stays in the frame (`cardSurface`).
-  const card = () => lookClasses(dialogCard());
   const page = () => dialogPage();
   return (
     <BaseDialog
@@ -394,8 +391,9 @@ export function DialogContent(props: DialogContentProps) {
           else={
             <SurfaceFrame
               look={cardSurface(resolveSurface({ layer: "modal" }), flattened(props.style ?? null))}
-              class={joinClass(card().class, props.class)}
-              style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
+              skin={dialogCard()}
+              class={props.class}
+              style={[props.style ?? null, frames().style, phaseStyle()]}
             >
               {content}
             </SurfaceFrame>
@@ -537,7 +535,7 @@ export function DialogFooter(props: DialogFooterProps) {
   return null;
 }
 
-// `image-viewer` wears `dialogPage` (`lib/surface`). `sheet` wears the title and the text.
+// `image-viewer` wears `dialogPage` (`lib/surface-look`). `sheet` wears the title and the text.
 
 // Private helpers
 

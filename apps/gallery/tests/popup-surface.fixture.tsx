@@ -3,9 +3,9 @@ import { mount, Overlay, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import winui from "../../../packages/theme/themes/winui/index";
-import { Button, ThemedSurface } from "../../../packages/ui";
+import { Button, Surface } from "../../../packages/ui";
 
-// A panel an app floats in an anchored overlay (`ThemedSurface layer popup`) beside one laid in
+// A panel an app floats in an anchored overlay (`Surface layer popup`) beside one laid in
 // the window's view, and probes of the popover layer's two hosts to compare their fills with.
 function App() {
   return (
@@ -34,13 +34,13 @@ function App() {
           ...resolveSurface({ layer: "popover", host: "view" }).materialStyle,
         }}
       />
-      <ThemedSurface layer="popover" testID="panel-view" style={{ padding: 8 }}>
+      <Surface layer="popover" testID="panel-view" style={{ padding: 8 }}>
         <Text>In the window</Text>
-      </ThemedSurface>
+      </Surface>
       <Overlay anchor={{ x: 40, y: 200 }} placement="bottom" align="start">
-        <ThemedSurface layer="popover" popup testID="panel-popup" style={{ padding: 8 }}>
+        <Surface layer="popover" popup testID="panel-popup" style={{ padding: 8 }}>
           <Text>Floating</Text>
-        </ThemedSurface>
+        </Surface>
       </Overlay>
     </View>
   );

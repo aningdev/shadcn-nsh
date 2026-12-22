@@ -1,6 +1,6 @@
 // A toggle: the `Toggle` and its look (`toggleLook`, `toggleSizes`), the label and glyph
 // helpers it shares with apps (`toggleLabel`, `toggleGlyph`), and `ToggleGroup`, a row or column of
-// them on the inset track (`toolbarTrack` in `lib/surface.tsx`).
+// them on the inset track (`toolbarTrack` in `lib/surface-look.tsx`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
@@ -42,7 +42,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
-import { toolbarTrack } from "./lib/surface";
+import { toolbarTrack } from "./lib/surface-look";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `md` the middle (`sm` and `lg` the steps under

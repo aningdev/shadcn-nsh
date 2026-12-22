@@ -245,12 +245,25 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(nested.materialMode).toBe("opaque");
       expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBe("regular");
       expect(resolveSurface({ layer: "dock" }).platformProps.macos).toBeUndefined();
+      // A control's glass answers presses; a surface with no glass is the same either way.
+      expect(resolveSurface({ layer: "dock", interactive: true }).style.glassEffect).toBe(
+        "regular interactive",
+      );
+      expect(
+        resolveSurface({ layer: "dock", interactive: true, nested: true }).style.glassEffect,
+      ).toBeUndefined();
+      expect(resolveSurface({ role: "card", interactive: true }).style).toEqual(
+        resolveSurface({ role: "card" }).style,
+      );
 
       // Before macOS 26 the glass role wears the system backdrop material.
       platformMock.version = "15.6";
       selectTheme(null);
       selectTheme(materialTheme());
       expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
+      expect(
+        resolveSurface({ layer: "dock", interactive: true }).style.glassEffect,
+      ).toBeUndefined();
       expect(resolveSurface({ layer: "dock" }).platformProps.macos?.backdrop.material).toBe(
         "hudWindow",
       );

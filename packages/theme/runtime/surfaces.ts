@@ -227,6 +227,8 @@ interface CompileOptions {
   readonly nested?: boolean;
   /** Override the layer's declared material; `null` draws none. */
   readonly material?: MaterialName | null;
+  /** System glass answers a press by itself. Default `false`. */
+  readonly interactive?: boolean;
 }
 
 /**
@@ -243,7 +245,7 @@ function compileSurfaceLayerAt(
   options: CompileOptions,
   place: SurfacePlace,
 ): ResolvedSurface {
-  const { elevation = true, nested = false } = options;
+  const { elevation = true, nested = false, interactive = false } = options;
   const style: ViewStyle = {};
   const materialName = options.material !== undefined ? options.material : (layer.material ?? null);
   const material = materialName === null ? null : materialOf(activeTheme(), materialName);
@@ -313,7 +315,8 @@ function compileSurfaceLayerAt(
     platformProps.android = { elevation: layer.elevation };
   }
   if (material !== null && mode === "glass") {
-    style.glassEffect = material.glass;
+    style.glassEffect =
+      interactive && material.glass ? `${material.glass} interactive` : material.glass;
     const tint = tintOf(material, scheme);
     if (tint !== undefined) {
       const tintColor = resolveColor(tint);
@@ -396,6 +399,11 @@ export type SurfaceRequest = {
   readonly nested?: boolean;
   /** Whether to draw the elevation (shadow). Default `true`. */
   readonly elevation?: boolean;
+  /**
+   * The surface is a control: system glass answers a press by itself (NSH `glassEffect`'s
+   * `interactive`). It changes nothing where the surface draws no glass. Default `false`.
+   */
+  readonly interactive?: boolean;
 } & (
   | {
       readonly role: ViewSurfaceRole;
@@ -431,7 +439,8 @@ export type SurfaceRequest = {
       readonly part?: ModalPart;
     }
   | {
-      readonly layer: Exclude<SurfaceLayerName, "chrome" | "popover" | "modal">;
+      /** Any layer, drawn as its default part. */
+      readonly layer: SurfaceLayerName;
       readonly role?: never;
       readonly host?: MaterialHost;
       readonly material?: MaterialName | null;
@@ -446,8 +455,9 @@ function isViewRole(role: SurfaceRole): role is ViewSurfaceRole {
 function requestKey(request: SurfaceRequest): string {
   const nested = request.nested ? "1" : "0";
   const elevation = request.elevation === false ? "0" : "1";
+  const interactive = request.interactive ? "1" : "0";
   if (request.role !== undefined) {
-    return `role:${request.role}|n:${nested}|e:${elevation}`;
+    return `role:${request.role}|n:${nested}|e:${elevation}|i:${interactive}`;
   }
   const host = request.host ?? "own";
   const material =
@@ -460,7 +470,7 @@ function requestKey(request: SurfaceRequest): string {
     request.layer === "chrome" || request.layer === "popover" || request.layer === "modal"
       ? (request.part ?? LAYER_DEFAULT_PART[request.layer])
       : "";
-  return `layer:${request.layer}|n:${nested}|e:${elevation}|h:${host}|m:${material}|p:${part}`;
+  return `layer:${request.layer}|n:${nested}|e:${elevation}|i:${interactive}|h:${host}|m:${material}|p:${part}`;
 }
 
 /**
@@ -500,7 +510,7 @@ export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
   const out: ResolvedSurface = {
     ...compileSurfaceLayerAt(
       mergeSurfaceSpec(activeSpec().surfaces[role]),
-      { ink: ROLE_INK[role], nested, elevation, material },
+      { ink: ROLE_INK[role], nested, elevation, material, interactive: request.interactive },
       place,
     ),
     role,

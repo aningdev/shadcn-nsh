@@ -567,7 +567,7 @@
       "title": "Table look",
       "description": "The class map of a table's parts, worn by `DataTable` and the `Table` composition.",
       "dependencies": [],
-      "registryDependencies": ["look", "motion", "surface", "theme"],
+      "registryDependencies": ["look", "motion", "surface-look", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/table-look.ts",
@@ -630,7 +630,7 @@
         "feedback",
         "icons",
         "motion",
-        "surface",
+        "surface-look",
         "theme",
         "look",
         "utils",
@@ -675,17 +675,17 @@
       ]
     },
     {
-      "name": "surface",
+      "name": "surface-look",
       "type": "registry:lib",
-      "title": "Surface",
+      "title": "Surface Look",
       "description": "The flat section surface, the one surface-effect renderer, the backdrop blur band and the toolbar track.",
       "dependencies": [],
       "registryDependencies": ["look", "sizes", "theme"],
       "files": [
         {
-          "path": "packages/ui/lib/surface.tsx",
+          "path": "packages/ui/lib/surface-look.tsx",
           "type": "registry:lib",
-          "target": "lib/ui/surface.tsx"
+          "target": "lib/ui/surface-look.tsx"
         }
       ]
     },
@@ -869,7 +869,7 @@
         "motion",
         "popup",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "utils",
         "look",
@@ -897,7 +897,7 @@
         "outline-look",
         "press-stretch",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "utils",
         "look"
@@ -973,7 +973,7 @@
         "menu",
         "popup",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "toggle",
         "look",
@@ -1121,7 +1121,7 @@
         "i18n",
         "popup",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "utils",
         "look"
@@ -1145,7 +1145,7 @@
         "icons",
         "motion",
         "spinner",
-        "surface",
+        "surface-look",
         "theme",
         "utils",
         "look",
@@ -1590,7 +1590,7 @@
         "popup",
         "sizes",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "look"
       ],
@@ -1923,7 +1923,7 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A notice of the whole page or form, read out when it appears.",
-      "registryDependencies": ["icons", "sizes", "surface", "theme", "utils", "look"],
+      "registryDependencies": ["icons", "sizes", "surface-look", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/alert.tsx",
@@ -2067,7 +2067,7 @@
         "icons",
         "sizes",
         "spinner",
-        "surface",
+        "surface-look",
         "theme",
         "look",
         "motion"
@@ -2242,7 +2242,7 @@
         "icons",
         "nav-stack",
         "state",
-        "surface",
+        "surface-look",
         "theme",
         "tooltip",
         "look"
@@ -2291,7 +2291,7 @@
         "i18n",
         "icons",
         "popup",
-        "surface",
+        "surface-look",
         "theme",
         "utils",
         "look",
@@ -2753,6 +2753,20 @@
           "path": "packages/ui/password-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/password-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "surface",
+      "type": "registry:ui",
+      "title": "Surface",
+      "description": "A view painted as one of the theme's surfaces: a card or an inset in the page, or a layer over it with its material.",
+      "registryDependencies": ["surface-look", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/surface.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/surface.tsx"
         }
       ]
     }

@@ -21,6 +21,8 @@ const btn = control("button");`),
   test("flags a theme id compared by name", () => {
     expect(rules(`if (currentTheme()?.id === "material") return 32;`)).toEqual(["theme-name"]);
     expect(rules(`const winui = theme.id !== 'winui';`)).toEqual(["theme-name"]);
+    // A prop named like a theme, taken out of the props, names no theme.
+    expect(rules(`const [own] = split(props, ["material"]);`)).toEqual([]);
     expect(rules(`if (currentTheme()?.id === "nsh-gallery") return 32;`)).toEqual(["theme-name"]);
   });
 
@@ -760,7 +762,7 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
     "motion",
     "sizes",
     "layer",
-    "surface",
+    "surface-look",
     "popup",
     "icons",
     "typography",

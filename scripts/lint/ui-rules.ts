@@ -357,7 +357,7 @@ const LAYERS: Record<string, number> = {
   motion: 1,
   sizes: 1,
   layer: 1,
-  surface: 1,
+  "surface-look": 1,
   popup: 1,
   icons: 1,
   typography: 1,
@@ -1319,6 +1319,26 @@ const sizeVocabulary = (source: string, file: string, program: Program): Violati
   return found;
 };
 
+/** Where the prop names of a `split(props, [...])` stand (`line:column`): a prop named `material`
+ * is not the theme of that id. */
+function splitKeys(program: Parameters<typeof nodes>[0], source: string): ReadonlySet<string> {
+  const places = new Set<string>();
+  for (const node of nodes(program)) {
+    if (node.type !== "CallExpression") continue;
+    const call = node as unknown as {
+      callee: { name?: string };
+      arguments: { type: string; elements?: ({ start: number } | null)[] }[];
+    };
+    if (call.callee.name !== "split") continue;
+    for (const key of call.arguments[1]?.elements ?? []) {
+      if (!key) continue;
+      const { line, column } = at(source, key.start);
+      places.add(`${line}:${column}`);
+    }
+  }
+  return places;
+}
+
 /** The violations of one file's source, in line order. `ids` are the theme ids a component cannot name. */
 export function violations(
   source: string,
@@ -1331,6 +1351,7 @@ export function violations(
   const codeLines = codeOf(source, comments).split("\n");
   const found: Violation[] = [];
   const themeIds = themeName(ids);
+  const propKeys = splitKeys(program, source);
   lines.forEach((raw, index) => {
     const line = index + 1;
     const code = codeLines[index] ?? "";
@@ -1339,7 +1360,7 @@ export function violations(
       found.push({ file, line, column, rule, text: raw.trim() });
 
     const name = themeIds?.exec(code);
-    if (name) report("theme-name", name.index + 1);
+    if (name && !propKeys.has(`${line}:${name.index + 1}`)) report("theme-name", name.index + 1);
     if (!marked(lines, index, "// fixed:")) {
       for (const hit of code.matchAll(fixedWidth)) {
         const { points, least } = pinned(hit);

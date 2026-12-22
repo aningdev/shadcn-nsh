@@ -32,7 +32,7 @@ import { Icon, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createMeasure } from "./lib/measure";
 import { backdrop } from "./lib/popup";
-import { dialogPage, titleBarInset } from "./lib/surface";
+import { dialogPage, titleBarInset } from "./lib/surface-look";
 import { partTestID } from "./lib/utils";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */

@@ -1,12 +1,12 @@
 /**
- * A desktop split's sidebar and a standalone `ThemedSurface` in the WinUI theme, whose `chrome`
+ * A desktop split's sidebar and a standalone `Surface` in the WinUI theme, whose `chrome`
  * role declares glass. The tests read the painted fill on Windows and the scheme switch on macOS.
  */
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { winui } from "../../../packages/theme/themes/winui/index";
-import { ThemedSurface } from "../../../packages/ui";
+import { Surface } from "../../../packages/ui";
 import { createNavStack, NavStack } from "../../../packages/ui/nav-stack";
 import {
   SplitView,
@@ -37,13 +37,9 @@ function App() {
           {() => (
             <SplitViewDetail title="Note" leading={<SplitViewTrigger />}>
               <View>
-                <ThemedSurface
-                  layer="chrome"
-                  testID="themed-chrome"
-                  style={{ width: 120, height: 40 }}
-                >
+                <Surface layer="chrome" testID="themed-chrome" style={{ width: 120, height: 40 }}>
                   <Text>Chrome</Text>
-                </ThemedSurface>
+                </Surface>
               </View>
             </SplitViewDetail>
           )}

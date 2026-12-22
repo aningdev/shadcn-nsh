@@ -137,7 +137,7 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "import downward: a relative path in `packages/ui` (never a component from `lib/`), `nsh` / " +
     "`nsh/base`, or the theme entry (`../theme` from a component, `../../theme` from `lib/`); a " +
     "`lib/` module imports its own layer or a lower one (0 `utils` / `look` / `state` / `measure` / " +
-    "`haptics`; 1 `feedback` / `motion` / `sizes` / `surface` / `popup` / `icons`; 2 family looks " +
+    "`haptics`; 1 `feedback` / `motion` / `sizes` / `surface-look` / `popup` / `icons`; 2 family looks " +
     "and parts), and every `lib/` module names its layer",
   "lib-layers-doc":
     "list every `packages/ui/lib/` module under its layer in the docs/ARCHITECTURE.md bullet, matching `LAYERS` in scripts/lint/ui-rules.ts",

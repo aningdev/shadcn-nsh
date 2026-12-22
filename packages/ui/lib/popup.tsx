@@ -24,7 +24,7 @@ import { CheckMark } from "./icons";
 import { popupContentLook, popupHost } from "./layer";
 import { joinClass, lookClasses } from "./look";
 import { motionClass, presetFrameStyles } from "./motion";
-import { SurfaceFrame } from "./surface";
+import { SurfaceFrame } from "./surface-look";
 import { pointer } from "./utils";
 
 /** How a menu, list or picker presents itself: `nsh/base`'s `presentation`. */
@@ -319,15 +319,15 @@ export function PopIn(props: {
   testID?: string;
   children: JSX.Element;
 }) {
-  const base = lookClasses(popupSurface({ part: "popover" }));
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
       look={popupContentLook(resolveSurface({ layer: "popover", host: "popup", part: "popover" }))}
+      skin={popupSurface({ part: "popover" })}
       testID={props.testID}
-      class={joinClass(base.class, props.class)}
+      class={props.class}
       classList={props.classList}
-      style={[base.rest, props.style ?? null]}
+      style={props.style}
     >
       {props.children}
     </SurfaceFrame>

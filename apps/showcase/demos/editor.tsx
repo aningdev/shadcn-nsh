@@ -14,7 +14,7 @@ import {
 // with this library's editor and dock. The session around it — find bar, problems, hover,
 // code actions, the simulated language server — is the app's, as upstream's is. The shell gives
 // the screen a flex view, so the editor fills it as upstream's does.
-import { ThemedSurface } from "@shadcn-nsh/ui";
+import { Surface } from "@shadcn-nsh/ui";
 import { Code, Search, SlidersHorizontal } from "lucide";
 import type { Bounds, Point, ViewRef, ViewStyle } from "nsh";
 import {
@@ -73,7 +73,7 @@ import { LanguageServer, type CodeAction, type DocumentColor, type Problem } fro
 const PANEL_PAD = 4;
 
 /**
- * The frame the editor's own panels share on their overlay surface (`ThemedSurface layer="popover"
+ * The frame the editor's own panels share on their overlay surface (`Surface layer="popover"
  * popup`): the popup's corners, its edge and room. A terminal draws a panel as its line alone, over
  * no fill of its own.
  */
@@ -502,7 +502,7 @@ function HoverCardView() {
     <If when={m.hover()}>
       {(card) => (
         <Overlay anchor={card().anchor} placement="top" align="start" offset={4} margin={8}>
-          <ThemedSurface
+          <Surface
             layer="popover"
             popup
             testID="hover-card"
@@ -572,7 +572,7 @@ function HoverCardView() {
                 />
               )}
             </If>
-          </ThemedSurface>
+          </Surface>
         </Overlay>
       )}
     </If>

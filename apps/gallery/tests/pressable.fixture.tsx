@@ -1,6 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 
-import { Pressable, ThemedSurface } from "../../../packages/ui";
+import { Pressable, Surface } from "../../../packages/ui";
 
 function App() {
   const presses = signal(0);
@@ -15,9 +15,9 @@ function App() {
       </Pressable>
       {/* A frame under a pressable lets the press through to the pressable. */}
       <Pressable accessibilityLabel="Well" onPress={() => presses.set(presses() + 1)}>
-        <ThemedSurface role="inset" testID="well-face">
+        <Surface role="inset" testID="well-face">
           <Text>Drawer</Text>
-        </ThemedSurface>
+        </Surface>
       </Pressable>
       <Text>{`pressed ${presses()}`}</Text>
       <Text>after</Text>

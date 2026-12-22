@@ -779,6 +779,16 @@ export const components: ComponentDoc[] = [
     related: ["badge", "marker"],
   },
   {
+    slug: "surface",
+    title: "Surface",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "A view painted as one of the theme's surfaces: a card or an inset in the page, or a layer over it with its material.",
+    related: [],
+  },
+  {
     slug: "swipe-actions",
     title: "SwipeActions",
     kind: "own",

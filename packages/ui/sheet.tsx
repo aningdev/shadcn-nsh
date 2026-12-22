@@ -34,7 +34,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, titleBarInset } from "./lib/surface";
+import { BODY_BLEED, titleBarInset } from "./lib/surface-look";
 import { AsText } from "./lib/utils";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */

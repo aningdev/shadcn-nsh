@@ -94,7 +94,7 @@ bun run new:component <id> --view [--family]
 
 - **统一从层级取。** 所有解析都走 `resolveSurface(request)`：页面里的 in-flow 面写 `resolveSurface({ role: "card" })` / `resolveSurface({ role: "inset" })`；有角色的层级面写 `resolveSurface({ layer, nested })`（含角色、宿主、材质与墨色）；内联在页面上的浮层本体写 `resolveSurface({ layer, elevation: false })`（去掉投影）；弹窗宿主用 `popupHost(resolveSurface({ layer, host: "popup" }))` 拿 `{ popupMacos?, popupWindows?, style }`；面内框用 `popupContentLook(resolveSurface({ layer, host: "popup" }))`。`role` 与 `layer` 互斥，`material` 可覆盖或传 `null` 清掉；不再用旧 role 代替层级，也不要直接读 `activeSpec().surfaces[role]`。
 - **宿主接平台通道。** 能写平台 props 的真实视图展开解析结果的 `platformProps` / `materialStyle`，或用 `<SurfaceFrame look={look}>` 接上；弹层盒把 `popupMacos` / `popupWindows` 交给宿主视图，样式用 `popupHost(resolveSurface({ layer, host: "popup" })).style`。只接样式的闭合部件用 `look.style`（自带不透明底色），不要拿它冒充已经接过平台材质。
-- **嵌套只画一次。** 材质表面套材质表面时内层传 `{ nested: true }`（`resolveSurface({ layer, elevation: false, nested: true })`，或 `SurfaceFrame` / `ThemedSurface` 的上下文自动记录），内层降为 `opaque`，不叠第二层模糊或平台材质。
+- **嵌套只画一次。** 材质表面套材质表面时内层传 `{ nested: true }`（`resolveSurface({ layer, elevation: false, nested: true })`，或 `SurfaceFrame` / `Surface` 的上下文自动记录），内层降为 `opaque`，不叠第二层模糊或平台材质。
 - **叠放次序由 `Layers` 与 `registerLayer` 管。** 有顶层模态根时，`DialogContent` 在模态根里画 `<Layers />`，`Toast` 在 `useEffect` 里 `registerLayer("toast", () => toast())` 并返回注销；`Layers` 按 `LAYERS` 的次序画注册的层，所以 toast 始终画在对话框之上，无需按 z-index 手调。不要在组件里另写 `zIndex` 或复制弹窗排序。
 - **层级不改变结构。** 指针与触屏只改 host、角色与密度（`layerRole` / `layerHost` / `resolveSurface({ layer })` 已按运行时输入档位读表），组件的 JSX 结构与圆角不因副档而分叉。
 
@@ -297,7 +297,7 @@ const rows = resource(() => fetchRows());
 
 `## Examples` 的 `###` 按这个次序：变体（`Variant`、`Tone`）、尺寸（`Size`）、状态（`Disabled`、`Invalid`、`Read-only`、`Loading`）、其余组合、受控（`Controlled`、`Uncontrolled`）。`bun run check:pages` 检查章节、Composition 的引言与树、示例档次和 API 表头，以及每段 `tsx` 里 import 的名字：组件从 `@/components/ui/<id>` 取，`lib/` 模块从 `@/lib/ui/<name>` 取（CLI 把 `packages/ui/lib` 与主题模块装到这里，`@/components/ui/lib/` 是错误路径），名字必须是该模块的导出。
 
-`## API` 的零件表、散文和说明手写。`bun run docs:api` 从 `packages/ui/<id>.tsx` 导出的 `<Part>Props` 生成每个零件自己的 props 表：只取该类型里直接声明的属性签名，`Omit<BaseProps, …>` 和其它引用都不算外壳自己的 prop；本地字面量联合别名在表里展开。默认值和表格里的补充文字来自属性 JSDoc 的 `@default` 与 `@note`，例如 `@default "default"`。生成的表夹在 `<!-- api:<Part> -->` 与 `<!-- /api -->` 之间，位于已有的 `### <Part>` 下；没有该标题时生成器补一个。`bun run check:api` 逐页逐零件比对，`bun run check` 和 CI 都会跑；代码里的类型或注释变了，就先改注释再跑 `bun run docs:api`，`check` 会指出哪一页的哪个零件过期。
+`## API` 的零件表、散文和说明手写。`bun run docs:api` 从 `packages/ui/<id>.tsx` 导出的 `<Part>Props` 生成每个零件自己的 props 表：只取该类型里直接声明的属性签名，同文件里不导出的类型（互斥 props 的各支）展开计入，写成 `never` 的不列；`Omit<BaseProps, …>` 和其它引用都不算外壳自己的 prop；本地字面量联合别名在表里展开。默认值和表格里的补充文字来自属性 JSDoc 的 `@default` 与 `@note`，例如 `@default "default"`。生成的表夹在 `<!-- api:<Part> -->` 与 `<!-- /api -->` 之间，位于已有的 `### <Part>` 下；没有该标题时生成器补一个。`bun run check:api` 逐页逐零件比对，`bun run check` 和 CI 都会跑；代码里的类型或注释变了，就先改注释再跑 `bun run docs:api`，`check` 会指出哪一页的哪个零件过期。
 
 对得上某个官方组件时，在 `apps/website/src/lib/official.ts` 登记。分类由 `kinds.ts` 推出，页面不手写。
 

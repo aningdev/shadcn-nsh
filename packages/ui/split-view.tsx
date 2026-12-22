@@ -31,7 +31,7 @@ import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
-import { SurfaceFrame } from "./lib/surface";
+import { SurfaceFrame } from "./lib/surface-look";
 import { WindowPaneContext } from "./nav-stack";
 import { tooltipBubble } from "./tooltip";
 
@@ -315,10 +315,13 @@ const splitViewLook = {
 function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
   const framed = column === "sidebar";
   return {
-    /** The column page frame's material style: a terminal draws no material over its page. */
-    frameStyle: (): ViewStyle | null => {
-      if (terminal) return null;
-      return resolveSurface({ layer: "chrome" }).materialStyle;
+    /** The sidebar's content frame: its material, and in a terminal only its fill. */
+    frame: (): ViewStyle => {
+      const { materialStyle } = resolveSurface({ layer: "chrome" });
+      return {
+        ...(terminal ? { backgroundColor: materialStyle.backgroundColor } : materialStyle),
+        flex: 1,
+      };
     },
     page: (): ViewStyle => {
       const chrome = resolveSurface({ layer: "chrome" }).materialStyle;
@@ -493,18 +496,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
             </View>
           }
         >
-          <SurfaceFrame
-            look={resolveSurface({ layer: "chrome" })}
-            style={[
-              look.frameStyle(),
-              {
-                flex: 1,
-                ...(look.page().backgroundColor === undefined
-                  ? {}
-                  : { backgroundColor: look.page().backgroundColor }),
-              },
-            ]}
-          >
+          <SurfaceFrame look={resolveSurface({ layer: "chrome" })} skin={look.frame()}>
             <If when={typeof readKids() === "string"} else={readKids()}>
               <Text>{readKids() as string}</Text>
             </If>

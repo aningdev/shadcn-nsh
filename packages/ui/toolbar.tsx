@@ -1,6 +1,6 @@
 // A toolbar: the hairline (`toolbarRule`), the inset track (`Toolbar`), groups (`ToolbarGroup`),
 // the tools the bar can fold (`ToolbarItem`), and the overflow menu (`ToolbarOverflow`).
-// The track (`toolbarTrack`) is shared with `ToggleGroup` and lives in `lib/surface.tsx`.
+// The track (`toolbarTrack`) is shared with `ToggleGroup` and lives in `lib/surface-look.tsx`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
@@ -21,7 +21,7 @@ import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupSide } from "./lib/popup";
 import { createOpenState, inputSource, type ChangeDetails } from "./lib/state";
-import { toolbarTrack } from "./lib/surface";
+import { toolbarTrack } from "./lib/surface-look";
 import {
   Menu,
   MenuContent,

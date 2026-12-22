@@ -15,7 +15,7 @@ Do not branch on `theme.id`. Do not put color literals in `packages/ui` or demos
 | ----- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | L1    | `ThemeParadigm`: up to eight axes; `seeds`: `radius`, `controlHeight`, `duration`     | `expandParadigm()` → sparse L2 patch, then `seeds` derives from that spec. `defineTheme` merges both after `extends` and drops `paradigm` and `seeds` from `ThemeSpec` |
 | L2    | Sparse `tokens`, `metrics`, `elevation`, `surfaces`, `feedback`, `motion`, `controls` | Same `defineTheme` call. These fields win over the paradigm                                                                                                            |
-| L3    | `material` (a preset id or a `MaterialSpec`) and `texture: { kind }`                  | `surfaces.<role>`. Drawn by `<ThemedSurface>`. Theme switches use `motion.presets.themeSwitch` and `<ThemeTransition>`                                                 |
+| L3    | `material` (a preset id or a `MaterialSpec`) and `texture: { kind }`                  | `surfaces.<role>`. Drawn by `<Surface>`. Theme switches use `motion.presets.themeSwitch` and `<ThemeTransition>`                                                       |
 
 Merge order: extended theme, then `expandParadigm(paradigm)`, then the `seeds` derivation, then the call's own L2 fields.
 
@@ -39,9 +39,9 @@ Merge order: extended theme, then `expandParadigm(paradigm)`, then the `seeds` d
 | `bounce`         | `low`       | Smooth, nearly critical          | Spring `420/38` (zeta ≈ 0.93), press `0.97` with a foreground wash, popover from `0.96` on the smooth spring              |
 | `bounce`         | `high`      | Liquid, a little overshoot       | Spring `420/30` (zeta ≈ 0.73), press `0.98` with volume-preserving stretch, popover and dialog from `0.94` and a 4pt blur |
 | `shadow`         | `none`      | No lift                          | Elevation zeroed. `card` / `raised` / `overlay` / `modal` / `hint` lose shadow and gradient                               |
-| `shadow`         | `sm`        | Barely lifted                    | Faint blurred `elevation.{light,dark}`; card/raised `sm`, overlay `md`, modal `lg`; no rings                         |
-| `shadow`         | `md`        | Cards and dialogs float          | Soft `elevation.{light,dark}`. Card and raised `md`, overlay `lg`, modal `xl`                                      |
-| `shadow`         | `lg`        | Strong depth                     | Deeper `elevation.{light,dark}`. Card `lg`, raised `md`, overlay and modal `xl`                                     |
+| `shadow`         | `sm`        | Barely lifted                    | Faint blurred `elevation.{light,dark}`; card/raised `sm`, overlay `md`, modal `lg`; no rings                              |
+| `shadow`         | `md`        | Cards and dialogs float          | Soft `elevation.{light,dark}`. Card and raised `md`, overlay `lg`, modal `xl`                                             |
+| `shadow`         | `lg`        | Strong depth                     | Deeper `elevation.{light,dark}`. Card `lg`, raised `md`, overlay and modal `xl`                                           |
 | `border`         | `thin`      | Apple-like hairline              | `metrics.stroke` hairline `0.5`, control `1`, choice edge `0.5`                                                           |
 | `border`         | `regular`   | Standard 1px edges               | Hairline `1`, control `1`, choice edge `1`                                                                                |
 | `borderContrast` | `low`       | Quiet edges                      | `{ color: "border", alpha }` on card, raised, overlay, modal, choice and field edges                                      |
@@ -93,9 +93,9 @@ Surface shaders are built by the library from `material` and `texture`; a theme 
 Theme-switch shaders (`TRANSITION_SHADERS`): `"dissolve"`, `"radial-wipe"`. Motion springs are `motion.spring` plus `motion.springs.{snappy,smooth,bouncy}`; presets (`popoverEnter`, `dialogEnter`, `indicatorGlide`, `reveal`, `press`) take `spring?: boolean | "snappy" | "smooth" | "bouncy"`. `motion.springCss()` emits native `spring(stiffness, damping)`.
 
 ```tsx
-<ThemedSurface role="glass">
+<Surface layer="dock">
   <Text>Panel</Text>
-</ThemedSurface>
+</Surface>
 <ProgressiveBlur edge="top" />
 <ThemeTransition value={shown()} />
 ```
