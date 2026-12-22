@@ -333,11 +333,15 @@ export const winui = defineTheme({
       trigger: "button",
       // TextBox: ControlFillColorDefault, Secondary under the pointer, InputActive with the keys.
       face: controlFill,
-      // ControlFillColorSecondary: light `#F9F9F980` (white at 50%), dark `#FFFFFF0F`;
-      // ControlFillColorTertiary under the pointer: light `#F9F9F98C`, dark `#FFFFFF12`.
+      // Soft fields: foreground ink at 5% / 6% at rest and 8% / 9% under the pointer.
       soft: {
-        face: { light: "oklch(0.984 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.059)" },
-        hover: { light: "oklch(0.984 0 0 / 0.549)", dark: "oklch(1 0 0 / 0.071)" },
+        face: {
+          light: { color: "foreground", alpha: 0.05 },
+          dark: { color: "foreground", alpha: 0.06 },
+        },
+        hover: {
+          dark: { color: "foreground", alpha: 0.09 },
+        },
       },
       // TextBox draws no inner shadow.
       shade: "none",

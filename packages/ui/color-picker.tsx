@@ -50,6 +50,7 @@ import {
   fieldPadStep,
   fieldSize,
   type FieldSize,
+  type FieldVariant,
   fieldText,
   fieldTextClass,
 } from "./lib/field-look";
@@ -183,6 +184,11 @@ export interface ColorPopoverProps {
    * @default "md"
    */
   size?: FieldSize;
+  /** The trigger's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
@@ -710,6 +716,13 @@ export interface ColorTriggerProps {
    * @default "md"
    */
   size?: FieldSize;
+  /** The field's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
+  /** Edged in the danger tone. A wrapping `Field` is invalid too. */
+  invalid?: boolean;
   /** Its test id (`Picker`'s). */
   testID?: string;
   /** Tailwind classes on the field (`Picker`). The look is style, so these stand alone. */
@@ -727,11 +740,14 @@ export interface ColorTriggerProps {
  * color as a chip (a `ColorSwatch` with no color, over the checkerboard), the value as text and the chevron.
  */
 export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
+  const field = joinFieldState({ invalid: () => !!props.invalid });
   const [, rest] = split(props, [
     "open",
     "value",
     "disabled",
     "size",
+    "variant",
+    "invalid",
     "testID",
     "class",
     "classList",
@@ -747,6 +763,8 @@ export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
       open={props.open}
       disabled={props.disabled}
       size={props.size}
+      variant={props.variant}
+      invalid={field.invalid()}
       testID={props.testID}
       class={props.class}
       classList={props.classList}
@@ -780,6 +798,7 @@ export function ColorPopover(props: ColorPopoverProps) {
     "swatches",
     "disabled",
     "size",
+    "variant",
     "class",
     "classList",
     "style",
@@ -807,6 +826,7 @@ export function ColorPopover(props: ColorPopoverProps) {
         alpha={props.alpha}
         swatches={props.swatches}
         size={props.size}
+        variant={props.variant}
         testID={props.testID}
         class={props.class}
         classList={props.classList}
@@ -823,6 +843,7 @@ function FieldPopover(props: {
   alpha?: boolean;
   swatches?: readonly string[];
   size?: FieldSize;
+  variant?: FieldVariant;
   testID?: string;
   class?: string;
   classList?: Record<string, boolean | null | undefined>;
@@ -873,6 +894,7 @@ function FieldPopover(props: {
             value={formatColor(picker.value(), picker.format())}
             disabled={picker.disabled()}
             size={props.size}
+            variant={props.variant}
             testID={props.testID}
             class={props.class}
             classList={props.classList}

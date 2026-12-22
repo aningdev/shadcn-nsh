@@ -209,19 +209,20 @@ controls `open` and keeps the popup open on a pick, where `onOpenChange` reports
 
 ### DatePickerTrigger
 
-| Prop                 | Type                                           | Default |
-| -------------------- | ---------------------------------------------- | ------- |
-| `id`                 | `string`                                       |         |
-| `children`           | `string`                                       |         |
-| `muted`              | `boolean`                                      |         |
-| `invalid`            | `boolean`                                      | `false` |
-| `size`               | `FieldSize`                                    | `"md"`  |
-| `clearSpace`         | `boolean`                                      |         |
-| `class`              | `string`                                       |         |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
-| `style`              | `StyleProp<ViewStyle>`                         |         |
-| `testID`             | `string`                                       |         |
-| `accessibilityLabel` | `string`                                       |         |
+| Prop                 | Type                                           | Default     |
+| -------------------- | ---------------------------------------------- | ----------- |
+| `id`                 | `string`                                       |             |
+| `children`           | `string`                                       |             |
+| `muted`              | `boolean`                                      |             |
+| `invalid`            | `boolean`                                      | `false`     |
+| `size`               | `FieldSize`                                    | `"md"`      |
+| `variant`            | `FieldVariant`                                 | `"default"` |
+| `clearSpace`         | `boolean`                                      |             |
+| `class`              | `string`                                       |             |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |             |
+| `style`              | `StyleProp<ViewStyle>`                         |             |
+| `testID`             | `string`                                       |             |
+| `accessibilityLabel` | `string`                                       |             |
 
 Without a value the trigger shows `placeholder` (default `ui.datePicker.placeholder`, "Pick a date…"
 in English) muted; `id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds the

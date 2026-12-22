@@ -14,7 +14,7 @@ import {
   InputGroupInput,
   type InputGroupInputProps,
 } from "./input-group";
-import type { FieldSize } from "./lib/field-look";
+import type { FieldSize, FieldVariant } from "./lib/field-look";
 import { Eye, EyeOff } from "./lib/icons";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 
@@ -72,6 +72,11 @@ export type PasswordInputProps = Omit<InputGroupInputProps, "masked" | "onValueC
    * @default "md"
    */
   size?: FieldSize;
+  /** The frame's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /**
    * What sits after the control, in the frame's trailing addon: a `PasswordInputToggle` unless the
    * app writes its own (an `InputClear` beside the toggle, a `PasswordInputToggle` of its own).
@@ -107,6 +112,7 @@ export function PasswordInput(props: PasswordInputProps) {
     "invalid",
     "disabled",
     "size",
+    "variant",
     "autoComplete",
     "children",
     "class",
@@ -122,6 +128,7 @@ export function PasswordInput(props: PasswordInputProps) {
         invalid={props.invalid}
         disabled={props.disabled}
         size={props.size}
+        variant={props.variant}
         class={props.class}
         classList={props.classList}
         style={props.style}

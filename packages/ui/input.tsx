@@ -16,7 +16,7 @@ import {
   keyboardAppearance,
   type FieldLookOptions,
   type FieldSize,
-  type InputVariant,
+  type FieldVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses } from "./lib/look";
@@ -58,7 +58,7 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
   /** Default `default`: the field's fill and edge. `soft`: the theme's faint fill, no resting edge, the focus ring kept. `ghost`: nothing at rest, the focus ring kept.
    * @default "default"
    */
-  variant?: InputVariant;
+  variant?: FieldVariant;
   /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
    * @default false
    */

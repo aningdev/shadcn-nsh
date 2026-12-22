@@ -171,7 +171,6 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.density.pad}"
   input-field:
-    backgroundColor: "{colors.light.muted}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -272,6 +271,6 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
 - **Do:** Express interaction states via M3 state-layer overlays (`hover: 0.08`, `pressed: 0.10`) with `press.scale: 1`.
-- **Do:** Use `circular` corners with underlined fields.
+- **Do:** Use `circular` corners with outlined fields.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not add backdrop blur or borders to M3 tonal containers.

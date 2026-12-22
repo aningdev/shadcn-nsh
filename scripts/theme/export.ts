@@ -383,12 +383,17 @@ export function exportDesignMd(entry: AppTheme): string {
       padding: "{spacing.density.pad}",
     },
     "input-field": {
-      backgroundColor:
-        colorHexOrRef(
-          typeof spec.controls.field.face === "object" && "light" in spec.controls.field.face
-            ? spec.controls.field.face.light
-            : (spec.controls.field.face as ColorExpr),
-        ) ?? "{colors.light.card}",
+      // A transparent field has no fill of its own to name.
+      ...(spec.controls.field.face === "transparent"
+        ? {}
+        : {
+            backgroundColor:
+              colorHexOrRef(
+                typeof spec.controls.field.face === "object" && "light" in spec.controls.field.face
+                  ? spec.controls.field.face.light
+                  : (spec.controls.field.face as ColorExpr),
+              ) ?? "{colors.light.card}",
+          }),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",

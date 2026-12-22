@@ -916,12 +916,13 @@ const _fieldLegendVariant: FieldLegendVariant = "label";
 const _itemVariant: ItemVariant = "muted";
 const _itemSize: ItemSize = "sm";
 const _itemMediaVariant: ItemMediaVariant = "image";
-/** An input's own axis: the field's fill and edge, or neither (`ghost`). */
+/** An input's own axis: the field's fill and edge, a faint fill, or neither (`ghost`). */
 const _inputGhost: InputVariant = "ghost";
+const _inputSoft: InputVariant = "soft";
 const _inputDefault: InputVariant = "default";
-// @ts-expect-error — an input is `default` or `ghost`: `outline` is a button's.
+// @ts-expect-error — an input is `default`, `soft` or `ghost`: `outline` is a button's.
 const _inputOutline: InputVariant = "outline";
-// @ts-expect-error — an input is `default` or `ghost`, not `filled`.
+// @ts-expect-error — an input is `default`, `soft` or `ghost`, not `filled`.
 const _inputFilled: InputVariant = "filled";
 // @ts-expect-error — a field is `vertical`, `horizontal` or `responsive`, not stacked.
 const _fieldStacked: FieldOrientation = "stacked";

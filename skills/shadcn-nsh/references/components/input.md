@@ -120,7 +120,7 @@ Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through.
 | `onValueChange` | `(value: string, details: ChangeDetails<InputChangeReason>) => void` |             |
 | `readOnly`      | `boolean`                                                            |             |
 | `id`            | `string`                                                             |             |
-| `variant`       | `InputVariant`                                                       | `"default"` |
+| `variant`       | `FieldVariant`                                                       | `"default"` |
 | `invalid`       | `boolean`                                                            | `false`     |
 | `size`          | `FieldSize`                                                          | `"md"`      |
 | `grow`          | `boolean \| number`                                                  |             |

@@ -25,7 +25,7 @@ import {
   type FieldSize,
   fieldText,
   fieldTextClass,
-  type InputVariant,
+  type FieldVariant,
   keyboardAppearance,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
@@ -66,7 +66,7 @@ export type InputGroupProps = ViewProps & {
   /** The frame's variant: `default` the field's fill and edge, `soft` a faint fill with no resting edge, `ghost` nothing at rest; all keep the focus edge.
    * @default "default"
    */
-  variant?: InputVariant;
+  variant?: FieldVariant;
 };
 
 /**
@@ -459,7 +459,7 @@ export function InputClear(props: InputClearProps) {
 /** Options of `inputGroupLook`. */
 interface InputGroupLookOptions {
   /** The frame's variant: `default`, `soft` or `ghost`. */
-  variant?: Live<InputVariant | undefined>;
+  variant?: Live<FieldVariant | undefined>;
   /** Edged in the danger tone, its focus edge too (a field the app rejects), as `Input`'s. */
   invalid?: Live<boolean | undefined>;
   /** Disabled: flat on the quieter edge, dimmed to half; what it holds is disabled with it. */

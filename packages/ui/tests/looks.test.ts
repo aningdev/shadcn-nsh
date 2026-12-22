@@ -242,25 +242,37 @@ test("a row's divider hides while it or the row above it is lit", () => {
   expect(dividerShown(2, [false, true, true], [false, true, true])).toBe(false);
 });
 
-test("a field has no black outline flash, and focuses through its theme's line", () => {
-  for (const theme of [winui, material] as const) {
-    withTheme(theme, () => {
-      const input = fieldLook();
-      expect({ style: input.style.outlineStyle, width: input.style.outlineWidth }).toEqual({
-        style: "none",
-        width: 0,
-      });
-      expect(input.focusStyle.outlineStyle).toBe("none");
-      expect(input.focusStyle.outlineWidth).toBe(0);
-      expect(input.focusStyle.outlineColor).toBeUndefined();
-      expect(control("field").focusLine).toBe(true);
-      const edge = fieldFocusEdge(control("field"), colors.primary);
-      expect({ style: edge.outlineStyle, color: edge.outlineColor }).toEqual({
-        style: "none",
-        color: undefined,
-      });
+test("a field has no black outline flash, and focuses through its theme's shape", () => {
+  withTheme(winui, () => {
+    const input = fieldLook();
+    expect({ style: input.style.outlineStyle, width: input.style.outlineWidth }).toEqual({
+      style: "none",
+      width: 0,
     });
-  }
+    expect(input.focusStyle.outlineStyle).toBe("none");
+    expect(input.focusStyle.outlineWidth).toBe(0);
+    expect(input.focusStyle.outlineColor).toBeUndefined();
+    expect(control("field").focusLine).toBe(true);
+    const edge = fieldFocusEdge(control("field"), colors.primary);
+    expect({ style: edge.outlineStyle, color: edge.outlineColor }).toEqual({
+      style: "none",
+      color: undefined,
+    });
+  });
+  withTheme(material, () => {
+    const input = fieldLook();
+    expect(input.style.outlineStyle).toBe("none");
+    expect(input.style.outlineColor).not.toBe("#000000");
+    expect(control("field").focusLine).toBe(false);
+    const edge = fieldFocusEdge(control("field"), colors.primary);
+    expect(edge).toMatchObject({
+      outlineStyle: "solid",
+      outlineWidth: 2,
+      outlineOffset: -1,
+      outlineColor: colors.primary,
+      borderColor: colors.primary,
+    });
+  });
   withTheme(apple, () => {
     const focus = fieldLook().focusStyle;
     expect(focus.outlineStyle).toBe("solid");
@@ -336,7 +348,9 @@ test("a divided field names its side and bottom colors; a single line names its 
     expect(divided).not.toContain("focus-within:border-primary");
   });
   withTheme(material, () => {
-    expect(wellEdgeClasses({ rest: "border-input" })).toContain("border-b-primary");
+    const material = wellEdgeClasses({ rest: "border-input" });
+    expect(material).toContain("focus-within:border-primary-ink");
+    expect(material).not.toContain("focus-within:border-b-primary");
   });
 });
 

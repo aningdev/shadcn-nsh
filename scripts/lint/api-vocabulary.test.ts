@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 /**
  * The API's words (`docs/ARCHITECTURE.md`, 词汇). Every axis hands the same vocabulary to every
  * control: `variant` takes shadcn's values, `size` takes the scale's. A control exports its own
- * union (`ButtonVariant`, `PickerVariant`, `ToggleSize`) so its type says which of them it takes;
+ * union (`ButtonVariant`, `FieldVariant`, `ToggleSize`) so its type says which of them it takes;
  * this test holds every such union to the vocabulary, so a new value cannot slip in unnoticed —
  * adding one means adding it here, with the page that names it.
  *

@@ -17,26 +17,29 @@ for (const scheme of ["light", "dark"] as const) {
       width: 460,
       height: 420,
     });
-    const select = styleOf(app, "select-outline");
+    const select = styleOf(app, "select-default");
+    const input = styleOf(app, "input-default");
     const button = styleOf(app, "button-outline");
     expect(select).toBeDefined();
+    expect(input).toBeDefined();
     expect(button).toBeDefined();
-    // Select outline and Button outline share the raised face.
-    expect(select?.backgroundColor).toBe(button?.backgroundColor);
-    expect(select?.borderColors?.[0]).toBe(button?.borderColors?.[0]);
-    expect(select?.borderWidths).toEqual([1, 1, 1, 1]);
-    expect(select?.cornerRadii).toEqual([8, 8, 8, 8]);
+    // A Select's default trigger and an Input rest on the same field face.
+    expect(select?.backgroundColor).toBe(input?.backgroundColor);
+    expect(select?.borderColors).toEqual(input?.borderColors);
+    expect(select?.borderWidths).toEqual(input?.borderWidths);
+    expect(select?.boxShadow).toEqual(input?.boxShadow);
+    // Button outline keeps the raised face.
+    expect(button?.borderWidths).toEqual([1, 1, 1, 1]);
     expect(button?.cornerRadii).toEqual([6, 6, 6, 6]);
-    expect(select?.boxShadow?.length ?? 0).toBe(1);
-    expect(button?.boxShadow).toEqual(select?.boxShadow);
-    const edge = select?.borderColors?.[0] ?? "";
+    expect(button?.boxShadow?.length ?? 0).toBe(1);
+    const edge = button?.borderColors?.[0] ?? "";
     expect(alpha(edge)).toBeGreaterThanOrEqual(0.1);
     expect(alpha(edge)).toBeLessThanOrEqual(0.15);
 
-    const drop = shadows(select)[0]!;
+    const drop = shadows(button)[0]!;
     if (scheme === "light") {
-      expect(select?.backgroundColor).toBe("#ffffffff");
-      expect(shadows(select).length).toBe(1);
+      expect(button?.backgroundColor).toBe("#ffffffff");
+      expect(shadows(button).length).toBe(1);
       expect(drop.inset).toBe(false);
       expect(drop.x).toBe(0);
       expect(drop.y).toBeLessThanOrEqual(0.5);
@@ -46,19 +49,19 @@ for (const scheme of ["light", "dark"] as const) {
       expect(app.spanStyle("text:Open")?.color).toBe("#000000ff");
     } else {
       // Lighter grey over the window: about white 18–25%.
-      const face = select?.backgroundColor ?? "";
+      const face = button?.backgroundColor ?? "";
       expect(red(face)).toBeGreaterThanOrEqual(0.18);
       expect(red(face)).toBeLessThanOrEqual(0.25);
       // The dark edge is a faint white highlight; the lift is an inset top highlight, not a shadow.
       expect(edge.startsWith("#ffffff")).toBe(true);
-      expect(shadows(select).filter((s) => !s.inset).length).toBe(0);
+      expect(shadows(button).filter((s) => !s.inset).length).toBe(0);
       expect(drop.inset).toBe(true);
       expect(drop.y).toBe(1);
       expect(alpha(drop.color)).toBeLessThanOrEqual(0.1);
       expect(app.spanStyle("text:Open")?.color).toBe("#ffffffff");
     }
     // The theme's existing control-height ladder and 13-point label stay.
-    expect(app.layout("id:select-outline")?.height).toBe(28);
+    expect(app.layout("id:select-default")?.height).toBe(28);
     expect(app.spanStyle("text:Open")?.fontSize).toBe(13);
     expect(app.spanStyle("text:Open")?.fontWeight).toBe(400);
     // Other users of the face and the shared controls stay put.
@@ -79,21 +82,16 @@ for (const scheme of ["light", "dark"] as const) {
       height: 420,
     });
     await app.press("id:theme-material");
-    const outline = styleOf(app, "select-outline");
     const button = styleOf(app, "button-outline");
     const field = styleOf(app, "select-default");
     const edge = scheme === "light" ? "#79747eff" : "#938f99ff";
-    // Outlined buttons and the Select outline trigger have a transparent container, a 1dp Outline
-    // edge and no elevation.
-    for (const face of [outline, button]) {
-      expect(face?.backgroundColor).toBeUndefined();
-      expect(face?.borderWidths).toEqual([1, 1, 1, 1]);
-      expect(face?.borderColors).toEqual([edge, edge, edge, edge]);
-      expect(face?.boxShadow).toBeUndefined();
-    }
-    // Button outline is a full pill; the Select outline trigger keeps the control radius (4).
+    // The outlined button has a transparent container, a 1dp Outline edge and no elevation.
+    expect(button?.backgroundColor).toBeUndefined();
+    expect(button?.borderWidths).toEqual([1, 1, 1, 1]);
+    expect(button?.borderColors).toEqual([edge, edge, edge, edge]);
+    expect(button?.boxShadow).toBeUndefined();
+    // Button outline is a full pill; the Select field keeps the control radius (4).
     expect(button?.cornerRadii).toEqual([999, 999, 999, 999]);
-    expect(outline?.cornerRadii).toEqual([4, 4, 4, 4]);
     // Select default rests as the M3 outlined exposed dropdown: bare container, 1dp Outline edge
     // all around, 4 corner, and the theme's desktop control height.
     expect(field?.backgroundColor).toBeUndefined();

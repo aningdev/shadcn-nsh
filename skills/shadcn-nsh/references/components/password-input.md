@@ -113,18 +113,19 @@ Every prop of the group's [`nsh/base` Input](https://nsh.dev/elements/input) —
 
 ### PasswordInput
 
-| Prop              | Type                                                                                   | Default |
-| ----------------- | -------------------------------------------------------------------------------------- | ------- |
-| `value`           | `string`                                                                               |         |
-| `defaultValue`    | `string`                                                                               | `""`    |
-| `onValueChange`   | `(value: string, details: ChangeDetails<InputChangeReason>) => void`                   |         |
-| `visible`         | `boolean`                                                                              | `false` |
-| `defaultVisible`  | `boolean`                                                                              | `false` |
-| `onVisibleChange` | `(visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void` |         |
-| `invalid`         | `boolean`                                                                              | `false` |
-| `disabled`        | `boolean`                                                                              | `false` |
-| `size`            | `FieldSize`                                                                            | `"md"`  |
-| `children`        | `JSX.Element`                                                                          |         |
+| Prop              | Type                                                                                   | Default     |
+| ----------------- | -------------------------------------------------------------------------------------- | ----------- |
+| `value`           | `string`                                                                               |             |
+| `defaultValue`    | `string`                                                                               | `""`        |
+| `onValueChange`   | `(value: string, details: ChangeDetails<InputChangeReason>) => void`                   |             |
+| `visible`         | `boolean`                                                                              | `false`     |
+| `defaultVisible`  | `boolean`                                                                              | `false`     |
+| `onVisibleChange` | `(visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void` |             |
+| `invalid`         | `boolean`                                                                              | `false`     |
+| `disabled`        | `boolean`                                                                              | `false`     |
+| `size`            | `FieldSize`                                                                            | `"md"`      |
+| `variant`         | `FieldVariant`                                                                         | `"default"` |
+| `children`        | `JSX.Element`                                                                          |             |
 
 `onValueChange` is the text as it changes, `details.reason` being `"inputChange"` for editing the text, with `details.source` from the input modality. `onVisibleChange` is whether the text is shown, and why it came to be: `togglePress` for a press on `PasswordInputToggle`.
 

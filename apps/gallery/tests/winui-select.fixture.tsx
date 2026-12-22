@@ -16,17 +16,6 @@ function App() {
           <SelectItem value="phone">Phone</SelectItem>
         </SelectContent>
       </Select>
-      <Select defaultValue="email">
-        <SelectTrigger
-          testID="select-outline"
-          variant="outline"
-          accessibilityLabel="Email outline"
-          style={{ width: 220 }}
-        />
-        <SelectContent>
-          <SelectItem value="email">Email</SelectItem>
-        </SelectContent>
-      </Select>
       <Button variant="outline" testID="button-outline" onPress={() => {}}>
         Outline
       </Button>

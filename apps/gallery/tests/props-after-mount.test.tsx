@@ -81,15 +81,15 @@ test("a SelectTrigger follows a variant set after mount", async () => {
   const app = await open("./props-after-mount.fixture.tsx", tall);
   const before = app.viewStyle("id:select-trigger");
   expect(before?.backgroundColor).toBeTruthy();
-  await app.press("text:Toggle trigger outline");
+  await app.press("text:Toggle trigger variant");
   await app.waitUntil(
     () => app.viewStyle("id:select-trigger")?.backgroundColor !== before?.backgroundColor,
   );
   const after = app.viewStyle("id:select-trigger");
-  // NSH Gallery's outline rests on the raised finish, as its outline Button does; the edge changes
-  // from the field's to the outline's.
-  expect(after?.backgroundColor).toBe("#f3f4f7ff");
-  expect(after?.borderColors).not.toEqual(before?.borderColors);
+  // The soft variant keeps the field's no-edge resting form over the theme's soft face.
+  expect(after?.borderWidths).toEqual(before?.borderWidths);
+  expect(after?.borderColors?.[0]).toBe("#00000000");
+  expect(after?.backgroundColor).not.toBe(before?.backgroundColor);
 });
 
 test("a ComboboxItem renamed after mount reaches the list", async () => {

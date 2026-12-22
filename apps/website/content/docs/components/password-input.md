@@ -112,18 +112,19 @@ Every prop of the group's [`nsh/base` Input](https://nsh.dev/elements/input) —
 
 <!-- api:PasswordInput -->
 
-| Prop              | Type                                                                                   | Default |
-| ----------------- | -------------------------------------------------------------------------------------- | ------- |
-| `value`           | `string`                                                                               |         |
-| `defaultValue`    | `string`                                                                               | `""`    |
-| `onValueChange`   | `(value: string, details: ChangeDetails<InputChangeReason>) => void`                   |         |
-| `visible`         | `boolean`                                                                              | `false` |
-| `defaultVisible`  | `boolean`                                                                              | `false` |
-| `onVisibleChange` | `(visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void` |         |
-| `invalid`         | `boolean`                                                                              | `false` |
-| `disabled`        | `boolean`                                                                              | `false` |
-| `size`            | `FieldSize`                                                                            | `"md"`  |
-| `children`        | `JSX.Element`                                                                          |         |
+| Prop              | Type                                                                                   | Default     |
+| ----------------- | -------------------------------------------------------------------------------------- | ----------- |
+| `value`           | `string`                                                                               |             |
+| `defaultValue`    | `string`                                                                               | `""`        |
+| `onValueChange`   | `(value: string, details: ChangeDetails<InputChangeReason>) => void`                   |             |
+| `visible`         | `boolean`                                                                              | `false`     |
+| `defaultVisible`  | `boolean`                                                                              | `false`     |
+| `onVisibleChange` | `(visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void` |             |
+| `invalid`         | `boolean`                                                                              | `false`     |
+| `disabled`        | `boolean`                                                                              | `false`     |
+| `size`            | `FieldSize`                                                                            | `"md"`      |
+| `variant`         | `FieldVariant`                                                                         | `"default"` |
+| `children`        | `JSX.Element`                                                                          |             |
 
 <!-- /api -->
 

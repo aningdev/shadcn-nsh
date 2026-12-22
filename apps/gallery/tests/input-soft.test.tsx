@@ -104,7 +104,8 @@ for (const scheme of ["light", "dark"] as const) {
       const softFill = app.viewStyle("id:soft")?.backgroundColor;
       const plainFill = app.viewStyle("id:plain")?.backgroundColor;
       expect(softFill).toBeDefined();
-      expect(plainFill).toBeDefined();
+      if (theme.id === "material") expect(plainFill).toBeUndefined();
+      else expect(plainFill).toBeDefined();
       expect(softFill).not.toBe(plainFill);
       expect(drawnEdges(app.viewStyle("id:soft")?.borderColors)).toEqual([]);
     }

@@ -31,32 +31,27 @@ import {
   control,
   feedback,
   motion,
-  rounded,
-  shape,
   stroke,
   surfaceShadow,
   terminal,
   TERMINAL_COLUMN,
-  controlFaceHasEdgeLine,
 } from "../theme";
 import {
   fieldCorners,
   fieldDrawn,
   fieldEdgeWidths,
-  fieldFocusEdge,
-  fieldFocusTone,
   fieldHasUniformEdge,
   fieldRestEdge,
-  fieldRing,
 } from "./lib/field-edge";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
   fieldDisabledClass,
+  fieldLook,
   fieldSize,
   fieldPadStep,
   type FieldSize,
-  insetShade,
+  type FieldVariant,
   triggerIsButton,
 } from "./lib/field-look";
 import {
@@ -78,7 +73,6 @@ import {
 } from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, placeholderInkClass, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { outlineFaceStyle } from "./lib/outline-look";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
@@ -186,10 +180,11 @@ export type SelectTriggerProps = {
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it. */
   clearSpace?: boolean;
-  /** `pickerLook`'s `variant`: the field's well (the default), an outline button, or the secondary
-   * fill alone — no edge, no shadow — for a trigger among quiet controls, where the theme tells
-   * them apart (`field.trigger`). */
-  variant?: PickerVariant;
+  /** The field's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint
+   * fill without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /** The chevron at the end (the default). */
   chevron?: boolean;
   /** The trigger's step: `sm`, `md` or `lg`, matching a `Button` of the same size.
@@ -570,13 +565,6 @@ export function SelectEmpty(props: SelectEmptyProps) {
 // Shared picker primitives
 // `date-picker`, `color-picker` and `combobox` wear `Picker`.
 
-/**
- * A trigger's variants: `default` shadcn's field, `outline` an outline button of shadcn's on the
- * raised surface, `filled` the secondary fill alone — no edge, no shadow — for a trigger among
- * quiet controls (a sort order in a toolbar or a list header).
- */
-export type PickerVariant = "default" | "outline" | "filled";
-
 /** The props of `Picker`. */
 export interface PickerProps {
   title: string;
@@ -597,9 +585,11 @@ export interface PickerProps {
   chevron?: boolean;
   /** The trigger's step: `sm`, `md` or `lg`, matching a `Button` of the same size. */
   size?: FieldSize;
-  /** `pickerLook`'s `variant`: the field's well (a select's, a date picker's: the default), an
-   * outline button, or the secondary fill alone (no edge, no shadow). */
-  variant?: PickerVariant;
+  /** The field's variant, as `Input`'s: `default` the field's well, `soft` a faint fill without a
+   * resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
@@ -638,7 +628,6 @@ export function Picker(props: PickerProps) {
   const look = pickerLook(options);
   return (
     <View
-      {...look.hostProps}
       // Off is the trigger's own state (the `disabled:` class, no presses and no hover); `nsh/base`'s
       // Select and DatePicker set the same `disabled` on the trigger they are given.
       disabled={props.disabled}
@@ -704,17 +693,11 @@ interface PickerLookOptions {
   /** Layout over the look (a width), or a function reading it; it may be a list. */
   style?: Live<StyleProp<ViewStyle>>;
   /**
-   * `default`: a select's trigger as shadcn's, the input's well
-   * (the field fill, the input's edge), so it lines up with the text fields
-   * of its form (a date picker's and a color picker's too: in dark
-   * shadcn's outline button is the input's fill and edge as well); `outline`:
-   * an outline button on the raised surface, for a trigger that is not a
-   * form's field; `filled`: the secondary fill alone, no edge and no shadow,
-   * for a trigger among quiet controls. Where `field.trigger` is `"button"`
-   * `default` and `outline` are the standard button; `filled` keeps its one
-   * fill in every theme.
+   * `default`: the field's well, as `Input`'s (where `field.trigger` is `"button"` the standard
+   * button); `soft`: a faint fill without a resting edge; `ghost`: neither until the keys are in
+   * it. `soft` and `ghost` draw as `Input`'s in every theme.
    */
-  variant?: Live<PickerVariant | undefined>;
+  variant?: Live<FieldVariant | undefined>;
   /** It cannot be opened: takes the theme's disabled field where it states one, else `feedback.disabled.contentOpacity`. */
   disabled?: Live<boolean>;
   /** The trigger's step: `sm`, `md` or `lg`. */
@@ -750,122 +733,169 @@ function selectSearchLook() {
 }
 
 /**
- * A select's or date picker's trigger: a
- * row as high as the controls around it (`controlSize.line`), on the field's
- * well (`default`), the raised surface (`outline`) or the secondary fill alone
- * (`filled`: no edge at rest, no shadow, for a trigger among quiet controls),
- * its edge stronger under the pointer and while the list is open, the danger
- * tone while invalid (each after the surface, which has an edge of its own),
- * the fields' focus edge while it has the keys, sunk to `feedback.passive.pressedOpacity` while pressed, and
- * the theme's disabled field where it states
- * one (else `feedback.disabled.contentOpacity`) while disabled. Where the theme rests a trigger as a standard button
- * (`field.trigger`), `default` and `outline` wear that button's face, edge, hover, press and
- * focus ring instead; `filled` keeps its one fill, the theme's hover fill over it and its press.
+ * A select's or date picker's trigger: a row as high as the controls around it (`controlSize.line`),
+ * on the field's well (`default`), a faint fill without a resting edge (`soft`) or neither until
+ * the keys are in it (`ghost`), drawn as `Input`'s in every theme. Its edge strengthens under the
+ * pointer, the danger tone while invalid, the field's focus edge while it has the keys and the
+ * pressed opacity while pressed. While the list is open `default` lights its edge, `soft` keeps
+ * the hover fill and `ghost` stays quiet. Where the theme rests its pickers as standard buttons
+ * (`field.trigger`), `default` wears that button's face, edge, hover, press and focus ring instead.
  *
  * Its face, edge, corners, ink and opacity are `class` in every state, so an app's `class` restyles
  * them: the focus edge is a `focus-visible:` class and the disabled fade a `disabled:` one, the rest
- * is style. The hover and press fills and edges are `hover:` and `active:` classes too; a press
- * opacity and the like stay style where no class says them. The open edge is an `aria-expanded:` class
- * and the disabled face a `disabled:` one, both on the trigger's own state, so an app's class under
- * either variant restyles them.
+ * is style. The hover, press and open fills and edges are state classes too, on the trigger's own
+ * state, so an app's class under that state restyles them.
  */
 function pickerLook(o?: PickerLookOptions) {
-  const hover = (): ViewStyle | undefined => {
-    if (read(o?.invalid)) return undefined;
-    // The fill alone: the pointer lays the theme's hover fill or wash over it, as it does over a
-    // filled button's face (`buttonStyles`), with no edge or shade to light.
-    if (filledVariant(o)) return feedback.hoverStyle();
-    if (triggerIsButton()) return feedback.hoverSurface();
-    const field = fieldDrawn(control("field"));
-    if (read(o?.variant) === "outline") {
-      return controlFaceHasEdgeLine("raised")
-        ? feedback.hoverSurface()
-        : field.hoverEdge === null
-          ? undefined
-          : { borderColor: field.hoverEdge };
+  const variant = (): FieldVariant => read(o?.variant) ?? "default";
+  // Only `default` follows a theme that rests its pickers as standard buttons; `soft` and `ghost`
+  // draw as `Input`'s in every theme.
+  const button = () => triggerIsButton() && variant() === "default";
+  const box = (): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    gap: triggerGap,
+    minHeight: fieldSize(read(o?.size)).height,
+    minWidth: pointer ? minTriggerWidth : undefined,
+    // With a pointer its title truncates before a row's label is squeezed.
+    flexShrink: pointer ? 1 : undefined,
+    // Where the theme rests its pickers as buttons (WinUI) the label is inset like the button's, in
+    // every variant, so a variant never moves it; elsewhere it aligns with the form's other fields,
+    // whose padding is the list's own inset.
+    paddingStart:
+      (triggerIsButton() ? itemSpacing.pad : triggerPadding()) + fieldPadStep(read(o?.size)),
+    // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
+    // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
+    paddingEnd: terminal
+      ? (read(o?.clearSpace) ? 6 : 3) * TERMINAL_COLUMN
+      : read(o?.clearSpace)
+        ? clearInset() + controlSize.clear + 8
+        : (button() ? triggerPadding() + stroke.control : triggerPadding()) +
+          fieldPadStep(read(o?.size)),
+  });
+
+  const field = () =>
+    fieldLook({
+      variant,
+      invalid: () => !!read(o?.invalid),
+      disabled: () => !!read(o?.disabled),
+      hasKeys: () => !!read(o?.open),
+      focusState: "focus-visible",
+      style: box,
+    });
+
+  const buttonFace = (disabled: boolean, invalid: boolean): ViewStyle => {
+    const off = disabled && feedback.disabled.replaceFace ? feedback.disabled.style : null;
+    return {
+      ...box(),
+      ...buttonTriggerFace(off),
+      ...(invalid ? buttonTriggerEdge(colors.destructive) : {}),
+    };
+  };
+  const buttonRest = () => buttonFace(false, !read(o?.disabled) && !!read(o?.invalid));
+  const buttonHover = (): ViewStyle | undefined =>
+    read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
+  const buttonActive = (): ViewStyle =>
+    read(o?.invalid) || read(o?.disabled)
+      ? { opacity: feedback.passive.pressedOpacity }
+      : feedback.press("surface").activeStyle;
+  const buttonOff = () => {
+    const invalid = !read(o?.disabled) && !!read(o?.invalid);
+    return changed(buttonRest(), buttonFace(true, invalid));
+  };
+  // A field-drawn trigger dims while pressed, as it always opens on a press rather than taking text.
+  const pressed = (): ViewStyle | undefined =>
+    button()
+      ? buttonActive()
+      : read(o?.disabled)
+        ? undefined
+        : { opacity: feedback.passive.pressedOpacity };
+  // While the list is open: `default` lights its edge, `soft` keeps the hover fill, `ghost` stays quiet.
+  const expanded = (): ViewStyle | undefined => {
+    if (button() || read(o?.disabled) || read(o?.invalid)) return undefined;
+    if (variant() === "ghost") return undefined;
+    const drawn = fieldDrawn(control("field"));
+    if (variant() === "soft") {
+      return drawn.softHoverFace ? { backgroundColor: drawn.softHoverFace } : undefined;
     }
-    return fieldHasUniformEdge(field) && field.hoverEdge !== null
-      ? { borderColor: field.hoverEdge }
+    return fieldHasUniformEdge(drawn) && drawn.hoverEdge !== null
+      ? { borderColor: drawn.hoverEdge }
       : undefined;
   };
-  // The trigger at rest, and what the list being open and the trigger being disabled change of it:
-  // `nsh/base` gives the trigger its own `expanded` and `disabled` states, so each is a state class
-  // (`aria-expanded:`, `disabled:`) over the resting look, not a look chosen in JS.
-  const rest = (): ViewStyle => pickerFrame({ ...o, open: false, disabled: false });
-  // A filled trigger has no edge to light while the list is open: it takes the pointer's wash.
-  const opened = (): ViewStyle | undefined =>
-    terminal
-      ? undefined
-      : filledVariant(o)
-        ? read(o?.invalid)
-          ? undefined
-          : feedback.hoverStyle()
-        : changed(rest(), pickerFrame({ ...o, open: true, disabled: false }));
-  const off = (): ViewStyle | undefined =>
-    terminal ? undefined : changed(rest(), pickerFrame({ ...o, open: false, disabled: true }));
-  const active = (): ViewStyle =>
-    (triggerIsButton() || filledVariant(o)) && !read(o?.invalid)
-      ? feedback.press("surface").activeStyle
-      : { opacity: feedback.passive.pressedOpacity };
+
   return {
     get class(): string {
-      // A terminal draws the frame in style, its disabled fade still as a state class.
-      if (terminal) return fieldDisabledClass();
-      return [
-        pickerInk(o),
-        splitLook(rest()).class,
-        splitLook(hover(), "hover").class,
-        splitLook(active(), "active").class,
-        splitLook(opened(), "aria-expanded").class,
-        splitLook(off(), "disabled").class,
-        splitLook(pickerFocusEdge(o), "focus-visible").class,
-        fieldDisabledClass(),
-      ]
-        .filter(Boolean)
-        .join(" ");
+      if (terminal) return field().class;
+      if (button()) {
+        return [
+          pickerInk(o),
+          splitLook(buttonRest()).class,
+          splitLook(buttonHover(), "hover").class,
+          splitLook(pressed(), "active").class,
+          splitLook(expanded(), "aria-expanded").class,
+          splitLook(buttonOff(), "disabled").class,
+          splitLook(feedback.focusRing(), "focus-visible").class,
+          fieldDisabledClass(),
+        ]
+          .filter(Boolean)
+          .join(" ");
+      }
+      return (
+        joinClass(
+          pickerInk(o),
+          [
+            field().class,
+            splitLook(pressed(), "active").class,
+            splitLook(expanded(), "aria-expanded").class,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ) ?? ""
+      );
     },
     /** The title's ink in the terminal, where the trigger draws no ink classes; empty otherwise. */
     get titleStyle() {
       if (terminal) return { color: pickerTextInk(o) };
       return {};
     },
-    get hostProps() {
-      if (terminal || triggerIsButton() || read(o?.variant) !== "outline") return {};
-      return control("button").outline.resolvedFace?.platformProps ?? {};
-    },
     get style(): ViewStyle {
+      if (terminal) {
+        return {
+          ...field().style,
+          ...flatStyle(read(o?.style) ?? {}),
+        };
+      }
+      if (button()) {
+        return {
+          ...(splitLook(buttonRest()).rest ?? {}),
+          transitionProperty: reduceMotion()
+            ? "none"
+            : "border-color, background-color, outline-color, opacity",
+          ...cssMotion(motion.instant),
+          ...flatStyle(read(o?.style) ?? {}),
+        };
+      }
       return {
-        ...(terminal ? pickerFrame(o) : splitLook(rest()).rest),
-        transitionProperty: reduceMotion()
-          ? "none"
-          : "border-color, background-color, outline-color, opacity",
-        ...cssMotion(motion.instant),
-        // The look is one object (it is spread on the trigger's view), so a list of styles is
-        // flattened into it: the app's style still lands last, over the look's.
+        ...field().style,
         ...flatStyle(read(o?.style) ?? {}),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return splitLook(hover()).rest;
+      return button() ? splitLook(buttonHover()).rest : field().hoverStyle;
     },
     get activeStyle(): ViewStyle | undefined {
-      return splitLook(active()).rest;
+      return splitLook(pressed()).rest;
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle | undefined {
-      return splitLook(pickerFocusEdge(o)).rest;
+      return button() ? splitLook(feedback.focusRing()).rest : field().focusVisibleStyle;
     },
     // What no class says of the open and the disabled looks: they follow the trigger's own state.
     get expandedStyle(): ViewStyle | undefined {
-      return splitLook(opened()).rest;
+      return splitLook(expanded()).rest;
     },
   };
-}
-
-/** Whether a trigger draws the `filled` variant: the terminal keeps its field, as for `default`. */
-function filledVariant(o?: PickerLookOptions): boolean {
-  return !terminal && read(o?.variant) === "filled";
 }
 
 /** The keys of `state` that differ from `base`: what a state class or a state style lays over it. */
@@ -905,91 +935,6 @@ function splitLook(
   state?: LookState,
 ): { class: string; rest: ViewStyle | undefined } {
   return terminal ? { class: "", rest: style } : lookClasses(style, state);
-}
-
-/** A trigger's resting frame in style, before `pickerLook` splits it into classes and the rest. */
-function pickerFrame(o?: PickerLookOptions): ViewStyle {
-  const clearSpace = !!read(o?.clearSpace);
-  const disabled = !!read(o?.disabled);
-  const invalid = !disabled && !!read(o?.invalid);
-  const field = fieldDrawn(control("field"));
-  // A trigger that rests as a standard button draws `default` and `outline` as one; `filled` keeps
-  // its own face there too, so it is read before the button's.
-  const button = triggerIsButton();
-  const filled = filledVariant(o);
-  const drawnOutline = read(o?.variant) === "outline";
-  // A theme that states the ground a field that cannot be used turns over to paints the trigger
-  // in it, edge and all (the surface's own stroke), rather than fading it.
-  const off = read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
-  return {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: triggerGap,
-    minHeight: fieldSize(read(o?.size)).height,
-    minWidth: pointer ? minTriggerWidth : undefined,
-    // With a pointer its title truncates before a row's label is squeezed.
-    flexShrink: pointer ? 1 : undefined,
-    // A button-trigger picker (WinUI) insets its label like the button it stands in for; a field
-    // picker aligns its label with the form's other fields, whose padding is the list's own inset.
-    paddingStart: (button ? itemSpacing.pad : triggerPadding()) + fieldPadStep(read(o?.size)),
-    // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
-    // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
-    paddingEnd: terminal
-      ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
-      : clearSpace
-        ? clearInset() + controlSize.clear + 8
-        : (button ? triggerPadding() + stroke.control : triggerPadding()) +
-          fieldPadStep(read(o?.size)),
-    ...(filled
-      ? {
-          borderWidth: 0,
-          ...(off?.style ?? { backgroundColor: colors.secondary, boxShadow: "none" }),
-          ...rounded(shape.control),
-        }
-      : button
-        ? buttonTriggerFace(off?.style)
-        : {
-            ...(drawnOutline ? rounded(shape.control) : fieldCorners(field)),
-            ...(drawnOutline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
-            ...(drawnOutline
-              ? off
-                ? off.style
-                : outlineFaceStyle()
-              : off
-                ? off.style
-                : { backgroundColor: field.face, ...insetShade() }),
-          }),
-    ...(invalid
-      ? filled
-        ? { borderWidth: stroke.control, borderColor: colors.destructive }
-        : button
-          ? buttonTriggerEdge(colors.destructive)
-          : { borderColor: colors.destructive }
-      : button || filled
-        ? {}
-        : read(o?.open) &&
-            (drawnOutline ? !controlFaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
-          ? field.hoverEdge === null
-            ? {}
-            : { borderColor: field.hoverEdge }
-          : drawnOutline || off
-            ? {}
-            : fieldRestEdge(field, field.shadow)),
-    ...(terminal || button || filled
-      ? {}
-      : field.focusLine
-        ? { outlineStyle: "none", outlineWidth: 0 }
-        : fieldRing(fieldFocusTone(field, !!invalid))),
-  };
-}
-
-/** The edge a trigger's keys light: the button's focus ring, or the field's focus edge (the danger tone while invalid). */
-function pickerFocusEdge(o?: PickerLookOptions): ViewStyle {
-  // A filled trigger has no edge to recolour: the keys light the standard ring.
-  if (triggerIsButton() || filledVariant(o)) return feedback.focusRing();
-  const field = fieldDrawn(control("field"));
-  const tone = fieldFocusTone(field, !read(o?.disabled) && !!read(o?.invalid));
-  return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
 }
 
 /**

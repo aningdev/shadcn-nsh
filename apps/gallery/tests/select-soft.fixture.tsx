@@ -1,6 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, Select, SelectContent, SelectItem, SelectTrigger } from "../../../packages/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "../../../packages/ui";
 
 function App() {
   const pick = signal<string | null>("apple");
@@ -17,7 +17,7 @@ function App() {
           }}
           placeholder="Fruit"
         >
-          <SelectTrigger testID="filled" variant="filled" />
+          <SelectTrigger testID="soft" variant="soft" />
           <SelectContent
             listAccessibilityLabel="Fruit"
             clearButtonAccessibilityLabel="Clear the fruit"
@@ -32,10 +32,6 @@ function App() {
             <SelectItem value="apple">Apple</SelectItem>
           </SelectContent>
         </Select>
-        {/* The fill a filled trigger rests on: the secondary face, without its edge or shade. */}
-        <Button testID="secondary" variant="secondary">
-          Secondary
-        </Button>
       </View>
       <Text>{`pick=${pick() ?? "null"}`}</Text>
       <Text>{last()}</Text>

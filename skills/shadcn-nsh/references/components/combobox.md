@@ -226,6 +226,7 @@ is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"`
 | `items`        | `ComboboxSelectItem[]` |         |
 | `minWidth`     | `number`               |         |
 | `size`         | `FieldSize`            |         |
+| `variant`      | `FieldVariant`         |         |
 | `filterable`   | `boolean`              |         |
 | `loading`      | `boolean`              |         |
 | `autoFocus`    | `boolean`              |         |

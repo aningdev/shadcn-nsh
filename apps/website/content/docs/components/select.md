@@ -103,7 +103,7 @@ Select
 ### Outline trigger, and a width
 
 ```tsx
-<SelectTrigger variant="outline" style={{ width: 260 }}>
+<SelectTrigger style={{ width: 260 }}>
   <SelectValue placeholder="Filter" />
 </SelectTrigger>
 ```
@@ -114,7 +114,7 @@ The secondary fill alone — no edge, no shadow — for a trigger among quiet co
 order in a list's header.
 
 ```tsx
-<SelectTrigger variant="filled" style={{ width: 120 }} />
+<SelectTrigger variant="soft" style={{ width: 120 }} />
 ```
 
 ### A trigger that takes the room of a row
@@ -228,31 +228,31 @@ own and each opening starts at `defaultQuery`, empty where none is given.
 
 <!-- api:SelectTrigger -->
 
-| Prop                       | Type                                           | Default |
-| -------------------------- | ---------------------------------------------- | ------- |
-| `id`                       | `string`                                       |         |
-| `children`                 | `string \| JSX.Element`                        |         |
-| `icon`                     | `IconSource`                                   |         |
-| `lead`                     | `JSX.Element`                                  |         |
-| `invalid`                  | `boolean`                                      | `false` |
-| `clearSpace`               | `boolean`                                      |         |
-| `variant`                  | `"default" \| "outline" \| "filled"`           |         |
-| `chevron`                  | `boolean`                                      |         |
-| `size`                     | `FieldSize`                                    | `"md"`  |
-| `class`                    | `string`                                       |         |
-| `classList`                | `Record<string, boolean \| null \| undefined>` |         |
-| `style`                    | `StyleProp<ViewStyle>`                         |         |
-| `testID`                   | `string`                                       |         |
-| `accessibilityLabel`       | `string`                                       |         |
-| `accessibilityDescribedBy` | `ViewRef`                                      |         |
-| `accessibilityState`       | `AccessibilityState`                           |         |
+| Prop                       | Type                                           | Default     |
+| -------------------------- | ---------------------------------------------- | ----------- |
+| `id`                       | `string`                                       |             |
+| `children`                 | `string \| JSX.Element`                        |             |
+| `icon`                     | `IconSource`                                   |             |
+| `lead`                     | `JSX.Element`                                  |             |
+| `invalid`                  | `boolean`                                      | `false`     |
+| `clearSpace`               | `boolean`                                      |             |
+| `variant`                  | `FieldVariant`                                 | `"default"` |
+| `chevron`                  | `boolean`                                      |             |
+| `size`                     | `FieldSize`                                    | `"md"`      |
+| `class`                    | `string`                                       |             |
+| `classList`                | `Record<string, boolean \| null \| undefined>` |             |
+| `style`                    | `StyleProp<ViewStyle>`                         |             |
+| `testID`                   | `string`                                       |             |
+| `accessibilityLabel`       | `string`                                       |             |
+| `accessibilityDescribedBy` | `ViewRef`                                      |             |
+| `accessibilityState`       | `AccessibilityState`                           |             |
 
 <!-- /api -->
 
 `invalid` edges the trigger in the danger tone, and a wrapping `Field` is invalid too.
 `variant="outline"` is the raised surface with the outline button's edge, for a trigger that is not
 a form's field; where the theme rests a picker as a standard button, both `default` and `outline`
-draw that button. `variant="filled"` is the secondary fill alone — no edge, no shadow — for a
+draw that button. `variant="soft"` is the secondary fill alone — no edge, no shadow — for a
 trigger among quiet controls; it keeps that one fill in every theme, the hover fill or wash over it,
 and the danger tone's edge only while invalid.
 The layout keys on `style` (`flex*`, `width`, `minWidth`, `maxWidth`, `alignSelf`, `margin*`) place
@@ -340,26 +340,26 @@ With a pointer the trigger asks for 180 points at least, a `width` there overrid
 
 <!-- api:Picker -->
 
-| Prop                       | Type                                           | Default |
-| -------------------------- | ---------------------------------------------- | ------- |
-| `title`                    | `string`                                       |         |
-| `open`                     | `boolean`                                      |         |
-| `disabled`                 | `boolean`                                      |         |
-| `muted`                    | `boolean`                                      |         |
-| `clearSpace`               | `boolean`                                      |         |
-| `invalid`                  | `boolean`                                      |         |
-| `icon`                     | `IconSource`                                   |         |
-| `lead`                     | `JSX.Element`                                  |         |
-| `chevron`                  | `boolean`                                      |         |
-| `size`                     | `FieldSize`                                    |         |
-| `variant`                  | `"default" \| "outline" \| "filled"`           |         |
-| `class`                    | `string`                                       |         |
-| `classList`                | `Record<string, boolean \| null \| undefined>` |         |
-| `style`                    | `StyleProp<ViewStyle>`                         |         |
-| `testID`                   | `string`                                       |         |
-| `ref`                      | `ViewRef \| ((view: ViewRef) => void)`         |         |
-| `accessibilityLabel`       | `string`                                       |         |
-| `accessibilityDescribedBy` | `ViewRef`                                      |         |
-| `accessibilityState`       | `AccessibilityState`                           |         |
+| Prop                       | Type                                           | Default     |
+| -------------------------- | ---------------------------------------------- | ----------- |
+| `title`                    | `string`                                       |             |
+| `open`                     | `boolean`                                      |             |
+| `disabled`                 | `boolean`                                      |             |
+| `muted`                    | `boolean`                                      |             |
+| `clearSpace`               | `boolean`                                      |             |
+| `invalid`                  | `boolean`                                      |             |
+| `icon`                     | `IconSource`                                   |             |
+| `lead`                     | `JSX.Element`                                  |             |
+| `chevron`                  | `boolean`                                      |             |
+| `size`                     | `FieldSize`                                    |             |
+| `variant`                  | `FieldVariant`                                 | `"default"` |
+| `class`                    | `string`                                       |             |
+| `classList`                | `Record<string, boolean \| null \| undefined>` |             |
+| `style`                    | `StyleProp<ViewStyle>`                         |             |
+| `testID`                   | `string`                                       |             |
+| `ref`                      | `ViewRef \| ((view: ViewRef) => void)`         |             |
+| `accessibilityLabel`       | `string`                                       |             |
+| `accessibilityDescribedBy` | `ViewRef`                                      |             |
+| `accessibilityState`       | `AccessibilityState`                           |             |
 
 <!-- /api -->

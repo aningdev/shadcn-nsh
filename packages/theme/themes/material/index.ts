@@ -282,15 +282,23 @@ export const material = defineTheme({
     },
     badge: { corner: "full", field: { corner: 8, face: "none", edge: "border" } },
     field: {
-      // M3 exposed dropdown / picker triggers rest as the outlined button (transparent container,
-      // 1dp Outline edge, 4 corner); plain inputs keep the field recipe.
-      trigger: "button",
-      face: "muted",
-      // M3's secondary container as the soft fill; hover steps to the neutral surface container.
-      soft: { face: "secondary", hover: "muted" },
-      edge: { sides: false, bottom: "muted-foreground" },
-      hover: { edge: "muted-foreground" },
-      focus: { line: true, width: 2 },
+      // Material 3 outlined text field (`md-comp-outlined-text-field`, material-web v34.0.21 /
+      // Compose Material 3 1.5.0): transparent container, the base's 1dp `input` Outline edge on
+      // all four sides and corner-extra-small (4); hover `on-surface`, focus primary at 2dp.
+      face: "transparent",
+      soft: {
+        face: {
+          light: { color: "foreground", alpha: 0.1 },
+          dark: { color: "foreground", alpha: 0.16 },
+        },
+        hover: {
+          light: { color: "foreground", alpha: 0.14 },
+          dark: { color: "foreground", alpha: 0.22 },
+        },
+      },
+      hover: { edge: "foreground" },
+      shade: "none",
+      focus: { width: 2 },
     },
     choice: {
       size: { pointer: 20, touch: 24 },
@@ -378,7 +386,7 @@ export const material = defineTheme({
       "Tonal surface stepping plus Material Web Level 1–3 shadows and Android elevation through opaque fills; no glass or backdrop blur.",
     dos: [
       "Express interaction states via M3 state-layer overlays (`hover: 0.08`, `pressed: 0.10`) with `press.scale: 1`.",
-      "Use `circular` corners with underlined fields.",
+      "Use `circular` corners with outlined fields.",
     ],
     donts: ["Do not add backdrop blur or borders to M3 tonal containers."],
   },

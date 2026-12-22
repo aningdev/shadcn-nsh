@@ -24,18 +24,18 @@ test("the field dimension and the hint, modal and tooltip roles follow the theme
   // A theme whose well states no edge of its own spreads none: the inline field look draws it.
   expect(read(app.texts(), "stroke")?.startsWith("false|")).toBe(true);
 
-  // Material ("material"): underlined fields with top corners only.
+  // Material ("material"): M3 outlined text field, all four sides in the input outline.
   await app.press("text:Material");
 
   const material = look(app.texts());
-  expect(material.field?.endsWith("|0")).toBe(true);
-  expect(material.corners?.startsWith("0|")).toBe(true);
-  expect(read(app.texts(), "frame")).toContain("side-muted=true");
-  expect(read(app.texts(), "frame")).not.toContain("bottom-input=true");
-  // The line alone takes the accent, `focus.width` (2) wide, and no ring is drawn.
-  expect(read(app.texts(), "frame")).toContain("focus-line=true");
+  expect(material.field).toBe("1|1");
+  expect(material.corners).toBe("4|4");
+  expect(read(app.texts(), "frame")).toContain("bottom-input=true");
+  expect(read(app.texts(), "frame")).toContain("bottom-split=false");
+  // The focus shape is an all-round edge, not the old underline; the width stays 2.
+  expect(read(app.texts(), "frame")).toContain("focus-line=false");
   expect(read(app.texts(), "frame")).toContain("focus-width=2");
-  expect(read(app.texts(), "frame")).toContain("ring=false");
+  expect(read(app.texts(), "frame")).toContain("ring=true");
 
   // Marked ("winui"): fields boxed all round like the base's in the line color, the bottom edge
   // `input` (WinUI's TextBox), another ground under the pointer; with the keys that bottom takes

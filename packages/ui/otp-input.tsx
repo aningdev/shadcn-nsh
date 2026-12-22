@@ -11,7 +11,14 @@ import {
 
 import { colors, control, font, terminal, type Tone, toneColor, toneTint } from "../theme";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
-import { fieldDisabledClass, fieldSize, type FieldSize, insetShade } from "./lib/field-look";
+import {
+  fieldDisabledClass,
+  fieldLook,
+  fieldSize,
+  type FieldSize,
+  type FieldVariant,
+  insetShade,
+} from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
@@ -42,6 +49,11 @@ export type OtpInputProps = Omit<BaseOtpInputProps, "length" | "onChange"> & {
    * @default "md"
    */
   size?: FieldSize;
+  /** The cells' variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
    * @default false
    */
@@ -68,6 +80,7 @@ export function OtpInput(props: OtpInputProps) {
     "groupClass",
     "cells",
     "size",
+    "variant",
     "invalid",
     "tone",
     "reject",
@@ -100,6 +113,7 @@ export function OtpInput(props: OtpInputProps) {
   const look = otpCellLook({
     cells: () => props.cells,
     size: () => props.size,
+    variant: () => props.variant,
     invalid: field.invalid,
     disabled: field.disabled,
     tone: props.tone,
@@ -167,6 +181,8 @@ interface OtpCellOptions {
   cells?: Live<string | undefined>;
   /** The cells' step: `sm`, `md` or `lg`. */
   size?: Live<FieldSize | undefined>;
+  /** The cells' variant: `default`, `soft` or `ghost`. */
+  variant?: Live<FieldVariant | undefined>;
   /** A verdict: every cell edged and tinted in its tone (or a function reading it). */
   tone?: Live<Tone | undefined>;
   /** The cells' edge and focus ring take the danger tone. */
@@ -190,6 +206,7 @@ const FILLED_FOCUS_CLASS = {
  */
 function otpCellLook(o?: OtpCellOptions) {
   const cells = () => read(o?.cells) ?? otpCellsFor(read(o?.size));
+  const variant = (): FieldVariant => read(o?.variant) ?? "default";
   return {
     /** The code and its groups never grow past the room they have: they shrink with the cells
      * (`otpCells`) in front of the app's own `class` / `groupClass`, which lay them out; in the
@@ -205,16 +222,56 @@ function otpCellLook(o?: OtpCellOptions) {
         const tone = read(o?.tone);
         return (
           joinClass(
-            terminalOtpCellClass(read(o?.size)),
-            tone ? lookClasses({ borderColor: toneColor(tone) }).class : "",
+            // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
+            `w-10 h-[${fieldSize(read(o?.size)).height}px] items-center justify-center border ${weightClass(font.weight("title"))} ${tabularNumerals} text-foreground`,
+            joinClass(
+              fieldLook({
+                variant: variant(),
+                invalid: o?.invalid,
+                disabled: o?.disabled,
+                focusState: "focus",
+              }).class,
+              tone ? lookClasses({ borderColor: toneColor(tone) }).class : "",
+            ),
+          ) ?? ""
+        );
+      }
+      const tone = read(o?.tone);
+      if (read(o?.invalid) && !read(o?.disabled)) {
+        return (
+          joinClass(
+            `${cells()} items-center justify-center ${weightClass(font.weight("title"))} text-foreground`,
+            fieldLook({
+              variant: variant(),
+              invalid: true,
+              disabled: o?.disabled,
+              focusState: "focus",
+            }).class,
+          ) ?? ""
+        );
+      }
+      if (variant() !== "default") {
+        const filledFocus = (() => {
+          const field = fieldDrawn(control("field"));
+          return field.focusLine && field.edges === "bottom"
+            ? FILLED_FOCUS_CLASS.line
+            : FILLED_FOCUS_CLASS.edge;
+        })();
+        const tinted = tone
+          ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
+          : "";
+        return (
+          joinClass(
+            `${cells()} items-center justify-center ${weightClass(font.weight("title"))} text-foreground ${filledFocus} ${tinted}`,
+            fieldLook({
+              variant: variant(),
+              disabled: o?.disabled,
+              focusState: "focus",
+            }).class,
           ) ?? ""
         );
       }
       const face = lookClasses({ backgroundColor: control("field").face }).class;
-      if (read(o?.invalid) && !read(o?.disabled)) {
-        const drawn = fieldDrawn(control("field"));
-        return `${cells()} items-center justify-center ${fieldCornerClass(drawn)} ${weightClass(font.weight("title"))} text-foreground ${face} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
-      }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
       // the corners open: there the focus tints the whole edge, as `wellEdgeClasses` does.
@@ -222,7 +279,6 @@ function otpCellLook(o?: OtpCellOptions) {
         field.focusLine && field.edges === "bottom"
           ? FILLED_FOCUS_CLASS.line
           : FILLED_FOCUS_CLASS.edge;
-      const tone = read(o?.tone);
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
         : "";
@@ -230,7 +286,7 @@ function otpCellLook(o?: OtpCellOptions) {
     },
     /** The shade the theme lays on the ground: a shadow, which stays style. */
     get cellStyle(): ViewStyle {
-      return insetShade();
+      return terminal || variant() === "default" ? insetShade() : {};
     },
     /** The caret: a rounded bar in the text colour, as a class on the view the base draws it in. */
     get caretClass(): string {
@@ -246,12 +302,4 @@ function otpCellLook(o?: OtpCellOptions) {
       return {};
     },
   };
-}
-
-// Terminal
-
-/** A terminal cell: a framed box, its line only. */
-function terminalOtpCellClass(size?: FieldSize): string {
-  // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
-  return `w-10 h-[${fieldSize(size).height}px] items-center justify-center border border-line ${weightClass(font.weight("title"))} ${tabularNumerals} text-foreground focus:border-primary-ink data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

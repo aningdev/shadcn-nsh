@@ -294,17 +294,17 @@
 | `controls.badge.field.corner` | 字段内徽章（组合框已选值）的圆角策略 | `control` | 6 | `full` | 8 | `control` |
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
-| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `button` | `button` |
-| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `muted` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/6` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `secondary` | `oklch(0.984 0 0 / 0.502)` / `oklch(1 0 0 / 0.059)` |
-| `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/8` / `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `muted` | `oklch(0.984 0 0 / 0.549)` / `oklch(1 0 0 / 0.071)` |
+| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
+| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `secondary` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/6` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `foreground/10` / `foreground/16` | `foreground/5` / `foreground/6` |
+| `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/8` / `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `foreground/14` / `foreground/22` | `foreground/8` / `foreground/9` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
-| `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `muted-foreground` | `muted-foreground` |
-| `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
-| `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
+| `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `foreground` | `muted-foreground` |
+| `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `none` | `none` |
+| `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | true | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `border` / `input` | `input` | `line` |
-| `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `muted-foreground` | `input` |
-| `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
+| `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `input` | `input` |
+| `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | false | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
 | `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-ink | `edge` | `ring` | `ring` | `edge` | `edge` |
 | `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.285 0 0)` |

@@ -14,7 +14,7 @@ import {
   fieldPadStep,
   fieldSize,
   type FieldSize,
-  timeFieldClass,
+  type FieldVariant,
   triggerIsButton,
 } from "./lib/field-look";
 import { joinFieldState, controlAccessibilityState, useFieldControl } from "./lib/field-state";
@@ -53,6 +53,11 @@ export type TimeFieldProps = Omit<BaseTimeFieldProps, "onChange"> & {
    * @default "md"
    */
   size?: FieldSize;
+  /** The field's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
 };
 
 /** A time of day, one segment at a time. */
@@ -70,6 +75,7 @@ export function TimeField(props: TimeFieldProps) {
     "disabled",
     "invalid",
     "size",
+    "variant",
     "value",
     "defaultValue",
     "onValueChange",
@@ -97,6 +103,7 @@ export function TimeField(props: TimeFieldProps) {
     },
   });
   const look = timeFieldLook({
+    variant: () => props.variant,
     invalid: field.invalid,
     disabled: field.disabled,
     size: () => props.size,
@@ -133,6 +140,7 @@ export function TimeField(props: TimeFieldProps) {
  * wears that button's face, edge, hover and focus ring instead.
  */
 function timeFieldLook(o?: {
+  variant?: Live<FieldVariant | undefined>;
   invalid?: Live<boolean>;
   disabled?: Live<boolean>;
   size?: Live<FieldSize | undefined>;
@@ -149,7 +157,10 @@ function timeFieldLook(o?: {
     };
   };
   const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
+  // Only `default` follows a theme that rests its fields as standard buttons.
+  const button = () => triggerIsButton() && (read(o?.variant) ?? "default") === "default";
   const well = fieldLook({
+    variant: o?.variant,
     invalid: o?.invalid,
     disabled: o?.disabled,
     style: box,
@@ -169,23 +180,23 @@ function timeFieldLook(o?: {
     read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
   return {
     get class(): string {
-      if (terminal) return timeFieldClass(read(o?.size));
-      if (!triggerIsButton()) return well.class;
+      if (terminal) return joinClass("h-4 px-2 items-center", well.class) ?? "";
+      if (!button()) return well.class;
       return [lookClasses(face()).class, lookClasses(buttonHover(), "hover").class]
         .filter(Boolean)
         .join(" ");
     },
     get style(): ViewStyle {
-      if (!triggerIsButton()) return well.style;
+      if (!button()) return well.style;
       // Only the layout and the motion a class cannot say are left of the face's style.
       return lookClasses(face()).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (!triggerIsButton()) return well.hoverStyle;
+      if (!button()) return well.hoverStyle;
       return lookClasses(buttonHover()).rest;
     },
     get focusWithinStyle(): ViewStyle {
-      return triggerIsButton() ? feedback.focusRing() : well.focusWithinStyle;
+      return button() ? feedback.focusRing() : well.focusWithinStyle;
     },
   };
 }
