@@ -68,6 +68,7 @@ import { CaptionLine, DeskCard } from "../../components/desktop";
 import { DemoPage, plainRow } from "../../components/kit";
 import { Appear } from "../../components/motion";
 import { SystemNote, ThemedSwitch } from "../../components/system-controls";
+import { drawsWindowMaterial } from "../../lib/window-backdrop";
 
 /** Windows of the app's own: macOS, Windows and Linux. */
 const supported = isAvailable && platform.desktop;
@@ -714,7 +715,7 @@ function Labeled(props: { label: string; children: JSX.Element }) {
 function Inspector() {
   // The material shows through where the platform has one (macOS and Windows 11); elsewhere the
   // sidebar's color.
-  const translucent = () => prefs.translucent() && platform.os !== "linux";
+  const translucent = () => prefs.translucent() && drawsWindowMaterial;
   return (
     <View
       style={{

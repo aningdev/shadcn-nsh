@@ -2909,6 +2909,11 @@
           "target": "components/primitives.tsx"
         },
         {
+          "path": "apps/showcase/components/surfaces.tsx",
+          "type": "registry:file",
+          "target": "components/surfaces.tsx"
+        },
+        {
           "path": "apps/showcase/components/system-controls.tsx",
           "type": "registry:file",
           "target": "components/system-controls.tsx"
@@ -3389,6 +3394,11 @@
           "target": "routes/primitives/web-view.tsx"
         },
         {
+          "path": "apps/showcase/routes/styling/materials.tsx",
+          "type": "registry:file",
+          "target": "routes/styling/materials.tsx"
+        },
+        {
           "path": "apps/showcase/routes/styling/patterns.tsx",
           "type": "registry:file",
           "target": "routes/styling/patterns.tsx"
@@ -3452,6 +3462,11 @@
           "path": "apps/showcase/tests/kept.ts",
           "type": "registry:file",
           "target": "tests/kept.ts"
+        },
+        {
+          "path": "apps/showcase/tests/materials.test.tsx",
+          "type": "registry:file",
+          "target": "tests/materials.test.tsx"
         },
         {
           "path": "apps/showcase/tests/motion.test.tsx",
