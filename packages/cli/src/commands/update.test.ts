@@ -236,7 +236,7 @@ describe("update", () => {
     );
   });
 
-  test("records the path that was written when the app's aliases differ", async () => {
+  test("installs and updates where the app's aliases say", async () => {
     current = fixture();
     current.write(
       "nsh-ui.json",
@@ -245,7 +245,6 @@ describe("update", () => {
           registry: current.url,
           theme: "theme",
           aliases: {
-            components: "./src/components",
             ui: "./src/components/ui",
             lib: "./src/lib/ui",
             theme: "./src/lib/ui/theme",
@@ -258,17 +257,19 @@ describe("update", () => {
     );
     await captured(() => runAdd(["button"], { cwd: current!.app }));
 
-    expect(current.exists(BUTTON)).toBe(true);
-    expect(current.exists("src/components/ui/button.tsx")).toBe(false);
-    expect(current.read(BUTTON)).toContain('from "../../src/lib/ui/theme"');
-    expect(configOf(current).files?.[BUTTON]).toBe(contentHash(current.read(BUTTON)));
+    const moved = "src/components/ui/button.tsx";
+    expect(current.exists(BUTTON)).toBe(false);
+    expect(current.exists("src/lib/ui/theme.ts")).toBe(true);
+    expect(current.exists("lib")).toBe(false);
+    expect(current.read(moved)).toContain('from "../../lib/ui/theme"');
+    expect(configOf(current).files?.[moved]).toBe(contentHash(current.read(moved)));
     expect(configOf(current).note).toBe("keep");
 
     bumpButton(current);
     const out = await captured(() => runUpdate(["button"], { cwd: current!.app }));
 
     expect(out.result).toBe(0);
-    expect(current.read(BUTTON)).toContain("// registry-changed");
+    expect(current.read(moved)).toContain("// registry-changed");
     expect(configOf(current).note).toBe("keep");
   });
 

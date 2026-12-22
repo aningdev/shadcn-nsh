@@ -76,7 +76,6 @@ shadcn-nsh update --dry-run
   "registry": "https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json",
   "theme": "theme",
   "aliases": {
-    "components": "./components",
     "ui": "./components/ui",
     "lib": "./lib/ui",
     "theme": "./lib/ui/theme"
@@ -91,6 +90,10 @@ shadcn-nsh update --dry-run
 `theme` is the `registry:theme` item the app's **build-time** theme came from (`theme`, or
 `theme-shadcn` after `init --theme shadcn`); a file without it is on `theme`. A theme added later
 (`add theme-shadcn`) changes nothing here: it lives in `themes/shadcn.ts`, and the app lists it.
+
+`aliases` says where the library goes, relative to this file: `ui` the components, `lib` the modules
+they share, `theme` the theme module (no extension). Change them before the first `add`; files
+already installed are not moved. `themes/`, `locales/`, `theme.json` and `DESIGN.md` have no alias.
 
 `files` records the content last written, keyed by the posix path relative to this file. `update`
 replaces a file whose bytes still match and keeps one that does not. `theme.json` is absent.

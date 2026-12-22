@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import type { NshUiConfig } from "../types";
+
 /** True when `candidate` sits strictly inside `root` (`root` itself and sibling prefixes return false). */
 export function isSubpath(root: string, candidate: string): boolean {
   const relative = path.relative(root, candidate);
@@ -75,28 +77,39 @@ export function resolveSafeTarget(uiRoot: string, target: string, itemName: stri
   return absolute;
 }
 
-/** Resolve a project-relative alias like `./lib/ui/theme` against cwd. */
-export function resolveAlias(cwd: string, alias: string) {
-  return path.resolve(cwd, alias);
-}
+/** The registry's own layout: where an app with the default aliases has each part. */
+const UI_DIR = "components/ui";
+const LIB_DIR = "lib/ui";
 
-/** Relative import from one absolute file path to another module (no extension). */
-export function relativeImport(fromFile: string, toModuleFile: string) {
-  let rel = path.relative(path.dirname(fromFile), toModuleFile);
-  if (!rel.startsWith(".")) rel = `./${rel}`;
-  return rel.replace(/\\/g, "/").replace(/\.(tsx?|jsx?)$/, "");
-}
-
-export function defaultTarget(
-  file: { path: string; type: string; target?: string },
-  aliases: {
-    ui: string;
-    lib: string;
-  },
-) {
-  if (file.target) return file.target;
-  const base = path.basename(file.path);
-  if (file.type === "registry:ui") return path.posix.join(aliases.ui.replace(/^\.\//, ""), base);
-  if (file.type === "registry:lib") return path.posix.join(aliases.lib.replace(/^\.\//, ""), base);
+/** Where a file lands with the default aliases, relative to the app. */
+export function defaultTarget(file: { path: string; type: string; target?: string }): string {
+  if (file.target) return file.target.replace(/^\.\//, "");
+  const base = path.posix.basename(file.path);
+  if (file.type === "registry:ui") return path.posix.join(UI_DIR, base);
+  if (file.type === "registry:lib") return path.posix.join(LIB_DIR, base);
   return base;
+}
+
+/**
+ * A path of the registry's layout, in the layout the app chose (`nsh-ui.json`'s `aliases`):
+ * `lib/ui/theme.ts` follows `theme`, the rest of `lib/ui` follows `lib`, `components/ui` follows
+ * `ui`. Anything else (`theme.json`, `themes/…`, `locales/…`) stays. Takes a module path without its
+ * extension too.
+ */
+export function placed(target: string, aliases: NshUiConfig["aliases"]): string {
+  const theme = /^lib\/ui\/theme(\.tsx?)?$/.exec(target);
+  if (theme) return path.posix.normalize(aliases.theme) + (theme[1] ?? "");
+  for (const [dir, alias] of [
+    [UI_DIR, aliases.ui],
+    [LIB_DIR, aliases.lib],
+  ] as const) {
+    if (target.startsWith(`${dir}/`)) return path.posix.join(alias, target.slice(dir.length + 1));
+  }
+  return target;
+}
+
+/** Relative import from one file to another module (no extension), both relative to the app. */
+export function relativeImport(fromFile: string, toModule: string) {
+  const rel = path.posix.relative(path.posix.dirname(fromFile), toModule);
+  return rel.startsWith(".") ? rel : `./${rel}`;
 }

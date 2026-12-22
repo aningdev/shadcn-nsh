@@ -6,7 +6,6 @@
 import path from "node:path";
 
 import {
-  DEFAULT_CONFIG,
   type NshDependency,
   type Registry,
   type RegistryFile,
@@ -120,10 +119,9 @@ function assertSafeRelativeTarget(target: string, where: string) {
 
 /** Install paths the items ship with the default aliases: what `moved.from` / `moved.to` name. */
 function installTargets(items: { files: RegistryFile[] }[]): Set<string> {
-  const aliases = DEFAULT_CONFIG().aliases;
   const targets = new Set<string>();
   for (const item of items) {
-    for (const file of item.files) targets.add(defaultTarget(file, aliases).replace(/^\.\//, ""));
+    for (const file of item.files) targets.add(defaultTarget(file));
   }
   return targets;
 }

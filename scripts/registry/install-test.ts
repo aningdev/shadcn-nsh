@@ -2,12 +2,15 @@
  * The copy-into-app gate, run from the app's side: build the registry, serve it, install it into
  * real NSH apps with this repository's CLI, and type check — and run — what landed there.
  *
- * Four passes, because they catch different things (CONTRIBUTING.md):
+ * Several passes, because they catch different things (CONTRIBUTING.md):
  *
  * - **all at once**: one app, `init`, `add --all`, verifies `nsh-system-controls` is scoped to
  *   `["ios", "android"]` with its `lib/ui/nsh-system-controls.tsx` stand-in alias in `nsh.json`,
  *   `nsh check`, then `nsh test` on a page that imports and runs every item using the built-in
  *   test host without compiling Rust;
+ * - **the app's own directories**: every alias in `nsh-ui.json` moved, `init --theme native`,
+ *   `add --all`, `nsh check` and `nsh test`: each file lands where its alias says, and every import
+ *   between them follows;
  * - **the neutral theme**: `init --theme shadcn`, `add --all`, `nsh check`, then `add …
  *   --overwrite`: the theme the app installed must still be the theme it has, and must be the
  *   one in `packages/theme/themes/shadcn/theme.json`;
@@ -330,9 +333,18 @@ test("every item loads and the page mounts", async () => {
 `;
 
 /** An NSH app with `nsh-ui.json` and the theme in it: what `init` leaves behind. */
-async function scaffold(template: string, registry: string, nsh: string, theme?: string) {
+async function scaffold(
+  template: string,
+  registry: string,
+  nsh: string,
+  theme?: string,
+  aliases?: Record<string, string>,
+) {
   await fs.mkdir(template, { recursive: true });
   await step("nsh init", nsh, ["init", template, "--template", "ts"], path.dirname(template));
+  if (aliases) {
+    await fs.writeFile(path.join(template, "nsh-ui.json"), JSON.stringify({ aliases }));
+  }
   const init = [cli, "init", "--registry", registry];
   if (theme) init.push("--theme", theme);
   await step("shadcn-nsh init", "bun", init, template);
@@ -407,6 +419,27 @@ async function installEveryItem(template: string, dir: string, all: Item[], nsh:
   await assertRootDesignMd(dir, "packages/theme");
   await assertSystemControlsManifest(dir);
   await fs.writeFile(path.join(dir, "All.tsx"), allPage(all));
+  await fs.writeFile(path.join(dir, "All.test.tsx"), ALL_TEST);
+  await step("nsh check", nsh, ["check", "."], dir);
+  await step("nsh test", nsh, ["test", "."], dir);
+}
+
+/** Directories an app might keep the library in; the theme module outside the rest of `lib`. */
+const OWN_ALIASES = { ui: "./src/ui", lib: "./src/shared/kit", theme: "./src/look" };
+
+/** Every item in an app whose `aliases` move all three: nothing may stay at the default paths. */
+async function installInOwnDirectories(dir: string, all: Item[], registry: string, nsh: string) {
+  await scaffold(dir, registry, nsh, "native", OWN_ALIASES);
+  await step("add --all", "bun", [cli, "add", "--all"], dir);
+  for (const left of ["components", "lib"]) {
+    if (await fs.stat(path.join(dir, left)).catch(() => null)) {
+      throw new StepFailure("add --all", `      wrote ${left}/, which no alias names`);
+    }
+  }
+  const page = allPage(all)
+    .replaceAll("@/components/ui/", "@/src/ui/")
+    .replaceAll("@/lib/ui/theme", "@/src/look");
+  await fs.writeFile(path.join(dir, "All.tsx"), page);
   await fs.writeFile(path.join(dir, "All.test.tsx"), ALL_TEST);
   await step("nsh check", nsh, ["check", "."], dir);
   await step("nsh test", nsh, ["test", "."], dir);
@@ -1070,6 +1103,22 @@ async function main(): Promise<number> {
     if (allOnly) {
       console.log(`install test: all-at-once pass (${seconds(performance.now() - started)})`);
       return 0;
+    }
+
+    if (wholeSet) {
+      console.log("all items, in directories the app chose");
+      const startedOwn = performance.now();
+      try {
+        await installInOwnDirectories(path.join(tmp, "own"), all, registry, nsh);
+      } catch (thrown) {
+        const failure = failureOf(thrown);
+        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedOwn)}`);
+        console.error(failure.detail);
+        console.error("\ninstall test: an app with its own aliases does not type check or run");
+        return 1;
+      }
+      const label = "init with every alias moved, add --all, nsh check, nsh test";
+      console.log(`  ✓ ${label} ${seconds(performance.now() - startedOwn)}\n`);
     }
 
     if (wholeSet) {

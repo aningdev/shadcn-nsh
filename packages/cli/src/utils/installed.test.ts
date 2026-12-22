@@ -106,4 +106,16 @@ describe("relocationReport", () => {
     expect(report.orphans).toEqual(["lib/ui/gone.tsx"]);
     expect(fs.existsSync(path.join(root, "lib/ui/surface.tsx"))).toBe(true);
   });
+
+  test("names a moved file where the app's aliases put it", async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "shadcn-nsh-moved-"));
+    fs.mkdirSync(path.join(root, "src/kit"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/kit/surface.tsx"), "export {}\n");
+    const config = DEFAULT_CONFIG();
+    config.aliases.lib = "./src/kit";
+
+    const report = await relocationReport(root, config, index());
+
+    expect(report.moves).toEqual([{ from: "src/kit/surface.tsx", to: "src/kit/surface-look.tsx" }]);
+  });
 });

@@ -89,6 +89,7 @@ export async function runAdd(components: string[], opts: AddOptions): Promise<nu
   const nshInstalled = await installNshDependencies(ws.uiRoot, items, {
     dryRun,
     apps: ws.apps,
+    aliases: config.aliases,
   });
 
   if (dryRun) {
