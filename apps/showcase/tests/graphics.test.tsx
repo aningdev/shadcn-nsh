@@ -57,9 +57,9 @@ test("Photos: the stream loads, refreshes and pages", async () => {
   expect(app.texts()).toContain("1,000 photos");
   expect(app.texts()).toContain("Ridge 0001");
   await app.press("label:Refresh");
-  await app.waitFor("text:Refreshing…");
-  await app.waitFor("text:Refresh", { timeout: 4000 });
-  expect(app.texts()).toContain("1");
+  expect(app.accessibility("role:button[Refresh]")?.busy).toBe(true);
+  await app.waitFor("text:1", { timeout: 4000 });
+  expect(app.accessibility("role:button[Refresh]")?.busy).toBe(false);
 });
 
 test("Canvas and Photos push onto a phone's stack", async () => {
