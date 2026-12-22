@@ -1,5 +1,5 @@
 // A theme under another accent: shared by the docs demos' startup theme (`apply-palette.ts`) and
-// the showcase's live menu (`apps/showcase/theme.ts`).
+// the showcase's live menu (`apps/showcase/lib/theme.ts`).
 import { defineTheme, withSystemAccent, type AccentSource, type AppTheme } from "@shadcn-nsh/theme";
 
 /** `theme` with its primary taken from `source`. */

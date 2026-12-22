@@ -224,7 +224,7 @@ const btn = control("button");`),
 });
 
 describe("the class rules the demos are held to", () => {
-  const demo = (source: string, file = "apps/showcase/demos/example.tsx") =>
+  const demo = (source: string, file = "apps/showcase/routes/actions/button.tsx") =>
     classViolations(source, file).map((problem) => problem.rule);
 
   test("a demo's fixed state look, motion and colour are the library's to state", () => {
@@ -817,8 +817,8 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
 describe("the demo sources the colour rule reads", () => {
   test("a demo's data module is read too, not only its `.tsx` pages", () => {
     const files = demoSources();
-    expect(files).toContain("apps/showcase/demos/tailwind.tsx");
-    expect(files).toContain("apps/showcase/demos/editor-sample.ts");
+    expect(files).toContain("apps/showcase/routes/styling/tailwind.tsx");
+    expect(files).toContain("apps/showcase/features/editors/editor-sample.ts");
   });
 
   test("the app template's own files are read, and not the components installed into it", () => {

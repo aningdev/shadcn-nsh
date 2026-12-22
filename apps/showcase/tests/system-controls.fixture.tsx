@@ -11,7 +11,7 @@ import {
   ThemedDateTimePicker,
   ThemedSegmentedControl,
   ThemedSwitch,
-} from "../demos/system-controls";
+} from "../components/system-controls";
 
 function SystemControlsFixture() {
   const flag = signal(true);

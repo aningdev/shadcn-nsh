@@ -1,0 +1,1300 @@
+// A chat assistant: the conversation, a composer with attachments and a scenario menu, tool calls,
+// reasoning, streaming markdown, errors and a stop button. On desktop it adds the conversations on
+// the left and keeps the turns in a readable column.
+//
+// Ported from the gallery's `demos/Chat.tsx`. The library supplies the conversation
+// (`MessageScroller` follows the newest turn and offers a jump), the bubbles, the attachments, the
+// badges, the segmented control and the composer's field; the demo draws the rest. Where the
+// upstream demo answers with the local Claude or Codex CLI, this one offers the scripted assistant
+// as well (the engine picker by the composer): the showcase runs on machines without either CLI,
+// so every scene has to be walkable there. Scenario chips and the long conversation are always the
+// scripted tour; a typed message goes to the engine chosen.
+import {
+  alpha,
+  colors,
+  resolveSurface,
+  feedback,
+  follow,
+  motion,
+  rounded,
+  terminal,
+  tints,
+  shape,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
+import {
+  Brain,
+  FileText,
+  Image as ImageIcon,
+  Plus,
+  Search,
+  Sparkles,
+  Square,
+  ArrowUp as ArrowUpIcon,
+  X,
+  type IconNode,
+} from "lucide";
+import {
+  batch,
+  cleanup,
+  computed,
+  Clipboard,
+  keyboardFrame,
+  LayoutAnimation,
+  Picker,
+  platform,
+  Scroll,
+  signal,
+  Text,
+  token,
+  View,
+  type ViewStyle,
+  windowSize,
+  safeAreaInsets,
+} from "nsh";
+
+import { Badge } from "@/packages/ui/badge";
+import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
+import { Button, IconButton } from "@/packages/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/packages/ui/input-group";
+import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
+import { MessageActions } from "@/packages/ui/message";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerViewport,
+} from "@/packages/ui/message-scroller";
+import { Pressable } from "@/packages/ui/pressable";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Toggle } from "@/packages/ui/toggle";
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/packages/ui/trace";
+
+import { IconTile } from "../../components/apps";
+import { Appear } from "../../components/motion";
+import { Glyph, glyphIcon, type GlyphName } from "../../features/chat/glyphs";
+import { localReply, type Provider } from "../../features/chat/local";
+import { Markdown } from "../../features/chat/markdown";
+import {
+  Avatar,
+  Caret,
+  ErrorRow,
+  FileChip,
+  Photo,
+  Spinner,
+  ToolCard,
+} from "../../features/chat/parts";
+import {
+  type FileRef,
+  freeform,
+  history,
+  type Model,
+  type Msg,
+  photo,
+  retried,
+  type Scenario,
+  scenarios,
+  type Status,
+  type Tool,
+} from "../../features/chat/scripts";
+import { desktop, paneWidth } from "../../lib/layout";
+
+/** The room a composer's text keeps above and below itself, together: a group's control's own. */
+const COMPOSER_ROOM = platform.desktop ? 14 : 26;
+
+type Assistant = Extract<Msg, { kind: "assistant" }>;
+type User = Extract<Msg, { kind: "user" }>;
+type Engine = "scripted" | "claude" | "codex";
+
+const engines: { value: Engine; label: string }[] = [
+  { value: "scripted", label: "Scripted" },
+  { value: "claude", label: "Claude" },
+  { value: "codex", label: "Codex" },
+];
+
+const featured: { id: string; icon: IconNode; note: string }[] = [
+  { id: "guide", icon: FileText, note: "Markdown, a table, code" },
+  { id: "reason", icon: Sparkles, note: "Reasoning first" },
+  { id: "search", icon: Search, note: "A tool call" },
+  { id: "vision", icon: ImageIcon, note: "A photo and a file" },
+];
+
+/** Thrown into a run that was stopped. */
+class Stopped extends Error {}
+
+/** A pause between two beats of a scripted run. */
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export function ChatDemo() {
+  // The showcase's pane is 768 at a 1024 window: the 280 for the conversations leaves too little.
+  const wide = computed(() => desktop() && paneWidth() >= 700);
+  /** Desktop: messages and the composer in a centered column. */
+  const column = (): ViewStyle =>
+    wide() ? { width: "100%", maxWidth: 820, alignSelf: "center" } : {};
+  const insets = safeAreaInsets();
+  const {
+    bridge,
+    engine,
+    engineLabel,
+    messages,
+    draft,
+    textHeight,
+    attachment,
+    menu,
+    bannerKind,
+    copied,
+    liveId,
+    liveReason,
+    liveThinking,
+    liveTools,
+    liveMd,
+    now,
+    menuValue,
+    bannerValue,
+    streaming,
+    canSend,
+    send,
+    stop,
+    choosePhoto,
+    play,
+    update,
+    regenerate,
+    retry,
+    copy,
+    dispose,
+  } = createChat();
+  cleanup(dispose);
+
+  /**
+   * The chat behind the view: the conversation, the run in flight and the engines it can run on.
+   * Everything that changes after render is a signal here, so the view only reads.
+   */
+  function createChat() {
+    let ids = 0;
+    const nextId = () => `m${ids++}`;
+
+    /** A CLI is reachable on this machine (the segment still chooses the scripted assistant). */
+    const bridge = platform.desktop && platform.os !== "web";
+    const engine = signal<Engine>("scripted");
+    const cli = () => engine() !== "scripted";
+    const provider = (): Provider => (engine() === "claude" ? "Claude" : "Codex");
+    const engineLabel = () => (cli() ? provider() : model());
+
+    const messages = signal<Msg[]>([]);
+    const model = signal<Model>("Swift");
+    let cancelLocal: (() => void) | undefined;
+    const draft = signal("");
+    /** The draft's height as laid out, which the composer grows with. */
+    const textHeight = signal(0);
+    const attachment = signal<{ image: string; file: FileRef } | null>(null);
+    const menu = signal(false);
+    const banner = signal<"offline" | "online" | null>(null);
+    const bannerKind = signal<"offline" | "online">("offline");
+    /** The copied message, for a moment. */
+    const copied = signal<string | null>(null);
+
+    // The reply being written. Finished replies are plain data in `messages`.
+    const liveId = signal<string | null>(null);
+    const liveReason = signal("");
+    const liveThinking = signal<{ start: number; seconds: number | null } | null>(null);
+    const liveTools = signal<Tool[]>([]);
+    const liveMd = signal("");
+    const now = signal(0);
+
+    type Run = {
+      id: string;
+      model: Model;
+      script: string;
+      cancelled: boolean;
+      md: string;
+      reason: string;
+      thinkStart: number;
+      thinkSeconds: number | null;
+    };
+    let run: Run | null = null;
+    let ticker: number | undefined;
+
+    // Tokens collect here and reach the signals once a frame.
+    let pendingText = "";
+    let pendingReason = "";
+    let frameQueued = false;
+    const flush = () => {
+      frameQueued = false;
+      const r = run;
+      if (!r) return;
+      batch(() => {
+        if (pendingReason) {
+          r.reason += pendingReason;
+          pendingReason = "";
+          liveReason.set(r.reason);
+        }
+        if (pendingText) {
+          r.md += pendingText;
+          pendingText = "";
+          liveMd.set(r.md);
+        }
+      });
+    };
+    const queue = () => {
+      if (frameQueued) return;
+      frameQueued = true;
+      requestAnimationFrame(flush);
+    };
+
+    const wait = async (r: Run, ms: number) => {
+      await sleep(ms);
+      if (r.cancelled) throw new Stopped();
+    };
+    /** Streams `text` at about `rate` tokens a second, with jitter. */
+    const stream = async (r: Run, text: string, rate: number, into: "text" | "reason") => {
+      for (const token of text.match(/\s*\S{1,4}|\s+/g) ?? []) {
+        await wait(r, (1000 / rate) * (0.55 + Math.random() * 0.9));
+        if (into === "text") pendingText += token;
+        else pendingReason += token;
+        queue();
+      }
+      flush();
+    };
+    const setTool = (id: string, change: Partial<Tool>) =>
+      liveTools.set(liveTools().map((t) => (t.id === id ? ({ ...t, ...change } as Tool) : t)));
+
+    const stopTicker = () => {
+      if (ticker !== undefined) clearInterval(ticker);
+      ticker = undefined;
+    };
+
+    /** Freezes the reply into a message and ends the run. */
+    const freeze = (r: Run, status: Status, error?: string) => {
+      if (run !== r) return;
+      r.md += pendingText;
+      r.reason += pendingReason;
+      pendingText = pendingReason = "";
+      stopTicker();
+      const seconds =
+        r.thinkSeconds ?? Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
+      const final: Assistant = {
+        kind: "assistant",
+        id: r.id,
+        model: r.model,
+        script: r.script,
+        reasoning: r.reason ? { text: r.reason, seconds, open: false } : undefined,
+        tools: liveTools().map((t) =>
+          t.state === "done" ? t : ({ ...t, state: "cancelled" } as Tool),
+        ),
+        md: r.md,
+        status,
+        error,
+      };
+      run = null;
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      batch(() => {
+        messages.set(messages().map((m) => (m.id === r.id ? final : m)));
+        liveId.set(null);
+      });
+    };
+
+    /** Runs a scenario's reply; `at` replaces that message (retry, regenerate). */
+    const reply = async (s: Scenario, at?: string) => {
+      const scripted = !cli();
+      const r: Run = {
+        id: nextId(),
+        model: s.model,
+        script: scripted ? s.id : `local:${provider()}`,
+        cancelled: false,
+        md: "",
+        reason: "",
+        thinkStart: performance.now(),
+        thinkSeconds: null,
+      };
+      run = r;
+      const placeholder: Assistant = {
+        kind: "assistant",
+        id: r.id,
+        model: s.model,
+        script: r.script,
+        tools: [],
+        md: "",
+        status: "done",
+      };
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      batch(() => {
+        liveReason.set("");
+        liveThinking.set(null);
+        liveTools.set([]);
+        liveMd.set("");
+        liveId.set(r.id);
+        messages.set(
+          at
+            ? messages().map((m) => (m.id === at ? placeholder : m))
+            : [...messages(), placeholder],
+        );
+      });
+      if (!scripted) {
+        const all = messages();
+        const conversation = all
+          .slice(
+            0,
+            all.findIndex((m) => m.id === r.id),
+          )
+          .filter(
+            (m) => m.kind === "user" || (m.kind === "assistant" && m.id !== r.id && m.id !== at),
+          );
+        const prompt =
+          "You are a helpful chat assistant. Answer the final user message using the conversation below. Reply directly in Markdown. Do not use tools or modify files.\n\n" +
+          conversation
+            .map((m) =>
+              m.kind === "user"
+                ? `User: ${m.text}`
+                : m.kind === "assistant"
+                  ? `Assistant: ${m.md}`
+                  : "",
+            )
+            .join("\n\n");
+        try {
+          cancelLocal = localReply(
+            provider(),
+            prompt,
+            (chunk) => {
+              if (run !== r || r.cancelled) return;
+              pendingText += chunk;
+              queue();
+            },
+            (error) => {
+              if (run !== r || r.cancelled) return;
+              cancelLocal = undefined;
+              freeze(r, error ? "error" : "done", error);
+            },
+          );
+        } catch (error) {
+          freeze(
+            r,
+            "error",
+            `${provider()}: ${error instanceof Error ? error.message : String(error)}. Install and sign in to the CLI, then retry.`,
+          );
+        }
+        return;
+      }
+      try {
+        await wait(r, 450);
+        for (const step of s.steps) {
+          if ("think" in step) {
+            r.thinkStart = performance.now();
+            now.set(r.thinkStart);
+            liveThinking.set({ start: r.thinkStart, seconds: null });
+            ticker = setInterval(() => now.set(performance.now()), 1000);
+            await stream(r, step.think, 75, "reason");
+            stopTicker();
+            r.thinkSeconds = Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
+            liveThinking.set({ start: r.thinkStart, seconds: r.thinkSeconds });
+            await wait(r, 350);
+          } else if ("tool" in step) {
+            liveTools.set([...liveTools(), { ...step.tool, state: "pending" }]);
+            await wait(r, 450);
+            setTool(step.tool.id, { state: "running" });
+            await wait(r, step.ms);
+            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+            setTool(step.tool.id, { state: "done" });
+            await wait(r, 400);
+          } else if ("say" in step) {
+            await stream(r, step.say, 40, "text");
+          } else if ("fail" in step) {
+            await wait(r, 900);
+            freeze(r, "error", step.fail);
+            return;
+          }
+        }
+        freeze(r, "done");
+      } catch (e) {
+        // A stopped run was frozen by `stop` already.
+        if (!(e instanceof Stopped)) throw e;
+      }
+    };
+
+    const stop = () => {
+      if (!run) return;
+      run.cancelled = true;
+      cancelLocal?.();
+      cancelLocal = undefined;
+      freeze(run, "stopped");
+    };
+
+    /** Stops the run and the timer when the view goes. */
+    const dispose = () => {
+      if (run) run.cancelled = true;
+      cancelLocal?.();
+      stopTicker();
+    };
+
+    /** Sends the user's message for a scenario, then its reply. */
+    const submit = async (s: Scenario, text: string, image?: string, file?: FileRef) => {
+      if (run) return;
+      menu.set(false);
+      const offline = !cli()
+        ? (s.steps.find((step) => "offline" in step) as { offline: number } | undefined)
+        : undefined;
+      const user: User = { kind: "user", id: nextId(), text, image, file, waiting: !!offline };
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      batch(() => {
+        const start: Msg[] = messages().length
+          ? []
+          : [{ kind: "date", id: nextId(), label: "Today" }];
+        messages.set([...messages(), ...start, user]);
+        draft.set("");
+        attachment.set(null);
+        model.set(s.model);
+      });
+      if (offline) {
+        bannerKind.set("offline");
+        banner.set("offline");
+        await sleep(offline.offline);
+        bannerKind.set("online");
+        messages.set(messages().map((m) => (m.id === user.id ? { ...user, waiting: false } : m)));
+        await sleep(900);
+        banner.set(null);
+      }
+      void reply({ ...s, steps: s.steps.filter((step) => !("offline" in step)) });
+    };
+
+    const send = () => {
+      const text = draft().trim();
+      const a = attachment();
+      if (!text && !a) return;
+      if (a) {
+        const vision = scenarios.find((s) => s.id === "vision")!;
+        void submit(
+          { ...vision, model: model() === "Swift" ? "Vision" : model() },
+          text || vision.prompt,
+          a.image,
+          a.file,
+        );
+      } else void submit(freeform(text, model()), text);
+    };
+
+    /** Attaches a photo from the system's picker: its bytes stay native, shown through a blob URL. */
+    const choosePhoto = async () => {
+      const [picked] = await Picker.pickImages({ maxDimension: 2048, quality: 0.85 });
+      if (!picked) return;
+      const { file } = picked;
+      const size =
+        file.size < 1024 * 1024
+          ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+          : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
+      attachment.set({ image: URL.createObjectURL(file), file: { name: file.name, size } });
+    };
+
+    const play = (id: string) => {
+      if (id === "history") {
+        menu.set(false);
+        messages.set([...history(nextId), ...messages()]);
+        return;
+      }
+      const s = scenarios.find((x) => x.id === id)!;
+      void submit(s, s.prompt, s.image, s.file);
+    };
+
+    const update = (id: string, change: (m: Assistant) => Assistant) =>
+      messages.set(messages().map((m) => (m.id === id && m.kind === "assistant" ? change(m) : m)));
+
+    const promptBefore = (id: string) => {
+      const all = messages();
+      for (let i = all.findIndex((m) => m.id === id) - 1; i >= 0; i--) {
+        const m = all[i];
+        if (m.kind === "user") return m.text;
+      }
+      return "";
+    };
+    const regenerate = (m: Assistant) => {
+      if (run) return;
+      const s =
+        m.script === "retry"
+          ? retried
+          : (scenarios.find((x) => x.id === m.script) ?? freeform(promptBefore(m.id), m.model));
+      void reply(
+        {
+          ...s,
+          model: m.model,
+          steps: s.steps.filter((step) => !("offline" in step || "fail" in step)),
+        },
+        m.id,
+      );
+    };
+    const retry = (m: Assistant) => {
+      if (run) return;
+      if (cli()) regenerate(m);
+      else void reply(retried, m.id);
+    };
+    const copy = (key: string, text: string) => {
+      void Clipboard.writeText(text);
+      copied.set(key);
+      setTimeout(() => copied() === key && copied.set(null), 1600);
+    };
+
+    // Motion, sprung natively when the state changes.
+    const menuValue = follow(() => (menu() ? 1 : 0), motion.base);
+    const bannerValue = follow(() => (banner() ? 1 : 0), motion.base);
+
+    const streaming = () => liveId() !== null;
+    const canSend = () => !!draft().trim() || !!attachment();
+
+    return {
+      bridge,
+      engine,
+      engineLabel,
+      messages,
+      model,
+      draft,
+      textHeight,
+      attachment,
+      menu,
+      banner,
+      bannerKind,
+      copied,
+      liveId,
+      liveReason,
+      liveThinking,
+      liveTools,
+      liveMd,
+      now,
+      menuValue,
+      bannerValue,
+      streaming,
+      canSend,
+      send,
+      stop,
+      choosePhoto,
+      play,
+      update,
+      regenerate,
+      retry,
+      copy,
+      dispose,
+    };
+  }
+
+  const userRow = (m: () => User) => (
+    <View style={{ alignItems: "flex-end", paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
+      <If when={m().image}>
+        <Photo src={m().image!} width={220} height={165} />
+      </If>
+      <If when={m().file}>
+        <FileChip file={m().file!} />
+      </If>
+      <If when={m().text}>
+        <Bubble variant="secondary" align="end">
+          <BubbleContent
+            style={{ borderBottomEndRadius: shape.control / 2, borderColor: colors.border }}
+          >
+            <BubbleText style={{ userSelect: "text" }}>{m().text}</BubbleText>
+          </BubbleContent>
+        </Bubble>
+      </If>
+      <If when={m().waiting}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Spinner size={12} tint={colors.warning} />
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+            Waiting for a connection
+          </Text>
+        </View>
+      </If>
+    </View>
+  );
+
+  const assistantRow = (m: () => Assistant) => {
+    const live = () => liveId() === m().id;
+    const reasoning = () =>
+      live() ? (liveReason() ? { text: liveReason(), open: true } : null) : (m().reasoning ?? null);
+    const thinkingLabel = () => {
+      if (live()) {
+        const t = liveThinking();
+        if (t && t.seconds === null)
+          return `Thinking… ${Math.max(0, Math.floor((now() - t.start) / 1000))} s`;
+        return `Thought for ${t?.seconds ?? 1} s`;
+      }
+      return `Thought for ${m().reasoning?.seconds ?? 1} s`;
+    };
+    const tools = () => (live() ? liveTools() : m().tools);
+    const md = () => (live() ? liveMd() : m().md);
+    const waitingForWords = () =>
+      live() &&
+      !liveMd() &&
+      !liveTools().length &&
+      !(liveThinking() && liveThinking()!.seconds === null);
+    return (
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 26 }}>
+          <Avatar />
+          <Text style={{ flex: 1, fontSize: 13, fontWeight: "600", color: colors.mutedForeground }}>
+            {m().script.startsWith("local:") ? m().script.slice(6) : m().model}
+          </Text>
+          <If when={!live() && m().status === "stopped"}>
+            <Badge tone="warning">Stopped</Badge>
+          </If>
+        </View>
+        <If when={reasoning()}>
+          <Trace>
+            <TraceCollapsible
+              open={Boolean(reasoning()?.open)}
+              onOpenChange={() => {
+                if (live()) return;
+                update(m().id, (x) => ({
+                  ...x,
+                  reasoning: x.reasoning && { ...x.reasoning, open: !x.reasoning.open },
+                }));
+              }}
+            >
+              <TraceCollapsibleTrigger accessibilityLabel="Reasoning">
+                <TraceLine
+                  status={live() && liveThinking()?.seconds === null ? "running" : undefined}
+                >
+                  <TraceIcon icon={Brain} />
+                  <TraceTitle>{thinkingLabel()}</TraceTitle>
+                </TraceLine>
+              </TraceCollapsibleTrigger>
+              <TraceCollapsibleContent>{reasoning()?.text ?? ""}</TraceCollapsibleContent>
+            </TraceCollapsible>
+          </Trace>
+        </If>
+        <Each of={tools()} key={(t) => t.id}>
+          {(tool) => <ToolCard tool={tool()} />}
+        </Each>
+        <If when={waitingForWords()}>
+          <View style={{ flexDirection: "row", height: 22, alignItems: "center" }}>
+            <Caret />
+          </View>
+        </If>
+        <Markdown md={md()} id={m().id} streaming={live()} caret={live() ? <Caret /> : undefined} />
+        <If when={!live() && m().status === "error"}>
+          <ErrorRow message={m().error ?? "Something went wrong."} onRetry={() => retry(m())} />
+        </If>
+        <If when={!live() && m().status === "stopped"}>
+          <Marker>
+            <MarkerIcon>
+              <Glyph name="stop" size={12} tint={colors.mutedForeground} />
+            </MarkerIcon>
+            <MarkerContent style={{ color: colors.mutedForeground }}>
+              You stopped this reply
+            </MarkerContent>
+          </Marker>
+        </If>
+        <If when={!live() && m().status !== "error"}>
+          <MessageActions>
+            <Toggle
+              icon={glyphIcon(copied() === m().id ? "check" : "copy")}
+              accessibilityLabel="Copy"
+              pressed={copied() === m().id}
+              onPressedChange={() => copy(m().id, m().md)}
+              size="md"
+              tone="success"
+            />
+            <IconButton
+              icon={glyphIcon("regenerate")}
+              accessibilityLabel="Regenerate"
+              onPress={() => regenerate(m())}
+              size="md"
+            />
+            <Toggle
+              icon={glyphIcon("thumb-up")}
+              iconFill
+              accessibilityLabel="Good reply"
+              pressed={m().rating === "up"}
+              onPressedChange={(pressed) =>
+                update(m().id, (x) => ({ ...x, rating: pressed ? "up" : undefined }))
+              }
+              size="md"
+              tone="primary"
+            />
+            <Toggle
+              icon={glyphIcon("thumb-down")}
+              iconFill
+              accessibilityLabel="Bad reply"
+              pressed={m().rating === "down"}
+              onPressedChange={(pressed) =>
+                update(m().id, (x) => ({ ...x, rating: pressed ? "down" : undefined }))
+              }
+              size="md"
+              tone="primary"
+            />
+          </MessageActions>
+        </If>
+      </View>
+    );
+  };
+
+  const scenarioOf = (id: string) => scenarios.find((x) => x.id === id)!;
+  // A terminal Cell is 8 points wide.
+  const titleColumn = Math.max(...featured.map((f) => scenarioOf(f.id).chip.length)) * 8 + 8;
+  /** The list's width: the titles' column, the gap and the longest note. */
+  const listWidth = titleColumn + 16 + Math.max(...featured.map((f) => f.note.length)) * 8;
+
+  const empty = (
+    <View
+      style={{
+        ...column(),
+        flex: 1,
+        justifyContent: "center",
+        paddingHorizontal: 16,
+        paddingVertical: 24,
+        gap: 24,
+      }}
+    >
+      <Appear>
+        <View style={{ alignItems: "center", gap: 12 }}>
+          <IconTile icon={Sparkles} tint={colors.primaryInk} size={56} />
+          <Text style={{ fontSize: 22, fontWeight: "600", color: colors.foreground }}>
+            How can I help?
+          </Text>
+          <Text
+            style={{
+              fontSize: 15,
+              lineHeight: 21,
+              color: colors.mutedForeground,
+              textAlign: "center",
+            }}
+          >
+            {bridge
+              ? "A simulated assistant, or your own Claude or Codex CLI: every scene on the left is scripted, a typed message goes to the engine you pick."
+              : "A simulated assistant: every reply is scripted and streamed locally."}
+          </Text>
+        </View>
+      </Appear>
+      {/* The terminal lists the suggestions, a line each. */}
+      <If when={terminal}>
+        <View style={{ alignSelf: "center", width: listWidth, maxWidth: "100%" }}>
+          <Each of={featured}>
+            {(f) => {
+              const s = scenarioOf(f().id);
+              return (
+                <Pressable
+                  onPress={() => play(s.id)}
+                  accessibilityLabel={s.chip}
+                  hoverStyle={feedback.hoverStyle()}
+                >
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16 }}>
+                    <Text
+                      style={{
+                        width: titleColumn,
+                        flexShrink: 0,
+                        fontWeight: "600",
+                        color: colors.foreground,
+                      }}
+                    >
+                      {s.chip}
+                    </Text>
+                    <Text
+                      style={{
+                        flexGrow: 1,
+                        flexShrink: 1,
+                        flexBasis: 16 * 8,
+                        color: colors.mutedForeground,
+                      }}
+                    >
+                      {f().note}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            }}
+          </Each>
+        </View>
+      </If>
+      <View
+        style={{
+          display: terminal ? "none" : "flex",
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        <Each of={featured}>
+          {(f, i) => {
+            const s = scenarioOf(f().id);
+            return (
+              <View style={{ width: "47%", flexGrow: 1 }}>
+                <Appear index={i() + 1}>
+                  <Pressable
+                    onPress={() => play(s.id)}
+                    accessibilityLabel={s.chip}
+                    hoverStyle={feedback.hoverStyle()}
+                  >
+                    <View
+                      style={{
+                        minHeight: 104,
+                        padding: 12,
+                        gap: 8,
+                        ...rounded(shape.control),
+                        backgroundColor: colors.card,
+                        ...resolveSurface({ role: "card" }).style,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                      }}
+                    >
+                      <Icon icon={f().icon} size={18} tint={colors.primaryInk} />
+                      <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
+                        {s.chip}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                        {f().note}
+                      </Text>
+                    </View>
+                  </Pressable>
+                </Appear>
+              </View>
+            );
+          }}
+        </Each>
+      </View>
+    </View>
+  );
+
+  const chips = [
+    ...scenarios.map((s) => ({ id: s.id, label: s.chip })),
+    { id: "history", label: "Load a long conversation" },
+  ];
+
+  const menuRows: { id: string; glyph: GlyphName; label: string }[] = [
+    { id: "photo", glyph: "clip", label: "Choose a photo" },
+    { id: "attach", glyph: "clip", label: "Attach a photo and a file" },
+    ...chips.map((c) => ({ id: c.id, glyph: "regenerate" as const, label: c.label })),
+  ];
+
+  const openMenuRow = (id: string) => {
+    menu.set(false);
+    if (id === "photo") void choosePhoto();
+    else if (id === "attach")
+      attachment.set({ image: photo, file: { name: "trip-notes.pdf", size: "2.4 MB" } });
+    else play(id);
+  };
+
+  const pane = (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1, paddingBottom: "env(keyboard-inset-height)" }}>
+        <View style={{ flex: 1 }}>
+          <If when={messages().length} else={empty}>
+            <MessageScroller defaultScrollPosition="end" style={{ flex: 1 }}>
+              <MessageScrollerViewport
+                each={messages()}
+                keyExtractor={(m) => m.id}
+                estimatedItemSize={140}
+                alignment="bottom"
+                style={{ flex: 1 }}
+                contentStyle={{ gap: 0, paddingTop: 8, paddingBottom: 16 }}
+                keyboardDismissMode="interactive"
+              >
+                {(item) => {
+                  const kind = computed(() => item().kind);
+                  return (
+                    <View style={wide() ? column() : undefined}>
+                      {(() => {
+                        switch (kind()) {
+                          case "date":
+                            return (
+                              <Marker
+                                variant="separator"
+                                style={{ paddingHorizontal: 16, paddingVertical: 12 }}
+                              >
+                                <MarkerContent>
+                                  {(item() as Extract<Msg, { kind: "date" }>).label}
+                                </MarkerContent>
+                              </Marker>
+                            );
+                          case "user":
+                            return userRow(item as () => User);
+                          case "assistant":
+                            return assistantRow(item as () => Assistant);
+                        }
+                      })()}
+                    </View>
+                  );
+                }}
+              </MessageScrollerViewport>
+              <MessageScrollerButton
+                direction="end"
+                variant="secondary"
+                size="sm"
+                accessibilityLabel="Jump to the latest message"
+                style={{ width: 36, height: 36, paddingHorizontal: 0, borderRadius: 18 }}
+                indicator={
+                  <If when={streaming()}>
+                    <View
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: colors.primary,
+                        borderWidth: 2,
+                        borderColor: colors.background,
+                      }}
+                    />
+                  </If>
+                }
+              />
+            </MessageScroller>
+          </If>
+
+          {/* The connection banner. */}
+          <View
+            style={{
+              pointerEvents: "none",
+              position: "absolute",
+              top: 8,
+              left: 16,
+              right: 16,
+              opacity: bannerValue,
+              translate: [
+                0,
+                bannerValue.interpolate({ inputRange: [0, 1], outputRange: [-64, 0] }),
+              ],
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                minHeight: 48,
+                paddingHorizontal: 14,
+                ...rounded(shape.container),
+                ...resolveSurface({ layer: "toast" }).style,
+                borderWidth: 1,
+                borderColor: alpha(
+                  bannerKind() === "offline" ? colors.warning : colors.success,
+                  0.35,
+                ),
+              }}
+            >
+              <View
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: tints[bannerKind() === "offline" ? "warning" : "success"],
+                }}
+              >
+                <Glyph
+                  name={bannerKind() === "offline" ? "offline" : "check"}
+                  size={15}
+                  tint={bannerKind() === "offline" ? colors.warning : colors.success}
+                />
+              </View>
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
+                  {bannerKind() === "offline" ? "You're offline" : "Back online"}
+                </Text>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+                  {bannerKind() === "offline"
+                    ? "Your message sends when the connection returns."
+                    : "Sending your message."}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* The "+" menu: attachments and the scenarios, to replay them. It leaves the tree when
+              closed, so nothing hidden sits under the pointer or in front of VoiceOver. */}
+          <If when={menu()}>
+            <View
+              onPress={() => menu.set(false)}
+              accessibilityLabel="Close the menu"
+              style={{
+                pointerEvents: menu() ? "auto" : "none",
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundColor: alpha(colors.background, 0.72),
+                opacity: menuValue,
+              }}
+            />
+            <View
+              style={{
+                pointerEvents: menu() ? "auto" : "none",
+                position: "absolute",
+                left: 16,
+                right: 16,
+                bottom: 8,
+                opacity: menuValue,
+                translate: [0, menuValue.interpolate({ inputRange: [0, 1], outputRange: [24, 0] })],
+                scale: menuValue.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }),
+              }}
+            >
+              <View
+                style={{
+                  ...rounded(shape.container),
+                  ...resolveSurface({ layer: "popover" }).style,
+                  borderWidth: 1,
+                  paddingVertical: 6,
+                  // 460 at most, and short of a low window: its rows scroll.
+                  maxHeight: Math.min(460, windowSize().height * 0.6),
+                  overflow: "hidden",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "600",
+                    color: colors.mutedForeground,
+                    paddingHorizontal: 16,
+                    paddingTop: 8,
+                    paddingBottom: 4,
+                  }}
+                >
+                  ADD AND REPLAY
+                </Text>
+                <Scroll style={{ flexShrink: 1 }}>
+                  <Each of={menuRows}>
+                    {(row, i) => (
+                      <View
+                        onPress={() => openMenuRow(row().id)}
+                        role="button"
+                        accessibilityLabel={row().label}
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 12,
+                          height: 48,
+                          paddingHorizontal: 16,
+                        }}
+                        hoverStyle={feedback.hoverStyle()}
+                        activeStyle={{ backgroundColor: alpha(colors.foreground, 0.06) }}
+                        focusVisibleStyle={feedback.focusRing()}
+                      >
+                        <Glyph
+                          name={row().glyph}
+                          size={16}
+                          tint={i() < 2 ? colors.primaryInk : colors.mutedForeground}
+                        />
+                        <Text style={{ flex: 1, fontSize: 15, color: colors.foreground }}>
+                          {row().label}
+                        </Text>
+                      </View>
+                    )}
+                  </Each>
+                </Scroll>
+              </View>
+            </View>
+          </If>
+        </View>
+
+        {/* Suggestions while the conversation is empty. */}
+        <If when={!messages().length && !terminal}>
+          <Scroll
+            horizontal
+            scrollbar={false}
+            keyboardShouldPersistTaps="handled"
+            style={{ flexGrow: 0 }}
+          >
+            <View
+              style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}
+            >
+              <Each of={chips}>
+                {(chip) => (
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onPress={() => play(chip().id)}
+                    accessibilityLabel={`Suggest ${chip().label}`}
+                    style={{ borderRadius: 999 }}
+                  >
+                    {chip().label}
+                  </Button>
+                )}
+              </Each>
+            </View>
+          </Scroll>
+        </If>
+
+        {/* The composer. */}
+        <View
+          style={{
+            ...column(),
+            paddingHorizontal: 16,
+            paddingTop: 8,
+            paddingBottom: 8 + (keyboardFrame().height > 0 ? 0 : insets().bottom),
+            gap: 8,
+          }}
+        >
+          <If when={attachment()}>
+            <Appear>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Photo src={attachment()!.image} width={48} height={48} />
+                <View style={{ flex: 1 }}>
+                  <FileChip file={attachment()!.file} onRemove={() => attachment.set(null)} />
+                </View>
+              </View>
+            </Appear>
+          </If>
+          <InputGroup>
+            <InputGroupTextarea
+              value={draft()}
+              onValueChange={(value) => draft.set(value)}
+              // Return sends on desktops, as in chat apps there; phones keep it for line breaks.
+              submitBehavior={platform.desktop ? "submit" : "newline"}
+              onSubmit={() => {
+                if (!streaming()) send();
+              }}
+              placeholder={`Message ${engineLabel()}`}
+              onFocus={() => menu.set(false)}
+              onContentSizeChange={({ size }) => textHeight.set(size.height)}
+              // It grows with the text up to six lines or so, then scrolls.
+              style={{ height: Math.min(140, textHeight() + COMPOSER_ROOM) }}
+            />
+            <InputGroupAddon align="block-end">
+              <InputGroupButton
+                accessibilityLabel="Add"
+                accessibilityState={{ expanded: menu() }}
+                icon={menu() ? X : Plus}
+                onPress={() => menu.set(!menu())}
+              />
+              <View style={{ flex: 1 }}>
+                <Tabs
+                  value={engine()}
+                  onValueChange={(v) => !streaming() && engine.set(v as Engine)}
+                >
+                  <TabsList size="sm">
+                    <Each of={engines}>
+                      {(option) => (
+                        <TabsTrigger value={option().value}>{option().label}</TabsTrigger>
+                      )}
+                    </Each>
+                  </TabsList>
+                </Tabs>
+              </View>
+              <If
+                when={streaming()}
+                else={
+                  <InputGroupButton
+                    variant="default"
+                    accessibilityLabel="Send"
+                    icon={ArrowUpIcon}
+                    disabled={!canSend()}
+                    onPress={send}
+                  />
+                }
+              >
+                <InputGroupButton
+                  variant="default"
+                  accessibilityLabel="Stop generating"
+                  icon={Square}
+                  onPress={stop}
+                />
+              </If>
+            </InputGroupAddon>
+          </InputGroup>
+        </View>
+      </View>
+    </View>
+  );
+  if (!wide()) return pane;
+
+  // Desktop: the scenarios as conversations, each opened afresh.
+  const current = signal<string | null>(null);
+  const newChat = () => {
+    stop();
+    batch(() => {
+      messages.set([]);
+      attachment.set(null);
+      menu.set(false);
+      current.set(null);
+    });
+  };
+  const openChat = (id: string) => {
+    newChat();
+    current.set(id);
+    play(id);
+  };
+  return (
+    <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
+      <View
+        style={{
+          width: 280,
+          borderRightWidth: 1,
+          borderRightColor: colors.line,
+          padding: 12,
+          gap: 2,
+        }}
+      >
+        <Button
+          variant="outline"
+          icon={Plus}
+          onPress={newChat}
+          style={{ width: "100%", maxWidth: "100%" }}
+        >
+          New chat
+        </Button>
+        <Text
+          style={{
+            fontSize: 11,
+            fontWeight: "600",
+            color: colors.mutedForeground,
+            letterSpacing: 0.6,
+            paddingHorizontal: 12,
+            paddingTop: 18,
+            paddingBottom: 6,
+          }}
+        >
+          CONVERSATIONS
+        </Text>
+        <Each of={chips}>
+          {(chip) => {
+            const chosen = () => current() === chip().id;
+            return (
+              <View
+                onPress={() => openChat(chip().id)}
+                role="button"
+                accessibilityLabel={`Open ${chip().label}`}
+                accessibilityState={{ selected: chosen() }}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 9,
+                  ...rounded(shape.control),
+                  gap: 2,
+                  backgroundColor: chosen() ? token("accent") : "transparent",
+                }}
+                hoverStyle={chosen() ? undefined : { backgroundColor: colors.card }}
+                activeStyle={{ backgroundColor: token("accent") }}
+                focusVisibleStyle={feedback.focusRing()}
+              >
+                <Text
+                  style={{
+                    numberOfLines: 1,
+                    fontSize: 14,
+                    fontWeight: chosen() ? "600" : "400",
+                    color: colors.foreground,
+                  }}
+                >
+                  {chip().label}
+                </Text>
+                <Text
+                  style={{
+                    numberOfLines: 1,
+                    fontSize: 12,
+                    color: colors.mutedForeground,
+                  }}
+                >
+                  {scenarios.find((x) => x.id === chip().id)?.prompt ??
+                    "Weeks of messages, loaded at once"}
+                </Text>
+              </View>
+            );
+          }}
+        </Each>
+      </View>
+      {pane}
+    </View>
+  );
+}

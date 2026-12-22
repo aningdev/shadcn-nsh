@@ -32,9 +32,20 @@ const demos = readdirSync(new URL("apps/website/demos/", root))
   .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
   .map((file) => `apps/website/demos/${file}`);
 /** The showcase's own pages: an app like any other, and the same look is read in them (`docs/component-authoring.md`). */
-const showcase = readdirSync(new URL("apps/showcase/demos/", root))
-  .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
-  .map((file) => `apps/showcase/demos/${file}`);
+function showcasePages(dir: string): string[] {
+  return readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) => {
+    const path = `${dir}${entry.name}`;
+    if (entry.isDirectory()) return showcasePages(`${path}/`);
+    return entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx") ? [path] : [];
+  });
+}
+const showcase = [
+  ...showcasePages("apps/showcase/routes/"),
+  ...showcasePages("apps/showcase/features/"),
+  ...readdirSync(new URL("apps/showcase/components/", root), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".tsx"))
+    .map((entry) => `apps/showcase/components/${entry.name}`),
+];
 
 /**
  * A finish (`finish.raised`, `finish.inset`, …) is one shared object whose properties are getters.
