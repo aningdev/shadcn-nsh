@@ -563,7 +563,8 @@ would keep its own focus edge and ring inside that frame.
 | `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"` |
 
 `align` gives an addon its place: before or after the control (`inline-start`, `inline-end`), or on a
-line of its own above or below it (`block-start`, `block-end`). Parts are laid out in the order
+line of its own above or below it (`block-start`, `block-end`), where it stands clear of the
+control's text. Parts are laid out in the order
 written — the order the keys travel too — so write an `inline-end` addon after the control; a press
 on an addon puts the keys in the control, and a press on a button in it is the button's alone. No
 side is named: `inline-start` is where the writing direction starts, so under `direction: "rtl"` the

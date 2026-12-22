@@ -228,7 +228,6 @@ export const apple = defineTheme({
     },
     badge: { corner: "full", field: { corner: "full" } },
     field: {
-      face: { dark: "secondary" },
       // macOS search-field quaternary fill: black 5% light, white 10% dark; hover deepens a step.
       soft: {
         face: {
@@ -240,6 +239,8 @@ export const apple = defineTheme({
           dark: { color: "foreground", alpha: 0.14 },
         },
       },
+      // In the dark the default field is the inherited `background`: a well under the card, as
+      // NSTextField draws it, so this edge is what tells it from the page.
       edge: {
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },

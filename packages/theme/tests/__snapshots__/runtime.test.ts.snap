@@ -3435,7 +3435,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "bottomColor": "oklch(0.36496 0.00509 286.145)",
       "bottomRadius": 8,
       "edges": "all",
-      "face": "oklch(0.31868 0.00703 285.994)",
+      "face": "oklch(0 0 0)",
       "focusFace": null,
       "focusLine": false,
       "focusRing": true,
