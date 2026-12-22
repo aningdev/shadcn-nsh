@@ -55,8 +55,8 @@ the bar's own `disabled`, folds as one item when the bar runs out of room, and s
 toggles are pressed. A lone toggle takes `pressed` and reports it.
 
 A toolbar holds a row of related tools, with groups, hairlines and folding; a
-[ToggleGroup](/components/toggle) is one run of toggles without them. `toolbarTrack` and
-`toolbarRule` (`@/lib/ui/surface`) draw the track and the hairline for a bar you build yourself.
+[ToggleGroup](/components/toggle) is one run of toggles without them. `toolbarTrack`
+(`@/lib/ui/surface-look`) and `toolbarRule` draw the track and the hairline for a bar you build yourself.
 
 ## Composition
 
@@ -109,7 +109,7 @@ Toolbar
 
 ```tsx
 import { Toolbar, ToolbarSeparator, toolbarRule } from "@/components/ui/toolbar";
-import { toolbarTrack } from "@/lib/ui/surface";
+import { toolbarTrack } from "@/lib/ui/surface-look";
 
 <Toolbar style={toolbarTrack()}>
   <ToolbarSeparator style={toolbarRule()} />

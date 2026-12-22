@@ -8,7 +8,7 @@ const fixture = (files?: Record<string, string>): Fixture =>
     items: [
       "theme",
       "sizes",
-      "surface",
+      "surface-look",
       "feedback",
       "motion",
       "press-stretch",
@@ -67,7 +67,7 @@ describe("list", () => {
     expect(catalog.items.map((item) => item.name)).toEqual([
       "theme",
       "sizes",
-      "surface",
+      "surface-look",
       "feedback",
       "motion",
       "press-stretch",

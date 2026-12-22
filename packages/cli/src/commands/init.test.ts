@@ -32,7 +32,7 @@ const fixture = (): Fixture =>
       "theme-winui",
       "theme-native",
       "sizes",
-      "surface",
+      "surface-look",
       "feedback",
       "motion",
       "press-stretch",

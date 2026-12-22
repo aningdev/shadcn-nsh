@@ -15,7 +15,7 @@ import { mount, signal, Text, View } from "nsh";
 import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import winui from "../../../packages/theme/themes/winui/index";
-import { Button, ThemedSurface, ThemeTransition } from "../../../packages/ui";
+import { Button, Surface, ThemeTransition } from "../../../packages/ui";
 
 const themes = [
   ["Build-time", null],
@@ -107,9 +107,9 @@ function App() {
         </Each>
       </View>
       <ThemeTransition value={shown()} />
-      <ThemedSurface layer="dock">
+      <Surface layer="dock">
         <Text>live</Text>
-      </ThemedSurface>
+      </Surface>
       <Each of={ROLES} key="index">
         {(role) => <Text>{`${role()}=${roleLine(role())}`}</Text>}
       </Each>

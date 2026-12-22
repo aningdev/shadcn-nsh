@@ -7,7 +7,7 @@ import { colors, font, shape, terminal } from "../theme";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
-import { cardSurface } from "./lib/surface";
+import { cardSurface } from "./lib/surface-look";
 import { AsText } from "./lib/utils";
 
 /** An alert's variants: `default`, the card's surface in the text color; `destructive`, the danger tone's ink. */

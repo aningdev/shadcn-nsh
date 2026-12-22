@@ -19,6 +19,7 @@ import type {
 } from "typescript/unstable/ast";
 import {
   getTextOfJSDocComment,
+  isIdentifier,
   isInterfaceDeclaration,
   isIntersectionTypeNode,
   isLiteralTypeNode,
@@ -224,36 +225,59 @@ export function rewritePage(page: string, tables: ReadonlyMap<string, string>): 
   return `${prefix}\n${rewriteApi(lines.slice(at + 1).join("\n"), tables)}\n`;
 }
 
-function ownMembers(type: TypeNode | undefined): PropertySignatureDeclaration[] {
+/** The unexported object types of a file: the parts a public props type is put together from. */
+type PrivateTypes = ReadonlyMap<string, TypeNode>;
+
+function privateTypes(statements: Iterable<Node>): PrivateTypes {
+  const types = new Map<string, TypeNode>();
+  for (const statement of statements)
+    if (isTypeAliasDeclaration(statement) && !isExported(statement))
+      types.set(statement.name.text, statement.type);
+  return types;
+}
+
+function isExported(statement: Node): boolean {
+  return !!(statement as Ast).modifiers?.some(
+    (modifier) => modifier.kind === SyntaxKind.ExportKeyword,
+  );
+}
+
+function ownMembers(
+  type: TypeNode | undefined,
+  locals: PrivateTypes,
+): PropertySignatureDeclaration[] {
   if (!type) return [];
   if (isTypeLiteralNode(type))
-    return type.members.filter((member): member is PropertySignatureDeclaration =>
-      isPropertySignatureDeclaration(member),
+    return type.members.filter(
+      (member): member is PropertySignatureDeclaration =>
+        isPropertySignatureDeclaration(member) && !isForbidden(member),
     );
   if (isIntersectionTypeNode(type) || isUnionTypeNode(type))
-    return type.types.flatMap((member) => ownMembers(member));
-  if (isParenthesizedTypeNode(type)) return ownMembers(type.type);
+    return type.types.flatMap((member) => ownMembers(member, locals));
+  if (isParenthesizedTypeNode(type)) return ownMembers(type.type, locals);
+  if (isTypeReferenceNode(type) && isIdentifier(type.typeName) && !type.typeArguments)
+    return ownMembers(locals.get(type.typeName.text), locals);
   // References to base props or to another part's props contribute no new props here.
   return [];
 }
 
+/** `x?: never`: the arm of a union that rules the prop out, not a prop. */
+function isForbidden(member: PropertySignatureDeclaration): boolean {
+  return member.type?.kind === SyntaxKind.NeverKeyword;
+}
+
 function exportedProps(
   statement: Node,
+  locals: PrivateTypes,
 ): { name: string; members: PropertySignatureDeclaration[] } | undefined {
   if (isTypeAliasDeclaration(statement)) {
     if (!statement.name?.text.endsWith("Props")) return undefined;
-    if (
-      !(statement as Ast).modifiers?.some((modifier) => modifier.kind === SyntaxKind.ExportKeyword)
-    )
-      return undefined;
-    return { name: statement.name.text, members: ownMembers(statement.type) };
+    if (!isExported(statement)) return undefined;
+    return { name: statement.name.text, members: ownMembers(statement.type, locals) };
   }
   if (isInterfaceDeclaration(statement)) {
     if (!statement.name?.text.endsWith("Props")) return undefined;
-    if (
-      !(statement as Ast).modifiers?.some((modifier) => modifier.kind === SyntaxKind.ExportKeyword)
-    )
-      return undefined;
+    if (!isExported(statement)) return undefined;
     return {
       name: statement.name.text,
       members: statement.members.filter((member): member is PropertySignatureDeclaration =>
@@ -356,8 +380,9 @@ async function readApi(repoRoot: string): Promise<ApiData> {
       const source = sources.get(file);
       if (!source) continue;
       const parts = new Map<string, string>();
+      const locals = privateTypes(source.statements);
       for (const statement of source.statements) {
-        const props = exportedProps(statement);
+        const props = exportedProps(statement, locals);
         if (!props || props.members.length === 0) continue;
         const part = props.name.slice(0, -"Props".length);
         const values = props.members.map((member) => propInfo(member, source, aliases));

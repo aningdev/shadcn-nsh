@@ -86,6 +86,7 @@
     "shadcn-nsh/split-view": "packages/ui/split-view.tsx",
     "shadcn-nsh/stat": "packages/ui/stat.tsx",
     "shadcn-nsh/status": "packages/ui/status.tsx",
+    "shadcn-nsh/surface": "packages/ui/surface.tsx",
     "shadcn-nsh/swipe-actions": "packages/ui/swipe-actions.tsx",
     "shadcn-nsh/switch": "packages/ui/switch.tsx",
     "shadcn-nsh/table": "packages/ui/table.tsx",

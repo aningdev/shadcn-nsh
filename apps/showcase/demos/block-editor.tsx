@@ -10,7 +10,7 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
-import { Icon, ThemedSurface } from "@shadcn-nsh/ui";
+import { Icon, Surface } from "@shadcn-nsh/ui";
 // The block editor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/BlockEditorDemo.tsx`), ported to this library. A document
 // in the manner of Notion, built from `nsh/base`'s `RichEditor` and Tiptap's extensions; the view is
@@ -979,7 +979,7 @@ function SlashMenu(props: {
           marginStart: 2 * props.shift,
         }}
       >
-        <ThemedSurface
+        <Surface
           layer="popover"
           popup
           accessibilityRole="listbox"
@@ -1053,9 +1053,9 @@ function SlashMenu(props: {
               </Each>
             </Scroll>
           </If>
-        </ThemedSurface>
+        </Surface>
         <If when={pointer && lit()}>
-          <ThemedSurface
+          <Surface
             layer="popover"
             popup
             testID="slash-preview"
@@ -1068,7 +1068,7 @@ function SlashMenu(props: {
             <Text style={{ fontSize: 12, lineHeight: 17, color: colors.mutedForeground }}>
               {lit().hint}
             </Text>
-          </ThemedSurface>
+          </Surface>
         </If>
       </View>
     </PopIn>
@@ -1123,7 +1123,7 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <ThemedSurface
+    <Surface
       layer="popover"
       popup
       testID="link-menu"
@@ -1168,7 +1168,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <IconButton accessibilityLabel="Apply link" onPress={menu.apply} icon={Check} />
         <IconButton accessibilityLabel="Cancel" onPress={menu.close} icon={X} />
       </If>
-    </ThemedSurface>
+    </Surface>
   );
 }
 
@@ -1830,7 +1830,7 @@ export function BlockEditorDemo() {
     revision();
     return (
       <PopIn side="top">
-        <ThemedSurface
+        <Surface
           layer="popover"
           popup
           accessibilityRole="toolbar"
@@ -1925,7 +1925,7 @@ export function BlockEditorDemo() {
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Default</Text>
             </Button>
           </If>
-        </ThemedSurface>
+        </Surface>
       </PopIn>
     );
   };
@@ -2036,7 +2036,7 @@ export function BlockEditorDemo() {
               style={{ pointerEvents: "none" }}
             >
               <Room>
-                <ThemedSurface
+                <Surface
                   layer="popover"
                   popup
                   testID="block-ghost"
@@ -2068,7 +2068,7 @@ export function BlockEditorDemo() {
                       </Text>
                     </View>
                   </If>
-                </ThemedSurface>
+                </Surface>
               </Room>
             </Overlay>
           )}

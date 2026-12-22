@@ -18,7 +18,7 @@ import {
   surfaceBorderBottom,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
-import { Icon, ThemedSurface, ThemeTransition } from "@shadcn-nsh/ui";
+import { Icon, Surface, ThemeTransition } from "@shadcn-nsh/ui";
 import { ChevronRight, PanelLeft, Search as SearchIcon, Settings } from "lucide";
 import type { Bounds, InputRef, ScrollRef } from "nsh";
 import {
@@ -503,7 +503,7 @@ function Sidebar() {
   };
   return (
     <View style={{ width: sidebarOpen() ? SIDEBAR : 0, flexShrink: 0, zIndex: 1 }}>
-      <ThemedSurface
+      <Surface
         layer="chrome"
         style={{
           position: "absolute",
@@ -570,7 +570,7 @@ function Sidebar() {
           </View>
           <SettingsMenu />
         </View>
-      </ThemedSurface>
+      </Surface>
     </View>
   );
 }

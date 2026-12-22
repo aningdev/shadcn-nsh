@@ -195,12 +195,25 @@ look's alone.
 
 <!-- api:ComboboxSingle -->
 
-| Prop            | Type                                                                            | Default |
-| --------------- | ------------------------------------------------------------------------------- | ------- |
-| `multiple`      | `false`                                                                         |         |
-| `value`         | `string \| null`                                                                |         |
-| `defaultValue`  | `string \| null`                                                                |         |
-| `onValueChange` | `(value: string \| null, details: ChangeDetails<ComboboxChangeReason>) => void` |         |
+| Prop            | Type                                                                            | Default     |
+| --------------- | ------------------------------------------------------------------------------- | ----------- |
+| `id`            | `string`                                                                        |             |
+| `open`          | `boolean \| null`                                                               |             |
+| `defaultOpen`   | `boolean`                                                                       |             |
+| `disabled`      | `boolean`                                                                       |             |
+| `cleanable`     | `boolean`                                                                       |             |
+| `placeholder`   | `string`                                                                        |             |
+| `size`          | `FieldSize`                                                                     | `"md"`      |
+| `variant`       | `FieldVariant`                                                                  | `"default"` |
+| `children`      | `JSX.Element`                                                                   |             |
+| `onOpenChange`  | `(open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void`     |             |
+| `onOpen`        | `() => void`                                                                    |             |
+| `onClose`       | `() => void`                                                                    |             |
+| `onCancel`      | `() => void`                                                                    |             |
+| `multiple`      | `false`                                                                         |             |
+| `value`         | `string \| null`                                                                |             |
+| `defaultValue`  | `string \| null`                                                                |             |
+| `onValueChange` | `(value: string \| null, details: ChangeDetails<ComboboxChangeReason>) => void` |             |
 
 <!-- /api -->
 
@@ -208,12 +221,25 @@ look's alone.
 
 <!-- api:ComboboxMultiple -->
 
-| Prop            | Type                                                                      | Default |
-| --------------- | ------------------------------------------------------------------------- | ------- |
-| `multiple`      | `true`                                                                    |         |
-| `value`         | `string[] \| null`                                                        |         |
-| `defaultValue`  | `string[]`                                                                |         |
-| `onValueChange` | `(value: string[], details: ChangeDetails<ComboboxChangeReason>) => void` |         |
+| Prop            | Type                                                                        | Default     |
+| --------------- | --------------------------------------------------------------------------- | ----------- |
+| `id`            | `string`                                                                    |             |
+| `open`          | `boolean \| null`                                                           |             |
+| `defaultOpen`   | `boolean`                                                                   |             |
+| `disabled`      | `boolean`                                                                   |             |
+| `cleanable`     | `boolean`                                                                   |             |
+| `placeholder`   | `string`                                                                    |             |
+| `size`          | `FieldSize`                                                                 | `"md"`      |
+| `variant`       | `FieldVariant`                                                              | `"default"` |
+| `children`      | `JSX.Element`                                                               |             |
+| `onOpenChange`  | `(open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void` |             |
+| `onOpen`        | `() => void`                                                                |             |
+| `onClose`       | `() => void`                                                                |             |
+| `onCancel`      | `() => void`                                                                |             |
+| `multiple`      | `true`                                                                      |             |
+| `value`         | `string[] \| null`                                                          |             |
+| `defaultValue`  | `string[]`                                                                  |             |
+| `onValueChange` | `(value: string[], details: ChangeDetails<ComboboxChangeReason>) => void`   |             |
 
 <!-- /api -->
 

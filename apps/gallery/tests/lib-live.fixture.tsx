@@ -21,7 +21,7 @@ import {
   ProgressLabel,
   ProgressValue,
   ProgressiveBlur,
-  ThemedSurface,
+  Surface,
   Toast,
   ToastClose,
   ToastTitle,
@@ -86,9 +86,9 @@ function App() {
         </ListboxItem>
       </Listbox>
 
-      <ThemedSurface layer="toast" testID="surface">
+      <Surface layer="toast" testID="surface">
         <Counter label="surface" />
-      </ThemedSurface>
+      </Surface>
 
       <Progress testID="live-progress" value={40} indeterminate style={{ width: 200 }}>
         <ProgressLabel>Live label</ProgressLabel>

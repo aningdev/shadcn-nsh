@@ -96,6 +96,7 @@ export * from "./nav-tabs";
 export * from "./nav-columns";
 export * from "./nav-drawer";
 export * from "./adaptive-nav";
+export * from "./surface";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, Swap, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
@@ -109,8 +110,6 @@ export {
 } from "./lib/preferences";
 export {
   ProgressiveBlur,
-  ThemedSurface,
   type ProgressiveBlurOptions,
   type ProgressiveBlurProps,
-  type ThemedSurfaceProps,
-} from "./lib/surface";
+} from "./lib/surface-look";

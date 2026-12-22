@@ -4,10 +4,10 @@
 import type { TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
-import { colors, TERMINAL_GAP, terminal, font, resolveSurface } from "../theme";
+import { colors, TERMINAL_GAP, terminal, font } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
-import { cardSurface, SurfaceFrame } from "./lib/surface";
+import { Surface } from "./surface";
 
 /**
  * A card: a flat surface holding related content, the way shadcn/ui's `Card`
@@ -55,25 +55,14 @@ export type CardContentProps = ViewProps & {
 /** The card's last row, for actions. */
 export type CardFooterProps = ViewProps;
 
-/** A card's surface: the theme's card face, with its material where the theme gives one. */
+/** A card's surface (`Surface`): the theme's card face, its parts in a column. */
 export function Card(props: CardProps) {
-  const [, rest] = split(props, ["style", "hoverStyle", "children"]);
-  // The frame follows `resolveSurface({ role: "card" })` across theme switches and keeps its children where they
-  // are (`SurfaceFrame`).
-  // The card's ground, edge and corners are classes: `cardSurface` reads the theme's card face,
-  // the app's `class` comes after it (and `SurfaceFrame` reads its corner from that class for the
-  // material).
-  const skin = () => lookClasses(cardLook.card);
+  // `role` is the view's own here; `Surface` calls that `accessibilityRole`.
+  const [, rest] = split(props, ["role", "style", "children"]);
   return (
-    <SurfaceFrame
-      {...rest}
-      look={resolveSurface({ role: "card" })}
-      class={joinClass(skin().class, props.class)}
-      style={[skin().rest, props.style ?? null]}
-      hoverStyle={props.hoverStyle}
-    >
+    <Surface {...rest} accessibilityRole={props.role} style={[cardLook.card, props.style ?? null]}>
       {props.children}
-    </SurfaceFrame>
+    </Surface>
   );
 }
 
@@ -171,7 +160,7 @@ const headGap = 6;
 
 /** A card's surface, parts and action chrome as the styles they wear: spread each one. */
 interface CardLook {
-  /** The surface: the card's fill, a hairline edge, the density's corners, clipped. */
+  /** The column its parts sit in, padded top and bottom and clipped to the surface's corners. */
   readonly card: ViewStyle;
   /** Title, description and action: title and description in the first column,
    * the action at the trailing edge of the first row. */
@@ -208,7 +197,6 @@ interface CardLook {
 const cardLook: CardLook = {
   get card(): ViewStyle {
     return {
-      ...cardSurface(),
       ...(terminal
         ? { gap: TERMINAL_GAP }
         : { paddingVertical: pad(), overflow: "hidden", gap: gap() }),

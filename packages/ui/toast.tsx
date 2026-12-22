@@ -42,7 +42,7 @@ import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { titleBarInset } from "./lib/surface";
+import { titleBarInset } from "./lib/surface-look";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 

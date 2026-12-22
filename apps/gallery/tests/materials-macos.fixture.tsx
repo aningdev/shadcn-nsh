@@ -34,7 +34,7 @@ import {
   SheetDescription,
   SheetTitle,
   SheetTrigger,
-  ThemedSurface,
+  Surface,
   Toast,
   ToastDescription,
   ToastTitle,
@@ -237,12 +237,12 @@ function App() {
           offset={8}
           onPressOutside={() => active.set(null)}
         >
-          <ThemedSurface layer="toast" popup testID="overlay-material" style={overlayStyle}>
+          <Surface layer="toast" popup testID="overlay-material" style={overlayStyle}>
             <View style={{ gap: 4 }}>
               <Text>overlay material</Text>
-              <Text>Overlay + ThemedSurface over the saturated backdrop.</Text>
+              <Text>Overlay + Surface over the saturated backdrop.</Text>
             </View>
-          </ThemedSurface>
+          </Surface>
         </Overlay>
       </If>
     </View>

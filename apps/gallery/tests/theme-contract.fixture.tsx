@@ -14,7 +14,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  ThemedSurface,
+  Surface,
 } from "../../../packages/ui";
 
 function App() {
@@ -37,9 +37,9 @@ function App() {
           <Text>Card body</Text>
         </CardContent>
       </Card>
-      <ThemedSurface layer="modal" testID="modal-surface">
+      <Surface layer="modal" testID="modal-surface">
         <Text>Modal surface</Text>
-      </ThemedSurface>
+      </Surface>
       <Popover>
         <PopoverTrigger testID="popover-trigger">Open popover</PopoverTrigger>
         <PopoverContent testID="popover">

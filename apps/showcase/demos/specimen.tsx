@@ -18,7 +18,7 @@ import {
   type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
 import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
-import { ProgressiveBlur, ThemedSurface } from "@shadcn-nsh/ui";
+import { ProgressiveBlur, Surface } from "@shadcn-nsh/ui";
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -238,17 +238,17 @@ export function SpecimenDemo() {
                     >
                       <PatternBackdrop />
                       {"layer" in item ? (
-                        <ThemedSurface layer={item.layer} style={style}>
+                        <Surface layer={item.layer} style={style}>
                           <SurfaceLabel name={item.name} item={item} />
-                        </ThemedSurface>
+                        </Surface>
                       ) : "face" in item ? (
-                        <ThemedSurface face={item.face} style={style}>
+                        <View style={[controlFace(item.face).style, style]}>
                           <SurfaceLabel name={item.name} item={item} />
-                        </ThemedSurface>
+                        </View>
                       ) : (
-                        <ThemedSurface role={item.role} style={style}>
+                        <Surface role={item.role} style={style}>
                           <SurfaceLabel name={item.name} item={item} />
-                        </ThemedSurface>
+                        </Surface>
                       )}
                     </View>
                   </View>
@@ -279,24 +279,26 @@ export function SpecimenDemo() {
             >
               <PatternBackdrop />
               <View style={{ flexDirection: "row", gap: 12 }}>
-                <ThemedSurface
+                <Surface
                   layer="dock"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <SurfaceLabel name="glass" item={{ layer: "dock" }} />
-                </ThemedSurface>
-                <ThemedSurface
+                </Surface>
+                <Surface
                   layer="popover"
                   style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <SurfaceLabel name="overlay" item={{ layer: "popover" }} />
-                </ThemedSurface>
-                <ThemedSurface
-                  face="raised"
-                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
+                </Surface>
+                <View
+                  style={[
+                    controlFace("raised").style,
+                    { flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control },
+                  ]}
                 >
                   <SurfaceLabel name="raised" item={{ face: "raised" }} />
-                </ThemedSurface>
+                </View>
               </View>
               <DemoRow>
                 <Button variant="secondary" accessibilityLabel="Secondary button">

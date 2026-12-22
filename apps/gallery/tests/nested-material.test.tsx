@@ -21,10 +21,10 @@ test("a glass frame inside a glass frame draws its opaque fill only", async () =
   expect(fill).not.toBe("none");
 
   // The nested frame paints its opaque face on screen, so it still reads as its own face.
-  const painted = app.viewStyle("id:nested-raised")!.backgroundColor!;
+  const painted = app.viewStyle("id:nested-card")!.backgroundColor!;
   const rgba = parseCssColorToRgba(painted);
   expect(rgba[3]).toBe(1);
-  expect(app.viewStyle("id:page-raised")!.backgroundColor).toBe(painted);
+  expect(app.viewStyle("id:page-card")!.backgroundColor).toBe(painted);
   // The nested glass role paints an opaque fill rather than a tinted one.
   const nestedOverlay = app.viewStyle("id:nested-overlay")!.backgroundColor!;
   expect(parseCssColorToRgba(nestedOverlay)[3]).toBe(1);

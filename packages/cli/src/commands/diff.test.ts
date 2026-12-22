@@ -12,7 +12,7 @@ const fixture = (): Fixture =>
     items: [
       "theme",
       "sizes",
-      "surface",
+      "surface-look",
       "feedback",
       "motion",
       "press-stretch",

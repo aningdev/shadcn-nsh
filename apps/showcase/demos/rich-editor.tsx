@@ -10,7 +10,7 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
-import { Icon, ThemedSurface } from "@shadcn-nsh/ui";
+import { Icon, Surface } from "@shadcn-nsh/ui";
 // RichEditor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/RichEditorDemo.tsx`, with its link menu, toolbar and
 // node views). The document is this library's session API (`nsh/base`'s, re-exported beside the
@@ -222,7 +222,7 @@ function ToolbarSeparator() {
 type LinkMenu = ReturnType<typeof createLinkMenu>;
 
 /**
- * The bubble's frame on its popup surface (`ThemedSurface layer="popover" popup`): its corners,
+ * The bubble's frame on its popup surface (`Surface layer="popover" popup`): its corners,
  * its edge and a little padding around what it holds; a terminal draws the line alone, with no fill
  * of its own.
  */
@@ -249,7 +249,7 @@ const bubble = (): ViewStyle => {
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <ThemedSurface
+    <Surface
       layer="popover"
       popup
       testID="link-menu"
@@ -296,7 +296,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <ToolIcon icon={Check} label="Apply link" onPress={menu.apply} />
         <ToolIcon icon={X} label="Cancel" onPress={menu.close} />
       </If>
-    </ThemedSurface>
+    </Surface>
   );
 }
 
