@@ -10,7 +10,7 @@ function App() {
     <View testID="page" style={{ gap: 8, padding: 12 }}>
       <Toggle
         testID="star"
-        variant="tint"
+        variant="tinted"
         pressed
         icon={Star}
         accessibilityLabel="Starred"

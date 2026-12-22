@@ -220,7 +220,7 @@ function Reactions() {
           <Each of={reactions()} key={(r) => r.emoji}>
             {(r) => (
               <Toggle
-                variant="tint"
+                variant="tinted"
                 text
                 pressed={r().mine}
                 onPressedChange={() => react(r().emoji)}

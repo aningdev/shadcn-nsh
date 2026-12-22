@@ -28,9 +28,9 @@ function Row(props: { name: string; index: number; theme: Theme }) {
       >{`on ${props.index} outline`}</Toggle>
       <Toggle
         pressed
-        testID={`on-${props.index}-tint`}
-        variant="tint"
-      >{`on ${props.index} tint`}</Toggle>
+        testID={`on-${props.index}-tinted`}
+        variant="tinted"
+      >{`on ${props.index} tinted`}</Toggle>
     </View>
   );
 }

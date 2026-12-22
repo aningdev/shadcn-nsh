@@ -285,7 +285,7 @@ export function Ticket(props: {
           <Each of={quantities}>
             {(q) => (
               <Toggle
-                variant="tint"
+                variant="tinted"
                 value={String(q())}
                 accessibilityLabel={`${q()} shares`}
                 style={{ flex: 1, height: terminal ? TERMINAL_ROW : 44 }}

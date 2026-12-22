@@ -732,15 +732,15 @@ test("a button lays a material only under a variant whose face is a surface", ()
   expect(buttonMaterial("ghost", false, false)).toBeNull();
 });
 
-test("a tint's glyph takes the primary ink while on, and fills only while pressed with fill set", () => {
-  // `toggleGlyph` is what an app spreads on its own `Icon`: the tint it draws in and whether it fills.
+test("a tinted toggle's glyph takes the primary ink while on, and fills only while pressed with fill set", () => {
+  // `toggleGlyph` is what an app spreads on its own `Icon`: the ink it draws in and whether it fills.
   const on = makeSignal<boolean | undefined>(true);
   const off = makeSignal<boolean | undefined>(false);
-  expect(toggleGlyph(on, { variant: "tint" }).tint).toBe(colors.primaryInk);
-  expect(toggleGlyph(off, { variant: "tint" }).tint).toBe(colors.mutedForeground);
-  expect(toggleGlyph(on, { variant: "tint" }).fill).toBe(false);
-  expect(toggleGlyph(on, { variant: "tint", fill: true }).fill).toBe(true);
-  expect(toggleGlyph(off, { variant: "tint", fill: true }).fill).toBe(false);
+  expect(toggleGlyph(on, { variant: "tinted" }).tint).toBe(colors.primaryInk);
+  expect(toggleGlyph(off, { variant: "tinted" }).tint).toBe(colors.mutedForeground);
+  expect(toggleGlyph(on, { variant: "tinted" }).fill).toBe(false);
+  expect(toggleGlyph(on, { variant: "tinted", fill: true }).fill).toBe(true);
+  expect(toggleGlyph(off, { variant: "tinted", fill: true }).fill).toBe(false);
 });
 
 test("choice boxes and marks step one even size at a time", () => {
