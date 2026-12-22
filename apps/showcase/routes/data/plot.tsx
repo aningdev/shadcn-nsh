@@ -13,17 +13,7 @@
 // half hour; factor exposure as a radar; a quarter's flows; two treemaps; and a watchlist of
 // sparklines. Values on the axes are small monospaced figures, grids hairlines, tooltips floating
 // cards with a caps title.
-import {
-  alpha,
-  chart,
-  colors,
-  feedback,
-  motion,
-  rounded,
-  toneColor,
-  type Tone,
-  font,
-} from "@shadcn-nsh/theme";
+
 import {
   Canvas,
   cleanup,
@@ -36,7 +26,7 @@ import {
   View,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Arc,
   Area,
@@ -64,8 +54,19 @@ import {
   plotTooltipTitle,
   plotWash,
   seriesColors,
-} from "@/packages/ui/plot";
-import { Stat, StatGroup } from "@/packages/ui/stat";
+} from "@/components/ui/plot";
+import { Stat, StatGroup } from "@/components/ui/stat";
+import {
+  alpha,
+  chart,
+  colors,
+  feedback,
+  motion,
+  rounded,
+  toneColor,
+  type Tone,
+  font,
+} from "@/lib/ui/theme";
 
 import {
   axis,
@@ -879,7 +880,7 @@ function Drawdown() {
               }}
             />
             {/* Under the dot, where the curve never is (the low is its lowest point); a width of
-                its own, centered on the dot: the zero-width anchor would wrap it at every break. */}
+ its own, centered on the dot: the zero-width anchor would wrap it at every break. */}
             <Text
               style={{
                 ...axis(),
@@ -1180,7 +1181,7 @@ function Revenue() {
       subtitle="A donut of shares, or a pie labeled around its rim"
     >
       {/* The legend sits beside the ring where the card has room for its
-          names and below it where it has not, never cutting a name short. */}
+ names and below it where it has not, never cutting a name short. */}
       <View
         style={{
           flexDirection: pointer ? "row" : "column",
@@ -1690,8 +1691,8 @@ function Bridge() {
         >
           <Grid y={[40, 80, 120]} style={plotGrid()} />
           {/* Connectors: each step's level carried across the gap to the next step, placed on the
-              scales (from a band's right edge, half a band past its middle) so they follow the
-              plot's ranges and glide with a new quarter. */}
+ scales (from a band's right edge, half a band past its middle) so they follow the
+ plot's ranges and glide with a new quarter. */}
           <PlotLabel
             texts={CONNECTORS.map((i) => ({
               text: "",
@@ -1970,8 +1971,8 @@ function Funnel() {
             style={{ height: FUNNEL_HEIGHT }}
           >
             {/* The necks, beside the bars: from one bar's ends to the next one's, curving through the gap. Their
-                edges at the bars follow the bars' rounded corners (half a point into them, so no seam shows), so a
-                stage and its necks read as one shape. */}
+ edges at the bars follow the bars' rounded corners (half a point into them, so no seam shows), so a
+ stage and its necks read as one shape. */}
             <Canvas
               style={{
                 position: "absolute",

@@ -1,5 +1,5 @@
 // The Documents and workspaces demos' behavior, one test per demo: each opens from the navigation column
-// (a phone pushes it onto its stack) and its main scene works as the official gallery's does.
+// (a phone pushes it onto its stack) and its main scene works as NSH Gallery's does.
 // Timers stay real: the editor's language server and the terminal answer on their own clocks.
 import { expect, open, test } from "nsh/test";
 

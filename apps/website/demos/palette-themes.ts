@@ -1,12 +1,12 @@
-// The theme of each palette, fetched only when that palette is the one chosen — shared by the
-// docs demos' startup palette (`apply-palette.ts`) and the showcase app's live switcher
-// (`apps/showcase/lib/theme.ts`), so the two name the same theme modules for one `PaletteId`.
+// The theme of each palette, fetched only when that palette is the one chosen. The docs demos'
+// startup palette (`apply-palette.ts`) uses this copy. The showcase app names the same palette ids
+// from its own copy (`lib/palette-themes.ts`).
 //
-// Like `palettes.ts` this imports nothing at the top level: the theme files are loaded on demand,
+// Nothing is imported at the top level: the theme files are loaded on demand,
 // so a page switched to no palette carries neither its tokens nor its finishes.
 import type { AppTheme } from "@shadcn-nsh/theme";
 
-import type { PaletteId } from "./palettes";
+import type { PaletteId } from "../../showcase/lib/palettes";
 
 /** A palette's theme module: each theme exports its `AppTheme` as `default`. */
 type ThemeModule = { default: AppTheme };

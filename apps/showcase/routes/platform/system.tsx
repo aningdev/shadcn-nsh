@@ -1,9 +1,8 @@
-import { colors, isDark, tints, type Tone, toneColor } from "@shadcn-nsh/theme";
-import { iconImage } from "@shadcn-nsh/ui";
-import { Bell, Check, ClipboardPaste, Copy, List, Mail, Share2, Sparkles, Star } from "lucide";
 // nsh's environment and system surfaces: the window, its insets and keyboard, a dialog's status
 // bar, the system's alerts, frames and timers, the app's shortcuts, a context menu
-// and the network. The scenes follow the official gallery's System demo.
+// and the network. The scenes follow NSH Gallery's System demo.
+
+import { Bell, Check, ClipboardPaste, Copy, List, Mail, Share2, Sparkles, Star } from "lucide";
 import {
   createAnimatedValue,
   Easing,
@@ -26,14 +25,16 @@ import { cleanup } from "nsh";
 import { AlertDialog, type AlertDialogAction, Dialog, type StatusBarForeground } from "nsh/base";
 import { Menu } from "nsh/desktop";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { RowGroup } from "@/packages/ui/lib/rows";
-import { Progress, ProgressLabel, ProgressValue } from "@/packages/ui/progress";
-import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
-import { Stat } from "@/packages/ui/stat";
-import { SystemSegmentedControl } from "@/packages/ui/system-segmented-control";
-import { toast, Toaster } from "@/packages/ui/toast";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Stat } from "@/components/ui/stat";
+import { SystemSegmentedControl } from "@/components/ui/system-segmented-control";
+import { toast, Toaster } from "@/components/ui/toast";
+import { iconImage } from "@/lib/ui/icons";
+import { RowGroup } from "@/lib/ui/rows";
+import { colors, isDark, tints, type Tone, toneColor } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import {

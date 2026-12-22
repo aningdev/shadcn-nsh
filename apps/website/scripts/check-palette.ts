@@ -16,7 +16,7 @@
  * (`card`), a floating overlay (`dialog`), a text field (`input`), a list popover (`select`) and a
  * segmented switch (`tabs`). `--only` takes one id or a comma-separated list.
  *
- * Each palette in `demos/palettes.ts` is a run, so `nsh-gallery` is the control: its run has to show
+ * Each palette in `apps/showcase/lib/palettes.ts` is a run, so `nsh-gallery` is the control: its run has to show
  * the NSH Gallery theme's colors, and a check that stopped seeing a theme fails instead of passing.
  * Runs share one Chrome (`openBrowser`), each in an incognito browser context of its own — the
  * palettes seed the same storage key and would otherwise read one another's. The runs share the
@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import { PALETTES, PALETTE_KEY, type PaletteId } from "../demos/palettes";
+import { PALETTES, PALETTE_KEY, type PaletteId } from "../../showcase/lib/palettes";
 import { openBrowser, packagedPlayer, servePackagedSite } from "./demo-frames";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

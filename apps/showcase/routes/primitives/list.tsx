@@ -1,19 +1,9 @@
-import {
-  colors,
-  type Tone,
-  toneColor,
-  toneTint,
-  shape,
-  font,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { ArrowDown, ArrowUp, Plus } from "lucide";
-// Lists: the official gallery's Lists scene (`references/nsh/examples/gallery/demos/Lists.tsx`)
+// Lists: NSH Gallery's Lists scene
 // in five tabs — a grid of columns with viewability, sticky contact sections, a chat, two lists
 // in one page, and horizontal lists with pull to refresh and an empty state. `List` is `nsh`'s;
 // the buttons, badge, progress and input are this library's.
+
+import { ArrowDown, ArrowUp, Plus } from "lucide";
 import {
   createAnimatedValue,
   LayoutAnimation,
@@ -28,15 +18,26 @@ import {
   View,
 } from "nsh";
 
-import { Swap } from "@/packages/ui";
-import { Badge } from "@/packages/ui/badge";
-import { Bubble, BubbleContent } from "@/packages/ui/bubble";
-import { Button, RoundButton } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
-import { ItemMedia } from "@/packages/ui/item";
-import { REFRESH_INDICATOR_HEIGHT, RefreshIndicator } from "@/packages/ui/refresh-indicator";
-import { Skeleton } from "@/packages/ui/skeleton";
-import { Toggle } from "@/packages/ui/toggle";
+import { Badge } from "@/components/ui/badge";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Button, RoundButton } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ItemMedia } from "@/components/ui/item";
+import { REFRESH_INDICATOR_HEIGHT, RefreshIndicator } from "@/components/ui/refresh-indicator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Toggle } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import { Swap } from "@/lib/ui/motion";
+import {
+  colors,
+  type Tone,
+  toneColor,
+  toneTint,
+  shape,
+  font,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Api, Choice, FigureBar } from "../../components/primitives";

@@ -1,18 +1,18 @@
-import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Checkbox: the official gallery's five scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Filter`, `Checklist`, `Consent`, `Channels`, `BoxStates`) with this library's parts — a filter whose
+// Checkbox: NSH Gallery's five scenes
+// (`Filter`, `Checklist`, `Consent`, `Channels`, `BoxStates`) with this library's parts — a filter whose
 // "Select all" shows a partial selection, a checklist that fades the tasks done, consent rows where
 // the necessary one stays on, choice cards whose whole surface is the box, and the sizes and states.
 import { Bell, FileText, MessageSquare } from "lucide";
 import type { JSX } from "nsh";
 import { computed, signal, Text, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
-import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { Progress } from "@/packages/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { Icon } from "@/lib/ui/icons";
+import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
+import { colors } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel } from "../../components/kit";
 import { controlSize, narrowWindow } from "../../lib/look";

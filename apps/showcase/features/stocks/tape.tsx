@@ -1,11 +1,3 @@
-import {
-  colors,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-  tints,
-} from "@shadcn-nsh/theme";
 // The tape: the newest trades on top, blocks highlighted, sliding in natively; and the flow, bought
 // vs sold volume by order size. Ported from `stocks/Tape.tsx`.
 import {
@@ -21,7 +13,15 @@ import {
   View,
 } from "nsh";
 
-import { Legend } from "@/packages/ui/plot";
+import { Legend } from "@/components/ui/plot";
+import {
+  colors,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+  tints,
+} from "@/lib/ui/theme";
 
 import {
   BLOCK,

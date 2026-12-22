@@ -3,7 +3,7 @@
 // sidebar or a resize is read as it is).
 import { computed, platform, signal, windowSize } from "nsh";
 
-/** The sidebar's width, as the official gallery has it. */
+/** The sidebar's width, as NSH Gallery has it. */
 export const SIDEBAR = 232;
 
 /** Whether the window takes the desktop layout: a sidebar of demos and the chosen one beside it.

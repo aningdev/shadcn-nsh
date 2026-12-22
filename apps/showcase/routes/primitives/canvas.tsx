@@ -1,15 +1,4 @@
 import {
-  alpha,
-  chart,
-  colors,
-  isDark,
-  terminal,
-  type Tone,
-  toneColor,
-  shape,
-  controlFace,
-} from "@shadcn-nsh/theme";
-import {
   Animated,
   Canvas,
   type CanvasRenderingContext2D,
@@ -23,9 +12,20 @@ import {
   View,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Stat } from "@/packages/ui/stat";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Stat } from "@/components/ui/stat";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  alpha,
+  chart,
+  colors,
+  isDark,
+  terminal,
+  type Tone,
+  toneColor,
+  shape,
+  controlFace,
+} from "@/lib/ui/theme";
 
 import logo from "../../assets/logo@2x.png";
 import mark from "../../assets/mark.svg";

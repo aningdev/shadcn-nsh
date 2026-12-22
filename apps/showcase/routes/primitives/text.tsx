@@ -1,11 +1,11 @@
-import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@shadcn-nsh/theme";
-// Text: the official gallery's Text scene (`references/nsh/examples/gallery/demos/TextDemo.tsx`):
+// Text: NSH Gallery's Text scene:
 // spans and links, inline views, fonts and decorations, truncation, CJK, right-to-left and
 // alignment. `Text` is `nsh`'s primitive, kept as one; the cards, the like pill and the photo
 // frames are this library's and this file's.
 import { fontScale, Image, type JSX, signal, Text, View } from "nsh";
 
-import { Pressable } from "@/packages/ui/pressable";
+import { Pressable } from "@/components/ui/pressable";
+import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@/lib/ui/theme";
 
 import pacifico from "../../assets/fonts/Pacifico-Regular.ttf";
 import logo from "../../assets/logo@2x.png";

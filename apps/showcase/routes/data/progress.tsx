@@ -1,6 +1,4 @@
-import { colors, type Tone } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Progress: the official gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
+// Progress: NSH Gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
 // files, steps, and readings). The bar is this library's `Progress`. The step dots and the check
 // that pops in are the library's `ProgressSteps`.
 import { FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
@@ -15,8 +13,8 @@ import {
   View,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Progress,
   ProgressLabel,
@@ -24,7 +22,9 @@ import {
   ProgressSteps,
   ProgressValue,
   type ProgressSweep,
-} from "@/packages/ui/progress";
+} from "@/components/ui/progress";
+import { Icon } from "@/lib/ui/icons";
+import { colors, type Tone } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 import { pointer, SceneCard } from "../../components/overlays";

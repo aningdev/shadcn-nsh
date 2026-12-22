@@ -1,19 +1,8 @@
-import {
-  alpha,
-  colors,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-  tints,
-  shape,
-  controlFace,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { Check, Minus, Plus } from "lucide";
 // The order ticket: side, a limit price stepper, quantity chips, the estimated cost, then the
 // review that places it — and the banner that confirms it, which drops in and leaves by itself.
 // Ported from `stocks/Ticket.tsx`. Nothing is sent anywhere.
+
+import { Check, Minus, Plus } from "lucide";
 import {
   Animated,
   createAnimatedValue,
@@ -26,10 +15,22 @@ import {
   View,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Pressable } from "@/packages/ui/pressable";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+import { Button } from "@/components/ui/button";
+import { Pressable } from "@/components/ui/pressable";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Toggle, ToggleGroup } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  colors,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+  tints,
+  shape,
+  controlFace,
+} from "@/lib/ui/theme";
 
 import { grouped, price, type Stock } from "./market";
 

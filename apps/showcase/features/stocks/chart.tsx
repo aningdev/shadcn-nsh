@@ -1,4 +1,3 @@
-import { alpha, colors, rounded, shape, font } from "@shadcn-nsh/theme";
 // The stock's chart: the intraday time-share line with its average price, or candles with MA 5 / 10
 // / 20, both over volume. The gallery draws it on a canvas of its own; here it is the library's
 // `Plot` and its parts, so the axes, the cross line, the hover and the last price's tag are the
@@ -18,8 +17,9 @@ import {
   plotHoverDot,
   plotWash,
   Rule,
-} from "@/packages/ui/plot";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+} from "@/components/ui/plot";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { alpha, colors, rounded, shape, font } from "@/lib/ui/theme";
 
 import { type Candle, compact, OPEN, price, type Stock, signed, time, toneOf } from "./market";
 import { calm } from "./parts";

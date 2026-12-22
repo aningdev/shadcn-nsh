@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import type { PaletteId } from "../demos/palettes";
+import type { PaletteId } from "../../showcase/lib/palettes";
 
 /** Where a packaged page's palette and appearance come from, from the app's `nsh.json` side. */
 export interface PlayerTheme {

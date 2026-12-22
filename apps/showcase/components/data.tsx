@@ -3,13 +3,14 @@
 // charts read. A chart's figures are `Stat` (`plot.tsx`). The gallery's `Card` puts a title and its one line
 // above a padded surface; our `Card` is header/content, so this draws the gallery's arrangement
 // from the same `sectionSurface` and `density`.
-import { alpha, colors } from "@shadcn-nsh/theme";
+
 import { Circle } from "lucide";
 import { Text, View, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
-import { plotAxisText } from "@/packages/ui/plot";
-import { Toggle } from "@/packages/ui/toggle";
+import { plotAxisText } from "@/components/ui/plot";
+import { Toggle } from "@/components/ui/toggle";
+import { alpha, colors } from "@/lib/ui/theme";
 
 import { density, sectionSurface } from "../lib/look";
 import { ThemedSegmentedControl } from "./system-controls";

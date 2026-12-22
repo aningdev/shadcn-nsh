@@ -1,12 +1,3 @@
-import {
-  alpha,
-  colors,
-  isDark,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-} from "@shadcn-nsh/theme";
 // The pieces the stocks screens share that no component owns: a quote's flash, the live dot, a bar
 // that springs to its share, and the flat section the details are stacked in. Ported from the
 // gallery's `stocks/parts.tsx`, on this library's theme.
@@ -22,6 +13,16 @@ import {
   untracked,
   View,
 } from "nsh";
+
+import {
+  alpha,
+  colors,
+  isDark,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+} from "@/lib/ui/theme";
 
 import type { Quote } from "./market";
 
@@ -55,7 +56,7 @@ export function flash(quote: () => Quote): () => AnimatedNode {
 }
 
 /**
- * A pulse that loops natively while `running()`: 0 → 1 over 1.4 s, for a ring that grows and fades
+ * A pulse that loops natively while `running`: 0 → 1 over 1.4 s, for a ring that grows and fades
  * around a live dot.
  */
 export function pulse(running: () => boolean) {
@@ -113,7 +114,7 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
 export const grid = () => (isDark() ? colors.line : colors.border);
 
 /**
- * A bar that grows from one edge of its track to `share()` (0..1) with a native spring: the bar is
+ * A bar that grows from one edge of its track to `share` (0..1) with a native spring: the bar is
  * the track's width and slides in, clipped.
  */
 export function SpringBar(props: {

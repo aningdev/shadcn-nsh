@@ -1,9 +1,9 @@
-// Collapsing header: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/CollapsingHeader.tsx`), drawn with the library's
+// Collapsing header: NSH Gallery's scene,
+// drawn with the library's
 // `CollapsingHeader`: the header collapses to a bar as the page scrolls, the picture moves at half
 // speed, the title shrinks into the bar, and week headings stick just under the bar. The header
 // owns the page's scroll, so the root fills the shell.
-import { alpha, colors } from "@shadcn-nsh/theme";
+
 import { createAnimatedValue, List, platform, Scroll, signal, Text, View } from "nsh";
 
 import {
@@ -12,7 +12,8 @@ import {
   CollapsingHeaderBar,
   CollapsingHeaderDescription,
   CollapsingHeaderTitle,
-} from "@/packages/ui/collapsing-header";
+} from "@/components/ui/collapsing-header";
+import { alpha, colors } from "@/lib/ui/theme";
 
 import { density } from "../../lib/look";
 

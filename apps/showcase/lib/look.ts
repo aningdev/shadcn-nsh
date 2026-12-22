@@ -1,3 +1,5 @@
+import { computed, windowSize, type ViewStyle } from "nsh";
+
 /**
  * This app's own looks, built from the theme's roles.
  *
@@ -18,8 +20,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_ROW,
   resolveSurface,
-} from "@shadcn-nsh/theme";
-import { computed, windowSize, type ViewStyle } from "nsh";
+} from "@/lib/ui/theme";
 
 /** Theme scales the demos draw with: the text sizes, the row heights, the padding and the gaps a
  * list's rows take. */

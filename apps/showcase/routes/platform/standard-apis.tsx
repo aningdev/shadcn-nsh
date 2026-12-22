@@ -1,6 +1,6 @@
 // The standard modules of nsh: buffer, crypto, path, url, zlib; os and process; fs/promises; the
 // host's processes and TCP; the websocket module and the global WebSocket. Every action runs
-// against the real host and shows its result or error. The scenes follow the official gallery's
+// against the real host and shows its result or error. The scenes follow NSH Gallery's
 // Standard demo.
 import { Buffer } from "buffer";
 import console from "console";
@@ -16,7 +16,7 @@ import { gzipSync, gunzipSync } from "zlib";
 import { type Accessor, cleanup, platform, signal, Text, View } from "nsh";
 import { connect } from "websocket";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 
 import { DemoPage } from "../../components/kit";
 import { Card, Note, monoText } from "../../components/platform";

@@ -1,10 +1,10 @@
-import { colors, type Tone, toneColor, font } from "@shadcn-nsh/theme";
 // Shared pieces of the primitive demos (Text, Image, Scroll, List, WebView, Video): the gallery's
 // small readouts — a figure, a progress bar, an API line — and the settings row its scroll and list demos
 // put under a control. They are demo chrome, not components: the library's own parts do the work.
 import { Text, View } from "nsh";
 
-import { Progress } from "@/packages/ui/progress";
+import { Progress } from "@/components/ui/progress";
+import { colors, type Tone, toneColor, font } from "@/lib/ui/theme";
 
 import { ThemedSegmentedControl, ThemedSwitch } from "./system-controls";
 

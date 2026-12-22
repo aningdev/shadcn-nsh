@@ -1,16 +1,16 @@
-import { colors, feedback, rounded, shape, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Dock: the official gallery's scene (`references/nsh/examples/gallery/demos/Dock.tsx`) with this
+// Dock: NSH Gallery's scene with this
 // library's dock — editor tabs dragged between groups, files in a left dock, a terminal under
 // them, closed, zoomed and resized. The shell gives the screen a flex view, so the workspace
 // fills it as upstream's does.
 import { Plus, Sparkles } from "lucide";
 import { signal, Text, untracked, View, windowSize } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import type { DockAreaLayout, DockAreaRef } from "@/packages/ui/dock-area";
-import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/packages/ui/dock-area";
-import { Toggle } from "@/packages/ui/toggle";
+import { Button } from "@/components/ui/button";
+import type { DockAreaLayout, DockAreaRef } from "@/components/ui/dock-area";
+import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/components/ui/dock-area";
+import { Toggle } from "@/components/ui/toggle";
+import { Icon } from "@/lib/ui/icons";
+import { colors, feedback, rounded, shape, font } from "@/lib/ui/theme";
 
 import { hint } from "../../components/documents";
 import { desktop } from "../../lib/layout";

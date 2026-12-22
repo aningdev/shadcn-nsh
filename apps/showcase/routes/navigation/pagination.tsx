@@ -1,15 +1,15 @@
-import { colors, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Pagination: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/PaginationDemo.tsx`) with this library's parts — search
+// Pagination: NSH Gallery's scene
+// with this library's parts — search
 // results with a count, a table's footer with its page size, a compact pager for a phone, and an
 // archive of ten thousand pages, with an offline state. `nsh/base`'s `Pagination` owns which pages
 // show; the page is the app's.
 import { ChevronRight } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
+import { Button } from "@/components/ui/button";
+import { Pagination, paginationArrows, type PaginationItemState } from "@/components/ui/pagination";
+import { Icon } from "@/lib/ui/icons";
+import { colors, font } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";

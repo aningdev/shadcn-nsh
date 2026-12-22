@@ -7,7 +7,7 @@ import process from "process";
 import { cleanup, platform, signal, Text, View } from "nsh";
 import { isAvailable, openPath, pickSavePath, revealPath } from "nsh/desktop";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 
 import { DemoPage } from "../../components/kit";
 import { Card, monoText, Note, Row } from "../../components/platform";

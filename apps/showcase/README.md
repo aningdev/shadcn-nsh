@@ -1,45 +1,59 @@
 # Showcase
 
-Rebuilds NSH Gallery (`references/nsh/examples/gallery`) with this library's components: the shell
-and its scenes. The site's home page ("See it running") embeds its web package. See
-[#78](https://github.com/aningdev/shadcn-nsh/issues/78).
+A Native Shell app of scenes built from the installed components. Copy it and delete the scenes you do not want.
 
-- `App.tsx` is the entry; `components/layout/` is the shell (sidebar, demo pane, phone, settings
-  menu, brand mark), `lib/layout.ts` sets the desktop layout and sidebar width, `lib/navigation.ts`
-  holds the shell's shared state, and `lib/theme.ts` picks the palette, the accent (the palette's
-  built-in primary, the system accent where the platform reports one, or a colour to try) and the
-  appearance, all switchable at runtime.
-- `lib/look.ts` holds the scenes' own styles; `components/kit.tsx` is the typography and layout
-  parts shared by every scene (page, card, row, timer), taking only theme roles, and
-  `components/<group>.tsx` holds each group's shared parts; `components/lazy.tsx` loads a scene on
-  demand. `routes/index.ts` lists the scenes by group; `routes/<group>/<scene>.tsx` is
-  one scene per file, laid out through `kit`; it does not enter `Stage` and plays no sound.
-  `features/` holds the apps' own parts (`chat/`, `stocks/`, `editors/`).
-- `assets/` holds the images, fonts and media the scenes use; `locales/` holds the strings;
-  `tests/` holds the shell's behavioural tests.
+## Where things are
+
+- `App.tsx` is the entry. `components/layout/` is the shell: sidebar, demo pane, phone, settings menu, brand mark.
+- `lib/layout.ts` sets the desktop layout and the sidebar width. `lib/navigation.ts` holds the shell's shared state and saves the sidebar when the app quits. `lib/theme.ts` picks the palette, the accent, and the appearance, and switches them live. `lib/palettes.ts` and `lib/accents.ts` are those lists. `lib/app.ts` reads this build's URL scheme and whether `nsh.json` names an updater.
+- `lib/look.ts` holds styles the scenes own. `components/kit.tsx` is the page, card, row, and timer every scene shares. `components/<group>.tsx` holds parts one group shares. `components/lazy.tsx` loads a scene when it is opened.
+- `routes/index.ts` lists the scenes by group. `routes/<group>/<scene>.tsx` is one scene.
+- `features/` holds parts only some scenes use: `chat/`, `stocks/`, `editors/`.
+- `assets/` holds images, fonts, and media. `locales/` holds strings. `nsh.json` holds the id, the schemes, and the capabilities.
 
 ```sh
-bun run dev:showcase
-nsh check apps/showcase
+nsh run .
+nsh check .
+nsh test .
 ```
 
-## Releasing
+## Delete a scene
 
-Tag releases build packaged showcase apps in `.github/workflows/package-showcase.yml` and attach
-them to the GitHub Release. The development `nsh.json` stays as it is; release-only fields live in
-`release.json` (name, icon, trimmed capabilities), and `scripts/showcase/release-config.ts` merges
-them over `nsh.json` with the tag's version and CI's build number:
+1. Delete `routes/<group>/<scene>.tsx`.
+2. Remove that scene's entry from `routes/index.ts`.
+3. Delete a `features/` module only when no remaining scene imports it.
+4. Drop a capability in `nsh.json` only when no remaining scene uses it. The table below says which scene uses each one.
 
-```sh
-bun scripts/showcase/release-config.ts --tag v0.25.0 --build 42 --out apps/showcase/nsh.json
-nsh package apps/showcase --target macos --sign - -o .nsh/out
-```
+`features/chat/` is only the Chat scene (`routes/apps/chat.tsx`). `features/stocks/` is only Stocks (`routes/apps/stocks.tsx`). `features/editors/editor-sample.ts` and `editor-server.ts` are only the Editor scene (`routes/documents/editor.tsx`). `features/editors/editor-link.ts` is used by both the Block editor and the Rich editor; keep it while either scene stays.
 
-Each platform gets one file, named for the version; the desktop ones are the self-update archives
-`nsh package` writes, listed in the signed `latest.json` installed showcases check:
+`application` belongs to the shell (`lib/navigation.ts` saves the sidebar on quit). Deleting a scene does not drop it.
 
-- `shadcn-nsh-Showcase-<version>-macos-aarch64.tar.gz` — ad hoc signed `.app` (not notarized; on first
-  launch open System Settings › Privacy & Security and click "Open Anyway")
-- `shadcn-nsh-Showcase-<version>-windows-x86_64.zip`
-- `shadcn-nsh-Showcase-<version>-linux-x86_64.tar.gz`
-- `shadcn-nsh-Showcase-<version>-android-aarch64.apk` — debug key, 64-bit ARM only
+## Capabilities
+
+| Capability                               | Where it is used                                                                                                                                                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network.hosts: ["*"]`                   | System scene `fetch` to `https://jsonplaceholder.typicode.com`. Standard APIs WebSocket echo on `127.0.0.1:9877`. That port is not in `network.sockets`.                                                              |
+| `network.sockets: ["127.0.0.1:9876"]`    | Standard APIs `net.connect` only.                                                                                                                                                                                     |
+| `fs.read` and `fs.write` on `${dataDir}` | Standard APIs (`fs` under the data directory) and File Actions (`showcase-file-actions` under `process.dataDir`).                                                                                                     |
+| `process.exit: false`                    | Standard APIs calls `process.exit(0)` to show the denial. Removing that scene does not require flipping the flag.                                                                                                     |
+| `process.execute`                        | Standard APIs spawns `echo`, `cat`, and `cmd.exe`. Terminal spawns `sh -c` or `cmd.exe`. Chat (`features/chat/local.ts`) spawns `claude` or `codex`. `bash` and `zsh` are declared, and no scene spawns them by name. |
+| `process.env`                            | `NSH_GALLERY_DEMO` and `NSH_GALLERY_SECTION` are the only names `process.env` may include. Standard APIs prints `JSON.stringify(process.env)`. No scene reads those two names.                                        |
+| `webview.hosts: ["*"]`                   | WebView scene only.                                                                                                                                                                                                   |
+| `statusBar`                              | System scene sets a dialog's `statusBar`. Patterns' `statusBarTranslucent` is an Android view prop, not this capability.                                                                                              |
+| `clipboard`                              | Chat and the Button scene, both `Clipboard.writeText`.                                                                                                                                                                |
+| `openUrl.schemes`                        | `https` and the app's own scheme. Button `openUrl(href)`, Block editor and Rich editor `openUrl(menu.href())`, Updater `openUrl(found.url)`, and the URL scheme scene opens `<scheme>://demo/linking`.                |
+| `picker`                                 | Chat's `Picker.pickImages` only. File Actions uses `nsh/desktop` `pickSavePath`, `openPath`, and `revealPath`.                                                                                                        |
+| `speech`                                 | Declared. No scene calls `Speech`.                                                                                                                                                                                    |
+| `notifications`                          | Notifications scene only.                                                                                                                                                                                             |
+| `audio`                                  | Declared. No scene plays `Audio`. The Video scene does not need it.                                                                                                                                                   |
+| `windows.kinds`                          | Windows scene only: document and controls use the default kind, preferences is `dialog`, the inspector is `panel`, and the command palette is `popup`.                                                                |
+| `application`                            | The shell. `lib/navigation.ts` saves the sidebar on quit.                                                                                                                                                             |
+| `homeDir`                                | Standard APIs `os.homedir()`.                                                                                                                                                                                         |
+
+## Before you publish
+
+Change `nsh.json` `id`. If the app is no longer this one, change `name`, `schemes`, and `openUrl.schemes` together: `schemes` and `openUrl.schemes` must name the same custom scheme. Links the app opens use `schemes[0]`.
+
+An updater is optional. Add `"updater"` with `github` (an owner and a repo) or `url`, plus `publicKey`, and the settings item and the startup prompt appear. Without that key they stay hidden. A browser tab never shows the item.
+
+The title bar and the tray still link to `https://shadcn-nsh.aning.dev/`. Change those strings when the app should not.

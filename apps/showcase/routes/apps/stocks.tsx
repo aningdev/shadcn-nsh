@@ -1,17 +1,8 @@
-import {
-  alpha,
-  colors,
-  stroke,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { ChevronDown, Pause, Play } from "lucide";
 // The market: a watchlist that quotes every 50 ms under a one-line market strip (open it for breadth
 // and sectors), rows with today's sparkline, sorted filters, and a stock opened over the list — or
 // beside it, with the book, the tape and the flow to its right. Ported from `Stocks.tsx`.
+
+import { ChevronDown, Pause, Play } from "lucide";
 import {
   Canvas,
   cleanup,
@@ -27,10 +18,20 @@ import {
   View,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { RoundButton } from "@/packages/ui/button";
-import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { RoundButton } from "@/components/ui/button";
+import { Listbox, ListboxItem, ListboxSeparator } from "@/components/ui/listbox";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  colors,
+  stroke,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+} from "@/lib/ui/theme";
 
 import { StockView } from "../../features/stocks/detail";
 import {
@@ -407,7 +408,7 @@ function Sparkline(props: { stock: Stock }) {
         cx.closePath();
         cx.fillStyle = fill;
         cx.fill();
-        // ...and faded in over the first fifth (erased, not overdrawn).
+        //...and faded in over the first fifth (erased, not overdrawn).
         const fadeTo = left + (right - left) * 0.2;
         const fade = cx.createLinearGradient(left, 0, fadeTo, 0);
         fade.addColorStop(0, "rgba(0,0,0,1)"); // color: a destination-out mask, not a painted colour
@@ -750,7 +751,7 @@ export function StocksDemo() {
           </View>
           <View style={{ flex: 1 }}>
             {/* A component runs once: the one stock is an `Each` item, so picking another one
-                makes the pane anew instead of leaving it on the first. */}
+ makes the pane anew instead of leaving it on the first. */}
             <Each of={[shown()]} key={(stock) => stock.code}>
               {(stock) => <StockView market={market} stock={stock()} wide={true} split={split} />}
             </Each>

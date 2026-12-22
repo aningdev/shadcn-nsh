@@ -1,7 +1,5 @@
-import { alpha, colors, toneColor, type Tone } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Combobox: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// `Tags`, `People`, `Labels`, `Commands`) with this library's parts — several topics with search, four
+// Combobox: NSH Gallery's four scenes
+// (`Tags`, `People`, `Labels`, `Commands`) with this library's parts — several topics with search, four
 // assignees as chips with faces, a label created from what is typed, and grouped commands with their
 // shortcuts.
 import type { IconNode } from "lucide";
@@ -18,7 +16,7 @@ import {
 import type { JSX } from "nsh";
 import { computed, platform, signal, Text, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import {
   Combobox,
   ComboboxChip,
@@ -31,7 +29,9 @@ import {
   ComboboxGroupLabel,
   ComboboxOption,
   ComboboxTrigger,
-} from "@/packages/ui/combobox";
+} from "@/components/ui/combobox";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel } from "../../components/kit";
 import { controlSize, narrowWindow } from "../../lib/look";

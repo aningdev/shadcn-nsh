@@ -1,6 +1,4 @@
-import { alpha, chart, colors, feedback, MEDIA_INK, rounded, shape } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Carousel: the official gallery's scene (`references/nsh/examples/gallery/demos/CarouselDemo.tsx`)
+// Carousel: NSH Gallery's scene
 // with this library's parts — an onboarding the app steps through with its own buttons, a
 // product's photos with thumbnails and glass arrows over them, banners that roll on by
 // themselves and wait under the pointer, a row of cards three to a view, and a vertical ticker.
@@ -40,8 +38,8 @@ import {
   View,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, IconButton } from "@/components/ui/button";
 import {
   Carousel,
   CarouselContent,
@@ -51,7 +49,9 @@ import {
   CarouselPagination,
   CarouselPaginationItem,
   CarouselPrevious,
-} from "@/packages/ui/carousel";
+} from "@/components/ui/carousel";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, chart, colors, feedback, MEDIA_INK, rounded, shape } from "@/lib/ui/theme";
 
 import { photoUrl, type PhotoName } from "../../components/graphics";
 import { DemoCard, DemoPage } from "../../components/kit";
@@ -588,7 +588,7 @@ function Banners(props: { log: (text: string) => void }) {
                     }}
                   />
                   {/* A shade so the title keeps its contrast over a bright photo's right half:
-                      the theme's scrim, as every overlay's dimming. */}
+ the theme's scrim, as every overlay's dimming. */}
                   <View
                     style={{
                       position: "absolute",

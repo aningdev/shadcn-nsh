@@ -1,7 +1,6 @@
 // nsh/storage: a count of this demo's openings, a note saved as it is typed, and every key the app
-// keeps, all still there after a restart. The scenes follow the official gallery's Storage demo.
-import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+// keeps, all still there after a restart. The scenes follow NSH Gallery's Storage demo.
+
 import { Check } from "lucide";
 import { type Accessor, signal } from "nsh";
 import { Storage } from "nsh";
@@ -15,10 +14,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/packages/ui/alert-dialog";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Icon } from "@/lib/ui/icons";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import {

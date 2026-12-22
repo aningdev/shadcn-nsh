@@ -1,5 +1,4 @@
-// The TypeScript sample of the Editor demo, the gallery's file
-// (`references/nsh/examples/gallery/demos/lsp/sample.ts`): a small module with what
+// The TypeScript sample the Editor scene shows: a small module with what
 // the simulated server finds in it: a TODO, a `var`, a loose `==`, an
 // unused variable, a misspelled method and two color literals.
 export const SAMPLE = `/** An order of the shop. */

@@ -1,22 +1,7 @@
-// Photos: the official gallery's recycled photo stream (`gallery/demos/Photos.tsx`) — rows on a
+// Photos: NSH Gallery's recycled photo stream — rows on a
 // phone, a grid on a desktop — rebuilt with this library's Button, Badge and Stat over `nsh`'s List.
 // The picture data, pull to refresh, native scrolling and the compact bar belong to the scene.
-import {
-  colors,
-  feedback,
-  motion,
-  press,
-  rounded,
-  terminal,
-  TERMINAL_COLUMN,
-  TERMINAL_ROW,
-  toneColor,
-  type Tone,
-  shape,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { ArrowDown } from "lucide";
 import {
   computed,
@@ -34,10 +19,26 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Scrollbar } from "@/packages/ui/scrollbar";
-import { Stat } from "@/packages/ui/stat";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Scrollbar } from "@/components/ui/scrollbar";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import {
+  colors,
+  feedback,
+  motion,
+  press,
+  rounded,
+  terminal,
+  TERMINAL_COLUMN,
+  TERMINAL_ROW,
+  toneColor,
+  type Tone,
+  shape,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import logo from "../../assets/logo@2x.png";
 import { columnsFor, photoNames, photoUrl } from "../../components/graphics";

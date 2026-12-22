@@ -1,15 +1,4 @@
 import {
-  alpha,
-  colors,
-  feedback,
-  MEDIA_GROUND,
-  MEDIA_INK,
-  motion,
-  press,
-  shape,
-  font,
-} from "@shadcn-nsh/theme";
-import {
   Animated,
   cleanup,
   createAnimatedValue,
@@ -27,11 +16,22 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@/packages/ui/dialog";
-import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
-import { Switch } from "@/packages/ui/switch";
-import { SystemSwitch } from "@/packages/ui/system-switch";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { createNavStack, NavPage, NavStack } from "@/components/ui/nav-stack";
+import { Switch } from "@/components/ui/switch";
+import { SystemSwitch } from "@/components/ui/system-switch";
+import {
+  alpha,
+  colors,
+  feedback,
+  MEDIA_GROUND,
+  MEDIA_INK,
+  motion,
+  press,
+  shape,
+  font,
+} from "@/lib/ui/theme";
 
 import logo from "../../assets/logo-dark.svg";
 import { Caption, photoUrl, SceneCard, ScenePage } from "../../components/graphics";

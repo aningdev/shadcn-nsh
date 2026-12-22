@@ -213,6 +213,9 @@ describe("the layers", () => {
         .split(sep)
         .join("/");
     }
+    if (spec === "@/lib/ui/theme" || spec.startsWith("@/lib/ui/theme/")) return null;
+    if (spec === "@/components/ui" || spec.startsWith("@/components/ui/")) return "packages/ui";
+    if (spec === "@/lib/ui" || spec.startsWith("@/lib/ui/")) return "packages/ui";
     if (spec.startsWith("@/")) return spec.slice(2);
     if (spec === "@shadcn-nsh/ui" || spec.startsWith("@shadcn-nsh/ui/")) return "packages/ui";
     if (spec === "shadcn-nsh/ui" || spec.startsWith("shadcn-nsh/ui/")) return "packages/ui";
@@ -246,12 +249,20 @@ describe("the layers", () => {
       violations([
         {
           file: "packages/theme/runtime/colors.ts",
-          source: 'import { Button } from "../../ui/button";\nimport x from "@/scripts/x";',
+          source: [
+            'import { Button } from "../../ui/button";',
+            'import x from "@/scripts/x";',
+            'import { Button as Installed } from "@/components/ui/button";',
+            'import { Icon } from "@/lib/ui/icons";',
+            'import { colors } from "@/lib/ui/theme";',
+          ].join("\n"),
         },
       ]),
     ).toEqual([
       "packages/theme/runtime/colors.ts: ../../ui/button",
       "packages/theme/runtime/colors.ts: @/scripts/x",
+      "packages/theme/runtime/colors.ts: @/components/ui/button",
+      "packages/theme/runtime/colors.ts: @/lib/ui/icons",
     ]);
   });
 });
@@ -282,5 +293,18 @@ describe("the apps", () => {
         .map((spec) => `${relative(root, path)}: ${spec}`),
     );
     expect(reaching).toEqual([]);
+  });
+
+  test("an internal lib import is caught under the source path and the install path of a public module is not", () => {
+    const publicLib = /(?:^|\/)packages\/ui\/lib\/rows$/;
+    const hit = (spec: string) =>
+      [...`import { x } from "${spec}";`.matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)]
+        .map((match) => match[1])
+        .filter((found) => !publicLib.test(found));
+    expect(hit("packages/ui/lib/icons")).toEqual(["packages/ui/lib/icons"]);
+    expect(hit("@/packages/ui/lib/icons")).toEqual(["@/packages/ui/lib/icons"]);
+    expect(hit("@shadcn-nsh/ui/lib/icons")).toEqual(["@shadcn-nsh/ui/lib/icons"]);
+    expect(hit("@/lib/ui/icons")).toEqual([]);
+    expect(hit("packages/ui/lib/rows")).toEqual([]);
   });
 });

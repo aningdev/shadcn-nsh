@@ -1,4 +1,4 @@
-// Toolbar: the official gallery's scene (`references/nsh/examples/gallery/demos/ToolbarDemo.tsx`)
+// Toolbar: NSH Gallery's scene
 // with this library's parts. `nsh/base`'s Toolbar owns the keyboard and the semantics of a bar of
 // controls: one Tab stop whose arrow keys (along its `axis`) move between the Buttons, Toggles and
 // Links inside it, its `ToolbarGroup`s and `ToggleGroup`s included; screen readers hear a toolbar,
@@ -6,18 +6,7 @@
 // the library's Toggle (bare tools that take the on fill when pressed, a press that sinks), the
 // trigger parts' own buttons, a thumb that springs to the tool chosen; none of the motion with
 // reduced motion.
-import {
-  alpha,
-  animate,
-  chart,
-  colors,
-  font,
-  motion,
-  stroke,
-  terminal,
-  TERMINAL_GAP,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   Bold,
   Check,
@@ -73,10 +62,10 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton, RoundButton } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
-import { Link } from "@/packages/ui/link";
+import { Badge } from "@/components/ui/badge";
+import { Button, IconButton, RoundButton } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Link } from "@/components/ui/link";
 import {
   Menu,
   MenuCheckboxItem,
@@ -85,17 +74,29 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
-} from "@/packages/ui/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Slider } from "@/packages/ui/slider";
-import { Toggle, ToggleGroup, toggleSizes } from "@/packages/ui/toggle";
+} from "@/components/ui/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import { Toggle, ToggleGroup, toggleSizes } from "@/components/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
   ToolbarItem,
   ToolbarOverflow,
   ToolbarSeparator,
-} from "@/packages/ui/toolbar";
+} from "@/components/ui/toolbar";
+import { Icon } from "@/lib/ui/icons";
+import {
+  alpha,
+  animate,
+  chart,
+  colors,
+  font,
+  motion,
+  stroke,
+  terminal,
+  TERMINAL_GAP,
+} from "@/lib/ui/theme";
 
 import { LastEvent, Tip } from "../../components/actions";
 import { DemoPage } from "../../components/kit";

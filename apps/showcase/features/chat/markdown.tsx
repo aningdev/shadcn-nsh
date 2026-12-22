@@ -6,11 +6,12 @@
 // it and offers Copy; code blocks carry `TextView`'s built-in copy action.
 //
 // A press on an image opens it in the library's `ImageViewer`.
-import { colors } from "@shadcn-nsh/theme";
+
 import { type JSX, signal } from "nsh";
 
-import { ImageViewer } from "@/packages/ui/image-viewer";
-import { TextView, type TextViewImage } from "@/packages/ui/text-view";
+import { ImageViewer } from "@/components/ui/image-viewer";
+import { TextView, type TextViewImage } from "@/components/ui/text-view";
+import { colors } from "@/lib/ui/theme";
 
 export function Markdown(props: {
   md: string;

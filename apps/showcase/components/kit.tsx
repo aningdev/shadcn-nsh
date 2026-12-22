@@ -1,7 +1,11 @@
 // The showcase demos' shared pieces (not shipped anywhere): the page a demo draws in, a card of
 // its sections, a wrap row, and the timers a scene waits on. Every demo file (`routes/<group>/<scene>.tsx`)
 // draws through this, so the scenes differ only in what they show. Colors come from the theme only
-// — `colors` of `@shadcn-nsh/theme` — and follow the palette and appearance the app has chosen.
+// — `colors` of the theme — and follow the palette and appearance the app has chosen.
+
+import type { JSX, ViewStyle } from "nsh";
+import { cleanup, platform, Scroll, Text, View } from "nsh";
+
 import {
   colors,
   control,
@@ -11,11 +15,10 @@ import {
   surfaceBorderWidth,
   terminal,
   resolveSurface,
-} from "@shadcn-nsh/theme";
-import type { JSX, ViewStyle } from "nsh";
-import { cleanup, platform, Scroll, Text, View } from "nsh";
+} from "@/lib/ui/theme";
 
 import { controlSize, density, narrowWindow, sectionSurface } from "../lib/look";
+
 /** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a
  * delay, so one helper stays in one place. */
 export function timers() {

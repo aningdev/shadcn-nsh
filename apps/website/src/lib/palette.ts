@@ -1,19 +1,25 @@
 /**
  * The demos' theme, as the site keeps it: the palette and the accent in the demo app's storage, which is
  * localStorage under `nsh:<the app's id>:` (nsh's `Storage` prefixes an app's keys with its id), and
- * the choices the demos themselves read (`apps/website/demos/palettes.ts`, `accents.ts`). Neither the app's
- * id nor a choice is written here: they come from the demos.
+ * the choices the demos themselves read (`apps/showcase/lib/palettes.ts`, `accents.ts`).
+ *
+ * The site writes the demos' keys and, at the moment of a choice, the showcase app's keys too.
+ * A page load does not copy one into the other.
  *
  * A choice is written before the panels load again: a running app reads its storage once, when it
  * starts, and cannot see a later write. Each panel subscribes to `onDemoThemeChange` and loads its
  * frame again (`src/components/fd/player-panel.tsx`).
  */
-import { ACCENT_KEY, accentColorOf, type AccentColorId } from "../../demos/accents";
+import { ACCENT_KEY, accentColorOf, type AccentColorId } from "../../../showcase/lib/accents";
+import { PALETTES, PALETTE_KEY, type PaletteId } from "../../../showcase/lib/palettes";
+import showcase from "../../../showcase/nsh.json";
 import demos from "../../demos/nsh.json";
-import { PALETTES, PALETTE_KEY, type PaletteId } from "../../demos/palettes";
 
 /** Where the demo app's `Storage` keeps the palette: `nsh:<its id>:palette`. */
 export const PALETTE_STORAGE_KEY = `nsh:${demos.id}:${PALETTE_KEY}`;
+
+/** The showcase app's palette key. Written only when a visitor picks a palette here. */
+const SHOWCASE_PALETTE_KEY = `nsh:${showcase.id}:${PALETTE_KEY}`;
 
 /** The palette the next page load draws in: the one stored, `nsh-gallery` when there is none or the
  * value is no palette this site offers. */
@@ -30,13 +36,21 @@ export function storedPalette(): PaletteId {
  * build-time theme without loading a theme file. */
 export function storePalette(id: PaletteId) {
   try {
-    if (id === "nsh-gallery") localStorage.removeItem(PALETTE_STORAGE_KEY);
-    else localStorage.setItem(PALETTE_STORAGE_KEY, id);
+    if (id === "nsh-gallery") {
+      localStorage.removeItem(PALETTE_STORAGE_KEY);
+      localStorage.removeItem(SHOWCASE_PALETTE_KEY);
+    } else {
+      localStorage.setItem(PALETTE_STORAGE_KEY, id);
+      localStorage.setItem(SHOWCASE_PALETTE_KEY, id);
+    }
   } catch {}
 }
 
 /** Where the demo app's `Storage` keeps the accent: `nsh:<its id>:accent`. */
 export const ACCENT_STORAGE_KEY = `nsh:${demos.id}:${ACCENT_KEY}`;
+
+/** The showcase app's accent key. Written only when a visitor picks an accent here. */
+const SHOWCASE_ACCENT_KEY = `nsh:${showcase.id}:${ACCENT_KEY}`;
 
 /** The accent color the next page load draws in; `null` keeps each palette's own primary. */
 export function storedAccent(): AccentColorId | null {
@@ -64,8 +78,13 @@ export function choosePalette(id: PaletteId) {
  * load again, as for a palette. */
 export function chooseAccent(id: AccentColorId | null) {
   try {
-    if (id === null) localStorage.removeItem(ACCENT_STORAGE_KEY);
-    else localStorage.setItem(ACCENT_STORAGE_KEY, id);
+    if (id === null) {
+      localStorage.removeItem(ACCENT_STORAGE_KEY);
+      localStorage.removeItem(SHOWCASE_ACCENT_KEY);
+    } else {
+      localStorage.setItem(ACCENT_STORAGE_KEY, id);
+      localStorage.setItem(SHOWCASE_ACCENT_KEY, id);
+    }
   } catch {}
   document.dispatchEvent(new CustomEvent(THEME_EVENT));
 }

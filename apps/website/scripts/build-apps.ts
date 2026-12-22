@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { PaletteId } from "../demos/palettes";
+import type { PaletteId } from "../../showcase/lib/palettes";
 import {
   ensureWebRuntime,
   PACKAGE_CONCURRENCY,

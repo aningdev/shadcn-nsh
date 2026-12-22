@@ -3,8 +3,8 @@
 import { cleanup, signal } from "nsh";
 import { GlobalShortcut, isAvailable } from "nsh/desktop";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 import { DemoPage } from "../../components/kit";
 import { Caption, Card, Row } from "../../components/platform";

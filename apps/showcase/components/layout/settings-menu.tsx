@@ -1,12 +1,8 @@
-import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
 import { Settings } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 import { promptForUpdate } from "nsh/updater";
 
-import { ACCENT_COLORS } from "@/apps/website/demos/accents";
-import { PALETTES } from "@/apps/website/demos/palettes";
-import { IconButton } from "@/packages/ui/button";
+import { IconButton } from "@/components/ui/button";
 import {
   Menu,
   MenuContent,
@@ -20,8 +16,13 @@ import {
   MenuSubTrigger,
   MenuTrigger,
   menuItemLabel,
-} from "@/packages/ui/menu";
+} from "@/components/ui/menu";
+import { Icon } from "@/lib/ui/icons";
+import { colors } from "@/lib/ui/theme";
 
+import { ACCENT_COLORS } from "../../lib/accents";
+import { updatesConfigured } from "../../lib/app";
+import { PALETTES } from "../../lib/palettes";
 import {
   accent,
   appearance,
@@ -50,7 +51,7 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
 ];
 
 /**
- * The app's settings, after the official gallery's: one gear opening the palettes, the
+ * The app's settings, after NSH Gallery's: one gear opening the palettes, the
  * accents (a submenu) and the appearances, each a radio group. At the foot of the sidebar it opens
  * upward; in a phone's system header (`bar`) the trigger draws no fill of its own, the header's item
  * does.
@@ -140,8 +141,8 @@ export function SettingsMenu(props: { bar?: boolean }) {
               {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
-          {/* A packaged app updates itself from the GitHub release; a browser tab never does. */}
-          <If when={platform.os !== "web"}>
+          {/* Shown when nsh.json names an updater; a browser tab never does. */}
+          <If when={updatesConfigured && platform.os !== "web"}>
             <MenuSeparator />
             <MenuItem onSelect={() => void promptForUpdate()}>Check for Updates…</MenuItem>
           </If>

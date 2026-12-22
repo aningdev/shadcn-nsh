@@ -308,8 +308,17 @@ describe("import direction", () => {
   });
 
   test("nothing in packages/ui reaches into apps, scripts or another package", () => {
-    expect(imports(`import { PALETTES } from "../../apps/website/demos/palettes";`)).toEqual([
-      ["layer", "../../apps/website/demos/palettes"],
+    expect(imports(`import { PALETTES } from "../../apps/showcase/lib/palettes";`)).toEqual([
+      ["layer", "../../apps/showcase/lib/palettes"],
+    ]);
+    expect(imports(`import { Button } from "@/components/ui/button";`)).toEqual([
+      ["layer", "@/components/ui/button"],
+    ]);
+    expect(imports(`import { Icon } from "@/lib/ui/icons";`)).toEqual([
+      ["layer", "@/lib/ui/icons"],
+    ]);
+    expect(imports(`import { colors } from "@/lib/ui/theme";`)).toEqual([
+      ["layer", "@/lib/ui/theme"],
     ]);
     expect(
       imports(

@@ -1,6 +1,4 @@
-import { alpha, colors, feedback, font, rounded, toneColor, controlFace } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
+// Hover card: NSH Gallery's scene.
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card and its panel
 // are the library's `HoverCardContent`; the trigger is one of the scene's own views, handed to
 // `HoverCardTrigger` as its element: `nsh/base` puts the hover, focus and open state on it, so a
@@ -21,16 +19,18 @@ import {
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
-import { Avatar } from "@/packages/ui/avatar";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
   type HoverCardOpenChangeReason,
-} from "@/packages/ui/hover-card";
-import { Stat } from "@/packages/ui/stat";
+} from "@/components/ui/hover-card";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, feedback, font, rounded, toneColor, controlFace } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choices, createEvents, hint, pointer } from "../../components/overlays";

@@ -1,10 +1,12 @@
 // The showcase's system-control wrappers on one page, with the theme switchable beside them: the
 // test swaps the theme live and checks the values survive the swap.
-import { activeTheme, selectTheme } from "@shadcn-nsh/theme";
-import { apple, shadcn } from "@shadcn-nsh/theme/themes";
+
 import { mount, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
+import { activeTheme, selectTheme } from "@/lib/ui/theme";
+import apple from "@/themes/apple";
+import shadcn from "@/themes/shadcn";
 
 import {
   systemLook,

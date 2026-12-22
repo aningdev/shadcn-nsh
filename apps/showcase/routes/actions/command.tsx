@@ -1,18 +1,9 @@
-// Command: the official gallery's scene (`references/nsh/examples/gallery/demos/CommandDemo.tsx`)
+// Command: NSH Gallery's scene
 // with this library's `Command`. `nsh/base` still owns the filtering (natively, by label and
 // keywords), the sections, the highlight, the keyboard and what screen readers hear; its rows are
 // virtualized, so 5 000 files filter at every keystroke. The shell sets the search bar's row and
 // the placeholder color, and `CommandRow` draws an icon, the label and the shortcut's keys.
-import {
-  colors,
-  controlHeight,
-  font,
-  hitTarget,
-  metrics,
-  terminal,
-  TERMINAL_GAP,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import {
   Archive,
   ArrowLeft,
@@ -34,7 +25,7 @@ import {
 } from "lucide";
 import { keymap, platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -42,10 +33,20 @@ import {
   CommandRow,
   type CommandItem,
   type CommandRef,
-} from "@/packages/ui/command";
-import { Dialog, DialogContent } from "@/packages/ui/dialog";
-import { Kbd } from "@/packages/ui/kbd";
-import { Spinner } from "@/packages/ui/spinner";
+} from "@/components/ui/command";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Kbd } from "@/components/ui/kbd";
+import { Spinner } from "@/components/ui/spinner";
+import { Icon } from "@/lib/ui/icons";
+import {
+  colors,
+  controlHeight,
+  font,
+  hitTarget,
+  metrics,
+  terminal,
+  TERMINAL_GAP,
+} from "@/lib/ui/theme";
 
 import { LastEvent } from "../../components/actions";
 import { DemoPage } from "../../components/kit";
@@ -243,8 +244,8 @@ function Palette() {
       }
     >
       {/* What opens the palette, as shadcn's is: an outlined button wearing a search field's box,
-          a muted prompt and the shortcut's key cap at its end. It is a button, so it is a
-          `Button`, not a field that does nothing when typed in. */}
+ a muted prompt and the shortcut's key cap at its end. It is a button, so it is a
+ `Button`, not a field that does nothing when typed in. */}
       <Button
         variant="outline"
         onPress={() => show(true)}

@@ -3,7 +3,7 @@
  * `themePages()`; this file only names the design system, the platforms `nativeTheme()` selects,
  * and the public reference. A palette missing here fails the type check.
  */
-import type { PaletteId } from "../../demos/palettes";
+import type { PaletteId } from "../../../showcase/lib/palettes";
 
 export type ThemeMeta = {
   id: PaletteId;

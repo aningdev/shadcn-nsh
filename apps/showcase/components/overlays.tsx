@@ -1,12 +1,12 @@
-import { colors, rounded, shape, font, toneColor, resolveSurface } from "@shadcn-nsh/theme";
-import type { IconNode } from "lucide";
 // Helpers the overlay demos share: a trigger, a field, the event log, and a toast host that
 // delegates to the library's `toast` / `Toaster`. Menu, popover and sheet still call
 // `createToastHost` and resolve with the action label. Sounds stay out.
+
+import type { IconNode } from "lucide";
 import type { JSX, TextStyle } from "nsh";
 import { platform, signal, Text, View } from "nsh";
 
-import { Button, type ButtonVariant } from "@/packages/ui/button";
+import { Button, type ButtonVariant } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -14,10 +14,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/packages/ui/card";
-import { Input, type InputProps } from "@/packages/ui/input";
-import { Separator } from "@/packages/ui/separator";
-import { toast as raiseToast, Toaster as ToastHost } from "@/packages/ui/toast";
+} from "@/components/ui/card";
+import { Input, type InputProps } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { toast as raiseToast, Toaster as ToastHost } from "@/components/ui/toast";
+import { colors, rounded, shape, font, toneColor, resolveSurface } from "@/lib/ui/theme";
 
 import { Caption, DemoCard } from "./kit";
 import { ThemedSegmentedControl } from "./system-controls";

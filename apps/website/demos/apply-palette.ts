@@ -29,10 +29,10 @@
 import { selectTheme } from "@shadcn-nsh/theme";
 import { Storage } from "nsh";
 
+import { ACCENT_KEY, accentColorOf } from "../../showcase/lib/accents";
+import { PALETTES, PALETTE_KEY } from "../../showcase/lib/palettes";
 import { themeInColor } from "./accent-theme";
-import { ACCENT_KEY, accentColorOf } from "./accents";
 import { paletteTheme } from "./palette-themes";
-import { PALETTES, PALETTE_KEY } from "./palettes";
 
 /** `#app`, the element the player draws an app into. */
 type Frame = { style: { visibility: string } };

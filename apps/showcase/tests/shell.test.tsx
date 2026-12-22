@@ -1,4 +1,4 @@
-// The shell's behavior, after the official gallery's: the sidebar opens a demo and its row is the
+// The shell's behavior, after NSH Gallery's: the sidebar opens a demo and its row is the
 // selected one, the toggle in the sidebar's top row hides it (the demo pane's row then carries the
 // toggle), `mod+b` does the same, the demo list is one stop of Tab with the arrows moving through it,
 // the settings menu at the sidebar's foot switches the palette (a themed color redraws at once) and

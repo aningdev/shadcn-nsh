@@ -1,5 +1,3 @@
-import { animate, colors, motion, stroke } from "@shadcn-nsh/theme";
-import { Button } from "@shadcn-nsh/ui";
 // The Navigation batch's shared bits (its files alone): the platform's line of a hint, the caption
 // row, the labeled switch a card's trailing edge shows, the settle an entrance animates with, and
 // the header bar the pages of a stack draw where the app draws headers (the desktops, the web) —
@@ -10,9 +8,11 @@ import type { JSX, ViewStyle } from "nsh";
 import { createAnimatedValue, effect, platform, reduceMotion, Text, View } from "nsh";
 import type { AnimatedValue } from "nsh";
 
-import type { NavPageSlot } from "@/packages/ui/nav-stack";
-import { Switch } from "@/packages/ui/switch";
-import { SystemSwitch } from "@/packages/ui/system-switch";
+import { Button } from "@/components/ui/button";
+import type { NavPageSlot } from "@/components/ui/nav-stack";
+import { Switch } from "@/components/ui/switch";
+import { SystemSwitch } from "@/components/ui/system-switch";
+import { animate, colors, motion, stroke } from "@/lib/ui/theme";
 
 import { systemLook } from "./system-controls";
 

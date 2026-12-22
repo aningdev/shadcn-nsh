@@ -1,12 +1,3 @@
-import {
-  alpha,
-  colors,
-  TERMINAL_COLUMN,
-  TERMINAL_GAP,
-  TERMINAL_ROW,
-  terminal,
-  shape,
-} from "@shadcn-nsh/theme";
 // The book: cumulative depth either side of the mid, and the ladder of asks over bids with the
 // bid / ask balance springing natively on top. Ported from `stocks/Book.tsx`.
 import {
@@ -21,8 +12,17 @@ import {
   View,
 } from "nsh";
 
-import { Legend } from "@/packages/ui/plot";
-import { Pressable } from "@/packages/ui/pressable";
+import { Legend } from "@/components/ui/plot";
+import { Pressable } from "@/components/ui/pressable";
+import {
+  alpha,
+  colors,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  TERMINAL_ROW,
+  terminal,
+  shape,
+} from "@/lib/ui/theme";
 
 import { compact, type Level, LEVELS, type Market, price, type Stock, toneOf } from "./market";
 import { Block, calm, grid, Head, SpringBar } from "./parts";

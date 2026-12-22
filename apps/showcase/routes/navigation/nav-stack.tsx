@@ -1,16 +1,4 @@
-import {
-  animate,
-  colors,
-  header,
-  motion,
-  rounded,
-  tints,
-  shape,
-  controlFace,
-  resolveSurface,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-// NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
+// NavStack: NSH Gallery's scene
 // with this library's parts — the safe area it renders in, a page pushed for every header
 // option (a large title, a transparent or custom header, native bar buttons, no swipe back,
 // unsaved changes asked about first), the modal presentations over the page, a stack whose
@@ -66,22 +54,34 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/packages/ui/alert-dialog";
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
-import { Dialog, DialogContent } from "@/packages/ui/dialog";
-import { Input } from "@/packages/ui/input";
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   createNavStack,
   NavPage,
   NavPageAction,
   type NavPageActionItem,
   NavStack,
-} from "@/packages/ui/nav-stack";
-import { Pressable } from "@/packages/ui/pressable";
-import { Sheet, SheetContent, type SheetDetent } from "@/packages/ui/sheet";
-import { Stat } from "@/packages/ui/stat";
+} from "@/components/ui/nav-stack";
+import { Pressable } from "@/components/ui/pressable";
+import { Sheet, SheetContent, type SheetDetent } from "@/components/ui/sheet";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import {
+  animate,
+  colors,
+  header,
+  motion,
+  rounded,
+  tints,
+  shape,
+  controlFace,
+  resolveSurface,
+} from "@/lib/ui/theme";
 
 import { Figure, photoUrl, type PhotoName } from "../../components/graphics";
 import { PAGE_WIDTH } from "../../components/kit";
@@ -587,7 +587,7 @@ function LongTitle(_props: { pop: () => void }) {
  * The page's actions, described once: `actions` for Filter (a menu with checked rows and a
  * destructive one) and the overflow row, `NavPageAction` parts for Edit and Add. iOS shows them as
  * UIKit bar buttons with native menus; Android, the desktops and the web draw them at the header's
- * end, and `PageBar` places them through `page.actions()`.
+ * end, and `PageBar` places them through `page.actions`.
  */
 function NativeBarButtons(_props: { pop: () => void }) {
   const filter = signal<"all" | "open" | "done">("all");
@@ -1143,7 +1143,7 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
 }
 
 /** A stack's pages and the app's address, the same code on every platform: the app maps its own
- * routes to an address (`#/messages/Invoice`), opens at `UrlScheme.url()`, gives each page its
+ * routes to an address (`#/messages/Invoice`), opens at `UrlScheme.url`, gives each page its
  * address as the stack changes (`onChange` → `UrlScheme.setUrl`, the browser's back included,
  * which pops the stack) and hears links (`UrlScheme.on("open")`) and the moves the stack does not
  * account for (`UrlScheme.on("change")`). Only the web shows the address. */
@@ -1358,7 +1358,7 @@ function ZoomDetail(props: { place: Place; pop: () => void }) {
 type Route = { name: "index" } | { name: "page"; page: () => JSX.Element };
 
 /**
- * NavStack, as the official gallery draws it: the index of its cards, the pages pushed over it
+ * NavStack, as NSH Gallery draws it: the index of its cards, the pages pushed over it
  * (one per header option), and the modals over those — on a stack the scene owns, filling the
  * screen the shell gave it.
  */
@@ -1645,7 +1645,7 @@ export function NavStackDemo() {
         </SheetContent>
       </Sheet>
       {/* A card in the middle of the window over the scrim: the backdrop, Escape and back close
-          it. */}
+ it. */}
       <Dialog open={sheet() === "dialog"} onOpenChange={(open) => !open && close()}>
         <DialogContent
           animation="fade"

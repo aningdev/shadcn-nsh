@@ -1,43 +1,35 @@
 // The showcase's theme, chosen in the app and kept in its storage: which palette it draws in
-// (`PALETTES` of `apps/website/demos/palettes.ts`, the one list both sides share), where its
+// (`PALETTES` in `palettes.ts`, the one list the docs site reads too), where its
 // primary comes from (the palette's own, the system accent, or a color of `ACCENT_COLORS` in
 // `accents.ts` beside it), and which appearance (the system's, or light or dark whatever it shows).
 // All switch live — `selectTheme` for the palette and the accent, `setColorScheme` for the
 // appearance — so no reload is ever needed.
 //
-// The start-up palette follows the docs demos' approach (`apps/website/demos/apply-palette.ts`):
-// the choice in this app's storage, applied as the app starts, the page hidden until it is in so
-// no visitor sees a frame of the build-time theme — and a page that carries the website's palette
-// key (same origin, so the entry the site keeps for the docs demos is this page's localStorage
-// too) starts in that palette when the app has none of its own.
+// The choice in this app's storage is applied as the app starts, and the page stays hidden until
+// it is in so no visitor sees a frame of the build-time theme. This module reads only its own
+// keys. The docs site writes those keys when a visitor picks a palette or an accent there.
+
+import { accentColor, effect, platform, setColorScheme, signal } from "nsh";
+import { Storage } from "nsh";
+import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
+
 import {
   declareWindowBackdrop,
   selectTheme,
   windowBackdrop,
   type AccentSource,
   type AppTheme,
-} from "@shadcn-nsh/theme";
-import { accentColor, effect, platform, setColorScheme, signal } from "nsh";
-import { Storage } from "nsh";
-import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
+} from "@/lib/ui/theme";
 
-import { themeFromSource, themeInColor } from "@/apps/website/demos/accent-theme";
-import { ACCENT_KEY, accentColorOf, type AccentColorId } from "@/apps/website/demos/accents";
-import demos from "@/apps/website/demos/nsh.json";
-import { paletteTheme } from "@/apps/website/demos/palette-themes";
-import { PALETTES, PALETTE_KEY, type PaletteId } from "@/apps/website/demos/palettes";
+import { themeFromSource, themeInColor } from "./accent-theme";
+import { ACCENT_KEY, accentColorOf, type AccentColorId } from "./accents";
+import { paletteTheme } from "./palette-themes";
+import { PALETTES, PALETTE_KEY, type PaletteId } from "./palettes";
 
 /** Where the app keeps the palette (`nsh.json`'s id prefixes it in the engine's entries). */
 export const PALETTE_STORAGE = PALETTE_KEY;
 /** Where the app keeps the appearance (`"system"`, `"light"` or `"dark"`). */
 const APPEARANCE_KEY = "appearance";
-
-/** Where the website keeps the docs demos' palette: `nsh:<the demos' id>:palette`
- * (`apps/website/src/lib/palette.ts` builds the same key). */
-const SITE_PALETTE_KEY = `nsh:${demos.id}:${PALETTE_KEY}`;
-
-/** Where the website keeps the docs demos' accent color, beside their palette. */
-const SITE_ACCENT_KEY = `nsh:${demos.id}:${ACCENT_KEY}`;
 
 /** Where the primary comes from: the palette's own, the system accent, or one of `ACCENT_COLORS`. */
 export type Accent = AccentSource | AccentColorId;
@@ -69,7 +61,7 @@ export const accent = (): Accent => accentChoice() ?? paletteBase()?.spec.accent
 
 /**
  * Whether the system accent can show anything: the theme runtime reads the platform's accent only
- * off the web, and NSH reports none on iOS and in the terminal (`packages/theme/runtime/state.ts`).
+ * off the web, and NSH reports none on iOS and in the terminal.
  */
 export const systemAccentShown = () => platform.os !== "web" && accentColor() !== null;
 
@@ -109,7 +101,7 @@ declareWindowBackdrop("sidebar");
 
 /**
  * Keeps the window material in step with the active theme on the desktops that draw one. Call it
- * while the app root renders: `currentWindow()` throws outside a render (after an `await`, in a
+ * while the app root renders: `currentWindow` throws outside a render (after an `await`, in a
  * handler), so the window would keep the material `nsh.json` declared.
  */
 export function followWindowBackdrop() {
@@ -133,12 +125,10 @@ export function choosePalette(id: PaletteId) {
 /** `#app`, the element the player draws an app into. */
 type Frame = { style: { visibility: string } };
 
-/** A window, as far as this module needs one: its document's `#app`, its frames, and the storage
- * the site keeps the palette in. */
+/** A window, as far as this module needs one: its document's `#app` and its frames. */
 type Window = {
   document?: { getElementById(id: string): Frame | null };
   requestAnimationFrame?(callback: () => void): number;
-  localStorage?: { getItem(key: string): string | null };
 };
 
 /** The app as the browser runs it: the page it is in (the player gives an app a page of its own, an
@@ -155,15 +145,6 @@ const page = ((): { frame: Frame; window: Window } | null => {
   }
   return null;
 })();
-
-/** What the website keeps under `key` in the page this app runs in; none elsewhere. */
-function siteChoice(key: string): string | null {
-  try {
-    return view.localStorage?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
-}
 
 /** A palette id a palette of ours answers, else null: an id nothing offers is as good as none. */
 function paletteOf(stored: string | null): PaletteId | null {
@@ -185,14 +166,14 @@ void start();
 /**
  * Applies the palette and the appearance the app starts in, then shows the page. `Storage.getItem`
  * answers a promise, so this runs while the app mounts; hiding `#app` is what keeps the build-time
- * theme off screen until it is in (`apps/website/demos/apply-palette.ts` does the same).
+ * theme off screen until it is in.
  */
 async function start() {
   let themed = false;
   try {
-    // The palette the app starts in: its own choice, else the website's, else the build-time theme.
+    // The palette the app starts in: its own choice, else the build-time theme.
     const own = await Storage.getItem(PALETTE_KEY);
-    const start = paletteOf(own) ?? paletteOf(siteChoice(SITE_PALETTE_KEY)) ?? "nsh-gallery";
+    const start = paletteOf(own) ?? "nsh-gallery";
     palette.set(start);
 
     // An appearance kept from an earlier run (`"system"` when the entry is gone or unknown).
@@ -201,9 +182,9 @@ async function start() {
     appearance.set(chosen);
     setColorScheme(chosen);
 
-    // The accent: its own choice, else the website's; none follows the palette.
+    // The accent kept from an earlier run; none follows the palette.
     const keptAccent = await Storage.getItem(ACCENT_KEY);
-    accentChoice.set(accentOf(keptAccent) ?? accentOf(siteChoice(SITE_ACCENT_KEY)));
+    accentChoice.set(accentOf(keptAccent));
 
     const theme = await paletteTheme(start);
     apply(start, theme);

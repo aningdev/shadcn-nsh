@@ -2,8 +2,7 @@
 // figure, a caption, a row, a legend, an icon tile and the action row its scenes are made of.
 // They are rebuilt here rather than reused from another batch's shared file, so this batch owns
 // what it draws. Colors come from the theme only, never a literal.
-import { alpha, colors, toneColor, type Tone, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { ChevronRight, type IconNode } from "lucide";
 import type { JSX, TextStyle } from "nsh";
 import { Text, View } from "nsh";
@@ -15,9 +14,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/packages/ui/card";
-import { ItemMedia } from "@/packages/ui/item";
-import { listRow, RowDivider } from "@/packages/ui/lib/rows";
+} from "@/components/ui/card";
+import { ItemMedia } from "@/components/ui/item";
+import { Icon } from "@/lib/ui/icons";
+import { listRow, RowDivider } from "@/lib/ui/rows";
+import { alpha, colors, toneColor, type Tone, font } from "@/lib/ui/theme";
 
 import { controlSize, density } from "../lib/look";
 

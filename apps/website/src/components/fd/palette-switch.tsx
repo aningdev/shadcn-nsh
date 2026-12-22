@@ -2,8 +2,8 @@
 
 /**
  * The demos' theme, in the demo panel's toolbar: a dropdown of the palettes the demos offer
- * (`demos/palettes.ts`), NSH Gallery (the one the demos are built with) first, and one of the accent
- * colors to try them under (`demos/accents.ts`), the palette's own first. A choice goes into the
+ * (`apps/showcase/lib/palettes.ts`), NSH Gallery (the one the demos are built with) first, and one of the accent
+ * colors to try them under (`apps/showcase/lib/accents.ts`), the palette's own first. A choice goes into the
  * demo app's storage and the panels load again — a running app cannot see a later write
  * (`src/lib/palette.ts` says why).
  */
@@ -19,8 +19,8 @@ import {
   storedPalette,
 } from "@/lib/palette";
 
-import { ACCENT_COLORS, accentColorOf, type AccentColorId } from "../../../demos/accents";
-import { PALETTES, type PaletteId } from "../../../demos/palettes";
+import { ACCENT_COLORS, accentColorOf, type AccentColorId } from "../../../../showcase/lib/accents";
+import { PALETTES, type PaletteId } from "../../../../showcase/lib/palettes";
 
 /** The accent switch's value for the palette's own primary: no entry in the demos' storage. */
 const OWN_ACCENT = "theme";

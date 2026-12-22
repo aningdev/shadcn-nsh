@@ -1,12 +1,12 @@
-import { colors } from "@shadcn-nsh/theme";
-// Collapsible: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`,
-// the Collapsible demo) with this library's parts — details under a summary, kept while
+// Collapsible: NSH Gallery's scene
+// (the Collapsible demo) with this library's parts — details under a summary, kept while
 // collapsed: what storage holds, a switch among the advanced options, and questions whose one
 // answer open at a time makes them an accordion.
 import { signal, Text, View } from "nsh";
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
-import { RowGroup } from "@/packages/ui/lib/rows";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { RowGroup } from "@/lib/ui/rows";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, RowLabel } from "../../components/kit";
 /** How far a row's hover fill reaches past its content on each side (none in the terminal). */

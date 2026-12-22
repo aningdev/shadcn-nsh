@@ -1,8 +1,7 @@
 // `Tray` of nsh/desktop: the app's icon in the system tray with a tooltip, a click and a menu. A
 // click opens a panel next to the icon, placed from the frame the click reports (macOS, Windows);
 // where the system reports no frame (Linux), it brings the showcase forward.
-import { alpha, colors, motion, resolveSurface } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { Star } from "lucide";
 import {
   cleanup,
@@ -25,9 +24,11 @@ import {
   windowState,
 } from "nsh/desktop";
 
-import { Button } from "@/packages/ui/button";
-import { ItemMedia } from "@/packages/ui/item";
-import { Status } from "@/packages/ui/status";
+import { Button } from "@/components/ui/button";
+import { ItemMedia } from "@/components/ui/item";
+import { Status } from "@/components/ui/status";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, motion, resolveSurface } from "@/lib/ui/theme";
 
 import star from "../../assets/star.svg";
 import { DemoPage } from "../../components/kit";

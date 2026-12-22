@@ -1,14 +1,15 @@
-import { colors, shape } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
-import { Pause, Play } from "lucide";
-// Video: the official gallery's player scene
-// (`references/nsh/examples/gallery/demos/Media.tsx`) — a paused, muted, looping clip with the
+// Video: NSH Gallery's player scene
+// — a paused, muted, looping clip with the
 // app's own controls or the system's, and what it reports. `Video` is `nsh`'s; the round button,
 // progress, badge and segmented control are this library's.
+
+import { Pause, Play } from "lucide";
 import { signal, Text, Video, type VideoRef, View } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, RoundButton, roundButtonGlyph } from "@/components/ui/button";
+import { Icon } from "@/lib/ui/icons";
+import { colors, shape } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choice, FigureBar } from "../../components/primitives";

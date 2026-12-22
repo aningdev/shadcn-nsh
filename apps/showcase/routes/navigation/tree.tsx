@@ -1,5 +1,4 @@
-import { colors } from "@shadcn-nsh/theme";
-// Tree: the official gallery's scene (`references/nsh/examples/gallery/demos/TreeDemo.tsx`) with
+// Tree: NSH Gallery's scene with
 // this library's parts — a project explorer whose rows report their long presses, a settings
 // sidebar with the section's words beside it, 10 100 items that stay fast, and a read-only
 // outline that locks. `nsh/base`'s Tree owns which items are expanded, which one is selected, the
@@ -20,8 +19,9 @@ import {
 } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
-import { Button } from "@/packages/ui/button";
-import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
+import { Button } from "@/components/ui/button";
+import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/components/ui/tree";
+import { colors } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage } from "../../components/kit";
 import { CaptionRow, LabeledToggle } from "../../components/navigation";

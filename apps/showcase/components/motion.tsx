@@ -1,6 +1,20 @@
 // Shared pieces of the Motion demos (this batch's files alone). The gallery's section, chip row,
 // legend, icon tile and entrance are not components of this library: `Card` is the section's
 // surface, and the rest are drawn here. Colors come from the theme only.
+
+import type { JSX, ViewStyle } from "nsh";
+import { createAnimatedValue, platform, Scroll, Text, View } from "nsh";
+
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 import {
   alpha,
   colors,
@@ -12,20 +26,7 @@ import {
   shape,
   font,
   resolveSurface,
-} from "@shadcn-nsh/theme";
-import type { JSX, ViewStyle } from "nsh";
-import { createAnimatedValue, platform, Scroll, Text, View } from "nsh";
-
-import { Badge } from "@/packages/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/packages/ui/card";
-import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+} from "@/lib/ui/theme";
 
 import { density } from "../lib/look";
 

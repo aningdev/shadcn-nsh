@@ -2,10 +2,11 @@
 // trailing control, the one-line event log the official scenes end on, a tooltip with a
 // shortcut, and the glyph table the tool demos draw from Lucide's grid. Colors come from the
 // theme only, never a literal.
-import { colors, font } from "@shadcn-nsh/theme";
+
 import { Text } from "nsh";
 
-import { tooltipBubble } from "@/packages/ui/tooltip";
+import { tooltipBubble } from "@/components/ui/tooltip";
+import { colors, font } from "@/lib/ui/theme";
 
 /** What a scene last reported, in one line: the hint until something happens. */
 export function LastEvent(props: { value: string | null; hint: string }) {

@@ -1,12 +1,11 @@
-// Keyboard: the official gallery's scene
-// (`references/nsh/examples/gallery/demos/KeyboardDemo.tsx`), ported to this library. The shared
+// Keyboard: NSH Gallery's scene,
+// ported to this library. The shared
 // keyboard API, shown four ways: keys that drive a canvas, a terminal-like surface that inspects
 // them, a child that captures while its parent observes, and a native Input that keeps its editing
 // inside all of it. `captureKeys` is the mounted policy the platform reads before native defaults
 // run; `defaultPrevented` reports that decision on each transition. It is not a callback that could
 // veto natively from JS: both listeners hear every transition, the capture decision included.
-import { alpha, colors, TERMINAL_ROW, terminal, shape, font } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+
 import { Check, GitBranch, Keyboard, Move, Terminal, TextCursorInput } from "lucide";
 import {
   Canvas,
@@ -21,10 +20,12 @@ import {
   type ViewRef,
 } from "nsh";
 
-import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
-import { Stat } from "@/packages/ui/stat";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Stat } from "@/components/ui/stat";
+import { Icon } from "@/lib/ui/icons";
+import { alpha, colors, TERMINAL_ROW, terminal, shape, font } from "@/lib/ui/theme";
 
 import { CaptionLine, DeskCard } from "../../components/desktop";
 import { DemoPage, insetSurface } from "../../components/kit";
