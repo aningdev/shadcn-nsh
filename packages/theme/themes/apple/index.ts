@@ -252,11 +252,13 @@ export const apple = defineTheme({
       edge: { color: "none", disabled: "none" },
     },
     switch: {
+      // NSSwitch's regular control size; `small` is its small one (44 × 20), and `lg`, one step above,
+      // comes to its large one (64 × 28).
       size: { pointer: [54, 24], touch: [63, 28] },
       trackOffFace: { light: "oklch(0.928 0.004 286.3)", dark: { surface: "inset" } },
       small: {
-        size: { pointer: [40, 18], touch: [48, 22] },
-        thumb: { pointer: [23, 14], touch: [28, 18] },
+        size: { pointer: [44, 20], touch: [48, 22] },
+        thumb: { pointer: [26, 16], touch: [28, 18] },
       },
       edge: { off: 0, on: 0, color: "none" },
       thumb: {
