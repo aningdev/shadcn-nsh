@@ -8,6 +8,7 @@
 
 /* Authoring types: everything a theme spec is written from (`schema.ts`). */
 export type {
+  AccentChoice,
   AccentSource,
   AnyColorKey,
   AppTheme,

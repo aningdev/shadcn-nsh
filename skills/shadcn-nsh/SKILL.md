@@ -114,7 +114,7 @@ selectTheme(blueTheme);
 - With the CLI, `add theme-<id>` writes one extra theme as a sparse `themes/<id>.ts` `defineTheme()` delta that the app can pass to `selectTheme`; it does not overwrite the build-time theme. `init --theme <id>` builds the app on that theme instead.
 - `theme.json` is the build-time layer read by NSH and Tailwind: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and color roles in `cssVars.light` / `cssVars.dark`. Edit keys rather than replacing the set. Surfaces, materials, controls, metrics, and motion live on the theme spec (`themes/<id>.ts` after a copy), not in `theme.json`.
 - Components and app code read roles through `colors`, `resolveSurface()`, `control()`, and `shape` from `@/lib/ui/theme` (or `shadcn-nsh/theme` with `nshm`). Do not copy a role into a module-level constant or read it once at module load; read theme roles during render or inside a getter so `selectTheme()` and light/dark switches update the next render.
-- To remember a user's theme, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
+- To remember a user's theme, accent, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
 
 ### Design a theme
 

@@ -38,7 +38,8 @@ await mock.module("nsh/i18n", () => ({
   setLocale: (tag: string | null) => applied.push(`locale:${tag}`),
 }));
 await mock.module("../../theme/index.ts", () => ({
-  selectTheme: (theme: { id: string } | null) => applied.push(`theme:${theme?.id ?? "preset"}`),
+  selectTheme: (theme: { id: string } | null, accent: string | null) =>
+    applied.push(`theme:${theme?.id ?? "preset"}${accent === null ? "" : ` ${accent}`}`),
 }));
 
 const { createPreferences } = await import("../lib/preferences");
@@ -124,6 +125,52 @@ test("a theme still loading is dropped when another is chosen", async () => {
   resolveLazy({ id: "lazy" });
   await Promise.resolve();
   expect(applied).toEqual(["theme:apple"]);
+});
+
+const accented = {
+  key: "preferences",
+  theme: spec.theme,
+  accent: { options: ["system", "#af52de"], default: null },
+} as const;
+
+test("the accent is applied with the theme it is chosen under, once per change", async () => {
+  stored.preferences = JSON.stringify({ theme: "apple", accent: "#af52de" });
+  const preferences = createPreferences(accented, { theme: themeOf });
+  await preferences.restore();
+  expect(applied).toEqual(["theme:apple #af52de"]);
+  preferences.set({ theme: "native" });
+  preferences.set({ accent: null });
+  preferences.set({ theme: "apple", accent: "system" });
+  expect(applied.slice(1)).toEqual(["theme:native #af52de", "theme:native", "theme:apple system"]);
+});
+
+test("an accent the app does not offer falls back to what the theme states", async () => {
+  stored.preferences = JSON.stringify({ accent: "#000000" });
+  const preferences = createPreferences(accented, { theme: themeOf });
+  await preferences.restore();
+  expect(preferences.value().accent).toBeNull();
+});
+
+test("an accent chosen while its theme loads is the one drawn", async () => {
+  const preferences = createPreferences(accented, { theme: themeOf });
+  await preferences.restore();
+  applied.length = 0;
+  preferences.set({ theme: "lazy" });
+  const first = resolveLazy;
+  preferences.set({ accent: "#af52de" });
+  first({ id: "lazy" });
+  resolveLazy({ id: "lazy" });
+  await Promise.resolve();
+  expect(applied).toEqual(["theme:lazy #af52de"]);
+});
+
+test("an accent without themes is drawn into the build-time theme", async () => {
+  const preferences = createPreferences({
+    key: "accent",
+    accent: { options: ["#af52de"], default: "#af52de" },
+  });
+  await preferences.restore();
+  expect(applied).toEqual(["theme:preset #af52de"]);
 });
 
 test("a write storage refuses leaves the choice in effect for this run", async () => {

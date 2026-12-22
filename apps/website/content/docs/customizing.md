@@ -36,6 +36,8 @@ selectTheme(blueTheme);
 
 `accent` chooses where `primary` comes from: `"theme"` (the default) uses the theme palette, while `"system"` follows the platform's system accent color and keeps the theme palette where the platform reports none and on the web. Apple, Material and WinUI 3 use `"system"`; `nsh-gallery` and `shadcn` use `"theme"`. A patch that states `tokens.light.primary` or `tokens.dark.primary` resolves to `"theme"`, so your colour wins, unless it also sets `accent: "system"`. Derived colors (`primary-foreground`, `primary-ink`, `ring` and `primary` tints) follow the resolved primary, with contrast checked against the theme surfaces. System controls take the same primary through NSH's `accentColor`.
 
+To let the user choose instead, pass the accent beside the theme: `selectTheme(apple, "#af52de")`, or `"theme"` or `"system"`. A color is taken as the primary in both appearances and derives the same colors. [Keep the user's choice](#keep-the-users-choice) stores it.
+
 ```tsx
 const followSystem = defineTheme({
   id: "follow-system",
@@ -141,7 +143,7 @@ selectTheme(nativeTheme());
 
 ### Keep the user's choice
 
-`selectTheme`, `setColorScheme` and `setLocale` last while the app runs. `createPreferences` keeps the theme, the appearance and the language the user chose and brings them back at the next start. What the app offers is plain data: a settings screen lists its options from it, and an agent can read or send the same JSON. The choices are kept as one JSON object under one `Storage` key: `storage.json` in the app's data directory on macOS, iOS, Windows, Linux and Android, `localStorage` on the web. Install it with `npx shadcn-nsh@latest add preferences`; as a TSX module it comes from `shadcn-nsh`.
+`selectTheme`, `setColorScheme` and `setLocale` last while the app runs. `createPreferences` keeps the theme, the accent, the appearance and the language the user chose and brings them back at the next start. What the app offers is plain data: a settings screen lists its options from it, and an agent can read or send the same JSON. The choices are kept as one JSON object under one `Storage` key: `storage.json` in the app's data directory on macOS, iOS, Windows, Linux and Android, `localStorage` on the web. Install it with `npx shadcn-nsh@latest add preferences`; as a TSX module it comes from `shadcn-nsh`.
 
 ```tsx
 import { createPreferences } from "@/lib/ui/preferences";
@@ -152,6 +154,7 @@ export const preferences = createPreferences(
   {
     key: "preferences",
     theme: { options: ["native", "apple"], default: "native" },
+    accent: { options: ["system", "#007aff", "#af52de"], default: null },
     appearance: { default: "system" },
     locale: { options: ["en", "zh"], default: null },
   },
@@ -161,7 +164,7 @@ export const preferences = createPreferences(
 await preferences.restore();
 ```
 
-Await `restore()` at the top of the entry, before `mount`: `Storage` answers with a promise, and the first frame then draws in the kept choices. Without `await`, the first frame shows the defaults and switches when storage answers. `preferences.value()` reads the choices in effect, and `preferences.set({ theme: "apple" })` applies one at once and keeps the set. A kept choice the app no longer offers falls back to its default. `null` as the language follows the device's. Another tab of the app on the web follows a choice one tab keeps. The window material is not a preference of its own: it follows the theme.
+Await `restore()` at the top of the entry, before `mount`: `Storage` answers with a promise, and the first frame then draws in the kept choices. Without `await`, the first frame shows the defaults and switches when storage answers. `preferences.value()` reads the choices in effect, and `preferences.set({ theme: "apple" })` applies one at once and keeps the set. A kept choice the app no longer offers falls back to its default. `null` as the language follows the device's. An accent is `"theme"` (the theme's own palette), `"system"` (the platform's accent) or a color every theme takes as its primary; `null` is what each theme states itself. Another tab of the app on the web follows a choice one tab keeps. The window material is not a preference of its own: it follows the theme.
 
 ### What the build writes
 
