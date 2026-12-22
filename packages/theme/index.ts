@@ -32,10 +32,6 @@ export type {
   GradientStop,
   GlassEffectName,
   GlassRole,
-  BlurMaterial,
-  MaterialPreset,
-  MaterialRecipe,
-  MaterialSpec,
   RoleSurfaceSpec,
   MetricsSpec,
   Mode,
@@ -108,8 +104,21 @@ export type { Vec4 } from "./effects";
 export { defineTheme } from "./schema";
 export { chooseSystemAccent, withSystemAccent } from "./accent";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
-export { GLASS_EDGE, MATERIAL_FALLBACK, MATERIAL_PRESETS, fallbackOf } from "./materials";
-export { resolveMaterialPreset, rgbCss, type ResolvedMaterialPreset } from "./material-resolve";
+export {
+  GLASS_EDGE,
+  defineMaterials,
+  hasMaterial,
+  materialOf,
+  materials,
+  tintOf,
+  type Material,
+  type MaterialDefinition,
+  type MaterialFields,
+  type MaterialName,
+  type MaterialOverride,
+  type MaterialTint,
+  type WindowsMaterial,
+} from "./materials";
 
 export {
   CAPSULE_RADIUS,

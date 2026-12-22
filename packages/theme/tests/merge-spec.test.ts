@@ -115,11 +115,9 @@ describe("mergeTokens derived foregrounds", () => {
     expect(declared.spec.tokens.dark["card-foreground"]).toBe(derived["card-foreground"]);
   });
 
-  test("a material patch replaces the inherited MaterialSpec whole", () => {
-    const base = { material: { glass: "regular", blur: "regular" } };
-    expect(mergeSpec<unknown>(base, { material: { blur: "thick" } })).toEqual({
-      material: { blur: "thick" },
-    });
+  test("a material patch replaces the inherited material name whole", () => {
+    const base = { material: "glass" };
+    expect(mergeSpec<unknown>(base, { material: "thick" })).toEqual({ material: "thick" });
     expect(mergeSpec<unknown>(base, { material: null })).toEqual({ material: null });
   });
 });

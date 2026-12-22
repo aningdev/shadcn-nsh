@@ -8,7 +8,8 @@
  */
 import type { MacOsBackdrop } from "nsh";
 
-import type { MaterialSpec, ShadowPart, SurfaceRole } from "../schema";
+import type { Material } from "../materials";
+import type { ShadowPart, SurfaceRole } from "../schema";
 import type { MaterialHost, MaterialMode, MaterialModeOptions } from "./surfaces";
 
 /** The eight stacking layers, in stacking order. */
@@ -134,20 +135,13 @@ function supportsGlassEffect(platformOs: string, version: string): boolean {
  *    material is not drawn: the system window material shows through with only the border.
  * 2. `glass`: `spec.glass` is set, the layer allows glass (`chrome` / `dock`) and the platform
  *    draws `glassEffect` (iOS/macOS 26+, Android 13+).
- * 3. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic. (An
- *    iOS popup has no native popup props, so it falls to `css`.)
- * 4. `css`: web content, chrome and dock layers, and a Windows non-window-level view.
- * 5. `opaque`: nested in another material, terminal, Android <= 12, Windows window-level,
- *    Linux (its backend draws no `backdropFilter`), a web reading panel (overlay, modal, hint:
- *    Safari leaves its backdrop unblurred, and the thin fill alone lets the content behind show
- *    through the text), and anything else.
+ * 3. `native`: iOS `backdropMaterial`; macOS view/popup backdrop; Windows popup Acrylic.
+ * 4. `opaque`: everything else — nested in another material, terminal, Android, Windows
+ *    views/window-level layers, web, Linux, and an iOS popup host.
  *
  * `windowLevel` is true for a surface on the window frame itself (`chrome`), with no app content
  * beneath it.
  */
-/** The roles people read through: menus, toasts, dialogs and tooltips. */
-const READING_ROLES: ReadonlySet<SurfaceRole | null> = new Set(["overlay", "modal", "hint"]);
-
 function materialLadder(
   platformOs: string,
   version: string,
@@ -155,8 +149,7 @@ function materialLadder(
   nested: boolean,
   windowLevel: boolean,
   glassAllowed: boolean,
-  reading: boolean,
-  spec: MaterialSpec | null | undefined,
+  spec: Material | null | undefined,
   options: MaterialModeOptions,
 ): MaterialMode {
   if (nested || options.terminal) return "opaque";
@@ -176,16 +169,13 @@ function materialLadder(
   }
   switch (platformOs) {
     case "ios":
-      return host === "popup" ? "css" : "native";
+      return host === "popup" ? "opaque" : "native";
     case "macos":
       return "native";
     case "android":
       return "opaque";
     case "windows":
-      if (host === "popup") return "native";
-      return host === "view" && !windowLevel ? "css" : "opaque";
-    case "web":
-      return reading ? "opaque" : "css";
+      return host === "popup" ? "native" : "opaque";
     default:
       return "opaque";
   }
@@ -203,7 +193,7 @@ export function layerMaterialMode(
   layer: Layer,
   host: MaterialHost,
   nested: boolean,
-  spec: MaterialSpec | null | undefined,
+  spec: Material | null | undefined,
   options: MaterialModeOptions,
 ): MaterialMode {
   const layerSpec = LAYERS[layer];
@@ -215,7 +205,6 @@ export function layerMaterialMode(
     nested,
     layerSpec.windowLevel,
     glassAllowed,
-    READING_ROLES.has(layerSpec.role),
     spec,
     options,
   );
@@ -231,7 +220,7 @@ export function materialMode(
   version: string,
   place: Layer,
   nested = false,
-  spec: MaterialSpec | null | undefined = null,
+  spec: Material | null | undefined = null,
   options: MaterialModeOptions = {},
 ): MaterialMode {
   const layer = LAYERS[place];
@@ -273,12 +262,13 @@ export function macosMaterial(
   layer: Layer,
   host: MaterialHost,
   touch = false,
+  material?: Material | null,
 ): MacOsBackdrop | null {
-  const material = macosMaterialName(layer, touch);
-  if (material === undefined) return null;
+  const name = material?.macos ?? macosMaterialName(layer, touch);
+  if (name === undefined) return null;
   const behindWindow = host === "popup" || layer === "chrome";
   return {
-    material,
+    material: name,
     blending: behindWindow ? "behindWindow" : "withinWindow",
     ...(host === "popup" ? { state: "active" as const } : {}),
   };

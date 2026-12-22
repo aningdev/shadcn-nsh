@@ -278,9 +278,10 @@ describe("Theme Studio config", () => {
     });
   });
 
-  test("material summary names the blur tier and derived fallback", () => {
-    expect(materialSummary({ blur: "regular" })).toBe("regular, frosted fallback");
-    expect(materialSummary({ glass: "regular", blur: "regular" })).toBe("regular, liquid fallback");
+  test("material summary names the material or none", () => {
+    expect(materialSummary("regular")).toBe("regular");
+    expect(materialSummary("glass-clear")).toBe("glass-clear");
+    expect(materialSummary(null)).toBe("no material");
     expect(materialSummary(undefined)).toBe("no material");
   });
 
@@ -288,28 +289,28 @@ describe("Theme Studio config", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: { blur: "thick" } },
+      materials: { overlay: "thick" },
     });
-    expect(config.materials).toEqual({ overlay: { blur: "thick" } });
+    expect(config.materials).toEqual({ overlay: "thick" });
     expect(materialChanged(config, "overlay")).toBe(true);
     expect(materialChanged(config, "modal")).toBe(false);
-    expect(effectiveMaterialOf(config, "overlay")).toEqual({ blur: "thick" });
-    expect(baseMaterialOf("apple", "overlay")).toEqual({ blur: "regular" });
+    expect(effectiveMaterialOf(config, "overlay")).toBe("thick");
+    expect(baseMaterialOf("apple", "overlay")).toBe("regular");
 
     const patch = toPatch(config, baseSpecOf("apple"));
-    expect(patch.surfaces).toEqual({ overlay: { material: { blur: "thick" } } });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toEqual({ blur: "thick" });
+    expect(patch.surfaces).toEqual({ overlay: { material: "thick" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("thick");
     const source = toSource(config);
     expect(source).toContain("surfaces: {");
     expect(source).toContain("overlay: {");
-    expect(source).toContain('blur: "thick",');
+    expect(source).toContain('material: "thick",');
   });
 
   test("material equal to the base is left out of both outputs", () => {
     const config = parseConfig({
       v: 1,
       base: "nsh-gallery",
-      materials: { glass: { blur: "regular", glass: "regular" }, overlay: null },
+      materials: { glass: "glass", overlay: null },
     });
     expect(materialChanged(config, "glass")).toBe(false);
     expect(materialChanged(config, "overlay")).toBe(false);
@@ -318,19 +319,17 @@ describe("Theme Studio config", () => {
     expect(toSource(config)).not.toContain("surfaces:");
   });
 
-  test("turning glass off on a glass base role resolves a material without glass", () => {
-    const base = baseSpecOf("nsh-gallery");
-    expect(base.surfaces.glass.material).toEqual({ glass: "regular", blur: "regular" });
+  test("the old object material format is ignored as an invalid value", () => {
     const config = parseConfig({
       v: 1,
       base: "nsh-gallery",
-      materials: { glass: { blur: "regular" } },
+      materials: {
+        glass: { blur: "regular" },
+        overlay: "thick",
+        modal: "not-a-material",
+      },
     });
-    const patch = toPatch(config, base);
-    expect(patch.surfaces).toEqual({ glass: { material: { blur: "regular" } } });
-    const material = defineTheme(patch).spec.surfaces.glass.material;
-    expect(material).toEqual({ blur: "regular" });
-    expect(material && "glass" in material).toBe(false);
+    expect(config.materials).toEqual({ overlay: "thick" });
   });
 
   test("a null material override resolves to no material", () => {
@@ -344,51 +343,34 @@ describe("Theme Studio config", () => {
     expect(toSource(config)).toContain("material: null,");
   });
 
-  test("a material override keeps the base role's tint", () => {
-    const base = baseSpecOf("apple");
-    const synthetic = {
-      ...base,
-      surfaces: {
-        ...base.surfaces,
-        overlay: {
-          ...base.surfaces.overlay,
-          material: { blur: "regular" as const, tint: "primary" as const },
-        },
-      },
-    };
+  test("a material override replaces the base role's material name", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: { blur: "thick", glass: "clear" } },
+      materials: { overlay: "thick" },
     });
-    const patch = toPatch(config, synthetic);
-    expect(patch.surfaces).toEqual({
-      overlay: { material: { blur: "thick", glass: "clear", tint: "primary" } },
-    });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toEqual({
-      blur: "thick",
-      glass: "clear",
-      tint: "primary",
-    });
+    const patch = toPatch(config, baseSpecOf("apple"));
+    expect(patch.surfaces).toEqual({ overlay: { material: "thick" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("thick");
   });
 
-  test("invalid material fields are dropped and null is kept", () => {
+  test("invalid material names are dropped and null is kept", () => {
     const parsed = parseConfig({
       v: 1,
       base: "nsh-gallery",
       materials: {
-        bogus: { blur: "thin" },
-        chrome: { blur: "huge" },
-        overlay: { blur: "regular", glass: "fancy" },
+        bogus: "thin",
+        chrome: "huge",
+        overlay: "regular",
         modal: null,
-        hint: "thin",
-        glass: { blur: "thin", glass: "clear", extra: 1 },
+        hint: "clear",
+        glass: 1,
       },
     });
     expect(parsed.materials).toEqual({
-      overlay: { blur: "regular" },
+      overlay: "regular",
       modal: null,
-      glass: { blur: "thin", glass: "clear" },
+      hint: "clear",
     });
   });
 
@@ -402,7 +384,7 @@ describe("Theme Studio config", () => {
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
       font: { sans: "Inter" },
-      materials: { overlay: { blur: "thick" } },
+      materials: { overlay: "thick" },
     });
     const sections: ConfigSection[] = [
       "theme",

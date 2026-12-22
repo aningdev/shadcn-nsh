@@ -1,17 +1,11 @@
-import {
-  layerSurface,
-  selectTheme,
-  surface,
-  type MaterialSpec,
-  controlFace,
-} from "@shadcn-nsh/theme";
+import { layerSurface, selectTheme, surface, type Material, controlFace } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { nativeTheme } from "../../../packages/theme/themes/native";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "../../../packages/ui";
 
-const materialLabel = (material: MaterialSpec | null | undefined): string =>
-  material ? material.blur : "none";
+const materialLabel = (material: Material | null | undefined): string =>
+  material ? material.name : "none";
 
 const glassKeys = (style: object) =>
   Object.keys(style)

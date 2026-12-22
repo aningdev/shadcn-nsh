@@ -17,10 +17,6 @@ export type {
   FaceExpr,
   GlassEffectName,
   GlassRole,
-  BlurMaterial,
-  MaterialPreset,
-  MaterialRecipe,
-  MaterialSpec,
   RoleSurfaceSpec,
   SheenSpec,
   GradientSpec,
@@ -62,8 +58,21 @@ export type {
 } from "./paradigm";
 export { expandParadigm } from "./paradigm";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
-export { MATERIAL_FALLBACK, MATERIAL_PRESETS, fallbackOf } from "./materials";
-export { resolveMaterialPreset, rgbCss, type ResolvedMaterialPreset } from "./material-resolve";
+export {
+  GLASS_EDGE,
+  defineMaterials,
+  hasMaterial,
+  materialOf,
+  materials,
+  tintOf,
+  type Material,
+  type MaterialDefinition,
+  type MaterialFields,
+  type MaterialName,
+  type MaterialOverride,
+  type MaterialTint,
+  type WindowsMaterial,
+} from "./materials";
 
 export { LAYERS, type Layer, type LayerSpec } from "./runtime/layers";
 

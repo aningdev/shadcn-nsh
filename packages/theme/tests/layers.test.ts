@@ -4,6 +4,7 @@
  */
 import { describe, expect, test } from "bun:test";
 
+import { materials } from "../materials";
 import { LAYERS, macosMaterial, materialMode, type Layer, type LayerSpec } from "../runtime/layers";
 import type { SurfaceRole } from "../schema";
 import { ALL_THEMES } from "../themes";
@@ -17,7 +18,7 @@ const versions: Record<string, string> = {
   linux: "1",
   web: "1",
 };
-const glassSpec = { glass: "regular", blur: "regular" } as const;
+const glassSpec = materials.glass;
 
 describe("layers", () => {
   test("keep the stacking order and structural invariants", () => {

@@ -6,7 +6,7 @@ import {
   selectTheme,
   surface,
   type ControlFaceRole,
-  type MaterialSpec,
+  type Material,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
@@ -34,8 +34,8 @@ const ROLES = [
 ] as const satisfies readonly (SurfaceRole | ControlFaceRole | "indicator")[];
 
 /** One surface as it reaches the view: its material, style, platform props and blur. */
-const materialLabel = (material: MaterialSpec | null | undefined): string | null =>
-  material ? material.blur : null;
+const materialLabel = (material: Material | null | undefined): string | null =>
+  material ? material.name : null;
 
 const LAYER_NAMES = {
   chrome: "chrome",

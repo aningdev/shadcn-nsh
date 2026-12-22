@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Apple
-description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and CSS blur or opaque fills elsewhere."
+description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and opaque role surfaces elsewhere."
 colors:
   scrim: "#00000066"
   light:
@@ -200,7 +200,7 @@ components:
 
 ## Overview
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and CSS blur or opaque fills elsewhere.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and opaque role surfaces elsewhere.
 
 ## Colors
 
@@ -250,7 +250,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple glass is system first: `chrome`, `overlay` and `hint` use `regular` (CSS fallback `frosted`), `modal` uses `thick` (CSS fallback `satin`), and `glass` uses system `regular` with `glass: "regular"` (CSS fallback `liquid`). Native views draw no fill unless a tint is given, macOS chrome blends behind the window, and the CSS path draws the derived fallback preset. Motion uses snappy, smooth, and bouncy springs.
+Apple glass names the shared material table: `chrome`, `overlay`, `hint` and `glass` use `regular` (with system glass on `chrome` and `glass`), and `modal` uses `thick`. Native views draw the system material without a CSS fallback; where the platform cannot draw it the role keeps its opaque surface, and macOS chrome blends behind the window. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

@@ -1,9 +1,4 @@
-import {
-  MATERIAL_PRESETS,
-  fallbackOf,
-  isMaterialRecipe,
-  isPairedPreset,
-} from "../../packages/theme/materials";
+import { hasMaterial, materialOf, tintOf } from "../../packages/theme/materials";
 /**
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
@@ -448,8 +443,8 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     fail('motion.presets.themeSwitch.duration must be 0 when kind is "none"');
   }
 
-  // 7b. A glass edge is a light hairline: composited over the glass face (worst of black and white
-  // behind) it is never darker than the face.
+  // 7b. A system-glass edge is a light hairline: composited over the role's face it is never darker
+  // than the face.
   for (const mode of ["light", "dark"] as const) {
     for (const e of glassEdges(entry, mode)) {
       if (e.dark) {
@@ -497,40 +492,38 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           `${at} background fill has alpha ${(fill.a ?? 1).toFixed(3)}; surface fills must be opaque`,
         );
       }
+      for (const [name, override] of Object.entries(spec.materials ?? {})) {
+        if (!hasMaterial(name)) fail(`materials.${name} is not a built-in material`);
+        const tint = tintOf(override, mode);
+        if (tint !== undefined && layerColor(tint as never, entry, mode) === undefined) {
+          fail(`materials.${name}.${mode} tint must resolve to a colour`);
+        }
+      }
       if (merged.material) {
-        const material = merged.material;
+        const materialName = merged.material;
         if (!GLASS_ROLES.has(role)) {
           fail(`${at} material is only allowed on chrome, overlay, modal, hint and glass`);
         }
-        const names = new Set([
-          ...Object.keys(MATERIAL_PRESETS),
-          ...Object.keys(spec.materials ?? {}),
-        ]);
-        for (const [name, preset] of Object.entries(spec.materials ?? {})) {
-          if (!isMaterialRecipe(preset) && !isPairedPreset(preset)) {
-            fail(`materials.${name} must be a recipe or a light/dark preset pair`);
-          }
+        if (!hasMaterial(materialName)) {
+          fail(`${at} uses unknown material "${materialName}"`);
+          continue;
         }
+        const material = materialOf(entry, materialName);
         if (
           role !== "chrome" &&
           role !== "glass" &&
-          (material.blur === "ultraThin" || material.blur === "thin")
+          (material.ios === "ultraThin" || material.ios === "thin")
         ) {
           fail(
-            `${at} blur ${material.blur} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
+            `${at} ios ${material.ios} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
           );
         }
         if (material.glass === "clear" && role !== "glass") {
           fail(`${at} material glass clear is only allowed on glass`);
         }
-        if (material.tint !== undefined) {
-          const tint = layerColor(material.tint as never, entry, mode);
-          if (tint === undefined) fail(`${at} material tint must resolve to a colour`);
-          else if ((tint.a ?? 1) < 0.999) fail(`${at} material tint must be opaque`);
-        }
-        const fallback = fallbackOf(material);
-        if (!names.has(fallback)) {
-          fail(`${at} unknown material fallback preset "${fallback}"`);
+        const tint = tintOf(material, mode);
+        if (tint !== undefined && layerColor(tint as never, entry, mode) === undefined) {
+          fail(`${at} material tint must resolve to a colour`);
         }
       }
     }

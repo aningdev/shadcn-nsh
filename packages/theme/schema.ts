@@ -12,9 +12,7 @@
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
  */
 
-import type { BackdropMaterial } from "nsh";
-
-import { MATERIAL_PRESETS, isMaterialRecipe, isPairedPreset } from "./materials";
+import { hasMaterial, mergeMaterial, type MaterialName, type MaterialOverride } from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 import { evaluateRelativeOklch, parseOklchValue, parseRelativeOklch } from "./relative-color";
@@ -174,9 +172,6 @@ export type ShadowExpr = ShadowPart | readonly ShadowPart[] | (string & {}) | nu
 /** NSH `glassEffect`'s non-`none` values (without `interactive`). */
 export type GlassEffectName = "regular" | "clear";
 
-/** NSH iOS `BackdropMaterial`, as it is. */
-export type BlurMaterial = BackdropMaterial;
-
 /** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
 export interface SheenSpec {
   readonly x?: number;
@@ -185,42 +180,6 @@ export interface SheenSpec {
   readonly spread?: number;
   readonly color: ColorExpr;
 }
-
-/** One CSS material recipe: what a preset draws where the system material is not used. */
-export interface MaterialRecipe {
-  /** Background colour, alpha included. */
-  readonly fill?: ColorExpr;
-  /** `backgroundImage`, drawn over `fill` (CSS gradient list). */
-  readonly gradient?: string;
-  /** Backdrop blur radius in points; 0 draws no blur. */
-  readonly blur: number;
-  /** Backdrop saturation multiplier; omitted draws none. */
-  readonly saturate?: number;
-  /** 1px border colour. */
-  readonly edge?: ColorExpr;
-  /** Inset highlights. */
-  readonly sheen?: readonly SheenSpec[];
-  /** Text colour on the material; omitted keeps the role's ink. */
-  readonly ink?: ColorExpr;
-}
-
-/** A material preset, either one recipe for both appearances or one per appearance. */
-export type MaterialPreset =
-  | MaterialRecipe
-  | { readonly light: MaterialRecipe; readonly dark: MaterialRecipe };
-
-/**
- * The material a surface draws: the system material first, with a CSS fallback preset derived
- * from `glass` and `blur` (`fallbackOf`).
- */
-export type MaterialSpec = {
-  /** Platforms with Liquid Glass draw system glass; omitted draws no glass. */
-  readonly glass?: GlassEffectName;
-  /** The blur tier; the system material's thickness and the CSS fallback. */
-  readonly blur: BlurMaterial;
-  /** Native tint; omitted lets the system material tint itself. */
-  readonly tint?: ColorExpr;
-};
 
 /** One colour stop of a gradient fill; `at` is a fraction of the gradient line, or a `[start, end]` pair in points. */
 export interface GradientStop {
@@ -261,7 +220,7 @@ export interface SurfaceLayer {
   /** Inner light layers, drawn as inset `boxShadow` before the layer's own shadow. */
   readonly sheen?: readonly SheenSpec[];
   /** Material on this surface (`chrome`, `overlay`, `modal`, `hint`, `glass`). */
-  readonly material?: MaterialSpec | null;
+  readonly material?: MaterialName | null;
   /** Android elevation (points). */
   readonly elevation?: number | null;
 }
@@ -276,7 +235,7 @@ export type GlassRole = "chrome" | "overlay" | "modal" | "hint" | "glass";
 
 type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "material"> &
   (R extends GlassRole
-    ? { readonly material?: MaterialSpec | null }
+    ? { readonly material?: MaterialName | null }
     : { readonly material?: never });
 
 /** A surface role's spec: material only on the roles that allow it. */
@@ -878,8 +837,8 @@ export interface ThemeSpec {
   readonly controls: ControlsSpec;
   /** The window material this theme draws its chrome over. Omitted means no content effect. */
   readonly window?: WindowSpec;
-  /** Recipes that replace built-in fallback presets (`clear`, `frosted`, `satin`, `liquid`) by name. */
-  readonly materials?: Record<string, MaterialPreset>;
+  /** Overrides of existing materials by name; each field replaces whole. */
+  readonly materials?: Partial<Record<MaterialName, MaterialOverride>>;
   readonly meta?: ThemeMeta;
 }
 
@@ -896,18 +855,15 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
       ? T
-      : T extends MaterialPreset
-        ? T
-        : T extends MaterialSpec
-          ? T
-          : T extends object
-            ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
-            : T;
+      : T extends object
+        ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
+        : T;
 
 export interface ThemePatch extends Omit<DeepPartial<ThemeSpec>, "id" | "label" | "meta"> {
   readonly id: string;
   readonly label: string;
   readonly extends: ThemeSpec;
+  readonly materials?: Partial<Record<MaterialName, MaterialOverride>>;
   /**
    * L1 axes. Expanded after `extends` and before this patch's own L2 fields, which win.
    * Stripped from the resolved `ThemeSpec`.
@@ -1153,18 +1109,57 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
   };
 }
 
-/** A spec's `materials` only override the four built-in fallback presets, each with a valid recipe. */
+/** The fields a theme may override on a material (`MaterialFields`). */
+const MATERIAL_OVERRIDE_FIELDS = new Set(["glass", "ios", "macos", "windows", "tint"]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** A spec names only materials the table defines, and overrides only their known fields. */
 function validateMaterialReferences(spec: ThemeSpec): void {
-  for (const [name, preset] of Object.entries(spec.materials ?? {})) {
-    if (!(name in MATERIAL_PRESETS)) {
-      throw new Error(
-        `theme(${spec.id}): unknown material preset "${name}"; a theme overrides only ${Object.keys(MATERIAL_PRESETS).join(", ")}`,
-      );
+  for (const [name, override] of Object.entries(spec.materials ?? {})) {
+    if (!hasMaterial(name)) {
+      throw new Error(`theme(${spec.id}): unknown material "${name}"`);
     }
-    if (!isMaterialRecipe(preset) && !isPairedPreset(preset)) {
-      throw new Error(`theme(${spec.id}): material preset "${name}" is not a recipe`);
+    for (const key of Object.keys(override)) {
+      if (!MATERIAL_OVERRIDE_FIELDS.has(key)) {
+        throw new Error(`theme(${spec.id}): material "${name}" has unknown field "${key}"`);
+      }
+    }
+    if (override.ios !== undefined && typeof override.ios !== "string") {
+      throw new Error(`theme(${spec.id}): material "${name}" ios needs a material name`);
+    }
+    if (override.windows !== undefined) {
+      const opacity = override.windows?.opacity;
+      if (
+        !isRecord(opacity) ||
+        typeof opacity.light !== "number" ||
+        typeof opacity.dark !== "number"
+      ) {
+        throw new Error(`theme(${spec.id}): material "${name}" windows needs opacity`);
+      }
     }
   }
+  for (const role of Object.keys(spec.surfaces) as SurfaceRole[]) {
+    const material = spec.surfaces[role]?.material;
+    if (material !== undefined && material !== null && !hasMaterial(material)) {
+      throw new Error(`theme(${spec.id}): surface "${role}" uses unknown material "${material}"`);
+    }
+  }
+}
+
+/** Merge theme material overrides: each material's fields merge through `mergeMaterial`. */
+function mergeMaterialOverrides(
+  base: Partial<Record<MaterialName, MaterialOverride>>,
+  patch: Partial<Record<MaterialName, MaterialOverride>> | undefined,
+): Partial<Record<MaterialName, MaterialOverride>> {
+  const out: Record<string, MaterialOverride> = { ...base };
+  for (const [name, override] of Object.entries(patch ?? {})) {
+    const previous = out[name];
+    out[name] = previous === undefined ? override : mergeMaterial(previous, override);
+  }
+  return out as Partial<Record<MaterialName, MaterialOverride>>;
 }
 
 /** Source patch of each theme built with `extends`, for tooling (`themePatch`). */
@@ -1180,7 +1175,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
   let spec: ThemeSpec;
   if ("extends" in input) {
     const base = patchBase(input);
-    const materials = mergeSpec(base.materials ?? {}, input.materials);
+    const materials = mergeMaterialOverrides(base.materials ?? {}, input.materials);
     const window = mergeSpec(base.window, input.window);
     spec = {
       id: input.id,

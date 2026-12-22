@@ -59,7 +59,7 @@ const squareTheme = defineTheme({
 });
 ```
 
-A surface's material is the platform's own first: `glass` asks for system glass where the platform has it, `blur` asks for the native material tier, and on the CSS path the material draws the built-in preset derived from those fields (`glass` → `liquid`; otherwise `ultraThin` / `thin` → `clear`, `regular` → `frosted`, `thick` / `chrome` → `satin`). A theme can override one of those four CSS presets without changing the system material:
+A surface's `material` is a name from the shared material table in `packages/theme/materials.ts`: `clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted` or `glass-bar`. The table maps each name to the platform's own material (system glass, iOS `backdropMaterial`, macOS material, WinUI acrylic opacity) and its optional tint. A theme overrides a few fields of an existing material without changing the others:
 
 ```tsx
 import { defineTheme } from "shadcn-nsh/theme";
@@ -70,19 +70,21 @@ const glassTheme = defineTheme({
   label: "Glass",
   extends: apple.spec,
   materials: {
-    frosted: {
-      light: { fill: "#FFFFFF99", blur: 24, saturate: 1.4 },
-      dark: { fill: "#00000080", blur: 24, saturate: 1.4, ink: "#FFFFFF" },
+    regular: {
+      ios: "regular",
+      macos: "popover",
+      windows: { opacity: { light: 0.82, dark: 0.94 } },
+      tint: { color: "card", alpha: 0.4 },
     },
   },
   surfaces: {
-    overlay: { material: { blur: "regular" } }, // system first, CSS fallback frosted
-    modal: { material: { blur: "thick" } }, // system first, CSS fallback satin
+    overlay: { material: "regular" },
+    modal: { material: "thick" },
   },
 });
 ```
 
-`ThemeSpec.materials` overrides the built-in fallback names (`clear`, `frosted`, `satin`, `liquid`); surfaces do not name presets directly. The runtime raises a preset's alpha or adds a role-background underlay when its ink would fall under 4.5:1, so presets stay readable without style overrides. The built-in presets and tier mapping are listed in [Theme specification](theme.md#material).
+`ThemeSpec.materials` can override fields of existing material names (`glass`, `ios`, `macos`, `windows`, `tint`); unknown names and fields are rejected by `defineTheme()`. A material with no tint draws the system material as-is; a tinted material requires its tint, laid over the `glass` role background, to keep the role's ink and `muted-foreground` at 4.5:1. Built-in materials and their platform values are listed in [Theme specification](theme.md#material).
 
 With the CLI, the same call lives in a file the app owns: `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](themes.md).
 

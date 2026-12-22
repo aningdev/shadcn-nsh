@@ -11,9 +11,9 @@ test("a glass frame inside a glass frame draws its opaque fill only", async () =
     height: 1200,
   });
 
-  // On the page the surfaces blur, but a web reading panel is opaque (Safari leaves its backdrop
-  // unblurred); inside glass everything is nested and opaque.
-  expect(findRequired(app, "page-filter=")).toContain("blur(");
+  // Web has no material path, so every surface is opaque; inside glass everything is nested and
+  // opaque too.
+  expect(findRequired(app, "page-filter=")).toBe("none");
   expect(findRequired(app, "nested-filter=")).toBe("none");
   expect(findRequired(app, "overlay-filter=")).toBe("none");
   expect(findRequired(app, "nested-overlay-filter=")).toBe("none");

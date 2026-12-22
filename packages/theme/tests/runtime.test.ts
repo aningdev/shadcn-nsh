@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import { resolveMaterialPreset } from "../material-resolve";
+import { materialOf, materials, tintOf } from "../materials";
 import { parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
@@ -190,7 +190,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(null);
   });
 
-  test("material draws glass, native, CSS or opaque by platform, host and role", () => {
+  test("material draws glass, native or opaque by platform, host and role", () => {
     const alphaOf = (css: unknown) => {
       const text = String(css);
       if (!text.endsWith(")")) return 1;
@@ -204,15 +204,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         id: "test-material-channels",
         label: "Test Material Channels",
         surfaces: {
-          chrome: {
-            material: { ...(opts.glass ? { glass: "regular" as const } : {}), blur: "regular" },
-          },
-          overlay: {
-            material: { ...(opts.glass ? { glass: "regular" as const } : {}), blur: "regular" },
-          },
-          modal: { material: { blur: "thick" } },
-          hint: { material: { blur: "regular" } },
-          glass: { material: { glass: "regular", blur: "regular" } },
+          chrome: { material: opts.glass ? "glass" : "regular" },
+          overlay: { material: opts.glass ? "glass" : "regular" },
+          modal: { material: "thick" },
+          hint: { material: "regular" },
+          glass: { material: "glass" },
         },
       });
     try {
@@ -220,7 +216,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "26.0";
       selectTheme(materialTheme());
       const menu = layerSurface("toast");
-      expect(menu.material).toEqual({ blur: "regular" });
+      expect(menu.material).toEqual(materials.regular);
       expect(menu.materialMode).toBe("native");
       expect(menu.platformProps.macos?.backdrop).toEqual({
         material: "popover",
@@ -277,19 +273,20 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(layerSurface("dock").style.glassEffect).toBeUndefined();
       expect(layerSurface("dock").platformProps.ios).toEqual({ backdropMaterial: "regular" });
       const iosPopup = layerSurface("popover");
-      expect(iosPopup.materialMode).toBe("css");
+      expect(iosPopup.materialMode).toBe("opaque");
       expect(iosPopup.platformProps.ios).toBeUndefined();
-      expect(blurOf(iosPopup)).toContain("blur(");
+      expect(blurOf(iosPopup)).toBeUndefined();
+      expect(alphaOf(iosPopup.style.backgroundColor)).toBe(1);
 
-      // Windows blurs in a non-window-level view, popup takes native blur, others opaque.
+      // Windows takes native blur on a popup host; views and window-level layers are opaque.
       platformMock.os = "windows";
       platformMock.version = "11";
       selectTheme(null);
       selectTheme(materialTheme());
       const winView = layerSurface("toast");
-      expect(winView.materialMode).toBe("css");
-      expect(blurOf(winView)).toContain("blur(");
-      expect(alphaOf(winView.style.backgroundColor)).toBeLessThan(1);
+      expect(winView.materialMode).toBe("opaque");
+      expect(blurOf(winView)).toBeUndefined();
+      expect(alphaOf(winView.style.backgroundColor)).toBe(1);
       const winPopup = layerSurface("popover");
       expect(winPopup.materialMode).toBe("native");
       expect(winPopup.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
@@ -310,12 +307,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(winChromeDark.style.backdropFilter).toBeUndefined();
       expect(alphaOf(winChromeDark.style.backgroundColor)).toBe(1);
       expect(winChromeDark.style.backgroundColor).not.toBe(winChromeLight.style.backgroundColor);
-      expect(layerSurface("toast").materialMode).toBe("css");
-      expect(blurOf(layerSurface("toast"))).toContain("blur(");
+      expect(layerSurface("toast").materialMode).toBe("opaque");
+      expect(blurOf(layerSurface("toast"))).toBeUndefined();
       colorSchemeSig.set("light");
 
-      // A web reading panel is opaque (Safari leaves its backdrop unblurred) and so is Linux (no
-      // backdrop filter); Android is opaque below API 33 and draws glass on 33+.
+      // Web and Linux are opaque (they draw no system material); Android is opaque below API 33
+      // and draws glass on 33+.
       for (const os of ["web", "linux"]) {
         platformMock.os = os;
         selectTheme(null);
@@ -429,7 +426,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
   });
 
-  test("native tint keeps its own alpha and the css path draws the fallback preset", () => {
+  test("native tint keeps its own alpha on macOS and iOS draws the material blur", () => {
     const alphaOf = (css: unknown) => {
       const text = String(css);
       if (!text.endsWith(")")) return 1;
@@ -441,10 +438,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       extends: nshGallery.spec,
       id: "test-native-tint-fallback",
       label: "Test Native Tint Fallback",
+      materials: { regular: { tint: { color: "primary", alpha: 0.25 } } },
       surfaces: {
-        overlay: { material: { blur: "regular", tint: { color: "primary", alpha: 0.25 } } },
-        modal: { material: { blur: "thick" } },
-        glass: { material: { glass: "regular", blur: "regular" } },
+        overlay: { material: "regular" },
+        modal: { material: "thick" },
+        glass: { material: "glass" },
       },
     });
     selectTheme(themed);
@@ -455,59 +453,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(alphaOf(overlay.materialStyle.backgroundColor)).toBeCloseTo(0.25, 2);
     expect(typeof overlay.style.backgroundColor).toBe("string");
 
-    platformMock.os = "windows";
-    platformMock.version = "11";
-    selectTheme(null);
-    selectTheme(themed);
-    const cssOverlay = layerSurface("toast");
-    expect(cssOverlay.materialMode).toBe("css");
-    expect(cssOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-    // Frosted's 35% fill is raised to the smallest alpha that passes readability.
-    expect(alphaOf(cssOverlay.style.backgroundColor)).toBeGreaterThanOrEqual(0.35);
-    expect(cssOverlay.style.borderColor).toBeDefined();
-    const winModal = layerSurface("modal");
-    expect(winModal.materialMode).toBe("css");
-    expect(winModal.style.backdropFilter).toBe("blur(48px)");
-    expect(alphaOf(winModal.style.backgroundColor)).toBeGreaterThanOrEqual(0.55);
-
-    platformMock.os = "macos";
-    platformMock.version = "26.0";
-  });
-
-  test("CSS fallback follows the derived preset and drives the iOS backdrop radius", () => {
-    const themed = defineTheme({
-      extends: nshGallery.spec,
-      id: "test-derived-fallback",
-      label: "Test Derived Fallback",
-      surfaces: {
-        overlay: { material: { blur: "regular" } },
-        modal: { material: { blur: "thick" } },
-        glass: { material: { glass: "regular", blur: "regular" } },
-      },
-    });
-    platformMock.os = "windows";
-    platformMock.version = "11";
-    selectTheme(null);
-    selectTheme(themed);
-    const cssOverlay = layerSurface("toast");
-    expect(cssOverlay.materialMode).toBe("css");
-    expect(cssOverlay.style.backdropFilter).toBe("blur(24px) saturate(140%)");
-    expect(String(cssOverlay.style.backgroundColor)).toMatch(/^rgba\(/);
-    const cssModal = layerSurface("modal");
-    expect(cssModal.materialMode).toBe("css");
-    expect(cssModal.style.backdropFilter).toBe("blur(48px)");
-
-    // The web keeps the CSS blur for its chrome and dock; its reading panels are opaque.
-    platformMock.os = "web";
-    platformMock.version = "1";
-    selectTheme(null);
-    selectTheme(themed);
-    expect(layerSurface("toast").materialMode).toBe("opaque");
-    expect(layerSurface("modal").materialMode).toBe("opaque");
-    const webGlass = layerSurface("dock");
-    expect(webGlass.materialMode).toBe("css");
-    expect(webGlass.style.backdropFilter).toBe("blur(4px) saturate(180%)");
-
     platformMock.os = "ios";
     platformMock.version = "26.0";
     selectTheme(null);
@@ -515,69 +460,80 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const iosModal = layerSurface("modal");
     expect(iosModal.materialMode).toBe("native");
     expect(iosModal.platformProps.ios).toEqual({ backdropMaterial: "thick" });
-    expect(iosModal.style.backdropFilter).toBe("blur(48px)");
+    expect(iosModal.style.backdropFilter).toBe("blur(30px)");
 
     platformMock.os = "macos";
     platformMock.version = "26.0";
   });
 
-  test("resolution reads built-in and theme presets and rejects unknown names", () => {
-    const base = defineTheme({
+  test("system glass takes its tint once, as glassTintColor", () => {
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
+    selectTheme(
+      defineTheme({
+        extends: nshGallery.spec,
+        id: "test-glass-tint",
+        label: "Test Glass Tint",
+        surfaces: { glass: { material: "glass-tinted" } },
+      }),
+    );
+    const dock = layerSurface("dock");
+    expect(dock.materialMode).toBe("glass");
+    expect(dock.materialStyle.glassTintColor).toBeDefined();
+    expect(dock.materialStyle.backgroundColor).toBeUndefined();
+  });
+
+  test("theme material overrides reach the runtime", () => {
+    const themed = defineTheme({
       extends: nshGallery.spec,
       id: "test-resolve-materials",
       label: "Test Resolve Materials",
       materials: {
-        frosted: {
-          light: { fill: "#FFFFFF80", blur: 12, edge: "#FFFFFF99" },
-          dark: { fill: "#00000080", blur: 12, edge: "#FFFFFF33" },
+        regular: {
+          ios: "chrome",
+          tint: { light: { color: "primary", alpha: 0.2 }, dark: { color: "primary", alpha: 0.3 } },
         },
       },
-      surfaces: { overlay: { material: { blur: "regular" } } },
     });
-    const builtIn = resolveMaterialPreset(base, "light", "liquid", "overlay");
-    expect(builtIn.recipe.blur).toBe(4);
-    expect(builtIn.recipe.saturate).toBe(1.8);
-    const replaced = resolveMaterialPreset(base, "dark", "frosted", "overlay");
-    expect(replaced.recipe.blur).toBe(12);
-    expect(replaced.recipe.fill).toBe("#00000080");
-    // A theme replaces the four fallbacks only; a new preset name has nothing to draw it.
-    expect(() =>
-      defineTheme({
-        extends: nshGallery.spec,
-        id: "test-extra-preset",
-        label: "Test Extra Preset",
-        materials: { custom: { fill: "#112233B3", blur: 6 } },
-      }),
-    ).toThrow('unknown material preset "custom"');
-    expect(() => resolveMaterialPreset(base, "light", "missing", "overlay")).toThrow(
-      'unknown material preset "missing"',
-    );
-    // Auto-raise picks the smallest passing alpha: one step lower fails.
-    const dim = defineTheme({
-      extends: nshGallery.spec,
-      id: "test-auto-raise",
-      label: "Test Auto Raise",
-      materials: { frosted: { fill: "#FFFFFF1A", blur: 8 } },
-      surfaces: { overlay: { material: { blur: "regular" } } },
+    expect(materialOf(themed, "regular").ios).toBe("chrome");
+    expect(tintOf(materialOf(themed, "regular"), "light")).toEqual({
+      color: "primary",
+      alpha: 0.2,
     });
-    const raised = resolveMaterialPreset(dim, "light", "frosted", "overlay");
-    expect(raised.raised).toBe(true);
-    expect(raised.readable).toBe(true);
-    expect(raised.foreground).toBeGreaterThanOrEqual(4.5);
-    expect(raised.muted).toBeGreaterThanOrEqual(4.5);
-    const alpha = raised.fill!.a!;
-    expect(alpha).toBeGreaterThan(0.1);
-    // A slightly lower starting alpha resolves to the same minimum passing alpha.
-    const lowerStart = defineTheme({
-      extends: nshGallery.spec,
-      id: "test-auto-raise-lower",
-      label: "Test Auto Raise Lower",
-      materials: { frosted: { fill: `rgba(255, 255, 255, ${alpha - 0.02})`, blur: 8 } },
-      surfaces: { overlay: { material: { blur: "regular" } } },
-    });
-    const raisedAgain = resolveMaterialPreset(lowerStart, "light", "frosted", "overlay");
-    expect(raisedAgain.raised).toBe(true);
-    expect(raisedAgain.fill!.a!).toBeCloseTo(alpha, 3);
+    expect(materials.regular.ios).toBe("regular");
+  });
+
+  test("a material that cannot draw falls back to the surface with material: null", () => {
+    const roles = ["chrome", "overlay", "modal", "hint", "glass"] as const;
+    for (const theme of [apple, material, nshGallery, shadcn, winui]) {
+      for (const role of roles) {
+        const plain = defineTheme({
+          extends: theme.spec,
+          id: `${theme.id}-plain-${role}`,
+          label: `${theme.label} Plain ${role}`,
+          surfaces: { [role]: { material: null } },
+        });
+        for (const os of ["web", "linux"]) {
+          platformMock.os = os;
+          platformMock.version = "1";
+          for (const mode of ["light", "dark"] as const) {
+            colorSchemeSig.set(mode);
+            selectTheme(theme);
+            const withMaterial = surface(role);
+            selectTheme(plain);
+            const withoutMaterial = surface(role);
+            expect(withoutMaterial.material, `${theme.id} ${os} ${mode} ${role}`).toBeNull();
+            expect(
+              { ...withMaterial, material: null },
+              `${theme.id} ${os} ${mode} ${role}`,
+            ).toEqual({ ...withoutMaterial, material: null });
+          }
+        }
+      }
+    }
+    selectTheme(null);
+    platformMock.os = "macos";
+    platformMock.version = "26.0";
   });
 
   test("materialMode covers every platform × layer × touch × nested × terminal cell", () => {
@@ -590,7 +546,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       linux: "1",
       web: "1",
     };
-    const spec = { glass: "regular" as const, blur: "regular" as const };
+    const spec = materials.glass;
     const expected = (
       os: string,
       version: string,
@@ -602,21 +558,14 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       if (nested || terminal) return "opaque";
       const layer = LAYERS[place];
       const host = touch ? layer.host.touch : layer.host.desktop;
-      const windowLevel = layer.windowLevel;
       const glassAllowed = place === "chrome" || place === "dock";
       const glassVersion = os === "android" ? Number(version) >= 33 : Number(version) >= 26;
       if (glassAllowed && (os === "ios" || os === "macos" || os === "android") && glassVersion) {
         return "glass";
       }
-      if (os === "ios") return host === "popup" ? "css" : "native";
+      if (os === "ios") return host === "popup" ? "opaque" : "native";
       if (os === "macos") return "native";
-      if (os === "windows") {
-        if (host === "popup") return "native";
-        return host === "view" && !windowLevel ? "css" : "opaque";
-      }
-      // Linux draws no backdrop filter; a web reading panel cannot count on Safari's blur.
-      if (os === "web")
-        return ["modal", "popover", "toast", "tooltip"].includes(place) ? "opaque" : "css";
+      if (os === "windows") return host === "popup" ? "native" : "opaque";
       return "opaque";
     };
     for (const os of ["ios", "macos", "windows", "android", "linux", "web"]) {
@@ -636,7 +585,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
     // No material spec or no glass key: no glass mode.
     expect(materialMode("ios", "26.0", "base", false, null)).toBe("opaque");
-    expect(materialMode("ios", "26.0", "dock", false, { blur: "regular" })).toBe("native");
+    expect(materialMode("ios", "26.0", "dock", false, materials.regular)).toBe("native");
   });
 
   test("layer readers follow the run's pointer tier and resolve through the role", () => {
@@ -663,9 +612,9 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         id: "test-popup-material",
         label: "Test Popup Material",
         surfaces: {
-          overlay: { material: { blur: "regular" } },
-          modal: { material: { blur: "thick" } },
-          hint: { material: { blur: "regular" } },
+          overlay: { material: "regular" },
+          modal: { material: "thick" },
+          hint: { material: "regular" },
         },
       }),
     );
@@ -694,7 +643,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     });
   });
 
-  test("an iOS material always draws: a view through its blur, a base popup box through the CSS fallback", () => {
+  test("an iOS material draws in a view; a base popup box is opaque", () => {
     platformMock.os = "ios";
     platformMock.desktop = false;
     platformMock.idiom = "phone";
@@ -706,13 +655,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(view.materialMode).toBe("native");
     expect(view.platformProps.ios).toEqual({ backdropMaterial: "thick" });
     // iOS draws the named material through a backdrop blur: without one the view is clear.
-    expect(view.materialStyle.backdropFilter).toContain("blur(");
-    expect(layerSurface("toast").materialStyle.backdropFilter).toContain("blur(");
-    // A base popup box (a menu's or a select's sheet) takes a style alone: it gets the fill and blur.
+    expect(view.materialStyle.backdropFilter).toBe("blur(30px)");
+    expect(layerSurface("toast").materialStyle.backdropFilter).toBe("blur(30px)");
+    // A base popup box (a menu's or a select's sheet) takes a style alone: it draws its own surface.
     const popup = layerSurface("modal", { host: "popup" });
-    expect(popup.materialMode).toBe("css");
+    expect(popup.materialMode).toBe("opaque");
     expect(popup.platformProps.ios).toBeUndefined();
-    expect(popup.materialStyle.backdropFilter).toContain("blur(");
+    expect(popup.materialStyle.backdropFilter).toBeUndefined();
     expect(popup.materialStyle.backgroundColor).toBeDefined();
     platformMock.os = "macos";
     platformMock.desktop = true;
@@ -813,11 +762,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surfaceIsTranslucent("card")).toBe(false);
     expect(layerSurface("dock").style.glassEffect).toBe("regular");
 
-    // On the web every glass role blurs in CSS over its tint.
+    // On the web the system material cannot draw: the role draws its own opaque surface.
     platformMock.os = "web";
     selectTheme(winui);
-    expect(layerSurface("dock").style.backdropFilter).toContain("blur(");
-    expect(String(layerSurface("dock").style.backgroundColor)).toMatch(/^rgba\(/);
+    expect(layerSurface("dock").materialMode).toBe("opaque");
+    expect(layerSurface("dock").style.backdropFilter).toBeUndefined();
+    expect(layerSurface("dock").style.backgroundColor).toBeDefined();
     platformMock.os = "macos";
     selectTheme(apple);
 

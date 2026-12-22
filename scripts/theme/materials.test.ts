@@ -3,7 +3,7 @@
  */
 import { describe, expect, test } from "bun:test";
 
-import { MATERIAL_FALLBACK } from "../../packages/theme/materials";
+import { materials } from "../../packages/theme/materials";
 import { renderPage } from "./materials";
 import { MATRIX_THEMES, materialLabel, materialMatrix, NONE } from "./materials-matrix";
 
@@ -25,7 +25,7 @@ describe("materialMatrix", () => {
   });
 
   test("NSH Gallery and shadcn/ui only wear glass on the glass role", () => {
-    expect(cell("glass", "nsh-gallery")).toBe("regular");
+    expect(cell("glass", "nsh-gallery")).toBe("glass");
     expect(cell("glass", "shadcn")).toBe(NONE);
     for (const role of ["card", "chrome", "overlay", "modal", "hint"]) {
       expect(cell(role, "nsh-gallery")).toBe(NONE);
@@ -38,7 +38,7 @@ describe("materialMatrix", () => {
     expect(cell("overlay", "apple")).toBe("regular");
     expect(cell("modal", "apple")).toBe("thick");
     expect(cell("hint", "apple")).toBe("regular");
-    expect(cell("glass", "apple")).toBe("regular");
+    expect(cell("glass", "apple")).toBe("glass");
   });
 
   test("WinUI 3 wears thick chrome, thin glass and its floating roles", () => {
@@ -46,7 +46,7 @@ describe("materialMatrix", () => {
     expect(cell("overlay", "winui")).toBe("regular");
     expect(cell("modal", "winui")).toBe("thick");
     expect(cell("hint", "winui")).toBe("regular");
-    expect(cell("glass", "winui")).toBe("thin");
+    expect(cell("glass", "winui")).toBe("clear");
   });
 
   test("Material has no glass: every surface is opaque", () => {
@@ -55,30 +55,33 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("materialLabel names a blur tier or none", () => {
-    expect(materialLabel({ blur: "thick" })).toBe("thick");
-    expect(materialLabel({ blur: "regular", glass: "regular" })).toBe("regular");
+  test("materialLabel names a material or none", () => {
+    expect(materialLabel("thick")).toBe("thick");
+    expect(materialLabel("glass-frosted")).toBe("glass-frosted");
     expect(materialLabel(undefined)).toBe(NONE);
     expect(materialLabel(null)).toBe(NONE);
   });
 
-  test("the page renders the surface table and the blur tier table", () => {
+  test("the page renders the surface, material and layer tables", () => {
     const page = renderPage(matrix);
     expect(page).toContain("## 1 表面角色");
-    expect(page).toContain("## 2 模糊档位与回退");
+    expect(page).toContain("## 2 内置材质");
     expect(page).toContain("## 3 层级 × 平台");
-    expect(Object.keys(MATERIAL_FALLBACK)).toEqual([
-      "ultraThin",
-      "thin",
+    expect(Object.keys(materials)).toEqual([
+      "clear",
       "regular",
       "thick",
-      "chrome",
+      "glass",
+      "glass-clear",
+      "glass-tinted",
+      "glass-frosted",
+      "glass-bar",
     ]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
-    expect(page.replace(/ {2,}/g, " ")).toContain("| `glass` | regular | — | regular | — | thin |");
+    expect(page.replace(/ {2,}/g, " ")).toContain("| `glass-bar` |");
     expect(page.replace(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `popover` | css | native | native | opaque | opaque | opaque | menu，behindWindow，state active |",
+      "| `popover` | opaque | native | native | opaque | opaque | opaque | menu，behindWindow，state active |",
     );
   });
 });
