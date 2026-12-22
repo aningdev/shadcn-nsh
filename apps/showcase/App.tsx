@@ -44,6 +44,7 @@ import { TitleBar as WindowTitleBar } from "nsh/base";
 import { Application, isAvailable, titleBar } from "nsh/desktop";
 import { promptForUpdate } from "nsh/updater";
 
+import { ACCENT_COLORS } from "@/apps/website/demos/accents";
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
 import {
@@ -91,7 +92,6 @@ import { styling } from "./groups/styling";
 import { desktop, setPaneWidth, SIDEBAR } from "./layout";
 import {
   accent,
-  ACCENT_COLORS,
   appearance,
   chooseAccent,
   choosePalette,

@@ -1,8 +1,9 @@
 // The showcase's theme, chosen in the app and kept in its storage: which palette it draws in
 // (`PALETTES` of `apps/website/demos/palettes.ts`, the one list both sides share), where its
-// primary comes from (the palette's own, the system accent, or a colour of `ACCENT_COLORS`), and which
-// appearance (the system's, or light or dark whatever it shows). All switch live — `selectTheme`
-// for the palette and the accent, `setColorScheme` for the appearance — so no reload is ever needed.
+// primary comes from (the palette's own, the system accent, or a color of `ACCENT_COLORS` in
+// `accents.ts` beside it), and which appearance (the system's, or light or dark whatever it shows).
+// All switch live — `selectTheme` for the palette and the accent, `setColorScheme` for the
+// appearance — so no reload is ever needed.
 //
 // The start-up palette follows the docs demos' approach (`apps/website/demos/apply-palette.ts`):
 // the choice in this app's storage, applied as the app starts, the page hidden until it is in so
@@ -10,11 +11,9 @@
 // key (same origin, so the entry the site keeps for the docs demos is this page's localStorage
 // too) starts in that palette when the app has none of its own.
 import {
-  defineTheme,
   declareWindowBackdrop,
   selectTheme,
   windowBackdrop,
-  withSystemAccent,
   type AccentSource,
   type AppTheme,
 } from "@shadcn-nsh/theme";
@@ -22,6 +21,8 @@ import { accentColor, effect, platform, setColorScheme, signal } from "nsh";
 import { Storage } from "nsh";
 import { currentWindow, isAvailable as hasWindow } from "nsh/desktop";
 
+import { themeFromSource, themeInColor } from "@/apps/website/demos/accent-theme";
+import { ACCENT_KEY, accentColorOf, type AccentColorId } from "@/apps/website/demos/accents";
 import demos from "@/apps/website/demos/nsh.json";
 import { paletteTheme } from "@/apps/website/demos/palette-themes";
 import { PALETTES, PALETTE_KEY, type PaletteId } from "@/apps/website/demos/palettes";
@@ -35,23 +36,11 @@ const APPEARANCE_KEY = "appearance";
  * (`apps/website/src/lib/palette.ts` builds the same key). */
 const SITE_PALETTE_KEY = `nsh:${demos.id}:${PALETTE_KEY}`;
 
-/** Where the app keeps the accent choice (an `Accent`; none follows the palette). */
-const ACCENT_KEY = "accent";
-
-/** The colours offered as the primary, to see every palette's styles under another accent. */
-export const ACCENT_COLORS = [
-  { id: "blue", label: "Blue", color: "#007aff" }, // color: an accent the user picks
-  { id: "purple", label: "Purple", color: "#af52de" }, // color: an accent the user picks
-  { id: "pink", label: "Pink", color: "#ff2d55" }, // color: an accent the user picks
-  { id: "red", label: "Red", color: "#e5342b" }, // color: an accent the user picks
-  { id: "orange", label: "Orange", color: "#ff9500" }, // color: an accent the user picks
-  { id: "yellow", label: "Yellow", color: "#ffcc00" }, // color: an accent the user picks
-  { id: "green", label: "Green", color: "#28a745" }, // color: an accent the user picks
-  { id: "graphite", label: "Graphite", color: "#6e6e73" }, // color: an accent the user picks
-] as const;
+/** Where the website keeps the docs demos' accent color, beside their palette. */
+const SITE_ACCENT_KEY = `nsh:${demos.id}:${ACCENT_KEY}`;
 
 /** Where the primary comes from: the palette's own, the system accent, or one of `ACCENT_COLORS`. */
-export type Accent = AccentSource | (typeof ACCENT_COLORS)[number]["id"];
+export type Accent = AccentSource | AccentColorId;
 
 /** The appearance the app is shown in: the system's, or light or dark whatever the system shows. */
 export type Appearance = "system" | "light" | "dark";
@@ -84,21 +73,15 @@ export const accent = (): Accent => accentChoice() ?? paletteBase()?.spec.accent
  */
 export const systemAccentShown = () => platform.os !== "web" && accentColor() !== null;
 
-/** `theme` with its primary taken from `source`. */
-const sourced = (theme: AppTheme, source: AccentSource) =>
-  defineTheme({ id: theme.id, label: theme.label, extends: theme.spec, accent: source });
-
 /** A palette's theme with its primary taken from `from`, made once per theme and accent. */
 const retinted = new WeakMap<AppTheme, Partial<Record<Accent, AppTheme>>>();
 function withAccent(theme: AppTheme, from: Accent): AppTheme {
   if (theme.spec.accent === from) return theme;
   const made = retinted.get(theme) ?? {};
-  const picked = ACCENT_COLORS.find((entry) => entry.id === from);
-  // A picked colour goes through the system accent's own derivation (label, readable ink, ring,
-  // tint), then stands as the theme's own primary so the platform's accent does not replace it.
+  const picked = accentColorOf(from);
   made[from] ??= picked
-    ? sourced(withSystemAccent(sourced(theme, "system"), picked.color), "theme")
-    : sourced(theme, from as AccentSource);
+    ? themeInColor(theme, picked.color)
+    : themeFromSource(theme, from as AccentSource);
   retinted.set(theme, made);
   return made[from];
 }
@@ -173,10 +156,10 @@ const page = ((): { frame: Frame; window: Window } | null => {
   return null;
 })();
 
-/** The website's palette, if the page this app runs in has one chosen; none elsewhere. */
-function sitePalette(): string | null {
+/** What the website keeps under `key` in the page this app runs in; none elsewhere. */
+function siteChoice(key: string): string | null {
   try {
-    return view.localStorage?.getItem(SITE_PALETTE_KEY) ?? null;
+    return view.localStorage?.getItem(key) ?? null;
   } catch {
     return null;
   }
@@ -190,7 +173,7 @@ function paletteOf(stored: string | null): PaletteId | null {
 /** An accent this app offers, else null. */
 function accentOf(stored: string | null): Accent | null {
   if (stored === "theme" || stored === "system") return stored;
-  return ACCENT_COLORS.find((entry) => entry.id === stored)?.id ?? null;
+  return accentColorOf(stored)?.id ?? null;
 }
 
 // The page is hidden before the app's first frame; `start` shows it once the palette is in. A
@@ -209,7 +192,7 @@ async function start() {
   try {
     // The palette the app starts in: its own choice, else the website's, else the build-time theme.
     const own = await Storage.getItem(PALETTE_KEY);
-    const start = paletteOf(own) ?? paletteOf(sitePalette()) ?? "nsh-gallery";
+    const start = paletteOf(own) ?? paletteOf(siteChoice(SITE_PALETTE_KEY)) ?? "nsh-gallery";
     palette.set(start);
 
     // An appearance kept from an earlier run (`"system"` when the entry is gone or unknown).
@@ -218,9 +201,9 @@ async function start() {
     appearance.set(chosen);
     setColorScheme(chosen);
 
-    // An accent kept from an earlier run; none follows the palette.
+    // The accent: its own choice, else the website's; none follows the palette.
     const keptAccent = await Storage.getItem(ACCENT_KEY);
-    accentChoice.set(accentOf(keptAccent));
+    accentChoice.set(accentOf(keptAccent) ?? accentOf(siteChoice(SITE_ACCENT_KEY)));
 
     const theme = await paletteTheme(start);
     apply(start, theme);

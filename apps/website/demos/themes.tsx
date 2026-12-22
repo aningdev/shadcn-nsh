@@ -1,12 +1,12 @@
-// The themes page's showcase: not a component's demo, but one page of the library's controls —
-// buttons, badges, a card with fields, a switch, a slider and a progress bar — so a palette's colors,
-// radii and finishes can be seen together. The palette is the docs site's choice (`kit.tsx`
-// imports `apply-palette.ts`): a page switched to a theme draws it from its first frame.
-import { activeTheme, chart, colors, shape } from "@shadcn-nsh/theme";
+// The themes page's showcase: not a component's demo, but one page of the library's core controls
+// (buttons, tabs, popups, fields, choices, a list), so a palette's colors, radii and finishes can
+// be seen together. The palette is the docs site's choice (`kit.tsx` imports `apply-palette.ts`):
+// a page switched to a theme draws it from its first frame.
+import { activeTheme, colors } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
-import { ProgressiveBlur, ThemeTransition, ThemedSurface } from "@/packages/ui";
+import { ThemeTransition } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import {
@@ -17,12 +17,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@/packages/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/packages/ui/dialog";
+import { Checkbox } from "@/packages/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
+import { ItemContent, ItemTitle } from "@/packages/ui/item";
+import { Listbox, ListboxItem, ListboxItemIndicator } from "@/packages/ui/listbox";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Progress, ProgressLabel } from "@/packages/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/packages/ui/radio-group";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
@@ -43,142 +57,71 @@ function Labeled(props: { label: string; children: JSX.Element }) {
 function App() {
   const updates = signal(true);
   const used = signal(60);
-  const glassDialog = signal(false);
+  const view = signal<string | null>("week");
+  const folder = signal("inbox");
+  const region = signal<string | null>("eu");
+  const plan = signal<string | null>("team");
+  const digest = signal(true);
+  const mailbox = signal<string | null>("all");
 
   return (
     <DemoPage title="Themes">
       <ThemeTransition value={activeTheme().id} />
       <Text style={{ color: colors.mutedForeground }}>
-        The library's controls in the palette this page was loaded with: the docs site's Demo theme
-        switch chooses it, and a demo reads it before it mounts.
+        The library's controls in the theme and accent color this page was loaded with: the docs
+        site's switches choose them, and a demo reads them before it mounts.
       </Text>
 
       <DemoCard>
-        <DemoSection title="Surfaces and glass" axis="block">
-          <View
-            style={{
-              position: "relative",
-              borderRadius: shape.container,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                position: "relative",
-                minHeight: 200,
-                padding: 16,
-                justifyContent: "center",
-                backgroundImage: `linear-gradient(120deg, ${chart.chart1} 0%, ${chart.chart3} 34%, ${chart.chart2} 67%, ${chart.chart5} 100%)`,
-              }}
-            >
-              <View
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  padding: 16,
-                  justifyContent: "space-between",
-                  pointerEvents: "none",
-                }}
-              >
-                <View style={{ flexDirection: "row", gap: 8, height: 32 }}>
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart2 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart5 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart1 }}
-                  />
-                </View>
-                <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-                  <View
-                    style={{
-                      width: 60,
-                      height: 60,
-                      borderRadius: 30,
-                      backgroundColor: chart.chart5,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontSize: 20,
-                      fontWeight: "700",
-                      color: colors.primaryForeground,
-                    }}
-                  >
-                    Refraction · Blur · Specular · Vibrancy
-                  </Text>
-                </View>
-                <View style={{ flexDirection: "row", gap: 8, height: 26 }}>
-                  <View
-                    style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart1 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }}
-                  />
-                  <View
-                    style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart3 }}
-                  />
-                </View>
-              </View>
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <ThemedSurface
-                  layer="dock"
-                  style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
-                >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>glass</Text>
-                </ThemedSurface>
-                <ThemedSurface
-                  layer="popover"
-                  style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
-                >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>overlay</Text>
-                </ThemedSurface>
-                <ThemedSurface
-                  face="raised"
-                  style={{ flex: 1, minHeight: 96, padding: 12, borderRadius: shape.control }}
-                >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>raised</Text>
-                </ThemedSurface>
-              </View>
-            </View>
-            <ProgressiveBlur edge="top" />
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Popover>
-              <PopoverTrigger>Open glass popover</PopoverTrigger>
-              <PopoverContent>
-                <Text style={{ color: colors.foreground }}>
-                  Overlay material with the active theme&apos;s popover spring.
-                </Text>
-              </PopoverContent>
-            </Popover>
-            <Button variant="outline" onPress={() => glassDialog.set(true)}>
-              Open glass dialog
-            </Button>
-          </View>
-          <Dialog open={glassDialog()} onOpenChange={(open) => glassDialog.set(open)}>
-            <DialogContent>
-              <DialogTitle>Modal surface</DialogTitle>
-              <DialogDescription>
-                Backdrop blur, tint, and specular highlight in the selected theme.
-              </DialogDescription>
-            </DialogContent>
-          </Dialog>
-        </DemoSection>
         <DemoSection title="Buttons">
           <Button>Save</Button>
-          <Button variant="secondary">Cancel</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="destructive">Delete</Button>
+          <Button disabled>Disabled</Button>
+        </DemoSection>
+        <DemoSection title="Switching a view">
+          <SegmentedControl
+            accessibilityLabel="Calendar view"
+            value={view()}
+            onValueChange={(next) => view.set(next)}
+          >
+            <SegmentedControlItem value="day">Day</SegmentedControlItem>
+            <SegmentedControlItem value="week">Week</SegmentedControlItem>
+            <SegmentedControlItem value="month">Month</SegmentedControlItem>
+          </SegmentedControl>
+          <Tabs value={folder()} onValueChange={(next) => folder.set(next as string)}>
+            <TabsList variant="line" accessibilityLabel="Folder">
+              <TabsTrigger value="inbox">Inbox</TabsTrigger>
+              <TabsTrigger value="sent">Sent</TabsTrigger>
+              <TabsTrigger value="drafts">Drafts</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </DemoSection>
+        <DemoSection title="Opening over the page">
+          <Menu>
+            <MenuTrigger>Menu</MenuTrigger>
+            <MenuContent>
+              <MenuItem>Rename</MenuItem>
+              <MenuItem>Duplicate</MenuItem>
+              <MenuSeparator />
+              <MenuItem destructive>Delete</MenuItem>
+            </MenuContent>
+          </Menu>
+          <Popover>
+            <PopoverTrigger>Popover</PopoverTrigger>
+            <PopoverContent>
+              <Text style={{ color: colors.foreground }}>Only people with the link can view.</Text>
+            </PopoverContent>
+          </Popover>
+          <Dialog>
+            <DialogTrigger variant="secondary">Dialog</DialogTrigger>
+            <DialogContent>
+              <DialogTitle>Publish changes?</DialogTitle>
+              <DialogDescription>Everyone in the workspace will see them.</DialogDescription>
+            </DialogContent>
+          </Dialog>
         </DemoSection>
         <DemoSection title="Badges">
           <Badge>neutral</Badge>
@@ -194,15 +137,32 @@ function App() {
         <Card style={cardStyle} accessibilityLabel="Workspace">
           <CardHeader>
             <CardTitle>Workspace</CardTitle>
-            <CardDescription>A card's surface, its insets and its buttons.</CardDescription>
+            <CardDescription>Fields, a choice and a card's buttons.</CardDescription>
           </CardHeader>
           <CardContent>
             <View style={{ gap: 10 }}>
               <Labeled label="Name">
                 <Input placeholder="Acme Inc." />
               </Labeled>
-              <Labeled label="Email">
-                <Input placeholder="m@example.com" />
+              <Labeled label="Region">
+                <Select value={region()} onValueChange={(next) => region.set(next)}>
+                  <SelectTrigger />
+                  <SelectContent listAccessibilityLabel="Region">
+                    <SelectItem value="eu">Europe</SelectItem>
+                    <SelectItem value="us">United States</SelectItem>
+                    <SelectItem value="asia">Asia Pacific</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Labeled>
+              <Labeled label="Plan">
+                <RadioGroup
+                  accessibilityLabel="Plan"
+                  value={plan()}
+                  onValueChange={(next) => plan.set(next)}
+                >
+                  <RadioGroupItem value="personal">Personal</RadioGroupItem>
+                  <RadioGroupItem value="team">Team</RadioGroupItem>
+                </RadioGroup>
               </Labeled>
             </View>
           </CardContent>
@@ -236,6 +196,9 @@ function App() {
                   onCheckedChange={(event) => updates.set(event)}
                 />
               </View>
+              <Checkbox checked={digest()} onCheckedChange={(next) => digest.set(next === true)}>
+                Weekly digest
+              </Checkbox>
               <Progress value={used()}>
                 <ProgressLabel>Storage used</ProgressLabel>
               </Progress>
@@ -244,6 +207,39 @@ function App() {
                 <Slider value={used()} onValueChange={(value) => used.set(value as number)} />
               </View>
             </View>
+          </CardContent>
+        </Card>
+
+        <Card style={cardStyle} accessibilityLabel="Mailboxes">
+          <CardHeader>
+            <CardTitle>Mailboxes</CardTitle>
+            <CardDescription>How a row looks chosen and under the pointer.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Listbox
+              accessibilityLabel="Mailbox"
+              value={mailbox()}
+              onValueChange={(next) => mailbox.set(next as string)}
+            >
+              <ListboxItem value="all" textValue="All mail">
+                <ItemContent>
+                  <ItemTitle>All mail</ItemTitle>
+                </ItemContent>
+                <ListboxItemIndicator />
+              </ListboxItem>
+              <ListboxItem value="starred" textValue="Starred">
+                <ItemContent>
+                  <ItemTitle>Starred</ItemTitle>
+                </ItemContent>
+                <ListboxItemIndicator />
+              </ListboxItem>
+              <ListboxItem value="archive" textValue="Archive">
+                <ItemContent>
+                  <ItemTitle>Archive</ItemTitle>
+                </ItemContent>
+                <ListboxItemIndicator />
+              </ListboxItem>
+            </Listbox>
           </CardContent>
         </Card>
       </View>
