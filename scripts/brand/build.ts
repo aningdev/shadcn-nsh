@@ -52,19 +52,21 @@ function placeMark(x: number, y: number, size: number, ink: string, dot: string)
 const svg = (w: number, h: number, body: string, label = "shadcn-nsh") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">${body}</svg>\n`;
 
-/** Mark (80 tall), a gap, then the wordmark centred on it. */
+/** The mark (64 tall, about the wordmark's own height, so neither outweighs the other), a gap, then the
+ * wordmark, both centred in 80. */
 function lockup(ink: string, suffix: string) {
-  const markSize = 80;
-  const gap = 24;
+  const height = 80;
+  const markSize = 64;
+  const gap = 20;
   const scale = 0.84;
   const ascent = outlines.wordmark.ascent * scale;
-  const baseline = (markSize + ascent) / 2;
+  const baseline = (height + ascent) / 2;
   const width = markSize + gap + outlines.wordmark.width * scale;
   const text = `<g transform="translate(${markSize + gap} ${baseline}) scale(${scale})"><path d="${outlines.wordmark.name}" fill="${ink}"/><path d="${outlines.wordmark.suffix}" fill="${suffix}"/></g>`;
   return {
     width: Math.ceil(width),
-    height: markSize,
-    body: placeMark(0, 0, markSize, ink, colors.citrus) + text,
+    height,
+    body: placeMark(0, (height - markSize) / 2, markSize, ink, colors.citrus) + text,
   };
 }
 
@@ -74,17 +76,10 @@ function png(svgText: string, width: number) {
 
 const out: Record<string, string | Uint8Array> = {};
 
-// The mark alone, for light and dark grounds.
-out["mark.svg"] = svg(
-  52,
-  52,
-  `<g transform="translate(-6 -6)">${mark(colors.ink, colors.citrus)}</g>`,
-);
-out["mark-dark.svg"] = svg(
-  52,
-  52,
-  `<g transform="translate(-6 -6)">${mark(colors.inkDark, colors.citrus)}</g>`,
-);
+// The mark alone, for light and dark grounds, on its whole 64-unit grid: the margin of 6 is its clear
+// space, so at an icon's size it is as large as an icon.
+out["mark.svg"] = svg(64, 64, mark(colors.ink, colors.citrus));
+out["mark-dark.svg"] = svg(64, 64, mark(colors.inkDark, colors.citrus));
 
 // Mark and wordmark.
 for (const [name, ink, suffix] of [
@@ -151,6 +146,10 @@ const siteBrand = path.join(root, "apps/website/public/brand");
 await mkdir(siteBrand, { recursive: true });
 for (const name of ["mark.svg", "mark-dark.svg", "lockup.svg", "lockup-dark.svg"]) {
   await writeFile(path.join(siteBrand, name), out[name] as string);
+}
+// The showcase's header draws the mark from its own assets (an app imports only from its directory).
+for (const name of ["mark.svg", "mark-dark.svg"]) {
+  await writeFile(path.join(root, "apps/showcase/assets", `brand-${name}`), out[name] as string);
 }
 
 console.log(
