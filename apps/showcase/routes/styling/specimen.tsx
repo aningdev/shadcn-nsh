@@ -32,6 +32,7 @@ import {
 import nshGallery from "@/themes/nsh-gallery";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
+import { materialLines, PatternBackdrop } from "../../components/surfaces";
 import { THEMES } from "../../lib/themes";
 
 /** L1 showcase theme: hairline paper, small corners, normal motion, airy touch targets. */
@@ -63,29 +64,6 @@ const SURFACES = [
   { name: "card", role: "card" },
   { name: "raised", face: "raised" },
 ] as const;
-
-/** What a surface draws, as two lines: its material, and what this run draws. */
-function materialLines(resolved: ResolvedSurface): readonly [string, string] {
-  const material = resolved.material;
-  if (material === null) return ["material: none", "draws: opaque fill"];
-  const drawn = {
-    window: "system window material",
-    glass: `system glass ${material.glass ?? ""}`.trim(),
-    native: nativeLabel(resolved, material.name),
-    opaque: "opaque fill",
-  }[resolved.materialMode];
-  return [`material: ${material.name}`, `draws: ${drawn}`];
-}
-
-/** The system material a native surface asks this platform for. */
-function nativeLabel(resolved: ResolvedSurface, material: string): string {
-  const mac = resolved.platformProps.macos?.backdrop;
-  if (mac !== undefined) {
-    return `macOS ${mac.material ?? material}${mac.blending === "behindWindow" ? ", behind window" : ""}`;
-  }
-  if (resolved.platformProps.windows !== undefined) return "Windows blur";
-  return `system ${material}`;
-}
 
 type SurfaceItem =
   | { layer: SurfaceLayerName }
@@ -138,61 +116,6 @@ function motionLine(): string {
   return `Easing: ${motion.base.easing}`;
 }
 
-/** High-contrast geometric backdrop so refraction, blur and opacity differences read at a glance. */
-function PatternBackdrop() {
-  return (
-    <View
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        padding: 12,
-        justifyContent: "space-between",
-        backgroundImage: `linear-gradient(125deg, ${colors.info} 0%, ${colors.success} 35%, ${colors.warning} 68%, ${colors.destructive} 100%)`,
-        pointerEvents: "none",
-      }}
-    >
-      <View style={{ flexDirection: "row", gap: 8, height: 26 }}>
-        <View
-          style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.destructive }}
-        />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.warning }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.primary }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.info }} />
-      </View>
-      <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: colors.primary,
-          }}
-        />
-        <Text
-          style={{
-            flex: 1,
-            fontSize: 20,
-            fontWeight: "700",
-            color: colors.primaryForeground,
-          }}
-        >
-          Backdrop · Blur · Tint · Surface
-        </Text>
-      </View>
-      <View style={{ flexDirection: "row", gap: 8, height: 22 }}>
-        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: colors.info }} />
-        <View
-          style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.destructive }}
-        />
-        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: colors.success }} />
-      </View>
-    </View>
-  );
-}
-
 /** Live theme contract: built-in and L1 paradigm themes, read as they switch. */
 export function SpecimenDemo() {
   const title = signal("Morning edition");
@@ -239,7 +162,7 @@ export function SpecimenDemo() {
                         padding: 8,
                       }}
                     >
-                      <PatternBackdrop />
+                      <PatternBackdrop caption="Backdrop · Blur · Tint · Surface" />
                       {"layer" in item ? (
                         <Surface layer={item.layer} style={style}>
                           <SurfaceLabel name={item.name} item={item} />
@@ -280,7 +203,7 @@ export function SpecimenDemo() {
                 justifyContent: "space-between",
               }}
             >
-              <PatternBackdrop />
+              <PatternBackdrop caption="Backdrop · Blur · Tint · Surface" />
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <Surface
                   layer="dock"

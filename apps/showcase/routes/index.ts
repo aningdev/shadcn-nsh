@@ -3,6 +3,7 @@ import {
   Anchor,
   AppWindow,
   Bell,
+  Blend,
   Brush,
   Calendar,
   ChartCandlestick,
@@ -481,6 +482,12 @@ export const styling: DemoEntry[] = [
     detail: "Press feedback, a sheet, layout animation, input accessory, dialog options",
     icon: Component,
     screen: lazy(() => import("./styling/patterns").then((m) => m.PatternsDemo)),
+  },
+  {
+    name: "Materials",
+    detail: "Eight materials over a picture, by layer, and two small windows made of the system's",
+    icon: Blend,
+    screen: lazy(() => import("./styling/materials").then((m) => m.MaterialsDemo)),
   },
   {
     name: "Theme Specimen",
