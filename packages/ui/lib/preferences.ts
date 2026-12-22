@@ -83,7 +83,8 @@ type Choices = {
 export interface PreferencesOptions {
   /**
    * The theme an id draws in: a theme, a promise of one (a theme loaded on demand), or `null` for
-   * the build-time preset. Needed when the spec offers themes.
+   * the build-time preset. Needed when the spec offers themes. `restore()` waits for a promise; one
+   * that fails is logged, and the theme on screen stays.
    */
   theme?: (id: string) => AppTheme | null | Promise<AppTheme | null>;
 }
@@ -95,7 +96,8 @@ export interface PreferencesStore<S extends PreferencesSpec> {
   /** The choices in effect. Reactive. */
   value(): Preferences<S>;
   /** Applies the choices kept from an earlier run (the defaults when none are kept), and follows
-   * the ones another tab or view of the app keeps from then on. Call it once, before `mount`. */
+   * the ones another tab or view of the app keeps from then on. Call it once, before `mount`. It
+   * settles once they are drawn: a theme loaded on demand has arrived. */
   restore(): Promise<void>;
   /** Applies `next` at once and keeps the whole set. A choice the spec does not offer is ignored. */
   set(next: Partial<Preferences<S>>): void;
@@ -123,13 +125,15 @@ export function createPreferences<const S extends PreferencesSpec>(
   // The choices the theme was asked for last: one still loading when another is chosen is dropped.
   let wanted: Choices | null = null;
 
-  const apply = (next: Choices, previous: Choices | null) => {
+  /** Applies what changed; the promise is a theme still loading. */
+  const apply = (next: Choices, previous: Choices | null): Promise<void> | void => {
+    let loading: Promise<void> | void = undefined;
     // One switch for both: the accent is drawn into the theme it is chosen under.
     if (
       (spec.theme || spec.accent) &&
       (!previous || next.theme !== previous.theme || next.accent !== previous.accent)
     ) {
-      applyTheme(next);
+      loading = applyTheme(next);
     }
     if (spec.appearance && next.appearance !== previous?.appearance) {
       setColorScheme(next.appearance!);
@@ -137,9 +141,10 @@ export function createPreferences<const S extends PreferencesSpec>(
     if (spec.locale && next.locale !== previous?.locale) {
       setLocale((next.locale ?? null) as LocaleTag | null);
     }
+    return loading;
   };
 
-  const applyTheme = (next: Choices) => {
+  const applyTheme = (next: Choices): Promise<void> | void => {
     wanted = next;
     const accent = next.accent ?? null;
     const theme = (next.theme === undefined ? null : options.theme?.(next.theme)) ?? null;
@@ -147,9 +152,12 @@ export function createPreferences<const S extends PreferencesSpec>(
       selectTheme(theme, accent);
       return;
     }
-    void theme.then((loaded) => {
-      if (wanted === next) selectTheme(loaded, accent);
-    });
+    return theme.then(
+      (loaded) => {
+        if (wanted === next) selectTheme(loaded, accent);
+      },
+      (error: unknown) => console.error(`The theme "${next.theme}" did not load.`, error),
+    );
   };
 
   const keep = (value: Choices) => {
@@ -162,23 +170,24 @@ export function createPreferences<const S extends PreferencesSpec>(
     value: () => current() as Preferences<S>,
     async restore() {
       const kept = parse(spec, await Storage.getItem(spec.key));
-      apply(kept, restored ? untracked(current) : null);
+      const loading = apply(kept, restored ? untracked(current) : null);
       current.set(kept);
-      if (restored) return;
+      if (restored) return loading;
       restored = true;
       // Another tab of the app on the web, or another view embedding it, kept a choice: this one
       // follows. Desktop windows share one JS context, so they never need this.
       Storage.on("change", (change) => {
         if (change.key != null && change.key !== spec.key) return;
         const next = parse(spec, change.value ?? null);
-        apply(next, untracked(current));
+        void apply(next, untracked(current));
         current.set(next);
       });
+      await loading;
     },
     set(next) {
       const previous = untracked(current);
       const merged = parse(spec, JSON.stringify({ ...previous, ...next }));
-      apply(merged, previous);
+      void apply(merged, previous);
       current.set(merged);
       keep(merged);
     },

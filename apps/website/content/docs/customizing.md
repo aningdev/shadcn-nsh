@@ -164,7 +164,7 @@ export const preferences = createPreferences(
 await preferences.restore();
 ```
 
-Await `restore()` at the top of the entry, before `mount`: `Storage` answers with a promise, and the first frame then draws in the kept choices. Without `await`, the first frame shows the defaults and switches when storage answers. `preferences.value()` reads the choices in effect, and `preferences.set({ theme: "apple" })` applies one at once and keeps the set. A kept choice the app no longer offers falls back to its default. `null` as the language follows the device's. An accent is `"theme"` (the theme's own palette), `"system"` (the platform's accent) or a color every theme takes as its primary; `null` is what each theme states itself. Another tab of the app on the web follows a choice one tab keeps. The window material is not a preference of its own: it follows the theme.
+Await `restore()` at the top of the entry, before `mount`: `Storage` answers with a promise, and the first frame then draws in the kept choices, with a theme the app loads on demand already there. Without `await`, the first frame shows the defaults and switches when storage answers. `preferences.value()` reads the choices in effect, and `preferences.set({ theme: "apple" })` applies one at once and keeps the set. A kept choice the app no longer offers falls back to its default. `null` as the language follows the device's. An accent is `"theme"` (the theme's own palette), `"system"` (the platform's accent) or a color every theme takes as its primary; `null` is what each theme states itself. Another tab of the app on the web follows a choice one tab keeps. The window material is not a preference of its own: it follows the theme.
 
 ### What the build writes
 
