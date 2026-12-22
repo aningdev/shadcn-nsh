@@ -131,7 +131,8 @@ describe("update", () => {
 
     expect(out.result).toBe(0);
     expect(out.text).toContain(`kept ${BUTTON}`);
-    expect(out.text).toContain("shadcn-nsh diff button");
+    expect(out.text).toContain("Kept (you edited these):");
+    expect(out.text).toContain("Run shadcn-nsh diff <item>");
     expect(out.text).toContain("shadcn-nsh update --overwrite");
     expect(current.read(BUTTON)).toBe(edited);
     expect(configOf(current).files?.[BUTTON]).toBe(recorded);

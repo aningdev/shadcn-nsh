@@ -1,4 +1,3 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 
 import { Command } from "commander";
@@ -7,9 +6,9 @@ import { TEMPLATE_TYPE } from "../types";
 import { readApp } from "../utils/app";
 import { installDependencies, installNshDependencies } from "../utils/deps";
 import { changeSummary } from "../utils/diff";
+import { writePlanned } from "../utils/install";
 import {
   contentHash,
-  isThemeJson,
   matchesRecord,
   readInstalled,
   recordInstalled,
@@ -18,7 +17,13 @@ import {
   relocationLines,
   relocationReport,
 } from "../utils/installed";
-import { isItemInstalled, isThemeFile, planItems, type PlannedFile } from "../utils/plan";
+import {
+  binaryLabel,
+  isItemInstalled,
+  isThemeFile,
+  planItems,
+  type PlannedFile,
+} from "../utils/plan";
 import { fetchIndex, resolveTree } from "../utils/registry";
 
 export type UpdateOptions = {
@@ -96,10 +101,12 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
   for (const file of planned) {
     const action = decide(file, record, opts.overwrite === true);
     const shown = file.path;
-    const summary = changeSummary(file.added, file.removed);
+    const summary = file.bytes
+      ? binaryLabel(file.bytes.length)
+      : changeSummary(file.added, file.removed);
 
     if (action === "skip") {
-      remember(updates, file, file.content);
+      remember(updates, file);
       console.log(`skip ${shown} (identical)`);
       continue;
     }
@@ -107,8 +114,8 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
       added += 1;
       if (dryRun) console.log(`would write ${shown}`);
       else {
-        await writeFile(file.absolute, file.content);
-        remember(updates, file, file.content);
+        await writePlanned(file);
+        remember(updates, file);
         console.log(`write ${shown}`);
       }
       continue;
@@ -116,10 +123,9 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
     if (action === "merge") {
       updated += 1;
       const count = file.missing?.length ?? 0;
-      const merged = file.merged ?? file.content;
       if (dryRun) console.log(`would merge ${shown} (${count} keys missing)`);
       else {
-        await writeFile(file.absolute, merged);
+        await writePlanned(file, file.merged);
         console.log(`merge ${shown} (added ${count} keys)`);
       }
       continue;
@@ -128,8 +134,8 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
       updated += 1;
       if (dryRun) console.log(`would update ${shown} ${summary}`);
       else {
-        await writeFile(file.absolute, file.content);
-        remember(updates, file, file.content);
+        await writePlanned(file);
+        remember(updates, file);
         console.log(`update ${shown} ${summary}`);
       }
       continue;
@@ -152,12 +158,15 @@ export async function runUpdate(names: string[], opts: UpdateOptions): Promise<n
 
   console.log(`\nUpdated ${updated}, added ${added}, kept ${kept.length}.`);
   if (kept.length > 0) {
-    console.log("Kept:");
-    for (const file of kept) {
-      console.log(
-        `  ${file.path} — run shadcn-nsh diff ${file.item}, or shadcn-nsh update --overwrite`,
-      );
-    }
+    console.log(
+      Object.keys(record).length === 0
+        ? "Kept (this app was installed before the CLI recorded what it wrote, so any difference may be your edit):"
+        : "Kept (you edited these):",
+    );
+    for (const file of kept) console.log(`  ${file.path}`);
+    console.log(
+      "Run shadcn-nsh diff <item> to see the changes, or update --overwrite to replace them.",
+    );
   }
 
   if (names.length === 0) {
@@ -174,7 +183,7 @@ function installedNames(
   index: Awaited<ReturnType<typeof fetchIndex>>,
 ): string[] {
   return index.items
-    .filter((item) => item.type !== TEMPLATE_TYPE && isItemInstalled(uiRoot, config, item))
+    .filter((item) => isItemInstalled(uiRoot, config, item))
     .map((item) => item.name);
 }
 
@@ -192,18 +201,11 @@ function decide(
   }
   if (file.status === "create") return "add";
   if (file.status === "same") return "skip";
-  const untouched = file.existing != null && matchesRecord(file.existing, record, file.path);
-  if (untouched || overwrite) return "update";
-  return "keep";
+  return overwrite || matchesRecord(file, record) ? "update" : "keep";
 }
 
-function remember(updates: Record<string, string>, file: PlannedFile, content: string) {
-  if (!isThemeJson(file.path)) updates[recordKey(file.path)] = contentHash(content);
-}
-
-async function writeFile(absolute: string, content: string) {
-  await fs.mkdir(path.dirname(absolute), { recursive: true });
-  await fs.writeFile(absolute, content, "utf8");
+function remember(updates: Record<string, string>, file: PlannedFile) {
+  if (!isThemeFile(file)) updates[recordKey(file.path)] = contentHash(file.bytes ?? file.content);
 }
 
 export const update = new Command()

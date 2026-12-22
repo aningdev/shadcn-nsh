@@ -9,7 +9,13 @@ import {
   relocationLines,
   relocationReport,
 } from "../utils/installed";
-import { hasChange, isItemInstalled, planItems, type PlannedFile } from "../utils/plan";
+import {
+  binaryLabel,
+  hasChange,
+  isItemInstalled,
+  planItems,
+  type PlannedFile,
+} from "../utils/plan";
 import { fetchIndex, resolveTree } from "../utils/registry";
 
 export type DiffOptions = {
@@ -98,6 +104,11 @@ async function compare(names: string[], opts: DiffOptions): Promise<number> {
   }
 
   for (const file of changed) {
+    if (file.bytes) {
+      console.log(`${file.path}  ${binaryLabel(file.bytes.length)}`);
+      console.log();
+      continue;
+    }
     console.log(`${file.path} ${summary([file])}`);
     console.log(formatDiff(diffLines(file.existing ?? "", file.content)));
     console.log();
@@ -107,8 +118,7 @@ async function compare(names: string[], opts: DiffOptions): Promise<number> {
 
 /** `outdated` still matches the install record; `changed` was edited, or was never recorded. */
 function drift(file: PlannedFile, record: Record<string, string>): "outdated" | "changed" {
-  if (file.existing != null && matchesRecord(file.existing, record, file.path)) return "outdated";
-  return "changed";
+  return matchesRecord(file, record) ? "outdated" : "changed";
 }
 
 const summary = (files: PlannedFile[]) =>

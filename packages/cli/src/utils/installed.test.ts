@@ -3,40 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { DEFAULT_CONFIG, DEFAULT_REGISTRY, type NshUiConfig, type RegistryIndex } from "../types";
-import {
-  contentHash,
-  isPublicRegistry,
-  registryForUpdate,
-  relocationReport,
-  throughAliases,
-} from "./installed";
-
-const aliases: NshUiConfig["aliases"] = {
-  components: "./src/components",
-  ui: "./src/components/ui",
-  lib: "./src/lib/ui",
-  theme: "./src/lib/ui/theme",
-};
+import { DEFAULT_CONFIG, DEFAULT_REGISTRY, type RegistryIndex } from "../types";
+import { contentHash, isPublicRegistry, registryForUpdate, relocationReport } from "./installed";
 
 describe("the install record", () => {
   test("hashes the written bytes", () => {
     expect(contentHash("abc")).toMatch(/^[0-9a-f]{16}$/);
     expect(contentHash("abc")).toBe(contentHash("abc"));
     expect(contentHash("abc")).not.toBe(contentHash("abcd"));
-  });
-
-  test("remaps a default install path through the longest alias", () => {
-    expect(throughAliases("lib/ui/surface.tsx", aliases)).toBe("src/lib/ui/surface.tsx");
-    expect(throughAliases("./lib/ui/theme/x.ts", aliases)).toBe("src/lib/ui/theme/x.ts");
-    expect(throughAliases("components/ui/button.tsx", aliases)).toBe(
-      "src/components/ui/button.tsx",
-    );
-    expect(throughAliases("components/extra.tsx", aliases)).toBe("src/components/extra.tsx");
-    expect(throughAliases("theme.json", aliases)).toBe("theme.json");
-    expect(throughAliases("lib/ui/surface.tsx", DEFAULT_CONFIG().aliases)).toBe(
-      "lib/ui/surface.tsx",
-    );
   });
 
   test("a public registry is main or a release tag on this repository", () => {
@@ -131,27 +105,5 @@ describe("relocationReport", () => {
     expect(report.moves).toEqual([{ from: "lib/ui/surface.tsx", to: "lib/ui/surface-look.tsx" }]);
     expect(report.orphans).toEqual(["lib/ui/gone.tsx"]);
     expect(fs.existsSync(path.join(root, "lib/ui/surface.tsx"))).toBe(true);
-  });
-
-  test("a custom lib alias remaps the move, and the record is not listed twice", async () => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "shadcn-nsh-moved-"));
-    const from = path.join(root, "src/lib/ui/surface.tsx");
-    fs.mkdirSync(path.dirname(from), { recursive: true });
-    fs.writeFileSync(from, "export {}\n");
-
-    const report = await relocationReport(
-      root,
-      {
-        ...DEFAULT_CONFIG(),
-        aliases,
-        files: { "src/lib/ui/surface.tsx": "aaaaaaaaaaaaaaaa" },
-      },
-      index(),
-    );
-
-    expect(report.moves).toEqual([
-      { from: "src/lib/ui/surface.tsx", to: "src/lib/ui/surface-look.tsx" },
-    ]);
-    expect(report.orphans).toEqual([]);
   });
 });

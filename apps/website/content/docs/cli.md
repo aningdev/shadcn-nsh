@@ -24,9 +24,14 @@ shadcn-nsh@latest create [options] <dir>
 
 ```npm
 npx shadcn-nsh@latest create my-app
+npx shadcn-nsh@latest create my-app -t app
 ```
 
+`create` reads the registry's `index.json` and refuses a name that is not a published template (`Unknown template "…"`, then the names that are) before it writes a file. When `-t` is omitted, both standard input and standard output are a terminal, and the registry publishes more than one template, it lists each name and description and waits (`Template [app]:`; an empty answer is `app`). Otherwise it uses `app`.
+
 `<dir>` must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. The `app` template is a sidebar on desktops and wide screens, a tab bar on phones, an inbox with a detail page and a settings screen; its `README.md` says where each part lives. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Then `cd my-app && nsh run` opens it in this computer's own window, `nsh run --target ios` (or `android`, `web`, …) on another platform, and `nsh test` runs its tests.
+
+The template's other `nsh.json` settings (window, locales, capabilities) are merged in. Its `updater`, `store`, `extensions` and `minRuntime` are not: those belong to your own release. A template's URL scheme is replaced with one made from the directory's name (`My Notes` becomes `my-notes`), so two apps never claim the same links.
 
 ## init
 
@@ -108,7 +113,7 @@ npx shadcn-nsh@latest update button --overwrite
 npx shadcn-nsh@latest diff
 ```
 
-A file the app lacks is written. One identical to the registry is skipped. One that still matches the `files` record is updated. One you changed is kept, and the summary names it: `diff <item>` shows the lines, `--overwrite` replaces the file. An app with no `files` record is treated as edited throughout, so `update` only lists those files. `theme.json` gains keys it lacks and keeps the app's colors either way.
+A file the app lacks is written. One identical to the registry is skipped. One that still matches the `files` record is updated. One you changed is kept, and the summary names it: `diff <item>` shows the lines, `--overwrite` replaces the file. An app installed before the record existed has none, so its first `update` keeps every file that differs: if you have not edited them, `update --overwrite` takes the new ones and starts the record. `theme.json` gains keys it lacks and keeps the app's colors either way.
 
 `update` with no names also lists a file the registry has renamed or removed (`lib/ui/surface.tsx` → `lib/ui/surface-look.tsx`, or `→ deleted`) when that old file is still in the app. It does not delete the file or rewrite imports. A recorded path the registry no longer ships is listed the same way.
 
@@ -124,17 +129,19 @@ Lists the registry's items, marking the ones the app has.
 shadcn-nsh@latest list [options]
 ```
 
-| Flag               | What it does                               | Default                                       |
-| ------------------ | ------------------------------------------ | --------------------------------------------- |
-| `-c, --cwd <cwd>`  | App or monorepo directory.                 | The current directory                         |
-| `--json`           | Print the catalog as JSON.                 | `false`                                       |
-| `--registry <url>` | Registry URL template containing `{name}`. | `nsh-ui.json`'s registry, else the public one |
+| Flag               | What it does                                       | Default                                       |
+| ------------------ | -------------------------------------------------- | --------------------------------------------- |
+| `-c, --cwd <cwd>`  | App or monorepo directory.                         | The current directory                         |
+| `--json`           | Print the catalog as JSON.                         | `false`                                       |
+| `--type <type>`    | Only one kind: `ui`, `lib`, `theme` or `template`. | The text list's kinds                         |
+| `--registry <url>` | Registry URL template containing `{name}`.         | `nsh-ui.json`'s registry, else the public one |
 
 ```npm
 npx shadcn-nsh@latest list
+npx shadcn-nsh@latest list --type template
 ```
 
-`✓` marks an item when any of its files is in the app; the last line counts the items and the installed ones.
+The text list groups items under Components, Themes, Templates, Files and Libraries, in that order, and leaves out the internal `registry:lib` items. `--type lib` shows those, under Libraries. `--json` prints every item in catalog order, and `--type` filters that list too. `✓` marks an item when any of its files is in the app; the last line counts the rows that were printed and how many of them the app has.
 
 ## view
 
@@ -152,6 +159,8 @@ shadcn-nsh@latest view [options] <items...>
 ```npm
 npx shadcn-nsh@latest view button
 ```
+
+A binary file — one that is not valid UTF-8, or that contains a NUL — is one line, `file <path>  binary, 8.4 KB`, and its bytes are not printed.
 
 ## diff
 
@@ -171,7 +180,7 @@ npx shadcn-nsh@latest diff
 npx shadcn-nsh@latest diff button
 ```
 
-Without an item it lists the installed items that differ and marks each file `outdated` (it still matches the install record) or `changed` (you edited it, or the app has no record). It ends by pointing at `update`. With one item it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is. With no item, a renamed or removed file that is still in the app is a difference too: the line gives the new path, and the old file stays until you change the imports and delete it.
+Without an item it lists the installed items that differ and marks each file `outdated` (it still matches the install record) or `changed` (you edited it, or the app has no record). It ends by pointing at `update`. With one item it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is. A binary file is one line, `<path>  binary, 8.4 KB`. With no item, a renamed or removed file that is still in the app is a difference too: the line gives the new path, and the old file stays until you change the imports and delete it.
 
 | Exit | Meaning                                                                 |
 | ---- | ----------------------------------------------------------------------- |
@@ -201,7 +210,7 @@ Builds a registry into one JSON per item plus the `index.json` that `list` and `
 shadcn-nsh@latest build [options] [registry]
 ```
 
-The argument is the registry file (default `./registry.json`). It fails when an item's `registryDependencies` disagree with its imports.
+The argument is the registry file (default `./registry.json`). It fails when an item's `registryDependencies` disagree with its imports. A text file is stored as its source bytes. A file that is not UTF-8, or that contains a NUL, is stored as base64 with `"encoding": "base64"` and written back as those bytes.
 
 | Flag                  | What it does       | Default               |
 | --------------------- | ------------------ | --------------------- |

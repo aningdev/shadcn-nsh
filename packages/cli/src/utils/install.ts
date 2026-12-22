@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import type { NshUiConfig, RegistryItem } from "../types";
+import { TEMPLATE_TYPE, type NshUiConfig, type RegistryItem } from "../types";
 import { changeSummary } from "./diff";
-import { contentHash, isThemeJson, recordInstalled, recordKey } from "./installed";
-import { isThemeFile, planItems, type PlannedFile } from "./plan";
+import { contentHash, recordInstalled, recordKey } from "./installed";
+import { binaryLabel, isThemeFile, planItems, type PlannedFile } from "./plan";
 
 export type InstallOptions = {
   /** Replace files the app has changed. Without it they are kept and reported. */
@@ -37,17 +37,23 @@ export async function installItems(
   const planned = await planItems(uiRoot, config, items);
   const written: string[] = [];
   // Hashes of content that now matches the registry. A file the app edited is left out, so its
-  // record stays the hash of the last content this CLI wrote. `theme.json` is never recorded.
+  // record stays the hash of the last content this CLI wrote. `theme.json` and a template's files
+  // are the app's own from the start, so `update` never replaces them and neither is recorded.
   const updates: Record<string, string> = {};
-  const remember = (file: PlannedFile, content: string) => {
-    if (!isThemeJson(file.path)) updates[recordKey(file.path)] = contentHash(content);
+  const templates = new Set(
+    items.filter((item) => item.type === TEMPLATE_TYPE).map((item) => item.name),
+  );
+  const remember = (file: PlannedFile) => {
+    if (!isThemeFile(file) && !templates.has(file.item)) {
+      updates[recordKey(file.path)] = contentHash(file.bytes ?? file.content);
+    }
   };
 
   for (const file of planned) {
     const shown = file.path;
 
     if (file.status === "same") {
-      remember(file, file.content);
+      remember(file);
       console.log(`skip ${shown} (identical)`);
       continue;
     }
@@ -55,9 +61,9 @@ export async function installItems(
     if (file.status === "create") {
       if (opts.dryRun) console.log(`would write ${shown}`);
       else {
-        await write(file, file.content);
+        await writePlanned(file);
         written.push(shown);
-        remember(file, file.content);
+        remember(file);
         console.log(`write ${shown}`);
       }
       continue;
@@ -68,17 +74,17 @@ export async function installItems(
       if (opts.dryRun) {
         console.log(`would merge ${shown} (${count} keys missing)`);
       } else {
-        const merged = file.merged ?? file.content;
-        await write(file, merged);
+        await writePlanned(file, file.merged);
         written.push(shown);
-        remember(file, merged);
         console.log(`merge ${shown} (added ${count} keys)`);
       }
       continue;
     }
 
     // `differs`, or a `theme.json` the app has changed and `--overwrite` was given.
-    const summary = changeSummary(file.added, file.removed);
+    const summary = file.bytes
+      ? binaryLabel(file.bytes.length)
+      : changeSummary(file.added, file.removed);
     if (!opts.overwrite) {
       // A recolored or customized theme.json is the app's own and `diff` reports no difference
       // for it, so do not send the reader there.
@@ -90,9 +96,9 @@ export async function installItems(
     } else if (opts.dryRun) {
       console.log(`would overwrite ${shown} ${summary}`);
     } else {
-      await write(file, file.content);
+      await writePlanned(file);
       written.push(shown);
-      remember(file, file.content);
+      remember(file);
       console.log(`overwrite ${shown} ${summary}`);
     }
   }
@@ -102,7 +108,9 @@ export async function installItems(
   return { planned, written };
 }
 
-async function write(file: PlannedFile, content: string) {
+/** Write a planned file: its bytes, or `content` (the registry's text unless a merge made another). */
+export async function writePlanned(file: PlannedFile, content = file.content) {
   await fs.mkdir(path.dirname(file.absolute), { recursive: true });
-  await fs.writeFile(file.absolute, content, "utf8");
+  if (file.bytes) await fs.writeFile(file.absolute, file.bytes);
+  else await fs.writeFile(file.absolute, content, "utf8");
 }

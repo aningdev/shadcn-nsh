@@ -59,7 +59,7 @@ shadcn-nsh update --dry-run
 - A missing file is written. An identical one is skipped and recorded. One whose bytes still
   match `files` is updated. One the app edited is kept unless `--overwrite`.
 - `theme.json` only gains keys it lacks. `--overwrite` does not replace its colors.
-- The summary is `Updated N, added N, kept N.` Kept paths name `diff <item>` and `--overwrite`.
+- The summary is `Updated N, added N, kept N.` Kept paths are listed, with `diff` and `--overwrite` as the ways on.
 - With no names, a file the registry has renamed or removed is listed (`from → to`, or
   `from → deleted`) when it is still on disk. The file is not deleted and imports are not rewritten.
 - A stored public registry of `…/main/…` or an older `…/v<version>/…` is read from this CLI's

@@ -91,6 +91,20 @@ describe("planItems and isItemInstalled target safety", () => {
     expect(String(aliasErr)).toContain("button");
   });
 
+  test("a template is never installed, whatever the app has at its paths", () => {
+    const uiRoot = fs.mkdtempSync(path.join(os.tmpdir(), "shadcn-nsh-template-"));
+    try {
+      fs.writeFileSync(path.join(uiRoot, "App.tsx"), "");
+      const files = [{ path: "App.tsx", type: "registry:file", target: "App.tsx" }];
+      const at = (type: string) =>
+        isItemInstalled(uiRoot, DEFAULT_CONFIG(), { name: "template-app", type, files });
+      expect(at("registry:file")).toBe(true);
+      expect(at("registry:template")).toBe(false);
+    } finally {
+      fs.rmSync(uiRoot, { recursive: true, force: true });
+    }
+  });
+
   test("isItemInstalled rejects escaping target paths", () => {
     const { uiRoot, sibling } = setupApp();
     fs.writeFileSync(path.join(sibling, "secret.tsx"), "export {};\n");

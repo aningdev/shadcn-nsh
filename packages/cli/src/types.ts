@@ -5,6 +5,12 @@ export type RegistryFile = {
   type: string;
   target?: string;
   content?: string;
+  /**
+   * Set when `content` is not the file's UTF-8 text: base64 of the raw bytes. Omitted for text,
+   * including text that contains every byte except NUL. `build` decides; a file with NUL, or one
+   * that is not valid UTF-8, is binary.
+   */
+  encoding?: "base64";
 };
 
 /**
@@ -48,8 +54,8 @@ export type RegistryItem = {
 };
 
 /**
- * A file the registry used to install and no longer does. `from` and `to` are install paths with
- * the default aliases (`lib/ui/surface.tsx`). Omitting `to` means the file was removed.
+ * A file the registry used to install and no longer does. `from` and `to` are install paths, an
+ * item file's `target` (`lib/ui/surface.tsx`). Omitting `to` means the file was removed.
  */
 export type RegistryMove = {
   from: string;

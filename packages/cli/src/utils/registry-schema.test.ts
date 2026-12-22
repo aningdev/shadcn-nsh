@@ -58,6 +58,17 @@ describe("parseRegistryItem", () => {
     );
   });
 
+  test("accepts base64 and rejects any other encoding", () => {
+    const binary = {
+      ...item,
+      files: [{ ...item.files[0]!, content: "YQ==", encoding: "base64" }],
+    };
+    expect(parseRegistryItem(binary, "item").files[0]?.encoding).toBe("base64");
+    expect(() =>
+      parseRegistryItem({ ...item, files: [{ ...item.files[0]!, encoding: "utf8" }] }, "item"),
+    ).toThrow('item: files[0].encoding: expected "base64"');
+  });
+
   test("rejects empty, absolute, or parent-traversing file targets", () => {
     for (const target of ["", "  ", "/etc/passwd", "C:\\evil.tsx", "../escape.tsx", "a/../../b"]) {
       expect(() =>

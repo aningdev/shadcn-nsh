@@ -169,36 +169,21 @@ describe("diff", () => {
     expect(out.text).not.toContain("  components/ui/button.tsx outdated");
   });
 
-  test("lists a file the registry moved, through the app's aliases, and leaves it", async () => {
+  test("lists a file the registry moved; the old file stays", async () => {
     current = fixture();
-    current.write(
-      "nsh-ui.json",
-      `${JSON.stringify(
-        {
-          registry: current.url,
-          aliases: {
-            components: "./src/components",
-            ui: "./src/components/ui",
-            lib: "./src/lib/ui",
-            theme: "./src/lib/ui/theme",
-          },
-        },
-        null,
-        2,
-      )}\n`,
-    );
-    current.write("src/lib/ui/surface.tsx", "export const surface = 1;\n");
-    current.write("src/lib/ui/material-resolve.ts", "export const gone = 1;\n");
+    current.write("nsh-ui.json", `${JSON.stringify({ registry: current.url })}\n`);
+    current.write("lib/ui/surface.tsx", "export const surface = 1;\n");
+    current.write("lib/ui/material-resolve.ts", "export const gone = 1;\n");
     withMoves(current);
 
     const out = await captured(() => runDiff([], { cwd: current!.app }));
 
     expect(out.result).toBe(1);
-    expect(out.text).toContain("  src/lib/ui/surface.tsx → src/lib/ui/surface-look.tsx");
-    expect(out.text).toContain("  src/lib/ui/material-resolve.ts → deleted");
+    expect(out.text).toContain("  lib/ui/surface.tsx → lib/ui/surface-look.tsx");
+    expect(out.text).toContain("  lib/ui/material-resolve.ts → deleted");
     expect(out.text).toContain("These files moved. Update your imports, then delete the old file:");
-    expect(current.exists("src/lib/ui/surface.tsx")).toBe(true);
-    expect(current.exists("src/lib/ui/material-resolve.ts")).toBe(true);
+    expect(current.exists("lib/ui/surface.tsx")).toBe(true);
+    expect(current.exists("lib/ui/material-resolve.ts")).toBe(true);
   });
 });
 

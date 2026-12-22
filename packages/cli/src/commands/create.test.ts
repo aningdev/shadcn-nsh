@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { captured, makeFixture, type Fixture } from "../testing/fixture";
 import { runAdd } from "./add";
-import { mergeManifest, runCreate } from "./create";
+import { mergeManifest, runCreate, schemeFromDirectory } from "./create";
 
 const repo = path.resolve(import.meta.dir, "../../../..");
 
@@ -79,7 +79,11 @@ describe("create", () => {
     ]) {
       expect(fs.existsSync(at(file))).toBe(true);
     }
-    expect(JSON.parse(read("nsh-ui.json")).theme).toBe("theme-native");
+    const config = JSON.parse(read("nsh-ui.json"));
+    expect(config.theme).toBe("theme-native");
+    // The template's own files are the app's; what it installed is recorded for `update`.
+    expect(config.files["App.tsx"]).toBeUndefined();
+    expect(config.files["components/ui/select.tsx"]).toBeString();
 
     const manifest = JSON.parse(read("nsh.json"));
     expect(manifest.name).toBe("my-app");
@@ -130,7 +134,7 @@ describe("create", () => {
     expect(scaffolded).toBe(false);
   });
 
-  test("refuses a template the registry does not have, and an item that is not one", async () => {
+  test("refuses an unknown template and lists the ones the registry has", async () => {
     current = makeFixture({ items: ["button"] });
     expect(
       await failure(() =>
@@ -142,13 +146,27 @@ describe("create", () => {
           scaffold,
         }),
       ),
-    ).toContain("Cannot read the template template-mail");
+    ).toBe('Unknown template "mail". Available: none.');
+    expect(fs.existsSync(path.join(current.root, "a"))).toBe(false);
+  });
+
+  test("refuses an item the index calls a template when the item is not one", async () => {
+    current = makeFixture({ items: ["button"] });
     fs.writeFileSync(
       path.join(current.registry, "template-button.json"),
       fs
         .readFileSync(path.join(current.registry, "button.json"), "utf8")
         .replace('"name": "button"', '"name": "template-button"'),
     );
+    const indexPath = path.join(current.registry, "index.json");
+    const index = JSON.parse(fs.readFileSync(indexPath, "utf8")) as { items: unknown[] };
+    index.items.push({
+      name: "template-button",
+      type: "registry:template",
+      description: "Not really.",
+      files: [{ path: "button.tsx", type: "registry:ui", target: "components/ui/button.tsx" }],
+    });
+    fs.writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`);
     expect(
       await failure(() =>
         runCreate({
@@ -161,6 +179,58 @@ describe("create", () => {
       ),
     ).toContain("is a registry:ui item, not a template");
     expect(fs.existsSync(path.join(current.root, "a"))).toBe(false);
+  });
+
+  test("uses the template the prompt returns, and app when it is not asked", async () => {
+    current = makeFixture({ items: templateItems() });
+    const plain = "export const plain = true;\n";
+    fs.writeFileSync(
+      path.join(current.registry, "template-plain.json"),
+      `${JSON.stringify(
+        {
+          name: "template-plain",
+          type: "registry:template",
+          description: "A blank page.",
+          files: [{ path: "App.tsx", type: "registry:file", target: "App.tsx", content: plain }],
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const indexPath = path.join(current.registry, "index.json");
+    const index = JSON.parse(fs.readFileSync(indexPath, "utf8")) as {
+      items: Record<string, unknown>[];
+    };
+    index.items.push({
+      name: "template-plain",
+      type: "registry:template",
+      description: "A blank page.",
+      files: [{ path: "App.tsx", type: "registry:file", target: "App.tsx" }],
+    });
+    fs.writeFileSync(indexPath, `${JSON.stringify(index, null, 2)}\n`);
+
+    let offered: string[] = [];
+    await captured(() =>
+      runCreate({
+        dir: "picked",
+        cwd: current!.root,
+        registry: current!.url,
+        scaffold,
+        choose: async (choices) => {
+          offered = choices.map((choice) => choice.name);
+          return "plain";
+        },
+      }),
+    );
+    expect(offered).toEqual(["app", "plain"]);
+    expect(fs.readFileSync(path.join(current.root, "picked/App.tsx"), "utf8")).toBe(plain);
+
+    await captured(() =>
+      runCreate({ dir: "defaulted", cwd: current!.root, registry: current!.url, scaffold }),
+    );
+    expect(fs.readFileSync(path.join(current.root, "defaulted/App.tsx"), "utf8")).toBe(
+      fs.readFileSync(path.join(repo, "templates/app/App.tsx"), "utf8"),
+    );
   });
 
   test("add refuses a template and points at create", async () => {
@@ -198,5 +268,45 @@ describe("mergeManifest", () => {
 
   test("leaves the app's file as it was when the template adds nothing", () => {
     expect(mergeManifest(app, `{"name": "x", "id": "y"}`, "Mail")).toBe(app);
+  });
+
+  test("does not copy dependencies or release settings", () => {
+    const template = JSON.stringify({
+      name: "My App",
+      dependencies: { "nsh-system-controls": "^0.3" },
+      updater: { github: "acme/app" },
+      store: { ios: {} },
+      extensions: { api: "1" },
+      minRuntime: "0.4.0",
+      appearance: "system",
+    });
+    const merged = JSON.parse(
+      mergeManifest(
+        `{\n  "name": "Mail",\n  "dependencies": { "kept": "1" }\n}\n`,
+        template,
+        "Mail",
+      ),
+    );
+    expect(merged.dependencies).toEqual({ kept: "1" });
+    expect(merged.updater).toBeUndefined();
+    expect(merged.store).toBeUndefined();
+    expect(merged.extensions).toBeUndefined();
+    expect(merged.minRuntime).toBeUndefined();
+    expect(merged.appearance).toBe("system");
+  });
+
+  test("gives the app a scheme from its directory, and rewrites the template's", () => {
+    const template = JSON.stringify({
+      schemes: ["shadcn-nsh"],
+      capabilities: { openUrl: { schemes: ["https", "shadcn-nsh"] }, clipboard: true },
+    });
+    const merged = JSON.parse(
+      mergeManifest(`{\n  "name": "Notes"\n}\n`, template, "Notes", "My Notes"),
+    );
+    expect(merged.schemes).toEqual(["my-notes"]);
+    expect(merged.capabilities.openUrl.schemes).toEqual(["https", "my-notes"]);
+    expect(merged.capabilities.clipboard).toBe(true);
+    expect(schemeFromDirectory("2do")).toBe("a2do");
+    expect(schemeFromDirectory("---")).toBe("app");
   });
 });

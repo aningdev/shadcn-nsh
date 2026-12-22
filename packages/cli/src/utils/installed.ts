@@ -2,15 +2,21 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { DEFAULT_REGISTRY, type NshUiConfig, type RegistryIndex } from "../types";
+import {
+  DEFAULT_REGISTRY,
+  type NshUiConfig,
+  type RegistryIndex,
+  type RegistryMove,
+} from "../types";
 import { patchConfig, sortedFiles } from "./config";
 import { defaultTarget, isSubpath } from "./paths";
+import type { PlannedFile } from "./plan";
 
 /**
  * The first 16 hex characters of the sha256 of `content`: the install record for one file.
  * `content` is what was written into the app, imports already rewritten.
  */
-export function contentHash(content: string): string {
+export function contentHash(content: string | Buffer): string {
   return createHash("sha256").update(content).digest("hex").slice(0, 16);
 }
 
@@ -39,37 +45,10 @@ export function readInstalled(config: NshUiConfig): Record<string, string> {
  * True when the bytes on disk are still the ones this CLI wrote. No record means the app is
  * older than the record: the edit is treated as the app's own.
  */
-export function matchesRecord(
-  existing: string,
-  record: Record<string, string>,
-  relativePath: string,
-): boolean {
-  const hash = record[recordKey(relativePath)];
-  return hash != null && contentHash(existing) === hash;
-}
-
-const ALIAS_ROOTS: { root: string; alias: keyof NshUiConfig["aliases"] }[] = [
-  { root: "lib/ui/theme", alias: "theme" },
-  { root: "components/ui", alias: "ui" },
-  { root: "lib/ui", alias: "lib" },
-  { root: "components", alias: "components" },
-];
-
-/**
- * A default install path (`lib/ui/surface.tsx`) through this app's aliases. The longest alias
- * root wins, so `lib/ui/theme` is not read as a file under `lib`. Paths outside those roots
- * (`theme.json`, `themes/shadcn.ts`) stay as they are.
- */
-export function throughAliases(defaultTargetPath: string, aliases: NshUiConfig["aliases"]): string {
-  const normalized = defaultTargetPath.replaceAll("\\", "/").replace(/^\.\//, "");
-  const ordered = [...ALIAS_ROOTS].sort((a, b) => b.root.length - a.root.length);
-  for (const { root, alias } of ordered) {
-    if (normalized === root || normalized.startsWith(`${root}/`)) {
-      const base = aliases[alias].replace(/^\.\//, "").replace(/\/$/, "");
-      return `${base}${normalized.slice(root.length)}`.replace(/^\//, "");
-    }
-  }
-  return normalized;
+export function matchesRecord(file: PlannedFile, record: Record<string, string>): boolean {
+  const hash = record[recordKey(file.path)];
+  const existing = file.bytes ? file.existingBytes : file.existing;
+  return hash != null && existing != null && contentHash(existing) === hash;
 }
 
 /**
@@ -136,13 +115,6 @@ export async function recordInstalled(
   await patchConfig(uiRoot, patch);
 }
 
-export type MoveNotice = {
-  /** Where the old file is in this app, aliases applied. */
-  from: string;
-  /** The new path, aliases applied. Absent when the registry deleted the file. */
-  to?: string;
-};
-
 /** A relative path inside `uiRoot`, or null when it escapes or walks through `..`. */
 function locate(uiRoot: string, relative: string): string | null {
   if (relative.split(/[\\/]/).includes("..")) return null;
@@ -162,7 +134,7 @@ async function exists(file: string | null): Promise<boolean> {
   }
 }
 
-/** Install paths the index still ships, through this app's aliases (`defaultTarget`). */
+/** Install paths the index still ships (`defaultTarget`). */
 function currentTargets(index: RegistryIndex, aliases: NshUiConfig["aliases"]): Set<string> {
   const targets = new Set<string>();
   for (const item of index.items) {
@@ -182,15 +154,10 @@ export async function relocationReport(
   uiRoot: string,
   config: NshUiConfig,
   index: RegistryIndex,
-): Promise<{ moves: MoveNotice[]; orphans: string[] }> {
-  const moves: MoveNotice[] = [];
+): Promise<{ moves: RegistryMove[]; orphans: string[] }> {
+  const moves: RegistryMove[] = [];
   for (const move of index.moved ?? []) {
-    const from = throughAliases(move.from, config.aliases);
-    if (!(await exists(locate(uiRoot, from)))) continue;
-    moves.push({
-      from,
-      to: move.to === undefined ? undefined : throughAliases(move.to, config.aliases),
-    });
+    if (await exists(locate(uiRoot, move.from))) moves.push(move);
   }
   const explained = new Set(moves.map((move) => move.from));
   const shipped = currentTargets(index, config.aliases);
@@ -203,7 +170,7 @@ export async function relocationReport(
 }
 
 /** The lines `diff` and `update` print for {@link relocationReport}. Empty when there is nothing. */
-export function relocationLines(moves: MoveNotice[], orphans: string[]): string[] {
+export function relocationLines(moves: RegistryMove[], orphans: string[]): string[] {
   const lines: string[] = [];
   if (moves.length > 0) {
     lines.push("These files moved. Update your imports, then delete the old file:");
