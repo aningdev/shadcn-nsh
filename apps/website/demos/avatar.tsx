@@ -134,7 +134,7 @@ function App() {
                 role="button"
                 accessibilityLabel={`${name}, ${presence()[i]}`}
                 onPress={() => next(i)}
-                {...listRow({ first: i === 0, leading: side + controlSize.gap })}
+                {...listRow({ first: i === 0, leadingWidth: side + controlSize.gap })}
               >
                 <Avatar
                   name={name}

@@ -50,7 +50,7 @@ function App() {
       <View style={{ flexShrink: 0 }} onLayout={watch(row, "height")}>
         <CommandRow
           entry={{ id: "new", label: "New File", keywords: [], disabled: false, checked: false }}
-          detail="Creates an empty file"
+          description="Creates an empty file"
         />
       </View>
       <View style={{ alignSelf: "flex-start", flexShrink: 0 }} onLayout={watch(tile, "width")}>

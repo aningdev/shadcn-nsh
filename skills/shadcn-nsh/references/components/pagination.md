@@ -71,7 +71,7 @@ const draw = (item: PaginationItemState) =>
 ### A jump menu
 
 ```tsx
-import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/components/ui/menu";
 
 const ARCHIVE = 10000;
 
@@ -103,7 +103,7 @@ const nearPages = (start: number, end: number, current: number) => {
           </View>
         </MenuTrigger>
         <MenuContent>
-          <MenuLabel>{`Pages ${start}–${end - 1}`}</MenuLabel>
+          <MenuGroupLabel>{`Pages ${start}–${end - 1}`}</MenuGroupLabel>
           {nearPages(start, end, current()).map((at) => (
             <MenuItem onSelect={() => setCurrent(at)}>{at}</MenuItem>
           ))}

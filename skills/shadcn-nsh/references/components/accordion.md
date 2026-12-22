@@ -148,11 +148,11 @@ does nothing.
 
 ### AccordionTrigger
 
-| Prop       | Type                                                 | Default |
-| ---------- | ---------------------------------------------------- | ------- |
-| `children` | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
-| `start`    | `number`                                             |         |
-| `leading`  | `ListRowOptions["leading"]`                          |         |
+| Prop           | Type                                                 | Default |
+| -------------- | ---------------------------------------------------- | ------- |
+| `children`     | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
+| `start`        | `number`                                             |         |
+| `leadingWidth` | `ListRowOptions["leadingWidth"]`                     |         |
 
 A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `leading` is the width plus gap of an app's own leading block before the title; `start` adds room before it. The trigger's hairline starts where the title starts, past the row's bleed, `start`, `leading` and any marker the control draws, and keeps the trailing bleed. The accordion is a row group: the first trigger has no divider above it, and a lit trigger hides the line above and below it inside its row. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
 

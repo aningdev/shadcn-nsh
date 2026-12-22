@@ -157,11 +157,11 @@ const open = signal(false);
 
 ## API
 
-| Part                | Props                                                                                                                                                                            | Description                                                |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onValueChangeStart`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                                   |
-| `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                                                  | A `DateTrigger`, the pressed field that opens the calendar |
-| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, `presentation` (`"auto" \| "popover" \| "sheet"`), …                               | The calendar in the popup or bottom sheet                  |
+| Part                | Props                                                                                                                                                                            | Description                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onValueChangeStart`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                  |
+| `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                                                  | The pressed field that opens the calendar |
+| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, `presentation` (`"auto" \| "popover" \| "sheet"`), …                               | The calendar in the popup or bottom sheet |
 
 ### DatePicker
 

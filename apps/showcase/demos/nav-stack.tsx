@@ -771,9 +771,9 @@ function Unsaved(props: { pop: () => void }) {
       <AlertDialog
         open={asking()}
         onOpenChange={(open) => asking.set(open)}
-        onAction={({ action }) => {
+        onAction={(id) => {
           asking.set(false);
-          if (action === "discard") props.pop();
+          if (id === "discard") props.pop();
         }}
       >
         <AlertDialogContent>

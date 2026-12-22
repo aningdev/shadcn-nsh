@@ -65,7 +65,7 @@ import {
   MenuItem,
   menuItemGlyph,
   menuItemLabel,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -209,7 +209,7 @@ function SubmenuOf(props: {
   return (
     <MenuSub disabled={props.disabled}>
       <MenuSubTrigger
-        lead={props.icon ? <Icon icon={props.icon} {...menuItemGlyph()} /> : undefined}
+        leading={props.icon ? <Icon icon={props.icon} {...menuItemGlyph()} /> : undefined}
       >
         {props.label}
       </MenuSubTrigger>
@@ -508,7 +508,7 @@ function MenuBar(props: {
               onSelect={redo}
             />
             <MenuSeparator />
-            <MenuLabel>Clipboard</MenuLabel>
+            <MenuGroupLabel>Clipboard</MenuGroupLabel>
             <Item label="Cut" icon={Scissors} onSelect={() => act("Cut")} />
             <Item label="Copy" icon={Copy} onSelect={() => act("Copy")} />
             <Item label="Paste" icon={ClipboardPaste} onSelect={() => act("Paste")} />
@@ -533,7 +533,7 @@ function MenuBar(props: {
               onCheckedChange={(next) => arrange(() => minimap.set(next))}
             />
             <MenuSeparator />
-            <MenuLabel>Sort by</MenuLabel>
+            <MenuGroupLabel>Sort by</MenuGroupLabel>
             <MenuRadioGroup
               value={sort()}
               onValueChange={(next) => {
@@ -824,7 +824,7 @@ function Commands(props: {
           <Chip label="Commands" icon={terminal ? undefined : Plus} open={open()} />
         </MenuTrigger>
         <MenuContent sideOffset={4} collisionPadding={8}>
-          <MenuLabel>Commands</MenuLabel>
+          <MenuGroupLabel>Commands</MenuGroupLabel>
           <Item label="New note" icon={FilePlus} onSelect={() => log("ran New note")} />
           <Item
             label={isDark() ? "Light appearance" : "Dark appearance"}

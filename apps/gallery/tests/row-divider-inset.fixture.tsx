@@ -56,7 +56,7 @@ function StartRow() {
 }
 
 function LeadingBlockRow() {
-  const row = listRow({ leading: ROW_LEADING });
+  const row = listRow({ leadingWidth: ROW_LEADING });
   return (
     <View {...row} testID="leading-row">
       <RowDivider testID="leading-divider" row={row} />

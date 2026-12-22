@@ -33,7 +33,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuSeparator,
   MenuTrigger,
   Plot,
@@ -257,7 +257,7 @@ function App() {
               <Menu>
                 <MenuTrigger>Menu</MenuTrigger>
                 <MenuContent>
-                  <MenuLabel>Actions</MenuLabel>
+                  <MenuGroupLabel>Actions</MenuGroupLabel>
                   <MenuItem onSelect={() => count.set(count() + 1)}>
                     <Text>Increment</Text>
                   </MenuItem>

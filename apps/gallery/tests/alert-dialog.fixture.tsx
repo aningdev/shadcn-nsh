@@ -60,7 +60,7 @@ function App() {
       </BaseButton>
 
       {/* A: every part, the cancel one included, in the order they are written. */}
-      <AlertDialog onAction={(event) => action.set(event.action ?? "null")}>
+      <AlertDialog onAction={(id) => action.set(id)}>
         <AlertDialogTrigger testID="open-a">Open A</AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -80,7 +80,7 @@ function App() {
       <AlertDialog
         open={open()}
         onOpenChange={(next) => open.set(next)}
-        onAction={(event) => action.set(event.action ?? "null")}
+        onAction={(id) => action.set(id)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -95,9 +95,9 @@ function App() {
 
       {/* D: an alert with a text field, its text reported with the action. */}
       <AlertDialog
-        onAction={(event) => {
-          action.set(event.action ?? "null");
-          value.set(event.value ?? "null");
+        onAction={(id, details) => {
+          action.set(id);
+          value.set(details.value ?? "null");
         }}
       >
         <AlertDialogTrigger>Open D</AlertDialogTrigger>
@@ -116,8 +116,8 @@ function App() {
       <AlertDialog
         open={asyncOpen()}
         onOpenChange={(next) => asyncOpen.set(next)}
-        onAction={(event) => {
-          action.set(event.action ?? "null");
+        onAction={(id) => {
+          action.set(id);
           asyncState.set("pending");
           return new Promise<void>((resolve, reject) => {
             resolveAsync = resolve;

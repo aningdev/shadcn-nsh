@@ -41,7 +41,7 @@ import {
 ```
 
 ```tsx
-<AlertDialog onAction={({ action }) => console.log(action)}>
+<AlertDialog onAction={(id) => console.log(id)}>
   <AlertDialogTrigger>Delete file</AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
@@ -112,7 +112,7 @@ confirmation that can be dismissed is a [Dialog](dialog.md) with
 ### A text field
 
 ```tsx
-<AlertDialog onAction={({ action, value }) => action === "rename" && rename(value)}>
+<AlertDialog onAction={(id, details) => id === "rename" && rename(details.value ?? "")}>
   <AlertDialogTrigger>Rename…</AlertDialogTrigger>
   <AlertDialogContent
     input={{ defaultValue: name(), placeholder: "Name", selectTextOnFocus: true }}
@@ -132,8 +132,8 @@ confirmation that can be dismissed is a [Dialog](dialog.md) with
 
 ```tsx
 <AlertDialog
-  onAction={async ({ action }) => {
-    if (action === "delete") await remove();
+  onAction={async (id) => {
+    if (id === "delete") await remove();
   }}
 >
   …
@@ -170,7 +170,7 @@ root open (the platform's box having already closed is not shown again until the
 
 | Part                     | Props                                                                                                                                                                | Description                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `AlertDialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onAction({ action, value })`                                                                                  | The root: owns the open state and the text its parts registered.                                            |
+| `AlertDialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onAction(id, details)`                                                                                        | The root: owns the open state and the text its parts registered.                                            |
 | `AlertDialogTrigger`     | a `Button`'s props without `onPress` (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones) | The press that opens it; a string child is a `Button`, `variant` picking its look (`secondary` by default). |
 | `AlertDialogContent`     | `input`                                                                                                                                                              | The parts the box shows, and the `AlertDialog.show` call when the root opens.                               |
 | `AlertDialogTitle`       | `children` (a string)                                                                                                                                                | The heading.                                                                                                |
@@ -188,12 +188,13 @@ root open (the platform's box having already closed is not shown again until the
 | `defaultOpen`  | `boolean`                                                                      |         |
 | `children`     | `JSX.Element`                                                                  |         |
 | `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void` |         |
-| `onAction`     | `(event: { action: string \| null; value: string \| null }) => unknown`        |         |
+| `onAction`     | `(id: string, details: AlertDialogActionDetails) => unknown`                   |         |
 
-`onAction` reports the `id` of the button pressed, or `null` when the box closed without one, with
-the field's text as `value`. `onOpenChange`'s `reason` is `"triggerPress"`, `"select"` (a button
-answered) or `"dismiss"` (it closed without one: the root's `open` was set to false, or the box
-went away with no button pressed).
+`onAction` reports the `id` of the button pressed, and details with the field's text as `value`
+(`null` without an `input`, or where the platform's alert has no field). Dismissing the box without
+a button does not call `onAction`. `onOpenChange`'s `reason` is `"triggerPress"`, `"select"` (a
+button answered) or `"dismiss"` (it closed without one: the root's `open` was set to false, or the
+box went away with no button pressed).
 
 ### AlertDialogContent
 

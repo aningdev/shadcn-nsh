@@ -1,4 +1,4 @@
-// Command: the palette's parts (`CommandRow`, `CommandHeading`, `CommandEmpty`) and the `Command`
+// Command: the palette's parts (`CommandRow`, `CommandGroupLabel`, `CommandEmpty`) and the `Command`
 // that wears its look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
@@ -75,7 +75,7 @@ function CommandKeys(props: {
 }
 
 /** A section's heading: small capitals in the muted text color. */
-export function CommandHeading(props: {
+export function CommandGroupLabel(props: {
   group: CommandGroup;
   /** Tailwind classes on the heading. The look is style, so these stand alone. */
   class?: string;
@@ -104,7 +104,7 @@ export function CommandHeading(props: {
 }
 
 /**
- * A row's content: an icon, the label (and a `detail` under it), a `note`
+ * A row's content: an icon, the label (and a `description` under it), a `note`
  * at the end, the shortcut's keys with a pointer, and a check for the
  * item in effect. On a theme whose highlight is solid `primary`, every part takes its ink while
  * the row is highlighted (`group-focus:`).
@@ -113,7 +113,7 @@ export function CommandRow(props: {
   entry: CommandEntry;
   /** The row's icon: a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI. */
   icon?: IconSource;
-  detail?: string;
+  description?: string;
   note?: string;
   /** Tailwind classes on the row, after its layout. */
   class?: string;
@@ -129,7 +129,7 @@ export function CommandRow(props: {
       style={[
         {
           // A second line of text takes the row past its least height, so the row asks for density's height.
-          minHeight: props.detail ? size.row : size.rowSm,
+          minHeight: props.description ? size.row : size.rowSm,
           paddingVertical: rowVerticalPad(),
           flexDirection: "row",
           alignItems: "center",
@@ -149,12 +149,12 @@ export function CommandRow(props: {
       ) : null}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <Text style={{ fontSize: font.size("body"), numberOfLines: 1 }}>{props.entry.label}</Text>
-        {props.detail ? (
+        {props.description ? (
           <Text
             class={joinClass("text-muted-foreground", currentRowInk("color"))}
             style={{ fontSize: size.detail, numberOfLines: 1 }}
           >
-            {props.detail}
+            {props.description}
           </Text>
         ) : null}
       </View>
@@ -286,7 +286,7 @@ export function Command(props: CommandProps) {
       }
       renderGroup={
         props.renderGroup === undefined
-          ? (group) => <CommandHeading group={group} />
+          ? (group) => <CommandGroupLabel group={group} />
           : props.renderGroup
       }
       empty={props.empty === undefined ? <CommandEmpty label={t("ui.noResults")} /> : props.empty}

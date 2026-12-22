@@ -25,7 +25,7 @@ import { toolbarTrack } from "./lib/surface";
 import {
   Menu,
   MenuContent,
-  MenuLabel,
+  MenuGroupLabel,
   MenuSeparator,
   MenuTrigger,
   type MenuOpenChangeReason,
@@ -384,7 +384,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
           collisionPadding={props.collisionPadding ?? 8}
         >
           <If when={props.label}>
-            <MenuLabel>{props.label}</MenuLabel>
+            <MenuGroupLabel>{props.label}</MenuGroupLabel>
             <If when={foldedSections().length > 0 || hasExtra}>
               <MenuSeparator />
             </If>
@@ -395,7 +395,9 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
                 <If when={idx() > 0}>
                   <MenuSeparator />
                 </If>
-                <If when={section().label}>{(label) => <MenuLabel>{label()}</MenuLabel>}</If>
+                <If when={section().label}>
+                  {(label) => <MenuGroupLabel>{label()}</MenuGroupLabel>}
+                </If>
                 <Each of={section().items} key={(item) => item.id}>
                   {(item) => {
                     const row = item().renderMenu();

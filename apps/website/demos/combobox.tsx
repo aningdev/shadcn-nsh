@@ -17,9 +17,9 @@ import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
-  ComboboxGroupLabel,
+  ComboboxGroupHeader,
   ComboboxItem,
-  ComboboxLabel,
+  ComboboxGroupLabel,
   ComboboxOption,
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
@@ -165,18 +165,18 @@ function App() {
                 renderItem={(item) => (
                   <ComboboxOption
                     item={item}
-                    lead={
+                    leading={
                       <View style={{ paddingStart: 2 }}>
                         <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                       </View>
                     }
                   />
                 )}
-                renderGroup={(group) => <ComboboxGroupLabel group={group} />}
+                renderGroup={(group) => <ComboboxGroupHeader group={group} />}
               >
                 {SECTIONS.map((section) => (
                   <ComboboxGroup>
-                    <ComboboxLabel>{section}</ComboboxLabel>
+                    <ComboboxGroupLabel>{section}</ComboboxGroupLabel>
                     {LABELS.filter((label) => label.group === section).map((item) => (
                       <ComboboxItem value={item.value} disabled={item.disabled}>
                         {item.title}
@@ -201,7 +201,9 @@ function App() {
               <ComboboxContent
                 accessibilityLabel="Assignee"
                 style={{ width: "100%" }}
-                renderItem={(item) => <ComboboxOption item={item} detail={teamOf(item.value)} />}
+                renderItem={(item) => (
+                  <ComboboxOption item={item} description={teamOf(item.value)} />
+                )}
               >
                 {PEOPLE.map((item) => (
                   <ComboboxItem value={item.value}>{item.title}</ComboboxItem>
@@ -240,7 +242,7 @@ function App() {
                 {(value) => (
                   <ComboboxChip
                     value={value}
-                    lead={
+                    leading={
                       <View style={{ paddingStart: 4 }}>
                         <Dot tone={tagOf(value)?.tone ?? "neutral"} />
                       </View>
@@ -260,13 +262,13 @@ function App() {
                   item.value.startsWith(NEW_TAG) && !tagOf(item.value) ? (
                     <ComboboxOption
                       item={item}
-                      lead={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
+                      leading={<Icon icon={Plus} size={14} tint={colors.primaryInk} />}
                       note={desktop ? "Return" : undefined}
                     />
                   ) : (
                     <ComboboxOption
                       item={item}
-                      lead={
+                      leading={
                         <View style={{ paddingStart: 2 }}>
                           <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                         </View>
@@ -280,7 +282,7 @@ function App() {
               />
             </Combobox>
           </Field>
-          <Field label="Reviewers" detail="A chip's lead marks who it is; yours keeps its value">
+          <Field label="Reviewers" detail="A chip's leading marks who it is; yours keeps its value">
             <Combobox
               multiple
               value={reviewers()}
@@ -293,7 +295,7 @@ function App() {
                 {(value) => (
                   <ComboboxChip
                     value={value}
-                    lead={
+                    leading={
                       <Avatar
                         name={titlesOf(PEOPLE, [value])[0]}
                         style={{ width: 16, height: 16 }}
@@ -307,7 +309,9 @@ function App() {
               <ComboboxContent
                 accessibilityLabel="Reviewers"
                 style={{ width: "100%" }}
-                renderItem={(item) => <ComboboxOption item={item} detail={teamOf(item.value)} />}
+                renderItem={(item) => (
+                  <ComboboxOption item={item} description={teamOf(item.value)} />
+                )}
               >
                 {PEOPLE.map((item) => (
                   <ComboboxItem value={item.value}>{item.title}</ComboboxItem>
@@ -324,7 +328,7 @@ function App() {
                 renderItem={(item) => (
                   <ComboboxOption
                     item={item}
-                    lead={
+                    leading={
                       <View style={{ paddingStart: 2 }}>
                         <Dot tone={tagOf(item.value)?.tone ?? "neutral"} />
                       </View>

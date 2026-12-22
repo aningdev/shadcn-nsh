@@ -771,7 +771,7 @@ export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
       classList={props.classList}
       style={props.style}
       accessibilityState={props.accessibilityState}
-      lead={
+      leading={
         <ColorSwatch
           class={chip.class}
           style={chip.style}

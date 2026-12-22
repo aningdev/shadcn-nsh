@@ -70,7 +70,7 @@ function App() {
             renderItem={(item) => (
               <ComboboxOption
                 item={item}
-                lead={<Lead />}
+                leading={<Lead />}
                 note={COMMANDS.find((c) => c.value === item.value)?.keys}
               />
             )}

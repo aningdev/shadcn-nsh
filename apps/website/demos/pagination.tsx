@@ -5,7 +5,7 @@
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Toggle } from "@/packages/ui/toggle";
 
@@ -78,7 +78,7 @@ function pageContent(item: PaginationItemState) {
         </View>
       </MenuTrigger>
       <MenuContent>
-        <MenuLabel>{`Pages ${grouped(start)}–${grouped(end - 1)}`}</MenuLabel>
+        <MenuGroupLabel>{`Pages ${grouped(start)}–${grouped(end - 1)}`}</MenuGroupLabel>
         <Each of={nearPages(start, end, archivePage())}>
           {(at) => <MenuItem onSelect={() => goTo(at())}>{grouped(at())}</MenuItem>}
         </Each>

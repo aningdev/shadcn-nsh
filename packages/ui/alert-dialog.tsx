@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
-import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
+import { changeDetails, createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 
 /**
  * Why an alert's open state changed: pressed open by its trigger, closed with an action chosen
@@ -21,9 +21,17 @@ import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state
 export type AlertDialogOpenChangeReason = "triggerPress" | "select" | "dismiss";
 
 /**
+ * The details of an action press: `reason` is `"select"`, and `value` is the text field's text
+ * (`null` without one, or where the platform's alert has no field).
+ */
+export type AlertDialogActionDetails = ChangeDetails<"select"> & {
+  value: string | null;
+};
+
+/**
  * The root: it owns whether the alert is open, what was chosen, and the text its parts registered.
  * `AlertDialogContent` shows the system's alert from that; choosing an action reports its `id`
- * (`onAction`), dismissing reports `null`.
+ * (`onAction`); closing without one reports to `onOpenChange` alone.
  */
 export type AlertDialogProps = {
   /** Controlled; leave it out and the root keeps the state (`defaultOpen`). */
@@ -32,12 +40,13 @@ export type AlertDialogProps = {
   children?: JSX.Element;
   onOpenChange?: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void;
   /**
-   * The chosen action `id`, or `null` when the alert closed without one; with an `input`, its
-   * text as the alert closed (`null` without one, or where the platform's alert has no field).
-   * A Promise it returns keeps the dialog open and pending until it settles: resolved closes it,
-   * rejected leaves it open (the platform's box having already closed is not shown again).
+   * A button was pressed: its `id` (including `"cancel"` for `AlertDialogCancel`), and details with
+   * the field's text as `value` (`null` without an `input`, or where the platform's alert has no
+   * field). Dismissing without a button does not call it. A Promise it returns keeps the dialog
+   * open and pending until it settles: resolved closes it, rejected leaves it open (the
+   * platform's box having already closed is not shown again).
    */
-  onAction?: (event: { action: string | null; value: string | null }) => unknown;
+  onAction?: (id: string, details: AlertDialogActionDetails) => unknown;
 };
 
 /**
@@ -172,14 +181,21 @@ export function AlertDialog(props: AlertDialogProps) {
         },
         settle: (action, value, clear) => {
           if (pending()) return;
+          if (action === null) {
+            clear();
+            if (state.open()) state.setOpen(false, { reason: "dismiss" });
+            return;
+          }
           const close = () => {
             clear();
-            if (state.open())
-              state.setOpen(false, { reason: action === null ? "dismiss" : "select" });
+            if (state.open()) state.setOpen(false, { reason: "select" });
           };
           let result: unknown;
           try {
-            result = props.onAction?.({ action, value });
+            result = props.onAction?.(action, {
+              ...changeDetails<"select">({ reason: "select" }),
+              value,
+            });
           } catch (error) {
             close();
             throw error;

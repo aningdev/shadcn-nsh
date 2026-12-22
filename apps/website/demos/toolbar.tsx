@@ -11,7 +11,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -312,7 +312,7 @@ function App() {
                 </Button>
               </MenuTrigger>
               <MenuContent>
-                <MenuLabel>Turn into</MenuLabel>
+                <MenuGroupLabel>Turn into</MenuGroupLabel>
                 <MenuSeparator />
                 <MenuRadioGroup
                   value={doc().block}
@@ -461,7 +461,7 @@ function App() {
                     </Button>
                   </MenuTrigger>
                   <MenuContent>
-                    <MenuLabel>Turn into</MenuLabel>
+                    <MenuGroupLabel>Turn into</MenuGroupLabel>
                     <MenuSeparator />
                     <MenuRadioGroup
                       value={doc().block}

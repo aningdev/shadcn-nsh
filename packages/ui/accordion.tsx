@@ -59,7 +59,7 @@ export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> 
   /** More room before the title (a child row under a section's title). */
   start?: number;
   /** The app's leading block before the title: its width plus the row's gap. */
-  leading?: ListRowOptions["leading"];
+  leadingWidth?: ListRowOptions["leadingWidth"];
 };
 
 /**
@@ -120,7 +120,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   const [, rest] = split(props, [
     "children",
     "start",
-    "leading",
+    "leadingWidth",
     "class",
     "classList",
     "style",
@@ -133,7 +133,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   const itemValue = AccordionItemValueContext();
   const look = disclosureTriggerLook({
     start: props.start,
-    leading: props.leading,
+    leadingWidth: props.leadingWidth,
     open: () => (accordion && itemValue != null ? accordion.value().includes(itemValue) : false),
   });
   // children-lint: a string label and its kind; each part is re-read when it changes.

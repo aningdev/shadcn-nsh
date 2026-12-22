@@ -106,11 +106,11 @@ A row is `treeRowHeight()` tall — 28 points with a pointer and the theme's tal
 list's padding shows that many rows. The row's selected background (`list.item.selected`), its
 transient highlight and a note's ink are classes of `itemClass`, and a row's `style` wins over them.
 
-| Part            | Props                                                                                | Description                                                     |
-| --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default   |
-| `TreeRow`       | `entry`, `icon`, `tint`, `detail`, and every view prop                               | A row: its chevron, its icon, its label and a detail at the end |
-| `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, the tallest on touch         |
+| Part            | Props                                                                                | Description                                                          |
+| --------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default        |
+| `TreeRow`       | `entry`, `icon`, `tint`, `description`, and every view prop                          | A row: its chevron, its icon, its label and a description at the end |
+| `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, the tallest on touch              |
 
 ### Tree
 
@@ -126,9 +126,9 @@ A folder opens on a press on its row or on its chevron; Return on a leaf is `onA
 
 ### TreeRow
 
-| Prop     | Type         | Default |
-| -------- | ------------ | ------- |
-| `entry`  | `TreeEntry`  |         |
-| `icon`   | `IconSource` |         |
-| `tint`   | `string`     |         |
-| `detail` | `string`     |         |
+| Prop          | Type         | Default |
+| ------------- | ------------ | ------- |
+| `entry`       | `TreeEntry`  |         |
+| `icon`        | `IconSource` |         |
+| `tint`        | `string`     |         |
+| `description` | `string`     |         |

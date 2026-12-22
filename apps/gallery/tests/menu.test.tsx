@@ -134,7 +134,7 @@ test("a submenu trigger with element children keeps its label and its chevron", 
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open M");
   await app.waitFor("text:Picked");
-  // The row is the submenu's: a lead (`★`), the child's own text, and the chevron the shell draws
+  // The row is the submenu's: its leading icon (`★`), the child's own text, and the chevron the shell draws
   // beside them — an element child no longer draws a bare frame without a way in.
   expect(app.texts()).toContain("★");
   await app.press("text:Picked");

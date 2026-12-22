@@ -111,7 +111,7 @@ import { PageHeader } from "@/components/ui/nav-stack";
       title="General"
       above={() => page.pages() > 1}
       back={() => page.back()}
-      right={
+      trailing={
         <Button variant="ghost" size="sm" onPress={reset}>
           Reset
         </Button>
@@ -165,9 +165,9 @@ const ask = signal(false);
 <AlertDialog
   open={ask()}
   onOpenChange={(open) => ask.set(open)}
-  onAction={({ action }) => {
+  onAction={(id) => {
     ask.set(false);
-    if (action === "discard") nav.pop();
+    if (id === "discard") nav.pop();
   }}
 >
   <AlertDialogContent>
@@ -234,7 +234,7 @@ NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `cre
 | ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `NavStack`       | `state`, `children`, `onChange(routes, details)`                       | `state` from `createNavStack`; `children(route, index)`; `onChange(routes, details)`     |
 | `NavPage`        | `title`, `headerRight`, `header`, `onBackPress`, `popOnBack`           | The page's header on the desktops and the web; `header` takes an element or a function   |
-| `PageHeader`     | `title`, `right`, `back`, `above`                                      | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
+| `PageHeader`     | `title`, `trailing`, `back`, `above`                                   | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
 | `createNavStack` | `routes`, `push`, `pop`, `popToRoot`, `replace`, `setRoutes`, `remove` | `nsh/base`'s, re-exported                                                                |
 
 ### NavPageAction
@@ -262,7 +262,7 @@ of a route out.
 | Prop        | Type                     | Default |
 | ----------- | ------------------------ | ------- |
 | `title`     | `Live<string>`           |         |
-| `right`     | `JSX.Element`            |         |
+| `trailing`  | `JSX.Element`            |         |
 | `back`      | `() => void`             |         |
 | `above`     | `() => boolean`          |         |
 | `leading`   | `JSX.Element`            |         |

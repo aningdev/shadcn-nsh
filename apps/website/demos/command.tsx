@@ -26,7 +26,7 @@ import { Icon } from "@/packages/ui";
 import {
   Command,
   CommandEmpty,
-  CommandHeading,
+  CommandGroupLabel,
   CommandRow,
   type CommandItem,
   type CommandRef,
@@ -175,12 +175,12 @@ function App() {
             style={{ height: desktop ? 360 : 400 }}
             searchPrefix={<Icon icon={Search} size={16} tint={ui().muted} />}
             empty={<CommandEmpty label="No commands match" />}
-            renderGroup={(group) => <CommandHeading group={group} />}
+            renderGroup={(group) => <CommandGroupLabel group={group} />}
             renderItem={(entry) => (
               <CommandRow
                 entry={entry}
                 icon={icons[entry.id]}
-                detail={entry.id === "open" ? "A folder on this Mac" : undefined}
+                description={entry.id === "open" ? "A folder on this Mac" : undefined}
                 note={entry.disabled ? "Pro" : undefined}
               />
             )}

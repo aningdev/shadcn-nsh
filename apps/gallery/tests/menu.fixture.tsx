@@ -112,7 +112,7 @@ function App() {
             </MenuSubContent>
           </MenuSub>
           <MenuSub>
-            <MenuSubTrigger lead={<Text>★</Text>}>Picked</MenuSubTrigger>
+            <MenuSubTrigger leading={<Text>★</Text>}>Picked</MenuSubTrigger>
             <MenuSubContent>
               <MenuItem>
                 <Text>Picked item</Text>

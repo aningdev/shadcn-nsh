@@ -111,7 +111,7 @@ export function ThemedSwitchRow(props: {
 }) {
   const row = listRow({
     disabled: () => props.disabled,
-    leading: () =>
+    leadingWidth: () =>
       props.leadingWidth === undefined
         ? undefined
         : props.leadingWidth + (systemLook() ? 8 : controlSize.gap),

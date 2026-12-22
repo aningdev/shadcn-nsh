@@ -24,7 +24,7 @@ function App() {
       <Text testID="restored">{() => `restored:${restored()}`}</Text>
       <Toaster />
 
-      <AlertDialog onAction={(event) => action.set(event.action ?? "null")}>
+      <AlertDialog onAction={(id) => action.set(id)}>
         <AlertDialogTrigger testID="open-alert">Open delete</AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
