@@ -1,5 +1,4 @@
 // A button: the look (`buttonLook` and its companions) and the `Button` that wears it.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {

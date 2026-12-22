@@ -1,7 +1,6 @@
 // A color picker: the root that owns the color, the fields, panel, trigger and popover, the area
 // and slider a custom layout puts together, and the values a custom layout reads (`formatColor`,
 // `inkOn`).
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type {
   AccessibilityState,

@@ -1,6 +1,5 @@
 // The popup families' one surface and the motion they come in with: menus, popovers, a select's
 // list, and the mark of a checkable menu item and the scrim behind what is modal.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { horizontalSizeClass, platform, reduceMotion, View } from "nsh";

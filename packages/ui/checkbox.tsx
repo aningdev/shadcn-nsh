@@ -1,5 +1,4 @@
 // A checkbox: the look (`checkboxLook` and its companions) and the `Checkbox` that wears it.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { cleanup, context, reduceMotion, signal, split, View } from "nsh";

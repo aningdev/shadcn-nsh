@@ -1,6 +1,5 @@
 // How a field's well draws: the recipe, the classes and `fieldLook` every field control reads, its
 // text and multiline sizes, and the time field's well.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, KeyboardAppearance, ViewStyle } from "nsh";
 import { reduceMotion } from "nsh";

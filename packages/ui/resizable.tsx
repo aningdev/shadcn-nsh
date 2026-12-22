@@ -1,5 +1,4 @@
 // Resizable panels: the group, the panel, and the handles the group paints.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewStyle } from "nsh";
 import { split } from "nsh";
