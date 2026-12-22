@@ -5,8 +5,7 @@
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
 import { colors, rounded, shape, type Tone, controlFace } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { locale, localeSettings, platform, signal, Text, View, windowSize } from "nsh";
-import { availableLocales } from "nsh/i18n";
+import { platform, signal, Text, View, windowSize } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -39,36 +38,8 @@ const addDays = (d: Date, days: number) =>
 const dateOf = (value: string) =>
   new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
 
-/** The language the app's text is in (the one `t()` picks), which the date picker's month names
- * use too: the first preferred language the app has translations in, else the region format. */
-function textLocale(): string {
-  const translated = new Set(availableLocales());
-  for (const tag of localeSettings().languages) {
-    for (let probe = tag; probe; probe = probe.slice(0, Math.max(0, probe.lastIndexOf("-")))) {
-      if (translated.has(probe)) return tag;
-    }
-  }
-  return locale();
-}
-
-/** An ISO date's month and day in the app's text language (`Oct 28`), the way `Intl` spells them. */
-const monthDay = (value: string) =>
-  new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" }).format(dateOf(value));
-
-/** An ISO date (and time) as a trigger shows it: `Oct 28, 2026`, `Oct 28, 2026 · 09:30`. */
-const shortDate = (value: string) =>
-  `${monthDay(value)}, ${value.slice(0, 4)}${value.length > 10 ? ` · ${value.slice(11, 16)}` : ""}`;
-
 /** An ISO date's weekday as a number (`0` is Sunday), in local time. */
 const weekday = (value: string) => dateOf(value).getDay();
-
-/** An ISO date as a row of a booking or deadline shows it: `Thu, Oct 29`, in the app's text language. */
-const dayTitle = (value: string) =>
-  new Intl.DateTimeFormat(textLocale(), {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  }).format(dateOf(value));
 
 /** The days from one ISO date to another. */
 const daysBetween = (from: string, to: string) => {
@@ -176,12 +147,6 @@ export function DatePickerDemo() {
     { label: "Next 7 days", value: [iso(today), iso(addDays(today, 6))] },
     { label: "Next 30 days", value: [iso(today), iso(addDays(today, 29))] },
   ];
-  const tripTitle = () => {
-    const r = trip();
-    return Array.isArray(r) && r[0] && r[1]
-      ? `${monthDay(r[0])} – ${monthDay(r[1])}`
-      : "Pick dates";
-  };
 
   // Booking card state
   const first = iso(today);
@@ -203,10 +168,6 @@ export function DatePickerDemo() {
     return sum;
   };
   const bookingTotal = () => (nights() ? lodging() + CLEANING : 0);
-  const stayTitle = () => {
-    const c = completeStay();
-    return c ? `${dayTitle(c[0])} – ${dayTitle(c[1])}` : "Check-in – Check-out";
-  };
 
   // Deadline card state
   const due = signal<string | null>(iso(addDays(today, 2)));
@@ -258,6 +219,7 @@ export function DatePickerDemo() {
             <RowLabel label="Due date" detail="Weekdays; clearable" />
             <DatePicker
               value={dueBasic()}
+              placeholder="No due date"
               cleanable
               onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
@@ -265,9 +227,7 @@ export function DatePickerDemo() {
                 last.set(`Due: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger muted={!dueBasic()} accessibilityLabel="Due date">
-                {dueBasic() ? shortDate(dueBasic()!) : "No due date"}
-              </DatePickerTrigger>
+              <DatePickerTrigger accessibilityLabel="Due date" />
               <DatePickerContent
                 accessibilityLabel="Due date"
                 disabledMatcher={[0, 6]}
@@ -283,15 +243,14 @@ export function DatePickerDemo() {
             />
             <DatePicker
               value={trip()}
+              placeholder="Pick dates"
               onValueChange={(value) => {
                 const next = Array.isArray(value) ? value : null;
                 trip.set(next);
                 last.set(next ? `Trip: ${next[0]} → ${next[1]}` : "Trip: none");
               }}
             >
-              <DatePickerTrigger muted={!trip()} accessibilityLabel="Trip">
-                {tripTitle()}
-              </DatePickerTrigger>
+              <DatePickerTrigger accessibilityLabel="Trip" />
               <DatePickerContent
                 range
                 accessibilityLabel="Trip"
@@ -305,19 +264,17 @@ export function DatePickerDemo() {
             <RowLabel label="Meeting" detail="A day, then its time" />
             <DatePicker
               value={meeting()}
+              placeholder="Not scheduled"
               onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
                 meeting.set(next);
                 last.set(`Meeting: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger muted={!meeting()} accessibilityLabel="Meeting">
-                {meeting() ? shortDate(meeting()!) : "Not scheduled"}
-              </DatePickerTrigger>
+              <DatePickerTrigger accessibilityLabel="Meeting" />
               <DatePickerContent
                 accessibilityLabel="Meeting"
                 timePrecision="minute"
-                hourCycle="h23"
                 defaultTime="09:00"
                 align="end"
                 timeLabel={
@@ -344,15 +301,14 @@ export function DatePickerDemo() {
         <View style={{ alignSelf: "flex-start" }}>
           <DatePicker
             value={stay()}
+            placeholder="Check-in – Check-out"
             onValueChange={(value) => {
               const next = Array.isArray(value) ? value : null;
               stay.set(next);
               last.set(next ? `Stay: ${next[0]} → ${next[1]}` : "Stay: none");
             }}
           >
-            <DatePickerTrigger muted={!completeStay()} accessibilityLabel="Stay">
-              {stayTitle()}
-            </DatePickerTrigger>
+            <DatePickerTrigger accessibilityLabel="Stay" />
             <DatePickerContent
               range
               accessibilityLabel="Stay"
@@ -400,6 +356,7 @@ export function DatePickerDemo() {
             </View>
             <DatePicker
               value={due()}
+              placeholder="None"
               cleanable
               onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
@@ -407,9 +364,7 @@ export function DatePickerDemo() {
                 last.set(`Deadline: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger testID="deadline" muted={!due()} accessibilityLabel="Deadline">
-                {due() ? dayTitle(due()!) : "None"}
-              </DatePickerTrigger>
+              <DatePickerTrigger testID="deadline" accessibilityLabel="Deadline" />
               <DatePickerContent
                 accessibilityLabel="Deadline"
                 presets={quick}
@@ -440,6 +395,7 @@ export function DatePickerDemo() {
           <RowLabel label="Day" detail="From tomorrow, on weekdays" />
           <DatePicker
             value={openDay()}
+            placeholder="Pick a day"
             onValueChange={(value) => {
               const next = typeof value === "string" ? value : null;
               openDay.set(next);
@@ -447,9 +403,7 @@ export function DatePickerDemo() {
               last.set(`Day: ${next ?? "none"}`);
             }}
           >
-            <DatePickerTrigger muted={!openDay()} accessibilityLabel="Appointment day">
-              {openDay() ? dayTitle(openDay()!) : "Pick a day"}
-            </DatePickerTrigger>
+            <DatePickerTrigger accessibilityLabel="Appointment day" />
             <DatePickerContent
               accessibilityLabel="Appointment day"
               disabledMatcher={slotsClosed}
@@ -501,9 +455,9 @@ export function DatePickerDemo() {
           <Button
             testID="book-slot"
             disabled={!slot() || !openDay()}
-            onPress={() => last.set(`Booked: ${dayTitle(openDay()!)} at ${slot()}`)}
+            onPress={() => last.set(`Booked: ${openDay()} at ${slot()}`)}
           >
-            {slot() && openDay() ? `Book ${dayTitle(openDay()!)} at ${slot()}` : "Pick a time"}
+            {slot() && openDay() ? `Book ${slot()}` : "Pick a time"}
           </Button>
         </View>
       </SectionCard>
@@ -569,7 +523,6 @@ export function DatePickerDemo() {
               <DatePickerContent
                 accessibilityLabel="Drawn date and time"
                 timePrecision="minute"
-                hourCycle="h23"
                 defaultTime="10:30"
               />
             </DatePicker>

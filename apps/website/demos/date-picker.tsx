@@ -4,7 +4,6 @@
 // clock the inspector picks; the values and every `onChange` beside them.
 import type { JSX } from "nsh";
 import { locale, localeSettings, signal, Text, View } from "nsh";
-import { availableLocales } from "nsh/i18n";
 
 import {
   DatePicker,
@@ -29,28 +28,9 @@ const addDays = (d: Date, days: number) =>
 const dateOf = (value: string) =>
   new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
 
-/** The language the app's text is in (the one `t()` picks), which the date picker's month names
- * use too: the first preferred language the app has translations in, else the region format. */
-function textLocale(): string {
-  const translated = new Set(availableLocales());
-  for (const tag of localeSettings().languages) {
-    for (let probe = tag; probe; probe = probe.slice(0, Math.max(0, probe.lastIndexOf("-")))) {
-      if (translated.has(probe)) return tag;
-    }
-  }
-  return locale();
-}
-
-/** An ISO date's month and day in the app's text language (`Oct 28`), the way `Intl` spells them. */
+/** An ISO date's month and day in the user's region format (`10/28`), for a preset's second line. */
 const monthDay = (value: string) =>
-  new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" }).format(dateOf(value));
-
-/** A time `"HH:MM"` on the picked clock: `14:30`, or `2:30 PM`. */
-function clock(time: string, cycle: HourCycle) {
-  if (cycle === "h23") return time;
-  const hour = Number(time.slice(0, 2));
-  return `${hour % 12 === 0 ? 12 : hour % 12}:${time.slice(3, 5)} ${hour < 12 ? "AM" : "PM"}`;
-}
+  new Intl.DateTimeFormat(locale(), { month: "numeric", day: "numeric" }).format(dateOf(value));
 
 /** A trigger's width: set with a pointer, the field's on a touch screen. */
 const trigger = desktop ? { width: 260 } : undefined;
@@ -59,7 +39,8 @@ function App() {
   const due = signal<string | null>(null);
   const stay = signal<DatePickerValue>(null);
   const meeting = signal<string | null>(null);
-  const cycle = signal<HourCycle>("h12");
+  // The user's own clock until the inspector picks another.
+  const cycle = signal<HourCycle>(localeSettings().hourCycle === "h12" ? "h12" : "h23");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 8));
   // The presets from today.
@@ -89,16 +70,6 @@ function App() {
       description: `${monthDay(iso(today))} – ${monthDay(nextWeek)}`,
     },
   ];
-  const stayTitle = () => {
-    const r = stay();
-    return Array.isArray(r) && r[0] && r[1]
-      ? `${monthDay(r[0])} – ${monthDay(r[1])}, ${r[1].slice(0, 4)}`
-      : undefined;
-  };
-  const meetingTitle = () => {
-    const v = meeting();
-    return v ? `${monthDay(v)}, ${v.slice(0, 4)} · ${clock(v.slice(11, 16), cycle())}` : undefined;
-  };
 
   return (
     <DemoPage title="Date Picker">
@@ -137,16 +108,14 @@ function App() {
           <Field label="Due" detail="Weekdays only, presets beside the calendar, a clear button">
             <DatePicker
               value={due()}
+              placeholder="No due date"
               cleanable
               onValueChange={(value) => {
                 due.set(typeof value === "string" ? value : null);
                 log(`Due → ${JSON.stringify(value)}`);
               }}
             >
-              <DatePickerTrigger
-                children={due() ? `${monthDay(due()!)}, ${due()!.slice(0, 4)}` : "No due date"}
-                style={trigger}
-              />
+              <DatePickerTrigger style={trigger} />
               <DatePickerContent
                 disabledMatcher={[0, 6]}
                 presets={dues}
@@ -164,15 +133,14 @@ function App() {
           >
             <DatePicker
               value={stay()}
+              placeholder="Check-in – check-out"
               onValueChangeStart={(value) => log(`Stay start → ${JSON.stringify(value)}`)}
               onValueChange={(value) => {
                 stay.set(value);
                 log(`Stay → ${JSON.stringify(value)}`);
               }}
             >
-              <DatePickerTrigger style={trigger}>
-                {stayTitle() ?? "Check-in – check-out"}
-              </DatePickerTrigger>
+              <DatePickerTrigger style={trigger} />
               <DatePickerContent
                 range
                 numberOfMonths={wide() ? 2 : 1}
@@ -191,14 +159,13 @@ function App() {
           >
             <DatePicker
               value={meeting()}
+              placeholder="Not scheduled"
               onValueChange={(value) => {
                 meeting.set(typeof value === "string" ? value : null);
                 log(`Meeting → ${JSON.stringify(value)}`);
               }}
             >
-              <DatePickerTrigger style={trigger}>
-                {meetingTitle() ?? "Not scheduled"}
-              </DatePickerTrigger>
+              <DatePickerTrigger style={trigger} />
               <DatePickerContent
                 timePrecision="minute"
                 hourCycle={cycle()}
