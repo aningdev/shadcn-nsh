@@ -32,7 +32,7 @@ mount(() => (
           <Toggle variant="outline" pressed>
             outline
           </Toggle>
-          <Toggle pressed>default</Toggle>
+          <Toggle pressed>ghost</Toggle>
         </Flow>
       </Row>
     </Panel>

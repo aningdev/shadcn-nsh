@@ -18,9 +18,9 @@ function Row(props: { name: string; index: number; theme: Theme }) {
       <Button onPress={() => selectTheme(props.theme)}>{`Theme ${props.name}`}</Button>
       <Toggle
         pressed
-        testID={`on-${props.index}-default`}
-        variant="default"
-      >{`on ${props.index} default`}</Toggle>
+        testID={`on-${props.index}-ghost`}
+        variant="ghost"
+      >{`on ${props.index} ghost`}</Toggle>
       <Toggle
         pressed
         testID={`on-${props.index}-outline`}

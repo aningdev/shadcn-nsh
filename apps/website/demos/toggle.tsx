@@ -35,7 +35,7 @@ function App() {
   const on = signal<Mark[]>(["bold"]);
   const align = signal<Align>("left");
   const starred = signal(false);
-  const variant = signal<ToggleVariant>("default");
+  const variant = signal<ToggleVariant>("ghost");
   const size = signal<"sm" | "md" | "lg">("md");
   const chip = signal("Orbit");
   const events = signal<string[]>([]);
@@ -155,7 +155,7 @@ function App() {
               log(`Variant: ${chosen ?? variant()}`);
             }}
           >
-            <Toggle variant="default" value="default">
+            <Toggle variant="ghost" value="ghost">
               Ghost
             </Toggle>
             <Toggle variant="outline" value="outline">

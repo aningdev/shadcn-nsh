@@ -62,7 +62,7 @@ type Content = {
 };
 
 /**
- * A toolbar toggle in the `Toggle`'s own look: bare (`default`) or on a field's edge
+ * A toolbar toggle in the `Toggle`'s own look: bare (`ghost`) or on a field's edge
  * (`outline`) while off, the chosen ground while pressed; the pointer's hover and the focus ring as
  * every control's. Its label is what screen readers say and, with a pointer, its tooltip.
  */
@@ -77,7 +77,7 @@ function Tool(
     onChange?: (pressed: boolean) => void;
     disabled?: boolean;
     size?: ToggleSize;
-    variant?: "default" | "outline";
+    variant?: "ghost" | "outline";
   },
 ) {
   const text = () => props.text ?? (terminal ? (props.short ?? props.label) : undefined);

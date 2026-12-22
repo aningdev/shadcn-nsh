@@ -756,6 +756,10 @@ test("a theme with stretch owns the press, and one without gives it back", () =>
   withTheme(apple, () => expect(pressStretchOwnsPress()).toBe(true));
 });
 
+test("a button look defaults to the default variant", () => {
+  expect(buttonLook()).toEqual(buttonLook("default"));
+});
+
 test("an outline button has no fill at rest, and keeps its edge in every state", () => {
   for (const theme of ALL_THEMES) {
     withTheme(theme, () => {

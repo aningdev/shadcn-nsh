@@ -168,6 +168,7 @@ import type {
   ItemMediaVariant,
   ItemSize,
   ItemVariant,
+  ToggleVariant,
 } from "@/packages/ui/index";
 import type {
   AccordionHeaderProps,
@@ -918,6 +919,10 @@ const _itemSize: ItemSize = "sm";
 const _itemMediaVariant: ItemMediaVariant = "image";
 /** An input's own axis: the field's fill and edge, a faint fill, or neither (`ghost`). */
 const _inputGhost: InputVariant = "ghost";
+/** A toggle is a bare `ghost` (the default), a field edge or a tinted chip: `default` is a button's. */
+const _toggleGhost: ToggleVariant = "ghost";
+// @ts-expect-error — a toggle is `ghost`, `outline` or `tinted`, not `default`.
+const _toggleDefault: ToggleProps = { variant: "default" };
 const _inputSoft: InputVariant = "soft";
 const _inputDefault: InputVariant = "default";
 // @ts-expect-error — an input is `default`, `soft` or `ghost`: `outline` is a button's.
@@ -999,6 +1004,8 @@ export {
   _inputGhost,
   _inputOutline,
   _inputFilled,
+  _toggleGhost,
+  _toggleDefault,
   _itemMediaVariant,
   _itemSize,
   _itemVariant,
