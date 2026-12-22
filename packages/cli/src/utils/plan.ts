@@ -50,6 +50,8 @@ export type PlannedFile = {
    * `diff` / `view` print a size instead of the bytes.
    */
   bytes?: Buffer;
+  /** With `bytes`: the app's file as it is on disk, or null when it has none. */
+  existingBytes?: Buffer | null;
 };
 
 /** One line for a binary file (`binary, 8.4 KB`): what `diff` and `view` print instead of its bytes. */
@@ -136,6 +138,7 @@ export async function planItems(
           added: 0,
           removed: 0,
           bytes,
+          existingBytes,
         });
         continue;
       }

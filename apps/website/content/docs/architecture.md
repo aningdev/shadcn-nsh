@@ -65,12 +65,12 @@ The same shell serves pointer, touch, and terminal. Heights, icons, padding, and
 
 ## One source, two installs
 
-|                 | TSX `nshm`                                                                         | Copy-into-app CLI                                                                         |
-| --------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Install         | `nsh add github:aningdev/shadcn-nsh`                                               | `npx shadcn-nsh@latest init`, then `add <name>`                                           |
-| What you import | `shadcn-nsh/<name>`, `shadcn-nsh/theme`, `shadcn-nsh/themes/<id>`                  | `@/components/ui/<name>` after the copy                                                   |
-| npm             | None                                                                               | None for the components. An icon from `lucide` is the app's own dependency.               |
-| Editing         | Use the module as shipped. Change appearance with `defineTheme` and `selectTheme`. | The files are yours. `diff` shows the drift. `add <name> --overwrite` replaces your copy. |
+|                 | TSX `nshm`                                                                         | Copy-into-app CLI                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Install         | `nsh add github:aningdev/shadcn-nsh`                                               | `npx shadcn-nsh@latest init`, then `add <name>`                                                                                      |
+| What you import | `shadcn-nsh/<name>`, `shadcn-nsh/theme`, `shadcn-nsh/themes/<id>`                  | `@/components/ui/<name>` after the copy                                                                                              |
+| npm             | None                                                                               | None for the components. An icon from `lucide` is the app's own dependency.                                                          |
+| Editing         | Use the module as shipped. Change appearance with `defineTheme` and `selectTheme`. | The files are yours. `diff` shows the drift. `update` refreshes a file you have not edited. `update --overwrite` replaces your copy. |
 
 The root `nsh.json` lists the exports: the component barrel, the theme runtime, each built-in theme, and every component. `public/r` is the registry the CLI copies from. Both are built from `packages/ui` and `packages/theme`.
 

@@ -253,11 +253,12 @@ Change the shell to change which props a component takes, which parts it exports
 
 ### After an update
 
-`add` keeps a file the app changed and reports it. `diff` shows the lines. `add <name> --overwrite` replaces the file.
+`update` replaces a file you have not edited since it was installed, and keeps one you have. `diff` shows the lines and marks each file `outdated` or `changed`. `update <name> --overwrite` replaces a file you changed.
 
 ```npm
 npx shadcn-nsh@latest diff
-npx shadcn-nsh@latest add button --overwrite
+npx shadcn-nsh@latest update
+npx shadcn-nsh@latest update button --overwrite
 ```
 
-`theme.json` is the exception: a file that only lacks keys is merged, and customized values are kept unless `--overwrite`.
+`theme.json` is the exception: a file that only lacks keys is merged, and customized values are kept. `update --overwrite` does not replace them either.

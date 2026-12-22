@@ -9,6 +9,7 @@ import { installItems } from "../utils/install";
 import { binaryLabel } from "../utils/plan";
 import { runBuild, utf8Text } from "./build";
 import { runDiff } from "./diff";
+import { runUpdate } from "./update";
 import { runView } from "./view";
 
 type Project = { root: string; app: string; output: string; bytes: Buffer; remove(): void };
@@ -104,10 +105,25 @@ describe("binary registry files", () => {
     expect(diff.text).toContain("assets/icon.bin  binary, 5 B");
     expect(diff.text).not.toContain(icon.content ?? "");
 
+    // The registry's bytes change: a file the app left alone follows, one it edited stays.
+    const next = Buffer.from([0, 9, 255]);
+    fs.writeFileSync(path.join(current.root, "icon.bin"), next);
+    await runBuild("./registry.json", { cwd: current.root, output: "./public/r" });
+    const kept = await captured(() =>
+      runUpdate([], { cwd: current!.app, registry: config.registry }),
+    );
+    expect(kept.text).toContain("kept assets/icon.bin");
+    fs.writeFileSync(path.join(current.app, "assets/icon.bin"), current.bytes);
+    const updated = await captured(() =>
+      runUpdate([], { cwd: current!.app, registry: config.registry }),
+    );
+    expect(updated.text).toContain("update assets/icon.bin binary, 3 B");
+    expect(fs.readFileSync(path.join(current.app, "assets/icon.bin")).equals(next)).toBe(true);
+
     const view = await captured(() =>
       runView(["mark"], { cwd: current!.app, registry: config.registry }),
     );
-    expect(view.text).toContain("file assets/icon.bin  binary, 5 B");
+    expect(view.text).toContain("file assets/icon.bin  binary, 3 B");
     expect(view.text).toContain("héllo");
     expect(view.text).not.toContain(icon.content ?? "");
   });
