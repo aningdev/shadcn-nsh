@@ -1,19 +1,12 @@
 import { View } from "nsh";
 
-// Fonts: sans and monospace stacks, a Select over the common system fonts plus system-ui and
-// monospace. An empty choice inherits the base theme's stack.
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 
-import { baseSpecOf, FONT_OPTIONS, fontChanged, type StudioConfig } from "../config";
-import { config, updateConfig } from "../state";
-import { FieldLabel } from "./common";
+import { Field } from "../../components/field";
+import { FONT_OPTIONS, baseSpecOf, fontChanged, type StudioConfig } from "../../lib/config";
+import { config, updateConfig } from "../../lib/state";
 
 type FontKind = "sans" | "mono";
-
-function optionsFor(kind: FontKind): string[] {
-  const options: string[] = [...FONT_OPTIONS[kind]];
-  return options;
-}
 
 function currentFont(kind: FontKind): string | null {
   return config().font?.[kind] ?? null;
@@ -21,32 +14,25 @@ function currentFont(kind: FontKind): string | null {
 
 function baseFont(kind: FontKind): string {
   const font = baseSpecOf(config().base).tokens.font;
-  const value = font?.[kind];
-  return value ?? (kind === "sans" ? "system-ui" : "monospace");
+  return font?.[kind] ?? (kind === "sans" ? "system-ui" : "monospace");
 }
 
 function setFont(kind: FontKind, next: string | null) {
   const current = config();
   const font = { ...(current.font ?? {}) };
-  if (next === null) {
-    delete font[kind];
-  } else {
-    font[kind] = next;
-  }
+  if (next === null) delete font[kind];
+  else font[kind] = next;
   const updated: StudioConfig = { ...current };
-  if (Object.keys(font).length === 0) {
-    delete updated.font;
-  } else {
-    updated.font = font;
-  }
-  updateConfig(updated, "fonts");
+  if (Object.keys(font).length === 0) delete updated.font;
+  else updated.font = font;
+  updateConfig(updated);
 }
 
 function FontSelect(props: { kind: FontKind; label: string }) {
   const value = () => currentFont(props.kind);
   const placeholder = () => `Inherit (${baseFont(props.kind)})`;
   const options = () => {
-    const list = optionsFor(props.kind);
+    const list: string[] = [...FONT_OPTIONS[props.kind]];
     const current = currentFont(props.kind);
     return current !== null && !list.includes(current) ? [current, ...list] : list;
   };
@@ -55,8 +41,12 @@ function FontSelect(props: { kind: FontKind; label: string }) {
       ? `Base: ${baseFont("sans")}. Family for interface text and headings across every component.`
       : `Base: ${baseFont("mono")}. Family for code, numeric data and monospace details.`;
   return (
-    <View style={{ gap: 6 }}>
-      <FieldLabel label={props.label} hint={hint()} changed={fontChanged(config(), props.kind)} />
+    <Field
+      label={props.label}
+      hint={hint()}
+      changed={fontChanged(config(), props.kind)}
+      onReset={() => setFont(props.kind, null)}
+    >
       <Select
         value={value()}
         cleanable
@@ -70,13 +60,13 @@ function FontSelect(props: { kind: FontKind; label: string }) {
           </Each>
         </SelectContent>
       </Select>
-    </View>
+    </Field>
   );
 }
 
-export function FontPanel() {
+export function FontsPanel() {
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ width: "100%", gap: 16 }}>
       <FontSelect kind="sans" label="Sans" />
       <FontSelect kind="mono" label="Mono" />
     </View>

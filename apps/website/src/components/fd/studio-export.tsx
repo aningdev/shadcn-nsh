@@ -4,13 +4,13 @@
  * The Theme Studio's export: the studio app writes its configuration under
  * `nsh:<the app's id>:config`, and this reads the same origin's storage, updates on `storage`
  * events, and turns it into the sparse `defineTheme` source with `toSource` from
- * `apps/studio/config.ts`. The code block is Fumadocs' highlighted block, loaded in the browser.
+ * `apps/studio/lib/config.ts`. The code block is Fumadocs' highlighted block, loaded in the browser.
  */
 import { type ComponentProps, type ComponentType, useEffect, useState } from "react";
 
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
 
-import { defaultConfig, parseConfig, toSource } from "../../../../studio/config";
+import { defaultConfig, parseConfig, toSource } from "../../../../studio/lib/config";
 import studio from "../../../../studio/nsh.json";
 
 /** Where the studio app's `Storage` keeps its configuration. */

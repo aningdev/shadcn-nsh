@@ -1,26 +1,25 @@
 import { View } from "nsh";
 
-// Materials: one row per material role, choosing one name from the material table or none.
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 
+import { Field } from "../../components/field";
 import {
-  baseMaterialOf,
   MATERIAL_OPTIONS,
   MATERIAL_ROLES,
+  baseMaterialOf,
   materialChanged,
   materialSummary,
   type GlassRole,
   type StudioConfig,
-} from "../config";
-import { config, updateConfig } from "../state";
-import { FieldLabel } from "./common";
+} from "../../lib/config";
+import { config, updateConfig } from "../../lib/state";
 
 const ROLE_LABELS: Record<GlassRole, string> = {
-  chrome: "Chrome",
-  overlay: "Overlay",
-  modal: "Modal",
-  hint: "Hint",
-  glass: "Glass",
+  chrome: "Window frame",
+  overlay: "Menus and popovers",
+  modal: "Dialogs and sheets",
+  hint: "Tooltips",
+  glass: "Controls over pictures",
 };
 
 const ROLE_HINTS: Record<GlassRole, string> = {
@@ -50,19 +49,16 @@ function materialValue(role: GlassRole): string {
   return material;
 }
 
-function inheritLabel(role: GlassRole): string {
-  return `Inherit (${materialSummary(baseMaterialOf(config().base, role))})`;
-}
-
 function RoleControl(props: { role: GlassRole }) {
   const role = () => props.role;
+  const label = () => ROLE_LABELS[role()];
   return (
-    <View style={{ gap: 6 }}>
-      <FieldLabel
-        label={ROLE_LABELS[role()]}
-        hint={ROLE_HINTS[role()]}
-        changed={materialChanged(config(), role())}
-      />
+    <Field
+      label={label()}
+      hint={ROLE_HINTS[role()]}
+      changed={materialChanged(config(), role())}
+      onReset={() => setMaterial(role(), "inherit")}
+    >
       <Select
         value={materialValue(role())}
         placeholder="Choose a material"
@@ -71,22 +67,24 @@ function RoleControl(props: { role: GlassRole }) {
           setMaterial(role(), next);
         }}
       >
-        <SelectTrigger variant="default" style={{ width: "100%" }} />
-        <SelectContent listAccessibilityLabel={`${ROLE_LABELS[role()]} material`}>
-          <SelectItem value="inherit">{inheritLabel(role())}</SelectItem>
-          <SelectItem value="none">None</SelectItem>
+        <SelectTrigger variant="default" accessibilityLabel={label()} style={{ width: "100%" }} />
+        <SelectContent listAccessibilityLabel={`${label()} material`}>
+          <SelectItem value="inherit">
+            {`Inherit (${materialSummary(baseMaterialOf(config().base, role()))})`}
+          </SelectItem>
+          <SelectItem value="none">Opaque</SelectItem>
           <Each of={MATERIAL_OPTIONS}>
             {(material) => <SelectItem value={material()}>{material()}</SelectItem>}
           </Each>
         </SelectContent>
       </Select>
-    </View>
+    </Field>
   );
 }
 
-export function MaterialPanel() {
+export function SurfacesPanel() {
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ width: "100%", gap: 16 }}>
       <Each of={MATERIAL_ROLES}>{(role) => <RoleControl role={role()} />}</Each>
     </View>
   );
