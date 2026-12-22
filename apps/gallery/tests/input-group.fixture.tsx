@@ -46,6 +46,16 @@ function App() {
           placeholder="Draft"
         />
       </InputGroup>
+      {/* Addons over and under the control: each stands clear of its text. */}
+      <InputGroup>
+        <InputGroupAddon testID="over" align="block-start">
+          <InputGroupText testID="over-text">To</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupTextarea testID="between" placeholder="Between" />
+        <InputGroupAddon testID="under" align="block-end">
+          <InputGroupText testID="under-text">Send</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
       {/* A group whose caller adds to its states: the frame takes them over the look's. */}
       <InputGroup testID="lit" hoverStyle={{ opacity: 0.75 }} focusWithinStyle={{ opacity: 0.5 }}>
         <InputGroupInput testID="lit-input" placeholder="Lit" />
