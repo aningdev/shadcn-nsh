@@ -7,6 +7,7 @@ import { cleanup, computed, context, inputModality, signal, Text, View } from "n
 
 import {
   colors,
+  control,
   feedback,
   font,
   rounded,
@@ -127,7 +128,7 @@ const rowOptions = new WeakMap<ListRowLook, ListRowOptions>();
  * trigger, its label included): spread it (`<Checkbox {...listRow()}>`).
  * At least `controlSize.row` high (the theme's tallest height: 32 with a pointer, 48 on a touch
  * screen in NSH Gallery),
- * its items on one line. Under the pointer the theme's `accent` fills it,
+ * its items on one line. Under the pointer the theme's list hover wash fills it,
  * reaching `ROW_BLEED` (8) past the content on both sides with rounded
  * corners, so the content stays where the section's padding puts it: put
  * rows on a padded surface (`cardSurface({ padded: true })`). Pressed it
@@ -136,10 +137,9 @@ const rowOptions = new WeakMap<ListRowLook, ListRowOptions>();
  * `RowDivider` among its children; the point it takes stays in the padding,
  * so nothing moves.
  *
- * Its corner and its `accent` hover, pressed and disabled states are `class` (a `hover:`
- * `bg-…`), and the ink that hover names (`hover:text-accent-foreground`) is the row's own, so its
- * content takes it by inheritance and the app's `class` overrides both
- * (`<Checkbox {...listRow()} class="bg-destructive">`);
+ * Its corner and its hover, pressed and disabled states are `class` (a `hover:`
+ * `bg-…`); the foreground ink stays the row's own, so its content takes it by inheritance and the
+ * app's `class` overrides both (`<Checkbox {...listRow()} class="bg-destructive">`);
  * the row's layout, and the focus ring (an outline, which a class cannot say yet), are style.
  */
 export function listRow(o?: ListRowOptions): ListRowLook {
@@ -162,7 +162,6 @@ export function listRow(o?: ListRowOptions): ListRowLook {
         "text-foreground",
         lookClasses(listRowStyle(o, first())).class,
         enabledStateClass(!!read(o?.disabled), listRowHover(), "hover"),
-        read(o?.disabled) ? undefined : listRowHoverInk(),
         enabledStateClass(!!read(o?.disabled), listRowActive(), "active"),
         disabledClass(),
       ]
@@ -229,17 +228,9 @@ function listRowStyle(o: ListRowOptions | undefined, first: boolean): ViewStyle 
   };
 }
 
-/** The fill under the pointer. */
+/** The fill under the pointer: the list hover wash, a foreground state layer. */
 function listRowHover(): ViewStyle {
-  return { backgroundColor: colors.accent };
-}
-
-/**
- * The ink that fill names: the accent's own pair. On the row, not on its label, so every view the row
- * holds takes it by inheritance (`RowLabel` leaves its ink to the row it is in).
- */
-function listRowHoverInk(): string {
-  return "hover:text-accent-foreground";
+  return { backgroundColor: control("list").hover };
 }
 
 /** The face while pressed. */

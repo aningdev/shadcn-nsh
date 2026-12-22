@@ -9,6 +9,7 @@ import {
   checkContrast,
   exception,
   glassReadability,
+  listFillsOn,
   readFills,
   readResults,
   themeFills,
@@ -161,16 +162,63 @@ describe("themeFills", () => {
       ["accent", "background"],
       ["accent", "card"],
       ["accent", "popover"],
+      ["list.hover", "chrome"],
+      ["list.hover", "background"],
+      ["list.hover", "card"],
+      ["list.hover", "popover"],
+      ["list.highlight", "chrome"],
       ["list.highlight", "background"],
       ["list.highlight", "card"],
       ["list.highlight", "popover"],
+      ["list.selected", "chrome"],
       ["list.selected", "background"],
       ["list.selected", "card"],
       ["list.selected", "popover"],
+      ["list.selectedHover", "chrome"],
+      ["list.selectedHover", "background"],
+      ["list.selectedHover", "card"],
+      ["list.selectedHover", "popover"],
     ]);
     for (const r of results) {
       expect(r.pass).toBe(true);
       expect(Math.abs(r.deltaL)).toBeGreaterThanOrEqual(r.floor);
+    }
+  });
+
+  test("list state fills strengthen in order and move the same way from each ground", () => {
+    for (const theme of ALL_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        const fills = themeFills(theme, mode);
+        for (const ground of ["chrome", "background", "card", "popover"]) {
+          const hover = fills.find((r) => r.fill === "list.hover" && r.ground === ground)!;
+          const selected = fills.find((r) => r.fill === "list.selected" && r.ground === ground)!;
+          const selectedHover = fills.find(
+            (r) => r.fill === "list.selectedHover" && r.ground === ground,
+          )!;
+          expect(Math.abs(hover.deltaL)).toBeGreaterThanOrEqual(0.015);
+          expect(Math.abs(selected.deltaL)).toBeGreaterThan(Math.abs(hover.deltaL));
+          expect(Math.abs(selectedHover.deltaL)).toBeGreaterThan(Math.abs(selected.deltaL));
+          const direction = mode === "light" ? -1 : 1;
+          expect(Math.sign(hover.deltaL)).toBe(direction);
+          expect(Math.sign(selected.deltaL)).toBe(direction);
+          expect(Math.sign(selectedHover.deltaL)).toBe(direction);
+        }
+      }
+    }
+  });
+
+  test("list states also separate on the measured light sidebar composite", () => {
+    const sidebar = { r: 224, g: 224, b: 224, a: 1 };
+    for (const theme of ALL_THEMES) {
+      const fills = listFillsOn(theme, "light", sidebar);
+      const hover = fills.find((r) => r.fill === "list.hover")!;
+      const selected = fills.find((r) => r.fill === "list.selected")!;
+      const selectedHover = fills.find((r) => r.fill === "list.selectedHover")!;
+      expect(hover.deltaL).toBeLessThan(0);
+      expect(selected.deltaL).toBeLessThan(0);
+      expect(selectedHover.deltaL).toBeLessThan(0);
+      expect(Math.abs(selected.deltaL)).toBeGreaterThan(Math.abs(hover.deltaL));
+      expect(Math.abs(selectedHover.deltaL)).toBeGreaterThan(Math.abs(selected.deltaL));
     }
   });
 

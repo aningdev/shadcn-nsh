@@ -149,15 +149,16 @@ flowchart TB
 
 **行状态。** 行的高亮只有一个来源：
 
-| 状态                                                   | 取自                                                                        |
-| ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| 悬停                                                   | `list.item.hover`（缺省 `accent`）                                          |
-| 临时高亮（键盘或指针在持久列表、树、表格与日历）       | `list.item.highlight` + `list.item.edge`                                    |
-| 临时高亮（键盘或指针在弹出选项与 Command 行）          | `list.option.highlight` + `list.option.edge`                                |
-| 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边 |
-| 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                   |
+| 状态                                                   | 取自                                                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| 悬停                                                   | `list.item.hover`（前景色状态层，不用 `accent`）                                 |
+| 临时高亮（键盘或指针在持久列表、树、表格与日历）       | `list.item.highlight` + `list.item.edge`                                         |
+| 临时高亮（键盘或指针在弹出选项与 Command 行）          | `list.option.highlight` + `list.option.edge`                                     |
+| 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边      |
+| 持续选中在指针下                                       | `list.item.selectedHover`（比 `selected` 更重一档）；行内文字仍保持 `foreground` |
+| 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                        |
 
-组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者按 `list.item.selectedMark` 留标记（`check` 为尾随对勾，`pill` 为前置 3×16 强调竖条，WinUI 用后者），后者只报语义；弹出选项（含 Combobox）的最小行高取 `list.item.rowHeight` 的 `title` / `detail`。临时高亮铺 `list.option.highlight`，官方画廊里是品牌着色 wash。持续列表的选中、悬停与临时高亮都是主题的中性灰（多数主题为 `accent`），选中行靠标记与悬停行区分；要彩色选中由应用在行上设置。五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：列表里的行不描边，描一圈会像多出来的框。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项与 Command 行的持久选中不画底色：前者按 `list.item.selectedMark` 留标记（`check` 为尾随对勾，`pill` 为前置 3×16 强调竖条，WinUI 用后者），后者只报语义；弹出选项（含 Combobox）的最小行高取 `list.item.rowHeight` 的 `title` / `detail`。临时高亮铺 `list.option.highlight`，官方画廊里是品牌着色 wash。持续列表的悬停、临时高亮与选中都是主题前景色（`foreground`）的中性状态层，不使用 `accent` 或 `primary` 着色，行内文字也保持 `foreground`；选中比悬停与临时高亮重，选中行在指针下换成更重的 `selectedHover`，靠标记与悬停行区分；选中与键盘高亮同时成立时保留选中底色，靠焦点环区分；要彩色选中由应用在行上设置。五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：列表里的行不描边，描一圈会像多出来的框。
 
 ## 表面：role、layer 与材质
 

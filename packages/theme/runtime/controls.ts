@@ -437,7 +437,9 @@ const RESOLVERS: ResolverMap = {
     const edge = c.list.item.edge;
     const edgeFill = edge === "none" ? null : paintClass(edge, "border");
     const edgeCls = edgeFill === null ? null : `focus:${edgeFill}`;
-    const hover = resolveColor(c.list.item.hover) ?? colors.accent;
+    const hover = resolveColor(c.list.item.hover) ?? "transparent";
+    const selectedColor = resolveColor(selected) ?? "transparent";
+    const selectedHoverColor = resolveColor(c.list.item.selectedHover) ?? selectedColor;
     const rowHeight = readTiered(c.list.item.rowHeight);
     const optionHighlight = c.list.option.highlight;
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
@@ -447,8 +449,8 @@ const RESOLVERS: ResolverMap = {
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
       // `selected:` ranks below `hover:` in the variant order, so the chosen fill is restated under
-      // the pointer: a chosen row keeps its fill, not the hover wash.
-      selectedClass: `${paintClass(selected, "bg", "selected")} ${paintClass(selected, "bg", "selected:hover")}`,
+      // the pointer: a chosen row takes `selectedHover`, a step above its resting selected fill.
+      selectedClass: `${paintClass(selected, "bg", "selected")} ${paintClass(c.list.item.selectedHover, "bg", "selected:hover")}`,
       selectedFillClass: paintClass(selected, "bg"),
       fillClass: paintClass(highlight, "bg"),
       /**
@@ -458,6 +460,8 @@ const RESOLVERS: ResolverMap = {
       edgeClass: edgeFill,
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
+      selected: selectedColor,
+      selectedHover: selectedHoverColor,
       highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
       selectedInk: pairedInk(resolveColor(selected), "accent") ?? colors.foreground,
       selectedMark: c.list.item.selectedMark,
@@ -696,10 +700,14 @@ export interface ResolvedControlMap {
     /** The highlight's edge with no state prefix, for a component that composes its own variant
      * around it; `null` where the theme draws none. */
     readonly edgeClass: string | null;
-    /** Pointer-over wash (`list.item.hover`), defaulting to the accent token. */
+    /** Pointer-over wash (`list.item.hover`). */
     readonly hoverClass: string;
     /** The same wash as a color, for a row that paints it inline. */
     readonly hover: string;
+    /** The selected fill as a color, for an opaque face that layers it before showing. */
+    readonly selected: string;
+    /** The selected-under-pointer fill as a color, for an opaque face that layers it before showing. */
+    readonly selectedHover: string;
     /**
      * The ink the highlight's fill takes: `accent-foreground` where the theme fills with `accent`
      * itself, else the text's own ink (a tint or a wash of another colour names no pair).

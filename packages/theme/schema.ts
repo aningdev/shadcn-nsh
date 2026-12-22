@@ -788,7 +788,9 @@ export interface ControlsSpec {
       readonly highlight: ModeOrFlat<ColorExpr>;
       /** Persistent selected row (a listbox, tree, table or pagination page). */
       readonly selected: ModeOrFlat<ColorExpr>;
-      /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
+      /** Selected row under the pointer, a step above `selected` so the state stays distinct. */
+      readonly selectedHover: ModeOrFlat<ColorExpr>;
+      /** Pointer-over row: in the built-in themes a state layer of `foreground`, a step below `selected`. */
       readonly hover: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
       /** How a chosen row marks itself: a trailing check, or a leading 3×16 accent pill. */

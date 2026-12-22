@@ -26,7 +26,8 @@ test("a chosen listbox row keeps its selected fill while a combobox option highl
   expect(fill(app, "id:list-plain")).toBe("");
   expect(fill(app, "id:item-plain")).toBe("");
 
-  // Apple's persistent selection and its popup option wash are the same neutral `accent`.
+  // Apple's persistent selection is the neutral foreground state layer; its popup option keeps
+  // its `accent` wash, so the two are no longer the same fill.
   await app.press("text:Apple palette");
   await app.press("id:combo");
   await app.waitFor("role:option[Combo React]");
@@ -34,7 +35,7 @@ test("a chosen listbox row keeps its selected fill while a combobox option highl
   const appleOption = option();
   expect(appleRow).not.toBe(galleryRow);
   expect(appleOption).not.toBe(galleryOption);
-  expect(appleRow).toBe(appleOption);
+  expect(appleRow).not.toBe(appleOption);
 
   await app.press("text:Gallery palette");
   await app.press("id:combo");

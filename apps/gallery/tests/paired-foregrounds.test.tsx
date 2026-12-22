@@ -34,27 +34,32 @@ test("a popup's rows take the popover's ink", async () => {
   expect(ink(app, "Menu rest ink")).not.toBe(plain);
 });
 
-test("a popup row takes the accent's ink only where the pointer's fill is the accent", async () => {
+test("a popup row keeps the popover ink under the neutral list hover", async () => {
   const app = await openGallery("./paired-foregrounds.fixture.tsx");
   // A theme switch outlives the app it was made in, so every test starts from the build-time theme.
   await app.press("text:Build-time");
-  // `Pairs` washes the pointer with the accent itself, so that row's ink is the accent's own pair.
   await app.press("text:Pairs");
   await app.waitUntil(() => ink(app, "Card ink") === ink(app, "Card pair"));
   const accent = ink(app, "Accent pair");
   const popover = ink(app, "Popover pair");
+  const rowFill = () => app.viewStyle("role:menuitem[Menu rest ink]")?.backgroundColor ?? "";
   await app.press("text:Open");
   await app.waitFor("text:Menu rest ink");
+  const pairsRest = rowFill();
   await app.hover("text:Menu rest ink");
-  await app.waitUntil(() => ink(app, "Menu rest ink") === accent);
+  await app.waitUntil(() => rowFill() !== pairsRest);
+  expect(ink(app, "Menu rest ink")).toBe(popover);
+  expect(ink(app, "Menu rest ink")).not.toBe(accent);
   await app.keyboard.press("escape");
-  // `Wash` puts a primary tint under the pointer, not the accent, so the row keeps the popup's ink.
+  // `Wash` puts a primary tint under the pointer; the row still keeps the popover ink.
   await app.press("text:Wash");
   await app.press("text:Open");
   await app.waitFor("text:Menu rest ink");
+  const washRest = rowFill();
   await app.hover("text:Menu rest ink");
-  await app.waitUntil(() => ink(app, "Menu rest ink") !== accent);
+  await app.waitUntil(() => rowFill() !== washRest);
   expect(ink(app, "Menu rest ink")).toBe(popover);
+  expect(ink(app, "Menu rest ink")).not.toBe(accent);
 });
 
 test("a destructive button and badge keep the danger ink on their tint", async () => {
@@ -71,12 +76,14 @@ test("a destructive button and badge keep the danger ink on their tint", async (
   }
 });
 
-test("a page number follows the accent fill the pointer puts under it", async () => {
+test("a page number keeps the foreground ink under the neutral list hover", async () => {
   const app = await openGallery("./paired-foregrounds.fixture.tsx");
   await app.press("text:Build-time");
   await app.press("text:Pairs");
   await app.waitUntil(() => ink(app, "Card ink") === ink(app, "Card pair"));
-  expect(ink(app, "2")).toBe(ink(app, "Plain ink"));
+  const plain = ink(app, "Plain ink");
+  expect(ink(app, "2")).toBe(plain);
   await app.hover("text:2");
-  await app.waitUntil(() => ink(app, "2") === ink(app, "Accent pair"));
+  await app.waitUntil(() => ink(app, "2") === plain);
+  expect(ink(app, "2")).not.toBe(ink(app, "Accent pair"));
 });

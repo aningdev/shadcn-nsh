@@ -11,7 +11,8 @@
 // P5 keyboard focus — state-matrix.test.tsx "keyboard focus shows focus-visible on a selected Toggle; pointer press does not"
 //   and "pointer press does not show focus-visible"
 // P6 selected — disabled selected Toggle/ListboxItem/SegmentedControl tests and "selected outranks hover..."
-// P7 hover — "selected outranks hover...", "a disabled rows trigger takes no hover or press",
+// P7 hover — "selected outranks hover..." (selected keeps its own stronger selectedHover wash),
+//   "a disabled rows trigger takes no hover or press",
 //   state-matrix.test.tsx "disabled beats hover and press, and takes no press"
 
 import { expect, open, test } from "nsh/test";
@@ -159,14 +160,17 @@ test("invalid outranks pressed on a tile choice: its danger edge stays while hel
   await app.drop();
 });
 
-test("selected outranks hover on Listbox", async () => {
+test("selected outranks hover on Listbox and takes selectedHover under the pointer", async () => {
   const app = await open("./state-priority.fixture.tsx", { ...tall, platform: "macos" });
   const selectedFill = fill(app, "id:list-item-on");
   const unselectedFill = fill(app, "id:list-item-off");
   await app.hover("id:list-item-off");
-  expect(fill(app, "id:list-item-off")).not.toBe(unselectedFill);
+  const hoverFill = fill(app, "id:list-item-off");
+  expect(hoverFill).not.toBe(unselectedFill);
   await app.hover("id:list-item-on");
-  expect(fill(app, "id:list-item-on")).toBe(selectedFill);
+  const selectedHoverFill = fill(app, "id:list-item-on");
+  expect(selectedHoverFill).not.toBe(selectedFill);
+  expect(selectedHoverFill).not.toBe(hoverFill);
 });
 
 test("a disabled rows trigger takes no hover or press", async () => {

@@ -15,15 +15,6 @@ const FLYOUT_STROKE = { light: "oklch(0 0 0 / 0.059)", dark: "oklch(0 0 0 / 0.2)
 
 /** WinUI's `ControlFillColorDefault`, as an opaque face over the page. */
 const controlFill = { light: "oklch(1 0 0)", dark: "oklch(0.301 0 0)" } as const;
-/**
- * SubtleFillColorSecondary (`Common_themeresources_any.xaml`): light `#09000000`
- * (9/255 ≈ 0.035), dark `#0FFFFFFF` (15/255, the same 0.059 rounding as the flyout stroke).
- */
-const subtleFill = {
-  light: "oklch(0 0 0 / 0.035)",
-  dark: "oklch(1 0 0 / 0.059)",
-} as const;
-
 export const winui = defineTheme({
   id: "winui",
   label: "WinUI 3",
@@ -433,14 +424,10 @@ export const winui = defineTheme({
     spinner: { trackOpacity: 0, shape: "arc" },
     list: {
       item: {
-        // WinUI's ListViewItemBackgroundSelected is SubtleFillColorSecondary (`subtleFill`).
-        // The selected row's 3px accent pill is the picker row's own mark. The transient highlight
-        // uses a stepped neutral state layer so it differs from the selected fill; pointer-over
-        // keeps the same subtle fill as WinUI's list item.
+        // The gallery's neutral foreground state layers (hover/highlight 4%, selected 8%, selected
+        // under the pointer 10%) are inherited unchanged. The selected row's 3px accent pill is
+        // WinUI's picker mark; an app can still set a coloured selection on the row.
         // https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
-        highlight: { color: "foreground", alpha: 0.08 },
-        selected: subtleFill,
-        hover: subtleFill,
         selectedMark: "pill",
         rowHeight: { pointer: { title: 36 } },
       },

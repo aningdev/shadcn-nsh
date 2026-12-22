@@ -191,8 +191,8 @@ const arrowSize = pointer ? 14 : 16;
 
 /** What every pagination item shares, as shadcn's `PaginationLink` is a button: a ghost one (quiet
  * until hovered) whose current page is lit as a primary button (its fill, edge and ink), the ends dimmed (`disabled:`), the focus ring's outline. Under the pointer the fill is the
- * list's hover and the label the ink paired with it (`hover:text-…`, `accent-foreground` where the
- * theme hovers in `accent`); at rest it is the text's (`paginationItemStyle`). */
+ * list's hover and the label the ink paired with it (`hover:text-…`, `accent-foreground` only where
+ * a theme hovers in solid `accent`); at rest it is the text's (`paginationItemStyle`). */
 const pageItem = () =>
   [
     `flex-row items-center justify-center gap-1 ${typeClass("label", "body")} text-foreground`,

@@ -61,8 +61,8 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   expect(gallery).not.toBe("");
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  // In nsh-gallery the selection is the neutral grey and the popup option the brand tint; the Apple
-  // palette below paints both in its neutral `accent`.
+  // In every palette the selection is the neutral foreground state layer while the popup option
+  // keeps the theme's option wash (nsh-gallery's brand tint, Apple's `accent`).
   expect(treeFill(app)).not.toBe(gallery);
   expect(app.viewStyle("role:treeitem[notes.txt]")?.backgroundColor ?? "").toBe("");
 
@@ -80,7 +80,7 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  expect(treeFill(app)).toBe(fill(app, "role:option[First command]"));
+  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);

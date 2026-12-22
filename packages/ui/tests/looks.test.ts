@@ -153,6 +153,7 @@ const { typeClass } = await import("../lib/typography");
 const { popInStyles, popupSurface, sheetGrabber, sheetTopBand } = await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
+const { dataTableClasses } = await import("../lib/table-look");
 const { scrollbarTheme } = await import("../scrollbar");
 const { toggleGlyph } = await import("../toggle");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
@@ -204,19 +205,32 @@ test("a switch's standalone slop centers its track on a 44-point target", () => 
   expect(slop(44, look.width)).toBe(look.width === 36 ? 4 : 0);
 });
 
-test("a list row's hover is the accent wash in its class, and a disabled row has none", () => {
+test("a table row's washes lie over its stripe instead of replacing it", () => {
+  for (const theme of [null, shadcn, apple, material, winui]) {
+    withTheme(theme, () => {
+      const { rowHover, rowSelected } = dataTableClasses;
+      // A background colour would take the place of the stripe's (`rowOdd`), and a hover at the
+      // stripe's own strength would not show.
+      for (const look of [rowHover, rowSelected]) {
+        expect(look).toContain("linear-gradient");
+        expect(look).not.toMatch(/(^|\s)(hover:)?bg-\[color:/);
+      }
+      expect(rowSelected).toContain("hover:");
+    });
+  }
+});
+
+test("a list row's hover is the list wash in its class, and a disabled row has none", () => {
   // The wash and the pressed and disabled faces are classes on the row: an app's own class
   // overrides them.
   expect(listRow().class).toContain("hover:bg-");
   expect(listRow().class).toContain("active:opacity-");
   expect(listRow().class).toContain("disabled:opacity-");
   expect(listRow({ disabled: true }).class).not.toContain("hover:bg-");
-  // The row names the ink its label takes: the text's own at rest, the accent fill's under the
-  // pointer. A row that cannot be hovered gets neither.
+  // The text's ink holds under the neutral state-layer wash; no accent ink shift is applied.
   expect(listRow().class).toContain("text-foreground");
-  expect(listRow().class).toContain("hover:text-accent-foreground");
-  expect(listRow({ disabled: true }).class).not.toContain("hover:text-accent-foreground");
-  // The wash is the accent alone: no primary tint, border or shadow leaks into it.
+  expect(listRow().class).not.toContain("hover:text-accent-foreground");
+  // The wash is the list's alone: no primary tint, border or shadow leaks into it.
   expect(listRow().hoverStyle).toBeUndefined();
   expect(listRow().style.boxShadow).toBeUndefined();
   expect(listRow().style.backgroundColor).toBeUndefined();

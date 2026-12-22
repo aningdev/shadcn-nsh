@@ -1,5 +1,5 @@
 // WinUI flyouts: one overlay face, and list fills that stay distinct from its accent token.
-import { colors, layerSurfaceBody, selectTheme, tints } from "@shadcn-nsh/theme";
+import { colors, control, layerSurfaceBody, selectTheme, tints } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
@@ -71,6 +71,10 @@ function App() {
       <View
         testID="brand-tint-swatch"
         style={{ width: 32, height: 32, backgroundColor: tints.primary }}
+      />
+      <View
+        testID="list-hover-swatch"
+        style={{ width: 32, height: 32, backgroundColor: control("list").hover }}
       />
     </View>
   );

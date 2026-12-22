@@ -448,18 +448,19 @@ export const baseSpec: ThemeSpec = {
     popup: { corner: "container" },
     list: {
       item: {
-        // Every wash a persistent list paints is neutral: a chosen row is told from the one under the
-        // pointer by its check (`ListboxItemIndicator`), as shadcn's and
-        // WinUI's lists do, and an app that wants a coloured selection sets it on the row. No edge:
-        // a rim on a row inside a list reads as a stray frame (a departure from the official
-        // gallery, which tints both and rims them in the brand ink).
-        // The keys' transient highlight is a lighter state layer on the foreground, so it stays apart
-        // from the chosen rows' grey (the baseline keeps both visible).
-        // The chosen row takes the `on` ground, a step below the hover's `accent`: `accent` alone
-        // sits within 0.01 lightness of the sidebar's `chrome` in light and the choice vanished.
-        highlight: { color: "foreground", alpha: 0.05 },
-        selected: ON,
-        hover: "accent",
+        // Every wash a persistent list paints is a neutral foreground state layer, so hover,
+        // highlight and selection move in one direction on any ground (light darker, dark lighter).
+        // A chosen row is told from the one under the pointer by its check
+        // (`ListboxItemIndicator`), as shadcn's and WinUI's lists do, and an app that wants a
+        // coloured selection sets it on the row. No edge: a rim on a row inside a list reads as a
+        // stray frame (a departure from the official gallery, which tints both and rims them in
+        // the brand ink).
+        // Hover and the keys' transient highlight share one wash; the chosen row is a step above
+        // them, and stays a step above under the pointer.
+        highlight: { color: "foreground", alpha: 0.04 },
+        selected: { color: "foreground", alpha: 0.08 },
+        selectedHover: { color: "foreground", alpha: 0.1 },
+        hover: { color: "foreground", alpha: 0.04 },
         edge: "none",
         selectedMark: "check",
         rowHeight: {

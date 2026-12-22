@@ -23,6 +23,24 @@ test("the sidebar opens a demo, and its row is the selected one", async () => {
   expect(app.texts()).toContain("Actions");
 });
 
+test("the sidebar's selected row takes the list's selectedHover fill under the pointer", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.waitFor("text:Composite");
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  const selectedFill = app.viewStyle("label:Button")?.backgroundColor;
+  expect(selectedFill).toBeTruthy();
+  await app.hover("label:Button");
+  const hoveredFill = app.viewStyle("label:Button")?.backgroundColor;
+  expect(hoveredFill).not.toBe(selectedFill);
+  // The selected row's pointer fill is its own step, not the unselected row's hover wash.
+  await app.hover("label:Toggle");
+  const plainHover = app.viewStyle("label:Toggle")?.backgroundColor;
+  expect(plainHover).toBeTruthy();
+  expect(hoveredFill).not.toBe(plainHover);
+});
+
 test("the settings menu at the sidebar's foot switches the palette and the appearance", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

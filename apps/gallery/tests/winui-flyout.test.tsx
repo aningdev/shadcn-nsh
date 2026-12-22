@@ -99,9 +99,10 @@ test("other themes draw the command palette on the overlay face, with the brand 
   await app.waitFor("text:Menu row");
   await app.hover("text:Menu row");
   await app.waitUntil(
-    () => background(app, "role:menuitem[Menu row]") === background(app, "id:accent-swatch"),
+    () => background(app, "role:menuitem[Menu row]") === background(app, "id:list-hover-swatch"),
   );
-  expect(background(app, "role:menuitem[Menu row]")).toBe(background(app, "id:accent-swatch"));
+  expect(background(app, "role:menuitem[Menu row]")).toBe(background(app, "id:list-hover-swatch"));
+  expect(background(app, "role:menuitem[Menu row]")).not.toBe(background(app, "id:accent-swatch"));
 
   const commandRow = background(app, "role:option[Alpha command]");
   expect(commandRow).not.toBe("");

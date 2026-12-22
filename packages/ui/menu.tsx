@@ -969,8 +969,8 @@ export const menuItemSize: MenuItemDimensions = {
 };
 
 /** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): the list's pointer
- * wash (`list.item.hover`). That is the theme's `accent` unless the theme sets another. A
- * list's focused row still uses the transient `list.item.highlight` wash. */
+ * wash (`list.item.hover`, the foreground at the theme's hover strength). A list's focused row
+ * still uses the transient `list.item.highlight` wash. */
 export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list").hover });
 
 /**
@@ -995,8 +995,9 @@ export function menuItemLook(o?: MenuItemLookOptions) {
 /** A row's props with the fade it takes while disabled: an item dims to `contentOpacity`, a submenu's trigger to `triggerOpacity`. */
 function menuRowLook(o: MenuItemLookOptions | undefined, fade: number) {
   const row = lookClasses(menuRow(o));
-  // The popup's ink while the row rests, and the ink of whichever wash the row takes while the
-  // pointer or the keys are on it: `accent-foreground` where the theme fills with `accent` itself.
+  // The popup's ink while the row rests, and the ink paired with whichever wash the row takes
+  // while the pointer or the keys are on it (`accent-foreground` only where a theme paints that
+  // wash with solid `accent`).
   const hoverInk = () => pairedInk(control("list").hover, "accent");
   return {
     get class(): string {
