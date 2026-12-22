@@ -54,6 +54,18 @@ describe("the library's words", () => {
     });
     expect(wrong).toEqual([]);
   });
+
+  test("every key is one a component says: a word no code reads is dead or was never wired", () => {
+    const code = [ui, join(ui, "lib")]
+      .flatMap((dir) =>
+        readdirSync(dir)
+          .filter((f) => /\.tsx?$/.test(f))
+          .map((f) => join(dir, f)),
+      )
+      .map((path) => readFileSync(path, "utf8"))
+      .join("\n");
+    expect(keysOf(library).filter((key) => !code.includes(`"${key}"`))).toEqual([]);
+  });
 });
 
 describe("an app's locales", () => {

@@ -91,9 +91,7 @@ DatePicker
 
 ```tsx
 const dates = (from: string, to: string) => {
-  // textLocale(): the first of localeSettings().languages that availableLocales() (nsh/i18n)
-  // covers, else locale(), as the trigger's month names do.
-  const format = new Intl.DateTimeFormat(textLocale(), { month: "short", day: "numeric" });
+  const format = new Intl.DateTimeFormat(locale(), { month: "numeric", day: "numeric" });
   return `${format.format(new Date(from))} – ${format.format(new Date(to))}`;
 };
 

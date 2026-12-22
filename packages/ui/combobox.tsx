@@ -634,6 +634,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
         clearButtonStyle={[clear.clearButtonStyle, props.clearButtonStyle ?? null]}
         clearButton={props.clearButton ?? clear.clearButton}
+        clearButtonAccessibilityLabel={props.clearButtonAccessibilityLabel ?? t("ui.clear")}
         class={joinClass(look.class, props.class)}
         style={[look.style, props.style ?? null]}
         hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}

@@ -9,6 +9,7 @@ import {
   type ResizablePanelGroupProps as BaseGroupProps,
   type ResizablePanelProps as BasePanelProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, control, feedback, stroke } from "../theme";
 import { focusRingClass } from "./lib/feedback";
@@ -40,7 +41,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
     <BaseGroup
       {...rest}
       axis={props.axis}
-      handleAccessibilityLabel={props.handleAccessibilityLabel ?? RESIZE_HANDLE_LABEL}
+      handleAccessibilityLabel={props.handleAccessibilityLabel ?? t("ui.resizable.handle")}
       class={props.class}
       style={props.style}
       handleClass={joinClass(look.handleClass, props.handleClass)}
@@ -87,9 +88,6 @@ export function dividerLine(thickness: "width" | "height" | "flexBasis"): {
   } as ViewStyle);
   return { class: look.class, style: look.rest ?? {} };
 }
-
-/** What a resize handle announces when its group is given no label of its own. */
-export const RESIZE_HANDLE_LABEL = "Resize";
 
 // Private helpers & looks
 

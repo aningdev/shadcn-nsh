@@ -19,12 +19,13 @@ import {
   type DockTab as DockTabData,
   type DockTarget,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, controlFace, feedback, font, stroke, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
+import { dividerLine, handleThumb } from "./resizable";
 
 /** Every prop of `nsh/base` DockArea. */
 export type DockAreaProps = BaseDockAreaProps;
@@ -87,7 +88,7 @@ export function DockTab(props: {
    */
   onClose?: () => void;
   /** What screen readers say for the close button.
-   * @default `Close ${title}` */
+   * @default `Close ${title}`, in the app's language */
   closeAccessibilityLabel?: string;
   /** After the title, before the close button (a badge, a count). */
   children?: JSX.Element;
@@ -128,7 +129,9 @@ export function DockTab(props: {
           another tab should select it, not close it by accident. */}
       <If when={props.onClose != null && (platform.desktop || props.active)}>
         <BaseButton
-          accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
+          accessibilityLabel={
+            props.closeAccessibilityLabel ?? t("ui.closeNamed", { name: props.title })
+          }
           class={dockTabCloseClass()}
           // 20: the close button's `size-5`, so a finger gets the full touch target.
           hitSlop={feedback.touchSlop(20)}
@@ -226,7 +229,7 @@ export function DockArea(props: DockAreaProps) {
       {...rest}
       class={props.class}
       style={props.style}
-      handleAccessibilityLabel={props.handleAccessibilityLabel ?? RESIZE_HANDLE_LABEL}
+      handleAccessibilityLabel={props.handleAccessibilityLabel ?? t("ui.resizable.handle")}
       // The app's class follows the look's, and a later background utility replaces `bg-muted`.
       groupClass={joinClass(dockClasses.groupClass, props.groupClass)}
       groupStyle={props.groupStyle}

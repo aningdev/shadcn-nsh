@@ -161,6 +161,23 @@ export function formatMonthName(month: number, width: "long" | "short" = "long")
   );
 }
 
+/** Whether a language writes its weekdays in Han characters, where the short form (`周日`) repeats the
+ * word for "week" and the narrow one (`日`) says the day. */
+const isHan = (text: string) => /\p{Script=Han}/u.test(text);
+
+/** A weekday's name (`day` 0 is Sunday) in the app's text language (`textLocale()`), long (`Sunday`)
+ * or as a calendar heads its columns: two letters (`Su`), one character in Chinese, Japanese and
+ * Korean (`日`, `일`). */
+export function formatWeekdayName(day: number, width: "long" | "column" = "long"): string {
+  // 1 January 2023 is a Sunday.
+  const date = new Date(Date.UTC(2023, 0, 1 + (day % 7), 12));
+  const name = (weekday: "long" | "short" | "narrow") =>
+    new Intl.DateTimeFormat(textLocale(), { weekday, timeZone: "UTC" }).format(date);
+  if (width === "long") return name("long");
+  const short = name("short");
+  return isHan(short) ? name("narrow") : short.slice(0, 2);
+}
+
 /** The twelve month names in the app's text language (`textLocale()`), from January. */
 export function monthNames(width: "long" | "short" = "short"): string[] {
   return Array.from({ length: 12 }, (_, index) => formatMonthName(index + 1, width));

@@ -225,8 +225,8 @@ interface ClearButtonOptions {
 }
 
 /**
- * A clear button's look (spread it with `cleanable` and the app's
- * `clearButtonAccessibilityLabel`): a round target lit under the pointer, an
+ * A clear button's look (spread it with `cleanable`; its name is the app's
+ * `clearButtonAccessibilityLabel`, else `ui.clear`): a round target lit under the pointer, an
  * × in the muted color (a terminal's text ×, set after the value).
  */
 export function clearButtonLook(o?: ClearButtonOptions) {
