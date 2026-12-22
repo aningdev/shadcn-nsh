@@ -136,8 +136,8 @@ function App() {
             selectable
           />
           <View style={{ flexDirection: "row" }}>
-            <Button variant="secondary" disabled={streaming()} onPress={play}>
-              {streaming() ? "Streaming…" : "Stream it again"}
+            <Button variant="secondary" pending={streaming()} onPress={play}>
+              Stream it again
             </Button>
           </View>
         </DemoCard>

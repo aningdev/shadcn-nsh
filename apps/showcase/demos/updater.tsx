@@ -22,7 +22,11 @@ export function UpdaterDemo() {
     status.set("Checking…");
     update.set(null);
     try {
-      const found = await checkForUpdate();
+      // A run that names no source answers at once: the shortest wait lets the check be seen.
+      const [found] = await Promise.all([
+        checkForUpdate(),
+        new Promise((resolve) => setTimeout(resolve, 600)),
+      ]);
       update.set(found);
       status.set(found ? `Version ${found.version} is available` : "No update available");
     } catch (error) {
@@ -58,7 +62,7 @@ export function UpdaterDemo() {
         <Text style={{ fontSize: 14, color: colors.foreground }}>{status()}</Text>
         <Button onPress={check}>Check for updates</Button>
         <If when={update()}>
-          <Button onPress={() => void install()}>Install</Button>
+          <Button onPress={install}>Install</Button>
         </If>
         <Note>
           The released showcase checks its GitHub releases for a newer version, signed with the

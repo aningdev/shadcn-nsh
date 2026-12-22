@@ -552,14 +552,8 @@ function StreamingDoc() {
           selectable
           codeBlockActions={[{ id: "copy", label: "Copy code" }]}
         />
-        <Button
-          variant="secondary"
-          icon={Play}
-          disabled={streaming()}
-          accessibilityLabel={streaming() ? "Streaming…" : "Stream it"}
-          onPress={play}
-        >
-          {streaming() ? "Streaming…" : "Stream it"}
+        <Button variant="secondary" icon={Play} pending={streaming()} onPress={play}>
+          Stream it
         </Button>
       </CardContent>
     </Card>

@@ -1,5 +1,4 @@
 import { colors } from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
 // Toast: the official gallery's scene (`references/nsh/examples/gallery/demos/Toasts.tsx`).
 // Kinds, a loading toast that becomes its result, an undo, and a stack. `createToastHost` is a
 // thin promise over the library's `toast` / `Toaster` (sonner returns an id; this scene resolves
@@ -8,7 +7,7 @@ import { Archive, ArrowUp } from "lucide";
 import { LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
-import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
+import { Button, IconButton } from "@/packages/ui/button";
 
 import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";
 import { createEvents, createToastHost, pointer, type ToastContent } from "./overlays-shared";
@@ -181,11 +180,8 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
           onCheckedChange={(checked) => failing.set(checked)}
         />
       </View>
-      <Button disabled={running()} onPress={start}>
-        <>
-          <Icon icon={ArrowUp} size={pointer ? 14 : 16} tint={colors.primaryForeground} />
-          <Text style={buttonLabel()}>{running() ? "Uploading…" : "Upload photos"}</Text>
-        </>
+      <Button icon={ArrowUp} pending={running()} onPress={start}>
+        Upload photos
       </Button>
     </DemoCard>
   );

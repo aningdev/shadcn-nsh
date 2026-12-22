@@ -262,11 +262,11 @@ function Uploads(props: { report: (line: string) => void }) {
       <View style={{ flexDirection: "row", alignSelf: pointer ? "flex-start" : "stretch" }}>
         <Button
           size="sm"
-          disabled={running()}
+          pending={running()}
           style={pointer ? undefined : { flex: 1 }}
           onPress={start}
         >
-          {running() ? "Uploading…" : all() ? "Upload again" : "Upload all"}
+          {all() ? "Upload again" : "Upload all"}
         </Button>
       </View>
     </SceneCard>

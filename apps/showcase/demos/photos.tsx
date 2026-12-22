@@ -347,13 +347,13 @@ function Hero(props: {
         </Text>
         <If when={platform.desktop}>
           <Button
-            accessibilityLabel="Refresh"
             size="sm"
             variant="secondary"
-            disabled={props.refreshing}
+            pending={props.refreshing}
+            accessibilityLabel="Refresh"
             onPress={props.refresh}
           >
-            {props.refreshing ? "Refreshing…" : "Refresh"}
+            Refresh
           </Button>
         </If>
       </View>

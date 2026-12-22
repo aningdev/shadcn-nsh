@@ -50,7 +50,7 @@ function Reload() {
           value={kind()}
           onChange={(next) => kind.set(next)}
         />
-        <Button variant="secondary" size="sm" disabled={refreshing()} onPress={refresh}>
+        <Button variant="secondary" size="sm" pending={refreshing()} onPress={refresh}>
           Reload
         </Button>
         <Text style={{ color: ui().muted, fontSize: 13 }}>{`reloaded ${reloaded()} times`}</Text>

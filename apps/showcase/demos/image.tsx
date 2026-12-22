@@ -323,7 +323,7 @@ function Info() {
             variant="secondary"
             onPress={() => {
               prefetched.set("loading…");
-              Image.prefetch(big).then(
+              return Image.prefetch(big).then(
                 () => prefetched.set("in memory"),
                 () => prefetched.set("failed"),
               );
