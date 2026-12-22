@@ -24,6 +24,12 @@ test("the sidebar opens a demo, and its row is the selected one", async () => {
   expect(app.texts()).toContain("Actions");
 });
 
+test("the name at the sidebar's foot opens the library's site", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.press("role:link[shadcn-nsh]");
+  expect(app.openedUrls()).toEqual(["https://shadcn-nsh.aning.dev/"]);
+});
+
 test("the sidebar's selected row takes the list's selectedHover fill under the pointer", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
