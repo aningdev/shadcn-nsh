@@ -62,12 +62,13 @@ Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes
 
 <!-- api:TimeField -->
 
-| Prop            | Type                                              | Default |
-| --------------- | ------------------------------------------------- | ------- |
-| `id`            | `string`                                          |         |
-| `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
-| `invalid`       | `boolean`                                         | `false` |
-| `size`          | `FieldSize`                                       | `"md"`  |
+| Prop            | Type                                              | Default     |
+| --------------- | ------------------------------------------------- | ----------- |
+| `id`            | `string`                                          |             |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
+| `invalid`       | `boolean`                                         | `false`     |
+| `size`          | `FieldSize`                                       | `"md"`      |
+| `variant`       | `FieldVariant`                                    | `"default"` |
 
 <!-- /api -->
 

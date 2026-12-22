@@ -25,12 +25,6 @@ function App() {
           <SelectItem value="apple">Apple</SelectItem>
         </SelectContent>
       </Select>
-      <Select>
-        <SelectTrigger testID="select-outline" variant="outline" accessibilityLabel="Sort" />
-        <SelectContent>
-          <SelectItem value="name">Name</SelectItem>
-        </SelectContent>
-      </Select>
       <DatePicker>
         <DatePickerTrigger testID="date" accessibilityLabel="Due date" />
         <DatePickerContent />

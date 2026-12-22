@@ -103,16 +103,17 @@ full-width character typed through an East Asian input method lands as its ASCII
 
 ### OtpInput
 
-| Prop            | Type                                              | Default    |
-| --------------- | ------------------------------------------------- | ---------- |
-| `maxLength`     | `number`                                          |            |
-| `onValueChange` | `(value: string, details: ChangeDetails) => void` |            |
-| `id`            | `string`                                          |            |
-| `cells`         | `string`                                          | `otpCells` |
-| `size`          | `FieldSize`                                       | `"md"`     |
-| `invalid`       | `boolean`                                         | `false`    |
-| `tone`          | `Live<Tone \| undefined>`                         |            |
-| `reject`        | `number`                                          |            |
+| Prop            | Type                                              | Default     |
+| --------------- | ------------------------------------------------- | ----------- |
+| `maxLength`     | `number`                                          |             |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
+| `id`            | `string`                                          |             |
+| `cells`         | `string`                                          | `otpCells`  |
+| `size`          | `FieldSize`                                       | `"md"`      |
+| `variant`       | `FieldVariant`                                    | `"default"` |
+| `invalid`       | `boolean`                                         | `false`     |
+| `tone`          | `Live<Tone \| undefined>`                         |             |
+| `reject`        | `number`                                          |             |
 
 `tone` tints every cell of the code; `reject` shakes them each time it becomes a new number, and
 plays nothing under reduced motion.

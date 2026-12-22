@@ -65,14 +65,15 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 
 ### NumberInput
 
-| Prop            | Type                                                      | Default  |
-| --------------- | --------------------------------------------------------- | -------- |
-| `onValueChange` | `(value: number \| null, details: ChangeDetails) => void` |          |
-| `readOnly`      | `boolean`                                                 |          |
-| `id`            | `string`                                                  |          |
-| `steps`         | `"split" \| "pair"`                                       | `"pair"` |
-| `invalid`       | `boolean`                                                 | `false`  |
-| `size`          | `FieldSize`                                               | `"md"`   |
+| Prop            | Type                                                      | Default     |
+| --------------- | --------------------------------------------------------- | ----------- |
+| `onValueChange` | `(value: number \| null, details: ChangeDetails) => void` |             |
+| `readOnly`      | `boolean`                                                 |             |
+| `id`            | `string`                                                  |             |
+| `steps`         | `"split" \| "pair"`                                       | `"pair"`    |
+| `invalid`       | `boolean`                                                 | `false`     |
+| `size`          | `FieldSize`                                               | `"md"`      |
+| `variant`       | `FieldVariant`                                            | `"default"` |
 
 Changing `steps` rebuilds the field, so its text and focus start over. The field draws its own
 glyphs with the caret in them, so its digits change in place; `Roll` (`@/lib/ui/motion`) is the

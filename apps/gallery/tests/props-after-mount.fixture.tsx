@@ -39,7 +39,7 @@ function App() {
   const off = signal(false);
   const selectTitle = signal("Alpha");
   const itemOff = signal(false);
-  const triggerOutline = signal(false);
+  const triggerSoft = signal(false);
   const comboTitle = signal("One");
   const dialogTitle = signal("First title");
   const dialogAction = signal("Keep");
@@ -58,7 +58,7 @@ function App() {
         Toggle select title
       </Text>
       <Text onPress={() => itemOff.set(!itemOff())}>Toggle item off</Text>
-      <Text onPress={() => triggerOutline.set(!triggerOutline())}>Toggle trigger outline</Text>
+      <Text onPress={() => triggerSoft.set(!triggerSoft())}>Toggle trigger variant</Text>
       <Text onPress={() => comboTitle.set(comboTitle() === "One" ? "Renamed one" : "One")}>
         Toggle combo title
       </Text>
@@ -131,7 +131,7 @@ function App() {
       <Separator testID="sep" decorative={!off()} />
 
       <Select defaultValue="a">
-        <SelectTrigger testID="select-trigger" variant={triggerOutline() ? "outline" : "default"}>
+        <SelectTrigger testID="select-trigger" variant={triggerSoft() ? "soft" : "default"}>
           Open select
         </SelectTrigger>
         <SelectContent>

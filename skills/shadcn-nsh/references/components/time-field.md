@@ -62,12 +62,13 @@ Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes
 
 ### TimeField
 
-| Prop            | Type                                              | Default |
-| --------------- | ------------------------------------------------- | ------- |
-| `id`            | `string`                                          |         |
-| `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
-| `invalid`       | `boolean`                                         | `false` |
-| `size`          | `FieldSize`                                       | `"md"`  |
+| Prop            | Type                                              | Default     |
+| --------------- | ------------------------------------------------- | ----------- |
+| `id`            | `string`                                          |             |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |             |
+| `invalid`       | `boolean`                                         | `false`     |
+| `size`          | `FieldSize`                                       | `"md"`      |
+| `variant`       | `FieldVariant`                                    | `"default"` |
 
 Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
 names it for screen readers.

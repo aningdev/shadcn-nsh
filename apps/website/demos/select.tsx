@@ -221,7 +221,7 @@ function App() {
               }}
               placeholder="Choose a language"
             >
-              <SelectTrigger variant="outline" style={trigger} />
+              <SelectTrigger style={trigger} />
               <SelectContent
                 listAccessibilityLabel="Language, outline"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
@@ -244,7 +244,7 @@ function App() {
               }}
               placeholder="Choose a language"
             >
-              <SelectTrigger variant="filled" style={trigger} />
+              <SelectTrigger variant="soft" style={trigger} />
               <SelectContent
                 listAccessibilityLabel="Language, filled"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}

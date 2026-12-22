@@ -16,7 +16,12 @@ import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
 import { formatDateValue } from "./lib/date-format";
-import { type FieldSize, timeFieldClass, timeFieldStyle } from "./lib/field-look";
+import {
+  type FieldSize,
+  type FieldVariant,
+  timeFieldClass,
+  timeFieldStyle,
+} from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listPopup, listPopupMaterial, listPopupStarting } from "./lib/list-popup";
@@ -145,6 +150,11 @@ export type DatePickerTriggerProps = {
    * @default "md"
    */
   size?: FieldSize;
+  /** The trigger's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
   /** The app's own clear button lies over the end: room for it (default: the root's `cleanable`). */
   clearSpace?: boolean;
   /** Tailwind classes on the trigger, after its look. */
@@ -275,6 +285,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       disabled={field.disabled()}
       invalid={field.invalid()}
       size={props.size}
+      variant={props.variant}
       clearSpace={props.clearSpace ?? (ctx.root.cleanable && ctx.value() != null)}
       class={props.class}
       classList={props.classList}

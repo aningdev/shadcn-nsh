@@ -3,7 +3,7 @@ import { type App, expect, test } from "nsh/test";
 import { openGallery } from "./kit";
 
 /** The picker-like fields the fixture shows disabled, beside the text field's own well. */
-const fields = ["select", "select-outline", "date", "time", "combobox", "color"];
+const fields = ["select", "date", "time", "combobox", "color"];
 
 function face(app: App, id: string): string | null | undefined {
   return app.viewStyle(`id:${id}`)?.backgroundColor;
@@ -23,8 +23,8 @@ for (const scheme of ["light", "dark"] as const) {
     expect(field).toBe(0.5);
     for (const id of fields) expect(opacity(app, id)).toBe(field);
 
-    // It stays on its own face: the fade is the whole state.
-    expect(face(app, "select-outline")).not.toBe(face(app, "select"));
+    // Every picker rests on the same field face and only fades.
+    expect(face(app, "select")).toBe(face(app, "input"));
   });
 }
 

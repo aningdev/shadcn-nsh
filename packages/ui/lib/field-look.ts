@@ -72,7 +72,14 @@ export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
 
 /** One color on every side of a button trigger, over an edge that carries a bevel line: the line goes. */
 export function buttonTriggerEdge(color: string): ViewStyle {
-  return { borderColor: color, boxShadow: "none" };
+  return {
+    borderColor: color,
+    borderTopColor: color,
+    borderRightColor: color,
+    borderBottomColor: color,
+    borderLeftColor: color,
+    boxShadow: "none",
+  };
 }
 
 // `fieldLook` is the well; the recipe is `control("field")`.
@@ -152,7 +159,7 @@ export function fieldPadStep(size: FieldSize = "md"): number {
 }
 
 /** A field's variants: `default` the field's fill and edge, `soft` a faint fill without a resting edge, `ghost` neither until the keys are in it. */
-export type InputVariant = "default" | "soft" | "ghost";
+export type FieldVariant = "default" | "soft" | "ghost";
 
 /** Options of `fieldLook` and `inputLook`. */
 export interface FieldLookOptions {
@@ -163,7 +170,7 @@ export interface FieldLookOptions {
    * edge — with the text and the placeholder as they are and the focus ring kept (a title that
    * turns into a field); disabled and invalid still show.
    */
-  variant?: Live<InputVariant | undefined>;
+  variant?: Live<FieldVariant | undefined>;
   /** Edged in the danger tone, its focus edge too. */
   invalid?: Live<boolean>;
   /** Read-only: lies flat (no recess) on a quieter edge. */
@@ -354,6 +361,9 @@ export function fieldLook(o?: FieldLookOptions) {
       return focusRest();
     },
     get focusWithinStyle(): ViewStyle {
+      return focusRest();
+    },
+    get focusVisibleStyle(): ViewStyle {
       return focusRest();
     },
   };

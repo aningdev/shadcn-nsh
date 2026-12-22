@@ -1,5 +1,5 @@
-// The outline and raised controls a theme's button face paints: a Select's outline and default
-// triggers, a Button's outline, secondary and filled buttons, and a SegmentedControl.
+// The outline and raised controls a theme's button face paints: a Select's default field, a
+// Button's outline, secondary and filled buttons, and a SegmentedControl.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 
@@ -7,6 +7,7 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import {
   Button,
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -29,21 +30,13 @@ function App() {
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Select value="date">
-          <SelectTrigger testID="select-outline" variant="outline" style={{ width: 200 }} />
-          <SelectContent listAccessibilityLabel="Sort by">
-            <SelectItem value="date">Date added</SelectItem>
-            <SelectItem value="name">Name</SelectItem>
-          </SelectContent>
-        </Select>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Select value="date">
           <SelectTrigger testID="select-default" style={{ width: 200 }} />
           <SelectContent listAccessibilityLabel="Sort by">
             <SelectItem value="date">Date added</SelectItem>
             <SelectItem value="name">Name</SelectItem>
           </SelectContent>
         </Select>
+        <Input testID="input-default" accessibilityLabel="Name" style={{ width: 200 }} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Button testID="button-outline" variant="outline">

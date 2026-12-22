@@ -122,17 +122,19 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 ### ColorTrigger
 
-| Prop                 | Type                                           | Default |
-| -------------------- | ---------------------------------------------- | ------- |
-| `open`               | `boolean`                                      |         |
-| `value`              | `string`                                       |         |
-| `disabled`           | `boolean`                                      |         |
-| `size`               | `FieldSize`                                    | `"md"`  |
-| `testID`             | `string`                                       |         |
-| `class`              | `string`                                       |         |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
-| `style`              | `StyleProp<ViewStyle>`                         |         |
-| `accessibilityState` | `AccessibilityState`                           |         |
+| Prop                 | Type                                           | Default     |
+| -------------------- | ---------------------------------------------- | ----------- |
+| `open`               | `boolean`                                      |             |
+| `value`              | `string`                                       |             |
+| `disabled`           | `boolean`                                      |             |
+| `size`               | `FieldSize`                                    | `"md"`      |
+| `variant`            | `FieldVariant`                                 | `"default"` |
+| `invalid`            | `boolean`                                      |             |
+| `testID`             | `string`                                       |             |
+| `class`              | `string`                                       |             |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |             |
+| `style`              | `StyleProp<ViewStyle>`                         |             |
+| `accessibilityState` | `AccessibilityState`                           |             |
 
 ### ColorPicker
 
@@ -235,6 +237,7 @@ Outside a `ColorPicker` a part throws `ColorPicker parts must be used within <Co
 | `swatches`           | `readonly string[]`                                         |               |
 | `disabled`           | `boolean`                                                   |               |
 | `size`               | `FieldSize`                                                 | `"md"`        |
+| `variant`            | `FieldVariant`                                              | `"default"`   |
 | `class`              | `string`                                                    |               |
 | `classList`          | `Record<string, boolean \| null \| undefined>`              |               |
 | `style`              | `StyleProp<ViewStyle>`                                      |               |

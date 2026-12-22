@@ -14,6 +14,7 @@ import { disabledClass } from "./lib/feedback";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import {
   type FieldSize,
+  type FieldVariant,
   fieldLook as fieldWellLook,
   fieldPadStep,
   fieldSize,
@@ -56,6 +57,11 @@ export type NumberInputProps = Omit<BaseNumberInputProps, "readonly" | "onChange
    * @default "md"
    */
   size?: FieldSize;
+  /** The field's variant, as `Input`'s: `default` the field's fill and edge, `soft` a faint fill
+   * without a resting edge, `ghost` neither until the keys are in it.
+   * @default "default"
+   */
+  variant?: FieldVariant;
 };
 
 /** A number field with step buttons. */
@@ -66,6 +72,7 @@ export function NumberInput(props: NumberInputProps) {
     "steps",
     "invalid",
     "size",
+    "variant",
     "readOnly",
     "class",
     "style",
@@ -113,6 +120,7 @@ export function NumberInput(props: NumberInputProps) {
   });
   const invalid = field.invalid;
   const look = numberInputLook({
+    variant: () => props.variant,
     invalid,
     disabled: field.disabled,
     focused: () => focused(),
@@ -257,13 +265,15 @@ function numberInputPairLook(pair: boolean): {
  * field fill, corners, edge widths, and smooth focus halo.
  */
 function numberInputLook(o?: {
+  variant?: Live<FieldVariant | undefined>;
   invalid?: Live<boolean>;
   disabled?: Live<boolean>;
   focused?: Live<boolean>;
   size?: Live<FieldSize | undefined>;
 }) {
-  if (terminal) return terminalNumberLook(o?.size);
+  if (terminal) return terminalNumberLook(o);
   return fieldWellLook({
+    variant: o?.variant,
     invalid: o?.invalid,
     disabled: o?.disabled,
     focused: o?.focused,
@@ -392,17 +402,47 @@ function terminalStepGlyph(icon: IconNode): string | undefined {
   return terminal ? stepGlyphs.get(icon) : undefined;
 }
 
-/** The band's ground, which a class cannot name (`colors.field` became the field's recipe). */
-function terminalNumberLook(size?: Live<FieldSize | undefined>) {
+/** The band's frame in the terminal, sharing `fieldLook`'s variants and states. */
+function terminalNumberLook(o?: {
+  variant?: Live<FieldVariant | undefined>;
+  invalid?: Live<boolean>;
+  disabled?: Live<boolean>;
+  focused?: Live<boolean>;
+  size?: Live<FieldSize | undefined>;
+}) {
+  if ((read(o?.variant) ?? "default") === "default") {
+    return {
+      get class(): string {
+        return numberInputClasses.frame(read(o?.size));
+      },
+      get style(): ViewStyle {
+        return { backgroundColor: control("field").face };
+      },
+      hoverStyle: undefined as ViewStyle | undefined,
+      focusWithinStyle: undefined as ViewStyle | undefined,
+    };
+  }
+  const look = fieldWellLook({
+    variant: o?.variant,
+    invalid: o?.invalid,
+    disabled: o?.disabled,
+    focused: o?.focused,
+    size: o?.size,
+    style: () => ({ alignItems: "stretch", overflow: "hidden" }),
+  });
   return {
     get class(): string {
-      return numberInputClasses.frame(read(size));
+      return joinClass(numberInputTerminalFrame(), look.class) ?? "";
     },
     get style(): ViewStyle {
-      return { backgroundColor: control("field").face };
+      return look.style;
     },
-    hoverStyle: undefined as ViewStyle | undefined,
-    focusWithinStyle: undefined as ViewStyle | undefined,
+    get hoverStyle(): ViewStyle | undefined {
+      return look.hoverStyle;
+    },
+    get focusWithinStyle(): ViewStyle | undefined {
+      return look.focusWithinStyle;
+    },
   };
 }
 

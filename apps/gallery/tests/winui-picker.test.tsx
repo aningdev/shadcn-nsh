@@ -2,7 +2,7 @@ import { type App, expect, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
-const triggers = ["select", "select-outline", "date", "time", "combobox"];
+const triggers = ["select", "date", "time", "combobox"];
 
 const faces = (app: App) => triggers.map((id) => app.viewStyle(`id:${id}`)?.backgroundColor);
 
@@ -15,10 +15,9 @@ for (const scheme of ["light", "dark"] as const) {
     // texts() reads what is on screen: the fixture's lines sit below the triggers.
     await app.setViewport(900, 1400);
 
-    // Gallery keeps its field wells; its outline select stays the raised surface.
+    // Gallery rests every picker trigger in the same field face.
     const gallery = faces(app);
-    expect(gallery[1]).not.toBe(gallery[0]);
-    expect(gallery.filter((face) => face === gallery[0]).length).toBe(4);
+    expect(gallery).toEqual(triggers.map(() => gallery[0]));
 
     await app.press("text:WinUI");
     const light = scheme === "light";
@@ -38,8 +37,8 @@ for (const scheme of ["light", "dark"] as const) {
     await app.press("label:Assignee");
     await app.hover("text:WinUI");
     const focused = faces(app);
-    expect(focused.slice(0, 4)).toEqual([rest, rest, rest, rest]);
-    expect(focused[4]).toBe(light ? "#ffffffff" : "#2a2a2aff");
-    if (!light) expect(focused[4]).not.toBe(rest);
+    expect(focused.slice(0, 3)).toEqual([rest, rest, rest]);
+    expect(focused[3]).toBe(light ? "#ffffffff" : "#2a2a2aff");
+    if (!light) expect(focused[3]).not.toBe(rest);
   });
 }

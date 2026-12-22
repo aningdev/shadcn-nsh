@@ -549,7 +549,7 @@ would keep its own focus edge and ring inside that frame.
 | --------- | -------------- | ----------- |
 | `invalid` | `boolean`      | `false`     |
 | `size`    | `FieldSize`    | `"md"`      |
-| `variant` | `InputVariant` | `"default"` |
+| `variant` | `FieldVariant` | `"default"` |
 
 <!-- /api -->
 

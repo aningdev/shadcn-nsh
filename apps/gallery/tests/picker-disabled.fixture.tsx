@@ -33,12 +33,6 @@ function App() {
           <SelectItem value="apple">Apple</SelectItem>
         </SelectContent>
       </Select>
-      <Select disabled>
-        <SelectTrigger testID="select-outline" variant="outline" accessibilityLabel="Sort" />
-        <SelectContent>
-          <SelectItem value="name">Name</SelectItem>
-        </SelectContent>
-      </Select>
       <DatePicker disabled>
         <DatePickerTrigger testID="date" accessibilityLabel="Due date" />
         <DatePickerContent />

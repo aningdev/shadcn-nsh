@@ -311,7 +311,7 @@ export function SelectDemo() {
               }}
               onOpenChange={(open) => sortOpen.set(open)}
             >
-              <SelectTrigger variant="filled" style={{ width: controlWidth() }} />
+              <SelectTrigger variant="soft" style={{ width: controlWidth() }} />
               <SelectContent listAccessibilityLabel="Sort by">
                 <Each of={SORTS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
@@ -418,7 +418,7 @@ export function SelectDemo() {
               }}
               onOpenChange={(open) => sortDownloadsOpen.set(open)}
             >
-              <SelectTrigger variant="outline" style={{ width: 180 }} />
+              <SelectTrigger style={{ width: 180 }} />
               <SelectContent listAccessibilityLabel="Sort downloads" minWidth={180}>
                 <Each of={DOWNLOAD_SORTS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}
