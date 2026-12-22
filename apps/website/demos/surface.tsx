@@ -1,26 +1,48 @@
-// Surface: the two surfaces in the page, the layers over it on a picture, and a layer's material
-// chosen by name.
+// Surface: every surface the library has, side by side — the two in the page, the six layers over
+// it, and the eight materials a layer can name. Each says how this platform draws it.
 import {
   chart,
+  type MaterialMode,
   materials,
   type MaterialName,
   resolveSurface,
   type SurfaceLayerName,
+  type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { signal, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import { Surface } from "@/packages/ui/surface";
 
 import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { Chips, ui } from "./stage";
+import { ui } from "./stage";
 
-const LAYERS: SurfaceLayerName[] = ["dock", "popover", "toast", "modal", "tooltip"];
+const ROLES: { name: ViewSurfaceRole; use: string }[] = [
+  { name: "card", use: "Holds content" },
+  { name: "inset", use: "A well sunk into a card" },
+];
 
-const NAMES = Object.keys(materials) as MaterialName[];
+const LAYERS: { name: SurfaceLayerName; use: string }[] = [
+  { name: "chrome", use: "The window's frame" },
+  { name: "dock", use: "Controls over a picture" },
+  { name: "modal", use: "Dialogs and sheets" },
+  { name: "popover", use: "Menus and popovers" },
+  { name: "toast", use: "Notices" },
+  { name: "tooltip", use: "Hints" },
+];
 
-/** Something for a material to show through: bands of the theme's chart colors behind the content. */
+const MATERIALS = Object.keys(materials) as MaterialName[];
+
+/** What a surface's material comes to here. */
+const DRAWN: Record<MaterialMode, string> = {
+  window: "Window material",
+  glass: "System glass",
+  native: "System material",
+  opaque: "Opaque fill",
+};
+
+/** Something for a material to show through: bands of the theme's chart colors behind the tiles. */
 function Picture(props: { children: JSX.Element }) {
   return (
     <View style={{ borderRadius: 12, overflow: "hidden", padding: 16 }}>
@@ -31,72 +53,69 @@ function Picture(props: { children: JSX.Element }) {
           {(color) => <View style={{ flex: 1, backgroundColor: color() }} />}
         </Each>
       </View>
-      {props.children}
+      <Tiles>{props.children}</Tiles>
     </View>
   );
 }
 
-function Name(props: { children: string }) {
-  return <Text style={{ fontWeight: "600", color: ui().text }}>{props.children}</Text>;
+function Tiles(props: { children: JSX.Element }) {
+  return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>{props.children}</View>;
+}
+
+const TILE = { padding: 16, gap: 4, flexGrow: 1, flexBasis: 150 } as const;
+
+function Label(props: { name: string; note: string; ink?: string }) {
+  return (
+    <>
+      <Text style={{ fontWeight: "600", color: props.ink ?? ui().text }}>{props.name}</Text>
+      <Text style={{ fontSize: 12, color: props.ink ?? ui().text }}>{props.note}</Text>
+    </>
+  );
 }
 
 function App() {
-  const material = signal<MaterialName>("glass");
   return (
     <DemoPage title="Surface">
       <DemoCard>
-        <DemoSection title="In the page" axis="block">
-          <View style={{ gap: 12 }}>
-            <Surface style={{ padding: 16, gap: 12 }}>
-              <Name>card</Name>
-              <Surface role="inset" style={{ padding: 12 }}>
-                <Name>inset</Name>
-              </Surface>
-            </Surface>
-          </View>
+        <DemoSection title="In the page: role" axis="block">
+          <Tiles>
+            <Each of={ROLES}>
+              {(role) => (
+                <Surface role={role().name} style={TILE}>
+                  <Label name={role().name} note={role().use} />
+                </Surface>
+              )}
+            </Each>
+          </Tiles>
         </DemoSection>
-        <DemoSection title="Over the page" axis="block">
+        <DemoSection title="Over the page: layer" axis="block">
           <Picture>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-              <Each of={LAYERS}>
-                {(layer) => (
-                  <Surface layer={layer()} style={{ padding: 16, flexGrow: 1 }}>
-                    <Text
-                      style={{ fontWeight: "600", color: resolveSurface({ layer: layer() }).ink }}
-                    >
-                      {layer()}
-                    </Text>
-                  </Surface>
-                )}
-              </Each>
-            </View>
+            <Each of={LAYERS}>
+              {(layer) => (
+                <Surface layer={layer().name} style={TILE}>
+                  <Label
+                    name={layer().name}
+                    note={layer().use}
+                    ink={resolveSurface({ layer: layer().name }).ink}
+                  />
+                </Surface>
+              )}
+            </Each>
           </Picture>
         </DemoSection>
-        <DemoSection title="By name" axis="block">
-          <View style={{ gap: 12 }}>
-            <Chips
-              label="material"
-              options={NAMES}
-              value={material()}
-              onChange={(name) => material.set(name)}
-            />
-            <Picture>
-              <Surface
-                layer="dock"
-                material={material()}
-                style={{ padding: 24, alignItems: "center" }}
-              >
-                <Text
-                  style={{
-                    fontWeight: "600",
-                    color: resolveSurface({ layer: "dock", material: material() }).ink,
-                  }}
-                >
-                  {material()}
-                </Text>
-              </Surface>
-            </Picture>
-          </View>
+        <DemoSection title="A layer's material, by name: material" axis="block">
+          <Picture>
+            <Each of={MATERIALS}>
+              {(name) => {
+                const look = () => resolveSurface({ layer: "dock", material: name() });
+                return (
+                  <Surface layer="dock" material={name()} style={TILE}>
+                    <Label name={name()} note={DRAWN[look().materialMode]} ink={look().ink} />
+                  </Surface>
+                );
+              }}
+            </Each>
+          </Picture>
         </DemoSection>
       </DemoCard>
     </DemoPage>
