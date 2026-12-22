@@ -1,14 +1,11 @@
-import { fallbackOf } from "../../packages/theme/materials";
+import { materials, type MaterialName } from "../../packages/theme/materials";
 import { expandParadigm, type ThemeParadigm } from "../../packages/theme/paradigm";
 import { parseColor, readableForeground, toOklchText } from "../../packages/theme/relative-color";
 import type {
   AccentSource,
   AppTheme,
-  BlurMaterial,
   CoreColorKey,
-  GlassEffectName,
   GlassRole,
-  MaterialSpec,
   PairedForegroundKey,
   ThemePatch,
   ThemeSpec,
@@ -25,7 +22,7 @@ import winuiTheme from "../../packages/theme/themes/winui";
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
 import { PALETTES, type PaletteId } from "../website/demos/palettes";
 
-export type { BlurMaterial, GlassEffectName, GlassRole };
+export type { GlassRole };
 
 export const STUDIO_VERSION = 1 as const;
 
@@ -184,20 +181,11 @@ export interface StudioColors {
 /** The roles that may carry a material (`GLASS_ROLES`). */
 export const MATERIAL_ROLES: readonly GlassRole[] = ["chrome", "overlay", "modal", "hint", "glass"];
 
-/** The system material tiers a role may choose, in the panel's order. */
-export const MATERIAL_TIERS: readonly BlurMaterial[] = [
-  "ultraThin",
-  "thin",
-  "regular",
-  "thick",
-  "chrome",
-];
-
-/** The glass effects a role may choose (`regular` or `clear`). */
-export const MATERIAL_GLASS: readonly GlassEffectName[] = ["regular", "clear"];
+/** The material names a role may choose, derived from the material table. */
+export const MATERIAL_OPTIONS: readonly MaterialName[] = Object.keys(materials) as MaterialName[];
 
 /** One role's material override; `null` means the role draws no material (opaque). */
-export type StudioMaterial = { blur: BlurMaterial; glass?: GlassEffectName } | null;
+export type StudioMaterial = MaterialName | null;
 
 /** Everything the Theme Studio edits. Unset fields inherit the base theme. */
 export interface StudioConfig {
@@ -506,20 +494,10 @@ function parseMaterials(value: unknown): Partial<Record<GlassRole, StudioMateria
       out[role] = null;
       continue;
     }
-    if (!isRecord(raw)) continue;
-    if (typeof raw.blur !== "string" || !(MATERIAL_TIERS as readonly string[]).includes(raw.blur)) {
+    if (typeof raw !== "string" || !(MATERIAL_OPTIONS as readonly string[]).includes(raw)) {
       continue;
     }
-    const material: { blur: BlurMaterial; glass?: GlassEffectName } = {
-      blur: raw.blur as BlurMaterial,
-    };
-    if (
-      typeof raw.glass === "string" &&
-      (MATERIAL_GLASS as readonly string[]).includes(raw.glass)
-    ) {
-      material.glass = raw.glass as GlassEffectName;
-    }
-    out[role] = material;
+    out[role] = raw as MaterialName;
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -613,52 +591,16 @@ function safeControlHeight(
   return height;
 }
 
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((value, index) => sameValue(value, b[index]));
-  }
-  if (isRecord(a) && isRecord(b)) {
-    const left = Object.keys(a);
-    const right = Object.keys(b);
-    return (
-      left.length === right.length && left.every((key) => key in b && sameValue(a[key], b[key]))
-    );
-  }
-  return false;
-}
-
-function sameMaterial(
-  a: MaterialSpec | null | undefined,
-  b: MaterialSpec | null | undefined,
-): boolean {
-  const left = a ?? null;
-  const right = b ?? null;
-  if (left === null || right === null) return left === right;
-  return left.blur === right.blur && left.glass === right.glass && sameValue(left.tint, right.tint);
-}
-
 /** The base theme's material for `role`, `null` when the role declares none. */
-export function baseMaterialOf(base: PaletteId, role: GlassRole): MaterialSpec | null {
+export function baseMaterialOf(base: PaletteId, role: GlassRole): MaterialName | null {
   return baseSpecOf(base).surfaces[role].material ?? null;
 }
 
-/** Applies a Studio override to the base material, keeping the base role's tint and replacing blur/glass. */
-function applyMaterial(base: MaterialSpec | null, override: StudioMaterial): MaterialSpec | null {
-  if (override === null) return null;
-  const material: { blur: BlurMaterial; glass?: GlassEffectName; tint?: MaterialSpec["tint"] } = {
-    blur: override.blur,
-  };
-  if (override.glass !== undefined) material.glass = override.glass;
-  if (base?.tint !== undefined) material.tint = base.tint;
-  return material;
-}
-
 /** The material a role draws after the configuration's override, or `null` when it draws none. */
-export function effectiveMaterialOf(config: StudioConfig, role: GlassRole): MaterialSpec | null {
+export function effectiveMaterialOf(config: StudioConfig, role: GlassRole): MaterialName | null {
   const override = config.materials?.[role];
   if (override === undefined) return baseMaterialOf(config.base, role);
-  return applyMaterial(baseMaterialOf(config.base, role), override);
+  return override;
 }
 
 function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields {
@@ -733,13 +675,12 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
   if (Object.keys(tokens).length > 0)
     out.tokens = tokens as unknown as NonNullable<ThemePatch["tokens"]>;
 
-  const surfaces: Record<string, { material: MaterialSpec | null }> = {};
+  const surfaces: Record<string, { material: MaterialName | null }> = {};
   for (const role of MATERIAL_ROLES) {
     const override = config.materials?.[role];
     if (override === undefined) continue;
     const inherited = base.surfaces[role].material ?? null;
-    const material = applyMaterial(inherited, override);
-    if (!sameMaterial(material, inherited)) surfaces[role] = { material };
+    if (override !== inherited) surfaces[role] = { material: override };
   }
   if (Object.keys(surfaces).length > 0) {
     out.surfaces = surfaces as unknown as NonNullable<ThemePatch["surfaces"]>;
@@ -884,10 +825,7 @@ export function paradigmChanged(config: StudioConfig, axis: ParadigmAxis): boole
 export function materialChanged(config: StudioConfig, role: GlassRole): boolean {
   const override = config.materials?.[role];
   if (override === undefined) return false;
-  return !sameMaterial(
-    applyMaterial(baseMaterialOf(config.base, role), override),
-    baseMaterialOf(config.base, role),
-  );
+  return override !== baseMaterialOf(config.base, role);
 }
 
 /** Whether `section` has an override to reset. */
@@ -935,8 +873,7 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
   return next;
 }
 
-/** A compact human summary of a role material: blur tier and the fallback preset derived from it. */
-export function materialSummary(material: MaterialSpec | null | undefined): string {
-  if (material === null || material === undefined) return "no material";
-  return `${material.blur}, ${fallbackOf(material)} fallback`;
+/** A compact human summary of a role material: its material name, or none. */
+export function materialSummary(material: MaterialName | null | undefined): string {
+  return material ?? "no material";
 }

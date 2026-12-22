@@ -26,7 +26,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor("text:fallback: satin");
+  await app.waitFor("text:material: thick");
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");
@@ -41,34 +41,17 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Materials & Physics");
 });
 
-test("Theme Specimen shows the four CSS fallback material presets with their CSS", async () => {
-  const app = await open("../App.tsx", wide);
-  await app.setColorScheme("light");
-  await app.press("label:Theme Specimen");
-  await app.waitFor("text:Material presets");
-  await app.waitFor(
-    "text:The four CSS fallbacks of the system materials: clear for ultraThin / thin, frosted for regular, satin for thick / chrome, and liquid for the glass set",
-  );
-  for (const name of ["Frosted", "Liquid", "Satin", "Clear"]) {
-    await app.waitFor(`label:Material ${name}`);
-  }
-  await app.waitFor("text:regular · blur 24 · tint 35%");
-  await app.waitFor("text:glass set · blur 4 · saturate 180%");
-  await app.waitFor("text:thick / chrome · blur 48 · tint 55%");
-  await app.waitFor("text:ultraThin / thin · blur 2 · tint 4%");
-});
-
-test("Theme Specimen labels each surface's material, fallback and what it draws", async () => {
+test("Theme Specimen labels each surface's material and what it draws", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Theme: NSH Gallery");
   await app.waitFor("text:layer dock · role glass");
-  await app.waitFor("text:material: regular · glass regular");
-  await app.waitFor("text:fallback: liquid");
-  await app.waitFor("text:draws: opaque fill");
+  await app.waitFor("text:material: glass");
+  await app.waitFor("text:draws: system glass regular");
 
   await app.press("label:Theme WinUI 3");
-  await app.waitFor("text:fallback: clear");
-  await app.waitFor("text:fallback: frosted");
+  await app.waitFor("text:material: clear");
+  await app.waitFor("text:material: thick");
+  await app.waitFor("text:material: regular");
 });

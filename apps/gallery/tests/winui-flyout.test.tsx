@@ -45,7 +45,7 @@ test("WinUI popups share one Acrylic face and one current-row fill", async () =>
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
-    // The inline palette uses the CSS fallback face; a Windows popup takes native Acrylic with no
+    // The inline palette uses the opaque role face; a Windows popup takes native Acrylic with no
     // painted fill. The menu and popover reference that native popup face.
     const face = background(app, "id:overlay-face");
     const nativeFace = background(app, "id:overlay-popup-face");

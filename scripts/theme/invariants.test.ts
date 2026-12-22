@@ -15,7 +15,7 @@ describe("validateThemeInvariants", () => {
     }
   });
 
-  test("rejects a material edge darker than the material face", () => {
+  test("rejects a system-glass edge darker than the role's face", () => {
     const dark = patch({
       surfaces: {
         glass: { light: { border: "foreground" }, dark: { border: "foreground" } },
@@ -230,21 +230,21 @@ describe("validateThemeInvariants", () => {
     );
 
     const onCard = patch({
-      surfaces: { card: { material: { blur: "regular" } } },
+      surfaces: { card: { material: "regular" } },
     } as never);
     expect(validateThemeInvariants(onCard)).toContainEqual(
       expect.stringContaining("material is only allowed on chrome, overlay, modal, hint and glass"),
     );
 
     const thinOnOverlay = patch({
-      surfaces: { overlay: { material: { blur: "thin" } } },
+      surfaces: { overlay: { material: "clear" } },
     } as never);
     expect(validateThemeInvariants(thinOnOverlay)).toContainEqual(
-      expect.stringContaining("blur thin is only allowed on chrome and glass"),
+      expect.stringContaining("ios thin is only allowed on chrome and glass"),
     );
 
     const clearOnOverlay = patch({
-      surfaces: { overlay: { material: { glass: "clear", blur: "regular" } } },
+      surfaces: { overlay: { material: "glass-clear" } },
     } as never);
     expect(validateThemeInvariants(clearOnOverlay)).toContainEqual(
       expect.stringContaining("material glass clear is only allowed on glass"),

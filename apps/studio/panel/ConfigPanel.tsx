@@ -123,7 +123,7 @@ export function ConfigPanel() {
       </Section>
       <Section
         title="Materials"
-        hint="System material tier and optional system glass for each surface role. Native glass and blur tiers draw where the platform supports them; the CSS fallback preset is derived from the tier and stays read-only."
+        hint="Material name for each surface role, referencing the theme's shared material table. Native glass and blur draw where the platform supports the material; elsewhere the role paints its own opaque surface."
         changed={sectionChanged(config(), "materials")}
         onReset={() => resetSection("materials")}
       >

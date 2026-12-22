@@ -46,10 +46,9 @@ export interface MaterialMatrix {
   readonly surfaces: readonly MatrixRow[];
 }
 
-/** A material spec as a cell: its NSH blur tier, or `—` for an opaque surface. */
+/** A material name as a cell, or `—` for an opaque surface. */
 export function materialLabel(material: unknown): string {
-  if (!isObject(material)) return NONE;
-  return typeof material.blur === "string" ? material.blur : NONE;
+  return typeof material === "string" ? material : NONE;
 }
 
 /** Fold two appearance values into one cell: `a` if equal, `a / b` if not. */

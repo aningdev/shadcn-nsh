@@ -8,12 +8,12 @@ import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/them
 import {
   checkContrast,
   exception,
-  glassReadability,
   listFillsOn,
   readFills,
   readResults,
   themeFills,
   themePairs,
+  tintReadability,
 } from "./contrast";
 
 function patchTheme(overrides: Omit<ThemePatch, "id" | "label" | "extends">) {
@@ -290,54 +290,48 @@ describe("themeFills", () => {
   });
 });
 
-describe("glassReadability", () => {
-  test("preset readability checks the scheme backdrop and resolution raises the fill", () => {
-    const dim = patchTheme({
-      materials: { frosted: { fill: "#FFFFFF1A", blur: 8 } },
-      surfaces: { overlay: { material: { blur: "regular" } } },
-    });
-    const overlay = glassReadability(dim, "light").find((m) => m.role === "overlay")!;
-    expect(overlay.foreground).toBeGreaterThanOrEqual(4.5);
-    expect(overlay.muted).toBeGreaterThanOrEqual(4.5);
-    expect(overlay.readable).toBe(true);
-    expect(overlay.raised).toBe(true);
-
-    // An opaque gradient whose own ink is dark can never pass: it stays flagged.
-    const unreadable = defineTheme({
-      extends: nshGallery.spec,
-      id: "test-unreadable-glass",
-      label: "Test Unreadable Glass",
-      materials: {
-        frosted: {
-          gradient: "linear-gradient(180deg, #000000, #000000)",
-          blur: 0,
-          ink: "#000000",
-        },
-      },
-      surfaces: { overlay: { material: { blur: "regular" } } },
-    });
-    const row = glassReadability(unreadable, "light").find((m) => m.role === "overlay")!;
-    expect(row.ratio).toBeLessThan(4.5);
-    expect(row.readable).toBe(false);
-  });
-
-  test("dark liquid glass falls back with an underlay so muted ink still passes", () => {
-    const row = glassReadability(nshGallery, "dark").find((m) => m.role === "glass")!;
-    expect(row.blur).toBe("liquid");
-    expect(row.underlay).toBe(true);
-    expect(row.readable).toBe(true);
-    expect(row.foreground).toBeGreaterThanOrEqual(4.5);
-    expect(row.muted).toBeGreaterThanOrEqual(4.5);
-  });
-
-  test("every glass surface in every shipped theme is readable over the scheme backdrop", () => {
+describe("tintReadability", () => {
+  test("tinted materials clear AA over the glass role background in every shipped theme", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        for (const m of glassReadability(entry, mode)) {
-          expect(m.readable, `${entry.id} ${mode} ${m.role}`).toBe(true);
+        const rows = tintReadability(entry, mode);
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of rows) {
+          expect(row.readable, `${entry.id} ${mode} ${row.material}`).toBe(true);
+          expect(row.ratio).toBeGreaterThanOrEqual(4.5);
         }
       }
     }
+  });
+
+  test("all built-in tinted materials are covered in each mode", () => {
+    for (const entry of ALL_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        const names = tintReadability(entry, mode).map((row) => row.material);
+        expect(names).toEqual(
+          expect.arrayContaining(["glass-tinted", "glass-frosted", "glass-bar"]),
+        );
+      }
+    }
+  });
+
+  test("a tint that swallows the ink is flagged unreadable", () => {
+    const unreadable = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-unreadable-tint",
+      label: "Test Unreadable Tint",
+      materials: {
+        regular: {
+          tint: {
+            light: { color: "foreground", alpha: 1 },
+            dark: { color: "foreground", alpha: 1 },
+          },
+        },
+      },
+    });
+    const row = tintReadability(unreadable, "light").find((m) => m.material === "regular")!;
+    expect(row.readable).toBe(false);
+    expect(row.ratio).toBeLessThan(4.5);
   });
 });
 
@@ -375,9 +369,9 @@ describe("shipped themes", () => {
     const text = log.join("\n");
     expect(text).toContain("theme:contrast: apple:");
     expect(text).not.toMatch(/theme:contrast: (nsh-gallery|shadcn|material|winui)\b/);
-    const glass = glassReadability(apple, "light").length + glassReadability(apple, "dark").length;
+    const tints = tintReadability(apple, "light").length + tintReadability(apple, "dark").length;
     expect(
-      log.filter((line) => line.startsWith("theme:contrast: apple ") && line.includes("surface.")),
-    ).toHaveLength(glass);
+      log.filter((line) => line.startsWith("theme:contrast: apple ") && line.includes("tint.")),
+    ).toHaveLength(tints);
   });
 });

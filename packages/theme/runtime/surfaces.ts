@@ -7,15 +7,13 @@ import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsProps } from "n
 import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
-import { resolveMaterialPreset, rgbCss } from "../material-resolve";
-import { fallbackOf } from "../materials";
+import { materialOf, tintOf, type Material } from "../materials";
 import type {
   AnyColorKey,
   ControlFaceRole,
   ControlsSpec,
   ElevationScale,
   FaceExpr,
-  MaterialSpec,
   ModeOrFlat,
   ShadowExpr,
   ShadowPart,
@@ -49,8 +47,8 @@ export const EDGE_WIDTH = 1;
 /** Where a material surface is drawn: in a view or a popup. */
 export type MaterialHost = "view" | "popup";
 
-/** How a material surface draws: the window material, system glass, native material, CSS blur, or its opaque fill. */
-export type MaterialMode = "window" | "glass" | "native" | "css" | "opaque";
+/** How a material surface draws: the window material, system glass, native material, or its opaque fill. */
+export type MaterialMode = "window" | "glass" | "native" | "opaque";
 
 /**
  * Extra context of `materialMode`: the terminal draws none, `touch` overrides the run's input tier,
@@ -107,7 +105,7 @@ export interface ResolvedSurface {
   readonly style: ViewStyle;
   /**
    * The style of the material itself: under native/glass it is the bare material (tint when the
-   * theme gives one, nothing otherwise), while `style` paints the standalone opaque fallback.
+   * theme gives one, nothing otherwise), while `style` paints the standalone opaque surface.
    */
   readonly materialStyle: ViewStyle;
   readonly ink: string;
@@ -125,7 +123,7 @@ export interface ResolvedSurface {
    */
   readonly layer?: SurfaceLayerName;
   /** The material this layer declares, resolved for the active appearance; `null` when it declares none. */
-  readonly material: MaterialSpec | null;
+  readonly material: Material | null;
   /** How the material draws in this host, or `"opaque"` when there is no material to draw. */
   readonly materialMode: MaterialMode;
 }
@@ -215,6 +213,9 @@ export function edgeSides(layer: SurfaceLayer): EdgeSides {
   return out;
 }
 
+/** NSH's full-strength system material blur radius in points. */
+const IOS_MATERIAL_BLUR_PX = 30;
+
 interface CompileOptions {
   /** Draw the bevel: a top or bottom side in a color other than the border. Default `true`. */
   readonly sides?: boolean;
@@ -237,17 +238,15 @@ const ROLE_INK: Partial<Record<SurfaceRole, AnyColorKey>> = {
   overlay: "popover-foreground",
 };
 
-/** The luminosity opacity of WinUI's `AcrylicBackgroundFillColorDefaultBrush` per appearance. */
-const ACRYLIC_OPACITY = { light: 0.85, dark: 0.96 } as const;
-
 function compileSurfaceLayerAt(
   layer: SurfaceLayer,
   options: CompileOptions,
   place: SurfacePlace,
 ): ResolvedSurface {
-  const { sides = true, elevation = true, role, nested = false } = options;
+  const { sides = true, elevation = true, nested = false } = options;
   const style: ViewStyle = {};
-  const material = layer.material ?? null;
+  const materialName = layer.material ?? null;
+  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
   const mode: MaterialMode = layerMaterialMode(
     platform.os,
     platform.version,
@@ -263,67 +262,49 @@ function compileSurfaceLayerAt(
   );
 
   const scheme = isDark() ? "dark" : "light";
-  const presetName = material === null || mode !== "css" ? undefined : fallbackOf(material);
-  const preset =
-    presetName === undefined
-      ? undefined
-      : role !== undefined
-        ? resolveMaterialPreset(activeTheme(), scheme, presetName, role)
-        : resolveMaterialPreset(activeTheme(), scheme, presetName, undefined, layer);
-
-  if (preset !== undefined) {
-    if (preset.underlay !== undefined) {
-      // The role background sits under the preset face: a gradient draws straight over it; a
-      // solid fill becomes the top background layer so its alpha still composites over the underlay.
-      style.backgroundColor = rgbCss(preset.underlay);
-      if (preset.gradient !== undefined) {
-        style.backgroundImage =
-          preset.fill !== undefined
-            ? `linear-gradient(${rgbCss(preset.fill)}, ${rgbCss(preset.fill)}), ${preset.gradient}`
-            : preset.gradient;
-      } else if (preset.fill !== undefined) {
-        style.backgroundImage = `linear-gradient(${rgbCss(preset.fill)}, ${rgbCss(preset.fill)})`;
-      }
-    } else {
-      if (preset.fill !== undefined) style.backgroundColor = rgbCss(preset.fill);
-      if (preset.gradient !== undefined) style.backgroundImage = preset.gradient;
-    }
-    const filters: string[] = [];
-    if (preset.recipe.blur > 0) filters.push(`blur(${preset.recipe.blur}px)`);
-    if (preset.recipe.saturate !== undefined) {
-      filters.push(`saturate(${Math.round(preset.recipe.saturate * 100)}%)`);
-    }
-    if (filters.length > 0) style.backdropFilter = filters.join(" ");
-    if (preset.edge !== undefined) style.borderColor = rgbCss(preset.edge);
-  } else if (material !== null && (mode === "glass" || mode === "native")) {
-    if (material.tint !== undefined) {
-      const tintColor = resolveColor(material.tint);
-      if (tintColor !== null) {
-        const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
-        style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
-      }
-    } else if (mode === "native" && platform.os === "windows") {
+  if (material !== null && (mode === "glass" || mode === "native")) {
+    const tint = tintOf(material, scheme);
+    if (mode === "native" && platform.os === "windows") {
       // Windows' backdrop is a bare blur of what is behind the window, with no tint of its own.
       // Acrylic is that blur under the surface's own fill at the luminosity opacity of WinUI's
       // `AcrylicBackgroundFillColorDefaultBrush`, so a flyout reads near-solid as the system's.
       const fill = resolveColor(layer.background) ?? colors.background;
-      const [r, g, b, own] = parseCssColorToRgba(fill, 1);
-      const alpha = own * ACRYLIC_OPACITY[scheme];
+      const [fr, fg, fb, fa] = parseCssColorToRgba(fill, 1);
+      let r = fr;
+      let g = fg;
+      let b = fb;
+      let own = fa;
+      if (tint !== undefined) {
+        const tintColor = resolveColor(tint);
+        if (tintColor !== null) {
+          const [tr, tg, tb, ta] = parseCssColorToRgba(tintColor, 1);
+          own = ta + fa * (1 - ta);
+          r = (tr * ta + fr * fa * (1 - ta)) / own;
+          g = (tg * ta + fg * fa * (1 - ta)) / own;
+          b = (tb * ta + fb * fa * (1 - ta)) / own;
+        }
+      }
+      const alpha = own * material.windows.opacity[scheme];
       style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+    } else if (mode === "native" && tint !== undefined) {
+      // System glass takes its tint itself (`glassTintColor`): a fill as well would lay it twice.
+      const tintColor = resolveColor(tint);
+      if (tintColor !== null) {
+        const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
+        style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
+      }
     }
   } else if (mode !== "window") {
     const bg = resolveColor(layer.background);
     if (bg !== null) style.backgroundColor = bg;
   }
-  if (mode !== "window" && preset === undefined && layer.gradient) {
+  if (mode !== "window" && layer.gradient) {
     style.backgroundImage = resolveTokenAliases(layer.gradient);
   }
   const boxShadow = elevation && mode !== "window" ? resolveShadow(layer.shadow) : undefined;
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
-  if (preset === undefined || preset.edge === undefined) {
-    const border = resolveColor(layer.border);
-    if (border !== null) style.borderColor = border;
-  }
+  const border = resolveColor(layer.border);
+  if (border !== null) style.borderColor = border;
   if (sides) Object.assign(style, edgeSides(layer));
 
   const platformProps: PlatformMaterialProps = {};
@@ -332,28 +313,22 @@ function compileSurfaceLayerAt(
   }
   if (material !== null && mode === "glass") {
     style.glassEffect = material.glass;
-    if (material.tint !== undefined) {
-      const tint = resolveColor(material.tint);
-      if (tint !== null) style.glassTintColor = tint;
+    const tint = tintOf(material, scheme);
+    if (tint !== undefined) {
+      const tintColor = resolveColor(tint);
+      if (tintColor !== null) style.glassTintColor = tintColor;
     }
   } else if (material !== null && mode === "native") {
     switch (platform.os) {
       case "ios": {
-        platformProps.ios = { backdropMaterial: material.blur };
+        platformProps.ios = { backdropMaterial: material.ios };
         // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
-        // one iOS draws nothing. The radius (how strongly it applies) is the fallback's.
-        const fallback = resolveMaterialPreset(
-          activeTheme(),
-          scheme,
-          fallbackOf(material),
-          role,
-          role === undefined ? layer : undefined,
-        );
-        style.backdropFilter = `blur(${Math.max(fallback.recipe.blur, 1)}px)`;
+        // one iOS draws nothing. 30pt is NSH's full system material strength.
+        style.backdropFilter = `blur(${IOS_MATERIAL_BLUR_PX}px)`;
         break;
       }
       case "macos": {
-        const backdrop = macosMaterial(place.layer, place.host, tier === "touch");
+        const backdrop = macosMaterial(place.layer, place.host, tier === "touch", material);
         if (backdrop !== null) platformProps.macos = { backdrop };
         break;
       }
@@ -364,7 +339,7 @@ function compileSurfaceLayerAt(
   }
 
   // Inner light.
-  const sheens = mode === "window" ? [] : [...(layer.sheen ?? []), ...(preset?.sheen ?? [])];
+  const sheens = mode === "window" ? [] : (layer.sheen ?? []);
   const lights = sheens.flatMap((s) => {
     const color = resolveColor(s.color);
     return color ? [{ s, color }] : [];
@@ -379,9 +354,7 @@ function compileSurfaceLayerAt(
     }
   }
 
-  const presetInk = preset?.ownInk ? rgbCss(preset.ink) : undefined;
-  const ink =
-    presetInk ?? resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
+  const ink = resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
   const materialStyle: ViewStyle = style;
   const standaloneStyle: ViewStyle =
     material !== null && (mode === "glass" || mode === "native")
@@ -461,7 +434,7 @@ export interface LayerSurfaceOptions extends SurfaceOptions {
    * panel an app lays in a view of its window (`ThemedSurface layer`, without `popup`), where a
    * desktop `popover` would otherwise take a popup window's material; `"popup"` for an `nsh/base` popup box
    * (`layerMaterial`), which takes a style and the desktop popup props but no iOS or Android
-   * material, so a touch sheet of a menu or a select draws its CSS fallback, not a clear box.
+   * material, so a touch sheet of a menu or a select draws its opaque surface, not a clear box.
    */
   readonly host?: MaterialHost;
 }
@@ -678,7 +651,8 @@ export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions
   const cached = m.translucentFlags.get(key);
   if (cached !== undefined) return cached;
   const layerSpec = mergeSurfaceSpec(activeSpec().surfaces[role]);
-  const material = layerSpec.material ?? null;
+  const materialName = layerSpec.material ?? null;
+  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
   const out =
     !terminal &&
     material !== null &&
@@ -710,7 +684,8 @@ export function layerIsTranslucent(
   const role = layerRole(layer);
   if (role === null) throw new Error(`layer ${layer} has no surface role`);
   const layerSpec = mergeSurfaceSpec(activeSpec().surfaces[role]);
-  const material = layerSpec.material ?? null;
+  const materialName = layerSpec.material ?? null;
+  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
   const out =
     !terminal &&
     material !== null &&

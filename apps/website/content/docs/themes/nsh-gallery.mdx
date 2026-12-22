@@ -35,4 +35,4 @@ import {
 
 ## Materials
 
-Only the gallery's `glass` role carries material: `{ glass: "regular", blur: "regular" }`. The other surfaces are solid fills with hairline edges, and depth comes from the shadow scale. The runtime resolves `glass` through `materialMode`: system Liquid Glass on iOS 26+, macOS 26+ and Android 13+, the platform backdrop on iOS/macOS, Windows popup Acrylic, CSS blur on the web and Windows views, or an opaque fill elsewhere and inside nested material.
+Only the gallery's `glass` role carries material: the `glass` material from the shared table (system glass `regular`). The other surfaces are solid fills with hairline edges, and depth comes from the shadow scale. The runtime resolves the material through `materialMode`: system Liquid Glass on iOS 26+, macOS 26+ and Android 13+, the platform backdrop on iOS/macOS, Windows popup Acrylic, or the role's own opaque surface elsewhere, on Linux / Web, and inside nested material (no CSS fallback).

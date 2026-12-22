@@ -95,7 +95,7 @@ export const apple = defineTheme({
   surfaces: {
     card: { shadow: null },
     chrome: {
-      material: { blur: "regular" },
+      material: "regular",
       light: {
         background: "oklch(0.96257 0.00665 286.274)",
         border: "oklch(0 0 0 / 0.1)",
@@ -113,20 +113,20 @@ export const apple = defineTheme({
       light: { background: "oklch(0.96257 0.00665 286.274)" },
       dark: { background: "oklch(0.29471 0.00718 285.951)" },
     },
-    // Reading panels (menus, popovers, dialogs, tooltips) draw the system material; where the ladder
-    // falls back to CSS they draw the preset derived from their blur tier.
+    // Reading panels (menus, popovers, dialogs, tooltips) name the system material; where the
+    // platform cannot draw it they use the role's own opaque surface.
     overlay: {
-      material: { blur: "regular" },
+      material: "regular",
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
     modal: {
-      material: { blur: "thick" },
+      material: "thick",
       light: { border: "transparent" },
       dark: { background: "popover", border: "transparent" },
     },
     hint: {
-      material: { blur: "regular" },
+      material: "regular",
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
@@ -332,9 +332,9 @@ export const apple = defineTheme({
   },
   meta: {
     overview:
-      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and CSS blur or opaque fills elsewhere.",
+      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and opaque role surfaces elsewhere.",
     elevationNote:
-      'Apple glass is system first: `chrome`, `overlay` and `hint` use `regular` (CSS fallback `frosted`), `modal` uses `thick` (CSS fallback `satin`), and `glass` uses system `regular` with `glass: "regular"` (CSS fallback `liquid`). Native views draw no fill unless a tint is given, macOS chrome blends behind the window, and the CSS path draws the derived fallback preset. Motion uses snappy, smooth, and bouncy springs.',
+      "Apple glass names the shared material table: `chrome`, `overlay`, `hint` and `glass` use `regular` (with system glass on `chrome` and `glass`), and `modal` uses `thick`. Native views draw the system material without a CSS fallback; where the platform cannot draw it the role keeps its opaque surface, and macOS chrome blends behind the window. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
       "Spread `hostMaterial(surface(role)).props` on views that draw glass.",

@@ -396,7 +396,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
     for (const layerName of ["dock", "toast", "modal"] as const) {
       const layer = layerSurface(layerName);
       // The standalone style keeps the theme's opaque layer fill; the material style leaves the
-      // fill to the native material unless the spec carries its own tint. CSS never runs here.
+      // fill to the native material unless the spec carries its own tint. Web never runs here.
       expect(typeof layer.style.backgroundColor, layerName).toBe("string");
       expect(layer.materialStyle.backgroundColor, layerName).toBeUndefined();
       expect(layer.style.backdropFilter).toBeUndefined();
@@ -413,7 +413,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI carries its blur tiers with native backdrops on macOS, and on the web blurs only its chrome and glass", () => {
+test("WinUI carries native backdrops on macOS, and on the web every surface is opaque", () => {
   withTheme(winui, () => {
     for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
       const layer = layerSurface(layerName);
@@ -431,8 +431,8 @@ test("WinUI carries its blur tiers with native backdrops on macOS, and on the we
         "inset 0 1px 0",
       );
     }
-    // The WinUI glass role draws no system glass: it wears the thin native backdrop, or clear on
-    // the web.
+    // The WinUI glass role draws no system glass: it names the clear material and wears the
+    // native backdrop on macOS, and an opaque surface on the web.
     expect(layerSurface("dock").style.glassEffect).toBeUndefined();
     expect(layerSurface("dock").materialStyle.backgroundColor).toBeUndefined();
     expect(typeof layerSurface("dock").style.backgroundColor).toBe("string");
@@ -441,17 +441,13 @@ test("WinUI carries its blur tiers with native backdrops on macOS, and on the we
     selectTheme(null);
     selectTheme(winui);
     try {
-      // Satin and clear are plain blur presets.
-      for (const layerName of ["chrome", "dock"] as const) {
-        const filter = String(layerSurface(layerName).style.backdropFilter ?? "");
-        expect(filter).toContain("blur(");
-        expect(filter).not.toContain("saturate(");
-      }
-      // Reading panels are opaque on the web: Safari leaves their backdrop unblurred.
-      for (const layerName of ["toast", "tooltip", "modal"] as const) {
+      // The web has no material path: every layer paints its opaque role surface.
+      for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
         const layer = layerSurface(layerName);
         expect(layer.materialMode).toBe("opaque");
         expect(layer.style.backdropFilter).toBeUndefined();
+        expect(layer.materialStyle.backdropFilter).toBeUndefined();
+        expect(layer.style.glassEffect).toBeUndefined();
       }
     } finally {
       Object.assign(nsh.platform, desktop);
@@ -669,11 +665,11 @@ test("a material popup keeps its style separate from its platform props", () => 
         expect(typeof raw.style.backgroundColor).toBe("string");
         expect(drawn.style.backgroundColor).toBeUndefined();
       }
-      // A tooltip's pointer-tier host is a popup, which drops to CSS on iOS.
+      // A tooltip's pointer-tier host is a popup, which takes no iOS material and draws opaque.
       const tooltip = layerSurface("tooltip");
-      expect(tooltip.materialMode).toBe("css");
+      expect(tooltip.materialMode).toBe("opaque");
       expect(hostMaterial(tooltip).props.ios).toBeUndefined();
-      expect(tooltip.style.backdropFilter).toBeDefined();
+      expect(tooltip.style.backdropFilter).toBeUndefined();
     });
   } finally {
     Object.assign(nsh.platform, desktop);

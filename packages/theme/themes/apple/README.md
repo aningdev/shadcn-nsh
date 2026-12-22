@@ -6,15 +6,15 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 **色彩。** 亮色 `background` / `card` / `popover` 为白 `#FFFFFF`，`foreground` 为黑；`primary` / `ring` / `info` 为 systemBlue `#007AFF`（`oklch(0.60276 0.21771 257.424)`）。暗色背景为黑，`primary` 为 `oklch(0.62425 0.20558 255.486)`。`inset` 亮色 `#F2F2F7`（`oklch(0.96257 0.00665 286.274)`），暗色 `oklch(0.29471 0.00718 285.951)`。调色板覆写自带 `primary`，不再有单独的强调色键。`tintAlpha` 为 `0.12`。`scrim` 为 `oklch(0 0 0 / 0.4)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface 与玻璃。** 五个角色带玻璃：`chrome`、`overlay`、`hint` 与 `glass` 为 `regular`，`modal` 为 `thick`；`card`、`raised`、`inset`、`primary` 是不透明实色。每个角色的 `background` 都不透明，运行时按档位 alpha 取 tint，平台原生时画在 `backdropMaterial` / `macos.backdrop` / 26+ 的 `glassEffect` 之上，CSS 档画 `blur(Npx) saturate(150%)`，其余走不透明底。边统一为 `GLASS_EDGE` 亮发丝。
+**Surface 与玻璃。** 五个角色带系统材质：`chrome`、`overlay`、`hint` 与 `glass` 用 `regular`，`modal` 用 `thick`；`card`、`raised`、`inset`、`primary` 是不透明实色。每个角色的 `background` 都不透明，运行时按材质名解析平台参数，平台原生时画在 `backdropMaterial` / `macos.backdrop` / 26+ 的 `glassEffect` 之上；平台画不了系统材质时直接用角色自己的不透明表面，没有 CSS 回退。边统一为 `GLASS_EDGE` 亮发丝。
 
-| 角色      | 玻璃档位  | tint alpha | iOS native                                    | macOS native                                    |
-| --------- | --------- | ---------- | --------------------------------------------- | ----------------------------------------------- |
-| `chrome`  | `regular` | 0.986      | `regular`                                     | `sidebar`（26+ `glassEffect: regular`）         |
-| `overlay` | `regular` | 0.986      | `regular`                                     | `menu`（popup）/ `popover`（view）              |
-| `modal`   | `thick`   | 0.991      | `thick`                                       | `sheet`                                         |
-| `hint`    | `regular` | 0.986      | `regular`                                     | `toolTip`                                       |
-| `glass`   | `regular` | 0.986      | 26+ `glassEffect: regular`，26 以下 `regular` | 26+ `glassEffect: regular`，26 以下 `hudWindow` |
+| 角色      | 材质      | iOS native                                    | macOS native                            |
+| --------- | --------- | --------------------------------------------- | --------------------------------------- |
+| `chrome`  | `regular` | `regular`                                     | `sidebar`（26+ `glassEffect: regular`） |
+| `overlay` | `regular` | `regular`                                     | `menu`（popup）/ `popover`（view）      |
+| `modal`   | `thick`   | `thick`                                       | `sheet`                                 |
+| `hint`    | `regular` | `regular`                                     | `toolTip`                               |
+| `glass`   | `glass`   | 26+ `glassEffect: regular`，26 以下 `regular` | 26+ `glassEffect: regular`              |
 
 阅读面板不带折射着色器（#507）；没有玻璃的角色保持不透明底。
 

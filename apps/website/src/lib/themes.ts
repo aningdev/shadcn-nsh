@@ -1,5 +1,3 @@
-import { resolveMaterialPreset, rgbCss } from "../../../../packages/theme/material-resolve";
-import { fallbackOf } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -356,35 +354,10 @@ export function surfaceSampleCss(): string {
             declarations.push(`${name}:${value};`);
           }
         };
-        const material = layer.material;
-        const presetName =
-          material === null || material === undefined ? undefined : fallbackOf(material);
-        const preset =
-          presetName === undefined
-            ? undefined
-            : resolveMaterialPreset(theme, scheme, presetName, role);
-        let fillCss = layer.background && colorCss(theme, scheme, layer.background);
-        let imageCss = layer.gradient;
-        if (preset !== undefined) {
-          if (preset.underlay !== undefined) {
-            fillCss = rgbCss(preset.underlay);
-            if (preset.gradient !== undefined) {
-              imageCss =
-                preset.fill !== undefined
-                  ? `linear-gradient(${rgbCss(preset.fill)},${rgbCss(preset.fill)}),${preset.gradient}`
-                  : preset.gradient;
-            } else if (preset.fill !== undefined) {
-              imageCss = `linear-gradient(${rgbCss(preset.fill)},${rgbCss(preset.fill)})`;
-            }
-          } else {
-            if (preset.fill !== undefined) fillCss = rgbCss(preset.fill);
-            if (preset.gradient !== undefined) imageCss = preset.gradient;
-          }
-        }
-        push("background-color", fillCss);
-        push("background-image", imageCss);
+        push("background-color", layer.background && colorCss(theme, scheme, layer.background));
+        push("background-image", layer.gradient);
         const baseShadow = layer.shadow ? shadowCss(theme, scheme, layer.shadow) : null;
-        const sheenShadows = [...(layer.sheen ?? []), ...(preset?.sheen ?? [])].map((s) => {
+        const sheenShadows = (layer.sheen ?? []).map((s) => {
           const color = colorCss(theme, scheme, s.color);
           return color ? `inset ${s.x ?? 0}px ${s.y}px ${s.blur}px ${color}` : null;
         });
@@ -392,22 +365,7 @@ export function surfaceSampleCss(): string {
           .filter((value): value is string => value !== null)
           .join(", ");
         push("box-shadow", combinedShadow === "" ? null : combinedShadow);
-        const filter = preset
-          ? [
-              preset.recipe.blur > 0 ? `blur(${preset.recipe.blur}px)` : null,
-              preset.recipe.saturate !== undefined
-                ? `saturate(${Math.round(preset.recipe.saturate * 100)}%)`
-                : null,
-            ]
-              .filter((value): value is string => value !== null)
-              .join(" ") || null
-          : null;
-        push("backdrop-filter", filter);
-        push("-webkit-backdrop-filter", filter);
-        const border =
-          preset?.edge !== undefined
-            ? rgbCss(preset.edge)
-            : layer.border && colorCss(theme, scheme, layer.border);
+        const border = layer.border && colorCss(theme, scheme, layer.border);
         push("border", border ? `1px solid ${border}` : null);
         push("border-top-color", layer.borderTop && colorCss(theme, scheme, layer.borderTop));
         push(

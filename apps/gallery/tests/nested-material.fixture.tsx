@@ -11,14 +11,14 @@ import { mount, Text, View } from "nsh";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import { ThemedSurface } from "../../../packages/ui";
 
-/** A theme whose `chrome` and `overlay` wear CSS-blurred glass here. */
+/** A theme whose `chrome` and `overlay` name built-in materials here. */
 const lab = defineTheme({
   extends: nshGallery.spec,
   id: "nested-material",
   label: "Nested material",
   surfaces: {
-    chrome: { material: { blur: "thin" } },
-    overlay: { material: { blur: "regular" } },
+    chrome: { material: "regular" },
+    overlay: { material: "regular" },
   },
 });
 

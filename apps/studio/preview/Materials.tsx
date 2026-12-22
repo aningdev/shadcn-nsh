@@ -2,35 +2,21 @@ import {
   activeSpec,
   activeTheme,
   colors,
-  fallbackOf,
   isDark,
   LAYERS,
   layerHost,
   layerRole,
   layerSurface,
-  resolveColor,
-  resolveMaterialPreset,
-  rgbCss,
   shape,
-  MATERIAL_PRESETS,
   type Layer,
   type MaterialHost,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
-import {
-  createAnimatedValue,
-  platform,
-  Scroll,
-  signal,
-  Text,
-  View,
-  type JSX,
-  type ViewStyle,
-} from "nsh";
+import { createAnimatedValue, platform, Scroll, signal, Text, View, type JSX } from "nsh";
 
 // Materials: the background stage shows every material role over body text and color blocks, with
-// the labels the panel explains; below it the four CSS fallback presets are compared light and dark side by side.
-import { parseColor } from "@/packages/theme/relative-color";
+// the labels the panel explains.
+import { css, parseColor } from "@/packages/theme/relative-color";
 import {
   Card,
   CardContent,
@@ -70,7 +56,7 @@ import {
   createNavStack,
 } from "@/packages/ui";
 
-import { MATERIAL_ROLES, materialSummary, type GlassRole } from "../config";
+import { materialSummary } from "../config";
 import { InfoTip } from "../panel/common";
 import { twoColumns } from "./layout";
 
@@ -78,14 +64,12 @@ type Scheme = "light" | "dark";
 
 const UNDER_TEXT =
   "The quick brown fox jumps over the lazy dog. Material sits above this paragraph, so its tint and blur show through.";
-const ABOVE_TEXT = "Readable text on top of the material.";
 const ROLE_SAMPLE_HEIGHT = 216;
-const PRESET_SAMPLE_HEIGHT = 156;
 
 /** A concrete color, so a light/dark sample never follows the app's current appearance. */
 function concreteColor(value: string): string {
   try {
-    return rgbCss(parseColor(value));
+    return css(parseColor(value));
   } catch {
     return value;
   }
@@ -393,154 +377,6 @@ function LayerTile(props: { layer: Layer }) {
   );
 }
 
-function usedPresetOfRole(role: GlassRole): string | undefined {
-  const material = activeSpec().surfaces[role].material;
-  if (material === null || material === undefined) return undefined;
-  return fallbackOf(material);
-}
-
-function roleForPreset(name: string): GlassRole {
-  const found = MATERIAL_ROLES.find((role) => usedPresetOfRole(role) === name);
-  return found ?? "overlay";
-}
-
-function usedPresetNames(): string[] {
-  const names: string[] = [];
-  for (const role of MATERIAL_ROLES) {
-    const name = usedPresetOfRole(role);
-    if (name !== undefined && !names.includes(name)) names.push(name);
-  }
-  return names;
-}
-
-/** The CSS face a named preset draws in `scheme`, independent of the app's current appearance. */
-function presetFace(name: string, scheme: Scheme, role: GlassRole): ViewStyle {
-  const resolved = resolveMaterialPreset(activeTheme(), scheme, name, role);
-  const style: ViewStyle = { borderRadius: shape.container };
-  if (resolved.underlay !== undefined) {
-    style.backgroundColor = rgbCss(resolved.underlay);
-    if (resolved.gradient !== undefined) {
-      style.backgroundImage =
-        resolved.fill !== undefined
-          ? `linear-gradient(${rgbCss(resolved.fill)}, ${rgbCss(resolved.fill)}), ${resolved.gradient}`
-          : resolved.gradient;
-    } else if (resolved.fill !== undefined) {
-      style.backgroundImage = `linear-gradient(${rgbCss(resolved.fill)}, ${rgbCss(resolved.fill)})`;
-    }
-  } else {
-    if (resolved.fill !== undefined) style.backgroundColor = rgbCss(resolved.fill);
-    if (resolved.gradient !== undefined) style.backgroundImage = resolved.gradient;
-  }
-  const filters: string[] = [];
-  if (resolved.recipe.blur > 0) filters.push(`blur(${resolved.recipe.blur}px)`);
-  if (resolved.recipe.saturate !== undefined) {
-    filters.push(`saturate(${Math.round(resolved.recipe.saturate * 100)}%)`);
-  }
-  if (filters.length > 0) style.backdropFilter = filters.join(" ");
-  if (resolved.edge !== undefined) {
-    style.borderWidth = 1;
-    style.borderColor = rgbCss(resolved.edge);
-  }
-  const lights = resolved.sheen.flatMap((sheen) => {
-    const color = resolveColor(sheen.color);
-    if (color === null) return [];
-    const spread = sheen.spread ? ` ${sheen.spread}px` : "";
-    return [`inset ${sheen.x ?? 0}px ${sheen.y}px ${sheen.blur}px${spread} ${color}`];
-  });
-  if (lights.length > 0) style.boxShadow = lights.join(", ");
-  return style;
-}
-
-function presetInk(name: string, scheme: Scheme, role: GlassRole): string {
-  return rgbCss(resolveMaterialPreset(activeTheme(), scheme, name, role).ink);
-}
-
-function PresetPane(props: { name: string; scheme: Scheme; role: GlassRole }) {
-  const ink = () => presetInk(props.name, props.scheme, props.role);
-  return (
-    <View style={{ flex: 1, gap: 3 }}>
-      <Backdrop scheme={props.scheme} height={PRESET_SAMPLE_HEIGHT}>
-        <View
-          style={[
-            presetFace(props.name, props.scheme, props.role),
-            {
-              width: "100%",
-              height: "100%",
-              paddingHorizontal: 8,
-              paddingVertical: 6,
-              justifyContent: "center",
-            },
-          ]}
-        >
-          <Text style={{ fontSize: 10, lineHeight: 13, color: ink() }}>{ABOVE_TEXT}</Text>
-        </View>
-      </Backdrop>
-      <Text style={{ fontSize: 9, lineHeight: 12, color: colors.mutedForeground }}>
-        {props.scheme}
-      </Text>
-    </View>
-  );
-}
-
-function PresetItem(props: { name: string }) {
-  const role = () => roleForPreset(props.name);
-  const highlighted = () => usedPresetNames().includes(props.name);
-  return (
-    <View
-      style={{
-        flexBasis: twoColumns() ? "45%" : "100%",
-        flexGrow: 1,
-        minWidth: 0,
-        gap: 5,
-        padding: 6,
-        borderRadius: shape.container,
-        borderWidth: highlighted() ? 2 : 1,
-        borderColor: highlighted() ? colors.primary : colors.line,
-      }}
-    >
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        <PresetPane name={props.name} scheme="light" role={role()} />
-        <PresetPane name={props.name} scheme="dark" role={role()} />
-      </View>
-      <Text
-        style={{
-          fontSize: 11,
-          lineHeight: 14,
-          fontWeight: highlighted() ? "600" : "400",
-          color: highlighted() ? colors.primary : colors.mutedForeground,
-        }}
-      >
-        {props.name}
-        {highlighted() ? " · in use" : ""}
-      </Text>
-    </View>
-  );
-}
-
-function MaterialPresets() {
-  const names = Object.keys(MATERIAL_PRESETS);
-  return (
-    <View style={{ gap: 10, width: "100%" }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-        <Text
-          role="header"
-          accessibilityLevel={2}
-          style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
-        >
-          Material presets
-        </Text>
-        <InfoTip
-          label="Material presets"
-          text="Four CSS fallbacks of the system materials (clear, frosted, satin, liquid), each crossed over body text and color blocks light and dark; the theme's current roles outline the presets they resolve to."
-        />
-      </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, width: "100%" }}>
-        <Each of={names}>{(name) => <PresetItem name={name()} />}</Each>
-      </View>
-    </View>
-  );
-}
-
 export function MaterialsBoard() {
   return (
     <View style={{ gap: 22, width: "100%" }}>
@@ -575,7 +411,6 @@ export function MaterialsBoard() {
           <Each of={LAYER_ORDER}>{(layer) => <LayerTile layer={layer()} />}</Each>
         </View>
       </View>
-      <MaterialPresets />
     </View>
   );
 }

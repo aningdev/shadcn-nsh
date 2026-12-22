@@ -28,7 +28,7 @@ export interface LayerMaterial {
  * The material of a stacking layer (`popover`, `modal`, `tooltip`, ...) on an `nsh/base` popup box:
  * the style of `layerSurface(layer, { host: "popup" })` plus the platform popup props
  * (`popupMacos` / `popupWindows`) its host spreads on the box. The box takes no iOS or Android
- * material, so a touch sheet (a menu's, a select's) draws the theme's CSS fallback.
+ * material, so a touch sheet (a menu's, a select's) draws the role's opaque surface.
  * `{ elevation: false }` takes the body without its shadow.
  */
 export function layerMaterial(

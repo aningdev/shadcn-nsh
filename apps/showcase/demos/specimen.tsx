@@ -7,13 +7,8 @@ import {
   controlFace,
   defineTheme,
   font,
-  isDark,
-  fallbackOf,
   LAYERS,
   layerSurface,
-  MATERIAL_PRESETS,
-  resolveMaterialPreset,
-  rgbCss,
   selectTheme,
   shape,
   surface,
@@ -67,30 +62,27 @@ const SURFACES = [
   { name: "raised", face: "raised" },
 ] as const;
 
-/** What a surface draws, as three lines: its material, its CSS fallback, and what this run draws. */
-function materialLines(resolved: ResolvedSurface): readonly [string, string, string] {
+/** What a surface draws, as two lines: its material, and what this run draws. */
+function materialLines(resolved: ResolvedSurface): readonly [string, string] {
   const material = resolved.material;
-  if (material === null) return ["material: none", "fallback: none", "draws: opaque fill"];
-  const fallback = fallbackOf(material);
-  const system = material.glass ? `${material.blur} · glass ${material.glass}` : material.blur;
+  if (material === null) return ["material: none", "draws: opaque fill"];
   const drawn = {
     window: "system window material",
     glass: `system glass ${material.glass ?? ""}`.trim(),
-    native: nativeLabel(resolved, material.blur),
-    css: `CSS ${fallback}`,
+    native: nativeLabel(resolved, material.name),
     opaque: "opaque fill",
   }[resolved.materialMode];
-  return [`material: ${system}`, `fallback: ${fallback}`, `draws: ${drawn}`];
+  return [`material: ${material.name}`, `draws: ${drawn}`];
 }
 
 /** The system material a native surface asks this platform for. */
-function nativeLabel(resolved: ResolvedSurface, blur: string): string {
+function nativeLabel(resolved: ResolvedSurface, material: string): string {
   const mac = resolved.platformProps.macos?.backdrop;
   if (mac !== undefined) {
-    return `macOS ${mac.material ?? blur}${mac.blending === "behindWindow" ? ", behind window" : ""}`;
+    return `macOS ${mac.material ?? material}${mac.blending === "behindWindow" ? ", behind window" : ""}`;
   }
   if (resolved.platformProps.windows !== undefined) return "Windows blur";
-  return `system ${blur}`;
+  return `system ${material}`;
 }
 
 type SurfaceItem = { layer: SurfaceLayerName } | { role: SurfaceRole } | { face: ControlFaceRole };
@@ -196,128 +188,6 @@ function PatternBackdrop() {
   );
 }
 
-/**
- * A busy picture for glass to sit on: a gradient, a circle and bars that cross the glass's edge and a
- * line of real text behind it, so blur, tint, refraction and the edge each read.
- */
-/** The display labels and one-line summaries of the built-in presets. */
-const PRESET_LABELS: Readonly<Record<string, { label: string; summary: string }>> = {
-  frosted: { label: "Frosted", summary: "regular · blur 24 · tint 35%" },
-  liquid: { label: "Liquid", summary: "glass set · blur 4 · saturate 180%" },
-  satin: { label: "Satin", summary: "thick / chrome · blur 48 · tint 55%" },
-  clear: { label: "Clear", summary: "ultraThin / thin · blur 2 · tint 4%" },
-};
-
-const PRESET_NAMES = Object.keys(MATERIAL_PRESETS);
-
-interface ResolvedTile {
-  label: string;
-  summary: string;
-  style: Record<string, unknown>;
-  css: string;
-  ink: string;
-}
-
-/** A preset as the CSS it resolves to for the active theme and scheme. */
-function resolveTile(name: string): ResolvedTile {
-  const meta = PRESET_LABELS[name] ?? { label: name, summary: name };
-  const mode = isDark() ? "dark" : "light";
-  const resolved = resolveMaterialPreset(activeTheme(), mode, name, "glass");
-  const { recipe } = resolved;
-  const ink = rgbCss(resolved.ink);
-  const style: Record<string, string | number> = {};
-
-  if (resolved.underlay !== undefined && resolved.gradient !== undefined) {
-    style.backgroundColor = rgbCss(resolved.underlay);
-    style.backgroundImage =
-      resolved.fill !== undefined
-        ? `linear-gradient(${rgbCss(resolved.fill)}, ${rgbCss(resolved.fill)}), ${resolved.gradient}`
-        : resolved.gradient;
-  } else if (resolved.underlay !== undefined && resolved.fill !== undefined) {
-    style.backgroundColor = rgbCss(resolved.underlay);
-    const fill = rgbCss(resolved.fill);
-    style.backgroundImage = `linear-gradient(${fill}, ${fill})`;
-  } else if (resolved.gradient !== undefined) {
-    if (resolved.fill !== undefined) style.backgroundColor = rgbCss(resolved.fill);
-    style.backgroundImage = resolved.gradient;
-  } else if (resolved.fill !== undefined) {
-    style.backgroundColor = rgbCss(resolved.fill);
-  }
-  if (recipe.blur > 0 || recipe.saturate !== undefined) {
-    const filters = [
-      ...(recipe.blur > 0 ? [`blur(${recipe.blur}px)`] : []),
-      ...(recipe.saturate !== undefined && recipe.saturate !== 1
-        ? [`saturate(${Math.round(recipe.saturate * 100)}%)`]
-        : []),
-    ];
-    if (filters.length > 0) {
-      style.backdropFilter = filters.join(" ");
-    }
-  }
-  if (resolved.edge) {
-    style.borderWidth = 1;
-    style.borderColor = rgbCss(resolved.edge);
-  }
-  const shadows = resolved.sheen.map((sheen) => {
-    const color = typeof sheen.color === "string" ? sheen.color : ink;
-    return `inset ${sheen.x}px ${sheen.y}px ${sheen.blur}px ${sheen.spread ?? 0}px ${color}`;
-  });
-  if (shadows.length > 0) style.boxShadow = shadows.join(", ");
-
-  const declarations: string[] = [];
-  if (style.backgroundColor !== undefined) {
-    declarations.push(`background-color: ${style.backgroundColor};`);
-  }
-  if (style.backgroundImage !== undefined) {
-    declarations.push(`background-image: ${style.backgroundImage};`);
-  }
-  if (style.backdropFilter !== undefined) {
-    declarations.push(`backdrop-filter: ${style.backdropFilter};`);
-  }
-  if (style.borderColor !== undefined) {
-    declarations.push(`border: 1px solid ${style.borderColor};`);
-  }
-  if (style.boxShadow !== undefined) {
-    declarations.push(`box-shadow: ${style.boxShadow};`);
-  }
-  return { ...meta, style, css: declarations.join("\n"), ink };
-}
-
-function MaterialPresetTile(props: { readonly name: string }) {
-  const tile = resolveTile(props.name);
-  return (
-    <View style={{ gap: 8, flexGrow: 1, flexBasis: 220, maxWidth: 320 }}>
-      <View
-        style={{
-          position: "relative",
-          height: 150,
-          padding: 14,
-          borderRadius: shape.container,
-          overflow: "hidden",
-        }}
-      >
-        <PatternBackdrop />
-        <View
-          accessibilityLabel={`Material ${tile.label}`}
-          style={[
-            { flex: 1, padding: 14, gap: 4, borderRadius: shape.control, justifyContent: "center" },
-            tile.style,
-          ]}
-        >
-          <Text style={{ color: tile.ink, fontSize: 28, fontWeight: "300" }}>{tile.label}</Text>
-          <Text style={{ color: tile.ink, fontSize: 12, opacity: 0.8 }}>{tile.summary}</Text>
-        </View>
-      </View>
-      <Text style={{ color: colors.mutedForeground, fontSize: 12, fontWeight: "600" }}>css</Text>
-      <Text
-        style={{ color: colors.foreground, fontSize: 12, lineHeight: 18, fontFamily: font.mono }}
-      >
-        {tile.css}
-      </Text>
-    </View>
-  );
-}
-
 /** Live theme contract: built-in and L1 paradigm themes, read as they switch. */
 export function SpecimenDemo() {
   const title = signal("Morning edition");
@@ -347,7 +217,7 @@ export function SpecimenDemo() {
         </DemoCard>
         <DemoCard
           title="Surface roles"
-          subtitle="Each layer's role, its material, its CSS fallback, and what this platform draws"
+          subtitle="Each layer's role, its material, and what this platform draws"
         >
           <DemoRow>
             <Each of={SURFACES} key="index">
@@ -469,16 +339,6 @@ export function SpecimenDemo() {
               <TabsTrigger value="write">Write</TabsTrigger>
             </TabsList>
           </Tabs>
-        </DemoCard>
-        <DemoCard
-          title="Material presets"
-          subtitle="The four CSS fallbacks of the system materials: clear for ultraThin / thin, frosted for regular, satin for thick / chrome, and liquid for the glass set"
-        >
-          <View
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}
-          >
-            <Each of={PRESET_NAMES}>{(name) => <MaterialPresetTile name={name()} />}</Each>
-          </View>
         </DemoCard>
         <DemoCard title="Theme contract" subtitle="Resolved from the active theme">
           <View style={{ gap: 4 }}>

@@ -6,7 +6,7 @@ import { findRequired } from "./kit";
 
 type Line = {
   material: string | null;
-  mode: "glass" | "native" | "css" | "opaque";
+  mode: "glass" | "native" | "opaque";
   background: string | null;
   filter: string | null;
   effect: string | null;
@@ -38,7 +38,7 @@ test("themes paint material on the platform's terms and never a shader", async (
   // Apple's material roles reach macOS as native backdrop materials; `glass` on macOS 26+ is Liquid Glass.
   await app.press("text:Apple");
   expect(role(app, "glass")).toMatchObject({
-    material: "regular",
+    material: "glass",
     mode: "glass",
     effect: "regular",
   });
@@ -60,7 +60,7 @@ test("themes paint material on the platform's terms and never a shader", async (
   // WinUI 3 also draws material on macOS, while its opaque roles stay flat.
   await app.press("text:WinUI");
   expect(role(app, "glass")).toMatchObject({
-    material: "thin",
+    material: "clear",
     mode: "native",
     effect: null,
   });
@@ -78,16 +78,10 @@ test("themes paint material on the platform's terms and never a shader", async (
   expect(app.texts()).toContain("live");
 });
 
-test("on the web chrome and glass blur, and reading panels are opaque", async () => {
+test("on the web every surface is opaque with no material fallback", async () => {
   const app = await launch({ platform: "web" });
   await app.press("text:Apple");
-  for (const name of ["chrome", "glass"]) {
-    expect(role(app, name).mode).toBe("css");
-    expect(role(app, name).filter?.includes("blur(")).toBe(true);
-  }
-  // Safari leaves a backdrop filter's backdrop unblurred, and a thin fill alone lets the content
-  // behind show through the text: menus, dialogs and tooltips draw their solid fill.
-  for (const name of ["overlay", "modal", "hint"]) {
+  for (const name of ["chrome", "glass", "overlay", "modal", "hint"]) {
     expect(role(app, name)).toMatchObject({
       mode: "opaque",
       filter: null,

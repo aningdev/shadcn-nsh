@@ -588,8 +588,15 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     "glass": {
       "ink": "oklch(0.18636 0.01318 264.182)",
       "material": {
-        "blur": "regular",
         "glass": "regular",
+        "ios": "regular",
+        "name": "glass",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "glass",
       "materialStyle": {
@@ -1266,8 +1273,15 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     "glass": {
       "ink": "oklch(0.95193 0.00289 264.542)",
       "material": {
-        "blur": "regular",
         "glass": "regular",
+        "ios": "regular",
+        "name": "glass",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "glass",
       "materialStyle": {
@@ -3178,7 +3192,14 @@ exports[`resolved looks stay put apple light 1`] = `
     "chrome": {
       "ink": "oklch(0 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3203,8 +3224,15 @@ exports[`resolved looks stay put apple light 1`] = `
     "glass": {
       "ink": "oklch(0 0 0)",
       "material": {
-        "blur": "regular",
         "glass": "regular",
+        "ios": "regular",
+        "name": "glass",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "glass",
       "materialStyle": {
@@ -3224,7 +3252,14 @@ exports[`resolved looks stay put apple light 1`] = `
     "hint": {
       "ink": "oklch(0 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3266,7 +3301,14 @@ exports[`resolved looks stay put apple light 1`] = `
     "modal": {
       "ink": "oklch(0 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3291,7 +3333,14 @@ exports[`resolved looks stay put apple light 1`] = `
     "overlay": {
       "ink": "oklch(0 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3859,7 +3908,14 @@ exports[`resolved looks stay put apple dark 1`] = `
     "chrome": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3884,8 +3940,15 @@ exports[`resolved looks stay put apple dark 1`] = `
     "glass": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
         "glass": "regular",
+        "ios": "regular",
+        "name": "glass",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "glass",
       "materialStyle": {
@@ -3905,7 +3968,14 @@ exports[`resolved looks stay put apple dark 1`] = `
     "hint": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3947,7 +4017,14 @@ exports[`resolved looks stay put apple dark 1`] = `
     "modal": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -3972,7 +4049,14 @@ exports[`resolved looks stay put apple dark 1`] = `
     "overlay": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4527,7 +4611,14 @@ exports[`resolved looks stay put winui light 1`] = `
     "chrome": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4550,7 +4641,14 @@ exports[`resolved looks stay put winui light 1`] = `
     "glass": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "thin",
+        "ios": "thin",
+        "name": "clear",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4575,7 +4673,14 @@ exports[`resolved looks stay put winui light 1`] = `
     "hint": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4619,7 +4724,14 @@ exports[`resolved looks stay put winui light 1`] = `
     "modal": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -4644,7 +4756,14 @@ exports[`resolved looks stay put winui light 1`] = `
     "overlay": {
       "ink": "oklch(0.21779 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -5199,7 +5318,14 @@ exports[`resolved looks stay put winui dark 1`] = `
     "chrome": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -5222,7 +5348,14 @@ exports[`resolved looks stay put winui dark 1`] = `
     "glass": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "thin",
+        "ios": "thin",
+        "name": "clear",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -5247,7 +5380,14 @@ exports[`resolved looks stay put winui dark 1`] = `
     "hint": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -5291,7 +5431,14 @@ exports[`resolved looks stay put winui dark 1`] = `
     "modal": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "thick",
+        "ios": "thick",
+        "name": "thick",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
@@ -5316,7 +5463,14 @@ exports[`resolved looks stay put winui dark 1`] = `
     "overlay": {
       "ink": "oklch(1 0 0)",
       "material": {
-        "blur": "regular",
+        "ios": "regular",
+        "name": "regular",
+        "windows": {
+          "opacity": {
+            "dark": 0.96,
+            "light": 0.85,
+          },
+        },
       },
       "materialMode": "native",
       "materialStyle": {
