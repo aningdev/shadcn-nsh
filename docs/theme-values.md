@@ -147,8 +147,8 @@
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `feedback.hover.surface.borderTop` | 悬停表面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `feedback.press.primary.background` | 主色面按下时换的底色 | — | — | — | — | `{"light":"oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))","dark":"oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))"}` |
-| `feedback.press.primary.foreground` | 主色面按下时换的前景色 | — | — | — | — | `{"light":"oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))","dark":"oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))"}` |
+| `feedback.press.primary.face` | 主色面按下时换的底色 | — | — | — | — | `oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))` / `oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))` |
+| `feedback.press.primary.ink` | 主色面按下时换的前景色 | — | — | — | — | `oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))` / `oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))` |
 
 ## 6 motion
 
@@ -282,8 +282,8 @@
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
 | `controls.button.pressed.face` | 选中按钮的底面 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `primary` | `secondary` | `primary` |
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
-| `controls.button.tint.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
-| `controls.button.tint.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
+| `controls.button.tinted.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
+| `controls.button.tinted.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
 | `controls.button.secondary.face` | 次要按钮的底面；所有主题都无边、无投影 | `foreground/7` / `foreground/10` | `secondary` | `secondary` | `secondary` | `foreground/7` / `foreground/10` |
 | `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层 | `foreground/10` / `foreground/14` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `foreground/10` / `foreground/14` |
 | `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层 | `foreground/14` / `foreground/18` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `foreground/14` / `foreground/18` |

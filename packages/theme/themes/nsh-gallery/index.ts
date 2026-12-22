@@ -302,7 +302,7 @@ export const baseSpec: ThemeSpec = {
         ink: "foreground",
       },
       // The gallery's tinted chip: the accent at a wash and an edge over it.
-      tint: {
+      tinted: {
         face: { color: "primary", alpha: 0.12 },
         edge: { color: "primary-ink", alpha: 0.45 },
       },

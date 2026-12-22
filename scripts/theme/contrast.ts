@@ -286,23 +286,23 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
 
   // Also check pressed primary text contrast when a theme overrides press.primary fill/ink.
   const pressedPrimary = entry.spec.feedback.press.primary;
-  if (pressedPrimary.background && pressedPrimary.foreground) {
+  if (pressedPrimary.face && pressedPrimary.ink) {
     const pBgExpr =
-      typeof pressedPrimary.background === "object" && "light" in pressedPrimary.background
-        ? pressedPrimary.background[mode]
-        : (pressedPrimary.background as ColorExpr);
+      typeof pressedPrimary.face === "object" && "light" in pressedPrimary.face
+        ? pressedPrimary.face[mode]
+        : (pressedPrimary.face as ColorExpr);
     const pFgExpr =
-      typeof pressedPrimary.foreground === "object" && "light" in pressedPrimary.foreground
-        ? pressedPrimary.foreground[mode]
-        : (pressedPrimary.foreground as ColorExpr);
+      typeof pressedPrimary.ink === "object" && "light" in pressedPrimary.ink
+        ? pressedPrimary.ink[mode]
+        : (pressedPrimary.ink as ColorExpr);
     const fillRgb = resolveExprColor(pBgExpr, entry, mode, vars);
     const inkRgb = resolveExprColor(pFgExpr, entry, mode, vars);
     if (fillRgb && inkRgb) {
       const back = parseColor(over(css(fillRgb), css(page)));
       const ratio = ratioOn(inkRgb, back);
       results.push({
-        fg: "feedback.press.primary.foreground",
-        bg: "feedback.press.primary.background",
+        fg: "feedback.press.primary.ink",
+        bg: "feedback.press.primary.face",
         required: TEXT,
         why: "text on primary, pressed",
         theme: entry.id,

@@ -71,7 +71,7 @@ ToggleGroup
 
 `ghost` (the default) has no fill and no edge while off and takes the chosen ground while on. A `tinted` toggle
 is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the
-theme's `primary` (`button.tint.{face,edge}`) instead of the chosen ground, and its label keeps the
+theme's `primary` (`button.tinted.{face,edge}`) instead of the chosen ground, and its label keeps the
 text's ink in both states so a color emoji in it stays a picture; its glyph takes the `primary`
 while on. An app may restyle either with its own `class`.
 

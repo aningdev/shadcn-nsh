@@ -169,14 +169,14 @@ describe("theme primary-derived literals", () => {
       light: {
         "controls.face.primary.light.border": "oklch(0.52768 0.14982 252.341)",
         "controls.face.primary.light.borderBottom": "oklch(0.34485 0.10621 252.962)",
-        "feedback.press.primary.background.light": "oklch(0.5773 0.13223 250.006)",
-        "feedback.press.primary.foreground.light": "oklch(0.87245 0.03754 247.003)",
+        "feedback.press.primary.face.light": "oklch(0.5773 0.13223 250.006)",
+        "feedback.press.primary.ink.light": "oklch(0.87245 0.03754 247.003)",
       },
       dark: {
         "controls.face.primary.dark.border": "oklch(0.81732 0.11439 230)",
         "controls.face.primary.dark.borderBottom": "oklch(0.7208 0.10826 230.667)",
-        "feedback.press.primary.background.dark": "oklch(0.70029 0.10192 230.522)",
-        "feedback.press.primary.foreground.dark": "oklch(0.42706 0.05878 229.834)",
+        "feedback.press.primary.face.dark": "oklch(0.70029 0.10192 230.522)",
+        "feedback.press.primary.ink.dark": "oklch(0.42706 0.05878 229.834)",
       },
     },
   };

@@ -133,7 +133,7 @@ export const feedback = {
     if (p.overlay > 0) {
       shade = stateLayerStyle("pressed", o?.ink ?? "foreground");
     } else if (intent === "primary") {
-      const pressedBg = resolveColor(p.primary.background);
+      const pressedBg = resolveColor(p.primary.face);
       if (pressedBg !== null) {
         shade = {
           ...controlFace("primary").style,
@@ -165,7 +165,7 @@ export const feedback = {
   pressedInk(intent: "primary" | "surface"): string {
     const p = activeSpec().feedback.press;
     if (intent === "primary") {
-      return resolveColor(p.primary.foreground) ?? controlFace("primary").ink;
+      return resolveColor(p.primary.ink) ?? controlFace("primary").ink;
     }
     return compileSurfaceLayer(mergeSurfaceSpec(p.surface)).ink;
   },
