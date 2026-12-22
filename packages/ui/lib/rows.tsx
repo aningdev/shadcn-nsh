@@ -1,6 +1,5 @@
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 // between rows, whose hover fill bleeds past the content.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
 import { cleanup, computed, context, inputModality, signal, Text, View } from "nsh";

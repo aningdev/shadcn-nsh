@@ -1,5 +1,4 @@
 // A menu: the parts first, and the shared row and popup looks (`menuItemLook`, `menuPopup`, …) below.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
 import { context, keymap, platform, split, Text, View } from "nsh";

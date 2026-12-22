@@ -31,11 +31,11 @@ npx shadcn-nsh@latest add button
 npx shadcn-nsh@latest add button dialog --dry-run
 ```
 
-- `create <dir>` starts a new app from the template, runs `nsh init`, installs the `native` theme, and copies the template's components. The app template has a desktop sidebar, a phone tab bar, and a settings screen.
+- `create <dir>` starts a new app from a registry template (`-t`, default `app`; a terminal with more than one template asks). It runs `nsh init`, installs the `native` theme, and copies the template's components. The `app` template has a desktop sidebar, a phone tab bar, and a settings screen.
 - `init` writes `nsh-ui.json`, installs `theme.json`, `DESIGN.md`, and the theme TypeScript under `lib/ui/` (under `packages/ui/` in a monorepo), points each `nsh.json` at `theme.json`, and sets up the `@/` alias. `--theme nsh-gallery|shadcn|apple|material|winui|native` picks the initial theme (default `nsh-gallery`).
 - `add <items...>` copies the named components plus their `registryDependencies` (theme and shared `lib/ui/*` files). `--all` installs every UI item; `--overwrite` replaces changed files. `-c apps/web` targets a monorepo workspace.
 - **Copied files belong to the app.** After `add`, edit them freely. `add` skips identical files and keeps changed files unless `--overwrite`; `theme.json` merges by key so app colors survive.
-- `list` marks installed items; `view <items...>` prints exactly what `add` would write; `diff [items...]` compares installed files with the registry. `diff` exits `0` when identical, `1` when files differ or `nsh-ui.json` is missing, and `2` when the registry cannot be reached or is not cached.
+- `list` marks installed items and groups them (Components, Themes, Templates, Files). Internal libraries stay hidden unless `--type lib`. `view <items...>` prints exactly what `add` would write; `diff [items...]` compares installed files with the registry. A binary file is one size line in both, not its bytes. `diff` exits `0` when identical, `1` when files differ or `nsh-ui.json` is missing, and `2` when the registry cannot be reached or is not cached.
 - In a monorepo the component files live under `packages/ui/`; the app imports them through the workspace, for example `@workspace/ui/components/ui/button`.
 
 ### TSX `nshm`
@@ -114,7 +114,7 @@ selectTheme(blueTheme);
 - With the CLI, `add theme-<id>` writes one extra theme as a sparse `themes/<id>.ts` `defineTheme()` delta that the app can pass to `selectTheme`; it does not overwrite the build-time theme. `init --theme <id>` builds the app on that theme instead.
 - `theme.json` is the build-time layer read by NSH and Tailwind: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and color roles in `cssVars.light` / `cssVars.dark`. Edit keys rather than replacing the set. Surfaces, materials, controls, metrics, and motion live on the theme spec (`themes/<id>.ts` after a copy), not in `theme.json`.
 - Components and app code read roles through `colors`, `resolveSurface()`, `control()`, and `shape` from `@/lib/ui/theme` (or `shadcn-nsh/theme` with `nshm`). Do not copy a role into a module-level constant or read it once at module load; read theme roles during render or inside a getter so `selectTheme()` and light/dark switches update the next render.
-- To remember a user's theme, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
+- To remember a user's theme, accent, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
 
 ### Design a theme
 
@@ -143,5 +143,5 @@ Look at the result in light and dark, with a pointer and on touch (44 points or 
 - **Do not style component internals.** Don't wrap or reach into a component's DOM to paint its content or states. Overrides on a component use only its `class` / `style` props (and documented style props like `hoverStyle`). For variants, sizes, or behavior changes, add or change the variant/look in the copied component — never per-screen CSS hacks.
 - **Missing capability: edit the copied component.** With copy-into-app, the file is yours: the public shell (exports, props, parts) is at the top, and private `*Look` helpers are at the bottom. Change the shell for API/structure, the private look for one control's appearance, or shared helpers in `lib/ui/`. Keep `nsh/base` behavior props intact.
 - **Behavior stays in `nsh/base`.** Keyboard navigation, focus, dismissal, and accessibility are provided by `nsh/base`; do not reimplement them in app code. If a base capability is missing or wrong, report it to NSH rather than faking it in a component shell.
-- **After an update**, run `npx shadcn-nsh@latest diff` to see how the app's copies drifted; `add <name> --overwrite` replaces a file when you want the registry version back. Preserve intentional local edits; `theme.json` is merged by key unless `--overwrite`.
+- **After an update**, run `npx shadcn-nsh@latest diff` to see how the app's copies drifted (`outdated` still matches the install record, `changed` is your edit). `npx shadcn-nsh@latest update` refreshes outdated files. `update <name> --overwrite` replaces a file you changed. `theme.json` only gains keys it lacks; your colors stay, and `--overwrite` does not replace them.
 - Look at the copied component before editing it, and check its reference page (`references/components/<id>.md`) for the current props, parts, and examples. For deeper theme keys and overrides, read the [theme specification](references/theme.md) and [customizing guide](references/customizing.md).

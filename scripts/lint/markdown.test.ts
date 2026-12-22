@@ -2,16 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import {
-  CREDIT,
   checkAdapterNames,
   checkCitations,
   checkCommands,
   checkCompatibility,
-  checkCredits,
   checkLinks,
+  checkNotice,
   checkReadmes,
   checkThemes,
-  deletedCreditLines,
   exportedNames,
   headingSlug,
   headingSlugs,
@@ -218,34 +216,22 @@ describe("demo adapters", () => {
   });
 });
 
-describe("credits", () => {
-  test("the credit is verbatim on a line of its own", () => {
-    const source = [
-      `// ${CREDIT}`,
-      `// Prose. ${CREDIT}`,
-      ` * ${CREDIT}`,
-      "export const a = 1;",
-      `// See ${CREDIT}`,
-    ].join("\n");
-    const notice = "Apache License, Version 2.0\nApache-2.0";
-    expect(checkCredits([{ file: "packages/ui/a.tsx", source }], notice)).toEqual([
-      `packages/ui/a.tsx:2: credit must be "${CREDIT}" on a line of its own`,
+describe("notice", () => {
+  const notice =
+    "Apache License, Version 2.0\n  packages/ui/a.tsx\n  packages/ui/gone.tsx\nApache-2.0\n";
+
+  test("it names the license and only files that exist", () => {
+    expect(checkNotice(notice, (file) => file === "packages/ui/a.tsx")).toEqual([
+      "NOTICE: lists packages/ui/gone.tsx, which has no file",
     ]);
-    expect(checkCredits([], null)).toEqual([
-      "NOTICE: must name the Apache License, Version 2.0 and Apache-2.0",
-    ]);
+    expect(checkNotice(notice, () => true)).toEqual([]);
   });
 
-  test("a diff may move or split a credit line but not remove one", () => {
-    const moved = [
-      "--- a/packages/ui/a.tsx",
-      "+++ b/packages/ui/a.tsx",
-      `-// ${CREDIT}`,
-      `+// ${CREDIT}`,
-    ].join("\n");
-    expect(deletedCreditLines(moved)).toEqual([]);
-    const removed = moved.split("\n").slice(0, 3).join("\n");
-    expect(deletedCreditLines(removed)).toHaveLength(1);
+  test("it cannot lose the license or the list", () => {
+    expect(checkNotice(null, () => true)).toHaveLength(1);
+    expect(checkNotice("Apache License, Version 2.0\nApache-2.0", () => true)).toEqual([
+      "NOTICE: must list the adapted files",
+    ]);
   });
 });
 

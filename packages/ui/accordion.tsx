@@ -1,6 +1,5 @@
 // An accordion: the parts. The disclosure row and panel it shares with a collapsible live in
 // `lib/disclosure`.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX } from "nsh";
 import { context, split, View } from "nsh";

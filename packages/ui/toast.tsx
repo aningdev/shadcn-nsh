@@ -1,5 +1,4 @@
 // A toast: its parts, the toaster and the stack. The item's look is private to this file.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { Component, JSX, Signal, StyleProp, TextStyle, ViewStyle } from "nsh";
 import {

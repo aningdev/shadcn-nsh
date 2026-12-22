@@ -70,7 +70,7 @@ npx shadcn-nsh@latest add button           # copies component source + shared li
 npx shadcn-nsh@latest add theme-material   # adds another theme to switch with selectTheme()
 ```
 
-Copied files belong entirely to your app. `list`, `view <name>`, and `diff` compare them with the registry. Each CLI version reads its matching release tag (`v<version>/public/r/{name}.json`); see the [CLI reference](https://shadcn-nsh.aning.dev/docs/cli).
+Copied files belong entirely to your app. `list`, `view <name>`, and `diff` compare them with the registry. `update` refreshes a file you have not edited since it was installed; `update --overwrite` replaces one you have. Each CLI version reads its matching release tag (`v<version>/public/r/{name}.json`); see the [CLI reference](https://shadcn-nsh.aning.dev/docs/cli).
 
 ### Use with an AI agent
 

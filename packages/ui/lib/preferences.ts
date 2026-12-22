@@ -1,4 +1,4 @@
-// The user's display preferences — the theme, light or dark, the language — applied while the app
+// The user's display preferences — the theme, its accent, light or dark, the language — applied while the app
 // runs and kept in its storage for the next start. What an app offers is plain data
 // (`PreferencesSpec`): a settings screen draws its choices from it, and an agent can read or send
 // the same JSON. The stored value is that data too, one JSON object under one key of `Storage`.
@@ -12,7 +12,7 @@
 import { setColorScheme, signal, Storage, untracked } from "nsh";
 import { setLocale, type LocaleTag } from "nsh/i18n";
 
-import { selectTheme, type AppTheme } from "../../theme";
+import { selectTheme, type AccentChoice, type AppTheme } from "../../theme";
 
 /** Light, dark, or whatever the system shows. */
 export type Appearance = "system" | "light" | "dark";
@@ -29,6 +29,15 @@ export interface PreferencesSpec {
   readonly key: string;
   /** The themes the app offers, by id (the app maps an id to a theme in `createPreferences`). */
   readonly theme?: { readonly options: readonly string[]; readonly default: string };
+  /**
+   * The accents the app offers: `"theme"` for the theme's own palette, `"system"` for the
+   * platform's accent (the theme's own on the web, iOS and the terminal, which report none), or a
+   * `#rrggbb` colour every theme takes as its primary. `null` is what each theme states itself.
+   */
+  readonly accent?: {
+    readonly options: readonly AccentChoice[];
+    readonly default: AccentChoice | null;
+  };
   /** The appearances the app offers (all three when left out). */
   readonly appearance?: {
     readonly options?: readonly Appearance[];
@@ -49,17 +58,26 @@ export type Preferences<S extends PreferencesSpec = PreferencesSpec> = {
     ? S extends { theme: { options: readonly (infer T)[] } }
       ? T
       : never
-    : K extends "appearance"
-      ? Appearance
-      : K extends "locale"
-        ? S extends { locale: { options: readonly (infer L)[] } }
-          ? L | null
-          : never
-        : never;
+    : K extends "accent"
+      ? S extends { accent: { options: readonly (infer A)[] } }
+        ? A | null
+        : never
+      : K extends "appearance"
+        ? Appearance
+        : K extends "locale"
+          ? S extends { locale: { options: readonly (infer L)[] } }
+            ? L | null
+            : never
+          : never;
 };
 
 /** The choices of any spec, as the store handles them inside. */
-type Choices = { theme?: string; appearance?: Appearance; locale?: string | null };
+type Choices = {
+  theme?: string;
+  accent?: AccentChoice | null;
+  appearance?: Appearance;
+  locale?: string | null;
+};
 
 /** What the app does with a choice that is not data: the theme each id draws in. */
 export interface PreferencesOptions {
@@ -84,7 +102,7 @@ export interface PreferencesStore<S extends PreferencesSpec> {
 }
 
 /**
- * The app's theme, appearance and language: each applied at once (`selectTheme`, `setColorScheme`,
+ * The app's theme, accent, appearance and language: each applied at once (`selectTheme`, `setColorScheme`,
  * `setLocale` redraw what reads them, so nothing reloads) and kept in `Storage` for the next start.
  *
  * ```ts
@@ -102,11 +120,17 @@ export function createPreferences<const S extends PreferencesSpec>(
 ): PreferencesStore<S> {
   const current = signal<Choices>(defaults(spec));
   let restored = false;
-  // The theme asked for last: a theme still loading when another is chosen is not applied.
-  let themeWanted: string | null = null;
+  // The choices the theme was asked for last: one still loading when another is chosen is dropped.
+  let wanted: Choices | null = null;
 
   const apply = (next: Choices, previous: Choices | null) => {
-    if (spec.theme && next.theme !== previous?.theme) applyTheme(next.theme!);
+    // One switch for both: the accent is drawn into the theme it is chosen under.
+    if (
+      (spec.theme || spec.accent) &&
+      (!previous || next.theme !== previous.theme || next.accent !== previous.accent)
+    ) {
+      applyTheme(next);
+    }
     if (spec.appearance && next.appearance !== previous?.appearance) {
       setColorScheme(next.appearance!);
     }
@@ -115,15 +139,16 @@ export function createPreferences<const S extends PreferencesSpec>(
     }
   };
 
-  const applyTheme = (id: string) => {
-    themeWanted = id;
-    const theme = options.theme?.(id) ?? null;
+  const applyTheme = (next: Choices) => {
+    wanted = next;
+    const accent = next.accent ?? null;
+    const theme = (next.theme === undefined ? null : options.theme?.(next.theme)) ?? null;
     if (!isPromise(theme)) {
-      selectTheme(theme);
+      selectTheme(theme, accent);
       return;
     }
     void theme.then((loaded) => {
-      if (themeWanted === id) selectTheme(loaded);
+      if (wanted === next) selectTheme(loaded, accent);
     });
   };
 
@@ -164,6 +189,7 @@ export function createPreferences<const S extends PreferencesSpec>(
 function defaults(spec: PreferencesSpec): Choices {
   const value: Record<string, unknown> = {};
   if (spec.theme) value.theme = spec.theme.default;
+  if (spec.accent) value.accent = spec.accent.default;
   if (spec.appearance) value.appearance = spec.appearance.default;
   if (spec.locale) value.locale = spec.locale.default;
   return value as Choices;
@@ -186,6 +212,10 @@ function parse(spec: PreferencesSpec, stored: string | null): Choices {
     // Not JSON: an entry written by something else under this key. The defaults stand.
   }
   if (spec.theme && spec.theme.options.includes(kept.theme as string)) value.theme = kept.theme;
+  if (spec.accent) {
+    if (kept.accent === null) value.accent = null;
+    else if (spec.accent.options.includes(kept.accent as AccentChoice)) value.accent = kept.accent;
+  }
   if (spec.appearance) {
     const offered = spec.appearance.options ?? APPEARANCES;
     if (offered.includes(kept.appearance as Appearance)) value.appearance = kept.appearance;

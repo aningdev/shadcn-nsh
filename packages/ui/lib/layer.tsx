@@ -1,7 +1,6 @@
 // Stacking-layer materials and the root layer registry. A component declares the layer it draws
 // in (`resolveSurface`); the root registry draws registered layers in stacking order so a toast
 // sits above an open dialog.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, MacOSProps, ViewStyle, WindowsProps } from "nsh";
 import { signal } from "nsh";

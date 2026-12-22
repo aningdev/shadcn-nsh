@@ -1,5 +1,4 @@
 // A date picker: `DatePicker` and its parts. `datePickerLook` is private.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { context, platform, signal, split, View } from "nsh";

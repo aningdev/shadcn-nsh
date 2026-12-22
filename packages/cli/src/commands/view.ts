@@ -1,7 +1,7 @@
 import { Command } from "commander";
 
 import { readApp } from "../utils/app";
-import { planItems } from "../utils/plan";
+import { binaryLabel, planItems } from "../utils/plan";
 import { resolveTree } from "../utils/registry";
 
 export type ViewOptions = {
@@ -28,6 +28,10 @@ export async function runView(names: string[], opts: ViewOptions): Promise<numbe
     if (deps.length > 0) console.log(`  depends on: ${deps.join(", ")}`);
 
     for (const file of planned.filter((entry) => entry.item === item.name)) {
+      if (file.bytes) {
+        console.log(`file ${file.path}  ${binaryLabel(file.bytes.length)}`);
+        continue;
+      }
       console.log(`file ${file.path}`);
       console.log(file.content.replace(/\n$/, ""));
     }

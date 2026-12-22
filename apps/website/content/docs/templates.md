@@ -16,7 +16,7 @@ nsh run --target ios     # or android, web, macos, windows, linux
 nsh test
 ```
 
-`create` runs `nsh init`, installs the platform's own theme (`init --theme native`), copies the template's files and the components they use, and gives `nsh.json` the template's window settings. The directory must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. Flags are in [CLI](./cli#create).
+`create` runs `nsh init`, installs the platform's own theme (`init --theme native`), copies the template's files and the components they use, and gives `nsh.json` the template's window settings. The directory must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. When the registry publishes more than one template, pass `-t <name>` (the item `template-<name>`), or run `create` in a terminal and pick from the list; otherwise the template is `app`. A template that claims a URL scheme gets a new one from the directory name, so the app you make does not share it. The template's NSH `dependencies` and its release settings stay with the template. Flags are in [CLI](./cli#create).
 
 ## The app template
 

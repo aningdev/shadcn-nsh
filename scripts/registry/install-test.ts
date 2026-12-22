@@ -789,6 +789,41 @@ async function mergeThemeOnAdd(template: string, dir: string, nsh: string) {
   await step("nsh check", nsh, ["check", "."], dir);
 }
 
+/**
+ * An app that installed `button`, then a registry whose button gained a trailing comment:
+ * `update` writes that comment into the file the app has not edited, and `nsh check` still passes.
+ * The registry file is restored afterwards: later installs in this run read it too.
+ */
+async function updateAfterRegistryChange(
+  template: string,
+  dir: string,
+  fresh: string,
+  nsh: string,
+) {
+  const buttonJson = path.join(fresh, "button.json");
+  const original = await fs.readFile(buttonJson, "utf8");
+  try {
+    await copyApp(template, dir);
+    await step("add button", "bun", [cli, "add", "button"], dir);
+    const item = JSON.parse(original) as { files: { target?: string; content?: string }[] };
+    const file = item.files.find((entry) => entry.target === "components/ui/button.tsx");
+    if (file?.content == null) {
+      throw new StepFailure("update", "      button.json has no components/ui/button.tsx content");
+    }
+    file.content = `${file.content}\n// registry-changed\n`;
+    await fs.writeFile(buttonJson, `${JSON.stringify(item, null, 2)}\n`);
+
+    await step("update", "bun", [cli, "update"], dir);
+    const installed = await fs.readFile(path.join(dir, "components/ui/button.tsx"), "utf8");
+    if (!installed.includes("// registry-changed")) {
+      throw new StepFailure("update", "      update did not write the registry's new button");
+    }
+    await step("nsh check", nsh, ["check", "."], dir);
+  } finally {
+    await fs.writeFile(buttonJson, original);
+  }
+}
+
 async function installOneItem(template: string, dir: string, item: Item, nsh: string) {
   await copyApp(template, dir);
   // `nsh check` below fails when the item imports a package `add` did not install.
@@ -1170,6 +1205,24 @@ async function main(): Promise<number> {
       console.log(
         `  ✓ create, nsh check, nsh test ${seconds(performance.now() - startedCreate)}\n`,
       );
+    }
+
+    if (wholeSet) {
+      console.log("update, after the registry's button changes");
+      const startedUpdate = performance.now();
+      try {
+        await updateAfterRegistryChange(template, path.join(tmp, "update"), fresh, nsh);
+      } catch (thrown) {
+        const failure = failureOf(thrown);
+        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedUpdate)}`);
+        console.error(failure.detail);
+        console.error(
+          "\ninstall test: update does not refresh a file the app has not edited, or the app does not type check",
+        );
+        return 1;
+      }
+      const label = "add button, registry changes, update, nsh check";
+      console.log(`  ✓ ${label} ${seconds(performance.now() - startedUpdate)}\n`);
     }
 
     const each = `each item in its own app (${items.length} item${items.length === 1 ? "" : "s"}`;
