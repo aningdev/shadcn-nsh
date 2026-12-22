@@ -115,6 +115,7 @@ await mock.module("nsh/mobile", () => ({
   isAvailable: () => true,
 }));
 await mock.module("nsh/base", () => ({
+  Button: () => null,
   Scrollbar: Object.assign(() => null, { setTheme: () => {} }),
   ResizablePanel: () => null,
   ResizablePanelGroup: () => null,
