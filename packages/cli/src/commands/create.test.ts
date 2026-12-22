@@ -79,7 +79,11 @@ describe("create", () => {
     ]) {
       expect(fs.existsSync(at(file))).toBe(true);
     }
-    expect(JSON.parse(read("nsh-ui.json")).theme).toBe("theme-native");
+    const config = JSON.parse(read("nsh-ui.json"));
+    expect(config.theme).toBe("theme-native");
+    // The template's own files are the app's; what it installed is recorded for `update`.
+    expect(config.files["App.tsx"]).toBeUndefined();
+    expect(config.files["components/ui/select.tsx"]).toBeString();
 
     const manifest = JSON.parse(read("nsh.json"));
     expect(manifest.name).toBe("my-app");

@@ -6,7 +6,7 @@
 
 `shadcn-nsh@latest` copies registry items into an existing NSH app. The component pages use `npx shadcn-nsh@latest add <name>`; this page is the command reference.
 
-`-c, --cwd <cwd>` is the app or monorepo directory (default: the current directory). `--registry <url>` is a template containing `{name}`; `add`, `list`, `view` and `diff` use the `registry` in `nsh-ui.json` when it is omitted, or the public registry at `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json` — the one published with the release your CLI came from, so the files match the CLI you are running. `init` uses that public registry. Every command takes `-h, --help`; `shadcn-nsh --version` prints the version.
+`-c, --cwd <cwd>` is the app or monorepo directory (default: the current directory). `--registry <url>` is a template containing `{name}`; `add`, `update`, `list`, `view` and `diff` use the `registry` in `nsh-ui.json` when it is omitted, or the public registry at `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json` — the one published with the release your CLI came from, so the files match the CLI you are running. `init` uses that public registry. `update` rewrites a stored public URL that still says `main` or an older `v<version>` to the CLI's own release, and leaves a URL you chose. Every command takes `-h, --help`; `shadcn-nsh --version` prints the version.
 
 ## create
 
@@ -90,6 +90,38 @@ No item declares an npm dependency: built-in icon paths ship in `lib/ui/icons.ts
 
 Naming a theme (`add theme-shadcn`) installs **one more**: `themes/shadcn.ts` alone, a sparse `defineTheme()` delta that states only what it changes. The app switches to it with `selectTheme`. It writes nothing over the app's build-time theme, and `nsh-ui.json` stays as it is; that theme is `init --theme <name> --overwrite`.
 
+Every file `add` writes or skips because it already matches is recorded in `nsh-ui.json` under `files`: the path relative to that file, and the first 16 hex characters of the sha256 of the bytes written. `theme.json` is not recorded. `--dry-run` writes no record.
+
+## update
+
+Refreshes installed items from the registry. A file you have not edited since it was installed is replaced; a file you have edited is kept. With no names, every installed item is refreshed, including dependencies that are new since then.
+
+```sh
+shadcn-nsh@latest update [options] [items...]
+```
+
+| Flag               | What it does                                                                | Default                                       |
+| ------------------ | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `-c, --cwd <cwd>`  | App or monorepo directory.                                                  | The current directory                         |
+| `-o, --overwrite`  | Replace files the app has changed. Does not replace colors in `theme.json`. | `false`                                       |
+| `--dry-run`        | Print what would be written; write nothing.                                 | `false`                                       |
+| `--registry <url>` | Registry URL template containing `{name}`.                                  | `nsh-ui.json`'s registry, else the public one |
+
+```npm
+npx shadcn-nsh@latest update
+npx shadcn-nsh@latest update button
+npx shadcn-nsh@latest update button --overwrite
+npx shadcn-nsh@latest diff
+```
+
+A file the app lacks is written. One identical to the registry is skipped. One that still matches the `files` record is updated. One you changed is kept, and the summary names it: `diff <item>` shows the lines, `--overwrite` replaces the file. An app installed before the record existed has none, so its first `update` keeps every file that differs: if you have not edited them, `update --overwrite` takes the new ones and starts the record. `theme.json` gains keys it lacks and keeps the app's colors either way.
+
+`update` with no names also lists a file the registry has renamed or removed (`lib/ui/surface.tsx` → `lib/ui/surface-look.tsx`, or `→ deleted`) when that old file is still in the app. It does not delete the file or rewrite imports. A recorded path the registry no longer ships is listed the same way.
+
+A stored registry of `https://raw.githubusercontent.com/aningdev/shadcn-nsh/main/public/r/{name}.json`, or the same URL with an older `v<version>`, is read from this CLI's release instead and the field is updated. Any other URL is left as it is.
+
+Naming an item the app does not have is an error and points at `add`. No `nsh-ui.json` points at `init`. An app template is refused, as it is with `add`. The command exits `0` when files were kept, and `1` when a package or `nshm` install fails.
+
 ## list
 
 Lists the registry's items, marking the ones the app has.
@@ -149,7 +181,7 @@ npx shadcn-nsh@latest diff
 npx shadcn-nsh@latest diff button
 ```
 
-Without an item it lists the installed items that differ; with one it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is. A binary file is one line, `<path>  binary, 8.4 KB`, and its bytes are not printed.
+Without an item it lists the installed items that differ and marks each file `outdated` (it still matches the install record) or `changed` (you edited it, or the app has no record). It ends by pointing at `update`. With one item it prints the changed lines. `-` is a line of the app's file that overwriting would drop, `+` one it would add. A recolored `theme.json` is not a difference; a missing key is. A binary file is one line, `<path>  binary, 8.4 KB`. With no item, a renamed or removed file that is still in the app is a difference too: the line gives the new path, and the old file stays until you change the imports and delete it.
 
 | Exit | Meaning                                                                 |
 | ---- | ----------------------------------------------------------------------- |
@@ -161,7 +193,7 @@ Every registry file the CLI fetches over HTTP is kept in `~/.cache/shadcn-nsh` (
 
 ```sh
 npx shadcn-nsh@latest diff; code=$?
-[ $code -eq 1 ] && echo "run shadcn-nsh@latest add <item> --overwrite"
+[ $code -eq 1 ] && echo "run shadcn-nsh@latest update"
 [ $code -eq 2 ] && echo "offline — diff skipped"
 ```
 

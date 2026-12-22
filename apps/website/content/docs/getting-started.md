@@ -54,7 +54,7 @@ npx shadcn-nsh@latest add button
 npx shadcn-nsh@latest add --all
 ```
 
-A file the app lacks is written and one identical to the registry's is skipped. A file the app changed is kept and reported (`run diff`); `--overwrite` replaces it. `theme.json` merges by key, so the app's own colors stay. `list`, `view` and `diff` show what the app has, what `add` would write, and where the files drifted; `--dry-run` prints the writes without making them — [CLI](./cli#add) has the rest.
+A file the app lacks is written and one identical to the registry's is skipped. A file the app changed is kept and reported (`run diff`); `--overwrite` replaces it. `update` refreshes a file you have not edited since it was installed and leaves one you have. `theme.json` merges by key, so the app's own colors stay. `list`, `view` and `diff` show what the app has, what `add` would write, and where the files drifted; `--dry-run` prints the writes without making them — [CLI](./cli#add) has the rest.
 
 ## Monorepo
 

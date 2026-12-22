@@ -53,10 +53,21 @@ export type RegistryItem = {
   files: RegistryFile[];
 };
 
+/**
+ * A file the registry used to install and no longer does. `from` and `to` are install paths, an
+ * item file's `target` (`lib/ui/surface.tsx`). Omitting `to` means the file was removed.
+ */
+export type RegistryMove = {
+  from: string;
+  to?: string;
+};
+
 export type Registry = {
   name: string;
   homepage: string;
   items: RegistryItem[];
+  /** Renames and deletions since v0.27.0, for `diff` and `update` to point at. */
+  moved?: RegistryMove[];
 };
 
 /** One item as `index.json` lists it: everything `add` / `list` need, without the file contents. */
@@ -70,6 +81,8 @@ export type RegistryIndex = {
   name: string;
   homepage: string;
   items: RegistryIndexItem[];
+  /** The same `moved` list `registry.json` declares. `build` copies it here. */
+  moved?: RegistryMove[];
 };
 
 export type NshUiConfig = {
@@ -86,6 +99,14 @@ export type NshUiConfig = {
     lib: string;
     theme: string;
   };
+  /**
+   * What this CLI last wrote, so `update` can tell a file the registry has since changed from
+   * one the app edited. Keys are posix paths relative to the directory that holds this file;
+   * values are the first 16 hex characters of the sha256 of the bytes written (imports already
+   * rewritten). `theme.json` is absent: the app owns its colors. An app installed before the
+   * record existed has no `files`, and `update` then treats every difference as the app's edit.
+   */
+  files?: Record<string, string>;
 };
 
 /**

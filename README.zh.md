@@ -70,7 +70,7 @@ npx shadcn-nsh@latest add button           # 拷贝组件源码及其共享 lib 
 npx shadcn-nsh@latest add theme-material   # 额外安装一套主题供运行时 selectTheme() 切换
 ```
 
-复制后的源码完全归应用所有。用 `list`、`view <name>` 与 `diff` 与 registry 比对本地副本。CLI 按发布标签读取对应版本的 registry（`v<version>/public/r/{name}.json`），完整命令与参数见 [CLI 参考](https://shadcn-nsh.aning.dev/docs/cli)。
+复制后的源码完全归应用所有。用 `list`、`view <name>` 与 `diff` 与 registry 比对本地副本。`update` 把安装后没改过的文件换成 registry 里的新内容；`update --overwrite` 替换你改过的文件。CLI 按发布标签读取对应版本的 registry（`v<version>/public/r/{name}.json`），完整命令与参数见 [CLI 参考](https://shadcn-nsh.aning.dev/docs/cli)。
 
 ## 兼容性
 
