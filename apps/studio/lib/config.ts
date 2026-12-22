@@ -1,6 +1,11 @@
-import { materials, type MaterialName } from "../../packages/theme/materials";
-import { expandParadigm, type ThemeParadigm } from "../../packages/theme/paradigm";
-import { parseColor, readableForeground, toOklchText } from "../../packages/theme/relative-color";
+import { materials, type MaterialName } from "../../../packages/theme/materials";
+import { expandParadigm, type ThemeParadigm } from "../../../packages/theme/paradigm";
+import {
+  contrastRatio,
+  parseColor,
+  readableForeground,
+  toOklchText,
+} from "../../../packages/theme/relative-color";
 import type {
   AccentSource,
   AppTheme,
@@ -9,18 +14,19 @@ import type {
   PairedForegroundKey,
   ThemePatch,
   ThemeSpec,
-} from "../../packages/theme/schema";
-import { applySeeds } from "../../packages/theme/seeds";
-import type { ThemeSeeds } from "../../packages/theme/seeds";
-import appleTheme from "../../packages/theme/themes/apple";
-import materialTheme from "../../packages/theme/themes/material";
-import nshGalleryTheme from "../../packages/theme/themes/nsh-gallery";
-import shadcnTheme from "../../packages/theme/themes/shadcn";
-import winuiTheme from "../../packages/theme/themes/winui";
+} from "../../../packages/theme/schema";
+import { defineTheme } from "../../../packages/theme/schema";
+import { applySeeds } from "../../../packages/theme/seeds";
+import type { ThemeSeeds } from "../../../packages/theme/seeds";
+import appleTheme from "../../../packages/theme/themes/apple";
+import materialTheme from "../../../packages/theme/themes/material";
+import nshGalleryTheme from "../../../packages/theme/themes/nsh-gallery";
+import shadcnTheme from "../../../packages/theme/themes/shadcn";
+import winuiTheme from "../../../packages/theme/themes/winui";
 // The Theme Studio's configuration: the state the inspector edits and the two forms it takes —
 // a sparse `ThemePatch` to apply live, and the TypeScript source of the theme it describes.
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
-import { PALETTES, type PaletteId } from "../website/demos/palettes";
+import { PALETTES, type PaletteId } from "../../website/demos/palettes";
 
 export type { GlassRole };
 
@@ -378,13 +384,30 @@ function sameColor(a: string, b: string): boolean {
 }
 
 /** A color token as an 8-digit `#rrggbbaa`, the color pickers' value form. */
+/** A role's colour in `mode`, resolved from the current theme (relative palette entries included). */
+export function resolvedColor(config: StudioConfig, mode: "light" | "dark", key: string): string {
+  const base = baseSpecOf(config.base);
+  const vars = defineTheme(toPatch(config, base)).theme.cssVars[mode] as unknown as Record<
+    string,
+    string
+  >;
+  return (
+    tokenColor(vars, key) ??
+    base.tokens[mode]?.[key as keyof typeof base.tokens.light] ??
+    base.tokens[mode]?.foreground ??
+    ""
+  );
+}
+
+/** A color as the picker's hex: `#rrggbb`, with the alpha pair only when it is not opaque. */
 export function pickerColor(color: string): string {
   const { r, g, b, a } = parseColor(color);
   const hex = (n: number) =>
     Math.max(0, Math.min(255, Math.round(n)))
       .toString(16)
       .padStart(2, "0");
-  return `#${hex(r)}${hex(g)}${hex(b)}${hex((a ?? 1) * 255)}`;
+  const alpha = hex((a ?? 1) * 255);
+  return `#${hex(r)}${hex(g)}${hex(b)}${alpha === "ff" ? "" : alpha}`;
 }
 
 /** The color overrides with `primary-foreground` filled when `primary` moved alone. */
@@ -755,7 +778,97 @@ export function toSource(config: StudioConfig): string {
 }
 
 /** The configuration panel's sections, for section-scoped reset and changed markers. */
-export type ConfigSection = "theme" | "seeds" | "colors" | "paradigm" | "materials" | "fonts";
+export type ConfigSection =
+  | "theme"
+  | "seeds"
+  | "colors"
+  | "shape"
+  | "surfaces"
+  | "motion"
+  | "paradigm"
+  | "materials"
+  | "fonts";
+
+const SHAPE_AXES: readonly ParadigmAxis[] = [
+  "corner",
+  "size",
+  "border",
+  "borderContrast",
+  "shadow",
+];
+const MOTION_AXES: readonly ParadigmAxis[] = ["speed", "bounce", "interaction"];
+
+/** Where the primary color comes from: the base theme, the platform accent, or an override. */
+export type PrimarySource = "builtin" | "system" | "custom";
+
+export function primarySource(config: StudioConfig): PrimarySource {
+  const colors = config.colors;
+  if (colors?.light?.primary !== undefined || colors?.dark?.primary !== undefined) return "custom";
+  if ((config.accent ?? baseAccentOf(config.base)) === "system") return "system";
+  return "builtin";
+}
+
+/** A pair of color roles whose contrast falls below WCAG AA after this configuration. */
+export interface ContrastIssue {
+  mode: "light" | "dark";
+  /** The foreground role name. */
+  text: string;
+  /** The background role name. */
+  fill: string;
+  ratio: number;
+}
+
+const CONTRAST_PAIRS: readonly { text: string; fill: string }[] = [
+  { text: "foreground", fill: "background" },
+  { text: "card-foreground", fill: "card" },
+  { text: "popover-foreground", fill: "popover" },
+  { text: "primary-foreground", fill: "primary" },
+  { text: "secondary-foreground", fill: "secondary" },
+  { text: "muted-foreground", fill: "background" },
+  { text: "muted-foreground", fill: "card" },
+];
+
+function tokenColor(vars: Record<string, string>, key: string): string | undefined {
+  let value = vars[key];
+  for (let depth = 0; value !== undefined && depth < 4; depth++) {
+    const match = /^var\(--([a-z0-9-]+)\)$/i.exec(value.trim());
+    if (!match) return value;
+    value = vars[match[1]!];
+  }
+  return undefined;
+}
+
+function safeRatio(text: string | undefined, fill: string | undefined): number | null {
+  if (text === undefined || fill === undefined) return null;
+  try {
+    return contrastRatio(text, fill);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Foreground/background pairs that fall under 4.5:1 and are worse than the base theme's resolved
+ * values. A pair the base theme itself ships under 4.5:1 is accepted and not reported.
+ */
+export function contrastIssues(config: StudioConfig): ContrastIssue[] {
+  const base = baseSpecOf(config.base);
+  const current = defineTheme(toPatch(config, base)).theme.cssVars;
+  const inherited = BASE_THEMES[config.base].theme.cssVars;
+  const issues: ContrastIssue[] = [];
+  for (const mode of ["light", "dark"] as const) {
+    const now = current[mode] as unknown as Record<string, string>;
+    const was = inherited[mode] as unknown as Record<string, string>;
+    for (const pair of CONTRAST_PAIRS) {
+      const ratio = safeRatio(tokenColor(now, pair.text), tokenColor(now, pair.fill));
+      if (ratio === null || ratio >= 4.5) continue;
+      const baseRatio = safeRatio(tokenColor(was, pair.text), tokenColor(was, pair.fill));
+      if (baseRatio !== null && ratio >= baseRatio - 1e-6) continue;
+      issues.push({ mode, text: pair.text, fill: pair.fill, ratio });
+    }
+  }
+  return issues;
+}
 
 /** The base theme's accent source (`"theme"` unless the base follows the system accent). */
 export function baseAccentOf(base: PaletteId): AccentSource {
@@ -841,6 +954,16 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
       return PARADIGM_AXIS_NAMES.some((axis) => paradigmChanged(config, axis));
     case "materials":
       return MATERIAL_ROLES.some((role) => materialChanged(config, role));
+    case "shape":
+      return (
+        SHAPE_AXES.some((axis) => paradigmChanged(config, axis)) ||
+        radiusChanged(config) ||
+        controlHeightChanged(config)
+      );
+    case "surfaces":
+      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
+    case "motion":
+      return MOTION_AXES.some((axis) => paradigmChanged(config, axis)) || durationChanged(config);
     case "fonts":
       return fontChanged(config, "sans") || fontChanged(config, "mono");
   }
@@ -866,6 +989,40 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
     case "materials":
       delete next.materials;
       break;
+    case "surfaces":
+      delete next.materials;
+      break;
+    case "shape": {
+      if (next.paradigm) {
+        const paradigm = { ...next.paradigm } as Record<string, string>;
+        for (const axis of SHAPE_AXES) delete paradigm[axis];
+        if (Object.keys(paradigm).length === 0) delete next.paradigm;
+        else next.paradigm = paradigm as unknown as ThemeParadigm;
+      }
+      if (next.seeds) {
+        const seeds = { ...next.seeds };
+        delete seeds.radius;
+        delete seeds.controlHeight;
+        if (Object.keys(seeds).length === 0) delete next.seeds;
+        else next.seeds = seeds;
+      }
+      break;
+    }
+    case "motion": {
+      if (next.paradigm) {
+        const paradigm = { ...next.paradigm } as Record<string, string>;
+        for (const axis of MOTION_AXES) delete paradigm[axis];
+        if (Object.keys(paradigm).length === 0) delete next.paradigm;
+        else next.paradigm = paradigm as unknown as ThemeParadigm;
+      }
+      if (next.seeds) {
+        const seeds = { ...next.seeds };
+        delete seeds.duration;
+        if (Object.keys(seeds).length === 0) delete next.seeds;
+        else next.seeds = seeds;
+      }
+      break;
+    }
     case "fonts":
       delete next.font;
       break;

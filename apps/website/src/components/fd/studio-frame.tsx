@@ -20,7 +20,7 @@ const LAYOUTS = {
 } as const;
 type Layout = keyof typeof LAYOUTS;
 
-const FRAME_HEIGHT = 760;
+const FRAME_HEIGHT = 860;
 
 export function StudioFrame() {
   const [layout, setLayout] = useState<Layout>("desktop");

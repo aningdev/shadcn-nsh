@@ -1,6 +1,7 @@
-// The Theme Studio's live state: the configuration the panel edits, the appearance it is shown in,
-// and the error of a theme that could not be applied. Every commit applies the sparse patch with
-// `selectTheme(defineTheme(...))` and keeps the configuration in the app's storage (`config`).
+// The Theme Studio's live state: the configuration the inspector edits, the appearance it is shown
+// in, the chosen inspector category and preview, and the error of a theme that could not be
+// applied. Every commit applies the sparse patch with `selectTheme(defineTheme(...))` and keeps
+// the configuration in the app's storage (`config`).
 //
 // The start-up configuration follows the showcase app (`apps/showcase/lib/theme.ts`): the page is
 // hidden until the stored theme is in, so no visitor sees a frame of the build-time theme.
@@ -23,23 +24,19 @@ export const APPEARANCE_KEY = "appearance";
 
 export type Appearance = "system" | "light" | "dark";
 
-/** The control whose committed edit the preview's Affected strip should show. */
-export type StudioEdit =
-  | "colors"
-  | "fonts"
-  | "corner"
-  | "size"
-  | "border"
-  | "borderContrast"
-  | "shadow"
-  | "interaction"
-  | "speed"
-  | "bounce";
+export type Category = "colors" | "shape" | "surfaces" | "motion" | "fonts";
+export type PreviewView = "app" | "components" | "surfaces";
+
+export const CATEGORIES: readonly Category[] = ["colors", "shape", "surfaces", "motion", "fonts"];
 
 export const config = signal<StudioConfig>(defaultConfig());
 export const appearance = signal<Appearance>("system");
 export const error = signal<string | null>(null);
-export const lastEdit = signal<StudioEdit | null>(null);
+export const category = signal<Category>("colors");
+export const preview = signal<PreviewView>("app");
+
+let previousPreview: PreviewView = "app";
+let autoSurfaces = false;
 
 /** Applies `next` live; a theme error is kept in `error` instead of crashing the app. */
 function applyTheme(next: StudioConfig): boolean {
@@ -58,14 +55,13 @@ function persistConfig(next: StudioConfig) {
 }
 
 /** Commits a configuration: state, live theme, stored JSON. */
-export function updateConfig(next: StudioConfig, edited: StudioEdit | null = null) {
+export function updateConfig(next: StudioConfig) {
   config.set(next);
-  lastEdit.set(edited);
   applyTheme(next);
   persistConfig(next);
 }
 
-/** Returns the configuration to its default (`shadcn`, every override inherited). */
+/** Returns the configuration to its default (`nsh-gallery`, every override inherited). */
 export function resetConfig() {
   updateConfig(defaultConfig());
 }
@@ -75,7 +71,7 @@ export function resetSection(section: ConfigSection) {
   updateConfig(clearSection(config(), section));
 }
 
-/** Clears one continuous seed override, keeping its owning axis in the Affected strip. */
+/** Clears one continuous seed override. */
 export function resetSeed(key: "radius" | "controlHeight" | "duration") {
   const current = config();
   if (!current.seeds) return;
@@ -84,7 +80,29 @@ export function resetSeed(key: "radius" | "controlHeight" | "duration") {
   const next: StudioConfig = { ...current };
   if (Object.keys(seeds).length === 0) delete next.seeds;
   else next.seeds = seeds;
-  updateConfig(next, key === "radius" ? "corner" : key === "controlHeight" ? "size" : "speed");
+  updateConfig(next);
+}
+
+/** Chooses an inspector category; Surfaces previews the surface board until the category leaves. */
+export function setCategory(next: Category) {
+  const previous = category();
+  category.set(next);
+  if (next === "surfaces") {
+    if (previous !== "surfaces" && preview() !== "surfaces") {
+      previousPreview = preview();
+      preview.set("surfaces");
+      autoSurfaces = true;
+    }
+  } else if (previous === "surfaces" && preview() === "surfaces" && autoSurfaces) {
+    preview.set(previousPreview);
+    autoSurfaces = false;
+  }
+}
+
+/** Picks a preview view by hand; the inspector no longer restores the earlier view. */
+export function setPreview(next: PreviewView) {
+  preview.set(next);
+  autoSurfaces = false;
 }
 
 /** Shows the app in `next` and keeps the choice. */

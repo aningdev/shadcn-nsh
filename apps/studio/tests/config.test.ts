@@ -1,7 +1,7 @@
 import { describe, expect, test } from "nsh/test";
 
-import { readableForeground, toOklchText } from "../../packages/theme/relative-color";
-import { defineTheme } from "../../packages/theme/schema";
+import { readableForeground, toOklchText } from "../../../packages/theme/relative-color";
+import { defineTheme } from "../../../packages/theme/schema";
 import {
   BASE_THEMES,
   baseMaterialOf,
@@ -22,7 +22,7 @@ import {
   toPatch,
   toSource,
   type ConfigSection,
-} from "./config";
+} from "../lib/config";
 
 describe("Theme Studio config", () => {
   test("the default config only extends its base theme", () => {
@@ -147,7 +147,8 @@ describe("Theme Studio config", () => {
     // The shadcn dark base already states the same foreground, so the sparse patch omits it.
     expect(patch.tokens?.dark?.["primary-foreground"]).toBeUndefined();
     expect(defineTheme(patch).spec.tokens.dark["primary-foreground"]).toBe("oklch(0.205 0 0)");
-    expect(pickerColor("#3b82f6")).toBe("#3b82f6ff");
+    expect(pickerColor("#3b82f6")).toBe("#3b82f6");
+    expect(pickerColor("#3b82f680")).toBe("#3b82f680");
 
     const yellow = parseConfig({ v: 1, base: "shadcn", colors: { light: { primary: "#ffd60a" } } });
     expect(toSource(yellow)).toContain('"primary-foreground": "oklch(0.205 0 0)",');
