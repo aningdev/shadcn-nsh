@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials, tintOf } from "../materials";
-import { parseOklchValue } from "../relative-color";
+import { contrastRatio, over, parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
@@ -1272,6 +1272,19 @@ describe("paired foregrounds", () => {
           const field = control("field");
           expect(field.softFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).toBeTruthy();
           expect(field.softFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).not.toBe(field.face);
+          // On a card the two are told apart by eye, not only by value.
+          const onCard = (face: string) =>
+            over(
+              face.replace(
+                /^color-mix\(in srgb, oklch\(([^)/]+)\) ([\d.]+)%, transparent\)$/,
+                (_, ink: string, share: string) => `oklch(${ink} / ${Number(share) / 100})`,
+              ),
+              colors.card,
+            );
+          expect(
+            contrastRatio(onCard(field.softFace), onCard(field.face)),
+            `${theme?.id ?? "nsh-gallery"} ${mode}`,
+          ).toBeGreaterThan(1.1);
           expect(field.softHoverFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).toBeTruthy();
           expect(field.softHoverFace, `${theme?.id ?? "nsh-gallery"} ${mode}`).not.toBe(
             field.softFace,
