@@ -1,6 +1,6 @@
 ---
 name: shadcn-nsh
-description: Use shadcn-nsh components, themes, and icons in Native Shell (NSH) apps. Use when an app imports shadcn-nsh or @/components/ui/*, has nsh.json with nsh-ui.json, or asks to add, theme, restyle, or customize NSH UI.
+description: Use shadcn-nsh components, themes, and icons in Native Shell (NSH) apps. Use when an app imports shadcn-nsh or @/components/ui/*, has nsh.json with nsh-ui.json, or asks to add, theme, restyle, or customize NSH UI, or to design a theme for it.
 ---
 
 # shadcn-nsh
@@ -115,6 +115,18 @@ selectTheme(blueTheme);
 - `theme.json` is the build-time layer read by NSH and Tailwind: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and color roles in `cssVars.light` / `cssVars.dark`. Edit keys rather than replacing the set. Surfaces, materials, controls, metrics, and motion live on the theme spec (`themes/<id>.ts` after a copy), not in `theme.json`.
 - Components and app code read roles through `colors`, `resolveSurface()`, `control()`, and `shape` from `@/lib/ui/theme` (or `shadcn-nsh/theme` with `nshm`). Do not copy a role into a module-level constant or read it once at module load; read theme roles during render or inside a getter so `selectTheme()` and light/dark switches update the next render.
 - To remember a user's theme, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
+
+### Design a theme
+
+Go from the broad to the exact, and stop when it looks right:
+
+1. **Base.** Extend the built-in theme nearest the wanted look.
+2. **Axes.** State the `paradigm` axes that differ: `corner`, `size`, `border`, `borderContrast`, `shadow`, `speed`, `bounce`, `interaction`. `seeds` moves the radii, the control height or the timing by a number.
+3. **Colors.** Patch `tokens.light` and `tokens.dark` with the same keys. Name a color for its role, never for a component. Give each fill its `-foreground`, and keep text at 4.5:1 or more.
+4. **Surfaces.** Give a role an opaque `background` first, since that is what shows where the system draws no material; then a `material` by name if it should be translucent.
+5. **Controls.** State a control's own fields last, and only where it departs from the rest.
+
+Look at the result in light and dark, with a pointer and on touch (44 points or more to press). Never branch on `theme.id`: a look that differs between themes is a value in the theme. What each axis value sets is in [references/customizing.md](references/customizing.md); every role, surface and material is in [references/theme.md](references/theme.md).
 
 ## Icons
 

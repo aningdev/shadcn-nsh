@@ -579,7 +579,7 @@ function main(): void {
       .map((file) => `docs/${file}`),
     ...["packages/theme", "packages/cli", "packages/ui"].map((dir) => `${dir}/README.md`),
     ...["gallery", "showcase", "studio", "website"].map((app) => `apps/${app}/README.md`),
-    ".agents/skills/theme-designer/SKILL.md",
+    "skills/shadcn-nsh/SKILL.md",
   ]
     .filter(present)
     .map(text);
