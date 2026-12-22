@@ -85,7 +85,10 @@ import { primitives } from "./groups/primitives";
 import { styling } from "./groups/styling";
 import { desktop, setPaneWidth, SIDEBAR } from "./layout";
 import {
+  accent,
+  accentChoosable,
   appearance,
+  chooseAccent,
   choosePalette,
   followWindowBackdrop,
   palette,
@@ -171,6 +174,12 @@ function SidebarToggle() {
   );
 }
 
+/** Where the primary comes from, in the menu's order: the palette's own colour or the system accent. */
+const ACCENTS: { id: "theme" | "system"; label: string }[] = [
+  { id: "theme", label: "Built-in" },
+  { id: "system", label: "System accent" },
+];
+
 /** The appearance choices, in the menu's order. */
 const APPEARANCES: { id: Appearance; label: string }[] = [
   { id: "system", label: "System" },
@@ -179,8 +188,8 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
 ];
 
 /**
- * The app's settings, after the official gallery's: one gear opening the palettes and the
- * appearances, each a radio group. At the foot of the sidebar it opens upward; in a phone's system
+ * The app's settings, after the official gallery's: one gear opening the palettes, the accent
+ * (where the platform reports one) and the appearances, each a radio group. At the foot of the sidebar it opens upward; in a phone's system
  * header (`bar`) the trigger draws no fill of its own, the header's item does.
  */
 function SettingsMenu(props: { bar?: boolean }) {
@@ -220,6 +229,22 @@ function SettingsMenu(props: { bar?: boolean }) {
               {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
             </Each>
           </MenuRadioGroup>
+          {/* The system accent exists only where the platform reports one (not the web or iOS). */}
+          <If when={accentChoosable()}>
+            <MenuSeparator />
+            <MenuLabel>Accent</MenuLabel>
+            <MenuRadioGroup
+              value={accent()}
+              onValueChange={(next) => {
+                const chosen = ACCENTS.find((entry) => entry.id === next);
+                if (chosen) chooseAccent(chosen.id);
+              }}
+            >
+              <Each of={ACCENTS}>
+                {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
+              </Each>
+            </MenuRadioGroup>
+          </If>
           <MenuSeparator />
           <MenuLabel>Appearance</MenuLabel>
           <MenuRadioGroup
