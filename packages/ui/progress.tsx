@@ -15,6 +15,7 @@ import {
   View,
 } from "nsh";
 import { Progress as BaseProgress, type ProgressProps as BaseProgressProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   animate,
@@ -409,6 +410,13 @@ export function ProgressSteps(props: ProgressStepsProps) {
   );
 }
 
+/** What a screen reader says of each state. */
+const stateWords = {
+  done: "ui.progress.stepDone",
+  current: "ui.progress.stepCurrent",
+  upcoming: "ui.progress.stepUpcoming",
+} as const;
+
 /**
  * A step: its mark, and a label under it when the child is a string. The label names it for screen
  * readers, followed by where it stands.
@@ -439,7 +447,12 @@ export function ProgressStep(props: ProgressStepProps) {
       role="group"
       accessibilityLabel={
         props.accessibilityLabel ??
-        (typeof readKids() === "string" ? `${readKids() as string}, ${state()}` : undefined)
+        (typeof readKids() === "string"
+          ? t("ui.progress.stepLabel", {
+              label: readKids() as string,
+              state: t(stateWords[state()]),
+            })
+          : undefined)
       }
       {...rest}
       class={joinClass(ink().class, props.class)}

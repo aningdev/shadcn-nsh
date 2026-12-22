@@ -1468,6 +1468,7 @@
       "description": "A determinate or indeterminate progress bar.",
       "registryDependencies": [
         "choice",
+        "i18n",
         "motion",
         "progress-look",
         "sizes",
@@ -1661,7 +1662,7 @@
       "type": "registry:ui",
       "title": "Resizable",
       "description": "Resize handles with a quiet hairline and a growing thumb.",
-      "registryDependencies": ["motion", "theme", "look", "feedback"],
+      "registryDependencies": ["i18n", "motion", "theme", "look", "feedback"],
       "files": [
         {
           "path": "packages/ui/resizable.tsx",
@@ -1675,7 +1676,7 @@
       "type": "registry:ui",
       "title": "DockArea",
       "description": "Dockable workspace chrome: tabs, splits, and edge docks.",
-      "registryDependencies": ["feedback", "motion", "resizable", "theme", "look"],
+      "registryDependencies": ["feedback", "i18n", "motion", "resizable", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/dock-area.tsx",

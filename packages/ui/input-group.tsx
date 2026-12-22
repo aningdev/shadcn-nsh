@@ -157,7 +157,7 @@ export type InputClearProps = Omit<
   InputGroupButtonProps,
   "size" | "variant" | "children" | "icon" | "accessibilityLabel"
 > & {
-  /** What screen readers say. Default the library's "Clear" (`ui.input.clear`). */
+  /** What screen readers say. Default the library's "Clear" (`ui.clear`). */
   accessibilityLabel?: string;
 };
 
@@ -443,7 +443,7 @@ export function InputClear(props: InputClearProps) {
         {...props}
         variant="ghost"
         icon={X}
-        accessibilityLabel={props.accessibilityLabel ?? t("ui.input.clear")}
+        accessibilityLabel={props.accessibilityLabel ?? t("ui.clear")}
         onPress={() => {
           group.clearText();
           void props.onPress?.();

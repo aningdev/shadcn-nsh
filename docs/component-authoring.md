@@ -197,7 +197,8 @@ const rows = resource(() => fetchRows());
 组件自己说的话——可见文字、`placeholder`、无障碍标签、屏幕阅读器的播报——一律来自 `t("ui.…")`，不在代码里写英文或其他语言的 literal。
 
 - **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。仓里的演示、showcase 与 gallery 由 `bun install` 的 `postinstall`（`scripts/locales.ts`）代替这次安装：能建符号链接就链接，Windows 上复制；装出的文件被 git 忽略，没有第二份可抄。
-- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。编号成组的东西把号码并入最后一段（`ui.calendar.month1` … `month12`、`ui.calendar.weekday0` … `weekday6`）：键名最多三段，`boundary.test.ts` 按这一点判定。
+- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。编号成组的东西把号码并入最后一段（`ui.x.step1`、`ui.x.step2`）：键名最多三段，`boundary.test.ts` 按这一点判定。
+- **`Intl` 说得出的不写键。** 月份、星期、日期与时间都由 `packages/ui/lib/date-format.ts` 从 `Intl` 取，跟随用户的语言与地区格式。每个键都要有组件读它，`boundary.test.ts` 会查。
 - **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
 - **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
 - **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。

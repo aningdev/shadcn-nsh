@@ -32,7 +32,7 @@ import {
   listHighlightFill,
   weekStart,
 } from "./lib/calendar-look";
-import { formatMonthName } from "./lib/date-format";
+import { formatMonthName, formatWeekdayName } from "./lib/date-format";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
@@ -81,6 +81,8 @@ export function Calendar(props: CalendarProps) {
     "renderItem",
     "numberOfMonths",
     "firstDayOfWeek",
+    "previousAccessibilityLabel",
+    "nextAccessibilityLabel",
     "onValueChange",
     "onValueChangeStart",
   ]);
@@ -93,6 +95,10 @@ export function Calendar(props: CalendarProps) {
       onChangeStart={(event) => props.onValueChangeStart?.(event.value, baseChange())}
       numberOfMonths={props.numberOfMonths}
       firstDayOfWeek={firstDay()}
+      previousAccessibilityLabel={
+        props.previousAccessibilityLabel ?? t("ui.calendar.previousMonth")
+      }
+      nextAccessibilityLabel={props.nextAccessibilityLabel ?? t("ui.calendar.nextMonth")}
       style={[calendarLook.calendar, props.style ?? null]}
       headerStyle={[calendarLook.header, props.headerStyle ?? null]}
       bodyStyle={[calendarBodyLook(), props.bodyStyle ?? null]}
@@ -177,33 +183,6 @@ function calendarBodyLook(): ViewStyle | null {
 
 // Private helpers
 
-// The calendar's words: this package's `ui.calendar.*` keys, so a month and a
-// weekday are named in the language the app shows, and again when it changes
-// (the keys are read where a cell draws, not once at load). Keys rather than
-// `Intl` calls, which the runtime has not.
-
-/** The weekdays' full names, for screen readers; the days show `weekdayWords`' two letters. */
-const weekdayNameWords: readonly (() => string)[] = [
-  () => t("ui.calendar.weekday0"),
-  () => t("ui.calendar.weekday1"),
-  () => t("ui.calendar.weekday2"),
-  () => t("ui.calendar.weekday3"),
-  () => t("ui.calendar.weekday4"),
-  () => t("ui.calendar.weekday5"),
-  () => t("ui.calendar.weekday6"),
-];
-
-/** The weekdays over the days, from Sunday: shadcn's two letters. */
-const weekdayWords: readonly (() => string)[] = [
-  () => t("ui.calendar.weekdayShort0"),
-  () => t("ui.calendar.weekdayShort1"),
-  () => t("ui.calendar.weekdayShort2"),
-  () => t("ui.calendar.weekdayShort3"),
-  () => t("ui.calendar.weekdayShort4"),
-  () => t("ui.calendar.weekdayShort5"),
-  () => t("ui.calendar.weekdayShort6"),
-];
-
 /** A month's name (the header's title), from `Intl`: `1` is January in the app's text language. */
 function month(value: number): string {
   return formatMonthName(value, "long");
@@ -214,16 +193,6 @@ function monthShort(value: number): string {
   return formatMonthName(value, "short");
 }
 
-/** A weekday's two letters over the days: `0` is Sunday. */
-function weekday(value: number): string {
-  return (weekdayWords[value] ?? weekdayWords[0])();
-}
-
-/** A weekday's full name, what its two letters stand for: `0` is Sunday. */
-function weekdayName(value: number): string {
-  return (weekdayNameWords[value] ?? weekdayNameWords[0])();
-}
-
 /**
  * The weekdays over the days: two letters in the muted color, as wide as a day,
  * named in full for screen readers (two `S`s and two `T`s say nothing there).
@@ -231,7 +200,7 @@ function weekdayName(value: number): string {
 function Weekday(props: { day: number }) {
   return (
     <Text
-      accessibilityLabel={weekdayName(props.day)}
+      accessibilityLabel={formatWeekdayName(props.day)}
       class="text-muted-foreground"
       style={{
         minWidth: calendarCell(),
@@ -240,7 +209,7 @@ function Weekday(props: { day: number }) {
         fontSize: pointer ? 12.8 : 13,
       }}
     >
-      {weekday(props.day)}
+      {formatWeekdayName(props.day, "column")}
     </Text>
   );
 }
@@ -472,7 +441,11 @@ function heading(props: CalendarItemProps) {
 function terminalCalendarItem(props: CalendarItemProps) {
   const kind = props.item.kind;
   if (kind === "weekday")
-    return <Text style={{ color: colors.mutedForeground }}>{weekday(props.item.value)}</Text>;
+    return (
+      <Text style={{ color: colors.mutedForeground }}>
+        {formatWeekdayName(props.item.value, "column")}
+      </Text>
+    );
   if (kind === "month") return <Text>{monthShort(props.item.value)}</Text>;
   return <Text style={{ fontWeight: font.weight("title") }}>{heading(props)}</Text>;
 }

@@ -8,6 +8,8 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   const app = await openGallery("./date-picker-range.fixture.tsx");
   await app.press("id:stay-date");
   await app.waitFor("role:button[2026-05-10]");
+  expect(app.shows("label:Previous month")).toBe(true);
+  expect(app.shows("label:Next month")).toBe(true);
   // The app's header and footer around the calendar.
   expect(app.shows("text:Check in")).toBe(true);
   expect(app.shows("id:stay-footer")).toBe(true);

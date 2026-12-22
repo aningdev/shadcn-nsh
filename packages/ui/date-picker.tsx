@@ -361,9 +361,14 @@ export function DatePickerContent(props: DatePickerContentProps) {
             clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
             clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
             clearButton={props.clearButton ?? clear.clearButton}
+            clearButtonAccessibilityLabel={props.clearButtonAccessibilityLabel ?? t("ui.clear")}
             trigger={triggerOf(ctx)}
             numberOfMonths={props.numberOfMonths}
             firstDayOfWeek={props.firstDayOfWeek ?? weekStart()}
+            previousAccessibilityLabel={
+              props.previousAccessibilityLabel ?? t("ui.calendar.previousMonth")
+            }
+            nextAccessibilityLabel={props.nextAccessibilityLabel ?? t("ui.calendar.nextMonth")}
             placement={props.side}
             align={props.align}
             presentation={props.presentation}

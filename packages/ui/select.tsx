@@ -420,6 +420,7 @@ export function SelectContent(props: SelectContentProps) {
         clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
         clearButtonStyle={[clear.clearButtonStyle, props.clearButtonStyle ?? null]}
         clearButton={props.clearButton ?? clear.clearButton}
+        clearButtonAccessibilityLabel={props.clearButtonAccessibilityLabel ?? t("ui.clear")}
         placeholder={ctx.prompt()}
         trigger={triggerOf(ctx)}
         // The list opens on its side of the trigger and never hides it, on every desktop alike
