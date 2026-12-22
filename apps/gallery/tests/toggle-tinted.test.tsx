@@ -17,7 +17,7 @@ const shot = async (fixture: string) => {
 };
 
 // A `tinted` toggle is a chip: off it has no fill and the `outline`'s field edge, on it takes the
-// theme's wash of `primary` and an edge of the same (`controls.button.tint`), and its label keeps the
+// theme's wash of `primary` and an edge of the same (`controls.button.tinted`), and its label keeps the
 // text's ink in both states — no `aria-pressed:` ink class — so a colour emoji in its label stays a
 // picture.
 test("a tinted toggle takes the theme's wash while on, and the text's ink in both states", async () => {

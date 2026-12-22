@@ -60,7 +60,7 @@ export interface ToggleLookOptions {
   size?: Live<ToggleSize | undefined>;
   /** Default `ghost`: no fill and no edge while off, a toolbar's tool. `outline`: on a field's
    * edge while off, a toggle standing on its own among buttons. `tinted`: on
-   * that edge while off, a wash of the theme's tint (`button.tint`) while
+   * that edge while off, a wash of the theme's tint (`button.tinted`) while
    * on, its label's ink the same in both states. */
   variant?: ToggleVariant;
   /** The pressed state's semantic tone: its filled state takes the tone's
@@ -456,7 +456,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * takes the chosen ground (`control("button").pressed.style`, the accent unless a theme says
  * otherwise) and its ink (`control("button").pressed.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. A `tinted` instead takes a wash of the
- * theme's tint (`control("button").tint.style`, the `primary` at two alpha shares) and keeps
+ * theme's tint (`control("button").tinted.style`, the `primary` at two alpha shares) and keeps
  * the text's ink in both states, so a colour emoji in its label stays a picture; its glyph takes
  * the `primary` while on. Pressed it sinks by `press.compactScale`
  * (none with reduced motion). Keyboard focus: `feedback.focusRing()`. Disabled: the
@@ -616,11 +616,11 @@ export function toggleGlyph(pressed: Live<boolean | undefined>, o?: ToggleLookOp
 
 // Private helpers
 
-/** The ground a toggle wears while on: the chosen tone's tint, a tinted variant's wash (`button.tint`), or the chosen ground (`button.pressed`), as the style that paints it. */
+/** The ground a toggle wears while on: the chosen tone's tint, a tinted variant's wash (`button.tinted`), or the chosen ground (`button.pressed`), as the style that paints it. */
 function onFill(o?: ToggleLookOptions): ViewStyle {
   const tone = read(o?.tone);
   if (tone) return { backgroundColor: toneTint(tone), borderColor: "transparent" };
-  if (o?.variant === "tinted") return { ...control("button").tint.style };
+  if (o?.variant === "tinted") return { ...control("button").tinted.style };
   return { borderColor: "transparent", ...control("button").pressed.style };
 }
 

@@ -76,21 +76,19 @@ describe("themePairs", () => {
     expect(pairOf(0.9).ratio).not.toBeCloseTo(solid.ratio, 1);
   });
 
-  test("pressed primary pair is checked when feedback.press.primary defines background and foreground", () => {
+  test("pressed primary pair is checked when feedback.press.primary defines face and ink", () => {
     const entry = patchTheme({
       feedback: {
         press: {
           primary: {
             opacity: 1,
-            background: "oklch(0.2 0 0)",
-            foreground: "oklch(0.98 0 0)",
+            face: "oklch(0.2 0 0)",
+            ink: "oklch(0.98 0 0)",
           },
         },
       },
     });
-    const pressed = themePairs(entry, "light").find(
-      (r) => r.bg === "feedback.press.primary.background",
-    );
+    const pressed = themePairs(entry, "light").find((r) => r.bg === "feedback.press.primary.face");
     expect(pressed).toBeDefined();
     expect(pressed!.pass).toBe(true);
   });

@@ -380,8 +380,10 @@ export interface FeedbackSpec {
     /** Filled primary button/control press behavior. */
     readonly primary: {
       readonly opacity: number;
-      readonly background?: ModeOrFlat<ColorExpr> | null;
-      readonly foreground?: ModeOrFlat<ColorExpr> | null;
+      /** The fill it takes while pressed; omitted, the primary face's own. */
+      readonly face?: ModeOrFlat<ColorExpr> | null;
+      /** The ink on that fill; omitted, the primary face's own. */
+      readonly ink?: ModeOrFlat<ColorExpr> | null;
     };
   };
   readonly focus: {
@@ -530,10 +532,10 @@ export interface ControlsSpec {
     /** The chosen control's face and ink (a segmented-control segment, a shown sidebar). */
     readonly pressed: { readonly face: ModeOrFlat<FaceExpr>; readonly ink: ColorExpr };
     /**
-     * A `tint` toggle's wash while on: the fill and the edge it takes, as a colour and its alpha
+     * A `tinted` toggle's wash while on: the fill and the edge it takes, as a colour and its alpha
      * share (`{ color, alpha }`), so the page shows through both.
      */
-    readonly tint: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
+    readonly tinted: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
     /**
      * The secondary control: a neutral fill, with no edge and no shadow in any theme. `hover` and
      * `press` are the fill in those states; `"none"` leaves them to `feedback`'s state layer.

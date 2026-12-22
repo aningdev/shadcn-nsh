@@ -223,11 +223,11 @@ export const winui = defineTheme({
       primary: {
         opacity: 1,
         // AccentFillColorTertiary / TextOnAccentFillColorSecondary follow primary.
-        background: {
+        face: {
           light: "oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))",
           dark: "oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))",
         },
-        foreground: {
+        ink: {
           light: "oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))",
           dark: "oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))",
         },
@@ -474,8 +474,8 @@ export const winui = defineTheme({
           "WinUI ControlStrokeColorDefault / TextControlBorderBrush: a 1px stroke; the field fill does not separate from a card, so the stroke stays below 3:1",
       },
       {
-        fg: "feedback.press.primary.foreground",
-        bg: "feedback.press.primary.background",
+        fg: "feedback.press.primary.ink",
+        bg: "feedback.press.primary.face",
         source: "WinUI TextOnAccentFillColorSecondary on AccentFillColorTertiary while pressed",
       },
     ],
