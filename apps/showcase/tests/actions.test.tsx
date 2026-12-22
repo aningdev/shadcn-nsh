@@ -59,6 +59,34 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   expect(texts).toContain("lg");
 });
 
+test("Button: the Variants card shows every variant, secondary filled without an edge, outline edged without a fill", async () => {
+  const app = await open("../App.tsx", { ...wide, height: 3200 });
+  await app.setColorScheme("light");
+  await app.press("label:Button");
+  await app.waitFor("text:Every variant: resting, with an icon, disabled");
+  for (const variant of ["default", "secondary", "outline", "ghost", "destructive"]) {
+    await app.press(`label:Button ${variant} with an icon`);
+    await app.waitFor(`text:pressed ${variant} with an icon`);
+    expect(app.enabled(`label:Button ${variant} disabled`)).toBe(false);
+  }
+  for (const variant of ["secondary", "outline", "ghost", "destructive"]) {
+    await app.press(`label:Icon button ${variant}`);
+    await app.waitFor(`text:pressed icon button ${variant}`);
+  }
+  for (const variant of ["default", "secondary"]) {
+    await app.press(`label:Round button ${variant}`);
+    await app.waitFor(`text:pressed round button ${variant}`);
+  }
+  const secondary = app.viewStyle("label:Button secondary");
+  const outline = app.viewStyle("label:Button outline");
+  const drawn = (colors: readonly string[] | null | undefined) =>
+    (colors ?? []).filter((color) => !color.endsWith("00"));
+  expect(secondary?.backgroundColor).toBeDefined();
+  expect(drawn(secondary?.borderColors)).toEqual([]);
+  expect(outline?.backgroundColor).toBeUndefined();
+  expect(drawn(outline?.borderColors)).toHaveLength(4);
+});
+
 test("Button on a phone: the done split pair keeps its strength and its menu half closes the capsule", async () => {
   const app = await open("../App.tsx", phone);
   await app.setColorScheme("light");

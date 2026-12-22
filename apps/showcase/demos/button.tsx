@@ -1,9 +1,9 @@
 // Button: the official gallery's scene (`references/nsh/examples/gallery/demos/ButtonDemo.tsx`)
 // with this library's parts, card by card in its order — the kinds and a link that opens outside the
-// app, a split button with a menu (busy, then done in the `up` tone), work that takes a while (a
-// spinner, an upload's progress fill), icon buttons named to a screen reader (the favorite also
-// showing its shortcut), a hold to confirm, copy buttons, the sizes, a button disabled with its
-// reason, and the last event.
+// app, every variant of the three buttons (this library's own card), a split button with a menu
+// (busy, then done in the `up` tone), work that takes a while (a spinner, an upload's progress
+// fill), icon buttons named to a screen reader (the favorite also showing its shortcut), a hold to
+// confirm, copy buttons, the sizes, a button disabled with its reason, and the last event.
 // `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the library's
 // `Button` and `IconButton` wear the themes' looks. `FillButton` is the scene's own: a raised
 // `Button` with a run of color filling it. The upstream's sounds are not played.
@@ -56,7 +56,16 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, buttonLabel, buttonLook, IconButton } from "@/packages/ui/button";
+import {
+  Button,
+  type ButtonVariant,
+  buttonLabel,
+  buttonLook,
+  IconButton,
+  type IconButtonVariant,
+  RoundButton,
+  type RoundButtonVariant,
+} from "@/packages/ui/button";
 import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Link } from "@/packages/ui/link";
@@ -72,6 +81,17 @@ import { SystemNote, ThemedSwitch } from "./system-controls";
 
 const pointer = platform.desktop;
 const SPINNER_SIZES: SpinnerSize[] = ["sm", "md", "lg"];
+
+/** Every variant of the three buttons, in the Variants card's order. */
+const BUTTON_VARIANTS: ButtonVariant[] = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+];
+const ICON_BUTTON_VARIANTS: IconButtonVariant[] = ["secondary", "outline", "ghost", "destructive"];
+const ROUND_BUTTON_VARIANTS: RoundButtonVariant[] = ["default", "secondary"];
 
 /** The scene's own ink on a button it re-tints, in every state the scene shows (a done pair stays
  * at full strength while disabled). */
@@ -262,6 +282,78 @@ function Kinds(props: Ctx) {
             : "Press each: it sinks under the finger"
         }
       />
+    </Card>
+  );
+}
+
+/** The name of a row of the Variants card, in a column of its own. */
+function VariantName(props: { children: string }) {
+  return (
+    <Text style={{ width: 84, fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
+      {props.children}
+    </Text>
+  );
+}
+
+function Variants(props: Ctx) {
+  const { last } = props;
+  return (
+    <Card title="Variants" subtitle="Every variant: resting, with an icon, disabled">
+      <Each of={BUTTON_VARIANTS}>
+        {(variant) => (
+          <View style={wrap}>
+            <VariantName>{variant()}</VariantName>
+            <Button
+              variant={variant()}
+              accessibilityLabel={`Button ${variant()}`}
+              onPress={() => last.set(`pressed ${variant()}`)}
+            >
+              Button
+            </Button>
+            <Button
+              variant={variant()}
+              icon={variant() === "destructive" ? Trash : Plus}
+              accessibilityLabel={`Button ${variant()} with an icon`}
+              onPress={() => last.set(`pressed ${variant()} with an icon`)}
+            >
+              Icon
+            </Button>
+            <Button
+              variant={variant()}
+              disabled
+              accessibilityLabel={`Button ${variant()} disabled`}
+            >
+              Disabled
+            </Button>
+          </View>
+        )}
+      </Each>
+      <View style={wrap}>
+        <VariantName>IconButton</VariantName>
+        <Each of={ICON_BUTTON_VARIANTS}>
+          {(variant) => (
+            <IconButton
+              variant={variant()}
+              icon={variant() === "destructive" ? Trash : Search}
+              accessibilityLabel={`Icon button ${variant()}`}
+              onPress={() => last.set(`pressed icon button ${variant()}`)}
+            />
+          )}
+        </Each>
+      </View>
+      <View style={wrap}>
+        <VariantName>RoundButton</VariantName>
+        <Each of={ROUND_BUTTON_VARIANTS}>
+          {(variant) => (
+            <RoundButton
+              variant={variant()}
+              icon={Play}
+              accessibilityLabel={`Round button ${variant()}`}
+              onPress={() => last.set(`pressed round button ${variant()}`)}
+            />
+          )}
+        </Each>
+      </View>
     </Card>
   );
 }
@@ -848,6 +940,7 @@ export function ButtonDemo() {
     <DemoPage title="Button">
       <SystemNote />
       <Kinds {...ctx} />
+      <Variants {...ctx} />
       <Split {...ctx} />
       <Loading {...ctx} />
       <SpinnerSizes />
