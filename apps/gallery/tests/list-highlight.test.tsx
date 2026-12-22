@@ -80,8 +80,8 @@ test("a selected Tree row takes the list's selected fill, not transient highligh
   await frameFollowsCard(app);
   await sameFill(app, () => listFill(app));
   expect(treeFill(app)).toBe(listFill(app));
-  // Apple's popup option is the same neutral layer, as strong as the selection.
-  expect(treeFill(app)).toBe(fill(app, "role:option[First command]"));
+  // Apple's popup option is the solid accent; the selection stays neutral.
+  expect(treeFill(app)).not.toBe(fill(app, "role:option[First command]"));
 
   await app.press("text:Gallery palette");
   await app.waitUntil(() => fill(app, "role:option[First command]") === gallery);

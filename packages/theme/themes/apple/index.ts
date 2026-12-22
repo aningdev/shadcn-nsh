@@ -295,7 +295,8 @@ export const apple = defineTheme({
     // The gallery's neutral state layers are inherited; an app that wants AppKit's emphasized accent
     // selection sets it on the row.
     list: {
-      option: { highlight: { color: "foreground", alpha: 0.08 } },
+      // An AppKit menu's current row: the solid accent under white content.
+      option: { highlight: "primary" },
     },
     // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at
     // 12% light, 24% dark) with no edge, so it reads on any ground; the selected segment is white in

@@ -77,7 +77,11 @@ test("WinUI marks a chosen row with the leading pill and a 36-point pointer row"
   app.dispose();
 });
 
-for (const theme of ["material", "apple"] as const) {
+// Apple's check is an image: the row's solid highlight recolours it by class.
+for (const [theme, check] of [
+  ["material", "canvas"],
+  ["apple", "image"],
+] as const) {
   test(`${theme} marks a chosen row with the trailing check, not a pill`, async () => {
     const app = await openGallery("./list-mark.fixture.tsx", {
       platform: "macos",
@@ -89,8 +93,8 @@ for (const theme of ["material", "apple"] as const) {
     await app.waitFor("role:option[Email]");
     expect(rowContent(app, "role:option[Email]").frame.height).toBe(32);
     expect(hasMarker(rowNode(app, "role:option[Email]"), "view", 3, 16)).toBe(false);
-    expect(hasMarker(rowNode(app, "role:option[Email]"), "canvas", 14, 14)).toBe(true);
-    expect(hasMarker(rowNode(app, "role:option[Phone]"), "canvas", 14, 14)).toBe(false);
+    expect(hasMarker(rowNode(app, "role:option[Email]"), check, 14, 14)).toBe(true);
+    expect(hasMarker(rowNode(app, "role:option[Phone]"), check, 14, 14)).toBe(false);
     app.dispose();
   });
 }
