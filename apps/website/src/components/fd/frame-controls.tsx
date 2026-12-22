@@ -55,7 +55,7 @@ export function ToggleGroup<T extends string>({
             aria-selected={role === "tablist" ? on : undefined}
             aria-checked={role === "radiogroup" ? on : undefined}
             onClick={() => onChange(option.value)}
-            className={`h-full flex-1 rounded-md px-2.5 text-sm transition-colors ${CONTROL_FOCUS} ${
+            className={`h-full flex-1 rounded-md px-1 text-sm transition-colors ${CONTROL_FOCUS} ${
               on
                 ? "bg-fd-background text-fd-foreground shadow-sm"
                 : "text-fd-muted-foreground hover:text-fd-foreground"

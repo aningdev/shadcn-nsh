@@ -2,18 +2,18 @@
 
 /**
  * A component page's demo panel, running the shared player (`/player/?demo=<id>`) in a frame:
- * Preview | Source, Phone | Desktop, Light | Dark (the site's theme), the demo palette, and an
- * "Open alone" link. The theme message logic follows the former per-demo panel: the first load carries
- * `?theme=`, later switches are posted to the running frame, and a palette switch remounts it.
+ * Preview | Source, Phone | Desktop, Light | Dark (the site's theme), the demo palette and accent
+ * color, and an "Open alone" link. The theme message logic follows the former per-demo panel: the first load carries
+ * `?theme=`, later switches are posted to the running frame, and a palette or accent switch remounts it.
  */
 import { useTheme } from "fumadocs-ui/provider/base";
 import type { ComponentProps, ComponentType } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { siteTheme, ToggleGroup } from "@/components/fd/frame-controls";
-import { PaletteSwitch } from "@/components/fd/palette-switch";
+import { AccentSwitch, PaletteSwitch } from "@/components/fd/palette-switch";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
-import { onPaletteChange } from "@/lib/palette";
+import { onDemoThemeChange } from "@/lib/palette";
 
 const LAYOUTS = {
   mobile: { width: 390, height: 640, idiom: "phone" },
@@ -101,7 +101,7 @@ export function PlayerPanel({ name }: { name: string }) {
 
   useEffect(
     () =>
-      onPaletteChange(() => {
+      onDemoThemeChange(() => {
         loaded.current = false;
         setSrc((current) =>
           current ? playerHref(name, LAYOUTS[layout].idiom, siteTheme()) : current,
@@ -175,6 +175,7 @@ export function PlayerPanel({ name }: { name: string }) {
           onChange={(next) => setTheme(next)}
         />
         <PaletteSwitch />
+        <AccentSwitch />
         <a
           href={openHref}
           target="_blank"
