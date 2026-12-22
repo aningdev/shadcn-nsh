@@ -15,7 +15,16 @@ import {
   type Signal,
 } from "nsh";
 
-import { colors, font, motion, rounded, shape, surface, toneColor, type Tone } from "../theme";
+import {
+  colors,
+  font,
+  motion,
+  rounded,
+  shape,
+  toneColor,
+  type Tone,
+  resolveSurface,
+} from "../theme";
 import { disabledFadeClass, disabledFace, focusRingClass } from "./lib/feedback";
 import { impactHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
@@ -497,7 +506,7 @@ export function SwipeActions(props: SwipeActionsProps) {
         <View
           testID={partTestID(read(own.testID), "content")}
           style={{
-            backgroundColor: surface("card").style.backgroundColor,
+            backgroundColor: resolveSurface({ role: "card" }).style.backgroundColor,
             // physical: the drag translation is horizontal x, so the face's layout shift follows it.
             // Layout shifts with the open side while the transform carries the drag, so the hit
             // box covers exactly the visible face in every renderer.

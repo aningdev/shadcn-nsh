@@ -76,7 +76,7 @@ function App() {
   const log = (line: string) => events.set([line, ...events()].slice(0, 5));
   const side = desktop ? 36 : 44;
   const more = () => Math.max(0, members() - limit());
-  const surface = () => ui().card.backgroundColor;
+  const cardFill = () => ui().card.backgroundColor;
   const next = (i: number) => {
     const value = PRESENCE[(PRESENCE.indexOf(presence()[i]) + 1) % PRESENCE.length];
     presence.set(presence().map((p, j) => (j === i ? value : p)));
@@ -151,7 +151,7 @@ function App() {
                       borderRadius: 6,
                       end: -1,
                       bottom: -1,
-                      borderColor: surface(),
+                      borderColor: cardFill(),
                       backgroundColor: dotColor(presence()[i]),
                     }}
                   />

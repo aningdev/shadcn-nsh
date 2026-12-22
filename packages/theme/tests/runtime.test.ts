@@ -146,27 +146,15 @@ const {
   tints,
 } = colorsMod;
 const { LAYERS } = layersMod;
-const {
-  fillStyle,
-  layerSurface,
-  layerSurfaceBody,
-  materialMode,
-  resolveFill,
-  controlFace,
-  controlFaceShadow,
-  surface,
-  surfaceBody,
-  surfaceIsTranslucent,
-  surfaceShadow,
-  windowContentSurface,
-} = surfacesMod;
+const { fillStyle, materialMode, resolveFill, resolveSurface, controlFace, windowContentSurface } =
+  surfacesMod;
 const { control } = controlsMod;
 const { snapStroke, stroke } = metricsMod;
 const { follow, motion } = motionMod;
 const { feedback } = feedbackMod;
 
 /** The backdrop blur a surface draws: its plain `backdropFilter`. */
-const blurOf = (look: ReturnType<typeof surface>): string | undefined =>
+const blurOf = (look: ReturnType<typeof resolveSurface>): string | undefined =>
   look.style.backdropFilter as string | undefined;
 
 describe("theme runtime caching, edge resolution, colors & controls", () => {
@@ -214,7 +202,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.os = "macos";
       platformMock.version = "26.0";
       selectTheme(materialTheme());
-      const menu = layerSurface("toast");
+      const menu = resolveSurface({ layer: "toast" });
       expect(menu.material).toEqual(materials.regular);
       expect(menu.materialMode).toBe("native");
       expect(menu.platformProps.macos?.backdrop).toEqual({
@@ -229,15 +217,15 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(menu.materialStyle.backgroundColor).toBeUndefined();
 
       // macOS chrome (sidebar/title bar) blends behind the window.
-      expect(layerSurface("chrome").platformProps.macos?.backdrop).toEqual({
+      expect(resolveSurface({ layer: "chrome" }).platformProps.macos?.backdrop).toEqual({
         material: "sidebar",
         blending: "behindWindow",
       });
-      expect(typeof layerSurface("chrome").style.backgroundColor).toBe("string");
-      expect(layerSurface("chrome").materialStyle.backgroundColor).toBeUndefined();
+      expect(typeof resolveSurface({ layer: "chrome" }).style.backgroundColor).toBe("string");
+      expect(resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor).toBeUndefined();
 
       // A popup host carries the platform popup material (macOS behindWindow).
-      const popup = layerSurface("popover");
+      const popup = resolveSurface({ layer: "popover" });
       expect(popup.materialMode).toBe("native");
       expect(popup.platformProps.macos?.backdrop).toEqual({
         material: "menu",
@@ -245,33 +233,37 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         state: "active",
       });
       // Nested material is opaque too.
-      const nested = layerSurface("chrome", { nested: true });
+      const nested = resolveSurface({ layer: "chrome", nested: true });
       expect(nested.materialMode).toBe("opaque");
-      expect(layerSurface("dock").style.glassEffect).toBe("regular");
-      expect(layerSurface("dock").platformProps.macos).toBeUndefined();
+      expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBe("regular");
+      expect(resolveSurface({ layer: "dock" }).platformProps.macos).toBeUndefined();
 
       // Before macOS 26 the glass role wears the system backdrop material.
       platformMock.version = "15.6";
       selectTheme(null);
       selectTheme(materialTheme());
-      expect(layerSurface("dock").style.glassEffect).toBeUndefined();
-      expect(layerSurface("dock").platformProps.macos?.backdrop.material).toBe("hudWindow");
+      expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
+      expect(resolveSurface({ layer: "dock" }).platformProps.macos?.backdrop.material).toBe(
+        "hudWindow",
+      );
 
       // iOS: glass on 26+, UIKit material before; glassEffect only on chrome/glass roles.
       platformMock.os = "ios";
       platformMock.version = "26.0";
       selectTheme(null);
       selectTheme(materialTheme({ glass: true }));
-      expect(layerSurface("dock").style.glassEffect).toBe("regular");
-      expect(layerSurface("dock").platformProps.ios).toBeUndefined();
-      expect(layerSurface("toast").style.glassEffect).toBeUndefined();
-      expect(layerSurface("toast").materialMode).toBe("native");
+      expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBe("regular");
+      expect(resolveSurface({ layer: "dock" }).platformProps.ios).toBeUndefined();
+      expect(resolveSurface({ layer: "toast" }).style.glassEffect).toBeUndefined();
+      expect(resolveSurface({ layer: "toast" }).materialMode).toBe("native");
       platformMock.version = "18.6";
       selectTheme(null);
       selectTheme(materialTheme());
-      expect(layerSurface("dock").style.glassEffect).toBeUndefined();
-      expect(layerSurface("dock").platformProps.ios).toEqual({ backdropMaterial: "regular" });
-      const iosPopup = layerSurface("popover");
+      expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
+      expect(resolveSurface({ layer: "dock" }).platformProps.ios).toEqual({
+        backdropMaterial: "regular",
+      });
+      const iosPopup = resolveSurface({ layer: "popover" });
       expect(iosPopup.materialMode).toBe("opaque");
       expect(iosPopup.platformProps.ios).toBeUndefined();
       expect(blurOf(iosPopup)).toBeUndefined();
@@ -282,32 +274,36 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "11";
       selectTheme(null);
       selectTheme(materialTheme());
-      const winView = layerSurface("toast");
+      const winView = resolveSurface({ layer: "toast" });
       expect(winView.materialMode).toBe("opaque");
       expect(blurOf(winView)).toBeUndefined();
       expect(alphaOf(winView.style.backgroundColor)).toBe(1);
-      const winPopup = layerSurface("popover");
+      const winPopup = resolveSurface({ layer: "popover" });
       expect(winPopup.materialMode).toBe("native");
       expect(winPopup.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
       // The bare system blur gets the surface's own fill at Acrylic's luminosity opacity.
       colorSchemeSig.set("light");
-      expect(alphaOf(layerSurface("popover").materialStyle.backgroundColor)).toBeCloseTo(0.85);
+      expect(
+        alphaOf(resolveSurface({ layer: "popover" }).materialStyle.backgroundColor),
+      ).toBeCloseTo(0.85);
       colorSchemeSig.set("dark");
-      expect(alphaOf(layerSurface("popover").materialStyle.backgroundColor)).toBeCloseTo(0.96);
+      expect(
+        alphaOf(resolveSurface({ layer: "popover" }).materialStyle.backgroundColor),
+      ).toBeCloseTo(0.96);
       // window-level chrome has no app content under it, so Windows draws its solid fill.
       colorSchemeSig.set("light");
-      const winChromeLight = layerSurface("chrome");
+      const winChromeLight = resolveSurface({ layer: "chrome" });
       expect(winChromeLight.materialMode).toBe("opaque");
       expect(winChromeLight.style.backdropFilter).toBeUndefined();
       expect(alphaOf(winChromeLight.style.backgroundColor)).toBe(1);
       colorSchemeSig.set("dark");
-      const winChromeDark = layerSurface("chrome");
+      const winChromeDark = resolveSurface({ layer: "chrome" });
       expect(winChromeDark.materialMode).toBe("opaque");
       expect(winChromeDark.style.backdropFilter).toBeUndefined();
       expect(alphaOf(winChromeDark.style.backgroundColor)).toBe(1);
       expect(winChromeDark.style.backgroundColor).not.toBe(winChromeLight.style.backgroundColor);
-      expect(layerSurface("toast").materialMode).toBe("opaque");
-      expect(blurOf(layerSurface("toast"))).toBeUndefined();
+      expect(resolveSurface({ layer: "toast" }).materialMode).toBe("opaque");
+      expect(blurOf(resolveSurface({ layer: "toast" }))).toBeUndefined();
       colorSchemeSig.set("light");
 
       // Web and Linux are opaque (they draw no system material); Android is opaque below API 33
@@ -316,7 +312,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         platformMock.os = os;
         selectTheme(null);
         selectTheme(materialTheme());
-        const panel = layerSurface("toast");
+        const panel = resolveSurface({ layer: "toast" });
         expect(panel.materialMode).toBe("opaque");
         expect(panel.style.backdropFilter).toBeUndefined();
         expect(alphaOf(panel.style.backgroundColor)).toBe(1);
@@ -325,7 +321,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "33";
       selectTheme(null);
       selectTheme(materialTheme());
-      const flatAndroid = layerSurface("toast");
+      const flatAndroid = resolveSurface({ layer: "toast" });
       expect(flatAndroid.materialMode).toBe("opaque");
       expect(flatAndroid.style.backdropFilter).toBeUndefined();
       expect(alphaOf(flatAndroid.style.backgroundColor)).toBe(1);
@@ -333,17 +329,17 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "1";
       selectTheme(null);
       selectTheme(materialTheme());
-      expect(layerSurface("chrome").materialMode).toBe("opaque");
+      expect(resolveSurface({ layer: "chrome" }).materialMode).toBe("opaque");
       platformMock.os = "android";
       platformMock.version = "33";
       selectTheme(null);
       selectTheme(materialTheme({ glass: true }));
-      expect(layerSurface("chrome").materialMode).toBe("glass");
-      expect(layerSurface("toast").materialMode).toBe("opaque");
+      expect(resolveSurface({ layer: "chrome" }).materialMode).toBe("glass");
+      expect(resolveSurface({ layer: "toast" }).materialMode).toBe("opaque");
       platformMock.version = "32";
       selectTheme(null);
       selectTheme(materialTheme({ glass: true }));
-      expect(layerSurface("chrome").materialMode).toBe("opaque");
+      expect(resolveSurface({ layer: "chrome" }).materialMode).toBe("opaque");
     } finally {
       platformMock.os = "macos";
       platformMock.version = "26.0";
@@ -357,29 +353,29 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "26.0";
       selectTheme(apple);
       expect(stateMod.windowBackdrop()).toBe("sidebar");
-      const chrome = layerSurface("chrome");
+      const chrome = resolveSurface({ layer: "chrome" });
       expect(chrome.materialMode).toBe("window");
       expect(chrome.style.backgroundColor).toBeUndefined();
       expect(chrome.materialStyle.backgroundColor).toBeUndefined();
       expect(chrome.style.boxShadow).toBeUndefined();
       expect(chrome.style.borderColor).toBeDefined();
       expect(chrome.platformProps).toEqual({});
-      expect(surfacesMod.layerIsTranslucent("chrome")).toBe(true);
+      expect(resolveSurface({ layer: "chrome" }).materialMode !== "opaque").toBe(true);
       // Popups keep their own ladder rung.
-      expect(layerSurface("toast").materialMode).toBe("native");
+      expect(resolveSurface({ layer: "toast" }).materialMode).toBe("native");
 
       // A theme without a window material draws its opaque chrome over the window material.
       selectTheme(shadcn);
       expect(stateMod.windowBackdrop()).toBe("none");
-      expect(layerSurface("chrome").materialMode).toBe("opaque");
-      expect(layerSurface("chrome").style.backgroundColor).toBeDefined();
-      expect(surfacesMod.layerIsTranslucent("chrome")).toBe(false);
+      expect(resolveSurface({ layer: "chrome" }).materialMode).toBe("opaque");
+      expect(resolveSurface({ layer: "chrome" }).style.backgroundColor).toBeDefined();
+      expect(resolveSurface({ layer: "chrome" }).materialMode !== "opaque").toBe(false);
 
       // Windows carries the same rung for WinUI.
       platformMock.os = "windows";
       platformMock.version = "11";
       selectTheme(winui);
-      const winChrome = layerSurface("chrome");
+      const winChrome = resolveSurface({ layer: "chrome" });
       expect(winChrome.materialMode).toBe("window");
       expect(winChrome.style.backgroundColor).toBeUndefined();
       expect(winChrome.style.boxShadow).toBeUndefined();
@@ -416,7 +412,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.os = "macos";
       platformMock.version = "26.0";
       selectTheme(apple);
-      expect(layerSurface("chrome").materialMode).toBe("window");
+      expect(resolveSurface({ layer: "chrome" }).materialMode).toBe("window");
       expect(windowContentSurface()).toBeNull();
     } finally {
       stateMod.declareWindowBackdrop("none");
@@ -447,7 +443,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(themed);
     platformMock.os = "macos";
     platformMock.version = "26.0";
-    const overlay = layerSurface("toast");
+    const overlay = resolveSurface({ layer: "toast" });
     expect(overlay.materialMode).toBe("native");
     expect(alphaOf(overlay.materialStyle.backgroundColor)).toBeCloseTo(0.25, 2);
     expect(typeof overlay.style.backgroundColor).toBe("string");
@@ -456,7 +452,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     platformMock.version = "26.0";
     selectTheme(null);
     selectTheme(themed);
-    const iosModal = layerSurface("modal");
+    const iosModal = resolveSurface({ layer: "modal" });
     expect(iosModal.materialMode).toBe("native");
     expect(iosModal.platformProps.ios).toEqual({ backdropMaterial: "thick" });
     expect(iosModal.style.backdropFilter).toBe("blur(30px)");
@@ -476,7 +472,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         surfaces: { glass: { material: "glass-tinted" } },
       }),
     );
-    const dock = layerSurface("dock");
+    const dock = resolveSurface({ layer: "dock" });
     expect(dock.materialMode).toBe("glass");
     expect(dock.materialStyle.glassTintColor).toBeDefined();
     expect(dock.materialStyle.backgroundColor).toBeUndefined();
@@ -504,6 +500,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
 
   test("a material that cannot draw falls back to the surface with material: null", () => {
     const roles = ["chrome", "overlay", "modal", "hint", "glass"] as const;
+    const layerOf = {
+      chrome: "chrome",
+      overlay: "toast",
+      modal: "modal",
+      hint: "tooltip",
+      glass: "dock",
+    } as const;
     for (const theme of [apple, material, nshGallery, shadcn, winui]) {
       for (const role of roles) {
         const plain = defineTheme({
@@ -518,9 +521,9 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
           for (const mode of ["light", "dark"] as const) {
             colorSchemeSig.set(mode);
             selectTheme(theme);
-            const withMaterial = surface(role);
+            const withMaterial = resolveSurface({ layer: layerOf[role], host: "view" });
             selectTheme(plain);
-            const withoutMaterial = surface(role);
+            const withoutMaterial = resolveSurface({ layer: layerOf[role], host: "view" });
             expect(withoutMaterial.material, `${theme.id} ${os} ${mode} ${role}`).toBeNull();
             expect(
               { ...withMaterial, material: null },
@@ -588,17 +591,61 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   });
 
   test("layer readers follow the run's pointer tier and resolve through the role", () => {
-    const { layerHost, layerRole, layerSurface, surface } = surfacesMod;
+    const { layerHost, layerRole } = surfacesMod;
     expect(layerRole("popover")).toBe("overlay");
     expect(layerRole("sticky")).toBeNull();
     expect(layerHost("popover")).toBe("popup");
     expect(layerHost("toast")).toBe("view");
-    expect(layerSurface("popover")).toBe(layerSurface("popover"));
-    expect(layerSurface("popover").layer).toBe("popover");
-    expect(surface("overlay").layer).toBeUndefined();
-    expect(surface("overlay").material).toEqual(layerSurface("toast").material);
-    expect(layerSurface("modal", { nested: true })).toBe(layerSurface("modal", { nested: true }));
-    expect(layerSurfaceBody("toast")).not.toBe(layerSurface("toast"));
+    expect(resolveSurface({ layer: "popover" })).toBe(resolveSurface({ layer: "popover" }));
+    expect(resolveSurface({ layer: "popover" }).request).toEqual({ layer: "popover" });
+    expect(resolveSurface({ layer: "toast", host: "view" }).request).toEqual({
+      layer: "toast",
+      host: "view",
+    });
+    expect(resolveSurface({ layer: "toast", host: "view" }).material).toEqual(
+      resolveSurface({ layer: "toast" }).material,
+    );
+    expect(resolveSurface({ layer: "modal", nested: true })).toBe(
+      resolveSurface({ layer: "modal", nested: true }),
+    );
+    expect(resolveSurface({ layer: "toast", elevation: false })).not.toBe(
+      resolveSurface({ layer: "toast" }),
+    );
+  });
+
+  test("resolveSurface rejects role/layer mix-ups at the type level", () => {
+    const invalidRequests = () => {
+      // @ts-expect-error — a request is either an in-flow role or a stacking layer, never both.
+      resolveSurface({ role: "card", layer: "toast" });
+      // @ts-expect-error — a stacking layer's role is not an in-flow role.
+      resolveSurface({ role: "overlay" });
+    };
+    expect(typeof invalidRequests).toBe("function");
+  });
+
+  test("resolveSurface overrides and clears material, drops elevation and keeps a nested request", () => {
+    selectTheme(apple);
+    const base = resolveSurface({ layer: "popover" });
+    expect(base.material).not.toBeNull();
+    const thick = resolveSurface({ layer: "popover", material: "thick" });
+    expect(thick.material?.name).toBe("thick");
+    expect(thick).not.toBe(base);
+    const none = resolveSurface({ layer: "popover", material: null });
+    expect(none.material).toBeNull();
+    expect(none.materialMode).toBe("opaque");
+
+    const flat = resolveSurface({ role: "card", elevation: false });
+    expect(flat.style.boxShadow).toBeUndefined();
+    expect(resolveSurface({ role: "card" }).style.boxShadow).toBeDefined();
+
+    const request = { layer: "toast", host: "popup", material: null, nested: true } as const;
+    const nested = resolveSurface(request);
+    expect(nested.request).toEqual(request);
+    expect(nested.material).toBeNull();
+    expect(resolveSurface({ layer: "toast", host: "popup", material: null }).material).toBeNull();
+    expect(nested).toBe(
+      resolveSurface({ layer: "toast", host: "popup", material: null, nested: true }),
+    );
   });
 
   test("macOS popup carries the behindWindow backdrop for every role", () => {
@@ -617,26 +664,30 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         },
       }),
     );
-    expect(layerSurface("popover").platformProps.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "popover" }).platformProps.macos?.backdrop).toEqual({
       material: "menu",
       blending: "behindWindow",
       state: "active",
     });
-    expect(layerSurface("modal").platformProps.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop).toEqual({
       material: "sheet",
       blending: "withinWindow",
     });
-    expect(layerSurface("tooltip").platformProps.macos?.backdrop).toEqual({
+    expect(resolveSurface({ layer: "tooltip" }).platformProps.macos?.backdrop).toEqual({
       material: "toolTip",
       blending: "behindWindow",
       state: "active",
     });
     // A panel laid in a view of the window blends within it, not behind the window.
-    expect(layerSurface("popover", { host: "view" }).platformProps.macos?.backdrop).toEqual({
+    expect(
+      resolveSurface({ layer: "popover", host: "view" }).platformProps.macos?.backdrop,
+    ).toEqual({
       material: "menu",
       blending: "withinWindow",
     });
-    expect(layerSurface("tooltip", { host: "view" }).platformProps.macos?.backdrop).toEqual({
+    expect(
+      resolveSurface({ layer: "tooltip", host: "view" }).platformProps.macos?.backdrop,
+    ).toEqual({
       material: "toolTip",
       blending: "withinWindow",
     });
@@ -650,14 +701,14 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(null);
     selectTheme(apple);
     // A view (a Sheet, a Dialog's card) carries the iOS material itself.
-    const view = layerSurface("modal");
+    const view = resolveSurface({ layer: "modal" });
     expect(view.materialMode).toBe("native");
     expect(view.platformProps.ios).toEqual({ backdropMaterial: "thick" });
     // iOS draws the named material through a backdrop blur: without one the view is clear.
     expect(view.materialStyle.backdropFilter).toBe("blur(30px)");
-    expect(layerSurface("toast").materialStyle.backdropFilter).toBe("blur(30px)");
+    expect(resolveSurface({ layer: "toast" }).materialStyle.backdropFilter).toBe("blur(30px)");
     // A base popup box (a menu's or a select's sheet) takes a style alone: it draws its own surface.
-    const popup = layerSurface("modal", { host: "popup" });
+    const popup = resolveSurface({ layer: "modal", host: "popup" });
     expect(popup.materialMode).toBe("opaque");
     expect(popup.platformProps.ios).toBeUndefined();
     expect(popup.materialStyle.backdropFilter).toBeUndefined();
@@ -730,55 +781,55 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(feedback.hoverClass).toContain("8%");
   });
 
-  test("surface, surfaceBody, surfaceShadow, surfaceHasEdgeLine and surfaceIsTranslucent hit cache and invalidate on theme/mode/motion change", () => {
-    const c1 = surface("card");
-    const c2 = surface("card");
+  test("resolveSurface, controlFace, surfaceHasEdgeLine and surfaceBorderBottom hit cache and invalidate on theme/mode/motion change", () => {
+    const c1 = resolveSurface({ role: "card" });
+    const c2 = resolveSurface({ role: "card" });
     expect(c1).toBe(c2);
 
-    const b1 = surfaceBody("card");
-    const b2 = surfaceBody("card");
+    const b1 = resolveSurface({ role: "card", elevation: false });
+    const b2 = resolveSurface({ role: "card", elevation: false });
     expect(b1).toBe(b2);
 
-    const s1 = controlFaceShadow("raised");
-    const s2 = controlFaceShadow("raised");
+    const s1 = controlFace("raised").style.boxShadow;
+    const s2 = controlFace("raised").style.boxShadow;
     expect(s1).toBe(s2);
 
-    expect(surfaceIsTranslucent("glass")).toBe(true);
+    expect(resolveSurface({ layer: "dock", host: "view" }).materialMode !== "opaque").toBe(true);
 
     // Theme with edge lines (winui) and translucent glass (apple)
     selectTheme(winui);
-    expect(surface("card")).not.toBe(c1);
-    expect(surfaceBody("card")).not.toBe(b1);
-    expect(controlFaceShadow("raised")).toBe("none");
-    expect(controlFaceShadow("raised")).toBe("none");
+    expect(resolveSurface({ role: "card" })).not.toBe(c1);
+    expect(resolveSurface({ role: "card", elevation: false })).not.toBe(b1);
+    expect(controlFace("raised").style.boxShadow).toBe("none");
+    expect(controlFace("raised").style.boxShadow).toBe("none");
 
     // Apple's glass is the system glass on macOS: the platform draws it.
     selectTheme(apple);
-    expect(surfaceIsTranslucent("glass")).toBe(true);
-    expect(surfaceIsTranslucent("card")).toBe(false);
-    expect(layerSurface("dock").style.glassEffect).toBe("regular");
+    expect(resolveSurface({ layer: "dock", host: "view" }).materialMode !== "opaque").toBe(true);
+    expect(resolveSurface({ role: "card" }).materialMode !== "opaque").toBe(false);
+    expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBe("regular");
 
     // On the web the system material cannot draw: the role draws its own opaque surface.
     platformMock.os = "web";
     selectTheme(winui);
-    expect(layerSurface("dock").materialMode).toBe("opaque");
-    expect(layerSurface("dock").style.backdropFilter).toBeUndefined();
-    expect(layerSurface("dock").style.backgroundColor).toBeDefined();
+    expect(resolveSurface({ layer: "dock" }).materialMode).toBe("opaque");
+    expect(resolveSurface({ layer: "dock" }).style.backdropFilter).toBeUndefined();
+    expect(resolveSurface({ layer: "dock" }).style.backgroundColor).toBeDefined();
     platformMock.os = "macos";
     selectTheme(apple);
 
     // Appearance change invalidates memo tables
-    const appleLightCard = surface("card");
-    const appleLightShadow = controlFaceShadow("raised");
+    const appleLightCard = resolveSurface({ role: "card" });
+    const appleLightShadow = controlFace("raised").style.boxShadow;
     colorSchemeSig.set("dark");
-    expect(surface("card")).not.toBe(appleLightCard);
-    expect(controlFaceShadow("raised")).not.toBe(appleLightShadow);
+    expect(resolveSurface({ role: "card" })).not.toBe(appleLightCard);
+    expect(controlFace("raised").style.boxShadow).not.toBe(appleLightShadow);
 
     // Reduced motion change invalidates memo tables.
     selectTheme(winui);
-    const lit = layerSurface("dock");
+    const lit = resolveSurface({ layer: "dock" });
     reduceMotionSig.set(true);
-    expect(layerSurface("dock")).not.toBe(lit);
+    expect(resolveSurface({ layer: "dock" })).not.toBe(lit);
     expect(motion.transition("opacity", "fast")).toEqual({ transitionProperty: "none" });
 
     // Surface with shadow: undefined caches the undefined result via Map.has
@@ -795,10 +846,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     };
     selectTheme(unshadowed);
     tokenCalls.clear();
-    expect(surfaceShadow("card")).toBeUndefined();
+    expect(resolveSurface({ role: "card" }).style.boxShadow).toBeUndefined();
     const afterFirstRead = tokenCalls.get("card") ?? 0;
     expect(afterFirstRead).toBe(1);
-    expect(surfaceShadow("card")).toBeUndefined();
+    expect(resolveSurface({ role: "card" }).style.boxShadow).toBeUndefined();
     expect(tokenCalls.get("card")).toBe(afterFirstRead);
   });
 
@@ -962,7 +1013,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
 
 /**
  * The paired foregrounds: every face names the ink its content takes, and a component reads it where
- * it draws (`surface(role).ink`, `control("list").highlightInk`, `control("button").secondary.ink`)
+ * it draws (`resolveSurface({ role }).ink`, `control("list").highlightInk`, `control("button").secondary.ink`)
  * instead of putting the text's ink on a fill that belongs to another pair.
  */
 describe("paired foregrounds", () => {
@@ -991,12 +1042,15 @@ describe("paired foregrounds", () => {
         popover: activeThemeFile.cssVars.light["popover-foreground"],
       });
       // The card and the overlay name their pair; the roles that name none keep the text's.
-      expect({ name, ink: surface("card").ink }).toEqual({ name, ink: ink(colors.cardForeground) });
-      expect({ name, ink: surfaceBody("card").ink }).toEqual({
+      expect({ name, ink: resolveSurface({ role: "card" }).ink }).toEqual({
         name,
         ink: ink(colors.cardForeground),
       });
-      expect({ name, ink: layerSurface("toast").ink }).toEqual({
+      expect({ name, ink: resolveSurface({ role: "card", elevation: false }).ink }).toEqual({
+        name,
+        ink: ink(colors.cardForeground),
+      });
+      expect({ name, ink: resolveSurface({ layer: "toast" }).ink }).toEqual({
         name,
         ink: ink(colors.popoverForeground),
       });
@@ -1004,7 +1058,7 @@ describe("paired foregrounds", () => {
         name,
         ink: ink(colors.foreground),
       });
-      expect({ name, ink: layerSurface("modal").ink }).toEqual({
+      expect({ name, ink: resolveSurface({ layer: "modal" }).ink }).toEqual({
         name,
         ink: ink(colors.foreground),
       });
@@ -1036,8 +1090,8 @@ describe("paired foregrounds", () => {
     });
     expect(colors.cardForeground).toBe(colors.foreground);
     expect(colors.accentForeground).toBe(colors.foreground);
-    expect(surface("card").ink).toBe(colors.foreground);
-    expect(layerSurface("toast").ink).toBe(colors.foreground);
+    expect(resolveSurface({ role: "card" }).ink).toBe(colors.foreground);
+    expect(resolveSurface({ layer: "toast" }).ink).toBe(colors.foreground);
   });
 
   test("the ink of a fill is its pair, and only while the fill is that colour", () => {
@@ -1308,6 +1362,17 @@ describe("resolved looks stay put", () => {
     "well",
   ] as const;
   const surfaceRoles = ["card", "chrome", "inset", "overlay", "modal", "hint", "glass"] as const;
+  const surfaceLayerOf = {
+    chrome: "chrome",
+    overlay: "toast",
+    modal: "modal",
+    hint: "tooltip",
+    glass: "dock",
+  } as const;
+  const surfaceOf = (role: (typeof surfaceRoles)[number]) =>
+    role === "card" || role === "inset"
+      ? resolveSurface({ role })
+      : resolveSurface({ layer: surfaceLayerOf[role], host: "view" });
   const controlFaces = ["primary", "raised"] as const;
   const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["md"], ["lg"]];
 
@@ -1350,7 +1415,7 @@ describe("resolved looks stay put", () => {
         colorSchemeSig.set(mode);
         selectTheme(theme);
         const controls = Object.fromEntries(controlNames.map((c) => [c, plain(control(c))]));
-        const surfaces = Object.fromEntries(surfaceRoles.map((r) => [r, plain(surface(r))]));
+        const surfaces = Object.fromEntries(surfaceRoles.map((r) => [r, plain(surfaceOf(r))]));
         const faces = Object.fromEntries(controlFaces.map((f) => [f, plain(controlFace(f))]));
         expect({ controls, surfaces, controlFaces: faces }).toMatchSnapshot();
       });

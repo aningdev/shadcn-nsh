@@ -4,7 +4,6 @@
 import {
   alpha,
   colors,
-  surface,
   control,
   isDark,
   motion,
@@ -12,6 +11,7 @@ import {
   TERMINAL_GAP,
   shape,
   font,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
 import { createAnimatedValue, platform, Scroll, Text, View } from "nsh";
@@ -66,7 +66,7 @@ export function stage(): ViewStyle {
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.line,
-    ...surface("inset").style,
+    ...resolveSurface({ role: "inset" }).style,
   };
 }
 

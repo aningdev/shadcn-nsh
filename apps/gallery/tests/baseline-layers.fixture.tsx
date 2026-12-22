@@ -1,4 +1,4 @@
-import { LAYERS, layerSurface, selectTheme, type SurfaceLayerName } from "@shadcn-nsh/theme";
+import { LAYERS, resolveSurface, selectTheme, type SurfaceLayerName } from "@shadcn-nsh/theme";
 import { createAnimatedValue, mount, Scroll, signal, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -49,8 +49,8 @@ const chromeNav = createNavStack([{ name: "root" }]);
 /** The platform material a layer receives on the current platform and theme. */
 const probe = (layer: SurfaceLayerName) =>
   JSON.stringify({
-    mode: layerSurface(layer).materialMode,
-    platformProps: layerSurface(layer).platformProps,
+    mode: resolveSurface({ layer: layer }).materialMode,
+    platformProps: resolveSurface({ layer: layer }).platformProps,
   });
 
 function App() {

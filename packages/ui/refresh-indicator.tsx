@@ -6,7 +6,6 @@ import { split, View } from "nsh";
 import { colors, controlFace, controlHeight, iconSize, stroke } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { hostMaterial } from "./lib/surface";
 import { Spinner } from "./spinner";
 
 /** A refresh indicator's props. */
@@ -80,7 +79,8 @@ export const REFRESH_INDICATOR_HEIGHT = 72;
 /** The raised surface material a refresh chip sits on, read where it is drawn. */
 function raisedMaterial() {
   // The chip is a small control over the list: it wears the raised control face, not a layer.
-  return hostMaterial(controlFace("raised"));
+  const look = controlFace("raised");
+  return { style: look.materialStyle, props: look.platformProps };
 }
 
 /**

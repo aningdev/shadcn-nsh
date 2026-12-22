@@ -22,9 +22,9 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   tints,
   type TypeRole,
+  resolveSurface,
 } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
@@ -498,7 +498,9 @@ const codeBlockLook: CodeBlockLook = {
     borderColor: variant === "destructive" ? colors.destructive : colors.border,
     ...rounded(shape.control),
     backgroundColor:
-      variant === "destructive" ? tints.destructive : surface("inset").style.backgroundColor,
+      variant === "destructive"
+        ? tints.destructive
+        : resolveSurface({ role: "inset" }).style.backgroundColor,
   }),
   header: (variant, size) => ({
     flexDirection: "row",

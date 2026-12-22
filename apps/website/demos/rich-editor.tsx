@@ -2,7 +2,7 @@
 // library's RichEditor: its toolbar, its markdown and its events. The editor is
 // `editor.tsx`.
 
-import { control, font, layerSurface, rounded } from "@shadcn-nsh/theme";
+import { control, font, resolveSurface, rounded } from "@shadcn-nsh/theme";
 import {
   Check,
   ExternalLink,
@@ -44,7 +44,7 @@ import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 /** The link bubble's card: the overlay surface, the popup's corners and a small note's room. */
 const bubbleFace = (): ViewStyle => ({
   ...rounded(control("popup").corner),
-  ...layerSurface("popover").style,
+  ...resolveSurface({ layer: "popover" }).style,
   padding: 12,
   gap: 4,
 });

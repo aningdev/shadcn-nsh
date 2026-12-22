@@ -194,7 +194,7 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "",
     '表里的档位使用 `regular` 材质与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `opaque`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `sheet`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；Windows 的 `view` 与窗口级 `chrome` 走 `opaque`。iOS 的 `backdropMaterial` 固定配 `blur(30px)` 的 `backdropFilter`。',
     "",
-    '弹层统一经 `packages/ui/lib/layer.tsx` 的 `layerMaterial(layer)` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `layerSurface(layer)` 配 `SurfaceFrame` / `hostMaterial(look)` 取 `materialStyle` 与平台 props，只接样式的调用点取 `layerSurface(layer).style`（自带独立底色）。',
+    '弹层统一经 `packages/ui/lib/layer.tsx` 的 `popupHost(resolveSurface({ layer, host: "popup" }))` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `resolveSurface({ layer })` 配 `SurfaceFrame` 或直接展开 `platformProps` / `materialStyle` 取平台 props 与材质样式；只接样式的调用点取 `resolveSurface({ layer }).style`（自带独立底色）。',
     "",
   ].join("\n");
 }

@@ -548,7 +548,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.chart.mark.ring": "图表标记切出线外的环宽",
   "controls.chart.legend.size": "图例色块边长",
   "controls.chart.legend.corner": "图例色块圆角策略",
-  "controls.track.face": "滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽",
+  "controls.track.face":
+    '滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽',
   "controls.track.shade": "轨道借用的表面角色阴影（none 无阴影）",
   "controls.track.edge.color": "轨道边色",
   "controls.track.edge.width": "轨道边宽",

@@ -12,8 +12,7 @@
 import {
   alpha,
   colors,
-  layerSurface,
-  surface,
+  resolveSurface,
   feedback,
   follow,
   motion,
@@ -818,7 +817,7 @@ export function ChatDemo() {
                         gap: 8,
                         ...rounded(shape.control),
                         backgroundColor: colors.card,
-                        ...surface("card").style,
+                        ...resolveSurface({ role: "card" }).style,
                         borderWidth: 1,
                         borderColor: colors.border,
                       }}
@@ -949,7 +948,7 @@ export function ChatDemo() {
                 minHeight: 48,
                 paddingHorizontal: 14,
                 ...rounded(shape.container),
-                ...layerSurface("toast").style,
+                ...resolveSurface({ layer: "toast" }).style,
                 borderWidth: 1,
                 borderColor: alpha(
                   bannerKind() === "offline" ? colors.warning : colors.success,
@@ -1018,7 +1017,7 @@ export function ChatDemo() {
               <View
                 style={{
                   ...rounded(shape.container),
-                  ...layerSurface("popover").style,
+                  ...resolveSurface({ layer: "popover" }).style,
                   borderWidth: 1,
                   paddingVertical: 6,
                   // 460 at most, and short of a low window: its rows scroll.
@@ -1126,7 +1125,7 @@ export function ChatDemo() {
               borderRadius: terminal ? 0 : 24,
               ...(terminal ? {} : rounded(24)),
               // Glass like the menu above it, without the blur: nothing scrolls under it.
-              ...layerSurface("dock").style,
+              ...resolveSurface({ layer: "dock" }).style,
               backdropFilter: undefined,
               borderWidth: 1,
               padding: 6,

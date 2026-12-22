@@ -1,4 +1,4 @@
-import { layerSurface, selectTheme } from "@shadcn-nsh/theme";
+import { resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Overlay, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -20,11 +20,19 @@ function App() {
       </View>
       <View
         testID="probe-popup"
-        style={{ width: 2, height: 2, ...layerSurface("popover", { host: "popup" }).materialStyle }}
+        style={{
+          width: 2,
+          height: 2,
+          ...resolveSurface({ layer: "popover", host: "popup" }).materialStyle,
+        }}
       />
       <View
         testID="probe-view"
-        style={{ width: 2, height: 2, ...layerSurface("popover", { host: "view" }).materialStyle }}
+        style={{
+          width: 2,
+          height: 2,
+          ...resolveSurface({ layer: "popover", host: "view" }).materialStyle,
+        }}
       />
       <ThemedSurface layer="popover" testID="panel-view" style={{ padding: 8 }}>
         <Text>In the window</Text>

@@ -10,9 +10,9 @@ import {
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { alpha, font, layerSurface, surfaceBorderWidth } from "../theme";
+import { alpha, font, surfaceBorderWidth, resolveSurface } from "../theme";
 import { Button, type ButtonProps } from "./button";
-import { layerMaterial } from "./lib/layer";
+import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { popInStyles, type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
@@ -264,7 +264,7 @@ interface TooltipLookOptions {
 
 /**
  * A tooltip's bubble (`class` and `style`, on the view inside `nsh/base`'s `Tooltip`):
- * the tooltip layer (`layerSurface("tooltip")`), its face, shadow, edge and backdrop blur.
+ * the tooltip layer (`resolveSurface({ layer: "tooltip" })`), its face, shadow, edge and backdrop blur.
  * One line: a row 8 points apart, 8 by 4 points of padding,
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
@@ -281,7 +281,7 @@ function tooltipLook(o: TooltipLookOptions | undefined, material: ViewStyle) {
     backgroundColor,
     borderColor: edge,
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
-    color: layerSurface("tooltip").ink,
+    color: resolveSurface({ layer: "tooltip" }).ink,
   });
   return {
     class: joinClass(
@@ -318,7 +318,7 @@ function tooltipTitle(): TextStyle {
  */
 function noteInk(): string {
   // A note keeps 72% of the hint ink: a share of the ink it sits on, not a colour of its own.
-  return lookClasses({ color: alpha(layerSurface("tooltip").ink, noteShare) }).class;
+  return lookClasses({ color: alpha(resolveSurface({ layer: "tooltip" }).ink, noteShare) }).class;
 }
 
 /** A shortcut's and a note's ink: the hint ink at 72%. */
@@ -376,7 +376,7 @@ function Bubble(props: BubbleProps) {
     "offset",
     "margin",
   ]);
-  const material = computed(() => layerMaterial("tooltip"));
+  const material = computed(() => popupHost(resolveSurface({ layer: "tooltip", host: "popup" })));
   const look = computed(() => tooltipLook({ rich: props.rich }, material().style));
   const placement = () => props.placement ?? props.side ?? "top";
   return (

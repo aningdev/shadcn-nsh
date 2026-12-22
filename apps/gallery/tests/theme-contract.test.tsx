@@ -2,6 +2,13 @@ import { expect, open, test } from "nsh/test";
 
 import { CAPSULE_RADIUS } from "../../../packages/theme/index";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
+import { ThemedSurface } from "../../../packages/ui";
+
+function invalidThemedSurfaceRole() {
+  // @ts-expect-error — a stacking layer's role is not an in-flow role.
+  return <ThemedSurface role="modal" />;
+}
+if (typeof invalidThemedSurfaceRole !== "function") throw new Error("type check");
 
 type RawCorner = string | number | { pointer: string | number; touch: string | number };
 
@@ -114,7 +121,7 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
     await app.keyboard.press("escape");
     await app.waitUntil(() => !app.shows("id:popover"));
 
-    // Modal surface: DialogContent draws its card with the modal surface (`surface("modal")`).
+    // Modal surface: DialogContent draws its card with the modal surface (`resolveSurface({ layer: "modal", host: "view" })`).
     // 0.10 gives the card's SurfaceFrame no testID of its own, and `DialogContent`'s `testID`
     // lands on the dialog box; the box's frame is read from `layoutTree()` and the modal
     // surface's shadow through `ThemedSurface`, which paints the same surface.

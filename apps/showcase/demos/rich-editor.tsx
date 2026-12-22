@@ -6,7 +6,7 @@ import {
   shape,
   font,
   stroke,
-  layerSurface,
+  resolveSurface,
   surfaceBorderWidth,
   terminal,
 } from "@shadcn-nsh/theme";
@@ -227,7 +227,7 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
  * of its own.
  */
 const bubble = (): ViewStyle => {
-  const edge = layerSurface("popover").materialStyle.borderColor as string | undefined;
+  const edge = resolveSurface({ layer: "popover" }).materialStyle.borderColor as string | undefined;
   return terminal
     ? {
         ...rounded(control("popup").corner),

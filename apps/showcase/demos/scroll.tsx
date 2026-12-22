@@ -1,11 +1,11 @@
 import {
-  surface,
   alpha,
   colors,
   type Tone,
   toneColor,
   shape,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 // Scroll: the official gallery's Scrolling scene
 // (`references/nsh/examples/gallery/demos/Scrolling.tsx`): paging with parallax, snapping cards,
@@ -114,7 +114,7 @@ function Pager() {
           height: 160,
           ...circle(shape.control),
           backgroundColor: colors.card,
-          ...surface("card").style,
+          ...resolveSurface({ role: "card" }).style,
           borderWidth: 1,
           borderColor: colors.line,
         }}
@@ -353,7 +353,7 @@ function Events() {
           height: 180,
           ...circle(shape.control),
           backgroundColor: colors.card,
-          ...surface("card").style,
+          ...resolveSurface({ role: "card" }).style,
           borderWidth: 1,
           borderColor: colors.line,
         }}
@@ -517,7 +517,7 @@ function Zoom() {
           height: 240,
           ...circle(shape.control),
           backgroundColor: colors.card,
-          ...surface("card").style,
+          ...resolveSurface({ role: "card" }).style,
           borderWidth: 1,
           borderColor: colors.line,
         }}
@@ -623,7 +623,7 @@ function Feed() {
           height: 240,
           ...circle(shape.control),
           backgroundColor: colors.card,
-          ...surface("card").style,
+          ...resolveSurface({ role: "card" }).style,
           borderWidth: 1,
           borderColor: colors.line,
         }}

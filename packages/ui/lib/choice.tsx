@@ -17,7 +17,6 @@ import {
   TERMINAL_ROW,
   tints,
   controlFace,
-  controlFaceShadow,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
 import { disabledClass } from "./feedback";
@@ -234,7 +233,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
             ? colors.primaryInk
             : colors.border,
       backgroundColor: on ? tints.primary : colors.secondary,
-      boxShadow: on ? "none" : controlFaceShadow("raised"),
+      boxShadow: on ? "none" : controlFace("raised").style.boxShadow,
       // motion: box-shadow is elevation, and the platform's indicator glide is a spring;
       // reduced motion falls back to an instant change.
       transitionProperty: reduceMotion()

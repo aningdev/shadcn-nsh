@@ -113,7 +113,7 @@ selectTheme(blueTheme);
 - `selectTheme(null)` returns to the theme the app was built with. `nativeTheme()` from `shadcn-nsh/themes/native` picks Apple on iOS/macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery elsewhere.
 - With the CLI, `add theme-<id>` writes one extra theme as a sparse `themes/<id>.ts` `defineTheme()` delta that the app can pass to `selectTheme`; it does not overwrite the build-time theme. `init --theme <id>` builds the app on that theme instead.
 - `theme.json` is the build-time layer read by NSH and Tailwind: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and color roles in `cssVars.light` / `cssVars.dark`. Edit keys rather than replacing the set. Surfaces, materials, controls, metrics, and motion live on the theme spec (`themes/<id>.ts` after a copy), not in `theme.json`.
-- Components and app code read roles through `colors`, `surface()`, `control()`, and `shape` from `@/lib/ui/theme` (or `shadcn-nsh/theme` with `nshm`). Do not copy a role into a module-level constant or read it once at module load; read theme roles during render or inside a getter so `selectTheme()` and light/dark switches update the next render.
+- Components and app code read roles through `colors`, `resolveSurface()`, `control()`, and `shape` from `@/lib/ui/theme` (or `shadcn-nsh/theme` with `nshm`). Do not copy a role into a module-level constant or read it once at module load; read theme roles during render or inside a getter so `selectTheme()` and light/dark switches update the next render.
 - To remember a user's theme, appearance, or language, use `createPreferences` (see the customizing guide); await `restore()` at startup before mount.
 
 ## Icons
@@ -127,7 +127,7 @@ selectTheme(blueTheme);
 
 ## Styling rules for apps
 
-- **No color literals in app or component code.** Everything outside theme definitions (`theme.json` and `themes/<id>.ts`) uses theme roles/tokens (`colors`, `surface()`, `control()`, `shape`, etc.). Add a missing role to the theme rather than writing a hex, RGB, HSL, oklch, or palette value at the call site.
+- **No color literals in app or component code.** Everything outside theme definitions (`theme.json` and `themes/<id>.ts`) uses theme roles/tokens (`colors`, `resolveSurface()`, `control()`, `shape`, etc.). Add a missing role to the theme rather than writing a hex, RGB, HSL, oklch, or palette value at the call site.
 - **Do not style component internals.** Don't wrap or reach into a component's DOM to paint its content or states. Overrides on a component use only its `class` / `style` props (and documented style props like `hoverStyle`). For variants, sizes, or behavior changes, add or change the variant/look in the copied component — never per-screen CSS hacks.
 - **Missing capability: edit the copied component.** With copy-into-app, the file is yours: the public shell (exports, props, parts) is at the top, and private `*Look` helpers are at the bottom. Change the shell for API/structure, the private look for one control's appearance, or shared helpers in `lib/ui/`. Keep `nsh/base` behavior props intact.
 - **Behavior stays in `nsh/base`.** Keyboard navigation, focus, dismissal, and accessibility are provided by `nsh/base`; do not reimplement them in app code. If a base capability is missing or wrong, report it to NSH rather than faking it in a component shell.

@@ -24,7 +24,6 @@ import { colors, controlFace, feedback, font, stroke, terminal } from "../theme"
 import { pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { hostMaterial } from "./lib/surface";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
 /** Every prop of `nsh/base` DockArea. */
@@ -164,7 +163,10 @@ export function DockDragPreview(props: {
 }) {
   const [, rest] = split(props, ["title", "class", "classList", "style"]);
   // A dock is a small control over the content: it wears the raised control face, not a layer.
-  const material = computed(() => hostMaterial(controlFace("raised")));
+  const material = computed(() => {
+    const look = controlFace("raised");
+    return { style: look.materialStyle, props: look.platformProps };
+  });
   const chip = computed(() => lookClasses(material().style));
   return (
     <View

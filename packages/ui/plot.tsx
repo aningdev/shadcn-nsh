@@ -17,13 +17,12 @@ import {
   chart,
   colors,
   control,
-  layerSurface,
   rounded,
-  surface,
   surfaceBorderWidth,
   stroke,
   terminal,
   font,
+  resolveSurface,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
@@ -243,7 +242,7 @@ function plotDotStyle(): ViewStyle {
  * the inset's, so it cuts out of the line. */
 export const plotHoverDot = (color: string): ViewStyle => ({
   backgroundColor: color,
-  borderColor: surface("inset").style.backgroundColor,
+  borderColor: resolveSurface({ role: "inset" }).style.backgroundColor,
 });
 
 /** A wash under a line (an `Area`'s `backgroundStyle`): `color` at `top`
@@ -263,7 +262,7 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const material = layerSurface("tooltip").style;
+  const material = resolveSurface({ layer: "tooltip" }).style;
   const edge = material.borderColor;
   return {
     ...material,

@@ -337,7 +337,7 @@
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.switch.thumb.checked.face` | 开关滑块打开态底色 | `oklch(1 0 0)` | `background` / `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.switch.thumb.checked.edge` | 开关滑块打开态边色 | `oklch(from {primary} calc(l - 0.12656) calc(c - 0.02284) calc(h + 0.458))` / `oklch(from {primary} calc(l - 0.16874) calc(c - 0.00503) calc(h + 1.497))` | `transparent` | `transparent` | `transparent` | `transparent` |
-| `controls.track.face` | 滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
+| `controls.track.face` | 滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |

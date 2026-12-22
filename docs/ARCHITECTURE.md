@@ -57,7 +57,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `date-format`：按语言与用户区域设置写日期与月份（`Intl`、ICU 短日期样式、`hourCycle`），月份名用应用文字的语言；`numerals`：等宽数字的类（`tabular-nums`）
   - `list-popup`：弹层里的选项列表（`Select`、`Combobox`、`DatePicker` 共用的面与行）
   - `preferences`：用户选的主题、明暗与语言，写成数据描述，立即生效并存进 app 的 `Storage`，下次启动先读回；不是组件用的原语，是给应用的，只被模板用
-  - `layer`：层级材质（`layerMaterial`、`layerSurface`）与根层登记，按叠放顺序画已登记的层，所以 toast 在打开的对话框之上
+  - `layer`：层级材质（`resolveSurface`、`popupHost`）与根层登记，按叠放顺序画已登记的层，所以 toast 在打开的对话框之上
   - `surface`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `ThemedSurface` 与 `PopIn` 共用的表面着色器渲染器，效果读 `sample` 值，不匹配 shader 源码文本
 
   有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在各自应用的 `look.ts`（`apps/website/demos/look.ts`、`apps/showcase/look.ts`），从主题角色搭出来，不进 `lib`，也不从 `lib` 取。
@@ -134,7 +134,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | **构建时主题** | `nsh.json` 指向的 `theme.json`，以及 `init` 装上的读取层 | `init --theme <name>`（记在 `nsh-ui.json`）                         |
 | **AppTheme**   | `{ id, label, theme, spec }`                             | `theme-<name>` 条目；`add theme-<name>` 多装一套到 `themes/<name>/` |
 
-`selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题。圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（主题按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`。`surface(role)` / `layerSurface(layer)` / `layerMaterial(layer)` / `control()` 在 JSX 里读；存进模块级常量后，运行时切换不会跟着变。层级面的角色、宿主与材质由 `LAYERS` 决定，组件按视觉位置读 `layerSurface` / `layerMaterial`，不读 `surface` 的旧层级角色，见 [`theme.md`](theme.md#层级与材质) 与 [`component-authoring.md`](component-authoring.md#层级)。派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次：`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废，所以一次提交读上千次也只是查表。新增派生值时同样走这张表，不在 getter 里重算。键与角色见 [`theme.md`](theme.md)。
+`selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题。圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（主题按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`。`resolveSurface({ role })` / `resolveSurface({ layer })` / `popupHost(...)` / `control()` 在 JSX 里读；存进模块级常量后，运行时切换不会跟着变。层级面的角色、宿主与材质由 `LAYERS` 决定，组件按视觉位置读 `resolveSurface({ layer })` / `popupHost(...)`，不读 `resolveSurface({ role })` 的旧层级角色，见 [`theme.md`](theme.md#层级与材质) 与 [`component-authoring.md`](component-authoring.md#层级)。派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次：`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废，所以一次提交读上千次也只是查表。新增派生值时同样走这张表，不在 getter 里重算。键与角色见 [`theme.md`](theme.md)。
 
 ## Rules
 
@@ -143,7 +143,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | 规则                     | 判定                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **颜色只来自主题**       | 组件、`lib`、两处演示（`apps/website/demos`、`apps/showcase`）与主题读取层不写颜色字面量。例外在该行或上一行标 `// color: <原因>`。`check:ui`（`scripts/lint/ui-rules.ts`）                                                                                                                                                              |
-| **不用 `sidebar-*`**     | 主题不导出 NSH shadcn 默认的 `sidebar-*`，产品与两处应用里也不写这类类名与变量（窗口框用 `layerSurface("chrome")`，配对墨色用 `card-foreground` / `secondary-foreground` 等）。`check:sidebar`（`scripts/lint/sidebar.ts`）                                                                                                              |
+| **不用 `sidebar-*`**     | 主题不导出 NSH shadcn 默认的 `sidebar-*`，产品与两处应用里也不写这类类名与变量（窗口框用 `resolveSurface({ layer: "chrome" })`，配对墨色用 `card-foreground` / `secondary-foreground` 等）。`check:sidebar`（`scripts/lint/sidebar.ts`）                                                                                                 |
 | **外壳透传 props**       | props 是对应 `nsh/base` props 加自己的轴。`props.test-d.ts`，由 `nsh check apps/website/demos` 跑；每个 import `nsh/base` 的组件都要在那里有 `KeepsBase` 断言，或在 `scripts/lint/props-coverage.test.ts` 登记为不适用                                                                                                                   |
 | **registry 依赖如实**    | `registryDependencies` 等于实际 import，相对 import 必须有条目分发。`registry:build`                                                                                                                                                                                                                                                     |
 | **侧向随阅读方向**       | 不对称的 left/right 用 `start`/`end`。两侧同值，或标了 `// physical: <原因>` 的，除外。`check:ui -- --only rtl`                                                                                                                                                                                                                          |

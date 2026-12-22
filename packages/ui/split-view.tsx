@@ -18,12 +18,12 @@ import {
   colors,
   font,
   header,
-  layerSurface,
   stroke,
   surfaceBorderBottom,
   surfaceBorderWidth,
   terminal,
   windowContentSurface,
+  resolveSurface,
 } from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
@@ -285,7 +285,7 @@ const systemHeader = platform.os === "ios" || platform.os === "android";
 /**
  * The split view's own surface: it fills its parent, on the page's fill, and shrinks instead of
  * forcing the columns' widths on the parent. The columns' widths stay the platform's. On a window
- * material (`layerSurface("chrome").materialMode === "window"`) the root leaves the ground to the
+ * material (`resolveSurface({ layer: "chrome" }).materialMode === "window"`) the root leaves the ground to the
  * system window material so the chrome column can show it; a content column takes the theme's
  * `window.content` layer when it states one, and stays opaque otherwise.
  */
@@ -293,14 +293,14 @@ const splitViewLook = {
   root: (): ViewStyle => ({
     flex: 1,
     minWidth: 0,
-    ...(layerSurface("chrome").materialMode === "window"
+    ...(resolveSurface({ layer: "chrome" }).materialMode === "window"
       ? {}
       : { backgroundColor: colors.background }),
   }),
 };
 
 /**
- * A column's page: the sidebar on the window's frame (`layerSurface("chrome")`), the other columns on the
+ * A column's page: the sidebar on the window's frame (`resolveSurface({ layer: "chrome" })`), the other columns on the
  * page's fill or, over a window material, the theme's `window.content` layer. A native chrome material
  * paints no fill, so the sidebar leaves the background absent rather than covering the system material
  * with the page colour. The page itself is `nsh/base`'s, which paints its content over the page view,
@@ -312,10 +312,10 @@ function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
     /** The column page frame's material style: a terminal draws no material over its page. */
     frameStyle: (): ViewStyle | null => {
       if (terminal) return null;
-      return layerSurface("chrome").materialStyle;
+      return resolveSurface({ layer: "chrome" }).materialStyle;
     },
     page: (): ViewStyle => {
-      const chrome = layerSurface("chrome").materialStyle;
+      const chrome = resolveSurface({ layer: "chrome" }).materialStyle;
       const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
       const fill = typeof chrome.backgroundColor === "string" ? chrome.backgroundColor : undefined;
       const content = framed ? null : windowContentSurface({ rounded: rounded() });
@@ -362,9 +362,9 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
         height: 44,
         flexShrink: 0,
         ...(sidebar
-          ? layerSurface("chrome").materialStyle.backgroundColor === undefined
+          ? resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor === undefined
             ? {}
-            : { backgroundColor: layerSurface("chrome").materialStyle.backgroundColor }
+            : { backgroundColor: resolveSurface({ layer: "chrome" }).materialStyle.backgroundColor }
           : windowContentSurface() !== null
             ? {}
             : { backgroundColor: colors.background }),
@@ -438,7 +438,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
       <BaseNavPage
         {...rest}
         contentBackground={
-          (column === "sidebar" && layerSurface("chrome").materialMode === "window") ||
+          (column === "sidebar" && resolveSurface({ layer: "chrome" }).materialMode === "window") ||
           (column !== "sidebar" && content() !== null)
             ? false
             : props.contentBackground
@@ -480,7 +480,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
           }
         >
           <SurfaceFrame
-            look={layerSurface("chrome")}
+            look={resolveSurface({ layer: "chrome" })}
             style={[
               look.frameStyle(),
               {

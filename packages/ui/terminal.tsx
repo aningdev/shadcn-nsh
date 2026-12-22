@@ -8,11 +8,11 @@ import {
   colors,
   control,
   stroke,
-  surfaceShadow,
   terminal as terminalIdiom,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
   tier,
+  resolveSurface,
 } from "../theme";
 import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { joinClass, lookClasses } from "./lib/look";
@@ -97,7 +97,7 @@ function terminalLook(o?: TerminalLookOptions) {
     return {
       backgroundColor: field.face,
       ...fieldEdgeWidths(field),
-      ...fieldRestEdge(field, surfaceShadow("inset")),
+      ...fieldRestEdge(field, resolveSurface({ role: "inset" }).style.boxShadow),
       ...fieldCorners(field),
     } as ViewStyle;
   };

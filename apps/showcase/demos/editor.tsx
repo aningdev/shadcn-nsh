@@ -5,7 +5,7 @@ import {
   font,
   iconSize,
   rounded,
-  layerSurface,
+  resolveSurface,
   stroke,
   surfaceBorderWidth,
   terminal,
@@ -78,7 +78,7 @@ const PANEL_PAD = 4;
  * no fill of its own.
  */
 function panelFrame(): ViewStyle {
-  const overlay = layerSurface("popover");
+  const overlay = resolveSurface({ layer: "popover" });
   return terminal
     ? {
         ...rounded(control("popup").corner),

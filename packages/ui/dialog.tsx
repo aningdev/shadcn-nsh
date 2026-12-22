@@ -22,7 +22,6 @@ import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/b
 
 import {
   colors,
-  layerSurface,
   motion,
   rounded,
   surfaceBorderWidth,
@@ -30,6 +29,7 @@ import {
   shape,
   stroke,
   type ResolvedSurface,
+  resolveSurface,
 } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { isTopModalRoot, Layers, setModalRootOpen } from "./lib/layer";
@@ -393,7 +393,7 @@ export function DialogContent(props: DialogContentProps) {
           when={presented()}
           else={
             <SurfaceFrame
-              look={cardSurface(layerSurface("modal"), flattened(props.style ?? null))}
+              look={cardSurface(resolveSurface({ layer: "modal" }), flattened(props.style ?? null))}
               class={joinClass(card().class, props.class)}
               style={[card().rest, props.style ?? null, frames().style, phaseStyle()]}
             >
@@ -611,7 +611,7 @@ function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
  */
 function dialogCard(): ViewStyle {
   // The card is a view that carries the modal's platform material (`SurfaceFrame`), not a popup box.
-  const modal = terminal ? null : layerSurface("modal").materialStyle;
+  const modal = terminal ? null : resolveSurface({ layer: "modal" }).materialStyle;
   const edge = modal?.borderColor;
   return {
     flexGrow: 1,

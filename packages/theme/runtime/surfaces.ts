@@ -7,7 +7,7 @@ import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsProps } from "n
 import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
-import { materialOf, tintOf, type Material } from "../materials";
+import { materialOf, tintOf, type Material, type MaterialName } from "../materials";
 import type {
   AnyColorKey,
   ControlFaceRole,
@@ -100,7 +100,7 @@ export interface ResolvedSurface {
    * The standalone style of the surface: a single-channel view stays visible without platform
    * material props (native/glass fall back to the layer's opaque background). Read
    * `materialStyle` when the view also carries the platform material props (`SurfaceFrame`,
-   * `hostMaterial`, `layerMaterial`).
+   * `popupHost`).
    */
   readonly style: ViewStyle;
   /**
@@ -111,17 +111,17 @@ export interface ResolvedSurface {
   readonly ink: string;
   readonly platformProps: PlatformMaterialProps;
   /**
-   * The semantic role the surface was resolved for (`surface(role)`, `layerSurface(layer)`); absent
-   * for a layer resolved from a spec alone (`control("tabs").indicator`).
+   * The semantic role the surface was resolved for (`resolveSurface`); absent for a surface
+   * compiled from a spec alone (`control("tabs").indicator`).
    */
   readonly role?: SurfaceRole;
   /** The control face the surface was resolved for (`controlFace(face)`); absent otherwise. */
   readonly face?: ControlFaceRole;
   /**
-   * The stacking layer the surface was resolved for (`layerSurface(layer)`,
-   * `layerSurfaceBody(layer)`); absent for a role in a view (`surface(role)`).
+   * The request the surface was resolved for (`resolveSurface(request)`); absent for control
+   * faces and surfaces compiled from a spec alone.
    */
-  readonly layer?: SurfaceLayerName;
+  readonly request?: SurfaceRequest;
   /** The material this layer declares, resolved for the active appearance; `null` when it declares none. */
   readonly material: Material | null;
   /** How the material draws in this host, or `"opaque"` when there is no material to draw. */
@@ -148,7 +148,7 @@ export function layerHost(layer: Layer): MaterialHost {
   return tier === "touch" ? spec.host.touch : spec.host.desktop;
 }
 
-/** The stacking layer each role paints in on a normal view (`surface(role)`). */
+/** The stacking layer each role paints in on a normal view (`resolveSurface`). */
 const HOME_LAYER: Readonly<Record<SurfaceRole, Layer>> = {
   card: "base",
   inset: "base",
@@ -176,18 +176,7 @@ export function compileSurfaceLayer(
     layer: options.role === undefined ? "base" : HOME_LAYER[options.role],
     host: VIEW_HOST,
   };
-  const m = cache();
-  const key = `${place.layer}|${place.host}|${options.nested ? "1" : "0"}`;
-  let variants = m.layers.get(layer);
-  if (variants === undefined) {
-    variants = new Map();
-    m.layers.set(layer, variants);
-  }
-  const cached = variants.get(key);
-  if (cached !== undefined) return cached;
-  const out = compileSurfaceLayerAt(layer, options, place);
-  variants.set(key, out);
-  return out;
+  return compileSurfaceLayerAt(layer, options, place);
 }
 
 /** The sides whose stroke differs from `border`, as the border colors that draw them. */
@@ -217,8 +206,6 @@ export function edgeSides(layer: SurfaceLayer): EdgeSides {
 const IOS_MATERIAL_BLUR_PX = 30;
 
 interface CompileOptions {
-  /** Draw the bevel: a top or bottom side in a color other than the border. Default `true`. */
-  readonly sides?: boolean;
   /** Draw the elevation (shadow). Default `true`. */
   readonly elevation?: boolean;
   /** The role's own ink, read where the layer states none. Default `foreground`. */
@@ -227,6 +214,8 @@ interface CompileOptions {
   readonly role?: SurfaceRole;
   /** Whether this layer sits inside another glass surface. Default `false`. */
   readonly nested?: boolean;
+  /** Override the layer's declared material; `null` draws none. */
+  readonly material?: MaterialName | null;
 }
 
 /**
@@ -243,9 +232,9 @@ function compileSurfaceLayerAt(
   options: CompileOptions,
   place: SurfacePlace,
 ): ResolvedSurface {
-  const { sides = true, elevation = true, nested = false } = options;
+  const { elevation = true, nested = false } = options;
   const style: ViewStyle = {};
-  const materialName = layer.material ?? null;
+  const materialName = options.material !== undefined ? options.material : (layer.material ?? null);
   const material = materialName === null ? null : materialOf(activeTheme(), materialName);
   const mode: MaterialMode = layerMaterialMode(
     platform.os,
@@ -305,7 +294,7 @@ function compileSurfaceLayerAt(
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
   const border = resolveColor(layer.border);
   if (border !== null) style.borderColor = border;
-  if (sides) Object.assign(style, edgeSides(layer));
+  Object.assign(style, edgeSides(layer));
 
   const platformProps: PlatformMaterialProps = {};
   if (mode !== "window" && elevation && typeof layer.elevation === "number") {
@@ -380,14 +369,89 @@ export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
   return merged;
 }
 
-/** Options of `surface(role, options)`. */
-export interface SurfaceOptions {
+/** The in-flow surface roles (`card`, `inset`): on the page, not in a stacking layer. */
+export type ViewSurfaceRole = "card" | "inset";
+
+/** What `resolveSurface` resolves: an in-flow role, or a stacking layer with its host and material. */
+export type SurfaceRequest = {
   /** Whether the surface sits inside another glass surface. Default `false`. */
   readonly nested?: boolean;
+  /** Whether to draw the elevation (shadow). Default `true`. */
+  readonly elevation?: boolean;
+} & (
+  | {
+      readonly role: ViewSurfaceRole;
+      readonly layer?: never;
+      readonly host?: never;
+      readonly material?: never;
+    }
+  | {
+      readonly layer: SurfaceLayerName;
+      readonly role?: never;
+      /** The host the material draws in, over the layer's own host on this run's tier. */
+      readonly host?: MaterialHost;
+      /** Override the layer's declared material; `null` draws none. */
+      readonly material?: MaterialName | null;
+    }
+);
+
+function isViewRole(role: SurfaceRole): role is ViewSurfaceRole {
+  return role === "card" || role === "inset";
 }
 
-function surfaceKey(role: SurfaceRole, options?: SurfaceOptions): string {
-  return `${role}|${options?.nested ? "1" : "0"}`;
+function requestKey(request: SurfaceRequest): string {
+  const nested = request.nested ? "1" : "0";
+  const elevation = request.elevation === false ? "0" : "1";
+  if (request.role !== undefined) {
+    return `role:${request.role}|n:${nested}|e:${elevation}`;
+  }
+  const host = request.host ?? "own";
+  const material =
+    request.material === undefined
+      ? "default"
+      : request.material === null
+        ? "null"
+        : request.material;
+  return `layer:${request.layer}|n:${nested}|e:${elevation}|h:${host}|m:${material}`;
+}
+
+/**
+ * Resolve a surface from one request: an in-flow role (`card`, `inset`) in a normal view, or a
+ * stacking layer (`chrome`, `dock`, `modal`, `popover`, `toast`, `tooltip`) with its host and
+ * optional material override.
+ */
+export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
+  const m = cache();
+  const key = requestKey(request);
+  const cached = m.surfaces.get(key);
+  if (cached !== undefined) return cached;
+  const nested = request.nested ?? false;
+  const elevation = request.elevation ?? true;
+  let role: SurfaceRole;
+  let place: SurfacePlace;
+  let material: MaterialName | null | undefined;
+  if (request.role !== undefined) {
+    role = request.role;
+    place = { layer: HOME_LAYER[request.role], host: VIEW_HOST };
+    material = undefined;
+  } else {
+    const resolved = layerRole(request.layer);
+    if (resolved === null) throw new Error(`layer ${request.layer} has no surface role`);
+    role = resolved;
+    place = { layer: request.layer, host: request.host ?? layerHost(request.layer) };
+    material = request.material;
+  }
+  const out: ResolvedSurface = {
+    ...compileSurfaceLayerAt(
+      mergeSurfaceSpec(activeSpec().surfaces[role]),
+      { ink: ROLE_INK[role], nested, elevation, material },
+      place,
+    ),
+    role,
+    request,
+  };
+  m.surfaces.set(key, out);
+  return out;
 }
 
 /** The pane layer a theme draws over the window material (`window.content`). */
@@ -402,7 +466,7 @@ export interface WindowContentSurfaceOptions {
  * its top-left corner are drawn, matching WinUI's NavigationView content grid.
  */
 export function windowContentSurface(options: WindowContentSurfaceOptions = {}): ViewStyle | null {
-  if (layerSurface("chrome").materialMode !== "window") return null;
+  if (resolveSurface({ layer: "chrome", host: VIEW_HOST }).materialMode !== "window") return null;
   const content: WindowContentSpec | undefined = activeSpec().window?.content;
   if (content === undefined) return null;
   const face = resolveColor(readMode(content.face));
@@ -427,138 +491,14 @@ export function windowContentSurface(options: WindowContentSurfaceOptions = {}):
   };
 }
 
-/** Options of `layerSurface(layer, options)`. */
-export interface LayerSurfaceOptions extends SurfaceOptions {
-  /**
-   * The host the material draws in, over the layer's own host on this run's tier: `"view"` for a
-   * panel an app lays in a view of its window (`ThemedSurface layer`, without `popup`), where a
-   * desktop `popover` would otherwise take a popup window's material; `"popup"` for an `nsh/base` popup box
-   * (`layerMaterial`), which takes a style and the desktop popup props but no iOS or Android
-   * material, so a touch sheet of a menu or a select draws its opaque surface, not a clear box.
-   */
-  readonly host?: MaterialHost;
-}
-
-function layerKey(layer: Layer, options?: LayerSurfaceOptions): string {
-  return `layer:${layer}|${options?.nested ? "1" : "0"}|${options?.host ?? "own"}`;
-}
-
-/** Where a layer's material draws: on the host asked for, else on the layer's own host. */
-function layerPlace(layer: Layer, options?: LayerSurfaceOptions): SurfacePlace {
-  return { layer, host: options?.host ?? layerHost(layer) };
-}
-
-/** Resolve one named semantic surface (`card`, `inset`, `overlay`, `modal`, `hint`, `glass`, ...) as it draws in a normal view. */
-export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
-  const m = cache();
-  const key = surfaceKey(role, options);
-  const cached = m.surfaces.get(key);
-  if (cached !== undefined) return cached;
-  const out: ResolvedSurface = {
-    ...compileSurfaceLayerAt(
-      mergeSurfaceSpec(activeSpec().surfaces[role]),
-      {
-        ink: ROLE_INK[role],
-        role,
-        nested: options?.nested ?? false,
-      },
-      { layer: HOME_LAYER[role], host: VIEW_HOST },
-    ),
-    role,
-  };
-  m.surfaces.set(key, out);
-  return out;
-}
-
 /** A stacking layer that has a role (`chrome`, `dock`, `modal`, `popover`, `toast`, `tooltip`). */
 export type SurfaceLayerName = Exclude<Layer, "base" | "sticky">;
 
-/**
- * The surface of a stacking layer (`chrome`, `dock`, `modal`, `popover`, `toast`, `tooltip`): its
- * role and host on this run's input tier, then the theme's role spec.
- */
-export function layerSurface(
-  layer: SurfaceLayerName,
-  options?: LayerSurfaceOptions,
-): ResolvedSurface {
-  const role = layerRole(layer);
-  if (role === null) throw new Error(`layer ${layer} has no surface role`);
-  const m = cache();
-  const key = layerKey(layer, options);
-  const cached = m.surfaces.get(key);
-  if (cached !== undefined) return cached;
-  const out: ResolvedSurface = {
-    ...compileSurfaceLayerAt(
-      mergeSurfaceSpec(activeSpec().surfaces[role]),
-      { ink: ROLE_INK[role], role, nested: options?.nested ?? false },
-      layerPlace(layer, options),
-    ),
-    role,
-    layer,
-  };
-  m.surfaces.set(key, out);
-  return out;
+function controlFaceKey(face: ControlFaceRole, nested: boolean): string {
+  return `face:${face}|${nested ? "1" : "0"}`;
 }
 
-/**
- * A stacking layer's body: its fill, edge, corner and glass without the elevation that lifts it
- * (its shadow; a glass sheen stays). What a palette laid inline on a page wears (`Command`).
- */
-export function layerSurfaceBody(
-  layer: SurfaceLayerName,
-  options?: LayerSurfaceOptions,
-): ResolvedSurface {
-  const role = layerRole(layer);
-  if (role === null) throw new Error(`layer ${layer} has no surface role`);
-  const m = cache();
-  const key = layerKey(layer, options);
-  const cached = m.bodies.get(key);
-  if (cached !== undefined) return cached;
-  const out: ResolvedSurface = {
-    ...compileSurfaceLayerAt(
-      mergeSurfaceSpec(activeSpec().surfaces[role]),
-      { elevation: false, ink: ROLE_INK[role], role, nested: options?.nested ?? false },
-      layerPlace(layer, options),
-    ),
-    role,
-    layer,
-  };
-  m.bodies.set(key, out);
-  return out;
-}
-
-/**
- * A surface's body: its fill, edge, corner and glass without the elevation that lifts it (its
- * shadow; a glass sheen stays). What a palette laid inline on a page wears (`Command`), while the
- * dialog or popover that floats it wears `surface(role)` whole, so the shadow is drawn once.
- */
-export function surfaceBody(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
-  const m = cache();
-  const key = surfaceKey(role, options);
-  const cached = m.bodies.get(key);
-  if (cached !== undefined) return cached;
-  const out: ResolvedSurface = {
-    ...compileSurfaceLayerAt(
-      mergeSurfaceSpec(activeSpec().surfaces[role]),
-      {
-        elevation: false,
-        ink: ROLE_INK[role],
-        role,
-        nested: options?.nested ?? false,
-      },
-      { layer: HOME_LAYER[role], host: VIEW_HOST },
-    ),
-    role,
-  };
-  m.bodies.set(key, out);
-  return out;
-}
-
-function controlFaceKey(face: ControlFaceRole, options?: SurfaceOptions): string {
-  return `face:${face}|${options?.nested ? "1" : "0"}`;
-}
-
-/** A control face resolved for a normal view: the same shape as `surface(role)`, plus its face name. */
+/** A control face resolved for a normal view: the same shape as `resolveSurface`, plus its face name. */
 export interface ResolvedControlFace extends Omit<ResolvedSurface, "role" | "face"> {
   readonly face: ControlFaceRole;
 }
@@ -567,50 +507,24 @@ export interface ResolvedControlFace extends Omit<ResolvedSurface, "role" | "fac
  * Resolve one of the controls' own faces (`primary`, `raised`) as it draws in a normal view: a
  * filled primary control's face or a raised resting control's face.
  */
-export function controlFace(face: ControlFaceRole, options?: SurfaceOptions): ResolvedControlFace {
+export function controlFace(
+  face: ControlFaceRole,
+  options?: { readonly nested?: boolean },
+): ResolvedControlFace {
   const m = cache();
-  const key = controlFaceKey(face, options);
+  const nested = options?.nested ?? false;
+  const key = controlFaceKey(face, nested);
   const cached = m.surfaces.get(key);
   if (cached !== undefined) return cached as ResolvedControlFace;
   const out: ResolvedControlFace = {
     ...compileSurfaceLayerAt(
       mergeSurfaceSpec(activeSpec().controls.face[face]),
-      { nested: options?.nested ?? false },
+      { nested },
       { layer: "base", host: VIEW_HOST },
     ),
     face,
   };
   m.surfaces.set(key, out);
-  return out;
-}
-
-/** A control face's shadow alone, without the sides its `borderTop` / `borderBottom` draw. */
-export function controlFaceShadow(face: ControlFaceRole): ViewStyle["boxShadow"] {
-  const m = cache();
-  const key = `face:${face}`;
-  if (m.shadows.has(key)) return m.shadows.get(key);
-  const out = compileSurfaceLayerAt(
-    mergeSurfaceSpec(activeSpec().controls.face[face]),
-    { sides: false },
-    { layer: "base", host: VIEW_HOST },
-  ).style.boxShadow;
-  m.shadows.set(key, out);
-  return out;
-}
-
-/**
- * A surface's shadow alone: its own shadow and highlight, without the sides its `borderTop` /
- * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
- */
-export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
-  const m = cache();
-  if (m.shadows.has(role)) return m.shadows.get(role);
-  const out = compileSurfaceLayerAt(
-    mergeSurfaceSpec(activeSpec().surfaces[role]),
-    { sides: false },
-    { layer: HOME_LAYER[role], host: VIEW_HOST },
-  ).style.boxShadow;
-  m.shadows.set(role, out);
   return out;
 }
 
@@ -622,76 +536,7 @@ export function surfaceBorderBottom(role: SurfaceRole): string | null {
 
 /** Whether a surface draws a bevel: a top or bottom side in a color other than its `border`. */
 export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
-  const m = cache();
-  const cached = m.edgeFlags.get(role);
-  if (cached !== undefined) return cached;
-  const out = Object.keys(edgeSides(mergeSurfaceSpec(activeSpec().surfaces[role]))).length > 0;
-  m.edgeFlags.set(role, out);
-  return out;
-}
-
-/**
- * Whether a surface draws a translucent glass: its decided mode is not `opaque`. The terminal draws
- * no glass, so no surface is translucent there.
- */
-export function surfaceIsTranslucent(role: SurfaceRole, options?: SurfaceOptions): boolean {
-  const m = cache();
-  const key = surfaceKey(role, options);
-  const cached = m.translucentFlags.get(key);
-  if (cached !== undefined) return cached;
-  const layerSpec = mergeSurfaceSpec(activeSpec().surfaces[role]);
-  const materialName = layerSpec.material ?? null;
-  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
-  const out =
-    !terminal &&
-    material !== null &&
-    layerMaterialMode(
-      platform.os,
-      platform.version,
-      HOME_LAYER[role],
-      "view",
-      options?.nested ?? false,
-      material,
-      {
-        declaredWindowBackdrop: declaredWindowBackdrop(),
-        themeWindowBackdrop: windowBackdrop(),
-      },
-    ) !== "opaque";
-  m.translucentFlags.set(key, out);
-  return out;
-}
-
-/** Whether a stacking layer's surface draws a translucent glass: its decided mode is not `opaque`. */
-export function layerIsTranslucent(
-  layer: SurfaceLayerName,
-  options?: { readonly nested?: boolean },
-): boolean {
-  const m = cache();
-  const key = layerKey(layer, options);
-  const cached = m.translucentFlags.get(key);
-  if (cached !== undefined) return cached;
-  const role = layerRole(layer);
-  if (role === null) throw new Error(`layer ${layer} has no surface role`);
-  const layerSpec = mergeSurfaceSpec(activeSpec().surfaces[role]);
-  const materialName = layerSpec.material ?? null;
-  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
-  const out =
-    !terminal &&
-    material !== null &&
-    layerMaterialMode(
-      platform.os,
-      platform.version,
-      layer,
-      layerHost(layer),
-      options?.nested ?? false,
-      material,
-      {
-        declaredWindowBackdrop: declaredWindowBackdrop(),
-        themeWindowBackdrop: windowBackdrop(),
-      },
-    ) !== "opaque";
-  m.translucentFlags.set(key, out);
-  return out;
+  return Object.keys(edgeSides(mergeSurfaceSpec(activeSpec().surfaces[role]))).length > 0;
 }
 
 /** Width in points for a surface border (`0` when `"transparent"` or absent, else `stroke.hairline`). */
@@ -789,6 +634,11 @@ export function outerEdge(
   return edgeShadow(borderColor, boxShadow, width, false);
 }
 
+function roleSurface(role: SurfaceRole): ResolvedSurface {
+  if (isViewRole(role)) return resolveSurface({ role });
+  return resolveSurface({ layer: HOME_LAYER[role] as SurfaceLayerName, host: "view" });
+}
+
 /** Resolved face for a control slot (`style` when surface or color, plus resolved `backgroundColor` & `borderColor` & `ink`). */
 export interface ResolvedFace {
   readonly kind: "surface" | "color";
@@ -805,7 +655,7 @@ export interface ResolvedFace {
 export function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): ResolvedFace | null {
   if (expr === undefined || expr === null || expr === "none") return null;
   if (typeof expr === "object" && ("surface" in expr || "face" in expr)) {
-    const s = "surface" in expr ? surface(expr.surface) : controlFace(expr.face);
+    const s = "surface" in expr ? roleSurface(expr.surface) : controlFace(expr.face);
     return {
       kind: "surface",
       style: s.style,

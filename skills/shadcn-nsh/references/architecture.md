@@ -58,7 +58,7 @@ The sketch is the shape of the file, not a copy of `button.tsx`. Keyboard, focus
 
 ## Appearance follows the theme, live
 
-Read a color, a surface, or a control slot in JSX or in a getter: `colors.primary`, `surface("card")`, `control("button")`. `selectTheme()` and the light/dark switch then update the next render.
+Read a color, a surface, or a control slot in JSX or in a getter: `colors.primary`, `resolveSurface({ role: "card" })`, `control("button")`. `selectTheme()` and the light/dark switch then update the next render.
 
 Do not copy a theme value into a module-level constant, or into a `const` in the component body. That read happens once and stays on the theme that was active then.
 

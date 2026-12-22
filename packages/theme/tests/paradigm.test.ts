@@ -204,7 +204,7 @@ describe("expandParadigm", () => {
         };
       });
 
-    const surfaceShadow = (
+    const shadowValue = (
       step: (typeof shadows)[number],
       mode: (typeof modes)[number],
       role: (typeof roles)[number],
@@ -220,7 +220,7 @@ describe("expandParadigm", () => {
     for (const step of shadows) {
       for (const mode of modes) {
         for (const role of roles) {
-          const layers = layersOf(surfaceShadow(step, mode, role));
+          const layers = layersOf(shadowValue(step, mode, role));
           expect(layers.length).toBeGreaterThan(0);
           for (const layer of layers) {
             expect(layer.inset, `${step} ${mode} ${role}`).toBe(false);
@@ -234,7 +234,7 @@ describe("expandParadigm", () => {
     for (const mode of modes) {
       for (const role of roles) {
         const blurs = shadows.map((step) =>
-          Math.max(...layersOf(surfaceShadow(step, mode, role)).map((layer) => layer.blur)),
+          Math.max(...layersOf(shadowValue(step, mode, role)).map((layer) => layer.blur)),
         );
         expect(blurs[0], `${mode} ${role} sm < md`).toBeLessThan(blurs[1]!);
         expect(blurs[1], `${mode} ${role} md < lg`).toBeLessThan(blurs[2]!);

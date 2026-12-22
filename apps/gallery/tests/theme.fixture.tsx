@@ -2,7 +2,7 @@ import { mount, Text, View } from "nsh";
 
 import {
   colors,
-  layerSurface,
+  resolveSurface,
   MEDIA_GROUND,
   MEDIA_INK,
   controlFace,
@@ -15,7 +15,7 @@ function App() {
   return (
     <View>
       <Text>{`raised=${css(controlFace("raised").style.backgroundColor)}`}</Text>
-      <Text>{`menu=${css(layerSurface("toast").style.borderColor)}`}</Text>
+      <Text>{`menu=${css(resolveSurface({ layer: "toast" }).style.borderColor)}`}</Text>
       <Text>{`text=${colors.foreground}`}</Text>
       <Text>{`primary=${colors.primary}`}</Text>
       <Text>{`muted=${colors.mutedForeground}`}</Text>

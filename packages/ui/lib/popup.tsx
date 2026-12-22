@@ -11,6 +11,7 @@ import {
   font,
   metrics,
   motion,
+  resolveSurface,
   rounded,
   shape,
   stroke,
@@ -20,7 +21,7 @@ import {
 } from "../../theme";
 import { currentRowInk } from "./feedback";
 import { CheckMark } from "./icons";
-import { layerFrameLook, layerMaterial } from "./layer";
+import { popupContentLook, popupHost } from "./layer";
 import { joinClass, lookClasses } from "./look";
 import { motionClass, presetFrameStyles } from "./motion";
 import { SurfaceFrame } from "./surface";
@@ -135,11 +136,17 @@ interface PopupSurfaceOptions {
  * box there is its line or its fill. `{ elevation: false }` leaves the shadow
  * and Android elevation to the container that floats it.
  *
- * Style only: callers that float a host reading `layerMaterial("popover")` pass
+ * Style only: callers that float a host reading `popupHost(resolveSurface(...))` pass
  * its style and spread its platform props separately; inline hosts take this style.
  */
 export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
-  const overlay = layerMaterial("popover", o).style;
+  const overlay = popupHost(
+    resolveSurface({
+      layer: "popover",
+      host: "popup",
+      ...(o?.elevation === false ? { elevation: false } : {}),
+    }),
+  ).style;
   // A terminal draws a popup as its line alone, over no fill of its own.
   if (terminal) {
     return {
@@ -167,7 +174,7 @@ interface PopoverSurfaceOptions {
 
 /**
  * A popover's surface (`PopoverContent`'s and `HoverCardContent`'s panel, and a color picker's):
- * the popup surface every menu shares (`popupSurface`: `layerMaterial("popover")`'s fill, edge and soft
+ * the popup surface every menu shares (`popupSurface`: the popover layer's fill, edge and soft
  * shadow, 10-point corners), 14 points of padding with a pointer and 16 on a touch screen, its
  * rows 12 apart; `compact` narrows it to 12 and 4.
  */
@@ -313,7 +320,7 @@ export function PopIn(props: {
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
-      look={layerFrameLook("popover")}
+      look={popupContentLook(resolveSurface({ layer: "popover", host: "popup" }))}
       testID={props.testID}
       class={joinClass(base.class, props.class)}
       classList={props.classList}

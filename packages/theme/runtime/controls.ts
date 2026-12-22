@@ -18,22 +18,34 @@ import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metric
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
   compileSurfaceLayer,
+  controlFace,
   faceColor,
   mergeSurfaceSpec,
   optionalEdgeShadow,
-  controlFaceShadow,
   resolveFaceExpr,
   resolveFill,
   resolveShadow,
+  resolveSurface,
   type ResolvedFace,
   type ResolvedSurface,
-  surfaceShadow,
 } from "./surfaces";
 
 /** The shadow a shade expression draws: a structural surface's, a control face's, or none. */
 function shadeShadow(shade: ShadeExpr): ViewStyle["boxShadow"] {
   if (shade === "none") return undefined;
-  return typeof shade === "string" ? surfaceShadow(shade) : controlFaceShadow(shade.face);
+  if (typeof shade !== "string") return controlFace(shade.face).style.boxShadow;
+  if (shade === "card" || shade === "inset") return resolveSurface({ role: shade }).style.boxShadow;
+  const layer =
+    shade === "chrome"
+      ? "chrome"
+      : shade === "glass"
+        ? "dock"
+        : shade === "modal"
+          ? "modal"
+          : shade === "overlay"
+            ? "toast"
+            : "tooltip";
+  return resolveSurface({ layer, host: "view" }).style.boxShadow;
 }
 
 /** A track as a component draws it: its parts, and the style that paints them. */

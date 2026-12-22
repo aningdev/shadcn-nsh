@@ -100,7 +100,7 @@ flowchart TB
 
 `tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
-**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。页面里的 in-flow 面用 `surface(role)`（`card` / `inset`），控件面用 `controlFace("primary")` / `controlFace("raised")`；层级面用 `layerSurface(layer)`，由层级按当前输入档位推出角色、宿主与材质，组件不再用 `surface(role)` 代替层级。内联在页面上的浮层本体用 `layerSurfaceBody(layer)`（去掉阴影，材质自带的高光仍在，如 `Command`），浮起它的宿主用 `layerSurface(layer)`，阴影只出现一次；桌面对锚定弹层的平台通道用 `layerMaterial(layer)`，面内框用 `layerFrameLook(layer)`。`surface(role)` 仍按该角色在普通视图里的默认位置解析，供 in-flow 角色与主题/材质单测使用。
+**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。所有面统一由 `resolveSurface(request)` 解析：页面里的 in-flow 面写 `resolveSurface({ role: "card" })` / `resolveSurface({ role: "inset" })`；层级面写 `resolveSurface({ layer })`，由层级按当前输入档位推出角色、宿主与材质。控件面用 `controlFace("primary")` / `controlFace("raised")`。内联在页面上的浮层本体写 `resolveSurface({ layer, elevation: false })`（去掉阴影，材质自带的高光仍在，如 `Command`）；浮起它的宿主写 `resolveSurface({ layer })`，阴影只出现一次；`nsh/base` 弹层宿主用 `popupHost(resolveSurface({ layer, host: "popup" }))` 取 `{ popupMacos?, popupWindows?, style }`，弹层内的内容框用 `popupContentLook(...)` 去掉平台 props。`resolveSurface` 按主题、外观、系统色与输入档位缓存，同一请求返回同一解析对象。
 
 ## 颜色、对比度、圆角、线宽与刻度
 
@@ -145,7 +145,7 @@ flowchart TB
 
 **状态不画成线。** 选中、悬停、焦点都不靠在形上添一条边来表示：表格里选中的单元格用填充或 `ring` 的内描边，行按下面的表取值。线只用来围住和分隔。
 
-**边与影只有一个来源。** 一个容器（卡片、弹出层、菜单、对话框、sheet、表格、树）的边和投影都来自它的表面角色：边取角色的 `border`（材质自带 `edge` 时取材质的 `edge`，见「材质」里的玻璃边），投影取同一角色在 `elevation` 轴上的那一档。组件不为容器另加边，也不自己叠影；`layerSurfaceBody(layer)` 就是去掉投影的那一份，给内联在页面上的面用，同一面在一屏里只出现一次影。菜单在手机上的 sheet 取 `modal` 面，和桌面的弹出层一样有边与影。
+**边与影只有一个来源。** 一个容器（卡片、弹出层、菜单、对话框、sheet、表格、树）的边和投影都来自它的表面角色：边取角色的 `border`（材质自带 `edge` 时取材质的 `edge`，见「材质」里的玻璃边），投影取同一角色在 `elevation` 轴上的那一档。组件不为容器另加边，也不自己叠影；`resolveSurface({ role, elevation: false })` / `resolveSurface({ layer, elevation: false })` 就是去掉投影的那一份，给内联在页面上的面用，同一面在一屏里只出现一次影。菜单在手机上的 sheet 取 `modal` 面，和桌面的弹出层一样有边与影。
 
 **行状态。** 行的高亮只有一个来源：
 
@@ -176,8 +176,8 @@ flowchart TB
 flowchart LR
   T["主题 surfaces.&lt;role&gt;<br/>底色 · 墨色 · 边 · 投影 · material"] --> R["7 个 surface role"]
   L["LAYERS（本库固定）<br/>layer → role + 宿主"] --> R
-  R --> A["surface(role)<br/>页面里的面"]
-  R --> B["layerSurface(layer)<br/>浮在页面上的层"]
+  R --> A["resolveSurface({ role })<br/>页面里的面"]
+  R --> B["resolveSurface({ layer })<br/>浮在页面上的层"]
   B --> P["按平台 × 宿主选画法<br/>窗口材质 / 系统玻璃 / 原生材质 / 不透明"]
   A --> C1["Card、CodeBlock、Plot……"]
   P --> C2["Dialog、Popover、Toast、Tooltip、侧栏……"]
@@ -193,15 +193,15 @@ flowchart LR
 
 角色分两族：页面里的 2 个（in-flow，不带材质）与浮层的 5 个（layer 角色，可带材质）。控件的两个面（`primary`、`raised`）另有 `controls.face` 契约，见下文[控件面](#控件面controlsface-的-2-个角色)。
 
-| 角色      | 语义                                                | 怎么取                                                 | 本库里的使用者                                                  | 材质               |
-| --------- | --------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | ------------------ |
-| `card`    | 承载内容的面：卡片、分区                            | `surface("card")`                                      | Card、Alert、Table、Tree、DiffView、SwipeActions 行底           | 不允许             |
-| `inset`   | 沉入宿主的面：字段、轨道、井                        | `surface("inset")`                                     | CodeBlock、Item 凹槽、TitleBar 搜索框、Plot                     | 不允许             |
-| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影      | `layerSurface("chrome")`                               | SplitView 侧栏                                                  | 允许               |
-| `glass`   | 照片或媒体上的控件                                  | `layerSurface("dock")`                                 | Carousel 悬浮钮、ImageViewer 工具条                             | 允许（含系统玻璃） |
-| `modal`   | 页面等它的面：对话框、sheet、触屏菜单               | `layerSurface("modal")` / `layerMaterial("modal")`     | Dialog、Sheet；触屏上的 Menu、Select、Combobox、DatePicker 面板 | 允许               |
-| `overlay` | 页面浮在其下的面：菜单、popover、select 列表、toast | `layerMaterial("popover")` / `layerSurface("toast")`   | Popover、HoverCard、ColorPicker、桌面菜单与列表、Toast          | 允许               |
-| `hint`    | 反色的小提示面                                      | `layerMaterial("tooltip")` / `layerSurface("tooltip")` | Tooltip、Plot 读数                                              | 允许               |
+| 角色      | 语义                                                | 怎么取                                                                                                    | 本库里的使用者                                                  | 材质               |
+| --------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------ |
+| `card`    | 承载内容的面：卡片、分区                            | `resolveSurface({ role: "card" })`                                                                        | Card、Alert、Table、Tree、DiffView、SwipeActions 行底           | 不允许             |
+| `inset`   | 沉入宿主的面：字段、轨道、井                        | `resolveSurface({ role: "inset" })`                                                                       | CodeBlock、Item 凹槽、TitleBar 搜索框、Plot                     | 不允许             |
+| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影      | `resolveSurface({ layer: "chrome" })`                                                                     | SplitView 侧栏                                                  | 允许               |
+| `glass`   | 照片或媒体上的控件                                  | `resolveSurface({ layer: "dock" })`                                                                       | Carousel 悬浮钮、ImageViewer 工具条                             | 允许（含系统玻璃） |
+| `modal`   | 页面等它的面：对话框、sheet、触屏菜单               | `resolveSurface({ layer: "modal" })` / `popupHost(resolveSurface({ layer: "modal", host: "popup" }))`     | Dialog、Sheet；触屏上的 Menu、Select、Combobox、DatePicker 面板 | 允许               |
+| `overlay` | 页面浮在其下的面：菜单、popover、select 列表、toast | `popupHost(resolveSurface({ layer: "popover", host: "popup" }))` / `resolveSurface({ layer: "toast" })`   | Popover、HoverCard、ColorPicker、桌面菜单与列表、Toast          | 允许               |
+| `hint`    | 反色的小提示面                                      | `popupHost(resolveSurface({ layer: "tooltip", host: "popup" }))` / `resolveSurface({ layer: "tooltip" })` | Tooltip、Plot 读数                                              | 允许               |
 
 layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)）：`base` → 组件自选 2 个 in-flow 角色之一；`sticky` → 无角色（页面底 + 分割线）；`chrome` → `chrome`；`dock` → `glass`；`modal` → `modal`；`popover` → 桌面 `overlay`、触屏 `modal`；`toast` → `overlay`；`tooltip` → `hint`。
 
@@ -225,13 +225,13 @@ layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)
 
 ### 控件面：`controls.face` 的 2 个角色
 
-`primary` 与 `raised` 不是表面角色，不进 `surfaces`，也不参与层级材质。它们是控件自己的面，写在 `controls.face.primary` / `controls.face.raised`：前者是品牌自己的面（实心按钮、开启的开关、选中格），后者是高出页面的小面（静止的按钮、chip、pill）。两者共用[一个角色能配什么](#一个角色能配什么)里的字段（`background`、`foreground`、`gradient`、`border` / `borderTop` / `borderBottom`、`shadow`、`sheen`、`elevation`），可分别写进 `light` / `dark`；不支持 `material`，`background` 仍须不透明。控件槽位里的面写 `{ face: "primary" }` 或 `{ face: "raised" }` 引用它们，由 `controlFace()` 解析成带角色的控件面；`surface()` 不再接受这两个名字。
+`primary` 与 `raised` 不是表面角色，不进 `surfaces`，也不参与层级材质。它们是控件自己的面，写在 `controls.face.primary` / `controls.face.raised`：前者是品牌自己的面（实心按钮、开启的开关、选中格），后者是高出页面的小面（静止的按钮、chip、pill）。两者共用[一个角色能配什么](#一个角色能配什么)里的字段（`background`、`foreground`、`gradient`、`border` / `borderTop` / `borderBottom`、`shadow`、`sheen`、`elevation`），可分别写进 `light` / `dark`；不支持 `material`，`background` 仍须不透明。控件槽位里的面写 `{ face: "primary" }` 或 `{ face: "raised" }` 引用它们，由 `controlFace()` 解析成带角色的控件面；`resolveSurface({ role })` 不接受这两个名字。
 
 ### 三种人各做什么
 
 - **主题作者**：在 `surfaces.<role>` 里给角色填值；需要半透明的角色写材质名（如 `material: "regular"` 或 `"glass"`）。材质由 `packages/theme/materials.ts` 的材质表定义，主题可在 `materials` 里按名字覆盖少量字段；系统材质画不了时直接用角色自己的不透明表面，没有 CSS 回退。
 - **应用开发者**：标准组件零配置。想改某种面，用 `defineTheme({ extends, surfaces: { … } })` 写稀疏补丁，见网站文档 Customizing；自己画的浮动面板用 `<ThemedSurface layer="popover">` 或 `<ThemedSurface role="card">`，不要手写底色；放在锚定 `Overlay` 里的面板（编辑器的斜杠菜单、气泡、悬停卡）加 `popup`。
-- **组件作者**：页面里的面读 `surface(role)`，浮层读 `layerSurface(layer)` / `layerMaterial(layer)`；都在 JSX 里读，才能跟着主题切换。不读 `activeSpec().surfaces`，不把材质名做成组件 prop。细则见 [`component-authoring.md`](component-authoring.md#层级)。
+- **组件作者**：页面里的面读 `resolveSurface({ role })`，浮层读 `resolveSurface({ layer })`，弹层宿主读 `popupHost(...)`；都在 JSX 里读，才能跟着主题切换。不读 `activeSpec().surfaces`，不把材质名做成组件 prop。细则见 [`component-authoring.md`](component-authoring.md#层级)。
 
 ### 怎么看效果
 
@@ -280,7 +280,7 @@ interface Material extends MaterialFields {
 
 ### 层级与材质
 
-**层级是库决定的结构，不进主题。** 主题只填 7 个 `SurfaceRole` 的值；运行时由层级通过 `LAYERS` 推出角色、宿主与平台材质通道（指针/触屏判断沿用运行时已有的平台读法）。`layerRole(layer)` / `layerHost(layer)` 按当前指针/触屏读表，`layerSurface(layer, { nested })` 取有角色层解析后的表面；没有角色的 `base` / `sticky` 不走 `layerSurface`，只由组件在 in-flow 角色里选面或画页面底与分割线。
+**层级是库决定的结构，不进主题。** 主题只填 7 个 `SurfaceRole` 的值；运行时由层级通过 `LAYERS` 推出角色、宿主与平台材质通道（指针/触屏判断沿用运行时已有的平台读法）。`layerRole(layer)` / `layerHost(layer)` 按当前指针/触屏读表，`resolveSurface({ layer, nested: true })` 取有角色层解析后的表面；没有角色的 `base` / `sticky` 不走 `resolveSurface({ layer })`，只由组件在 in-flow 角色里选面或画页面底与分割线。
 
 | 层级      | 角色（桌面 / 触屏）          | host 桌面 | host 触屏 | windowLevel | scrim | macOS backdrop material                                               |
 | --------- | ---------------------------- | --------- | --------- | ----------- | ----- | --------------------------------------------------------------------- |
@@ -301,13 +301,13 @@ interface Material extends MaterialFields {
 
 ### 材质落在哪个通道：`materialMode`
 
-`materialMode(platformOs, version, place, nested, spec, options?)` 是唯一一张表，按顺序取第一个命中的模式：`"window"`（系统窗口材质）、`"glass"`（系统玻璃）、`"native"`（原生材质）、`"opaque"`（只画角色不透明底色）；`layerMaterialMode` / `layerSurface(layer)` 按层级解析并缓存。`place` 是 `Layer`（8 个堆叠层级）：层级的 host、`windowLevel` 与是否允许系统玻璃全部由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock`，即角色 `chrome` / `glass`）。`nested` 为真表示这层材质套在另一层材质里；`options.touch` 选触屏 host（缺省是桌面/指针 host；运行时的 `layerRole` / `layerHost` / `layerSurface` 按本次运行的指针/触屏档位读表）；`options.terminal` 让终端一律不透明。
+`materialMode(platformOs, version, place, nested, spec, options?)` 是唯一一张表，按顺序取第一个命中的模式：`"window"`（系统窗口材质）、`"glass"`（系统玻璃）、`"native"`（原生材质）、`"opaque"`（只画角色不透明底色）；`resolveSurface({ layer })` 按层级解析并缓存。`place` 是 `Layer`（8 个堆叠层级）：层级的 host、`windowLevel` 与是否允许系统玻璃全部由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock`，即角色 `chrome` / `glass`）。`nested` 为真表示这层材质套在另一层材质里；`options.touch` 选触屏 host（缺省是桌面/指针 host；运行时的 `layerRole` / `layerHost` / `resolveSurface({ layer })` 按本次运行的指针/触屏档位读表）；`options.terminal` 让终端一律不透明。
 
 - **阶梯**：`window` → `glass` → `native` → `opaque`。`window` 只在 macOS / Windows 的窗口级 `chrome`、应用声明了非 `none` 的 `window.backdrop`（运行时 `declareWindowBackdrop`），且当前主题的 `window.backdrop` 也非 `none` 时命中；两端任一为 `none` 就继续往下。其余顺序：材质带 `glass`、层级是 `chrome` / `dock` 且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Linux、Web、Android 13+ 以外的 Android、Windows 页面内视图与窗口级 `chrome`、iOS `popup`、嵌套、终端、无材质走 `opaque`。没有 `css` 档，也没有任何 CSS 回退或预设。
 - **`window` 不是主题单方面画的材质。** 主题用 `window?.backdrop` 声明“我要哪种系统窗口材质”（Apple `sidebar`，WinUI 3 `window`），应用在 `nsh.json` 写同一个 `window.backdrop` 并用 `declareWindowBackdrop` 同步声明；两端都有才进入 `window` 档。命中后 `chrome` 整面不再画自己的底色、投影与窗口内的分隔线，应用根与侧栏内容也不铺页面底色，由系统窗口材质透出；侧栏（`SplitView` / `NavStack`）与其余面保持原样。主题可再用 `window.content` 给内容栏一层自己的面：`face` 是很薄的填充，`corner` 是左上圆角，`edge` 是上、左两边的边；`windowContentSurface()` 只在 `window` 档且主题声明了 `window.content` 时返回它的解析样式。`SplitView` 的每一列自己画这层（侧栏不画，侧栏收起、内容占满整窗时用 `{ rounded: false }` 只画填充），列内页面通过 `WindowPaneContext` 知道材质已由列处理，不再叠画 face、角、边或 header 底色；独立 `NavStack` 的 `NavPage` 只用 `{ rounded: false }` 画 face，不画圆角与边。不声明 `window.content` 的主题，内容栏仍是原来的不透明页面底色。主题切到无 `window.backdrop` 的（如 shadcn/ui）立即退回不透明并恢复分隔线。macOS 运行时可把 `windowBackdrop()` 经 `currentWindow().set({ backdrop })` 同步给当前窗口，非真实窗口或非 macOS 调用不生效。
 - **glass（系统玻璃）**：写 `glassEffect`；带 `tint` 时同时写 `glassTintColor`，没写 `tint` 不填底色。Android 13+ 且角色允许时可画系统玻璃；Android ≤ 12 走 `opaque`。
 - **native（iOS）**：`backdropMaterial` 取材质表的 `ios` 名称（`ultraThin` / `thin` / `regular` / `thick` / `chrome` 等 NSH 值），并固定写 `backdropFilter: blur(30px)`（`IOS_MATERIAL_BLUR_PX`）；`backdropMaterial` 只有配这个模糊才会真正绘制系统材质。
-- **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `sheet`（`withinWindow`）；`popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏走 `modal` 的 `sheet`（`view`，`withinWindow`）；`toast` → `popover`（`withinWindow`）；`tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。`layerSurface(layer, { host })` 指定宿主，盖过层级自己的宿主：应用铺在窗口视图里的面板（`<ThemedSurface layer="popover">`）取 `{ host: "view" }`，桌面 `popover` 仍是 `menu`，但用 `withinWindow`。锚定 `Overlay` 在桌面上是自己的弹出窗口，身后没有窗口内容可混，里面的面板（`<ThemedSurface layer="popover" popup>`，如编辑器的斜杠菜单）在桌面取 `{ host: "popup" }`，与 `nsh/base` 的弹层同一份材质；触屏的 overlay 留在窗口里，仍取 `view`。
+- **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `sheet`（`withinWindow`）；`popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏走 `modal` 的 `sheet`（`view`，`withinWindow`）；`toast` → `popover`（`withinWindow`）；`tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。`resolveSurface({ layer, host })` 指定宿主，盖过层级自己的宿主：应用铺在窗口视图里的面板（`<ThemedSurface layer="popover">`）取 `{ host: "view" }`，桌面 `popover` 仍是 `menu`，但用 `withinWindow`。锚定 `Overlay` 在桌面上是自己的弹出窗口，身后没有窗口内容可混，里面的面板（`<ThemedSurface layer="popover" popup>`，如编辑器的斜杠菜单）在桌面取 `{ host: "popup" }`，与 `nsh/base` 的弹层同一份材质；触屏的 overlay 留在窗口里，仍取 `view`。
 - **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`，那是不带色调的系统模糊；运行时在其上把材质 `tint`（若有）叠在角色填充上，再乘材质 `windows.opacity`（缺省浅色 0.85、深色 0.96），合起来才是 Acrylic；没有显式 `tint` 时不再额外叠加其他东西。窗口级 `chrome` 与页面里的 `view` 走 `opaque`。
 - **native / glass 的两份样式**：解析结果同时有 `style` 与 `materialStyle`。`style` 是独立样式，native / glass 下也以角色的 `background` 作不透明底，单通道视图没有平台 props 仍完整可见；`materialStyle` 是材质本身，native / glass 下是裸平台材质（显式写了 `tint` 时铺该 tint 的底色），系统玻璃同样只在给了 `tint` 时填色；opaque 下两者相同。
 - **opaque**：只画角色的不透明 `background`，没有平台 props。Android ≤ 12、Windows 的窗口级 `chrome` 与页面内视图、Linux、Web、iOS `popup`、任何嵌套材质、终端都走这一档。
@@ -315,12 +315,12 @@ interface Material extends MaterialFields {
 各层级的完整落点（含 macOS backdrop material 与触屏差异）见 [`theme-materials.md`](theme-materials.md#3-层级-平台)；上表只说明模式优先级。触屏上 `popover` 与 `tooltip` 的 host 是 `view`（`popover` 的角色变成 `modal`）。
 
 - **宿主由层级决定。** 调用点的入口不变：
-  - **`view`**：`chrome`、`dock`、`modal`、`toast` 与触屏的 `popover` / `tooltip` 落在视图树的真实材质宿主（`DialogContent`、`Tooltip`、`Toast`、`SplitViewSidebar`、`Carousel` 等），用 `layerSurface(layer)` 经 `<SurfaceFrame look={...}>` 或 `hostMaterial(look)` 接 `materialStyle` 与平台 props；需要自己接宿主视图时用 `<SurfaceFrame look={layerSurface(layer)}>` 或 `hostMaterial(layerSurface(layer))`。只取样式、不接平台材质通道的宿主用 `layerSurface(layer).style`，它自带独立底色。
-  - **`popup`**：`nsh/base` 的弹层盒统一经 `layerMaterial(layer)`（即 `layerSurface(layer, { host: "popup" })`） 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`）；宿主把平台 props 交给弹层盒（Popover、Menu、Select、Combobox、Command 等），并铺 `rounded(control("popup").corner)` 的弹层圆角。`layerFrameLook(layer)` 给弹层里层内容框（不再重复平台 props）。
-  - **触屏 sheet**：Menu、Select、Combobox、DatePicker 的面板经 `layerMaterial("modal")` 取 `modal` 面。它们的盒子是 base 弹层，接不了 iOS / Android 材质，所以走 `modal` 角色的不透明表面；Sheet 是视图，画平台材质。
-- **`card`**：卡片、Alert、Attachment、Table、Tree 经 `cardSurface(...)` 统一取 `surface("card")`（需要裁切的宿主传 `elevation: false` 取 body）；Plot tooltip 用 `layerSurface("tooltip")`，Editor 查找条无投影，ImageViewer 关闭钮用 `layerSurface("dock")`。
+  - **`view`**：`chrome`、`dock`、`modal`、`toast` 与触屏的 `popover` / `tooltip` 落在视图树的真实材质宿主（`DialogContent`、`Tooltip`、`Toast`、`SplitViewSidebar`、`Carousel` 等），用 `resolveSurface({ layer })` 经 `<SurfaceFrame look={...}>` 或 `look.platformProps` / `look.materialStyle` 接 `materialStyle` 与平台 props；需要自己接宿主视图时直接用 `<SurfaceFrame look={...}>` 或展开解析结果的 `platformProps` / `materialStyle`。只取样式、不接平台材质通道的宿主用 `resolveSurface({ layer }).style`，它自带独立底色。
+  - **`popup`**：`nsh/base` 的弹层盒统一经 `popupHost(resolveSurface({ layer, host: "popup" }))`（即 `resolveSurface({ layer, host: "popup" })`） 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`）；宿主把平台 props 交给弹层盒（Popover、Menu、Select、Combobox、Command 等），并铺 `rounded(control("popup").corner)` 的弹层圆角。`popupContentLook(resolveSurface({ layer, host: "popup" }))` 给弹层里层内容框（不再重复平台 props）。
+  - **触屏 sheet**：Menu、Select、Combobox、DatePicker 的面板经 `popupHost(resolveSurface({ layer: "modal", host: "popup" }))` 取 `modal` 面。它们的盒子是 base 弹层，接不了 iOS / Android 材质，所以走 `modal` 角色的不透明表面；Sheet 是视图，画平台材质。
+- **`card`**：卡片、Alert、Attachment、Table、Tree 经 `cardSurface(...)` 统一取 `resolveSurface({ role: "card" })`（需要裁切的宿主传 `elevation: false` 取 body）；Plot tooltip 用 `resolveSurface({ layer: "tooltip" })`，Editor 查找条无投影，ImageViewer 关闭钮用 `resolveSurface({ layer: "dock" })`。
 
-`hostMaterial(look, nested)` 只用于能接平台 props 的真实视图宿主：从同一次读取给出 `{ style, props }`：`props` 是交给宿主视图的平台 props（`ios` / `macos` / `windows` / `android`），`style` 是 `materialStyle`（填充、边、阴影、模糊与 `glassEffect`，不另铺独立不透明底）。`SurfaceFrame` 与 `ThemedSurface` 同样走 `materialStyle`，并用上下文记录外层是否材质，`drawnSurface` 据此按 `materialMode(..., nested = true)` 降到 `opaque`。
+真实视图宿主直接从解析结果取 `look.platformProps`（交给宿主视图的 `ios` / `macos` / `windows` / `android` 平台 props）与 `look.materialStyle`（填充、边、阴影、模糊与 `glassEffect`，不另铺独立不透明底）；`look.style` 是自带独立底色的完整样式，`look.boxShadow` 是单独投影。`SurfaceFrame` 与 `ThemedSurface` 同样走 `materialStyle`，并用上下文记录外层是否材质，`drawnSurface` 据此按 `materialMode(..., nested = true)` 降到 `opaque`。
 
 **材质只画一次。** 材质表面套材质表面时，内层按 `materialMode(..., nested = true)` 走 `opaque`：保留填充、渐变、边、角与投影，不画第二层模糊或平台材质。
 
@@ -403,7 +403,7 @@ flowchart LR
   M["材质表\nios / macos / windows / glass / tint\n主题按名字引用或覆盖"]
   S["7 个语义表面\nsurfaces.&lt;role&gt;\n（不透明底色 + 可选 material）"]
   F["控件面表达式 FaceExpr\nColorExpr | { surface: &lt;role&gt; }\n（resolveFaceExpr 保留 style 与 platformProps）"]
-  U1["容器组件 & ThemedSurface\n通过 SurfaceFrame 绘制 surface(role) / layerSurface(layer)"]
+  U1["容器组件 & ThemedSurface\n通过 SurfaceFrame 绘制 resolveSurface({ role }) / resolveSurface({ layer })"]
   U2["Button / Slider / Switch / Tabs\n读取 control() 解析出的 Face"]
 
   M -- "主题定义" --> S
@@ -415,19 +415,19 @@ flowchart LR
 
 受限于 `nsh/base` 对部分内部部件只开放 `ViewStyle` 而非子 JSX 插槽（本库不改 `nsh/base`），组件按宿主能力分三类落地：
 
-| 宿主类别                  | 组件                                                                                                                                                                     | 通路                                                                                                                                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. 自有视图容器**       | `Card` / `ThemedSurface`（in-flow）；`DialogContent`、`SheetContent`、`PopoverContent`、`HoverCard`、`Toast`、`Tooltip`、`SplitView`（`chrome` 侧栏）、`Carousel` 悬浮钮 | in-flow 经 `<SurfaceFrame look={surface(role)}>`；层级宿主统一经 `<SurfaceFrame look={layerSurface(layer)}>` 或 `hostMaterial`；普通 `<View>` 宿主                                                   |
-| **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                                    | 槽位 `FaceExpr`（`button.pressed.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层                                                                                            |
-| **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` / `Combobox` 的弹层、`Command` 的 `style`                                                                  | 把 `ResolvedSurface.style` 展开进对应 `*Style` prop：弹层用 `layerMaterial(layer)`（或 `layerSurface(layer).style` + `popupMacos` / `popupWindows`），内联浮层本体用 `layerSurfaceBody(layer).style` |
+| 宿主类别                  | 组件                                                                                                                                                                     | 通路                                                                                                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. 自有视图容器**       | `Card` / `ThemedSurface`（in-flow）；`DialogContent`、`SheetContent`、`PopoverContent`、`HoverCard`、`Toast`、`Tooltip`、`SplitView`（`chrome` 侧栏）、`Carousel` 悬浮钮 | in-flow 经 `<SurfaceFrame look={resolveSurface({ role })}>`；层级宿主统一经 `<SurfaceFrame look={resolveSurface({ layer })}>` 或解析结果的 `platformProps` / `materialStyle`；普通 `<View>` 宿主                                                              |
+| **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                                    | 槽位 `FaceExpr`（`button.pressed.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层                                                                                                                                                     |
+| **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` / `Combobox` 的弹层、`Command` 的 `style`                                                                  | 把 `ResolvedSurface.style` 展开进对应 `*Style` prop：弹层用 `popupHost(resolveSurface({ layer, host: "popup" }))`（或 `resolveSurface({ layer }).style` + `popupMacos` / `popupWindows`），内联浮层本体用 `resolveSurface({ layer, elevation: false }).style` |
 
 **`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；原因：子内容换父节点会重新挂载，丢掉其中持有的状态。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
 
 ### 三方角色使用范式
 
 - **主题作者**：L1 写 `paradigm: { corner: "lg", shadow: "md" }` 与可选的 `seeds: { radius, controlHeight, duration }`；L2 在 `surfaces.<role>` 里给角色不透明底色，并在允许的角色上按需写材质名（如 `material: "regular"`）；要改某个内置材质的平台参数就在 `ThemeSpec.materials` 里按名字覆盖少量字段。
-- **组件作者**：按视觉语义读 `layerSurface(layer)` / `layerMaterial(layer)`（浮层与外部层级）或 `surface(role)`（页面里的 in-flow 面），槽读 `control(name)`；容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
-- **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `layerSurface` 或 `<ThemedSurface role="...">` 取对应面。
+- **组件作者**：按视觉语义读 `resolveSurface({ layer })` / `popupHost(resolveSurface({ layer, host: "popup" }))`（浮层与外部层级）或 `resolveSurface({ role })`（页面里的 in-flow 面），槽读 `control(name)`；容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
+- **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `resolveSurface({ layer })` 或 `<ThemedSurface role="...">` 取对应面。
 
 ### 19 组控件槽位
 
@@ -469,7 +469,7 @@ flowchart LR
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 
-1. 差异写不成已有层角色或槽上的值（`surface()`、`field`、`choice`、`list`、`popup` 等）。先复用最近的槽：分段控件读 `tabs`，标签式的小块读 `badge`。
+1. 差异写不成已有层角色或槽上的值（`resolveSurface({ role })`、`field`、`choice`、`list`、`popup` 等）。先复用最近的槽：分段控件读 `tabs`，标签式的小块读 `badge`。
 2. 差异在某个设计语言里有出处：一份平台规范（HIG、Material、Fluent），或一套真实主题要它，在上面这张表或该主题的 README 里点名。缺省值让不设它的主题画法不变。契约要表达的是设计语言，不只是随库分发的五套主题：第三方主题与以后扩展到别的主题上的取值都算。
 3. 是值，不是结构：组件按值画同一种画法，不因槽值换一套布局。
 

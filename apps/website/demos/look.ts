@@ -13,12 +13,12 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   surfaceBorderWidth,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
   type Timing,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { TextStyle, ViewStyle } from "nsh";
 import { computed, windowSize } from "nsh";
@@ -118,7 +118,7 @@ export function sectionSurface(o?: { padded?: boolean }): ViewStyle {
       paddingHorizontal: 2 * TERMINAL_COLUMN - 1,
     };
   }
-  const card = surface("card");
+  const card = resolveSurface({ role: "card" });
   return {
     backgroundColor: card.style.backgroundColor,
     ...rounded(shape.container),

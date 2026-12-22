@@ -3,13 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { themeIds } from "../theme/theme-ids";
 import { demoSources } from "./ui";
-import {
-  classViolations,
-  copyViolations,
-  layerViolations,
-  libLayersDocViolations,
-  violations,
-} from "./ui-rules";
+import { classViolations, copyViolations, libLayersDocViolations, violations } from "./ui-rules";
 
 const THEME_IDS = themeIds(fileURLToPath(new URL("../../packages/theme/themes", import.meta.url)));
 
@@ -815,37 +809,6 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
         ),
       ),
     ).toEqual(["motion"]);
-  });
-});
-
-describe("the surface layer rule", () => {
-  const layerRules = (source: string, file = "packages/ui/example.tsx") =>
-    layerViolations(source, file).map((problem) => problem.rule);
-
-  test("flags a layer surface read by its role", () => {
-    expect(layerRules(`const look = surface("overlay");`)).toEqual(["surface-layer"]);
-    expect(layerRules(`const look = surface("chrome");`)).toEqual(["surface-layer"]);
-    expect(layerRules(`const look = surfaceBody("hint");`)).toEqual(["surface-layer"]);
-    expect(layerRules(`const look = surface("glass", { nested: true });`)).toEqual([
-      "surface-layer",
-    ]);
-    expect(layerRules(`const look = <ThemedSurface role="modal" style={{ flex: 1 }} />;`)).toEqual([
-      "surface-layer",
-    ]);
-    expect(layerRules(`const look = <ThemedSurface role={"overlay"} />;`)).toEqual([
-      "surface-layer",
-    ]);
-  });
-
-  test("allows a layer layer read, an in-flow role and another role name", () => {
-    expect(layerRules(`const look = layerSurface("toast");`)).toEqual([]);
-    expect(layerRules(`const look = layerMaterial("popover");`)).toEqual([]);
-    expect(layerRules(`const look = surface("card");`)).toEqual([]);
-    expect(layerRules(`const look = controlFace("raised", { nested: true });`)).toEqual([]);
-    expect(layerRules(`const look = <ThemedSurface role="primary" />;`)).toEqual([]);
-    expect(layerRules(`const look = <ThemedSurface layer="popover" />;`)).toEqual([]);
-    expect(layerRules(`const look = surface(role);`)).toEqual([]);
-    expect(layerRules(`const look = <Other role="overlay" />;`)).toEqual([]);
   });
 });
 

@@ -18,7 +18,6 @@ import {
   classViolations,
   colourViolations,
   copyViolations,
-  layerViolations,
   libLayersDocViolations,
   violations as uiRuleViolations,
 } from "./ui-rules";
@@ -79,18 +78,6 @@ export function demoSources(): string[] {
  */
 const COLOUR_CONTENT = new Set(["apps/showcase/demos/editor-sample.ts"]);
 
-/** Every source file under `apps/` a component or demo is written in, minus generated outputs and dependencies. */
-export function appSources(): string[] {
-  const appsDir = path.join(repo, "apps");
-  return fs.readdirSync(appsDir, { withFileTypes: true }).flatMap((entry) => {
-    if (!entry.isDirectory() || entry.name.startsWith(".")) return [];
-    return walkUiFiles(path.join(appsDir, entry.name), true)
-      .filter((file) => /\.[jt]sx?$/.test(file))
-      .map((file) => path.relative(repo, file))
-      .filter((file) => !file.includes("/public/"));
-  });
-}
-
 function parseOnly(argv: string[]): CheckKind[] {
   const at = argv.indexOf("--only");
   if (at === -1) return [...ALL_CHECKS];
@@ -124,7 +111,7 @@ function walkUiFiles(dir: string, includeTests: boolean): string[] {
 const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], string> = {
   "theme-name":
     "read what the theme states (a dimension, a surface, a control slot), not which theme it is",
-  colour: "read a theme role (`colors.*`, `surface()`), or mark the line `// color: <why>`",
+  colour: "read a theme role (`colors.*`, `resolveSurface()`), or mark the line `// color: <why>`",
   state:
     "use `feedback.hoverStyle` / `feedback.press` / `feedback.hovered()`, or mark the line `// state: <why>`",
   "state-look":
@@ -174,8 +161,6 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "size-vocabulary":
     'keep every `*Size` and `size` prop to `"sm" | "md" | "lg"`; an icon is a shape, not a size (docs/component-authoring.md, API 形态)',
   copy: "say it the way `docs/component-authoring.md` (§ 文案) asks: a short label without `!`, a semicolon or a closing period, and a notification without `Please` / `successfully` / `OK` / `Got it`",
-  "surface-layer":
-    'read a stacking layer by its layer (`layerSurface` / `layerMaterial`, `<ThemedSurface layer="popover">`), not by a role that resolves into one',
 };
 
 function runUiRules(): string[] {
@@ -188,9 +173,6 @@ function runUiRules(): string[] {
       classViolations(fs.readFileSync(path.join(repo, file), "utf8"), file).filter(
         (problem) => problem.rule !== "colour" || !COLOUR_CONTENT.has(file),
       ),
-    ),
-    ...appSources().flatMap((file) =>
-      layerViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
     ),
     ...themeSources().flatMap((file) =>
       colourViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),

@@ -3,7 +3,6 @@
 // The picture data, pull to refresh, native scrolling and the compact bar belong to the scene.
 import {
   colors,
-  surface,
   feedback,
   motion,
   press,
@@ -15,6 +14,7 @@ import {
   type Tone,
   shape,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown } from "lucide";
@@ -271,7 +271,7 @@ function Hero(props: {
                 borderColor: colors.border,
                 padding: 16,
                 gap: 12,
-                ...surface("card").style,
+                ...resolveSurface({ role: "card" }).style,
               }
         }
       >

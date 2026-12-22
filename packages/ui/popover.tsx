@@ -10,9 +10,9 @@ import {
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
-import { control, rounded } from "../theme";
+import { control, resolveSurface, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
-import { layerMaterial } from "./lib/layer";
+import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
@@ -211,8 +211,14 @@ export function PopoverContent(props: PopoverContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      popupMacos={props.popupMacos ?? layerMaterial("popover").popupMacos}
-      popupWindows={props.popupWindows ?? layerMaterial("popover").popupWindows}
+      popupMacos={
+        props.popupMacos ??
+        popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupMacos
+      }
+      popupWindows={
+        props.popupWindows ??
+        popupHost(resolveSurface({ layer: "popover", host: "popup" })).popupWindows
+      }
       popupStyle={{
         ...rounded(control("popup").corner),
         ...popInStyles(side()).style,

@@ -266,12 +266,12 @@ Voice & Content Strategy is intentionally omitted; copy and tone belong to the h
 
 ## Components
 
-Components read semantic `surface()`, `feedback`, `motion`, and `control()` primitives.
+Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control()` primitives.
 
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
 - **Do:** Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.
-- **Do:** Spread `hostMaterial(surface(role)).props` on views that draw glass.
+- **Do:** Spread `resolveSurface({ role }).platformProps` on views that draw glass.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not replace Retina 0.5px hairlines with thick borders or circular corners.

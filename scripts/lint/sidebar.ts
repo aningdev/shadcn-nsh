@@ -67,7 +67,7 @@ if (import.meta.main) {
     for (const problem of problems) {
       console.error(
         `${problem.file}:${problem.line}: \`${problem.text}\` — \`sidebar-*\` is NSH's shadcn ` +
-          `default, not this repo's theme; use the layer a theme emits (\`layerSurface("chrome")\` for ` +
+          `default, not this repo's theme; use the layer a theme emits (\`resolveSurface({ layer: "chrome" })\` for ` +
           `the window frame, \`card-foreground\` / \`secondary-foreground\` for paired ink)`,
       );
     }

@@ -1,5 +1,4 @@
 import {
-  surface,
   colors,
   type Tone,
   toneColor,
@@ -7,6 +6,7 @@ import {
   shape,
   font,
   controlFace,
+  resolveSurface,
 } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown, ArrowUp, Plus } from "lucide";
@@ -92,7 +92,7 @@ function Grid(props: { width: () => number }) {
         <View
           style={{
             backgroundColor: colors.card,
-            ...surface("card").style,
+            ...resolveSurface({ role: "card" }).style,
             borderRadius: shape.container,
             borderCurve: "continuous",
             borderWidth: 1,
@@ -895,7 +895,7 @@ function More() {
               style={{
                 borderRadius: shape.control,
                 backgroundColor: colors.card,
-                ...surface("card").style,
+                ...resolveSurface({ role: "card" }).style,
                 borderWidth: 1,
                 borderColor: colors.line,
               }}

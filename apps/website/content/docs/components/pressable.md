@@ -53,7 +53,11 @@ import { Pressable } from "@/components/ui/pressable";
 <Pressable
   accessibilityLabel="Comment from Ada"
   onPress={open}
-  style={{ padding: 10, borderRadius: 10, backgroundColor: surface() }}
+  style={{
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: resolveSurface({ role: "card" }).style.backgroundColor,
+  }}
 >
   <Item>…</Item>
 </Pressable>

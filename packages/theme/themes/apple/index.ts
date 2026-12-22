@@ -342,7 +342,7 @@ export const apple = defineTheme({
       "Apple glass names the shared material table: `chrome`, `overlay`, `hint` and `glass` use `regular` (with system glass on `chrome` and `glass`), and `modal` uses `thick`. Native views draw the system material without a CSS fallback; where the platform cannot draw it the role keeps its opaque surface, and macOS chrome blends behind the window. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
-      "Spread `hostMaterial(surface(role)).props` on views that draw glass.",
+      "Spread `resolveSurface({ role }).platformProps` on views that draw glass.",
     ],
     donts: ["Do not replace Retina 0.5px hairlines with thick borders or circular corners."],
     contrastWaivers: [

@@ -19,10 +19,10 @@ import {
   feedback,
   motion,
   stroke,
-  surface,
   surfaceBorderBottom,
   tints,
   windowChrome,
+  resolveSurface,
 } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -268,7 +268,7 @@ const titleBarLook: TitleBarLook = {
       minHeight: Math.max(TITLE_BAR_HEIGHT, titleBar().height),
       flexShrink: 0,
       alignItems: "stretch",
-      backgroundColor: surface("inset").style.backgroundColor,
+      backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor,
       ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
     };
   },

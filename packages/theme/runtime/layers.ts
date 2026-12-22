@@ -184,8 +184,8 @@ function materialLadder(
 /**
  * The ladder entry for one stacking layer and the host it draws in. Everything about the layer's
  * window level and glass permission comes from `LAYERS[layer]`. Internal to the theme runtime:
- * callers read `materialMode` (a layer on the run's input tier), `surface` (a role in a view) or
- * `layerSurface` (a layer with its own host).
+ * callers read `materialMode` (a layer on the run's input tier) or `resolveSurface` (a role in a
+ * view or a layer with its own host).
  */
 export function layerMaterialMode(
   platformOs: string,

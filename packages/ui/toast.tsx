@@ -28,7 +28,7 @@ import {
   control,
   feedback,
   motion,
-  layerSurface,
+  resolveSurface,
   rounded,
   surfaceBorderWidth,
   terminal,
@@ -42,7 +42,7 @@ import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { hostMaterial, titleBarInset } from "./lib/surface";
+import { titleBarInset } from "./lib/surface";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -167,10 +167,13 @@ export function Toast(props: ToastProps) {
     "accessibilityLiveRegion",
   ]);
   const hasIcon = () => props.type !== undefined;
-  const material = computed(() => hostMaterial(layerSurface("toast")));
+  const material = computed(() => {
+    const look = resolveSurface({ layer: "toast" });
+    return { style: look.materialStyle, props: look.platformProps };
+  });
   // Each look is split once per read, and its class and rest both come from that one split.
   const frame = computed(() => lookClasses(toastLook(hasIcon(), material().style)));
-  const ink = computed(() => lookClasses({ color: layerSurface("toast").ink }));
+  const ink = computed(() => lookClasses({ color: resolveSurface({ layer: "toast" }).ink }));
   return (
     <ToastContext.Provider value={{ type: () => props.type, hasIcon, testID: () => props.testID }}>
       <BaseToast
@@ -219,7 +222,7 @@ export function ToastIcon() {
           testID={partTestID(toast.testID(), "spinner")}
           style={toastIconCell}
           diameter={18}
-          tint={layerSurface("toast").ink}
+          tint={resolveSurface({ layer: "toast" }).ink}
         />
       </If>
     </If>
@@ -353,7 +356,7 @@ export function ToastClose(props: ToastCloseProps) {
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
     >
-      <Icon icon={X} size={14} tint={layerSurface("toast").ink} />
+      <Icon icon={X} size={14} tint={resolveSurface({ layer: "toast" }).ink} />
     </View>
   );
 }
@@ -897,7 +900,7 @@ function toastTrailingCell(hasIcon: boolean, column: 1 | 2): ViewStyle {
 const toastDescriptionInset: ViewStyle = { marginTop: 2 };
 
 /**
- * A toast (`nsh/base`'s `Toast`'s look): a grid on the toast layer (`layerSurface("toast")`, a
+ * A toast (`nsh/base`'s `Toast`'s look): a grid on the toast layer (`resolveSurface({ layer: "toast" })`, a
  * popover's, as sonner draws it) — the icon's column, the text's, the action's, the close
  * button's — the theme's `popup.corner`, edge width following the surface's border (zero where
  * transparent), 12 by 14 points of padding. Its title takes `toastTitle`, its description
