@@ -594,7 +594,7 @@
       "name": "preferences",
       "type": "registry:lib",
       "title": "Preferences",
-      "description": "The theme, light or dark, and the language the user chose, described as data, applied live and kept in the app's storage for the next start.",
+      "description": "The theme, its accent, light or dark, and the language the user chose, described as data, applied live and kept in the app's storage for the next start.",
       "dependencies": [],
       "registryDependencies": ["theme"],
       "files": [

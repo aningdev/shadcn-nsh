@@ -6,6 +6,7 @@
 export type {
   AccentSource,
   AnyColorKey,
+  AccentChoice,
   AppTheme,
   ColorExpr,
   ControlFaceRole,
