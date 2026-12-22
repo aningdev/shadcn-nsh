@@ -33,7 +33,7 @@ export type PlannedFile = {
   path: string;
   /** The target, absolute. */
   absolute: string;
-  /** The registry's content with imports rewritten for this app: what `add` writes. */
+  /** The registry's content, a component's imports rewritten for this app: what `add` writes. */
   content: string;
   /** The app's file, or null when it has none. */
   existing: string | null;
@@ -142,7 +142,12 @@ export async function planItems(
         });
         continue;
       }
-      const content = transformContent(file.content, absolute, config, uiRoot);
+      // A template's sources are written for the app they land in (`@/components/ui/…`), so a
+      // relative import of its own (`./lib/app`) is not the library's `./lib/…`.
+      const content =
+        item.type === TEMPLATE_TYPE
+          ? file.content
+          : transformContent(file.content, absolute, config, uiRoot);
       const existing = await readOrNull(absolute);
       const relative = path.relative(uiRoot, absolute) || path.basename(absolute);
 

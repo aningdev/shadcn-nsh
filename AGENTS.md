@@ -23,7 +23,7 @@
 - 分支、PR（一个家族一个 PR、约定式标题、不手写变更日志、破坏性改动）、开 issue 的时机、开 PR 前按改动补跑的命令与 registry 重建见 [`CONTRIBUTING.md`](CONTRIBUTING.md#pull-requests)；本地门禁 `bun run check`，自动修复 `bun run check:fix`。
 - 发版见 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)。
 - Gallery 一族测试与冒烟页见 [`apps/gallery/README.md`](apps/gallery/README.md) 与 [`docs/component-authoring.md`](docs/component-authoring.md#新增组件)。
-- 应用模板见 [`CONTRIBUTING.md`](CONTRIBUTING.md#app-template)。
+- 应用模板见 [`CONTRIBUTING.md`](CONTRIBUTING.md#app-templates)。
 - 文档站页面见 [`apps/website/README.md`](apps/website/README.md)；组件页章节以 [`docs/component-authoring.md`](docs/component-authoring.md#文档页) 为准。
 
 ## 常用命令

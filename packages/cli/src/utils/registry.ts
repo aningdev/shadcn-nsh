@@ -220,12 +220,28 @@ const T_CALL_RE = /\bt\(\s*["'`]ui\./;
 const THEME_SPECS = new Set(["@shadcn-nsh/theme", "../theme", "../../theme"]);
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".json", "/index.ts", "/index.tsx"];
 
+/** The standard modules the NSH runtime has, by the only names it resolves (no `node:` prefix). */
+const STANDARD_MODULES = new Set([
+  "buffer",
+  "console",
+  "crypto",
+  "fs/promises",
+  "net",
+  "os",
+  "path",
+  "process",
+  "url",
+  "websocket",
+  "zlib",
+]);
+
 /**
- * What the baseline's runtime supplies (`nsh`, `nsh/base`, …): an app is not to install it, so an
- * import of it needs no `dependencies` entry. Every other bare import is a package the app must
- * have, and the item installs it.
+ * What the baseline's runtime supplies (`nsh`, `nsh/base`, …, and its standard modules): an app is
+ * not to install it, so an import of it needs no `dependencies` entry. Every other bare import is a
+ * package the app must have, and the item installs it.
  */
-const fromRuntime = (spec: string) => spec === "nsh" || spec.startsWith("nsh/");
+const fromRuntime = (spec: string) =>
+  spec === "nsh" || spec.startsWith("nsh/") || STANDARD_MODULES.has(spec);
 
 /** The package an import names: `@scope/name/sub` → `@scope/name`, `name/sub` → `name`. */
 export function packageOf(spec: string): string {

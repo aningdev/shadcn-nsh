@@ -5,6 +5,7 @@ import {
   dependenciesOf,
   filesFromList,
   itemForSpecifier,
+  packagesOf,
   targetOwners,
   type TemplateSpec,
 } from "./templates";
@@ -35,6 +36,17 @@ describe("template files", () => {
       { path: "templates/app/routes/index.ts", type: "registry:file", target: "routes/index.ts" },
       { path: "NOTICE", type: "registry:file", target: "NOTICE" },
     ]);
+  });
+});
+
+describe("template packages", () => {
+  test("names the npm packages, and leaves the workspace's own", () => {
+    const manifest = {
+      name: "demo",
+      dependencies: { lucide: "^1.92.0", "@shadcn-nsh/ui": "workspace:*" },
+    };
+    expect(packagesOf(JSON.stringify(manifest))).toEqual(["lucide@^1.92.0"]);
+    expect(packagesOf('{ "name": "demo" }')).toEqual([]);
   });
 });
 

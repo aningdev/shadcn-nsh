@@ -9,7 +9,7 @@ description: Start a new app from a template, or add shadcn-nsh to an existing N
 npx shadcn-nsh@latest create my-app
 ```
 
-`create` makes a whole app from the app template: a sidebar on desktops, a tab bar on phones, the components it uses and the platform's own theme. [Templates](./templates) shows what is in it. The rest of this page brings shadcn-nsh to an app you already have.
+`create` makes a whole app from the app template: a sidebar on desktops, a tab bar on phones, the components it uses and the platform's own theme. [Templates](./templates) shows what is in it, and the `showcase` template (`-t showcase`), a scene for every component. The rest of this page brings shadcn-nsh to an app you already have.
 
 ## Two ways to install
 

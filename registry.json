@@ -2659,6 +2659,859 @@
       ]
     },
     {
+      "name": "template-showcase",
+      "type": "registry:template",
+      "title": "Showcase template",
+      "description": "Every component at work, as an app to take apart: a scene for each, four whole apps (stocks, an AI chat, photos and a block editor), and a menu for theme, accent and appearance. `shadcn-nsh create -t showcase` installs it.",
+      "registryDependencies": [
+        "accordion",
+        "alert-dialog",
+        "attachment",
+        "avatar",
+        "badge",
+        "bubble",
+        "button",
+        "button-group",
+        "card",
+        "carousel",
+        "checkbox",
+        "code-block",
+        "collapsible",
+        "collapsing-header",
+        "color-picker",
+        "combobox",
+        "command",
+        "context-menu",
+        "data-table",
+        "date-picker",
+        "dialog",
+        "diff-view",
+        "dock-area",
+        "editor",
+        "emoji-picker",
+        "field",
+        "file-input",
+        "hover-card",
+        "icons",
+        "image-viewer",
+        "input",
+        "input-group",
+        "item",
+        "kbd",
+        "link",
+        "listbox",
+        "marker",
+        "menu",
+        "message",
+        "message-scroller",
+        "motion",
+        "nav-stack",
+        "number-input",
+        "otp-input",
+        "pagination",
+        "password-input",
+        "plot",
+        "popover",
+        "preferences",
+        "pressable",
+        "progress",
+        "radio-group",
+        "rating",
+        "refresh-indicator",
+        "resizable",
+        "rich-editor",
+        "rows",
+        "scrollbar",
+        "segmented-control",
+        "select",
+        "separator",
+        "sheet",
+        "sizes",
+        "skeleton",
+        "slider",
+        "spinner",
+        "split-view",
+        "stat",
+        "status",
+        "surface",
+        "surface-look",
+        "switch",
+        "system-date-time-picker",
+        "system-segmented-control",
+        "system-switch",
+        "tabs",
+        "terminal",
+        "text-view",
+        "theme",
+        "theme-apple",
+        "theme-material",
+        "theme-nsh-gallery",
+        "theme-shadcn",
+        "theme-winui",
+        "time-field",
+        "title-bar",
+        "toast",
+        "toggle",
+        "toolbar",
+        "tooltip",
+        "trace",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "apps/showcase/App.tsx",
+          "type": "registry:file",
+          "target": "App.tsx"
+        },
+        {
+          "path": "apps/showcase/README.md",
+          "type": "registry:file",
+          "target": "README.md"
+        },
+        {
+          "path": "apps/showcase/assets/bounce.gif",
+          "type": "registry:file",
+          "target": "assets/bounce.gif"
+        },
+        {
+          "path": "apps/showcase/assets/brand-mark-dark.svg",
+          "type": "registry:file",
+          "target": "assets/brand-mark-dark.svg"
+        },
+        {
+          "path": "apps/showcase/assets/brand-mark-dark@2x.png",
+          "type": "registry:file",
+          "target": "assets/brand-mark-dark@2x.png"
+        },
+        {
+          "path": "apps/showcase/assets/brand-mark.svg",
+          "type": "registry:file",
+          "target": "assets/brand-mark.svg"
+        },
+        {
+          "path": "apps/showcase/assets/brand-mark@2x.png",
+          "type": "registry:file",
+          "target": "assets/brand-mark@2x.png"
+        },
+        {
+          "path": "apps/showcase/assets/fonts/OFL.txt",
+          "type": "registry:file",
+          "target": "assets/fonts/OFL.txt"
+        },
+        {
+          "path": "apps/showcase/assets/fonts/Pacifico-Regular.ttf",
+          "type": "registry:file",
+          "target": "assets/fonts/Pacifico-Regular.ttf"
+        },
+        {
+          "path": "apps/showcase/assets/mark.svg",
+          "type": "registry:file",
+          "target": "assets/mark.svg"
+        },
+        {
+          "path": "apps/showcase/assets/spinner.webp",
+          "type": "registry:file",
+          "target": "assets/spinner.webp"
+        },
+        {
+          "path": "apps/showcase/assets/star.svg",
+          "type": "registry:file",
+          "target": "assets/star.svg"
+        },
+        {
+          "path": "apps/showcase/components/actions.tsx",
+          "type": "registry:file",
+          "target": "components/actions.tsx"
+        },
+        {
+          "path": "apps/showcase/components/apps.tsx",
+          "type": "registry:file",
+          "target": "components/apps.tsx"
+        },
+        {
+          "path": "apps/showcase/components/data.tsx",
+          "type": "registry:file",
+          "target": "components/data.tsx"
+        },
+        {
+          "path": "apps/showcase/components/desktop.tsx",
+          "type": "registry:file",
+          "target": "components/desktop.tsx"
+        },
+        {
+          "path": "apps/showcase/components/documents.tsx",
+          "type": "registry:file",
+          "target": "components/documents.tsx"
+        },
+        {
+          "path": "apps/showcase/components/graphics.tsx",
+          "type": "registry:file",
+          "target": "components/graphics.tsx"
+        },
+        {
+          "path": "apps/showcase/components/kit.tsx",
+          "type": "registry:file",
+          "target": "components/kit.tsx"
+        },
+        {
+          "path": "apps/showcase/components/layout/brand-mark.tsx",
+          "type": "registry:file",
+          "target": "components/layout/brand-mark.tsx"
+        },
+        {
+          "path": "apps/showcase/components/layout/demo-pane.tsx",
+          "type": "registry:file",
+          "target": "components/layout/demo-pane.tsx"
+        },
+        {
+          "path": "apps/showcase/components/layout/phone.tsx",
+          "type": "registry:file",
+          "target": "components/layout/phone.tsx"
+        },
+        {
+          "path": "apps/showcase/components/layout/settings-menu.tsx",
+          "type": "registry:file",
+          "target": "components/layout/settings-menu.tsx"
+        },
+        {
+          "path": "apps/showcase/components/layout/sidebar.tsx",
+          "type": "registry:file",
+          "target": "components/layout/sidebar.tsx"
+        },
+        {
+          "path": "apps/showcase/components/lazy.tsx",
+          "type": "registry:file",
+          "target": "components/lazy.tsx"
+        },
+        {
+          "path": "apps/showcase/components/motion.tsx",
+          "type": "registry:file",
+          "target": "components/motion.tsx"
+        },
+        {
+          "path": "apps/showcase/components/navigation.tsx",
+          "type": "registry:file",
+          "target": "components/navigation.tsx"
+        },
+        {
+          "path": "apps/showcase/components/overlays.tsx",
+          "type": "registry:file",
+          "target": "components/overlays.tsx"
+        },
+        {
+          "path": "apps/showcase/components/platform.tsx",
+          "type": "registry:file",
+          "target": "components/platform.tsx"
+        },
+        {
+          "path": "apps/showcase/components/primitives.tsx",
+          "type": "registry:file",
+          "target": "components/primitives.tsx"
+        },
+        {
+          "path": "apps/showcase/components/system-controls.tsx",
+          "type": "registry:file",
+          "target": "components/system-controls.tsx"
+        },
+        {
+          "path": "apps/showcase/features/chat/glyphs.tsx",
+          "type": "registry:file",
+          "target": "features/chat/glyphs.tsx"
+        },
+        {
+          "path": "apps/showcase/features/chat/local.ts",
+          "type": "registry:file",
+          "target": "features/chat/local.ts"
+        },
+        {
+          "path": "apps/showcase/features/chat/markdown.tsx",
+          "type": "registry:file",
+          "target": "features/chat/markdown.tsx"
+        },
+        {
+          "path": "apps/showcase/features/chat/parts.tsx",
+          "type": "registry:file",
+          "target": "features/chat/parts.tsx"
+        },
+        {
+          "path": "apps/showcase/features/chat/scripts.ts",
+          "type": "registry:file",
+          "target": "features/chat/scripts.ts"
+        },
+        {
+          "path": "apps/showcase/features/editors/editor-link.ts",
+          "type": "registry:file",
+          "target": "features/editors/editor-link.ts"
+        },
+        {
+          "path": "apps/showcase/features/editors/editor-sample.ts",
+          "type": "registry:file",
+          "target": "features/editors/editor-sample.ts"
+        },
+        {
+          "path": "apps/showcase/features/editors/editor-server.ts",
+          "type": "registry:file",
+          "target": "features/editors/editor-server.ts"
+        },
+        {
+          "path": "apps/showcase/features/stocks/book.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/book.tsx"
+        },
+        {
+          "path": "apps/showcase/features/stocks/chart.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/chart.tsx"
+        },
+        {
+          "path": "apps/showcase/features/stocks/detail.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/detail.tsx"
+        },
+        {
+          "path": "apps/showcase/features/stocks/market.ts",
+          "type": "registry:file",
+          "target": "features/stocks/market.ts"
+        },
+        {
+          "path": "apps/showcase/features/stocks/parts.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/parts.tsx"
+        },
+        {
+          "path": "apps/showcase/features/stocks/tape.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/tape.tsx"
+        },
+        {
+          "path": "apps/showcase/features/stocks/ticket.tsx",
+          "type": "registry:file",
+          "target": "features/stocks/ticket.tsx"
+        },
+        {
+          "path": "apps/showcase/lib/accents.ts",
+          "type": "registry:file",
+          "target": "lib/accents.ts"
+        },
+        {
+          "path": "apps/showcase/lib/app.ts",
+          "type": "registry:file",
+          "target": "lib/app.ts"
+        },
+        {
+          "path": "apps/showcase/lib/layout.ts",
+          "type": "registry:file",
+          "target": "lib/layout.ts"
+        },
+        {
+          "path": "apps/showcase/lib/navigation.ts",
+          "type": "registry:file",
+          "target": "lib/navigation.ts"
+        },
+        {
+          "path": "apps/showcase/lib/palettes.ts",
+          "type": "registry:file",
+          "target": "lib/palettes.ts"
+        },
+        {
+          "path": "apps/showcase/lib/preferences.ts",
+          "type": "registry:file",
+          "target": "lib/preferences.ts"
+        },
+        {
+          "path": "apps/showcase/lib/themes.ts",
+          "type": "registry:file",
+          "target": "lib/themes.ts"
+        },
+        {
+          "path": "apps/showcase/lib/window-backdrop.ts",
+          "type": "registry:file",
+          "target": "lib/window-backdrop.ts"
+        },
+        {
+          "path": "apps/showcase/nsh.json",
+          "type": "registry:file",
+          "target": "nsh.json"
+        },
+        {
+          "path": "apps/showcase/routes/actions/button.tsx",
+          "type": "registry:file",
+          "target": "routes/actions/button.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/actions/command.tsx",
+          "type": "registry:file",
+          "target": "routes/actions/command.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/actions/link.tsx",
+          "type": "registry:file",
+          "target": "routes/actions/link.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/actions/toggle.tsx",
+          "type": "registry:file",
+          "target": "routes/actions/toggle.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/actions/toolbar.tsx",
+          "type": "registry:file",
+          "target": "routes/actions/toolbar.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/apps/block-editor.tsx",
+          "type": "registry:file",
+          "target": "routes/apps/block-editor.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/apps/chat.tsx",
+          "type": "registry:file",
+          "target": "routes/apps/chat.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/apps/photos.tsx",
+          "type": "registry:file",
+          "target": "routes/apps/photos.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/apps/stocks.tsx",
+          "type": "registry:file",
+          "target": "routes/apps/stocks.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/data/avatar.tsx",
+          "type": "registry:file",
+          "target": "routes/data/avatar.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/data/data-table.tsx",
+          "type": "registry:file",
+          "target": "routes/data/data-table.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/data/diff-view.tsx",
+          "type": "registry:file",
+          "target": "routes/data/diff-view.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/data/plot.tsx",
+          "type": "registry:file",
+          "target": "routes/data/plot.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/data/progress.tsx",
+          "type": "registry:file",
+          "target": "routes/data/progress.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/dock.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/dock.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/editor.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/editor.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/resizable.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/resizable.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/rich-editor.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/rich-editor.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/terminal.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/terminal.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/documents/text-view.tsx",
+          "type": "registry:file",
+          "target": "routes/documents/text-view.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/index.ts",
+          "type": "registry:file",
+          "target": "routes/index.ts"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/checkbox.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/checkbox.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/color-picker.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/color-picker.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/combobox.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/combobox.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/date-picker.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/date-picker.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/emoji-picker.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/emoji-picker.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/input.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/input.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/number-input.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/number-input.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/otp-input.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/otp-input.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/radio.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/radio.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/select.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/select.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/slider.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/slider.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/inputs/switch.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/switch.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/motion/animations.tsx",
+          "type": "registry:file",
+          "target": "routes/motion/animations.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/motion/collapsing-header.tsx",
+          "type": "registry:file",
+          "target": "routes/motion/collapsing-header.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/motion/gestures.tsx",
+          "type": "registry:file",
+          "target": "routes/motion/gestures.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/motion/physics.tsx",
+          "type": "registry:file",
+          "target": "routes/motion/physics.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/accordion.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/accordion.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/carousel.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/carousel.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/collapsible.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/collapsible.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/nav-stack.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/nav-stack.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/pagination.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/pagination.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/split-view.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/split-view.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/tabs.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/tabs.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/navigation/tree.tsx",
+          "type": "registry:file",
+          "target": "routes/navigation/tree.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/hover-card.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/hover-card.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/menu.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/menu.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/popover.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/popover.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/sheet.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/sheet.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/toast.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/toast.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/overlays/tooltip.tsx",
+          "type": "registry:file",
+          "target": "routes/overlays/tooltip.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/dock-menu.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/dock-menu.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/file-actions.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/file-actions.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/global-shortcut.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/global-shortcut.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/keyboard.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/keyboard.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/notifications.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/notifications.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/standard-apis.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/standard-apis.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/storage.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/storage.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/system.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/system.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/tray.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/tray.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/updater.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/updater.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/url-scheme.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/url-scheme.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/platform/windows.tsx",
+          "type": "registry:file",
+          "target": "routes/platform/windows.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/canvas.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/canvas.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/image.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/image.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/list.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/list.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/scroll.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/scroll.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/shader.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/shader.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/text.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/text.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/video.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/video.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/primitives/web-view.tsx",
+          "type": "registry:file",
+          "target": "routes/primitives/web-view.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/styling/patterns.tsx",
+          "type": "registry:file",
+          "target": "routes/styling/patterns.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/styling/specimen.tsx",
+          "type": "registry:file",
+          "target": "routes/styling/specimen.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/styling/styles.tsx",
+          "type": "registry:file",
+          "target": "routes/styling/styles.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/styling/tailwind.tsx",
+          "type": "registry:file",
+          "target": "routes/styling/tailwind.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/actions.test.tsx",
+          "type": "registry:file",
+          "target": "tests/actions.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/apps.test.tsx",
+          "type": "registry:file",
+          "target": "tests/apps.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/block-editor-materials.test.tsx",
+          "type": "registry:file",
+          "target": "tests/block-editor-materials.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/data.test.tsx",
+          "type": "registry:file",
+          "target": "tests/data.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/desktop.test.tsx",
+          "type": "registry:file",
+          "target": "tests/desktop.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/documents.test.tsx",
+          "type": "registry:file",
+          "target": "tests/documents.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/graphics.test.tsx",
+          "type": "registry:file",
+          "target": "tests/graphics.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/inputs.test.tsx",
+          "type": "registry:file",
+          "target": "tests/inputs.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/kept.ts",
+          "type": "registry:file",
+          "target": "tests/kept.ts"
+        },
+        {
+          "path": "apps/showcase/tests/motion.test.tsx",
+          "type": "registry:file",
+          "target": "tests/motion.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/navigation.test.tsx",
+          "type": "registry:file",
+          "target": "tests/navigation.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/overlays.test.tsx",
+          "type": "registry:file",
+          "target": "tests/overlays.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/platform-native.test.tsx",
+          "type": "registry:file",
+          "target": "tests/platform-native.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/platform.test.tsx",
+          "type": "registry:file",
+          "target": "tests/platform.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/primitives.test.tsx",
+          "type": "registry:file",
+          "target": "tests/primitives.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/shell.test.tsx",
+          "type": "registry:file",
+          "target": "tests/shell.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/specimen.test.tsx",
+          "type": "registry:file",
+          "target": "tests/specimen.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/switch.test.tsx",
+          "type": "registry:file",
+          "target": "tests/switch.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/system-controls.fixture.tsx",
+          "type": "registry:file",
+          "target": "tests/system-controls.fixture.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/system-controls.test.tsx",
+          "type": "registry:file",
+          "target": "tests/system-controls.test.tsx"
+        }
+      ],
+      "dependencies": ["lucide@^1.92.0"]
+    },
+    {
       "name": "file-input",
       "type": "registry:ui",
       "title": "FileInput",

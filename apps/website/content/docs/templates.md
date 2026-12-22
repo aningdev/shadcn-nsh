@@ -16,7 +16,7 @@ nsh run --target ios     # or android, web, macos, windows, linux
 nsh test
 ```
 
-`create` runs `nsh init`, installs the platform's own theme (`init --theme native`), copies the template's files and the components they use, and gives `nsh.json` the template's window settings. The directory must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. When the registry publishes more than one template, pass `-t <name>` (the item `template-<name>`), or run `create` in a terminal and pick from the list; otherwise the template is `app`. A template that claims a URL scheme gets a new one from the directory name, so the app you make does not share it. The template's NSH `dependencies` and its release settings stay with the template. Flags are in [CLI](./cli#create).
+`create` runs `nsh init`, installs the platform's own theme (`init --theme native`), copies the template's files and the components they use, and gives `nsh.json` the template's window settings. The directory must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. There are two templates: [`app`](#the-app-template), to build your own app on, and [`showcase`](#the-showcase-template), to see every component at work and take what you need. Run `create` in a terminal and pick from the list, or pass `-t <name>`; without either, the template is `app`. A template that claims a URL scheme gets a new one from the directory name, so the app you make does not share it. The template's NSH `dependencies` and its release settings stay with the template. Flags are in [CLI](./cli#create).
 
 ## The app template
 
@@ -63,3 +63,25 @@ Then `npx shadcn-nsh@latest add <name>` brings in any component it needs, and a 
 ### Another theme
 
 The settings screen offers the native theme and Apple, Material, WinUI 3 and NSH Gallery on every platform; `lib/preferences.ts` lists them. To offer another, add its theme item (`npx shadcn-nsh@latest add theme-shadcn`), its id in the `theme` options of `preferences`, and its entry in `themeOf`. The choices are kept as [preferences](./customizing#keep-the-users-choice). The build-time theme stays the native one `create` installed.
+
+## The showcase template
+
+```npm
+npx shadcn-nsh@latest create my-showcase -t showcase
+```
+
+`showcase` is the app behind [See it running](/showcase): a scene for every component and for what Native Shell itself draws, and four whole apps (stocks, an AI chat, photos and a block editor). A menu switches the theme, the accent and light or dark while it runs. Start from it to read working code, or to keep the scenes you want and delete the rest.
+
+| Path                 | What it holds                                                                 |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `routes/index.ts`    | The scenes, by group                                                          |
+| `routes/<group>/`    | One file per scene                                                            |
+| `features/`          | Parts only some scenes use: `chat/`, `stocks/`, `editors/`                    |
+| `components/layout/` | The shell: the sidebar, the scene's pane, the phone's list, the settings menu |
+| `components/kit.tsx` | The page, card and row every scene is laid out with                           |
+| `lib/preferences.ts` | The theme, accent and appearance the user chose, kept for the next start      |
+| `tests/`             | `nsh test` scenarios for the shell and the scenes                             |
+
+It installs almost every component, all the themes and one npm package, `lucide`, for the scenes' icons.
+
+**Trim its permissions before you ship.** Its `nsh.json` asks for what all the scenes together need: any network host, starting processes such as `sh` and `claude`, notifications and more. The app's `README.md` lists which scene uses each capability and how to delete a scene.

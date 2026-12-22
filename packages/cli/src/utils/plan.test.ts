@@ -91,6 +91,20 @@ describe("planItems and isItemInstalled target safety", () => {
     expect(String(aliasErr)).toContain("button");
   });
 
+  test("a component's ./lib imports are rewritten, and a template's own are not", async () => {
+    const { uiRoot } = setupApp();
+    const content = 'import { state } from "./lib/state";\n';
+    const at = async (type: string, target: string) => {
+      const files = [{ path: target, type: "registry:file", target, content }];
+      const [planned] = await planItems(uiRoot, DEFAULT_CONFIG(), [{ name: "x", type, files }]);
+      return planned?.content;
+    };
+    expect(await at("registry:ui", "components/ui/x.tsx")).toBe(
+      'import { state } from "../../lib/ui/state";\n',
+    );
+    expect(await at("registry:template", "App.tsx")).toBe(content);
+  });
+
   test("a template is never installed, whatever the app has at its paths", () => {
     const uiRoot = fs.mkdtempSync(path.join(os.tmpdir(), "shadcn-nsh-template-"));
     try {

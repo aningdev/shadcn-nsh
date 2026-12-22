@@ -70,8 +70,9 @@ jobs:
           matches() { grep -qE "$1" <<< "$files" && echo true || echo false; }
           all='^(\.github/workflows/|\.github/actions/|scripts/|package\.json|bun\.lock|vite\.config\.ts|tsconfig\.base\.json)'
           # `nsh.json` decides what an installed app can import: the install test is the only place
-          # that sees it, so a change to it is the install test's.
-          install='^(packages/cli/|packages/ui/|packages/theme/|registry\.json|public/r/|nsh\.json)'
+          # that sees it, so a change to it is the install test's. So are the templates' sources: it
+          # creates an app from each.
+          install='^(packages/cli/|packages/ui/|packages/theme/|templates/|apps/showcase/|registry\.json|public/r/|nsh\.json)'
           gallery='^(packages/ui/|packages/theme/|apps/gallery/|apps/showcase/)'
           # The browser checks read the demos: their source, the components and themes they
           # import, and `nsh.json`'s aliases (packaging resolves them). Not the docs site: the

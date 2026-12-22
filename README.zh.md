@@ -41,6 +41,8 @@
 npx shadcn-nsh@latest create my-app   # 会替你跑 nsh init；然后 cd my-app && nsh run
 ```
 
+加 `-t showcase` 则从 showcase 开始：每个组件一个场景，可以照着读，也可以删减成自己的应用。
+
 给已有的应用加上 shadcn-nsh 时，两种方式都跑同一份组件源码，按项目偏好选择。
 
 ### 方式一：TSX `nshm`（零 npm 依赖，开箱即用）

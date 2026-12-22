@@ -31,7 +31,7 @@ npx shadcn-nsh@latest add button
 npx shadcn-nsh@latest add button dialog --dry-run
 ```
 
-- `create <dir>` starts a new app from a registry template (`-t`, default `app`; a terminal with more than one template asks). It runs `nsh init`, installs the `native` theme, and copies the template's components. The `app` template has a desktop sidebar, a phone tab bar, and a settings screen.
+- `create <dir>` starts a new app from a registry template (`-t`, default `app`; a terminal with more than one template asks). It runs `nsh init`, installs the `native` theme, and copies the template's components. The `app` template has a desktop sidebar, a phone tab bar, and a settings screen. The `showcase` template (`-t showcase`) has a scene for every component, to read or to cut down; trim its `nsh.json` capabilities before shipping.
 - `init` writes `nsh-ui.json`, installs `theme.json`, `DESIGN.md`, and the theme TypeScript under `lib/ui/` (under `packages/ui/` in a monorepo), points each `nsh.json` at `theme.json`, and sets up the `@/` alias. `--theme nsh-gallery|shadcn|apple|material|winui|native` picks the initial theme (default `nsh-gallery`).
 - `add <items...>` copies the named components plus their `registryDependencies` (theme and shared `lib/ui/*` files). `--all` installs every UI item; `--overwrite` replaces changed files. `-c apps/web` targets a monorepo workspace.
 - **Copied files belong to the app.** After `add`, edit them freely. `add` skips identical files and keeps changed files unless `--overwrite`; `theme.json` merges by key so app colors survive.
