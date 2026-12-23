@@ -573,6 +573,12 @@ export type IconProps = {
   class?: string;
 };
 
+/** An icon's drawing is decoration: no screen reader stops on it. */
+const HIDDEN = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: "no-hide-descendants",
+} as const;
+
 /** The built-in nodes that stand for a glyph in the terminal, which draws no icons. */
 const TERMINAL_GLYPHS = new Map<IconSource, string>([
   [Check, "✓"],
@@ -591,6 +597,8 @@ const TERMINAL_GLYPHS = new Map<IconSource, string>([
  * An icon, drawn in `tint` at `size`: a lucide node stroked in its 24-unit box, or an image (an
  * icon set's SVG) tinted through its alpha. In the terminal, which draws no icons, a built-in node
  * in `TERMINAL_GLYPHS` draws its glyph as text; any other icon, node or image, shows nothing there.
+ * It is hidden from assistive technologies: the control or the row it stands in has the name, and
+ * an icon that says something alone goes in a view with an `accessibilityLabel`.
  */
 export function Icon(props: IconProps) {
   /** The image to draw: the app's own, or a node's drawing when a class colours it. */
@@ -609,6 +617,7 @@ export function Icon(props: IconProps) {
           when={image() !== null}
           else={
             <Canvas
+              {...HIDDEN}
               class={mirrored()}
               style={{ pointerEvents: "none", width: props.size ?? 20, height: props.size ?? 20 }}
               draw={(cx, { width }) => {
@@ -629,6 +638,7 @@ export function Icon(props: IconProps) {
           {/* The terminal lays out no image. */}
           <If when={!terminal}>
             <Image
+              {...HIDDEN}
               src={image()!}
               class={joinClass(
                 joinClass(lookClasses({ tintColor: props.tint }).class, mirrored()),

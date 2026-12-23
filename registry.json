@@ -802,7 +802,7 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A turning ring: work going on.",
-      "registryDependencies": ["theme", "look"],
+      "registryDependencies": ["motion", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/spinner.tsx",

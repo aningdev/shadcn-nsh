@@ -13,7 +13,7 @@ import { computed, context, effect, reduceMotion, split, Text, untracked, View }
 
 import { alpha, colors, font, stroke, controlFace } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
-import { density } from "./lib/sizes";
+import { BAR_TEXT_CAP, density } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { AsText } from "./lib/utils";
 
@@ -201,7 +201,8 @@ export function CollapsingHeaderBar(props: CollapsingHeaderBarProps) {
 /**
  * The header's title: the page's display size while the header is open, shrinking to the size of a
  * bar's title as it collapses, its scale anchored at the edge it starts at. It takes the room the
- * bar's other content leaves (`flexGrow`), and stays on one line.
+ * bar's other content leaves (`flexGrow`), and stays on one line. The bar's height is fixed, so the
+ * title grows with the user's text size up to `BAR_TEXT_CAP`.
  */
 export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   const state = collapsingHeaderState();
@@ -210,6 +211,7 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   const title = computed(() => lookClasses(look.title(state.collapsed)));
   return (
     <Text
+      maxFontSizeMultiplier={BAR_TEXT_CAP}
       {...rest}
       class={joinClass(look.titleClass, joinClass(title().class, mine.class))}
       classList={mine.classList}

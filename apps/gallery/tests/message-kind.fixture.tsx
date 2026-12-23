@@ -12,7 +12,7 @@ function App() {
       </BaseButton>
       <Message testID="kind-message">
         <MessageAvatar testID="kind-avatar" style={{ width: 160 }}>
-          {swapped() ? "String avatar" : <Text>Element avatar</Text>}
+          {swapped() ? <Text>Other avatar</Text> : <Text>Element avatar</Text>}
         </MessageAvatar>
         <MessageContent>
           <Text>Avatar body</Text>

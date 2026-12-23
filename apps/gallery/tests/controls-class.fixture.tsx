@@ -71,10 +71,14 @@ function App() {
       </Toggle>
       {/* A track (a toolbar's, a toggle group's): the app's class restyles its fill. */}
       <Toolbar testID="bar" accessibilityLabel="Bar">
-        <ToolbarItem accessibilityLabel="One">One</ToolbarItem>
+        <ToolbarItem>
+          <Toggle>Bar one</Toggle>
+        </ToolbarItem>
       </Toolbar>
       <Toolbar testID="bar-over" accessibilityLabel="Bar over" class="bg-destructive">
-        <ToolbarItem accessibilityLabel="Two">Two</ToolbarItem>
+        <ToolbarItem>
+          <Toggle>Bar two</Toggle>
+        </ToolbarItem>
       </Toolbar>
       <ToggleGroup testID="group">
         <Toggle>One</Toggle>

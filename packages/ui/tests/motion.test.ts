@@ -131,7 +131,7 @@ await mock.module("nsh/mobile", () => ({
 await mock.module("nsh/base", () => ({}));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { createRejectShake, presetFrameStyles } = await import("../lib/motion");
+const { createRejectShake, loopMotionStyle, presetFrameStyles } = await import("../lib/motion");
 const { selectTheme } = await import("../../theme");
 const apple = (await import("../../theme/themes/apple/index")).default;
 const material = (await import("../../theme/themes/material/index")).default;
@@ -212,5 +212,17 @@ test("less motion gives the presets no frames and no transition", () => {
   reduceMotion = true;
   expect(presetFrameStyles("dialogEnter")).toEqual({ style: {} });
   expect(presetFrameStyles("popoverEnter")).toEqual({ style: {} });
+  reduceMotion = false;
+});
+
+test("a loop turns at 30 frames a second, and stays still under less motion", () => {
+  selectTheme(null);
+  expect(loopMotionStyle("spin")).toMatchObject({ animationName: "spin", animationFrameRate: 30 });
+  expect(loopMotionStyle("pulse")).toMatchObject({
+    animationName: "pulse",
+    animationFrameRate: 30,
+  });
+  reduceMotion = true;
+  expect(loopMotionStyle("spin")).toEqual({});
   reduceMotion = false;
 });
