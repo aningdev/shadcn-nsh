@@ -29,7 +29,7 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Icon } from "@/lib/ui/icons";
 ```
 
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons) for adding it and picking a size and color.
+The examples use `Icon` from `lib/ui/icons`; see [Icons](/docs/icons).
 
 ```tsx
 <InputGroup>
@@ -37,11 +37,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons
 </InputGroup>
 ```
 
-The group draws the field — its fill, its edge and, while the input inside has the keys, the focus
-edge and its ring — and the input inside draws none of that, so a group has one frame, not two. A
-field that is only its text is an [`Input`](/components/input); reach for a group when something else belongs
-inside the frame. `variant="soft"` rests the frame on the theme's faint fill with no edge, for a
-sidebar search or toolbar filter; `ghost` draws nothing at rest.
+The group draws the frame, not the input. For text alone, use [`Input`](/components/input).
 
 ## Composition
 
@@ -341,12 +337,7 @@ cleanup(() => {
 
 ### Clear
 
-`InputClear` is the clear button: it shows while the control has text, and a press empties the
-control, reports it as the control's `onValueChange` with `reason: "clearPress"`, and puts the keys
-back in the control. While an `InputClear` is in the group, Escape in a filled control clears it
-once too, with `reason: "escapeKey"` — a group without one leaves Escape to the app. While the
-control is `readOnly` or disabled, `InputClear` is hidden, Escape leaves the text, and clearing
-does nothing; Escape-clear is also skipped while IME composition is in progress.
+`InputClear` is the clear button, shown while the control has text. A press empties the control, reports the control's `onValueChange` with `reason: "clearPress"`, and returns the keys to the control. With an `InputClear` in the group, Escape in a filled control clears it once (`reason: "escapeKey"`); without one Escape stays the app's. When the control is `readOnly` or disabled, the button hides, Escape leaves the text, and clearing does nothing; Escape-clear is also skipped during IME composition.
 
 ```tsx
 <InputGroup>
@@ -501,23 +492,17 @@ let search: InputRef | undefined;
 
 ## API
 
-`InputGroup` is a view: every `View` prop passes through, and `class`, `style` and `disabledStyle`
-go over its look's. `variant` gives the frame the field's look: `default` its fill and edge, `soft`
-the theme's faint fill with no resting edge (hover deepens it), and `ghost` nothing at rest; all
-keep the focus edge and ring. `invalid` edges the field and its focus edge in the danger tone, and
-a disabled group disables and dims what it holds. Write the radius and the padding on the group,
-since the focus ring follows the radius, and a `variant="ghost"` `Input` in a bordered `View`
-would keep its own focus edge and ring inside that frame.
+`invalid` marks the field invalid, and a disabled group disables what it holds. Write the radius and padding on the group; a `variant="ghost"` `Input` in a bordered `View` keeps its own focus edge and ring.
 
-| Part                 | Props                                                                                                                                                                                                  | Description                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `InputGroup`         | `invalid`, `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "soft" \| "ghost"` (default `"default"`); every `View` prop; `class`, `style` and `disabledStyle` over the look's | The field's frame around its parts             |
-| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                                                | An icon, a word or a button beside the control |
-| `InputGroupText`     | `children`; every `View` prop                                                                                                                                                                          | A word or an icon in the field's type          |
-| `InputGroupButton`   | `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop                               | A button sized for a group                     |
-| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                                                           | Clears the group's control                     |
-| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                                            | The group's single-line control                |
-| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                                            | The group's multiline control                  |
+| Part                 | Props                                                                                                                                               | Description                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `InputGroup`         | `invalid`, `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "soft" \| "ghost"` (default `"default"`)                       | The field's frame around its parts             |
+| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`)                                                | An icon, a word or a button beside the control |
+| `InputGroupText`     | `children`                                                                                                                                          | A word or an icon                              |
+| `InputGroupButton`   | `size`: `"sm" \| "md" \| "lg"` (default `"md"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`) | A button sized for a group                     |
+| `InputClear`         | `accessibilityLabel` (default "Clear"); `InputGroupButton` props but `size`, `variant`, `icon` and `children`                                       | Clears the group's control                     |
+| `InputGroupInput`    | `ref`, and `nsh/base` Input props                                                                                                                   | The group's single-line control                |
+| `InputGroupTextarea` | `ref`, and `nsh/base` Input props                                                                                                                   | The group's multiline control                  |
 
 ### InputGroupInput
 
@@ -584,26 +569,9 @@ would keep its own focus edge and ring inside that frame.
 
 <!-- /api -->
 
-`align` gives an addon its place: before or after the control (`inline-start`, `inline-end`), or on a
-line of its own above or below it (`block-start`, `block-end`), where it stands clear of the
-control's text. Parts are laid out in the order
-written — the order the keys travel too — so write an `inline-end` addon after the control; a press
-on an addon puts the keys in the control, and a press on a button in it is the button's alone. No
-side is named: `inline-start` is where the writing direction starts, so under `direction: "rtl"` the
-start addon sits on the right and the text is typed from the right.
+`align` places an addon before or after the control (`inline-start`, `inline-end`) or on its own line above or below (`block-start`, `block-end`). Parts follow the written order (also key order): write an `inline-end` addon after the control. A press on an addon puts the keys in the control; a button press stays the button's. `inline-start` follows the writing direction, so under `direction: "rtl"` the start addon sits on the right.
 
-`InputGroupText` draws a string in the field's type and anything else — an icon — as given.
-`InputGroupInput` and `InputGroupTextarea` take every `nsh/base` Input prop, `ref` included — the
-ref is the control's, not the group's — with the `readonly` prop written `readOnly`;
-`InputGroupTextarea` is the multiline one, without a frame of its own. Both report typed text
-through `onValueChange(value, details)` — `details.reason` is `"none"` for typing — and take no
-`onChange`: `value` with `onValueChange` makes a controlled control, `defaultValue` an uncontrolled
-one. A control of the app's own is no part: it keeps its own frame inside the group.
-`InputGroupButton` sizes a button on the group's scale: `sm` (extrapolated: 20 points high with a
-pointer, 32 on a touch screen), `md` is a `sm` button (24 / 36), and `lg` a `md` one
-(28 / 40); an `icon` with no children draws it square at that height. `InputClear` is one of those
-buttons with the work of clearing — and it is what puts Escape to that work, only while the control
-is editable.
+`InputGroupText` draws a string in the field's type and anything else (an icon) as given. `InputGroupInput` and `InputGroupTextarea` take every `nsh/base` Input prop, `ref` included (the ref is the control's), with `readonly` written `readOnly`; `InputGroupTextarea` is the multiline one and adds no frame. Both report typed text through `onValueChange(value, details)` (`details.reason` is `"none"` for typing) and take no `onChange`: `value` with `onValueChange` is controlled, `defaultValue` uncontrolled. A control of the app's own is not a part: it keeps its own frame inside the group. `InputGroupButton` sizes a button on the group's scale: `sm` (20 high with a pointer, 32 on touch), `md` is a `sm` button (24 / 36), `lg` a `md` (28 / 40); an `icon` without children draws it square. `InputClear` is one such button with clearing work.
 
 ### InputClear
 

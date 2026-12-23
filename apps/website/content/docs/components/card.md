@@ -23,7 +23,7 @@ import { Card } from "shadcn-nsh/card";
 
 ## Usage
 
-A card groups related content on its own surface, with a header that can carry an action and a
+A card groups related content, with a header that can carry an action and a
 footer for the act the content leads to.
 
 ```tsx
@@ -133,22 +133,17 @@ Card
 
 ## API
 
-Each part is the `nsh` element it is drawn with. Every view prop passes through; `style` goes over
-the part's own. The card's ground, edge and corners are classes, so an app's `class` restyles them
-(`<Card class="bg-destructive" />`); its material, shadow and hover stay styles. A card takes the
-width its `style` gives it, so `flexGrow` with a `flexBasis` puts two across a window and one across
-a phone. `CardTitle` and `CardDescription` are `Text` and take its props, and `CardTitle` reads as a
-heading at `accessibilityLevel` 2 unless you pass `role` or `accessibilityLevel`.
+Each part is the `nsh` element it is drawn with; `CardTitle` and `CardDescription` are `Text` and take its props. `CardTitle` reads as a heading at `accessibilityLevel` 2 unless you pass `role` or `accessibilityLevel`. A card takes the width its `style` gives it, so `flexGrow` with a `flexBasis` puts two across a window and one across a phone.
 
 | Part              | Props        | Description                                                                  |
 | ----------------- | ------------ | ---------------------------------------------------------------------------- |
-| `Card`            | —            | The flat surface holding related content.                                    |
+| `Card`            | —            | The container holding related content.                                       |
 | `CardHeader`      | `selectable` | Title over description in the first column, the action at the trailing edge. |
-| `CardTitle`       | —            | A step larger than body, semibold, the text colour; a heading at level 2.    |
-| `CardDescription` | —            | Body size in the muted colour.                                               |
+| `CardTitle`       | —            | A heading at level 2.                                                        |
+| `CardDescription` | —            | The description under the title.                                             |
 | `CardAction`      | —            | The control at the trailing edge, beside title and description.              |
-| `CardContent`     | `flush`      | What the card is about. `flush` meets the card's side and bottom edges.      |
-| `CardFooter`      | —            | A wrapping row, 8 apart.                                                     |
+| `CardContent`     | `flush`      | The card's body; `flush` meets the card's side and bottom edges.             |
+| `CardFooter`      | —            | A wrapping row.                                                              |
 
 ### CardHeader
 
@@ -160,11 +155,9 @@ heading at `accessibilityLevel` 2 unless you pass `role` or `accessibilityLevel`
 
 <!-- /api -->
 
-A card's header — its title and its description — is one selection in the theme's primary tint; its
-action is chrome and stays out of a copy. It is a grid of two columns — title over description in
-the first, the action at the trailing edge of the first row — whichever order the three are written
-in; `selectable={false}` leaves those two texts to the platform, as a card that is itself a control
-needs. The body and the footer hold the app's own content, so the app marks what in them selects.
+- A card's header — its title and its description — is one selection, and its action is chrome that stays out of a copy.
+- The header is a grid of two columns, title over description in the first and the action at the trailing edge of the first row, whichever order the three are written in; `selectable={false}` leaves those two texts to the platform, as a card that is itself a control needs.
+- The body and the footer hold the app's own content, so the app marks what in them selects.
 
 ### CardContent
 
@@ -176,6 +169,4 @@ needs. The body and the footer hold the app's own content, so the app marks what
 
 <!-- /api -->
 
-It pads its sides and nothing else, so space the fields the way the form needs; `flush` drops that
-padding and pulls the body through the card's bottom edge, where the card's radius clips it, and the
-header stays padded. It is off in the terminal.
+It pads its sides and nothing else, so space the fields the way the form needs; `flush` drops that padding and pulls the body through the card's bottom edge, and the header stays padded.

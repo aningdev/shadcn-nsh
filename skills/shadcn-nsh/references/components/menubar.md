@@ -50,11 +50,11 @@ effect(() => {
 </TitleBar>
 ```
 
-It draws the menu the app registered, so it takes no children: the items, their shortcuts, checks, separators and submenus are the platform's menu data, and the rows are [`Menu`](menu.md)'s. A title's fill and the rows inside follow `Menu`'s look, so a bar and a menu beside it wear the same surface.
-
-`menubarItems` resolves an item's `command` through `keymap.keystrokesFor(command)`: when no explicit `shortcut` is given, the first keystroke becomes the item's shortcut (in the platform form the system menu reads), at every nesting level. An unbound command shows no shortcut, and an explicit `shortcut` wins.
-
-It draws on Windows and Linux desktops; macOS keeps the application menu in the system's menu bar, and a phone has none: on those it draws nothing, so one layout works on every platform.
+It draws the menu the app registered with `Menu.setApplicationMenu`, so it takes no children: the
+rows are [`Menu`](menu.md)'s and the items, shortcuts, checks, separators and submenus are
+the platform's menu data. `menubarItems` resolves each item's `command` through
+`keymap.keystrokesFor(command)`, taking its first keystroke as the shortcut at every nesting level
+unless an explicit `shortcut` is given; an unbound command shows no shortcut.
 
 ## Examples
 
@@ -67,15 +67,13 @@ It draws on Windows and Linux desktops; macOS keeps the application menu in the 
 </TitleBar>
 ```
 
-Each class slot is the look's classes with the app's after them, so one rule restyles every title, row or separator and the theme still decides the rest.
+Each class slot adds the app's classes after the look's.
 
 ### A menu of the app's own
 
 ```tsx
 <Menubar accessibilityLabel="Application menu" />
 ```
-
-The bar is the application menu, so its items, their shortcuts and their checks come from `Menu.setApplicationMenu`; a `Menubar` takes no rows of its own.
 
 ### Shortcuts from commands
 
@@ -90,13 +88,16 @@ Menu.setApplicationMenu(
 );
 ```
 
-Name a `command` on a `MenubarMenuItem` and let the keymap own the keystroke; write `shortcut` only when the menu needs a shortcut no keymap action has.
+Name a `command` on a `MenubarMenuItem` and let the keymap own the keystroke; write `shortcut` only for a shortcut no keymap action has.
 
 ## API
 
-`Menubar` takes every `nsh/base` MenuBar prop, but the six class slots are its own look's: each one is the look's classes with the app's added after them, so a theme switch restyles them and an app only says how its bar differs. It takes no `children` — the app's menu holds the items.
-
-`titleClass` styles the bar's quiet buttons, `popupClass` the menus' surfaces, `itemClass` their rows, `shortcutClass` a row's trailing note, `checkClass` the mark before a checked label and `separatorClass` the lines between groups. A title takes the button's open fill while its menu is open (`aria-expanded:`), as the trigger of a `Menu` does.
+`Menubar` takes every `nsh/base` MenuBar prop except the six class slots, and takes no `children`:
+the app's menu holds the items. `titleClass` styles the bar's titles, `popupClass` the menus'
+surfaces, `itemClass` their rows, `shortcutClass` a row's trailing note, `checkClass` the mark before a
+checked label and `separatorClass` the lines between groups. It draws on Windows and Linux desktops;
+macOS keeps the application menu in the system menu bar and a phone has none, so it draws nothing
+there.
 
 | Part      | Props                                                                                                                                           | Description                                                     |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |

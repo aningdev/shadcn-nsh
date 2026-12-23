@@ -108,17 +108,18 @@ Breadcrumb
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbSeparator` and `BreadcrumbEllipsis`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `BreadcrumbPage`. Style props go over the look's.
+`Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbSeparator` and `BreadcrumbEllipsis` take
+[`nsh` View](https://nsh.dev/elements/view) props; `BreadcrumbPage` takes [`nsh` Text](https://nsh.dev/elements/text) props.
 
-| Part                  | Props                                  | Description                                                                          |
-| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
-| `Breadcrumb`          | `accessibilityLabel`                   | The trail from where the app starts to the page it shows, as wide as its steps.      |
-| `BreadcrumbList`      | every `nsh` view prop                  | The steps as a row that wraps when the window is narrow.                             |
-| `BreadcrumbItem`      | —                                      | One step: its link or page and the separator after it.                               |
-| `BreadcrumbLink`      | `children`, every `nsh/base` Link prop | A step with a destination, quiet until the pointer rests on it.                      |
-| `BreadcrumbPage`      | —                                      | The step the trail ends at, in the page's text color and current for screen readers. |
-| `BreadcrumbSeparator` | `children`                             | The mark between steps, a chevron unless given children.                             |
-| `BreadcrumbEllipsis`  | `accessibilityLabel`                   | The steps a long trail leaves out, named `"More"`.                                   |
+| Part                  | Props                                  | Description                                                    |
+| --------------------- | -------------------------------------- | -------------------------------------------------------------- |
+| `Breadcrumb`          | `accessibilityLabel`                   | The trail from where the app starts to the page it shows.      |
+| `BreadcrumbList`      | every `nsh` view prop                  | The steps as a row that wraps when the window is narrow.       |
+| `BreadcrumbItem`      | —                                      | One step: its link or page and the separator after it.         |
+| `BreadcrumbLink`      | `children`, every `nsh/base` Link prop | A step with a destination.                                     |
+| `BreadcrumbPage`      | —                                      | The step the trail ends at, marked current for screen readers. |
+| `BreadcrumbSeparator` | `children`                             | The mark between steps, a chevron unless given children.       |
+| `BreadcrumbEllipsis`  | `accessibilityLabel`                   | The steps a long trail leaves out, named `"More"`.             |
 
 ### Breadcrumb
 
@@ -126,7 +127,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bre
 | -------------------- | -------- | -------------- |
 | `accessibilityLabel` | `string` | `"Breadcrumb"` |
 
-The trail is a `navigation` landmark named `"Breadcrumb"`. The rows under it carry no role: `nsh` has no `listitem` role, and a `list` whose children are not its items reads worse than a plain row. Steps sit 6 points apart (10 on a touch screen) in the muted ink; a link takes the text color while the pointer rests on it and the theme's focus ring with the keyboard on it.
+The trail is a `navigation` landmark named `"Breadcrumb"`, and the rows under it carry no role.
 
 ### BreadcrumbLink
 
@@ -142,7 +143,7 @@ It is [`nsh/base`'s Link](https://nsh.dev/elements/link) with all its props: `hr
 | ---------- | ------------- | ------- |
 | `children` | `JSX.Element` |         |
 
-Its children replace the chevron. It is decorative, so screen readers skip it; in a terminal, where there are no icons, it is `›`.
+Its children replace the chevron. It is decorative, so screen readers skip it.
 
 ### BreadcrumbEllipsis
 
@@ -150,6 +151,6 @@ Its children replace the chevron. It is decorative, so screen readers skip it; i
 | -------------------- | -------- | -------- |
 | `accessibilityLabel` | `string` | `"More"` |
 
-It is named `"More"`, so a screen reader says the trail skipped some steps rather than jumping from one name to the next. Give it `onPress` and `role="button"` when it opens a menu; in a terminal it is `…`.
+It is named `"More"` by default. Give it `onPress` and `role="button"` when it opens a menu.
 
 `BreadcrumbPage` sets `accessibilityState.current` to `"page"`; pass your own `accessibilityState` to say something else.

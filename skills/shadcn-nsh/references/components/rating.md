@@ -38,27 +38,15 @@ import { Rating } from "@/components/ui/rating";
 />
 ```
 
-A rating holds one score from none to `max`, a star for each, filled up to the score and an
-outline before it. `readOnly` shows a score without taking one: an average on a product page.
+A rating holds one score from none to `max`. `readOnly` shows a score without taking one.
 
-The rating owns the score: it reports the star pressed through `onValueChange(value, details)` and
-the app tells it what to hold. Leave `value` out and the rating keeps the score itself, from
-`defaultValue`. Every change is one `nsh/base` reported — a press on a star, or an arrow key of the
-set — so `details.reason` is `"none"`; `details.cancel()` in `onValueChange` keeps the old score. A
-press plays the platform's selection feedback.
+The rating reports the star pressed through `onValueChange(value, details)`; leave `value` out and it keeps the score itself, from `defaultValue`. `details.reason` is `"none"` for every change, and `details.cancel()` in `onValueChange` keeps the old score; a press plays the platform's selection feedback.
 
-The stars are radios: a screen reader hears a set of `max` radios, each named "N of max", and the
-set is one tab stop whose arrow keys move the score. A rating that is `readOnly` is a picture of a
-rating instead: it announces the score itself, and no star is a control. Where the pointer hovers,
-the stars up to it fill in while it rests — the score a press would give — and the score stays what
-it is. There are no half stars: the score is a whole number.
+The stars are radios: a screen reader hears a set of `max` radios, each named "N of max", and the set is one tab stop whose arrow keys move the score. A `readOnly` rating announces the score itself, and no star is a control. There are no half stars: the score is a whole number.
 
 ## Examples
 
 ### Tone
-
-The filled stars take the page's ink unless `tone` names another: `primary` for the accent as ink, or
-a status ink, such as `warning` for the gold stars of a review.
 
 ```tsx
 <Rating accessibilityLabel="Review" defaultValue={4} tone="warning" />
@@ -105,13 +93,7 @@ a status ink, such as `warning` for the gold stars of a review.
 
 ## API
 
-Every prop of [`nsh/base` RadioGroup](https://nsh.dev/elements/radio) passes through, its `axis`
-and `children` excepted: the stars are always a row. `class`, `classList` and `style` are the set's
-— in `readOnly`, the picture's. Each star is the component's, drawn from the library's `Star` glyph
-and the theme's ink roles; there is no part to compose. Give the rating an `accessibilityLabel`: a
-row of stars has no text to take a name from. Inside a
-[Field](field.md) the rating takes the field's `FieldLabel`, its `description` and
-its `disabled`.
+Every prop of [`nsh/base` RadioGroup](https://nsh.dev/elements/radio) passes through except `axis` and `children`: the stars are always a row. Give the rating an `accessibilityLabel`, since a row of stars has no text to take a name from; there is no part to compose. Inside a [Field](field.md) the rating takes the field's `FieldLabel`, its `description` and its `disabled`.
 
 | Part     | Props                                                                                                                                                                                                                                                | Description                      |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
@@ -131,9 +113,4 @@ its `disabled`.
 | `disabled`           | `boolean`                                         | `false`     |
 | `accessibilityLabel` | `string \| null`                                  |             |
 
-The stars are the library's `Star` glyph, the score's in the theme's `foreground` (or the `tone`'s ink) and those before
-it in `mutedForeground`, at `iconSize.lg` (`md`), `iconSize.md` (`sm`), or one step above `iconSize.lg` at `lg`
-(scaled by the button `lg`/`md` height ratio), 4 points apart (2 at `sm`, 6 at `lg`). A star's box is the star itself, in the theme's corner so its focus ring is the theme's; on a
-touch screen the theme's hit target widens it above and below. A press fades the star and plays the
-theme's selection feedback. A terminal draws no icons, so there a star is its mark: `★` in the
-score, `☆` before it.
+On a touch screen the hit target widens above and below the star.

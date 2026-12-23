@@ -26,8 +26,7 @@ import { Message } from "shadcn-nsh/message";
 
 ## Usage
 
-One row of a conversation — the avatar, who sent it, the turn, and what is under it; the turn's
-own look is [`Bubble`](bubble.md).
+One row of a conversation — avatar, sender, turn and what is under it; the turn is a [`Bubble`](bubble.md).
 
 ```tsx
 import { Bot } from "lucide";
@@ -308,26 +307,17 @@ const copy = () => {
 
 ## API
 
-Every `nsh` View prop passes through on `MessageGroup`, `Message` and `MessageContent`. With no
-`children` `MessageAvatar` is this library's [`Avatar`](https://nsh.dev/elements/avatar) and takes
-its props; with `children` it is a round `View` holding them, and `name`, `src` and the image props
-are not used. `MessageGroup` is a column 8 points apart — an empty `MessageAvatar` on the earlier
-ones keeps the group aligned — and a string child of `MessageHeader` or `MessageFooter` is drawn as
-[`nsh` Text](https://nsh.dev/elements/text). A reply that streams is a `TextView` with
-`options={{ streaming: true }}`, which draws again only the blocks that changed, and
-`streamingCaret` — `true` for the library's pulsing primary block (the `-caret` test id under the
-view's), an element for the app's own; before the first word there is no text to hang it on, so
-`TextViewCaret` is drawn alone in a line.
+`MessageAvatar` with no `children` is this library's `Avatar` and takes its props; with `children` it is a round `View` holding them, and `name`, `src` and image props are unused. `MessageGroup` is a column 8 points apart (an empty `MessageAvatar` keeps earlier rows aligned), and a string child of `MessageHeader` or `MessageFooter` is drawn as text. A streaming reply is a `TextView` with `options={{ streaming: true }}` and `streamingCaret` (`true` for the library's caret, or an element); before the first word, draw `TextViewCaret` alone.
 
-| Part             | Props                     | Description                                                                |
-| ---------------- | ------------------------- | -------------------------------------------------------------------------- |
-| `MessageGroup`   |                           | Renders `View`: a column, 8 points apart                                   |
-| `Message`        | `align`                   | Renders `View`: the avatar and the content, mirrored when `align` is `end` |
-| `MessageAvatar`  | `name`, `src`, `children` | Renders `Avatar`, or a round `View` with `children`                        |
-| `MessageContent` |                           | Renders `View`: the header, the turn and the footer, on the message's side |
-| `MessageHeader`  | `children`                | Renders `View`: who sent it, at the start of the row                       |
-| `MessageFooter`  | `children`                | Renders `View`: what is under the turn, on the message's side              |
-| `MessageActions` | `align`                   | Renders `View`: what the turn can do, a row inside the footer              |
+| Part             | Props                     | Description                                                |
+| ---------------- | ------------------------- | ---------------------------------------------------------- |
+| `MessageGroup`   |                           | A column, 8 points apart                                   |
+| `Message`        | `align`                   | The avatar and the content, mirrored when `align` is `end` |
+| `MessageAvatar`  | `name`, `src`, `children` | The sender's avatar                                        |
+| `MessageContent` |                           | The header, the turn and the footer                        |
+| `MessageHeader`  | `children`                | Who sent it, at the start of the row                       |
+| `MessageFooter`  | `children`                | What is under the turn                                     |
+| `MessageActions` | `align`                   | What the turn can do; a row inside the footer              |
 
 ### MessageActions
 
@@ -342,16 +332,7 @@ view's), an element for the app's own; before the first word there is no text to
 | ------- | -------------- | --------- |
 | `align` | `MessageAlign` | `"start"` |
 
-A turn's words belong to its `BubbleContent` (or to whatever the app puts in `MessageContent`);
-the header above it and the footer under it are metadata and stay out of the selection.
-`align="end"` reverses the row — the avatar to the end, the content column with it — and the column
-puts what it holds at that end, so the bubbles follow the message; it spaces them 10 points apart,
-and the header and the footer sit 12 points in from the turn's edge, in the theme's `detail` type
-(12 with a pointer, 13 on a touch screen) and its label weight, in the muted ink. A `ghost` turn has
-no frame, so both sit flush with its text instead. `MessageActions` is a row inside the footer and
-pulls back by a button's own room (8), so its glyphs — not their boxes — stand where the turn's text
-starts; the footer's height is what `MessageAvatar` measures, so the avatar hangs level with the turn
-and not with the bottom of the footer.
+A turn's words belong to its `BubbleContent` (or whatever the app puts in `MessageContent`); the header and footer are metadata and stay out of the selection. `align="end"` reverses the row and puts its content at the end. `MessageActions` pulls back by a button's own room (8). `MessageAvatar` measures the footer's height.
 
 ### MessageAvatar
 
@@ -359,9 +340,7 @@ and not with the bottom of the footer.
 | ---------- | ------------- | ------- |
 | `children` | `JSX.Element` |         |
 
-With no `children` it is 32 points round (36 on a touch screen) and sits at the bottom of the row;
-`name` gives it initials on the identity hue and `src` a picture, and with neither it keeps the
-muted circle that holds the row's alignment.
+`name` gives it initials and `src` a picture; with neither it draws an empty circle. It sits at the bottom of the row.
 
 ### MessageHeader
 
@@ -375,5 +354,4 @@ muted circle that holds the row's alignment.
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
 
-A thumb is a `Toggle` with `pressed` and `onPressedChange`, not an `IconButton`: a press that
-stays on is the toggle's own fill, and screen readers hear it as pressed.
+A thumb is a `Toggle` with `pressed` and `onPressedChange`, not an `IconButton`: screen readers hear it as pressed.

@@ -74,9 +74,7 @@ let area!: DockAreaRef;
 ## API
 
 `DockArea` applies its chrome classes and, where a render prop is left out, draws `DockTab`,
-`DockDragPreview` and an empty state; `groupClass` follows the look's `flex-1 bg-muted`, so
-`groupClass="bg-card"` replaces the fill and draws card-colored groups without `groupStyle`.
-Every prop of
+`DockDragPreview` and an empty state. Every prop of
 [`nsh/base` DockArea](https://nsh.dev/elements/dock) passes through, and so do the types its props,
 its ref and its callbacks name: `DockAreaProps`, `DockAreaRef`, `DockAreaLayout`, `DockRegion`,
 `DockNode`, `DockPlacement`, `DockPanel`, `DockPanelOptions`, `DockTarget`, `DockDropIndicator`,
@@ -88,9 +86,8 @@ its ref and its callbacks name: `DockAreaProps`, `DockAreaRef`, `DockAreaLayout`
 | `DockTab`         | `title`, `active`, `testID`, `onClose`, `closeAccessibilityLabel`, `children`                                                       | A tab's title, underline and close button |
 | `DockDragPreview` | `title`                                                                                                                             | A dragged tab's chip                      |
 
-`DockTab` with `onClose` carries a close button — at the tab's end, faded in while the pointer is
-over it, on the shown tab only on a touch screen, beside the title in a terminal — named by
-`closeAccessibilityLabel`, `Close <title>` unless set.
+`DockTab` with `onClose` carries a close button, named by `closeAccessibilityLabel` (`Close <title>`
+unless set); over a pointer it is shown on hover, and on a touch screen only on the shown tab.
 
 `DockTabValue` is what `renderTab` and `renderDragPreview` receive: `nsh/base`'s `DockTab`, named so
 here because `DockTab` is the component the tab is drawn with.

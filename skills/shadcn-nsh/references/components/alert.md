@@ -114,13 +114,13 @@ Alert
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Alert` and `AlertDescription`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `AlertTitle`; `style` goes over the look's on each. The notice's ground, edge and corners are classes and the note's ink rides its frame, so an app's `class` restyles them (`<Alert class="bg-destructive" />`) and an app's `text-*` restyles the note.
+`Alert` and `AlertDescription` take every `View` prop, and `AlertTitle` every `Text` prop.
 
-| Part               | Props                                                                                  | Description                                                                |
-| ------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `Alert`            | `variant`: `"default" \| "destructive"` (default `"default"`), `icon`: an `IconSource` | The notice's surface: the card, a hairline edge, the icon beside the text. |
-| `AlertTitle`       | —                                                                                      | The title, one line, in the notice's ink.                                  |
-| `AlertDescription` | —                                                                                      | The note under the title, or beside the icon when there is no title.       |
+| Part               | Props                                                                                  | Description                                                          |
+| ------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `Alert`            | `variant`: `"default" \| "destructive"` (default `"default"`), `icon`: an `IconSource` | The notice.                                                          |
+| `AlertTitle`       | —                                                                                      | The title.                                                           |
+| `AlertDescription` | —                                                                                      | The note under the title, or beside the icon when there is no title. |
 
 ### Alert
 
@@ -130,19 +130,9 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Ale
 | `icon`       | `IconSource`                 |             |
 | `selectable` | `boolean`                    | `true`      |
 
-`icon` is drawn by the notice at 16 points in its own ink — under `variant="destructive"`, the
-danger tone — in the leading column, the text a 12-point gutter beside it. Without an icon there is
-no icon column and the text takes the notice's whole width. The terminal draws no icons: the notice
-there is its text. An `icon` is a lucide `IconNode` or an image source, the same as an
-[`Icon`](../icons.md)'s.
-
-`variant="destructive"` puts the title and the note in the danger tone, the note at nine tenths of
-it. The parts under the root wear the variant without being told.
-
-The notice is one selection: a drag or Select All takes its title and its note together, in the
-theme's primary tint. An icon and anything else the app draws are not text, so they never join it;
-`selectable={false}` leaves the texts to the platform, for a notice inside a row that is itself a
-control.
-
-`AlertDescription` is a frame, not a sentence: a string is drawn in the note's type and ink, and
-anything else is laid out as given, carrying its own ink.
+- An `icon` is a lucide `IconNode` or an image source, the same as an [`Icon`](../icons.md)'s.
+- Without an icon there is no icon column and the text takes the notice's whole width.
+- The parts under the root take `variant="destructive"` without being told.
+- The notice is one selection: a drag or Select All takes its title and its note together, and an icon or anything else the app draws never joins it.
+- `selectable={false}` leaves the texts to the platform, for a notice inside a row that is itself a control.
+- `AlertDescription` is a frame, not a sentence: a string is drawn in the note's type, and anything else is laid out as given.

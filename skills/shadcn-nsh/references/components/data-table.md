@@ -34,8 +34,7 @@ import { DataTable } from "@/components/ui/data-table";
 <DataTable columns={columns} data={rows} stripe />
 ```
 
-A table that fills and scrolls in the box it is given, with sortable, resizable columns. For a card
-of bordered rows, use [Table](table.md).
+A table that fills and scrolls in the box it is given, with sortable, resizable columns. For a card of bordered rows, use [Table](table.md).
 
 ## Examples
 
@@ -113,9 +112,7 @@ const setMode = (next: "row" | "cell" | "column") => {
 
 ## API
 
-Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through, and
-`classes` goes over the table look. `width`, `align`, `sortable`, `fixed` and `fitPadding` are per
-column.
+`width`, `align`, `sortable`, `fixed` and `fitPadding` are per column.
 
 | Part        | Props                                                          | Description                             |
 | ----------- | -------------------------------------------------------------- | --------------------------------------- |
@@ -127,14 +124,4 @@ column.
 | ------------------- | ------------------------------------------------------------------------- | ------- |
 | `onSelectionChange` | `(selection: DataTableSelection \| null, details: ChangeDetails) => void` |         |
 
-Rows and column titles select by default, `cellSelectable` adds cells, and `selection` sets a
-selection back, so what stays selected is the app's call; a selection of a kind that does not select
-is cleared. `onSelectionChange` reports `{ row, column }`, both zero-based, and `reason: "none"`.
-`selectOnModifierPress={false}` leaves ranges and sets to the app, reported by `onRowPress` and
-`onColumnPress` — each with the clicks and whether Shift, Control, Alt or the platform key was held
-— and painted with `rowClasses`, `cellClasses` or a column's `headerClass` and `cellClass`.
-`fixed: true` pins a column — `"left"` and `"right"` name the edge — at its `width` while the rest
-scrolls under it: fixed columns lead the row, keep their order in the header too, and the seam
-between them and the scrolling body takes the border tone (`classes.fixedEdge`). `fitPadding` is the
-room the look adds beside the text: 8 points either side of a cell, so 16 fits a
-plain column, while a header adds 8 before its title and 4 before its sort button.
+Rows and column titles select by default, `cellSelectable` adds cells, and `selection` sets a selection back; a selection of a kind that does not select is cleared. `onSelectionChange` reports `{ row, column }`, both zero-based, and `reason: "none"`. `selectOnModifierPress={false}` leaves ranges and sets to the app, reported by `onRowPress` and `onColumnPress` and painted with `rowClasses`, `cellClasses` or a column's `headerClass` and `cellClass`. `fixed: true` pins a column at its `width` while the rest scrolls under it; `"left"` and `"right"` name the edge. Fixed columns lead the row and keep their order in the header; the seam between them and the scrolling body takes the border tone (`classes.fixedEdge`). `fitPadding` is the room beside text: 8 points per side of a cell; a header adds 8 before its title and 4 before its sort button.

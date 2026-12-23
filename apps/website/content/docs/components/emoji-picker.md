@@ -31,8 +31,7 @@ import { EmojiPanel } from "@/components/ui/emoji-picker";
 <EmojiPanel onSelect={({ emoji }) => send(emoji)} />
 ```
 
-`EmojiPanel` is the whole picker: tabs, search, the skin tone hand, the grid and a preview. Reach for
-it where any emoji can go; a fixed row of reactions is a row of buttons.
+Reach for `EmojiPanel` where any emoji can go; a fixed row of reactions is a row of buttons.
 
 ## Examples
 
@@ -140,9 +139,7 @@ const react = (base: string) => {
 
 ## API
 
-`EmojiPanel` wraps [`nsh/base` EmojiPicker](https://nsh.dev/elements/emoji-picker) with the gallery's
-classes and chrome, and every other base picker prop passes through. The panel is 342 × 392 points
-unless `fill` stretches it to its container.
+`EmojiPanel` wraps [`nsh/base` EmojiPicker](https://nsh.dev/elements/emoji-picker). The panel is 342 × 392 points unless `fill` stretches it to its container.
 
 | Part           | Props                                                                                                                                                           | Description                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |

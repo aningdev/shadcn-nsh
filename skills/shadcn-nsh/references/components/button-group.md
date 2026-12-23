@@ -26,8 +26,7 @@ import { ButtonGroup } from "shadcn-nsh/button-group";
 
 ## Usage
 
-A group styles itself and not its children, so each control wears its place in the group: spread
-`buttonGroupItem(position)` onto it, with `"first"`, `"middle"` or `"last"` as its place.
+A group styles itself and not its children, so spread `buttonGroupItem(position)` onto each control with `"first"`, `"middle"` or `"last"`.
 
 ```tsx
 import { ButtonGroup, buttonGroupItem } from "@/components/ui/button-group";
@@ -135,14 +134,11 @@ import { ChevronDown } from "lucide";
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on all three parts,
-including `class` and `classList`. `style` goes over the part's own.
-
 | Part                   | Props                                                                | Description                                                                                             |
 | ---------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `ButtonGroup`          | `orientation`: `"horizontal" \| "vertical"` (default `"horizontal"`) | Buttons joined into one control, in a row or a column, read as one set.                                 |
-| `ButtonGroupText`      | —                                                                    | A word inside the group on the muted fill, as tall as an outline button, joined with `buttonGroupItem`. |
-| `ButtonGroupSeparator` | `orientation`: `"horizontal" \| "vertical"`                          | A hairline. Unset, perpendicular to the group (down a row, across a column). Hidden from a reader.      |
+| `ButtonGroupText`      | —                                                                    | A word inside the group, joined with `buttonGroupItem`.                                                 |
+| `ButtonGroupSeparator` | `orientation`: `"horizontal" \| "vertical"`                          | A separator, perpendicular to the group unless set (down a row, across a column). Hidden from a reader. |
 
 ### ButtonGroup
 
@@ -150,12 +146,7 @@ including `class` and `classList`. `style` goes over the part's own.
 | ------------- | ---------------------------- | -------------- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
 
-`buttonGroupItem(position, orientation?)` is the join each control wears: the `class` of its corners
-and edges, and the `style` a class cannot say. `orientation` follows the group; pass it only for a
-control joined outside one. An app's own `class` or `style` comes after the join and wins. In a
-column the outer corners clamp to the theme's container radius and the stack drops its shadow, so
-capsule buttons stay tidy and the seams stay clean. The group is `role="group"`, so a reader hears
-its buttons as one set.
+`buttonGroupItem(position, orientation?)` returns the join each control wears; `orientation` follows the group, so pass it only for a control joined outside one. An app's own `class` or `style` comes after the join and wins. The group is `role="group"`, so a reader hears its buttons as one set.
 
 ### ButtonGroupSeparator
 
@@ -163,5 +154,4 @@ its buttons as one set.
 | ------------- | ---------------------------------------------------------------------------------- | ------- |
 | `orientation` | `"horizontal" \| "vertical"` (perpendicular to the group's orientation by default) |         |
 
-Borderless filled buttons (`default`, `secondary`) take a separator instead of a join, and it is
-hidden from a reader.
+Filled buttons (`default`, `secondary`) take a separator instead of a join.

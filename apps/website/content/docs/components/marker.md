@@ -97,11 +97,11 @@ Marker
 
 ## API
 
-| Part            | Props                                                                                                              | Description                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `Marker`        | `variant`: `default`, `border` (a hairline under it) or `separator` (hairlines either side); every `nsh` View prop | A line in a conversation that is not a message |
-| `MarkerIcon`    | `icon`, `children`; every `nsh` View prop                                                                          | The icon beside the line                       |
-| `MarkerContent` | `children`, `announce`; every `nsh` Text prop                                                                      | The line's words                               |
+| Part            | Props                                          | Description                                    |
+| --------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `Marker`        | `variant`: `default`, `border`, or `separator` | A line in a conversation that is not a message |
+| `MarkerIcon`    | `icon`, `children`                             | The icon beside the line                       |
+| `MarkerContent` | `children`, `announce`                         | The line's words                               |
 
 ### Marker
 
@@ -136,19 +136,8 @@ Marker
 
 <!-- /api -->
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Marker` and
-`MarkerIcon` (`role`, `onPress`, `accessibilityLabel`, …), and every prop of
-[`nsh` Text](https://nsh.dev/elements/text) on `MarkerContent`. Style props go over the look's:
-`style` on a `View` or `Text` part.
+`MarkerIcon` takes a lucide icon, an image source, or children such as a `Spinner`.
 
-The line is the muted ink at the body's size — 13 points with a pointer, 15 on a touch screen — at
-least 16 points tall, its icon 16 points and 8 points before the text; `border` keeps 8 points
-under the line before its hairline, and a `separator` label takes its own width and is centred
-between two rules that take the room left on each side. A terminal draws no icons — a check is a
-`✓`, any other shows nothing — and draws the rules as hairlines.
+`announce` is the line read out as it changes; its initial value is not announced.
 
-`MarkerIcon` takes an icon (a lucide node, or an image source such as a set's) or parts of its own as children, such as a `Spinner`.
-
-`announce` is the line read out as it changes; what it starts with is already there and is not announced, so use it for a status.
-
-With `onPress` (and `role="button"`) the line is underlined and the pointer over it is a hand.
+`onPress` needs `role="button"`.

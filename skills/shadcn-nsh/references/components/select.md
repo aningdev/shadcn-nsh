@@ -48,9 +48,8 @@ import {
 </Select>
 ```
 
-A picker that opens a listbox of choices from a field trigger; for a long list the user filters,
-use a [Combobox](combobox.md). Give `SelectTrigger` an `id` so a
-[Label](label.md) with `htmlFor` or a `FieldLabel` can focus it on press.
+For a long list the user filters, use a [Combobox](combobox.md). Give `SelectTrigger` an
+`id` so a [Label](label.md) with `htmlFor` or a `FieldLabel` can focus it on press.
 
 ## Composition
 
@@ -112,9 +111,6 @@ Select
 
 ### Filled trigger
 
-The secondary fill alone — no edge, no shadow — for a trigger among quiet controls, such as a sort
-order in a list's header.
-
 ```tsx
 <SelectTrigger variant="soft" style={{ width: 120 }} />
 ```
@@ -162,20 +158,20 @@ order in a list's header.
 
 ## API
 
-The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and passes every base prop through but those. `listboxProps` fills the popup, the scrim and the rows by default; `SelectOption`, `SelectGroupHeader` and `SelectEmpty` are the rows, the headers and the empty note an app draws itself in `renderItem`, `renderGroup` and `empty`.
+`SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and passes every base prop through except the root's. `listboxProps` fills the popup, the scrim and the rows by default. `SelectOption`, `SelectGroupHeader` and `SelectEmpty` are the rows, headers and empty note for `renderItem`, `renderGroup` and `empty`.
 
-| Part                | Props                                                                                                                                                                               | Description                                                                                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Select`            | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                            | The root owns the open flag and the value                                                                                                                                         |
-| `SelectTrigger`     | `id`: `string`, `children`, `icon`, `leading`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; `variant` is `Input`'s: `default` has the field's edge, `soft` a faint grey fill alone and `ghost` neither |
-| `SelectValue`       | `placeholder`                                                                                                                                                                       | The placeholder while nothing is chosen                                                                                                                                           |
-| `SelectContent`     | `items`, `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`); every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                 | The list; `items` instead of `SelectItem` children; `presentation` picks a popup at the trigger or a bottom sheet (same resolution as Menu)                                       |
-| `SelectItem`        | `value`, `disabled`, `group`                                                                                                                                                        | A string child is its title                                                                                                                                                       |
-| `SelectGroup`       |                                                                                                                                                                                     | A section                                                                                                                                                                         |
-| `SelectGroupLabel`  |                                                                                                                                                                                     | The section's name                                                                                                                                                                |
-| `SelectOption`      | `item`, `note`, `leading`, `description`                                                                                                                                            | A row, for `renderItem`                                                                                                                                                           |
-| `SelectGroupHeader` | `group`                                                                                                                                                                             | A group's header, for `renderGroup`                                                                                                                                               |
-| `SelectEmpty`       | `label`                                                                                                                                                                             | The note an empty list shows, for `empty`                                                                                                                                         |
+| Part                | Props                                                                                                                                                                               | Description                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Select`            | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                            | The root owns the open flag and the value                                                                                                   |
+| `SelectTrigger`     | `id`: `string`, `children`, `icon`, `leading`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`; `variant` is `Input`'s (`default`, `soft`, `ghost`), and `style` places it where the app puts it                                |
+| `SelectValue`       | `placeholder`                                                                                                                                                                       | The placeholder while nothing is chosen                                                                                                     |
+| `SelectContent`     | `items`, `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`); every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                 | The list; `items` instead of `SelectItem` children; `presentation` picks a popup at the trigger or a bottom sheet (same resolution as Menu) |
+| `SelectItem`        | `value`, `disabled`, `group`                                                                                                                                                        | A string child is its title                                                                                                                 |
+| `SelectGroup`       |                                                                                                                                                                                     | A section                                                                                                                                   |
+| `SelectGroupLabel`  |                                                                                                                                                                                     | The section's name                                                                                                                          |
+| `SelectOption`      | `item`, `note`, `leading`, `description`                                                                                                                                            | A row, for `renderItem`                                                                                                                     |
+| `SelectGroupHeader` | `group`                                                                                                                                                                             | A group's header, for `renderGroup`                                                                                                         |
+| `SelectEmpty`       | `label`                                                                                                                                                                             | The note an empty list shows, for `empty`                                                                                                   |
 
 ### Select
 
@@ -195,10 +191,10 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `onClose`       | `() => void`                                                                  |         |
 | `onCancel`      | `() => void`                                                                  |         |
 
-`onValueChange`'s `details.reason` is `"itemPress"` for a choice or `"clearPress"` for the clear
-button; `onOpenChange` uses `nsh/base`'s `OpenChangeReason` names (`"triggerPress"`,
-`"pressOutside"`, `"escapeKey"`, …). `details.source` is `"keyboard"` or `"pointer"` from the
-input modality; a change whose cause the layer cannot tell keeps `reason: "none"` and no source.
+`onValueChange`'s `details.reason` is `"itemPress"` for a choice and `"clearPress"` for the clear
+button. `onOpenChange` uses `nsh/base`'s `OpenChangeReason` names. `details.source` is `"keyboard"`
+or `"pointer"` from the input modality; a change whose cause the layer cannot tell keeps
+`reason: "none"` and no source.
 
 ### SelectContent
 
@@ -210,13 +206,13 @@ input modality; a change whose cause the layer cannot tell keeps `reason: "none"
 | `listAccessibilityLabel` | `string`           |         |
 | `children`               | `JSX.Element`      |         |
 
-`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. On desktops the popup opens below the trigger (`side`), and above it only when below has no room, so it never hides the trigger; `cover` (default `false` here) lays the chosen row over the trigger instead, as a macOS pop-up button does. `itemClass` and `itemStyle` go over the listbox look; the highlight a pointer or the keyboard puts
-on a row is the row's own `focus:` class, so an app's `focus:` class after it wins where it lights
-up, a plain `bg-…` fills the resting row, and `style` beats both. The chosen row's ink takes
-`selected:text-*`. `searchable` puts a search field in the popup, drawn as the theme's field recess
-and overridable with `searchClass` and `searchStyle`; `query` makes it the app's, `onQueryChange`
-reporting every change and the query filtering the rows, while without `query` the field keeps its
-own and each opening starts at `defaultQuery`, empty where none is given.
+`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on
+phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a
+bottom sheet. On desktops the popup opens below the trigger (`side`), and above it only when below
+has no room; `cover` (default `false` here) lays the chosen row over the trigger instead.
+`searchable` puts a search field in the popup: `query` makes it the app's, `onQueryChange` reporting
+every change and the query filtering the rows; without `query` the field keeps its own and each
+opening starts at `defaultQuery`, empty where none is given.
 
 ### SelectTrigger
 
@@ -239,15 +235,10 @@ own and each opening starts at `defaultQuery`, empty where none is given.
 | `accessibilityDescribedBy` | `ViewRef`                                      |             |
 | `accessibilityState`       | `AccessibilityState`                           |             |
 
-`invalid` edges the trigger in the danger tone, and a wrapping `Field` is invalid too.
-`variant` is the same as `Input`'s. `default` has the field's fill and edge; where the theme rests a
-picker as a standard button (WinUI), it draws that button. `soft` is a faint grey fill without an
-edge or a shadow, one step deeper under the pointer, and `ghost` has neither fill nor edge. All
-three take the danger tone's edge while invalid.
-The layout keys on `style` (`flex*`, `width`, `minWidth`, `maxWidth`, `alignSelf`, `margin*`) place
-the trigger where the app puts it, while the fill, the edge and the padding stay on the trigger.
-With a pointer the trigger asks for 180 points at least, a `width` there overrides that floor, and
-`minWidth: 0` lets a narrow row squeeze it with its title ending in an ellipsis.
+`invalid` also marks a wrapping `Field` invalid, and layout keys on `style` (`flex*`, `width`,
+`minWidth`, `maxWidth`, `alignSelf`, `margin*`) place the trigger. With a pointer the trigger asks for
+at least 180 points; a `width` overrides that floor, and `minWidth: 0` lets a narrow row squeeze it
+with the title ending in an ellipsis.
 
 ### SelectValue
 

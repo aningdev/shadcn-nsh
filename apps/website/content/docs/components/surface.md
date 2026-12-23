@@ -23,9 +23,7 @@ import { Surface } from "shadcn-nsh/surface";
 
 ## Usage
 
-For the panels an app draws itself. The library's own components (Card, Dialog, Popover, Menu) already
-wear their surfaces. A surface takes its fill or material, edge, corners and shadow from the theme and
-follows a theme switch; it has no padding of its own.
+For panels an app draws itself; the library's components already wear their surfaces. A surface has no padding of its own.
 
 ```tsx
 import { Surface } from "@/components/ui/surface";
@@ -41,7 +39,7 @@ import { Surface } from "@/components/ui/surface";
 
 ### In the page
 
-`role` is `card` unless set. Neither has a material.
+`role` defaults to `card`; neither role has a material.
 
 | `role`  | For                            |
 | ------- | ------------------------------ |
@@ -58,7 +56,7 @@ import { Surface } from "@/components/ui/surface";
 
 ### Over the page
 
-`layer` names where the panel sits, and with it the look. It does not float the view: place it yourself.
+`layer` names where the panel sits; it does not float the view, so place it yourself.
 
 | `layer`   | For                                               |
 | --------- | ------------------------------------------------- |
@@ -77,8 +75,7 @@ import { Surface } from "@/components/ui/surface";
 
 ### Material
 
-A layer draws the material the theme gives it. `material` names another from the theme's table
-(`theme/materials.ts`):
+`material` names one from the theme's table (`theme/materials.ts`):
 
 | `material`      | What it is                                   |
 | --------------- | -------------------------------------------- |
@@ -91,10 +88,7 @@ A layer draws the material the theme gives it. `material` names another from the
 | `glass-frosted` | Glass with the most of it, for dense content |
 | `glass-bar`     | Glass for a bar along an edge                |
 
-The three blurs differ on iOS; on macOS each is the layer's own system material. System glass is for `chrome` and `dock`, on iOS 26, macOS 26 and Android 13 and later; elsewhere a glass
-material draws the system blur. Where the system draws neither (the web, Linux, a view on Windows) the
-layer's opaque fill shows, so the demo above looks the same for all eight in a browser. A material inside
-another glass surface is opaque too.
+The three blurs differ on iOS; on macOS each is the layer's own system material. System glass is for `chrome` and `dock` on iOS 26, macOS 26 and Android 13 and later; elsewhere a glass material draws the system blur. Where neither is drawn (web, Linux, Windows) the layer shows its opaque fill, and a material inside another glass surface is opaque too.
 
 ```tsx
 <Surface layer="dock" material="glass-clear" style={{ padding: 8 }}>
@@ -104,8 +98,7 @@ another glass surface is opaque too.
 
 ### In an Overlay
 
-An anchored `Overlay` is a window of its own on the desktops. `popup` gives the panel in it the system's
-popup material, which reads what is behind the window.
+An anchored `Overlay` is its own window on the desktops; `popup` gives the panel the system's popup material, which reads what is behind the window.
 
 ```tsx
 <Overlay anchor={anchor()} placement="bottom">
@@ -117,8 +110,7 @@ popup material, which reads what is behind the window.
 
 ### Pressable glass
 
-`interactive` lets system glass answer a press by itself, on iOS 26, macOS 27 and Android 13 and later.
-It changes nothing elsewhere and does not make the view pressable: give it `onPress`.
+`interactive` lets system glass answer a press by itself, on iOS 26, macOS 27 and Android 13 and later. It does nothing elsewhere and does not make the view pressable: give it `onPress`.
 
 ```tsx
 <Surface
@@ -135,13 +127,11 @@ It changes nothing elsewhere and does not make the view pressable: give it `onPr
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through but `role`, which is the
-surface's own: the view's role for screen readers is `accessibilityRole`. `class` and `style` go over the
-surface's.
+`role` is the surface's own; use `accessibilityRole` for the view's role for screen readers.
 
-| Part      | Props                                                                                             | Description                          |
-| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `Surface` | `role`, `layer`, `material`, `popup`, `interactive`, `elevation`, `accessibilityRole`, `children` | A view painted as a theme's surface. |
+| Part      | Props                                                                                             | Description     |
+| --------- | ------------------------------------------------------------------------------------------------- | --------------- |
+| `Surface` | `role`, `layer`, `material`, `popup`, `interactive`, `elevation`, `accessibilityRole`, `children` | A themed panel. |
 
 ### Surface
 

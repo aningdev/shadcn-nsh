@@ -54,41 +54,32 @@ import { Listbox, ListboxItem, ListboxItemIndicator } from "@/components/ui/list
 </Listbox>
 ```
 
-A listbox is a list of options, all of them visible, of which one is chosen — or, with
-`multiple`, several. Press a row to choose it, or take the list's focus and walk the rows with the
-arrow keys, choosing with Space or Enter: the list is a single stop for the Tab key, as a
-passenger of `nsh/base`'s list is. Page Up and Page Down move ten rows and stop at the ends, and
-typing jumps to a row whose title starts with the typed text (case-insensitively; disabled rows
-are skipped, and the buffer resets after a short pause). With `activation="automatic"` on a
-single-select list (a source list or sidebar), the arrow keys, Home, End and typeahead choose the
-row they move to; the default `"manual"` moves only the highlight and Space or Enter chooses. A
-list of actions is a [DropdownMenu](menu.md), a few options side by side a
-[SegmentedControl](segmented-control.md), and an option set too long to show a
-[Select](select.md).
+A listbox is a list of options, all visible, of which one is chosen — or, with `multiple`, several.
+Press a row to choose it, or take the list's focus and walk the rows with the arrow keys, choosing
+with Space or Enter: the list is a single Tab stop, and Page Up and Page Down move ten rows.
 
-The list owns which row is chosen: each row carries its `value`, and the list reports the chosen
-one through `onValueChange(value, details)`. Leave `value` out and the list keeps it, starting
-from `defaultValue`. `details.reason` is `"itemPress"` for a press or Space/Return choosing a row
-(Shift included), and `"listNavigation"` for a row chosen as an automatic list's keys or
-typeahead move to it, a Shift range walked with the keys, or Ctrl/Cmd+A selecting all;
-`details.source` is `"keyboard"` for the key paths and follows the input modality for a
-row press; `details.cancel()` in `onValueChange` keeps the old value.
-
-With `deselectable`, pressing the chosen row of a single-select list clears the value to `null`.
-With `readOnly`, the list keeps focus and the keys move its highlight, but presses and keys never
-change the value. The arrows wrap past the ends unless `loop={false}`; Shift ranges never wrap.
-
-A chosen row wears the theme's persistent selected fill while its text keeps the foreground ink;
-while the list has the focus the row under the keys wears the transient highlight fill and edge.
-Every row a screen reader reads is an `option` with its `selected` and `disabled` state. A
-disabled row is skipped by the keys and tells no press. A row added, removed or disabled later
-needs no bookkeeping: the list resolves where the keys are each time it is asked.
-
-A row is an [Item](item.md): its `ItemMedia`, `ItemContent` and `ItemActions` wear
-the row's look, and its `ItemTitle` and `ItemDescription` the selection's ink. A
-`ListboxItemIndicator` beside them is the check on a chosen row; it is the only mark a chosen row
-adds beyond the selected fill. Rows enter on mount with a shared fade and short rise over
-`motion.base` at most (no stagger); with reduced motion they appear at once.
+- Typing jumps to a row whose title starts with the typed text (case-insensitively; disabled rows
+  are skipped, the buffer resets after a short pause).
+- `activation="automatic"` on a single-select list chooses the row the arrow keys, Home, End or
+  typeahead move to; the default `"manual"` moves only the highlight, and Space or Enter chooses.
+- A list of actions is a [DropdownMenu](menu.md), a few options side by side a
+  [SegmentedControl](segmented-control.md), and a long option set a
+  [Select](select.md).
+- The list owns the chosen row (`value`, or `defaultValue` while `value` is left out) and reports
+  changes through `onValueChange(value, details)`. `details.reason` is `"itemPress"` for a press or
+  Space/Return (Shift included), and `"listNavigation"` for an automatic list's keys or typeahead,
+  a Shift range walked with the keys, or Ctrl/Cmd+A selecting all; `details.source` is `"keyboard"`
+  for the key paths and follows the input modality for a row press. `details.cancel()` keeps the old
+  value.
+- With `deselectable`, pressing the chosen row of a single-select list clears the value to `null`.
+  With `readOnly`, the list keeps focus and the keys move its highlight, but presses and keys never
+  change the value.
+- The arrows wrap past the ends unless `loop={false}`; Shift ranges never wrap.
+- Every row a screen reader reads is an `option` with its `selected` and `disabled` state; a disabled
+  row is skipped by the keys and tells no press. A row added, removed or disabled later needs no
+  bookkeeping: the list resolves where the keys are each time it is asked.
+- A row is an [Item](item.md), and a `ListboxItemIndicator` beside its content is the check
+  on a chosen row.
 
 ## Composition
 
@@ -124,8 +115,7 @@ Listbox
 </ListboxItem>
 ```
 
-A disabled row is skipped by the arrow keys, tells no press and reads as `disabled`; its title
-stays muted, never the chosen row's ink.
+A disabled row is skipped by the arrow keys, tells no press and reads as `disabled`.
 
 ### Sections
 
@@ -147,8 +137,7 @@ stays muted, never the chosen row's ink.
 </Listbox>
 ```
 
-A group names its rows to a screen reader as well as to the eye; a separator divides one group
-from the next.
+A group names its rows to screen readers; a separator divides one group from the next.
 
 ### In a row
 
@@ -186,8 +175,6 @@ from the next.
 </Listbox>
 ```
 
-Pressing the chosen row again clears the value to `null` in a single-select list.
-
 ### Read only
 
 ```tsx
@@ -198,8 +185,6 @@ Pressing the chosen row again clears the value to `null` in a single-select list
 </Listbox>
 ```
 
-The list takes the focus and the keys move the highlight, but no press or key changes its value.
-
 ### No loop
 
 ```tsx
@@ -209,8 +194,6 @@ The list takes the focus and the keys move the highlight, but no press or key ch
   </ListboxItem>
 </Listbox>
 ```
-
-By default the arrows wrap past the ends; `loop={false}` stops them there.
 
 ### Reordering
 
@@ -245,13 +228,12 @@ const move = <T,>(list: readonly T[], from: number, to: number): T[] => {
 </Listbox>;
 ```
 
-Drag a row by its body and drop it before or after another: a line in the theme's primary colour
-marks where it will land, and dropping it back where it came from reports nothing. With a row
-focused, Alt+Up / Alt+Down (Option on macOS) moves it one place; assistive technology hears
-“Move up” and “Move down” actions for the same moves. The focus follows the row after a move or
-a drop, and reordering skips disabled rows. On touch screens a long press starts the drag; the
-list does not scroll itself when a row is dragged to its edge. A row is moved only inside its
-own list.
+- Drag a row by its body to move it; dropping it back where it came from reports nothing, and
+  focus follows the row after a move or a drop.
+- With a row focused, Alt+Up / Alt+Down (Option on macOS) moves it one place, and assistive
+  technology offers “Move up” and “Move down”.
+- Reordering skips disabled rows and moves a row only inside its own list; on a touch screen a long
+  press starts the drag, and the list does not scroll itself when a row is dragged to its edge.
 
 ### Controlled
 
@@ -271,20 +253,16 @@ own list.
 </Listbox>
 ```
 
-With `multiple` the value is a list of values: a press or a key toggles the row in it rather than
-choosing it alone, and `defaultValue` starts it. Hold Shift while pressing a row or walking the
-keys to select a range from the anchor row — the last row pressed or chosen without Shift — and
-Ctrl/Cmd+A selects every enabled row or clears them once all are selected. A controlled list
-reports what the user picked and keeps the value the app sets, so the app can refuse a change with
-`details.cancel()`.
+With `multiple` the value is a list of values: a press or a key toggles the row in it; hold Shift
+to select a range from the anchor row, and Ctrl/Cmd+A selects every enabled row or clears them once
+all are selected. A controlled list keeps the value the app sets, so the app can refuse a change
+with `details.cancel()`.
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both the list and its
-rows (`accessibilityLabel`, `testID`, …), except `role` and `onPress`; style props go over the
-look's. Give the
-list an `accessibilityLabel`: a column of rows has no visible name to take one from, while a
-`textValue` gives a row its name where its text does not say it.
+`Listbox` and its rows take [`nsh` View](https://nsh.dev/elements/view) props except `role` and
+`onPress`. Give the list an `accessibilityLabel`, and a `textValue` to a row whose text does not say
+its name.
 
 | Part                   | Props                                                                                                                                                                                                                                                                                                                                                                                                   | Description                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -329,12 +307,3 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 | `children` | `string` |         |
 
 ### ListboxSeparator
-
-The list is a column of rows at the page's density (`density.gap` between them), the same in a
-section as a whole; a section's name is quiet and inset as the rows are, and a separator the
-theme's hairline. A separator starts at the leftmost row text: past the row's start padding and
-any leading media or indicator, with the row's gap between them; rows with the same leading
-align, while mixed rows fall back to the smallest inset. A row is the theme's list row (`control("list")`): the page's wash under a
-pointer, the wash under a press, the row's fill and edge while the keys are on it — drawn directly,
-since the row under the keys is not the focused one — and the chosen row's fill with its title and
-description in the ink that fill takes, so a chosen row never wears the wash meant for a pointer.

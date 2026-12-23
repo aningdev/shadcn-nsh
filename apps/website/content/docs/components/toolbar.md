@@ -50,13 +50,7 @@ import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar
 </Toolbar>
 ```
 
-A run of toggles that changes one choice is a `ToggleGroup`, not a toggle per value: the group reads
-the bar's own `disabled`, folds as one item when the bar runs out of room, and says which of its
-toggles are pressed. A lone toggle takes `pressed` and reports it.
-
-A toolbar holds a row of related tools, with groups, hairlines and folding; a
-[ToggleGroup](/components/toggle) is one run of toggles without them. `toolbarTrack`
-(`@/lib/ui/surface-look`) and `toolbarRule` draw the track and the hairline for a bar you build yourself.
+A run of toggles that changes one choice is a [`ToggleGroup`](/components/toggle), which reads the bar's `disabled`, folds as one item when the bar runs out of room, and says which toggles are pressed; a lone toggle takes `pressed`. `toolbarTrack` and `toolbarRule` (`@/lib/ui/surface-look`) draw the track and hairline for a hand-built bar.
 
 ## Composition
 
@@ -285,17 +279,11 @@ import { Toolbar, ToolbarGroup, ToolbarItem, ToolbarOverflow } from "@/component
 
 ## API
 
-Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGroup` and
-`ToolbarSeparator` passes through; `style` goes over the look's, and items keep their own (`Button`,
-`Toggle`, …). `disabled` on the bar locks every item it knows — a `Button`, a `Toggle`, a `Link`, a
-menu's or popover's trigger — and the arrows skip it. A control that is not a bar item keeps its
-own, such as a `Command` palette or a text field. A menu's trigger is one of those items: a string
-child is a `Button`, any other element is the item itself, so give that element `role="button"`, a
-name and `accessibilityState`.
+`disabled` on the bar locks every item it knows (`Button`, `Toggle`, `Link`, menu or popover trigger), and the arrows skip it; other controls such as a `Command` palette or text field keep their own. A menu trigger is a string child (`Button`) or the element itself, then needing `role="button"`, a name and `accessibilityState`.
 
 | Part               | Props                                                                                                                                                                                                                                              | Description                                                                                                                                    |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Toolbar`          | `axis`, and every `nsh/base` Toolbar prop                                                                                                                                                                                                          | The bar: one toolbar for screen readers, arrow keys along `axis`, on the track                                                                 |
+| `Toolbar`          | `axis`, plus base props                                                                                                                                                                                                                            | The bar: one toolbar for screen readers, arrow keys along `axis`                                                                               |
 | `ToolbarGroup`     | `priority`, `fold` (`"unit" \| "none"`), and every `nsh/base` ToolbarGroup prop                                                                                                                                                                    | A named run of items; its direction follows the bar, and with `ToolbarOverflow` it folds as one unit or per item                               |
 | `ToolbarSeparator` | every `nsh/base` ToolbarSeparator prop                                                                                                                                                                                                             | The hairline between runs, never a tab stop (omitted when `ToolbarOverflow` manages the rules between visible units)                           |
 | `ToolbarItem`      | `menu`, `priority`, `foldable`, and every view prop                                                                                                                                                                                                | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
@@ -352,10 +340,4 @@ name and `accessibilityState`.
 
 <!-- /api -->
 
-The "⋯" menu folds lower-priority tools as the bar narrows and carries the hairline rules between
-visible units. Its trigger is a ghost [`IconButton`](/components/button#icon-button) drawing `"⋯"`,
-named by `accessibilityLabel` (`"More"`) and marked `expanded` while the menu is open; `icon` and
-`variant` restyle it through the same props, so a bar has no trigger of its own to draw. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides
-until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds:
-`nsh/base`'s `Button`, `Toggle` and `Link` forward no focus events, so `Toolbar` exposes no
-`onFocusIn` / `onFocusOut`.
+The menu folds lower-priority tools as the bar narrows; its trigger is named by `accessibilityLabel` (`"More"`), marked `expanded` while open, and restyled with `icon` and `variant`. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds, and `Toolbar` exposes no `onFocusIn`/`onFocusOut`.

@@ -23,8 +23,8 @@ install carries no `nshm` for the platform's control to draw. Copy the file in w
 ## Usage
 
 A day, a time of day, or both, from the platform's own picker on iOS and Android and this library's
-controls elsewhere (a terminal on iOS or Android included), behind one set of props. One string carries the value in every mode —
-`"2026-11-17"`, `"09:30"`, `"2026-11-17T09:30"` — wall-clock, and the form
+controls elsewhere, behind one set of props. One string carries the value in every mode —
+`"2026-11-17"`, `"09:30"`, `"2026-11-16T09:30"` — wall-clock, and the form
 [`DatePicker`](date-picker.md) and [`TimeField`](time-field.md) write.
 
 ```tsx
@@ -77,8 +77,8 @@ import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
 />
 ```
 
-`min` and `max` are days: the calendar lets those through and no others. A time of day in the
-value is not a bound there — the API section below says why.
+`min` and `max` bound days only; check times in the value yourself. The platform's picker
+enforces both.
 
 ### Disabled, and empty
 
@@ -90,11 +90,9 @@ value is not a bound there — the API section below says why.
 ## API
 
 Which control is drawn is fixed when the module is read: `platform.os` `ios` or `android` draws
-`nsh-system-controls`, every other platform this library's controls. On iOS that is a compact
-`UIDatePicker`; on Android, fields that open the platform's dialogs. Elsewhere `mode="time"` is a
+`nsh-system-controls`, every other platform this library's controls. Elsewhere `mode="time"` is a
 [`TimeField`](time-field.md), and a day or both is a
-[`DatePicker`](date-picker.md) whose popup holds the calendar and, for both, a time
-row.
+[`DatePicker`](date-picker.md).
 
 | Part                   | Props                                                                                                                                                                                                                                                                                                 | Description                                                                                                      |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -122,14 +120,14 @@ row.
 | `firstDayOfWeek`     | `number`                                                  | `0`      |
 | `hourCycle`          | `HourCycle`                                               |          |
 
-`minuteInterval` reaches the platform's picker only, whose minutes it steps, 1 to 30 and a divisor of
-60: the drawn picker keeps full precision, so a value off the step is the app's to reject, and
-Android snaps the value after a pick rather than filtering. `min` and `max` take the value's own
-string form and bound the days the drawn calendar offers — a calendar bounds days, not times — so an
-app that must hold a time of day inside bounds checks the value it gets; the platform's picker
-enforces both. `null` is no value: the platform's picker then shows the present day and time and the
-drawn one its placeholder, and a disabled picker cannot be opened. `defaultValue` is where the
-value starts, while `value` is not set.
+- `minuteInterval` reaches the platform's picker only, whose minutes it steps, 1 to 30 and a divisor
+  of 60; the drawn picker keeps full precision, so a value off the step is the app's to reject, and
+  Android snaps the value after a pick rather than filtering.
+- `min` and `max` take the value's own string form and bound days only; the platform's picker
+  enforces times too, so an app that must hold a time of day inside bounds checks the value it gets.
+- `null` is no value: the platform's picker then shows the present day and time, the drawn one its
+  placeholder, and a disabled picker cannot be opened.
+- `defaultValue` is where the value starts while `value` is not set.
 
 The props that place and style the popup — `side`, `align`, `sideOffset`, `collisionPadding`,
 `popupStyle`, `numberOfMonths`, `firstDayOfWeek`, `hourCycle`, `cleanable` — belong to the drawn

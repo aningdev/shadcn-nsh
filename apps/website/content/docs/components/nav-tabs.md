@@ -24,13 +24,10 @@ import { NavTabs } from "shadcn-nsh/nav-tabs";
 
 ## Usage
 
-An app's sections are data: a `NavDestination` is plain values (an id, a title, an icon, a badge),
-so the list can be built, kept, or taken from an agent. `NavTabs` shows them as tabs at the foot of
-the window: `nsh/mobile`'s `TabBar` on iOS (`UITabBar`, SF Symbols from `symbol` and
-`selectedSymbol`) and Android (Material 3's navigation bar, the SVG of `icon`), and a bar in the
-theme's look in a browser, which has no system bar. Each destination's content is made once and
-kept while another tab shows. The same data in a sidebar is [`NavColumns`](/components/nav-columns);
-tabs inside a page are [`Tabs`](/components/tabs).
+An app's sections are a `NavDestination` list (id, title, icon, badge) shown as tabs at the foot of
+the window: `nsh/mobile`'s `TabBar` on iOS and Android, a bar in the theme in a browser. Each
+destination's content is made once and kept while another tab shows. [`NavColumns`](/components/nav-columns)
+is the sidebar form; [`Tabs`](/components/tabs) are tabs inside a page.
 
 | Platform      | The bar                                             | A destination's glyph      |
 | ------------- | --------------------------------------------------- | -------------------------- |
@@ -97,8 +94,6 @@ const shown = signal("home");
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through. `style` goes over the look's.
-
 | Part      | Props                                                                   | Description                                                                        |
 | --------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `NavTabs` | `destinations`, `value`, `onValueChange`, `labelVisibility`, `children` | The destinations as tabs; `children` makes each one's content, kept while it hides |
@@ -120,7 +115,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through. `style
 <!-- /api -->
 
 `onValueChange` reports `details.reason`: `"tabPress"` for another tab, `"reselect"` for a press on
-the tab already shown (with the same id: the place to go back to the stack's first page).
+the tab already shown (with the same id).
 
 ### NavDestination
 

@@ -298,6 +298,11 @@ const rows = resource(() => fetchRows());
 
 `## API` 的零件表、散文和说明手写。`bun run docs:api` 从 `packages/ui/<id>.tsx` 导出的 `<Part>Props` 生成每个零件自己的 props 表：只取该类型里直接声明的属性签名，同文件里不导出的类型（互斥 props 的各支）展开计入，写成 `never` 的不列；`Omit<BaseProps, …>` 和其它引用都不算外壳自己的 prop；本地字面量联合别名在表里展开。默认值和表格里的补充文字来自属性 JSDoc 的 `@default` 与 `@note`，例如 `@default "default"`。生成的表夹在 `<!-- api:<Part> -->` 与 `<!-- /api -->` 之间，位于已有的 `### <Part>` 下；没有该标题时生成器补一个。`bun run check:api` 逐页逐零件比对，`bun run check` 和 CI 都会跑；代码里的类型或注释变了，就先改注释再跑 `bun run docs:api`，`check` 会指出哪一页的哪个零件过期。
 
+散文只写用法事实，外观看演示，类型看生成的表：
+
+- 写：使用条件、不写就会用错的行为、平台差异、该换用哪个组件。不写：颜色、间距、圆角等外观描述，设计理由，表格或代码已经说过的话，终端。
+- 篇幅：`Usage` 散文不超过两句；`Examples` 默认没有散文，代码看不出的才写一句；`API` 表前不超过三句，零件说明用短列表。
+
 对得上某个官方组件时，在 `apps/website/src/lib/official.ts` 登记。分类由 `kinds.ts` 推出，页面不手写。
 
 网站的新组件页（`/components/<id>`）复用同一份 MDX，但只展示 Examples、Composition 与 API：Installation 与 Usage 隐藏，Examples 按 `###` 拆成单列卡片，Composition 并入可折叠的 API。`bun run check:pages` 仍按上表校验 Markdown 结构。

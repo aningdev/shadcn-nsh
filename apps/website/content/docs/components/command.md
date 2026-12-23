@@ -32,8 +32,7 @@ import { Command } from "@/components/ui/command";
 <Command items={items} onSelect={(id) => {}} />
 ```
 
-A palette of actions, in sections, filtered as you type. Use it for commands; to pick a value for a
-field, use [Combobox](/components/combobox).
+A palette of actions filtered as you type; for a value field, use [Combobox](/components/combobox).
 
 ## Examples
 
@@ -106,19 +105,14 @@ let palette: CommandRef | undefined;
 
 ## API
 
-`CommandRow`, `CommandGroupLabel` and `CommandEmpty` are the parts it draws by default. Every prop of
-[`nsh/base` Command](https://nsh.dev/elements/command) passes through except `onSelect`, which
-reports the chosen row's `id` and `details` (`reason: "none"`: `nsh/base` carries no reason for a
-choice). The palette wears the overlay's body — its fill, edge, corner and material — with no
-elevation of its own, so inline on a page it casts no shadow and the dialog or popover that floats it
-draws the shadow.
+`onSelect` reports the chosen row's `id` and `details` (`reason: "none"`).
 
-| Part                | Props                                  | Description                                                                                                                                                                      |
-| ------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Command`           | —                                      | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row. |
-| `CommandRow`        | `entry`, `icon`, `description`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                               |
-| `CommandGroupLabel` | `group`                                | A section's heading: small capitals in the muted text color.                                                                                                                     |
-| `CommandEmpty`      | `label`                                | What the palette shows while nothing matches.                                                                                                                                    |
+| Part                | Props                                  | Description                                          |
+| ------------------- | -------------------------------------- | ---------------------------------------------------- |
+| `Command`           | `searchBarStyle`, `searchStyle`        | A search field over virtualized, filtered rows       |
+| `CommandRow`        | `entry`, `icon`, `description`, `note` | A row's icon, label, `note`, shortcut keys and check |
+| `CommandGroupLabel` | `group`                                | A section's heading                                  |
+| `CommandEmpty`      | `label`                                | What the palette shows while nothing matches         |
 
 ### Command
 
@@ -130,15 +124,6 @@ draws the shadow.
 
 <!-- /api -->
 
-The list is owned by `nsh/base`'s `Command`, which does not accept `fadingEdgeLength` in 0.10.0, so the command list has no fading-edge prop.
+`nsh/base`'s `Command` does not accept `fadingEdgeLength` in 0.10.0, so the list has no fading-edge prop.
 
-Items of one `group` share a heading only while they are adjacent: another group's item between
-them starts a second heading. `shortcut` is drawn as keys in the library's `kbd` key cap — `add
-command` installs it — with a pointer only, and `checked` marks the row in effect, while `disabled`
-dims a row. Rows are made as they come into view and scroll inside the height `listClass` gives,
-`keywords` are searched too (an extension there finds every file of that kind), `renderItem` draws a
-row and the ref's `matchedCount()` is what the query left — read it rather than counting the query
-yourself. The shell sets the search bar's row and the field's text and placeholder color inline, the
-placeholder in the muted foreground even when `searchable` turns the bar on after the palette was
-made, and `searchBarStyle` and `searchStyle` come after that, which keeps an icon in `searchPrefix`
-beside the field.
+Items of one `group` share a heading only while adjacent; another group's item between them starts a second heading. Rows are made as they come into view and scroll inside the height `listClass` gives. `keywords` are searched too, `renderItem` draws a row, and the ref's `matchedCount()` is the number the query left. `shortcut` draws a key cap (the `kbd` key cap needs `add command`), and `checked` marks the row in effect.

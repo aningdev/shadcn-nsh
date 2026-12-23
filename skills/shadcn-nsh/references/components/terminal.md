@@ -59,15 +59,11 @@ The terminal starts nothing: `term.write(bytes)` shows what the program printed,
 
 ## API
 
-Every prop of [`nsh/base` Terminal](https://nsh.dev/elements/terminal) passes through, and so does
-its ref (`TerminalRef`), where `reset()` clears the screen and the scrollback, `text()` gives every
-line, and `focus()` takes the keyboard. `class`, `style` and `cursorStyle` go over the look's; the
-cursor is the look's own — a block a cell wide in half the text's colour — and an app's
-`cursorClass` does not replace it.
+Every prop of [`nsh/base` Terminal](https://nsh.dev/elements/terminal) passes through, and so does its ref (`TerminalRef`), where `reset()` clears the screen and the scrollback, `text()` gives every line, and `focus()` takes the keyboard; `class`, `style` and `cursorStyle` adjust the rest, but an app's `cursorClass` does not replace the cursor.
 
-| Part       | Props                                                                                                      | Description                                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `Terminal` | `variant`, and every `nsh/base` Terminal prop (`onData`, `onResize`, `style`, …); the ref is `TerminalRef` | A program's output on the theme's field surface; `variant="ghost"` draws no surface at all |
+| Part       | Props                                                                                                      | Description                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `Terminal` | `variant`, and every `nsh/base` Terminal prop (`onData`, `onResize`, `style`, …); the ref is `TerminalRef` | A program's output; `variant="ghost"` draws no surface at all |
 
 ### Terminal
 
@@ -75,11 +71,7 @@ cursor is the look's own — a block a cell wide in half the text's colour — a
 | --------- | ---------------------- | ----------- |
 | `variant` | `"default" \| "ghost"` | `"default"` |
 
-`default` is a well of the field's fill and edge, the theme's inner corners and a padding of 12 by 10
-points (14 by 12 on a touch screen), so a terminal sits among the page's controls; `ghost` draws no
-fill, edge, padding or corners, for an app whose window is the terminal.
+`default` pads 12 by 10 points (14 by 12 on a touch screen); `ghost` draws no padding, for an app whose window is the terminal.
 
-`nsh/base` keeps the emulator, the scrollback and the keys; the text is the theme's monospaced
-family, and what a program colors comes from its own escape sequences. Text it leaves uncolored is
-the theme's foreground, a cell it leaves without a background shows the view's own surface, and the
-16 ANSI colours are NSH's fixed palette.
+`nsh/base` keeps the emulator, the scrollback and the keys, and what a program colors comes from its
+own escape sequences. The 16 ANSI colours are NSH's fixed palette.

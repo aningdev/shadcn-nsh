@@ -43,7 +43,9 @@ import {
 </Bubble>
 ```
 
-A bubble is one turn of a conversation, as wide as what it holds and on its sender's side. The names, avatars, times and actions around it belong to [Message](message.md); a run of turns that scrolls is a [MessageScroller](message-scroller.md).
+A bubble is one turn of a conversation, as wide as its content on its sender's side. The names,
+avatars, times and actions around it belong to [Message](message.md); a scrolling run of
+turns is a [MessageScroller](message-scroller.md).
 
 ## Composition
 
@@ -218,17 +220,15 @@ A quick reply that opens something is a `BubbleLink` with an `href` instead.
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `BubbleGroup`, `Bubble`, `BubbleContent` and `BubbleReactions`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `BubbleText`. Style props go over the look's.
-
-| Part              | Props                                            | Description                                                                                                |
-| ----------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `BubbleGroup`     | —                                                | Consecutive bubbles from one sender, 8 points apart.                                                       |
-| `Bubble`          | `variant`, `align`                               | One turn's frame, as wide as what it holds up to 80% of its column.                                        |
-| `BubbleContent`   | `children`, `selectable`, `tail`                 | The frame and the turn, a string drawn as `BubbleText`.                                                    |
-| `BubbleButton`    | `children`, `accessibilityLabel`, `tail`         | The frame and the turn, a button: a quick reply.                                                           |
-| `BubbleLink`      | `children`, `accessibilityLabel`, `tail`, `href` | The frame and the turn, a link.                                                                            |
-| `BubbleText`      | —                                                | A paragraph in the turn's type and the variant's ink.                                                      |
-| `BubbleReactions` | `side`, `align`                                  | The pill hung three quarters of its height off the bubble's edge; the bubble keeps that room on that side. |
+| Part              | Props                                            | Description                                                     |
+| ----------------- | ------------------------------------------------ | --------------------------------------------------------------- |
+| `BubbleGroup`     | —                                                | Consecutive bubbles from one sender, 8 points apart.            |
+| `Bubble`          | `variant`, `align`                               | One turn's frame, up to 80% of its column.                      |
+| `BubbleContent`   | `children`, `selectable`, `tail`                 | The frame and the turn, a string drawn as `BubbleText`.         |
+| `BubbleButton`    | `children`, `accessibilityLabel`, `tail`         | The frame and the turn, a button: a quick reply.                |
+| `BubbleLink`      | `children`, `accessibilityLabel`, `tail`, `href` | The frame and the turn, a link.                                 |
+| `BubbleText`      | —                                                | A paragraph in the turn's type.                                 |
+| `BubbleReactions` | `side`, `align`                                  | The pill hung off the bubble's edge; the bubble keeps its room. |
 
 ### Bubble
 
@@ -237,7 +237,9 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 | `variant` | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `align`   | `"start" \| "end"`                                                                         | `"start"`   |
 
-`default` fills the accent's ink and fill, for what you send; the other variants are the neutral fills, the accent as a wash, an outline, no frame at all, and the danger's wash. Every fill keeps the hairline edge, transparent where it has no color, so changing the variant does not resize the frame. Each fill carries its own ink — the primary's foreground on `default`, the page's text color on the neutral fills and `tinted`, the danger's ink on `destructive` — and a node of the app's own inherits nothing, so it must wear that ink. `align="end"` puts a bubble on the sender's side and `align="start"` on the other; a `ghost` bubble takes the whole column.
+`default` is for what you send. `align="end"` puts a bubble on the sender's side and
+`align="start"` on the other; a `ghost` bubble takes the whole column. A node of the app's own
+inherits no ink, so it must set its own.
 
 ### BubbleContent
 
@@ -247,7 +249,11 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 | `selectable` | `boolean`               | `true`  |
 | `tail`       | `boolean`               | `false` |
 
-A turn is one selection — its paragraphs and links together, in the primary's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. There is no `onPress` on a `BubbleContent` and no `asChild`: a turn that acts is a `BubbleButton`, and one that goes somewhere a `BubbleLink`, each with the frame and the ink of the variant it is given and an `accessibilityLabel` saying what the press does — the turn's text says what it is.
+A turn is one selection — its paragraphs and links together — while the reactions hung off it and
+a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a
+bubble that is itself pressable needs: its drag is the press. `BubbleContent` has no `onPress` and
+no `asChild`: a turn that acts is a `BubbleButton`, and one that goes somewhere a `BubbleLink`;
+give it an `accessibilityLabel` saying what the press does.
 
 ### BubbleButton
 
@@ -267,7 +273,9 @@ A turn is one selection — its paragraphs and links together, in the primary's 
 
 ### BubbleText
 
-NSH has no text inheritance, so content that is not a single string — a list of paragraphs, markdown rendered into texts — wears `BubbleText` rather than knowing the variant itself. `BubbleContent` draws a string child the same way.
+NSH has no text inheritance, so content that is not a single string — a list of paragraphs, markdown
+rendered into texts — wears `BubbleText` rather than knowing the variant itself. `BubbleContent`
+draws a string child the same way.
 
 ### BubbleReactions
 
@@ -277,6 +285,9 @@ NSH has no text inheritance, so content that is not a single string — a list o
 | `align`              | `"start" \| "end"`  | `"end"`    |
 | `accessibilityLabel` | `string`            |            |
 
-`side` picks the edge the row hangs off and `align` how far in from the bubble's end it sits. The bubble keeps the room the row hangs out, so the next turn never covers it. Name the row for screen readers: NSH reads each glyph without context otherwise. The part is a group, and a glyph in it that acts is a `BubbleReactions` child of the app's own — the row itself takes no role.
+`side` picks the edge the row hangs off and `align` how far in from the bubble's end it sits. The
+bubble keeps the room the row hangs out, so the next turn never covers it. Name the row with an
+`accessibilityLabel`: NSH reads each glyph without context otherwise. A glyph in it that acts is a
+`BubbleReactions` child of the app's own; the row itself takes no role.
 
-`tail` squares the corner the sender points at — the bottom one, on `align`'s side — so a run of bubbles from one sender reads as one shape. It is a prop rather than a `style`: the corner is the look's, not the app's.
+`tail` squares the corner the sender points at.

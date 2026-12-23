@@ -131,7 +131,7 @@ const anchor = signal<ViewRef | null>(null);
 
 ## API
 
-The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it. A panel the pointer opens on its own is a [`HoverCard`](hover-card.md).
+`PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), and every base prop passes through except those listed. A panel the pointer opens on its own is a [`HoverCard`](hover-card.md).
 
 | Part                 | Props                                                                                                                           | Description                                                                                                          |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -168,7 +168,7 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `style`     | `StyleProp<ViewStyle>`                         |         |
 | `children`  | `JSX.Element`                                  |         |
 
-`compact` is a line or two: 12 points of padding and 4 between rows.
+`compact` is a line or two.
 
 ### PopoverTrigger
 
@@ -177,12 +177,9 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `size`     | `"sm" \| "md" \| "lg"`  | `"md"`  |
 | `children` | `string \| JSX.Element` |         |
 
-A string child is a `Button`, `variant` `secondary` by default, filled while open for `secondary`,
-`outline` and `ghost` and keeping its rest look for `default` and `destructive`, reporting
-`aria-expanded` while the popover is open; an `icon` with no children draws a square one at `size`,
-named by `accessibilityLabel`. Any other single element is the trigger itself, no view
-between: its look, name and press stay, the button props do not reach it, and the open state lands on
-it for `expandedStyle` and `expanded:` classes.
+- A string child is a `Button` (`secondary` by default) reporting `aria-expanded` while the popover is open.
+- An `icon` with no children draws a square one at `size`, named by `accessibilityLabel`.
+- Any other single element is the trigger itself, with no view between: its name and press stay, button props do not reach it, and the open state lands on it for `expandedStyle` and `expanded:` classes.
 
 ### PopoverHeader
 
@@ -190,13 +187,10 @@ it for `expandedStyle` and `expanded:` classes.
 | ---------- | ------------- | ------- |
 | `children` | `JSX.Element` |         |
 
-The app's layout and type.
-
 ### PopoverTitle
 
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
 
-A string is `Text` with no type of its own, so the app's size and weight come from `style`;
-`PopoverDescription` is the quieter text under it.
+A string is `Text` with no type of its own, so the app's size and weight come from `style`.

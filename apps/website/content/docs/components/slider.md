@@ -95,12 +95,12 @@ const at = (db + 12) / 24;
 
 ## API
 
-`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill` for a run of your own. Every base prop besides `onChange` and `onChangeEnd` passes through, and the look's classes and styles are defaults the caller can override.
+`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) with `sliderFill` for a run of your own. Every base prop besides `onChange` and `onChangeEnd` passes through.
 
 | Part           | Props                                                                                                                                                                     | Description                                                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Slider`       | `id`: `string`, `axis`, `onValueChange(value, details)`, `onValueCommit(value, details)`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `disabled`, …) | The track, the thumb and the fill; `onValueChange` reports a drag, `onValueCommit` its end, each with `details.reason`                                    |
-| `SliderValue`  | `format`, `class`, `style`                                                                                                                                                | The value beside a horizontal track, or above a vertical one: the number, a formatter, or a restyled column                                               |
+| `SliderValue`  | `format`, `class`, `style`                                                                                                                                                | The value beside a horizontal track or above a vertical one.                                                                                              |
 | `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                  | The primary run between `from` and `to` when `from` is past the track's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
 
 ### Slider
@@ -117,21 +117,11 @@ const at = (db + 12) / 24;
 
 <!-- /api -->
 
-The thumb carries `data-dragging` from a press on it or on the track to the release, so
-`thumbClass="data-dragging:…"` styles a drag, and `renderThumb` draws inside a `group`
-(`group-data-dragging:…`). Where `nsh/mobile` haptics are available, a user change plays the
-platform's selection feedback per step (or once on release when `step={0}`), and reaching the
-minimum or maximum plays a light impact; a value the app sets never does. A disabled slider takes no pointer,
-keyboard or screen reader change — the parts' `disabled:` styles follow it and screen readers say
-the thumbs are dimmed — while its value column keeps reading what the app holds. A vertical track is
-128 points long, 144 on a touch screen, whatever the theme.
+The thumb carries `data-dragging` from a press on it or on the track to the release, so `thumbClass="data-dragging:…"` styles a drag and `renderThumb` draws inside a `group`. Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback per step (or once on release when `step={0}`), and reaching the minimum or maximum plays a light impact; a value the app sets never does. A disabled slider takes no pointer, keyboard or screen reader change while its value column keeps reading what the app holds; a vertical track is 128 points long, 144 on a touch screen.
 
 ### SliderValue
 
-`format` prints each number, and a range's two ends join with an en dash. It reads the value from
-its `Slider`, so it follows an uncontrolled slider as the user drags. A horizontal column is 42
-points wide and right aligned; a vertical one is only as wide as its digits and sits centered over
-the track.
+`format` prints each number, and a range's two ends join with an en dash. It reads the value from its `Slider`, so it follows an uncontrolled slider as the user drags.
 
 ### sliderFill()
 

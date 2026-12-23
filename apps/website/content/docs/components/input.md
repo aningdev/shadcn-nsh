@@ -32,16 +32,9 @@ import { Input } from "@/components/ui/input";
 <Input value={name()} onValueChange={(value) => name.set(value)} />
 ```
 
-A field for one line, or several with `multiline`; a frame that also holds an icon, a button or a
-key hint is [`InputGroup`](/components/input-group), since a `ghost` input keeps its own focus ring. `variant="soft"` rests on the theme's faint fill with no edge, deepening under the pointer, for a sidebar search or toolbar filter. Give the
-input an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel` can focus it on
-press.
+A field for one line, or several with `multiline`; a frame that also holds an icon, a button or a key hint is [`InputGroup`](/components/input-group). Give the input an `id` so a [Label](/components/label) with `htmlFor` or a `FieldLabel` can focus it on press.
 
-`onChange` is `onValueChange(value, details)`: `value` with `onValueChange` makes a controlled
-field, `defaultValue` an uncontrolled one. `details.reason` says where the change came from —
-`"inputChange"` for typing or editing the text, `"clearPress"` for an
-[`InputClear`](/components/input-group#clear), or `"escapeKey"` for Escape in a filled control
-beside one — and `details.source` is `"keyboard"` or `"pointer"` from the input modality.
+`onValueChange(value, details)` with `value` makes a controlled field, and `defaultValue` an uncontrolled one. `details.reason` is `"inputChange"` for typing or editing, `"clearPress"` for an [`InputClear`](/components/input-group#clear), or `"escapeKey"` for Escape in a filled control beside one; `details.source` is `"keyboard"` or `"pointer"`.
 
 ## Examples
 
@@ -105,8 +98,6 @@ beside one — and `details.source` is `"keyboard"` or `"pointer"` from the inpu
 
 ## API
 
-Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through. `class`, `style` and `disabledStyle` go over the look's.
-
 | Part    | Props                                                                                                                                                                                                                                                         | Description                       |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | `Input` | `id`: `string`, `variant`: `"default" \| "soft" \| "ghost"` (default `"default"`), `readOnly`, `invalid`, `multiline`, `grow`: `boolean \| number`, `reject`: `number`, and every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field, one line or several |
@@ -128,18 +119,10 @@ Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through.
 
 <!-- /api -->
 
-`soft` rests on the theme's faint fill with no resting edge, deepens the fill under the pointer,
-and keeps the focus edge and ring without a focus fill. `ghost` draws no fill and no edge until the
-keys are in it, keeps the text, the placeholder and the focus ring, and still dims when disabled
-and shows the danger edge when invalid.
-
 With `multiline` the content starts at the top and Return writes a line break; `grow` sizes the box from the text it reports, up to five lines unless a number caps it, and a `style` `height` wins.
 
-`multiline` takes `invalid`, `readOnly` and `disabled` as the one-line field does, and inside a
-[`Field`](/components/field) the field's own invalid and disabled join it. Return is
-`submitBehavior`'s — `blurAndSubmit` on one line by default, `newline` on several — and a multiline
-field that submits still takes Shift + Return for a break.
+`multiline` takes `invalid`, `readOnly` and `disabled` as the one-line field does, and inside a [`Field`](/components/field) the field's own invalid and disabled join it. Return is `submitBehavior`'s (`blurAndSubmit` on one line by default, `newline` on several), and a multiline field that submits still takes Shift + Return for a break.
 
-`reject` shakes the field each time it changes to a new number, for a submit the value failed; `invalid` only recolours the edge.
+`reject` shakes the field each time it changes to a new number, for a submit the value failed.
 
-The software keyboard wears the theme's appearance — `ios={{ keyboardAppearance: "default" }}` goes back to the system's — and its layout and return key are the app's: pass `keyboardType` and `returnKeyType`, since `Input` never guesses one from a placeholder.
+The software keyboard uses the theme's appearance (`ios={{ keyboardAppearance: "default" }}` goes back to the system's), and its layout and return key are the app's: pass `keyboardType` and `returnKeyType`, since `Input` never guesses one from a placeholder.

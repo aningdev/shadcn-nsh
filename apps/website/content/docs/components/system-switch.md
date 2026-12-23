@@ -36,11 +36,10 @@ import { SystemSwitch } from "@/components/ui/system-switch";
 ```
 
 The platform's own switch on iOS and Android, this library's [`Switch`](/components/switch)
-everywhere else (a terminal on iOS or Android included), behind one set of props. Which one is drawn is decided once, when the module is
-read, so an app writes one import and keeps its code.
+everywhere else, behind one set of props. Which one is drawn is decided once, when the module is read.
 
-It takes no children: a switch draws no label of its own. Its words go in a `FieldLabel` beside it
-on every platform, and its `accessibilityLabel` says what it sets.
+It takes no children, so its words go in a `FieldLabel` beside it on every platform, and its
+`accessibilityLabel` says what it sets.
 
 ## Examples
 
@@ -96,7 +95,9 @@ The platform's switch has its own size, so `size` draws the library's switch onl
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `SystemSwitch` | `checked`, `defaultChecked`, `onCheckedChange(checked, details)`, `disabled`, `accessibilityLabel`, plus the drawn switch's `size`, `invalid`, `id`, `accessibilityHint`, `accessibilityDescribedBy` | An on / off switch: the platform's on iOS and Android, this library's elsewhere |
 
-Every platform takes `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `accessibilityLabel` and the host props (`style`, `class`, `classList`, `testID`). The rest are the drawn switch's alone, and the platform's ignores them: `size`, `invalid`, `id`, `accessibilityHint`, `accessibilityDescribedBy`, and — because the platform's switch starts off until it is pressed — `defaultChecked` too, which `checked` alone sets there. A screen with two platforms therefore styles the row, not the switch, and keeps a name in `accessibilityLabel`. The system's switch draws no label of its own, so the name goes in a `FieldLabel` beside it, and a tint of the app's goes on `style` as `accentColor` — unset, the system's own colour stands.
+- Every platform takes `checked`, `onCheckedChange`, `disabled`, `accessibilityLabel` and the host props (`style`, `class`, `classList`, `testID`).
+- The drawn switch's alone, ignored by the platform's, are `size`, `invalid`, `id`, `accessibilityHint`, `accessibilityDescribedBy` and `defaultChecked` — the platform's switch starts off until it is pressed, so `checked` alone sets it there.
+- Put a tint of the app's on `style` as `accentColor`.
 
 ### SystemSwitch
 

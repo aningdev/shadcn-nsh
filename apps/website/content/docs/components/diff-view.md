@@ -43,10 +43,8 @@ import { DiffView, DiffHunkActions, diffHunkRow } from "@/components/ui/diff-vie
 />
 ```
 
-`DiffView` draws two versions of a text, or a patch, line by line: added lines on the theme's
-success tint, deleted ones on its destructive tint, the words changed within a line on a stronger
-one. `DiffHunkActions` puts revert and keep on a change as two icon buttons (undo, check), named
-for screen readers.
+`DiffView` draws two versions of a text, or a patch, line by line. `DiffHunkActions` puts revert and
+keep on a change as two icon buttons, named for screen readers.
 
 ## Examples
 
@@ -96,8 +94,8 @@ for screen readers.
 
 ## API
 
-Every prop of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) passes through; `styles`
-paints its parts over the diff look, part by part.
+Props of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) pass through; `styles` paints its
+parts over the diff look, part by part.
 
 | Part              | Props                                                       | Description                 |
 | ----------------- | ----------------------------------------------------------- | --------------------------- |
@@ -134,6 +132,5 @@ reports the texts now as `oldValue` and `newValue` through `onChange(change, det
 
 <!-- /api -->
 
-`row` is the row the actions sit on, whose tint they fade in over — a function is read where
-the backing is drawn — and `diffHunkRow(hunk, layout)` answers it: `"added"`, `"deleted"`, or
-nothing (the card).
+`row` is the row the actions sit on, and `diffHunkRow(hunk, layout)` answers it: `"added"`,
+`"deleted"`, or nothing (the card).

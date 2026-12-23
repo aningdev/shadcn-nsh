@@ -40,16 +40,7 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmente
 </SegmentedControl>
 ```
 
-A segmented control picks one of a few options, all of them visible, and the plate slides to the
-one chosen: a calendar's view, a list or a grid, the small size across the room. For an option set
-too long for one track, use a [Select](/components/select); for a page's views, a
-[Tabs](/components/tabs) whose panels follow it.
-
-The control owns which segment is chosen: each item carries its `value`, and the control reports
-the chosen one through `onValueChange(value, details)`. Leave `value` out and the control keeps it,
-starting from `defaultValue`. `details.reason` is `"none"` for every change, a press or an arrow key:
-`nsh/base` reports the change, not why; `details.cancel()` in
-`onValueChange` keeps the old value. A user change plays the platform's selection feedback.
+A segmented control picks one of a few options; for a longer option set use a [Select](/components/select), and for a page's views [Tabs](/components/tabs). The control owns the chosen segment (`value` or `defaultValue`) and reports changes through `onValueChange(value, details)`, where `details.reason` is always `"none"` and `details.cancel()` keeps the old value.
 
 ## Composition
 
@@ -101,11 +92,10 @@ SegmentedControl
 
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) passes through, its group's and
-each item's, except `checked`, `onChange` and `children`; style props go over the look's. Give the control an `accessibilityLabel`: a track
-of segments has no visible name to take one from. Inside a
-[Field](/components/field) the control takes the field's `FieldLabel` and reports an invalid
-state for the field.
+`SegmentedControl` and `SegmentedControlItem` take [`nsh/base` Radio](https://nsh.dev/elements/radio)
+props except `checked`, `onChange` and `children`. Give the control an `accessibilityLabel`, and inside
+a [Field](/components/field) it takes the field's `FieldLabel` and reports an invalid state for the
+field.
 
 | Part                   | Props                                                                                                                                                                                                                                 | Description                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
@@ -139,13 +129,3 @@ state for the field.
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
-
-The track is the theme's control recipe at its small height (`controlHeight`), its corners the
-`CAPSULE_RADIUS` tier, its edge and sunken ground the theme's track (`control`); the plate is the
-theme's indicator (`control` indicator: its face, its edge and its shadow) and its glide the theme's
-motion (`motion.indicatorGlide`), kept off under a reduced-motion setting. `size` is the control's
-height, label and icon (`controlHeight.sm/md/lg`, label 12/13/`font.size("label")`, icon 14/14/`iconSize.md`). Without `fill` each segment is as wide as its
-content; with it they share the track's inside, the plate the chosen one's share. A segment with
-an `icon` and no children is a square as wide as the control is high, its icon the only thing in
-it; with both, the icon leads at 6 points before the label and its ink follows the selection
-(`mutedForeground` to `foreground`, the label 0.5 — the tint the theme's selected states are).

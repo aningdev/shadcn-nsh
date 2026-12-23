@@ -34,12 +34,9 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 </Toggle>
 ```
 
-A toggle is a button that stays pressed while a mode is on; a [Button](/components/button)
-acts once. A user change plays the platform's selection feedback where haptics are available; a
-value the app sets does not.
-
-A group turns toggles into a choice: it says which of them are pressed, whether several can be at
-once, and whether a press can clear the one that is.
+A toggle stays pressed while a mode is on; a [Button](/components/button) acts once. A user
+change plays the platform's selection feedback where haptics are available; a value the app sets
+does not.
 
 ```tsx
 <ToggleGroup multiple value={marks()} onValueChange={(next) => marks.set(next)}>
@@ -69,12 +66,6 @@ ToggleGroup
 <Toggle variant="tinted">Bold</Toggle>
 ```
 
-`ghost` (the default) has no fill and no edge while off and takes the chosen ground while on. A `tinted` toggle
-is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the
-theme's `primary` (`button.tinted.{face,edge}`) instead of the chosen ground, and its label keeps the
-text's ink in both states so a color emoji in it stays a picture; its glyph takes the `primary`
-while on. An app may restyle either with its own `class`.
-
 ### Tone
 
 ```tsx
@@ -82,10 +73,7 @@ while on. An app may restyle either with its own `class`.
 <Toggle tone="primary" defaultPressed>Liked</Toggle>
 ```
 
-`tone` gives the pressed state a semantic tone: its tint fills the toggle and its ink colours
-the label and glyph while pressed, matching the theme's `Tone` palette (`neutral`, `primary`,
-`info`, `success`, `warning`, `destructive`). Without it, pressed takes the theme's chosen ground
-(`control("button").pressed`). The off state keeps the variant's look.
+`tone` shows only while the toggle is pressed.
 
 ### Size
 
@@ -119,8 +107,7 @@ the label and glyph while pressed, matching the theme's `Tone` palette (`neutral
 </ToggleGroup>
 ```
 
-Inside a group a toggle is pressed when the group's `value` names it, so it carries only its
-`value`; `pressed` is the toggle's own and the group does not read it.
+In a group a toggle takes `value`; its own `pressed` is not read.
 
 ### Vertical
 
@@ -196,19 +183,16 @@ import { Toolbar } from "@/components/ui/toolbar";
 </Toggle>
 ```
 
-`iconFill` fills the icon in its own ink while pressed, so one glyph draws both states — a star
-outlined until it is on — rather than two icons.
+`iconFill` fills the icon while pressed.
 
 ## API
 
-Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every
-prop of ToggleGroup besides `axis`, passes through. Both are controlled and uncontrolled: a `Toggle`
-takes `pressed` (or `defaultPressed` when it keeps its own state) and passes back what
-`onPressedChange(pressed, details)` reports, while a
-`ToggleGroup` takes `value` (or `defaultValue`) and reports the whole `value` through
-`onValueChange`, so the app never assembles it. `details.reason` is `"none"`, and `style`,
-`hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the
-look's.
+Every [`nsh/base` Toggle](https://nsh.dev/elements/toggle) prop except `onChange`, and every
+ToggleGroup prop except `axis`, passes through. Both work controlled or uncontrolled: `Toggle`
+takes `pressed` (or `defaultPressed`) and reports `onPressedChange(pressed, details)`;
+`ToggleGroup` takes `value` (or `defaultValue`) and reports the whole value through
+`onValueChange`. `details.reason` is `"none"`, and `style`, `hoverStyle`, `activeStyle`,
+`focusVisibleStyle`, `pressedStyle` and `disabledStyle` override the component's styles.
 
 | Part          | Props                                                                                                                                                                               | Description                                                            |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -234,23 +218,11 @@ look's.
 
 <!-- /api -->
 
-With a string child the label is also the toggle's name for screen readers; `accessibilityLabel`
-wins when it should differ, and an icon-only toggle needs it. With no child the toggle is square;
-`text` gives a label drawn as children the padded row. `toggleLabel` and `toggleGlyph` give that
-label and glyph to an icon or text you draw yourself; `toggleSizes` holds the side, icon and label a
-size reads.
-
-A size is a step of the theme's scales: its side the three control heights — 24 / 28 / 32 points
-with a pointer and 32 / 40 / 48 on a touch screen, where a hit slop makes the target 44 — its icon
-the theme's icon steps, its label the `detail`, `body` and `label` type roles. The ground, the
-label's ink and its weight are the toggle's classes (`aria-pressed:` while on), which a label or an
-icon drawn inside inherits, so an app's `class` overrides them: `text-primary-ink` in both states,
-`aria-pressed:text-primary-ink` only while pressed. `icon` draws the glyph before a string label, in the
-label's ink while pressed and muted while off; the terminal draws no icon, so an icon-only toggle
-shows its `accessibilityLabel` there. `iconFill` fills that glyph (its `fill` while pressed) in
-its own ink, so a pin or a star is one icon in two states. A disabled toggle takes no press or press feedback, dims to
-the theme's disabled opacity (50% in the NSH Gallery theme) where the theme keeps its face, and
-screen readers say it is dimmed.
+- A string child is also the screen reader name; `accessibilityLabel` overrides it, and an icon-only toggle needs one.
+- With no child the toggle is square; `text` gives a label drawn as children the padded row.
+- `toggleLabel` and `toggleGlyph` give a label or icon you draw yourself the toggle's classes; `toggleSizes` holds the side, icon and label a size reads.
+- `icon` draws the glyph before a string label.
+- A disabled toggle takes no press or press feedback; screen readers report it as dimmed.
 
 ### ToggleGroup
 
@@ -268,12 +240,8 @@ screen readers say it is dimmed.
 
 <!-- /api -->
 
-A group is one keyboard stop, with the arrow keys between its toggles, and it holds the choice: a
-toggle is pressed when `value` names it, one press of a `multiple` group adds or drops that value
-and of the other kind replaces `value`; `deselectable` says whether a press can leave it empty.
-`value` is controlled or `defaultValue` is not, and `onValueChange` reports the whole next value.
-`inset={false}` drops the track inside a `Toolbar` that already has one. `disabled` on the group
-disables every toggle in it, and a `Field`'s `disabled` does the same. A row of single-select
-capsules is a call site, not a part: `inset={false}`, a `gap` and `borderRadius: 999` in each item's
-`style`, in a horizontal `Scroll` where the row does not fit; the track's classes are the group's,
-so an app's `class` recolours it.
+- The group is one keyboard stop; arrow keys move between its toggles. A toggle is pressed when `value` names it.
+- In a `multiple` group a press adds or drops the value; otherwise it replaces `value`. `deselectable` controls whether a press can leave the group empty.
+- `value` is controlled or `defaultValue` is not; `onValueChange` reports the whole next value.
+- `inset={false}` drops the track inside a `Toolbar` that already has one.
+- `disabled` on the group disables every toggle in it; a `Field`'s `disabled` does the same.

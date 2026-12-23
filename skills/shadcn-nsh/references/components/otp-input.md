@@ -26,8 +26,7 @@ import { OtpInput } from "shadcn-nsh/otp-input";
 
 ## Usage
 
-A one-time code's cells, for a code the app checks once it is complete; a plain
-[`Input`](input.md) takes text of any length.
+One-time code cells for a code the app checks once it is complete; a plain [`Input`](input.md) takes text of any length.
 
 ```tsx
 import { OtpInput } from "@/components/ui/otp-input";
@@ -56,9 +55,7 @@ can focus it on press.
 
 ### Size
 
-Cells grow one even step at a time, taller and wider than a field of the same step: `sm` 32×40,
-`md` 36×44, `lg` 40×48 with a pointer (digits 16 / 18 / 20 pt); on touch 40×48, 44×52,
-48×56 (digits 18 / 20 / 22 pt). The terminal keeps its single cell.
+Cell sizes: `sm` 32×40, `md` 36×44, `lg` 40×48 with a pointer (digits 16 / 18 / 20 pt); on touch 40×48, 44×52, 48×56 (digits 18 / 20 / 22 pt).
 
 ```tsx
 <OtpInput size="sm" maxLength={6} />
@@ -92,14 +89,11 @@ Cells grow one even step at a time, taller and wider than a field of the same st
 
 ## API
 
-Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through; the cell and
-caret props go over the look's. `validationType` is `"numeric"` (digits only) by default, or
-`"alphanumeric"`, which upper-cases letters and drops what is neither a letter nor a digit — a
-full-width character typed through an East Asian input method lands as its ASCII letter.
+`validationType` is `"numeric"` (digits only) by default, or `"alphanumeric"`, which upper-cases letters and drops anything that is neither a letter nor a digit; a full-width character typed through an East Asian input method lands as its ASCII letter.
 
-| Part       | Props                                                                                                                 | Description                                                                                                                     |
-| ---------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `OtpInput` | `maxLength`, `id`, `cells` (default `otpCells`), `invalid`, `tone` (`Tone`, or a function of it), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
+| Part       | Props                                                                                                                 | Description                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `OtpInput` | `maxLength`, `id`, `cells` (default `otpCells`), `invalid`, `tone` (`Tone`, or a function of it), `reject` (`number`) | `reject` shakes the cells each time it becomes a new number; under reduced motion it plays nothing |
 
 ### OtpInput
 
@@ -114,6 +108,3 @@ full-width character typed through an East Asian input method lands as its ASCII
 | `invalid`       | `boolean`                                         | `false`     |
 | `tone`          | `Live<Tone \| undefined>`                         |             |
 | `reject`        | `number`                                          |             |
-
-`tone` tints every cell of the code; `reject` shakes them each time it becomes a new number, and
-plays nothing under reduced motion.

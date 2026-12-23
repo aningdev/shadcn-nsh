@@ -189,10 +189,6 @@ const ask = signal(false);
 
 ### Zoom transitions and shared elements
 
-Give a card and the next page's hero the same `sharedBounds` key: the view moves between the two
-bounds, its contents crossfading. Name that key in `ios.zoomTransition` on the page, and iOS zooms
-the page out of the card (and back into it, with the swipe and pinch following the finger).
-
 ```tsx
 <Pressable onPress={() => nav.push({ id: "detail" })}>
   <Card sharedBounds="hero">
@@ -219,16 +215,11 @@ the page out of the card (and back into it, with the swipe and pinch following t
 </NavPage>;
 ```
 
-`sharedBounds` pairs the card and the hero even when their contents differ; a key that is on both
-sides of a route animates the frame, and `ios.zoomTransition` only adds the page-level zoom on
-iOS. Without the key on the source, the page still pushes and pops normally — the zoom simply
-has nothing to come from.
+Give a card and the next page's hero the same `sharedBounds` key and name it in `ios.zoomTransition` on the page; a key on both sides of a route animates the frame, and `ios.zoomTransition` adds the iOS page zoom. Without the key on the source the page still pushes and pops normally.
 
 ## API
 
-`NavStack` and `NavPage` take every prop of [`nsh/base`'s NavStack and
-NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `createNavStack`,
-`NavStackState` and `NavStackChangeEvent` are `nsh/base`'s, re-exported.
+`NavStack` and `NavPage` wrap [`nsh/base`'s NavStack and NavPage](https://nsh.dev/elements/nav-stack). `createNavStack`, `NavStackState` and `NavStackChangeEvent` are `nsh/base`'s, re-exported.
 
 | Part             | Props                                                                  | Description                                                                              |
 | ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -251,11 +242,7 @@ NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `cre
 | ---------- | -------------------------------------------------------- | ------- |
 | `onChange` | `(routes: readonly R[], details: ChangeDetails) => void` |         |
 
-`state` is `createNavStack`'s, and `routes` is an accessor, so what reads it follows a push or a
-pop. `onChange(routes, details)` fires after the change is rendered, and not for the routes the
-stack starts with. `details.reason` is always `"none"` — `nsh/base` does not say which move it was.
-`setRoutes` keeps the page and its state for a route that stays, and `remove` takes the topmost page
-of a route out.
+`state` is `createNavStack`'s, and `routes` is an accessor, so what reads it follows a push or a pop. `onChange(routes, details)` fires after the change is rendered and not for the starting routes, with `details.reason` always `"none"`. `setRoutes` keeps the page and its state for a route that stays, and `remove` takes the topmost page of a route out.
 
 ### PageHeader
 
@@ -270,10 +257,7 @@ of a route out.
 | `classList` | `ViewProps["classList"]` |         |
 | `style`     | `ViewProps["style"]`     |         |
 
-For a header that adds to the drawn one, `PageHeader` keeps the back button, the title and the
-trailing slot; `above()` says whether a page sits below, so a header hides the back button when
-there is none to go to. `title` is a `Live<string>`, read again as the page moves, and the bar
-keeps its height at every offset, so the content starts under it wherever the page is scrolled.
+`PageHeader` keeps the back button, the title and the trailing slot; `above()` says whether a page sits below, so a header hides the back button when there is none to go to. `title` is a `Live<string>`, read again as the page moves.
 
 ### NavPage
 
@@ -283,20 +267,7 @@ keeps its height at every offset, so the content starts under it wherever the pa
 | `actions`  | `readonly NavPageActionItem[]`                                      |         |
 | `onAction` | `(id: string, details: ChangeDetails<NavPageActionReason>) => void` |         |
 
-On the desktops and the web `NavPage` draws the page's header — `title`, the back button while a
-page is below it, `headerRight` at the trailing edge — and none when there is nothing in it. iOS
-and Android show their system header, which takes `title`, `headerRight`, `headerLeft`,
-`headerStyle`, `headerLargeTitle`, `hidesBottomBarWhenPushed` and `statusBar` itself. Every back —
-the header's button, Escape, Alt+Left, the mouse's back, the browser's back, the iOS swipe,
-Android's predictive back — calls `onBackPress`, then pops unless `popOnBack` is `false`; `header`
-replaces the drawn one with an element or a function of the page's slot, which has `pages()`,
-`back()`, `actions()` and `leading()`. `leading()` is what the drawn header has before its title:
-the back button while a page is below, and the shell's item (`NavRootItem`) on a stack's first
-page, so a header of the app's own places it and builds no back button.
+On desktops and the web `NavPage` draws the page's header (`title`, the back button while a page is below, `headerRight`), and none when there is nothing in it; iOS and Android show their system header, which takes `title`, `headerRight`, `headerLeft`, `headerStyle`, `headerLargeTitle`, `hidesBottomBarWhenPushed` and `statusBar` itself. On a phone the system header does not follow the theme unless the app passes it the theme's `header.headerStyle` as `headerStyle`.
 
-The bar is the theme's tallest control height and never under 48 points, on the page's fill with a
-hairline under it, 12 points either side with a pointer and 16 on a touch screen, its title in the
-theme's `title` type. The back button, while a page is below, is the library's ghost `IconButton`
-with a `ChevronLeft` in the button's own ink, named "Back". On a phone the system header is the platform's and does not
-follow the theme unless the app passes it the theme's `header.headerStyle` as `headerStyle` — the
-fill and text color the desktop bar already wears.
+- Every back (the header's button, Escape, Alt+Left, the mouse's back, the browser's back, the iOS swipe, Android's predictive back) calls `onBackPress`, then pops unless `popOnBack` is `false`.
+- `header` replaces the drawn one with an element or a function of the page's slot, which has `pages()`, `back()`, `actions()` and `leading()`; `leading()` is the back button while a page is below, and the shell's item (`NavRootItem`) on a stack's first page, so a header of the app's own places it and builds no back button.

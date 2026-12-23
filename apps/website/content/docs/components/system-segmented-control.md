@@ -36,10 +36,7 @@ import { SystemSegmentedControl } from "@/components/ui/system-segmented-control
 />
 ```
 
-The platform's control on iOS, [`SegmentedControl`](/components/segmented-control) everywhere
-else (Android has no system one; a terminal on iOS gets the library's too), behind one `items` and one `value`. Which one is drawn is decided
-once, when the module is read. Leave `value` out and `defaultValue` decides the segment chosen at
-first; the control then keeps it.
+The platform's control on iOS, [`SegmentedControl`](/components/segmented-control) everywhere else, behind one `items` and one `value`. Which one is drawn is fixed when the module is read; leave `value` out and the control keeps `defaultValue` as its first choice.
 
 ## Examples
 
@@ -86,24 +83,13 @@ first; the control then keeps it.
 
 ## API
 
-| Part                     | Props                                                                                                                                                                                                                      | Description                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `SystemSegmentedControl` | `items`: `readonly SystemSegmentedItem[]`, `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `disabled`, `size`, `fill`, `accessibilityLabel`, `class`, `classList`, `style`, `testID` | One of a few values, as segments: the platform's on iOS, this library's elsewhere |
+| Part                     | Props                                                                                                                                                                                                                      | Description                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `SystemSegmentedControl` | `items`: `readonly SystemSegmentedItem[]`, `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `disabled`, `size`, `fill`, `accessibilityLabel`, `class`, `classList`, `style`, `testID` | One of a few values, as segments |
 
-`SystemSegmentedItem` is `{ value: string, label: string, disabled?: boolean }`: `value` is what the
-control reports, `label` the text on the segment. The platform's control honors `items`, `value`,
-`onValueChange`, `disabled` and `accessibilityLabel`, and ignores `size` (including `lg`) and `fill`,
-which draw the library's list; the platform's control has no size axis and draws its standard size; a segment's `disabled` reaches both. Both draw the library's side, so
-`onValueChange` reports `details.reason` as `"itemPress"` for a press and `"none"` when only
-`nsh/base` reported the change; on the platform's control every report is `"none"`, and
-`details.cancel()` does not stop a change the system has already made.
+`SystemSegmentedItem` is `{ value: string, label: string, disabled?: boolean }`. The platform control honors `items`, `value`, `onValueChange`, `disabled` and `accessibilityLabel`, and ignores `size` and `fill`; a segment's `disabled` reaches both. On the library's control `details.reason` is `"itemPress"` for a press and `"none"` when only `nsh/base` reported; on the platform control it is always `"none"`, and `details.cancel()` cannot stop a change the system already made.
 
-A disabled segment stays in the list and takes no press while its neighbours still do; a disabled
-control takes no presses at all, and the platform draws it dimmed. `accessibilityLabel` names the
-group, not a segment, and on the platform's control a segment's `label` is its `title`, which
-VoiceOver reads. The platform's control is sized by the system and shares its own width among its
-segments; where the library's control is drawn it is `SegmentedControl`, so the segments are one
-`radiogroup` with one value chosen, the arrow keys move between segments, and a press reports once.
+A disabled segment stays listed and takes no press while its neighbours still work; a disabled control takes no presses. `accessibilityLabel` names the group, not a segment; on the platform control a segment's `label` is its `title`. Where the library's control is drawn it is `SegmentedControl`: one `radiogroup`, arrow keys move between segments, and a press reports once.
 
 ### SystemSegmentedControl
 
