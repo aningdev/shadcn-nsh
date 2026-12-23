@@ -20,7 +20,7 @@ import { AsText } from "./lib/utils";
 /**
  * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the grey neutral
  * of a page's own content; `muted`, a quieter fill; `tinted`, the accent as a soft wash;
- * `outline`, a hairline with no fill; `ghost`, no frame at all (assistant text that
+ * `outline`, a hairline over a light fill or none; `ghost`, no frame at all (assistant text that
  * runs the full width); `destructive`, a failed or dangerous turn.
  */
 export type BubbleVariant =
@@ -440,7 +440,7 @@ function fill(variant: Exclude<BubbleVariant, "outline">): string {
  * (all of it for `ghost`), on the sender's side; the frame a card's corners, 12 points of room
  * either side and 8 above and below, in the variant's fill and ink — the accent's fill and ink for
  * `default`, the grey neutral for `secondary`, the muted fill for `muted`, the accent's wash for
- * `tinted`, a hairline with no fill for `outline`, and the danger's wash for `destructive`.
+ * `tinted`, the theme's outline for `outline`, and the danger's wash for `destructive`.
  * A `ghost` bubble has no frame and no room of its own: the content stands on the page. Reactions
  * are a pill 6 points either side and 3 above and below in the muted fill, 4 points apart, ringed
  * 3 points in the card's color where they cross the bubble, hung three quarters of their height off
@@ -482,7 +482,7 @@ const bubbleLook: BubbleLook = {
       : {}),
     borderWidth: stroke.hairline,
     ...(variant === "outline"
-      ? outlineStyle()
+      ? { ...outlineStyle(), boxShadow: "none" }
       : { borderColor: "transparent", backgroundColor: fill(variant) }),
     ...(variant === "ghost" ? {} : { paddingHorizontal: padX, paddingVertical: padY }),
   }),

@@ -200,7 +200,16 @@ const RESOLVERS: ResolverMap = {
           (secondaryRaised ? secondaryFace.ink : pairedInk(secondaryFill, "secondary")) ??
           colors.foreground,
       },
-      outlineEdge,
+      outline: {
+        style: {
+          backgroundColor: resolveColor(readMode(b.outline.face)) ?? "transparent",
+          borderColor: outlineEdge,
+          boxShadow: shadeShadow(b.outline.shade) ?? "none",
+        } satisfies ViewStyle,
+        edge: outlineEdge,
+        hover: resolveColor(readMode(b.outline.hover)),
+        press: resolveColor(readMode(b.outline.press)),
+      },
       destructive: {
         edge: desEdge,
         style: {
@@ -544,8 +553,16 @@ export interface ResolvedControlMap {
       /** Its content's ink: the raised face's, the `secondary-foreground` pair, or the text's. */
       readonly ink: string;
     };
-    /** The outline control's edge, its only paint at rest; also a rule's or a frame's beside one. */
-    readonly outlineEdge: string;
+    readonly outline: {
+      /** An outline control at rest: its edge, over a light fill or none. */
+      readonly style: ViewStyle;
+      /** The edge alone, also a rule's or a frame's beside one. */
+      readonly edge: string;
+      /** Its fill under the pointer; `null` where `feedback`'s state layer lies over it instead. */
+      readonly hover: string | null;
+      /** Its fill while pressed; `null` where `feedback`'s state layer lies over it instead. */
+      readonly press: string | null;
+    };
     readonly destructive: {
       readonly edge: string | null;
       readonly style: ViewStyle;

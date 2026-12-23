@@ -321,7 +321,8 @@ export const winui = defineTheme({
       // A checked ToggleButton / AppBarToggleButton is AccentFillColorDefault with TextOnAccentFillColorPrimary.
       pressed: { face: "primary", ink: "primary-foreground" },
       // A standard Button is the base's raised face: ControlFillColorDefault in ControlElevationBorder.
-      outline: { edge: { light: "line" } },
+      // An edge alone: every fill of WinUI's is the standard button's, which `secondary` is.
+      outline: { face: "none", edge: { light: "line" }, hover: "none", press: "none" },
       destructive: { edge: "none" },
     },
     field: {

@@ -61,7 +61,7 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   expect(texts).toContain("lg");
 });
 
-test("Button: the Variants card shows every variant, secondary on Gallery's raised face, outline edged without a fill", async () => {
+test("Button: the Variants card shows every variant, secondary on Gallery's raised face, outline edged on a face of its own", async () => {
   const app = await open("../App.tsx", { ...wide, height: 3200 });
   await app.setColorScheme("light");
   await app.press("label:Button");
@@ -85,7 +85,8 @@ test("Button: the Variants card shows every variant, secondary on Gallery's rais
     (colors ?? []).filter((color) => !color.endsWith("00"));
   expect(secondary?.backgroundColor).toBeDefined();
   expect(drawn(secondary?.borderColors)).toHaveLength(4);
-  expect(outline?.backgroundColor).toBeUndefined();
+  expect(outline?.backgroundColor).toBeDefined();
+  expect(outline?.backgroundColor).not.toBe(secondary?.backgroundColor);
   expect(drawn(outline?.borderColors)).toHaveLength(4);
 });
 

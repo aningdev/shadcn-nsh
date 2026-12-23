@@ -303,7 +303,14 @@ export const baseSpec: ThemeSpec = {
       },
       // The gallery's raised finish: a light fill in an edge, lit at the top, with a line of shadow.
       secondary: { face: { face: "raised" }, hover: "none", press: "none", disabled: "none" },
-      outline: { edge: { light: "border", dark: { color: "foreground", alpha: 0.18 } } },
+      // A flat light fill inside the edge: `secondary` is the raised face, with its shadow.
+      outline: {
+        face: { light: "card", dark: { color: "input", alpha: 0.3 } },
+        edge: { light: "border", dark: { color: "foreground", alpha: 0.18 } },
+        hover: { light: "muted", dark: { color: "input", alpha: 0.5 } },
+        press: { light: "accent", dark: { color: "input", alpha: 0.7 } },
+        shade: "none",
+      },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: { face: "raised" },
     },

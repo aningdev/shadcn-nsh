@@ -29,7 +29,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { buttonStateTransition, pressSink } from "./lib/motion";
-import { outlineStyle } from "./lib/outline-look";
+import { outlineHover, outlineStyle } from "./lib/outline-look";
 import {
   PressStretchContent,
   pressStretch,
@@ -45,8 +45,8 @@ import { type Live, pointer, read } from "./lib/utils";
  * and over it). */
 export type ToggleSize = "sm" | "md" | "lg";
 
-/** A toggle's variants: `ghost` (the default) has no fill and no edge while off, `outline` on a
- * field's edge while off, `tinted` a field's edge while off and a wash of the theme's chosen tint
+/** A toggle's variants: `ghost` (the default) has no fill and no edge while off, `outline` wears
+ * an outline button's look while off, `tinted` its edge alone while off and a wash of the theme's chosen tint
  * while on (a reaction chip). */
 export type ToggleVariant = "ghost" | "outline" | "tinted";
 
@@ -54,8 +54,8 @@ export type ToggleVariant = "ghost" | "outline" | "tinted";
 export interface ToggleLookOptions {
   /** Default `md`. */
   size?: Live<ToggleSize | undefined>;
-  /** Default `ghost`: no fill and no edge while off, a toolbar's tool. `outline`: on a field's
-   * edge while off, a toggle standing on its own among buttons. `tinted`: on
+  /** Default `ghost`: no fill and no edge while off, a toolbar's tool. `outline`: an
+   * outline button's look while off, a toggle standing on its own among buttons. `tinted`: on
    * that edge while off, a wash of the theme's tint (`button.tinted`) while
    * on, its label's ink the same in both states. */
   variant?: ToggleVariant;
@@ -98,8 +98,8 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
    * @default false
    */
   defaultPressed?: boolean;
-  /** Default `ghost`: no fill and no edge while off. `outline`: on a field's edge while off.
-   * `tinted`: on that edge while off, a wash of the theme's tint while on.
+  /** Default `ghost`: no fill and no edge while off. `outline`: an outline button's look while
+   * off. `tinted`: its edge alone while off, a wash of the theme's tint while on.
    * @default "ghost"
    */
   variant?: ToggleVariant;
@@ -437,7 +437,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * A toggle's props: its classes and its states. A square the theme's middle height across (`sm`
  * and `lg` its steps under and over), padded at its sides when it carries text, its corners a
  * quarter of its side; a hit slop makes a touch target 44 points. Off, a `ghost` toggle has no fill
- * and no edge and an `outline` or a `tinted` sits on a field's edge; on (`aria-pressed:`), a `ghost` toggle
+ * and no edge, an `outline` wears the theme's outline and a `tinted` its edge alone; on (`aria-pressed:`), a `ghost` toggle
  * takes the chosen ground (`control("button").pressed.style`, the accent unless a theme says
  * otherwise) and its ink (`control("button").pressed.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. A `tinted` instead takes a wash of the
@@ -455,14 +455,10 @@ function toggleLook(o?: ToggleLookOptions) {
   // The hover and press looks, split in `class` and `rest` where the toggle reads them.
   const hover = (): ViewStyle | undefined => {
     if (read(o?.disabled)) return undefined;
+    if (!read(o?.on)) return outline ? outlineHover() : feedback.hoverStyle();
     // A tinted or a tone's wash is the state itself: nothing hovers it while it is on.
-    if (tinted || read(o?.tone)) {
-      return read(o?.on) ? undefined : feedback.hoverStyle();
-    }
-    if (feedback.hoverOverlay > 0) {
-      return read(o?.on) ? feedback.hoverStyle("primary-foreground") : feedback.hoverStyle();
-    }
-    return read(o?.on) ? undefined : feedback.hoverStyle();
+    if (tinted || read(o?.tone) || feedback.hoverOverlay === 0) return undefined;
+    return feedback.hoverStyle("primary-foreground");
   };
   const active = (): ViewStyle | undefined => {
     if (read(o?.disabled)) return undefined;
@@ -477,6 +473,12 @@ function toggleLook(o?: ToggleLookOptions) {
         : pressSink({ compact: true }).activeStyle;
     return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
   };
+  // The off ground: the outline look, a tinted's edge alone, or nothing.
+  const ground = (): ViewStyle => {
+    if (outline) return outlineStyle();
+    if (!tinted) return { borderColor: "transparent" };
+    return { backgroundColor: "transparent", borderColor: control("button").outline.edge };
+  };
   return {
     get class(): string {
       const on = !!read(o?.on);
@@ -487,7 +489,7 @@ function toggleLook(o?: ToggleLookOptions) {
       const face: ViewStyle = {
         ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
-        ...(outline || tinted ? outlineStyle() : { borderColor: "transparent" }),
+        ...ground(),
       };
       const classes: (string | undefined)[] = [lookClasses(face).class];
       if (!split) classes.push(lookClasses(onFill(o), "aria-pressed").class);
@@ -510,13 +512,13 @@ function toggleLook(o?: ToggleLookOptions) {
       classes.push(weightClass(font.weight("label")));
       if (split) {
         // The theme's disabled face: an on toggle takes it whole, a bare one stays bare and an
-        // outline or tinted keeps the theme's edge, as the material path does.
+        // outline or tinted keeps its ground in the disabled face's edge.
         const off = feedback.disabled.style;
         const replaced = on
           ? off
           : outline || tinted
             ? {
-                backgroundColor: "transparent",
+                ...ground(),
                 borderColor: typeof off.borderColor === "string" ? off.borderColor : colors.border,
                 boxShadow: "none",
               }
@@ -538,6 +540,8 @@ function toggleLook(o?: ToggleLookOptions) {
         paddingHorizontal: o?.text ? dims.pad : 0,
         ...TOGGLE_CONTENT,
         ...buttonStateTransition(),
+        // The outline's shade, the one part of the ground no class draws.
+        ...lookClasses(ground()).rest,
         ...read(o?.style),
       };
     },

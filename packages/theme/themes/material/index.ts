@@ -276,7 +276,8 @@ export const material = defineTheme({
       // A selected filter chip or segment is the secondary container (`secondary`) with its on-ink.
       pressed: { face: "secondary" },
       secondary: { face: "secondary" },
-      outline: { edge: "input" },
+      // Material's outlined button: a transparent container under the state layer.
+      outline: { face: "none", edge: "input", hover: "none", press: "none" },
       destructive: { edge: "none" },
       shade: "none",
     },

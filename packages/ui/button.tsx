@@ -33,7 +33,7 @@ import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
 import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
-import { outlineStyle } from "./lib/outline-look";
+import { outlineHover, outlinePress, outlineStyle } from "./lib/outline-look";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -191,7 +191,7 @@ export type IconButtonProps = Omit<
    * The button handles the rejection by settling; report the error in the handler.
    */
   onPress?: () => unknown;
-  /** Default `ghost`: bare until the pointer is over it; `secondary`: a neutral fill; `outline`: an edge, no fill; `destructive`: a dangerous action's.
+  /** Default `ghost`: bare until the pointer is over it; `secondary`: a neutral fill; `outline`: an edge, over a light fill or none; `destructive`: a dangerous action's.
    * @default "ghost"
    */
   variant?: IconButtonVariant;
@@ -482,7 +482,7 @@ export function Action(props: ActionProps) {
 /**
  * `default`: the citrus fill, the one main action of a decision area.
  * `secondary`: a neutral fill, the ordinary visible action.
- * `outline`: an edge with no fill, a quieter one.
+ * `outline`: an edge, over a light fill or none, a quieter one.
  * `ghost`: bare until the pointer is over it, a quiet toolbar or inline
  * action. `destructive`: a destructive action, the danger tone's tint,
  * edge and text, as quiet as `secondary`. shadcn's `link` is not a look
@@ -728,7 +728,7 @@ export function buttonGlyph(variant: Live<ButtonVariant> = "default", o?: Button
   };
 }
 
-/** An icon-only button's variants: `ghost` bare until the pointer is over it, `secondary` a neutral fill, `outline` an edge with no fill, `destructive` a dangerous action's. */
+/** An icon-only button's variants: `ghost` bare until the pointer is over it, `secondary` a neutral fill, `outline` an edge over a light fill or none, `destructive` a dangerous action's. */
 export type IconButtonVariant = "ghost" | "secondary" | "outline" | "destructive";
 
 /**
@@ -797,7 +797,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
         ...(destructive()
           ? control("button").destructive.style
           : outline()
-            ? outlineRest()
+            ? outlineStyle()
             : { borderColor: "transparent", backgroundColor: "transparent" }),
         ...(secondary() ? secondaryStyle() : {}),
         ...buttonStateTransition(),
@@ -816,7 +816,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       return secondary()
         ? secondaryHoverStyle()
         : outline()
-          ? keepOutlineEdge(feedback.hoverStyle())
+          ? outlineHover()
           : feedback.hoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
@@ -838,7 +838,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
     get disabledClass(): string {
       const disabled = feedback.disabled;
       if (destructive()) return disabledFaceClass(disabledFace("destructive"));
-      if (outline()) return disabledFaceClass(outlineRest());
+      if (outline()) return disabledFaceClass(outlineStyle());
       if (!disabled.replaceFace) return disabledFaceClass(null);
       if (secondary()) return disabledFaceClass(secondaryDisabledStyle());
       return disabledFaceClass({
@@ -902,21 +902,6 @@ export function roundButtonGlyph(
 function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): string {
   if (disabled) return feedback.disabled.ink;
   return read(variant) === "default" ? colors.primaryForeground : control("button").secondary.ink;
-}
-
-/** An outline button at rest: the outline look. */
-function outlineRest(): ViewStyle {
-  return { ...outlineStyle(), backgroundColor: "transparent" };
-}
-
-/** A state paint over an outline control, keeping the outline's edge. */
-function keepOutlineEdge(style: ViewStyle): ViewStyle {
-  return { ...style, borderColor: control("button").outlineEdge };
-}
-
-/** A press on an outline control: a ghost's wash, with the outline's edge kept. */
-function outlinePress(compact = false): ViewStyle {
-  return keepOutlineEdge(feedback.press("ghost", { compact }).activeStyle);
 }
 
 /** A press on a secondary control: the pressed surface of a raised one, its own pressed fill, or the theme's state layer over the rest one. */
@@ -1193,7 +1178,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
   return variant === "ghost"
     ? feedback.hoverStyle()
     : variant === "outline"
-      ? keepOutlineEdge(feedback.hoverStyle())
+      ? outlineHover()
       : secondaryHoverStyle();
 }
 
@@ -1202,7 +1187,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
 function restFace(variant: ButtonVariant): ViewStyle {
   if (filled(variant)) return { ...controlFace("primary").style, opacity: 1 };
   if (variant === "destructive") return control("button").destructive.style;
-  if (variant === "outline") return outlineRest();
+  if (variant === "outline") return outlineStyle();
   if (variant === "ghost") {
     return {
       backgroundColor: "transparent",
@@ -1218,7 +1203,7 @@ function restFace(variant: ButtonVariant): ViewStyle {
  * the secondary surface. Else `undefined`: the rest face stands and only the content dims.
  */
 function disabledFace(variant: ButtonVariant): ViewStyle | undefined {
-  if (variant === "outline") return outlineRest();
+  if (variant === "outline") return outlineStyle();
   if (feedback.disabled.replaceFace) {
     if (variant === "ghost") {
       return { backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" };

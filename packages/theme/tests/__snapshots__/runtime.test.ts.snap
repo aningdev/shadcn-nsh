@@ -67,7 +67,16 @@ exports[`resolved looks stay put nshGallery light 1`] = `
           "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
         },
       },
-      "outlineEdge": "oklch(0.84192 0.00298 264.54)",
+      "outline": {
+        "edge": "oklch(0.84192 0.00298 264.54)",
+        "hover": "oklch(0.95222 0.00415 271.369)",
+        "press": "oklch(0.93609 0.00346 247.86)",
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "oklch(0.84192 0.00298 264.54)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.89487 0.00554 274.959)",
@@ -713,7 +722,16 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
           "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
         },
       },
-      "outlineEdge": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 18%, transparent)",
+      "outline": {
+        "edge": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 18%, transparent)",
+        "hover": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 50%, transparent)",
+        "press": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 70%, transparent)",
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 30%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 18%, transparent)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.42689 0.01421 264.414)",
@@ -1359,7 +1377,16 @@ exports[`resolved looks stay put shadcn light 1`] = `
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
       },
-      "outlineEdge": "oklch(0.922 0 0)",
+      "outline": {
+        "edge": "oklch(0.922 0 0)",
+        "hover": "oklch(0.97 0 0)",
+        "press": "oklch(0.943 0 0)",
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "oklch(0.922 0 0)",
+          "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.97 0 0)",
@@ -1985,7 +2012,16 @@ exports[`resolved looks stay put shadcn dark 1`] = `
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
       },
-      "outlineEdge": "color-mix(in srgb, oklch(0.985 0 0) 18%, transparent)",
+      "outline": {
+        "edge": "oklch(1 0 0 / 0.15)",
+        "hover": "color-mix(in srgb, oklch(1 0 0 / 0.15) 50%, transparent)",
+        "press": "color-mix(in srgb, oklch(1 0 0 / 0.15) 70%, transparent)",
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+          "borderColor": "oklch(1 0 0 / 0.15)",
+          "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.269 0 0)",
@@ -2104,7 +2140,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "bottomColor": "oklch(1 0 0 / 0.15)",
       "bottomRadius": 8,
       "edges": "all",
-      "face": "oklch(1 0 0 / 0.15)",
+      "face": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
       "focusFace": null,
       "focusLine": false,
       "focusRing": true,
@@ -2610,7 +2646,16 @@ exports[`resolved looks stay put apple light 1`] = `
           "borderColor": "transparent",
         },
       },
-      "outlineEdge": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
+      "outline": {
+        "edge": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
+        "hover": "oklch(0.962 0.0013 286.4)",
+        "press": "oklch(0.925 0.0018 286.3)",
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
+          "boxShadow": "0 0.5px 1px oklch(0 0 0 / 0.12)",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.60276 0.21771 257.424)",
@@ -3318,7 +3363,16 @@ exports[`resolved looks stay put apple dark 1`] = `
           "borderColor": "transparent",
         },
       },
-      "outlineEdge": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
+      "outline": {
+        "edge": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
+        "hover": "oklch(0.4 0.005 286.1)",
+        "press": "oklch(0.45 0.006 286.1)",
+        "style": {
+          "backgroundColor": "oklch(0.36 0.004 286.1)",
+          "borderColor": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
+          "boxShadow": "inset 0 1px 0 color-mix(in srgb, oklch(1 0 0) 8%, transparent)",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.62425 0.20558 255.486)",
@@ -4031,7 +4085,16 @@ exports[`resolved looks stay put winui light 1`] = `
           "boxShadow": "none",
         },
       },
-      "outlineEdge": "oklch(0.89 0 0)",
+      "outline": {
+        "edge": "oklch(0.89 0 0)",
+        "hover": null,
+        "press": null,
+        "style": {
+          "backgroundColor": "transparent",
+          "borderColor": "oklch(0.89 0 0)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.49147 0.15959 254.594)",
@@ -4742,7 +4805,16 @@ exports[`resolved looks stay put winui dark 1`] = `
           "boxShadow": "none",
         },
       },
-      "outlineEdge": "color-mix(in srgb, oklch(1 0 0) 18%, transparent)",
+      "outline": {
+        "edge": "color-mix(in srgb, oklch(1 0 0) 18%, transparent)",
+        "hover": null,
+        "press": null,
+        "style": {
+          "backgroundColor": "transparent",
+          "borderColor": "color-mix(in srgb, oklch(1 0 0) 18%, transparent)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.80403 0.12199 230.822)",
@@ -5452,7 +5524,16 @@ exports[`resolved looks stay put material light 1`] = `
           "borderColor": "transparent",
         },
       },
-      "outlineEdge": "oklch(0.56675 0.01627 308.142)",
+      "outline": {
+        "edge": "oklch(0.56675 0.01627 308.142)",
+        "hover": null,
+        "press": null,
+        "style": {
+          "backgroundColor": "transparent",
+          "borderColor": "oklch(0.56675 0.01627 308.142)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.91633 0.03651 303.106)",
@@ -6102,7 +6183,16 @@ exports[`resolved looks stay put material dark 1`] = `
           "borderColor": "transparent",
         },
       },
-      "outlineEdge": "oklch(0.65664 0.01531 304.011)",
+      "outline": {
+        "edge": "oklch(0.65664 0.01531 304.011)",
+        "hover": null,
+        "press": null,
+        "style": {
+          "backgroundColor": "transparent",
+          "borderColor": "oklch(0.65664 0.01531 304.011)",
+          "boxShadow": "none",
+        },
+      },
       "pressed": {
         "face": {
           "color": "oklch(0.40052 0.034 298.591)",
