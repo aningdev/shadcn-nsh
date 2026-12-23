@@ -133,7 +133,7 @@ export const baseSpec: ThemeSpec = {
       lg: "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       xl: "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       inset: "inset 0 1px 1px oklch(0 0 0 / 0.2)",
-      edgeSurface: "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08)",
+      edgeSurface: "inset 0 1px 1px oklch(1 0 0 / 0.08)",
       edgeAccent:
         "inset 0 1px 0 oklch(from {primary} calc(l * 1.0644) calc(c * 0.476) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9078) calc(c * 0.932) h), 0 1px 0 oklch(0 0 0 / 0.35)",
     },
@@ -204,7 +204,7 @@ export const baseSpec: ThemeSpec = {
         foreground: "foreground",
         shadow: ["edgeSurface", "sm"],
         light: { background: "popover", border: "border" },
-        dark: { background: "input", border: "oklch(0 0 0 / 0.5)" },
+        dark: { background: "input", border: { color: "foreground", alpha: 0.1 } },
       },
     },
     press: {
@@ -220,7 +220,7 @@ export const baseSpec: ThemeSpec = {
         foreground: "foreground",
         shadow: "inset",
         light: { background: "muted", border: "input" },
-        dark: { background: "line", border: "oklch(0 0 0 / 0.5)" },
+        dark: { background: "line", border: { color: "foreground", alpha: 0.1 } },
       },
       primary: { opacity: 0.88 },
     },
@@ -273,7 +273,9 @@ export const baseSpec: ThemeSpec = {
         foreground: "foreground",
         shadow: ["edgeSurface", "sm"],
         light: { border: "border" },
-        dark: { border: "oklch(0 0 0 / 0.5)" },
+        // A light line, where the official finish has a black one with a light ring inside it: on a dark
+        // page the black goes unseen, and the button looks 2 points shorter than the ones beside it.
+        dark: { border: { color: "foreground", alpha: 0.1 } },
       },
       primary: {
         background: "primary",

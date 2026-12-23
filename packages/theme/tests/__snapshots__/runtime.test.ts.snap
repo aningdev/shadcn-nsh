@@ -682,14 +682,14 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "materialMode": "opaque",
       "materialStyle": {
         "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-        "borderColor": "oklch(0 0 0 / 0.5)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "borderColor": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 10%, transparent)",
+        "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
       "platformProps": {},
       "style": {
         "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-        "borderColor": "oklch(0 0 0 / 0.5)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "borderColor": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 10%, transparent)",
+        "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
     },
   },
@@ -719,7 +719,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(0.70034 0.19197 18.007) 16%, transparent)",
           "borderColor": "color-mix(in srgb, oklch(0.70034 0.19197 18.007) 32%, transparent)",
-          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+          "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
         },
       },
       "outline": {
@@ -757,11 +757,11 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "raised": true,
         "style": {
           "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-          "borderColor": "oklch(0 0 0 / 0.5)",
-          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+          "borderColor": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 10%, transparent)",
+          "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
         },
       },
-      "shadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+      "shadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
       "tinted": {
         "edge": "color-mix(in srgb, var(--primary) 45%, transparent)",
         "face": {
@@ -1207,7 +1207,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "materialMode": "glass",
       "materialStyle": {
         "borderColor": "#FFFFFF2E",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
         "glassEffect": "regular",
       },
       "platformProps": {},
@@ -1219,7 +1219,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "style": {
         "backgroundColor": "oklch(0.25145 0.01219 264.328)",
         "borderColor": "#FFFFFF2E",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "boxShadow": "inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
         "glassEffect": "regular",
       },
     },
