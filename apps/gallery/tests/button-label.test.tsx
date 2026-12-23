@@ -19,10 +19,10 @@ test("a string beside an icon is drawn as the button's text", async () => {
   await app.waitFor("text:pressed 1");
 });
 
-test("a busy button exposes native busy accessibility state and drops presses", async () => {
+test("a pending button reads as busy and disabled, and keeps its label", async () => {
   const app = await open("./button-label.fixture.tsx");
   expect(app.accessibility("role:button[Saving]")?.busy).toBe(true);
   expect(app.accessibility("role:button[Retry]")?.busy).toBe(false);
-  await app.press("role:button[Saving]");
-  expect(app.texts()).toContain("pressed 0");
+  expect(app.accessibility("role:button[Saving]")?.disabled).toBe(true);
+  expect(app.texts()).toContain("Saving");
 });

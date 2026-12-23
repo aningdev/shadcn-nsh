@@ -4,7 +4,7 @@
 //   "a disabled invalid Switch is checked...", "a disabled selected ListboxItem...",
 //   "disabled selected SegmentedControl items...", "a disabled Select uses the shared disabled class...",
 //   "a disabled rows trigger takes no hover or press"
-// P2 loading — state-matrix.test.tsx "loading reports busy" and "Button pending keeps its width and height"
+// P2 loading — state-matrix.test.tsx "loading reports busy" and "Button pending keeps its label and its height, and is disabled"
 // P3 invalid — "disabled outranks invalid in a Field and its Input..." and "invalid outranks pressed on a tile choice"
 // P4 pressed — "disabled outranks pressed on Button...", "invalid outranks pressed on a tile choice",
 //   "a disabled rows trigger takes no hover or press", command.test.tsx "a disabled Command row takes no press"

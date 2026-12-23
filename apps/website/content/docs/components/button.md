@@ -73,9 +73,8 @@ import { Icon } from "@/lib/ui/icons";
 
 ### Loading
 
-Return a Promise from `onPress` and the button shows `pending` — a spinner in the icon's place, busy,
-and no second press — until it settles. A rejection only ends the wait: there is no error look, so
-show the error yourself.
+Return a Promise from `onPress` and the button is `pending` until it settles: disabled, its label
+kept, a spinner in the icon's place. A rejection only ends the wait: show the error yourself.
 
 ```tsx
 <Button
@@ -88,9 +87,7 @@ show the error yourself.
 </Button>
 ```
 
-The leading icon and spinner cross-fade through `Swap`, so an interrupted pending state continues
-from where it is instead of restarting. An explicit `pending` still wins (`pending={false}` forces
-it off) for work the button does not start.
+An explicit `pending` wins over the Promise, for work the button does not start.
 
 ### Stays on? Use a Toggle
 
@@ -178,8 +175,8 @@ the texts inside them, and `accessibilityLabel` wins — a test finds a string l
 `role:button[Retry]`. `buttonLabel` and `buttonGlyph` give drawn children the button's type and icon
 size; the label's ink and weight are the button's classes, which it inherits, so `class="text-primary-ink"`
 restyles it, and a disabled button's ink wins while it is
-disabled. `pending` draws a spinner in the icon's place, takes no second press and does not dim the
-button. When `onPress` returns a Promise the button is pending until it settles, rejection included;
+disabled. `pending` disables the button and draws a spinner in the icon's place, or before the label
+when there is no icon; the label stays. When `onPress` returns a Promise the button is pending until it settles, rejection included;
 an explicit `pending` wins over that. `IconButton` and `RoundButton` do the same. `icon` is sized
 and tinted by the variant, the size and the state; the terminal draws no
 icon. `sm`, `md` and `lg` are the whole scale — 24 / 28 / 32 points with a pointer and 32 / 40 /

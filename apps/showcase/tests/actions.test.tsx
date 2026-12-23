@@ -35,7 +35,7 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   await app.press("label:Merge options");
   await app.press("text:Rebase and merge");
   await app.waitFor("text:chose Rebase and merge");
-  await app.press("label:Rebase and merge");
+  await app.press("text:Rebase and merge");
   await app.waitFor("text:Rebase and merge: started");
   await app.clock!.runFor(1300);
   await app.waitFor("text:Rebase and merge: done");
@@ -102,13 +102,13 @@ test("Button on a phone: the done split pair keeps its strength and its menu hal
   const menu = app.layout("label:Merge options");
   if (!menu) throw new Error("no menu half");
   expect(menu.width).toBeGreaterThanOrEqual(menu.height);
-  await app.press("label:Squash and merge");
+  await app.press("text:Squash and merge");
   await app.clock!.runFor(1300);
   await app.waitFor("text:Squash and merge: done");
   // Done, both halves stay disabled for a reader but are not dimmed.
-  expect(app.enabled("label:Squashed")).toBe(false);
+  expect(app.enabled("id:merge")).toBe(false);
   expect(app.enabled("label:Merge options")).toBe(false);
-  expect(app.viewStyle("label:Squashed")?.opacity ?? 1).toBe(1);
+  expect(app.viewStyle("id:merge")?.opacity ?? 1).toBe(1);
   expect(app.viewStyle("label:Merge options")?.opacity ?? 1).toBe(1);
 });
 

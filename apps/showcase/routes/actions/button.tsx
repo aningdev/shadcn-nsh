@@ -171,12 +171,12 @@ function FillButton(props: {
       testID={props.testID}
       role="button"
       accessibilityLabel={props.label}
-      accessibilityState={{ busy: !!props.busy }}
-      onPress={props.onPress}
+      accessibilityState={{ busy: !!props.busy, disabled: !!props.busy }}
+      onPress={props.busy ? undefined : props.onPress}
       onPressDown={props.onPressDown}
       onPressUp={props.onPressUp}
       {...buttonLook("secondary", {
-        pending: () => props.busy,
+        disabled: () => props.busy,
         style: { alignSelf: "flex-start", overflow: "hidden" },
       })}
     >
@@ -359,7 +359,6 @@ function Split(props: Ctx) {
   const strategy = signal<Strategy>(strategies[1]);
   const state = signal<"idle" | "busy" | "done">("idle");
   const open = signal(false);
-  const pop = popOn(() => state() === "done");
   const merge = () => {
     if (state() !== "idle") return;
     resize();
@@ -374,8 +373,7 @@ function Split(props: Ctx) {
   const label = () =>
     state() === "busy" ? "Merging…" : state() === "done" ? strategy().done : strategy().label;
   const done = () => state() === "done";
-  // Done, the pair steps back to `secondary`; the badge carries the success tone. Busy is not
-  // disabled: it keeps the accent face and drops a second press itself.
+  // Done, the pair steps back to `secondary`; the badge carries the success tone.
   const variant = () => (done() ? "secondary" : "default");
   const ink = () => (done() ? colors.foreground : colors.primaryForeground);
   // Done is a result, not an unavailable action: the pair keeps its full strength (the halves
@@ -390,23 +388,17 @@ function Split(props: Ctx) {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <ButtonGroup>
           <Button
+            testID="merge"
             variant={variant()}
+            icon={done() ? Check : GitMerge}
+            pending={state() === "busy"}
             onPress={merge}
             disabled={done()}
-            accessibilityLabel={label()}
             class={buttonGroupItem("first").class}
             style={buttonGroupItem("first").style}
             disabledStyle={doneDim()}
           >
-            <View style={{ transform: [{ scale: pop }] }}>
-              <If
-                when={state() === "busy"}
-                else={<Icon icon={done() ? Check : GitMerge} size={iconSize.md} tint={ink()} />}
-              >
-                <Spinner diameter={iconSize.md} tint={colors.primaryForeground} />
-              </If>
-            </View>
-            <Text style={buttonLabel()}>{label()}</Text>
+            {label()}
           </Button>
           <ButtonGroupSeparator />
           <Menu open={open()} onOpenChange={(o) => open.set(o)}>
@@ -416,7 +408,7 @@ function Split(props: Ctx) {
                 accessibilityLabel="Merge options"
                 class={buttonGroupItem("last").class}
                 expanded={open()}
-                disabled={done()}
+                disabled={state() !== "idle"}
                 disabledStyle={doneDim()}
                 style={[
                   buttonGroupItem("last").style,

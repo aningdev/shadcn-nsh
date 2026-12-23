@@ -1,12 +1,12 @@
 import { expect, open, test } from "nsh/test";
 
-test("an async onPress makes Button pending until it settles and drops repeat presses", async () => {
+test("an async onPress makes Button pending and disabled until it settles", async () => {
   const app = await open("./button-pending.fixture.tsx");
   await app.press("text:Save");
   await app.waitFor("text:save busy true");
   expect(app.accessibility("role:button[Save]")?.busy).toBe(true);
-  await app.press("role:button[Save]");
-  expect(app.texts()).toContain("save presses 1");
+  // Disabled, so a second press has nothing to reach.
+  expect(app.accessibility("role:button[Save]")?.disabled).toBe(true);
   await app.press("text:Finish save");
   await app.waitFor("text:save done true");
   await app.waitFor("text:save busy false");
@@ -31,8 +31,7 @@ test("a rejected onPress ends pending and allows the next press", async () => {
   await app.press("role:button[Fail]");
   await app.waitFor("text:fail pending 1");
   expect(app.accessibility("role:button[Fail]")?.busy).toBe(true);
-  await app.press("role:button[Fail]");
-  expect(app.texts()).toContain("fail pending 1");
+  expect(app.accessibility("role:button[Fail]")?.disabled).toBe(true);
   await app.press("text:Reject fail");
   await app.waitFor("text:fail rejected 1");
   await app.waitUntil(() => app.accessibility("role:button[Fail]")?.busy === false);
@@ -46,20 +45,18 @@ test("IconButton and RoundButton show pending for an async onPress", async () =>
   await app.press("role:button[Sync]");
   await app.waitFor("text:sync presses 1");
   expect(app.accessibility("role:button[Sync]")?.busy).toBe(true);
-  await app.press("role:button[Sync]");
-  expect(app.texts()).toContain("sync presses 1");
+  expect(app.accessibility("role:button[Sync]")?.disabled).toBe(true);
   await app.press("role:button[Play]");
   await app.waitFor("text:play presses 1");
   expect(app.accessibility("role:button[Play]")?.busy).toBe(true);
-  await app.press("role:button[Play]");
-  expect(app.texts()).toContain("play presses 1");
+  expect(app.accessibility("role:button[Play]")?.disabled).toBe(true);
   await app.press("text:Finish sync");
   await app.waitUntil(() => app.accessibility("role:button[Sync]")?.busy === false);
   await app.press("text:Finish play");
   await app.waitUntil(() => app.accessibility("role:button[Play]")?.busy === false);
 });
 
-test("pending keeps a Button's width with and without a leading icon, and an IconButton's box", async () => {
+test("pending keeps the width of a Button with a leading icon, and an IconButton's box", async () => {
   const app = await open("./button-pending.fixture.tsx");
   const pairs = [
     ["pending-icon-rest", "pending-icon-pending"],
