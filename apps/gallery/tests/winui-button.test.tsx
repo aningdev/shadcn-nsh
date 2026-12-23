@@ -4,15 +4,16 @@ import { openGallery } from "./kit";
 
 type Gallery = Awaited<ReturnType<typeof openGallery>>;
 
-/** `secondary` is the raised face, with a shadow where the theme lifts it; `outline` an edge with no
- * fill. */
-function expectVariants(app: Gallery, shadow: boolean) {
+/** `secondary` is the raised face, with a shadow where the theme lifts it; `outline` a flat edge, over
+ * a light face of its own where the theme gives it one. */
+function expectVariants(app: Gallery, { shadow, face }: { shadow: boolean; face: boolean }) {
   const secondary = app.viewStyle("id:secondary");
   expect(secondary?.backgroundColor).toBeDefined();
   expect(secondary?.borderColors?.some((color) => !color.endsWith("00")) ?? false).toBe(true);
   expect((secondary?.boxShadow ?? []).length > 0).toBe(shadow);
   const outline = app.viewStyle("id:outline");
-  expect(outline?.backgroundColor).toBeUndefined();
+  expect(outline?.backgroundColor !== undefined).toBe(face);
+  expect(outline?.backgroundColor).not.toBe(secondary?.backgroundColor);
   expect(outline?.borderColors?.every((color) => !color.endsWith("00"))).toBe(true);
   expect(outline?.boxShadow ?? []).toEqual([]);
 }
@@ -23,9 +24,9 @@ for (const scheme of ["light", "dark"] as const) {
       platform: "windows",
       colorScheme: scheme,
     });
-    expectVariants(app, true);
+    expectVariants(app, { shadow: true, face: true });
     await app.press("text:WinUI");
-    expectVariants(app, false);
+    expectVariants(app, { shadow: false, face: false });
     expect(app.layout("id:secondary")?.height).toBe(32);
     expect(app.layout("id:outline")?.height).toBe(32);
 

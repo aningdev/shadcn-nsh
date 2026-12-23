@@ -53,7 +53,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `calendar-look`：日历的日期格、时间行与预设列；`disclosure`：折叠行与面板
   - `collection`：一组行的键盘走法与高亮（方向键、Home/End；`activation` 为 `automatic` 时走到即选）；`selection`：单选与多选的选中键、Shift 区间与全选。`collection` 与 `selection` 目前只有 `Listbox` 用
   - `reorder`：用指针或按键重排行（插入线、按键与无障碍动作移动、焦点留在行上），`Listbox` 与 `ItemGroup` 共用；顺序归应用，经 `onReorder({ from, to })` 听到
-  - `outline-look`：`outline` 变体的唯一画法（主题的边、无底、无影），`Button`、`Toggle` 与 `Bubble` 共用
+  - `outline-look`：`outline` 变体的唯一画法（主题的边，加主题给的浅底或无底），`Button`、`Toggle`、`Pagination` 与 `Bubble` 共用
   - `date-format`：按语言与用户区域设置写日期与月份（`Intl`、ICU 短日期样式、`hourCycle`），月份名用应用文字的语言；`numerals`：等宽数字的类（`tabular-nums`）
   - `list-popup`：弹层里的选项列表（`Select`、`Combobox`、`DatePicker` 共用的面与行）
   - `preferences`：用户选的主题、强调色、明暗与语言，写成数据描述，立即生效并存进 app 的 `Storage`，下次启动先读回；不是组件用的原语，是给应用的，只被模板用
@@ -181,4 +181,4 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 **Demo Adapter（演示适配层）** `Stage`、`Split`、`Inspector`、`Panel`、`Log`、`Segmented`、`Chips`，只在 `apps/website/demos/stage.tsx`。
 
-**Variant（变体）** 一个词只有一个意思。外观类：`default` 标准样子；`secondary` 灰色填充、无边线；`outline` 只有边线、静止时无填充；`ghost` 无底无边；`soft` 浅灰底、可输入（仅输入框类）；`muted` 浅灰底、只展示内容；`tinted` 淡主色底；`destructive` 危险。结构类：`line`（下划线页签）、`border` 与 `separator`（marker 的发丝线）、`tile`（radio 画成卡片）、`icon`、`image`（item 的面与媒体）、`legend` 与 `label`（字段图例）、`highlighted` / `added` / `removed`（代码行的状态）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。危险有三种写法：`variant="destructive"`（沿用 shadcn）、`tone`（还有其他语义色的组件，用主题的 `Tone`）、菜单行的布尔（来自 `nsh/base`）。`size` 用 `sm` / `md` / `lg` 三档。
+**Variant（变体）** 一个词只有一个意思。外观类：`default` 标准样子；`secondary` 一定有看得见的底，可以带边与投影；`outline` 一定有边线，可以带浅底与轻投影，且画法不同于 `secondary`；`ghost` 无底无边；`soft` 浅灰底、可输入（仅输入框类）；`muted` 浅灰底、只展示内容；`tinted` 淡主色底；`destructive` 危险。结构类：`line`（下划线页签）、`border` 与 `separator`（marker 的发丝线）、`tile`（radio 画成卡片）、`icon`、`image`（item 的面与媒体）、`legend` 与 `label`（字段图例）、`highlighted` / `added` / `removed`（代码行的状态）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。危险有三种写法：`variant="destructive"`（沿用 shadcn）、`tone`（还有其他语义色的组件，用主题的 `Tone`）、菜单行的布尔（来自 `nsh/base`）。`size` 用 `sm` / `md` / `lg` 三档。

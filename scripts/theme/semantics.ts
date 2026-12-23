@@ -473,7 +473,11 @@ const DESCRIPTIONS: Record<string, string> = {
     "次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface）",
   "controls.button.secondary.disabled":
     "主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底",
-  "controls.button.outline.edge": "描边按钮的边；所有主题静止时都无底",
+  "controls.button.outline.face": "描边按钮的浅底；none 为无底",
+  "controls.button.outline.edge": "描边按钮的边；所有主题都有",
+  "controls.button.outline.hover": "描边按钮悬停时的底；none 走 feedback 的状态层",
+  "controls.button.outline.press": "描边按钮按下时的底；none 走 feedback 的状态层",
+  "controls.button.outline.shade": "描边按钮的投影；none 为平的",
   "controls.button.destructive.edge": "危险按钮的边",
   "controls.button.shade": "按钮使用的表面角色",
   "controls.badge.corner": "徽章圆角策略",

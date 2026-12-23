@@ -216,7 +216,14 @@ export const apple = defineTheme({
       },
       // On is the system blue with white, as NSSegmentedControl and a toolbar's selected tool draw it.
       pressed: { face: "primary", ink: "primary-foreground" },
-      outline: { edge: { color: "foreground", alpha: 0.14 } },
+      // The raised bezel's white (a lifted grey in dark) and its drop, inside a thin edge.
+      outline: {
+        face: { light: "oklch(1 0 0)", dark: "oklch(0.36 0.004 286.1)" },
+        edge: { color: "foreground", alpha: 0.14 },
+        hover: { light: "oklch(0.962 0.0013 286.4)", dark: "oklch(0.4 0.005 286.1)" },
+        press: { light: "oklch(0.925 0.0018 286.3)", dark: "oklch(0.45 0.006 286.1)" },
+        shade: { face: "raised" },
+      },
       secondary: {
         face: "secondary",
         // Opaque steps from the fill: a wash would read lighter than the rest fill on black.

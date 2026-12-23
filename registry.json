@@ -1464,7 +1464,8 @@
         "utils",
         "look",
         "typography",
-        "numerals"
+        "numerals",
+        "outline-look"
       ],
       "files": [
         {

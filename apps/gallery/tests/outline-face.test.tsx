@@ -2,15 +2,15 @@ import { expect, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
-// An outline button is an edge with no fill in every theme; Material 3's exposed dropdown rests on
-// the same bare outlined face.
+// An outline button always draws its edge. Apple raises a light face inside it; Material 3's stays
+// bare, and its exposed dropdown rests on the same outlined face.
 type Gallery = Awaited<ReturnType<typeof openGallery>>;
 const styleOf = (app: Gallery, id: string) => app.viewStyle(`id:${id}`);
 const alpha = (hex: string) => parseInt(hex.slice(-2), 16) / 255;
 const shadows = (style: ReturnType<typeof styleOf>) => style?.boxShadow ?? [];
 
 for (const scheme of ["light", "dark"] as const) {
-  test(`Apple outline face: a bare control inside a hairline edge, ${scheme}`, async () => {
+  test(`Apple outline face: a raised control inside a hairline edge, ${scheme}`, async () => {
     const app = await openGallery("./outline-face.fixture.tsx", {
       colorScheme: scheme,
       width: 460,
@@ -27,9 +27,9 @@ for (const scheme of ["light", "dark"] as const) {
     expect(select?.borderColors).toEqual(input?.borderColors);
     expect(select?.borderWidths).toEqual(input?.borderWidths);
     expect(select?.boxShadow).toEqual(input?.boxShadow);
-    // An outline button is its edge alone: no fill, no shadow.
-    expect(button?.backgroundColor).toBeUndefined();
-    expect(shadows(button)).toEqual([]);
+    // An outline button is a raised push button: its own face, its shade and an edge.
+    expect(button?.backgroundColor).toBe(scheme === "light" ? "#ffffffff" : "#3d3d3fff");
+    expect(shadows(button).length).toBeGreaterThan(0);
     expect(button?.borderWidths).toEqual([1, 1, 1, 1]);
     expect(button?.cornerRadii).toEqual([6, 6, 6, 6]);
     const edge = button?.borderColors?.[0] ?? "";

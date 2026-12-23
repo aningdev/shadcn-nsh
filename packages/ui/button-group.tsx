@@ -238,7 +238,7 @@ const buttonGroupLook: ButtonGroupLook = {
       paddingHorizontal: 12,
       backgroundColor: colors.muted,
       borderWidth: stroke.control,
-      borderColor: control("button").outlineEdge,
+      borderColor: control("button").outline.edge,
       // The group's word sits between its buttons: one control, one corner.
       ...rounded(buttonCorner("md")),
     }),
@@ -255,7 +255,7 @@ const buttonGroupLook: ButtonGroupLook = {
       zIndex: 1,
       flexShrink: 0,
       alignSelf: "stretch",
-      backgroundColor: control("button").outlineEdge,
+      backgroundColor: control("button").outline.edge,
     }),
 };
 
@@ -272,7 +272,7 @@ function separatorLook(orientation: ButtonGroupOrientation): Part {
     rest: {
       // `Separator` paints its own line from `style`, and a `style` beats a `class`: the seam says
       // the group's edge colour here too, or the theme's divider colour would cover it.
-      backgroundColor: control("button").outlineEdge,
+      backgroundColor: control("button").outline.edge,
       ...look.rest,
       ...(orientation === "vertical" ? { width: line } : { height: line }),
       // The line is the seam: it lies over the edge the button before it keeps (one edge per join),

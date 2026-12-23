@@ -287,7 +287,11 @@
 | `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface） | `none` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `none` |
 | `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface） | `none` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `none` |
 | `controls.button.secondary.disabled` | 主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底 | `none` | `none` | `none` | `none` | `none` |
-| `controls.button.outline.edge` | 描边按钮的边；所有主题静止时都无底 | `border` / `foreground/18` | `border` / `foreground/18` | `foreground/14` | `input` | `line` / `foreground/18` |
+| `controls.button.outline.face` | 描边按钮的浅底；none 为无底 | `card` / `input/30` | `card` / `input/30` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `none` | `none` |
+| `controls.button.outline.edge` | 描边按钮的边；所有主题都有 | `border` / `foreground/18` | `border` / `input` | `foreground/14` | `input` | `line` / `foreground/18` |
+| `controls.button.outline.hover` | 描边按钮悬停时的底；none 走 feedback 的状态层 | `muted` / `input/50` | `accent` / `input/50` | `oklch(0.962 0.0013 286.4)` / `oklch(0.4 0.005 286.1)` | `none` | `none` |
+| `controls.button.outline.press` | 描边按钮按下时的底；none 走 feedback 的状态层 | `accent` / `input/70` | `oklch(0.943 0 0)` / `input/70` | `oklch(0.925 0.0018 286.3)` / `oklch(0.45 0.006 286.1)` | `none` | `none` |
+| `controls.button.outline.shade` | 描边按钮的投影；none 为平的 | `none` | `{"face":"raised"}` | `{"face":"raised"}` | `none` | `none` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `{"face":"raised"}` | `{"face":"raised"}` | `none` | `none` | `{"face":"raised"}` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
@@ -295,7 +299,7 @@
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
-| `controls.field.face` | 输入框底色 | `background` / `input/30` | `background` / `input` | `card` / `background` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.field.face` | 输入框底色 | `background` / `input/30` | `background` / `input/30` | `card` / `background` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/9` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `foreground/10` / `foreground/16` | `foreground/5` / `foreground/6` |
 | `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `foreground/14` / `foreground/22` | `foreground/8` / `foreground/9` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |

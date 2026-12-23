@@ -552,8 +552,18 @@ export interface ControlsSpec {
        */
       readonly disabled: ModeOrFlat<ColorExpr | "none">;
     };
-    /** The outline control: an edge, with no fill at rest in any theme. */
-    readonly outline: { readonly edge: ModeOrFlat<ColorExpr> };
+    /**
+     * The outline control: always an edge, over a light fill or none. `face`, `hover` and `press`
+     * are the fill in each state; `"none"` is no fill at rest, and `feedback`'s state layer for the
+     * other two. A theme with a `face` states all three, or the state layer would replace the fill.
+     */
+    readonly outline: {
+      readonly face: ModeOrFlat<ColorExpr | "none">;
+      readonly edge: ModeOrFlat<ColorExpr>;
+      readonly hover: ModeOrFlat<ColorExpr | "none">;
+      readonly press: ModeOrFlat<ColorExpr | "none">;
+      readonly shade: ShadeExpr;
+    };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: ShadeExpr;
   };

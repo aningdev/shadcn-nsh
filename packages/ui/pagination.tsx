@@ -15,6 +15,7 @@ import { ChevronRight, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
+import { outlineHover, outlineStyle } from "./lib/outline-look";
 import { createControllable, type ChangeDetails } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
@@ -84,7 +85,7 @@ export function Pagination(props: PaginationProps) {
         paginationItemClass({ variant: props.variant, size: props.size }),
         props.itemClass,
       )}
-      itemStyle={[paginationItemStyle(), props.itemStyle ?? null]}
+      itemStyle={[paginationItemStyle(props.variant), props.itemStyle ?? null]}
       renderItem={props.renderItem ?? paginationArrows}
     />
   );
@@ -106,7 +107,7 @@ interface PaginationItemClassOptions {
  * labels: with a pointer its height is the field's height at its step (`fieldSize`, from the
  * theme's `controlHeight`) and it is at least as wide as that; on touch it is at least 44 points
  * (48 for `lg`) each way; `outline` (a compact pager's Previous and Next, or every item on a
- * touch screen) takes the border's edge, padded wider; `sm` is narrower with tighter padding;
+ * touch screen) wears the theme's outline, padded wider; `sm` is narrower with tighter padding;
  * `lg` steps up and takes `buttonCorner("lg")`.
  */
 function paginationItemClass(o?: PaginationItemClassOptions): string {
@@ -129,16 +130,19 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
       : bordered
         ? "px-3"
         : "px-2";
-  // `outline` edges every item with the control's own edge. The current page is where the reader
+  // `outline` draws every item as an outline control. The current page is where the reader
   // is, not a value picked from a list: it is lit as a primary button is, its fill, edge and ink.
-  const edge = `${strokeWidthClass("all", stroke.control)} ${bordered ? "border-border" : "border-transparent"}`;
+  const ground = bordered
+    ? `${lookClasses(outlineStyle()).class} ${lookClasses(outlineHover(), "hover").class}`
+    : `border-transparent ${quietHover()}`;
   return [
     lookClasses(rounded(buttonCorner(large ? "lg" : "md"))).class,
     width,
     height,
     padding,
     pageItem(),
-    edge,
+    strokeWidthClass("all", stroke.control),
+    ground,
     currentPage("selected"),
     // `selected:` ranks below `hover:`: under the pointer the current page stays lit, not the
     // list's hover fill under the primary ink.
@@ -171,20 +175,20 @@ export function paginationArrows(item: PaginationItemState): JSX.Element {
 const arrowSize = pointer ? 14 : 16;
 
 /** What every pagination item shares, as shadcn's `PaginationLink` is a button: a ghost one (quiet
- * until hovered) whose current page is lit as a primary button (its fill, edge and ink), the ends dimmed (`disabled:`), the focus ring's outline. Under the pointer the fill is the
- * list's hover and the label the ink paired with it (`hover:text-…`, `accent-foreground` only where
- * a theme hovers in solid `accent`); at rest it is the text's (`paginationItemStyle`). */
+ * until hovered) whose current page is lit as a primary button (its fill, edge and ink), the ends dimmed (`disabled:`), the focus ring's outline. */
 const pageItem = () =>
   [
     `flex-row items-center justify-center gap-1 ${typeClass("label", "body")} text-foreground`,
-    control("list").hoverClass,
-    fillInkClass(pairedInk(control("list").hover, "accent"), "hover"),
     pressedClass(),
     disabledClass(),
     focusRingClass(),
   ]
     .filter(Boolean)
     .join(" ");
+
+/** A quiet item under the pointer: the list's hover fill and the ink paired with it. */
+const quietHover = () =>
+  `${control("list").hoverClass} ${fillInkClass(pairedInk(control("list").hover, "accent"), "hover")}`;
 
 /** The current page lit as a primary button (its fill, edge and ink), every class under `state`. */
 const currentPage = (state: string) =>
@@ -195,6 +199,10 @@ const currentPage = (state: string) =>
     .map((name) => `${state}:${name}`)
     .join(" ");
 
-/** A `Pagination` item's button state transition. The corners are in the item's `class`
+/** A `Pagination` item's button state transition, and an outline's shade. The corners are in the item's `class`
  * (`paginationItemClass`), over the look's `buttonCorner("md")`. */
-const paginationItemStyle = (): TextStyle => buttonStateTransition() as TextStyle;
+const paginationItemStyle = (variant?: PaginationVariant): TextStyle =>
+  ({
+    ...buttonStateTransition(),
+    ...(variant === "outline" ? lookClasses(outlineStyle()).rest : {}),
+  }) as TextStyle;

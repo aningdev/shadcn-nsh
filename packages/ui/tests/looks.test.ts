@@ -148,7 +148,7 @@ const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
-const { lookClasses } = await import("../lib/look");
+const { inkClass, lookClasses } = await import("../lib/look");
 const { focusRingClass } = await import("../lib/feedback");
 const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
@@ -772,12 +772,16 @@ test("a button look defaults to the default variant", () => {
   expect(buttonLook()).toEqual(buttonLook("default"));
 });
 
-test("an outline button has no fill at rest, and keeps its edge in every state", () => {
+test("an outline button keeps the theme's edge in every state", () => {
   for (const theme of ALL_THEMES) {
     withTheme(theme, () => {
       const look = buttonLook("outline");
-      expect(look.class.split(" ")).toContain("bg-[transparent]");
-      expect(look.class).not.toMatch(/(?:^| )(?:hover|active):border-\[transparent\]/);
+      const edge = inkClass(control("button").outline.edge).replace("text-", "border-");
+      const classes = look.class.split(" ");
+      expect(classes, theme.id).toContain(edge);
+      // A state either says nothing about the edge or says the same one.
+      const stateEdges = classes.filter((name) => /^(?:hover|active):border-\[/.test(name));
+      for (const name of stateEdges) expect(name.replace(/^\w+:/, ""), theme.id).toBe(edge);
     });
   }
 });

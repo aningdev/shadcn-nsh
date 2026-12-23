@@ -1297,8 +1297,9 @@ describe("paired foregrounds", () => {
           const onCard = (face: string) =>
             over(
               face.replace(
-                /^color-mix\(in srgb, oklch\(([^)/]+)\) ([\d.]+)%, transparent\)$/,
-                (_, ink: string, share: string) => `oklch(${ink} / ${Number(share) / 100})`,
+                /^color-mix\(in srgb, oklch\(([^)/]+)(?:\/ ([\d.]+))?\) ([\d.]+)%, transparent\)$/,
+                (_, ink: string, alpha: string | undefined, share: string) =>
+                  `oklch(${ink} / ${(Number(alpha ?? 1) * Number(share)) / 100})`,
               ),
               colors.card,
             );
@@ -1349,7 +1350,7 @@ describe("paired foregrounds", () => {
     expect(fallback.style.borderWidth).toBe(0);
   });
 
-  test("in every theme a secondary control stands off its ground, flat or raised, and an outline shows an edge", () => {
+  test("in every theme a secondary control stands off its ground, flat or raised, and an outline shows an edge and is drawn differently", () => {
     const luminance = (rgb: readonly number[]) => {
       const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -1365,8 +1366,28 @@ describe("paired foregrounds", () => {
       selectTheme(theme);
       for (const mode of ["light", "dark"] as const) {
         colorSchemeSig.set(mode);
-        const { secondary, outlineEdge } = control("button");
+        const { secondary, outline } = control("button");
         const at = `${theme.id} ${mode}`;
+        const outlineEdge = outline.edge;
+        expect(outline.style.borderColor, at).toBe(outlineEdge);
+        expect(outline.style, at).not.toEqual(secondary.style);
+        expect(outline.style.backgroundColor, at).not.toBe(secondary.style.backgroundColor);
+        // A state layer replaces a fill, so a filled outline states its own hover and press.
+        if (outline.style.backgroundColor !== "transparent") {
+          expect(outline.hover, at).not.toBeNull();
+          expect(outline.press, at).not.toBeNull();
+          for (const ground of [colors.background, colors.card]) {
+            const [rest, hover, press] = [
+              outline.style.backgroundColor as string,
+              outline.hover!,
+              outline.press!,
+            ].map((paint) => over(paint, ground));
+            expect(contrast(hover!, rest!), `${at} outline hover`).toBeGreaterThan(1.05);
+            expect(contrast(press!, rest!), `${at} outline press`).toBeGreaterThan(
+              contrast(hover!, rest!),
+            );
+          }
+        }
         // NSH Gallery's and WinUI's are the raised face: its edge tells it from the page, not its
         // fill, and the gallery's adds a shadow.
         expect(secondary.raised, at).toBe(theme === nshGallery || theme === winui);
