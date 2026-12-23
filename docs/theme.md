@@ -1,6 +1,6 @@
 # 主题
 
-Theme v7 的现行契约。**材质**是一个可选通道，表面写材质名（`clear` / `regular` / `thick` / `glass` 等），运行时按材质表、平台与宿主降级；表面只用 CSS 与平台 props 表达（背景、边、阴影、`backdropFilter`、`glassEffect`、弹层平台 props）；平台、宿主与嵌套由 `materialMode` 决定落点，系统材质画不了时直接使用角色的不透明表面，减弱动态与终端由编译器按确定的档位回退，组件层不分支。实现细节（平台回退的取舍）写在 `packages/theme` 的代码注释里，本文只写契约。
+Theme v7 的现行契约。**材质**是一个可选通道：表面写材质名（`clear` / `regular` / `thick` / `glass` 等），运行时按材质表、平台与宿主降级；表面只用 CSS 与平台 props 表达（背景、边、阴影、`backdropFilter`、`glassEffect`、弹层平台 props）；平台、宿主与嵌套由 `materialMode` 决定落点，系统材质画不了时使用角色的不透明表面，减弱动态由编译器按确定的档位回退，组件层不分支。实现细节写在 `packages/theme` 的代码注释里。
 
 真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`；`shadcn`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
@@ -92,43 +92,76 @@ flowchart TB
 | `controls`  | 19 组控件槽                                                                                                                                       |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                         |
 
-**系统强调色。** `accent: "system"` 的内置主题 Apple、Material、WinUI 3 在运行时读取 NSH 的 `accentColor()`；值为 `null`（iOS、终端）或运行在 Web 上时用主题自己的 `primary`。Web 的 `accentColor()` 是浏览器的 `AccentColor`，页面分不出它是用户设置还是浏览器默认，所以不跟随。应用若要固定品牌色，在 patch 的 `tokens.light.primary` 或 `tokens.dark.primary` 里显式写出 `primary`：这样的 patch 解析为 `accent: "theme"`，除非它同时写了 `accent: "system"`；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。替换系统色时，`primary` 取系统色，`primary-foreground` 取白，只要白与系统色的对比度达到 `3:1`（平台在系统色按钮上都写白字，macOS 默认蓝对白约 4:1；不论主题自己的标签色，Material 与 WinUI 暗色下的深色标签也一样），达不到（如黄色）才按对比度选白或近黑，`ring` 与 `primary-ink` 在同一色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1` 对比度，`tints.primary` 等派生色一并重算。系统色变化通过响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。`packages/ui/system-*` 系统控件把 `accentColor` 设为当前主题的 `primary`，与库内控件保持一致。
+**系统强调色。**
 
-**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+- `accent: "system"` 的内置主题 Apple、Material、WinUI 3 运行时读 NSH 的 `accentColor()`；值为 `null` 时或在 Web 上用主题自己的 `primary`（Web 上 `accentColor()` 分不出用户设置与浏览器默认）。
+- 要固定品牌色，在 patch 的 `tokens.light.primary` / `tokens.dark.primary` 显式写 `primary`：该 patch 解析为 `accent: "theme"`，除非同时写了 `accent: "system"`；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。
+- 替换系统色时 `primary` 取系统色，`primary-foreground` 取白（白对系统色达到 `3:1` 时；达不到如黄色则按对比度选白或近黑）；`ring` 与 `primary-ink` 在同色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1`，`tints.primary` 等派生色一并重算。
+- 系统色变化经响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。
+- `packages/ui/system-*` 把 `accentColor` 设为当前主题的 `primary`。
 
-**`seeds` 旋钮。** 只写想动的旋钮，按差值派生，保留主题自己的比例（`packages/theme/seeds.ts`）：`radius` 取与 `tokens.radius.control` 的差 Δ，`control`、`container`、`modal` 与 `controls` 里每个数字 `SlotCorner`（`Tiered` 两档、`sm` / `md` / `lg` 各档都算）同加 Δ 并下限 0，`curve` 与 `"control"` / `"container"` / `"full"` 引用不动；`controlHeight` 给 `md`（数字只动 `pointer`，或 `{ pointer, touch }` 分档），`sm` / `lg` 保持原距 `md` 的步长，结果不在 4pt 网格、`sm < 16` 或 `touch < pointer` 时 `defineTheme` 抛 `RangeError`；`duration` 取与 `motion.base.duration` 的比 k，把 `instant` / `fast` / `base` / `slow` / `slower` 与 `presets.themeSwitch.duration` 的时长乘 k 后四舍五入到整毫秒（`themeSwitch` 为 0 仍是 0），easing 与弹簧不动。`inheritedSpec` 返回的是已应用 `seeds` 的基座，所以重复行检查仍按派生后的值判定。
+**合并顺序与稀疏规则。**
 
-`tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
+- `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后 `seeds`（从展开后的基座派生，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。
+- 合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。
+- 弹簧参数、时序对、`{ color, alpha }`、`{ tint }` 均为原子值整份替换；`surfaces.<role>` 逐字段稀疏合并，`sheen` 数组仍整份替换。
+- 稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
-**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。所有面统一由 `resolveSurface(request)` 解析：页面里的 in-flow 面写 `resolveSurface({ role: "card" })` / `resolveSurface({ role: "inset" })`；层级面写 `resolveSurface({ layer })`，由层级按当前输入档位推出角色、宿主与材质。控件面用 `controlFace("primary")` / `controlFace("raised")`。内联在页面上的浮层本体写 `resolveSurface({ layer, elevation: false })`（去掉阴影，材质自带的高光仍在，如 `Command`）；浮起它的宿主写 `resolveSurface({ layer })`，阴影只出现一次；`nsh/base` 弹层宿主用 `popupHost(resolveSurface({ layer, host: "popup" }))` 取 `{ popupMacos?, popupWindows?, style }`，弹层内的内容框用 `popupContentLook(...)` 去掉平台 props。`resolveSurface` 按主题、外观、系统色与输入档位缓存，同一请求返回同一解析对象。
+**`seeds` 旋钮。** 只写想动的旋钮，按差值派生，保留主题比例（`packages/theme/seeds.ts`）：
+
+- `radius` 取与 `tokens.radius.control` 的差 Δ，`control`、`container`、`modal` 与 `controls` 里每个数字 `SlotCorner`（`Tiered` 两档、`sm` / `md` / `lg` 各档都算）同加 Δ 并下限 0，`curve` 与 `"control"` / `"container"` / `"full"` 引用不动。
+- `controlHeight` 给 `md`（数字只动 `pointer`，或 `{ pointer, touch }` 分档），`sm` / `lg` 保持原距 `md` 的步长；结果不在 4pt 网格、`sm < 16` 或 `touch < pointer` 时 `defineTheme` 抛 `RangeError`。
+- `duration` 取与 `motion.base.duration` 的比 k，把 `instant` / `fast` / `base` / `slow` / `slower` 与 `presets.themeSwitch.duration` 的时长乘 k 后四舍五入到整毫秒（`themeSwitch` 为 0 仍是 0），easing 与弹簧不动。
+- `inheritedSpec` 返回已应用 `seeds` 的基座，重复行检查按派生后的值判定。
+
+`tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
+
+**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。所有面统一由 `resolveSurface(request)` 解析，`resolveSurface` 按主题、外观、系统色与输入档位缓存，同一请求返回同一对象；取面写法见 [`component-authoring.md`](component-authoring.md#层级)。
 
 ## 颜色、对比度、圆角、线宽与刻度
 
-颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。由某个角色推导的颜色写成相对该角色的表达式，不写死：`oklch(from {primary} calc(l + 0.03) c h / 0.12)`，每个通道是关键字（`l` / `c` / `h`，alpha 为 `alpha`）、数字或 `calc(<关键字> +|-|* <数>)`；运行时解析 token 的值后求值成 `oklch(…)`，token 解析不了时保留原表达式。调色板条目（`tokens.light` / `tokens.dark`）也可以用同样的相对颜色，但只能引用 `{primary}`：`oklch(from {primary} <L> <C> <H>)`，`primary` 本身保持普通颜色，`defineTheme` 会拒绝其他引用或不完整的写法。调色板保留源表达式，编译 `theme.json`、系统强调色、运行时颜色读取与对比度检查都在读取时按该侧的 `primary` 求值，所以系统色或 patch 改了 `primary` 后中性色随之重染；Material 的中性色就是这样写的。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
+颜色只来自角色；组件、`lib` 与演示不写颜色字面量。
 
-**组件不自己调透明度。** 颜色分量只在主题里有一个来源：状态底用 `tints.<tone>`，中性叠层用 `accent` / `border` / `line` / `feedback`（悬停、按下、禁用）。已由 `feedback` 给出的不透明度（按钮与填充面的悬停洗色、滑块的被动墨色、开关的禁用边、spinner 的轨道）照旧读它；例外还有照片上的 `MEDIA_INK` 常量、渐隐到 0 的渐变、图表里数据系列自己的颜色，以及 `field-edge` 那个只为保持 `outlineStyle: solid` 才非零的 `0.004`。`code-block` 的高亮行仍是 8% 的 `foreground`：shadcn 的 `accent` 与 `muted` 同值，而 `inset` 的底就是 `muted`，读 `colors.accent` 在那里看不见（#889）。
+- 带透明度写 `oklch(L C H / a)` 或 `{ color, alpha }` / `{ tint, alpha }`。
+- 由角色推导的颜色写相对该角色的表达式，不写死：`oklch(from {primary} calc(l + 0.03) c h / 0.12)`，通道是关键字（`l` / `c` / `h`，alpha 为 `alpha`）、数字或 `calc(<关键字> +|-|* <数>)`；运行时解析 token 后求值成 `oklch(…)`，解析不了保留原表达式。
+- 调色板条目（`tokens.light` / `tokens.dark`）也可用同样的相对颜色，但只能引用 `{primary}`：`oklch(from {primary} <L> <C> <H>)`，`primary` 本身保持普通颜色，`defineTheme` 拒绝其他引用或不完整写法。
+- 调色板保留源表达式，编译 `theme.json`、系统强调色、运行时颜色读取与对比度检查都在读取时按该侧 `primary` 求值，所以系统色或 patch 改了 `primary` 后中性色随之重染。
+- `tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可在 `tokens.tints` 改成实色（Material 的 tonal container、WinUI 的浅底）。
 
-**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键。强调色有两个键：`primary` 是主操作的填充；`primary-ink` 是当字用的强调（链接、当前页、选中标记、指示）和 `Tone` 的 `"primary"`，缺省等于 `primary`。焦点环与控件边仍由 `ring` / 控件槽决定。没有另一个 `brand` 或 `accent` 色调。安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。`theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
+**组件不自己调透明度。** 颜色分量只在主题里有一个来源：状态底用 `tints.<tone>`，中性叠层用 `accent` / `border` / `line` / `feedback`（悬停、按下、禁用）。已由 `feedback` 给出的不透明度照旧读它；例外还有照片上的 `MEDIA_INK`、渐隐到 0 的渐变、图表数据系列自己的颜色，以及 `field-edge` 为保持 `outlineStyle: solid` 的 `0.004`。`code-block` 的高亮行仍是 8% 的 `foreground`。
 
-**身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
+**键先取 NSH 的。** NSH 主题已有的键能承载就不加自己的键。
+
+- 强调色两个：`primary` 是主操作填充；`primary-ink` 是当字用的强调（链接、当前页、选中标记、指示）与 `Tone` 的 `"primary"`，缺省等于 `primary`。
+- 焦点环与控件边仍由 `ring` / 控件槽决定。
+- 没有另一个 `brand` 或 `accent` 色调。
+- 安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。
+- `theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
+
+**身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
 - **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary-ink` 对 `background` / `card` / `popover`。图标随所在文字角色一起查，不单列。
 - **配对墨色**各自与它的填充成为一对：`card-foreground` / `popover-foreground` / `secondary-foreground` / `accent-foreground` 对各自的面。
-- **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
+- **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
-- **豁免**：平台官方画法或主题有意的外观低于所在档的对子（Apple 的 systemBlue 当 `primary-ink`）写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
+- **豁免**：平台官方画法或主题有意的外观低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 
-线宽两档：`stroke.hairline` 是最细的一条线，`stroke.control` 是控件边。主题写在点（pt）上，运行时再按屏幕密度落到设备像素：点值小于 `1` 就是恰好一个设备像素（`1 / pixelRatio()`），`1` 及以上按 `Math.round(x * pixelRatio()) / pixelRatio()` 取整、最小一个设备像素，`0` 是不画。所以 Apple 的 `0.5` 在 3x 屏上是 1/3 点（一条锐利的线，而不是 1.5 像素的糊线），在 1x 屏上仍是 1 点；NSH Gallery 的 `1` 在哪种密度上都是一条线。控件槽的边宽（`choice.edge.width`、`switch.edge.off` / `on`、`dot.edge.width`、`track.edge.width`）与 `insetEdge` / `outerEdge` 的线同样经过这一步；组件只读取整后的值，不自己算。要把位置对齐到设备像素时用同一公式，见 [`component-authoring.md`](component-authoring.md#设备与环境)。
+线宽两档：`stroke.hairline` 是最细的一条线，`stroke.control` 是控件边。主题写在点（pt）上，运行时再按屏幕密度落到设备像素：点值小于 `1` 就是恰好一个设备像素（`1 / pixelRatio()`），`1` 及以上按 `Math.round(x * pixelRatio()) / pixelRatio()` 取整、最小一个设备像素，`0` 是不画。控件槽的边宽（`choice.edge.width`、`switch.edge.off` / `on`、`dot.edge.width`、`track.edge.width`）与 `insetEdge` / `outerEdge` 的线同样经过这一步；组件只读取整后的值，不自己算。
 
-不设平台字阶。八个角色（`micro`、`caption`、`detail`、`body`、`label`、`title`、`headline`、`display`）的字号与行高是共享的 `SHARED_TYPE_SCALE`（指针 / 触屏各一套，触屏不小于指针）。主题只覆写 `metrics.typography` 的 `fontWeight` 与 `letterSpacing`。字族默认系统字体；要换才写 `tokens.font`。组件用 `font.size(role)` / `typeClass(role)` 取字号与字重，不写 `text-sm` 之类的固定类或 `fontSize: 12`；确实要为某一处固定时标 `// font: <原因>`。
+不设平台字阶。
+
+- 八个角色（`micro`、`caption`、`detail`、`body`、`label`、`title`、`headline`、`display`）的字号与行高是共享的 `SHARED_TYPE_SCALE`（指针 / 触屏各一套，触屏不小于指针）。
+- 主题只覆写 `metrics.typography` 的 `fontWeight` 与 `letterSpacing`。
+- 字族默认系统字体；要换才写 `tokens.font`。
+- 组件用 `font.size(role)` / `typeClass(role)` 取字号与字重，不写 `text-sm` 之类的固定类或 `fontSize: 12`；确实要为某一处固定时标 `// font: <原因>`。
 
 `metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。`item.inset` 是行的填充相对列表边的缩进，`item.bleed` 是列表首行之上与末行之下的留白：行不缩进的主题（Material、Apple 的触屏档）靠它让首末行避开容器的圆角，其余主题与 `inset` 同值。
 
-**控件高度是同一组刻度。** `metrics.height` 的三档（`controlHeight.sm` / `.md` / `.lg`）是所有控件行的高度：`Button`、`IconButton`、`Toggle`、日历的一格和字段（`Input`、`Select`、`Combobox`、`NumberInput`、`DatePicker`、`ColorFields`、`TimeField`）都取同一档，默认是 `md`。所以一行里的按钮、图标按钮和字段等高；`IconButton` 的 `xs` 没有自己的档，取 `sm` 下 4 点。字段不另读 `hit.touch`：触屏上它和按钮一起走该主题的触屏档（NSH、shadcn、Material、WinUI 的 `md` 是 40，Apple 是 44）。
+**控件高度是同一组刻度。** `metrics.height` 的三档（`controlHeight.sm` / `.md` / `.lg`）是所有控件行的高度：`Button`、`IconButton`、`Toggle`、日历的一格和字段（`Input`、`Select`、`Combobox`、`NumberInput`、`DatePicker`、`ColorFields`、`TimeField`）都取同一档，默认是 `md`。`IconButton` 的 `xs` 没有自己的档，取 `sm` 下 4 点。字段不另读 `hit.touch`：触屏上它和按钮一起走该主题的触屏档。
 
 ## 线、边与行状态
 
@@ -141,7 +174,7 @@ flowchart TB
 | `input`  | 控件的轮廓：字段、选择器触发器                                                            | `stroke.control`                                                                                                     |
 | `ring`   | 焦点                                                                                      | `ring` 色，宽度、画法（`solid` / `halo` / `double`）与 `halo` 透明度（`haloOpacity`，默认 `0.3`）取 `feedback.focus` |
 
-**`line` 可见但安静。** 叠在 `background`、`card`、`popover` 与 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
+**`line` 可见但安静。** 叠在 `background`、`card`、`popover` 与 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。
 
 **状态不画成线。** 选中、悬停、焦点都不靠在形上添一条边来表示：表格里选中的单元格用填充或 `ring` 的内描边，行按下面的表取值。线只用来围住和分隔。
 
@@ -159,13 +192,16 @@ flowchart TB
 | 持续选中在指针下                                       | `list.item.selectedHover`（比 `selected` 更重一档）；行内文字仍保持 `foreground` |
 | 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                                                        |
 
-组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。弹出选项的持久选中铺 `list.option.selected`（比高亮轻一档；触屏的 sheet 不铺，只留标记），并按 `list.item.selectedMark` 留标记（`check` 为尾随对勾，`pill` 为前置 3×16 强调竖条，WinUI 用后者）；Command 行只报语义；弹出选项（含 Combobox）的最小行高取 `list.item.rowHeight` 的 `title` / `detail`。临时高亮铺 `list.option.highlight`，菜单行也读它；官方画廊里是品牌着色 wash；Apple 是实心 `primary`（AppKit 菜单的当前行），行内的标题、备注、图标、标记与危险色一并换成 `primary-foreground`（`control("list").option.contentInk`，组件经 `currentRowInk` 取用）；其余主题是前景色的透明叠加，因为弹层常是玻璃，不透明的中性灰会和面板同色。持续列表的悬停、临时高亮与选中都是主题前景色（`foreground`）的中性状态层，不使用 `accent` 或 `primary` 着色，行内文字也保持 `foreground`；选中比悬停与临时高亮重，选中行在指针下换成更重的 `selectedHover`，靠标记与悬停行区分；选中与键盘高亮同时成立时保留选中底色，靠焦点环区分；要彩色选中由应用在行上设置。五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：列表里的行不描边，描一圈会像多出来的框。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `selectedClass` / `selectedFillClass` / `hoverClass` 与 `itemRadius()`。
 
-**系统选中材质（`list.item.selectedMaterial`）。** Apple 写 `"system"`：macOS 上 Listbox 行（侧栏导航也是它）与 Tree 的默认行选中时，用系统的 `selection` 材质（`withinWindow`）代替 `list.item.selected` 填充，悬停在材质上叠 `list.item.hover`。组件读 `control("list").selectedRow` 的 `class` 与 `platformProps`；只收 class 的行（`DataTable`、应用自绘的树行）读 `selectedClass`，保持填充。其他平台与主题、终端、弹出选项、日历格、分页都用填充。
+- 弹出选项的持久选中铺 `list.option.selected`（比高亮轻一档；触屏 sheet 不铺，只留标记），按 `list.item.selectedMark` 留标记（`check` 尾随对勾，`pill` 前置 3×16 强调竖条，WinUI 用后者）；Command 行只报语义；弹出选项（含 Combobox）最小行高取 `list.item.rowHeight` 的 `title` / `detail`。
+- 临时高亮铺 `list.option.highlight`，菜单行也读它；官方画廊是品牌着色 wash；Apple 是实心 `primary`（AppKit 菜单当前行），行内标题、备注、图标、标记与危险色一并换成 `primary-foreground`（`control("list").option.contentInk`，组件经 `currentRowInk` 取）；其余主题是前景色透明叠加。
+- 持续列表的悬停、临时高亮与选中都是前景色中性状态层，不用 `accent` 或 `primary` 着色，行内文字保持 `foreground`；要彩色选中由应用在行上设置。
+- 五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：行不描边。
+
+**系统选中材质（`list.item.selectedMaterial`）。** Apple 写 `"system"`：macOS 上 Listbox 行（侧栏导航也是它）与 Tree 的默认行选中时，用系统的 `selection` 材质（`withinWindow`）代替 `list.item.selected` 填充，悬停在材质上叠 `list.item.hover`。组件读 `control("list").selectedRow` 的 `class` 与 `platformProps`；只收 class 的行（`DataTable`、应用自绘的树行）读 `selectedClass`，保持填充。其他平台与主题、弹出选项、日历格、分页都用填充。
 
 ## 表面：role、layer 与材质
-
-先分清四个词，后面的规则都建立在它们之上：
 
 | 词                                 | 回答的问题                                   | 谁定                                                  | 在哪                                              |
 | ---------------------------------- | -------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
@@ -188,8 +224,6 @@ flowchart LR
 ```
 
 控件的填充（实心按钮、选中的选择框、静止的凸起按钮与 chip，以及悬在内容上的小控件 DockArea、RefreshIndicator、不透明的 Carousel 箭头）是控件面，不是表面：它们没有层级、不带材质，不要把它们加回 `surfaces`。
-
-一句话：**主题只回答“每种面长什么样”，组件只回答“我是哪种面、在哪一层”，平台怎么画由运行时决定。** 组件不点名主题，主题不点名组件。
 
 ### 7 个表面角色
 
@@ -228,16 +262,6 @@ layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)
 ### 控件面：`controls.face` 的 2 个角色
 
 `primary` 与 `raised` 不是表面角色，不进 `surfaces`，也不参与层级材质。它们是控件自己的面，写在 `controls.face.primary` / `controls.face.raised`：前者是品牌自己的面（实心按钮、开启的开关、选中格），后者是高出页面的小面（静止的按钮、chip、pill）。两者共用[一个角色能配什么](#一个角色能配什么)里的字段（`background`、`foreground`、`gradient`、`border` / `borderTop` / `borderBottom`、`shadow`、`sheen`、`elevation`），可分别写进 `light` / `dark`；不支持 `material`，`background` 仍须不透明。控件槽位里的面写 `{ face: "primary" }` 或 `{ face: "raised" }` 引用它们，由 `controlFace()` 解析成带角色的控件面；`resolveSurface({ role })` 不接受这两个名字。
-
-### 三种人各做什么
-
-- **主题作者**：在 `surfaces.<role>` 里给角色填值；需要半透明的角色写材质名（如 `material: "regular"` 或 `"glass"`）。材质由 `packages/theme/materials.ts` 的材质表定义，主题可在 `materials` 里按名字覆盖少量字段；系统材质画不了时直接用角色自己的不透明表面，没有 CSS 回退。
-- **应用开发者**：标准组件零配置。想改某种面，用 `defineTheme({ extends, surfaces: { … } })` 写稀疏补丁，见网站文档 Customizing；自己画的浮动面板用 `<Surface layer="popover">` 或 `<Surface role="card">`，不要手写底色；放在锚定 `Overlay` 里的面板（编辑器的斜杠菜单、气泡、悬停卡）加 `popup`。
-- **组件作者**：页面里的面读 `resolveSurface({ role })`，浮层读 `resolveSurface({ layer })`，弹层宿主读 `popupHost(...)`；都在 JSX 里读，才能跟着主题切换。不读 `activeSpec().surfaces`，不把材质名做成组件 prop。细则见 [`component-authoring.md`](component-authoring.md#层级)。
-
-### 怎么看效果
-
-showcase 的 **Theme Specimen** 里，“Surface roles” 卡片逐个标出每块面的 `layer X · role Y`、`material:`（主题写的材质名）与 `draws:`（当前平台实际画法）。切换主题与平台对照即可。
 
 ## 材质
 
@@ -306,16 +330,29 @@ interface Material extends MaterialFields {
 
 `materialMode(platformOs, version, place, nested, spec, options?)` 是唯一一张表，按顺序取第一个命中的模式：`"window"`（系统窗口材质）、`"glass"`（系统玻璃）、`"native"`（原生材质）、`"opaque"`（只画角色不透明底色）；`resolveSurface({ layer })` 按层级解析并缓存。`place` 是 `Layer`（8 个堆叠层级）：层级的 host、`windowLevel` 与是否允许系统玻璃全部由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock`，即角色 `chrome` / `glass`）。`nested` 为真表示这层材质套在另一层材质里；`options.touch` 选触屏 host（缺省是桌面/指针 host；运行时的 `layerRole` / `layerHost` / `resolveSurface({ layer })` 按本次运行的指针/触屏档位读表）；`options.terminal` 让终端一律不透明。
 
-- **阶梯**：`window` → `glass` → `native` → `opaque`。`window` 只在 macOS / Windows 的窗口级 `chrome`、应用声明了非 `none` 的 `window.backdrop`（运行时 `declareWindowBackdrop`），且当前主题的 `window.backdrop` 也非 `none` 时命中；两端任一为 `none` 就继续往下。其余顺序：材质带 `glass`、层级是 `chrome` / `dock` 且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Linux、Web、Android 13+ 以外的 Android、Windows 页面内视图与窗口级 `chrome`、iOS `popup`、嵌套、终端、无材质走 `opaque`。没有 `css` 档，也没有任何 CSS 回退或预设。
-- **`window` 不是主题单方面画的材质。** 主题用 `window?.backdrop` 声明“我要哪种系统窗口材质”（Apple `sidebar`，WinUI 3 `window`），应用在 `nsh.json` 写同一个 `window.backdrop` 并用 `declareWindowBackdrop` 同步声明；两端都有才进入 `window` 档。命中后 `chrome` 整面不再画自己的底色、投影与窗口内的分隔线，应用根与侧栏内容也不铺页面底色，由系统窗口材质透出；侧栏（`SplitView` / `NavStack`）与其余面保持原样。主题可再用 `window.content` 给内容栏一层自己的面：`face` 是很薄的填充，`corner` 是左上圆角，`edge` 是上、左两边的边；`windowContentSurface()` 只在 `window` 档且主题声明了 `window.content` 时返回它的解析样式。`SplitView` 的每一列自己画这层（侧栏不画，侧栏收起、内容占满整窗时用 `{ rounded: false }` 只画填充），列内页面通过 `WindowPaneContext` 知道材质已由列处理，不再叠画 face、角、边或 header 底色；独立 `NavStack` 的 `NavPage` 只用 `{ rounded: false }` 画 face，不画圆角与边。不声明 `window.content` 的主题，内容栏仍是原来的不透明页面底色。主题切到无 `window.backdrop` 的（如 shadcn/ui）立即退回不透明并恢复分隔线。macOS 运行时可把 `windowBackdrop()` 经 `currentWindow().set({ backdrop })` 同步给当前窗口，非真实窗口或非 macOS 调用不生效。
+- **阶梯**：`window` → `glass` → `native` → `opaque`。`window` 只在 macOS / Windows 的窗口级 `chrome`、应用声明了非 `none` 的 `window.backdrop`（运行时 `declareWindowBackdrop`），且当前主题的 `window.backdrop` 也非 `none` 时命中；两端任一为 `none` 就继续往下。其余顺序：材质带 `glass`、层级是 `chrome` / `dock` 且平台支持 `glassEffect`（iOS 26+、macOS 26+、Android 13+）时走 `glass`；随后 iOS / macOS 的视图、macOS 与 Windows 的 `popup` 走 `native`；Linux、Web、Android 13+ 以外的 Android、Windows 页面内视图与窗口级 `chrome`、iOS `popup`、嵌套、无材质走 `opaque`。没有 `css` 档，也没有任何 CSS 回退或预设。
+- **`window` 不是主题单方面画的材质。**
+  - 主题用 `window?.backdrop` 声明“我要哪种系统窗口材质”（Apple `sidebar`，WinUI 3 `window`），应用在 `nsh.json` 写同一个 `window.backdrop` 并用 `declareWindowBackdrop` 同步声明；两端都有才进 `window` 档。
+  - 命中后 `chrome` 整面不画自己的底色、投影与窗口内分隔线，应用根与侧栏内容也不铺页面底色，由系统窗口材质透出；侧栏（`SplitView` / `NavStack`）与其余面保持原样。
+  - 主题可再用 `window.content` 给内容栏一层自己的面：`face` 是很薄的填充，`corner` 是左上圆角，`edge` 是上、左两边的边；`windowContentSurface()` 只在 `window` 档且主题声明了 `window.content` 时返回它的解析样式。
+  - `SplitView` 每列自己画这层（侧栏不画，侧栏收起、内容占满整窗时用 `{ rounded: false }` 只画填充），列内页面经 `WindowPaneContext` 知道材质已由列处理，不再叠画 face、角、边或 header 底色；独立 `NavStack` 的 `NavPage` 只用 `{ rounded: false }` 画 face。
+  - 不声明 `window.content` 的主题，内容栏仍是不透明页面底色。
+  - 切到无 `window.backdrop` 的主题（如 shadcn/ui）立即退回不透明并恢复分隔线。
+  - macOS 运行时可把 `windowBackdrop()` 经 `currentWindow().set({ backdrop })` 同步给当前窗口，非真实窗口或非 macOS 不生效。
 - **glass（系统玻璃）**：写 `glassEffect`；带 `tint` 时同时写 `glassTintColor`，没写 `tint` 不填底色。Android 13+ 且角色允许时可画系统玻璃；Android ≤ 12 走 `opaque`。
 - **native（iOS）**：`backdropMaterial` 取材质表的 `ios` 名称（`ultraThin` / `thin` / `regular` / `thick` / `chrome` 等 NSH 值），并固定写 `backdropFilter: blur(30px)`（`IOS_MATERIAL_BLUR_PX`）；`backdropMaterial` 只有配这个模糊才会真正绘制系统材质。
-- **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`——`chrome` → `sidebar` 且 `blending: "behindWindow"`（侧栏与标题栏带）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `popover`（`withinWindow`）；`popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏走 `modal` 的 `popover`（`view`，`withinWindow`）；`toast` → `popover`（`withinWindow`）；`tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。`resolveSurface({ layer, host })` 指定宿主，盖过层级自己的宿主：应用铺在窗口视图里的面板（`<Surface layer="popover">`）取 `{ host: "view" }`，桌面 `popover` 仍是 `menu`，但用 `withinWindow`。锚定 `Overlay` 在桌面上是自己的弹出窗口，身后没有窗口内容可混，里面的面板（`<Surface layer="popover" popup>`，如编辑器的斜杠菜单）在桌面取 `{ host: "popup" }`，与 `nsh/base` 的弹层同一份材质；触屏的 overlay 留在窗口里，仍取 `view`。
+- **native（macOS）**：`macosMaterial(layer, host)` 按层级给 `macos.backdrop`。
+  - `chrome` → `sidebar`（`blending: "behindWindow"`）；`dock` → 玻璃材质（`withinWindow`）；`modal` → `popover`（`withinWindow`）；`toast` → `popover`（`withinWindow`）。
+  - `popover` 桌面 `menu`（`popup`，`behindWindow`，`state: "active"`），触屏 `modal` 的 `popover`（`view`，`withinWindow`）。
+  - `tooltip` 桌面 `toolTip`（`popup`，`behindWindow`，`state: "active"`），触屏 `view` 的 `withinWindow`。
+  - `popup` 宿主用 `behindWindow` 加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；`base` / `sticky` 无材质。
+  - `resolveSurface({ layer, host })` 指定宿主，盖过层级自己的：应用铺在窗口视图里的面板（`<Surface layer="popover">`）取 `{ host: "view" }`，桌面 `popover` 仍是 `menu` 但用 `withinWindow`。
+  - 锚定 `Overlay` 在桌面是自己的弹出窗口，身后无窗口内容可混，里面的面板（`<Surface layer="popover" popup>`）在桌面取 `{ host: "popup" }`，与 `nsh/base` 弹层同材质；触屏 overlay 留在窗口里，仍取 `view`。
 - **native（Windows）**：`popup` 用 `popupWindows.backdrop { material: "blur" }`，那是不带色调的系统模糊；运行时在其上把材质 `tint`（若有）叠在角色填充上，再乘材质 `windows.opacity`（缺省浅色 0.85、深色 0.96），合起来才是 Acrylic；没有显式 `tint` 时不再额外叠加其他东西。窗口级 `chrome` 与页面里的 `view` 走 `opaque`。
 - **native / glass 的两份样式**：解析结果同时有 `style` 与 `materialStyle`。`style` 是独立样式，native / glass 下也以角色的 `background` 作不透明底，单通道视图没有平台 props 仍完整可见；`materialStyle` 是材质本身，native / glass 下是裸平台材质（显式写了 `tint` 时铺该 tint 的底色），系统玻璃同样只在给了 `tint` 时填色；opaque 下两者相同。
-- **opaque**：只画角色的不透明 `background`，没有平台 props。Android ≤ 12、Windows 的窗口级 `chrome` 与页面内视图、Linux、Web、iOS `popup`、任何嵌套材质、终端都走这一档。
+- **opaque**：只画角色的不透明 `background`，没有平台 props。Android ≤ 12、Windows 的窗口级 `chrome` 与页面内视图、Linux、Web、iOS `popup`、任何嵌套材质都走这一档。
 
-各层级的完整落点（含 macOS backdrop material 与触屏差异）见 [`theme-materials.md`](theme-materials.md#3-层级-平台)；上表只说明模式优先级。触屏上 `popover` 与 `tooltip` 的 host 是 `view`（`popover` 的角色变成 `modal`）。
+各层级的完整落点（含 macOS backdrop material 与触屏差异）见 [`theme-materials.md`](theme-materials.md#3-层级-平台)。触屏上 `popover` 与 `tooltip` 的 host 是 `view`（`popover` 的角色变成 `modal`）。
 
 - **宿主由层级决定。** 调用点的入口不变：
   - **`view`**：`chrome`、`dock`、`modal`、`toast` 与触屏的 `popover` / `tooltip` 落在视图树的真实材质宿主（`DialogContent`、`Tooltip`、`Toast`、`SplitViewSidebar`、`Carousel` 等），用 `resolveSurface({ layer })` 经 `<SurfaceFrame look={...} skin={...}>` 或 `look.platformProps` / `look.materialStyle` 接 `materialStyle` 与平台 props；需要自己接宿主视图时直接用 `<SurfaceFrame look={...} skin={...}>` 或展开解析结果的 `platformProps` / `materialStyle`。只取样式、不接平台材质通道的宿主用 `resolveSurface({ layer }).style`，它自带独立底色。
@@ -338,7 +375,7 @@ interface Material extends MaterialFields {
 
 ### CSS 与 GPU
 
-`ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、`glassEffect`、边。**外投影永远是 CSS `boxShadow`**，表面不渲染着色器。主题切换转场（`ThemeTransition`）与 `press-stretch` 仍由着色器/几何完成，见下一节。
+`ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、`glassEffect`、边。**外投影永远是 CSS `boxShadow`**，表面不渲染着色器。主题切换转场（`ThemeTransition`）与 `press-stretch` 仍由着色器/几何完成。
 
 ### 降级档位
 
@@ -350,11 +387,10 @@ interface Material extends MaterialFields {
 | **2 · 原生**     | `materialMode === "native"`（iOS / macOS 的视图层级；macOS 与 Windows 的 popup；触屏弹层的 view）                             | `backdropMaterial`（配固定 `blur(30px)`）/ `macos.backdrop` / `popupWindows.backdrop`；显式 `tint` 铺自己的 alpha；iOS / macOS 无 `tint` 不铺填充，Windows 把 `tint` 叠在角色填充上再乘 `windows.opacity` |
 | **3 · 不透明**   | `materialMode === "opaque"`（Android ≤ 12、Windows 的视图与窗口级 `chrome`、Linux / Web、iOS popup、任何 nested、无材质角色） | 只画角色不透明填充；无 `backdropFilter`、无平台 props                                                                                                                                                     |
 | **4 · 减弱动态** | `reduceMotion()`                                                                                                              | 同 1–3；弹簧、拉伸、`fromBlur` 归零，转场 0ms                                                                                                                                                             |
-| **5 · 字符终端** | `platform.idiom === "terminal"`                                                                                               | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                                                                                                                |
 
-Windows 11 的窗口级 Mica 与 macOS 的侧栏材质来自应用窗口自身的 `window.backdrop`，不是面级通道：应用在 `nsh.json` 声明并在运行时 `declareWindowBackdrop` 同步，主题在 `window.backdrop` 请求同一种窗口材质（Apple `sidebar`，WinUI 3 `window`）；只有两端都声明且平台为 macOS / Windows 时，窗口级 `chrome` 走 `window` 档并由系统窗口承载材质，`chrome` 表面自己不画底色、投影与窗口内分隔线，页面根不铺底色；主题写了 `window.content` 时，`SplitView` 内容栏用 `windowContentSurface()` 在窗口材质上画一层薄面（左上圆角与上、左边），侧栏收起时不画角与边；列内页面不再画这层，独立 `NavPage` 只画 face、不画圆角与边。应用不声明或主题不请求时仍是不透明，`glass` / `native` / `css` 的层级规则不受影响。
+字符终端的档位与表现见 [`ARCHITECTURE.md`](ARCHITECTURE.md#终端)。
 
-**已知限制。** NSH 没有读取系统“降低透明度”设置的 API，本库不探测该设置，材质仍按上表档位绘制。系统材质不支持的平台没有 CSS 回退，直接使用角色的不透明表面。
+**已知限制。** NSH 没有读取系统“降低透明度”设置的 API，本库不探测该设置，材质仍按上表档位绘制。
 
 ## 材质 × 动效协同与交互反馈
 
@@ -368,9 +404,20 @@ Windows 11 的窗口级 Mica 与 macOS 的侧栏材质来自应用窗口自身�
 | `slow`    | 360ms | 揭示（reveal）、菜单与对话框入场     |
 | `slower`  | 500ms | 大面与主题过渡                       |
 
-**时序与弹簧约束。** 时长满足 `instant ≤ fast ≤ base ≤ slow ≤ slower`。循环动画有独立角色：`motion.presets.spin`（spinner）、`motion.presets.pulse`（骨架、等待标题、流式光标）、`motion.presets.sweep`（不确定进度条，`Progress` 读取 `motion.sweep`）与 `motion.presets.shake`（拒绝抖动）；组件不再写死这些时长。缓动语义固定为四类具名缓动：**入场用 out**（`out-cubic`），**移动用 in-out**（`in-out-cubic`），**离场用 in**（离场角色曲线的加速孪生：`out-cubic` 等 → `in-cubic`，Material 的 `standard` / `emphasized-decelerate` → `emphasized-accelerate`，WinUI 的 `decelerate` / `point-to-point` → `accelerate`），**按压用 soft-settle**（`soft-settle`）；组件读具名缓动，不写字面曲线。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 明确不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承的弹簧（角色写成 `null` 但同层 `spring` 仍在时走该弹簧，想要纯时序就把 `spring` 也清掉）。按压预设 `motion.presets.press` 可写 `timing`（缺省跟随 `motion.instant`）与 `spring`；`bounce: "none"` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），且整档不继承弹簧。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+**时序与弹簧约束。**
 
-**`bounce` 轴是弹簧与按压形变，与表面材质和 `speed` 正交。** `paradigm.bounce` 只铺弹簧、按压形变与浮层弹簧入场，先于显式的 `interaction` 轴，L2 字段（`motion` / `feedback`）优先；`speed` 只改时长、缓动与主题切换，二者可叠加。主题只写 `bounce: "high"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。三档的弹簧刻度在 stiffness 420、mass 1 上，`ζ` 如下表：
+- 循环动画有独立角色：`motion.presets.spin`（spinner）、`pulse`（骨架、等待标题、流式光标）、`sweep`（不确定进度条，`Progress` 读 `motion.sweep`）、`shake`（拒绝抖动）；组件不写死这些时长。
+- 缓动固定四类：**入场 out**（`out-cubic`）、**移动 in-out**（`in-out-cubic`）、**离场 in**（离场角色曲线的加速孪生：`out-cubic` → `in-cubic`，Material 的 `standard` / `emphasized-decelerate` → `emphasized-accelerate`，WinUI 的 `decelerate` / `point-to-point` → `accelerate`）、**按压 soft-settle**；读具名缓动，不写字面曲线。
+- 弹簧由 `stiffness`、`damping`、可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`，`spring: false` 不用弹簧，`motion.spring` 与 `motion.springs.*` 可写 `null` 清掉继承（角色为 `null` 但同层 `spring` 仍在时走该弹簧，纯时序要连 `spring` 也清）。
+- 按压预设 `motion.presets.press` 可写 `timing`（缺省 `motion.instant`）与 `spring`；`bounce: "none"` 的按压下沉用 180ms `soft-settle`（`cubic-bezier(0.22, 1, 0.36, 1)`），整档不继承弹簧。
+- 主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+
+**`bounce` 轴是弹簧与按压形变，与表面材质和 `speed` 正交。**
+
+- `paradigm.bounce` 只铺弹簧、按压形变与浮层弹簧入场，先于显式的 `interaction` 轴，L2 字段（`motion` / `feedback`）优先。
+- `speed` 只改时长、缓动与主题切换，与 `bounce` 可叠加。
+- 主题只写 `bounce: "high"` 这类单值即可；材质在 `surfaces.<role>` 里按角色定义。
+- 三档的弹簧刻度在 stiffness 420、mass 1 上，`ζ` 如下表：
 
 | `paradigm.bounce` | 性格         | `ζ`                      | 按压                                                  | 浮层入场                              |
 | ----------------- | ------------ | ------------------------ | ----------------------------------------------------- | ------------------------------------- |
@@ -380,20 +427,23 @@ Windows 11 的窗口级 Mica 与 macOS 的侧栏材质来自应用窗口自身�
 
 `shadow` 轴与 `bounce` 正交：`none` 无投影，`sm`、`md`、`lg` 都是柔和的模糊投影并逐级加深（`sm` 仅微微抬起：卡片与 raised 用小影、浮层用中影、模态用大影；`md` 是柔影刻度并让 raised 也有投影；`lg` 再深一级；三者都没有发丝环或 spread 环）；`corner` 从 `none` / `sm` / `md` / `lg` / `full` 逐级变大，`size` 从 `sm` / `md` / `lg` 逐级变高，`speed` 从 `off` / `fast` / `normal` / `slow` 逐级变慢。
 
-**体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式就在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
+**体积守恒的按压。**
 
-**浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`，缓动以 `out` 为主。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长取进场角色低一档（`base → fast`、`fast → instant`，其余依次降一档，`instant` 保持），缓动改用该角色曲线的加速孪生（见上）。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`），`Popover` / `HoverCard` / `Tooltip` / 颜色选择器与列表浮层消费 `popoverEnter`（经 `lib/popup` 的 `popInStyles`，宿主弹层通过 `popupStartingStyle` / `popupEndingStyle` 拿到同一组起始帧与退场时序）。两者都由 `presetFrameStyles` 用 CSS transition 表达，打断时从当前值反向。Windows 上弹出层入场的缩放取 `1`，只做淡入与滑动：宿主按弹窗当前画面（含变换）调整窗口大小，只有 12pt 余量，高列表的缩放会逐帧改变窗口尺寸。
+- `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。
+- `press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。
+- 内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。
+- 触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
 
-**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切，状态过渡不设 `transitionProperty` 且显式 `transitionDuration: 0`，循环动画停掉并留住静止的一笔（spinner 的环、进度条中点、骨架/等待标题/流式光标不脉冲、拒绝不抖动）；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）不属于契约。
+**浮层的入场与退场。**
 
-**动效规则。**
+- `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。
+- 入场按预设的 `timing` 与 `spring`，缓动以 `out` 为主。
+- 退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长取进场角色低一档（`base → fast`、`fast → instant`，其余依次降一档，`instant` 保持），缓动改用该角色曲线的加速孪生（见上）。
+- `DialogContent` 消费 `dialogEnter`（可带 `transitionShader`），`Popover` / `HoverCard` / `Tooltip` / 颜色选择器与列表浮层消费 `popoverEnter`（经 `lib/popup` 的 `popInStyles`，宿主弹层通过 `popupStartingStyle` / `popupEndingStyle` 拿到同一组起始帧与退场时序）。
+- 两者都由 `presetFrameStyles` 用 CSS transition 表达，打断时从当前值反向。
+- Windows 上弹出层入场的缩放取 `1`，只做淡入与滑动：宿主按弹窗当前画面（含变换）调整窗口大小，只有 12pt 余量，高列表的缩放会逐帧改变窗口尺寸。
 
-- 进退场与位移只动 `opacity` / `transform`（含 `translate`、`scale`）；状态颜色可以过渡。
-- 不写 `transition-all` / `motionClass("all")`；需要过渡的属性列全，确实需要例外时在该行或上一行标 `// motion: <原因>`（`scripts/lint/ui-rules.ts` 检查）。
-- 组件不写字面量时长或缓动，包括循环动画（spinner、pulse、skeleton）：不写 `duration-[Nms]`、`animationDuration: N`、`200ms`、`cubic-bezier(...)`。时长读 `motion.*`，循环读 `motion.presets.*`（`loopMotionStyle` / 角色字段），曲线只由主题给出；字面量不受 `// motion:` 豁免，检查只放行 `packages/ui/lib/motion.tsx` 与 `packages/theme`。
-- 弹簧只用于甩动和拖拽（拉伸、跟随），不用于普通进退场。
-- 减弱动效时所有过渡瞬时，只保留透明度的瞬时变化；循环动画静止。
-- 动画被打断时从当前值反向，不跳回起点。
+**减弱动态。** 见上表档位 4：弹簧瞬时、拉伸与 `fromBlur` 归零、`ThemeTransition` 0ms、状态过渡不设 `transitionProperty` 且 `transitionDuration: 0`、循环动画停住并留住静止的一笔（spinner 的环、进度条中点、骨架/等待标题/流式光标不脉冲、拒绝不抖动）；静态材质不变。控件内容交替时的微失焦淡入（Optical Content Swap）不属于契约。动效写法规则见 [`component-authoring.md`](component-authoring.md#动效)。
 
 **工程边界。** 为保持 Copy-into-app 的封装与原生焦点、读屏树，库不引入跨组件的距离场粘连（Metaball），也不引入破坏 `nsh/base` 弹层定位与移动端 Sheet 降级的拉丝断颈（Gooey Neck）。
 
@@ -408,7 +458,6 @@ flowchart LR
   F["控件面表达式 FaceExpr\nColorExpr | { surface: &lt;role&gt; }\n（resolveFaceExpr 保留 style 与 platformProps）"]
   U1["容器组件 & Surface\n通过 SurfaceFrame 绘制 resolveSurface({ role }) / resolveSurface({ layer })"]
   U2["Button / Slider / Switch / Tabs\n读取 control() 解析出的 Face"]
-
   M -- "主题定义" --> S
   S --> U1
   S -- "{ surface: 'glass' | 'inset' }" --> F --> U2
@@ -416,7 +465,7 @@ flowchart LR
 
 ### 三类组件宿主
 
-受限于 `nsh/base` 对部分内部部件只开放 `ViewStyle` 而非子 JSX 插槽（本库不改 `nsh/base`），组件按宿主能力分三类落地：
+`nsh/base` 对部分内部部件只开放 `ViewStyle` 而非子 JSX 插槽（本库不改 `nsh/base`），组件按宿主能力分三类落地：
 
 | 宿主类别                  | 组件                                                                                                                                                               | 通路                                                                                                                                                                                                                                                          |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -424,7 +473,7 @@ flowchart LR
 | **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                              | 槽位 `FaceExpr`（`button.pressed.face`、`slider.thumb.draggingFace`）解析出材质时，挂 `<SurfaceFrame>` 层                                                                                                                                                     |
 | **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` / `Combobox` 的弹层、`Command` 的 `style`                                                            | 把 `ResolvedSurface.style` 展开进对应 `*Style` prop：弹层用 `popupHost(resolveSurface({ layer, host: "popup" }))`（或 `resolveSurface({ layer }).style` + `popupMacos` / `popupWindows`），内联浮层本体用 `resolveSurface({ layer, elevation: false }).style` |
 
-**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；原因：子内容换父节点会重新挂载，丢掉其中持有的状态。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
+**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题变化时不换，只重画表面；子内容换父节点会重新挂载，丢掉其中持有的状态。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
 
 ### 三方角色使用范式
 
@@ -458,17 +507,37 @@ flowchart LR
 | `toolbar`   | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                         |
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                                                                              |
 
-**`secondary` 一定有底，`outline` 一定有边。** `button.secondary.face` 写颜色时是平的填充，没有边和投影，且要在页面底与卡片上都看得出来；`hover` / `press` 是各状态的底，写 `"none"` 时走 `feedback` 的状态层（Material）。写 `{ face: "raised" }` 时是整个凸起控制面，连边与投影（NSH Gallery、WinUI），悬停与按下取 `feedback.hover.surface` / `feedback.press.surface`。`disabled` 只在 `feedback.disabled.replaceFace` 的主题里读，`"none"` 取禁用面的底。`button.outline` 必有 `edge`；`face` / `hover` / `press` 是边内各状态的浅底，`shade` 是投影。`face` 写 `"none"`（WinUI、Material）时静止无底，悬停与按下走 `feedback` 的状态层；有底的主题三个都写。所有状态保留边，禁用只淡化内容。面的 `borderTop` / `borderBottom` 是这一边自己的描边色，与 `border` 不同才写；控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
+**`secondary` 一定有底，`outline` 一定有边。**
 
-`button.pressed.{face,ink}` 是所有选中态的底与墨（`Toggle` 与 `ToggleGroup` 里选中的部件、`Button` 的选中）。`face` 是 `ModeOrFlat<FaceExpr>`，内建主题每个外观写一个颜色——官方画廊的中性 `on`（浅色 `oklch(0.89487 0.00554 274.959)`、深色 `oklch(0.42689 0.01421 264.414)`），墨取 `foreground`，强调色因此仍只属于 filled 按钮与 `warning`。底是颜色而不是 `{ surface }` 时控件不铺材质层，影子仍取这个面的影子。`button.tinted.{face,edge}` 是 `Toggle` 的 `variant="tinted"` 打开时的洗与边：两者各是一个颜色加 alpha 份额（`{ color, alpha }`），页面从这两层里透出来；着色开关两种状态都用同样的文字墨（彩色 emoji 因此不会被单色化），它的图标在打开时取 `primary`；壳的左侧按 `aria-pressed:` 取 `button.tinted.face`。
+- `button.secondary.face` 写颜色时是平的填充，没有边和投影，且要在页面底与卡片上都看得出来。
+- `hover` / `press` 是各状态的底，写 `"none"` 时走 `feedback` 的状态层（Material）。
+- 写 `{ face: "raised" }` 时是整个凸起控制面，连边与投影（NSH Gallery、WinUI），悬停与按下取 `feedback.hover.surface` / `feedback.press.surface`。
+- `disabled` 只在 `feedback.disabled.replaceFace` 的主题里读，`"none"` 取禁用面的底。
+- `button.outline` 必有 `edge`；`face` / `hover` / `press` 是边内各状态的浅底，`shade` 是投影。
+- `face` 写 `"none"`（WinUI、Material）时静止无底，悬停与按下走 `feedback` 的状态层；有底的主题三个都写。
+- 所有状态保留边，禁用只淡化内容。
+- 面的 `borderTop` / `borderBottom` 是这一边自己的描边色，与 `border` 不同才写；控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
 
-`field.trigger` 管 select、combobox、日期、颜色与时间这些选择器 `default` 变体静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边读 `controlFace("raised")`，悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。`soft` 与 `ghost` 变体在所有主题里都按字段自己的画法（`field.soft.*`；`ghost` 静止无底无边），不读 `button`。终端不受影响。
+`button.pressed.{face,ink}` 是所有选中态的底与墨（`Toggle` 与 `ToggleGroup` 里选中的部件、`Button` 的选中）。`face` 是 `ModeOrFlat<FaceExpr>`，内建主题每个外观写一个颜色——官方画廊的中性 `on`（浅色 `oklch(0.89487 0.00554 274.959)`、深色 `oklch(0.42689 0.01421 264.414)`），墨取 `foreground`。底是颜色而不是 `{ surface }` 时控件不铺材质层，影子仍取这个面的影子。`button.tinted.{face,edge}` 是 `Toggle` 的 `variant="tinted"` 打开时的洗与边：两者各是一个颜色加 alpha 份额（`{ color, alpha }`），页面从这两层里透出来；着色开关两种状态都用同样的文字墨，它的图标在打开时取 `primary`；壳的左侧按 `aria-pressed:` 取 `button.tinted.face`。
 
-每个槽的边是一个 `EdgeSpec`：`{ color, width }`。`switch.edge` 每态各一个宽度（`off` / `on`），`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`，`choice.edge` 另有 `disabled`，`dot.edge` 是圆点内的那一圈（WinUI 的 glyph 边），轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。`color: "none"` 是“不画边”，此时 `width` 不读；`switch.edge` 的每态宽度写 `0` 也会在那一态收起描边（Material 与 WinUI 的开启态如此）。`choice.edge.disabled` 省略时沿用启用态的边色，写 `"none"` 则是禁用时无边。解析后的边放在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时没有边。字段的边按解析后的颜色拼类名，调色板 token 与 `oklch()` 字面量、按明暗写的值都得到有效的边框类。
+`field.trigger` 管 select、combobox、日期、颜色与时间这些选择器 `default` 变体静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边读 `controlFace("raised")`，悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。`soft` 与 `ghost` 变体在所有主题里都按字段自己的画法（`field.soft.*`；`ghost` 静止无底无边），不读 `button`。
+
+每个槽的边是 `EdgeSpec`：`{ color, width }`。
+
+- `switch.edge` 每态各一个宽度（`off` / `on`）；`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`；`choice.edge` 另有 `disabled`；`dot.edge` 是圆点内那一圈（WinUI glyph 边）；轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。
+- `color: "none"` 不画边，`width` 不读；`switch.edge` 每态宽度写 `0` 也在那一态收起描边（Material、WinUI 开启态）。
+- `choice.edge.disabled` 省略时沿用启用态边色，写 `"none"` 禁用时无边。
+- 解析后的边在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时无边。
+- 字段边按解析后的颜色拼类名，调色板 token、`oklch()` 字面量、按明暗写的值都得到有效边框类。
 
 `field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-ink`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
 
-`field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段（以及选择器触发器）悬停与打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。字段与选择器触发器共用 `FieldVariant`（`default` / `soft` / `ghost`）：`default` 读 `field.face`、`field.edge` 与 `field.trigger`；`soft` 读 `field.soft.face` / `field.soft.hover`，静止无边无阴影；`ghost` 静止无底无边；三者的 invalid 都画 `destructive` 边，几何不变。`field.soft.face` 是 `soft` 变体静止时的底色，`field.soft.hover` 是它悬停时的底色，`"none"` 沿用静止底色；`soft` 字段不画静止边与静止阴影，悬停加深底色，获焦保留焦点边与焦点环，invalid 与 disabled 照常显示。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
+`field.face` 是字段静止底色，`field.hover.face` / `field.focus.face` 是悬停与焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段与选择器触发器悬停/打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。
+
+- 字段与选择器触发器共用 `FieldVariant`（`default` / `soft` / `ghost`）：`default` 读 `field.face`、`field.edge`、`field.trigger`；`soft` 读 `field.soft.face` / `field.soft.hover`，静止无边无阴影；`ghost` 静止无底无边；三者 invalid 都画 `destructive` 边，几何不变。
+- `field.soft.face` 是 `soft` 静止底色，`field.soft.hover` 是悬停底色，`"none"` 沿用静止；`soft` 不画静止边与阴影，悬停加深底色，获焦保留焦点边与焦点环，invalid 与 disabled 照常。
+- nsh 里视图 hover 高于 focus-within，带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。
+- `field.shade` 是字段静止时取阴影的表面角色，与 `button.shade`、`choice.shade` 一样只取 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 
@@ -484,7 +553,7 @@ flowchart LR
 
 ## 系统控件
 
-主题不决定控件由谁来画：`Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画本库的 look，槽值照常作用。系统控件由应用 opt-in [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#platform-modules)），它的外观、动效、触感与读屏由系统负责，不读主题。
+主题不决定控件由谁来画。系统控件由应用 opt-in [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#platform-modules)），它的外观、动效、触感与读屏由系统负责，不读主题的槽值。
 
 ## 作者工作流
 
