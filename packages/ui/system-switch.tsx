@@ -9,9 +9,9 @@ import { Switch, type SwitchChangeReason, type SwitchSize } from "./switch";
 
 /**
  * The props of a `SystemSwitch`: one set on every platform, so an app swaps the import and keeps
- * its code. `checked`, `defaultChecked`, `onCheckedChange`, `disabled` and `accessibilityLabel`
- * mean the same thing wherever the switch comes from; `class`, `classList`, `style` and `testID`
- * reach it on every platform.
+ * its code. `checked`, `onCheckedChange`, `disabled` and `accessibilityLabel` mean the same thing
+ * wherever the switch comes from; `class`, `classList`, `style` and `testID` reach it on every
+ * platform.
  *
  * There is no `children`: a switch draws no label of its own. Its words go in a `FieldLabel`
  * beside it, on every platform, and its `accessibilityLabel` says what it sets ("Notifications").
@@ -24,7 +24,8 @@ import { Switch, type SwitchChangeReason, type SwitchSize } from "./switch";
  *   through `accessibilityLabel` alone.
  */
 export interface SystemSwitchProps {
-  /** On (controlled). Leave it out and the switch keeps its own state, from `defaultChecked`. */
+  /** On (controlled). Leave it out and the switch keeps its own state: the drawn switch starts
+   * from `defaultChecked`, the system's starts off. */
   checked?: boolean;
   /** On at first, while `checked` is not set. The drawn switch only.
    * @default false
