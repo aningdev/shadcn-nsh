@@ -6,6 +6,7 @@ import { mount, View } from "nsh";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxContent,
   ComboboxItem,
@@ -116,6 +117,7 @@ function App() {
           {(value) => (
             <ComboboxChip value={value} testID={`chip-${value}`}>
               {value === "ada" ? "First" : "Second"}
+              <ComboboxChipRemove />
             </ComboboxChip>
           )}
         </ComboboxChips>
@@ -129,6 +131,7 @@ function App() {
           {(value) => (
             <ComboboxChip value={value} testID={`chip-over-${value}`} class="bg-destructive">
               {value === "ada" ? "First over" : "Second over"}
+              <ComboboxChipRemove />
             </ComboboxChip>
           )}
         </ComboboxChips>
@@ -142,6 +145,7 @@ function App() {
           {(value) => (
             <ComboboxChip value={value}>
               {value === "ada" ? "Red first" : "Red second"}
+              <ComboboxChipRemove />
             </ComboboxChip>
           )}
         </ComboboxChips>

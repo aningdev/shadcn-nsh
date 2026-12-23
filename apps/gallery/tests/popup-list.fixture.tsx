@@ -4,6 +4,7 @@ import { mount, platform, signal, Text, View } from "nsh";
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipRemove,
   ComboboxChips,
   ComboboxContent,
   ComboboxItem,
@@ -86,11 +87,35 @@ function App() {
       <Combobox multiple disabled value={locked()}>
         <ComboboxChips>
           {(value) => (
-            <ComboboxChip value={value}>{value === "blue" ? "Blue" : value}</ComboboxChip>
+            <ComboboxChip value={value}>
+              {value === "blue" ? "Blue" : value}
+              <ComboboxChipRemove />
+            </ComboboxChip>
           )}
         </ComboboxChips>
         <ComboboxContent accessibilityLabel="Locked">
           <ComboboxItem value="blue">Blue</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+      {/* One chip has its own words and no remove button, so its value stays; the other keeps both. */}
+      <Combobox multiple defaultValue={["ada", "grace"]}>
+        <ComboboxChips>
+          {(value) =>
+            value === "ada" ? (
+              <ComboboxChip value={value} testID="chip-locked">
+                You
+              </ComboboxChip>
+            ) : (
+              <ComboboxChip value={value} testID="chip-free">
+                Hopper
+                <ComboboxChipRemove testID="chip-free-remove" />
+              </ComboboxChip>
+            )
+          }
+        </ComboboxChips>
+        <ComboboxContent accessibilityLabel="Reviewers">
+          <ComboboxItem value="ada">Ada</ComboboxItem>
+          <ComboboxItem value="grace">Grace</ComboboxItem>
         </ComboboxContent>
       </Combobox>
       <Text>desktop={String(platform.desktop)}</Text>

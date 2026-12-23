@@ -52,6 +52,7 @@ Combobox
 ├── ComboboxTrigger
 ├── ComboboxChips
 │   └── ComboboxChip
+│       └── ComboboxChipRemove
 └── ComboboxContent
     ├── ComboboxEmpty
     ├── ComboboxGroup
@@ -106,9 +107,25 @@ const assignee = signal<string | null>(null);
     <ComboboxChip
       value={value}
       leading={<Avatar name={name} style={{ width: 18, height: 18 }} />}
-      showRemove={value !== "ada"}
     />
   )}
+</ComboboxChips>
+```
+
+A chip's children take the place of its title and its remove button. Leave out `ComboboxChipRemove` and the value stays:
+
+```tsx
+<ComboboxChips>
+  {(value) =>
+    value === "ada" ? (
+      <ComboboxChip value={value}>You</ComboboxChip>
+    ) : (
+      <ComboboxChip value={value}>
+        {nameOf(value)}
+        <ComboboxChipRemove />
+      </ComboboxChip>
+    )
+  }
 </ComboboxChips>
 ```
 
@@ -171,7 +188,8 @@ const results = signal<ComboboxItemData[]>([]);
 | `ComboboxContent`     | `items` (instead of `ComboboxItem` children), `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`), `children`                                                                                                  | The field and the list anchored to it; it mounts `nsh/base` Combobox; `presentation` picks a popup or a bottom sheet.  |
 | `ComboboxItem`        | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                         | One choice in the list.                                                                                                |
 | `ComboboxChips`       | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                                  | The chosen values as chips at the field's start (NSH's `prefix`).                                                      |
-| `ComboboxChip`        | `value`, `children` (its text, the item's title by default), `leading`, `showRemove` (default `true`), and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                             | One value's chip. It has to sit inside `<Combobox>`.                                                                   |
+| `ComboboxChip`        | `value`, `children` (the item's title and a `ComboboxChipRemove` by default), `leading`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                           | One value's chip. It has to sit inside `<Combobox>`.                                                                   |
+| `ComboboxChipRemove`  | `nsh/base` Button's props except `children`                                                                                                                                                                              | Takes its chip's value away; it has to sit inside a `ComboboxChip`.                                                    |
 | `ComboboxGroup`       | `children`, and every view prop                                                                                                                                                                                          | A section of the list.                                                                                                 |
 | `ComboboxGroupLabel`  | `children` (a string)                                                                                                                                                                                                    | A section's name.                                                                                                      |
 | `ComboboxEmpty`       | `children` (the message)                                                                                                                                                                                                 | What the list shows while the query matches nothing.                                                                   |
@@ -280,16 +298,19 @@ Typing beside the chips still filters through the combobox's input.
 
 <!-- api:ComboboxChip -->
 
-| Prop         | Type          | Default |
-| ------------ | ------------- | ------- |
-| `value`      | `string`      |         |
-| `children`   | `string`      |         |
-| `leading`    | `JSX.Element` |         |
-| `showRemove` | `boolean`     | `true`  |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `value`    | `string`      |         |
+| `children` | `JSX.Element` |         |
+| `leading`  | `JSX.Element` |         |
 
 <!-- /api -->
 
-`ComboboxChip` and `ComboboxChips` render only under `<Combobox>` and throw outside it: `Combobox parts must be used within <Combobox>`. A chip's label is its item's title and its remove button drops that value; `leading` puts a mark at its start, `showRemove={false}` keeps the value against a stray press, and a function child draws each chip instead of the default one. A chip drawn elsewhere, such as a summary beside the field, is the app's own: read `value` and update it on the chip's press.
+`ComboboxChip` and `ComboboxChips` render only under `<Combobox>` and throw outside it: `Combobox parts must be used within <Combobox>`. A chip's label is its item's title and its remove button drops that value; `leading` puts a mark at its start, and children replace the title and the button. A function child of `ComboboxChips` draws each chip instead of the default one. A chip drawn elsewhere, such as a summary beside the field, is the app's own: read `value` and update it on the chip's press.
+
+### ComboboxChipRemove
+
+Put it last in a `ComboboxChip`; outside one it throws. It is named after the item (`Remove Ada`) unless `accessibilityLabel` says otherwise, calls `onPress`, then takes the chip's value away with the reason `removePress`. It takes no press while the combobox is disabled.
 
 ### ComboboxItem
 
