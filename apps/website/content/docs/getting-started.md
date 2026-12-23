@@ -9,7 +9,7 @@ description: Start a new app from a template, or add shadcn-nsh to an existing N
 npx shadcn-nsh@latest create my-app
 ```
 
-`create` makes a whole app from the app template: a sidebar on desktops, a tab bar on phones, the components it uses and the platform's own theme. [Templates](./templates) shows what is in it, and the `showcase` template (`-t showcase`), a scene for every component. The rest of this page brings shadcn-nsh to an app you already have.
+`create` makes a whole app from the app template: a sidebar on desktops, a tab bar on phones, the components it uses and the platform's own theme. [Templates](./templates) shows what is in it. The `showcase` template (`-t showcase`) has a scene for every component.
 
 ## Two ways to install
 
@@ -45,7 +45,7 @@ npx shadcn-nsh@latest init
 npx shadcn-nsh@latest add button
 ```
 
-`init` writes `nsh-ui.json`, installs the theme, points each `nsh.json` at `theme.json`, and sets up the `@/` alias in an app — including the TSX `paths` restated in `tsconfig.json`, since a child's `paths` replace the base's. `add` copies the component and its `registryDependencies` (the theme and the shared files it imports) into the app; from then on the files are the app's own. [CLI](./cli) has every command, flag, default and warning.
+`init` writes `nsh-ui.json`, installs the theme, points each `nsh.json` at `theme.json`, and sets up the `@/` alias in an app. This includes the TSX `paths` in `tsconfig.json`, because a child's `paths` replace the base's. `add` copies the component and its `registryDependencies` (the theme and shared files it imports) into the app; the files are then the app's own. [CLI](./cli) has every command, flag, default and warning.
 
 ## Add a component
 
@@ -101,4 +101,4 @@ The skill covers the copy-into-app model, component API conventions, themes, ico
 | `apps/website` | Public docs; `apps/website/demos/<id>.tsx` is the page's preview |
 | `apps/gallery` | Native behavior tests and smoke pages for the same components    |
 
-Behavior, keyboard support and accessibility belong to `nsh/base`: [nsh.dev/elements](https://nsh.dev/elements). This site documents install, usage, examples and the props the styled layer adds.
+Behavior, keyboard support and accessibility belong to `nsh/base`: [nsh.dev/elements](https://nsh.dev/elements).

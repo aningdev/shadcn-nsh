@@ -106,4 +106,4 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 
 ## Materials
 
-The shadcn theme uses no material. Every surface, including `glass`, is an opaque token from the shadcn palette, and depth comes from the shadow scale.
+The shadcn theme uses no material. Every surface, including `glass`, is an opaque token from the shadcn palette.

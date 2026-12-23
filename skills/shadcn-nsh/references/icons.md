@@ -8,7 +8,7 @@ The components draw their own basic UI icons. `lib/ui/icons.tsx` ships those nod
 
 An icon value from [`lucide`](https://lucide.dev/icons) has the same shape (`[tag, attrs][]`) and assigns to `IconNode`.
 
-Everything that takes an icon takes an `IconSource`: an `IconNode`, or a string image source, such as an [`nsh-icon`](#icons-from-other-sets) set's SVG `data:` URI. A node is drawn on a canvas; a string is drawn as an image tinted through its alpha, so it follows the same size and color as a node does.
+Every icon prop takes an `IconSource`: an `IconNode`, or a string image source such as an [`nsh-icon`](#icons-from-other-sets) set's SVG `data:` URI. A node is drawn on a canvas; a string is drawn as an image tinted through its alpha, so it follows the same size and color as a node does.
 
 ## Installation
 
@@ -43,7 +43,7 @@ The color is one of the theme's roles, never a literal.
 
 ## Size and color
 
-Inside a component, the component says how large an icon is and what color it takes, so it matches the label beside it in every variant and state. Spread its glyph helper, or use its size constant:
+Inside a component, the component sets the icon's size and color to match the label beside it in every variant and state. Spread its glyph helper, or use its size constant:
 
 ```tsx
 import { RotateCw, Trash } from "lucide";
@@ -97,11 +97,11 @@ import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 </Marker>;
 ```
 
-The icon takes the control's own size and tint, so it reads like the built-in ones. What a string cannot do is what only nodes know: `weight` and `fill` are a node's, and mirroring a directional icon in a right-to-left layout is a node's — a set's icon is drawn as the set drew it.
+The icon takes the control's own size and tint. What a string cannot do is what only nodes know: `weight` and `fill` are a node's, and mirroring a directional icon in a right-to-left layout is a node's — a set's icon is drawn as the set drew it.
 
 ## In a native menu
 
-A native menu draws its own items, so it takes an image rather than a view: an item's `icon` is what `<Image>`'s `src` takes, fitted to the menu's icon size. `iconImage` writes a lucide node as that image, stroked in `currentColor`, so the menu draws it in its own text color:
+A native menu draws its own items, so an item's `icon` takes an image source like `<Image>`'s `src`, fitted to the menu's icon size. `iconImage` writes a lucide node as that image, stroked in `currentColor`, so the menu draws it in its own text color:
 
 ```tsx
 import { Copy, Mail, Share2 } from "lucide";

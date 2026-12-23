@@ -6,34 +6,15 @@
 
 ## One look, more than one palette
 
-A theme is one `AppTheme`: the TypeScript spec `defineTheme()` compiles — tokens, metrics, elevation,
-seven surfaces, control faces, feedback, motion and controls — and the `theme.json` that same build exports from it
-(the roles of both appearances, three `radius-*` layer lengths, `font-sans` / `font-mono`, and the
-fixed `scrim`; `MEDIA_GROUND` / `MEDIA_INK` are constants, not keys). A theme that ships beside another is a sparse delta over it, so it states only
-what it changes. An app is _built_ with one theme and can _carry_ more, switching between them while
-it runs with `selectTheme`.
+A theme is one `AppTheme`: the TypeScript spec `defineTheme()` compiles — tokens, metrics, elevation, seven surfaces, control faces, feedback, motion and controls — and the `theme.json` that same build exports from it (the roles of both appearances, three `radius-*` layer lengths, `font-sans` / `font-mono`, and the fixed `scrim`; `MEDIA_GROUND` / `MEDIA_INK` are constants, not keys). A theme that ships beside another is a sparse delta over it, so it states only what it changes. An app is _built_ with one theme and can _carry_ more, switching between them while it runs with `selectTheme`.
 
-Each built-in theme distills the visual style of its design system — colors, radii, surfaces, and
-motion — rather than replicating every platform widget 1:1. Apple, Material, and WinUI record that
-mapping under Design notes and trade-offs. A theme of your own is [Customizing](customizing.md); the [Theme Studio](https://shadcn-nsh.aning.dev/studio) tunes one live — base, colors, the eight paradigm axes (`corner`, `size`, `border`, `borderContrast`, `shadow`, `interaction`, `speed`, `bounce`), fonts and materials, with the continuous seeds under Custom — and copies its source.
+Each built-in theme states its colors, radii, surfaces and motion. A theme of your own is [Customizing](customizing.md); the [Theme Studio](https://shadcn-nsh.aning.dev/studio) tunes one live — base, colors, the eight paradigm axes (`corner`, `size`, `border`, `borderContrast`, `shadow`, `interaction`, `speed`, `bounce`), fonts and materials, with the continuous seeds under Custom — and copies its source.
 
-Every demo on this site can be drawn in any of these palettes: pick one with the **Demo theme**
-switch above a demo, and the previews load again in it. **Demo accent color** beside it puts another
-primary under every palette, with the label, ink, focus ring and tint derived from it. The panel above
-is the library's core controls together: buttons, tabs, popups, fields, choices, sliders, badges and
-a list. The palettes are listed in `apps/showcase/lib/palettes.ts`. Each palette has its own page,
-with the same sections: how to install it, every token it sets, and every surface it draws. Those
-pages read each theme's own spec. The contract is
-[`docs/theme.md`](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md).
+Every demo on this site can be drawn in any of these palettes: pick one with the **Demo theme** switch above a demo, and the previews load again in it. **Demo accent color** beside it puts another primary under every palette, with the label, ink, focus ring and tint derived from it. The palettes are listed in `apps/showcase/lib/palettes.ts`. Each palette has its own page: how to install it, every token it sets, and every surface it draws. The contract is [`docs/theme.md`](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md).
 
 ## Radii by role
 
-`theme.json` states one corner radius per layer in `cssVars.theme` — `radius-md` (in-page
-elements), `radius-lg` (cards, menus, popovers, toasts) and `radius-xl` (dialogs, sheets) —
-and `control("button").corner.*` makes buttons capsules (`material`, and Apple on the touch tier)
-or points / `control` (the rest). A surface nested in another takes the concentric corner,
-`rounded(outer, inset)`. Every corner that reads a theme radius
-uses `shape.curve` (`"continuous"` or `"circular"`), which `rounded()` applies in one place.
+`theme.json` states one corner radius per layer in `cssVars.theme` — `radius-md` (in-page elements), `radius-lg` (cards, menus, popovers, toasts) and `radius-xl` (dialogs, sheets) — and `control("button").corner.*` makes buttons capsules (`material`, and Apple on the touch tier) or points / `control` (the rest). A surface nested in another takes the concentric corner, `rounded(outer, inset)`. Every corner that reads a theme radius uses `shape.curve` (`"continuous"` or `"circular"`), which `rounded()` applies in one place.
 
 - **[NSH Gallery](themes/nsh-gallery.md)** — The library's own: graphite surfaces, one citrus accent, 8-point controls and 14-point cards. Graphite · nativeTheme() · other platforms · Translucent glass · radius-md 8px · radius-lg 12px. [NSH Gallery ↗](https://github.com/longbridge/nsh)
 - **[shadcn/ui](themes/shadcn.md)** — shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards. Flat · Opaque surfaces · radius-md 8px · radius-lg 12px. [shadcn/ui ↗](https://ui.shadcn.com/)
