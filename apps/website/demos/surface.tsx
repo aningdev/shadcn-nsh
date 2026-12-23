@@ -1,6 +1,7 @@
 // Surface: every surface the library has, side by side — the two in the page, the six layers over
 // it, and the eight materials a layer can name. Each says how this platform draws it.
 import {
+  activeTheme,
   chart,
   type MaterialMode,
   materials,
@@ -31,6 +32,14 @@ const LAYERS: { name: SurfaceLayerName; use: string }[] = [
   { name: "toast", use: "Notices" },
   { name: "tooltip", use: "Hints" },
 ];
+
+/** The themes whose tooltip takes the page's opposite: light in the dark, dark in the light. */
+const INVERTED_TOOLTIP = ["shadcn", "material"];
+
+const layerNote = (layer: (typeof LAYERS)[number]) =>
+  layer.name === "tooltip" && INVERTED_TOOLTIP.includes(activeTheme().id)
+    ? `${layer.use}, inverted to stand out`
+    : layer.use;
 
 const MATERIALS = Object.keys(materials) as MaterialName[];
 
@@ -95,7 +104,7 @@ function App() {
                 <Surface layer={layer().name} style={TILE}>
                   <Label
                     name={layer().name}
-                    note={layer().use}
+                    note={layerNote(layer())}
                     ink={resolveSurface({ layer: layer().name }).ink}
                   />
                 </Surface>
