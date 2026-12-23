@@ -17,8 +17,8 @@ const lab = defineTheme({
   id: "nested-material",
   label: "Nested material",
   surfaces: {
-    chrome: { material: "regular" },
-    overlay: { material: "regular" },
+    chrome: { material: "acrylic" },
+    overlay: { material: "acrylic" },
   },
 });
 
@@ -27,7 +27,8 @@ selectTheme(lab);
 const fill = (look: { style: { backgroundColor?: unknown } }) =>
   typeof look.style.backgroundColor === "string" ? look.style.backgroundColor : "";
 
-const blur = (look: { style: { backdropFilter?: string } }) => look.style.backdropFilter ?? "none";
+const blur = (look: { materialStyle: { backdropFilter?: string } }) =>
+  look.materialStyle.backdropFilter ?? "none";
 
 function App() {
   const page = resolveSurface({ layer: "chrome" });
@@ -43,6 +44,9 @@ function App() {
       <Surface role="card" testID="page-card">
         <Text>card</Text>
       </Surface>
+      <Surface layer="toast" material="glass" testID="page-highlight">
+        <Text>highlight</Text>
+      </Surface>
       <Surface layer="chrome" testID="page-glass">
         {/* Inside glass: the frame keeps its fill and paints nothing of its own. */}
         <Surface role="card" testID="nested-card">
@@ -51,6 +55,10 @@ function App() {
         {/* Nested glass is opaque too. */}
         <Surface layer="toast" testID="nested-overlay">
           <Text>overlay in glass</Text>
+        </Surface>
+        {/* The CSS highlight of a glass-class material goes with the material. */}
+        <Surface layer="toast" material="glass" testID="nested-highlight">
+          <Text>highlight in glass</Text>
         </Surface>
       </Surface>
     </View>

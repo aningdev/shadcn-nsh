@@ -1,5 +1,5 @@
 // Surface: every surface the library has, side by side — the two in the page, the six layers over
-// it, and the eight materials a layer can name. Each says how this platform draws it.
+// it, and the seven materials a layer can name. Each says how this platform draws it.
 import {
   activeTheme,
   chart,
@@ -44,12 +44,16 @@ const layerNote = (layer: (typeof LAYERS)[number]) =>
 const MATERIALS = Object.keys(materials) as MaterialName[];
 
 /** What a surface's material comes to here. */
-const DRAWN: Record<MaterialMode, string> = {
-  window: "Window material",
-  glass: "System glass",
-  native: "System material",
-  opaque: "Opaque fill",
-};
+function drawn(look: ReturnType<typeof resolveSurface>): string {
+  const DRAWN: Record<MaterialMode, string> = {
+    window: "Window material",
+    glass: "System glass",
+    native: "System material",
+    css: look.materialStyle.backdropFilter === undefined ? "CSS fill, no blur" : "CSS blur + tint",
+    opaque: "Solid fill",
+  };
+  return DRAWN[look.materialMode];
+}
 
 /** Something for a material to show through: bands of the theme's chart colors behind the tiles. */
 function Picture(props: { children: JSX.Element }) {
@@ -119,7 +123,7 @@ function App() {
                 const look = () => resolveSurface({ layer: "dock", material: name() });
                 return (
                   <Surface layer="dock" material={name()} style={TILE}>
-                    <Label name={name()} note={DRAWN[look().materialMode]} ink={look().ink} />
+                    <Label name={name()} note={drawn(look())} ink={look().ink} />
                   </Surface>
                 );
               }}

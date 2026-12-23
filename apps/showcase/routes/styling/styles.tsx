@@ -24,6 +24,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProgressiveBlur } from "@/lib/ui/surface-look";
 import { alpha, colors, isDark, tints, shape, font, resolveSurface } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
@@ -207,9 +208,8 @@ function Corners() {
   );
 }
 
-/** A blur growing toward the bottom: layers of `backdropFilter`, each masked in further along. */
-function ProgressiveBlur() {
-  const layers = [1.5, 3, 6, 12, 24];
+/** A blur growing toward the bottom, drawn by the library's five-layer `ProgressiveBlur`. */
+function ProgressiveBlurDemo() {
   return (
     <Card title="Progressive blur" subtitle="backdropFilter · maskImage">
       <View
@@ -239,32 +239,7 @@ function ProgressiveBlur() {
             </View>
           )}
         </Each>
-        <View
-          style={{
-            pointerEvents: "none",
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 120,
-          }}
-        >
-          <Each of={layers}>
-            {(r, i) => (
-              <View
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  backdropFilter: `blur(${r()}px)`, // color: mask coverage (opaque), not a paint
-                  maskImage: `linear-gradient(to bottom, transparent ${(i() / layers.length) * 100}%, black ${((i() + 1) / layers.length) * 100}%)`,
-                }}
-              />
-            )}
-          </Each>
-        </View>
+        <ProgressiveBlur edge="bottom" blur={24} style={{ height: 120 }} />
       </View>
     </Card>
   );
@@ -902,7 +877,7 @@ export function StylesDemo() {
     <DemoPage title="Styles">
       <If when={!straight}>
         <Corners />
-        <ProgressiveBlur />
+        <ProgressiveBlurDemo />
       </If>
       <Borders />
       <If when={!straight}>

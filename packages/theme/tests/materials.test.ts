@@ -13,36 +13,54 @@ import { ALL_THEMES } from "../themes";
 import { baseSpec } from "../themes/nsh-gallery";
 
 describe("materials", () => {
-  test("the built-in table has the eight materials and their system fields", () => {
+  test("the built-in table has the seven materials and their system fields", () => {
     expect(Object.keys(materials)).toEqual([
       "clear",
-      "regular",
-      "thick",
       "glass",
-      "glass-clear",
-      "glass-tinted",
-      "glass-frosted",
-      "glass-bar",
+      "mist",
+      "frosted",
+      "acrylic",
+      "smoked",
+      "mica",
     ]);
-    expect(materials.clear.ios).toBe("thin");
-    expect(materials.regular.ios).toBe("regular");
-    expect(materials.thick.ios).toBe("thick");
-    expect(materials.glass.ios).toBe("regular");
-    expect(materials.glass.glass).toBe("regular");
-    expect(materials["glass-clear"].glass).toBe("clear");
-    expect(materials["glass-clear"].ios).toBe("ultraThin");
-    expect(materials["glass-clear"].tint).toBeUndefined();
-    expect(materials["glass-tinted"].ios).toBe("regular");
-    expect(tintOf(materials["glass-tinted"], "light")).toEqual({ color: "card", alpha: 0.336 });
-    expect(tintOf(materials["glass-tinted"], "dark")).toEqual({ color: "card", alpha: 0.36 });
-    expect(materials["glass-frosted"].ios).toBe("thick");
-    expect(tintOf(materials["glass-frosted"], "light")).toEqual({ color: "card", alpha: 0.493 });
-    expect(tintOf(materials["glass-frosted"], "dark")).toEqual({ color: "card", alpha: 0.527 });
-    expect(materials["glass-bar"].ios).toBe("chrome");
-    expect(tintOf(materials["glass-bar"], "light")).toEqual({ color: "card", alpha: 0.452 });
-    expect(tintOf(materials["glass-bar"], "dark")).toEqual({ color: "card", alpha: 0.484 });
+    expect(materials.clear).toMatchObject({
+      glass: "clear",
+      ios: "ultraThin",
+      blur: 4,
+      saturate: 1.25,
+    });
+    expect(materials.glass).toMatchObject({
+      glass: "regular",
+      ios: "regular",
+      blur: 12,
+      saturate: 1.33,
+    });
+    expect(materials.mist).toMatchObject({
+      glass: "regular",
+      ios: "chrome",
+      blur: 18,
+      saturate: 1.31,
+    });
+    expect(materials.frosted).toMatchObject({
+      glass: "regular",
+      ios: "thick",
+      blur: 22,
+      saturate: 1.35,
+    });
+    expect(materials.acrylic).toMatchObject({ ios: "regular", blur: 24, saturate: 1.36 });
+    expect(materials.smoked).toMatchObject({ ios: "thick", blur: 20, saturate: 1.24 });
+    expect(materials.mica).toMatchObject({ ios: "thick", blur: 36, saturate: 1.2 });
+    expect(materials.clear.tint).toBeUndefined();
+    expect(materials.acrylic.glass).toBeUndefined();
+    expect(tintOf(materials.mist, "light")).toEqual({ fill: 0.452 });
+    expect(tintOf(materials.mist, "dark")).toEqual({ fill: 0.484 });
+    expect(tintOf(materials.frosted, "light")).toEqual({ fill: 0.493 });
+    expect(tintOf(materials.frosted, "dark")).toEqual({ fill: 0.527 });
+    expect(tintOf(materials.smoked, "light")).toEqual({ color: "foreground", alpha: 0.14 });
+    expect(tintOf(materials.smoked, "dark")).toEqual({ color: "background", alpha: 0.3 });
     for (const material of Object.values(materials)) {
-      expect(material.windows.opacity).toEqual({ light: 0.85, dark: 0.96 });
+      expect(material.opacity.light).toBeGreaterThan(0);
+      expect(material.opacity.dark).toBeGreaterThan(0);
     }
   });
 
@@ -66,17 +84,17 @@ describe("materials", () => {
       id: "override-only",
       label: "Override Only",
       extends: baseSpec,
-      materials: { regular: { ios: "chrome" } },
+      materials: { glass: { ios: "chrome" } },
     });
     const plain = defineTheme({ id: "override-plain", label: "Plain", extends: baseSpec });
-    expect(materialOf(overridden, "regular").ios).toBe("chrome");
-    expect(materialOf(plain, "regular").ios).toBe("regular");
-    expect(materials.regular.ios).toBe("regular");
+    expect(materialOf(overridden, "glass").ios).toBe("chrome");
+    expect(materialOf(plain, "glass").ios).toBe("regular");
+    expect(materials.glass.ios).toBe("regular");
   });
 
   test("a custom material with a tint resolves in every shipped theme", () => {
     const custom = defineMaterials({
-      base: { ios: "regular" },
+      base: { ios: "regular", blur: 10, saturate: 1.2, opacity: { light: 0.6, dark: 0.7 } },
       "test-custom": {
         extends: "base",
         tint: { color: "primary", alpha: 0.12 },
@@ -101,7 +119,9 @@ describe("materials", () => {
         extends: baseSpec,
         id: "test-extra-material",
         label: "Test Extra Material",
-        materials: { custom: { ios: "regular" } } as never,
+        materials: {
+          custom: { ios: "regular", blur: 10, saturate: 1.2, opacity: { light: 0.6, dark: 0.7 } },
+        } as never,
       }),
     ).toThrow('unknown material "custom"');
     expect(() =>
@@ -109,15 +129,15 @@ describe("materials", () => {
         extends: baseSpec,
         id: "test-bad-field",
         label: "Test Bad Field",
-        materials: { regular: { blur: 4 } } as never,
+        materials: { glass: { glow: 4 } } as never,
       }),
-    ).toThrow('unknown field "blur"');
+    ).toThrow('unknown field "glow"');
     expect(() =>
       defineTheme({
         extends: baseSpec,
         id: "test-bad-ios",
         label: "Test Bad iOS",
-        materials: { regular: { ios: 4 } } as never,
+        materials: { glass: { ios: 4 } } as never,
       }),
     ).toThrow("ios needs a material name");
   });

@@ -233,12 +233,12 @@
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.material` | 玻璃面的材质 | `glass` | — | `glass` | — | `clear` |
+| `surfaces.glass.material` | 玻璃面的材质 | `glass` | — | `glass` | — | `acrylic` |
 | `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
-| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `regular` | — | `thick` |
-| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `regular` | — | `regular` |
-| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `thick` | — | `thick` |
-| `surfaces.hint.material` | 提示面的材质 | — | — | `regular` | — | `regular` |
+| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `acrylic` | — | `mica` |
+| `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `acrylic` | — | `acrylic` |
+| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `mica` | — | `mica` |
+| `surfaces.hint.material` | 提示面的材质 | — | — | `acrylic` | — | `acrylic` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.modal.elevation` | 对话框与抽屉面的平台阴影高度（dp） | — | — | — | 6 | — |

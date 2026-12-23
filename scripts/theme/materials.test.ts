@@ -33,20 +33,20 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("Apple wears glass on its chrome, floating roles and the glass role", () => {
-    expect(cell("chrome", "apple")).toBe("regular");
-    expect(cell("overlay", "apple")).toBe("regular");
-    expect(cell("modal", "apple")).toBe("thick");
-    expect(cell("hint", "apple")).toBe("regular");
+  test("Apple wears acrylic on its chrome and floating roles and mica on modal", () => {
+    expect(cell("chrome", "apple")).toBe("acrylic");
+    expect(cell("overlay", "apple")).toBe("acrylic");
+    expect(cell("modal", "apple")).toBe("mica");
+    expect(cell("hint", "apple")).toBe("acrylic");
     expect(cell("glass", "apple")).toBe("glass");
   });
 
-  test("WinUI 3 wears thick chrome, thin glass and its floating roles", () => {
-    expect(cell("chrome", "winui")).toBe("thick");
-    expect(cell("overlay", "winui")).toBe("regular");
-    expect(cell("modal", "winui")).toBe("thick");
-    expect(cell("hint", "winui")).toBe("regular");
-    expect(cell("glass", "winui")).toBe("clear");
+  test("WinUI 3 wears mica chrome, acrylic on every floating role", () => {
+    expect(cell("chrome", "winui")).toBe("mica");
+    expect(cell("overlay", "winui")).toBe("acrylic");
+    expect(cell("modal", "winui")).toBe("mica");
+    expect(cell("hint", "winui")).toBe("acrylic");
+    expect(cell("glass", "winui")).toBe("acrylic");
   });
 
   test("Material has no glass: every surface is opaque", () => {
@@ -56,8 +56,8 @@ describe("materialMatrix", () => {
   });
 
   test("materialLabel names a material or none", () => {
-    expect(materialLabel("thick")).toBe("thick");
-    expect(materialLabel("glass-frosted")).toBe("glass-frosted");
+    expect(materialLabel("mica")).toBe("mica");
+    expect(materialLabel("frosted")).toBe("frosted");
     expect(materialLabel(undefined)).toBe(NONE);
     expect(materialLabel(null)).toBe(NONE);
   });
@@ -69,19 +69,18 @@ describe("materialMatrix", () => {
     expect(page).toContain("## 3 层级 × 平台");
     expect(Object.keys(materials)).toEqual([
       "clear",
-      "regular",
-      "thick",
       "glass",
-      "glass-clear",
-      "glass-tinted",
-      "glass-frosted",
-      "glass-bar",
+      "mist",
+      "frosted",
+      "acrylic",
+      "smoked",
+      "mica",
     ]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
-    expect(page.replace(/ {2,}/g, " ")).toContain("| `glass-bar` |");
+    expect(page.replace(/ {2,}/g, " ")).toContain("| `frosted` |");
     expect(page.replace(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
     expect(page.replace(/ {2,}/g, " ")).toContain(
-      "| `popover` | opaque | native | native | opaque | opaque | opaque | menu，behindWindow，state active |",
+      "| `popover` | opaque | native | native | opaque | css | css | menu，behindWindow，state active |",
     );
   });
 });

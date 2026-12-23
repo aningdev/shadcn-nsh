@@ -24,7 +24,7 @@ function App() {
       <Surface layer="popover" testID="popover" style={SIZE} />
       <Surface layer="popover" elevation={false} testID="flat-popover" style={SIZE} />
       <Surface layer="dock" testID="dock" style={SIZE} />
-      <Surface layer="dock" material="glass-clear" testID="clear" style={SIZE} />
+      <Surface layer="dock" material="clear" testID="clear" style={SIZE} />
       <Surface layer="dock" interactive testID="pressable" style={SIZE} />
       <Surface layer="dock" testID="outer">
         <Surface layer="dock" interactive testID="inner">

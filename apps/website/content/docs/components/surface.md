@@ -75,24 +75,23 @@ import { Surface } from "@/components/ui/surface";
 
 ### Material
 
-`material` names one from the theme's table (`theme/materials.ts`):
+`material` names one from the theme's table (`theme/materials.ts`), or `null` for no material:
 
-| `material`      | What it is                                   |
-| --------------- | -------------------------------------------- |
-| `clear`         | The thinnest system blur                     |
-| `regular`       | The system blur most panels take             |
-| `thick`         | The thickest blur, for a large panel         |
-| `glass`         | System glass                                 |
-| `glass-clear`   | The clearest glass                           |
-| `glass-tinted`  | Glass with some of the card's colour         |
-| `glass-frosted` | Glass with the most of it, for dense content |
-| `glass-bar`     | Glass for a bar along an edge                |
+| `material` | What it is                                                               |
+| ---------- | ------------------------------------------------------------------------ |
+| `clear`    | The thinnest glass-class material; blur 4, saturate 1.25                 |
+| `glass`    | Regular glass-class material; blur 12, saturate 1.33                     |
+| `mist`     | Chilled glass tinted with the layer's own fill; blur 18, saturate 1.31   |
+| `frosted`  | Dense glass with the most of that tint; blur 22, saturate 1.35           |
+| `acrylic`  | Desktop acrylic; blur 24, saturate 1.36                                  |
+| `smoked`   | Smoked desktop panel with an ink/background tint; blur 20, saturate 1.24 |
+| `mica`     | Dense desktop panel; blur 36, saturate 1.20                              |
 
-The three blurs differ on iOS; on macOS each is the layer's own system material. System glass is for `chrome` and `dock` on iOS 26, macOS 26 and Android 13 and later; elsewhere a glass material draws the system blur. Where neither is drawn (web, Linux, Windows) the layer shows its opaque fill, and a material inside another glass surface is opaque too.
+`material={null}` draws no material: the layer paints its own opaque background, the final **Solid** rung. Otherwise the runtime picks the strongest rung the platform draws: system window → system glass (iOS 26+, macOS 26+, Android 13+ on `chrome` / `dock`) → native platform material → CSS blur and tint → Solid. CSS draws on web and Windows views, Android 31+ views and Linux; Windows popups keep the native blur, Android ≤ 30 and iOS popups stay Solid. On Linux CSS draws the fill and glass highlight without `backdropFilter`, so every layer uses a higher opacity floor. CSS glass-class materials (`clear`, `glass`, `mist`, `frosted`) add a 135° highlight gradient and a top inner highlight; `acrylic`, `smoked` and `mica` do not. A material inside another material surface falls to Solid.
 
 ```tsx
-<Surface layer="dock" material="glass-clear" style={{ padding: 8 }}>
-  <Text>Clear glass</Text>
+<Surface layer="dock" material="glass" style={{ padding: 8 }}>
+  <Text>Glass over a picture</Text>
 </Surface>
 ```
 
@@ -141,7 +140,7 @@ An anchored `Overlay` is its own window on the desktops; `popup` gives the panel
 | ------------------- | --------------------------- | -------- |
 | `role`              | `ViewSurfaceRole`           | `"card"` |
 | `layer`             | `SurfaceLayerName`          |          |
-| `material`          | `MaterialName`              |          |
+| `material`          | `MaterialName \| null`      |          |
 | `popup`             | `boolean`                   | `false`  |
 | `interactive`       | `boolean`                   | `false`  |
 | `elevation`         | `boolean`                   | `true`   |

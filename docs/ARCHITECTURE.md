@@ -43,7 +43,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - 真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。
   - 运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 是唯一出口（应用装到的 `lib/ui/theme.ts`；包入口 `index.ts` 只从它转出），各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。
-  - 契约与材质见 [`theme.md`](theme.md)。
+  - 契约与材质见 [`theme.md`](theme.md)。词汇：**Surface** 是主题解析出的一个表面（`materialStyle` / `style` / `platformProps`）；**Layer** 是堆叠层级（`LAYERS` 决定角色、host、windowLevel 与嵌套）；**Material** 是 `materials.ts` 的 7 个内置材质（`clear` / `glass` / `mist` / `frosted` / `acrylic` / `smoked` / `mica`，可带 `tint`）；**CSS** 档是 `materialMode === "css"`（半透明填充 + `backdropFilter: blur/saturate`，Linux 无 `backdropFilter`，玻璃类加高光）；**Solid** 是落到 `opaque` 的表面（`material: null`、嵌套、终端与无平台材质的路径），只画角色不透明底。chrome 不写死 Solid，按 `window → glass → native → css → opaque` 五档与其他层同一阶梯。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
 - `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：`lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、`arbitraryValue`、部件映射、`stateProps`
@@ -158,7 +158,7 @@ flowchart TD
 
 `platform.idiom === "terminal"` 是字符终端档。终端的行为只在 `packages/theme` 与 `packages/ui/lib/` 统一给出，组件文件不分支，也不读 `terminal` 与 `TERMINAL_*`。
 
-- 表面与材质：走 `opaque`（`options.terminal`），不画材质与模糊；卡片无圆角，边框一格（`stroke.hairline`）。
+- 表面与材质：走 `opaque`（Solid，`options.terminal`），不画材质与模糊；卡片无圆角，边框一格（`stroke.hairline`）。
 - 几何：控件高取 `TERMINAL_ROW`，内边距与间距取 `TERMINAL_COLUMN`，表面与行的间距取 `TERMINAL_GAP`；字段高三行，`choice` 高一行；列表无分隔线与行 bleed；不做触屏命中区扩展。
 - 交互：不动画，直接切换；按压不缩放、不拉伸；`field.trigger: "button"` 不生效，字段保持字段框。
 - 系统能力：`accentColor()` 为 `null`；`list.item.selectedMaterial` 的系统材质不生效；`system-*` 只在 iOS / Android 走系统控件，其余平台（含终端）用本库控件。

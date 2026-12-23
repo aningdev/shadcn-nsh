@@ -1,4 +1,4 @@
-import { hasMaterial, materialOf, tintOf } from "../../packages/theme/materials";
+import { hasMaterial, isFillTint, materialOf, tintOf } from "../../packages/theme/materials";
 /**
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
@@ -495,7 +495,11 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       for (const [name, override] of Object.entries(spec.materials ?? {})) {
         if (!hasMaterial(name)) fail(`materials.${name} is not a built-in material`);
         const tint = tintOf(override, mode);
-        if (tint !== undefined && layerColor(tint as never, entry, mode) === undefined) {
+        if (
+          tint !== undefined &&
+          !isFillTint(tint) &&
+          layerColor(tint as never, entry, mode) === undefined
+        ) {
           fail(`materials.${name}.${mode} tint must resolve to a colour`);
         }
       }
@@ -522,7 +526,11 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           fail(`${at} material glass clear is only allowed on glass`);
         }
         const tint = tintOf(material, mode);
-        if (tint !== undefined && layerColor(tint as never, entry, mode) === undefined) {
+        if (
+          tint !== undefined &&
+          !isFillTint(tint) &&
+          layerColor(tint as never, entry, mode) === undefined
+        ) {
           fail(`${at} material tint must resolve to a colour`);
         }
       }

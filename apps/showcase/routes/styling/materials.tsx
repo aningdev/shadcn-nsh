@@ -1,4 +1,4 @@
-// Materials: the theme's eight materials over one picture, in the layer chosen, each saying what this
+// Materials: the theme's seven materials over one picture, in the layer chosen, each saying what this
 // platform draws for it; then the system's own material behind a whole window, in two small windows
 // the app opens: a focus timer (`hud`) and a quick note (`popover`).
 
@@ -60,7 +60,7 @@ function MaterialTile(props: { name: MaterialName; layer: SurfaceLayerName }) {
 function MaterialsCard() {
   const layer = signal<SurfaceLayerName>("dock");
   return (
-    <DemoCard title="Materials" subtitle="One picture, eight materials, in the layer you choose">
+    <DemoCard title="Materials" subtitle="One picture, seven materials, in the layer you choose">
       <Tabs value={layer()} onValueChange={(value) => layer.set(value as SurfaceLayerName)}>
         <TabsList accessibilityLabel="Layer">
           <Each of={LAYERS}>

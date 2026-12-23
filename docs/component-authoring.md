@@ -115,11 +115,11 @@ bun run new:component <id> --view [--family]
 
 ## 层级
 
-**层级是结构，不是主题选项。** 组件画在哪一层由界面里的位置决定，只有 8 层（角色、宿主与材质表见 [`theme.md`](theme.md#层级与材质)）。层级决定角色、宿主（视图或弹窗）、平台材质与叠放次序；主题只填角色，不按层级分支。组件不写 `platform.macos` / `theme.id` 挑材质，不手写 `macos.backdrop`、`backdropMaterial`、`materialMode` 或 `LAYERS` 扫描。
+**层级是结构，不是主题选项。** 组件画在哪一层由界面里的位置决定，只有 8 层（角色、宿主与材质表见 [`theme.md`](theme.md#层级与材质)）。层级决定角色、宿主（视图或弹窗）、材质档（系统 / 原生 / CSS / Solid）与叠放次序；主题只填角色，不按层级分支。组件不写 `platform.macos` / `theme.id` 挑材质，不手写 `macos.backdrop`、`backdropMaterial`、`materialMode` 或 `LAYERS` 扫描。
 
 - **统一从层级取。** in-flow 面写 `resolveSurface({ role: "card" })` / `resolveSurface({ role: "inset" })`；有角色的层级面写 `resolveSurface({ layer, nested })`；内联浮层本体写 `resolveSurface({ layer, elevation: false })`；弹窗宿主用 `popupHost(resolveSurface({ layer, host: "popup" }))` 拿 `{ popupMacos?, popupWindows?, style }`；面内框用 `popupContentLook(resolveSurface({ layer, host: "popup" }))`。`role` 与 `layer` 互斥，`material` 可覆盖或传 `null` 清掉；不用旧 role 代替层级，不直接读 `activeSpec().surfaces[role]`。
-- **宿主接平台通道。** 能写平台 props 的真实视图展开解析结果的 `platformProps` / `materialStyle`，或用 `<SurfaceFrame look={look}>`；弹层盒把 `popupMacos` / `popupWindows` 交给宿主视图，样式用 `popupHost(resolveSurface({ layer, host: "popup" })).style`。只接样式的闭合部件用 `look.style`（自带不透明底色），不要拿它冒充已经接过平台材质。
-- **嵌套只画一次。** 材质表面套材质表面时内层传 `{ nested: true }`（或由 `SurfaceFrame` / `Surface` 上下文自动记录），内层降为 `opaque`，不叠第二层模糊或平台材质。
+- **宿主接材质通道。** 能写平台 props 的真实视图展开解析结果的 `platformProps` / `materialStyle`（CSS 档的 `materialStyle` 已含半透明填充、`backdropFilter` 与玻璃高光，Linux 没有 `backdropFilter`），或用 `<SurfaceFrame look={look}>`；弹层盒把 `popupMacos` / `popupWindows` 交给宿主视图，样式用 `popupHost(resolveSurface({ layer, host: "popup" })).style`。只接样式的闭合部件用 `look.style`（自带不透明底色），不要拿它冒充已经接过材质；`materialMode === "css"` 的平台差异由 theme runtime 处理，组件不按平台分支。
+- **嵌套只画一次。** 材质表面套材质表面时内层传 `{ nested: true }`（或由 `SurfaceFrame` / `Surface` 上下文自动记录），内层降为 `opaque`（Solid），不叠第二层模糊、平台材质或玻璃高光。
 - **叠放次序由 `Layers` 与 `registerLayer` 管。** 有顶层模态根时，`DialogContent` 在模态根里画 `<Layers />`，`Toast` 在 `useEffect` 里 `registerLayer("toast", () => toast())` 并返回注销；`Layers` 按 `LAYERS` 的次序画注册的层。组件里不另写 `zIndex` 或复制弹窗排序。
 - **层级不改变结构。** 指针与触屏只改 host、角色与密度（`layerRole` / `layerHost` / `resolveSurface({ layer })` 已按运行时输入档位读表），JSX 结构与圆角不因副档分叉。
 

@@ -211,13 +211,19 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   const inside = () => ownsGlass || parent();
   const skin = () => {
     if (props.look.material === null || !parent()) return lookClasses(props.skin);
-    const { backgroundColor, backdropFilter, glassEffect, glassTintColor } = look().materialStyle;
+    const drawn = look().materialStyle;
+    const own = props.look.materialStyle;
     return lookClasses({
       ...props.skin,
-      backgroundColor,
-      backdropFilter,
-      glassEffect,
-      glassTintColor,
+      backgroundColor: drawn.backgroundColor,
+      backdropFilter: drawn.backdropFilter,
+      glassEffect: drawn.glassEffect,
+      glassTintColor: drawn.glassTintColor,
+      // The CSS rung's glass highlight goes with the material; a skin's own gradient or shadow stays.
+      ...(props.skin.backgroundImage === own.backgroundImage
+        ? { backgroundImage: drawn.backgroundImage }
+        : {}),
+      ...(props.skin.boxShadow === own.boxShadow ? { boxShadow: drawn.boxShadow } : {}),
     });
   };
   return (
@@ -318,20 +324,36 @@ export interface ProgressiveBlurOptions {
   readonly fadeStop?: number;
 }
 
+/** The five stacked backdrop-filter layers of `ProgressiveBlur`. */
+const PROGRESSIVE_BLUR_LAYERS = 5;
+const PROGRESSIVE_BLUR_INDICES = Array.from(
+  { length: PROGRESSIVE_BLUR_LAYERS },
+  (_, index) => index,
+);
+
 /**
- * A backdrop blur that fades off one edge: NSH `backdropFilter: blur()` masked by a linear
- * gradient. The mask is opaque at the edge and clear by `fadeStop`, so content under the far
- * side stays sharp. Colors in the gradient are mask coverage, not paint.
+ * One layer of the progressive blur: its radius doubles towards the blurred edge, and its mask
+ * turns opaque further in, so the blur grows towards that edge by `fadeStop` and clears beyond it.
+ * Colors in the gradient are mask coverage, not paint.
  */
-function progressiveBlurStyle(options?: ProgressiveBlurOptions): ViewStyle {
+function progressiveBlurLayerStyle(index: number, options?: ProgressiveBlurOptions): ViewStyle {
   const edge = options?.edge ?? "top";
   const blur = options?.blur ?? 20;
-  const fadeStop = Math.round((options?.fadeStop ?? 0.68) * 100);
-  // color: mask coverage (opaque at the edge), not a paint
-  const mask = `linear-gradient(${edge === "bottom" ? "to top" : "to bottom"}, black 0%, transparent ${fadeStop}%)`;
+  const fade = (options?.fadeStop ?? 0.68) * 100;
+  const clear = 100 - fade;
+  const start = clear + fade * (index / PROGRESSIVE_BLUR_LAYERS);
+  const end = clear + fade * ((index + 1) / PROGRESSIVE_BLUR_LAYERS);
+  const radius = blur / 2 ** (PROGRESSIVE_BLUR_LAYERS - 1 - index);
   return {
-    backdropFilter: `blur(${blur}px)`,
-    maskImage: mask,
+    position: "absolute",
+    start: 0,
+    end: 0,
+    top: 0,
+    bottom: 0,
+    pointerEvents: "none",
+    backdropFilter: `blur(${radius}px)`,
+    // color: mask coverage for the blur band, not paint.
+    maskImage: `linear-gradient(${edge === "bottom" ? "to bottom" : "to top"}, transparent ${start}%, black ${end}%)`,
   };
 }
 
@@ -344,12 +366,19 @@ export interface ProgressiveBlurProps extends ProgressiveBlurOptions {
 }
 
 /**
- * A non-interactive band of `progressiveBlurStyle` along the top (or bottom) of the nearest
- * positioned ancestor. The terminal draws nothing: a blur there has no backdrop to sample.
- * `style` covers the default band (64 points, pinned to `start` and `end`).
+ * A non-interactive band of five stacked backdrop-filter layers along the top (or bottom) of the
+ * nearest positioned ancestor: each layer doubles the blur radius, the strongest equals `blur`,
+ * and the masks fade in towards that edge so content under the far side stays sharp. The terminal
+ * draws nothing: a blur there has no backdrop to sample. `style` covers the default band (64
+ * points, pinned to `start` and `end`).
  */
 export function ProgressiveBlur(props: ProgressiveBlurProps) {
   if (terminal) return null;
+  const options = (): ProgressiveBlurOptions => ({
+    edge: props.edge,
+    blur: props.blur,
+    fadeStop: props.fadeStop,
+  });
   return (
     <View
       class={props.class}
@@ -362,11 +391,14 @@ export function ProgressiveBlur(props: ProgressiveBlurProps) {
           end: 0,
           height: 64,
           ...(props.edge === "bottom" ? { bottom: 0 } : { top: 0 }),
-          ...progressiveBlurStyle({ edge: props.edge, blur: props.blur, fadeStop: props.fadeStop }),
         },
         props.style ?? null,
       ]}
-    />
+    >
+      <Each of={PROGRESSIVE_BLUR_INDICES}>
+        {(index) => <View style={progressiveBlurLayerStyle(index(), options())} />}
+      </Each>
+    </View>
   );
 }
 

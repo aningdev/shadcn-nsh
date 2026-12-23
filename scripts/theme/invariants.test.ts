@@ -230,7 +230,7 @@ describe("validateThemeInvariants", () => {
     );
 
     const onCard = patch({
-      surfaces: { card: { material: "regular" } },
+      surfaces: { card: { material: "glass" } },
     } as never);
     expect(validateThemeInvariants(onCard)).toContainEqual(
       expect.stringContaining("material is only allowed on chrome, overlay, modal, hint and glass"),
@@ -240,11 +240,11 @@ describe("validateThemeInvariants", () => {
       surfaces: { overlay: { material: "clear" } },
     } as never);
     expect(validateThemeInvariants(thinOnOverlay)).toContainEqual(
-      expect.stringContaining("ios thin is only allowed on chrome and glass"),
+      expect.stringContaining("ios ultraThin is only allowed on chrome and glass"),
     );
 
     const clearOnOverlay = patch({
-      surfaces: { overlay: { material: "glass-clear" } },
+      surfaces: { overlay: { material: "clear" } },
     } as never);
     expect(validateThemeInvariants(clearOnOverlay)).toContainEqual(
       expect.stringContaining("material glass clear is only allowed on glass"),

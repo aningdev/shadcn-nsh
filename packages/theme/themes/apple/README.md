@@ -6,17 +6,17 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 **色彩。** 亮色 `background` / `card` / `popover` 为白 `#FFFFFF`，`foreground` 为黑；`primary` / `ring` / `info` 为 systemBlue `#007AFF`（`oklch(0.60276 0.21771 257.424)`）。暗色背景为黑，`primary` 为 `oklch(0.62425 0.20558 255.486)`。`inset` 亮色 `#F2F2F7`（`oklch(0.96257 0.00665 286.274)`），暗色 `oklch(0.29471 0.00718 285.951)`。调色板覆写自带 `primary`，不再有单独的强调色键。`tintAlpha` 为 `0.12`。`scrim` 为 `oklch(0 0 0 / 0.4)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface 与玻璃。** 五个角色带系统材质：`chrome`、`overlay`、`hint` 与 `glass` 用 `regular`，`modal` 用 `thick`；`card`、`raised`、`inset`、`primary` 是不透明实色。每个角色的 `background` 都不透明，运行时按材质名解析平台参数，平台原生时画在 `backdropMaterial` / `macos.backdrop` / 26+ 的 `glassEffect` 之上；平台画不了系统材质时直接用角色自己的不透明表面，没有 CSS 回退。边统一为 `GLASS_EDGE` 亮发丝。
+**Surface 与玻璃。** 五个角色带共享材质：`chrome`、`overlay`、`hint` 用 `acrylic`，`modal` 用 `mica`，`glass` 用 `glass`；`card`、`raised`、`inset`、`primary` 是不透明实色。运行时按材质名走阶梯：系统原生（`backdropMaterial` / `macos.backdrop` / 26+ 的 `glassEffect`）、CSS 降级（tint、opacity 与 `backdropFilter`）或最后的 Solid（角色自己的不透明底）。边统一为 `GLASS_EDGE` 亮发丝。
 
 | 角色      | 材质      | iOS native                                    | macOS native                            |
 | --------- | --------- | --------------------------------------------- | --------------------------------------- |
-| `chrome`  | `regular` | `regular`                                     | `sidebar`（26+ `glassEffect: regular`） |
-| `overlay` | `regular` | `regular`                                     | `menu`（popup）/ `popover`（view）      |
-| `modal`   | `thick`   | `thick`                                       | `sheet`                                 |
-| `hint`    | `regular` | `regular`                                     | `toolTip`                               |
+| `chrome`  | `acrylic` | `regular`                                     | `sidebar`（26+ `glassEffect: regular`） |
+| `overlay` | `acrylic` | `regular`                                     | `menu`（popup）/ `popover`（view）      |
+| `modal`   | `mica`    | `thick`                                       | `sheet`                                 |
+| `hint`    | `acrylic` | `regular`                                     | `toolTip`                               |
 | `glass`   | `glass`   | 26+ `glassEffect: regular`，26 以下 `regular` | 26+ `glassEffect: regular`              |
 
-阅读面板不带折射着色器（#507）；没有玻璃的角色保持不透明底。
+阅读面板不带折射着色器（#507）；平台画不出系统材质时走 CSS，最后才是 Solid 不透明底。
 
 阴影是 0.5px 发丝描边加投影（`lg` / `xl`）。`card` 无投影。
 

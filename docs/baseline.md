@@ -102,7 +102,9 @@
 - 退出比进入快，键盘高亮不带动画；同级切换只淡入淡出，层级下钻和返回带一点位移；高频筛选不做动画。
 - 减弱动效时所有过渡瞬时、不位移、不用弹簧，只保留透明度的瞬时变化；循环动画静止。
 - 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；写法见 [`component-authoring.md`](component-authoring.md#动效)，时序与预设见 [`theme.md`](theme.md#材质-动效协同与交互反馈)。
-- 减弱透明度时材质改为实色；增强对比度时边与焦点环加粗加强。
+- 材质按主题表与平台阶梯绘制：系统窗口 → 系统玻璃 → 原生材质 → CSS 模糊与半透明填充 → **Solid**（角色自己的不透明底，`material: null` 总是 Solid）。增删材质只改主题数据（`packages/theme/materials.ts` 的 7 个内置材质：`clear` / `glass` / `mist` / `frosted` / `acrylic` / `smoked` / `mica`），组件不自写材质或模糊。
+- Web、Windows 视图、Android 31+ 视图与 **Linux** 走 CSS 档：半透明填充加 `backdropFilter`；Linux 的视图与弹层没有 `backdropFilter`，只画抬高不透明度的填充与玻璃高光。**Safari** 画不好 `backdropFilter` 时靠 CSS 阅读下限（浅 .85 / 深 .96）保持文字可读；玻璃类 CSS 材质加高光渐变与顶部内高光，非玻璃类不加，外层已有渐变或高光时跳过。
+- 减弱动态不剥夺静态材质、模糊与高光，只去掉位移、形变、弹簧与循环动画（见上）；不探测系统“降低透明度”（NSH 无此 API）。增强对比度时边与焦点环加粗加强。
 
 验收：[motion.test.tsx](../apps/gallery/tests/motion.test.tsx)、[motion-overlay.test.tsx](../apps/gallery/tests/motion-overlay.test.tsx)、[input-motion.test.tsx](../apps/gallery/tests/input-motion.test.tsx)、[ui-rules.test.ts](../scripts/lint/ui-rules.test.ts)（动效写法）。
 

@@ -16,7 +16,7 @@ async function show(app: App) {
 test("Materials: the layer decides between system glass and the system's blur", async () => {
   const app = await open("../App.tsx", wide);
   await show(app);
-  for (const name of ["clear", "regular", "thick", "glass", "glass-clear", "glass-bar"])
+  for (const name of ["clear", "glass", "mist", "frosted", "acrylic", "smoked", "mica"])
     expect(app.texts()).toContain(name);
   expect(app.texts()).toContain("draws: system glass clear");
   await app.press("text:Modal");
@@ -56,6 +56,6 @@ test("Materials: a saved note closes its window and shows on the page", async ()
 test("Materials: a phone draws the materials and says where the windows run", async () => {
   const app = await open("../App.tsx", phone);
   await show(app);
-  expect(app.texts()).toContain("glass-frosted");
+  expect(app.texts()).toContain("frosted");
   expect(app.count("text:Open focus timer")).toBe(0);
 });
