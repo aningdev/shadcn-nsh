@@ -228,6 +228,7 @@ export function NavStack<R>(props: NavStackProps<R>) {
 export function PageHeader(props: PageHeaderProps) {
   const pane = WindowPaneContext();
   const look = navPageLook;
+  const trailing = computed(() => props.trailing);
   const covered = () =>
     windowContentSurface() !== null ||
     (pane != null && resolveSurface({ layer: "chrome" }).materialMode === "window");
@@ -249,7 +250,7 @@ export function PageHeader(props: PageHeaderProps) {
         <BackButton onPress={() => props.back?.()} />
       </If>
       <Text style={lookClasses(look.title()).rest}>{props.title ?? ""}</Text>
-      <If when={props.trailing}>{props.trailing}</If>
+      <If when={trailing()}>{(item) => item()}</If>
     </View>
   );
 }

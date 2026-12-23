@@ -332,9 +332,8 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
     defaultOpen: props.defaultOpen,
     onOpenChange: props.onOpenChange,
   });
-  // children-lint: one read for whether there are permanent items; the menu draws a re-read value.
-  const readExtra = () => props.children;
-  const extra = readExtra();
+  const kids = computed(() => props.children);
+  const extra = kids();
   const hasExtra = drawsExtra(extra);
   bar.enableOverflow(hasExtra);
 
@@ -401,7 +400,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
           <If when={foldedSections().length > 0 && hasExtra}>
             <MenuSeparator />
           </If>
-          {readExtra()}
+          {kids()}
         </MenuContent>
       </Menu>
     </If>

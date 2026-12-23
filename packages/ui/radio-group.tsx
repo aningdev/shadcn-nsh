@@ -156,9 +156,6 @@ export function RadioGroup(props: RadioGroupProps) {
 
 /** One option in a `RadioGroup`. The ring sits ahead of the label. */
 export function RadioGroupItem(props: RadioGroupItemProps) {
-  // children-lint: a string label and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
   const [, rest] = split(props, [
     "id",
     "value",
@@ -213,51 +210,56 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   };
   return (
     <RowLeadingContext.Provider value={() => outerLeading() + leading()}>
-      <BaseRadioGroupItem
-        {...rest}
-        testID={props.testID}
-        checked={checked()}
-        onChange={change}
-        disabled={field.disabled()}
-        // Alone (a ring with no label, not a tile or a segment) a finger gets the theme's hit target.
-        hitSlop={
-          props.hitSlop ??
-          (kids == null && !tile() && props.indicator !== false
-            ? choiceHitSlop(scale())
-            : undefined)
-        }
-        class={joinClass(
-          [
-            "group",
-            inkClass(colors.foreground),
-            tile() ? look.class : lookClasses(ring(), "focus-visible").class,
-            tile() ? null : disabledClass(),
-          ]
-            .filter(Boolean)
-            .join(" "),
-          props.class,
-        )}
-        style={[tile() ? look.style : choiceRow(), props.style ?? null]}
-        hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
-        activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
-        focusVisibleStyle={[
-          tile() ? look.focusVisibleStyle : lookClasses(ring()).rest,
-          props.focusVisibleStyle ?? null,
-        ]}
-        disabledStyle={props.disabledStyle ?? null}
-      >
-        <If when={props.indicator ?? true}>
-          <RadioRing
-            on={checked()}
-            scale={scale}
+      {(() => {
+        const kids = computed(() => props.children);
+        return (
+          <BaseRadioGroupItem
+            {...rest}
+            testID={props.testID}
+            checked={checked()}
+            onChange={change}
             disabled={field.disabled()}
-            invalid={invalid()}
-            testID={partTestID(props.testID, "ring")}
-          />
-        </If>
-        {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
-        <AsText style={CHOICE_LABEL}>{readKids()}</AsText>
-      </BaseRadioGroupItem>
+            // Alone (a ring with no label, not a tile or a segment) a finger gets the theme's hit target.
+            hitSlop={
+              props.hitSlop ??
+              (kids() == null && !tile() && props.indicator !== false
+                ? choiceHitSlop(scale())
+                : undefined)
+            }
+            class={joinClass(
+              [
+                "group",
+                inkClass(colors.foreground),
+                tile() ? look.class : lookClasses(ring(), "focus-visible").class,
+                tile() ? null : disabledClass(),
+              ]
+                .filter(Boolean)
+                .join(" "),
+              props.class,
+            )}
+            style={[tile() ? look.style : choiceRow(), props.style ?? null]}
+            hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
+            activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
+            focusVisibleStyle={[
+              tile() ? look.focusVisibleStyle : lookClasses(ring()).rest,
+              props.focusVisibleStyle ?? null,
+            ]}
+            disabledStyle={props.disabledStyle ?? null}
+          >
+            <If when={props.indicator ?? true}>
+              <RadioRing
+                on={checked()}
+                scale={scale}
+                disabled={field.disabled()}
+                invalid={invalid()}
+                testID={partTestID(props.testID, "ring")}
+              />
+            </If>
+            {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
+            <AsText style={CHOICE_LABEL}>{kids()}</AsText>
+          </BaseRadioGroupItem>
+        );
+      })()}
     </RowLeadingContext.Provider>
   );
 }

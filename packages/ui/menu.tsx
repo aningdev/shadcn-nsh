@@ -1,7 +1,7 @@
 // A list of actions opened from a button.
 
 import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
-import { context, keymap, platform, split, Text, View } from "nsh";
+import { computed, context, keymap, platform, split, Text, View } from "nsh";
 import {
   Menu as BaseMenu,
   MenuButton as BaseMenuButton,
@@ -891,12 +891,17 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
   // own — so both keep the chevron that says a submenu opens. A plain string is what the touch
   // screen's back row takes; it re-reads the child so it follows a changing label.
   const disabled = Boolean(props.disabled ?? ctx.disabled);
+  const kids = computed(() => props.children);
+  const [, rest] = split(props, ["children"]);
   ctx.label.read = () => {
-    // children-lint: the touch screen's back row reads the trigger label when it draws.
-    const kids = props.children;
-    return typeof kids === "string" ? kids : undefined;
+    const value = kids();
+    return typeof value === "string" ? value : undefined;
   };
-  ctx.trigger.set(<SubmenuTriggerRow {...props} disabled={disabled} />);
+  ctx.trigger.set(
+    <SubmenuTriggerRow {...rest} disabled={disabled}>
+      {kids()}
+    </SubmenuTriggerRow>,
+  );
   return null;
 }
 

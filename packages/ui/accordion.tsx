@@ -1,7 +1,7 @@
 // Stacked sections that open and close, for content read one part at a time.
 
 import type { JSX } from "nsh";
-import { context, split, View } from "nsh";
+import { computed, context, split, View } from "nsh";
 import {
   Accordion as BaseAccordion,
   AccordionHeader as BaseAccordionHeader,
@@ -134,11 +134,10 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     leadingWidth: props.leadingWidth,
     open: () => (accordion && itemValue != null ? accordion.value().includes(itemValue) : false),
   });
-  // children-lint: a string label and its kind; each part is re-read when it changes.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
   const row = () => {
-    const kids = readKids();
-    const parts = Array.isArray(kids) ? kids : [kids];
+    const value = kids();
+    const parts = Array.isArray(value) ? value : [value];
     return (
       <View
         style={{ flexDirection: "row", alignItems: "center", flexGrow: 1, gap: controlSize.gap }}

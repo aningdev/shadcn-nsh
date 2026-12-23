@@ -271,7 +271,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const variant = ListVariantContext();
   const size = SizeContext();
   const fill = FillContext();
-  // children-lint: re-read the tab label when its text changes. The computed value keeps a single read.
+  // Re-read the tab label when its text changes; the computed value keeps a single read.
   const children = computed(() => props.children);
   const [, rest] = split(props, [
     "value",

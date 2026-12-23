@@ -3,6 +3,7 @@
 import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {
   cleanup,
+  computed,
   context,
   effect,
   inputModality,
@@ -324,16 +325,15 @@ export function SelectTrigger(props: SelectTriggerProps) {
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the
   // part sits. Both follow a child that changes kind.
-  // children-lint: a string child is the placeholder; re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
-  if (typeof kids === "string") ctx.setPrompt(kids);
+  const kids = computed(() => props.children);
+  const value = kids();
+  if (typeof value === "string") ctx.setPrompt(value);
   effect(() => {
-    const next = readKids();
+    const next = kids();
     if (typeof next === "string") ctx.setPrompt(next);
   });
   return (
-    <If when={typeof readKids() === "string"} else={readKids()}>
+    <If when={typeof kids() === "string"} else={kids()}>
       {null}
     </If>
   );

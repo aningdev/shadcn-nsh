@@ -131,8 +131,8 @@ function App() {
       <Progress value={40} accessibilityLabel="Prog" />
       <Spinner tint="gray" testID="spin" accessibilityLabel="Spin" />
       <Skeleton testID="bone" accessibilityLabel="Bone" style={{ width: 20, height: 10 }} />
-      <FieldError>Field problem</FieldError>
-      <Toast type="error">
+      <FieldError testID="field-error">Field problem</FieldError>
+      <Toast type="error" testID="toast">
         <ToastTitle>Toast title</ToastTitle>
       </Toast>
     </View>

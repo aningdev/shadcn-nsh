@@ -1,7 +1,7 @@
 // Actions for what was right-clicked or long-pressed.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { context, split, View } from "nsh";
+import { computed, context, split, View } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -128,8 +128,8 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   // upstream's demos use): read once, here, and handed as it is — one host the keyboard can focus
   // and the menu can return to — and placed by the menu without building it again on every
   // layout. A region's own children stay live through their getters; the region itself is one
-  // element. children-lint: a string region's content is re-read when it changes.
-  const readKids = () => props.children;
+  // element, and its children are computed once for the text host and the element case.
+  const kids = computed(() => props.children);
   const [, rest] = split(props, [
     "children",
     "class",
@@ -153,7 +153,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
       accessibilityState={{ expanded: ctx.open(), hasPopup: true, ...props.accessibilityState }}
       focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
     >
-      <AsText>{readKids() ?? <View />}</AsText>
+      <AsText>{kids() ?? <View />}</AsText>
     </View>,
   );
   // No layout node: a zero-size view would still take a flex `gap` in a row of triggers.

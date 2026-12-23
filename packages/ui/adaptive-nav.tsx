@@ -143,11 +143,9 @@ export function AdaptiveNav(props: AdaptiveNavProps) {
     if (platform.os !== "ios" || props.stackOf == null) return false;
     return props.stackOf(state.value()).routes().length <= 1;
   };
+  const kids = computed(() => props.children);
   const content = (destination: NavDestination, item: NavRootItem | null) => (
-    <NavRootItemContext.Provider value={item}>
-      {/* children-lint: each frame makes a destination's content where it mounts it. */}
-      {props.children(destination)}
-    </NavRootItemContext.Provider>
+    <NavRootItemContext.Provider value={item}>{kids()(destination)}</NavRootItemContext.Provider>
   );
   const columnsFrame = () => (
     <NavColumns

@@ -1,7 +1,7 @@
 // One row of a conversation: the avatar, the sender and the turn.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { platform, signal, split, token, View } from "nsh";
+import { computed, platform, signal, split, token, View } from "nsh";
 
 import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
@@ -114,10 +114,8 @@ export function MessageAvatar(props: MessageAvatarProps) {
     const room = message?.footer() ?? 0;
     return room > 0 ? { marginBottom: room + contentGap } : {};
   };
-  // children-lint: a string slot and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
-  if (kids != null) {
+  const kids = computed(() => props.children);
+  if (kids() != null) {
     const [, rest] = split(props, [
       "accessibilityLabel",
       "children",
@@ -144,7 +142,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         accessibilityLabel={props.accessibilityLabel ?? undefined}
         style={[slot().rest, lift(), props.style ?? null]}
       >
-        {readKids()}
+        {kids()}
       </View>
     );
   }

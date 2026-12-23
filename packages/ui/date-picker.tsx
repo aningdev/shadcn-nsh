@@ -1,7 +1,7 @@
 // Choosing a date or a range from a field.
 
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
-import { context, platform, signal, split, View } from "nsh";
+import { computed, context, platform, signal, split, View } from "nsh";
 import {
   DatePicker as BaseDatePicker,
   type CalendarEntry,
@@ -301,8 +301,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
 /** The calendar in its popup, opened by the `DatePickerTrigger` above it. */
 export function DatePickerContent(props: DatePickerContentProps) {
   const ctx = useDatePicker();
-  // children-lint: the popup draws its content when the child changes.
-  const readChildren = () => props.children;
+  const kids = computed(() => props.children);
   const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   const describedBy = useFieldDescribedBy();
   const [, rest] = split(props, [
@@ -339,7 +338,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
   ]);
   return (
     <View>
-      {readChildren()}
+      {kids()}
       {() => {
         const look = datePickerLook({
           months: () => props.numberOfMonths ?? 1,

@@ -3,6 +3,7 @@
 import type { InputStyle, JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
+  computed,
   context,
   createAnimatedValue,
   effect,
@@ -395,16 +396,14 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again
   // on every layout. The kind is read where the trigger draws it, so a string child and an
-  // element switch hosts live; a string child is read where it is drawn (the `Button`'s own read,
-  // through the spread's getter, so a child that reads a signal stays live), and an element is
-  // handed as it is.
-  // children-lint: a string trigger and its kind; the host is re-read when it changes.
-  const readKids = () => props.children;
+  // element switch hosts live; the trigger's children are computed once, and the `Button`
+  // receives that same computed child, so a child that reads a signal stays live and builds once.
+  const kids = computed(() => props.children);
   ctx.trigger.set(
     <If
-      when={typeof readKids() === "string"}
+      when={typeof kids() === "string"}
       else={
-        readKids() ?? (
+        kids() ?? (
           <ComboboxToggle
             open={ctx.open()}
             size={props.size ?? ctx.root.size}
@@ -424,7 +423,9 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
         disabled={props.disabled ?? ctx.field.disabled()}
         expanded={ctx.open()}
         hasPopup={props.hasPopup ?? true}
-      />
+      >
+        {kids()}
+      </Button>
     </If>,
   );
   return null;

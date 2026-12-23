@@ -1839,7 +1839,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A set of fields under a legend: labels, descriptions, separators, and errors read out.",
-      "registryDependencies": ["feedback", "field-state", "sizes", "theme", "look"],
+      "registryDependencies": ["feedback", "field-state", "sizes", "theme", "look", "utils"],
       "files": [
         {
           "path": "packages/ui/field.tsx",
@@ -2259,7 +2259,8 @@
         "surface-look",
         "theme",
         "tooltip",
-        "look"
+        "look",
+        "utils"
       ],
       "files": [
         {

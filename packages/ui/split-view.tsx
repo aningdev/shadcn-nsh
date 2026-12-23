@@ -30,6 +30,7 @@ import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface-look";
+import { AsText } from "./lib/utils";
 import { WindowPaneContext } from "./nav-stack";
 import { tooltipBubble } from "./tooltip";
 
@@ -435,8 +436,6 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   const content = () =>
     column === "sidebar" ? null : windowContentSurface({ rounded: rounded() });
   const look = splitViewColumnLook(column, rounded);
-  // children-lint: the same child is drawn in one branch below, re-read when it changes.
-  const readKids = () => props.children;
   const [, rest] = split(props, [
     "leading",
     "trailing",
@@ -450,57 +449,61 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   const page = computed(() => lookClasses(look.page()));
   return (
     <WindowPaneContext.Provider value={{ column }}>
-      <BaseNavPage
-        {...rest}
-        contentBackground={
-          (column === "sidebar" && resolveSurface({ layer: "chrome" }).materialMode === "window") ||
-          (column !== "sidebar" && content() !== null)
-            ? false
-            : props.contentBackground
-        }
-        headerStyle={props.headerStyle ?? header.headerStyle}
-        headerLeft={systemHeader ? (props.headerLeft ?? props.leading) : props.headerLeft}
-        headerRight={systemHeader ? (props.headerRight ?? props.trailing) : props.headerRight}
-        header={
-          props.header ??
-          (systemHeader ? undefined : (
-            <SplitViewHeader
-              column={column}
-              title={props.title}
-              leading={props.leading}
-              trailing={props.trailing}
-            />
-          ))
-        }
-        class={joinClass(page().class, props.class)}
-        style={[page().rest, props.style ?? null]}
-      >
-        {/* The page's own fill stops at the header on the desktop host. The content sits on the
+      {(() => {
+        // Made here, inside the Provider, so the page's children read this column.
+        const kids = computed(() => props.children);
+        return (
+          <BaseNavPage
+            {...rest}
+            contentBackground={
+              (column === "sidebar" &&
+                resolveSurface({ layer: "chrome" }).materialMode === "window") ||
+              (column !== "sidebar" && content() !== null)
+                ? false
+                : props.contentBackground
+            }
+            headerStyle={props.headerStyle ?? header.headerStyle}
+            headerLeft={systemHeader ? (props.headerLeft ?? props.leading) : props.headerLeft}
+            headerRight={systemHeader ? (props.headerRight ?? props.trailing) : props.headerRight}
+            header={
+              props.header ??
+              (systemHeader ? undefined : (
+                <SplitViewHeader
+                  column={column}
+                  title={props.title}
+                  leading={props.leading}
+                  trailing={props.trailing}
+                />
+              ))
+            }
+            class={joinClass(page().class, props.class)}
+            style={[page().rest, props.style ?? null]}
+          >
+            {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}
-        <If
-          when={column === "sidebar" && platform.desktop}
-          else={
-            <View
-              class={
-                content() !== null
-                  ? undefined
-                  : lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class
+            <If
+              when={column === "sidebar" && platform.desktop}
+              else={
+                <View
+                  class={
+                    content() !== null
+                      ? undefined
+                      : lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle)
+                          .class
+                  }
+                  style={{ flex: 1 }}
+                >
+                  <AsText>{kids()}</AsText>
+                </View>
               }
-              style={{ flex: 1 }}
             >
-              <If when={typeof readKids() === "string"} else={readKids()}>
-                <Text>{readKids() as string}</Text>
-              </If>
-            </View>
-          }
-        >
-          <SurfaceFrame look={resolveSurface({ layer: "chrome" })} skin={look.frame()}>
-            <If when={typeof readKids() === "string"} else={readKids()}>
-              <Text>{readKids() as string}</Text>
+              <SurfaceFrame look={resolveSurface({ layer: "chrome" })} skin={look.frame()}>
+                <AsText>{kids()}</AsText>
+              </SurfaceFrame>
             </If>
-          </SurfaceFrame>
-        </If>
-      </BaseNavPage>
+          </BaseNavPage>
+        );
+      })()}
     </WindowPaneContext.Provider>
   );
 }

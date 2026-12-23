@@ -1,7 +1,7 @@
 // The visible name of a form control.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { split, View } from "nsh";
+import { computed, split, View } from "nsh";
 
 import { colors, feedback, font } from "../theme";
 import { joinFieldState, pressLabelTarget, useLabelPublish } from "./lib/field-state";
@@ -52,12 +52,11 @@ export function Label(props: LabelProps) {
   ]);
   const field = joinFieldState({ disabled: () => !!props.disabled });
   const look = labelLook({ disabled: field.disabled });
-  // children-lint: a string label and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
   useLabelPublish(
     () => props.htmlFor,
     () => {
-      const next = readKids();
+      const next = kids();
       return typeof next === "string" ? next : undefined;
     },
   );
@@ -73,7 +72,7 @@ export function Label(props: LabelProps) {
       style={[look.root.rest, props.style ?? null]}
     >
       <AsText class={look.text.class} style={look.text.rest}>
-        {readKids()}
+        {kids()}
       </AsText>
     </View>
   );

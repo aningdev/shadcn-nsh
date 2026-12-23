@@ -339,35 +339,44 @@ type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
  * it too follows; the child's kind is read there too, so a string and an element switch hosts
  * live. `open` is the popup's open state, the button's `expanded` fill; `hasPopup` defaults on.
  */
-export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
-  // children-lint: a string label and its kind; the host and name are re-read when it changes.
-  const readKids = () => props.children;
-  const button = props as Omit<PopupTrigger, "children"> & { children?: string | JSX.Element };
+export function popupTriggerButton(
+  props: PopupTrigger,
+  open: () => boolean,
+  kids: () => PopupTrigger["children"] = computed(() => props.children),
+  press?: () => void,
+) {
+  const [, rest] = split(props, ["children"]);
   const size = () => props.size ?? "md";
   const side = () => iconButtonDimensions({ size }).side;
   return (
     <If
-      when={props.icon != null && readKids() == null}
+      when={props.icon != null && kids() == null}
       else={
-        <If when={typeof readKids() === "string"} else={readKids() ?? <View />}>
+        <If when={typeof kids() === "string"} else={kids() ?? <View />}>
           <Button
-            {...button}
+            {...rest}
             variant={props.variant ?? "secondary"}
+            onPress={press ?? props.onPress}
             expanded={open()}
             hasPopup={props.hasPopup ?? true}
-          />
+          >
+            {kids()}
+          </Button>
         </If>
       }
     >
       <Button
-        {...button}
+        {...rest}
         variant={props.variant ?? "secondary"}
         size={size()}
         accessibilityLabel={props.accessibilityLabel}
+        onPress={press ?? props.onPress}
         expanded={open()}
         hasPopup={props.hasPopup ?? true}
         style={[{ width: side(), paddingHorizontal: 0 }, props.style ?? null]}
-      />
+      >
+        {kids()}
+      </Button>
     </If>
   );
 }
@@ -379,14 +388,18 @@ export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
  * library own their open state, so the part passes the press here.
  */
 export function triggerAction(props: PopupTrigger, press: () => void, open: () => boolean) {
-  // children-lint: whether an icon stands alone; re-read when its children change.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
+  const [, rest] = split(props, ["children"]);
   return (
     <If
-      when={props.icon != null && readKids() == null}
-      else={<Action {...(props as ActionProps)} onPress={press} />}
+      when={props.icon != null && kids() == null}
+      else={
+        <Action {...(rest as ActionProps)} onPress={press}>
+          {kids()}
+        </Action>
+      }
     >
-      {popupTriggerButton({ ...props, onPress: press }, open)}
+      {popupTriggerButton(rest as PopupTrigger, open, kids, press)}
     </If>
   );
 }
@@ -441,10 +454,10 @@ export function Action(props: ActionProps) {
   // Read where drawn (`marker.tsx` reads in the same shape): a string wears a `Button`, anything
   // else presses where it lies. No root fragment around the chosen host: it would remount the
   // host when the action redraws, dropping the focus a dialog gives back.
-  const readKids = () => own.children;
+  const kids = computed(() => own.children);
   return (
     <If
-      when={typeof readKids() === "string"}
+      when={typeof kids() === "string"}
       else={
         <View
           {...rest}
@@ -456,7 +469,7 @@ export function Action(props: ActionProps) {
           focusVisibleStyle={[feedback.focusRing(), own.focusVisibleStyle ?? null]}
           onPress={own.disabled ? undefined : own.onPress}
         >
-          {readKids()}
+          {kids()}
         </View>
       }
     >
@@ -470,7 +483,7 @@ export function Action(props: ActionProps) {
         focusVisibleStyle={own.focusVisibleStyle}
         onPress={own.onPress}
       >
-        {readKids()}
+        {kids()}
       </Button>
     </If>
   );

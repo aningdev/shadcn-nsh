@@ -4,6 +4,7 @@ import type { AnimatedValue, JSX, TextProps, TextStyle, ViewProps, ViewStyle } f
 import {
   announce,
   cleanup,
+  computed,
   context,
   createAnimatedValue,
   effect,
@@ -256,13 +257,11 @@ function ProgressAnnouncement(props: {
 export function ProgressLabel(props: ProgressLabelProps) {
   const ctx = useProgress();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  // children-lint: a string label and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
-  const text = typeof kids === "string" ? kids : null;
+  const kids = computed(() => props.children);
+  const text = typeof kids() === "string" ? (kids() as string) : null;
   if (ctx.labelText() !== text) ctx.setLabelText(text);
   effect(() => {
-    const next = readKids();
+    const next = kids();
     ctx.setLabelText(typeof next === "string" ? next : null);
   });
   cleanup(() => {
@@ -277,7 +276,7 @@ export function ProgressLabel(props: ProgressLabelProps) {
       classList={props.classList}
       style={[look().rest, progressLabelStyle(), props.style ?? null]}
     >
-      {readKids()}
+      {kids()}
     </AsText>,
   );
   return null;
@@ -439,16 +438,15 @@ export function ProgressStep(props: ProgressStepProps) {
     const n = row?.count() ?? 1;
     return index === 0 ? "first" : index === n - 1 ? "last" : "middle";
   };
-  // children-lint: a string label and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
   return (
     <View
       role="group"
       accessibilityLabel={
         props.accessibilityLabel ??
-        (typeof readKids() === "string"
+        (typeof kids() === "string"
           ? t("ui.progress.stepLabel", {
-              label: readKids() as string,
+              label: kids() as string,
               state: t(stateWords[state()]),
             })
           : undefined)
@@ -459,9 +457,9 @@ export function ProgressStep(props: ProgressStepProps) {
       style={[look.step, props.style ?? null]}
     >
       <ProgressStepMark state={state} />
-      <If when={typeof readKids() === "string"} else={readKids()}>
+      <If when={typeof kids() === "string"} else={kids()}>
         <View style={look.labelBox(place())}>
-          <Text style={look.label(state())}>{readKids() as string}</Text>
+          <Text style={look.label(state())}>{kids() as string}</Text>
         </View>
       </If>
     </View>
