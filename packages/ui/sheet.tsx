@@ -30,10 +30,16 @@ import {
   resolveSurface,
 } from "../theme";
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
-import { joinClass, lookClasses } from "./lib/look";
+import { hasFillClass, joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, titleBarInset } from "./lib/surface-look";
+import {
+  BODY_BLEED,
+  flattened,
+  MaterialBacking,
+  surfaceHere,
+  titleBarInset,
+} from "./lib/surface-look";
 import { AsText } from "./lib/utils";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
@@ -255,7 +261,22 @@ export function SheetContent(props: SheetContentProps) {
   const side = () => props.side ?? "bottom";
   // The panel's and the grabber's looks as classes, read where each is drawn (a theme switch
   // re-reads them); the material, the shadow and the blur stay in the style.
-  const panel = () => lookClasses(sheetPanel(side()));
+  const modal = surfaceHere(() => resolveSurface({ layer: "modal" }));
+  // The app's own fill replaces the theme's material.
+  const ownFill = () =>
+    flattened(props.style ?? null).backgroundColor !== undefined || hasFillClass(props.class);
+  const material = () =>
+    ownFill() || modal().materialMode === "opaque" || modal().material === null ? null : modal();
+  // The base's panel takes no platform material: `MaterialBacking` draws it inside, and the panel
+  // keeps its edge and its shadow over it.
+  const panel = () => {
+    const look = sheetPanel(side());
+    return lookClasses(
+      material() === null
+        ? look
+        : { ...look, backgroundColor: undefined, backdropFilter: undefined },
+    );
+  };
   const grabber = () => lookClasses(sheetGrabber());
   cleanup(() => {
     ctx.setTitle(null);
@@ -285,16 +306,18 @@ export function SheetContent(props: SheetContentProps) {
       popupStyle={[panel().rest, props.style ?? null]}
       footer={ctx.footer()}
     >
-      {ctx.header()}
-      {/* One position draws the body, scrolling or not, so the children are made inside it and
-          the panel's ink reaches their text. */}
-      <Body
-        style={{ flexGrow: 1, flexShrink: 1, margin: -BODY_BLEED }}
-        contentStyle={{ gap: 14, padding: BODY_BLEED }}
-        keyboardDismissMode="on-drag"
-      >
-        {props.children}
-      </Body>
+      <MaterialBacking look={material()} box={materialBox(side())}>
+        {ctx.header()}
+        {/* One position draws the body, scrolling or not, so the children are made inside it and
+            the panel's ink reaches their text. */}
+        <Body
+          style={{ flexGrow: 1, flexShrink: 1, margin: -BODY_BLEED }}
+          contentStyle={{ gap: 14, padding: BODY_BLEED }}
+          keyboardDismissMode="on-drag"
+        >
+          {props.children}
+        </Body>
+      </MaterialBacking>
     </BaseSheet>
   );
 }
@@ -498,6 +521,17 @@ function sheetPanelFaceLook(): { readonly edgeWidth: number; readonly face: View
   return {
     edgeWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
     face: { ...modal },
+  };
+}
+
+/** The box a panel's material fills. macOS rounds a material only with one radius for all four
+ * corners, so the box runs past the window's edge by the radius and the square end stays unseen. */
+function materialBox(side: SheetSide): ViewStyle {
+  if (side === "left" || side === "right") return {};
+  return {
+    borderRadius: shape.modal,
+    ...cornerCurve,
+    ...(side === "bottom" ? { bottom: -shape.modal } : { top: -shape.modal }),
   };
 }
 

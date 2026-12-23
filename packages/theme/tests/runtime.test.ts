@@ -701,7 +701,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       state: "active",
     });
     expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop).toEqual({
-      material: "sheet",
+      material: "popover",
       blending: "withinWindow",
     });
     expect(resolveSurface({ layer: "tooltip" }).platformProps.macos?.backdrop).toEqual({
@@ -1595,7 +1595,7 @@ describe("platform spinner, progress sweep and focus", () => {
       });
       expect(materialOfPart("popover", "menu")).toMatchObject({ material: "menu" });
       expect(materialOfPart("popover", "popover")).toMatchObject({ material: "popover" });
-      expect(materialOfPart("modal", "dialog")).toMatchObject({ material: "sheet" });
+      expect(materialOfPart("modal", "dialog")).toMatchObject({ material: "popover" });
       expect(materialOfPart("modal", "fullscreen")).toMatchObject({
         material: "fullScreenUI",
       });

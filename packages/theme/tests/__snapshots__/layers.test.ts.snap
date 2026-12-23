@@ -123,11 +123,11 @@ exports[`layers macOS backdrop material, blending and state by layer 1`] = `
   },
   "modal pointer": {
     "blending": "withinWindow",
-    "material": "sheet",
+    "material": "popover",
   },
   "modal touch": {
     "blending": "withinWindow",
-    "material": "sheet",
+    "material": "popover",
   },
   "popover pointer": {
     "blending": "behindWindow",
@@ -136,7 +136,7 @@ exports[`layers macOS backdrop material, blending and state by layer 1`] = `
   },
   "popover touch": {
     "blending": "withinWindow",
-    "material": "sheet",
+    "material": "popover",
   },
   "sticky pointer": null,
   "sticky touch": null,

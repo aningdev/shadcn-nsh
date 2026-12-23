@@ -45,18 +45,18 @@
 | `sticky`  | native | native | opaque  | opaque  | opaque | opaque | 无                                  |
 | `chrome`  | native | native | opaque  | opaque  | opaque | opaque | sidebar，behindWindow               |
 | `dock`    | native | native | opaque  | opaque  | opaque | opaque | hudWindow，withinWindow             |
-| `modal`   | native | native | opaque  | opaque  | opaque | opaque | sheet，withinWindow                 |
+| `modal`   | native | native | opaque  | opaque  | opaque | opaque | popover，withinWindow               |
 | `popover` | opaque | native | native  | opaque  | opaque | opaque | menu，behindWindow，state active    |
 | `toast`   | native | native | opaque  | opaque  | opaque | opaque | popover，withinWindow               |
 | `tooltip` | opaque | native | native  | opaque  | opaque | opaque | toolTip，behindWindow，state active |
 
-表里的档位使用 `regular` 材质与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `opaque`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `sheet`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；Windows 的 `view` 与窗口级 `chrome` 走 `opaque`。iOS 的 `backdropMaterial` 固定配 `blur(30px)` 的 `backdropFilter`。
+表里的档位使用 `regular` 材质与现代平台版本（iOS 26、macOS 26、Windows 11、Android 13+、Linux/Web），按指针输入计算；触屏上 `popover` 与 `tooltip` 的 host 是 `view`（iOS 为 `native`，Windows 为 `opaque`），`popover` 的角色变成 `modal`。macOS 的 `chrome` 用 `sidebar` 且 `blending: "behindWindow"`；`popover` 桌面用 `menu`、触屏走 `modal` 的 `popover`（`withinWindow`）；`tooltip` 桌面用 `toolTip`（`behindWindow`），触屏走 `view` 的 `withinWindow`。`popup` 宿主用 `behindWindow` 并加 `state: "active"`（浮层不是 key window），其余视图用 `withinWindow`；Windows 的 `popup` 用 `popupWindows.backdrop { material: "blur" }`（Acrylic）；Windows 的 `view` 与窗口级 `chrome` 走 `opaque`。iOS 的 `backdropMaterial` 固定配 `blur(30px)` 的 `backdropFilter`。
 
 弹层统一经 `packages/ui/lib/layer.tsx` 的 `popupHost(resolveSurface({ layer, host: "popup" }))` 取 `{ popupMacos?, popupWindows?, style }`（`style` 是 `materialStyle`，宿主用 `control("popup").corner` 画圆角）；真实视图宿主经 `resolveSurface({ layer })` 配 `SurfaceFrame` 或直接展开 `platformProps` / `materialStyle` 取平台 props 与材质样式；只接样式的调用点取 `resolveSurface({ layer }).style`（自带独立底色）。
 
 ## 4 部件（part）
 
-`resolveSurface` 可为 `chrome` / `popover` / `modal` 指定 `part`（缺省 `chrome: sidebar`、`popover: menu`、`modal: dialog`）；`part` 只决定 macOS 材质名与 Windows 画法，不加主题角色。`header` 永不取窗口材质或系统玻璃；触屏 `popover` 仍走 `sheet`。
+`resolveSurface` 可为 `chrome` / `popover` / `modal` 指定 `part`（缺省 `chrome: sidebar`、`popover: menu`、`modal: dialog`）；`part` 只决定 macOS 材质名与 Windows 画法，不加主题角色。`header` 永不取窗口材质或系统玻璃；触屏 `popover` 仍走 `modal` 的材质。
 
 | part               | macOS 材质   | Windows 画法 |
 | ------------------ | ------------ | ------------ |
@@ -65,5 +65,5 @@
 | `chrome.header`    | headerView   | surface      |
 | `popover.menu`     | menu         | popup-blur   |
 | `popover.popover`  | popover      | popup-blur   |
-| `modal.dialog`     | sheet        | surface      |
+| `modal.dialog`     | popover      | surface      |
 | `modal.fullscreen` | fullScreenUI | surface      |

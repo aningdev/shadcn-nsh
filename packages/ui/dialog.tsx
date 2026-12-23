@@ -36,7 +36,7 @@ import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
-import { BODY_BLEED, dialogPage, SurfaceFrame, titleBarInset } from "./lib/surface-look";
+import { BODY_BLEED, dialogPage, flattened, SurfaceFrame, titleBarInset } from "./lib/surface-look";
 import { AsText, partTestID, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons,
@@ -628,21 +628,6 @@ function dialogCard(): ViewStyle {
 /** The modal surface a card paints: a caller's own fill replaces its material. */
 function cardSurface(modal: ResolvedSurface, own: ViewStyle): ResolvedSurface {
   return own.backgroundColor === undefined ? modal : { ...modal, platformProps: {} };
-}
-
-/** A caller's `style` as one object, for the look it decides: an app's own fill replaces the
- * card's material. The layers themselves go on the card as given. */
-function flattened(style: StyleProp<ViewStyle>): ViewStyle {
-  const one: Record<string, unknown> = {};
-  const add = (layer: unknown) => {
-    if (Array.isArray(layer)) {
-      for (const inner of layer) add(inner);
-    } else if (layer && typeof layer === "object") {
-      Object.assign(one, layer);
-    }
-  };
-  add(style);
-  return one as ViewStyle;
 }
 
 type DialogContextValue = OpenState<DialogOpenChangeReason> &

@@ -399,7 +399,9 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
       material: "popover",
       blending: "withinWindow",
     });
-    expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop.material).toBe("sheet");
+    expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop.material).toBe(
+      "popover",
+    );
     expect(resolveSurface({ layer: "tooltip" }).platformProps.macos?.backdrop.material).toBe(
       "toolTip",
     );
@@ -649,9 +651,9 @@ test("a material popup keeps its style separate from its platform props", () => 
       blending: "behindWindow",
       state: "active",
     });
-    // The modal panel read as a view wears the platform's sheet backdrop.
+    // The modal panel read as a view wears the platform's popover backdrop.
     expect(resolveSurface({ layer: "modal" }).platformProps.macos?.backdrop).toEqual({
-      material: "sheet",
+      material: "popover",
       blending: "withinWindow",
     });
   });
