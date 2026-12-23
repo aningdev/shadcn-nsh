@@ -682,7 +682,8 @@ test("a material popup keeps its style separate from its platform props", () => 
         const raw = resolveSurface({ layer: layerName });
         expect(raw.platformProps.ios).toBeDefined();
         expect(typeof raw.style.backgroundColor).toBe("string");
-        expect(raw.materialStyle.backgroundColor).toBeUndefined();
+        // Only the faint fill that picks the material's light or dark, never the opaque one.
+        expect(raw.materialStyle.backgroundColor).toMatch(/^rgba\(\d+, \d+, \d+, 0\.01\)$/);
       }
       // A tooltip's pointer-tier host is a popup, which takes no iOS material and draws opaque.
       const tooltip = resolveSurface({ layer: "tooltip" });

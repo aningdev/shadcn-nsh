@@ -197,7 +197,7 @@ type MaterialOverride = MaterialFields;
 - **One table.** `defineMaterials({ … })` in `packages/theme/materials.ts` defines the eight built-in materials (`clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted`, `glass-bar`). A root states `ios`; children extend it; unknown parents and cycles are rejected.
 - **Themes name materials.** `surfaces.<role>.material` is `MaterialName | null`; `null` or omitted draws the opaque role surface. `ThemeSpec.materials` overrides fields of existing materials; `defineTheme()` rejects unknown names, fields and invalid values, and overrides replace top-level fields whole.
 - **Allowed roles.** `material` only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass: "clear"` only on `glass`; `ultraThin` / `thin` iOS materials only on `chrome` and `glass`.
-- **iOS blur is fixed.** `backdropMaterial` draws only with a `backdropFilter` blur of `blur(30px)`.
+- **iOS blur is fixed.** `backdropMaterial` draws only with a `backdropFilter` blur of `blur(30px)`. NSH picks its light or dark variant from the view's background, so a material without a `tint` lays the layer's own fill at 1% alpha.
 - **Readability.** With a `tint`, the runtime and `bun run theme:contrast` lay it over `glass`'s `background` and require the role ink and `muted-foreground` to reach 4.5:1; material edges must never be darker than the material face.
 
 ### Layers and material

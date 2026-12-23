@@ -113,7 +113,7 @@ export interface ResolvedSurface {
   readonly style: ViewStyle;
   /**
    * The style of the material itself: under native/glass it is the bare material (tint when the
-   * theme gives one, nothing otherwise), while `style` paints the standalone opaque surface.
+   * theme gives one, else nothing but the faint fill that picks an iOS material's light or dark), while `style` paints the standalone opaque surface.
    */
   readonly materialStyle: ViewStyle;
   readonly ink: string;
@@ -214,6 +214,13 @@ export function edgeSides(layer: SurfaceLayer): EdgeSides {
 /** NSH's full-strength system material blur radius in points. */
 const IOS_MATERIAL_BLUR_PX = 30;
 
+/**
+ * NSH picks the light or dark variant of an iOS material from the view's background, and none
+ * reads as light. A material without a tint lays its layer's own fill this faintly: enough to
+ * name the variant, too little to see.
+ */
+const IOS_MATERIAL_SCHEME_ALPHA = 0.01;
+
 interface CompileOptions {
   /** Draw the elevation (shadow). Default `true`. */
   readonly elevation?: boolean;
@@ -294,6 +301,10 @@ function compileSurfaceLayerAt(
         const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
         style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
       }
+    } else if (mode === "native" && platform.os === "ios") {
+      const fill = resolveColor(layer.background) ?? colors.background;
+      const [r, g, b] = parseCssColorToRgba(fill, 1);
+      style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${IOS_MATERIAL_SCHEME_ALPHA})`;
     }
   } else if (mode !== "window") {
     const bg = resolveColor(layer.background);
