@@ -182,7 +182,7 @@ const rows = resource(() => fetchRows());
   - `adjustsFontSizeToFit` 只给必须保持单行的固定胶囊，`minimumFontScale ≥ 0.8`。
   - `allowFontScaling` 从不关掉。
 
-检查：headless 读不了 `fontScale`，gallery 测试只锁静息几何：每个动过的族断言 1.0 下盒高与 `spanStyle()` 的字号不变。倍率在模拟器上看（`xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`，然后 `nsh test apps/gallery --target ios --filter <测试名>` 读印出的高度，看完改回 `large`），或跑 `nsh run apps/website/demos/<id>.tsx` 拖窗口看。
+检查：gallery 测试用 `open(…, { fontScale })` 给启动时的倍率，fixture 里用 `setFontScale` 在运行中改；每个动过的族断言 1.0 下盒高与 `spanStyle()` 的字号不变。真实字体在模拟器上看（`xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`，然后 `nsh test apps/gallery --target ios --filter <测试名>` 读印出的高度，看完改回 `large`），或跑 `nsh run apps/website/demos/<id>.tsx` 拖窗口看。
 
 ## 条件与列表
 

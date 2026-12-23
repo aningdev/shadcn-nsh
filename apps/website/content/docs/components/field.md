@@ -210,7 +210,7 @@ that takes it: `Input` (multiline too), `Checkbox`, an `InputGroup`'s control, a
 
 <!-- /api -->
 
-- `responsive` is vertical under 600 points and horizontal above.
+- `responsive` is vertical under 600 points or with text over 1.3 times its size, and horizontal otherwise.
 - `invalid` makes every control in the field invalid, and `disabled` disables them; a control's own `invalid` or `disabled` still applies.
 - While the field is invalid, `Input`, `InputGroupInput`, `InputGroupTextarea`, `NumberInput`, `OtpInput` and a `Select`'s, `DatePicker`'s or `ColorPicker`'s trigger carry `accessibilityState.invalid`.
 - A `Combobox`'s input cannot, and an `accessibilityState` the app sets wins.
