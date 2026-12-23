@@ -1,4 +1,4 @@
-// A link: the look (`linkLook` and its companions) and the `Link` that wears it.
+// Text that goes to a page or an address.
 
 import type { JSX, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

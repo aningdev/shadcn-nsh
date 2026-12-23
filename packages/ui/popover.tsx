@@ -1,5 +1,4 @@
-// A popover: the parts first. Its panel's surface is `popoverSurface` in `lib/popup`, shared with
-// a hover card and a color picker.
+// A panel of controls or details opened from a button.
 
 import type { JSX, StyleProp, TextProps, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";

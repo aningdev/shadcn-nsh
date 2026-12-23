@@ -1,6 +1,4 @@
-// SystemDateTimePicker: the system's date and time picker on iOS and Android
-// (`nsh-system-controls`), the library's date picker and time field everywhere else, behind one
-// value.
+// The system's date and time picker on iOS and Android, this library's elsewhere.
 import type { StyleProp, ViewStyle } from "nsh";
 import { platform } from "nsh";
 import {

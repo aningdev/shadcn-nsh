@@ -1,5 +1,4 @@
-// The class map of a table's parts: `dataTableClasses`, worn by `DataTable` and by the `Table`
-// composition, which is `nsh/base` Table in the same card.
+// The classes shared by `Table` and `DataTable`.
 
 import type { DataTableClasses } from "nsh/base";
 

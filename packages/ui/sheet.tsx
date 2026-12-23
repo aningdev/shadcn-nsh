@@ -1,4 +1,4 @@
-// A sheet: the panel (`sheetPanel`) and the parts that wear it. The grabber is this file's own.
+// A panel from the window's edge for a task beside the page.
 
 import type { JSX, Signal, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {

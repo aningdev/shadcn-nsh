@@ -1,5 +1,4 @@
-// A file input: the files an app accepts and the ones it holds, picked from the system's picker or
-// dropped on it, each listed in an attachment's frame and taken away from its list.
+// Choosing or dropping files, and listing the chosen ones.
 
 import type { JSX, PickFilesOptions, PickedFile, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Picker, signal, split, Text, token, View } from "nsh";

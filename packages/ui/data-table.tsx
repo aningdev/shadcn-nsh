@@ -1,4 +1,4 @@
-// Data table: the `DataTable` that wears the shared table look.
+// Large tabular data with sorting, selection and resizable columns.
 
 import { split } from "nsh";
 import {

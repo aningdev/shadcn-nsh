@@ -1,6 +1,4 @@
-// A color picker: the root that owns the color, the fields, panel, trigger and popover, the area
-// and slider a custom layout puts together, and the values a custom layout reads (`formatColor`,
-// `inkOn`).
+// Choosing a color, in a popover or in the page.
 
 import type {
   AccessibilityState,

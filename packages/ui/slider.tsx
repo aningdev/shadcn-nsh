@@ -1,4 +1,4 @@
-// A slider: `Slider`, wearing the private `sliderLook`, with `sliderFill` for a run of your own.
+// Choosing a number or a range by dragging.
 
 import type { TextStyle, ViewStyle } from "nsh";
 import { context, effect, signal, split, Text, View } from "nsh";

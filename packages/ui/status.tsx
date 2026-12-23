@@ -1,4 +1,4 @@
-// A quiet state mark (dot + word).
+// A state shown as a dot and a word.
 
 import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, Text, View } from "nsh";

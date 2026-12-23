@@ -1,4 +1,4 @@
-// A number input: `NumberInput`. The well, text and steppers are private.
+// Typing or stepping a number.
 
 import type { InputStyle, ViewStyle } from "nsh";
 import { signal, split, Text } from "nsh";

@@ -1,5 +1,4 @@
-// The calendar's look: a day's cell, the time row's well, its segments and the presets column,
-// shared by the calendar, the date picker and the time field.
+// The day, time and preset looks shared by the calendar, the date picker and the time field.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { localeSettings, Text } from "nsh";

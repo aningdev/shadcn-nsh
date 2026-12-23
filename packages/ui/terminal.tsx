@@ -1,4 +1,4 @@
-// A terminal: the `Terminal` on the field's well (`ghost` draws none).
+// A terminal session inside an app.
 
 import type { ViewStyle } from "nsh";
 import { split } from "nsh";

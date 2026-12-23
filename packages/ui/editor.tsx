@@ -1,4 +1,4 @@
-// Editor: the `Editor` on the field's well, and the `EditorFindBar` that finds in it.
+// Editing code or plain text, with find.
 
 import type { InputRef, StyleProp, ViewStyle } from "nsh";
 import { cleanup, signal, split, Text, View } from "nsh";

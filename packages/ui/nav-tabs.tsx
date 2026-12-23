@@ -1,8 +1,4 @@
-// An app's top-level destinations as tabs: one page area each, kept while another tab shows, and a
-// tab bar at the foot. The destinations are data (`NavDestination`): iOS and Android get them as the
-// system's own tab bar (`nsh/mobile`'s `TabBar`: `UITabBar`, Material 3's navigation bar), and a
-// phone-sized browser, which has no system bar, draws one in the theme's look. `NavColumns` lists
-// the same data in a sidebar.
+// Top-level destinations as a tab bar, for phones.
 import type { JSX, ViewProps } from "nsh";
 import { platform, split, Text, untracked, View } from "nsh";
 import * as mobile from "nsh/mobile";

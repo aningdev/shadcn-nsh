@@ -1,5 +1,4 @@
-// A bubble: the framed surface of one turn of a conversation, and the row of reactions that
-// hangs off its edge.
+// The framed text of one chat turn, with its reactions.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, signal, split, Text, token, View } from "nsh";

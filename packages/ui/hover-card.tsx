@@ -1,6 +1,4 @@
-// A card that previews what its trigger points at, on the pointer resting on it: `nsh/base`'s
-// HoverCard, wearing the popover panel's look. A press-opened panel is `Popover`; a tip on a
-// control is `Tooltip`.
+// A preview shown while the pointer rests on a link or a name.
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {

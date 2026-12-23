@@ -1,4 +1,4 @@
-// A field: the look (`fieldFamilyLook`) and the ten parts that wear it.
+// A form control with its label, description and error.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { cleanup, context, signal, split, Text, View } from "nsh";

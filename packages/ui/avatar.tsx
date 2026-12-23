@@ -1,4 +1,4 @@
-// An avatar: picture or named initials on the identity ring (`identityColor`, from the theme).
+// A person or an account, as a picture or initials.
 
 import type { TextProps, ViewProps, ViewStyle } from "nsh";
 import { computed, context, split, Text, token, View } from "nsh";

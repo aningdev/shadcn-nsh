@@ -1,5 +1,4 @@
-// A password input: a group's frame around a masked field, and the eye in its trailing addon that
-// shows the text, after vercel-labs/ui's password-input.
+// A password field whose text can be shown.
 
 import type { JSX } from "nsh";
 import { context, split } from "nsh";

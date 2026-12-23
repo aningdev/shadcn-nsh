@@ -1,4 +1,4 @@
-// A table: `nsh/base`'s parts in the card look a data table wears (`lib/table-look`).
+// A small static table composed from its parts.
 
 import type { JSX, TextStyle } from "nsh";
 import { split } from "nsh";

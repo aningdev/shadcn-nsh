@@ -1,5 +1,4 @@
-// A tooltip: the parts first. Everything it paints is private; a shortcut and a rich bubble's rows
-// are props (`shortcut`, `title`, `TooltipRow`), not looks an app reaches for.
+// A short hint on what a control does.
 
 import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, split, View } from "nsh";

@@ -1,4 +1,4 @@
-// A tree: the row (`TreeRow`) and the `Tree` that wears it.
+// Nested rows that expand, such as files in folders.
 
 import type { ViewProps } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";

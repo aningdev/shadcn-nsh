@@ -1,6 +1,5 @@
 // Built-in UI icon paths derived from lucide (ISC). See NOTICE.
-// Icons: lucide's nodes drawn on a canvas, the check mark as one color's SVG, and any icon as an
-// image (`iconImage`) for what takes one (a native menu item).
+// The built-in icons, and `Icon`, which draws them.
 
 import { Canvas, Image, Path2D, Text } from "nsh";
 

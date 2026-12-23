@@ -1,17 +1,4 @@
-// An app's top-level destinations in the frame that fits the window: a sidebar beside the page
-// where there is room (`NavColumns`), and on a phone either tabs along the foot (`NavTabs`) or a
-// drawer over the page (`NavDrawer`). The same data (`NavDestination`) drives each, so the app gives
-// its destinations and each one's content once, and the frame changes as the window is resized,
-// turned, or split.
-//
-// The frame follows the platform's size class (`horizontalSizeClass`): UIKit's on iOS, and on the
-// other platforms compact below 600 points across. A regular window gets the sidebar; a compact one
-// gets `compact`'s frame, tabs or a drawer. A desktop app's own window has no tab bar of its own
-// kind, so a compact one gets the drawer whatever `compact` says.
-//
-// The stack's first page gets the frame's item before its title (`NavRootItem`): the drawer's menu
-// button, the sidebar's button on the desktops and the web. iOS draws the menu button as a UIKit bar
-// button (SF Symbol `line.3.horizontal`) and the sidebar's itself.
+// An app's top-level navigation: a sidebar where there is room, tabs or a drawer on a phone.
 import type { JSX } from "nsh";
 import { computed, context, horizontalSizeClass, platform, signal, untracked } from "nsh";
 import { t } from "nsh/i18n";

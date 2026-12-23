@@ -1,6 +1,4 @@
-// Swipe actions: a row that slides aside to reveal actions on its leading or trailing edge.
-// Built on PanResponder for the drag, a group for one open row per list, and theme roles for the
-// action fills.
+// A list row that slides aside to show its actions.
 
 import type { JSX, ViewProps, ViewStyle } from "nsh";
 import {

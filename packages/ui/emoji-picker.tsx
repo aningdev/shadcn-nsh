@@ -1,5 +1,4 @@
-// An emoji picker panel: the tabs, the skin tone hand, the preview, and the panel that composes
-// them, each a part of its own over `nsh/base`'s picker.
+// Choosing an emoji.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";

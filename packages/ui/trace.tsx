@@ -1,5 +1,4 @@
-// A trace: the steps an agent took, one line each — a reasoning, a tool call, a source — and a line
-// that opens onto what it did.
+// The steps an agent took, each opening onto its detail.
 
 import type { JSX, StyleProp, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, reduceMotion, signal, split, Text, View } from "nsh";

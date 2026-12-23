@@ -1,6 +1,4 @@
-// A toggle: the `Toggle` and its look (`toggleLook`, `toggleSizes`), the label and glyph
-// helpers it shares with apps (`toggleLabel`, `toggleGlyph`), and `ToggleGroup`, a row or column of
-// them on the inset track (`toolbarTrack` in `lib/surface-look.tsx`).
+// A button that stays pressed, alone or in a group.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
 import { context, split, Text } from "nsh";

@@ -1,8 +1,4 @@
-// A menubar: the look (`menubarLook`) and the `Menubar` that wears it.
-//
-// `nsh/base`'s `MenuBar` takes classes and no styles, so a part's box — its height, padding and
-// type — is a class here too: `boxClasses` writes the values `menuItemLook`, `menuPopup` and
-// `buttonLook` set in style as the arbitrary-value classes the base's slots can carry.
+// A desktop window's row of menus.
 
 import { keymap, split } from "nsh";
 import { MenuBar as BaseMenubar, type MenuBarProps as BaseMenubarProps } from "nsh/base";

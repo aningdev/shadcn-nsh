@@ -1,4 +1,4 @@
-// A calendar: the parts (`CalendarItem`) and `Calendar` that wears the look in `lib/calendar-look`.
+// A month grid for choosing a date or a range in the page.
 
 import type { ViewStyle } from "nsh";
 import { computed, split, Text, View } from "nsh";

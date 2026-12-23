@@ -1,5 +1,4 @@
-// A select: the trigger's look (`pickerLook`, `Picker`) and the parts of the list (`Select`,
-// `SelectTrigger`, `SelectContent`), which wear the shared popup list look.
+// Choosing from a short list opened from a field.
 
 import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {

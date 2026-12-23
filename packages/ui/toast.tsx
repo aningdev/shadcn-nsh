@@ -1,4 +1,4 @@
-// A toast: its parts, the toaster and the stack. The item's look is private to this file.
+// A short message about something that just happened.
 
 import type { Component, JSX, Signal, StyleProp, TextStyle, ViewStyle } from "nsh";
 import {

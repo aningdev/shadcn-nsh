@@ -1,5 +1,4 @@
-// What a section's surface looks like: the flat section finish, a themed surface and the
-// renderer of its material, the backdrop blur band, and the inset track a toolbar sits in.
+// How a surface, its material and an inset track are drawn.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { context, split, untracked, View } from "nsh";

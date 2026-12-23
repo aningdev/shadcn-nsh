@@ -1,5 +1,4 @@
-// A pressable: a region that owns its look and gets only the feedback of a press — the sink, the
-// pointer's hover and the keyboard's ring.
+// A pressable region with a look of its own, such as a whole card.
 
 import type { JSX, ViewStyle } from "nsh";
 import { split } from "nsh";

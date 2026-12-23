@@ -1,5 +1,4 @@
-// An attachment: a file, an image or a link that a message or a composer carries, with what it is
-// called, how it is doing, how far along it is, and what can be done to it.
+// A file, image or link carried by a message or a composer.
 
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Scroll, split, Text, token, View } from "nsh";

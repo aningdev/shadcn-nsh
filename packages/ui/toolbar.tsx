@@ -1,6 +1,4 @@
-// A toolbar: the hairline (`toolbarRule`), the inset track (`Toolbar`), groups (`ToolbarGroup`),
-// the tools the bar can fold (`ToolbarItem`), and the overflow menu (`ToolbarOverflow`).
-// The track (`toolbarTrack`) is shared with `ToggleGroup` and lives in `lib/surface-look.tsx`.
+// A bar of tools that moves what does not fit into a menu.
 
 import type { JSX, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";

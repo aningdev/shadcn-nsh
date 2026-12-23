@@ -1,5 +1,4 @@
-// A code block: a titled block of code or output, a copy button that flips to a check, line numbers
-// and a footer.
+// Code or output to read and copy.
 
 import type {
   JSX,

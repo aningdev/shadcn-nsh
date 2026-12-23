@@ -1,5 +1,4 @@
-// A time field: the well of `timeFieldClass` and the segments of the date picker's time row, and the
-// `TimeField` that wears them.
+// Typing a time of day.
 
 import type { ViewRef, ViewStyle } from "nsh";
 import { reduceMotion, signal, split } from "nsh";

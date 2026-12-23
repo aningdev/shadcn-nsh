@@ -1,5 +1,4 @@
-// A carousel: the look (arrows, the pagination's pill and its dots) and the parts on `nsh/base`'s
-// carousel.
+// A row of slides the user pages through.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

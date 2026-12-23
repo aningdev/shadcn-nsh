@@ -1,5 +1,4 @@
-// A button group: buttons joined into one control, in a row or a column.
-// A split button is this group: a main `Button`, a `ButtonGroupSeparator`, and the menu button.
+// Related buttons joined into one control, a split button included.
 
 import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";

@@ -1,4 +1,4 @@
-// Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkRow`.
+// Reading and reviewing the changes between two versions of a text.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

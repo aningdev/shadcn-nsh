@@ -1,6 +1,4 @@
-// Rich editor: the `RichEditor` that wears the document chrome, and the session API an app runs it
-// with (`createRichEditor`, the kits, the commands and their types), so the editor is one import.
-// The editor is `editor.tsx` (`Editor`).
+// Editing formatted text: headings, lists, tables and images.
 
 import { split } from "nsh";
 import {

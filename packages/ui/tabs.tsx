@@ -1,5 +1,4 @@
-// Tabs: a pill track or underlined strip of tabs, its traveling indicator, panels and the
-// `TabTitle` a tab's label is drawn with.
+// Switching between the panels of one page.
 
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";

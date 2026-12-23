@@ -1,4 +1,4 @@
-// An item: the look (`itemLook`) and the ten parts that wear it.
+// A row of a list: media, a title, a description and actions.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { cleanup, context, effect, signal, split, Text, View } from "nsh";

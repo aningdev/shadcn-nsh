@@ -1,5 +1,4 @@
-// Command: the palette's parts (`CommandRow`, `CommandGroupLabel`, `CommandEmpty`) and the `Command`
-// that wears its look.
+// A command palette: type to find an action and run it.
 
 import type { InputStyle, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { computed, platform, signal, split, Text, View } from "nsh";

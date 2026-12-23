@@ -1,6 +1,4 @@
-// An alert dialog: the system's own alert (`nsh/base`'s `AlertDialog.show`), in shadcn's parts — a
-// title, a message and button labels, drawn by the platform. There is no card, no scrim and no look
-// of this library to change; the app decides when it shows and what it does with the answer.
+// The system's own alert, for a decision the app cannot go on without.
 
 import type { JSX, Signal } from "nsh";
 import { cleanup, context, effect, signal, untracked } from "nsh";

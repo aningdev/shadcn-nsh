@@ -1,5 +1,4 @@
-// A marker: one line in a conversation that is not a message — a status, a note, a row with a
-// rule under it, or a label between two rules.
+// A line in a conversation that is not a message: a status, a note, a date.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { announce, context, effect, platform, split, Text, View } from "nsh";

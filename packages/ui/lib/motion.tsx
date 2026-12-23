@@ -1,5 +1,4 @@
-// Shared motion and press feedback: CSS transitions for theme timing roles, reject shakes,
-// rolling counters, press sink transforms, and touch hit-target expansion.
+// Shared transitions, press feedback and hit-target expansion.
 
 import type { JSX, StyleProp, TextProps, TextStyle, ViewStyle } from "nsh";
 import {

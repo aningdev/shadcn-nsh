@@ -1,5 +1,4 @@
-// SystemSwitch: the system's switch on iOS and Android (`nsh-system-controls`), this library's
-// `Switch` everywhere else, behind one set of props.
+// The system's switch on iOS and Android, this library's elsewhere.
 import type { StyleProp, ViewRef, ViewStyle } from "nsh";
 import { platform } from "nsh";
 import { Switch as SystemSwitchControl } from "nsh-system-controls";

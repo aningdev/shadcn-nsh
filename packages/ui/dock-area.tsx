@@ -1,4 +1,4 @@
-// Dock area: tabs, splits and edge docks. `DockTab` draws a tab; `DockArea` spreads the chrome.
+// A workspace of tabs and panels the user can split, move and dock.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { computed, platform, split, Text, View } from "nsh";
