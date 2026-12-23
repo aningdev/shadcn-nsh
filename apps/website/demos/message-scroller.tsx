@@ -7,7 +7,7 @@
 // what four do.
 import { alpha } from "@shadcn-nsh/theme";
 import { ArrowUp, FileText, GitPullRequest, Sparkles } from "lucide";
-import { cleanup, signal, Text, View } from "nsh";
+import { cleanup, type InputRef, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import {
@@ -236,11 +236,14 @@ function App() {
   cleanup(() => {
     if (answer !== undefined) clearTimeout(answer);
   });
+  // eslint-disable-next-line no-unassigned-vars
+  let composer: InputRef | undefined;
   const send = (text = draft().trim()) => {
     if (text === "") return;
     const reply = chatReplies[chat().filter((turn) => !turn.mine).length % chatReplies.length]!;
     chat.update((turns) => [...turns, { id: ids++, from: names[1], text, mine: true }]);
     draft.set("");
+    composer?.commitComposition();
     log("Sent");
     answer = setTimeout(() => {
       chat.update((turns) => [...turns, { id: ids++, from: names[0], text: reply, mine: false }]);
@@ -323,6 +326,7 @@ function App() {
               </MessageScroller>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Input
+                  ref={composer}
                   value={draft()}
                   onValueChange={(value) => draft.set(value)}
                   placeholder="Message"

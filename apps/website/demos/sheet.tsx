@@ -3,7 +3,7 @@
 // them on a phone), a comments sheet resting at its medium detent, and a filter sheet whose footer
 // applies a draft. Each keeps an inspector holding what the app read back and the last six lines.
 import { Check } from "lucide";
-import { Scroll, signal, Text, View } from "nsh";
+import { type InputRef, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
@@ -84,11 +84,14 @@ function App() {
   const comment = signal("");
   const commentEvents = signal<string[]>([]);
   const commentLog = (line: string) => commentEvents.set([line, ...commentEvents()].slice(0, 6));
+  // eslint-disable-next-line no-unassigned-vars
+  let composer: InputRef | undefined;
   const send = () => {
     const text = comment().trim();
     if (text.length === 0) return;
     thread.set([...thread(), { who: "You", text, at: "now" }]);
     comment.set("");
+    composer?.commitComposition();
     commentLog(`comment · ${text.length} characters`);
   };
 
@@ -352,6 +355,7 @@ function App() {
             }}
           >
             <Input
+              ref={composer}
               value={comment()}
               onValueChange={(value) => comment.set(value)}
               placeholder="Add a comment"

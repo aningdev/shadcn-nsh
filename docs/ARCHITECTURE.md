@@ -45,7 +45,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。
   - 契约与材质见 [`theme.md`](theme.md)。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：`lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、`arbitraryValue`、部件映射、`stateProps`
   - `utils`：`Live` / `read`、`AsText`、`pointer`、部件测试 id
   - `measure`：`createMeasure`（盒子的宽、高、页面位置）
@@ -58,7 +58,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `collection`：键盘走法与高亮（方向键、Home/End、`activation: "automatic"`）；`selection`：选中键、Shift 区间、全选；只有 `Listbox` 用
   - `reorder`：指针或按键重排行，`Listbox` / `ItemGroup` 共用；`onReorder({ from, to })`
   - `outline-look`：`outline` 变体唯一画法，`Button` / `Toggle` / `Pagination` / `Bubble` 共用
-  - `date-format`：日期与月份（`Intl`、ICU 短日期、`hourCycle`）；`numerals`：`tabular-nums`
+  - `date-format`：日期与月份（`Intl`、ICU 短日期、`hourCycle`）；`number-format`：组件自己写出的数字与百分比（`Intl`）；`numerals`：`tabular-nums`
   - `list-popup`：弹层选项列表（`Select` / `Combobox` / `DatePicker`）
   - `preferences`：主题、强调色、明暗、语言；存 app `Storage`，启动读回；给应用
   - `layer`：`resolveSurface`、`popupHost`、根层登记，按叠放顺序画（toast 在对话框之上）

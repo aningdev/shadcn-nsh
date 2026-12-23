@@ -349,6 +349,7 @@ export function DialogContent(props: DialogContentProps) {
           style={{ ...CARD_BODY_FILL, margin: -BODY_BLEED }}
           contentStyle={{ gap: 12, padding: BODY_BLEED }}
           keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           fadingEdgeLength={props.fadingEdgeLength ?? 0}
         >
           {/* children-lint: a host tag held in a variable reads its children twice; an insert is read once. */}
@@ -484,7 +485,7 @@ export function DialogDescription(props: DialogDescriptionProps) {
   return (
     <AsText
       {...rest}
-      class={joinClass(dialogText().class, props.class)}
+      class={joinClass(joinClass("text-pretty", dialogText().class), props.class)}
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >

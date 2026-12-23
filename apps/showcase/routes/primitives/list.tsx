@@ -6,6 +6,7 @@
 import { ArrowDown, ArrowUp, Plus } from "lucide";
 import {
   createAnimatedValue,
+  type InputRef,
   LayoutAnimation,
   type ListRef,
   List,
@@ -360,11 +361,14 @@ function Chat() {
   );
   const draft = signal("");
   const older = signal(0);
+  // eslint-disable-next-line no-unassigned-vars
+  let composer: InputRef | undefined;
   const send = () => {
     if (!draft().trim()) return;
     LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
     messages.update((m) => [message(m.length, draft(), true), ...m]);
     draft.set("");
+    composer?.commitComposition();
   };
   const loadOlder = () => {
     older.set(older() + 1);
@@ -401,6 +405,7 @@ function Chat() {
         style={{ flex: 1 }}
         contentStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 6 }}
         keyboardDismissMode="interactive"
+        keyboardShouldPersistTaps="handled"
         onLoadMore={loadOlder}
         loadMoreThreshold={0.5}
       >
@@ -450,6 +455,7 @@ function Chat() {
       >
         <View style={{ flex: 1 }}>
           <Input
+            ref={composer}
             value={draft()}
             onValueChange={(value) => draft.set(value)}
             onSubmit={send}

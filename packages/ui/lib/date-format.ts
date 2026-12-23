@@ -121,6 +121,13 @@ function formatDatePattern(date: Date): string {
     .join("");
 }
 
+/** The clock a time field counts its hours on when the app names none: the user's own, in the two
+ * forms `nsh/base` draws. Reactive. */
+export function userHourCycle(): "h12" | "h23" {
+  const cycle = localeSettings().hourCycle;
+  return cycle === "h11" || cycle === "h12" ? "h12" : "h23";
+}
+
 /** A date picker value (`YYYY-MM-DD` or `YYYY-MM-DDTHH:mm[:ss]`) as the trigger writes it: its
  * date in the user's `shortDatePattern`, and its time in the locale's clock (`hourCycle`). A
  * value that is not an ISO date is returned as it was given. */

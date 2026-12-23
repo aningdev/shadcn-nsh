@@ -63,7 +63,11 @@ export function ScenePage(props: {
   const min = props.min ?? 360;
   const gap = props.gap ?? 20;
   return (
-    <Scroll testID="page" style={{ flex: 1, backgroundColor: colors.background }}>
+    <Scroll
+      testID="page"
+      keyboardShouldPersistTaps="handled"
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
       <If
         when={desktop()}
         else={

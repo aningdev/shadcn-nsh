@@ -265,7 +265,7 @@ export function PopoverDescription(props: PopoverDescriptionProps) {
   return (
     <AsText
       {...rest}
-      class={joinClass(undefined, props.class)}
+      class={joinClass("text-pretty", props.class)}
       classList={props.classList}
       style={props.style}
     >

@@ -31,6 +31,7 @@ import {
 import { CheckboxMark, choiceFaceStyle } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, motionScale, Roll, Swap } from "./lib/motion";
+import { formatPercent } from "./lib/number-format";
 import { tabularNumerals } from "./lib/numerals";
 import { barHeight, barLook } from "./lib/progress-look";
 import { controlSize } from "./lib/sizes";
@@ -99,7 +100,7 @@ export type ProgressLabelProps = Omit<TextProps, "children"> & {
 
 /** The readout at the trailing end of a `Progress`'s heading row. */
 export type ProgressValueProps = Omit<TextProps, "children"> & {
-  /** How the value reads, over the default `${Math.round(value)}%`. */
+  /** How the value reads, over the default: a whole percentage in the user's language (`42%`, `42 %`). */
   format?: (value: number) => string;
 };
 
@@ -243,8 +244,8 @@ function ProgressAnnouncement(props: {
     if (step === announcedStep) return;
     announcedStep = step;
     const name = props.label();
-    const percent = Math.round(value);
-    announce(name ? `${name}: ${percent}%` : `${percent}%`);
+    const percent = formatPercent(value);
+    announce(name ? `${name}: ${percent}` : percent);
   });
   return null;
 }
@@ -294,8 +295,7 @@ export function ProgressValue(props: ProgressValueProps) {
   const look = () => progressValueLook();
   const textClass = () => joinClass(joinClass(look().class, tabularNumerals), props.class);
   const textStyle = () => [look().rest, progressValueStyle(), props.style ?? null];
-  const valueText = (value: number) =>
-    props.format ? props.format(value) : `${Math.round(value)}%`;
+  const valueText = (value: number) => (props.format ? props.format(value) : formatPercent(value));
   ctx.setValue(
     <Swap
       value={ctx.indeterminate() ? "indeterminate" : "value"}

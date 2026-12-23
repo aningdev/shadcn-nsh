@@ -147,6 +147,9 @@ export function Field(props: InputProps & { prefix?: string }) {
         </Text>
       </If>
       <Input
+        ref={(input) => {
+          if (typeof props.ref === "function") props.ref(input);
+        }}
         value={props.value}
         placeholder={props.placeholder}
         keyboardType={props.keyboardType}

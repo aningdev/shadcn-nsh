@@ -1,0 +1,16 @@
+{
+  "name": "number-format",
+  "type": "registry:lib",
+  "title": "Number format",
+  "description": "Numbers and percentages in the user's language.",
+  "dependencies": [],
+  "registryDependencies": ["date-format"],
+  "files": [
+    {
+      "path": "packages/ui/lib/number-format.ts",
+      "type": "registry:lib",
+      "target": "lib/ui/number-format.ts",
+      "content": "// Numbers and percentages written in the user's locale.\n\nimport { textLocale } from \"./date-format\";\n\nconst formats = new Map<string, Intl.NumberFormat>();\n\n/** One formatter per language and form: a value that moves writes itself every frame. */\nfunction formatter(key: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {\n  const tag = textLocale();\n  const id = `${tag} ${key}`;\n  let format = formats.get(id);\n  if (!format) {\n    format = new Intl.NumberFormat(tag, options);\n    formats.set(id, format);\n  }\n  return format;\n}\n\n/** A number in the language of the app's text (`textLocale()`): `1,234.5`, `1.234,5`. `fraction`\n * fixes how many decimals it has; without it the number keeps its own. Reactive. */\nexport function formatNumber(value: number, fraction?: number): string {\n  return formatter(`number ${fraction ?? \"\"}`, {\n    minimumFractionDigits: fraction ?? 0,\n    maximumFractionDigits: fraction ?? 20,\n  }).format(value);\n}\n\n/** A share out of 100 as a whole percentage in the language of the app's text: `42%`, `42 %`.\n * Reactive. */\nexport function formatPercent(value: number): string {\n  return formatter(\"percent\", { style: \"percent\", maximumFractionDigits: 0 }).format(\n    Math.round(value) / 100,\n  );\n}\n"
+    }
+  ]
+}

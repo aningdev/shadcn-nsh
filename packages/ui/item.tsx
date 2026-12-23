@@ -431,7 +431,7 @@ export function ItemDescription(props: ItemDescriptionProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(look().class, props.class)}
+      class={joinClass(joinClass("text-pretty", look().class), props.class)}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}
     >

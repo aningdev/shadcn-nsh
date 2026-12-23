@@ -111,3 +111,17 @@ test("Escape during an input method's composition leaves the text to the input m
   expect(app.layout("id:clear")).toBeTruthy();
   await app.compose("id:search", "");
 });
+
+test("the clear part ends what an input method is composing", async () => {
+  for (const platform of ["macos", "ios", "android", "windows", "web"] as const) {
+    const app = await open("./input-group.fixture.tsx", { platform });
+    await app.type("id:search", "abc");
+    await app.compose("id:search", "ni");
+    await app.waitFor("text:composing=ni");
+    await app.press("id:clear");
+    await app.waitFor("text:composing=");
+    expect(app.value("id:search")).toBe("");
+    await app.type("id:search", "x");
+    expect(app.value("id:search")).toBe("x");
+  }
+});

@@ -17,6 +17,7 @@ import {
 import { Button, IconButton, type ButtonProps, type IconButtonProps } from "./button";
 import { fieldSize, type FieldSize } from "./lib/field-look";
 import { File, X, type IconSource } from "./lib/icons";
+import { formatNumber } from "./lib/number-format";
 import {
   createControllable,
   inputSource,
@@ -424,7 +425,7 @@ export function FileInputItemRemove(props: FileInputItemRemoveProps) {
   );
 }
 
-/** How many bytes, in words: `2.4 MB`, `850 KB`, `12 B`. */
+/** How many bytes, in words, its number in the user's language: `2.4 MB` (`2,4 MB`), `850 KB`, `12 B`. */
 export function formatFileSize(bytes: number): string {
   let value = Math.max(0, bytes);
   let unit = 0;
@@ -432,8 +433,7 @@ export function formatFileSize(bytes: number): string {
     value /= 1024;
     unit += 1;
   }
-  const shown =
-    unit === 0 ? `${Math.round(value)}` : value < 10 ? value.toFixed(1) : `${Math.round(value)}`;
+  const shown = unit > 0 && value < 10 ? formatNumber(value, 1) : formatNumber(Math.round(value));
   return `${shown} ${UNITS[unit]}`;
 }
 

@@ -21,7 +21,7 @@ import {
   Square,
   X,
 } from "lucide";
-import { cleanup, signal, Text, View } from "nsh";
+import { cleanup, type InputRef, signal, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
@@ -145,6 +145,8 @@ function App() {
     replying.set(false);
   };
   cleanup(stop);
+  // eslint-disable-next-line no-unassigned-vars
+  let composer: InputRef | undefined;
   const send = () => {
     const text = message().trim();
     if (text === "" || replying()) return;
@@ -152,6 +154,8 @@ function App() {
     thread.update((t) => [...t.slice(-3), { id, mine: true, text }]);
     say("sent", text);
     message.set("");
+    // The button leaves an input method composing: end it, or its text outlives the empty value.
+    composer?.commitComposition();
     grown.set(0);
     replying.set(true);
     const reply = ids++;
@@ -323,6 +327,7 @@ function App() {
 
             <InputGroup style={{ borderRadius: 22, padding: 6 }}>
               <InputGroupTextarea
+                ref={composer}
                 value={message()}
                 onValueChange={(value) => {
                   message.set(value);

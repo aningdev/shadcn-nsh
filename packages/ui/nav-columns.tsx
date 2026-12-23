@@ -81,7 +81,7 @@ export function NavColumns(props: NavColumnsProps) {
         <NavStack state={sidebarNav}>
           {() => (
             <SplitViewSidebar title={props.sidebarTitle} header={props.sidebarHeader}>
-              <Scroll style={{ flex: 1 }}>
+              <Scroll style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
                 <NavDestinationList
                   destinations={props.destinations}
                   value={state.value()}

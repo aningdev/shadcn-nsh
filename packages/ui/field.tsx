@@ -274,7 +274,10 @@ export function FieldDescription(props: FieldDescriptionProps) {
         describe(view);
         if (typeof props.ref === "function") props.ref(view);
       }}
-      class={joinClass(fieldStateClass(colors.mutedForeground, useFieldState()), props.class)}
+      class={joinClass(
+        joinClass("text-pretty", fieldStateClass(colors.mutedForeground, useFieldState())),
+        props.class,
+      )}
       classList={props.classList}
       style={[fieldFamilyLook.description, props.style ?? null]}
     >
@@ -349,7 +352,7 @@ export function FieldError(props: FieldErrorProps) {
         role="alert"
         accessibilityLiveRegion={props.accessibilityLiveRegion ?? "polite"}
         // The ink on the box, so every line inherits it and the app's class over it wins.
-        class={joinClass(inkClass(colors.destructive), props.class)}
+        class={joinClass(`text-pretty ${inkClass(colors.destructive)}`, props.class)}
         classList={props.classList}
         style={[fieldFamilyLook.error, props.style ?? null]}
       >

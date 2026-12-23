@@ -118,7 +118,7 @@ export function AlertDescription(props: AlertDescriptionProps) {
   return (
     <View
       {...rest}
-      class={joinClass(ink().class, props.class)}
+      class={joinClass(joinClass("text-pretty", ink().class), props.class)}
       classList={props.classList}
       style={[alertLook.descriptionFrame(alert.icon()), props.style ?? null]}
     >

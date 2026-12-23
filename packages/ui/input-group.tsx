@@ -15,7 +15,7 @@ import { computed, context, cleanup, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlHeight } from "../theme";
+import { colors, controlHeight, feedback } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import type { InputChangeReason } from "./input";
 import {
@@ -208,6 +208,8 @@ export function InputGroup(props: InputGroupProps) {
     const current = control();
     if (!current || locked()) return;
     current.setValue("", { reason: "clearPress" });
+    // What an input method is still composing would outlive the empty value otherwise.
+    input()?.commitComposition();
     current.focus();
   };
   return (
@@ -420,6 +422,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       {...rest}
       variant={props.variant ?? "ghost"}
       size={groupButtonSize(size())}
+      hitSlop={props.hitSlop ?? feedback.touchSlop(groupButtonHeight(size()))}
       class={props.class}
       classList={props.classList}
       style={[groupButtonStyle(size(), iconOnly()), props.style ?? null]}

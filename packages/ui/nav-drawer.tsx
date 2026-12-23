@@ -188,7 +188,7 @@ export function NavDrawer(props: NavDrawerProps) {
             }}
           >
             {props.header}
-            <Scroll style={{ flex: 1 }}>
+            <Scroll style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
               <NavDestinationList
                 destinations={props.destinations}
                 value={value.value()}
