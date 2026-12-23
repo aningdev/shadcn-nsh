@@ -4,7 +4,7 @@
 
 > Start a new app from a template that already runs on every platform.
 
-A template is a whole app to start from, laid out the way a TSX and shadcn/ui developer expects. `create` makes one in a new directory:
+A template is a whole app to start from. `create` makes one in a new directory:
 
 ```npm
 npx shadcn-nsh@latest create my-app
@@ -17,11 +17,11 @@ nsh run --target ios     # or android, web, macos, windows, linux
 nsh test
 ```
 
-`create` runs `nsh init`, installs the platform's own theme (`init --theme native`), copies the template's files and the components they use, and gives `nsh.json` the template's window settings. The directory must be new or empty, and the [NSH CLI](https://nsh.dev/) must be on your `PATH`. `nsh.json` keeps the name, `id` and version `nsh init` wrote; set the `id` you ship under before you build. There are two templates: [`app`](#the-app-template), to build your own app on, and [`showcase`](#the-showcase-template), to see every component at work and take what you need. Run `create` in a terminal and pick from the list, or pass `-t <name>`; without either, the template is `app`. A template that claims a URL scheme gets a new one from the directory name, so the app you make does not share it. The template's NSH `dependencies` and its release settings stay with the template. Flags are in [CLI](cli.md#create).
+There are two templates: [`app`](#the-app-template), to build your own app on, and [`showcase`](#the-showcase-template), to see every component at work and take what you need. Pass `-t <name>` to choose one. [CLI](cli.md#create) lists the flags and what `create` writes.
 
 ## The app template
 
-`app` (the default) is an inbox app with three screens: a home page, a list of messages with a detail page, and settings for the theme, light or dark, and the language. It runs on macOS, Windows, Linux, iOS, Android and the web from one source, starts in the platform's own theme, and keeps the choices the user makes for the next start. Its words are in the eight languages the components ship.
+`app` (the default) is an inbox app with three screens: a home page, a message list with a detail page, and settings for the theme, light or dark, and the language. It runs on macOS, Windows, Linux, iOS, Android and the web from one source, starts in the platform's own theme, and keeps the user's choices for the next start. Its words are in the eight languages the components ship.
 
 | Path                 | What it holds                                                                   |
 | -------------------- | ------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Every frame takes the same sections, as data (`destinations` in `routes/index.ts
 
 `App.tsx` wraps the app in `AppWindow` (`components/layout/app-window.tsx`, the template's own file to change). On the desktops it builds the menu bar from the same sections (a Go menu, ⌘1…⌘9) with Settings… (⌘,), and keeps the window's material in step with the theme. The phones and the web have no window of the app's own, and there it does nothing.
 
-A page never knows which frame it is in. It renders a `Page` (`components/layout/page.tsx`), which gets the system header on iOS and Android and the column header on a desktop and the web, with the frame's button before the title of a section's first page.
+A page renders a `Page` (`components/layout/page.tsx`) in every frame. It gets the system header on iOS and Android and the column header on a desktop and the web, with the frame's button before the title of a section's first page.
 
 ### Add a page
 

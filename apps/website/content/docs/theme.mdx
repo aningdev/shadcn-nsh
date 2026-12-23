@@ -5,19 +5,19 @@ description: One TypeScript spec is the look; theme.json and DESIGN.md are its e
 
 import { ThemeMaterialMatrix } from "../../src/components/fd/theme-materials";
 
-The theme is the upstream gallery's: a graphite page (paper in light appearance), cards and wells, one accent (green in light, lime in dark), compact controls with a pointer and roomier ones on a touch screen. It is **one TypeScript module** — the spec `defineTheme()` compiles — plus the module that reads it, and every component takes its colors, radii, typography, motion and depth from there. `theme.json` and `DESIGN.md` are exports of that same spec, so a theme is written once and drawn, shipped and documented from one place. No component writes a color of its own.
+A theme is **one TypeScript module** — the spec `defineTheme()` compiles — plus the module that reads it. Every component takes its colors, radii, typography, motion and depth from there. `theme.json` and `DESIGN.md` are exports of that spec. No component writes a color of its own.
 
 ## Files
 
-| File                                    | What it holds                                                                                                                                                                                                                                                       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes/<id>/index.ts`                  | The spec: `tokens` (19 core roles per mode, the fixed `scrim`, radii, fonts, tints), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
-| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`), `cssVars.light` and `cssVars.dark` (the same 19 core roles, plus their paired inks and chart ramp)              |
-| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                              |
-| `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                           |
-| `lib/ui/theme.ts`                       | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                   |
+| File                                    | What it holds                                                                                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `themes/<id>/index.ts`                  | The spec: `tokens`, `metrics`, `elevation`, the seven `surfaces`, `feedback`, `motion`, `controls` — full `ThemeSpec` for `nsh-gallery`, a `defineTheme()` delta for the others            |
+| `theme.json`                            | shadcn `cssVars`: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`), `cssVars.light` / `.dark` (19 core roles, paired inks, chart ramp) |
+| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) spec for coding agents                                                                                                                           |
+| `light.tokens.json`, `dark.tokens.json` | W3C DTCG 2025.10 files per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables, Tokens Studio and Style Dictionary v4                                                |
+| `lib/ui/theme.ts`                       | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively                                                        |
 
-`bun run theme:build` writes `theme.json`, `DESIGN.md` and the two `.tokens.json` files from `themes/<id>/index.ts`; they are build outputs, so edit the spec, not them.
+`bun run theme:build` writes these exports from `themes/<id>/index.ts`; edit the spec, not them.
 
 ## Installation
 
@@ -25,38 +25,35 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 npx shadcn-nsh@latest init
 ```
 
-`init` writes the theme into the app — `theme.json`, `DESIGN.md` and the readers under `lib/ui/` (in a monorepo, under `packages/ui`) — and points each `nsh.json` at `theme.json`. `add theme` does the same for the theme `nsh-ui.json` records; naming one (`add theme-shadcn`) installs that theme beside it, as one more `themes/<id>.ts` the app can switch to while it runs. Every component depends on the theme.
+`init` writes `theme.json`, `DESIGN.md` and the readers under `lib/ui/` (or `packages/ui/` in a monorepo) and points each `nsh.json` at `theme.json`. `add theme` does the same for the theme `nsh-ui.json` records; `add theme-shadcn` installs that theme beside it as `themes/<id>.ts`, switchable at runtime.
 
 ## Colors
 
-`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 19 roles for the two appearances, plus the paired inks and chart ramp. A paired ink defaults to `foreground`; `primary-ink` defaults to `primary`. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
+`theme.json` is a shadcn theme: `cssVars.theme` holds shared values, `cssVars.light` / `.dark` the same 19 roles per appearance plus paired inks and chart ramp. Paired inks default to `foreground`; `primary-ink` to `primary`.
 
-| Token                                | What it controls                                                                                       | Used by                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `background` / `foreground`          | The default app background and text color.                                                             | The page shell, page sections, and default text.                                     |
-| `card` / `card-foreground`           | Elevated surfaces and the content inside them.                                                         | Card, dashboard panels, settings panels.                                             |
-| `popover` / `popover-foreground`     | Floating surfaces and the content inside them.                                                         | Popover, Menu, ContextMenu, Select, Combobox, and other overlays.                    |
-| `primary` / `primary-foreground`     | High-emphasis actions and brand surfaces.                                                              | Default Button, selected states, badges, and active accents.                         |
-| `primary-ink`                        | The accent used as ink: links, icons, indicators, selected marks, edges, caret. Defaults to `primary`. | Links, icons, menu marks, indicators, active tabs, focus edges, caret and selection. |
-| `secondary` / `secondary-foreground` | Lower-emphasis filled actions and supporting surfaces.                                                 | Secondary buttons, secondary badges, and supporting UI.                              |
-| `muted` / `muted-foreground`         | Subtle surfaces and lower-emphasis content.                                                            | Descriptions, placeholders, empty states, helper text, and subdued surfaces.         |
-| `accent` / `accent-foreground`       | Interactive hover and selected surfaces.                                                               | Ghost buttons, menu highlight states, hovered rows, and selected items.              |
-| `destructive`                        | Destructive actions and error emphasis.                                                                | Destructive buttons, invalid states, and destructive menu items.                     |
-| `border`                             | Default borders: the outline of a container or a control.                                              | Cards, menus, tables, and other container edges.                                     |
-| `line`                               | Hairlines inside a surface: the divider between rows or columns.                                       | Separator, table rows, list dividers, tab strips, and SplitView columns.             |
-| `input`                              | Form control borders and input surface treatment.                                                      | Input, InputGroup, Select, Combobox, and other outline-style controls.               |
-| `ring`                               | Focus rings and outlines.                                                                              | Buttons, inputs, checkboxes, menus, and other focusable controls.                    |
-| `info`                               | Informational status and emphasis.                                                                     | Status, Badge, Alert, Stat, and chart series.                                        |
-| `success`                            | Success and gain.                                                                                      | Status, Badge, Alert, Stat, and chart series.                                        |
-| `warning`                            | Caution and warning.                                                                                   | Status, Badge, Alert, Stat, and chart series.                                        |
+| Token                                | What it controls                            |
+| ------------------------------------ | ------------------------------------------- |
+| `background` / `foreground`          | Default app background and text.            |
+| `card` / `card-foreground`           | Elevated surfaces and their content.        |
+| `popover` / `popover-foreground`     | Floating surfaces and their content.        |
+| `primary` / `primary-foreground`     | High-emphasis actions and brand surfaces.   |
+| `primary-ink`                        | The accent as ink. Defaults to `primary`.   |
+| `secondary` / `secondary-foreground` | Lower-emphasis filled actions and surfaces. |
+| `muted` / `muted-foreground`         | Subtle surfaces and lower-emphasis content. |
+| `accent` / `accent-foreground`       | Hover and selected surfaces.                |
+| `destructive`                        | Destructive actions and error emphasis.     |
+| `border`                             | Outlines of containers and controls.        |
+| `line`                               | Hairlines inside a surface.                 |
+| `input`                              | Form control borders and input surface.     |
+| `ring`                               | Focus rings and outlines.                   |
+| `info`                               | Informational status.                       |
+| `success`                            | Success and gain.                           |
+| `warning`                            | Caution and warning.                        |
 
-A palette entry in `tokens.light` / `tokens.dark` may be written relative to its own `primary` as `oklch(from {primary} <L> <C> <H>)`; only `{primary}` may be referenced and `primary` itself stays a plain colour. The palette keeps that expression and `theme.json` resolves it per appearance, so a system accent or a patch that changes `primary` re-tints the derived entries too. Material writes its neutrals this way for M3 dynamic colour.
-
-The tokens come from two layers. shadcn/ui's are `background` / `foreground`, `card` / `card-foreground`, `popover` / `popover-foreground`, `primary` / `primary-foreground`, `secondary` / `secondary-foreground`, `muted` / `muted-foreground`, `accent` / `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1`…`chart-5`, `sidebar-*` and `radius`; NSH's `theme()` exposes exactly these as fields, plus `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink` and `scrim` are tokens this library adds to the theme file; they are read with `theme().color("line")` in Rust and `token("line")` in TSX, not as fields of `theme()`.
-
-shadcn/ui and NSH's `theme()` also define `sidebar-*`; this library does not emit them — a window frame is `resolveSurface({ layer: "chrome" })`. The chart tokens are emitted for `bg-chart-*` compatibility, but `Plot` reads the five role colors directly, so overriding `chart-1`…`chart-5` does not change a plot yet.
-
-`scrim` (what a modal dims the page with) is the one fixed color a theme states. The ground a photo or a video sits on and the ink drawn over it are constants, `MEDIA_GROUND` and `MEDIA_INK`, not theme tokens; neither has a Tailwind class. `Plot`'s labels over a dark cell take the page's own ink instead: `data-dark:text-background` in light, `dark:data-dark:text-foreground` in dark.
+- A palette entry in `tokens.light` / `tokens.dark` may be `oklch(from {primary} <L> <C> <H>)`; only `{primary}` may be referenced, and `theme.json` resolves it per appearance.
+- `theme()` exposes the shadcn/ui fields — the table's tokens plus `chart-1`…`chart-5`, `sidebar-*`, `radius`, `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink` and `scrim` are read with `theme().color("line")` in Rust and `token("line")` in TSX.
+- `sidebar-*` are not emitted; a window frame is `resolveSurface({ layer: "chrome" })`. `Plot` reads the five role colors directly. `scrim` is the one fixed color; `MEDIA_GROUND` and `MEDIA_INK` are constants, not tokens.
+- `tints.*` are low fills behind text; `toneColor(tone)` / `toneTint(tone)` map a `Tone` to a color or tint (`toneColor("primary")` is `primary-ink`; `toneTint("neutral")` washes `muted-foreground`).
 
 `colors` maps the roles a component names onto those keys:
 
@@ -79,29 +76,24 @@ MEDIA_GROUND; // the ground a photo sits on
 MEDIA_INK; // ink on a photo
 ```
 
-One ink serves them all: a card, a popover, a secondary and an accent surface read `foreground` unless the surface states its own, which `resolveSurface({ role }).ink` returns (see [Surfaces](#surfaces)). `tints.primary`, `tints.info`, `tints.success`, `tints.warning` and `tints.destructive` are the same tones as low fills behind text, and `toneColor(tone)` / `toneTint(tone)` pick either from the `Tone` a prop carries — `"neutral"`, `"primary"`, `"info"`, `"success"`, `"warning"` or `"destructive"`; `toneColor("primary")` returns `primary-ink`, while `toneTint("primary")` stays a wash of `primary`, and `toneTint("neutral")` is a wash of `muted-foreground`, so every tint reads on a card and in a well alike.
-
-Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read the token then, so they follow the appearance.
-
 ### System accent
 
-A theme's `accent` field chooses where `primary` comes from. The default `"theme"`, used by `nsh-gallery` and `shadcn`, keeps the theme's own palette. The `"system"` setting, used by Apple, Material and WinUI 3, follows NSH's system accent color via `accentColor()` and keeps the theme's `primary` where the platform reports none (iOS, the terminal) and on the web, where the browser's accent can't be told apart from its default. A patch that states `tokens.light.primary` or `tokens.dark.primary` has chosen its colour: it resolves to `"theme"` unless it also sets `accent: "system"`. The second argument of `selectTheme(theme, accent)` chooses it for the running app instead: `"theme"`, `"system"` or a color.
-
-When the system color is used, `primary` takes it directly; `primary-foreground` keeps the theme's own label colour while it reaches `3:1` against the system color (the platforms write white on their accent buttons) and otherwise picks white or near-black by contrast, `primary-ink` and `ring` adjust lightness within the same hue to meet text (`4.5:1`) and non-text (`3:1`) contrast on the theme surfaces, `tints.primary` follows, and a palette whose neutrals reference `{primary}` (Material) re-tints them for the chosen colour. Changes to the system color update the active theme immediately and invalidate the runtime color cache. `system-*` controls advertise the active `primary` as their `accentColor` so they match the library's own controls. The Theme Studio exposes the choice as Inherit / Theme / System.
+- `accent` chooses where `primary` comes from: `"theme"` keeps the palette — default for `nsh-gallery` and `shadcn`; `"system"` follows NSH's `accentColor()` for Apple, Material and WinUI 3, keeping its `primary` where the platform reports none (iOS, terminal, web).
+- A patch that states `tokens.light.primary` or `tokens.dark.primary` resolves to `"theme"` unless it also sets `accent: "system"`; `selectTheme(theme, accent)`'s second argument chooses `"theme"`, `"system"` or a color for the running app.
+- With the system color, `primary` takes it; `primary-foreground` keeps the theme's label while it reaches `3:1`, else white or near-black; `primary-ink` and `ring` keep `4.5:1` text and `3:1` non-text contrast; `tints.primary` follows; Material's `{primary}` neutrals re-tint.
+- System color changes update the active theme immediately; `system-*` controls advertise the active `primary` as `accentColor`. Theme Studio exposes Inherit / Theme / System.
 
 ## Surfaces
 
-Three words carry this whole section:
-
-| Word                 | The question it answers                                          | Who decides                                                                        | Where                                          |
-| -------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Surface role** (9) | What kind of surface is this: a card, a field, a menu, a dialog… | The **theme** fills each role                                                      | `surfaces.<role>` in the theme spec            |
-| **Layer** (8)        | Which level it floats at, and what hosts it                      | The **library**, fixed; never theme data                                           | `LAYERS` in `packages/theme/runtime/layers.ts` |
-| **Material**         | How a translucent surface draws on this platform                 | The theme states intent (`blur` / `glass`); the **runtime** picks how per platform | `surfaces.<role>.material` → `materialMode`    |
+| Word                 | The question it answers                                  | Who decides                                                        | Where                                          |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
+| **Surface role** (7) | What kind of surface is this: card, field, menu, dialog… | The **theme** fills each role                                      | `surfaces.<role>` in the theme spec            |
+| **Layer** (8)        | Which level it floats at, and what hosts it              | The **library**, fixed; never theme data                           | `LAYERS` in `packages/theme/runtime/layers.ts` |
+| **Material**         | How a translucent surface draws on this platform         | The theme names a material; the **runtime** picks how per platform | `surfaces.<role>.material` → `materialMode`    |
 
 ```mermaid
 flowchart LR
-  T["Theme surfaces.&lt;role&gt;<br/>fill · ink · edge · shadow · material"] --> R["9 surface roles"]
+  T["Theme surfaces.&lt;role&gt;<br/>fill · ink · edge · shadow · material"] --> R["7 surface roles"]
   L["LAYERS (fixed by the library)<br/>layer → role + host"] --> R
   R --> A["resolveSurface({ role })<br/>surfaces in the page"]
   R --> B["resolveSurface({ layer })<br/>layers over the page"]
@@ -110,25 +102,25 @@ flowchart LR
   P --> C2["Dialog, Popover, Toast, Tooltip, sidebar…"]
 ```
 
-In one line: **a theme says what each kind of surface looks like, a component says which kind it is and which layer it sits on, and the runtime decides how the platform draws it.** Components never name a theme; themes never name a component.
+Components never name a theme; themes never name a component.
 
 ### The seven roles
 
-Two roles live in the page (in-flow, no material); five belong to layers over the page and may carry material. The two control faces (`primary`, `raised`) live in `controls.face`, below.
+Two roles live in the page (in-flow, no material); five belong to layers over the page and may carry material. The two control faces live in `controls.face`.
 
-| Role      | Use                                                                          | Read with                                                                                                 | Used by                                                              | Material                    |
-| --------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------- |
-| `card`    | A surface that holds content: a card, a section                              | `resolveSurface({ role: "card" })`                                                                        | Card, Alert, Table, Tree, DiffView, SwipeActions rows                | no                          |
-| `inset`   | A surface sunk into its host: a field, a track, a well                       | `resolveSurface({ role: "inset" })`                                                                       | CodeBlock, Item wells, TitleBar search, Plot                         | no                          |
-| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it | `resolveSurface({ layer: "chrome" })`                                                                     | SplitView's sidebar                                                  | yes                         |
-| `glass`   | A control over a photo or media                                              | `resolveSurface({ layer: "dock" })`                                                                       | Carousel's floating buttons, ImageViewer's toolbar                   | yes, including system glass |
-| `modal`   | A surface the page waits for: a dialog, a sheet, a touch menu                | `resolveSurface({ layer: "modal" })` / `popupHost(resolveSurface({ layer: "modal", host: "popup" }))`     | Dialog, Sheet; Menu, Select, Combobox and DatePicker panels on touch | yes                         |
-| `overlay` | A surface the page floats under: a menu, a popover, a list, a toast          | `popupHost(resolveSurface({ layer: "popover", host: "popup" }))` / `resolveSurface({ layer: "toast" })`   | Popover, HoverCard, ColorPicker, desktop menus and lists, Toast      | yes                         |
-| `hint`    | The small reversed surface: a tooltip                                        | `popupHost(resolveSurface({ layer: "tooltip", host: "popup" }))` / `resolveSurface({ layer: "tooltip" })` | Tooltip, Plot's readout                                              | yes                         |
+| Role      | Use                                                         | Used by                                                         | Material                    |
+| --------- | ----------------------------------------------------------- | --------------------------------------------------------------- | --------------------------- |
+| `card`    | Holds content                                               | Card, Alert, Table, Tree, DiffView                              | no                          |
+| `inset`   | Sunk into its host: field, track, well                      | CodeBlock, Item wells, TitleBar search, Plot                    | no                          |
+| `chrome`  | Window frame beside the page: sidebar, title-bar band       | SplitView sidebar                                               | yes                         |
+| `glass`   | A control over a photo or media                             | Carousel buttons, ImageViewer toolbar                           | yes, including system glass |
+| `modal`   | A surface the page waits for: dialog, sheet, touch menu     | Dialog, Sheet; touch menu, select, combobox, date panels        | yes                         |
+| `overlay` | A surface the page floats under: menu, popover, list, toast | Popover, HoverCard, ColorPicker, desktop menus and lists, Toast | yes                         |
+| `hint`    | The small reversed surface: a tooltip                       | Tooltip, Plot's readout                                         | yes                         |
 
 ### What a role holds
 
-Every `surfaces.<role>` entry has the same fields, stated for both appearances or split into `light` and `dark`; a field left out takes a neutral (no gradient, no shadow, no material).
+Every `surfaces.<role>` entry has the same fields, for both appearances or split into `light` and `dark`; a field left out takes a neutral (no gradient, no shadow, no material).
 
 | Field                                   | Meaning                                                                                                                                                  |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -140,23 +132,23 @@ Every `surfaces.<role>` entry has the same fields, stated for both appearances o
 | `elevation`                             | Android elevation                                                                                                                                        |
 | `material`                              | Only on `chrome`, `overlay`, `modal`, `hint` and `glass`: a material name (`clear`, `regular`, `thick`, `glass`, …) or `null`, see [Material](#material) |
 
-**Chrome's two edges.** `surfaces.chrome.border` is the sidebar's edge against the page: SplitView's sidebar reads it, and `null` draws no edge (WinUI, Material). `surfaces.chrome.borderBottom` is the line under the title bar, the SplitView page header and the NavStack page header: `null` (or `"transparent"`) draws no line (Apple, WinUI, Material), while a colour draws it at `stroke.hairline` (shadcn, NSH Gallery). When a header has no bottom line, scrolling content runs right up to it, so the scroll view should state the fade: a scroll view owned by a library component under that header passes `fadingEdgeLength={{ start: 12 }}` itself (these headers currently own no scroll view); an app-owned scroll view passes the same `fadingEdgeLength={{ start: 12 }}` (omit it when the header has a line).
+**Chrome's two edges.** `surfaces.chrome.border` is SplitView's sidebar edge (`null` draws none). `surfaces.chrome.borderBottom` is the line under the title bar, SplitView and NavStack page headers (`null` or `"transparent"` draws none; a colour draws it at `stroke.hairline`). Without it, scroll views under the header pass `fadingEdgeLength={{ start: 12 }}` themselves (app-owned ones omit it when the header has one).
 
 ### Control faces
 
-`primary` and `raised` are not surface roles and never live in `surfaces` or carry a layer material. They are the controls' own faces, written in `controls.face.primary` (the brand's own face: a filled button, a switch that is on, a selected day) and `controls.face.raised` (a small face above the page: a button at rest, a chip, a pill). Both use the same fields as a role — `background`, `foreground`, `gradient`, `border` / `borderTop` / `borderBottom`, `shadow`, `sheen`, `elevation` — stated for both appearances or split into `light` and `dark`; `material` is not allowed, and `background` stays opaque. A control slot's face writes `{ face: "primary" }` or `{ face: "raised" }` to reference them, and `controlFace(face)` returns the resolved control face for component code. `resolveSurface({ role })` does not accept either name.
+- `primary` and `raised` are the controls' own faces, not surface roles: `controls.face.primary` (filled button, switch on, selected day) and `controls.face.raised` (button at rest, chip, pill). Both take a role's fields except `material`; `background` stays opaque.
+- A control slot writes `{ face: "primary" }` or `{ face: "raised" }`; `controlFace(face)` returns the resolved face. `resolveSurface({ role })` rejects both names.
 
 ### Who does what
 
-- **Theme authors** fill `surfaces.<role>`. A role that should be translucent states a material name such as `material: "regular"` or `"glass"`. Materials are defined once in the table in `packages/theme/materials.ts`; a theme may override a few fields of an existing material in `ThemeSpec.materials`.
-- **App developers** need nothing for the built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` (see [Customizing](/docs/customizing)). A panel the app draws itself takes `<Surface layer="popover">` or `<Surface role="card">` instead of a hand-written fill; a panel in an anchored `Overlay` (an editor's slash menu, bubble or hover card) adds `popup`.
-- **Component authors** read `resolveSurface({ role })` for surfaces in the page and `resolveSurface({ layer })` for layers, and `popupHost(...)` for popup hosts, inside JSX so they follow theme switches; never `activeSpec().surfaces`, and never a material name as a prop. Only [`Surface`](/docs/components/surface) takes one: it is for the panels an app draws itself.
-
-To see it, open the showcase's **Theme Specimen**: the "Surface roles" card labels every surface with its `layer · role`, its `material:` (the material name the theme asks for) and `draws:` (what this platform actually draws).
+- **Theme authors** fill `surfaces.<role>`; a translucent role states a material name (`material: "regular"`, `"glass"`). Materials live in `packages/theme/materials.ts`; `ThemeSpec.materials` overrides fields of an existing material.
+- **App developers** need nothing for built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` ([Customizing](/docs/customizing)). A self-drawn panel takes `<Surface layer="popover">` or `<Surface role="card">`, not a hand-written fill; one in an anchored `Overlay` adds `popup`.
+- **Component authors** read `resolveSurface({ role })` in the page, `resolveSurface({ layer })` for layers and `popupHost(...)` for popup hosts, inside JSX so they follow theme switches. Never `activeSpec().surfaces`, and never a material name as a prop — only [`Surface`](/docs/components/surface) takes one.
 
 ### Reading a surface in code
 
-In-flow surfaces use `resolveSurface({ role })` (`card` / `inset`); stack layers use `resolveSurface({ layer })` (add `elevation: false` when the shadow is drawn by an outer host, or `nested: true` inside another material surface); popup hosts use `popupHost(resolveSurface({ layer, host: "popup" }))`. A request is either a role or a layer, never both, and may override `material` or clear it with `null`. A resolved surface carries `style`, `materialStyle`, `boxShadow`, `ink`, `platformProps`, `role`, `layer`, `material`, `materialMode` and `request`:
+- In-flow surfaces use `resolveSurface({ role })`; stack layers use `resolveSurface({ layer })` (`elevation: false` when an outer host draws the shadow; `nested: true` inside another material surface); popup hosts use `popupHost(resolveSurface({ layer, host: "popup" }))`. A request is a role or a layer, never both, and may override `material` or clear it with `null`.
+- A resolved surface carries `style`, `materialStyle`, `boxShadow`, `ink`, `platformProps`, `role`, `layer`, `material`, `materialMode` and `request`:
 
 ```tsx
 import { controlFace, resolveSurface } from "@shadcn-nsh/theme";
@@ -170,7 +162,9 @@ const popup = popupHost(resolveSurface({ layer: "popover", host: "popup" }));
 <BasePopover {...(popup.popupMacos ? { macos: popup.popupMacos } : {})} style={popup.style} />;
 ```
 
-`style` is the standalone style: fill, gradient, shadow, edges, blur or `glassEffect`, with an opaque role background even under native / glass so a style-only view stays visible without platform props. `materialStyle` is the material itself: under native / glass it is the bare platform material (the tint only when the material states one), and on opaque surfaces it equals `style`. `boxShadow` is the surface's shadow alone. `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `macos`, `windows` and `android` props, not style keys. A view host spreads `platformProps` and uses `materialStyle`, or uses `<SurfaceFrame>` / `<Surface>` which do both:
+- `style` is the standalone style (fill, gradient, shadow, edges, blur or `glassEffect`) with an opaque role background even under native / glass; `materialStyle` is the bare platform material under native / glass (tint only when the material states one) and equals `style` on opaque surfaces.
+- `boxShadow` is the shadow alone, `ink` the text that reads on it, `platformProps` the platform's glass props (`ios`, `macos`, `windows`, `android`).
+- Spread `platformProps` and use `materialStyle` in a view host, or use `<SurfaceFrame>` / `<Surface>`, which do both:
 
 ```tsx
 import { resolveSurface } from "@shadcn-nsh/theme";
@@ -179,11 +173,11 @@ const look = resolveSurface({ layer: "modal" });
 <View {...look.platformProps} style={look.materialStyle} />;
 ```
 
-In-flow roles read `resolveSurface({ role: "card" })` / `resolveSurface({ role: "inset" })`; control faces read `controlFace("primary")` / `controlFace("raised")`; a component that sits in a stack layer reads its layer (`resolveSurface({ layer })`), never the old role, so the layer decides role, host and platform material. Popup content frames use `popupContentLook(resolveSurface({ layer, host: "popup" }))` to drop the platform props the popup host already spread.
+- Control faces read `controlFace("primary")` / `controlFace("raised")`; a stack-layer component reads its layer. Popup content frames use `popupContentLook(resolveSurface({ layer, host: "popup" }))` to drop platform props the host already spread.
 
 ### Material
 
-A translucent surface is the optional `material` channel. Every role keeps an opaque `background`; `material` names an entry in the shared material table:
+A translucent surface uses the optional `material` channel; every role keeps an opaque `background`, and `material` names an entry in the shared table:
 
 ```ts
 interface MaterialFields {
@@ -200,37 +194,34 @@ type MaterialDefinition = MaterialFields &
 type MaterialOverride = MaterialFields;
 ```
 
-- **One table.** `materials = defineMaterials({ … })` in `packages/theme/materials.ts` defines all eight built-in materials (`clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted`, `glass-bar`). A root material states `ios`; children reuse it with `extends`. `defineMaterials` keeps literal keys and rejects unknown parents and cycles.
-- **Themes name materials.** `surfaces.<role>.material` is `MaterialName | null`; `null` or omitted draws the opaque role surface. `ThemeSpec.materials` can override fields of existing materials by name; `defineTheme()` rejects unknown names, unknown fields and invalid values. Overrides replace top-level fields whole (`windows` and `tint` included).
-- **Allowed roles and tiers.** `material` is allowed only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass: "clear"` draws only on `glass`. `ultraThin` / `thin` iOS materials are allowed only on `chrome` and `glass`.
-- **No CSS fallback.** A material describes only NSH's system materials. Where the platform cannot draw one, the runtime uses the role's own opaque surface — the same result as `material: null` (background, gradient, border, shadow, sheen, elevation, ink).
-- **iOS blur is fixed.** `backdropMaterial` only draws with a `backdropFilter` blur; the runtime always writes `blur(30px)` (the full system material strength on NSH).
-- **Readability.** When a material has a `tint`, the runtime and `bun run theme:contrast` lay it over the `glass` role's `background` and require both the role ink and `muted-foreground` to reach 4.5:1. See [Customizing](/docs/customizing).
+- **One table.** `defineMaterials({ … })` in `packages/theme/materials.ts` defines the eight built-in materials (`clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted`, `glass-bar`). A root states `ios`; children extend it; unknown parents and cycles are rejected.
+- **Themes name materials.** `surfaces.<role>.material` is `MaterialName | null`; `null` or omitted draws the opaque role surface. `ThemeSpec.materials` overrides fields of existing materials; `defineTheme()` rejects unknown names, fields and invalid values, and overrides replace top-level fields whole.
+- **Allowed roles.** `material` only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass: "clear"` only on `glass`; `ultraThin` / `thin` iOS materials only on `chrome` and `glass`.
+- **iOS blur is fixed.** `backdropMaterial` draws only with a `backdropFilter` blur of `blur(30px)`.
+- **Readability.** With a `tint`, the runtime and `bun run theme:contrast` lay it over `glass`'s `background` and require the role ink and `muted-foreground` to reach 4.5:1; material edges must never be darker than the material face.
 
 ### Layers and material
 
-Layers are structure decided by the library, not theme data: a theme fills the seven `SurfaceRole` values, and the runtime derives role, host and platform channel from `LAYERS` for the run's pointer/touch tier. `layerRole(layer)` and `layerHost(layer)` read the table for that tier; `resolveSurface({ layer, nested: true })` resolves a layer that has a role.
+Layers are the library's structure: the runtime derives role, host and platform channel from `LAYERS` for the input tier.
 
-| Layer     | Role (pointer / touch)             | Host pointer | Host touch | windowLevel | scrim | macOS backdrop material                                                    |
-| --------- | ---------------------------------- | ------------ | ---------- | ----------- | ----- | -------------------------------------------------------------------------- |
-| `base`    | `card` / `inset` (component picks) | view         | view       | –           | –     | none                                                                       |
-| `sticky`  | none (page background + line)      | view         | view       | –           | –     | none                                                                       |
-| `chrome`  | `chrome`                           | view         | view       | true        | –     | sidebar, behindWindow                                                      |
-| `dock`    | `glass`                            | view         | view       | –           | –     | hudWindow, withinWindow                                                    |
-| `modal`   | `modal`                            | view         | view       | –           | true  | popover, withinWindow                                                      |
-| `popover` | `overlay` / `modal`                | popup        | view       | –           | –     | pointer menu (popup, behindWindow, state active); touch uses modal's sheet |
-| `toast`   | `overlay`                          | view         | view       | –           | –     | popover, withinWindow                                                      |
-| `tooltip` | `hint`                             | popup        | view       | –           | –     | pointer toolTip (popup, behindWindow, state active)                        |
+| Layer     | Role (pointer / touch)             | scrim |
+| --------- | ---------------------------------- | ----- |
+| `base`    | `card` / `inset` (component picks) | –     |
+| `sticky`  | none (page background + line)      | –     |
+| `chrome`  | `chrome`                           | –     |
+| `dock`    | `glass`                            | –     |
+| `modal`   | `modal`                            | true  |
+| `popover` | `overlay` / `modal`                | –     |
+| `toast`   | `overlay`                          | –     |
+| `tooltip` | `hint`                             | –     |
 
-- **Two role families.** In-flow roles (`card` / `inset`) carry no material; layer roles (`chrome` / `overlay` / `modal` / `hint` / `glass`) carry it. `base` lets each component choose an in-flow role; `sticky` has no role and draws only the page background and line. `overlay` does not split into `popover` / `toast`, and `glass` does not split into `dock` / media controls — they share one role and material definition per layer.
-- **Shadow is distance from the page, not stacking order.** `shadow` is only for docs and assertions: `dock` `md`, `modal` `xl`, `popover` / `toast` `lg`, `tooltip` `sm`, otherwise `null`.
-- **`scrim` belongs only to `modal`;** `windowLevel` only to `chrome`.
-- **Placement.** Anchored popups on desktop use a `popup` window; unanchored ones, or popups on touch, draw into the topmost `modal` layer, falling back to the root `Overlay` when no modal is open.
-- **Known gap.** A desktop `popup` menu covers `toast`; closing it needs inactive popups from `nsh/base` (a capability gap).
+- In-flow roles (`card` / `inset`) carry no material; layer roles do. `sticky` draws only the page background and line; `scrim` belongs only to `modal`.
+- Anchored desktop popups use a `popup` window; unanchored or touch popups draw into the topmost `modal` layer, falling back to the root `Overlay`.
+- **Known gap.** A desktop `popup` menu covers `toast`; closing it needs inactive popups from `nsh/base`.
 
 ### Where material draws: `materialMode`
 
-`materialMode(platformOs, version, place, nested, spec, options?)` is the one ladder deciding between `"window"`, `"glass"`, `"native"` and `"opaque"`. `place` is one of the eight `Layer` values: the layer's host, `windowLevel` and glass permission all come from `LAYERS[place]` (system glass only for `chrome` and `dock`, roles `chrome` / `glass`). `nested` means this surface sits inside another material surface. `options.touch` picks the touch host (default: the desktop/pointer host); the runtime readers `layerRole` / `layerHost` / `resolveSurface({ layer })` read the table for the run's pointer/touch tier, and `options.terminal` forces `opaque`. On macOS / Windows, the window-level `chrome` where the app declared a non-`none` `window.backdrop` and the active theme also asks for one take the `window` rung first. Otherwise a material with `glass`, the layer allowed and a platform supporting `glassEffect` (iOS 26+, macOS 26+, Android 13+) take the `glass` rung.
+`materialMode` picks `"window"`, `"glass"`, `"native"` or `"opaque"` from the platform, layer, nesting and window-backdrop opt-in.
 
 | Layer     | iOS    | macOS  | Windows | Android | Linux  | Web    | Nested in material |
 | --------- | ------ | ------ | ------- | ------- | ------ | ------ | ------------------ |
@@ -243,35 +234,22 @@ Layers are structure decided by the library, not theme data: a theme fills the s
 | `toast`   | native | native | opaque  | opaque  | opaque | opaque | opaque             |
 | `tooltip` | opaque | native | native  | opaque  | opaque | opaque | opaque             |
 
-The table uses the `regular` material, modern platform versions (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web) and pointer input. On touch, `popover` and `tooltip` use a `view` host and `popover`'s role becomes `modal`.
+The table uses `regular`, modern platforms (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web), pointer input. On touch, `popover` and `tooltip` use a `view` host and `popover` becomes `modal`.
 
-- **Window (system window material):** when the app opts in (`nsh.json` `window.backdrop`, mirrored with `declareWindowBackdrop`) and the active theme asks for the same (`window.backdrop`), the window-level `chrome` on macOS / Windows takes `window` before any material check. The system window carries the material: the chrome surface draws no fill, shadow or in-window separator, and app roots / sidebar content leave the page unfilled so the window shows through. The theme's `windowBackdrop()` can be synced to the real window on macOS with `currentWindow().set({ backdrop })`. Switching to a theme that does not ask for it restores the opaque chrome and separator. Nested layers and terminals stay opaque.
-- **Glass (system glass):** a material with `glass` writes `glassEffect: "regular" | "clear"`; `material.tint` writes `glassTintColor`; iOS 26+, macOS 26+, Android 13+ and the `chrome` / `dock` layers only. Without a supported glass platform the ladder falls through to `native` / `opaque`.
-- **Native (iOS):** `backdropMaterial` takes the material's `ios` name (`ultraThin`, `thin`, …) and always writes `backdropFilter: blur(30px)`.
-- **Native (macOS):** `macosMaterial(layer, host)` gives `macos.backdrop` by layer: `chrome` → `sidebar` (`behindWindow`), `dock` → glass (`withinWindow`), `modal` → `popover` (`withinWindow`), `popover` → `menu` on a desktop `popup` host (`behindWindow`, `state: "active"`) or `modal`'s `popover` on a touch `view` (`withinWindow`), `toast` → `popover` (`withinWindow`), `tooltip` → `toolTip` on a desktop `popup` host (`behindWindow`, `state: "active"`) or a touch `view` (`withinWindow`); `base` / `sticky` have no material. Any `popup` host blends `behindWindow` and adds `state: "active"` (a popup is not the key window); other views use `withinWindow`. `resolveSurface({ layer, host })` names the host over the layer's own: a panel an app lays in a view of its window (`<Surface layer="popover">`) resolves `{ host: "view" }`, so a desktop `popover` stays `menu` but blends `withinWindow`. An anchored `Overlay` is a popup window of its own on the desktops, with nothing of the window behind it to blend: the panel in it (`<Surface layer="popover" popup>`, such as an editor's slash menu) resolves `{ host: "popup" }` there, the material an `nsh/base` popup wears; on touch the overlay stays in the window and the panel keeps `view`.
-- **Native (Windows):** `popup` uses `popupWindows.backdrop { material: "blur" }`, the system's untinted blur; the runtime lays the material's `tint` (if any) over the role fill and multiplies by the material's `windows.opacity` (default 0.85 light, 0.96 dark), which together make Acrylic. Without a tint nothing extra is laid over the role fill. Window-level `chrome` and views inside the page are `opaque`.
-- **Native / glass styles:** every resolved surface carries `style` (standalone: an opaque role background under native / glass) and `materialStyle` (the material itself: bare platform material, tinted only when the material states `tint`); opaque surfaces have the same value for both.
-- **Opaque:** only the opaque `background`, no `backdropFilter` and no platform props. Android ≤ 12, Windows window-level `chrome` and views, Linux, Web, iOS popups, any nested material and roles without material take this path. There is no CSS fallback.
-- **Host comes from the layer.** The entry point at each call site is unchanged:
-  - **`view`:** real view-tree material hosts (`chrome`, `dock`, `modal`, `toast`, and touch `popover` / `tooltip`) such as `SplitViewSidebar`, `Carousel`, `DialogContent`, `SheetContent`, `Tooltip`, `Toast`, use `<SurfaceFrame look={resolveSurface({ layer })}>` or spread the resolved `platformProps` / `materialStyle` directly. Style-only hosts that do not take the platform material channel (such as a Plot tooltip) use `resolveSurface({ layer }).style`, which keeps the standalone opaque background.
-  - **`popup`:** every `nsh/base` popup box resolves `popupHost(resolveSurface({ layer, host: "popup" }))` → `{ popupMacos?, popupWindows?, style }` with `style` from `materialStyle`; the popup host spreads the platform props (`Popover`, `Menu`, `Select`, `Combobox`, `Command`, …) and rounds the box with `rounded(control("popup").corner)`. `popupContentLook(resolveSurface({ layer, host: "popup" }))` is the inner frame of a popup (no repeated platform props).
-  - **Touch sheet:** Menu, Select, Combobox and DatePicker panels take `popupHost(resolveSurface({ layer: "modal", host: "popup" }))`. Their box is a base popup, which takes no iOS or Android material, so the sheet draws the `modal` role's opaque surface where Sheet, a view, draws the platform's.
-
-Real view hosts that accept platform props read `look.platformProps` (`ios` / `macos` / `windows` / `android`) and `look.materialStyle` (fill, edge, shadow, blur and `glassEffect`, without an extra standalone background) from one resolved surface. `<SurfaceFrame>` and `<Surface>` use `materialStyle`; `<SurfaceFrame>` tracks whether an outer surface draws material, and `drawnSurface` resolves nested material with `materialMode(..., nested = true)` to `opaque`.
-
-**Material draws once.** A material surface inside another keeps fill, gradient, edge, corner and shadow and drops its blur and platform material.
-
-**Readability is computed for tints.** For every material with a `tint`, the runtime and `bun run theme:contrast` lay the tint over the `glass` role's `background` and require both the role's ink and `muted-foreground` to reach 4.5:1. Material edges must never be darker than the material face.
+- **Window backdrop:** window-level `chrome` draws `window` only when the app opts in (`nsh.json` `window.backdrop` + `declareWindowBackdrop`) and the theme asks for it on macOS / Windows; chrome then draws no fill, shadow or separator. Sync `windowBackdrop()` on macOS with `currentWindow().set({ backdrop })`.
+- **System glass:** a material with `glass` writes `glassEffect` on `chrome` and `dock` on iOS 26+, macOS 26+ and Android 13+.
+- **Opaque elsewhere:** Android ≤ 12, Windows views, Linux, Web and iOS popups draw the opaque role surface with no `backdropFilter` or platform props; there is no CSS fallback.
+- **Nested material** is opaque: a material surface inside another keeps fill, gradient, edge, corner and shadow, dropping blur and platform material.
+- **Touch sheets:** Menu, Select, Combobox and DatePicker panels draw `modal`'s opaque surface; Sheet (a view) draws the platform's.
+- **Use `<Surface>` or `resolveSurface`**, spreading `platformProps` / `materialStyle`, not platform props or material names.
 
 ### Which theme uses which glass
 
-The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the material name a role draws in that theme or `—` for an opaque surface. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
+The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`); `bun run docs:materials` writes `docs/theme-materials.md`; `bun run check:theme` fails when stale.
 
 <ThemeMaterialMatrix />
 
-NSH Gallery uses `glass` on its `glass` role only; shadcn/ui and Material are flat and opaque everywhere; Apple uses `regular` on `chrome`, `overlay`, `hint`, `glass` on `glass`, and `thick` on `modal`; WinUI 3 uses `thick` on `chrome` and `modal`, `regular` on `overlay` and `hint`, and `clear` on `glass`.
-
-The `apple` theme uses glass on its chrome, reading panels and glass layer over its opaque fills; `material` is Material 3 Expressive with opaque surfaces and Android elevation; `winui` uses WinUI 3 (Windows 11) fills, strokes, 4/8-point corners, Segoe UI Variable, double focus rings and glass on its allowed roles. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
+`nativeTheme()` from `themes/native` picks the platform's theme — Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, the NSH Gallery theme elsewhere:
 
 ```npm
 npx shadcn-nsh@latest init --theme native
@@ -284,7 +262,7 @@ import { nativeTheme } from "./themes/native";
 selectTheme(nativeTheme());
 ```
 
-The window's own system material is an opt-in shared by the app and the theme: the app writes `window.backdrop` in `nsh.json`, mirrors it with `declareWindowBackdrop`, and a theme such as Apple (`sidebar`) or WinUI 3 (`window`) asks for it in `window.backdrop`. Only when both sides ask on macOS / Windows does window-level `chrome` resolve to `window`: the chrome surface drops its fill, shadow and in-window separator, and app roots leave the window material visible. Themes that do not ask for it stay opaque:
+The window's system material is an opt-in for app and theme: the app writes `window.backdrop` in `nsh.json`, mirrors it with `declareWindowBackdrop`, and a theme such as Apple (`sidebar`) or WinUI 3 (`window`) asks for it. Window-level `chrome` resolves to `window` only when both ask; other themes stay opaque:
 
 ```json
 { "window": { "backdrop": "sidebar" } }
@@ -299,15 +277,15 @@ declareWindowBackdrop("sidebar");
 
 ## Feedback
 
-How a control answers the pointer and the keyboard is stated once, per theme, in `feedback`, and every component reads it there:
+Every component reads how a control answers pointer and keyboard from the theme's `feedback`:
 
-| Key        | What it states                                                                                                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                                       |
-| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes, the primary fill's own opacity and fills |
-| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                                  |
-| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                                             |
-| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                                            |
+| Key        | What it states                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `hover`    | The pointer's treatment: a wash (`overlay`), or the surface it turns into (`fill`, `surface`)       |
+| `press`    | Sink (`scale`, `translateY`), pointer stretch/follow, wash, surface, primary fill opacity and fills |
+| `focus`    | The keyboard outline: style (`halo`, `outline` or `double`), width, offset, inner ring colour       |
+| `disabled` | A control that cannot act: content opacity, whether the face is replaced, the surface it takes      |
+| `passive`  | Opacity of non-interactive content, at rest and pressed                                             |
 
 ```tsx
 import { feedback } from "@shadcn-nsh/theme";
@@ -318,13 +296,14 @@ const ring = feedback.focusRing(); // the shared keyboard outline
 feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
 ```
 
-`feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(options?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws; its options are `ink` (the colour it draws in), `offset`, `inset` (inside the node, its own width in) and `values` (a ring other than the theme's `feedback.focus`, such as a field's primary outline).
-
-`press.stretch` and `press.follow` let a mouse press keep following the pointer: the control travels `u × follow × share` toward it and stretches along the drag while narrowing across it, keeping its volume — `scaleX = sink × alongX / √alongY`, `scaleY = sink × alongY / √alongX`, where `share = d / (d + h)`, `alongX/Y = 1 + stretch × |ux/y| × share`, `u` points at the pointer, `d` is its distance from the control's middle and `h` half its smaller side. Release and cancellation spring back over `motion.presets.press`. Both default to `0`, and a theme that leaves them there draws no transform. A touch, keyboard or screen-reader press has no pointer to follow and takes the theme's sink (`press.scale` / `press.compactScale`) alone. The label keeps its resting size: the surface stretches and its content counter-scales.
+- `feedback.hoverStyle(ink?)` is the pointer's fill, `feedback.hoverSurface(ink?)` the surface it becomes.
+- `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns `activeStyle` and `transition`; options are `compact`, `ink`, `also` and `outlineBorder`, never a numeric scale.
+- `feedback.focusRing(options?)` is the muted `ring` edge and a 30% halo of `ring`, or the Windows theme's double ring; options are `ink`, `offset`, `inset` and `values` (another ring, e.g. a field's primary outline).
+- `press.stretch` and `press.follow` (default `0`) let a mouse press follow the pointer, stretching along the drag and narrowing across it. Touch, keyboard and screen-reader presses take the sink alone; the label keeps its resting size.
 
 ## Controls
 
-A control's own geometry and face live in the theme too, so switching themes changes its shape, not only its colours. `control(name)` resolves one for the active theme and the device's input tier:
+A control's geometry and face live in the theme; `control(name)` resolves one for the active theme and input tier:
 
 ```tsx
 import { control } from "@shadcn-nsh/theme";
@@ -339,7 +318,7 @@ The names are `button`, `badge`, `field`, `choice`, `dot`, `switch`, `track`, `s
 
 ## Radii
 
-`theme.json`'s `cssVars.theme` block defines three corner radii, one per layer: `radius-md` (in-page elements: fields, rows, chips, badges, wells, colour areas, keycaps), `radius-lg` (cards, menus, popovers, rich tooltips, list panels, toasts) and `radius-xl` (dialogs, sheets, drawers). shadcn's own `radius` slot equals `radius-md`. `shape` resolves each role reactively via `token()`, and `buttonCorner(size)` reads `control("button").corner` — a point count, `"control"` / `"container"`, or `"full"` (a capsule, 999):
+`cssVars.theme` defines `radius-md` (fields, rows, chips, badges, wells, colour areas, keycaps), `radius-lg` (cards, menus, popovers, rich tooltips, list panels, toasts) and `radius-xl` (dialogs, sheets, drawers); `radius` equals `radius-md`. `shape` resolves each role reactively via `token()`, and `buttonCorner(size)` reads `control("button").corner` — a point count, `"control"` / `"container"`, or `"full"` (999):
 
 ```tsx
 import { buttonCorner, shape } from "@shadcn-nsh/theme";
@@ -357,7 +336,7 @@ buttonCorner("md"); // the theme's button corner: 999 for "full", a point count,
 | `material`              | 4         | 12          | 28      | `full`                                 |
 | `winui`                 | 4         | 8           | 8       | `control`                              |
 
-A surface inside another takes a concentric corner from its outer one: `rounded(outer, inset)` gives `outer − inset`, never below 0. `rounded()` also puts the corner on with `shape.curve` (`"continuous"` or `"circular"`):
+A surface inside another takes a concentric corner: `rounded(outer, inset)` gives `outer − inset`, never below 0, with `shape.curve` (`"continuous"` or `"circular"`):
 
 ```tsx
 import { rounded, shape } from "@shadcn-nsh/theme";
@@ -369,7 +348,15 @@ const thumb = { ...rounded(shape.control, 2) }; // inside a 2-point track
 ## Reading the theme
 
 ```tsx
-import { alpha, colors, feedback, rounded, shape, surface } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  controlFace,
+  feedback,
+  resolveSurface,
+  rounded,
+  shape,
+} from "@shadcn-nsh/theme";
 
 const card = {
   ...resolveSurface({ role: "card" }).style, // fill, edge, shadow and blur as the theme states them
@@ -381,22 +368,25 @@ const ring = feedback.focusRing(); // the keyboard focus outline
 const dim = alpha(colors.foreground, 0.4); // a color at 40%
 ```
 
-A surface's `shadow` names parts of the theme's scale (`["edgeSurface", "sm"]`) rather than writing them, and `resolveSurface({ role }).style.boxShadow` gives that shadow alone for a control that rests on a role's shade. `alpha(color, a)` is a `color-mix` of that color with transparency. `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec — sizes per input tier, the type scale, the timings — and `activeSpec()` is the whole `ThemeSpec` when a look needs a value the readers do not name. All of them are reactive: read them where they are used. A theme states its strokes in points; `stroke.hairline` and `stroke.control` resolve them to whole device pixels — a stroke under one point is exactly one device pixel (`1 / pixelRatio()`), one point or wider rounds to the nearest device pixel — so a 0.5-point hairline is a crisp single pixel on Retina and still a line on a 1x screen.
+- A surface's `shadow` names parts of the theme's scale (`["edgeSurface", "sm"]`); `resolveSurface({ role }).style.boxShadow` gives that shadow alone for a control resting on a role's shade.
+- `alpha(color, a)` is a `color-mix` of that color with transparency.
+- `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec; `activeSpec()` is the whole `ThemeSpec`.
+- All are reactive: read them where they are used.
+- A theme states strokes in points; `stroke.hairline` and `stroke.control` resolve to whole device pixels — under one point is one pixel (`1 / pixelRatio()`), wider rounds to the nearest — so a 0.5-point hairline is crisp on Retina and still a line on 1x.
 
 ## Override from nsh.json
 
-An app's `nsh.json` sets the look in two places, and the two do not merge:
+An app's `nsh.json` sets the look in two places, which do not merge:
 
 | Key in `nsh.json` | What it sets                                                                | When it is read                                                                 |
 | ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `"theme"`         | the path to `theme.json`: every base token — colours, the `radius-*` tokens | on each read, at runtime — so `setTheme`, `setThemeOverrides`, `shape` reach it |
 | `"tailwind"`      | the app's own class strings: `colors`, `fontFamily`, `spacing`, `radius`, … | when the app is built, into the class strings — no component here reads it      |
 
-Components take their look from `"theme"`: `colors`, `surface`, `control`, `shape` and `font` read the tokens where they are used. `"tailwind"` shapes class names — which this library writes too (`bg-muted`, `text-sm`, `h-8`) — but it is fixed at build time, so nothing in it can follow `setTheme`. NSH's [theme tokens](https://nsh.dev/docs/tailwind#theme-tokens) has the rule in full.
-
-**A colour named in `"tailwind"` wins over the token of the same name.** With `"colors": { "primary": "#3366ff" }`, every `bg-primary` in the app draws blue — pagination's selected page, a data table's move indicator — while `colors.primary` in JSX stays the theme's citrus. One name, two colours, and the panels drawn by class are the ones that differ. Set the role in `"theme"` instead.
-
-The theme file stays complete: copy it, then edit. Every role of both appearances is there, and a colour the app adds must be named in both (a token in one alone is not a token):
+- Components take their look from `"theme"`: `colors`, `resolveSurface`, `control`, `shape` and `font` read tokens where used.
+- `"tailwind"` shapes class names this library writes too (`bg-muted`, `text-sm`, `h-8`), fixed at build time, so nothing in it follows `setTheme`; see NSH's [theme tokens](https://nsh.dev/docs/tailwind#theme-tokens).
+- **A colour named in `"tailwind"` wins over the token of the same name.** With `"colors": { "primary": "#3366ff" }`, every `bg-primary` draws blue while `colors.primary` in JSX stays the theme's own; set the role in `"theme"` instead.
+- The theme file stays complete: copy it, then edit. A colour the app adds must be named in both appearances:
 
 ```json
 {
@@ -407,13 +397,13 @@ The theme file stays complete: copy it, then edit. Every role of both appearance
 }
 ```
 
-Change a role: `primary` in `cssVars.light` and `cssVars.dark`. Change a radius: `radius-md`, `radius-lg` or `radius-xl` in `cssVars.theme` (keep `radius` equal to `radius-md`) — every corner follows them: `shape.*` and `rounded()` in the styles, and `rounded-(--radius…)` in the classes, this library's and the app's own alike. A surface's shape and depth and a control's geometry are the spec's, so an app that changes them edits `themes/<id>.ts` — the file `add theme-<id>` installs — and copies it into its own reader if it does not. Fonts are the app's own: see [Fonts](#fonts).
+- Change a role in `cssVars.light` and `cssVars.dark`; change a radius via `radius-md`, `radius-lg` or `radius-xl` in `cssVars.theme` (keep `radius` equal to `radius-md`) — `shape.*`, `rounded()` and `rounded-(--radius…)` follow.
+- A surface's shape, depth and a control's geometry are the spec's: edit `themes/<id>.ts` (installed by `add theme-<id>`) and copy it into your reader. Fonts: see [Fonts](#fonts).
 
 ## Fonts
 
-Every `theme.json` writes `font-sans` and `font-mono`. Built-in themes leave `tokens.font` unset, so those keys are `system-ui` and `monospace` — the system's own faces — and one type scale (sizes and line heights) serves them all, so switching themes never reflows text. Each theme states its own weight and letter spacing per role. `font.sans` and `font.mono` read the two keys; the `font-sans` and `font-mono` classes read the same CSS variables. The user's system font size scales every size.
-
-Set the app's families in the `cssVars.theme` block of its own `theme.json`:
+- Every `theme.json` writes `font-sans` and `font-mono`; built-in themes leave `tokens.font` unset, so they are `system-ui` and `monospace`, and one type scale serves them all, so switching themes never reflows text. Each theme states its weight and letter spacing per role. `font.sans` / `font.mono` read the keys; the `font-sans` / `font-mono` classes read the same CSS variables. The system font size scales every size.
+- Set the app's families in `cssVars.theme` of its own `theme.json`:
 
 ```json
 {
@@ -423,27 +413,27 @@ Set the app's families in the `cssVars.theme` block of its own `theme.json`:
 }
 ```
 
-NSH takes the first family of the list that is not a generic one (`system-ui`, `sans-serif`, `monospace` …), and a list of generics alone is the system's own font. That is why this library writes `monospace`: the system's monospaced font, not a font called "monospace".
-
-A font file is the app's. Import it in TSX — the import registers it before the first frame, and its value is the family name the file declares, not the file name — and name that family in the theme:
+- NSH takes the first family that is not generic (`system-ui`, `sans-serif`, `monospace` …); generics alone mean the system font.
+- A font file is the app's. Import it in TSX — it registers before the first frame, and its value is the declared family name, not the file name — and name that family in the theme:
 
 ```tsx
-// app.tsx: the import bundles and registers the family; the app's `theme.json` names it.
+// app.tsx: the import bundles and registers the family.
 import "./fonts/JetBrainsMono-Regular.ttf";
 ```
 
-The side-effect import is deliberate: TypeScript drops an import whose value is unused, and the font with it, when the theme names the family as a string. A weight or an italic is a file of its own, `registerFont(bytes)` reads one the app did not ship, and the fallback after the app's family is what NSH draws for a family it cannot find — see NSH's [fonts](https://nsh.dev/docs/fonts#shipping-a-font).
-
-This library distributes no font files: `add theme` writes JSON and TypeScript and names no family.
+- The side-effect import is deliberate: TypeScript drops an unused import and the font with it.
+- A weight or italic is its own file; `registerFont(bytes)` reads one the app did not ship; a family NSH cannot find falls back — see NSH's [fonts](https://nsh.dev/docs/fonts#shipping-a-font).
+- This library ships no fonts: `add theme` writes JSON and TypeScript and names no family.
 
 ## Restyling
 
-Edit the spec; every component follows. Change a role in `tokens.light` and `tokens.dark`, a radius in `tokens.radius`, a shadow part in `elevation`, a gradient, a surface or a control in the theme's own `index.ts` — then `bun run theme:build` re-exports `theme.json`, `DESIGN.md` and the two `.tokens.json` files. Keep the keys: components and surfaces refer to them by name. A value that follows the device is stated twice, `pointer` and `touch`, with the same keys.
+Edit the spec; every component follows. Change a role in `tokens.light` / `tokens.dark`, a radius in `tokens.radius`, a shadow part in `elevation`, a gradient, a surface or a control in the theme's `index.ts` — then `bun run theme:build` re-exports the generated files. Keep the keys: components refer to them by name. Device-dependent values are stated twice, `pointer` and `touch`.
 
-- A theme of your own is a `defineTheme()` delta over one that ships: `defineTheme({ id, label, extends: nshGallery.spec, tokens: { … } })`, sparse — what it does not state, it inherits. A delta can also set the eight `paradigm` axes — `corner` (`none` / `sm` / `md` / `lg` / `full`), `size` (`sm` / `md` / `lg`), `border` (`thin` / `regular`), `borderContrast` (`low` / `high`), `shadow` (`none` / `sm` / `md` / `lg`), `interaction` (`tint` / `underline` / `lift` / `ring`), `speed` (`off` / `fast` / `normal` / `slow`) and `bounce` (`none` / `low` / `high`) — or `seeds` (`radius`, `controlHeight`, `duration`) instead of restating the fields they derive. `ALL_THEMES` in `packages/theme/themes` is the list, and adding one there gives it a page on this site and a registry item.
-- Add a shipped theme to an app with `shadcn-nsh add theme` (or let `init` do it); subsequent `add` runs key-merge missing entries into `theme.json` while keeping your values.
-- The demos on this site can draw in an installed theme: the **Demo theme** switch in the demo panel's toolbar (NSH Gallery, shadcn/ui, Apple, Material or WinUI 3) writes the demo app's palette and loads the panels again. The list is `apps/showcase/lib/palettes.ts`; a demo reads the palette before it mounts, so its first frame is already the chosen theme. Every palette — its install command and every role it sets — has a page linked from [Themes](./themes).
-- To change one component's look instead, edit its look function in the copied component; to change structure or API, edit the shell. See [Customizing](./customizing).
-- Maintaining this repository: edit the look in `packages/ui` (all of it is ours; `NOTICE` lists the files that began in NSH's gallery). After editing `packages/theme`, run `bun run theme:build` and `bun run registry:build`, and commit `public/r`.
+- A theme of your own is a sparse `defineTheme()` delta over one that ships: `defineTheme({ id, label, extends: nshGallery.spec, tokens: { … } })`; unstated values are inherited.
+- A delta can set the eight `paradigm` axes — `corner` (`none` / `sm` / `md` / `lg` / `full`), `size` (`sm` / `md` / `lg`), `border` (`thin` / `regular`), `borderContrast` (`low` / `high`), `shadow` (`none` / `sm` / `md` / `lg`), `interaction` (`tint` / `underline` / `lift` / `ring`), `speed` (`off` / `fast` / `normal` / `slow`) and `bounce` (`none` / `low` / `high`) — or `seeds` (`radius`, `controlHeight`, `duration`) instead of restating their derived fields.
+- `ALL_THEMES` in `packages/theme/themes` is the list; adding one gives it a site page and a registry item.
+- Add a shipped theme with `shadcn-nsh add theme` (or let `init` do it); later `add` runs key-merge missing entries into `theme.json`, keeping your values.
+- To change a component's look, edit its look function in the copied component; for structure or API, edit the shell. See [Customizing](./customizing).
+- Maintaining this repository: edit looks in `packages/ui` (`NOTICE` lists files from NSH's gallery). After editing `packages/theme`, run `bun run theme:build` and `bun run registry:build`, and commit `public/r`.
 
 Theme rules: [`docs/theme.md`](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md) and [`packages/theme/README.md`](https://github.com/aningdev/shadcn-nsh/blob/main/packages/theme/README.md). Behavior and accessibility are `nsh/base`'s: [nsh.dev/elements](https://nsh.dev/elements).

@@ -108,4 +108,4 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 
 ## Materials
 
-Only the gallery's `glass` role carries material: the `glass` material from the shared table (system glass `regular`). The other surfaces are solid fills with hairline edges, and depth comes from the shadow scale. The runtime resolves the material through `materialMode`: system Liquid Glass on iOS 26+, macOS 26+ and Android 13+, the platform backdrop on iOS/macOS, Windows popup Acrylic, or the role's own opaque surface elsewhere, on Linux / Web, and inside nested material (no CSS fallback).
+Only the `glass` role carries material: the shared `glass` material (system glass `regular`). Other surfaces are solid fills with hairline edges. `materialMode` resolves it; platforms without it draw the role's opaque surface (no CSS fallback).
