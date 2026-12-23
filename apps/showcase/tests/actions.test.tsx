@@ -182,6 +182,8 @@ test("Command: a shortcut opens the palette, and a command runs into Recent", as
   await app.waitFor("text:Command palette");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Type a command or search…");
+  // The box takes the width, less the card's edges; on the card it would stay at a dialog's 360.
+  expect(app.layout("label:Commands")!.width).toBeGreaterThan(550);
   await app.press("text:Go to Inbox >> nth=1");
   await app.waitFor("text:Ran Go to Inbox");
   // Recent comes first now: the run command is at the head of the list.
