@@ -50,18 +50,74 @@ const englishOf = (value: string) =>
   LANGUAGES.find((language) => language.value === value)?.english;
 
 const REGIONS = [
-  { value: "us-east-1", title: "US East (Virginia)", group: "Americas" },
-  { value: "us-west-2", title: "US West (Oregon)", group: "Americas" },
-  { value: "ca-central-1", title: "Canada (Montréal)", group: "Americas" },
-  { value: "sa-east-1", title: "South America (São Paulo)", group: "Americas" },
-  { value: "eu-west-1", title: "Europe (Ireland)", group: "Europe" },
-  { value: "eu-central-1", title: "Europe (Frankfurt)", group: "Europe" },
-  { value: "eu-north-1", title: "Europe (Stockholm)", group: "Europe" },
-  { value: "ap-northeast-1", title: "Asia Pacific (Tokyo)", group: "Asia Pacific" },
-  { value: "ap-northeast-2", title: "Asia Pacific (Seoul)", group: "Asia Pacific", disabled: true },
-  { value: "ap-southeast-1", title: "Asia Pacific (Singapore)", group: "Asia Pacific" },
-  { value: "ap-east-1", title: "Asia Pacific (Hong Kong)", group: "Asia Pacific" },
-  { value: "ap-southeast-2", title: "Asia Pacific (Sydney)", group: "Asia Pacific" },
+  {
+    value: "us-east-1",
+    title: "US East (Virginia)",
+    group: "Americas",
+    keywords: ["Ashburn", "IAD"],
+  },
+  {
+    value: "us-west-2",
+    title: "US West (Oregon)",
+    group: "Americas",
+    keywords: ["Portland", "PDX"],
+  },
+  {
+    value: "ca-central-1",
+    title: "Canada (Montréal)",
+    group: "Americas",
+    keywords: ["Montreal", "YUL"],
+  },
+  {
+    value: "sa-east-1",
+    title: "South America (São Paulo)",
+    group: "Americas",
+    keywords: ["Sao Paulo", "GRU"],
+  },
+  { value: "eu-west-1", title: "Europe (Ireland)", group: "Europe", keywords: ["Dublin", "DUB"] },
+  {
+    value: "eu-central-1",
+    title: "Europe (Frankfurt)",
+    group: "Europe",
+    keywords: ["Germany", "FRA"],
+  },
+  {
+    value: "eu-north-1",
+    title: "Europe (Stockholm)",
+    group: "Europe",
+    keywords: ["Sweden", "ARN"],
+  },
+  {
+    value: "ap-northeast-1",
+    title: "Asia Pacific (Tokyo)",
+    group: "Asia Pacific",
+    keywords: ["Japan", "NRT"],
+  },
+  {
+    value: "ap-northeast-2",
+    title: "Asia Pacific (Seoul)",
+    group: "Asia Pacific",
+    keywords: ["Korea", "ICN"],
+    disabled: true,
+  },
+  {
+    value: "ap-southeast-1",
+    title: "Asia Pacific (Singapore)",
+    group: "Asia Pacific",
+    keywords: ["SIN"],
+  },
+  {
+    value: "ap-east-1",
+    title: "Asia Pacific (Hong Kong)",
+    group: "Asia Pacific",
+    keywords: ["HKG"],
+  },
+  {
+    value: "ap-southeast-2",
+    title: "Asia Pacific (Sydney)",
+    group: "Asia Pacific",
+    keywords: ["Australia", "SYD"],
+  },
 ];
 
 const titleOf = (items: { value: string; title: string }[], value: string | null) =>
@@ -194,19 +250,27 @@ function App() {
                 <SelectGroup>
                   <SelectGroupLabel>Americas</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Americas").map((item) => (
-                    <SelectItem value={item.value}>{item.title}</SelectItem>
+                    <SelectItem value={item.value} keywords={item.keywords}>
+                      {item.title}
+                    </SelectItem>
                   ))}
                 </SelectGroup>
                 <SelectGroup>
                   <SelectGroupLabel>Europe</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Europe").map((item) => (
-                    <SelectItem value={item.value}>{item.title}</SelectItem>
+                    <SelectItem value={item.value} keywords={item.keywords}>
+                      {item.title}
+                    </SelectItem>
                   ))}
                 </SelectGroup>
                 <SelectGroup>
                   <SelectGroupLabel>Asia Pacific</SelectGroupLabel>
                   {REGIONS.filter((r) => r.group === "Asia Pacific").map((item) => (
-                    <SelectItem value={item.value} disabled={item.disabled}>
+                    <SelectItem
+                      value={item.value}
+                      keywords={item.keywords}
+                      disabled={item.disabled}
+                    >
                       {item.title}
                     </SelectItem>
                   ))}

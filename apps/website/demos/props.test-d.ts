@@ -805,7 +805,7 @@ type _tree = Assert<
   KeepsBase<
     BaseTreeProps,
     TreeProps,
-    "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction"
+    "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction" | "onItemPress"
   >
 >;
 

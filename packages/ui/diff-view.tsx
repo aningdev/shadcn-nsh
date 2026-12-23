@@ -27,6 +27,18 @@ export type { DiffChange } from "nsh/base";
 /** A diff view's ref, from `nsh/base`. */
 export type { DiffViewRef } from "nsh/base";
 
+/** A side of a diff's two texts, from `nsh/base`. */
+export type { DiffSide } from "nsh/base";
+
+/** Where `DiffViewRef.revealLine` puts a line, from `nsh/base`. */
+export type { DiffRevealOptions } from "nsh/base";
+
+/** Lines of one side of a diff in view, from `nsh/base`. */
+export type { DiffVisibleLines } from "nsh/base";
+
+/** The lines of each side of a diff in view, from `nsh/base`. */
+export type { DiffVisibleRange } from "nsh/base";
+
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
 export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {
   /** A change was reverted or kept: the texts now, as `oldValue` and `newValue`; `details` says

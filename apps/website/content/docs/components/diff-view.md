@@ -92,10 +92,35 @@ keep on a change as two icon buttons, named for screen readers.
 />
 ```
 
+### Revealing a line
+
+```tsx
+import { signal } from "nsh";
+
+import { Button } from "@/components/ui/button";
+import { DiffView, type DiffViewRef, type DiffVisibleRange } from "@/components/ui/diff-view";
+
+const visible = signal<DiffVisibleRange | null>(null);
+const diff = signal<DiffViewRef | null>(null);
+
+<DiffView
+  ref={(node) => diff.set(node)}
+  oldValue={before}
+  newValue={after}
+  style={{ width: 420, height: 240 }}
+  onVisibleRangeChange={({ visibleRange }) => visible.set(visibleRange)}
+/>;
+<Button onPress={() => diff()?.revealLine("new", 119, { vertical: "start" })}>
+  Reveal line 120
+</Button>;
+```
+
 ## API
 
 Props of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) pass through; `styles` paints its
-parts over the diff look, part by part.
+parts over the diff look, part by part. `revealLine`, `visibleRange` and `onVisibleRangeChange` stay
+as the base reports them: `revealLine` scrolls a line of the old or new side (counted from 0) into view, expanding what hides it, and
+`onVisibleRangeChange` reports the visible old and new line ranges whenever the viewport changes.
 
 | Part              | Props                                                       | Description                 |
 | ----------------- | ----------------------------------------------------------- | --------------------------- |

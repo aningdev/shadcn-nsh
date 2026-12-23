@@ -20,6 +20,7 @@ function App() {
   const expanded = signal<string[]>([]);
   const selected = signal("none");
   const action = signal("none");
+  const press = signal("none");
   return (
     <View style={{ gap: 8, padding: 12 }}>
       <Tree
@@ -31,6 +32,9 @@ function App() {
         onExpandedChange={(next) => expanded.set(next)}
         onSelectedChange={(next) => selected.set(next)}
         onAction={(id) => action.set(id)}
+        onItemPress={(id, details) =>
+          press.set(`${id}:${details.clicks}:${details.reason}:${typeof details.cancel}`)
+        }
         style={{ width: 240, height: 220 }}
       />
       <Tree
@@ -46,6 +50,7 @@ function App() {
       <Text>expanded={expanded().join(",")}</Text>
       <Text>selected={selected()}</Text>
       <Text>action={action()}</Text>
+      <Text>{`press=${press()}`}</Text>
     </View>
   );
 }

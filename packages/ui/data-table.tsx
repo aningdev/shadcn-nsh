@@ -16,6 +16,9 @@ import { dataTableClasses, tableFrame } from "./lib/table-look";
 /** A column of a table (`columns`), from `nsh/base`. */
 export type { DataTableColumn } from "nsh/base";
 
+/** A cell the app draws (`renderCell`), from `nsh/base`. */
+export type { DataTableCell } from "nsh/base";
+
 /** The column a table is sorted by and its direction (`sort`, `onSortChange`), from `nsh/base`. */
 export type { DataTableSort } from "nsh/base";
 

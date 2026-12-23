@@ -146,6 +146,16 @@ Select
 </SelectContent>
 ```
 
+### Keywords
+
+```tsx
+<SelectContent searchable>
+  <SelectItem value="apple" keywords={["pomme", "fruit"]}>
+    Apple
+  </SelectItem>
+</SelectContent>
+```
+
 ### Uncontrolled
 
 ```tsx
@@ -164,7 +174,7 @@ Select
 | `SelectTrigger`     | `id`: `string`, `children`, `icon`, `leading`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`; `variant` is `Input`'s (`default`, `soft`, `ghost`), and `style` places it where the app puts it                                |
 | `SelectValue`       | `placeholder`                                                                                                                                                                       | The placeholder while nothing is chosen                                                                                                     |
 | `SelectContent`     | `items`, `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`); every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                 | The list; `items` instead of `SelectItem` children; `presentation` picks a popup at the trigger or a bottom sheet (same resolution as Menu) |
-| `SelectItem`        | `value`, `disabled`, `group`                                                                                                                                                        | A string child is its title                                                                                                                 |
+| `SelectItem`        | `value`, `disabled`, `group`, `keywords`                                                                                                                                            | A string child is its title                                                                                                                 |
 | `SelectGroup`       |                                                                                                                                                                                     | A section                                                                                                                                   |
 | `SelectGroupLabel`  |                                                                                                                                                                                     | The section's name                                                                                                                          |
 | `SelectOption`      | `item`, `note`, `leading`, `description`                                                                                                                                            | A row, for `renderItem`                                                                                                                     |
@@ -264,14 +274,17 @@ with the title ending in an ellipsis.
 
 <!-- api:SelectItem -->
 
-| Prop       | Type      | Default |
-| ---------- | --------- | ------- |
-| `value`    | `string`  |         |
-| `disabled` | `boolean` |         |
-| `group`    | `string`  |         |
-| `children` | `string`  |         |
+| Prop       | Type       | Default |
+| ---------- | ---------- | ------- |
+| `value`    | `string`   |         |
+| `keywords` | `string[]` |         |
+| `disabled` | `boolean`  |         |
+| `group`    | `string`   |         |
+| `children` | `string`   |         |
 
 <!-- /api -->
+
+`keywords` are extra words the search matches besides the title.
 
 ### SelectGroup
 

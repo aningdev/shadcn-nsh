@@ -171,6 +171,16 @@ const results = signal<ComboboxItemData[]>([]);
 </ComboboxContent>
 ```
 
+### Keywords
+
+```tsx
+<ComboboxContent>
+  <ComboboxItem value="react" keywords={["frontend", "ui"]}>
+    React
+  </ComboboxItem>
+</ComboboxContent>
+```
+
 ### A trigger of your own
 
 ```tsx
@@ -188,7 +198,7 @@ const results = signal<ComboboxItemData[]>([]);
 | `Combobox`            | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onValueChange` follows that: `string \| null`, or `string[]`. |
 | `ComboboxTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                       | The disclosure at the field's end (a `ComboboxToggle` by default).                                                     |
 | `ComboboxContent`     | `items` (instead of `ComboboxItem` children), `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`), `children`                                                                                                  | The field and the list anchored to it; it mounts `nsh/base` Combobox; `presentation` picks a popup or a bottom sheet.  |
-| `ComboboxItem`        | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                         | One choice in the list.                                                                                                |
+| `ComboboxItem`        | `value`, `disabled`, `group`, `keywords`, `children` (a string is its title)                                                                                                                                             | One choice in the list.                                                                                                |
 | `ComboboxChips`       | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                                  | The chosen values as chips at the field's start (NSH's `prefix`).                                                      |
 | `ComboboxChip`        | `value`, `children` (the item's title and a `ComboboxChipRemove` by default), `leading`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                           | One value's chip. It has to sit inside `<Combobox>`.                                                                   |
 | `ComboboxChipRemove`  | `nsh/base` Button's props except `children`                                                                                                                                                                              | Takes its chip's value away; it has to sit inside a `ComboboxChip`.                                                    |
@@ -292,12 +302,15 @@ Put it last in a `ComboboxChip`; outside one it throws. It is named after the it
 
 ### ComboboxItem
 
-| Prop       | Type      | Default |
-| ---------- | --------- | ------- |
-| `value`    | `string`  |         |
-| `disabled` | `boolean` |         |
-| `group`    | `string`  |         |
-| `children` | `string`  |         |
+| Prop       | Type       | Default |
+| ---------- | ---------- | ------- |
+| `value`    | `string`   |         |
+| `keywords` | `string[]` |         |
+| `disabled` | `boolean`  |         |
+| `group`    | `string`   |         |
+| `children` | `string`   |         |
+
+`keywords` are extra words the search matches besides the title.
 
 ### ComboboxEmpty
 

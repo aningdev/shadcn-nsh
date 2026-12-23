@@ -73,3 +73,11 @@ test("an EditorFindBar replaces every match, and its close button hides it", asy
   await app.waitUntil(() => find(app.texts(), "finding=") === "no");
   expect(find(app.texts(), "finding=")).toBe("no");
 });
+
+test("an Editor reports a paste without inserting it when pasteBehavior is report", async () => {
+  const app = await openGallery("./editor.fixture.tsx");
+  await app.paste("id:paste", { text: "pasted text", html: "<b>pasted text</b>" });
+  await app.waitUntil(() => find(app.texts(), "reported=").includes("pasted text"));
+  expect(find(app.texts(), "reported=")).toBe("pasted text:<b>pasted text</b>");
+  expect(find(app.texts(), "pasted=")).toBe("none");
+});

@@ -201,6 +201,77 @@ cleanup(() => clearTimeout(closeTimer));
 }
 ```
 
+### Paste handling
+
+```tsx
+import { signal } from "nsh";
+
+import { Editor, type EditorRef, type PasteEvent } from "@/components/ui/editor";
+
+const editor = signal<EditorRef | null>(null);
+// Paste without the trailing spaces.
+const insertTrimmed = (event: PasteEvent) => editor()?.insert(event.text.replace(/[ \t]+$/gm, ""));
+
+<Editor
+  ref={(node) => editor.set(node)}
+  defaultValue={source}
+  language="typescript"
+  pasteBehavior="report"
+  onPaste={insertTrimmed}
+/>;
+```
+
+### Reveal a line
+
+```tsx
+import { signal } from "nsh";
+
+import { Button } from "@/components/ui/button";
+import { Editor, type EditorRef } from "@/components/ui/editor";
+
+const editor = signal<EditorRef | null>(null);
+
+<Editor ref={(node) => editor.set(node)} defaultValue={source} language="typescript" />;
+<Button
+  onPress={() => {
+    // Lines count from 0.
+    editor()?.revealLineAtTop(39);
+  }}
+>
+  Go to line 40
+</Button>;
+```
+
+### Completion edits
+
+```tsx
+import { signal } from "nsh";
+
+import { Editor, type EditorRef } from "@/components/ui/editor";
+
+const editor = signal<EditorRef | null>(null);
+
+<Editor
+  ref={(node) => editor.set(node)}
+  defaultValue="total"
+  language="typescript"
+  completion
+  onCompletionRequest={(event) =>
+    editor()?.presentCompletions(event.id, [
+      {
+        label: "total",
+        additionalTextEdits: [
+          {
+            range: { start: { line: 0, column: 0 }, end: { line: 0, column: 0 } },
+            text: "// sum\n",
+          },
+        ],
+      },
+    ])
+  }
+/>;
+```
+
 ### Controlled text
 
 ```tsx
@@ -236,6 +307,8 @@ The rest of the props are `nsh/base`'s: `value` / `defaultValue`, `language`, `d
 - The font comes from `fontFamily`, `fontSize` and `lineHeight`, which the editor measures its text in, so set it there rather than with a class.
 - `onHover` reports the character, the word, the word's box on the page (`pageBounds`) and the diagnostics there; `onHoverEnd` reports the pointer leaving.
 - A card with buttons over the word needs keeping alive while the pointer crosses to it (`onMouseEnter` / `onMouseLeave` and a timer), or it vanishes under the pointer on the way.
+- `onPaste` reports every paste (`text`, `html`, `files`, `tooLarge`, `uris`) before any text goes in. With `pasteBehavior="report"` nothing goes in, and the app inserts what it wants with the ref's `insert(…)`.
+- The editor's `ref` exposes `offsetAt(point)`, the offset in the text nearest a point in the root view's coordinates (`onTextPress`'s `pagePosition`), and `revealLineAtTop(line)`, which puts a zero-based line at the top; a completion item's `additionalTextEdits` are applied in the same undo step as accepting it.
 
 ### EditorFindBar
 
@@ -256,4 +329,4 @@ The rest of the props are `nsh/base`'s: `value` / `defaultValue`, `language`, `d
 
 `editor` is the editor's `ref`; `search` is the same object the app hands the editor's `search`, `onSearchChange` sets a change back on it, and `result` is what the editor reported. Its buttons step the matches (`run("findNext")`, `run("findPrevious")`) and replace one match or all of them. The editor never sets the search itself (`EditorRef` replaces a match but does not find one), and the bar binds no keys: Escape and the keys that open it (`mod+f` in the examples) stay in the app's `keymap`; where the bar is and whether it is open are the app's.
 
-The props' types are re-exported from this file: `EditorRef`, `EditorDecoration`, `EditorDiagnostic`, `EditorPosition`, `EditorRange`, `EditorSelection`, `EditorSearchResult`, `EditorCommand`, `EditorCompletionItem`, and the rest of the editor's value types.
+The props' types are re-exported from this file: `EditorRef`, `EditorDecoration`, `EditorDiagnostic`, `EditorPosition`, `EditorRange`, `EditorSelection`, `EditorSearchResult`, `EditorCommand`, `EditorCompletionItem`, `PasteBehavior`, `PasteEvent`, `Point`, and the rest of the editor's value types.

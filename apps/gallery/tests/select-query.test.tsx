@@ -25,3 +25,13 @@ test("a query the app owns outlives an opening", async () => {
   expect(app.value("label:Search fruit")).toBe("ap");
   expect(app.shows("text:Banana")).toBe(false);
 });
+
+test("a searchable select matches an item's keywords", async () => {
+  const app = await open("./select-query.fixture.tsx", desktop);
+  await app.press("label:Fruit");
+  await app.waitFor("label:Search fruit");
+  await app.type("label:Search fruit", "dried");
+  await app.waitUntil(() => app.shows("text:Apricot"));
+  expect(app.shows("text:Banana")).toBe(false);
+  expect(app.shows("text:Apple")).toBe(false);
+});

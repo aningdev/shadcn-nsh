@@ -92,6 +92,17 @@ const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
 />;
 ```
 
+### Item presses
+
+```tsx
+<Tree
+  items={items}
+  onItemPress={(id, details) => {
+    log(`${id} ${details.clicks} ${details.reason}`);
+  }}
+/>
+```
+
 ## API
 
 Props of [`nsh/base` Tree](https://nsh.dev/elements/tree) pass through; `renderItem` draws the rows and
@@ -108,17 +119,18 @@ selection). Give the tree a height: it scrolls inside it, with 6 points of paddi
 
 <!-- api:Tree -->
 
-| Prop               | Type                                                   | Default |
-| ------------------ | ------------------------------------------------------ | ------- |
-| `onExpandedChange` | `(expanded: string[], details: ChangeDetails) => void` |         |
-| `onSelectedChange` | `(selected: string, details: ChangeDetails) => void`   |         |
-| `onExpand`         | `(id: string, details: ChangeDetails) => void`         |         |
-| `onCollapse`       | `(id: string, details: ChangeDetails) => void`         |         |
-| `onAction`         | `(id: string, details: ChangeDetails) => void`         |         |
+| Prop               | Type                                                                | Default |
+| ------------------ | ------------------------------------------------------------------- | ------- |
+| `onExpandedChange` | `(expanded: string[], details: ChangeDetails) => void`              |         |
+| `onSelectedChange` | `(selected: string, details: ChangeDetails) => void`                |         |
+| `onExpand`         | `(id: string, details: ChangeDetails) => void`                      |         |
+| `onCollapse`       | `(id: string, details: ChangeDetails) => void`                      |         |
+| `onAction`         | `(id: string, details: ChangeDetails) => void`                      |         |
+| `onItemPress`      | `(id: string, details: ChangeDetails & { clicks: number }) => void` |         |
 
 <!-- /api -->
 
-A folder opens on a press on its row or on its chevron; Return on a leaf is `onAction`.
+A folder opens on a press on its row or on its chevron; Return on a leaf is `onAction`. `onItemPress` reports each press on an enabled row as `(id, details)` after the selection and expansion it makes and before a double press's `onAction`; `details.clicks` is 1 for a press, 2 for a double press and 0 for a screen reader activation, and keyboard movement reports nothing.
 
 ### TreeRow
 

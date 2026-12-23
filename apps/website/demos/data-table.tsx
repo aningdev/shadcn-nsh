@@ -4,6 +4,7 @@
 // and an inspector beside it that follows both.
 import { signal, Text, View } from "nsh";
 
+import { Badge } from "@/packages/ui/badge";
 import {
   DataTable,
   type DataTableColumn,
@@ -41,6 +42,12 @@ const people: Person[] = Array.from({ length: 2000 }, (_, i) => ({
   handle: `@${NAMES[i % NAMES.length].toLowerCase()}${i + 1}`,
 }));
 
+const LEVEL_TONES: Record<string, "success" | "info" | "neutral"> = {
+  Staff: "success",
+  Senior: "info",
+  Mid: "neutral",
+};
+
 // Two columns are pinned at the leading edge (`fixed: true`); the rest scroll sideways under
 // them. The widths add up past the box, which is what makes the body scroll at all.
 const columns: DataTableColumn[] = [
@@ -48,7 +55,17 @@ const columns: DataTableColumn[] = [
   { key: "name", title: "Name", width: 150, fixed: true, sortable: true },
   { key: "city", title: "City", width: 120, sortable: true },
   { key: "team", title: "Team", width: 110 },
-  { key: "level", title: "Level", width: 90 },
+  {
+    key: "level",
+    title: "Level",
+    width: 90,
+    cellClass: "items-start",
+    renderCell: (cell) => (
+      <Badge size="sm" tone={LEVEL_TONES[cell.text]}>
+        {cell.text}
+      </Badge>
+    ),
+  },
   { key: "joined", title: "Joined", width: 110 },
   { key: "score", title: "Score", width: 90, align: "end", sortable: true },
   { key: "handle", title: "Handle", width: 140 },

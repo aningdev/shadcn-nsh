@@ -23,7 +23,7 @@ export type { TreeRef } from "nsh/base";
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = Omit<
   BaseTreeProps,
-  "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction"
+  "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction" | "onItemPress"
 > & {
   /** The items open changed: their `id`s, and `details` (`reason: "none"`: `nsh/base` carries no
    * reason for an expand). */
@@ -37,6 +37,11 @@ export type TreeProps = Omit<
   /** The user acted on the item of `id` (Return on a leaf, a double press): the `id`, and
    * `details`. */
   onAction?: (id: string, details: ChangeDetails) => void;
+  /** The user pressed the enabled item of `id`: the `id`, and `details`, whose `clicks` is 1 for a
+   * single press, 2 for a double press, and 0 for an activation by a screen reader. Reported after
+   * selection and expansion, before a double press's `onAction`; keyboard navigation does not
+   * report it. */
+  onItemPress?: (id: string, details: ChangeDetails & { clicks: number }) => void;
 };
 
 /** A row of a tree (`renderRow`, `onSelect`), from `nsh/base`. */
@@ -139,6 +144,7 @@ export function Tree(props: TreeProps) {
     "onExpand",
     "onCollapse",
     "onAction",
+    "onItemPress",
   ]);
   // Read in the bindings, not once here: a theme switch must repaint the frame with it.
   return (
@@ -152,6 +158,9 @@ export function Tree(props: TreeProps) {
       onExpand={(event) => props.onExpand?.(event.id, baseChange())}
       onCollapse={(event) => props.onCollapse?.(event.id, baseChange())}
       onAction={(event) => props.onAction?.(event.id, baseChange())}
+      onItemPress={(event) =>
+        props.onItemPress?.(event.id, Object.assign(baseChange(), { clicks: event.clicks }))
+      }
       reveal={props.reveal ?? true}
       class={joinClass(treeFrame().class, props.class)}
       classList={props.classList}

@@ -27,7 +27,9 @@ function App() {
           onQueryChange={({ query: next }) => query.set(next)}
         >
           <SelectItem value="apple">Apple</SelectItem>
-          <SelectItem value="apricot">Apricot</SelectItem>
+          <SelectItem value="apricot" keywords={["dried", "stone fruit"]}>
+            Apricot
+          </SelectItem>
           <SelectItem value="banana">Banana</SelectItem>
         </SelectContent>
       </Select>

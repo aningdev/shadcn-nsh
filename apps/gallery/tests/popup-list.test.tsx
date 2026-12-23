@@ -127,3 +127,12 @@ test("select trigger children follow a string/element switch", async () => {
   await app.waitUntil(() => app.texts().includes("String select"));
   expect(app.texts()).not.toContain("Element select");
 });
+
+test("a Combobox matches an item's keywords", async () => {
+  const app = await open("./popup-list.fixture.tsx");
+  await app.press("id:framework");
+  await app.waitFor("text:React");
+  await app.type("label:Framework", "frontend");
+  await app.waitUntil(() => app.shows("text:React") && !app.shows("text:Vue"));
+  expect(app.shows("text:Vue")).toBe(false);
+});
