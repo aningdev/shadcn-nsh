@@ -152,6 +152,7 @@ function DemoList() {
       ref={(node) => (scroller = node)}
       onLayout={({ bounds }) => (height = bounds.size.height)}
       onScroll={(event) => (offset = event.offset.y)}
+      keyboardShouldPersistTaps="handled"
       style={{ flex: 1 }}
     >
       <Listbox

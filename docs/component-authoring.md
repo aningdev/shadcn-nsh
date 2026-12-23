@@ -229,8 +229,10 @@ const rows = resource(() => fetchRows());
 
 软件键盘的行为要求见 [`baseline.md`](baseline.md#软件键盘)；这里是写法：
 
-- **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。
+- **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。键盘升起时已盖住 home indicator，底部安全区不再另加。
 - **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。`DialogContent` 与 `SheetContent` 各自把 body 包进这样一个 `Scroll`（`scroll={false}` 让应用自己管），弹层里就不必再套一层。
+- **键盘开着时，第一下点按就生效。** 装输入框的滚动容器给 `keyboardShouldPersistTaps="handled"`：按钮接住点按，点空白处仍收键盘。
+- **由按钮清空输入框时，先结束输入法组字。** 设空值之后调用输入框 ref 的 `commitComposition()`，否则正在组的字会留在框里（`InputClear` 已处理，应用的发送按钮要自己写）。
 - **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。本库固定用途字段（查找框、搜索）设的键盘属性在注释里写为什么。
 - **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已接上；`InputGroup` 的容器另外保留自己的 group 状态）。
 - **弹层的键位归 base。** 复合控件（`Select` / `Combobox` / `Command` / `DatePicker` / `EmojiPicker`）的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor` 都不接受键盘参数（`autoCorrect`、`keyboardAppearance`）：这是 base 的缺口，本库先在注释与文档页写明，不在前面加一层自己的输入框去补。
@@ -250,7 +252,7 @@ const rows = resource(() => fetchRows());
 
 - **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它作为 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。仓里的演示、showcase 与 gallery 由 `bun install` 的 `postinstall`（`scripts/locales.ts`）代替这次安装：能建符号链接就链接，Windows 上复制；装出的文件被 git 忽略，没有第二份可抄。
 - **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。编号成组的东西把号码并入最后一段（`ui.x.step1`、`ui.x.step2`）：键名最多三段，`boundary.test.ts` 按这一点判定。
-- **`Intl` 说得出的不写键。** 月份、星期、日期与时间都由 `packages/ui/lib/date-format.ts` 从 `Intl` 取，跟随用户的语言与地区格式。每个键都要有组件读它，`boundary.test.ts` 会查。
+- **`Intl` 说得出的不写键。** 月份、星期、日期与时间由 `packages/ui/lib/date-format.ts` 从 `Intl` 取，数字与百分比由 `lib/number-format.ts` 取（`formatNumber`、`formatPercent`），跟随用户的语言与地区格式；不手拼 `%` 与小数点。每个键都要有组件读它，`boundary.test.ts` 会查。
 - **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
 - **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
 - **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。

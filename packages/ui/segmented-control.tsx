@@ -28,7 +28,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
-import { controlSize } from "./lib/sizes";
+import { BAR_TEXT_CAP, controlSize } from "./lib/sizes";
 import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
@@ -346,6 +346,8 @@ function SegmentLabel(props: {
           // inherits both and an app's `class` on the segment reaches it. Its own transition eases
           // that inherited ink between the resting and the chosen one.
           class={motionClass("colors")}
+          // The track is one box the segments share, so a label stops at a bar's step.
+          maxFontSizeMultiplier={BAR_TEXT_CAP}
           style={{ numberOfLines: 1, fontSize: props.fontSize }}
         >
           {props.name}

@@ -139,6 +139,8 @@ const nsh = {
   batch: (fn: () => unknown) => fn(),
   context,
   announce: () => {},
+  locale: () => "en-US",
+  localeSettings: () => ({ languages: ["en-US"], hourCycle: "h12" }),
   pixelRatio: () => 2,
   safeArea: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   Each: "Each",
@@ -193,7 +195,10 @@ await mock.module("nsh/base", () => ({
 await mock.module("nsh/desktop", () => ({
   titleBar: () => ({ height: 0, left: 0, right: 0 }),
 }));
-await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
+await mock.module("nsh/i18n", () => ({
+  t: (key: string) => key,
+  availableLocales: () => ["en"],
+}));
 
 const { Progress, ProgressStepMark, progressSweep } = await import("../progress");
 

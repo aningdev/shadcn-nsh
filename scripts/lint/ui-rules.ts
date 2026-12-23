@@ -353,6 +353,7 @@ const LAYERS: Record<string, number> = {
   selection: 0,
   measure: 0,
   haptics: 0,
+  "number-format": 1,
   feedback: 1,
   motion: 1,
   sizes: 1,

@@ -103,7 +103,7 @@ export function CardDescription(props: CardDescriptionProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(look().class, props.class)}
+      class={joinClass(joinClass("text-pretty", look().class), props.class)}
       style={[look().rest, props.style ?? null]}
     >
       {props.children}

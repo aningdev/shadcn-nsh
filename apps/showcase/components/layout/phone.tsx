@@ -73,7 +73,10 @@ function Index() {
   };
   return (
     <NavPage title="Showcase" headerRight={<SettingsMenu bar />}>
-      <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
+      <Scroll
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1, backgroundColor: colors.background }}
+      >
         <View style={{ paddingTop: 12, paddingBottom: 40, gap: 24 }}>
           <Each of={found()}>
             {(group) => (

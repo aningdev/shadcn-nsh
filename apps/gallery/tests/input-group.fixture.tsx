@@ -13,6 +13,7 @@ import {
 function App() {
   const query = signal("");
   const draft = signal("");
+  const composing = signal("");
   const locked = signal("Ada");
   // The app's own refs on the controls: a shortcut or a request focuses them from code.
   // eslint-disable-next-line no-unassigned-vars
@@ -32,6 +33,7 @@ function App() {
           testID="search"
           value={query()}
           onValueChange={(value) => query.set(value)}
+          onCompositionChange={(event) => composing.set(event.text)}
           placeholder="Search"
         />
         <InputGroupAddon align="inline-end">
@@ -84,6 +86,7 @@ function App() {
           <InputClear testID="disabled-clear" />
         </InputGroupAddon>
       </InputGroup>
+      <Text>{`composing=${composing()}`}</Text>
       <Button testID="find" onPress={() => search?.focus()}>
         Find
       </Button>

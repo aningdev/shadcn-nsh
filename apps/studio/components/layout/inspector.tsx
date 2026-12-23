@@ -83,7 +83,10 @@ export function Inspector() {
             </Button>
           </View>
         </View>
-        <Scroll style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%" }}>
+        <Scroll
+          keyboardShouldPersistTaps="handled"
+          style={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%" }}
+        >
           <View
             style={{
               width: "100%",

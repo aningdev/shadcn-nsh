@@ -15,7 +15,7 @@ import {
   type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
-import { safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
+import { type InputRef, safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
 
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -482,11 +482,14 @@ function CommentsSheet(props: {
   const thread = signal<Comment[]>(comments);
   const draft = signal("");
   const named = (value: SheetDetent) => (typeof value === "string" ? value : "custom");
+  // eslint-disable-next-line no-unassigned-vars
+  let composer: InputRef | undefined;
   const send = () => {
     const text = draft().trim();
     if (!text) return;
     thread.set([{ name: "You", time: "now", text, likes: 0 }, ...thread()]);
     draft.set("");
+    composer?.commitComposition();
     log("comment sent");
   };
   return (
@@ -534,6 +537,7 @@ function CommentsSheet(props: {
               style={{ flex: 1, marginHorizontal: -16 }}
               contentStyle={{ paddingHorizontal: 16, gap: 16, paddingBottom: 8 }}
               keyboardDismissMode="on-drag"
+              keyboardShouldPersistTaps="handled"
             >
               <Each of={thread()}>
                 {(comment) => (
@@ -599,6 +603,7 @@ function CommentsSheet(props: {
             >
               <Avatar name="You" style={{ width: pointer ? 28 : 34, height: pointer ? 28 : 34 }} />
               <Field
+                ref={composer}
                 value={draft()}
                 onValueChange={(value) => draft.set(value)}
                 placeholder="Add a comment"

@@ -27,7 +27,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { controlSize } from "./lib/sizes";
+import { BAR_TEXT_CAP, controlSize } from "./lib/sizes";
 import { createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
 import { type Live, partTestID, pointer, read } from "./lib/utils";
 
@@ -474,6 +474,11 @@ export function TabTitle(props: {
           // both and an app's `class` on the tab reaches it. Its own `transition-colors` eases that
           // inherited ink between the resting and the chosen one.
           class={motionClass("colors")}
+          // The filled strip is a box its labels share, so they stop at a bar's step; an underlined
+          // row scrolls and grows, and follows the user's text size all the way.
+          maxFontSizeMultiplier={
+            listVariant() === "line" || props.underline ? undefined : BAR_TEXT_CAP
+          }
           style={{
             numberOfLines: 1,
             // No type role is sized for `md` or `sm`: a tab's label is 13 in both tiers (`label`

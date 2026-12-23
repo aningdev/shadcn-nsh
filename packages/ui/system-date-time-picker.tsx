@@ -85,7 +85,7 @@ export interface SystemDateTimePickerProps extends PopupPositioning {
    * @default 0
    */
   firstDayOfWeek?: number;
-  /** The clock the popup's time row reads. The drawn picker only. */
+  /** The clock the time is counted on, over the user's own. The drawn picker only. */
   hourCycle?: HourCycle;
 }
 
@@ -176,6 +176,7 @@ function TimeBranch(props: BranchProps) {
       value={props.pick.value() ?? undefined}
       min={own.min ?? undefined}
       max={own.max ?? undefined}
+      hourCycle={own.hourCycle}
       disabled={own.disabled}
       accessibilityLabel={own.accessibilityLabel}
       class={own.class}

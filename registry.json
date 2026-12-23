@@ -783,6 +783,21 @@
       ]
     },
     {
+      "name": "number-format",
+      "type": "registry:lib",
+      "title": "Number format",
+      "description": "Numbers and percentages in the user's language.",
+      "dependencies": [],
+      "registryDependencies": ["date-format"],
+      "files": [
+        {
+          "path": "packages/ui/lib/number-format.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/number-format.ts"
+        }
+      ]
+    },
+    {
       "name": "disclosure",
       "type": "registry:lib",
       "title": "Disclosure",
@@ -1087,7 +1102,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "date-format"
       ],
       "files": [
         {
@@ -1489,7 +1505,8 @@
         "theme",
         "utils",
         "look",
-        "numerals"
+        "numerals",
+        "number-format"
       ],
       "files": [
         {
@@ -1540,7 +1557,8 @@
         "state",
         "theme",
         "look",
-        "numerals"
+        "numerals",
+        "number-format"
       ],
       "files": [
         {
@@ -3539,7 +3557,8 @@
         "i18n",
         "icons",
         "state",
-        "theme"
+        "theme",
+        "number-format"
       ],
       "files": [
         {

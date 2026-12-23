@@ -6,6 +6,7 @@ import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps }
 
 import { colors, feedback, motion } from "../theme";
 import { TimeSegment, calendarLook } from "./lib/calendar-look";
+import { userHourCycle } from "./lib/date-format";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
@@ -31,6 +32,8 @@ import { type Live, pointer, read } from "./lib/utils";
  *
  * Those come from the calendar's look (`lib/calendar-look`): a time field is the date picker's time
  * row, so the two read one look rather than each keeping a copy.
+ *
+ * Without an `hourCycle` it counts the hours as the user's system does (`localeSettings()`).
  *
  * Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
  * names it for screen readers.
@@ -71,6 +74,7 @@ export function TimeField(props: TimeFieldProps) {
     "segmentClass",
     "separatorStyle",
     "renderSegment",
+    "hourCycle",
     "disabled",
     "invalid",
     "size",
@@ -115,6 +119,7 @@ export function TimeField(props: TimeFieldProps) {
         if (typeof props.ref === "function") props.ref(view);
       }}
       disabled={field.disabled()}
+      hourCycle={props.hourCycle ?? userHourCycle()}
       value={time.value()}
       onChange={(event) => time.setValue(event.value, baseChange())}
       accessibilityLabel={control.label()}

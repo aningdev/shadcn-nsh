@@ -262,6 +262,8 @@ export function MessageScrollerViewport<T>(props: MessageScrollerViewportProps<T
       // A drag on the turns puts the composer's keyboard away, the way a chat's list does: the
       // reader scrolling back through the conversation is reading, not writing.
       keyboardDismissMode={props.keyboardDismissMode ?? "interactive"}
+      // A button in a turn takes the first tap while the composer has the keyboard.
+      keyboardShouldPersistTaps="handled"
       onScroll={(e: ScrollEvent) => {
         scroller?.settle(e);
         props.onScroll?.(e);

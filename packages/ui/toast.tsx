@@ -6,6 +6,7 @@ import {
   cleanup,
   computed,
   context,
+  keyboardFrame,
   Overlay,
   signal,
   split,
@@ -261,7 +262,7 @@ export function ToastDescription(props: ToastDescriptionProps) {
   return (
     <Text
       testID={partTestID(toast.testID(), "description")}
-      class={joinClass(look().class, tabularNumerals)}
+      class={joinClass(look().class, `text-pretty ${tabularNumerals}`)}
       style={[toastTextCell(toast.hasIcon(), 2), toastDescriptionInset, look().rest]}
     >
       {props.children}
@@ -347,6 +348,7 @@ export function ToastClose(props: ToastCloseProps) {
       role="button"
       accessibilityLabel={props.label ?? t("ui.close")}
       onPress={props.onPress}
+      hitSlop={feedback.touchSlop(CLOSE_SIDE)}
       testID={partTestID(toast.testID(), "close")}
       class={look.class}
       style={[toastTrailingCell(toast.hasIcon(), 2), look.style]}
@@ -699,7 +701,8 @@ function toastOverlayEdge(side: ToastSide): ViewStyle {
   return side === "end"
     ? {
         bottom: 0,
-        paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
+        // The keyboard covers the home indicator, so its inset counts only while the keyboard is down.
+        paddingBottom: keyboardFrame().height > 0 ? 16 : "calc(env(safe-area-inset-bottom) + 16px)",
         // Above the software keyboard: a toast that arrives while a field has it would otherwise
         // sit behind the keyboard. `marginBottom` rather than padding, so the space below the
         // stack stays the keyboard's own (a padding would paint the overlay's fill over it).
@@ -767,6 +770,8 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
             props.store.expanded.set(open);
             emit(props.store, { phase: "expanded", expanded: open });
           }}
+          // A toast on its way out leaves Escape to what is under it.
+          closeOnEscape={newest() !== undefined}
           onCancel={() => {
             const id = newest()?.id;
             if (id) dismiss(props.store, id, { reason: "escape" });
@@ -913,6 +918,9 @@ function toastText(): TextStyle {
  */
 const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
 
+/** The side of a toast's close button. */
+const CLOSE_SIDE = 24;
+
 /** A toast's close button (its cross): a circle 24 points across (the theme's
  * `radius-lg` corners, half its side in the NSH Gallery theme), bare until the
  * pointer is over it, sinking by `press.compactScale` while pressed (none with reduced
@@ -920,8 +928,8 @@ const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
 function toastCloseLook() {
   const look = () =>
     lookClasses({
-      width: 24,
-      height: 24,
+      width: CLOSE_SIDE,
+      height: CLOSE_SIDE,
       alignItems: "center",
       justifyContent: "center",
       ...rounded(shape.container),

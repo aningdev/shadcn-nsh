@@ -681,6 +681,19 @@
       ]
     },
     {
+      "name": "number-format",
+      "type": "registry:lib",
+      "title": "Number format",
+      "description": "Numbers and percentages in the user's language.",
+      "files": [
+        {
+          "path": "packages/ui/lib/number-format.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/number-format.ts"
+        }
+      ]
+    },
+    {
       "name": "disclosure",
       "type": "registry:lib",
       "title": "Disclosure",

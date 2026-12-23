@@ -13,7 +13,7 @@ import { t } from "nsh/i18n";
 
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
-import { formatDateValue } from "./lib/date-format";
+import { formatDateValue, userHourCycle } from "./lib/date-format";
 import {
   type FieldSize,
   type FieldVariant,
@@ -308,6 +308,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "children",
     "numberOfMonths",
     "firstDayOfWeek",
+    "hourCycle",
     "popupStyle",
     "backdropStyle",
     "side",
@@ -350,6 +351,8 @@ export function DatePickerContent(props: DatePickerContentProps) {
         return (
           <BaseDatePicker
             {...rest}
+            // The trigger writes the time on the user's clock, and so does the time row.
+            hourCycle={props.hourCycle ?? userHourCycle()}
             value={ctx.value()}
             accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
             open={ctx.open()}

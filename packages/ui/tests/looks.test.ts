@@ -29,7 +29,8 @@ const nsh = {
     linux: false,
   },
   inputModality: () => null,
-  localeSettings: () => ({ firstDayOfWeek: 1 }),
+  locale: () => "en-US",
+  localeSettings: () => ({ firstDayOfWeek: 1, languages: ["en-US"], hourCycle: "h12" }),
   reduceMotion: () => calm,
   fontScale: () => 1,
   shadersAvailable: () => false,
@@ -131,7 +132,10 @@ await mock.module("nsh/desktop", () => ({
     right: 0,
   }),
 }));
-await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
+await mock.module("nsh/i18n", () => ({
+  t: (key: string) => key,
+  availableLocales: () => ["en"],
+}));
 
 const {
   colors,

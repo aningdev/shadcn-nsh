@@ -27,6 +27,7 @@ import {
   cleanup,
   computed,
   Clipboard,
+  type InputRef,
   keyboardFrame,
   LayoutAnimation,
   Picker,
@@ -151,6 +152,7 @@ export function ChatDemo() {
     engineLabel,
     messages,
     draft,
+    holdComposer,
     textHeight,
     attachment,
     menu,
@@ -197,6 +199,10 @@ export function ChatDemo() {
     const model = signal<Model>("Swift");
     let cancelLocal: (() => void) | undefined;
     const draft = signal("");
+    let composer: InputRef | undefined;
+    const holdComposer = (input: InputRef) => {
+      composer = input;
+    };
     /** The draft's height as laid out, which the composer grows with. */
     const textHeight = signal(0);
     const attachment = signal<{ image: string; file: FileRef } | null>(null);
@@ -456,6 +462,8 @@ export function ChatDemo() {
         attachment.set(null);
         model.set(s.model);
       });
+      // The send button leaves an input method composing: end it, or its text stays in the field.
+      composer?.commitComposition();
       if (offline) {
         bannerKind.set("offline");
         banner.set("offline");
@@ -556,6 +564,7 @@ export function ChatDemo() {
       messages,
       model,
       draft,
+      holdComposer,
       textHeight,
       attachment,
       menu,
@@ -892,6 +901,7 @@ export function ChatDemo() {
                 style={{ flex: 1 }}
                 contentStyle={{ gap: 0, paddingTop: 8, paddingBottom: 16 }}
                 keyboardDismissMode="interactive"
+                keyboardShouldPersistTaps="handled"
               >
                 {(item) => {
                   const kind = computed(() => item().kind);
@@ -1141,6 +1151,7 @@ export function ChatDemo() {
           </If>
           <InputGroup>
             <InputGroupTextarea
+              ref={(input) => holdComposer(input)}
               value={draft()}
               onValueChange={(value) => draft.set(value)}
               // Return sends on desktops, as in chat apps there; phones keep it for line breaks.

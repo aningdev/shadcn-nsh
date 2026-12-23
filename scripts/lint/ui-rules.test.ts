@@ -767,6 +767,7 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
     "haptics",
   ];
   const one = [
+    "number-format",
     "feedback",
     "motion",
     "sizes",

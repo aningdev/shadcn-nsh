@@ -309,6 +309,7 @@ export function SheetContent(props: SheetContentProps) {
           style={{ flexGrow: 1, flexShrink: 1, margin: -BODY_BLEED }}
           contentStyle={{ gap: 14, padding: BODY_BLEED }}
           keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
         >
           {/* children-lint: a host tag held in a variable reads its children twice; an insert is read once. */}
           {() => props.children}
@@ -404,7 +405,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
   return (
     <AsText
       {...rest}
-      class={joinClass(dialogText().class, props.class)}
+      class={joinClass(joinClass("text-pretty", dialogText().class), props.class)}
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >

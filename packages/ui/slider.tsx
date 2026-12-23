@@ -25,6 +25,7 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { impactHaptic, selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { formatNumber } from "./lib/number-format";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 
@@ -202,7 +203,7 @@ const SliderContext = context<SliderContextValue | null>(null);
  * them with an en dash.
  */
 export function SliderValue(props: {
-  /** How each number reads, over `String`. */
+  /** How each number reads, over its form in the user's language (`0.5`, `0,5`). */
   format?: (value: number) => string;
   /** The label's classes, after the column's own (a width, an ink). */
   class?: string | null;
@@ -224,7 +225,7 @@ export function SliderValue(props: {
       {() => {
         const value = ctx?.value();
         if (value === undefined) return "";
-        const one = (n: number) => (props.format ? props.format(n) : String(n));
+        const one = (n: number) => (props.format ? props.format(n) : formatNumber(n));
         return Array.isArray(value) ? value.map(one).join("–") : one(value);
       }}
     </Text>

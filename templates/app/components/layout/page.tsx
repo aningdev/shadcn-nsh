@@ -41,7 +41,7 @@ export function Page(props: PageProps) {
           : undefined
       }
     >
-      <Scroll style={{ flex: 1 }}>
+      <Scroll style={{ flex: 1 }} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         <View
           style={{
             width: "100%",
