@@ -3,6 +3,7 @@
 import type { JSX, Signal, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
+  computed,
   context,
   effect,
   keyboardFrame,
@@ -299,7 +300,9 @@ export function SheetContent(props: SheetContentProps) {
       footer={ctx.footer()}
     >
       <MaterialBacking look={material()} box={materialBox(side())}>
-        {ctx.header()}
+        {/* Read in its own insert: the header arrives while the children are made, and must not
+            build them again. */}
+        {() => ctx.header()}
         {/* One position draws the body, scrolling or not, so the children are made inside it and
             the panel's ink reaches their text. */}
         <Body
@@ -307,7 +310,8 @@ export function SheetContent(props: SheetContentProps) {
           contentStyle={{ gap: 14, padding: BODY_BLEED }}
           keyboardDismissMode="on-drag"
         >
-          {props.children}
+          {/* children-lint: a host tag held in a variable reads its children twice; an insert is read once. */}
+          {() => props.children}
         </Body>
       </MaterialBacking>
     </BaseSheet>
@@ -374,9 +378,8 @@ export function SheetTitle(props: SheetTitleProps) {
     "classList",
     "style",
   ]);
-  // children-lint: a string title and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  syncSheetText(() => ctx.title(), ctx.setTitle, readKids);
+  const kids = computed(() => props.children);
+  syncSheetText(() => ctx.title(), ctx.setTitle, kids);
   return (
     <AsText
       {...rest}
@@ -386,7 +389,7 @@ export function SheetTitle(props: SheetTitleProps) {
       classList={props.classList}
       style={[dialogTitle().rest, props.style ?? null]}
     >
-      {readKids()}
+      {kids()}
     </AsText>
   );
 }
@@ -396,9 +399,8 @@ export function SheetTitle(props: SheetTitleProps) {
 export function SheetDescription(props: SheetDescriptionProps) {
   const ctx = useSheet();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  // children-lint: a string description and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  syncSheetText(() => ctx.description(), ctx.setDescription, readKids);
+  const kids = computed(() => props.children);
+  syncSheetText(() => ctx.description(), ctx.setDescription, kids);
   return (
     <AsText
       {...rest}
@@ -406,7 +408,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
       classList={props.classList}
       style={[dialogText().rest, props.style ?? null]}
     >
-      {readKids()}
+      {kids()}
     </AsText>
   );
 }
@@ -527,14 +529,15 @@ function materialBox(side: SheetSide): ViewStyle {
 function syncSheetText(
   current: () => string | null,
   set: (text: string | null) => void,
-  readKids: () => string | JSX.Element | undefined,
+  kids: () => string | JSX.Element | undefined,
 ): void {
-  const kids = readKids();
-  const text = typeof kids === "string" ? kids : null;
-  if (current() !== text) set(text);
+  const text = (): string | null => {
+    const value = kids();
+    return typeof value === "string" ? value : null;
+  };
+  if (current() !== text()) set(text());
   effect(() => {
-    const next = readKids();
-    set(typeof next === "string" ? next : null);
+    set(text());
   });
 }
 

@@ -11,7 +11,7 @@ import type {
   ViewRef,
   ViewStyle,
 } from "nsh";
-import { context, cleanup, signal, split, View } from "nsh";
+import { computed, context, cleanup, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
@@ -413,9 +413,8 @@ export function InputGroupButton(props: InputGroupButtonProps) {
   const [, rest] = split(props, ["size", "class", "classList", "style", "children"]);
   // Read where it is drawn, so the button follows the group's step, its own `size` and an icon.
   const size = () => props.size ?? group.size();
-  // children-lint: whether the button has a label; re-read when its children change.
-  const readKids = () => props.children;
-  const iconOnly = () => props.icon != null && readKids() == null;
+  const kids = computed(() => props.children);
+  const iconOnly = () => props.icon != null && kids() == null;
   return (
     <Button
       {...rest}
@@ -425,7 +424,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       classList={props.classList}
       style={[groupButtonStyle(size(), iconOnly()), props.style ?? null]}
     >
-      {readKids()}
+      {kids()}
     </Button>
   );
 }

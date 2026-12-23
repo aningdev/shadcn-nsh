@@ -1,7 +1,7 @@
 // A form control with its label, description and error.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { cleanup, context, signal, split, Text, View } from "nsh";
+import { cleanup, computed, context, signal, split, Text, View } from "nsh";
 
 import { colors, font, stroke } from "../theme";
 import { disabledClass } from "./lib/feedback";
@@ -16,6 +16,7 @@ import {
 } from "./lib/field-state";
 import { inkClass, joinClass } from "./lib/look";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
+import { AsText } from "./lib/utils";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over
@@ -222,10 +223,9 @@ export function FieldLabel(props: FieldLabelProps) {
   };
   // Its text is the control's name, published live: a control mounted after the label, or one
   // that takes its `id` later, is named all the same.
-  // children-lint: drawn below and the control's name; re-read when the text changes (a new language).
-  const text = () => props.children;
+  const kids = computed(() => props.children);
   useLabelPublish(target, () => {
-    const now = text();
+    const now = kids();
     return typeof now === "string" ? now : undefined;
   });
   return (
@@ -243,7 +243,7 @@ export function FieldLabel(props: FieldLabelProps) {
         props.style ?? null,
       ]}
     >
-      {text()}
+      {kids()}
     </Text>
   );
 }
@@ -286,8 +286,7 @@ export function FieldDescription(props: FieldDescriptionProps) {
 /** A hairline between fields; with children, a hairline broken by its word. */
 export function FieldSeparator(props: FieldSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
-  // children-lint: a string word and its kind; the word is re-read when it changes.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
   return (
     <View
       {...rest}
@@ -295,9 +294,9 @@ export function FieldSeparator(props: FieldSeparatorProps) {
       classList={props.classList}
       style={[fieldFamilyLook.separator, props.style ?? null]}
     >
-      <If when={readKids() != null} else={separatorLine()}>
+      <If when={kids() != null} else={separatorLine()}>
         {separatorLine()}
-        <Text style={fieldFamilyLook.separatorText}>{readKids()}</Text>
+        <Text style={fieldFamilyLook.separatorText}>{kids()}</Text>
         {separatorLine()}
       </If>
     </View>
@@ -322,12 +321,10 @@ export function FieldError(props: FieldErrorProps) {
     for (const error of props.errors ?? []) if (error?.message) seen.add(error.message);
     return [...seen];
   };
-  // children-lint: a string error and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
+  const kids = computed(() => props.children);
   const content = (): JSX.Element => {
-    const next = readKids();
-    if (next != null) return next;
+    const next = kids();
+    if (next != null) return <AsText style={fieldFamilyLook.errorText}>{next}</AsText>;
     const list = messages();
     if (list.length === 1) return <Text style={fieldFamilyLook.errorText}>{list[0]}</Text>;
     return (
@@ -342,7 +339,7 @@ export function FieldError(props: FieldErrorProps) {
     );
   };
   return (
-    <If when={kids != null || messages().length > 0}>
+    <If when={kids() != null || messages().length > 0}>
       <View
         {...rest}
         ref={(view) => {

@@ -119,6 +119,63 @@ describe("children rules", () => {
     ).toEqual([["count", "PopoverContent", 2]]);
   });
 
+  test("a children reader called twice is reported even with a sanction", () => {
+    expect(
+      kinds(`export function Button(props: P) {
+        // children-lint: a label re-read when its text changes.
+        const readSlot = () => props.children;
+        return <View>{readSlot()}{readSlot()}</View>;
+      }`),
+    ).toEqual([["count", "Button", 2]]);
+  });
+
+  test("a sanctioned children reader called once is one read", () => {
+    expect(
+      scan(`export function Button(props: P) {
+        // children-lint: the panel's contents, built when it opens, not before.
+        const readSlot = () => props.children;
+        return <View>{readSlot()}</View>;
+      }`),
+    ).toEqual([]);
+  });
+
+  test("a computed children read is one cached build however often it is read", () => {
+    expect(
+      scan(`export function Button(props: P) {
+        const kids = computed(() => props.children);
+        return <View>{kids()}{kids()}</View>;
+      }`),
+    ).toEqual([]);
+  });
+
+  test("a reader handed to computed is one cached build however often its value is read", () => {
+    expect(
+      scan(`export function Button(props: P) {
+        const readSlot = () => props.children;
+        const kids = computed(readSlot);
+        return <View>{kids()}{kids()}</View>;
+      }`),
+    ).toEqual([]);
+  });
+
+  test("a direct read beside a computed read is still a second build", () => {
+    expect(
+      kinds(`export function Button(props: P) {
+        const kids = computed(() => props.children);
+        return <View>{kids()}{props.children}</View>;
+      }`),
+    ).toEqual([["count", "Button", 2]]);
+  });
+
+  test("two reads inside one computed callback are two builds", () => {
+    expect(
+      kinds(`export function Button(props: P) {
+        const kids = computed(() => <View>{props.children}{props.children}</View>);
+        return <View>{kids()}</View>;
+      }`),
+    ).toEqual([["count", "Button", 2]]);
+  });
+
   test("a file's components count their reads apart", () => {
     expect(
       scan(`export function First(props: P) {

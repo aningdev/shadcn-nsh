@@ -42,7 +42,9 @@ function App() {
   return (
     <View style={{ padding: 12, gap: 8 }}>
       <Text testID="state">{() => `label:${label()}`}</Text>
-      <Pressable testID="pressable-audit">{label()}</Pressable>
+      <Pressable testID="pressable-audit">
+        <Text>{label()}</Text>
+      </Pressable>
       <SegmentedControl defaultValue="a">
         <SegmentedControlItem value="a">{label()}</SegmentedControlItem>
       </SegmentedControl>
@@ -60,30 +62,38 @@ function App() {
       <Toggle pressed={false}>{label()}</Toggle>
       <FieldSeparator>{label()}</FieldSeparator>
       <FieldError>{label()}</FieldError>
-      <Card>{label()}</Card>
+      <Card>
+        <Text>{label()}</Text>
+      </Card>
       <ContextMenu>
-        <ContextMenuTrigger>{label()}</ContextMenuTrigger>
+        <ContextMenuTrigger>
+          <Text>{label()}</Text>
+        </ContextMenuTrigger>
       </ContextMenu>
       <Dialog open={true}>
         <DialogContent animation="none">
           <DialogTitle>{label()}</DialogTitle>
           <DialogDescription>{label()}</DialogDescription>
-          {label()}
+          <Text>{label()}</Text>
         </DialogContent>
       </Dialog>
       <Sheet open={true}>
         <SheetContent>
           <SheetTitle>{label()}</SheetTitle>
           <SheetDescription>{label()}</SheetDescription>
-          {label()}
+          <Text>{label()}</Text>
         </SheetContent>
       </Sheet>
       <HoverCard open={true} openDelay={0}>
         <HoverCardTrigger>Hover</HoverCardTrigger>
-        <HoverCardContent>{label()}</HoverCardContent>
+        <HoverCardContent>
+          <Text>{label()}</Text>
+        </HoverCardContent>
       </HoverCard>
       <DatePicker open={true}>
-        <DatePickerContent>{label()}</DatePickerContent>
+        <DatePickerContent>
+          <Text>{label()}</Text>
+        </DatePickerContent>
       </DatePicker>
     </View>
   );

@@ -52,7 +52,8 @@ test("a11y semantics: loading and skeleton states are busy and status regions ex
   const app = await openGallery("./a11y-semantics.fixture.tsx");
   expect(app.accessibility("id:spin")?.busy).toBe(true);
   expect(app.accessibility("id:bone")?.busy).toBe(true);
-  expect(app.accessibility("role:alert")?.role).toBe("alert");
+  expect(app.accessibility("id:field-error")?.role).toBe("alert");
+  expect(app.accessibility("id:toast")?.role).toBe("alert");
   await app.press("role:combobox[Comb]");
   await app.waitUntil(() => app.accessibility("role:status")?.busy === true);
 });

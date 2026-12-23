@@ -240,9 +240,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
 
 /** One segment of a `SegmentedControl`, a radio to a screen reader. */
 export function SegmentedControlItem(props: SegmentedControlItemProps) {
-  // children-lint: a string label and its kind; the text is re-read when it changes.
-  const readKids = () => props.children;
-  const kids = readKids();
+  const kids = computed(() => props.children);
   const [, rest] = split(props, [
     "value",
     "icon",
@@ -272,7 +270,7 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
   const change: NonNullable<BaseSegmentedControlItemProps["onChange"]> = () => select(baseChange());
   // No children with an icon: the icon is the whole segment, a square with no label. The look
   // needs it before it is computed, and it is a question of the props, not of a later render.
-  const iconOnly = kids === undefined && props.icon !== undefined;
+  const iconOnly = kids() === undefined && props.icon !== undefined;
   const look = () => (owner ? owner.look : loneLook);
   const segment = computed(() =>
     look().item({ selected: () => selected(), disabled: field.disabled }, iconOnly),
@@ -300,9 +298,9 @@ export function SegmentedControlItem(props: SegmentedControlItemProps) {
         props.onLayout?.(event);
       }}
     >
-      <If when={typeof readKids() === "string" || iconOnly} else={readKids()}>
+      <If when={typeof kids() === "string" || iconOnly} else={kids()}>
         <SegmentLabel
-          name={typeof readKids() === "string" ? (readKids() as string) : undefined}
+          name={typeof kids() === "string" ? (kids() as string) : undefined}
           icon={props.icon}
           selected={selected()}
           fontSize={look().labelSize}

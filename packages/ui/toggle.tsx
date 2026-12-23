@@ -1,7 +1,7 @@
 // A button that stays pressed, alone or in a group.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { context, split, Text } from "nsh";
+import { computed, context, split, Text } from "nsh";
 import {
   Toggle as BaseToggle,
   ToggleGroup as BaseToggleGroup,
@@ -240,14 +240,13 @@ export function Toggle(props: ToggleProps) {
     if (!props.disabled && pressed() !== event.pressed) selectionHaptic();
     state.setValue(event.pressed, baseChange());
   };
-  // children-lint: a string label and its kind; padding and drawn text are re-read when it changes.
-  const readKids = () => props.children;
+  const kids = computed(() => props.children);
   const options: ToggleLookOptions = {
     size: () => props.size,
     variant: props.variant,
     tone: props.tone,
     get text() {
-      return props.text ?? typeof readKids() === "string";
+      return props.text ?? typeof kids() === "string";
     },
     on: pressed,
     disabled: () => props.disabled,
@@ -270,7 +269,7 @@ export function Toggle(props: ToggleProps) {
         host={[look.style, props.style ?? null]}
         hostClass={props.class}
       >
-        {toggleContent(props, options)}
+        {toggleContent(props, options, kids)}
       </PressStretchContent>
     </BaseToggle>
   );
@@ -349,25 +348,28 @@ export function ToggleGroup(props: ToggleGroupProps) {
  * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a string
  * child follows its signal, and an element label that needs the label's padding sets `text`.
  */
-function toggleContent(props: ToggleProps, options: ToggleLookOptions) {
-  // Called from the toggle's reactive child, so the string is re-read when it changes.
-  const kids = props.children;
+function toggleContent(
+  props: ToggleProps,
+  options: ToggleLookOptions,
+  kids: () => ToggleProps["children"],
+) {
+  const value = kids();
   const icon = props.icon;
   const glyph = icon ? (
     <Icon icon={icon} {...toggleGlyph(() => !!read(options.on), options)} />
   ) : null;
-  if (typeof kids === "string") {
+  if (typeof value === "string") {
     return (
       <>
         {glyph}
-        <Text style={toggleLabel(options)}>{kids}</Text>
+        <Text style={toggleLabel(options)}>{value}</Text>
       </>
     );
   }
   return (
     <>
       {glyph}
-      {kids}
+      {value}
     </>
   );
 }
