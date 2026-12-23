@@ -211,6 +211,8 @@ export type SelectValueProps = {
 /** One choice: the string child is its title and what the trigger shows while it is chosen. */
 export type SelectItemProps = {
   value: string;
+  /** More words search matches besides the title (synonyms, an English name for a translated title). */
+  keywords?: string[];
   disabled?: boolean;
   /** Its section, when it is not inside a `SelectGroup`. */
   group?: string;
@@ -473,6 +475,7 @@ export function SelectItem(props: SelectItemProps) {
   ctx.items.register({
     value: previous,
     title: previous,
+    keywords: props.keywords,
     disabled: props.disabled,
     group: props.group ?? group?.label(),
   });
@@ -485,6 +488,7 @@ export function SelectItem(props: SelectItemProps) {
       value,
       // children-lint: a string the list shows, never drawn; re-read when it changes.
       title: props.children ?? value,
+      keywords: props.keywords,
       disabled: props.disabled,
       group: props.group ?? group?.label(),
     });

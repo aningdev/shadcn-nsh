@@ -25,6 +25,8 @@ function App() {
   const search = signal<EditorSearch>({ query: "" });
   const result = signal<EditorSearchResult | null>(null);
   const findEditor = signal<EditorRef | null>(null);
+  const pasted = signal("none");
+  const reported = signal("none");
   return (
     <View style={{ padding: 12, gap: 8 }}>
       <Editor
@@ -86,6 +88,17 @@ function App() {
       <Text>{`found=${found()}`}</Text>
       <Text>{`count=${result()?.count ?? 0}`}</Text>
       <Text>{`finding=${finding() ? "yes" : "no"}`}</Text>
+      <Editor
+        testID="paste"
+        accessibilityLabel="Paste source"
+        defaultValue="keep"
+        pasteBehavior="report"
+        onPaste={(event) => reported.set(`${event.text}:${event.html}`)}
+        onValueChange={(next) => pasted.set(next)}
+        style={{ width: 320, height: 64 }}
+      />
+      <Text>{`pasted=${pasted()}`}</Text>
+      <Text>{`reported=${reported()}`}</Text>
     </View>
   );
 }

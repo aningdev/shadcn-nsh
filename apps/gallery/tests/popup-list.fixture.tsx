@@ -50,7 +50,9 @@ function App() {
       >
         <ComboboxTrigger testID="framework" accessibilityLabel="Show frameworks" />
         <ComboboxContent accessibilityLabel="Framework">
-          <ComboboxItem value="react">React</ComboboxItem>
+          <ComboboxItem value="react" keywords={["frontend"]}>
+            React
+          </ComboboxItem>
           <ComboboxItem value="vue">Vue</ComboboxItem>
         </ComboboxContent>
       </Combobox>

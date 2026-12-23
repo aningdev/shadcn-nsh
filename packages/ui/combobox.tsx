@@ -253,6 +253,8 @@ export type ComboboxChipRemoveProps = Omit<BaseButtonProps, "children">;
 /** One choice: the string child is the row's title. */
 export type ComboboxItemProps = {
   value: string;
+  /** More words search matches besides the title (synonyms, an English name for a translated title). */
+  keywords?: string[];
   disabled?: boolean;
   /** Its section, when it is not inside a `ComboboxGroup`. */
   group?: string;
@@ -766,6 +768,7 @@ export function ComboboxItem(props: ComboboxItemProps) {
   ctx.items.register({
     value: previous,
     title: previous,
+    keywords: props.keywords,
     disabled: props.disabled,
     group: props.group ?? group?.label(),
   });
@@ -778,6 +781,7 @@ export function ComboboxItem(props: ComboboxItemProps) {
       value,
       // children-lint: a string the list shows, never drawn; re-read when it changes.
       title: props.children ?? value,
+      keywords: props.keywords,
       disabled: props.disabled,
       group: props.group ?? group?.label(),
     };

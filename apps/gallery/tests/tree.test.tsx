@@ -42,3 +42,13 @@ test("a tree row is one step under the tallest height on either tier", async () 
   const phone = await open("./tree.fixture.tsx", { platform: "ios" });
   expect(phone.layout("id:row")?.height).toBe(48);
 });
+
+test("a Tree reports one press on an enabled row, and keyboard moves report none", async () => {
+  const app = await openGallery("./tree.fixture.tsx");
+  await app.press("text:notes.txt");
+  await app.waitUntil(() => has(app.texts(), "press=notes:1:none:function"));
+  expect(has(app.texts(), "press=notes:1:none:function")).toBe(true);
+  await app.keyboard.press("up");
+  await app.waitUntil(() => has(app.texts(), "selected=src"));
+  expect(has(app.texts(), "press=notes:1:none:function")).toBe(true);
+});

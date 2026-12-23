@@ -108,9 +108,53 @@ const setMode = (next: "row" | "cell" | "column") => {
 />;
 ```
 
+### Custom cells
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+
+const columns: DataTableColumn[] = [
+  { key: "name", title: "Name", width: 150 },
+  {
+    key: "score",
+    title: "Score",
+    width: 90,
+    align: "end",
+    cellClass: "items-end",
+    renderCell: (cell) => (
+      <Badge tone={Number(cell.text) >= 500 ? "success" : "warning"}>{cell.text}</Badge>
+    ),
+  },
+];
+
+<DataTable columns={columns} data={people} />;
+```
+
+### Scroll position
+
+```tsx
+import { signal } from "nsh";
+
+import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableRef } from "@/components/ui/data-table";
+
+const table = signal<DataTableRef | null>(null);
+const offset = signal("0, 0");
+
+<DataTable
+  ref={(node) => table.set(node)}
+  columns={columns}
+  data={people}
+  onScroll={(event) => offset.set(`${event.offset.x}, ${event.offset.y}`)}
+  style={{ height: 240 }}
+/>;
+<Button onPress={() => table()?.scrollToOffset({ x: 0, y: 400 })}>Scroll</Button>;
+```
+
 ## API
 
-`width`, `align`, `sortable`, `fixed` and `fitPadding` are per column.
+`width`, `align`, `sortable`, `fixed`, `fitPadding` and `renderCell` are per column. `renderCell` receives a `DataTableCell` (`row`, `column`, `key`, `text` and `selected`) and draws the cell in place of its text. Its content fills the cell's width, and `align` places only text the table draws: give the column `cellClass: "items-start"`, `"items-center"` or `"items-end"` for content of its own width, such as a `Badge`. The table's `ref` exposes `scrollOffset()` and `scrollToOffset()`, and `onScroll` reports the body's offset, content size and viewport size.
 
 | Part        | Props                                                          | Description                             |
 | ----------- | -------------------------------------------------------------- | --------------------------------------- |

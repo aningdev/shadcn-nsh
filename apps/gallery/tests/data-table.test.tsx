@@ -32,3 +32,12 @@ test("a DataTable selects a cell", async () => {
   await app.waitUntil(() => app.texts().includes("cell=0,1"));
   expect(app.texts()).toContain("cell=0,1");
 });
+
+test("a DataTable draws one column's cells itself, leaves others native, and draws an end column", async () => {
+  const app = await open("./data-table.fixture.tsx");
+  await app.waitFor("text:custom:Rome");
+  expect(app.shows("text:Mia")).toBe(true);
+  expect(app.shows("text:custom:Rome")).toBe(true);
+  expect(app.shows("text:end:7")).toBe(true);
+  expect(app.shows("text:Rome")).toBe(false);
+});
