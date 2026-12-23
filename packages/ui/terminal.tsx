@@ -4,16 +4,7 @@ import type { ViewStyle } from "nsh";
 import { split } from "nsh";
 import { Terminal as BaseTerminal, type TerminalProps as BaseTerminalProps } from "nsh/base";
 
-import {
-  colors,
-  control,
-  stroke,
-  terminal as terminalIdiom,
-  TERMINAL_COLUMN,
-  TERMINAL_ROW,
-  tier,
-  resolveSurface,
-} from "../theme";
+import { colors, control, resolveSurface, tier } from "../theme";
 import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { joinClass, lookClasses } from "./lib/look";
 import { type Live, read } from "./lib/utils";
@@ -83,16 +74,13 @@ const wellPad = (): { x: number; y: number } =>
  * input's face — the field's fill, its finish and its edge, so a terminal reads as something written
  * into rather than a card — with the inner tier's corners and a padding around the text. `ghost`
  * takes none of it. The cursor is half the text's color: a block a cell wide, the glyph under it
- * still readable.
- * In the terminal idiom a well is a one-point border whose rows and columns the padding fills out,
- * as every surface there is; the colors a program asks for are NSH's own and never this library's.
+ * still readable. The colors a program asks for are NSH's own and never this library's.
  */
 function terminalLook(o?: TerminalLookOptions) {
   const well = () => {
-    if (terminalIdiom) return terminalWell();
-    // A well outside the terminal idiom is a field's: the recipe decides the fill, how many sides
-    // carry an edge and in which colour, and the corners — so a terminal matches the fields and
-    // selects beside it in every theme, and only its padding is the terminal's own.
+    // The well is a field's: the recipe decides the fill, how many sides carry an edge and in which
+    // colour, and the corners — so a terminal matches the fields and selects beside it in every
+    // theme, and only its padding is the terminal's own.
     const field = fieldDrawn(control("field"));
     return {
       backgroundColor: field.face,
@@ -110,7 +98,6 @@ function terminalLook(o?: TerminalLookOptions) {
     get style(): ViewStyle {
       if (ghost()) return { ...read(o?.style) };
       const rest = lookClasses(well()).rest ?? {};
-      if (terminalIdiom) return { ...rest, ...read(o?.style) };
       const pad = wellPad();
       return {
         ...rest,
@@ -122,18 +109,5 @@ function terminalLook(o?: TerminalLookOptions) {
     get cursorClass(): string {
       return lookClasses({ backgroundColor: colors.mutedForeground, borderRadius: 1 }).class;
     },
-  };
-}
-
-// Terminal
-
-/** A well in the terminal idiom: a one-point border, the padding filling out its rows and columns. */
-function terminalWell(): ViewStyle {
-  return {
-    backgroundColor: control("field").face,
-    borderWidth: stroke.hairline,
-    borderColor: colors.border,
-    paddingVertical: TERMINAL_ROW - 1,
-    paddingHorizontal: 2 * TERMINAL_COLUMN - 1,
   };
 }

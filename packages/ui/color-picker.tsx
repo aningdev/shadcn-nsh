@@ -35,9 +35,6 @@ import {
   motion,
   resolveSurface,
   rounded,
-  terminal,
-  TERMINAL_COLUMN,
-  TERMINAL_ROW,
   font,
   shape,
   stroke,
@@ -436,7 +433,7 @@ export function ColorFields(props: ColorFieldsProps) {
               "text-end",
             )}
             style={{
-              ...joinedText(size(), { width: alphaFieldWidth() }),
+              ...joinedText(size(), { width: 40 }),
               paddingEnd: 0,
             }}
           />
@@ -486,18 +483,8 @@ export function ColorCopy(props: ColorCopyProps) {
       <Swap
         value={copied() ? "copied" : "copy"}
         items={{
-          copy: terminal ? (
-            // structural: a terminal draws its mark as text, no icons.
-            <Text class={inkClass(colors.mutedForeground)}>{t("ui.copy")}</Text>
-          ) : (
-            <Icon icon={Copy} size={16} tint={colors.mutedForeground} />
-          ),
-          copied: terminal ? (
-            // structural: a terminal draws its mark as text, no icons.
-            <Text class={inkClass(colors.mutedForeground)}>{t("ui.copied")}</Text>
-          ) : (
-            <Icon icon={Check} size={16} tint={colors.primaryInk} />
-          ),
+          copy: <Icon icon={Copy} size={16} tint={colors.mutedForeground} />,
+          copied: <Icon icon={Check} size={16} tint={colors.primaryInk} />,
         }}
       />
     </IconButton>
@@ -529,12 +516,7 @@ export function ColorDropper(props: ColorDropperProps) {
       classList={props.classList}
       style={[look.style, props.style ?? null]}
     >
-      {terminal ? (
-        // structural: a terminal draws its mark as text, no icons.
-        <Text class={inkClass(colors.mutedForeground)}>{t("ui.colorPicker.dropperShort")}</Text>
-      ) : (
-        <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
-      )}
+      <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
     </ColorEyeDropper>
   );
 }
@@ -553,8 +535,7 @@ export interface ColorSwatchesProps {
 
 /**
  * Preset swatches in a row, spread to its width: 24-point chips with the control's radius less one and a hairline
- * edge, grown under the pointer; the picker's color shows a check in an ink that reads on it. A terminal's are two
- * Cells by a row.
+ * edge, grown under the pointer; the picker's color shows a check in an ink that reads on it.
  */
 export function ColorSwatches(props: ColorSwatchesProps) {
   const [, rest] = split(props, ["colors", "class", "classList", "style"]);
@@ -578,12 +559,9 @@ export function ColorSwatches(props: ColorSwatchesProps) {
             checkerboardColor={checker.checkerboardColor}
             checkerboardSize={checker.checkerboardSize}
           >
-            {terminal ? null : (
-              // structural: a terminal's chip carries no check (it draws no icons).
-              <View class="group-selected:flex hidden">
-                <Icon icon={Check} size={14} tint={inkOn(color())} />
-              </View>
-            )}
+            <View class="group-selected:flex hidden">
+              <Icon icon={Check} size={14} tint={inkOn(color())} />
+            </View>
           </ColorSwatch>
         )}
       </Each>
@@ -593,7 +571,7 @@ export function ColorSwatches(props: ColorSwatchesProps) {
 
 /**
  * The saturation and brightness area, wearing this library's look: 160 points high with a pointer (192 on a touch
- * screen, eight rows of Cells in a terminal), its panel rounded to the control's corner, its thumb filled with the
+ * screen), its panel rounded to the control's corner, its thumb filled with the
  * color. Every `nsh/base` prop passes through; `class` / `style` go over the look.
  */
 export function ColorArea(props: ColorAreaProps) {
@@ -964,7 +942,7 @@ export function inkOn(value: string): string {
 
 /**
  * A `ColorArea`'s look: 160 high with a pointer, its panel rounded to the control's corner, the thumb filled with
- * the color. A terminal's is eight rows of Cells.
+ * the color.
  */
 function colorAreaLook(): {
   style: ViewStyle;
@@ -973,10 +951,9 @@ function colorAreaLook(): {
   thumbStyle?: ViewStyle;
   fillThumb?: boolean;
 } {
-  if (terminal) return { style: { height: 8 * TERMINAL_ROW } };
   return {
     // density: the area's 160 points with a pointer and 192 on a touch screen; no `metrics` step is
-    // either, and a terminal's is its eight rows.
+    // either.
     style: { height: pointer ? 160 : 192 },
     get panelStyle(): ViewStyle {
       return { ...rounded(shape.control) };
@@ -989,7 +966,7 @@ function colorAreaLook(): {
 
 /**
  * A `ColorSlider`'s look: a round track (`alpha`: over the checkerboard), half a thumb free at each end so the thumb
- * stays inside, the thumb filled with the color. A terminal's slider is one row of its colors.
+ * stays inside, the thumb filled with the color.
  */
 function colorSliderLook(o?: { alpha?: Live<boolean> }): {
   style?: ViewStyle;
@@ -1001,7 +978,6 @@ function colorSliderLook(o?: { alpha?: Live<boolean> }): {
   checkerboardColor?: string;
   checkerboardSize?: number;
 } {
-  if (terminal) return {};
   const alpha = () => !!read(o?.alpha);
   const checker = colorChecker();
   return {
@@ -1023,14 +999,12 @@ function colorSliderLook(o?: { alpha?: Live<boolean> }): {
 }
 
 /**
- * The well the color's fields join: the field's own well, or one row with no frame in the terminal (a framed
- * well is three rows for one line of numbers).
+ * The well the color's fields join: the field's own well.
  */
 function colorFieldsLook(o: { hasKeys: Live<boolean>; size?: Live<FieldSize | undefined> }): {
   class: string;
   style: InputStyle;
 } {
-  if (terminal) return { class: "", style: { flexDirection: "row", height: TERMINAL_ROW } };
   const well = fieldLook({
     hasKeys: o.hasKeys,
     size: o.size,
@@ -1051,17 +1025,10 @@ function colorFieldsLook(o: { hasKeys: Live<boolean>; size?: Live<FieldSize | un
 }
 
 /**
- * The panel's shape: its rows a Cell apart in the terminal (10 points otherwise), the controls in one row, the
- * hue and opacity sliders stacked (level in the terminal, 8 points apart otherwise).
+ * The panel's shape: its rows 10 points apart, the controls in one row, the hue and opacity sliders 8 points
+ * apart.
  */
 function colorPanelLook(): { style: ViewStyle; row: ViewStyle; sliders: ViewStyle } {
-  if (terminal) {
-    return {
-      style: { gap: TERMINAL_ROW },
-      row: { flexDirection: "row", alignItems: "center", gap: TERMINAL_COLUMN },
-      sliders: { flex: 1, minWidth: 0, gap: 0 },
-    };
-  }
   return {
     style: { gap: 10 },
     get row(): ViewStyle {
@@ -1074,18 +1041,9 @@ function colorPanelLook(): { style: ViewStyle; row: ViewStyle; sliders: ViewStyl
 }
 
 /**
- * The row the presets wrap in: spread to the picker's width, or from its start a Cell apart in the terminal.
+ * The row the presets wrap in: spread to the picker's width.
  */
 function colorSwatchesLook(): ViewStyle {
-  if (terminal) {
-    return {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      justifyContent: "flex-start",
-      columnGap: TERMINAL_COLUMN,
-      rowGap: 6,
-    };
-  }
   return {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1096,11 +1054,9 @@ function colorSwatchesLook(): ViewStyle {
 }
 
 /**
- * A preset's chip: 24 points with the control's corner less one, grown under the pointer; two Cells by a row in
- * the terminal.
+ * A preset's chip: 24 points with the control's corner less one, grown under the pointer.
  */
 function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: ViewStyle } {
-  if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
   return {
     class: `group items-center justify-center ${EDGE} bg-background`,
     get hoverStyle(): ViewStyle {
@@ -1118,28 +1074,16 @@ function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: Vie
   };
 }
 
-/** The trigger's chip: the color in a 16-point square with a hairline; two Cells by a row in the terminal. */
+/** The trigger's chip: the color in a 16-point square with a hairline. */
 function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
-  if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
   // fixed: a swatch's corner is a quarter of its 16-point side, not a theme radius layer.
   return { class: `${EDGE} bg-background`, style: { width: 16, height: 16, borderRadius: 4 } };
 }
 
-/** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
+/** The `%` after the opacity's field: quiet text inside the well. */
 function percentLook(size: FieldSize = "md"): { class: string; style: TextStyle } {
   const ink = inkClass(colors.mutedForeground);
   const metrics = fieldSize(size);
-  if (terminal) {
-    return {
-      class: ink,
-      style: {
-        alignSelf: "center",
-        paddingStart: 0,
-        paddingEnd: 0,
-        fontSize: metrics.font,
-      },
-    };
-  }
   return {
     class: ink,
     style: {
@@ -1151,53 +1095,28 @@ function percentLook(size: FieldSize = "md"): { class: string; style: TextStyle 
   };
 }
 
-/** The opacity field's width: 40 points, three Cells for its three digits in the terminal. */
-function alphaFieldWidth(): number {
-  if (terminal) return 3 * TERMINAL_COLUMN;
-  return 40;
-}
-
-/** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
+/** A rule between two of the joined fields: the field's inner line. */
 function dividerLook(): { class: string; style: ViewStyle } {
-  if (terminal) return { class: "", style: { width: TERMINAL_COLUMN } };
   return {
     class: lookClasses({ backgroundColor: colors.line }).class,
     style: { width: stroke.hairline },
   };
 }
 
-/** A joined field's text room: none in the terminal (a Cell already parts the numbers), 8 and 4 points otherwise. */
+/** A joined field's text room: 8 and 4 points. */
 function joinedPad(size: FieldSize = "md"): { paddingStart: number; paddingEnd: number } {
-  if (terminal) return { paddingStart: 0, paddingEnd: 0 };
   const step = fieldPadStep(size);
   return { paddingStart: 8 + step, paddingEnd: 4 + step };
 }
 
 /**
- * The format menu's button inside the fields' well: a quiet button, its name in a row of the terminal, under the
- * pointer otherwise.
+ * The format menu's button inside the fields' well: a quiet button.
  */
 function formatButtonLook(size: FieldSize = "md"): {
   class?: string;
   hoverStyle: ViewStyle | undefined;
   style: ViewStyle;
 } {
-  if (terminal) {
-    return {
-      hoverStyle: undefined,
-      style: {
-        flexDirection: "row",
-        alignItems: "center",
-        alignSelf: "center",
-        gap: 2,
-        height: TERMINAL_ROW,
-        marginStart: 0,
-        marginEnd: TERMINAL_COLUMN,
-        paddingHorizontal: 0,
-        ...rounded(shape.control, 3),
-      },
-    };
-  }
   return {
     get class(): string {
       return lookClasses(feedback.hoverStyle(), "hover").class;
@@ -1278,8 +1197,7 @@ const EDGE = `${strokeWidthClass("all", stroke.hairline)} border-foreground/10`;
  * panel's own fill is the hue, its gradients lie inside the border), a saturated line round a white or black corner.
  */
 function AreaEdge() {
-  return terminal ? null : (
-    // structural: a terminal draws no hairline frame.
+  return (
     <View
       class={`border-foreground/10 absolute inset-0 ${strokeWidthClass("all", stroke.hairline)}`}
       style={{ pointerEvents: "none", ...rounded(shape.control) }}
@@ -1357,7 +1275,7 @@ function channelName(channel: FieldChannel): string {
   return t(CHANNEL_NAMES[channel]);
 }
 
-/** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
+/** A rule between two of the joined fields: the field's inner line. */
 function Divider() {
   return <View class={dividerLook().class} style={dividerLook().style} />;
 }
@@ -1374,12 +1292,6 @@ function joinedText(size: FieldSize = "md", o?: { width?: number }): InputStyle 
   } as InputStyle;
 }
 
-/** A format button's label: its name, and a `▾` glyph in a terminal (which draws no icons). */
-function formatLabel(label: string): string {
-  if (terminal) return `${label} ▾`;
-  return label;
-}
-
 /** The format menu's button inside the fields' well: a quiet button, its name and a chevron. */
 function FormatButton(props: { label: string; size?: FieldSize }) {
   const look = () => formatButtonLook(props.size);
@@ -1393,12 +1305,9 @@ function FormatButton(props: { label: string; size?: FieldSize }) {
           fontWeight: font.weight("label"),
         }}
       >
-        {formatLabel(props.label)}
+        {props.label}
       </Text>
-      {terminal ? null : (
-        // structural: the terminal's chevron is the glyph in the label, since it draws no icons.
-        <Icon icon={ChevronDown} size={12} tint={colors.mutedForeground} />
-      )}
+      <Icon icon={ChevronDown} size={12} tint={colors.mutedForeground} />
     </View>
   );
 }

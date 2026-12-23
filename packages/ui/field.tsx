@@ -3,7 +3,7 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { cleanup, context, signal, split, Text, View } from "nsh";
 
-import { colors, controlHeight, font, stroke, terminal } from "../theme";
+import { colors, font, stroke } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import {
   FieldStateProvider,
@@ -385,7 +385,7 @@ function fieldStateTextLabel(): TextStyle {
 
 /** A `Field`'s parts as the styles they wear: spread each one. */
 interface FieldFamilyLook {
-  /** The set of fields: a column, 16 points apart (one row in the terminal). */
+  /** The set of fields: a column, 16 points apart. */
   readonly set: ViewStyle;
   /** A group of fields in a set: a column, 16 points apart too, its fields stretched across. */
   readonly group: ViewStyle;
@@ -429,7 +429,7 @@ const fieldFamilyLook: FieldFamilyLook = {
   get set(): ViewStyle {
     return {
       flexDirection: "column",
-      gap: setGap(),
+      gap: 16,
       width: "100%",
     };
   },
@@ -437,7 +437,7 @@ const fieldFamilyLook: FieldFamilyLook = {
     return {
       flexDirection: "column",
       alignItems: "stretch",
-      gap: setGap(),
+      gap: 16,
       width: "100%",
     };
   },
@@ -452,7 +452,7 @@ const fieldFamilyLook: FieldFamilyLook = {
       : {
           flexDirection: "column",
           alignItems: "stretch",
-          gap: labelGap(),
+          gap: 8,
           width: "100%",
         },
   get content(): ViewStyle {
@@ -476,7 +476,7 @@ const fieldFamilyLook: FieldFamilyLook = {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
-      minHeight: separatorMinHeight(),
+      minHeight: 20,
     };
   },
   get separatorLine(): ViewStyle {
@@ -515,20 +515,3 @@ const FieldSetContext = context<{ setLegend: (text: string | null) => void } | n
 
 /** The gap between a label and the control beside it. */
 const rowGap = 12;
-
-// Terminal
-
-/** The gap between a set's fields: 16 points, or one row in the terminal (`controlHeight`, every step). */
-function setGap(): number {
-  return terminal ? controlHeight.md : 16;
-}
-
-/** The gap between a label and the control under it: 8 points (none in the terminal, whose rows are one row each). */
-function labelGap(): number {
-  return terminal ? 0 : 8;
-}
-
-/** A separator's least height: 20 points, or one row in the terminal. */
-function separatorMinHeight(): number {
-  return terminal ? controlHeight.md : 20;
-}

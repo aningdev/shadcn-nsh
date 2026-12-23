@@ -8,16 +8,7 @@ import {
   type PaginationProps as BasePaginationProps,
 } from "nsh/base";
 
-import {
-  buttonCorner,
-  colors,
-  control,
-  pairedInk,
-  rounded,
-  stroke,
-  terminal,
-  controlFace,
-} from "../theme";
+import { buttonCorner, colors, control, pairedInk, rounded, stroke, controlFace } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { fieldSize } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
@@ -126,14 +117,8 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   // fields around it, and at least as wide as it is tall. On touch a finger's target wins: 44
   // points (48 for `lg`) each way when the field is shorter.
   const field = fieldSize(o?.size).height;
-  const side = pointer || terminal ? field : Math.max(field, large ? 48 : 44);
-  const width = terminal
-    ? tight
-      ? "min-w-7"
-      : large
-        ? "min-w-9"
-        : "min-w-8"
-    : `min-w-[${side}px]`;
+  const side = pointer ? field : Math.max(field, large ? 48 : 44);
+  const width = `min-w-[${side}px]`;
   const height = `h-[${side}px]`;
   const padding = tight
     ? "px-1"
@@ -166,14 +151,11 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
 /**
  * A `Pagination`'s items (its `renderItem`): Previous and Next as chevrons
  * (their accessibility labels name them), so a row of pages fits a phone's
- * width; a page its number, tabular; an ellipsis `…`. A terminal's chevrons
- * are glyphs.
+ * width; a page its number, tabular; an ellipsis `…`.
  */
 export function paginationArrows(item: PaginationItemState): JSX.Element {
   if (item.kind === "page") return <Text class={tabularNumerals}>{String(item.page)}</Text>;
   if (item.kind === "ellipsis") return <Text>…</Text>;
-  // A terminal draws no icons: Previous and Next are glyphs.
-  if (terminal) return terminalArrow(item.kind === "previous");
   return (
     <View style={item.kind === "previous" ? { transform: [{ rotate: "180deg" }] } : undefined}>
       <Icon icon={ChevronRight} size={arrowSize} tint={colors.foreground} />
@@ -216,10 +198,3 @@ const currentPage = (state: string) =>
 /** A `Pagination` item's button state transition. The corners are in the item's `class`
  * (`paginationItemClass`), over the look's `buttonCorner("md")`. */
 const paginationItemStyle = (): TextStyle => buttonStateTransition() as TextStyle;
-
-// Terminal
-
-/** Previous and Next where a terminal draws no icons: `‹` and `›` in the muted ink. */
-function terminalArrow(previous: boolean) {
-  return <Text class="text-muted-foreground">{previous ? "‹" : "›"}</Text>;
-}

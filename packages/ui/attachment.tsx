@@ -416,7 +416,7 @@ const attachmentLook: AttachmentLook = {
     minWidth: sizes[size].minWidth,
     maxWidth: "100%",
     minHeight: 0,
-    ...cardSurface({ terminalBox: false }),
+    ...cardSurface(),
     ...rounded(corners()),
     borderStyle: state === "idle" ? "dashed" : "solid",
     ...(state === "error" ? { borderColor: colors.destructive } : null),

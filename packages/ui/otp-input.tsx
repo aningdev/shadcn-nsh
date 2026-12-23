@@ -8,12 +8,11 @@ import {
   type OtpInputRef,
 } from "nsh/base";
 
-import { colors, control, font, terminal, type Tone, toneColor, toneTint } from "../theme";
+import { colors, control, font, type Tone, toneColor, toneTint } from "../theme";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import {
   fieldDisabledClass,
   fieldLook,
-  fieldSize,
   type FieldSize,
   type FieldVariant,
   insetShade,
@@ -200,41 +199,20 @@ const FILLED_FOCUS_CLASS = {
  * whose edge firms once a digit (a bullet too) fills them (`data-filled:`), the cell taking the next digit
  * edged in the accent while the code has the keys (the fields' focus edge),
  * a verdict's tone over all of them, every change fading; the caret a
- * rounded bar in the text color, blinking (the input's own). In a terminal a
- * cell is a framed box, its line only.
+ * rounded bar in the text color, blinking (the input's own).
  */
 function otpCellLook(o?: OtpCellOptions) {
   const cells = () => read(o?.cells) ?? otpCellsFor(read(o?.size));
   const variant = (): FieldVariant => read(o?.variant) ?? "default";
   return {
     /** The code and its groups never grow past the room they have: they shrink with the cells
-     * (`otpCells`) in front of the app's own `class` / `groupClass`, which lay them out; in the
-     * terminal the grid sizes them. */
+     * (`otpCells`) in front of the app's own `class` / `groupClass`, which lay them out. */
     get fit(): string {
-      if (terminal) return "";
       return "max-w-full shrink min-w-0";
     },
     // A cell is a field (its recipe), read here, where the classes are applied: a cell drawn
     // after the theme changed wears that theme's form (material's line, winui's box and line).
     get cellClass(): string {
-      if (terminal) {
-        const tone = read(o?.tone);
-        return (
-          joinClass(
-            // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
-            `w-10 h-[${fieldSize(read(o?.size)).height}px] items-center justify-center border ${weightClass(font.weight("title"))} ${tabularNumerals} text-foreground`,
-            joinClass(
-              fieldLook({
-                variant: variant(),
-                invalid: o?.invalid,
-                disabled: o?.disabled,
-                focusState: "focus",
-              }).class,
-              tone ? lookClasses({ borderColor: toneColor(tone) }).class : "",
-            ),
-          ) ?? ""
-        );
-      }
       const tone = read(o?.tone);
       if (read(o?.invalid) && !read(o?.disabled)) {
         return (
@@ -285,7 +263,7 @@ function otpCellLook(o?: OtpCellOptions) {
     },
     /** The shade the theme lays on the ground: a shadow, which stays style. */
     get cellStyle(): ViewStyle {
-      return terminal || variant() === "default" ? insetShade() : {};
+      return variant() === "default" ? insetShade() : {};
     },
     /** The caret: a rounded bar in the text colour, as a class on the view the base draws it in. */
     get caretClass(): string {

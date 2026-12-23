@@ -1,7 +1,7 @@
 // A row of slides the user pages through.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { split, Text, View } from "nsh";
+import { split, View } from "nsh";
 import {
   Carousel as BaseCarousel,
   CarouselContent as BaseContent,
@@ -20,10 +20,10 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlFace, feedback, resolveSurface, stroke, terminal } from "../theme";
+import { colors, controlFace, feedback, resolveSurface, stroke } from "../theme";
 import { disabledFadeClass } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
-import { inkClass, joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
@@ -229,8 +229,7 @@ export function CarouselPaginationItem(props: CarouselPaginationItemProps) {
 }
 
 /** The dot of a pagination item: a quiet circle that brightens under the
- * pointer and hides under the pill on the slide shown; a glyph, filled on
- * the slide shown, in a terminal. Its item's selected state is what hides or
+ * pointer and hides under the pill on the slide shown. Its item's selected state is what hides or
  * fills it, so a dot keeps no index of its own. */
 export function CarouselDot(props: {
   /** Tailwind classes on the dot, after its own. */
@@ -243,7 +242,6 @@ export function CarouselDot(props: {
   testID?: string;
 }) {
   const [, rest] = split(props, ["class", "classList", "style"]);
-  if (terminal) return terminalDot(props);
   // Its fill and its corner are classes, so the app's restyle them; its size and its fade stay
   // style.
   const look = lookClasses({
@@ -297,7 +295,7 @@ type LiveArrowOptions = {
  * A carousel's arrow, the same under every theme: NSH Gallery's pill, a circle raised on a card
  * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
  * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `feedback.focusRing()`; with
- * nothing to move to it fades to the theme's disabled opacity. A terminal sizes it to its glyph.
+ * nothing to move to it fades to the theme's disabled opacity.
  */
 function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
@@ -328,11 +326,9 @@ function carouselArrowLook(o?: LiveArrowOptions) {
     feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
   return {
     get props() {
-      if (terminal) return {};
       return face().platformProps;
     },
     get class(): string {
-      if (terminal) return "";
       return [
         look().class,
         lookClasses(hover(), "hover").class,
@@ -343,15 +339,13 @@ function carouselArrowLook(o?: LiveArrowOptions) {
         .join(" ");
     },
     get style(): ViewStyle {
-      if (terminal)
-        return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
       return look().rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
-      return terminal ? hover() : lookClasses(hover()).rest;
+      return lookClasses(hover()).rest;
     },
     get activeStyle(): ViewStyle | undefined {
-      return terminal ? active() : lookClasses(active()).rest;
+      return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -361,19 +355,16 @@ function carouselArrowLook(o?: LiveArrowOptions) {
 
 /**
  * A `CarouselPagination`'s look: its items in a row, and the indicator, a citrus pill a dot high
- * and two wide that springs to the item of the slide shown, over its dot (`CarouselDot`). Hidden
- * in a terminal, whose dots are glyphs.
+ * and two wide that springs to the item of the slide shown, over its dot (`CarouselDot`).
  */
 const carouselPaginationLook = {
   get style(): ViewStyle {
     return {
       flexDirection: "row",
       alignItems: "center",
-      gap: terminal ? 8 : undefined,
     };
   },
   get indicatorClass(): string {
-    if (terminal) return "";
     // The pill's fill and corner are classes, so the app's `indicatorClass` restyles it; its
     // place across the row stays style.
     return lookClasses({
@@ -382,7 +373,6 @@ const carouselPaginationLook = {
     }).class;
   },
   get indicatorStyle(): ViewStyle {
-    if (terminal) return { display: "none" };
     const inset = (carouselSizes.hit - carouselSizes.dot) / 2;
     return {
       top: inset,
@@ -397,15 +387,13 @@ const carouselPaginationLook = {
 const carouselDotItemLook = {
   class: "group",
   get style(): ViewStyle {
-    return terminal
-      ? {}
-      : {
-          width: carouselSizes.hit + 4,
-          height: carouselSizes.hit,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: carouselSizes.hit / 2,
-        };
+    return {
+      width: carouselSizes.hit + 4,
+      height: carouselSizes.hit,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: carouselSizes.hit / 2,
+    };
   },
   get focusVisibleStyle(): ViewStyle {
     return feedback.focusRing();
@@ -418,7 +406,6 @@ const fade = (): ViewStyle => pressTransition("background-color, border-color, o
 /** What an arrow draws when the app gives it no child: a chevron, pointed back for `next`. */
 function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | undefined) {
   if (children !== undefined) return children;
-  if (terminal) return <Text>{mark === "previous" ? "‹" : "›"}</Text>;
   // Size and tint are read in the JSX, so the chevron follows the appearance (light / dark).
   if (mark === "previous") {
     return <Icon icon={ChevronLeft} size={carouselSizes.arrowIcon} tint={colors.foreground} />;
@@ -426,30 +413,6 @@ function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | unde
   return (
     <View style={{ transform: [{ scaleX: -1 }] }}>
       <Icon icon={ChevronLeft} size={carouselSizes.arrowIcon} tint={colors.foreground} />
-    </View>
-  );
-}
-
-// Terminal
-
-/** A pagination dot where a terminal draws no circles: `●` on the slide shown, `○` on the rest.
- * A glyph is not a style, so both are drawn and the item's `group-selected:` classes show one. */
-function terminalDot(props: {
-  class?: string | null;
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
-  testID?: string;
-}) {
-  const [, rest] = split(props, ["class", "classList", "style"]);
-  return (
-    <View
-      {...rest}
-      class={joinClass("", props.class)}
-      classList={props.classList}
-      style={props.style ?? null}
-    >
-      <Text class={joinClass(inkClass(colors.mutedForeground), "group-selected:hidden")}>○</Text>
-      <Text class={joinClass(inkClass(colors.primaryInk), "hidden group-selected:flex")}>●</Text>
     </View>
   );
 }

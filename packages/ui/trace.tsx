@@ -11,17 +11,7 @@ import {
   type LinkProps as BaseLinkProps,
 } from "nsh/base";
 
-import {
-  colors,
-  controlHeight,
-  feedback,
-  font,
-  iconSize,
-  motion,
-  rounded,
-  shape,
-  terminal,
-} from "../theme";
+import { colors, controlHeight, feedback, font, iconSize, motion, rounded, shape } from "../theme";
 import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
 import { disabledFadeClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
@@ -368,7 +358,7 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
     "accessibilityLabel",
   ]);
   const ctx = useTraceCollapsible();
-  // The marker takes the line's status, in a terminal as on a canvas: a failed step's is destructive.
+  // The marker takes the line's status: a failed step's is destructive.
   const chevronInk = () => (ctx.status() === "error" ? colors.destructive : colors.mutedForeground);
   return (
     <View
@@ -395,11 +385,7 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
     >
       {props.children}
       <View style={[traceLook.icon, traceLook.chevron(ctx.open())]}>
-        {terminal ? (
-          <Text style={{ color: chevronInk() }}>›</Text>
-        ) : (
-          <Icon icon={ChevronRight} size={iconSide()} tint={chevronInk()} />
-        )}
+        <Icon icon={ChevronRight} size={iconSide()} tint={chevronInk()} />
       </View>
     </View>
   );
@@ -507,8 +493,8 @@ const traceLook: TraceLook = {
   },
   get icon(): ViewStyle {
     return {
-      width: terminal ? undefined : iconSide(),
-      height: terminal ? undefined : iconSide(),
+      width: iconSide(),
+      height: iconSide(),
       flexShrink: 0,
       alignItems: "center",
       justifyContent: "center",

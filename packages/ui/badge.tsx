@@ -9,8 +9,6 @@ import {
   motion,
   rounded,
   stroke,
-  terminal,
-  TERMINAL_ROW,
   toneColor,
   toneTint,
   type Tone,
@@ -48,8 +46,7 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
 };
 
 /**
- * A small label in a capsule (a word on its row in the terminal), after
- * shadcn/ui's secondary badge: 20 points tall, flat, no shadow; a neutral
+ * A small label in a capsule, after shadcn/ui's secondary badge: 20 points tall, flat, no shadow; a neutral
  * badge on a wash of grey in the text color, a toned one on its
  * tone's tint in the tone's color, and as `variant="outline"` an edge in
  * the tone's color. `size` is the bar's height: 20, 18 at `sm`, or 22 at `lg`. The
@@ -66,8 +63,8 @@ export function Badge(props: BadgeProps) {
   // The fill, edge and corner; the word's ink rides the same host, so an app's `text-*` wins.
   const look = () =>
     lookClasses({
-      paddingHorizontal: terminal ? 0 : size().pad,
-      height: terminal ? TERMINAL_ROW : capsuleHeight(size().height, CAPSULE_TEXT_CAP),
+      paddingHorizontal: size().pad,
+      height: capsuleHeight(size().height, CAPSULE_TEXT_CAP),
       ...rounded(control("badge").corner),
       justifyContent: "center",
       backgroundColor: outline() ? "transparent" : toneTint(tone()),

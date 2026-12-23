@@ -1,6 +1,5 @@
 // A month grid for choosing a date or a range in the page.
 
-import type { ViewStyle } from "nsh";
 import { computed, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
@@ -10,16 +9,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import {
-  buttonCorner,
-  colors,
-  control,
-  cornerCurve,
-  rounded,
-  terminal,
-  font,
-  stroke,
-} from "../theme";
+import { buttonCorner, colors, control, cornerCurve, rounded, font, stroke } from "../theme";
 import {
   calendarCell,
   calendarDayColorsClass,
@@ -100,7 +90,7 @@ export function Calendar(props: CalendarProps) {
       nextAccessibilityLabel={props.nextAccessibilityLabel ?? t("ui.calendar.nextMonth")}
       style={[calendarLook.calendar, props.style ?? null]}
       headerStyle={[calendarLook.header, props.headerStyle ?? null]}
-      bodyStyle={[calendarBodyLook(), props.bodyStyle ?? null]}
+      bodyStyle={[{ gap: calendarMonthGap }, props.bodyStyle ?? null]}
       itemClass={joinClass(calendarLook.itemClass, props.itemClass)}
       renderItem={
         props.renderItem ??
@@ -132,12 +122,10 @@ export function Calendar(props: CalendarProps) {
  * a list's highlight is the quiet fill, which a day already takes for today
  * and the hover, so the keys' day needs a mark of its own. What draws each kind
  * is a component of its own, below: `Arrow`, `Toggle`, `Weekday`,
- * `MonthOrYear` and `Day`; the terminal's labels are drawn here.
+ * `MonthOrYear` and `Day`.
  */
 export function CalendarItem(props: CalendarItemProps) {
   const kind = props.item.kind;
-  // structural: the terminal grid draws its labels as plain text, not the controls below.
-  if (terminal) return terminalCalendarItem(props);
   if (kind === "previous" || kind === "next")
     return <Arrow at={kind === "previous" ? "start" : "end"} />;
   if (kind === "monthToggle" || kind === "yearToggle") return <Toggle {...props} kind={kind} />;
@@ -172,12 +160,6 @@ function columnOf(date: string, firstDay: number) {
     Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))),
   ).getUTCDay();
   return (day - firstDay + 7) % 7;
-}
-
-/** The calendar body's gap between months: none on the terminal's own grid, `calendarMonthGap` otherwise. */
-function calendarBodyLook(): ViewStyle | null {
-  if (terminal) return null;
-  return { gap: calendarMonthGap };
 }
 
 // Private helpers
@@ -429,22 +411,4 @@ function heading(props: CalendarItemProps) {
     : props.item.kind === "monthToggle"
       ? month(props.item.value)
       : String(props.item.value);
-}
-
-// Terminal
-
-/**
- * A terminal calendar's labels: plain text on its grid of two-Cell columns. The painter bands
- * the open view's toggle from its state. Days, years and arrows are the grid's own.
- */
-function terminalCalendarItem(props: CalendarItemProps) {
-  const kind = props.item.kind;
-  if (kind === "weekday")
-    return (
-      <Text style={{ color: colors.mutedForeground }}>
-        {formatWeekdayName(props.item.value, "column")}
-      </Text>
-    );
-  if (kind === "month") return <Text>{monthShort(props.item.value)}</Text>;
-  return <Text style={{ fontWeight: font.weight("title") }}>{heading(props)}</Text>;
 }

@@ -91,10 +91,9 @@ export interface SystemDateTimePickerProps extends PopupPositioning {
 
 /**
  * The platforms whose picker `nsh-system-controls` draws, decided once for the module: iOS and
- * Android, outside a terminal (where the system draws nothing and the module's control takes no room).
+ * Android.
  */
-const system =
-  (platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal";
+const system = platform.os === "ios" || platform.os === "android";
 
 /**
  * The value a picker reports and what it does with it: the branches read the value here, so both

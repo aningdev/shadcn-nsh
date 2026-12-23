@@ -3,7 +3,7 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
-import { colors, font, shape, terminal } from "../theme";
+import { colors, font, shape } from "../theme";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
@@ -25,7 +25,7 @@ export type AlertProps = ViewProps & {
   variant?: AlertVariant;
   /** The notice's icon, drawn at the leading edge at 16 points in the notice's ink (`destructive`
    * puts it in the danger tone); left out, the notice has no icon column and its text takes the
-   * whole width. The terminal draws no icons. */
+   * whole width. */
   icon?: IconSource;
   /** Its texts are selected and copied together (default `true`); `false` leaves them to the platform, as a notice that reads as a control's label does.
    * @default true
@@ -61,8 +61,7 @@ export function Alert(props: AlertProps) {
     "style",
   ]);
   const variant = () => props.variant ?? "default";
-  // The terminal draws no icons, so it reserves no column for one either.
-  const icon = () => props.icon !== undefined && !terminal;
+  const icon = () => props.icon !== undefined;
   // The notice's ground, edge and corners are classes, so an app's `class` restyles them.
   const look = () => lookClasses(alertLook.root(icon()));
   return (
@@ -183,7 +182,7 @@ const alertLook: AlertLook = {
     alignItems: "start",
     paddingHorizontal: pad,
     paddingVertical: 12,
-    ...cardSurface({ corner: shape.control, terminalBox: false }),
+    ...cardSurface({ corner: shape.control }),
   }),
   title: (variant: AlertVariant, hasIcon: boolean): TextStyle => ({
     gridColumnStart: hasIcon ? 2 : 1,

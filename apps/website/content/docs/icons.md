@@ -141,15 +141,7 @@ The arrows and chevrons that point along the line (`ChevronLeft`, `ChevronRight`
 
 ## In the terminal
 
-The terminal draws no icons: `Icon` shows nothing there, whether it was given a node or an image source, except `Check`, which is the mark `✓`. An icon-only control uses `IconLabel` instead, which shows a short word in the icon's place:
-
-```tsx
-import { IconLabel } from "@/lib/ui/icons";
-
-<IconButton accessibilityLabel="Close" onPress={close}>
-  <IconLabel icon={X} label="close" {...iconButtonGlyph()} />
-</IconButton>;
-```
+The terminal draws no images: `Icon` shows a text glyph for the check, ×, chevrons, plus, minus, ellipsis and star, and nothing for any other icon.
 
 ## Changing them
 

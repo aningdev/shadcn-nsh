@@ -12,8 +12,6 @@ import {
   rounded,
   shape,
   stroke,
-  TERMINAL_COLUMN,
-  terminal,
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
@@ -237,12 +235,12 @@ const buttonGroupLook: ButtonGroupLook = {
       gap: 8,
       // A word takes the least height its text needs; the frame grows with a larger system text size.
       minHeight: controlHeight.md,
-      paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
+      paddingHorizontal: 12,
       backgroundColor: colors.muted,
-      borderWidth: terminal ? 0 : stroke.control,
+      borderWidth: stroke.control,
       borderColor: control("button").outlineEdge,
       // The group's word sits between its buttons: one control, one corner.
-      ...rounded(terminal ? 0 : buttonCorner("md")),
+      ...rounded(buttonCorner("md")),
     }),
   text: (): { class: string; rest: TextStyle | undefined } =>
     lookClasses({
@@ -279,11 +277,7 @@ function separatorLook(orientation: ButtonGroupOrientation): Part {
       ...(orientation === "vertical" ? { width: line } : { height: line }),
       // The line is the seam: it lies over the edge the button before it keeps (one edge per join),
       // so a seam with a separator is one line in every theme, not that edge and the line side by side.
-      ...(terminal
-        ? {}
-        : orientation === "vertical"
-          ? { marginStart: -edge }
-          : { marginTop: -edge }),
+      ...(orientation === "vertical" ? { marginStart: -edge } : { marginTop: -edge }),
     },
   };
 }

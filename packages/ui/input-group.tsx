@@ -15,7 +15,7 @@ import { context, cleanup, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlHeight, metrics, terminal } from "../theme";
+import { colors, controlHeight } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import type { InputChangeReason } from "./input";
 import {
@@ -538,7 +538,7 @@ function inputGroupControlLook(o?: InputGroupControlLookOptions) {
           inWell: true,
           size: read(o?.size),
         }),
-        ...controlOutline(),
+        outlineStyle: "none",
       };
     },
   };
@@ -672,12 +672,12 @@ function inputGroupAddonLook(
   align: InputGroupAddonAlign = "inline-start",
   size: FieldSize = "md",
 ): ViewStyle {
-  const pad = addonPad(size);
+  const pad = fieldSize(size).pad;
   const row: ViewStyle = {
     flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: addonGap(),
+    gap: 6,
   };
   switch (align) {
     case "block-start":
@@ -720,7 +720,7 @@ function inputGroupTextLook(size: () => FieldSize): InputGroupTextLook {
       return {
         flexDirection: "row",
         alignItems: "center",
-        gap: addonGap(),
+        gap: 6,
       };
     },
     get label(): TextStyle {
@@ -732,26 +732,9 @@ function inputGroupTextLook(size: () => FieldSize): InputGroupTextLook {
   };
 }
 
-// Terminal
-
-/** The padding an addon keeps against the frame: the field's, or one column in the terminal. */
-function addonPad(size: FieldSize = "md"): number {
-  return terminal ? metrics.control.padding : fieldSize(size).pad;
-}
-
 /** What a block addon adds between itself and the control's text. With a pointer the text keeps only 7
  * points under it (`fieldText`), too few over a row of buttons or tabs: 6 more make it the 13 a
  * touch screen's text already keeps. */
 function blockGap(): number {
-  return pointer && !terminal ? 6 : 0;
-}
-
-/** The gap inside an addon: 6 points, none in the terminal (the grid is the gap). */
-function addonGap(): number {
-  return terminal ? 0 : 6;
-}
-
-/** A control in a group draws no outline of its own; the terminal has none to take off. */
-function controlOutline(): InputStyle {
-  return terminal ? {} : { outlineStyle: "none" };
+  return pointer ? 6 : 0;
 }

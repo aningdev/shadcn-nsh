@@ -17,7 +17,6 @@ import {
   rounded,
   surfaceBorderWidth,
   stroke,
-  terminal,
   font,
   resolveSurface,
 } from "../theme";
@@ -100,8 +99,7 @@ export function Plot<T = any>(props: PlotProps<T>) {
 }
 
 /**
- * A colored square and a label, for chart legends (the label alone in the
- * terminal, which draws no charts).
+ * A colored square and a label, for chart legends.
  */
 export function Legend(props: {
   color: string;
@@ -122,16 +120,14 @@ export function Legend(props: {
       classList={props.classList}
       style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, props.style ?? null]}
     >
-      <If when={!terminal}>
-        <View
-          style={{
-            width: control("chart").legendSize,
-            height: control("chart").legendSize,
-            borderRadius: control("chart").legendCorner,
-            backgroundColor: props.color,
-          }}
-        />
-      </If>
+      <View
+        style={{
+          width: control("chart").legendSize,
+          height: control("chart").legendSize,
+          borderRadius: control("chart").legendCorner,
+          backgroundColor: props.color,
+        }}
+      />
       <Text class="text-muted-foreground" style={{ fontSize: font.size("body") }}>
         {props.label}
         <If when={props.value}>

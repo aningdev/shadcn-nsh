@@ -24,16 +24,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import {
-  colors,
-  control,
-  feedback,
-  motion,
-  stroke,
-  terminal,
-  TERMINAL_COLUMN,
-  resolveSurface,
-} from "../theme";
+import { colors, control, feedback, motion, stroke, resolveSurface } from "../theme";
 import {
   fieldCorners,
   fieldDrawn,
@@ -69,7 +60,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/list-popup";
-import { inkClass, joinClass, lookClasses, placeholderInkClass, type LookState } from "./lib/look";
+import { inkClass, joinClass, lookClasses, placeholderInkClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
@@ -167,7 +158,7 @@ export type SelectTriggerProps = {
   id?: string;
   /** A `SelectValue` (its placeholder); a string is the placeholder itself. */
   children?: string | JSX.Element;
-  /** An icon before the title, in the muted color (none in the terminal): a lucide `IconNode`, or
+  /** An icon before the title, in the muted color: a lucide `IconNode`, or
    * an image source, such as a set's SVG `data:` URI. */
   icon?: IconSource;
   /** Content before the title (a flag, a status's dot). */
@@ -583,7 +574,7 @@ export interface PickerProps {
   /** The app's own clear button lies over the end: room for it. */
   clearSpace?: boolean;
   invalid?: boolean;
-  /** An icon before the title, in the muted color (none in the terminal): a lucide `IconNode`, or
+  /** An icon before the title, in the muted color: a lucide `IconNode`, or
    * an image source, such as a set's SVG `data:` URI. */
   icon?: IconSource;
   leading?: JSX.Element;
@@ -617,8 +608,7 @@ export interface PickerProps {
 /**
  * A trigger (`Select`'s or `DatePicker`'s `trigger`): `pickerLook` with the
  * title (muted while it is a placeholder) and the chevron; `icon` and `leading`
- * go before the title (a calendar; a flag, a status's dot, faces). The
- * terminal's select draws its own `▾`.
+ * go before the title (a calendar; a flag, a status's dot, faces).
  */
 export function Picker(props: PickerProps) {
   const options: PickerLookOptions = {
@@ -652,8 +642,7 @@ export function Picker(props: PickerProps) {
       class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
-      {/* The terminal draws no icon: its title alone names the trigger. */}
-      <If when={props.icon && !terminal}>
+      <If when={props.icon}>
         <Icon icon={props.icon!} size={triggerIcon} tint={colors.mutedForeground} />
       </If>
       {props.leading}
@@ -662,13 +651,11 @@ export function Picker(props: PickerProps) {
           flex: 1,
           numberOfLines: 1,
           fontSize: fieldSize(props.size).font,
-          ...look.titleStyle,
         }}
       >
         {props.title}
       </Text>
-      {/* The terminal draws its own ▾ in place of the chevron. */}
-      <Chevron open={props.open} hidden={props.clearSpace || props.chevron === false || terminal} />
+      <Chevron open={props.open} hidden={props.clearSpace || props.chevron === false} />
     </View>
   );
 }
@@ -770,14 +757,11 @@ function pickerLook(o?: PickerLookOptions) {
     // whose padding is the list's own inset.
     paddingStart:
       (triggerIsButton() ? itemSpacing.pad : triggerPadding()) + fieldPadStep(read(o?.size)),
-    // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
-    // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
-    paddingEnd: terminal
-      ? (read(o?.clearSpace) ? 6 : 3) * TERMINAL_COLUMN
-      : read(o?.clearSpace)
-        ? clearInset() + controlSize.clear + 8
-        : (button() ? triggerPadding() + stroke.control : triggerPadding()) +
-          fieldPadStep(read(o?.size)),
+    // Room for the clear button, which goes over the trigger's end in place of the chevron.
+    paddingEnd: read(o?.clearSpace)
+      ? clearInset() + controlSize.clear + 8
+      : (button() ? triggerPadding() + stroke.control : triggerPadding()) +
+        fieldPadStep(read(o?.size)),
   });
 
   const field = () =>
@@ -831,16 +815,15 @@ function pickerLook(o?: PickerLookOptions) {
 
   return {
     get class(): string {
-      if (terminal) return field().class;
       if (button()) {
         return [
           pickerInk(o),
-          splitLook(buttonRest()).class,
-          splitLook(buttonHover(), "hover").class,
-          splitLook(pressed(), "active").class,
-          splitLook(expanded(), "aria-expanded").class,
-          splitLook(buttonOff(), "disabled").class,
-          splitLook(feedback.focusRing(), "focus-visible").class,
+          lookClasses(buttonRest()).class,
+          lookClasses(buttonHover(), "hover").class,
+          lookClasses(pressed(), "active").class,
+          lookClasses(expanded(), "aria-expanded").class,
+          lookClasses(buttonOff(), "disabled").class,
+          lookClasses(feedback.focusRing(), "focus-visible").class,
           fieldDisabledClass(),
         ]
           .filter(Boolean)
@@ -851,29 +834,18 @@ function pickerLook(o?: PickerLookOptions) {
           pickerInk(o),
           [
             field().class,
-            splitLook(pressed(), "active").class,
-            splitLook(expanded(), "aria-expanded").class,
+            lookClasses(pressed(), "active").class,
+            lookClasses(expanded(), "aria-expanded").class,
           ]
             .filter(Boolean)
             .join(" "),
         ) ?? ""
       );
     },
-    /** The title's ink in the terminal, where the trigger draws no ink classes; empty otherwise. */
-    get titleStyle() {
-      if (terminal) return { color: pickerTextInk(o) };
-      return {};
-    },
     get style(): ViewStyle {
-      if (terminal) {
-        return {
-          ...field().style,
-          ...flatStyle(read(o?.style) ?? {}),
-        };
-      }
       if (button()) {
         return {
-          ...(splitLook(buttonRest()).rest ?? {}),
+          ...(lookClasses(buttonRest()).rest ?? {}),
           transitionProperty: reduceMotion()
             ? "none"
             : "border-color, background-color, outline-color, opacity",
@@ -887,19 +859,19 @@ function pickerLook(o?: PickerLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return button() ? splitLook(buttonHover()).rest : field().hoverStyle;
+      return button() ? lookClasses(buttonHover()).rest : field().hoverStyle;
     },
     get activeStyle(): ViewStyle | undefined {
-      return splitLook(pressed()).rest;
+      return lookClasses(pressed()).rest;
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle | undefined {
-      return button() ? splitLook(feedback.focusRing()).rest : field().focusVisibleStyle;
+      return button() ? lookClasses(feedback.focusRing()).rest : field().focusVisibleStyle;
     },
     // What no class says of the open and the disabled looks: they follow the trigger's own state.
     get expandedStyle(): ViewStyle | undefined {
-      return splitLook(expanded()).rest;
+      return lookClasses(expanded()).rest;
     },
   };
 }
@@ -927,20 +899,6 @@ function pickerInk(o?: PickerLookOptions): string {
     read(o?.muted) ? "text-muted-foreground" : "text-foreground",
     feedback.disabled.replaceFace ? inkClass(feedback.disabled.ink, "disabled") : "",
   );
-}
-
-/** A trigger's title ink where it is style (a terminal's): the muted prompt, or the theme's disabled ink. */
-function pickerTextInk(o?: PickerLookOptions): string {
-  if (read(o?.disabled) && feedback.disabled.replaceFace) return feedback.disabled.ink;
-  return read(o?.muted) ? colors.mutedForeground : colors.foreground;
-}
-
-/** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
-function splitLook(
-  style: ViewStyle | undefined,
-  state?: LookState,
-): { class: string; rest: ViewStyle | undefined } {
-  return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
 /**

@@ -11,7 +11,7 @@ import type {
 } from "nsh";
 import { computed, context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
-import { alpha, colors, font, stroke, terminal, TERMINAL_ROW, controlFace } from "../theme";
+import { alpha, colors, font, stroke, controlFace } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -41,9 +41,8 @@ export type CollapsingHeaderProps = ViewProps & {
   /** The height of the bar it collapses to: where the title comes to rest and where the page's
    * headings stick. Read once, when the header is made. */
   collapsedHeight: number;
-  /** Called once, when the header is made, with the heights it draws: a terminal has a character
-   * grid and no half rows, so its `open` and `bar` are whole rows rather than the numbers passed
-   * in. Feed `heights.bar` to a `List`'s `stickyHeaderOffset` so headings meet the bar it draws. */
+  /** Called once, when the header is made, with the heights it draws. Feed `heights.bar` to a
+   * `List`'s `stickyHeaderOffset` so headings meet the bar it draws. */
   onHeightsChange?: (heights: CollapsingHeaderHeights, details: ChangeDetails) => void;
 };
 
@@ -86,8 +85,8 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
   ]);
   const look = collapsingHeaderLook;
   const heights = look.heights(mine.expandedHeight, mine.collapsedHeight);
-  // The heights are the header's to draw (a terminal rounds them), so the page learns them from
-  // the header rather than from the look that draws it.
+  // The heights are the header's to draw, so the page learns them from the header rather than
+  // from the look that draws it.
   effect(() => untracked(() => mine.onHeightsChange?.(heights, baseChange())));
   const collapsed = mine.scroll.interpolate({
     inputRange: [0, Math.max(1, heights.range)],
@@ -131,14 +130,12 @@ export type CollapsingHeaderTitleProps = Omit<TextProps, "children"> & {
 /**
  * The header's backdrop: the picture behind the title, and the surface of the header's fill that
  * fades in over it as the header collapses. The picture moves and stretches as the page scrolls;
- * draw it in `controlFace("primary").ink`, or in a color of the app's that reads on the accent. A
- * terminal draws no picture (nothing is drawn, and the space is the header's own).
+ * draw it in `controlFace("primary").ink`, or in a color of the app's that reads on the accent.
  */
 export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook;
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
-  if (terminal) return null;
   const cover = computed(() => lookClasses(look.cover(state.collapsed)));
   return (
     <>
@@ -228,9 +225,7 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
 /** A collapsing header's parts as the styles they wear: spread each one. */
 interface CollapsingHeaderLook {
   /**
-   * The two heights the header draws itself with. A terminal has a character grid and no half
-   * rows, so there the heights are whole rows of `TERMINAL_ROW` (the ones the app gave, rounded),
-   * and the bar is never taller than the header.
+   * The two heights the header draws itself with: the bar is never taller than the header.
    */
   heights(expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights;
   /**
@@ -256,8 +251,7 @@ interface CollapsingHeaderLook {
   /** The class that keeps the title's scale at the edge it reads from: the left one, or the right
    * one in a right-to-left layout. */
   readonly titleClass: string;
-  /** The title: the display's size open, scaled down to the label's as the header collapses (no
-   * scale in a terminal, where the size is the grid's). */
+  /** The title: the display's size open, scaled down to the label's as the header collapses. */
   title(collapsed: AnimatedNode): TextStyle;
   /** The ink of what stands on the header: the title, the description, and the picture's own
    * strokes. */
@@ -272,13 +266,13 @@ interface CollapsingHeaderLook {
  *
  * Everything is an animated style: `collapsed` (0 open, 1 at the bar) comes from the scroll view's
  * value through `interpolate`, so the header moves on the UI thread and the app runs no code per
- * frame. With reduced motion the picture stands still; a terminal draws whole rows and no picture.
+ * frame. With reduced motion the picture stands still.
  */
 const collapsingHeaderLook: CollapsingHeaderLook = {
   ink: (): string => controlFace("primary").ink,
   heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {
-    const open = terminal ? wholeRows(expandedHeight) : expandedHeight;
-    const bar = Math.min(terminal ? wholeRows(collapsedHeight) : collapsedHeight, open);
+    const open = expandedHeight;
+    const bar = Math.min(collapsedHeight, open);
     return { open, bar, range: open - bar };
   },
   root: (heights: CollapsingHeaderHeights): ViewStyle => ({
@@ -355,17 +349,15 @@ const collapsingHeaderLook: CollapsingHeaderLook = {
   title: (collapsed: AnimatedNode): TextStyle => ({
     flexGrow: 1,
     flexShrink: 1,
-    fontSize: terminal ? undefined : font.size("display"),
+    fontSize: font.size("display"),
     fontWeight: font.weight("display"),
     letterSpacing: font.letterSpacing("display"),
     color: collapsingHeaderLook.ink(),
     numberOfLines: 1,
-    scale: terminal
-      ? 1
-      : collapsed.interpolate({
-          inputRange: [0, 1],
-          outputRange: [1, font.size("label") / font.size("display")],
-        }),
+    scale: collapsed.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, font.size("label") / font.size("display")],
+    }),
   }),
 };
 
@@ -396,11 +388,4 @@ function collapsingHeaderState(): CollapsingHeaderState {
   const state = CollapsingHeaderContext();
   if (!state) throw new Error("CollapsingHeader parts must be used within <CollapsingHeader>");
   return state;
-}
-
-// Terminal
-
-/** A height in whole terminal rows: the character grid has no half rows. */
-function wholeRows(points: number): number {
-  return Math.max(TERMINAL_ROW, Math.round(points / TERMINAL_ROW) * TERMINAL_ROW);
 }

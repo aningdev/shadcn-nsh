@@ -39,7 +39,7 @@ bun run new:component <id> --view [--family]
 2. **Imports**，按组、组内排序：`../theme`（`lib/` 里是 `../../theme`）、`nsh` / `nsh/base`、`./lib/*`、同级组件。基础图标从 `./lib/icons` 来。
 3. **Public Types**。`Variant` / `Size` / `Props`。基于 `nsh/base` 的用 `Omit<BaseProps, …>` 接上事件与无障碍，再加自己的轴。每个导出的类型、prop、函数上方有 `/** … */`。
 4. **Public Component(s)**。`split(props, […])` 分开自有 props 与 `{...rest}`。根节点透传 `class`、`classList`、`style`。自带 `class` 写成 `joinClass(own, props.class)`，调用方的 class 在后。
-5. **Private Helpers & Looks**。不导出的 `*Look` / `*Sizes` / 几何放下半区。终端形态写进该零件的 look：`if (terminal)` 返回终端的那一份，主干读 look，不再按 `terminal ?` 分叉（只有元素树不同时才在主干留分支并注明）。只画终端字形的辅助放在文件底部的 `// Terminal` 区块。
+5. **Private Helpers & Looks**。不导出的 `*Look` / `*Sizes` / 几何放下半区。组件不为终端分叉。
 
 ## 三条原则
 
@@ -47,7 +47,7 @@ bun run new:component <id> --view [--family]
 
 **文件拆分。** 行数本身不是拆分的理由：一个组件一个文件，平台分叉也写在同一个文件里，大文件常是这两条的结果；拆文件会多出 registry id，是对外的改动。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
 
-**TUI 尺寸下沉主题。** 行高和内边距从 `../theme` 读：`controlHeight`、`metrics.height`、`metrics.control`。终端里高度三档都是 `TERMINAL_ROW`（16），`metrics.control` 的 `padding` 与 `gap` 都是 `TERMINAL_COLUMN`（8）。组件主干不写满屏 `terminal ? TERMINAL_ROW : …`。例外：`controlSize`（`lib/sizes.ts`）在终端里 padding 仍是 `0`、gap 仍是一列、行高仍是一行。`control(name)` 是配方（`control("field")`），不是 `metrics.control`。
+**终端只做尽力而为。** 行高和内边距从 `../theme` 读（`controlHeight`、`metrics.height`、`metrics.control`），终端的取值由主题与 `lib/` 统一给出；组件文件不读 `terminal` 与 `TERMINAL_*`。`control(name)` 是配方（`control("field")`），不是 `metrics.control`。
 
 ## 外壳写法
 
@@ -143,7 +143,7 @@ const rows = resource(() => fetchRows());
     <FullTools />
   </If>
   ```
-- `when` 是模块加载时定下的条件（`terminal`、`platform.os`、固定 id）时仍可用三元；分支里只是值（`{on() ? "On" : "Off"}`）时也用三元或函数 child。
+- `when` 是模块加载时定下的条件（`platform.os`、固定 id）时仍可用三元；分支里只是值（`{on() ? "On" : "Off"}`）时也用三元或函数 child。
 - 元素是 prop 的值时也用三元（`leading={…}`、`fallback={…}`）：传了与没传（`undefined`）是两回事。
 - `{cond && <View />}` 不写，写成 `<If when={cond}>`。
 - 数 children 的组件例外：`ToolbarOverflow` 把 `false` 当“没有内容”，而 `<If>` 永远是一个 child（`when={false}` 的也一样），那里保留 `{cond && <MenuItem />}`（`toolbar-overflow.fixture.tsx`）。
@@ -176,7 +176,6 @@ const rows = resource(() => fetchRows());
 - chrome 的判定：按钮、图标与图标砖、头像、时间戳与作者、reactions、分页与指示器、卡片的 action、diff 的行号 → `userSelect: "none"`；标题、描述、正文、单元格、代码 → 进选择。
 - 装应用任意内容的容器（`Card` 的 body 与 footer、`Dialog` 的 body、面板）不设 `selectable`：选择会抢走里面滑块、拖拽视图的拖动。`selectable` 只放在本库自己排好文字的那一块（如 `CardHeader`）。
 - 一个视图上同时有拖拽/长按手势与选择时，让手势赢：`selectable={false}`，理由写在 prop 的注释里。
-- 终端没有选择：那里 `selectable` 与 `userSelect` 不起作用，不需要为终端分叉。
 
 ## 键盘
 

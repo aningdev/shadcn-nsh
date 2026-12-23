@@ -573,11 +573,24 @@ export type IconProps = {
   class?: string;
 };
 
+/** The built-in nodes that stand for a glyph in the terminal, which draws no icons. */
+const TERMINAL_GLYPHS = new Map<IconSource, string>([
+  [Check, "✓"],
+  [X, "×"],
+  [ChevronLeft, "‹"],
+  [ChevronRight, "›"],
+  [ChevronDown, "▾"],
+  [ChevronUp, "▴"],
+  [Plus, "+"],
+  [Minus, "−"],
+  [Ellipsis, "…"],
+  [Star, "★"],
+]);
+
 /**
  * An icon, drawn in `tint` at `size`: a lucide node stroked in its 24-unit box, or an image (an
- * icon set's SVG) tinted through its alpha. In the terminal, which draws no icons, a check is a
- * mark (`✓`) for the states it stands for (a chosen option, the command in effect, a step done);
- * any other icon, node or image, shows nothing there.
+ * icon set's SVG) tinted through its alpha. In the terminal, which draws no icons, a built-in node
+ * in `TERMINAL_GLYPHS` draws its glyph as text; any other icon, node or image, shows nothing there.
  */
 export function Icon(props: IconProps) {
   /** The image to draw: the app's own, or a node's drawing when a class colours it. */
@@ -590,7 +603,7 @@ export function Icon(props: IconProps) {
   const mirrored = () => (directional.has(props.icon as IconNode) ? "rtl:-scale-x-100" : undefined);
   return (
     <If
-      when={terminal && props.icon === Check}
+      when={terminal && TERMINAL_GLYPHS.has(props.icon)}
       else={
         <If
           when={image() !== null}
@@ -631,7 +644,7 @@ export function Icon(props: IconProps) {
         </If>
       }
     >
-      <Text style={{ color: props.tint }}>✓</Text>
+      <Text style={{ color: props.tint }}>{TERMINAL_GLYPHS.get(props.icon)}</Text>
     </If>
   );
 }

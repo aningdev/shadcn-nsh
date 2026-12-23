@@ -19,7 +19,6 @@ import {
   iconSize,
   rounded,
   stroke,
-  terminal,
   type Tone,
   toneColor,
   toneTint,
@@ -121,9 +120,7 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
    */
   text?: boolean;
   /** An icon before the label (or alone): a lucide `IconNode`, or an image source, such as a set's
-   * SVG `data:` URI. Drawn in `toggleGlyph`'s size and ink, the label's color while on. The
-   * terminal draws no icon: a toggle with no label there shows its `accessibilityLabel` instead,
-   * or nothing. */
+   * SVG `data:` URI. Drawn in `toggleGlyph`'s size and ink, the label's color while on. */
   icon?: IconSource;
   /**
    * The `icon` draws filled while pressed, stroked while off (`Icon`'s `fill`, in the glyph's own
@@ -351,20 +348,11 @@ export function ToggleGroup(props: ToggleGroupProps) {
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
  * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a string
  * child follows its signal, and an element label that needs the label's padding sets `text`.
- *
- * The terminal draws no icons: an icon-only toggle shows its `accessibilityLabel` there, in the
- * label's type, or nothing when it has no name.
  */
 function toggleContent(props: ToggleProps, options: ToggleLookOptions) {
   // Called from the toggle's reactive child, so the string is re-read when it changes.
   const kids = props.children;
   const icon = props.icon;
-  // The terminal draws no icons: an icon-only toggle shows its name, or nothing.
-  if (terminal && icon && typeof kids !== "string") {
-    return props.accessibilityLabel ? (
-      <Text style={toggleLabel(options)}>{props.accessibilityLabel}</Text>
-    ) : null;
-  }
   const glyph = icon ? (
     <Icon icon={icon} {...toggleGlyph(() => !!read(options.on), options)} />
   ) : null;
@@ -545,11 +533,8 @@ function toggleLook(o?: ToggleLookOptions) {
     get style(): ViewStyle {
       const dims = dimensions(o);
       return {
-        // The terminal sizes it to its label, which it never breaks: a
-        // track too narrow for its tools wraps them instead.
-        minWidth: terminal ? undefined : dims.side,
-        minHeight: terminal ? undefined : dims.side,
-        flexShrink: terminal ? 0 : undefined,
+        minWidth: dims.side,
+        minHeight: dims.side,
         paddingHorizontal: o?.text ? dims.pad : 0,
         ...TOGGLE_CONTENT,
         ...buttonStateTransition(),

@@ -351,7 +351,7 @@ interface MessageLook {
  * and its content a column 10 points apart, mirrored when the message is at the end. The header is
  * small and medium in the muted ink at the start of the row; the footer the same, at the message's
  * side, and it holds actions or a status. With children the avatar is that same circle, its content
- * centered. In a terminal the row is its lines, and the avatar draws its initials in a Cell.
+ * centered.
  */
 const messageLook: MessageLook = {
   get group(): ViewStyle {

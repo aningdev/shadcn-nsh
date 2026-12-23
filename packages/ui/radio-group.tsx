@@ -9,7 +9,7 @@ import {
   type RadioProps as BaseRadioGroupItemProps,
 } from "nsh/base";
 
-import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
+import { colors, control, feedback, follow, motion } from "../theme";
 import {
   CHOICE_LABEL,
   choiceDims,
@@ -282,7 +282,6 @@ export function RadioRing(props: {
   const scale = () => read(props.scale) ?? 1;
   const look = () => choiceLook();
   const size = () => choiceDims(scale()).control;
-  const height = () => terminalRingHeight(size());
   const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
   const ringOnly = () => look().radioStyle === null;
@@ -310,7 +309,7 @@ export function RadioRing(props: {
     const well = wellStyle();
     return {
       width: size(),
-      height: height(),
+      height: size(),
       borderRadius: size() / 2,
       alignItems: "center",
       justifyContent: "center",
@@ -403,11 +402,4 @@ function radioDotClass(scale = 1): string {
 function radioDotEdge(): ViewStyle {
   const edge = control("dot").edge;
   return edge === null ? {} : { borderWidth: edge.width, borderColor: edge.color };
-}
-
-// Terminal
-
-/** A ring is one character row tall in the terminal. Elsewhere it is the choice box. */
-function terminalRingHeight(box: number): number {
-  return terminal ? TERMINAL_ROW : box;
 }

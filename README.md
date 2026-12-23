@@ -12,7 +12,7 @@ Styled UI for [Native Shell (NSH)](https://github.com/longbridge/nsh), built on 
 Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 - **Data-driven appearance.** Components read colors, radii, surfaces, control slots, and motion from the theme, never literals, so switching a theme restyles the whole UI.
-- **Native behavior.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds a styled shell that adapts across pointer, touch, and terminal tiers.
+- **Native behavior.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds a styled shell that adapts to pointer and touch.
 - **Design architecture.** The [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) cover how `nsh/base`, the theme layers, and component shells fit together.
 
 ## Built-in themes
