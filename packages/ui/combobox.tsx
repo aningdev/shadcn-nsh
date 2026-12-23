@@ -17,6 +17,7 @@ import {
 } from "nsh";
 import {
   Button as BaseButton,
+  type ButtonProps as BaseButtonProps,
   Combobox as BaseCombobox,
   type ComboboxProps as BaseComboboxProps,
   type OpenChangeReason,
@@ -88,7 +89,7 @@ import {
   type Slot,
 } from "./lib/state";
 import { typeClass } from "./lib/typography";
-import { type Live, pointer, read } from "./lib/utils";
+import { AsText, type Live, pointer, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -235,19 +236,19 @@ export type ComboboxChipsProps = {
   children?: (value: string) => JSX.Element;
 };
 
-/** One chosen value as a chip: its title, a mark at the start, a remove button at the end. */
+/** One chosen value as a chip: a mark at the start, then its title and a remove button, or the children given in their place. */
 export type ComboboxChipProps = Omit<ViewProps, "children"> & {
-  /** The value it holds: its remove button takes it from the root's value, its text is the item's title. */
+  /** The value it holds: `ComboboxChipRemove` takes it from the root's value, its text is the item's title. */
   value: string;
-  /** The chip's text (default: the item's title, else the value). */
-  children?: string;
+  /** What the chip holds: the item's title and a `ComboboxChipRemove` unless given. A string is the
+   * chip's text. Without a `ComboboxChipRemove` among them the value stays. */
+  children?: JSX.Element;
   /** A mark at its start (an avatar, a dot). */
   leading?: JSX.Element;
-  /** The remove button (default `true`).
-   * @default true
-   */
-  showRemove?: boolean;
 };
+
+/** The remove button's props: `nsh/base`'s Button's, but what it draws. */
+export type ComboboxChipRemoveProps = Omit<BaseButtonProps, "children">;
 
 /** One choice: the string child is the row's title. */
 export type ComboboxItemProps = {
@@ -454,63 +455,75 @@ export function ComboboxChips(props: ComboboxChipsProps) {
 }
 
 /**
- * One chosen value as a chip, on `chipLook`: its title (or the app's string), an optional `leading`,
- * and a remove button whose label is `Remove <title>` — a press hands the root its value without
- * this one. It pops in when it appears (still, with reduced motion). While the root is disabled
- * the chip dims and the button takes no press.
+ * One chosen value as a chip, on `chipLook`: an optional `leading`, the item's title and a
+ * `ComboboxChipRemove`. Children take the place of the title and the button. It pops in when it
+ * appears (still, with reduced motion), and dims while the root is disabled.
  */
 export function ComboboxChip(props: ComboboxChipProps) {
   const ctx = useCombobox();
-  const [, rest] = split(props, [
-    "value",
-    "children",
-    "leading",
-    "showRemove",
-    "class",
-    "classList",
-    "style",
-  ]);
-  const label = props.children;
-  const title = () => label ?? titleOf(ctx, props.value);
-  const showRemove = () => props.showRemove ?? true;
+  const [, rest] = split(props, ["value", "children", "leading", "class", "classList", "style"]);
+  const removable = signal(false);
   const look = chipLook({
     disabled: () => ctx.field.disabled(),
     hasLeading: () => props.leading != null,
-    removable: showRemove,
+    removable,
   });
   const pop = chipPop();
-  const remove = () =>
-    ctx.change(
-      ctx.value().filter((value) => value !== props.value),
-      {
-        reason: "removePress",
-        source: inputSource(),
-      },
-    );
   return (
-    <View
-      {...rest}
-      class={joinClass(look.class, props.class)}
-      classList={props.classList}
-      style={[look.style, pop, props.style ?? null]}
+    <ComboboxChipContext.Provider value={{ value: () => props.value, look, removable }}>
+      <View
+        {...rest}
+        class={joinClass(look.class, props.class)}
+        classList={props.classList}
+        style={[look.style, pop, props.style ?? null]}
+      >
+        {props.leading ?? null}
+        <AsText style={look.textStyle} maxFontSizeMultiplier={BAR_TEXT_CAP}>
+          {props.children ?? (
+            <>
+              {titleOf(ctx, props.value)}
+              <ComboboxChipRemove />
+            </>
+          )}
+        </AsText>
+      </View>
+    </ComboboxChipContext.Provider>
+  );
+}
+
+/**
+ * Takes its chip's value out of the root's: named `Remove <title>` unless `accessibilityLabel` says
+ * otherwise, and the last thing in its `ComboboxChip`. It takes no press while the root is disabled.
+ */
+export function ComboboxChipRemove(props: ComboboxChipRemoveProps) {
+  const ctx = useCombobox();
+  const chip = ComboboxChipContext();
+  if (!chip) throw new Error("ComboboxChipRemove must be used within <ComboboxChip>");
+  chip.removable.set(true);
+  cleanup(() => chip.removable.set(false));
+  const { look } = chip;
+  return (
+    <BaseButton
+      {...props}
+      accessibilityLabel={
+        props.accessibilityLabel ?? t("ui.combobox.remove", { title: titleOf(ctx, chip.value()) })
+      }
+      disabled={ctx.field.disabled() || props.disabled}
+      // Half the room between chips: more would take the presses meant for the chip beside it.
+      hitSlop={props.hitSlop ?? (pointer ? undefined : CHIP_GAP / 2)}
+      class={joinClass(look.removeClass, props.class)}
+      style={[look.removeStyle, props.style ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      onPress={() => {
+        props.onPress?.();
+        ctx.change(
+          ctx.value().filter((value) => value !== chip.value()),
+          { reason: "removePress", source: inputSource() },
+        );
+      }}
     >
-      {props.leading ?? null}
-      <Text style={look.textStyle} maxFontSizeMultiplier={BAR_TEXT_CAP}>
-        {title()}
-      </Text>
-      <If when={showRemove()}>
-        <BaseButton
-          accessibilityLabel={t("ui.combobox.remove", { title: title() })}
-          disabled={ctx.field.disabled()}
-          class={look.removeClass}
-          style={look.removeStyle}
-          focusVisibleStyle={look.focusVisibleStyle}
-          onPress={remove}
-        >
-          <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
-        </BaseButton>
-      </If>
-    </View>
+      <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
+    </BaseButton>
   );
 }
 
@@ -796,6 +809,16 @@ type ComboboxContextValue = OpenState<OpenChangeReason> & {
 
 const ComboboxContext = context<ComboboxContextValue | null>(null);
 
+/** What a chip hands its `ComboboxChipRemove`. */
+type ComboboxChipValue = {
+  value: () => string;
+  look: ReturnType<typeof chipLook>;
+  /** Whether a `ComboboxChipRemove` is in the chip: its end padding follows. */
+  removable: Signal<boolean>;
+};
+
+const ComboboxChipContext = context<ComboboxChipValue | null>(null);
+
 /** A group's name, which its items take as their group. */
 type ComboboxGroupValue = { label: Signal<string | undefined> };
 
@@ -1078,7 +1101,7 @@ interface ChipLookOptions {
   disabled?: Live<boolean | undefined>;
   /** The chip carries a leading element (`Avatar`, status dot) before its label, keeping tight start padding. */
   hasLeading?: Live<boolean | undefined>;
-  /** The chip shows a trailing remove button (default `true`); `false` gives the end the start's padding. */
+  /** The chip holds a `ComboboxChipRemove` at its end; without one the end has the start's padding. */
   removable?: Live<boolean | undefined>;
 }
 
@@ -1138,11 +1161,14 @@ function chipLook(o?: ChipLookOptions) {
   };
 }
 
+/** The room between two chips, along a row and between rows. */
+const CHIP_GAP = 4;
+
 /** A chip's frame in style, before `chipLook` splits it into classes and the rest. */
 function chipFrame(o?: ChipLookOptions): ViewStyle {
   const chip = control("badge").field;
   const hasLeading = !!read(o?.hasLeading);
-  const removable = read(o?.removable) ?? true;
+  const removable = !!read(o?.removable);
   const face: ViewStyle = {
     flexDirection: "row",
     alignItems: "center",
@@ -1191,7 +1217,7 @@ function chipsLook(size?: FieldSize): ViewStyle {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
+    gap: CHIP_GAP,
     flexShrink: 1,
     minWidth: 0,
     paddingVertical: chipsPad(size),

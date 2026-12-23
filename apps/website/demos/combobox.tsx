@@ -301,8 +301,10 @@ function App() {
                         style={{ width: 16, height: 16 }}
                       />
                     }
-                    showRemove={value !== "ada"}
-                  />
+                  >
+                    {/* Yours has its name alone: without a remove button it stays. */}
+                    {value === "ada" ? titlesOf(PEOPLE, [value])[0] : undefined}
+                  </ComboboxChip>
                 )}
               </ComboboxChips>
               <ComboboxTrigger />

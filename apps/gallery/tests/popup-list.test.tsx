@@ -55,6 +55,25 @@ test("a Combobox draws its values as chips, and a chip's remove drops its value"
   expect(app.texts()).not.toContain("Green");
 });
 
+test("a chip's children replace its title and remove button, and ComboboxChipRemove brings the button back", async () => {
+  const app = await open("./popup-list.fixture.tsx", { platform: "macos" });
+  // The locked chip holds the app's word alone, with the same room at both ends.
+  expect(app.texts()).toContain("You");
+  expect(app.shows("label:Remove Ada")).toBe(false);
+  const locked = app.layout("id:chip-locked")!;
+  const word = app.layout("text:You")!;
+  const start = word.x - locked.x;
+  const end = locked.x + locked.width - (word.x + word.width);
+  expect(Math.abs(start - end)).toBeLessThan(1);
+  // The button stands at the chip's end, and is named after the item, not the chip's own words.
+  const free = app.layout("id:chip-free")!;
+  const button = app.layout("id:chip-free-remove")!;
+  expect(Math.abs(free.x + free.width - (button.x + button.width))).toBeLessThanOrEqual(1);
+  await app.press("label:Remove Grace");
+  await app.waitUntil(() => !app.texts().includes("Hopper"));
+  expect(app.texts()).toContain("You");
+});
+
 test("a select and a combobox are compact with a pointer and roomier on a touch screen", async () => {
   const desktop = await open("./popup-list.fixture.tsx", { platform: "macos" });
   const touch = await open("./popup-list.fixture.tsx", { platform: "ios" });
