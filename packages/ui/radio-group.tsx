@@ -1,4 +1,4 @@
-// A radio group: the look (`RadioRing`) and the `RadioGroupItem` / `RadioGroup` that wear it.
+// One choice among a few options that all stay visible.
 
 import type { JSX, ViewStyle } from "nsh";
 import { computed, context, reduceMotion, split, View } from "nsh";

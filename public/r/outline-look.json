@@ -10,7 +10,7 @@
       "path": "packages/ui/lib/outline-look.ts",
       "type": "registry:lib",
       "target": "lib/ui/outline-look.ts",
-      "content": "// The one outline look: an edge with no fill, in every theme.\n\nimport type { ViewStyle } from \"nsh\";\n\nimport { control } from \"../../theme\";\n\n/**\n * The resting paint of an `outline` variant, shared by `Button`, `Toggle` and `Bubble`: the theme's\n * edge (`controls.button.outline.edge`) round no fill and no shadow.\n */\nexport function outlineStyle(): ViewStyle {\n  return {\n    backgroundColor: \"transparent\",\n    borderColor: control(\"button\").outlineEdge,\n    boxShadow: \"none\",\n  };\n}\n"
+      "content": "// The outline look shared by controls: an edge with no fill.\n\nimport type { ViewStyle } from \"nsh\";\n\nimport { control } from \"../../theme\";\n\n/**\n * The resting paint of an `outline` variant, shared by `Button`, `Toggle` and `Bubble`: the theme's\n * edge (`controls.button.outline.edge`) round no fill and no shadow.\n */\nexport function outlineStyle(): ViewStyle {\n  return {\n    backgroundColor: \"transparent\",\n    borderColor: control(\"button\").outlineEdge,\n    boxShadow: \"none\",\n  };\n}\n"
     }
   ]
 }

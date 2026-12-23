@@ -1,7 +1,4 @@
-// A collection's shared walk: the items its parts register, the one row the keys are on, and the
-// key bindings (arrows, Home/End, Space/Enter, Shift ranges, Ctrl/Cmd+A) that walk them while the
-// collection holds the focus. The rows themselves come from the parts' `ItemRegistry`; a row added,
-// disabled or removed later needs no bookkeeping because the current row is resolved each time.
+// Keyboard movement and item registration for a list that is one tab stop.
 
 import { effect, keymap, signal } from "nsh";
 

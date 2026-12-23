@@ -1,5 +1,4 @@
-// A context menu: `nsh/base`'s ContextMenu with the shared menu look from `menu.tsx`.
-// This file is the shell only; row and popup looks live in `menu.tsx`.
+// Actions for what was right-clicked or long-pressed.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";

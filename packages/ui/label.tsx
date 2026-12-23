@@ -1,4 +1,4 @@
-// A label: the visible name of a field or a choice, drawn on `nsh`'s own View and Text.
+// The visible name of a form control.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";

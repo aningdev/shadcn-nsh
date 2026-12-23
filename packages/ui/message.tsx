@@ -1,5 +1,4 @@
-// A message: one row of a conversation — its avatar, who sent it, the turn itself, and what is
-// under it.
+// One row of a conversation: the avatar, the sender and the turn.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { platform, signal, split, token, View } from "nsh";

@@ -1,13 +1,4 @@
-// The user's display preferences — the theme, its accent, light or dark, the language — applied while the app
-// runs and kept in its storage for the next start. What an app offers is plain data
-// (`PreferencesSpec`): a settings screen draws its choices from it, and an agent can read or send
-// the same JSON. The stored value is that data too, one JSON object under one key of `Storage`.
-//
-// `Storage` is the one store NSH keeps on every platform: `storage.json` in the app's data directory
-// on macOS, iOS, Windows, Linux and Android, the browser's `localStorage` on the web, memory in
-// `nsh test`. Reading it is a promise, so an entry that `await`s `restore()` at its top level draws
-// its first frame in the kept choice; called without `await`, the first frame shows the defaults.
-// The window material is not a preference of its own: it follows the theme (`windowBackdrop()`).
+// The user's theme, accent, appearance and language, applied and kept for the next start.
 
 import { setColorScheme, signal, Storage, untracked } from "nsh";
 import { setLocale, type LocaleTag } from "nsh/i18n";

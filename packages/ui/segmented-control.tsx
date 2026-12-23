@@ -1,6 +1,4 @@
-// A segmented control: one value among a few, in a sunk track whose plate slides to the chosen
-// segment. A radio group underneath, so the arrow keys move and choose, and a screen reader hears
-// a set of radios.
+// Switching between a few views or modes, one at a time.
 
 import type { JSX, ViewStyle } from "nsh";
 import { computed, context, reduceMotion, signal, split, Text, View } from "nsh";

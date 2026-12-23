@@ -1,5 +1,4 @@
-// A collapsing header: a page's header, a picture behind its title, that shrinks into a bar as the
-// page scrolls.
+// A page header that shrinks into a bar as the page scrolls.
 
 import type {
   AnimatedNode,

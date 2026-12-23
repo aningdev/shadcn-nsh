@@ -1,5 +1,4 @@
-// A surface: a view painted as one of the theme's surfaces, a card or an inset in the page, or a
-// layer over it with the layer's material. For the panels an app draws itself.
+// A panel an app draws itself, on one of the theme's surfaces or materials.
 
 import type { AccessibilityRole, JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { platform, split } from "nsh";

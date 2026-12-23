@@ -1,6 +1,4 @@
-// A rating: a score from none to `max`, a star for each. A radio group underneath, so the arrow
-// keys move and choose and a screen reader hears a set of radios; `readOnly` shows a score without
-// taking one.
+// A score in stars, to give or to show.
 
 import type { ViewStyle } from "nsh";
 import { signal, split, Text, View } from "nsh";

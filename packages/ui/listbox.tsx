@@ -1,5 +1,4 @@
-// A listbox: rows the user picks one of (or several of), moved through with the keys. The rows are
-// the library's `Item`s; the list is the single tab stop and owns the keyboard.
+// A list in the page to choose one or several rows from.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
 import {

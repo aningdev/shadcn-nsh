@@ -1,4 +1,4 @@
-// An empty state: a centered block that says there is nothing here yet, and what to do about it.
+// What a page or a list shows when it has nothing yet.
 
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, token, View } from "nsh";

@@ -1,5 +1,4 @@
-// An image viewer: one image full screen over the media ground, fitted, pinched, panned and
-// swiped away.
+// One image full screen, to zoom and pan.
 
 import type { TextStyle, ViewStyle, WheelEvent } from "nsh";
 import {

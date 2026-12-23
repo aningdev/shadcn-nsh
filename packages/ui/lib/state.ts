@@ -1,5 +1,4 @@
-// Reactive composition state shared across controls: controlled/uncontrolled open state, part
-// slots, registered list items, and timed clipboard copy confirmation.
+// Controlled state, part slots, item registration and copy confirmation.
 
 import { cleanup, inputModality, signal, type Signal } from "nsh";
 

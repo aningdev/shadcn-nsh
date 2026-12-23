@@ -1,5 +1,4 @@
-// Press stretch and follow: a control that grows along a mouse drag and leans toward the pointer
-// while pressed, read from the theme's `feedback.press.stretch` / `feedback.press.follow`.
+// A control that stretches and follows the pointer while pressed.
 import type { AnimatedValue, JSX, MouseEvent, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { createAnimatedValue, reduceMotion, View } from "nsh";
 

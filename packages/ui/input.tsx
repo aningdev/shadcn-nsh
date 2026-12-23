@@ -1,5 +1,4 @@
-// A text field: `Input`, wearing the shared field well (`fieldLook` and `fieldText` in
-// `lib/field-look`) as a private `inputLook`.
+// A single-line or multiline text field.
 
 import type { InputRef, InputStyle, ViewStyle } from "nsh";
 import { signal, split } from "nsh";

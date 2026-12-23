@@ -1,9 +1,4 @@
-// Locale-aware date and month words, from `Intl` and the user's locale settings. The short date
-// pattern is ICU's (Unicode TR 35's field letters), so a trigger can write dates in the order and
-// form the user set (for example `y-MM-dd` or `dd.MM.y`); a 12/24-hour clock follows the user's
-// `hourCycle`. Month and weekday names are in the language the app's text is shown in
-// (`textLocale()`), not the region format's (`locale()`): an English app on a Chinese region
-// writes `Dec 15, 2026` in the user's order, not `12月15日, 2026`.
+// Dates, months and weekdays written in the user's locale.
 
 import { locale, localeSettings } from "nsh";
 import { availableLocales } from "nsh/i18n";

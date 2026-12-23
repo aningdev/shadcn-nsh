@@ -1,4 +1,4 @@
-// An OTP input: `OtpInput`. `otpCells` is shared; `otpCellLook` is private.
+// Typing a one-time code.
 
 import type { StyleProp, ViewStyle } from "nsh";
 import { signal, split } from "nsh";

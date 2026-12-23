@@ -1,4 +1,4 @@
-// A refresh indicator: the round chip a pull-to-refresh draws over the top of a scroll view.
+// The spinner a pull-to-refresh shows over a scroll view.
 
 import type { AnimatedValue, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";

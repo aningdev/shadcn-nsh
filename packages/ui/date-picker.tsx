@@ -1,4 +1,4 @@
-// A date picker: `DatePicker` and its parts. `datePickerLook` is private.
+// Choosing a date or a range from a field.
 
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { context, platform, signal, split, View } from "nsh";

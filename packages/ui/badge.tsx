@@ -1,4 +1,4 @@
-// A small capsule label.
+// A short label for a count, a status or a category.
 
 import { reduceMotion, split, View, Text, type ViewProps } from "nsh";
 

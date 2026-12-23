@@ -1,14 +1,4 @@
-// An app's top-level destinations in a drawer: a panel that slides in from the start edge over the
-// page, the destinations listed in it (`NavDestinationList`, the rows `NavColumns` shows in its
-// sidebar). A phone's way to keep a sidebar's list, and the room under it for an account or the
-// settings, without a column of its own.
-//
-// NSH has no drawer of its own, so the panel is a `Sheet` at the left edge: a modal dialog on every
-// platform, which keeps screen readers and the keyboard's focus in it, closes on the backdrop,
-// Escape and Android's back button, and gives the focus back as it goes. Two gestures are ours, run
-// on the UI thread with `pan`: a drag toward the edge closes the panel, and, with `edgeSwipe`, a
-// drag from the edge of the page pulls it in. A sheet is modal, so Android's predictive back closes
-// the panel at once rather than following the finger.
+// Top-level destinations in a panel that slides over the page, for phones.
 import type { JSX } from "nsh";
 import { createAnimatedValue, platform, Scroll, signal, View, windowSize } from "nsh";
 import { t } from "nsh/i18n";

@@ -1,6 +1,4 @@
-// Single and multiple selection over string keys: choosing, toggling, Shift ranges from an anchor,
-// and select all, as a listbox, a tree or a grid selects. The model is pure beyond the `value` and
-// `set` callbacks it reads and writes through, so tests drive it without a view.
+// Single, multiple and range selection over string keys.
 
 import type { ChangeReport } from "./state";
 

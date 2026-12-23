@@ -1,5 +1,4 @@
-// A split view: the columns, the column header and the sidebar button, in the theme's look, over
-// `nsh/base`'s SplitView.
+// Columns for a sidebar, a list and a detail page.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, platform, split, Text, View } from "nsh";

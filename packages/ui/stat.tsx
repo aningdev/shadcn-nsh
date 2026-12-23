@@ -1,4 +1,4 @@
-// A stat: a small muted label over a value, for grids of figures.
+// One figure with its label, for a grid of figures.
 
 import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";

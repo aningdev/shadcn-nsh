@@ -1,4 +1,4 @@
-// A checkbox: the look (`checkboxLook` and its companions) and the `Checkbox` that wears it.
+// A choice that is on or off, alone or in a group of several.
 
 import type { JSX, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { cleanup, context, reduceMotion, signal, split, View } from "nsh";

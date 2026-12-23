@@ -1,5 +1,4 @@
-// SystemSegmentedControl: the system's segmented control on iOS (`nsh-system-controls`), this
-// library's `SegmentedControl` everywhere else, behind one set of props.
+// The system's segmented control on iOS, this library's elsewhere.
 import type { StyleProp, ViewStyle } from "nsh";
 import { platform } from "nsh";
 import {

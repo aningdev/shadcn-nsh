@@ -1,4 +1,4 @@
-// A button: the look (`buttonLook` and its companions) and the `Button` that wears it.
+// An action the user presses.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {

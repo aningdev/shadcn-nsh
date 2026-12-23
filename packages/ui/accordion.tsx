@@ -1,5 +1,4 @@
-// An accordion: the parts. The disclosure row and panel it shares with a collapsible live in
-// `lib/disclosure`.
+// Stacked sections that open and close, for content read one part at a time.
 
 import type { JSX } from "nsh";
 import { context, split, View } from "nsh";

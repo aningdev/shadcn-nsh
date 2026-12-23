@@ -1,4 +1,4 @@
-// The one outline look: an edge with no fill, in every theme.
+// The outline look shared by controls: an edge with no fill.
 
 import type { ViewStyle } from "nsh";
 

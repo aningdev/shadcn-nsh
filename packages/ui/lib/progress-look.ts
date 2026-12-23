@@ -1,5 +1,4 @@
-// The bar a `Progress` fills as work goes or a reading changes: the shared track, the fill's
-// glide and the tone that colors it.
+// The bar a `Progress` fills.
 
 import type { AnimatedValue, ViewStyle } from "nsh";
 

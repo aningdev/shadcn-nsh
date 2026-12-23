@@ -1,4 +1,4 @@
-// A combobox: `Combobox` and its parts. The field, chip and chips looks are private.
+// Choosing from a long list by typing.
 
 import type { InputStyle, JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {

@@ -1,5 +1,4 @@
-// An input group: the field's frame around a control and the parts beside it (a leading icon, a
-// trailing button, a unit), after shadcn/ui's InputGroup.
+// A text field with an icon, a unit or a button beside its text.
 
 import type {
   AccessibilityState,

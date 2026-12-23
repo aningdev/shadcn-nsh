@@ -1,4 +1,4 @@
-// A menu: the parts first, and the shared row and popup looks (`menuItemLook`, `menuPopup`, …) below.
+// A list of actions opened from a button.
 
 import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
 import { context, keymap, platform, split, Text, View } from "nsh";

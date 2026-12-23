@@ -1,7 +1,4 @@
-// The seam a message and the bubble inside it share: the fill the turn has, so a header or footer
-// sits with the turn's own edge (and nothing over a frameless one), and the room the footer takes,
-// so the avatar hangs level with the turn rather than with the footer. It lives here, beside the
-// other shared parts, because both families read it and neither owns the other.
+// The state a message shares with the bubble inside it.
 
 import { context, type Signal } from "nsh";
 

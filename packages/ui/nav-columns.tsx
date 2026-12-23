@@ -1,8 +1,4 @@
-// An app's top-level destinations in a sidebar, the one chosen beside it: `SplitView`'s two
-// columns (`UISplitViewController` on an iPad and a Mac, columns the app lays out elsewhere), the
-// sidebar a list of the destinations (`NavDestination`, the data `NavTabs` shows as tabs). The detail
-// column is one `NavStack`, as the platforms expect, so only the chosen destination's content is
-// mounted there: an app that keeps each destination's pages keeps a `NavStackState` per id.
+// Top-level destinations in a sidebar, for wide windows.
 import type { JSX } from "nsh";
 import { computed, Scroll, split, untracked } from "nsh";
 

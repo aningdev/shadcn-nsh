@@ -1,4 +1,4 @@
-// A switch: the look (`switchLook`) and the `Switch` that wears it.
+// A setting that takes effect at once.
 
 import type { JSX, ViewStyle } from "nsh";
 import { reduceMotion, split, View } from "nsh";

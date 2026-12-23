@@ -1,4 +1,4 @@
-// An alert: a notice in a bordered surface, its icon beside its title and its note.
+// A notice in the page that stays until its cause is gone.
 
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";

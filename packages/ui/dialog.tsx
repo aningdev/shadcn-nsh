@@ -1,5 +1,4 @@
-// A card dialog: the parts that wear the look (`dialogCard`, `dialogTitle`, `dialogText`), then the
-// look below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
+// A modal card for a short task over the page.
 
 import type { JSX, ScrollingHostProps, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {

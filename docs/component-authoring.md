@@ -35,7 +35,7 @@ bun run new:component <id> --view [--family]
 
 一个组件一个文件。第一屏是对外的部件，往下才是不导出的 look。
 
-1. **用途**。顶部一两行：这文件画出什么。不写搬运史；起源于 NSH gallery 的文件列在根 `NOTICE`。
+1. **用途**。顶部一句话：什么时候用这个组件。只有不知道就会用错的警告才另加一行。行为、结构和平台差异写在代码旁或文档页；起源于 NSH gallery 的文件列在根 `NOTICE`。
 2. **Imports**，按组、组内排序：`../theme`（`lib/` 里是 `../../theme`）、`nsh` / `nsh/base`、`./lib/*`、同级组件。基础图标从 `./lib/icons` 来。
 3. **Public Types**。`Variant` / `Size` / `Props`。基于 `nsh/base` 的用 `Omit<BaseProps, …>` 接上事件与无障碍，再加自己的轴。每个导出的类型、prop、函数上方有 `/** … */`。
 4. **Public Component(s)**。`split(props, […])` 分开自有 props 与 `{...rest}`。根节点透传 `class`、`classList`、`style`。自带 `class` 写成 `joinClass(own, props.class)`，调用方的 class 在后。

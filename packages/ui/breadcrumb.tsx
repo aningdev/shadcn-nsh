@@ -1,5 +1,4 @@
-// A breadcrumb: the path from where the app starts to the page it shows, as a row of links a
-// separator parts, the page itself last.
+// The path to the current page, for apps with nested pages.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";

@@ -1,4 +1,4 @@
-// A progress: the look and the `Progress` that wears it.
+// How far a task has come, or a reading against its limit.
 
 import type { AnimatedValue, JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {

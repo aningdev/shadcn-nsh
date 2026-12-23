@@ -1,4 +1,4 @@
-// A pagination: `Pagination` wearing its item look, `paginationArrows` by default.
+// Moving between the pages of a long result.
 
 import type { JSX, TextStyle } from "nsh";
 import { split, Text, View } from "nsh";

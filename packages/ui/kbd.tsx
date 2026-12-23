@@ -1,4 +1,4 @@
-// A keyboard key, alone or in a group of them, on `nsh`'s own View and Text.
+// A keyboard key or a shortcut in text.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, token, View } from "nsh";
