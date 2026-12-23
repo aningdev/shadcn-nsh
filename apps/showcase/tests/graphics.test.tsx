@@ -27,7 +27,10 @@ test("Canvas: the dial, chart and drawing scenes render and answer", async () =>
   expect(app.texts()).toContain("Beacon uptime");
   expect(app.texts()).toContain("Compositing");
   const before = app.texts().join("|");
-  await app.press("text:New");
+  // The new data is random and only its last value and average are text, so one draw can repeat both.
+  for (let draw = 0; draw < 4 && app.texts().join("|") === before; draw++) {
+    await app.press("text:New");
+  }
   expect(app.texts().join("|")).not.toBe(before);
 });
 
