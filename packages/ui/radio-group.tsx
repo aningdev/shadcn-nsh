@@ -145,6 +145,7 @@ export function RadioGroup(props: RadioGroupProps) {
     <RadioGroupContext.Provider value={{ value: state.value, change, invalid: field.invalid }}>
       <BaseRadioGroup
         {...rest}
+        invalid={field.invalid()}
         accessibilityLabel={control.label()}
         accessibilityDescribedBy={control.describedBy()}
       >
@@ -219,6 +220,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
             checked={checked()}
             onChange={change}
             disabled={field.disabled()}
+            invalid={invalid()}
             // Alone (a ring with no label, not a tile or a segment) a finger gets the theme's hit target.
             hitSlop={
               props.hitSlop ??

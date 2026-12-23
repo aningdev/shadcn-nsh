@@ -88,7 +88,7 @@ test("File actions: open, reveal and save path call nsh/desktop on the temporary
         revealPath: (file: string) => {
           calls.push(`reveal:${file}`);
         },
-        pickSavePath: (options: { fileName?: string; directory?: string }) => {
+        "FileDialog.saveFile": (options: { fileName?: string; directory?: string }) => {
           calls.push(`pick:${options.fileName}:${options.directory}`);
           return "/tmp/chosen-note.txt";
         },

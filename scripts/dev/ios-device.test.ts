@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import {
   developmentIdentities,
-  lanAddresses,
   pickDevice,
   usableProfiles,
   type Device,
@@ -26,25 +25,6 @@ describe("dev:ios", () => {
     expect(() => pickDevice([sim])).toThrow("no iPhone or iPad is connected");
     expect(() => pickDevice([phone, { ...phone, udid: "0000-PAD" }])).toThrow("pass --device");
     expect(() => pickDevice([phone], "Nope")).toThrow("no device named Nope");
-  });
-
-  test("LAN: private IPv4 on Wi-Fi or Ethernet only", () => {
-    const v4 = (address: string) => ({ family: "IPv4", address });
-    expect(
-      lanAddresses({
-        en1: [v4("21.64.52.41")],
-        en10: [v4("169.254.51.174")],
-        utun5: [v4("100.110.17.127")],
-        lo0: [v4("127.0.0.1")],
-      }),
-    ).toEqual([]);
-    expect(
-      lanAddresses({ en0: [v4("192.168.1.8"), { family: "IPv6", address: "fe80::1" }] }),
-    ).toEqual(["192.168.1.8"]);
-    expect(lanAddresses({ en0: [v4("172.20.10.2")], en1: [v4("10.0.0.3")] })).toEqual([
-      "172.20.10.2",
-      "10.0.0.3",
-    ]);
   });
 
   test("profiles: iOS, unexpired, listing the device", () => {

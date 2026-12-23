@@ -122,6 +122,6 @@ let palette: CommandRef | undefined;
 | ---------- | ---------------------------------------------- | ------- |
 | `onSelect` | `(id: string, details: ChangeDetails) => void` |         |
 
-`nsh/base`'s `Command` does not accept `fadingEdgeLength` in 0.10.0, so the list has no fading-edge prop.
+`nsh/base`'s `Command` does not accept `fadingEdgeLength`, so the list has no fading-edge prop.
 
 Items of one `group` share a heading only while adjacent; another group's item between them starts a second heading. Rows are made as they come into view and scroll inside the height `listClass` gives. `keywords` are searched too, `renderItem` draws a row, and the ref's `matchedCount()` is the number the query left. `shortcut` draws a key cap (the `kbd` key cap needs `add command`), and `checked` marks the row in effect.

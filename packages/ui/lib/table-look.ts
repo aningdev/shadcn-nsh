@@ -6,6 +6,7 @@ import { control, feedback, stroke, terminal } from "../../theme";
 import { joinClass, lookClasses, strokeWidthClass } from "./look";
 import { motionClass } from "./motion";
 import { cardSurface } from "./surface-look";
+import { pointer } from "./utils";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
 const sortChosen = `text-muted-foreground opacity-[${feedback.passive.valueOpacity}] selected:text-foreground selected:opacity-100`;
@@ -55,7 +56,9 @@ export const dataTableClasses: DataTableClasses = {
     return tableFrame().class;
   },
   header: `${band}`,
-  headerCell: "ps-2 pe-1",
+  // On touch the resize handle at a column's trailing edge takes a finger 10 points into the cell
+  // (its hit slop), so the sort button ends before it.
+  headerCell: pointer ? "ps-2 pe-1" : "ps-2 pe-4",
   headerContent: "gap-1",
   headerCellSelected: "bg-primary/10",
   headerCellDragging: `opacity-[${feedback.passive.restOpacity}]`,

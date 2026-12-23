@@ -577,7 +577,7 @@ export const platform: DemoEntry[] = [
   },
   {
     name: "File actions",
-    detail: "nsh/desktop: openPath, revealPath and pickSavePath on a temporary sample file",
+    detail: "nsh/desktop: openPath, revealPath and FileDialog.saveFile on a temporary sample file",
     icon: FolderOpen,
     screen: lazy(() => import("./platform/file-actions").then((m) => m.FileActionsDemo)),
   },

@@ -81,6 +81,16 @@ nav.replace({ id: "general" }); // the top page becomes another
 </NavPage>
 ```
 
+### Page changes on a desktop
+
+A desktop changes pages at once, and a phone uses the system's transition. Set `animation="slide"` on a page to slide it in on a desktop too.
+
+```tsx
+<NavPage title="Appearance" animation="slide">
+  {/* the page */}
+</NavPage>
+```
+
 ### The back button
 
 ```tsx

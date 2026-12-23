@@ -1,11 +1,11 @@
-// `openPath`, `revealPath` and `pickSavePath` of nsh/desktop, shown on a sample file the app writes
-// in its own temporary folder (never in the user's folders).
+// `openPath`, `revealPath` and `FileDialog.saveFile` of nsh/desktop, shown on a sample file the app
+// writes in its own temporary folder (never in the user's folders).
 import { exists, mkdir, rmdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import process from "process";
 
 import { cleanup, platform, signal, Text, View } from "nsh";
-import { isAvailable, openPath, pickSavePath, revealPath } from "nsh/desktop";
+import { FileDialog, isAvailable, openPath, revealPath } from "nsh/desktop";
 
 import { Button } from "@/components/ui/button";
 
@@ -124,7 +124,7 @@ export function FileActionsDemo() {
               run("Pick save path", async () => {
                 const directory = tempDirectory();
                 await mkdir(directory, { recursive: true });
-                const chosen = await pickSavePath({
+                const chosen = await FileDialog.saveFile({
                   title: "Save a showcase note",
                   fileName: "showcase-note.txt",
                   directory,

@@ -129,7 +129,7 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
     await app.waitUntil(() => !app.shows("id:popover"));
 
     // Modal surface: DialogContent draws its card with the modal surface (`resolveSurface({ layer: "modal", host: "view" })`).
-    // 0.10 gives the card's SurfaceFrame no testID of its own, and `DialogContent`'s `testID`
+    // NSH gives the card's SurfaceFrame no testID of its own, and `DialogContent`'s `testID`
     // lands on the dialog box; the box's frame is read from `layoutTree()` and the modal
     // surface's shadow through `Surface`, which paints the same surface.
     const modal = app.viewStyle("id:modal-surface");
