@@ -1,13 +1,13 @@
 # 交互基线
 
-所有组件、所有主题都遵守的最底层交互规范。主题决定看起来怎样（颜色、圆角、材质、具体时长与尺寸），基线决定每个组件必须表达什么、什么时候表达、彼此是什么关系；换任何一套主题，这里的每一条都仍然成立。值的来源依次是 NSH 指南、[Tone UI](https://tonenote.chendahuang.com/zh/system) 设计系统、平台 HIG（只作为主题值）。
+所有组件、所有主题都遵守的最底层交互规范。主题决定颜色、圆角、材质、时长与尺寸；基线决定每个组件必须表达什么、什么时候表达、彼此是什么关系。
 
-三篇文档各管一层：本文说**组件必须做到什么**，[`component-authoring.md`](component-authoring.md) 说**用本库的辅助怎么写出来**，[`theme.md`](theme.md) 说**值从哪来**。新组件按本文写，审查按本文验；现有组件的差距在 #1107 跟踪。
+本文说组件必须做到什么，写法见 [`component-authoring.md`](component-authoring.md)，值见 [`theme.md`](theme.md)。新组件按本文写，审查按本文验；现有组件的差距在 #1107 跟踪。
 
 ## 原则
 
 - **内容是主角。** 状态反馈克制，同一时刻只有一个视觉焦点；用留白与层次分组，不靠多加边框。
-- **一个状态一种画法。** 同一状态在所有组件里经同一个共享辅助、同一个主题角色画出，组件不各写一套。
+- **一个状态一种画法。** 同一状态在所有组件里经同一个共享辅助、同一个主题角色画出。
 - **画出来就要上报。** 每个画出的状态同时出现在无障碍状态里（写法见[外观与覆盖](component-authoring.md#外观与覆盖)）。
 - **键盘、读屏、触控与指针同样完整。** 只有指针能走通的交互不算做完。
 - **主题给值，基线给关系。** 基线只规定次序与比例（退出比进入快、键盘高亮不带动画），具体数值归主题。
@@ -36,7 +36,7 @@
 
 ## 同族齐整
 
-- **字段类控件**（`Input`、`Select`、`Combobox`、`NumberInput`、`OtpInput`、`DatePicker` 的触发件……）：同一个 `size` 下高度、圆角、底色、边与阴影逐像素一致。高度只从 `fieldSize` / `controlHeight` 读，不写死。
+- **字段类控件**（`Input`、`Select`、`Combobox`、`NumberInput`、`OtpInput`、`DatePicker` 的触发件……）：同一个 `size` 下高度、圆角、底色、边与阴影逐像素一致。
 - **操作按钮**：`Button`、`IconButton` 与弹层触发件同一个 `variant` 共用同一份底色、边与圆角；同一个 `size` 的字段与按钮等高。
 
 验收：[field-look.test.tsx](../apps/gallery/tests/field-look.test.tsx)、[fields-class.test.tsx](../apps/gallery/tests/fields-class.test.tsx)、[button-class.test.tsx](../apps/gallery/tests/button-class.test.tsx)。
@@ -101,7 +101,7 @@
 
 - 退出比进入快，键盘高亮不带动画；同级切换只淡入淡出，层级下钻和返回带一点位移；高频筛选不做动画。
 - 减弱动效时所有过渡瞬时、不位移、不用弹簧，只保留透明度的瞬时变化；循环动画静止。
-- 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；例外是 `box-shadow` 作为高度（elevation）随状态过渡、droplet 入场的 `fromBlur`，以及平台主题 `indicatorGlide` 与 `nsh` 折叠高度 `reveal` 的弹簧，代码以 `// motion:` 注明；完整规则见 [`theme.md`](theme.md#材质-动效协同与交互反馈) 与 [`component-authoring.md`](component-authoring.md#动效)。
+- 进退场与位移只动 opacity/transform，不写 `transition-all`、字面量时长或缓动，弹簧只用于甩动与拖拽；写法见 [`component-authoring.md`](component-authoring.md#动效)，时序与预设见 [`theme.md`](theme.md#材质-动效协同与交互反馈)。
 - 减弱透明度时材质改为实色；增强对比度时边与焦点环加粗加强。
 
 验收：[motion.test.tsx](../apps/gallery/tests/motion.test.tsx)、[motion-overlay.test.tsx](../apps/gallery/tests/motion-overlay.test.tsx)、[input-motion.test.tsx](../apps/gallery/tests/input-motion.test.tsx)、[ui-rules.test.ts](../scripts/lint/ui-rules.test.ts)（动效写法）。
@@ -109,12 +109,12 @@
 ## 文字
 
 - **容器随字长。** 字号与行高跟用户的文字倍率放大；能长的容器不封顶，只有长不了的固定盒（条、胶囊、`kbd`）封顶，且盒高与文字封在同一倍率。
-- **截断是最后一招。** 只在完整文字另有出处时截断：单行身份文字尾部省略并允许收窄，路径与文件名中间省略；正文、标题、描述换行，列表行至多两行。
-- **内容可选，chrome 不可选。** 标题、描述、正文、单元格、代码可以选；按钮、图标、头像、时间戳、行号等 chrome 不可选。与拖拽、长按手势冲突时手势赢。
+- **截断是最后一招。** 只在完整文字另有出处时截断；正文、标题、描述换行。
+- **内容可选，chrome 不可选。** 内容可以选中复制，chrome 不可选；与拖拽、长按手势冲突时手势赢。
 
 写法见[文字大小与截断](component-authoring.md#文字大小与截断)与[文字选择](component-authoring.md#文字选择)。
 
-验收：[baseline-text.test.tsx](../apps/gallery/tests/baseline-text.test.tsx)（fontScale 容器随文字增长、窄宽度长词截断）、[font-scale.test.tsx](../apps/gallery/tests/font-scale.test.tsx)、[text-selection.test.tsx](../apps/gallery/tests/text-selection.test.tsx)（内容可选、chrome 不可选）；Input / Select / Tabs 的字长由另一批修，见 [font-scale-controls.test.tsx](../apps/gallery/tests/font-scale-controls.test.tsx)。
+验收：[baseline-text.test.tsx](../apps/gallery/tests/baseline-text.test.tsx)（fontScale 容器随文字增长、窄宽度长词截断）、[font-scale.test.tsx](../apps/gallery/tests/font-scale.test.tsx)、[text-selection.test.tsx](../apps/gallery/tests/text-selection.test.tsx)（内容可选、chrome 不可选）。
 
 ## 环境
 
