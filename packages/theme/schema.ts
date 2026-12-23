@@ -537,11 +537,13 @@ export interface ControlsSpec {
      */
     readonly tinted: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: ModeOrFlat<ColorExpr> };
     /**
-     * The secondary control: a neutral fill, with no edge and no shadow in any theme. `hover` and
-     * `press` are the fill in those states; `"none"` leaves them to `feedback`'s state layer.
+     * The secondary control. A colour is a flat fill with no edge and no shadow: `hover` and
+     * `press` are the fill in those states, and `"none"` leaves them to `feedback`'s state layer.
+     * `{ face: "raised" }` is the raised control face whole, with its edge and shadow; its states are
+     * `feedback.hover.surface` and `feedback.press.surface`, so `hover` and `press` are `"none"`.
      */
     readonly secondary: {
-      readonly face: ModeOrFlat<ColorExpr>;
+      readonly face: ModeOrFlat<FaceExpr>;
       readonly hover: ModeOrFlat<ColorExpr | "none">;
       readonly press: ModeOrFlat<ColorExpr | "none">;
       /**

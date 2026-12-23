@@ -198,7 +198,7 @@ export type IconButtonProps = Omit<
    * The button handles the rejection by settling; report the error in the handler.
    */
   onPress?: () => unknown;
-  /** Default `ghost`: bare until the pointer is over it; `secondary`: a grey fill, no edge; `outline`: an edge, no fill; `destructive`: a dangerous action's.
+  /** Default `ghost`: bare until the pointer is over it; `secondary`: a neutral fill; `outline`: an edge, no fill; `destructive`: a dangerous action's.
    * @default "ghost"
    */
   variant?: IconButtonVariant;
@@ -269,7 +269,7 @@ export type RoundButtonProps = Omit<
    * The button handles the rejection by settling; report the error in the handler.
    */
   onPress?: () => unknown;
-  /** Default `default`, the citrus fill; `secondary` a grey fill.
+  /** Default `default`, the citrus fill; `secondary` a neutral fill.
    * @default "default"
    */
   variant?: RoundButtonVariant;
@@ -492,7 +492,7 @@ export function Action(props: ActionProps) {
 
 /**
  * `default`: the citrus fill, the one main action of a decision area.
- * `secondary`: a grey fill with no edge, the ordinary visible action.
+ * `secondary`: a neutral fill, the ordinary visible action.
  * `outline`: an edge with no fill, a quieter one.
  * `ghost`: bare until the pointer is over it, a quiet toolbar or inline
  * action. `destructive`: a destructive action, the danger tone's tint,
@@ -743,7 +743,7 @@ export function buttonGlyph(variant: Live<ButtonVariant> = "default", o?: Button
   };
 }
 
-/** An icon-only button's variants: `ghost` bare until the pointer is over it, `secondary` a grey fill with no edge, `outline` an edge with no fill, `destructive` a dangerous action's. */
+/** An icon-only button's variants: `ghost` bare until the pointer is over it, `secondary` a neutral fill, `outline` an edge with no fill, `destructive` a dangerous action's. */
 export type IconButtonVariant = "ghost" | "secondary" | "outline" | "destructive";
 
 /**
@@ -755,7 +755,7 @@ export type IconButtonSize = "sm" | "md" | "lg";
 
 /** Options of `iconButtonLook` and `iconButtonGlyph`. */
 export interface IconButtonLookOptions {
-  /** `ghost` (default): bare until the pointer is over it; `secondary`: a grey fill, no edge; `outline`: an edge, no fill; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
+  /** `ghost` (default): bare until the pointer is over it; `secondary`: a neutral fill; `outline`: an edge, no fill; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
   variant?: Live<IconButtonVariant | undefined>;
   /** Default `md`: 28 points across with a pointer, 40 on a touch screen (`sm` and `lg` a step either side). */
   size?: Live<IconButtonSize | undefined>;
@@ -770,7 +770,7 @@ export interface IconButtonLookOptions {
  * `onPress`): a square of the theme's `controlHeight.md` (28 with a pointer,
  * 40 on a touch screen, 44 in Apple's metrics; a hit slop makes 44),
  * `buttonCorner(size)`; `size` reads the control heights (24 / 28 / 32
- * with a pointer). A ghost by default, a grey fill as
+ * with a pointer). A ghost by default, a neutral fill as
  * `secondary`, the danger tone's under the pointer as `destructive`. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). The terminal sizes it to its label.
  */
@@ -885,7 +885,7 @@ export function iconButtonGlyph(o: IconButtonLookOptions = {}) {
   };
 }
 
-/** A round icon button's variants: `default` the citrus fill, `secondary` a grey fill. */
+/** A round icon button's variants: `default` the citrus fill, `secondary` a neutral fill. */
 export type RoundButtonVariant = "default" | "secondary";
 
 /** Options of `roundButtonLook` and `roundButtonGlyph`. */
@@ -945,10 +945,13 @@ function outlinePress(compact = false): ViewStyle {
   return keepOutlineEdge(feedback.press("ghost", { compact }).activeStyle);
 }
 
-/** A press on a secondary control: its own pressed fill, or the theme's state layer over the rest one. */
+/** A press on a secondary control: the pressed surface of a raised one, its own pressed fill, or the theme's state layer over the rest one. */
 function secondaryPress(compact = false): ViewStyle {
-  const { press } = control("button").secondary;
-  const style = feedback.press("ghost", { compact, ink: buttonInk("secondary") }).activeStyle;
+  const { press, raised } = control("button").secondary;
+  const style = feedback.press(raised ? "surface" : "ghost", {
+    compact,
+    ink: buttonInk("secondary"),
+  }).activeStyle;
   return press === null ? style : { ...style, backgroundColor: press };
 }
 
@@ -1178,14 +1181,15 @@ const buttonInk = (variant: ButtonVariant): AnyColorKey =>
         ? "secondary-foreground"
         : "foreground";
 
-/** A secondary control at rest: its grey fill, with no edge and no shadow. */
+/** A secondary control at rest: a flat fill, or the raised face in a theme that raises it. */
 function secondaryStyle(): ViewStyle {
   return control("button").secondary.style;
 }
 
-/** A disabled secondary control where the theme replaces the face: its disabled fill, still with no edge. */
+/** A disabled secondary control where the theme replaces the face: the disabled surface, without its edge on a flat one. */
 function secondaryDisabledStyle(): ViewStyle {
   const face = replacedFace(feedback.disabled.style);
+  if (control("button").secondary.raised) return face;
   return {
     ...face,
     backgroundColor: control("button").secondary.disabled ?? face.backgroundColor,
@@ -1194,9 +1198,10 @@ function secondaryDisabledStyle(): ViewStyle {
   };
 }
 
-/** A secondary control under the pointer: its own hover fill, or the theme's state layer over the rest one. */
+/** A secondary control under the pointer: the hover surface of a raised one, its own hover fill, or the theme's state layer over the rest one. */
 function secondaryHoverStyle(): ViewStyle {
-  const { hover } = control("button").secondary;
+  const { hover, raised } = control("button").secondary;
+  if (raised) return feedback.hoverSurface(buttonInk("secondary"));
   return hover === null ? feedback.hoverStyle(buttonInk("secondary")) : { backgroundColor: hover };
 }
 
@@ -1331,7 +1336,7 @@ const roundRadius = (o?: RoundButtonLookOptions) => roundDiameter(o) / 2;
 
 /**
  * A round icon button's props (a composer's send, a player's play):
- * `default` the citrus fill, `secondary` a grey fill; `size` across (28 with a
+ * `default` the citrus fill, `secondary` a neutral fill; `size` across (28 with a
  * pointer, 40 on a touch screen, a hit slop making 44), or `diameter` points
  * across exactly. Under the pointer it lightens; pressed it sinks by `press.compactScale`
  * (none with reduced motion).
