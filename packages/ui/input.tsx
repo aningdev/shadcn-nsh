@@ -4,7 +4,7 @@ import type { InputRef, InputStyle, ViewStyle } from "nsh";
 import { signal, split } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
-import { control, terminal } from "../theme";
+import { control } from "../theme";
 import { fieldEdgeThickness } from "./lib/field-edge";
 import {
   fieldFrame,
@@ -80,15 +80,11 @@ export type InputProps = Omit<BaseInputProps, "readonly" | "onChange"> & {
 };
 
 /** The room a multiline field keeps around the text it reports: padding above and below, and the
- * well's own edge (the terminal's edge is a cell, already inside the row). */
+ * well's own edge. */
 function multilineFieldPad(size?: FieldSize): number {
   const text = fieldText({ multiline: true, size });
   const room = (value: string | number | undefined) => (typeof value === "number" ? value : 0);
-  return (
-    room(text.paddingTop) +
-    room(text.paddingBottom) +
-    (terminal ? 0 : fieldEdgeThickness(control("field")))
-  );
+  return room(text.paddingTop) + room(text.paddingBottom) + fieldEdgeThickness(control("field"));
 }
 
 const DEFAULT_MAX_LINES = 5;
@@ -231,7 +227,7 @@ function inputLook(o?: FieldLookOptions) {
       // A lone input is its own well: the text takes no `flex`, which a field's text has for the
       // parts beside it.
       return {
-        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).rest),
+        ...lookClasses(fieldFrame(o)).rest,
         ...text(),
         flex: undefined,
         ...read(o?.style),

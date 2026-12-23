@@ -4,7 +4,7 @@ import type { ViewProps } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
-import { control, colors, rounded, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
+import { control, colors, rounded, font } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
@@ -60,8 +60,6 @@ export type TreeRowProps = Omit<ViewProps, "children"> & {
  * that opens with it or a file), its label and a `description` at the end.
  */
 export function TreeRow(props: TreeRowProps) {
-  // structural: the terminal row draws its own marks as text and no icons.
-  if (terminal) return <TerminalTreeRow {...props} />;
   const [, rest] = split(props, [
     "entry",
     "icon",
@@ -157,7 +155,7 @@ export function Tree(props: TreeProps) {
       reveal={props.reveal ?? true}
       class={joinClass(treeFrame().class, props.class)}
       classList={props.classList}
-      listClass={joinClass(treeListLook().class, props.listClass)}
+      listClass={joinClass("p-1.5", props.listClass)}
       itemClass={joinClass(treeItemClass(props.renderItem === undefined), props.itemClass)}
       renderItem={
         props.renderItem === undefined
@@ -186,15 +184,6 @@ const desktop = platform.desktop;
 export const treeRowHeight = (): number => (desktop ? 32 - 4 : controlSize.row);
 
 // Private helpers & looks
-
-/**
- * The list's inset: 6 points around the rows with a pointer or on touch, none on the terminal's
- * own grid.
- */
-function treeListLook(): { class: string } {
-  if (terminal) return { class: "" };
-  return { class: "p-1.5" };
-}
 
 /**
  * A row: quiet until hovered, the selected one in the list's selected fill with its label in the
@@ -249,57 +238,9 @@ const treeIndent = 14;
  * theme switch repaints the frame. The app's `class` and `style` come after both.
  */
 const treeFrame = () => {
-  const look = lookClasses(cardSurface({ elevation: false, terminalBox: false }));
+  const look = lookClasses(cardSurface({ elevation: false }));
   return {
     class: joinClass(look.class, "overflow-hidden text-card-foreground") as string,
     style: look.rest ?? {},
   };
 };
-
-// Terminal
-
-/**
- * A row in a terminal: two columns a level, then the folder's own mark
- * (`▸ ` closed, `▾ ` open, from the row's expanded state) or two blank
- * columns on a leaf, so a level's labels line up and a child's mark sits
- * under its parent's label; no icons. The row draws its marks itself, so
- * the core adds none (a marked first text, or a leading empty box).
- */
-function TerminalTreeRow(props: TreeRowProps) {
-  const indent = props.entry.depth * 2 * TERMINAL_COLUMN;
-  const [, rest] = split(props, [
-    "entry",
-    "icon",
-    "tint",
-    "description",
-    "class",
-    "classList",
-    "style",
-  ]);
-  return (
-    <View
-      {...rest}
-      class={props.class}
-      classList={props.classList}
-      style={[{ flexDirection: "row", alignItems: "center" }, props.style ?? null]}
-    >
-      {indent > 0 ? <View style={{ width: indent, flexShrink: 0 }} /> : null}
-      {props.entry.folder ? (
-        <>
-          <Text class="text-muted-foreground group-aria-expanded:hidden">▸ </Text>
-          <Text class="text-muted-foreground hidden group-aria-expanded:flex">▾ </Text>
-        </>
-      ) : (
-        <View style={{ width: 2 * TERMINAL_COLUMN, flexShrink: 0 }} />
-      )}
-      <Text class={treeLabelClass()} style={{ numberOfLines: 1 }}>
-        {props.entry.label}
-      </Text>
-      {props.description ? (
-        <Text class={inkClass(colors.mutedForeground)} style={{ marginStart: TERMINAL_GAP }}>
-          {props.description}
-        </Text>
-      ) : null}
-    </View>
-  );
-}

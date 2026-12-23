@@ -71,10 +71,9 @@ export function SystemSwitch(props: SystemSwitchProps) {
 
 /**
  * The platforms whose switch `nsh-system-controls` draws, decided once for the module: iOS and
- * Android, outside a terminal (where the system draws nothing and the module's control takes no room).
+ * Android.
  */
-const system =
-  (platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal";
+const system = platform.os === "ios" || platform.os === "android";
 
 /**
  * The system's switch, given this library's props: what the system honors passes, the rest stays

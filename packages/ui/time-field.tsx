@@ -4,7 +4,7 @@ import type { ViewRef, ViewStyle } from "nsh";
 import { reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
-import { colors, feedback, motion, terminal } from "../theme";
+import { colors, feedback, motion } from "../theme";
 import { TimeSegment, calendarLook } from "./lib/calendar-look";
 import {
   buttonTriggerEdge,
@@ -179,7 +179,6 @@ function timeFieldLook(o?: {
     read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
   return {
     get class(): string {
-      if (terminal) return joinClass("h-4 px-2 items-center", well.class) ?? "";
       if (!button()) return well.class;
       return [lookClasses(face()).class, lookClasses(buttonHover(), "hover").class]
         .filter(Boolean)

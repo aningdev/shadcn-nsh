@@ -3,7 +3,7 @@
 import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
-import { colors, terminal, toneColor, type Tone } from "../theme";
+import { colors, toneColor, type Tone } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
 import { type Live, read } from "./lib/utils";
@@ -68,16 +68,15 @@ export function Stat(props: StatProps) {
   // its own Text, after the look's, so an app's part class restyles it.
   const quiet = () => lookClasses({ color: colors.mutedForeground });
   const loud = () => lookClasses({ color: valueColor() });
-  // The label above its value in the terminal too: two rows, so stats set
-  // side by side keep apart and each value stays under its label. Inside a
-  // `StatGroup`, a stat shares the row.
+  // The label sits above its value: two rows, so stats set side by side keep apart and each value
+  // stays under its label. Inside a `StatGroup`, a stat shares the row.
   return (
     <View
       {...rest}
       selectable={props.selectable ?? true}
       class={joinClass(selectionClass, props.class)}
       classList={props.classList}
-      style={[statFrame(grouped), props.style ?? null]}
+      style={[pointerStat(grouped), props.style ?? null]}
     >
       <Text class={joinClass(quiet().class, props.labelClass)} style={{ fontSize: type.label }}>
         {props.label}
@@ -134,10 +133,6 @@ const StatGroupContext = context(false);
 const type = { label: 12, value: 15 };
 
 /** The figure's frame with a pointer or a touch screen: a small gap, and a share of the row inside a group. */
-function statFrame(grouped: boolean): ViewStyle {
-  return terminal ? {} : pointerStat(grouped);
-}
-
 function pointerStat(grouped: boolean): ViewStyle {
   return {
     gap: 3,
@@ -151,9 +146,7 @@ function statGroupRow(): ViewStyle {
   return { flexDirection: "row", flexWrap: "wrap", gap: 12 };
 }
 
-// Terminal
-
-/** Room after a truncated value: 8 points, none in the terminal (the grid is the room). */
+/** Room after a truncated value: 8 points. */
 function valuePadEnd(truncate: boolean | undefined): number | undefined {
-  return truncate && !terminal ? 8 : undefined;
+  return truncate ? 8 : undefined;
 }

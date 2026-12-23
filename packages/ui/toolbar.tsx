@@ -1,7 +1,7 @@
 // A bar of tools that moves what does not fit into a menu.
 
 import type { JSX, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";
+import { cleanup, computed, context, effect, signal, split, View } from "nsh";
 import {
   Toolbar as BaseToolbar,
   ToolbarGroup as BaseToolbarGroup,
@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { stroke, terminal, TERMINAL_GAP } from "../theme";
+import { stroke } from "../theme";
 import { IconButton } from "./button";
 import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -118,7 +118,7 @@ export type ToolbarOverflowProps = {
 /**
  * The bar: one toolbar for screen readers, arrow keys along `axis`.
  *
- * When a `ToolbarOverflow` is present inside a horizontal non-terminal bar, items wrapped in
+ * When a `ToolbarOverflow` is present inside a horizontal bar, items wrapped in
  * `ToolbarItem` measure themselves with `onLayout`, lower-priority tools (or whole `fold="unit"`
  * `ToolbarGroup`s) fold into the overflow menu as space narrows, and the bar draws the rules
  * between visible units while hiding until its initial measurements arrive.
@@ -155,7 +155,7 @@ export function Toolbar(props: ToolbarProps) {
         }}
         style={[
           track().rest,
-          ctx.hasOverflow() && !vertical() && !terminal ? { maxWidth: "100%", minWidth: 0 } : null,
+          ctx.hasOverflow() && !vertical() ? { maxWidth: "100%", minWidth: 0 } : null,
           props.style ?? null,
           !ctx.ready() ? { opacity: 0 } : null,
         ]}
@@ -187,11 +187,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
   // When a bar uses `ToolbarOverflow` and every `ToolbarItem` in this group folded, hide the
   // group container with `display: "none"` (rather than unmounting) so items stay registered.
   const groupHidden = () =>
-    bar.hasOverflow() &&
-    !bar.vertical() &&
-    !terminal &&
-    registeredIds().length > 0 &&
-    !bar.unitVisible(unitId);
+    bar.hasOverflow() && !bar.vertical() && registeredIds().length > 0 && !bar.unitVisible(unitId);
 
   const origRegister = bar.registerItem;
   const trackedBar: ToolbarContextValue = {
@@ -235,7 +231,7 @@ export function ToolbarSeparator(props: ToolbarSeparatorProps) {
   const rule = toolbarRule(bar.vertical());
   // When `ToolbarOverflow` is present, the bar owns the rules between visible units.
   return (
-    <If when={!(bar.hasOverflow() && !bar.vertical() && !terminal)}>
+    <If when={!(bar.hasOverflow() && !bar.vertical())}>
       <BaseToolbarSeparator
         {...rest}
         class={joinClass(rule.class, props.class)}
@@ -356,7 +352,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
         <MenuTrigger>
           {/* An icon button's `md` side is the width the folding budget reserves
            * (`toggleSizes.md.side`): the bar still folds where it did. `expanded` says what
-           * the press opened; the terminal draws the ellipsis as text. */}
+           * the press opened. */}
           <IconButton
             ref={(node) => bar.setOverflowTrigger(node)}
             size="md"
@@ -367,12 +363,10 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
             accessibilityLabel={props.accessibilityLabel ?? t("ui.more")}
             disabled={isDisabled()}
             tooltip={props.tooltip}
-            icon={terminal ? undefined : Ellipsis}
+            icon={Ellipsis}
             onLayout={({ bounds }) => bar.setOverflowWidth(bounds.size.width)}
             style={props.style ?? null}
-          >
-            {terminal ? <Text>⋯</Text> : undefined}
-          </IconButton>
+          />
         </MenuTrigger>
         <MenuContent
           side={props.side}
@@ -517,7 +511,7 @@ function groupChrome(vertical: boolean): ViewStyle {
   return {
     flexDirection: vertical ? "column" : "row",
     alignItems: "center",
-    gap: terminal ? TERMINAL_GAP : 2,
+    gap: 2,
   };
 }
 
@@ -536,8 +530,8 @@ function createToolbarState(
 } {
   const barWidth = signal(0);
   const hasOverflow = signal(false);
-  // Folding only happens in a horizontal bar with an overflow menu and no terminal.
-  const folds = () => hasOverflow() && !vertical() && !terminal;
+  // Folding only happens in a horizontal bar with an overflow menu.
+  const folds = () => hasOverflow() && !vertical();
   const overflowAlwaysShown = signal(false);
   const overflowWidth = signal<number | undefined>(undefined);
   const overflowTrigger = signal<ViewRef | null>(null);

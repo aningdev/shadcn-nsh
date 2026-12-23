@@ -9,7 +9,6 @@ import {
   reduceMotion,
   signal,
   split,
-  token,
   View,
 } from "nsh";
 import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
@@ -27,8 +26,6 @@ import {
   motion,
   rounded,
   stroke,
-  terminal,
-  TERMINAL_COLUMN,
   controlFace,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
@@ -77,7 +74,7 @@ export type ButtonProps = Omit<
   /**
    * The icon before the label (a lucide `IconNode`, such as `Plus`, or an image source, such as a
    * set's SVG `data:` URI), sized and tinted by the variant, the size and the state
-   * (`buttonGlyph`). The terminal draws none.
+   * (`buttonGlyph`).
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
@@ -134,8 +131,7 @@ export function Button(props: ButtonProps) {
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks. Pending,
   // the label stays and the spinner swaps with the leading icon through `Swap`, or grows in
   // before the label when there is none.
-  // The terminal draws no icons; its label alone carries the button.
-  const hasIcon = () => !!props.icon && !terminal;
+  const hasIcon = () => !!props.icon;
   const content = (
     <>
       <If when={hasIcon()}>
@@ -211,8 +207,7 @@ export type IconButtonProps = Omit<
   accessibilityLabel: string;
   /**
    * The icon (a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI), in
-   * `iconButtonGlyph`'s size and tint: the danger tone as `destructive`. In the terminal, which
-   * draws no icons, `accessibilityLabel` is its text.
+   * `iconButtonGlyph`'s size and tint: the danger tone as `destructive`.
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
@@ -277,8 +272,7 @@ export type RoundButtonProps = Omit<
   diameter?: number;
   /**
    * The icon (a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI), in
-   * `roundButtonGlyph`'s size and tint. In the terminal, which draws no icons,
-   * `accessibilityLabel` is its text.
+   * `roundButtonGlyph`'s size and tint.
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
@@ -666,7 +660,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOp
       return {
         // The least height is the size's: a label the user's text size grows takes the button past it.
         minHeight: dims.height,
-        paddingHorizontal: terminal ? TERMINAL_COLUMN : dims.pad,
+        paddingHorizontal: dims.pad,
         ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
         ...BUTTON_CONTENT,
@@ -761,7 +755,7 @@ export interface IconButtonLookOptions {
  * `buttonCorner(size)`; `size` reads the control heights (24 / 28 / 32
  * with a pointer). A ghost by default, a neutral fill as
  * `secondary`, the danger tone's under the pointer as `destructive`. Pressed it sinks by `press.compactScale` (none with reduced
- * motion). The terminal sizes it to its label.
+ * motion).
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
   return lookAsClasses(iconButtonStyles(o), undefined, () => iconButtonClasses(o));
@@ -794,8 +788,8 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
     get style(): ViewStyle {
       const side = iconButtonDimensions(o).side;
       return {
-        width: terminal ? undefined : side,
-        height: terminal ? undefined : side,
+        width: side,
+        height: side,
         alignItems: "center",
         justifyContent: "center",
         ...rounded(iconButtonCorner(o)),
@@ -804,7 +798,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
           ? control("button").destructive.style
           : outline()
             ? outlineRest()
-            : { borderColor: "transparent", backgroundColor: ghostFill() }),
+            : { borderColor: "transparent", backgroundColor: "transparent" }),
         ...(secondary() ? secondaryStyle() : {}),
         ...buttonStateTransition(),
       };
@@ -849,7 +843,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       if (secondary()) return disabledFaceClass(secondaryDisabledStyle());
       return disabledFaceClass({
         borderColor: "transparent",
-        backgroundColor: ghostFill(),
+        backgroundColor: "transparent",
         boxShadow: "none",
       });
     },
@@ -910,16 +904,9 @@ function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): s
   return read(variant) === "default" ? colors.primaryForeground : control("button").secondary.ink;
 }
 
-/**
- * The resting fill of a ghost control: none, bare until the pointer is over
- * it; in the terminal, which shows no hover until the pointer is there and no
- * outline to hint at one, a soft `secondary` band, so it reads as pressable.
- */
-const ghostFill = () => (terminal ? token("secondary") : "transparent");
-
-/** An outline button at rest: the outline look, with a ghost's band in the terminal. */
+/** An outline button at rest: the outline look. */
 function outlineRest(): ViewStyle {
-  return { ...outlineStyle(), backgroundColor: ghostFill() };
+  return { ...outlineStyle(), backgroundColor: "transparent" };
 }
 
 /** A state paint over an outline control, keeping the outline's edge. */
@@ -1218,7 +1205,7 @@ function restFace(variant: ButtonVariant): ViewStyle {
   if (variant === "outline") return outlineRest();
   if (variant === "ghost") {
     return {
-      backgroundColor: ghostFill(),
+      backgroundColor: "transparent",
       borderColor: "transparent",
     };
   }
@@ -1234,7 +1221,7 @@ function disabledFace(variant: ButtonVariant): ViewStyle | undefined {
   if (variant === "outline") return outlineRest();
   if (feedback.disabled.replaceFace) {
     if (variant === "ghost") {
-      return { backgroundColor: ghostFill(), borderColor: "transparent", boxShadow: "none" };
+      return { backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" };
     }
     return variant === "secondary"
       ? secondaryDisabledStyle()

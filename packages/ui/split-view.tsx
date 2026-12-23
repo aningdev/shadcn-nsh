@@ -21,7 +21,6 @@ import {
   stroke,
   surfaceBorderBottom,
   surfaceBorderWidth,
-  terminal,
   windowContentSurface,
   resolveSurface,
   type ResolvedSurface,
@@ -314,11 +313,11 @@ const splitViewLook = {
 function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
   const framed = column === "sidebar";
   return {
-    /** The sidebar's content frame: its material, and in a terminal only its fill. */
+    /** The sidebar's content frame: its material. */
     frame: (): ViewStyle => {
       const { materialStyle } = resolveSurface({ layer: "chrome" });
       return {
-        ...(terminal ? { backgroundColor: materialStyle.backgroundColor } : materialStyle),
+        ...materialStyle,
         flex: 1,
       };
     },

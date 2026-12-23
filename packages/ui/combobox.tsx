@@ -25,18 +25,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import {
-  animate,
-  colors,
-  control,
-  feedback,
-  font,
-  motion,
-  rounded,
-  terminal,
-  shape,
-  stroke,
-} from "../theme";
+import { animate, colors, control, feedback, font, motion, rounded, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { disabledFadeClass } from "./lib/feedback";
 import {
@@ -81,7 +70,6 @@ import {
   lookClasses,
   placeholderInkClass,
   strokeWidthClass,
-  type LookState,
 } from "./lib/look";
 import { cssMotion, motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
@@ -311,7 +299,7 @@ export function ComboboxToggle(props: {
       focusable
       accessibilityState={{ expanded: props.open, hasPopup: true }}
       class={joinClass(
-        joinClass(look().class, splitLook(feedback.hoverStyle(), "hover").class),
+        joinClass(look().class, lookClasses(feedback.hoverStyle(), "hover").class),
         props.class,
       )}
       classList={props.classList}
@@ -325,7 +313,7 @@ export function ComboboxToggle(props: {
         look().rest,
         props.style ?? null,
       ]}
-      hoverStyle={splitLook(feedback.hoverStyle()).rest}
+      hoverStyle={lookClasses(feedback.hoverStyle()).rest}
     >
       <Chevron open={props.open} />
     </View>
@@ -518,12 +506,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
           focusVisibleStyle={look.focusVisibleStyle}
           onPress={remove}
         >
-          {terminal ? (
-            // structural: a terminal draws its mark as text, since it draws no icons.
-            terminalChipRemove(look.removeGlyph.tint)
-          ) : (
-            <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
-          )}
+          <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
         </BaseButton>
       </If>
     </View>
@@ -962,29 +945,30 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
 
   return {
     get class(): string {
-      if (terminal) return joinClass(field().class, fade()) ?? "";
       if (button()) {
         return [
-          splitLook(buttonFace()).class,
-          splitLook(buttonHover(), "hover").class,
-          splitLook(buttonFocusWithin(), "focus-within").class,
-          splitLook(expanded(), "aria-expanded").class,
+          lookClasses(buttonFace()).class,
+          lookClasses(buttonHover(), "hover").class,
+          lookClasses(buttonFocusWithin(), "focus-within").class,
+          lookClasses(expanded(), "aria-expanded").class,
           fade(),
         ]
           .filter(Boolean)
           .join(" ");
       }
       return (
-        joinClass(joinClass(field().class, splitLook(expanded(), "aria-expanded").class), fade()) ??
-        ""
+        joinClass(
+          joinClass(field().class, lookClasses(expanded(), "aria-expanded").class),
+          fade(),
+        ) ?? ""
       );
     },
     get style(): ViewStyle {
       if (button()) {
         const field = control("field");
         return {
-          ...splitLook(buttonFace()).rest,
-          ...splitLook(buttonFocusWithin()).rest,
+          ...lookClasses(buttonFace()).rest,
+          ...lookClasses(buttonFocusWithin()).rest,
           ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
           transitionProperty: reduceMotion()
             ? "none"
@@ -1001,11 +985,11 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return button() ? splitLook(buttonHover()).rest : field().hoverStyle;
+      return button() ? lookClasses(buttonHover()).rest : field().hoverStyle;
     },
     // The focus line's outline; its edge and face are the `focus-within:` classes.
     get focusWithinStyle(): ViewStyle | undefined {
-      return button() ? splitLook(buttonFocusWithin()).rest : field().focusWithinStyle;
+      return button() ? lookClasses(buttonFocusWithin()).rest : field().focusWithinStyle;
     },
     get inputClass(): string {
       // The field's text is the `label` role, 14 with a pointer and 15 on touch; another step takes
@@ -1118,34 +1102,27 @@ function chipBoxHeight(): number {
  * on the slot's ground and edge, with its corner; the label in the badge's size and weight, stopped
  * at `BAR_TEXT_CAP` with the chip growing to hold it. `leading`
  * goes at the start, the remove button at the end: a square as tall as the chip, its mark in the
- * text color at half strength, whole under the pointer (a terminal's mark is text, so that part
- * draws it). A disabled chip dims to half.
+ * text color at half strength, whole under the pointer. A disabled chip dims to half.
  */
 function chipLook(o?: ChipLookOptions) {
   return {
     get class(): string {
-      // A terminal draws the chip's look in style.
-      if (terminal) return "";
-      return joinClass("text-foreground", splitLook(chipFrame(o)).class);
+      return joinClass("text-foreground", lookClasses(chipFrame(o)).class);
     },
     get style(): ViewStyle {
-      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).rest) ?? {};
+      return lookClasses(chipFrame(o)).rest ?? {};
     },
     get textStyle(): TextStyle {
       return {
         fontSize: font.size("detail"),
         fontWeight: font.weight("label"),
-        // A terminal draws the chip's ink in style.
-        ...(terminal ? { color: colors.foreground } : {}),
       };
     },
     get removeClass(): string {
-      if (terminal) return "";
       return `items-center justify-center opacity-[${feedback.passive.restOpacity}] enabled:hover:opacity-100`;
     },
     get removeStyle(): ViewStyle | undefined {
       // Its mark sits 4 points nearer the label than the chip's gap.
-      if (terminal) return undefined;
       const boxHeight = chipBoxHeight();
       return { width: boxHeight, height: boxHeight, marginStart: -4 };
     },
@@ -1173,10 +1150,6 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
     ...(chip.edge ? { borderColor: chip.edge } : {}),
     opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
   };
-  if (terminal) {
-    // The terminal's chip is its text in the field's row: no height, no corner, a Cell's edge.
-    return { ...face, paddingStart: 0, paddingEnd: 0, borderWidth: stroke.control };
-  }
   // density: the badge's own 6-point text room with a pointer, 8 on touch.
   const textPad = pointer ? 6 : 8;
   const boxHeight = chipBoxHeight();
@@ -1190,25 +1163,16 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
   };
 }
 
-/** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
-function splitLook(
-  style: ViewStyle | undefined,
-  state?: LookState,
-): { class: string; rest: ViewStyle | undefined } {
-  return terminal ? { class: "", rest: style } : lookClasses(style, state);
-}
-
 /**
  * The toggle's look: a step inside a control's corners (`radius-md`), as a class; a square around
- * the 24-point `md` step for the field's own step, and the terminal keeps 24.
+ * the 24-point `md` step for the field's own step.
  */
 function toggleLook(size?: FieldSize): {
   class: string;
   rest: ViewStyle | undefined;
   side: number;
 } {
-  const base = splitLook(rounded(shape.control, 1));
-  if (terminal) return { ...base, side: toggleSide };
+  const base = lookClasses(rounded(shape.control, 1));
   return {
     ...base,
     side: toggleSide + fieldSize(size).height - fieldSize().height,
@@ -1234,18 +1198,11 @@ function chipsLook(size?: FieldSize): ViewStyle {
   };
 }
 
-// Terminal
-
-/** A chip's remove mark in a terminal, which draws no icons. */
-function terminalChipRemove(tint: string) {
-  return <Text style={{ color: tint }}>×</Text>;
-}
-
-/** A chip's entrance: it pops in on the theme's `motion.base`, a popup's pace; a terminal draws
- * no transitions, so a chip appears still. The animation is an `AnimatedValue` moving from
- * wherever it is, so an interrupted entrance continues instead of restarting from zero. */
+/** A chip's entrance: it pops in on the theme's `motion.base`, a popup's pace. The animation is
+ * an `AnimatedValue` moving from wherever it is, so an interrupted entrance continues instead of
+ * restarting from zero. */
 function chipPop(): ViewStyle | null {
-  if (terminal || reduceMotion()) return null;
+  if (reduceMotion()) return null;
   const progress = createAnimatedValue(0);
   cleanup(() => {
     void progress.stop();
@@ -1261,28 +1218,24 @@ function chipPop(): ViewStyle | null {
   };
 }
 
-/** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */
+/** Where the query starts: 4 points in beside chips, the field's own padding otherwise. */
 function queryStart(hasChips: boolean | undefined, step = 0): number {
-  if (terminal) return triggerPadding();
   if (!hasChips) return triggerPadding() + step;
   return 4;
 }
 
-/** The field's resting focus line: the theme's own line clears the outline, else the ring; a terminal draws neither. */
+/** The field's resting focus line: the theme's own line clears the outline, else the ring. */
 function focusOutline(focusLine: boolean | undefined, tone: string): ViewStyle {
-  if (terminal) return {};
   return focusLine ? { outlineStyle: "none", outlineWidth: 0 } : fieldRing(tone);
 }
 
-/** The input's own outline, taken off where the field draws its edge; a terminal has none. */
+/** The input's own outline, taken off where the field draws its edge. */
 function inputOutline(): ViewStyle {
-  if (terminal) return {};
   return { outlineStyle: "none" };
 }
 
-/** A chips row's vertical room: the field's spare height each side, none in the terminal. */
+/** A chips row's vertical room: the field's spare height each side. */
 function chipsPad(size?: FieldSize): number {
-  if (terminal) return 0;
   const inner = fieldSize(size).height - fieldEdgeThickness(control("field"));
   return Math.max((inner - chipHeight) / 2, 0);
 }

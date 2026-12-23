@@ -15,7 +15,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, font, motion, rounded, stroke, terminal } from "../theme";
+import { colors, control, font, motion, rounded, stroke } from "../theme";
 import { focusRingClass } from "./lib/feedback";
 import {
   Car,
@@ -135,16 +135,11 @@ export function EmojiTabs(props: {
             tooltip={tooltipBubble(g().label())}
             class={`${control("list").hoverClass} ${control("list").highlightClass(false)} items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
-            {terminal ? (
-              // structural: a terminal has no icons, so the tab shows the group's emoji.
-              <Text>{g().emoji}</Text>
-            ) : (
-              <Icon
-                icon={g().icon}
-                size={platform.desktop ? 17 : 21}
-                tint={props.group === g().id ? colors.foreground : colors.mutedForeground}
-              />
-            )}
+            <Icon
+              icon={g().icon}
+              size={platform.desktop ? 17 : 21}
+              tint={props.group === g().id ? colors.foreground : colors.mutedForeground}
+            />
           </Tab>
         )}
       </Each>
@@ -423,26 +418,24 @@ const mutedBodyClass = () => inkClass(colors.mutedForeground);
 const mutedBodyStyle = (): TextStyle => ({ fontSize: font.size("body") });
 
 /**
- * The groups, their names and their tabs' icons; in the terminal, which draws no icons, an emoji of
- * the group (two Cells, no variation selector, whose width terminals disagree on). A name is a
- * function: `t` reads the language where the tab or the heading draws it.
+ * The groups, their names and their tabs' icons. A name is a function: `t` reads the language where
+ * the tab or the heading draws it.
  */
-const emojiGroups: { id: EmojiGroupId; label: () => string; icon: IconNode; emoji: string }[] = [
-  { id: "recent", label: () => t("ui.emojiPicker.frequentlyUsed"), icon: Clock, emoji: "🕘" },
+const emojiGroups: { id: EmojiGroupId; label: () => string; icon: IconNode }[] = [
+  { id: "recent", label: () => t("ui.emojiPicker.frequentlyUsed"), icon: Clock },
   {
     id: "smileysEmotion",
     label: () => t("ui.emojiPicker.smileysEmotion"),
     icon: Smile,
-    emoji: "😀",
   },
-  { id: "peopleBody", label: () => t("ui.emojiPicker.peopleBody"), icon: User, emoji: "👋" },
-  { id: "animalsNature", label: () => t("ui.emojiPicker.animalsNature"), icon: Leaf, emoji: "🐻" },
-  { id: "foodDrink", label: () => t("ui.emojiPicker.foodDrink"), icon: Utensils, emoji: "🍔" },
-  { id: "travelPlaces", label: () => t("ui.emojiPicker.travelPlaces"), icon: Car, emoji: "🚗" },
-  { id: "activities", label: () => t("ui.emojiPicker.activities"), icon: Volleyball, emoji: "⚽" },
-  { id: "objects", label: () => t("ui.emojiPicker.objects"), icon: Lightbulb, emoji: "💡" },
-  { id: "symbols", label: () => t("ui.emojiPicker.symbols"), icon: Heart, emoji: "🔣" },
-  { id: "flags", label: () => t("ui.emojiPicker.flags"), icon: Flag, emoji: "🏁" },
+  { id: "peopleBody", label: () => t("ui.emojiPicker.peopleBody"), icon: User },
+  { id: "animalsNature", label: () => t("ui.emojiPicker.animalsNature"), icon: Leaf },
+  { id: "foodDrink", label: () => t("ui.emojiPicker.foodDrink"), icon: Utensils },
+  { id: "travelPlaces", label: () => t("ui.emojiPicker.travelPlaces"), icon: Car },
+  { id: "activities", label: () => t("ui.emojiPicker.activities"), icon: Volleyball },
+  { id: "objects", label: () => t("ui.emojiPicker.objects"), icon: Lightbulb },
+  { id: "symbols", label: () => t("ui.emojiPicker.symbols"), icon: Heart },
+  { id: "flags", label: () => t("ui.emojiPicker.flags"), icon: Flag },
 ];
 
 /** The groups' headings, read where the picker draws them, so a language change lands. */
@@ -460,14 +453,11 @@ const tones: { tone: EmojiSkinTone; hand: string; label: () => string }[] = [
 ];
 
 /**
- * The picker's frame: in the terminal as wide as its grid, twelve cells of three columns and the
- * rows' padding; elsewhere 342 points, or the container's width when that is narrower, so the
- * cells share it. `fill` lets it share the container. The grid: twelve columns in the terminal,
- * nine emoji a row with a pointer, eight on touch.
+ * The picker's frame: 342 points, or the container's width when that is narrower, so the
+ * cells share it. `fill` lets it share the container. The grid: nine emoji a row with a pointer,
+ * eight on touch.
  */
 function emojiPickerLook(fill: boolean | undefined): { class: string; columns: number } {
-  // fixed: the terminal's frame is as wide as its twelve-Cell grid.
-  if (terminal) return { class: fill ? "flex-1" : "h-[392px] w-[304px]", columns: 12 };
   // density: nine emoji a row with a pointer, eight on touch.
   return {
     class: fill ? "flex-1" : "h-[392px] w-[342px] max-w-full",
@@ -494,15 +484,12 @@ const emojiPickerClasses = {
 
 /**
  * An emoji cell's look: quiet until the pointer or the keys are on it (the list's hover wash and
- * highlight, one gray for both, as Slack's), sunk while pressed; in the terminal three Cells, the
- * emoji's two and a column between them. On touch a press is the wash (`active:`), since the cell
- * never hovers. Its corner is the list row's (`itemRadius`, concentric with the panel), not the
- * fixed `radius-md` of the square glyph buttons above: a glyph cell stretches with its column.
+ * highlight, one gray for both, as Slack's), sunk while pressed. On touch a press is the wash
+ * (`active:`), since the cell never hovers. Its corner is the list row's (`itemRadius`, concentric
+ * with the panel), not the fixed `radius-md` of the square glyph buttons above: a glyph cell
+ * stretches with its column.
  */
 function emojiItemLook(): string {
-  if (terminal) {
-    return `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`;
-  }
   const corner = lookClasses(rounded(itemRadius())).class;
   const activeHover = stateClass(
     lookClasses({ backgroundColor: control("list").hover }).class,

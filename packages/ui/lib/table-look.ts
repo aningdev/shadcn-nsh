@@ -23,7 +23,7 @@ export const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} bor
  * both on the base table. The app's `class` and `style` come after both.
  */
 export const tableFrame = () => {
-  const look = lookClasses(cardSurface({ elevation: false, terminalBox: false }));
+  const look = lookClasses(cardSurface({ elevation: false }));
   return {
     class: joinClass(look.class, "text-card-foreground"),
     style: look.rest ?? {},

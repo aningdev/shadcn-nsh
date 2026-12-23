@@ -30,7 +30,6 @@ import {
   resolveSurface,
   rounded,
   surfaceBorderWidth,
-  terminal,
   font,
   shape,
 } from "../theme";
@@ -499,7 +498,7 @@ interface ToasterStore {
 function createStore(defaults: ToasterProps): ToasterStore {
   return {
     defaults,
-    manager: new ToastManager(terminal ? { exitDuration: 0 } : undefined),
+    manager: new ToastManager(),
     shown: signal<ToastEntry[]>([]),
     records: signal<Record<string, ToastRecord>>({}),
     expanded: signal(false),
@@ -594,11 +593,6 @@ function raise(store: ToasterStore, title: string, options?: ToastOptions): stri
   if (store.records()[id]) {
     store.dismissals.delete(id);
     store.lingering.delete(id);
-  }
-  if (terminal) {
-    for (const entry of store.shown()) {
-      if (entry.id !== id) dismiss(store, entry.id, { reason: "imperative" });
-    }
   }
   const record: ToastRecord = { title, onDismiss: options?.onDismiss, testID: options?.testID };
   if (options?.description) record.description = options.description;
@@ -749,28 +743,6 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
       .filter((entry) => entry.status !== "ending")
       .at(-1);
   const draw = () => {
-    if (terminal) {
-      return (
-        <ToastStack
-          role="region"
-          accessibilityLabel={t("ui.toast.notifications")}
-          onCancel={() => {
-            const id = newest()?.id;
-            if (id) dismiss(props.store, id, { reason: "escape" });
-          }}
-        >
-          <Each of={props.store.shown()} key={(entry) => entry.id}>
-            {(entry) => (
-              <ToastItem
-                store={props.store}
-                entry={entry()}
-                swipeDirection={toastSwipeDirection(side())}
-              />
-            )}
-          </Each>
-        </ToastStack>
-      );
-    }
     return (
       <Overlay
         style={{
@@ -813,9 +785,9 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
       </Overlay>
     );
   };
-  if (!terminal) cleanup(registerLayer("toast", draw));
+  cleanup(registerLayer("toast", draw));
   // An open dialog's layer draws this overlay itself, above its card; the root copy stands down.
-  return <>{() => (!terminal && hasModalRoot() ? null : draw())}</>;
+  return <>{() => (hasModalRoot() ? null : draw())}</>;
 }
 
 /** One toast in the stack: the look, the parts, and what its record says they show. */

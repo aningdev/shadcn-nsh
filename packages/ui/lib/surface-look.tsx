@@ -57,9 +57,6 @@ interface CardSurfaceOptions {
   /** Draw the card's shadow (`resolveSurface({ role: "card" })`); `false` keeps the body
    * alone where a host clips its content (`resolveSurface({ role: "card", elevation: false })`). */
   elevation?: boolean;
-  /** In the terminal, draw the boxed section finish (its edge and the cell
-   * padding around content); `false` keeps the card face alone. */
-  terminalBox?: boolean;
 }
 
 /**
@@ -71,7 +68,7 @@ interface CardSurfaceOptions {
  * (`overflow: "hidden"` for content that reaches its edges).
  */
 export function cardSurface(o?: CardSurfaceOptions): ViewStyle {
-  if (terminal && o?.terminalBox !== false) {
+  if (terminal) {
     return {
       borderWidth: stroke.hairline,
       borderColor: colors.border,

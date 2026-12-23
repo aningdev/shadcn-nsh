@@ -135,7 +135,7 @@ Look at the result in light and dark, with a pointer and on touch (44 points or 
 - Components that draw icons expose glyph helpers (`buttonGlyph`, `iconButtonGlyph`, `roundButtonGlyph`, `toggleGlyph`, `menuItemGlyph`) so icon size and tint match the surrounding label. Props that take an icon (for example `SelectTrigger`'s `icon`, `Alert`'s, `MarkerIcon`'s) accept `IconSource` directly.
 - For external icon sets, add the set (`nsh-icon`, `nsh-icon-lucide`, …) and pass its icon value anywhere an `IconSource` is accepted. A string image follows the same size and tint through its alpha; node-only features such as `weight`, `fill`, and RTL mirroring do not apply to strings.
 - Native menu items take an image, not a view: use `iconImage(iconNode, options?)` from `@/lib/ui/icons` (`options.weight` defaults to `2`; `options.ink` defaults to `"currentColor"`).
-- The terminal draws no icons: `Icon` shows nothing there except `Check` (the `✓` mark). Use `IconLabel` with a short word for icon-only controls in the terminal.
+- The terminal is best effort: `Icon` draws the common ones (check, ×, chevrons, plus, minus, …, star) as a text glyph there and nothing for the rest.
 
 ## Styling rules for apps
 

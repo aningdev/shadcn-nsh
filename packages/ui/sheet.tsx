@@ -20,15 +20,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import {
-  colors,
-  cornerCurve,
-  shape,
-  stroke,
-  surfaceBorderWidth,
-  terminal,
-  resolveSurface,
-} from "../theme";
+import { cornerCurve, shape, surfaceBorderWidth, resolveSurface } from "../theme";
 import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { hasFillClass, joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
@@ -510,12 +502,8 @@ export function sheetPanel(side: SheetSide): ViewStyle {
 
 // Private helpers
 
-/** A sheet panel's face and edge: the modal layer's face in a window; a terminal draws its edge
- * alone, with no material. */
+/** A sheet panel's face and edge: the modal layer's face in a window. */
 function sheetPanelFaceLook(): { readonly edgeWidth: number; readonly face: ViewStyle } {
-  if (terminal) {
-    return { edgeWidth: stroke.hairline, face: { borderColor: colors.border } };
-  }
   const modal = resolveSurface({ layer: "modal" }).style;
   const edge = modal.borderColor;
   return {

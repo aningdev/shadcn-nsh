@@ -11,7 +11,6 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
 import { formatDateValue } from "./lib/date-format";
@@ -577,7 +576,7 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     calendarStyle: calendarLook.calendar,
     headerStyle: calendarLook.header,
-    bodyStyle: datePickerBodyStyle(),
+    bodyStyle: { gap: calendarLook.monthGap },
     get itemClass(): string {
       return calendarLook.itemClass;
     },
@@ -607,9 +606,4 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     renderSegment: (segment: { label: string }) => <TimeSegment label={segment.label} />,
   };
-}
-
-/** The gap between months. A terminal calendar has no extra gap between its rows. */
-function datePickerBodyStyle(): ViewStyle | undefined {
-  return terminal ? undefined : { gap: calendarLook.monthGap };
 }

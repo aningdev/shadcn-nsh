@@ -20,7 +20,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, controlFace, feedback, font, stroke, terminal } from "../theme";
+import { colors, controlFace, feedback, font, stroke } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -82,8 +82,7 @@ export function DockTab(props: {
   /**
    * The tab can be closed: it draws a close button that calls this. With a pointer it sits over
    * the tab's end, faded in while the pointer is on the tab; a touch screen keeps it beside the
-   * title, on the shown tab alone; a terminal sets it beside the title, shown while the pointer is
-   * on the tab (`dockTabCloseClass` spells the three out).
+   * title, on the shown tab alone (`dockTabCloseClass` spells the two out).
    */
   onClose?: () => void;
   /** What screen readers say for the close button.
@@ -282,20 +281,15 @@ function dockLabel(): TextStyle {
  *   own `hover:bg-secondary` reads against the tab's fill as the tab does.
  * - A touch screen has no hover to bring a faded button in, so it sits in the row beside the
  *   title (`-mr-1.5` pulls it out to the tab's edge) and is always visible.
- * - A terminal has no room past the title, so its button is in the row too; there a pointer can
- *   arrive (a mouse in a terminal emulator), so it fades in on the tab's hover as the pointer's
- *   does, with no fill of its own.
  *
  * Which tabs draw it is the other half of the convention (`DockTab`'s `onClose`): a pointer shows
  * every tab's, since one can be closed without looking at it first; a touch screen shows only the
  * active tab's, so a tap on any other tab selects it instead of closing it by accident.
  */
 const dockTabCloseClass = (): string =>
-  terminal
-    ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
-    : platform.desktop
-      ? `absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 ${motionClass("opacity")} group-hover:opacity-100 hover:bg-secondary`
-      : `-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) ${pressedClass()}`;
+  platform.desktop
+    ? `absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 ${motionClass("opacity")} group-hover:opacity-100 hover:bg-secondary`
+    : `-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) ${pressedClass()}`;
 
 /**
  * A `DockArea`'s parts (spread it): groups and docks on the inset, a tab

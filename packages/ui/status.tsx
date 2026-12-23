@@ -3,7 +3,7 @@
 import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, Text, View } from "nsh";
 
-import { colors, font, motion, terminal, toneColor, type Tone } from "../theme";
+import { colors, font, motion, toneColor, type Tone } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { type Live, read } from "./lib/utils";
@@ -22,9 +22,8 @@ export type StatusProps = Omit<ViewProps, "children"> & {
 
 /** A state in a list row or a header, quieter than a `Badge`: a round dot
  * and a word, tinted only for a tone that matters (an active window); the
- * dot's color crosses over as the state changes. The word alone in the
- * terminal. The word's ink and the dot's fill are classes, so an app's
- * `class` (or `labelClass`) restyles them. */
+ * dot's color crosses over as the state changes. The word's ink and the
+ * dot's fill are classes, so an app's `class` (or `labelClass`) restyles them. */
 export function Status(props: StatusProps) {
   const [, rest] = split(props, [
     "label",
@@ -52,9 +51,7 @@ export function Status(props: StatusProps) {
       classList={props.classList}
       style={[statusRow(), props.style ?? null]}
     >
-      <If when={statusShowsDot()}>
-        <View class={joinClass(dot().class, props.dotClass)} style={dot().rest} />
-      </If>
+      <View class={joinClass(dot().class, props.dotClass)} style={dot().rest} />
       <Text class={props.labelClass} style={statusLabel(tint())}>
         {props.label}
       </Text>
@@ -92,11 +89,4 @@ function statusLabel(tint: string | undefined): TextStyle {
     fontWeight: tint ? font.weight("label") : font.weight("body"),
     numberOfLines: 1,
   };
-}
-
-// Terminal
-
-/** The terminal draws the word alone: no dot. */
-function statusShowsDot(): boolean {
-  return !terminal;
 }

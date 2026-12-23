@@ -19,13 +19,10 @@ import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
 import {
-  colors,
   motion,
   rounded,
   surfaceBorderWidth,
-  terminal,
   shape,
-  stroke,
   type ResolvedSurface,
   resolveSurface,
 } from "../theme";
@@ -272,7 +269,7 @@ export function DialogContent(props: DialogContentProps) {
   // The card enters and leaves over the theme's `dialogEnter` preset, held mounted through its CSS
   // exit so closing mid-entrance reverses it from the current opacity/transform.
   const phase = signal<"closed" | "starting" | "open" | "ending">("closed");
-  const instant = () => props.animation === "none" || presented() || terminal || reduceMotion();
+  const instant = () => props.animation === "none" || presented() || reduceMotion();
   const root = {};
   let openSeen = false;
   let enterFrame: number | undefined;
@@ -601,26 +598,22 @@ function clampedBoxStyle(style: StyleProp<ViewStyle>): ViewStyle {
 /**
  * A dialog's card, filling its box over the backdrop's scrim: the modal face (`finish.modal`: the
  * card's colour, the border's edge and the floating shadow of a menu), the theme's card radius, 20
- * points of padding, its rows 12 apart. A terminal draws its edge alone. `DialogContent` draws its
- * fill, edge and radius as classes (so an app's `class` restyles them); the shadow, the material and
- * the blur stay in the style.
+ * points of padding, its rows 12 apart. `DialogContent` draws its fill, edge and radius as classes
+ * (so an app's `class` restyles them); the shadow, the material and the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
   // The card is a view that carries the modal's platform material (`SurfaceFrame`), not a popup box.
-  const modal = terminal ? null : resolveSurface({ layer: "modal" }).materialStyle;
-  const edge = modal?.borderColor;
+  const modal = resolveSurface({ layer: "modal" }).materialStyle;
+  const edge = modal.borderColor;
   return {
     flexGrow: 1,
     flexShrink: 1,
     minHeight: 0,
     ...rounded(shape.modal),
-    borderWidth: terminal
-      ? stroke.hairline
-      : surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
+    borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
     padding: 20,
     gap: 12,
-    ...(modal ?? {}),
-    ...(terminal ? { borderColor: colors.border } : null),
+    ...modal,
   };
 }
 

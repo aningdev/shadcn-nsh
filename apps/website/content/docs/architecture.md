@@ -25,7 +25,7 @@ One component is one file. The public part is the top of the file. The private p
 1. A one-line purpose, then imports.
 2. **Public types.** `Variant`, `Size`, and `Props`. A control built on `nsh/base` starts from that control's props and adds its own axes.
 3. **Public shell.** The JSX. The root passes `class`, `classList`, and `style` through. The caller's `class` is applied after the shell's own class (`joinClass`). Style props are arrays, and the caller's style is last, so it wins.
-4. **Private look.** Unexported `*Look` helpers, sizes, and geometry live at the bottom. When a component adapts to the terminal, that code sits in a `// Terminal` section at the end of the file.
+4. **Private look.** Unexported `*Look` helpers, sizes, and geometry live at the bottom.
 
 A look another file needs is either a **public look** — one an app or another component composes as a whole style API (`buttonLook`, `iconButtonLook`, `menuItemLook`, `toggleSizes`), listed with its reason in the guard's allowlist — or it lives in `lib/` (`fieldLook`, `choiceLook`, `calendarLook`, the disclosure row). Shared geometry that is not a whole style API goes to `lib/` too: a square button reads `controlHeight` instead of borrowing the button's size table. Everything else is not exported, and a component file never re-exports `lib/`.
 
@@ -48,9 +48,6 @@ export function Button(props: ButtonProps) {
 function quietFace() {
   return { backgroundColor: colors.muted };
 }
-
-// Terminal
-// platform.idiom === "terminal": one row high, one column of padding.
 ```
 
 The sketch is the shape of the file, not a copy of `button.tsx`. Keyboard, focus, and dismissal stay in `nsh/base`.
@@ -61,7 +58,7 @@ Read a color, a surface, or a control slot in JSX or in a getter: `colors.primar
 
 Do not copy a theme value into a module-level constant, or into a `const` in the component body. That read happens once and stays on the theme that was active then.
 
-The same shell serves pointer, touch, and terminal. Heights, icons, padding, and hit targets come from the theme's `pointer` and `touch` tiers; in the terminal, rows and columns come from its terminal metrics. Keep content inside the safe area with `env(safe-area-inset-*)` on padding and margin, and read `safeArea()` only when the layout does arithmetic with the inset.
+The same shell serves pointer and touch. Heights, icons, padding, and hit targets come from the theme's `pointer` and `touch` tiers. Keep content inside the safe area with `env(safe-area-inset-*)` on padding and margin, and read `safeArea()` only when the layout does arithmetic with the inset.
 
 ## One source, two installs
 

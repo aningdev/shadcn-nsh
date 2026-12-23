@@ -5,7 +5,7 @@ import { split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, feedback, font, rounded, shape, terminal } from "../theme";
+import { colors, feedback, font, rounded, shape } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, stateProps } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -62,8 +62,7 @@ export type BreadcrumbPageProps = TextProps;
  * as shadcn's is — so a trail is read as its steps.
  */
 export type BreadcrumbSeparatorProps = Omit<ViewProps, "children"> & {
-  /** A separator of the caller's own (a slash, a dot) instead of the chevron. In a terminal it is
-   * drawn as given too: an icon shows nothing there. */
+  /** A separator of the caller's own (a slash, a dot) instead of the chevron. */
   children?: JSX.Element;
 };
 
@@ -178,7 +177,7 @@ export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
       classList={props.classList}
       style={[breadcrumbLook.separator, props.style ?? null]}
     >
-      {props.children ?? (terminal ? terminalSeparator() : separatorIcon())}
+      {props.children ?? separatorIcon()}
     </View>
   );
 }
@@ -195,7 +194,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
       classList={props.classList}
       style={[breadcrumbLook.ellipsis, props.style ?? null]}
     >
-      {terminal ? terminalEllipsis() : ellipsisIcon()}
+      {ellipsisIcon()}
     </View>
   );
 }
@@ -208,12 +207,6 @@ const bodyText = (): TextStyle => ({
   fontWeight: font.weight("body"),
   numberOfLines: 1,
 });
-
-/** The muted ink a terminal glyph wears, read when drawn. */
-const glyphClass = (): string => inkClass(colors.mutedForeground);
-
-/** A terminal glyph's type, read when drawn. */
-const glyphStyle = (): TextStyle => ({ fontSize: font.size("body") });
 
 /** A breadcrumb's parts as the styles and classes they wear, each on the part its name matches. */
 interface BreadcrumbLook {
@@ -242,26 +235,17 @@ interface BreadcrumbLook {
   readonly separator: ViewStyle;
   /** A separator's chevron, in the muted ink. */
   readonly separatorIcon: { size: number; tint: string };
-  /** A separator in the terminal, which draws no icons: `›` in the muted ink. */
-  readonly separatorGlyphClass: string;
-  /** That mark's size. */
-  readonly separatorGlyph: TextStyle;
   /** The ellipsis (`BreadcrumbEllipsis`): a square that centers its mark. */
   readonly ellipsis: ViewStyle;
   /** The ellipsis's mark, in the muted ink. */
   readonly ellipsisIcon: { size: number; tint: string };
-  /** The ellipsis in the terminal, which draws no icons: `…` in the muted ink. */
-  readonly ellipsisGlyphClass: string;
-  /** That mark's size. */
-  readonly ellipsisGlyph: TextStyle;
 }
 
 /**
  * A breadcrumb's look, after shadcn/ui's: the trail a row of small muted steps, 6 points apart (10
  * on a touch screen) and wrapping, each step its link and a 14-point chevron; the link takes the
  * text color while the pointer rests on it and the theme's focus ring with the keyboard on it; the
- * page it ends at is in the text color. In a terminal the chevron and the ellipsis are their
- * marks (`›`, `…`), since a terminal draws no icons.
+ * page it ends at is in the text color.
  */
 const breadcrumbLook: BreadcrumbLook = {
   get root(): ViewStyle {
@@ -304,20 +288,14 @@ const breadcrumbLook: BreadcrumbLook = {
   get separator(): ViewStyle {
     return {
       flexShrink: 0,
-      width: terminal ? undefined : chevronSide,
-      height: terminal ? undefined : chevronSide,
+      width: chevronSide,
+      height: chevronSide,
       alignItems: "center",
       justifyContent: "center",
     };
   },
   get separatorIcon() {
     return { size: chevronSide, tint: colors.mutedForeground };
-  },
-  get separatorGlyphClass(): string {
-    return glyphClass();
-  },
-  get separatorGlyph(): TextStyle {
-    return glyphStyle();
   },
   get ellipsis(): ViewStyle {
     return {
@@ -330,12 +308,6 @@ const breadcrumbLook: BreadcrumbLook = {
   },
   get ellipsisIcon() {
     return { size: ellipsisMark, tint: colors.mutedForeground };
-  },
-  get ellipsisGlyphClass(): string {
-    return glyphClass();
-  },
-  get ellipsisGlyph(): TextStyle {
-    return glyphStyle();
   },
 };
 
@@ -375,25 +347,5 @@ function ellipsisIcon() {
       size={breadcrumbLook.ellipsisIcon.size}
       tint={breadcrumbLook.ellipsisIcon.tint}
     />
-  );
-}
-
-// Terminal
-
-/** A separator where a terminal draws no icons: `›` in the muted ink. */
-function terminalSeparator() {
-  return (
-    <Text class={breadcrumbLook.separatorGlyphClass} style={breadcrumbLook.separatorGlyph}>
-      {`›`}
-    </Text>
-  );
-}
-
-/** An ellipsis where a terminal draws no icons: `…` in the muted ink. */
-function terminalEllipsis() {
-  return (
-    <Text class={breadcrumbLook.ellipsisGlyphClass} style={breadcrumbLook.ellipsisGlyph}>
-      {`…`}
-    </Text>
   );
 }

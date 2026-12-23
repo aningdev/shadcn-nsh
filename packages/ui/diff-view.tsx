@@ -1,7 +1,7 @@
 // Reading and reviewing the changes between two versions of a text.
 
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
-import { split, Text, View } from "nsh";
+import { split, View } from "nsh";
 import {
   DiffView as BaseDiffView,
   type DiffChange,
@@ -11,8 +11,8 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, isDark, terminal, toneColor, type Tone, resolveSurface } from "../theme";
-import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
+import { alpha, colors, isDark, toneColor, type Tone, resolveSurface } from "../theme";
+import { Button, buttonGlyph, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -39,8 +39,7 @@ export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {
  * Revert, secondary, and Keep, the primary citrus, as compact chips over
  * the end of the change's first row, so they cover as little code as they
  * can (gpui-component's diff): their icons (undo, check), named for screen
- * readers (`ui.diffView.change`, the action and the change's number); the
- * terminal, which has no icons, spells them.
+ * readers (`ui.diffView.change`, the action and the change's number).
  */
 export type DiffHunkActionsProps = {
   index: number;
@@ -217,8 +216,7 @@ const solidTint = (
 /** What a `DiffView` keeps free at the right of its rows, where its actions on a change sit. */
 const diffPad = 8;
 
-/** One action on a diff's change: its icon, 20 points square; the terminal
- * spells its label instead. */
+/** One action on a diff's change: its icon, 20 points square. */
 function HunkAction(props: {
   variant: ButtonVariant;
   label: string;
@@ -236,14 +234,7 @@ function HunkAction(props: {
       onPress={props.onPress}
       accessibilityLabel={t("ui.diffView.change", { label: props.label, index: props.index + 1 })}
     >
-      {!terminal ? (
-        // structural: a terminal has no icons, so the chip spells the action's label instead.
-        <Icon {...buttonGlyph(props.variant, { size: "sm" })} icon={props.icon} size={11} />
-      ) : (
-        <Text class="font-sans" style={buttonLabel({ size: "sm" })}>
-          {props.label}
-        </Text>
-      )}
+      <Icon {...buttonGlyph(props.variant, { size: "sm" })} icon={props.icon} size={11} />
     </Button>
   );
 }
@@ -272,20 +263,18 @@ function mergeStyles(base: DiffViewStyles, consumer?: DiffViewStyles | null): Di
 
 /**
  * An action's chip box over the button's small size: 20 points square on every platform, its
- * corners tighter than a control's, and no room beside the glyph; the terminal's chip is its label
- * text. The button's least height (36 on a touch screen) and least width are both pinned, or a
- * touch chip grows tall and stays 20 wide.
+ * corners tighter than a control's, and no room beside the glyph. The button's least height
+ * (36 on a touch screen) and least width are both pinned, or a touch chip grows tall and stays 20
+ * wide.
  */
 function hunkActionLook(): { style?: ViewStyle } {
-  if (terminal) return {};
   return {
     style: { width: 20, height: 20, minWidth: 20, minHeight: 20, paddingHorizontal: 0 },
   };
 }
 
-/** The action row: a plain row in the terminal, a left fade over the change's tint elsewhere. */
+/** The action row: a left fade over the change's tint. */
 function hunkActionsStyle(backing: () => string): ViewStyle {
-  if (terminal) return { flexDirection: "row", gap: 4 };
   return {
     flexDirection: "row",
     gap: 4,

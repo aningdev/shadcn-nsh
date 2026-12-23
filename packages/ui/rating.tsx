@@ -1,7 +1,7 @@
 // A score in stars, to give or to show.
 
 import type { ViewStyle } from "nsh";
-import { signal, split, Text, View } from "nsh";
+import { signal, split, View } from "nsh";
 import {
   Radio as BaseRatingStar,
   RadioGroup as BaseRating,
@@ -16,7 +16,6 @@ import {
   feedback,
   iconSize,
   rounded,
-  terminal,
   type Tone,
   toneColor,
 } from "../theme";
@@ -259,11 +258,9 @@ function Star(props: { star: number; owner: RatingValue; testID?: string }) {
 
 /**
  * A star: filled, and in the rating's ink, while it is part of the score (or of the one the pointer
- * paints), an outline in the muted ink before it. A terminal draws no icons, so a star is its mark
- * there, and that is the one place the tree differs: `Text` for the icon.
+ * paints), an outline in the muted ink before it.
  */
 function StarMark(props: { filled: boolean; size: number; ink: string }) {
-  if (terminal) return terminalStar(props.filled, props.ink);
   return (
     <Icon
       icon={StarGlyph}
@@ -340,11 +337,4 @@ function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undef
       return slop === undefined ? undefined : { top: slop, bottom: slop };
     },
   };
-}
-
-// Terminal
-
-/** A star where a terminal draws no icons: `★` for one in the score, `☆` for one before it. */
-function terminalStar(filled: boolean, ink: string) {
-  return <Text style={{ color: filled ? ink : colors.mutedForeground }}>{filled ? "★" : "☆"}</Text>;
 }

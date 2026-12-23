@@ -55,7 +55,7 @@ export type AlertDialogProps = {
  * The box is the platform's (UIAlertController on iOS, NSAlert on macOS, this library's drawing of
  * the same box on the web, the platform dialog on Android). It shows plain text — a title, a message
  * and button labels — and at most one text field (`input`, where the platform's alert has one:
- * not on Windows, Linux or the terminal); never views or icons, and an Android alert takes at most three buttons
+ * not on Windows or Linux); never views or icons, and an Android alert takes at most three buttons
  * (a fourth is dropped there). Reach for `Dialog` when the box has to hold the app's own content or
  * wear the app's look, and for `Sheet` with `role="alertdialog"` when the confirmation is a panel of
  * the app's own.

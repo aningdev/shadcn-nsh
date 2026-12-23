@@ -3,7 +3,7 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { announce, context, effect, platform, split, Text, View } from "nsh";
 
-import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
+import { colors, stroke } from "../theme";
 import { Action } from "./button";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
@@ -198,19 +198,19 @@ interface MarkerLook {
  * A marker's look, after shadcn/ui's: a row 8 points apart, at least 16 points tall, in the
  * muted ink at the body's size, its icon 16 points. `border` adds 8 points under the line and a
  * hairline across it; `separator` puts a hairline either side of the label, each taking the room
- * left. The terminal keeps the line's type and draws the rules as hairlines too.
+ * left.
  */
 const markerLook: MarkerLook = {
   root: (variant: MarkerVariant): ViewStyle => ({
     flexDirection: "row",
     alignItems: "center",
-    gap: markerGap(),
+    gap: 8,
     width: "100%",
     minWidth: 0,
-    minHeight: markerMinHeight(),
+    minHeight: iconSide,
     ...(variant === "border"
       ? {
-          paddingBottom: markerBorderPad(),
+          paddingBottom: 8,
           borderBottomWidth: stroke.hairline,
           borderBottomColor: colors.line,
         }
@@ -249,20 +249,3 @@ const markerLook: MarkerLook = {
     return { size: iconSide, tint: colors.mutedForeground };
   },
 };
-
-// Terminal
-
-/** The gap between a marker's parts: 8 points, half a Cell in a terminal. */
-function markerGap(): number {
-  return terminal ? metrics.control.gap / 2 : 8;
-}
-
-/** The room a bordered marker keeps under its line, above the rule. */
-function markerBorderPad(): number {
-  return terminal ? 0 : 8;
-}
-
-/** A marker's least height: the icon's side, or one row in the terminal. */
-function markerMinHeight(): number {
-  return terminal ? controlHeight.md : iconSide;
-}
