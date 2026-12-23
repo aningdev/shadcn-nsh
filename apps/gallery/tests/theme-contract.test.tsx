@@ -105,8 +105,11 @@ test("every theme draws its controls, fields, cards, popover and modal surface f
     expect(borderWidthsOf(input)).toEqual(
       sides ? four(strokeControl) : [ZERO, ZERO, strokeControl, ZERO],
     );
+    const shade = spec.controls.field.shade;
     expect(shadowOf(input)).toBe(
-      spec.controls.field.shade === "inset" && spec.elevation.light.inset !== null,
+      typeof shade === "object" && "face" in shade
+        ? spec.controls.face[shade.face].shadow !== null
+        : shade === "inset" && spec.elevation.light.inset !== null,
     );
 
     // Card: the container radius, the card surface's edge and its shadow (if any).

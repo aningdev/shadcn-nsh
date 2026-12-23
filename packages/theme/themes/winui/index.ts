@@ -320,26 +320,7 @@ export const winui = defineTheme({
     button: {
       // A checked ToggleButton / AppBarToggleButton is AccentFillColorDefault with TextOnAccentFillColorPrimary.
       pressed: { face: "primary", ink: "primary-foreground" },
-      // The disabled surface is a fill told from the page by its edge, which a secondary never has.
-      // A wash of the ink, so the grey shows on the page and on a card alike.
-      secondary: {
-        face: {
-          light: { color: "foreground", alpha: 0.07 },
-          dark: { color: "foreground", alpha: 0.1 },
-        },
-        hover: {
-          light: { color: "foreground", alpha: 0.1 },
-          dark: { color: "foreground", alpha: 0.14 },
-        },
-        press: {
-          light: { color: "foreground", alpha: 0.14 },
-          dark: { color: "foreground", alpha: 0.18 },
-        },
-        disabled: {
-          light: { color: "foreground", alpha: 0.04 },
-          dark: { color: "foreground", alpha: 0.06 },
-        },
-      },
+      // A standard Button is the base's raised face: ControlFillColorDefault in ControlElevationBorder.
       outline: { edge: { light: "line" } },
       destructive: { edge: "none" },
     },

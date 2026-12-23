@@ -4,12 +4,13 @@ import { openGallery } from "./kit";
 
 type Gallery = Awaited<ReturnType<typeof openGallery>>;
 
-/** `secondary` is a fill, flat or the raised face; `outline` an edge with no fill, whatever the theme. */
-function expectVariants(app: Gallery, raised: boolean) {
+/** `secondary` is the raised face, with a shadow where the theme lifts it; `outline` an edge with no
+ * fill. */
+function expectVariants(app: Gallery, shadow: boolean) {
   const secondary = app.viewStyle("id:secondary");
   expect(secondary?.backgroundColor).toBeDefined();
-  expect(secondary?.borderColors?.some((color) => !color.endsWith("00")) ?? false).toBe(raised);
-  expect((secondary?.boxShadow ?? []).length > 0).toBe(raised);
+  expect(secondary?.borderColors?.some((color) => !color.endsWith("00")) ?? false).toBe(true);
+  expect((secondary?.boxShadow ?? []).length > 0).toBe(shadow);
   const outline = app.viewStyle("id:outline");
   expect(outline?.backgroundColor).toBeUndefined();
   expect(outline?.borderColors?.every((color) => !color.endsWith("00"))).toBe(true);
