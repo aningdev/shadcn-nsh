@@ -1,7 +1,7 @@
 // A form control with its label, description and error.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { cleanup, computed, context, signal, split, Text, View } from "nsh";
+import { cleanup, computed, context, fontScale, signal, split, Text, View } from "nsh";
 
 import { colors, font, stroke } from "../theme";
 import { disabledClass } from "./lib/feedback";
@@ -22,7 +22,7 @@ import { AsText } from "./lib/utils";
  * How a field lays its label and its control out: `vertical` (the label over
  * the control), `horizontal` (beside it, the label taking the room the
  * control leaves) or `responsive` (vertical in a narrow window — a phone, or
- * a narrow desktop one — horizontal in a wide one).
+ * a narrow desktop one — or with large text, horizontal otherwise).
  */
 export type FieldOrientation = "vertical" | "horizontal" | "responsive";
 
@@ -48,7 +48,7 @@ export type FieldGroupProps = ViewProps;
 
 /** A field: its label and its control. */
 export type FieldProps = ViewProps & {
-  /** Default `vertical`; `responsive` is vertical in a narrow window and horizontal in a wide one.
+  /** Default `vertical`; `responsive` is vertical in a narrow window or with large text, horizontal otherwise.
    * @default "vertical"
    */
   orientation?: FieldOrientation;
@@ -149,6 +149,9 @@ export function FieldGroup(props: FieldGroupProps) {
   );
 }
 
+/** The text size above which a `responsive` field stacks: NSH's advice for a label and its value. */
+const STACK_TEXT_SCALE = 1.3;
+
 /** A field: a label and its control, `vertical` unless `orientation` says otherwise. */
 export function Field(props: FieldProps) {
   const [, rest] = split(props, [
@@ -163,7 +166,8 @@ export function Field(props: FieldProps) {
   // Read where it is drawn, so a field that turns horizontal follows `orientation`.
   const horizontal = () => {
     const orientation = props.orientation ?? "vertical";
-    return orientation === "horizontal" || (orientation === "responsive" && !narrowWindow());
+    if (orientation !== "responsive") return orientation === "horizontal";
+    return !narrowWindow() && fontScale() <= STACK_TEXT_SCALE;
   };
   return (
     <FieldStateProvider
@@ -422,8 +426,8 @@ interface FieldFamilyLook {
  * row (`horizontal`), and a description and an error in the quieter size
  * (`density.note`) — the description muted, the error in the danger tone. A
  * separator is a hairline, or a hairline broken by its label. `responsive`
- * reads the window through `narrowWindow`, so it is vertical below 600 points
- * and horizontal above.
+ * reads the window through `narrowWindow` and the text size, so it is vertical
+ * below 600 points or over `STACK_TEXT_SCALE`, and horizontal otherwise.
  */
 const fieldFamilyLook: FieldFamilyLook = {
   get set(): ViewStyle {

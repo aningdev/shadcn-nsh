@@ -1,7 +1,7 @@
 // A bar of tools that moves what does not fit into a menu.
 
 import type { JSX, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { cleanup, computed, context, effect, signal, split, View } from "nsh";
+import { cleanup, computed, context, effect, fontScale, signal, split, View } from "nsh";
 import {
   Toolbar as BaseToolbar,
   ToolbarGroup as BaseToolbarGroup,
@@ -540,6 +540,7 @@ function createToolbarState(
   const timedOut = signal(false);
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
   let focusTimer: ReturnType<typeof setTimeout> | undefined;
+  let remeasureTimer: ReturnType<typeof setTimeout> | undefined;
   let pendingFocus = false;
   let nextId = 1;
   let nextOrder = 1;
@@ -547,6 +548,7 @@ function createToolbarState(
   const dispose = () => {
     if (settleTimer !== undefined) clearTimeout(settleTimer);
     if (focusTimer !== undefined) clearTimeout(focusTimer);
+    if (remeasureTimer !== undefined) clearTimeout(remeasureTimer);
   };
 
   const focusOverflow = (node: ViewRef | null) => {
@@ -741,6 +743,24 @@ function createToolbarState(
     }
     return false;
   };
+
+  // A folded tool is not laid out, so its width is the one it had at the text size it folded at.
+  // A new text size forgets it: the tool is drawn again, measured, and folds only if it has to.
+  // The scale changes before the texts are laid out at it, so a tool drawn at once would be
+  // measured at the old size: wait for that layout.
+  let measuredAt = fontScale();
+  effect(() => {
+    const scale = fontScale();
+    if (scale === measuredAt) return;
+    measuredAt = scale;
+    if (remeasureTimer !== undefined) clearTimeout(remeasureTimer);
+    remeasureTimer = setTimeout(() => {
+      remeasureTimer = undefined;
+      const gone = folded();
+      if (gone.size === 0) return;
+      items.update((list) => list.map((i) => (gone.has(i.id) ? { ...i, width: undefined } : i)));
+    }, 0);
+  });
 
   // Risk 1: if the bar knew which tool held focus and that tool folds, hand focus to "⋯".
   effect(() => {
