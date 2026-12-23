@@ -95,6 +95,7 @@ export const componentIds = [
   "rating",
   "password-input",
   "surface",
+  "shortcut-input",
 ] as const;
 
 /**
@@ -195,5 +196,6 @@ export const demoLoaders: Record<string, () => Promise<unknown>> = {
   rating: () => import("./rating"),
   "password-input": () => import("./password-input"),
   surface: () => import("./surface"),
+  "shortcut-input": () => import("./shortcut-input"),
   themes: () => import("./themes"),
 };

@@ -75,6 +75,7 @@ import type {
   ScrollbarProps as BaseScrollbarProps,
   SelectProps as BaseSelectProps,
   SheetProps as BaseSheetProps,
+  ShortcutInputProps as BaseShortcutInputProps,
   SliderProps as BaseSliderProps,
   SplitViewProps as BaseSplitViewProps,
   NavPageProps as BaseNavPageProps,
@@ -244,6 +245,7 @@ import type {
   SelectContentProps,
   SelectTriggerProps,
   SheetContentProps,
+  ShortcutInputProps,
   SliderProps,
   SplitViewProps,
   SplitViewColumnProps,
@@ -720,6 +722,8 @@ type _sheetContent = Assert<
     | "grabberContent"
   >
 >;
+/** `ShortcutInputProps` — `onChange` is `onValueChange`. */
+type _shortcutInput = Assert<KeepsBase<BaseShortcutInputProps, ShortcutInputProps, "onChange">>;
 /** `SliderProps`. */
 type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, "onChange" | "onChangeEnd">>;
 /** `SplitViewProps`. */

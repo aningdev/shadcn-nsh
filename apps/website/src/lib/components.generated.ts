@@ -333,6 +333,15 @@ export const components: ComponentDoc[] = [
     related: ["dialog", "alert-dialog", "nav-drawer"],
   },
   {
+    slug: "shortcut-input",
+    title: "Shortcut Input",
+    kind: "official",
+    shadcn: null,
+    nshElement: "shortcut-input",
+    description: "A field that records a keyboard shortcut.",
+    related: ["input", "kbd", "field"],
+  },
+  {
     slug: "slider",
     title: "Slider",
     kind: "official",

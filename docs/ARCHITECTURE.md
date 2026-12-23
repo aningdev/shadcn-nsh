@@ -45,7 +45,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。
   - 契约与材质见 [`theme.md`](theme.md)。词汇：**Surface** 是主题解析出的一个表面（`materialStyle` / `style` / `platformProps`）；**Layer** 是堆叠层级（`LAYERS` 决定角色、host、windowLevel 与嵌套）；**Material** 是 `materials.ts` 的 7 个内置材质（`clear` / `glass` / `mist` / `frosted` / `acrylic` / `smoked` / `mica`，可带 `tint`）；**CSS** 档是 `materialMode === "css"`（半透明填充 + `backdropFilter: blur/saturate`，Linux 无 `backdropFilter`，玻璃类加高光）；**Solid** 是落到 `opaque` 的表面（`material: null`、嵌套、终端与无平台材质的路径），只画角色不透明底。chrome 不写死 Solid，按 `window → glass → native → css → opaque` 五档与其他层同一阶梯。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`kbd-look`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：`lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、`arbitraryValue`、部件映射、`stateProps`
   - `utils`：`Live` / `read`、`AsText`、`pointer`、部件测试 id
   - `measure`：`createMeasure`（盒子的宽、高、页面位置）
@@ -53,6 +53,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `press-stretch`：按下的拉伸与跟随（`feedback.press.stretch` / `follow`）
   - `rows`：列表行、标签、行间发丝线
   - `field-edge`：边角、静息与焦点线、焦点色与焦点环；`field-look`：配方、井、文本、时间字段
+  - `kbd-look`：`Kbd` 的字形（字号、字重、单行），`Kbd` 与 `ShortcutInput` 共用
   - `field-state`：`Field` 状态；`Label` 按 `id` 聚焦或切换控件的登记
   - `calendar-look`：日期格、时间行、预设列；`disclosure`：折叠行与面板
   - `collection`：键盘走法与高亮（方向键、Home/End、`activation: "automatic"`）；`selection`：选中键、Shift 区间、全选；只有 `Listbox` 用

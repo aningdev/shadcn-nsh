@@ -525,6 +525,19 @@
       ]
     },
     {
+      "name": "kbd-look",
+      "type": "registry:lib",
+      "title": "Kbd look",
+      "description": "The type of a key's name, shared by `Kbd` and `ShortcutInput`.",
+      "files": [
+        {
+          "path": "packages/ui/lib/kbd-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/kbd-look.ts"
+        }
+      ]
+    },
+    {
       "name": "table-look",
       "type": "registry:lib",
       "title": "Table look",
@@ -2417,6 +2430,11 @@
           "target": "routes/inputs/select.tsx"
         },
         {
+          "path": "apps/showcase/routes/inputs/shortcut-input.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/shortcut-input.tsx"
+        },
+        {
           "path": "apps/showcase/routes/inputs/slider.tsx",
           "type": "registry:file",
           "target": "routes/inputs/slider.tsx"
@@ -2823,6 +2841,19 @@
           "path": "packages/ui/surface.tsx",
           "type": "registry:ui",
           "target": "components/ui/surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-input",
+      "type": "registry:ui",
+      "title": "ShortcutInput",
+      "description": "A field that records a keyboard shortcut.",
+      "files": [
+        {
+          "path": "packages/ui/shortcut-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/shortcut-input.tsx"
         }
       ]
     }

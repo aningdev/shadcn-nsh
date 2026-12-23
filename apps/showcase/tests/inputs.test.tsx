@@ -18,6 +18,7 @@ type App = Awaited<ReturnType<typeof open>>;
 const TOURS: [name: string, marker: string][] = [
   ["Input", "Account"],
   ["NumberInput", "Number input"],
+  ["ShortcutInput", "Tab shortcuts"],
   ["OtpInput", "Verify"],
   ["Checkbox", "Filter"],
   ["Radio", "Plans"],
@@ -62,6 +63,37 @@ test("NumberInput: a locked quantity takes no steps", async () => {
   await app.press("text:Lock seats");
   await app.waitFor("text:Seats: locked");
   expect(app.texts()).toContain("Unlock seats");
+});
+
+test("ShortcutInput: a recorded shortcut fires, and a conflict names the other command", async () => {
+  // Without a target, only the simulated Linux sends a focused view its key presses.
+  const app = await open("../App.tsx", { ...wide, platform: "linux" });
+  await app.setColorScheme("light");
+  await show(app, "ShortcutInput", "Tab shortcuts");
+  await app.press("label:New tab");
+  await app.keyboard.press("mod+j");
+  await app.waitFor("text:Ctrl+J");
+  await app.keyboard.press("escape");
+  await app.keyboard.press("mod+j");
+  await app.waitFor("text:Pressed: New tab 1, Close tab 0, Find in page 0");
+
+  await app.press("label:Close tab");
+  await app.keyboard.press("mod+j");
+  await app.waitFor("text:Ctrl+J is also New tab");
+  await app.waitFor("text:Ctrl+J is also Close tab");
+  await app.keyboard.press("backspace");
+  await app.waitUntil(() => !app.texts().some((text) => text.includes("is also")));
+});
+
+test("ShortcutInput: every size is shown once", async () => {
+  const app = await open("../App.tsx", { ...wide, height: 1200 });
+  await app.setColorScheme("light");
+  await show(app, "ShortcutInput", "Tab shortcuts");
+  await app.waitFor("id:sizes");
+  const texts = app.texts();
+  for (const size of ["sm", "md", "lg"]) {
+    expect(texts.filter((text) => text === size)).toHaveLength(1);
+  }
 });
 
 test("OtpInput: six digits verify the code", async () => {
