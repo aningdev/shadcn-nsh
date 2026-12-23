@@ -234,6 +234,7 @@ test("progressSweep loops its third and stops with its owner", () => {
   expect(value.calls[0].options).toMatchObject({
     duration: 800,
     iterations: "infinite",
+    frameRate: 60,
     direction: "alternate",
   });
   sweep.onLayout({ bounds: { size: { width: 300 } } });

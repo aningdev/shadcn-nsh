@@ -523,6 +523,7 @@ function sweepLoop(active: () => boolean): ProgressSweep {
           duration: timing.duration,
           easing: timing.timingFunction,
           iterations: "infinite" as const,
+          frameRate: SWEEP_FRAME_RATE,
         };
         // WinUI's indeterminate ProgressBar (ProgressBar.xaml / ProgressBar.cpp): a 40% lead bar
         // moves from -100% to 300% of its own width over the first 75% of the cycle, then holds;
@@ -551,6 +552,7 @@ function sweepLoop(active: () => boolean): ProgressSweep {
         duration: timing.duration,
         easing: timing.timingFunction,
         iterations: "infinite",
+        frameRate: SWEEP_FRAME_RATE,
         direction: "alternate",
       });
     }
@@ -580,6 +582,9 @@ function sweepLoop(active: () => boolean): ProgressSweep {
 export const progressStepSize = (): number => controlSize.control;
 
 // Private helpers & looks
+
+/** The frames a second an indeterminate bar's sweep asks for: it crosses the whole track, so a small loop's 30 would step. */
+const SWEEP_FRAME_RATE = 60;
 
 /** What the steps under a `Progress` read: the bar's height, to centre the marks on it. */
 const ProgressStepsContext = context<{ join: () => number; count: () => number } | null>(null);

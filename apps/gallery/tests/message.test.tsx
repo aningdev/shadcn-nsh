@@ -52,11 +52,12 @@ test("a turn's actions sit under it, on the turn's side", async () => {
   expect(outgoing!.x).toBeGreaterThan(incoming!.x);
 });
 
-test("message avatar follows a string/element switch", async () => {
+test("message avatar follows a change of its content", async () => {
   const app = await open("./message-kind.fixture.tsx", { platform: "macos" });
   expect(app.shows("text:Element avatar")).toBe(true);
   await app.press("text:Swap");
-  await app.waitUntil(() => !app.shows("text:Element avatar"));
+  await app.waitUntil(() => app.shows("text:Other avatar"));
+  expect(app.shows("text:Element avatar")).toBe(false);
   await app.press("text:Swap");
   await app.waitUntil(() => app.shows("text:Element avatar"));
 });
