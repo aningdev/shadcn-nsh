@@ -55,13 +55,12 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-test("Gallery text fields rest on field.face under the inset shade, and keep it under the pointer and with the keys", async () => {
+test("Gallery text fields rest on field.face, and keep it under the pointer and with the keys", async () => {
   const app = await openGallery("./winui-input.fixture.tsx", {
     platform: "windows",
     colorScheme: "light",
   });
   await app.setViewport(900, 1400);
-  // `field.shade: "inset"` lends its shadow only: the face is the theme's `field.face`.
   const stated = find(app.texts(), "ground=");
   for (const { frame } of fields) expect(ground(app, frame)).toBe(stated);
   const rest = fields.map(({ frame }) => ground(app, frame));

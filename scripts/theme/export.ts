@@ -18,6 +18,7 @@ import {
   SHARED_TYPE_SCALE,
   type AppTheme,
   type ColorExpr,
+  type FaceExpr,
   type Mode,
   type ModeOrFlat,
   type SurfaceLayer,
@@ -341,8 +342,15 @@ export function exportDesignMd(entry: AppTheme): string {
     colorHexOrRef(mergedControlFace(entry, face, "light").foreground) ?? fallback;
 
   /** A slot's colour in the light appearance. */
-  const faceColor = (face: ModeOrFlat<ColorExpr>): ColorExpr =>
-    typeof face === "object" && "light" in face ? face.light : (face as ColorExpr);
+  const inLight = <T extends FaceExpr>(face: ModeOrFlat<T>): T =>
+    typeof face === "object" && "light" in face ? face.light : (face as T);
+  /** A face's fill in the light appearance: a control face's, a surface's, or the colour itself. */
+  const faceBg = (value: ModeOrFlat<FaceExpr>, fallback: string): string => {
+    const face = inLight(value);
+    if (typeof face === "object" && "face" in face) return controlFaceBg(face.face, fallback);
+    if (typeof face === "object" && "surface" in face) return surfaceBg(face.surface, fallback);
+    return colorHexOrRef(face) ?? fallback;
+  };
 
   const componentsYaml: Record<string, Record<string, string>> = {
     "button-primary": {
@@ -354,8 +362,7 @@ export function exportDesignMd(entry: AppTheme): string {
       padding: "{spacing.density.gap}",
     },
     "button-secondary": {
-      backgroundColor:
-        colorHexOrRef(faceColor(spec.controls.button.secondary.face)) ?? "{colors.light.secondary}",
+      backgroundColor: faceBg(spec.controls.button.secondary.face, "{colors.light.secondary}"),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",
@@ -374,8 +381,7 @@ export function exportDesignMd(entry: AppTheme): string {
       ...(spec.controls.field.face === "transparent"
         ? {}
         : {
-            backgroundColor:
-              colorHexOrRef(faceColor(spec.controls.field.face)) ?? "{colors.light.card}",
+            backgroundColor: faceBg(spec.controls.field.face, "{colors.light.card}"),
           }),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",

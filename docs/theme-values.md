@@ -283,9 +283,9 @@
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
 | `controls.button.tinted.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
 | `controls.button.tinted.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
-| `controls.button.secondary.face` | 次要按钮的底面；所有主题都无边、无投影 | `foreground/7` / `foreground/10` | `secondary` | `secondary` | `secondary` | `foreground/7` / `foreground/10` |
-| `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层 | `foreground/10` / `foreground/14` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `foreground/10` / `foreground/14` |
-| `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层 | `foreground/14` / `foreground/18` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `foreground/14` / `foreground/18` |
+| `controls.button.secondary.face` | 次要按钮的底面；颜色是平的填充，{ face: raised } 是带边与投影的凸起面 | `{"face":"raised"}` | `secondary` | `secondary` | `secondary` | `foreground/7` / `foreground/10` |
+| `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface） | `none` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `foreground/10` / `foreground/14` |
+| `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface） | `none` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `foreground/14` / `foreground/18` |
 | `controls.button.secondary.disabled` | 主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底 | `none` | `none` | `none` | `none` | `foreground/4` / `foreground/6` |
 | `controls.button.outline.edge` | 描边按钮的边；所有主题静止时都无底 | `border` / `foreground/18` | `border` / `foreground/18` | `foreground/14` | `input` | `line` / `foreground/18` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
@@ -295,12 +295,12 @@
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
-| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input` | `card` / `background` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
-| `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/6` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `foreground/10` / `foreground/16` | `foreground/5` / `foreground/6` |
-| `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/8` / `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `foreground/14` / `foreground/22` | `foreground/8` / `foreground/9` |
+| `controls.field.face` | 输入框底色 | `background` / `input/30` | `background` / `input` | `card` / `background` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
+| `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/9` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `foreground/10` / `foreground/16` | `foreground/5` / `foreground/6` |
+| `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `foreground/14` / `foreground/22` | `foreground/8` / `foreground/9` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.hover.edge` | 指针悬停时输入框边框色；none 不描边 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `muted-foreground` | `foreground/30` | `foreground` | `muted-foreground` |
-| `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `none` | `none` |
+| `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `none` | `inset` | `inset` | `none` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | true | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `border` / `input` | `input` | `line` |
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `input` | `input` |

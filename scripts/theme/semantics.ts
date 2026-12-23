@@ -465,9 +465,12 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.button.pressed.ink": "选中按钮的前景色",
   "controls.button.tinted.face": "着色开关选中时的底色",
   "controls.button.tinted.edge": "着色开关选中时的描边",
-  "controls.button.secondary.face": "次要按钮的底面；所有主题都无边、无投影",
-  "controls.button.secondary.hover": "次要按钮悬停时的底面；none 走 feedback 的状态层",
-  "controls.button.secondary.press": "次要按钮按下时的底面；none 走 feedback 的状态层",
+  "controls.button.secondary.face":
+    "次要按钮的底面；颜色是平的填充，{ face: raised } 是带边与投影的凸起面",
+  "controls.button.secondary.hover":
+    "次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface）",
+  "controls.button.secondary.press":
+    "次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface）",
   "controls.button.secondary.disabled":
     "主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底",
   "controls.button.outline.edge": "描边按钮的边；所有主题静止时都无底",

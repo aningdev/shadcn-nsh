@@ -301,22 +301,8 @@ export const baseSpec: ThemeSpec = {
         face: { color: "primary", alpha: 0.12 },
         edge: { color: "primary-ink", alpha: 0.45 },
       },
-      // A wash of the ink, so the grey shows on the page and on a card alike.
-      secondary: {
-        face: {
-          light: { color: "foreground", alpha: 0.07 },
-          dark: { color: "foreground", alpha: 0.1 },
-        },
-        hover: {
-          light: { color: "foreground", alpha: 0.1 },
-          dark: { color: "foreground", alpha: 0.14 },
-        },
-        press: {
-          light: { color: "foreground", alpha: 0.14 },
-          dark: { color: "foreground", alpha: 0.18 },
-        },
-        disabled: "none",
-      },
+      // The gallery's raised finish: a light fill in an edge, lit at the top, with a line of shadow.
+      secondary: { face: { face: "raised" }, hover: "none", press: "none", disabled: "none" },
       outline: { edge: { light: "border", dark: { color: "foreground", alpha: 0.18 } } },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: { face: "raised" },
@@ -324,15 +310,16 @@ export const baseSpec: ThemeSpec = {
     badge: { corner: "control", field: { corner: "control", face: "muted", edge: "none" } },
     field: {
       trigger: "field",
-      face: { light: "card", dark: "background" },
-      // A faint neutral wash of the ink itself: light black at 5.5%, dark white at 8%; hover deepens.
+      // The official gallery's input: the page's ground in light, a wash of its own edge in dark.
+      face: { light: "background", dark: { color: "input", alpha: 0.3 } },
+      // A faint neutral wash of the ink, a step from the default's fill; hover deepens.
       soft: {
         face: {
-          light: { color: "foreground", alpha: 0.055 },
+          light: { color: "foreground", alpha: 0.09 },
           dark: { color: "foreground", alpha: 0.08 },
         },
         hover: {
-          light: { color: "foreground", alpha: 0.08 },
+          light: { color: "foreground", alpha: 0.12 },
           dark: { color: "foreground", alpha: 0.12 },
         },
       },
@@ -343,7 +330,7 @@ export const baseSpec: ThemeSpec = {
           dark: "oklch(0.54061 0.01194 261.771)",
         },
       },
-      shade: "inset",
+      shade: "none",
       edge: { sides: true, color: "input", bottom: "input" },
       focus: { line: false, width: 3, shape: "edge", face: "none" },
     },
@@ -541,12 +528,6 @@ export const baseSpec: ThemeSpec = {
       {
         fg: "field.edge",
         bg: "background",
-        source:
-          "NSH Gallery quiet hairline: the `input` edge is the gallery's own look; the control fill does not separate from this ground, so the edge stays below 3:1",
-      },
-      {
-        fg: "field.edge",
-        bg: "card",
         source:
           "NSH Gallery quiet hairline: the `input` edge is the gallery's own look; the control fill does not separate from this ground, so the edge stays below 3:1",
       },

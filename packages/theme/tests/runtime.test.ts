@@ -1349,7 +1349,7 @@ describe("paired foregrounds", () => {
     expect(fallback.style.borderWidth).toBe(0);
   });
 
-  test("in every theme a secondary control is a visible grey fill with no edge or shadow, and an outline shows an edge", () => {
+  test("in every theme a secondary control stands off its ground, flat or raised, and an outline shows an edge", () => {
     const luminance = (rgb: readonly number[]) => {
       const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -1367,6 +1367,20 @@ describe("paired foregrounds", () => {
         colorSchemeSig.set(mode);
         const { secondary, outlineEdge } = control("button");
         const at = `${theme.id} ${mode}`;
+        // NSH Gallery's is the raised face: its edge and shadow tell it from the page, not its fill.
+        expect(secondary.raised, at).toBe(theme === nshGallery);
+        if (secondary.raised) {
+          expect(secondary.style, at).toEqual(controlFace("raised").style);
+          expect(secondary.style.boxShadow, at).toBeTruthy();
+          for (const ground of [colors.background, colors.card]) {
+            const edge = over(secondary.style.borderColor as string, ground);
+            expect(contrast(edge, over(ground, ground)), `${at} edge`).toBeGreaterThan(1.07);
+            expect(contrast(over(outlineEdge, ground), over(ground, ground)), at).toBeGreaterThan(
+              1.2,
+            );
+          }
+          continue;
+        }
         expect({
           at,
           border: secondary.style.borderColor,

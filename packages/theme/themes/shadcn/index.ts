@@ -140,7 +140,12 @@ export const shadcn = defineTheme({
     },
     badge: { corner: "full", field: { corner: 6 } },
     field: {
-      face: { light: "background", dark: "input" },
+      face: { dark: "input" },
+      soft: {
+        face: { light: { color: "foreground", alpha: 0.055 } },
+        hover: { light: { color: "foreground", alpha: 0.08 } },
+      },
+      shade: "inset",
       hover: { edge: "muted-foreground" },
       focus: { shape: "ring" },
     },
