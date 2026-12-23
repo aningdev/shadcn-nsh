@@ -3197,7 +3197,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "sheet",
+            "material": "popover",
           },
         },
       },
@@ -3905,7 +3905,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "sheet",
+            "material": "popover",
           },
         },
       },
@@ -4616,7 +4616,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "sheet",
+            "material": "popover",
           },
         },
       },
@@ -5327,7 +5327,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "macos": {
           "backdrop": {
             "blending": "withinWindow",
-            "material": "sheet",
+            "material": "popover",
           },
         },
       },

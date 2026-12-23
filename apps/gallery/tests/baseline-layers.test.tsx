@@ -21,7 +21,7 @@ test("each layer keeps its macOS platform material", async () => {
   expect(material(app, "modal")).toMatchObject({
     mode: "native",
     platformProps: {
-      macos: { backdrop: { material: "sheet", blending: "withinWindow" } },
+      macos: { backdrop: { material: "popover", blending: "withinWindow" } },
     },
   });
   expect(material(app, "popover")).toMatchObject({

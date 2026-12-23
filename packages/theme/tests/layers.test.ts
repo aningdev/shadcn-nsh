@@ -145,7 +145,7 @@ describe("layers", () => {
         popover: { macos: "popover", windows: "popup-blur" },
       },
       modal: {
-        dialog: { macos: "sheet", windows: "surface" },
+        dialog: { macos: "popover", windows: "surface" },
         fullscreen: { macos: "fullScreenUI", windows: "surface" },
       },
     });
@@ -171,7 +171,7 @@ describe("layers", () => {
       blending: "behindWindow",
       state: "active",
     });
-    expect(macosMaterial("popover", "view", true, glassSpec, "popover")?.material).toBe("sheet");
+    expect(macosMaterial("popover", "view", true, glassSpec, "popover")?.material).toBe("popover");
     expect(macosMaterial("modal", "view", false, glassSpec, "fullscreen")?.material).toBe(
       "fullScreenUI",
     );

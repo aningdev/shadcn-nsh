@@ -70,7 +70,8 @@ export const PART_MATERIALS: {
     popover: { macos: "popover", windows: "popup-blur" },
   },
   modal: {
-    dialog: { macos: "sheet", windows: "surface" },
+    // The system's `sheet` material is opaque; `popover` is the thickest that lets the page through.
+    dialog: { macos: "popover", windows: "surface" },
     fullscreen: { macos: "fullScreenUI", windows: "surface" },
   },
 };

@@ -241,6 +241,77 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   );
 }
 
+/** A caller's `style` as one object, for the look it decides: an app's own fill replaces a surface's
+ * material. The layers themselves go on the view as given. */
+export function flattened(style: StyleProp<ViewStyle>): ViewStyle {
+  const one: Record<string, unknown> = {};
+  const add = (layer: unknown) => {
+    if (Array.isArray(layer)) {
+      for (const inner of layer) add(inner);
+    } else if (layer && typeof layer === "object") {
+      Object.assign(one, layer);
+    }
+  };
+  add(style);
+  return one as ViewStyle;
+}
+
+/** The look a box draws where it stands: inside a glass frame its opaque fill. Call it while the
+ * component renders. */
+export function surfaceHere(look: () => ResolvedSurface): () => ResolvedSurface {
+  const parent = GlassContext();
+  return () => drawnSurface(look(), parent());
+}
+
+/** Props of `MaterialBacking`. */
+interface MaterialBackingProps {
+  /** The surface whose material is drawn, or `null` for none: the box around it paints its own. */
+  readonly look: ResolvedSurface | null;
+  /** The corners, and any side that runs past the box it fills. */
+  readonly box: ViewStyle;
+  /** The box's content, over the material. */
+  readonly children?: JSX.Element;
+}
+
+/**
+ * A surface's material behind the content of a box `nsh/base` draws, which takes a style but no
+ * platform material (a sheet's panel). The box keeps its edge and its shadow and drops its fill;
+ * this fills it from inside. `SurfaceFrame` is the one for a view of the library's own.
+ */
+export function MaterialBacking(props: MaterialBackingProps) {
+  const parent = GlassContext();
+  const paint = (look: ResolvedSurface): ViewStyle => {
+    const { backgroundColor, backdropFilter, glassEffect, glassTintColor } = look.materialStyle;
+    return { backgroundColor, backdropFilter, glassEffect, glassTintColor };
+  };
+  return (
+    <GlassContext.Provider value={() => props.look !== null || parent()}>
+      <If when={props.look}>
+        {(look) => (
+          <View
+            ios={look().platformProps.ios}
+            macos={look().platformProps.macos}
+            windows={look().platformProps.windows}
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              start: 0,
+              end: 0,
+              // Under the grabber, which the box draws before its content.
+              zIndex: -1,
+              pointerEvents: "none",
+              ...props.box,
+              ...paint(look()),
+            }}
+          />
+        )}
+      </If>
+      {props.children}
+    </GlassContext.Provider>
+  );
+}
+
 /** Options of `ProgressiveBlur`. */
 export interface ProgressiveBlurOptions {
   /** Which edge stays sharp. Default `top`. */

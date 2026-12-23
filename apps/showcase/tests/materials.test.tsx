@@ -20,7 +20,7 @@ test("Materials: the layer decides between system glass and the system's blur", 
     expect(app.texts()).toContain(name);
   expect(app.texts()).toContain("draws: system glass clear");
   await app.press("text:Modal");
-  await app.waitFor("text:draws: macOS sheet");
+  await app.waitFor("text:draws: macOS popover");
   expect(app.texts()).not.toContain("draws: system glass clear");
 });
 
