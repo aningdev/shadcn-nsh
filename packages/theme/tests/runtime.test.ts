@@ -724,6 +724,31 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     });
   });
 
+  test("an iOS material without a tint follows the layer's own light or dark fill", () => {
+    platformMock.os = "ios";
+    platformMock.desktop = false;
+    platformMock.idiom = "phone";
+    platformMock.version = "26.0";
+    // UIKit's light or dark material is picked from the view's background: none reads as light.
+    for (const [mode, dark] of [
+      ["dark", true],
+      ["light", false],
+    ] as const) {
+      colorSchemeSig.set(mode);
+      selectTheme(null);
+      selectTheme(apple);
+      for (const layer of ["toast", "modal"] as const) {
+        const view = resolveSurface({ layer });
+        expect(view.materialMode).toBe("native");
+        const [r, g, b, a] = parseCssColorToRgba(String(view.materialStyle.backgroundColor), 1);
+        expect(a).toBeGreaterThan(0);
+        expect(a).toBeLessThan(0.02);
+        expect(0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5).toBe(dark);
+      }
+    }
+    colorSchemeSig.set("light");
+  });
+
   test("an iOS material draws in a view; a base popup box is opaque", () => {
     platformMock.os = "ios";
     platformMock.desktop = false;
