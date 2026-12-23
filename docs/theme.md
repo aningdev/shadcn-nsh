@@ -203,7 +203,7 @@ flowchart LR
 | `glass`   | 照片或媒体上的控件                                  | `resolveSurface({ layer: "dock" })`                                                                       | Carousel 悬浮钮、ImageViewer 工具条                             | 允许（含系统玻璃） |
 | `modal`   | 页面等它的面：对话框、sheet、触屏菜单               | `resolveSurface({ layer: "modal" })` / `popupHost(resolveSurface({ layer: "modal", host: "popup" }))`     | Dialog、Sheet；触屏上的 Menu、Select、Combobox、DatePicker 面板 | 允许               |
 | `overlay` | 页面浮在其下的面：菜单、popover、select 列表、toast | `popupHost(resolveSurface({ layer: "popover", host: "popup" }))` / `resolveSurface({ layer: "toast" })`   | Popover、HoverCard、ColorPicker、桌面菜单与列表、Toast          | 允许               |
-| `hint`    | 反色的小提示面                                      | `popupHost(resolveSurface({ layer: "tooltip", host: "popup" }))` / `resolveSurface({ layer: "tooltip" })` | Tooltip、Plot 读数                                              | 允许               |
+| `hint`    | 小提示面；与页面同向还是反色由主题定                | `popupHost(resolveSurface({ layer: "tooltip", host: "popup" }))` / `resolveSurface({ layer: "tooltip" })` | Tooltip、Plot 读数                                              | 允许               |
 
 layer 与 role 的对应（完整列见下文[层级与材质](#层级与材质)）：`base` → 组件自选 2 个 in-flow 角色之一；`sticky` → 无角色（页面底 + 分割线）；`chrome` → `chrome`；`dock` → `glass`；`modal` → `modal`；`popover` → 桌面 `overlay`、触屏 `modal`；`toast` → `overlay`；`tooltip` → `hint`。
 
