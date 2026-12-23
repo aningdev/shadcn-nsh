@@ -92,10 +92,7 @@ export function CarouselItem(props: CarouselItemProps) {
       {...rest}
       class={joinClass("w-full", props.class)}
       classList={props.classList}
-      style={[
-        { flexShrink: 0, alignItems: "center", justifyContent: "center" },
-        props.style ?? null,
-      ]}
+      style={[{ flexShrink: 0 }, props.style ?? null]}
     />
   );
 }

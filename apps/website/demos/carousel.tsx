@@ -155,7 +155,6 @@ function App() {
                   width: "85%",
                   height: "100%",
                   padding: 16,
-                  alignItems: "stretch",
                   justifyContent: "flex-end",
                   gap: 2,
                   borderRadius: 14,

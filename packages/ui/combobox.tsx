@@ -900,7 +900,7 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
     alignItems: "center",
     // Narrower in a narrow window, beside a row's label (`RowLabel` keeps its own least width).
     ...(pointer && !narrowWindow()
-      ? { width: fieldWidth, flexShrink: 1, minWidth: fieldMinWidth }
+      ? { width: fieldWidth, maxWidth: "100%", flexShrink: 1, minWidth: fieldMinWidth }
       : { alignSelf: "stretch" }),
     minHeight: fieldSize(read(o?.size)).height,
     // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
@@ -1015,7 +1015,7 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
         step === "sm"
           ? typeClass("detail", "body")
           : step === "lg"
-            ? typeClass("title", "title")
+            ? typeClass("title", "body")
             : typeClass("label", "body");
       const prompt = read(o?.filled)
         ? "placeholder:text-foreground"

@@ -1,7 +1,7 @@
 // Button: NSH Gallery's scene
 // with this library's parts, card by card in its order — the kinds and a link that opens outside the
 // app, every variant of the three buttons (this library's own card), a split button with a menu
-// (busy, then done in the `up` tone), work that takes a while (a spinner, an upload's progress
+// (busy, then done), work that takes a while (a spinner, an upload's progress
 // fill), icon buttons named to a screen reader (the favorite also showing its shortcut), a hold to
 // confirm, copy buttons, the sizes, a button disabled with its reason, and the last event.
 // `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the library's
@@ -29,7 +29,6 @@ import {
 import {
   type AnimatedValue,
   type Signal,
-  type TextStyle,
   Clipboard,
   createAnimatedValue,
   Easing,
@@ -93,10 +92,6 @@ const BUTTON_VARIANTS: ButtonVariant[] = [
 ];
 const ICON_BUTTON_VARIANTS: IconButtonVariant[] = ["secondary", "outline", "ghost", "destructive"];
 const ROUND_BUTTON_VARIANTS: RoundButtonVariant[] = ["default", "secondary"];
-
-/** The scene's own ink on a button it re-tints, in every state the scene shows (a done pair stays
- * at full strength while disabled). */
-const inkStyle = (color: string): TextStyle => ({ color });
 
 /** The next commit's frames ease to their new sizes (a label growing or shrinking), unless motion is reduced. */
 const resize = () => {
@@ -207,7 +202,7 @@ function FillButton(props: {
       <Text
         style={[
           buttonLabel(),
-          props.tint ? inkStyle(props.tint) : null,
+          props.tint ? { color: props.tint } : null,
           { fontVariant: ["tabular-nums"] },
         ]}
       >
@@ -379,19 +374,10 @@ function Split(props: Ctx) {
   const label = () =>
     state() === "busy" ? "Merging…" : state() === "done" ? strategy().done : strategy().label;
   const done = () => state() === "done";
-  // Done, the pair turns the `up` tone: its tint under the word and the hairline.
-  const ink = () => (done() ? colors.success : colors.primaryForeground);
-  // Done, the pair takes the success tint. Busy is not disabled: it keeps the accent face and
-  // drops a second press itself.
-  const doneFrame = () =>
-    done()
-      ? {
-          backgroundColor: tints.success,
-          backgroundImage: "none" as const,
-          borderColor: alpha(colors.success, 0.4),
-          boxShadow: "none" as const,
-        }
-      : undefined;
+  // Done, the pair steps back to `secondary`; the badge carries the success tone. Busy is not
+  // disabled: it keeps the accent face and drops a second press itself.
+  const variant = () => (done() ? "secondary" : "default");
+  const ink = () => (done() ? colors.foreground : colors.primaryForeground);
   // Done is a result, not an unavailable action: the pair keeps its full strength (the halves
   // stay disabled for a reader) instead of the theme's disabled dimming.
   const doneDim = () => (done() ? { opacity: 1 } : undefined);
@@ -404,12 +390,12 @@ function Split(props: Ctx) {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <ButtonGroup>
           <Button
-            variant="default"
+            variant={variant()}
             onPress={merge}
             disabled={done()}
             accessibilityLabel={label()}
             class={buttonGroupItem("first").class}
-            style={[buttonGroupItem("first").style, doneFrame() ?? null]}
+            style={buttonGroupItem("first").style}
             disabledStyle={doneDim()}
           >
             <View style={{ transform: [{ scale: pop }] }}>
@@ -420,15 +406,13 @@ function Split(props: Ctx) {
                 <Spinner diameter={iconSize.md} tint={colors.primaryForeground} />
               </If>
             </View>
-            <Text style={[buttonLabel(), inkStyle(ink())]}>{label()}</Text>
+            <Text style={buttonLabel()}>{label()}</Text>
           </Button>
-          <ButtonGroupSeparator
-            style={done() ? { backgroundColor: alpha(colors.success, 0.3) } : undefined}
-          />
+          <ButtonGroupSeparator />
           <Menu open={open()} onOpenChange={(o) => open.set(o)}>
             <MenuTrigger>
               <Button
-                variant="default"
+                variant={variant()}
                 accessibilityLabel="Merge options"
                 class={buttonGroupItem("last").class}
                 expanded={open()}
@@ -440,7 +424,6 @@ function Split(props: Ctx) {
                   terminal
                     ? null
                     : { width: pointer ? 26 : controlHeight.md, paddingHorizontal: 0 },
-                  doneFrame() ?? null,
                 ]}
               >
                 <View
@@ -572,7 +555,6 @@ function Loading(props: Ctx) {
           busy={progress() !== null}
           fill={fill}
           tone={tints.primary}
-          tint={doneUpload() ? colors.success : undefined}
           onPress={runUpload}
         />
       </View>

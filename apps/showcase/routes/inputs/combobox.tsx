@@ -512,7 +512,7 @@ export function ComboboxDemo() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
           <Each of={SIZE_VALUES}>
             {(size) => (
-              <View style={{ flex: 1, minWidth: 150, gap: 6 }}>
+              <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
                 <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{size()}</Text>
                 <Combobox
                   size={size()}
@@ -526,6 +526,7 @@ export function ComboboxDemo() {
                   <ComboboxTrigger accessibilityLabel={`Reviewer ${size()}`} />
                   <ComboboxContent
                     accessibilityLabel={`Reviewer ${size()}`}
+                    style={{ width: "100%" }}
                     minWidth={180}
                     empty={<ComboboxEmpty>Nobody by that name</ComboboxEmpty>}
                   >

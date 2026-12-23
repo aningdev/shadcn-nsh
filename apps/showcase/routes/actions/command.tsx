@@ -273,23 +273,18 @@ function Palette() {
       <Dialog open={open()} onOpenChange={(next) => show(next)}>
         <DialogContent
           backdropStyle={{ backgroundColor: colors.scrim }}
-          style={
+          width={560}
+          // Near the top of the window, so the list grows and shrinks under a field that stays put.
+          boxStyle={
             desktop
-              ? {
-                  padding: 0,
-                  gap: 0,
-                  marginHorizontal: "auto",
-                  marginTop: "12%",
-                  width: 560,
-                  maxWidth: "92%",
-                }
+              ? { marginTop: "12%", marginBottom: "auto" }
               : {
-                  padding: 0,
-                  gap: 0,
-                  marginHorizontal: 12,
+                  maxWidth: "94%",
                   marginTop: "calc(env(safe-area-inset-top) + 12px)",
+                  marginBottom: "auto",
                 }
           }
+          style={{ padding: 0, gap: 0 }}
         >
           <Command
             items={items()}
