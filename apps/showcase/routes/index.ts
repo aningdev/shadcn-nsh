@@ -238,6 +238,12 @@ export const inputs: DemoEntry[] = [
     screen: lazy(() => import("./inputs/switch").then((m) => m.SwitchDemo)),
   },
   {
+    name: "ShortcutInput",
+    detail: "A keystroke recorded into a field, with a conflict named by its Field error",
+    icon: Keyboard,
+    screen: lazy(() => import("./inputs/shortcut-input").then((m) => m.ShortcutInputDemo)),
+  },
+  {
     name: "Slider",
     detail: "A level and a price range the app owns",
     icon: SlidersHorizontal,

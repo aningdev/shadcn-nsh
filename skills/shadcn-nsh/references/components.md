@@ -43,6 +43,7 @@ Every shadcn-nsh component, grouped by kind. Use the component id with `add`; ea
 - **Scrollbar** (`scrollbar`) — A hover scroll bar in the shared gallery theme. · `bunx shadcn-nsh@latest add scrollbar` · [scrollbar.md](components/scrollbar.md)
 - **Select** (`select`) — A list of choices from a field trigger, on the shared listbox look. · `bunx shadcn-nsh@latest add select` · [select.md](components/select.md)
 - **Sheet** (`sheet`) — A panel that slides in from an edge of the screen over a scrim. · `bunx shadcn-nsh@latest add sheet` · [sheet.md](components/sheet.md)
+- **Shortcut Input** (`shortcut-input`) — A field that records a keyboard shortcut. · `bunx shadcn-nsh@latest add shortcut-input` · [shortcut-input.md](components/shortcut-input.md)
 - **Slider** (`slider`) — A sunk track, citrus fill, and round thumb with a focus ring. · `bunx shadcn-nsh@latest add slider` · [slider.md](components/slider.md)
 - **SplitView** (`split-view`) — Two or three columns of navigation stacks, with the column header and the sidebar button in the theme's look. · `bunx shadcn-nsh@latest add split-view` · [split-view.md](components/split-view.md)
 - **Switch** (`switch`) — An on / off switch whose thumb springs across a sunk track. · `bunx shadcn-nsh@latest add switch` · [switch.md](components/switch.md)

@@ -775,6 +775,7 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
     "surface-look",
     "popup",
     "icons",
+    "kbd-look",
     "typography",
     "reorder",
     "outline-look",

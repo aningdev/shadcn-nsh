@@ -174,6 +174,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "scrollbar", group: "base", ours: ["scrollbar"] },
   { id: "select", group: "base", ours: ["select"] },
   { id: "sheet", group: "base", ours: ["sheet"] },
+  { id: "shortcut-input", group: "base", ours: ["shortcut-input"] },
   { id: "slider", group: "base", ours: ["slider"] },
   { id: "split-view", group: "base", ours: ["split-view"] },
   { id: "title-bar", group: "base", ours: ["title-bar"] },

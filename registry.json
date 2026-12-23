@@ -576,6 +576,21 @@
       ]
     },
     {
+      "name": "kbd-look",
+      "type": "registry:lib",
+      "title": "Kbd look",
+      "description": "The type of a key's name, shared by `Kbd` and `ShortcutInput`.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/kbd-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/kbd-look.ts"
+        }
+      ]
+    },
+    {
       "name": "table-look",
       "type": "registry:lib",
       "title": "Table look",
@@ -1927,7 +1942,7 @@
       "type": "registry:ui",
       "title": "Kbd",
       "description": "A key of a shortcut: a small cap in the muted fill, alone or in a group.",
-      "registryDependencies": ["sizes", "theme", "utils", "look"],
+      "registryDependencies": ["kbd-look", "sizes", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/kbd.tsx",
@@ -2745,6 +2760,7 @@
         "select",
         "separator",
         "sheet",
+        "shortcut-input",
         "sizes",
         "skeleton",
         "slider",
@@ -3213,6 +3229,11 @@
           "target": "routes/inputs/select.tsx"
         },
         {
+          "path": "apps/showcase/routes/inputs/shortcut-input.tsx",
+          "type": "registry:file",
+          "target": "routes/inputs/shortcut-input.tsx"
+        },
+        {
           "path": "apps/showcase/routes/inputs/slider.tsx",
           "type": "registry:file",
           "target": "routes/inputs/slider.tsx"
@@ -3669,6 +3690,28 @@
           "path": "packages/ui/surface.tsx",
           "type": "registry:ui",
           "target": "components/ui/surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-input",
+      "type": "registry:ui",
+      "title": "ShortcutInput",
+      "description": "A field that records a keyboard shortcut.",
+      "registryDependencies": [
+        "state",
+        "field-look",
+        "field-state",
+        "kbd-look",
+        "i18n",
+        "utils",
+        "look"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/shortcut-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/shortcut-input.tsx"
         }
       ]
     }

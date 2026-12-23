@@ -3,7 +3,8 @@
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, token, View } from "nsh";
 
-import { colors, font, rounded, shape, stroke } from "../theme";
+import { colors, rounded, shape, stroke } from "../theme";
+import { kbdKeyText } from "./lib/kbd-look";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { BAR_TEXT_CAP, capsuleHeight } from "./lib/sizes";
 import { AsText } from "./lib/utils";
@@ -91,7 +92,7 @@ const kbdLook: KbdLook = {
     };
   },
   get text() {
-    return lookClasses(keyText());
+    return lookClasses(kbdKeyText());
   },
   get group(): ViewStyle {
     return keyGroup();
@@ -113,15 +114,6 @@ function capStyle(): ViewStyle {
     borderWidth: stroke.control,
     borderColor: colors.line,
     backgroundColor: token("muted"),
-  };
-}
-
-/** The key's name on that cap: the detail role, medium. */
-function keyText(): TextStyle {
-  return {
-    fontSize: font.size("detail"),
-    fontWeight: font.weight("label"),
-    numberOfLines: 1,
   };
 }
 

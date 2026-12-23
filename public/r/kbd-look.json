@@ -1,0 +1,16 @@
+{
+  "name": "kbd-look",
+  "type": "registry:lib",
+  "title": "Kbd look",
+  "description": "The type of a key's name, shared by `Kbd` and `ShortcutInput`.",
+  "dependencies": [],
+  "registryDependencies": ["theme"],
+  "files": [
+    {
+      "path": "packages/ui/lib/kbd-look.ts",
+      "type": "registry:lib",
+      "target": "lib/ui/kbd-look.ts",
+      "content": "// The type of a key's name, shared by `Kbd` and controls that show a shortcut in a field.\n\nimport type { TextStyle } from \"nsh\";\n\nimport { font } from \"../../theme\";\n\n/** A key's name: the detail role's size, the label role's weight, one line. */\nexport function kbdKeyText(): TextStyle {\n  return {\n    fontSize: font.size(\"detail\"),\n    fontWeight: font.weight(\"label\"),\n    numberOfLines: 1,\n  };\n}\n"
+    }
+  ]
+}

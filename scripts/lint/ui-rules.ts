@@ -361,6 +361,7 @@ const LAYERS: Record<string, number> = {
   "surface-look": 1,
   popup: 1,
   icons: 1,
+  "kbd-look": 1,
   typography: 1,
   reorder: 1,
   "outline-look": 1,
