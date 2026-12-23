@@ -34,9 +34,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 <PasswordInput onValueChange={(text) => setPassword(text)} />
 ```
 
-A password input is a field that hides what is typed in it, and the eye beside it that shows the text — the state an app would otherwise keep itself, the button it would draw, and the label it would write. It is a group's frame around the control, with a `PasswordInputToggle` in its trailing addon.
-
-The text is `value` or `defaultValue`, as any field's, and whether it is shown is `visible` or `defaultVisible`: the field keeps it itself unless the app does.
+A password input masks what is typed and adds a `PasswordInputToggle` eye that shows and hides it. The
+field keeps its own text (`value`/`defaultValue`) and visibility (`visible`/`defaultVisible`) unless
+the app controls them.
 
 ## Composition
 
@@ -59,7 +59,7 @@ PasswordInput
 <PasswordInput disabled defaultValue="hunter2" />
 ```
 
-`invalid` takes the frame's edge and focus ring to the danger tone while a password is not accepted; `disabled` dims the frame, takes the control's keys, and the eye's press with them.
+`invalid` marks the field invalid; `disabled` disables the control and its eye.
 
 ### Shown at first
 
@@ -67,7 +67,7 @@ PasswordInput
 <PasswordInput defaultVisible defaultValue="hunter2" />
 ```
 
-`defaultVisible` is whether the text reads as it was typed before anyone presses the eye — what a password being chosen starts with, on a device the reader is alone with.
+`defaultVisible` starts with the text shown.
 
 ### A password being chosen
 
@@ -75,7 +75,8 @@ PasswordInput
 <PasswordInput autoComplete="new-password" />
 ```
 
-The platform's autofill is told the field holds a password the reader has, `current-password`, unless the app says it is one they are choosing: `new-password`.
+`autoComplete` defaults to `current-password`; set `new-password` for a password the reader is
+choosing.
 
 ### Beside a clear
 
@@ -86,7 +87,8 @@ The platform's autofill is told the field holds a password the reader has, `curr
 </PasswordInput>
 ```
 
-What the app gives as children sits in the frame's trailing addon in place of the default eye: the group's parts go there as they do in an `InputGroup`, and a `PasswordInputToggle` of the app's takes its own `accessibilityLabel` without losing what it does.
+Children sit in the trailing addon in place of the default eye, as in an `InputGroup`. A
+`PasswordInputToggle` of the app's keeps its behavior and uses its own `accessibilityLabel`.
 
 ### Controlled
 
@@ -100,11 +102,15 @@ What the app gives as children sits in the frame's trailing addon in place of th
 />
 ```
 
-`visible` is whether the text reads as it was typed; `onVisibleChange(visible, details)` says it is about to change, `details.reason` being `togglePress` for a press on the eye, with `details.source` from the input modality. The password input reports before it commits its own value, so `details.cancel()` keeps the old one while `visible` is not set.
+`visible` is whether the text is shown. `onVisibleChange(visible, details)` fires before the value
+changes, with `details.reason` `togglePress` for a press on the eye and `details.source` from the
+input modality; `details.cancel()` keeps the old one while `visible` is not set.
 
 ## API
 
-Every prop of the group's [`nsh/base` Input](https://nsh.dev/elements/input) — its `value`, `defaultValue` and `onValueChange` among them — passes through on a `PasswordInput`, but `masked`, which it sets from `visible`. `class`, `classList`, `style` and the frame's other style props go over the group's look; `PasswordInputToggle` takes this library's group button props.
+A `PasswordInput` passes through [`nsh/base` Input](https://nsh.dev/elements/input) props except
+`masked`, which it sets from `visible`. `PasswordInputToggle` takes this library's group button
+props.
 
 | Part                  | Props                                                                                                           | Description                                                    |
 | --------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -127,7 +133,9 @@ Every prop of the group's [`nsh/base` Input](https://nsh.dev/elements/input) —
 | `variant`         | `FieldVariant`                                                                         | `"default"` |
 | `children`        | `JSX.Element`                                                                          |             |
 
-`onValueChange` is the text as it changes, `details.reason` being `"inputChange"` for editing the text, with `details.source` from the input modality. `onVisibleChange` is whether the text is shown, and why it came to be: `togglePress` for a press on `PasswordInputToggle`.
+`onValueChange` is the text as it changes, `details.reason` being `"inputChange"` for editing the
+text, with `details.source` from the input modality. `onVisibleChange` is whether the text is shown
+and `togglePress` for a press on `PasswordInputToggle`.
 
 The control is masked while `visible` is off — nsh's own hidden text, so a system's password manager sees a password field — and `autoComplete` defaults to `current-password`.
 
@@ -137,4 +145,6 @@ The control is masked while `visible` is off — nsh's own hidden text, so a sys
 | -------------------- | -------- | ------- |
 | `accessibilityLabel` | `string` |         |
 
-It is named Show password while the text is masked and Hide password while it is shown (`ui.passwordInput.show` and `ui.passwordInput.hide`), and carries the state as a pressed toggle. The eye is the action's — an eye while the text is masked, an eye with its slash while it is shown — and the press stays off the keyboard, so the keys go back to the field.
+It is named Show password while the text is masked and Hide password while it is shown
+(`ui.passwordInput.show` and `ui.passwordInput.hide`), and carries the state as a pressed toggle.
+The press stays off the keyboard, so the keys go back to the field.

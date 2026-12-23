@@ -26,8 +26,7 @@ import { Skeleton } from "shadcn-nsh/skeleton";
 
 ## Usage
 
-A skeleton is the shape of content that is still coming; a [Spinner](spinner.md)
-stands in where the shape is not known. It has no variant or size: the box is the caller's `style`.
+Use a [Spinner](spinner.md) where the shape is not known; the box is the caller's `style`.
 
 ```tsx
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,7 +59,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 ### While a resource loads
 
-`nsh` already ships `<Loading>` with `resource()`; use it as the boundary and let `Skeleton` draw the fallback. Do not build a second Suspense wrapper.
+Use `<Loading>` as the boundary and let `Skeleton` draw the fallback. Do not build a second Suspense wrapper.
 
 ```tsx
 import { resource } from "nsh";
@@ -80,8 +79,7 @@ const rows = resource(() => fetchRows());
 />;
 ```
 
-Use the `Loading` boundary when a subtree owns one or more resources and should stay mounted after
-its first load (later refreshes keep the content shown):
+Use the `Loading` boundary when a subtree owns one or more resources and should stay mounted after its first load (later refreshes keep the content shown):
 
 ```tsx
 import { Loading, resource } from "nsh";
@@ -95,18 +93,12 @@ const rows = resource(() => fetchRows());
 </Loading>;
 ```
 
-`Swap` with `fromScale={1}` fades the skeleton out and the content in with opacity only, so
-nothing jumps.
-
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`,
-`accessibilityLabel`, …); `style` goes over the look's.
-
-| Part       | Props       | Description                                                           |
-| ---------- | ----------- | --------------------------------------------------------------------- |
-| `Skeleton` | `ViewProps` | The block; its box, corners and breathing are the look's and `style`. |
+| Part       | Props       | Description          |
+| ---------- | ----------- | -------------------- |
+| `Skeleton` | `ViewProps` | A placeholder block. |
 
 ### Skeleton
 
-It has one look — the theme's accent fill at the theme's control corners — and draws no text and takes no presses. It breathes unless the user asks for less motion, and a terminal draws it still. `class` restyles the fill and corners; the breathing stays a style.
+Draws no text and takes no presses. It animates unless the user asks for less motion; `class` restyles the fill and corners.

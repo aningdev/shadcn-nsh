@@ -24,12 +24,7 @@ import { NavColumns } from "shadcn-nsh/nav-columns";
 
 ## Usage
 
-The destinations [`NavTabs`](/components/nav-tabs) shows as tabs (`NavDestination`), listed in a
-sidebar with the chosen one beside it: [`SplitView`](/components/split-view)'s two columns,
-`UISplitViewController` on an iPad and a Mac, columns the app lays out on the other desktops, the
-web and an Android tablet. The detail column is one `NavStack`, as the platforms expect, so only
-the chosen destination's content is mounted; keep a stack state per destination and it shows its
-pages again when chosen again. Every `SplitView` prop passes through.
+`NavColumns` lists the [`NavTabs`](/components/nav-tabs) destinations (`NavDestination`) in a sidebar with the chosen one beside it: [`SplitView`](/components/split-view)'s two columns, `UISplitViewController` on an iPad and a Mac, and columns the app lays out on other desktops, the web and an Android tablet. The detail column is one `NavStack`, so only the chosen destination's content is mounted; keep a stack state per destination and it shows its pages again when chosen again.
 
 ```tsx
 import { NavColumns } from "@/components/ui/nav-columns";

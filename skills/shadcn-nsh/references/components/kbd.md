@@ -88,10 +88,10 @@ KbdGroup
 
 ## API
 
-| Part       | Props                                                      | Description         |
-| ---------- | ---------------------------------------------------------- | ------------------- |
-| `Kbd`      | `children`: `string \| JSX.Element`; every `nsh` View prop | A key of a shortcut |
-| `KbdGroup` | every `nsh` View prop                                      | Keys side by side   |
+| Part       | Props                               | Description         |
+| ---------- | ----------------------------------- | ------------------- |
+| `Kbd`      | `children`: `string \| JSX.Element` | A key of a shortcut |
+| `KbdGroup` |                                     | Keys side by side   |
 
 ### Kbd
 
@@ -99,14 +99,8 @@ KbdGroup
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both parts (`style`, `accessibilityLabel`, …); `style` goes over the look's.
-
 A key's name is a string; anything else, an icon, is drawn as given.
 
-A cap stands one line high — 20 points with a pointer, one Cell row in a terminal — and at least
-20 points wide, with the theme's control corners, a hairline edge and the muted fill; its name is
-12 points, medium, in the muted ink, and a group puts keys 4 points apart. A terminal draws no
-cap: the key is its name in the monospaced face, with no fill and no edge.
+A cap stands one line high (20 points with a pointer) and at least 20 points wide; a group puts keys 4 points apart.
 
-A cap is a view, not a span of a paragraph: in running text a `Text` and a `KbdGroup` sit in a
-wrapping row.
+A cap is a view, not a span of a paragraph: in running text, put a `Text` and a `KbdGroup` in a wrapping row.

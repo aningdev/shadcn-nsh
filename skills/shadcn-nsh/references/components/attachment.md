@@ -48,7 +48,7 @@ import {
 </Attachment>
 ```
 
-An attachment carries one file beside or under a [Message](message.md): its media, its name, how it is doing, and what can be done to it. Several files from one turn are an `AttachmentGroup`.
+Several files from one turn are an `AttachmentGroup`.
 
 ## Composition
 
@@ -193,19 +193,19 @@ Attachment
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part; `AttachmentAction` takes this library's [`Button`](https://nsh.dev/elements/button) props, `AttachmentTitle` and `AttachmentDescription` the text's.
+`AttachmentAction` takes this library's `Button` props, `AttachmentTitle` and `AttachmentDescription` the text's.
 
-| Part                    | Props                                      | Description                                                                            |
-| ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `Attachment`            | `state`, `size`, `orientation`, `progress` | The frame that carries one file, in the card's fill, as wide as it holds.              |
-| `AttachmentGroup`       | —                                          | A row 12 points apart that scrolls sideways when the files do not fit.                 |
-| `AttachmentMedia`       | `icon`                                     | The file's glyph or its picture, in a square of the muted fill.                        |
-| `AttachmentContent`     | —                                          | The text beside the media, a column that takes the room left.                          |
-| `AttachmentTitle`       | —                                          | The file's name, one line, truncated.                                                  |
-| `AttachmentDescription` | —                                          | How the file is doing, one line, in the muted ink (the danger tone on a failure).      |
-| `AttachmentActions`     | —                                          | What can be done to it: beside the text, or in the corner of a vertical attachment.    |
-| `AttachmentTrigger`     | `accessibilityLabel`, `onPress`            | A pressable over the whole frame: press it to open the file.                           |
-| `AttachmentAction`      | —                                          | An action on the file, this library's `Button` with `variant="ghost"` and `size="sm"`. |
+| Part                    | Props                                      | Description                                            |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| `Attachment`            | `state`, `size`, `orientation`, `progress` | The frame that carries one file.                       |
+| `AttachmentGroup`       | —                                          | A row that scrolls sideways when the files do not fit. |
+| `AttachmentMedia`       | `icon`                                     | The file's glyph or picture.                           |
+| `AttachmentContent`     | —                                          | The text beside the media.                             |
+| `AttachmentTitle`       | —                                          | The file's name, one line, truncated.                  |
+| `AttachmentDescription` | —                                          | How the file is doing, one line, truncated.            |
+| `AttachmentActions`     | —                                          | What can be done to it.                                |
+| `AttachmentTrigger`     | `accessibilityLabel`, `onPress`            | A pressable over the whole frame; opens the file.      |
+| `AttachmentAction`      | —                                          | An action on the file.                                 |
 
 ### Attachment
 
@@ -216,7 +216,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` |
 | `progress`    | `number`                                                     |                |
 
-`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `sm` with a 32-point media, `md` with 40 (its frame at least 160 points wide), or `lg` with 48 (at least 320 points wide). `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
+`progress` is from 0 to 1 and is heard as a percentage by a screen reader. `size` uses a 32, 40 or 48 point media; `orientation="vertical"` puts the media above the text.
 
 ### AttachmentMedia
 
@@ -224,7 +224,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | ------ | ------------ | ------- |
 | `icon` | `IconSource` |         |
 
-It takes the file's glyph as `icon`, drawn at the size the frame sets — 16 points in a horizontal frame, 24 in a standing one — in the muted ink, as a spinner while the file uploads; or the picture itself as its children, which fades until the file is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
+`icon` is the file's glyph (a spinner while the file uploads); children are the picture itself.
 
 ### AttachmentTitle
 
@@ -242,7 +242,7 @@ A title and a description each take a string and keep to one line, truncated.
 
 ### AttachmentActions
 
-`AttachmentActions` holds what can be done to the file, beside the text or in the corner of a vertical tile. There is no `onRemove`: a Remove is an `IconButton` among the actions, and a labelled one such as Retry is an `AttachmentAction`.
+There is no `onRemove`: a Remove is an `IconButton` among the actions, and a labelled one such as Retry is an `AttachmentAction`.
 
 ### AttachmentTrigger
 
@@ -251,8 +251,8 @@ A title and a description each take a string and keep to one line, truncated.
 | `accessibilityLabel` | `string`                            |         |
 | `onPress`            | `NonNullable<ViewProps["onPress"]>` |         |
 
-It is a pressable over the whole frame, above the media and below the actions, so pressing the file opens it. It is announced as a `button` named by `accessibilityLabel`, with the theme's hover wash and focus ring; there is no `asChild`.
+It is a pressable over the frame, announced as a `button` named by `accessibilityLabel`; there is no `asChild`.
 
 ### AttachmentGroup
 
-It is a row 12 points apart that scrolls sideways when the files do not fit, with no snapping and no scrollbar.
+It scrolls sideways when the files do not fit, with no snapping and no scrollbar.

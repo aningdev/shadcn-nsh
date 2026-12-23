@@ -44,27 +44,12 @@ import {
 </SwipeActions>
 ```
 
-A `SwipeActions` wraps an `Item` or a `ListboxItem`. Swiping right pulls the leading rail into
-view and swiping left pulls the trailing rail; dragging past half of a rail's width (or a quick
-flick) snaps it open, and dragging past 60% of the row runs the first action on that side. Past
-the end of a rail the row rubber-bands rather than following the finger without limit. Only one
-row of a `Listbox` is open at a time: opening another closes the open one with reason `"group"`.
-The motion respects the system's reduced-motion setting.
-
-The row is controlled or uncontrolled with `value` / `defaultValue` / `onValueChange(value,
-details)`, where `value` is `"leading"`, `"trailing"` or `null`. `details.reason` is `"swipe"`,
-`"fullSwipe"`, `"action"`, `"hover"`, `"keyboard"` or `"group"`; `details.cancel()` in
-`onValueChange` keeps the old side. `details.source` says what moved it.
-
-`SwipeAction` is a theme-filled button: `tone` picks the fill — `neutral` is the theme's muted
-foreground, `primary` the primary fill, and `destructive`, `info`, `success` and `warning` their
-own fills — and its label is its text or an `accessibilityLabel`. The row slides over its rails on
-its own face, and only the side being revealed shows, so a closed row looks like the bare row it
-wraps. The actions are also offered as
-accessibility actions on the row (`swipe-leading-0`, `swipe-trailing-0`, …), so a screen reader
-can reach them without a swipe. On a desktop the actions show on hover, on focus, and with the
-left and right arrow keys; Escape closes the row. A disabled row takes no swipes and its actions
-take no presses.
+- A `SwipeActions` wraps an `Item` or a `ListboxItem`: swiping right pulls the leading rail into view and left the trailing; dragging past half a rail's width or a quick flick snaps it open, and dragging past 60% of the row runs the first action on that side. Past the end of a rail the row rubber-bands rather than following the finger without limit.
+- Only one row of a `Listbox` is open at a time: opening another closes the open one with reason `"group"`, and the motion respects the system's reduced-motion setting.
+- The row is controlled or uncontrolled with `value` / `defaultValue` / `onValueChange(value, details)`, where `value` is `"leading"`, `"trailing"` or `null`; `details.reason` is `"swipe"`, `"fullSwipe"`, `"action"`, `"hover"`, `"keyboard"` or `"group"`, `details.cancel()` keeps the old side, and `details.source` says what moved it.
+- `SwipeAction`'s label is its text or an `accessibilityLabel`.
+- The actions are also offered as accessibility actions on the row (`swipe-leading-0`, `swipe-trailing-0`, …), so a screen reader can reach them without a swipe.
+- On a desktop the actions show on hover, on focus, and with the left and right arrow keys; Escape closes the row. A disabled row takes no swipes and its actions take no presses.
 
 ## Composition
 
@@ -123,8 +108,6 @@ SwipeActions
 </Listbox>
 ```
 
-Opening a row closes the row open before it, because the list shares one open-row group.
-
 ### Controlled
 
 ```tsx
@@ -148,9 +131,6 @@ Opening a row closes the row open before it, because the list shares one open-ro
 ```
 
 ## API
-
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on the row and its
-actions, and style props go over the look's.
 
 | Part                   | Props                                                                                                                          | Description                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |

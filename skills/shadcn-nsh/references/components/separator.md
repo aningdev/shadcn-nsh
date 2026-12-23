@@ -34,8 +34,7 @@ import { Separator } from "@/components/ui/separator";
 <Separator />
 ```
 
-A line between groups of content, across the container or down a row. It is the line only: the room
-around it is the caller's.
+The room around the line is the caller's.
 
 ## Examples
 
@@ -64,12 +63,9 @@ around it is the caller's.
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `role`,
-`accessibilityLabel`, …); `style` goes over the look's.
-
-| Part        | Props                                                                                                          | Description                              |
-| ----------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `Separator` | `orientation` (`"horizontal" \| "vertical"`, default `"horizontal"`), `decorative` (`boolean`, default `true`) | A hairline in the theme's divider colour |
+| Part        | Props                                                                                                          | Description             |
+| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `Separator` | `orientation` (`"horizontal" \| "vertical"`, default `"horizontal"`), `decorative` (`boolean`, default `true`) | A line between content. |
 
 ### Separator
 
@@ -78,9 +74,4 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
 | `decorative`  | `boolean`                    | `true`         |
 
-`decorative` defaults to `true`, which hides the line from screen readers; `decorative={false}`
-keeps it in the accessibility tree as a `role="group"` boundary, so give it an `accessibilityLabel`
-saying what it divides. A `vertical` line is as tall as its row, so the row needs a height.
-
-The colour is a class, so an app's `class` (`bg-muted`, `opacity-50`) restyles the line; its hairline
-and stretch stay styles.
+Set `decorative={false}` to keep the line in the accessibility tree as a `role="group"`, and give it an `accessibilityLabel`. A vertical line takes its height from the row, so the row needs a height.

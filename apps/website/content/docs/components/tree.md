@@ -94,21 +94,15 @@ const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
 
 ## API
 
-Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through; `renderItem` draws the
-rows and defaults to `TreeRow`. `details.reason` is `"none"`: `nsh/base` carries no reason for an
-expand or a selection. Give the tree a height: it scrolls inside it, with 6 points of padding at
-each side.
-
-A row is `treeRowHeight()` tall — 28 points with a pointer and the theme's tallest control height
-(48 in the NSH Gallery theme) on a touch screen — so `height: rows * treeRowHeight()` plus the
-list's padding shows that many rows. The row's selected background (`list.item.selected`), its
-transient highlight and a note's ink are classes of `itemClass`, and a row's `style` wins over them.
+Props of [`nsh/base` Tree](https://nsh.dev/elements/tree) pass through; `renderItem` draws the rows and
+defaults to `TreeRow`. `details.reason` is `"none"` (`nsh/base` carries no reason for an expand or a
+selection). Give the tree a height: it scrolls inside it, with 6 points of padding at each side.
 
 | Part            | Props                                                                                | Description                                                          |
 | --------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default        |
+| `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, `TreeRow` by default                   |
 | `TreeRow`       | `entry`, `icon`, `tint`, `description`, and every view prop                          | A row: its chevron, its icon, its label and a description at the end |
-| `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, the tallest on touch              |
+| `treeRowHeight` | —                                                                                    | A row's height                                                       |
 
 ### Tree
 

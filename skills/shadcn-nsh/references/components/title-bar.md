@@ -37,13 +37,7 @@ import {
 } from "@/components/ui/title-bar";
 ```
 
-A desktop window with `titleBar: { style: "hidden" }` keeps the system's window buttons and leaves
-the rest of the bar to the app: `TitleBar` draws it, drags the window, double clicks to zoom or
-maximize, and keeps its children clear of the system's buttons. It draws on desktop windows; where
-the app has no window of its own — a browser page, a phone — it draws nothing, and `WindowControls`
-are inert. A window with
-`frame: "none"` has no title bar and no border of its own: the app draws the bar, the buttons and
-the edges, which is what `WindowControls` and `WindowResizeEdges` are for.
+A desktop window with `titleBar: { style: "hidden" }` keeps the system's buttons and leaves the rest of the bar to `TitleBar`, which drags the window, double-clicks to zoom or maximize, and keeps its children clear of the system's buttons; on a browser page or a phone it draws nothing and `WindowControls` are inert. A window with `frame: "none"` has no title bar or border of its own, so the app draws them with `TitleBar`, `WindowControls` and `WindowResizeEdges`.
 
 ```tsx
 <TitleBar>
@@ -108,16 +102,13 @@ TitleBar
 
 ## API
 
-`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); pass inner padding on
-`contentStyle` rather than `style` so the automatic window-control padding is preserved. Every prop
-of [`nsh` View](https://nsh.dev/elements/view) passes through on `WindowControls` and
-`WindowResizeEdges`.
+`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); pass inner padding on `contentStyle` rather than `style` so the automatic window-control padding is preserved.
 
-| Part                | Props                                                                                                                                                                                | Description                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `class` and `style` over the outer bar, after the look's; `contentClass` and `contentStyle` over the inner row | The bar that drags the window               |
-| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                                                                          | The window's own buttons                    |
-| `WindowResizeEdges` |                                                                                                                                                                                      | The edges and corners of a frameless window |
+| Part                | Props                                                                                                                      | Description                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `contentClass` and `contentStyle` over the inner row | The bar that drags the window               |
+| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                | The window's own buttons                    |
+| `WindowResizeEdges` |                                                                                                                            | The edges and corners of a frameless window |
 
 ### TitleBar
 
@@ -132,14 +123,4 @@ of [`nsh` View](https://nsh.dev/elements/view) passes through on `WindowControls
 | --------- | ------------------------------- | ------------------ |
 | `variant` | `"traffic-lights" \| "caption"` | `"traffic-lights"` |
 
-`WindowControls` puts the platform's own buttons: 12-point discs at the leading end, in macOS's own
-hues whatever the theme, their glyphs half-black and shown while the pointer is over the lights,
-the discs washed with the ink while the window is in the background; or, with `variant="caption"`,
-46-point cells filling the bar's height at the trailing end, the close cell washing the destructive
-tint while the pointer is on it. `WindowResizeEdges` draws eight strips at the window's border — 5
-points along the edges, 12-point corners — as the last child of the window's root. The bar's
-children start 12 points after the system's buttons.
-
-`TitleBar` is at least `TITLE_BAR_HEIGHT` (40 points) tall, or the height the system's title bar
-has. A bar the app lays out itself takes `desktop={{ windowDrag: true }}` and pads by
-`titleBar().left` and `titleBar().right` so its content clears the system's buttons.
+`WindowControls` puts the platform's own buttons: at the leading end by default, or at the trailing end with `variant="caption"`. `WindowResizeEdges` draws eight strips at the window's border (5 points along the edges, 12-point corners) as the last child of the window's root, and the bar's children start 12 points after the system's buttons. `TitleBar` is at least `TITLE_BAR_HEIGHT` (40 points) tall, or the height the system's title bar has; a bar the app lays out itself takes `desktop={{ windowDrag: true }}` and pads by `titleBar().left` and `titleBar().right` so its content clears the system's buttons.

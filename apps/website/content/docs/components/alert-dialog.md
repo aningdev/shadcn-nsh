@@ -56,13 +56,11 @@ import {
 </AlertDialog>
 ```
 
-The box is the platform's own (`nsh/base`'s `AlertDialog.show`): UIAlertController on iOS, NSAlert
-on macOS, NSH's drawing of the same box on the web, the platform dialog on Android. The parts only
-fill it in — they register a title, a message and buttons — so it does not follow this library's
-theme, it shows text only (no views or icons, and at most one text field), and a process has one box
-at a time. Use
-[`Dialog`](https://nsh.dev/elements/dialog) when the box holds the app's own content or wears the
-app's look.
+The box is the platform's own: `nsh/base`'s `AlertDialog.show` shows UIAlertController on iOS, NSAlert
+on macOS, NSH's drawing on the web, and the platform dialog on Android; it does not follow this
+library's theme, shows text only (no views or icons, at most one text field), and a process has one
+box at a time. Use [`Dialog`](https://nsh.dev/elements/dialog) when the box holds the app's own
+content or wears the app's look.
 
 ## Composition
 
@@ -140,8 +138,8 @@ confirmation that can be dismissed is a [Dialog](/components/dialog) with
 
 An `onAction` that returns a Promise keeps the root open until it settles: a resolution closes it
 with the chosen `id`, while a rejection leaves the root open and does not call `onOpenChange`. The
-platform's box answers at the press and is not drawn again by the same root until it is closed and
-reopened; show the error on the page yourself, as the alert has no error look.
+platform's box is not drawn again by the same root until it closes and reopens, and the alert has
+no error look, so show the error on the page yourself.
 
 ### Controlled
 
@@ -156,15 +154,12 @@ const open = signal(false);
 ## API
 
 `AlertDialog` owns the open state and the text its parts registered; `AlertDialogContent` calls
-`nsh/base`'s `AlertDialog.show` when it opens, and reports what it resolved with. This component is
-the declarative form: a flow that needs the answer as a value (a guard before a navigation, say)
-calls `AlertDialog.show` from `nsh/base` directly. The box stays one while it is up: a part that
-renders again with the alert still open stacks nothing.
+`nsh/base`'s `AlertDialog.show` when it opens and reports what it resolved with. A flow that needs
+the answer as a value calls `AlertDialog.show` directly. A part that renders again with the alert
+open stacks nothing.
 
-The platform draws the box and lays it out: `AlertDialogHeader` and `AlertDialogFooter` are the
-composition's groups, they draw nothing, and the buttons keep the order they are written in. An
-`onAction` Promise keeps the root open until it settles: resolution closes it, rejection leaves the
-root open (the platform's box having already closed is not shown again until the root is reopened).
+The platform draws the box and lays it out: `AlertDialogHeader` and `AlertDialogFooter` draw
+nothing, and the buttons keep the order they are written in.
 
 | Part                     | Props                                                                                                                                                                | Description                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -210,10 +205,10 @@ box went away with no button pressed).
 <!-- /api -->
 
 It is always an alert: it waits for one of its actions, and neither Escape nor a press outside
-dismisses it. `input` adds one text field — it takes `defaultValue`, `placeholder` and
-`selectTextOnFocus`, which selects the starting text so typing replaces it, and `required` refuses an
-empty one; Windows, Linux and the terminal show no field, so `value` is `null` there. An Android
-alert takes at most three buttons, a fourth is dropped; for more, use a `Dialog`.
+dismisses it. `input` adds one text field with `defaultValue`, `placeholder`, `selectTextOnFocus`
+(selects the starting text so typing replaces it) and `required` (refuses an empty one); Windows and
+Linux show no field, so `value` is `null` there. An Android alert takes at most three buttons, a
+fourth is dropped; for more, use a `Dialog`.
 
 ### AlertDialogTrigger
 
@@ -241,8 +236,7 @@ drawn as given and presses where it lies, so the button props do not reach it.
 
 <!-- /api -->
 
-`role` is `"default"`, `"cancel"` or `"destructive"` — what the button means — and the platform
-places and draws it by that: `cancel` on its own, `destructive` in red where the platform has red.
+`role` is `"default"`, `"cancel"` or `"destructive"`, and the platform places and draws the button by it.
 
 ### AlertDialogCancel
 
@@ -289,7 +283,7 @@ A string, shown above the message; `AlertDialogDescription` is the message benea
 
 <!-- /api -->
 
-Draws nothing, the system's box draws the title and the message.
+Draws nothing; the system's box draws the title and the message.
 
 ### AlertDialogFooter
 
@@ -301,4 +295,4 @@ Draws nothing, the system's box draws the title and the message.
 
 <!-- /api -->
 
-The same, and the buttons keep the order they are written in.
+Draws nothing; the buttons keep the order they are written in.

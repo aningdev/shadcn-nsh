@@ -36,11 +36,7 @@ const session = createRichEditor({ extensions: [StarterKit], content: doc, forma
 <RichEditor editor={session} style={{ height: 240 }} />;
 ```
 
-A rich document editor: `nsh/base`'s editor with this library's document typography, plus the
-toolbar, bubble menu and node views the app builds around it. The file re-exports the session API
-beside the view, so an app imports the editor once. `classes` merges into the document chrome part
-by part: a part left out keeps the look's, `null` drops it, and `nodes` and `marks` merge name by
-name.
+The file re-exports the session API beside the view, so an app imports the editor once. `classes` merges into the document chrome part by part: a part left out keeps its default, `null` drops it; `nodes` and `marks` merge name by name.
 
 ## Examples
 
@@ -216,21 +212,13 @@ const classes = { nodes: { mention: "align-middle" } };
 
 ## API
 
-Every prop of [`nsh/base` RichEditor](https://nsh.dev/elements/rich-editor) but `editable` passes
-through; `readOnly` is that prop under the standard's name. `bubbleMenu` is filled by the app, which
-decides when it shows — run `extendMarkRange("link")` before `setLink` or `unsetLink`, and close a
-link field a turn later (`setTimeout(…, 0)`) before `focus()`, or the Return that submitted it lands
-in the document. A toolbar reads `isActive` and `can` behind `revision()`: a control whose command
-cannot run where the caret stands stays `disabled`, and a press runs the command and then `focus()`,
-or the document loses the caret to the button. `command("<name>", args)` runs any Tiptap command by
-name; the named builders are the common ones, not the whole set. The list indents are
-`command("sinkListItem", { name: "listItem" })` and `command("liftListItem", { name: "listItem" })`.
-`addNodeView` draws one component per node of its type, with `RichNodeViewProps` (`node`,
-`selected`, `updateAttributes`, `deleteNode`), and `selected` says a node selection holds the node.
+`readOnly` replaces base's `editable`; every other prop passes through. `bubbleMenu` is the app's: run `extendMarkRange("link")` before `setLink`/`unsetLink`, and close a link field a turn later (`setTimeout(…, 0)`) before `focus()`, or the Return that submitted it lands in the document. A toolbar reads `isActive` and `can` behind `revision()`; a press runs the command and then `focus()`.
+
+`command("<name>", args)` runs any Tiptap command; the named builders are only the common ones. The list indents are `command("sinkListItem", { name: "listItem" })` and `command("liftListItem", { name: "listItem" })`. `addNodeView` draws one component per node of its type with `RichNodeViewProps` (`node`, `selected`, `updateAttributes`, `deleteNode`).
 
 | Part                                                                        | Props                                                                                                 | Description                               |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `RichEditor`                                                                | every `nsh/base` RichEditor prop but `editable`, and `classes` over the document chrome, part by part | Themed `nsh/base` RichEditor              |
+| `RichEditor`                                                                | every `nsh/base` RichEditor prop but `editable`, and `classes` over the document chrome, part by part | A rich document editor                    |
 | `RichEditorProps`                                                           | —                                                                                                     | `nsh/base`'s `RichEditorProps`, unchanged |
 | `createRichEditor`, `defineSchema`                                          | `nsh/base`'s                                                                                          | The session the view shows                |
 | `StarterKit`, `TableKit`                                                    | —                                                                                                     | The extensions a session starts from      |
@@ -244,4 +232,4 @@ name; the named builders are the common ones, not the whole set. The list indent
 | ---------- | --------- | ------- |
 | `readOnly` | `boolean` |         |
 
-`readOnly` keeps the document's chrome and its scrolling; leave it out to write again.
+`readOnly` keeps the document's chrome and scrolling; leave it out to write again.

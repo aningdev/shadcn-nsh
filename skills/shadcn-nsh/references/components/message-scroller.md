@@ -36,7 +36,7 @@ import {
 import { Icon } from "@/lib/ui/icons";
 ```
 
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons.md) for adding it and picking a size and color.
+The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons.md) for adding it.
 
 ```tsx
 <MessageScroller style={{ height: 320 }}>
@@ -58,7 +58,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons.md
 </MessageScroller>
 ```
 
-A conversation that opens at the newest turn and follows new ones while the reader is at the end; give the frame a height, since it fills its parent. The viewport is `nsh`'s [`List`](https://nsh.dev/elements/list): `each` is the turns oldest first, and its child is called once per cell — read `item()` where the turn is used.
+A conversation opens at the newest turn and follows new ones while the reader is at the end; give the frame a height, since it fills its parent. The viewport is `nsh`'s [`List`](https://nsh.dev/elements/list): `each` is the turns oldest first, and its child is called once per cell, so read `item()` where the turn is used.
 
 ## Composition
 
@@ -248,9 +248,7 @@ function CommandBar(props: { scroller: () => MessageScrollerRef | undefined }) {
 
 ## API
 
-`MessageScrollerViewport` takes a [`List`](https://nsh.dev/elements/list)'s props (`estimatedItemSize`, `onViewableItemsChange`, `scrollbar`, …) less the state the scroller keeps (`inverted`, `initialScrollIndex`, `initialScrollAtEnd`, `maintainVisibleContentPosition`, …). `MessageScrollerButton` takes this library's [`Button`](https://nsh.dev/elements/button) props, `variant` `secondary` and `size` `sm` unless set. An empty conversation keeps its height while the greeting sits inside the frame, so the composer under it does not jump when the first turn arrives.
-
-One root: a scroller is the frame, its viewport and its buttons. A viewport's `ref` is the `List` that holds the turns; a control beside the scroller takes the scroller's own commands through `ref` (`MessageScrollerRef`: `scrollToMessage`, `scrollToStart`, `scrollToEnd`, `atStart`, `atEnd`). There is no provider to wrap and no hook to call.
+`MessageScrollerViewport` takes a [`List`](https://nsh.dev/elements/list)'s props (`estimatedItemSize`, `onViewableItemsChange`, `scrollbar`, …) less the state the scroller keeps (`inverted`, `initialScrollIndex`, `initialScrollAtEnd`, `maintainVisibleContentPosition`, …), and `MessageScrollerButton` takes [`Button`](https://nsh.dev/elements/button) props with `variant` `secondary` and `size` `sm` unless set. One root is the frame, its viewport and its buttons; a viewport's `ref` is the `List`, and a control beside the scroller uses the scroller's own `ref` (`MessageScrollerRef`: `scrollToMessage`, `scrollToStart`, `scrollToEnd`, `atStart`, `atEnd`); there is no provider or hook. An empty conversation keeps its height while the greeting sits inside the frame, so the composer under it does not jump when the first turn arrives.
 
 | Part                      | Props                                                                                                                  | Description                                                       |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -269,11 +267,11 @@ One root: a scroller is the frame, its viewport and its buttons. A viewport's `r
 | `fadingEdgeLength`       | `ScrollingHostProps["fadingEdgeLength"]` | `0`     |
 | `ref`                    | `(scroller: MessageScrollerRef) => void` |         |
 
-`selectable` is the frame's own `View` prop, not a scroller prop: set it there and a drag is one selection over the rows that are mounted, not one per bubble. `defaultScrollPosition="start"` opens at the oldest turn and stays there until a button sends it, while `end` opens on the newest and follows; `autoScroll={false}` stops it following altogether, and `scrollToEnd` still moves it.
+`selectable` is the frame's own `View` prop: set it there and a drag is one selection over the mounted rows, not one per bubble. `defaultScrollPosition="start"` opens at the oldest turn and stays there until a button sends it, while `"end"` opens on the newest and follows; `autoScroll={false}` stops it following, and `scrollToEnd` still moves it.
 
 ### MessageScrollerRef
 
-`ref` is called once with the scroller's commands and edges — what a control beside the frame moves it with. It stays the same object for the scroller's life, so hold it in a signal and read it where it is used.
+`ref` is called once with the scroller's commands and stays the same object for its life, so hold it in a signal.
 
 | Member                                 | Returns   | Description                                                                                                                                                 |
 | -------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -296,17 +294,14 @@ One root: a scroller is the frame, its viewport and its buttons. A viewport's `r
 | `fadingEdgeLength`        | `ScrollingHostProps["fadingEdgeLength"]`              | `0`             |
 | `ref`                     | `(view: ListRef) => void`                             |                 |
 
-A drag on the turns puts the composer's keyboard away: `interactive` (the default; `nsh`'s own is `none`) brings it back as the drag is undone, `on-drag` puts it away for good, and `none` leaves it.
+A drag on the turns puts the composer's keyboard away: `interactive` (the default; `nsh`'s own is `none`) brings it back when the drag is undone, `on-drag` puts it away for good, and `none` leaves it.
 
-`fadingEdgeLength` fades the viewport's edge where more turns continue: a number for both ends,
-`{ start, end }` for each side, or `0` (the default) for crisp edges; on the viewport it overrides
-the frame's value.
+`fadingEdgeLength` is a number for both ends, `{ start, end }` for each side, or `0` (the default); on the viewport it overrides the frame's value.
 
-`keyExtractor` names a row — its cell and size stay with the turn. `MessageScrollerItem` names the same turn to `scrollToMessage` with `messageId`: a turn can be found by what it says it is, not only by how its key is spelled, and the row says so from where it is drawn. Without one, the row's key is its id — and `scrollToMessage` falls back to the turn's `key`, then `id`, then its index.
-
-`onLoadMoreAtStart` asks for an older page near the first row; guard it with a signal, since it can fire again while a page is in flight. It fires on the frame's start side, the top, and the rows on screen keep their place as a page is prepended. `alignment="bottom"` pins a short conversation to the bottom of the frame.
-
-The turns sit 32 points apart; `MessageScrollerItem` is the box one sits in, sized by what is in it, and the id a jump names it by.
+- `keyExtractor` names a row, and its cell and size stay with the turn. `MessageScrollerItem` names the same turn to `scrollToMessage` with `messageId`; without one, `scrollToMessage` falls back to the turn's `key`, then `id`, then its index.
+- `onLoadMoreAtStart` asks for an older page near the first row and can fire again while a page is in flight, so guard it with a signal. It fires on the frame's start side, the top, and the rows on screen keep their place as a page is prepended.
+- `alignment="bottom"` pins a short conversation to the bottom of the frame.
+- The turns sit 32 points apart; `MessageScrollerItem` is the box one sits in, sized by what is in it.
 
 ### MessageScrollerItem
 
@@ -326,4 +321,4 @@ A cell is reused for another turn, so read it as a function (`() => item().id`):
 | `children`  | `ButtonProps["children"]`                                           | `undefined`   |
 | `indicator` | `JSX.Element`                                                       |               |
 
-It floats 16 points from the edge it points past and shows only while there is somewhere to go that way. It says "Scroll to end" or "Scroll to start" to screen readers unless given `accessibilityLabel`, and `indicator` marks its top-end corner.
+It shows only while there is somewhere to go that way. It says "Scroll to end" or "Scroll to start" to screen readers unless given `accessibilityLabel`.

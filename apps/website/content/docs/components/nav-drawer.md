@@ -24,15 +24,7 @@ import { NavDrawer } from "shadcn-nsh/nav-drawer";
 
 ## Usage
 
-The destinations [`NavTabs`](/components/nav-tabs) shows as tabs (`NavDestination`), listed in
-a panel that slides in from the start edge over the page: a phone's way to keep a sidebar's list,
-and the room under it for an account or the settings. NSH has no drawer of its own, so the panel
-is a [`Sheet`](/components/sheet) at the left edge, a modal dialog on every platform: screen
-readers and the keyboard's focus stay in it, and the backdrop, Escape and Android's back button
-close it. Choosing a row closes it too, and a drag toward the edge does.
-
-[`AdaptiveNav`](/components/adaptive-nav) puts a menu button on each stack's first page that
-opens it; on its own, the app opens it with `open`.
+`NavDrawer` lists the [`NavTabs`](/components/nav-tabs) destinations (`NavDestination`) in a [`Sheet`](/components/sheet) at the left edge, modal on every platform: focus stays in it, and the backdrop, Escape, Android's back, a row choice or a drag toward the edge closes it. [`AdaptiveNav`](/components/adaptive-nav) puts a menu button on each stack's first page that opens it; on its own, the app opens it with `open`.
 
 ```tsx
 import { NavDrawer } from "@/components/ui/nav-drawer";
@@ -73,16 +65,13 @@ finger.
 
 ### Pulling it in from the edge
 
-`edgeSwipe` lets a drag from the start edge of the page pull the panel in. It is off by default:
-on iOS a pushed page's edge is the system's swipe back, and under Android's gesture navigation the
-edge is the system's back. Turn it on where neither applies, as `AdaptiveNav` does on iOS while a
-stack shows its first page.
-
 ```tsx
 <NavDrawer destinations={destinations} edgeSwipe={stack.routes().length === 1}>
   <Section id={shown()} />
 </NavDrawer>
 ```
+
+`edgeSwipe` lets a drag from the start edge pull the panel in; it is off by default, because on iOS a pushed page's edge is the system's swipe back and under Android's gesture navigation the edge is the system's back. Turn it on where neither applies, as `AdaptiveNav` does on iOS while a stack shows its first page.
 
 ## API
 

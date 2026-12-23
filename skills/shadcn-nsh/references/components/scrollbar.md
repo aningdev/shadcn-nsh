@@ -40,8 +40,7 @@ let inbox: ListRef | undefined;
 ```
 
 A bar the app draws for a scroll view or list whose own indicator is off (`scrollbar={false}`), named
-by its ref. Use it when the bar has to wear the theme's look; otherwise leave the platform's
-indicator on.
+by its ref; leave the platform's indicator on otherwise.
 
 ### Scroll preferences
 
@@ -87,9 +86,9 @@ Scrollbar.setTheme();
 
 ## API
 
-`Scrollbar` draws `scrollbarTheme` by default; `Scrollbar.setTheme()` installs it on every scroll view
-that still uses the platform indicator, and `setTheme(null)` gives them the platform's back. Every
-prop of [`nsh/base` Scrollbar](https://nsh.dev/elements/scrollbar) passes through.
+`Scrollbar.setTheme()` installs `scrollbarTheme` on every scroll view that still uses the platform
+indicator, and `setTheme(null)` gives them the platform's back. Props of
+[`nsh/base` Scrollbar](https://nsh.dev/elements/scrollbar) pass through.
 
 | Part        | Props                                                                                                                                                        | Description                                   |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |

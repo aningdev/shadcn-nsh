@@ -26,7 +26,7 @@ import { Carousel } from "shadcn-nsh/carousel";
 
 ## Usage
 
-A carousel scrolls its slides, snapping each into place; arrows and a dot pill move between them.
+A carousel scrolls its slides, snapping each into place; arrows and dots move between them.
 
 ```tsx
 import {
@@ -184,23 +184,24 @@ const roll = rotation(3, 4000);
 ## API
 
 `CarouselDot` draws each dot's circle; every prop of each part's
-[`nsh/base` Carousel](https://nsh.dev/elements/carousel) element passes through. The arrows' and the dots' fill, edge, corner and ink are classes, so an app's
-`class` (or `indicatorClass` on the pagination) restyles them; `style` wins over both, and the
-arrows' hover and press stay whole styles. A slide that holds a photograph draws its caption itself:
-the theme has no text role that reads over an arbitrary picture, so the ink is `MEDIA_INK` — white in
-every theme, in both appearances — over a `scrim` veil, where a role such as `foreground` flips with
-the appearance and leaves the caption unreadable in one of them.
+[`nsh/base` Carousel](https://nsh.dev/elements/carousel) element passes through. An app's `class`
+(or `indicatorClass` on the pagination) restyles the arrows and dots; `style` wins over it, and the
+arrows' hover and press stay whole styles.
 
-| Part                     | Props                                             | Description                                                                                  |
-| ------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Carousel`               | —                                                 | The carousel over [`nsh/base` Carousel](https://nsh.dev/elements/carousel).                  |
-| `CarouselContent`        | —                                                 | The snap viewport the slides scroll in.                                                      |
-| `CarouselItem`           | —                                                 | One slide: one per view unless the app gives it a width.                                     |
-| `CarouselPrevious`       | `glass`, `diameter`                               | The arrow back: `glass` and `diameter` shape its look, an arrow unless given a child.        |
-| `CarouselNext`           | `glass`, `diameter`                               | The arrow forward, as the previous one.                                                      |
-| `CarouselPagination`     | —                                                 | The dot row, with the pill that travels to the slide shown.                                  |
-| `CarouselPaginationItem` | `children` (a `CarouselDot`; nothing without one) | One slide's dot, named `Slide 1`, `Slide 2`, …                                               |
-| `CarouselDot`            | —                                                 | A quiet circle that brightens under the pointer and hides under the pill on the slide shown. |
+A slide holding a photograph draws its caption itself: `foreground` flips with the appearance and
+leaves the caption unreadable in one of them, so use `MEDIA_INK` (white in every theme) over a
+`scrim` veil.
+
+| Part                     | Props                                             | Description                                                                 |
+| ------------------------ | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| `Carousel`               | —                                                 | The carousel over [`nsh/base` Carousel](https://nsh.dev/elements/carousel). |
+| `CarouselContent`        | —                                                 | The snap viewport the slides scroll in.                                     |
+| `CarouselItem`           | —                                                 | One slide: one per view unless the app gives it a width.                    |
+| `CarouselPrevious`       | `glass`, `diameter`                               | The arrow back: `glass` and `diameter` shape its look unless given a child. |
+| `CarouselNext`           | `glass`, `diameter`                               | The arrow forward.                                                          |
+| `CarouselPagination`     | —                                                 | The dot row and the pill marking the slide shown.                           |
+| `CarouselPaginationItem` | `children` (a `CarouselDot`; nothing without one) | One slide's dot, named `Slide 1`, `Slide 2`, …                              |
+| `CarouselDot`            | —                                                 | A dot on the pagination row.                                                |
 
 ### Carousel
 
@@ -208,9 +209,10 @@ the appearance and leaves the caption unreadable in one of them.
 | ---------- | ------------------------------------------------- | ------- |
 | `onChange` | `(index: number, details: ChangeDetails) => void` |         |
 
-`index` names the slide shown, and the app owns it: a swipe, a control or a key reports the next one
-through `onChange`, and the carousel scrolls to the `index` passed back; without it the carousel
-keeps its own, from `defaultIndex`. `CarouselPaginationItem` draws nothing without a child, so pass
-the `CarouselDot`. The item is selected while its slide shows (`nsh/base` keeps that state), and the
-dot follows it through `group-selected:`: no index travels down to a dot, so a row the app redraws
-stays right on its own. The carousel holds no timer: a slide that moves on by itself is the app's.
+- `index` names the slide shown, and the app owns it: a swipe, a control or a key reports the next one
+  through `onChange`, and the carousel scrolls to the `index` passed back; without it the carousel
+  keeps its own, from `defaultIndex`.
+- `CarouselPaginationItem` draws nothing without a child, so pass the `CarouselDot`.
+- The item is selected while its slide shows (`nsh/base` keeps that state), and the dot can follow it
+  through `group-selected:`.
+- The carousel holds no timer: a slide that moves on by itself is the app's.

@@ -47,7 +47,7 @@ import {
 </Accordion>
 ```
 
-An accordion stacks sections that each open on their own, one at a time unless `multiple`. A single section that opens on a button is a [Collapsible](collapsible.md).
+An accordion opens one section at a time unless `multiple`. For a single section that opens on a button, use [Collapsible](collapsible.md).
 
 ## Composition
 
@@ -123,15 +123,13 @@ Accordion
 
 ## API
 
-Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) part passes through. A trigger's fill, edge and ink are classes, so an app's `class` restyles them (`<AccordionTrigger class="bg-destructive" />`); `style` wins over both.
-
-| Part               | Props                                                                                                                 | Description                                                 |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `Accordion`        | `value`, `defaultValue`, `multiple`, `disabled`, `onValueChange(value, details)`, and every `nsh/base` Accordion prop | The stack of items.                                         |
-| `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                                    | The heading around the trigger.                             |
-| `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                                               | One section.                                                |
-| `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop                    | Revealed content, in the panel's padding.                   |
-| `AccordionTrigger` | `children`, `start`, and every `nsh/base` AccordionTrigger prop                                                       | The title row, with a chevron that turns as the item opens. |
+| Part               | Props                                                                                                                 | Description                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `Accordion`        | `value`, `defaultValue`, `multiple`, `disabled`, `onValueChange(value, details)`, and every `nsh/base` Accordion prop | The stack of items.             |
+| `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                                    | The heading around the trigger. |
+| `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                                               | One section.                    |
+| `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop                    | Revealed content.               |
+| `AccordionTrigger` | `children`, `start`, and every `nsh/base` AccordionTrigger prop                                                       | The title row.                  |
 
 ### Accordion
 
@@ -140,11 +138,7 @@ Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) pa
 | `defaultValue`  | `string[]`                                                                 |         |
 | `onValueChange` | `(value: string[], details: ChangeDetails<AccordionChangeReason>) => void` |         |
 
-The app owns `value`, the open items' values; left out, the accordion keeps its own, starting at
-`defaultValue`. Opening one closes the other unless `multiple`. `onValueChange` reports the next list
-with `details`, whose `reason` is `"triggerPress"` (a trigger press or key activation; `source` is
-`"keyboard"` or `"pointer"`). `nsh/base` has already committed the change, so `details.cancel()`
-does nothing.
+The app owns `value`, the open items' values; left out, the accordion keeps its own, starting at `defaultValue`. Opening one closes the other unless `multiple`. `onValueChange` reports the next list with `details`, whose `reason` is `"triggerPress"` and `source` is `"keyboard"` or `"pointer"`; `nsh/base` has already committed the change, so `details.cancel()` does nothing.
 
 ### AccordionTrigger
 
@@ -154,7 +148,7 @@ does nothing.
 | `start`        | `number`                                             |         |
 | `leadingWidth` | `ListRowOptions["leadingWidth"]`                     |         |
 
-A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `leading` is the width plus gap of an app's own leading block before the title; `start` adds room before it. The trigger's hairline starts where the title starts, past the row's bleed, `start`, `leading` and any marker the control draws, and keeps the trailing bleed. The accordion is a row group: the first trigger has no divider above it, and a lit trigger hides the line above and below it inside its row. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
+A string child is the title; to style it separately, pass a `Text` child instead. `leading` is the width plus gap of an app's own leading block before the title while `start` adds room before it. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
 
 ### AccordionPanel
 

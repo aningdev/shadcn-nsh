@@ -36,11 +36,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 </RadioGroup>
 ```
 
-A radio group picks one of a few options, all of them visible; for a long list, use a
-[Select](/components/select). The group owns which option is checked: each `RadioGroupItem`
-carries its `value`, and the group reports the chosen one through `onValueChange(value, details)`.
-Leave `value` out and the group keeps it, starting from `defaultValue`. Give a radio an `id` so a
-[Label](/components/label) with `htmlFor` or a `FieldLabel` can select it on press.
+For a long list, use a [`Select`](/components/select). The group owns the value: each item has a `value`, `onValueChange(value, details)` reports it, and `defaultValue` starts an uncontrolled group. A radio needs an `id` for a [`Label`](/components/label) with `htmlFor` or a `FieldLabel` to select it on press.
 
 ## Composition
 
@@ -80,23 +76,14 @@ RadioGroup
 
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) except `checked`, `onChange` and
-`children` passes through, and every prop of
-[`RadioGroup`](https://nsh.dev/elements/radio); style props go over the look's.
+`RadioGroupItem` takes `nsh/base` Radio props except `checked`, `onChange` and `children`.
 
-The group owns the value. A change of an enabled radio that is not checked yet moves the group's
-value to that item's `value` and reports it in `onValueChange(value, details)`, whose
-`details.reason` is `"itemPress"` for a label press and `"none"` when only `nsh/base` reported the
-change (the row's own press, an arrow key). The group reports before it writes its own value, so `details.cancel()` in
-`onValueChange` keeps the old one. The item's `checked` is read from the group; give it only for a
-radio with no group around it. A user change plays the platform's selection feedback. The row carries `group`
-and the ring sinks with it while pressed (`group-active`), so `group-active:` variants reach a ring
-you draw yourself.
+The group owns the value: changing an enabled unchecked radio moves it and reports `onValueChange(value, details)`, with `reason: "itemPress"` for a label press and `"none"` when only `nsh/base` reported it. Reporting precedes writing the group's value, so `details.cancel()` keeps the old one. An item's `checked` is read from the group, and is only for a radio with no group around it. The row carries `group`, so `group-active:` variants reach your own ring.
 
-| Part             | Props                                                                                                                                                                                                                                                                    | Description                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `RadioGroup`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `invalid`                                                                                                                                                                          | The set that owns which option is checked               |
-| `RadioGroupItem` | `value`: `string`, `id`: `string`, `checked`, `disabled`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"md"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| Part             | Props                                                                                                                                                                                                                                                                    | Description                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `RadioGroup`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `invalid`                                                                                                                                                                          | The set that owns which option is checked |
+| `RadioGroupItem` | `value`: `string`, `id`: `string`, `checked`, `disabled`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"md"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | An option: a radio or a choice tile       |
 
 ### RadioGroup
 
@@ -128,8 +115,4 @@ you draw yourself.
 
 <!-- /api -->
 
-`size` is 0.8, 1 or 1.25 of the control size, and `variant` is `"default"` (the sunk ring) or
-`"tile"` (the whole surface is the control); both are shared with `Checkbox`. A string child is the
-row's label and its name for screen readers, children drawn as given are named by the texts inside
-them, `accessibilityLabel` wins when it should differ, and inside a `Field` the group takes the
-field's `FieldLabel` while each item keeps its own.
+`size` is 0.8, 1 or 1.25 of the control size; `variant` is `"default"` or `"tile"`, shared with `Checkbox`. A string child names the row for sight and screen readers; children drawn as given are named by their texts; `accessibilityLabel` wins. Inside a `Field` the group takes the field's `FieldLabel`, while each item keeps its own.

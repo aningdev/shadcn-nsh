@@ -24,8 +24,7 @@ import { NumberInput } from "shadcn-nsh/number-input";
 
 ## Usage
 
-A number field with − / + steppers, for a value the user nudges as much as types; a plain
-[`Input`](/components/input) takes text the app parses.
+For a value the user nudges as much as types; a plain [`Input`](/components/input) takes text the app parses.
 
 ```tsx
 import { NumberInput } from "@/components/ui/number-input";
@@ -55,11 +54,9 @@ can focus it on press.
 
 ## API
 
-Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) passes through. `class`, `inputStyle` and the step props go over the look's.
-
-| Part          | Props                                                                        | Description                                                            |
-| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `NumberInput` | `id`, `steps` (`"split" \| "pair"`, default `"pair"`), `invalid`, `readOnly` | A number field; `steps` puts the − and + at the end, or on either side |
+| Part          | Props                                                                        | Description                   |
+| ------------- | ---------------------------------------------------------------------------- | ----------------------------- |
+| `NumberInput` | `id`, `steps` (`"split" \| "pair"`, default `"pair"`), `invalid`, `readOnly` | A number field with steppers. |
 
 ### NumberInput
 
@@ -77,7 +74,4 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 
 <!-- /api -->
 
-Changing `steps` rebuilds the field, so its text and focus start over. The field draws its own
-glyphs with the caret in them, so its digits change in place; `Roll` (`@/lib/ui/motion`) is the
-figure beside it — it shows its first value without rolling, rolls over the theme's fast motion,
-and swaps in place under reduced motion.
+Changing `steps` rebuilds the field, so its text and focus start over.

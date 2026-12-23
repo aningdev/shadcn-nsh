@@ -58,12 +58,11 @@ import { Spinner } from "@/components/ui/spinner";
 
 ## API
 
-The ring turns once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.
-`size` follows the theme's icon tier and `diameter` takes an exact size in points.
+The ring turns once every 800 ms. `size` picks an icon tier and `diameter` takes an exact size in points.
 
-| Part      | Props                                           | Description                                                                                                                                                         |
-| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `md`, `lg`) or `diameter` its size in points; `tint` its arc (the rest of the ring, behind it, that color at `trackOpacity`). |
+| Part      | Props                                           | Description                                                                                              |
+| --------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `md`, `lg`) or `diameter` an exact size in points; `tint` its arc. |
 
 ### Spinner
 
@@ -73,4 +72,5 @@ The ring turns once every 800 ms; its stroke is an eighth of its diameter, at le
 | `diameter` | `number`               |         |
 | `tint`     | `string`               |         |
 
-`class` restyles the ring's stroke and colors, over `tint`; the diameter and the turn stay styles. It stands still when the user asks for less motion. The icon tiers are 12, 16 and 20 points with a pointer and 16, 20 and 24 on a touch screen; `diameter` takes an exact size where the scale's does not fit. In a `Button`, `pending` draws the ring before the label and blocks a second press.
+It stands still when the user asks for less motion. In a `Button`, `pending` draws the ring before the
+label and blocks a second press.

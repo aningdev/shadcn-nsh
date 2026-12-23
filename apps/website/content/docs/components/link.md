@@ -62,9 +62,9 @@ A text link, for a press that goes somewhere; a press that acts is a [Button](/c
 
 ## API
 
-| Part   | Props                                                                                                                                                                                     | Description                           |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `Link` | `quiet`: muted, no resting underline; `current`: the page shown; `visited`: muted once opened; `inline`: on a paragraph's baseline; `icon`: an external arrow; every `nsh/base` Link prop | A text link with the underline motion |
+| Part   | Props                                                                                                                                                      | Description |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `Link` | `quiet`; `current` (the page shown); `visited` (once opened); `inline` (on a paragraph's baseline); `icon` (an external arrow); every `nsh/base` Link prop | A text link |
 
 ### Link
 
@@ -80,10 +80,5 @@ A text link, for a press that goes somewhere; a press that acts is a [Button](/c
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
-
-Every prop of [`nsh/base` Link](https://nsh.dev/elements/link) passes through.
-
-The ink follows the state: the accent, the theme's text colour on the current page, muted once
-visited or quiet, and the muted text colour while disabled, faded as every disabled control is.
 
 A string child is the link's name for screen readers; `accessibilityLabel` wins when the name should differ, and children drawn as given are named by the texts inside them.

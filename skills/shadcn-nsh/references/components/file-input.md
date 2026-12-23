@@ -54,9 +54,9 @@ import {
 </FileInput>
 ```
 
-A file input is the files a form, a message or a cover picture takes: a `FileInputTrigger` that opens the system's picker, a `FileInputDropzone` that takes what is dragged onto it, and a `FileInputList` of what it holds, each row an [Attachment](attachment.md) — the file's glyph, its name, how large it is, and a Remove. What `accept`, `maxSize` and `maxFiles` leave out is refused, never held, and reported to `onReject`.
-
-There is no paste: a file input takes the picker's files and the ones dragged onto it, and `value` takes the ones a drop's `File` cannot carry — a link, or a file named by its address.
+A file input holds the files picked through `FileInputTrigger`, dropped on `FileInputDropzone`, and
+listed by `FileInputList` as [Attachment](attachment.md) rows. There is no paste: `value`
+can also take what a drop's `File` cannot carry, such as a link or a file named by its address.
 
 ## Composition
 
@@ -90,7 +90,8 @@ FileInput
 </FileInput>
 ```
 
-Without `multiple` the file input holds one file — `maxFiles` is 1 — and a new pick replaces it. With `multiple` it holds up to `maxFiles`, or as many as it is given.
+Without `multiple` the file input holds one file (`maxFiles` is 1) and a new pick replaces it. With
+`multiple` it holds up to `maxFiles`, or as many as it is given.
 
 ### What it accepts
 
@@ -102,7 +103,9 @@ Without `multiple` the file input holds one file — `maxFiles` is 1 — and a n
 </FileInput>
 ```
 
-`accept` takes extensions (`.pdf`), types (`image/png`) or a family (`image/*`), comma separated: a file is accepted when one of them matches its name's end or its type. Its filters go to the picker, which a system may stretch — so what comes back is checked here too.
+`accept` takes extensions (`.pdf`), types (`image/png`) or a family (`image/*`), comma separated: a
+file is accepted when one of them matches its name's end or its type. Its filters go to the picker,
+which a system may stretch, so what comes back is checked here too.
 
 ### What it refuses
 
@@ -133,7 +136,8 @@ Without `multiple` the file input holds one file — `maxFiles` is 1 — and a n
 </FileInput>
 ```
 
-The frame takes a file dragged onto it — a `File` read where the platform hands one over, a `file:` URL named by its address otherwise — and washes in the primary tone while the drag is over it, in the muted fill while it cannot take it.
+The frame takes a file dragged onto it: a `File` where the platform hands one over, a `file:` URL
+named by its address otherwise.
 
 ### Listed as rows
 
@@ -145,7 +149,8 @@ The frame takes a file dragged onto it — a `File` read where the platform hand
 </FileInput>
 ```
 
-`FileInputList` lays out its rows 8 points apart, drawn by `FileInputItem` unless the list is given children: each row gets its `file`, in the order the file input holds them, and with its own `icon` or `description`.
+`FileInputList` draws each row with `FileInputItem` unless given children; each row gets its `file`,
+in the order the file input holds them, plus its own `icon` or `description`.
 
 ### Controlled
 
@@ -167,7 +172,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on the 
 | `FileInputTrigger`    | `multiple`                                                                                        | A button that opens the system's picker, named Choose file or Choose files. |
 | `FileInputDropzone`   | —                                                                                                 | A frame that takes the files dragged onto it.                               |
 | `FileInputList`       | `children`                                                                                        | The files it holds, as a list of rows.                                      |
-| `FileInputItem`       | `file`, `icon`, `description`                                                                     | One file, in an attachment's frame, done, with a Remove in its actions.     |
+| `FileInputItem`       | `file`, `icon`, `description`                                                                     | One file in an attachment frame, with a Remove action.                      |
 | `FileInputItemRemove` | —                                                                                                 | Removes the file of the row it stands in, named after it.                   |
 
 ### FileInput
@@ -184,15 +189,15 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on the 
 | `onReject`      | `(rejected: FileInputRejected[]) => void`                                   |         |
 | `size`          | `FieldSize`                                                                 |         |
 
-`accept` is a comma-separated list of extensions, types and families. `maxFiles` is how many it takes, 1 without `multiple`; `maxSize` is the largest file it takes in bytes, and a file past it is refused by `fileTooLarge` rather than read. `onValueChange` receives the files it holds after a change and `details.reason` — `pick` when the picker handed them over, `drop` when they were dragged on, `remove` when one was taken away.
-
-A file is a `FileInputFile`: its `name`, its `type`, its `size` in bytes, its `status` — `read`, or `tooLarge` for one past `maxSize`, kept by name and size only — the platform's `file` when the platform gave one, and its `uri` when it was named by its address.
-
-`formatFileSize(bytes)` is exported for a size written as a file input writes it, as `FileInputItem` does: `8 B`, `124 KB`, `1.2 MB`.
+- `accept` is a comma-separated list of extensions, types and families.
+- `maxFiles` is how many it takes, 1 without `multiple`; `maxSize` is the largest file in bytes, and a file past it is refused by `fileTooLarge` rather than read.
+- `onValueChange` receives the files it holds after a change; `details.reason` is `pick`, `drop` or `remove`.
+- A file is a `FileInputFile`: `name`, `type`, `size` in bytes, `status` (`read`, or `tooLarge` for one past `maxSize`, kept by name and size only), the platform's `file` when given, and `uri` when named by its address.
+- `formatFileSize(bytes)` formats a size as a file input writes it (`8 B`, `124 KB`, `1.2 MB`).
 
 ### FileInputTrigger
 
-It opens the system's picker — `Picker.pickFiles` — filtered by `accept`, one file at a time unless `multiple`. Its label is this library's Choose file or Choose files unless it has a string child. A picker that comes back with nothing, pressed and dismissed, changes nothing.
+It opens the system's picker — `Picker.pickFiles` — filtered by `accept`, one file at a time unless `multiple`. Its label is this library's Choose file or Choose files unless it has a string child. A picker that comes back empty or is dismissed changes nothing.
 
 ### FileInputDropzone
 
@@ -218,7 +223,7 @@ It is announced as a `list`, labelled Files unless it is told what it lists — 
 | `icon`        | `IconSource`    |         |
 | `description` | `string`        |         |
 
-It is an attachment's frame: its media, its name, its size, and a `FileInputItemRemove` among its actions beside a standing one.
+It is an `Attachment` row with state `done`; pressing the frame does nothing, and the row carries a `FileInputItemRemove` in its actions. `description` defaults to the formatted file size and `icon` to a file glyph.
 
 ### FileInputItemRemove
 

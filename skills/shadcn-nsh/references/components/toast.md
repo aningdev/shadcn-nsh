@@ -36,9 +36,7 @@ import { toast, Toaster } from "@/components/ui/toast";
 toast("Copied", { description: "The link is on the clipboard." });
 ```
 
-A toast arrives over the page and leaves on its own; an [Alert](alert.md) stays in the
-layout. `Toast` is the item itself, drawn from parts, so a raised note of your own is the same
-surface the toaster raises:
+A toast arrives over the page and leaves on its own; an [Alert](alert.md) stays in the layout. `Toast` is the item itself, drawn from parts:
 
 ```tsx
 <Toast type="success">
@@ -51,9 +49,7 @@ surface the toaster raises:
 </Toast>
 ```
 
-`ToastIcon` and `ToastTitle`/`ToastDescription` take the icon column and the text column of the
-toast's grid, so the parts stack without the app laying them out. `ToastIcon` follows the toast's
-`type` — the app never draws the glyph, the tint or the spinner.
+`ToastIcon` and `ToastTitle`/`ToastDescription` take the icon and text columns without the app laying them out. `ToastIcon` follows the toast's `type`; the app draws no glyph, tint or spinner.
 
 ## Composition
 
@@ -123,59 +119,34 @@ second.toast("On the left", { testID: "left" });
 
 ## API
 
-Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through. `style` goes over
-the surface's own look.
+`Toaster` mounts the stack once per toaster above the home indicator and software keyboard; `side` is `start` or `end` (default `end`), and `align` defaults to `end` in windows 700 points wide or more and `center` otherwise. An explicit `align` wins; `side="start"` shows toasts at the top, below the safe area, for an app with a bar at the foot. `maxVisible` (default 3) is how many show at once; `duration` (default 4000) is how long one stays unless the toast names one.
 
-`Toaster` mounts the stack once per toaster: `side` is the window's edge (`start` or `end`, default
-`end`) and `align` the stack's place along the opposite edge — by default `end` in a window 700
-points wide or more and `center` in a narrower one, so bottom-right in a wide window and
-bottom-centre on a phone — and it sits above the home indicator and the software keyboard. An
-explicit `align` always wins. `side="start"` shows the toasts at the top, below the safe area, for
-an app with a tab bar or another bar at the foot of the window. `maxVisible` (default 3) is how many
-show at once, `duration` (default 4000) how long one stays when the toast names no duration of its
-own.
+A new toast always shows at once; past `maxVisible` the oldest hides with its time still running, and returns if a newer one leaves first. `createToaster()` returns `{ toast, toaster }` with toasts of its own, so a second `<Toaster />` shows only its own; the module's `toast` and `Toaster` are the default instance.
 
-A new toast always shows at once. Past `maxVisible` the oldest steps out of sight with its time
-still running, and comes back if a newer one leaves before it does. A new toast enters with a short fade and 8pt rise, and leaves through the theme's exit
-transition; reduced motion makes both instant. `createToaster()` returns `{ toast, toaster }` with toasts of its own, so a second
-`<Toaster />` in an app shows only what its own `toast` raised; the module's `toast` and `Toaster`
-are the default instance of it.
+`onDismiss` reports why a toast went: `timeout`, `close-press`, `swipe`, `escape`, `action` (with `actionLabel`) or `imperative` (`toast.dismiss`). It cannot veto: `nsh/base` has closed the toast by then.
 
-`onDismiss` hears why a toast went — `timeout`, `close-press`, `swipe`, `escape`, `action` (with
-`actionLabel`) or `imperative` (`toast.dismiss`). It is a report, not a veto: `nsh/base` has closed
-the toast by then and cannot be asked to keep it, so there is no `cancel()` and no way to hold a
-toast open from `onDismiss`.
+A toast's text is read when it appears, and `toast.update` announces new text. The same `id` replaces the toast; `toast.update` changes it in place, so a loading note becomes its result without a second entrance, and a finite `duration` in an update starts a new wait. `role` follows `type`: `error` is an `alert`, others default to `"status"`; an explicit `role` wins.
 
-A toast's text is read when it appears; `toast.update` announces the new text when it changes. The
-same `id` replaces the toast that held it, while `toast.update` changes one where it is, so a
-loading note becomes its result without a second entrance; a finite `duration` in an update starts
-a new wait. `role` follows the toast's type: an `error` is an `alert`, while other toasts default
-to `"status"`; an explicit `role` wins.
+Where `nsh/mobile` haptics are available, a `success` or `error` toast plays the notification haptic; `warning`, `info`, `loading` and updates stay silent.
 
-Where `nsh/mobile` haptics are available, raising a `success` or `error` toast plays the platform's
-notification haptic; `warning`, `info`, `loading` and updates stay silent.
+Each stack is a notifications region labelled "Notifications" for screen readers. Auto-dismiss pauses while keyboard focus is inside a toast and resumes when focus leaves. A toast at the start (top) swipes up to dismiss, one at the end (bottom) swipes down; a swipe the other way is ignored.
 
-Each stack is a notifications region, labelled "Notifications" for screen readers. A toast's
-auto-dismiss timer pauses while keyboard focus is inside it and resumes when focus leaves.
-Swiping follows the stack's side: a toast at the start (top) swipes up to dismiss, one at the end
-(bottom) swipes down, and a swipe the other way is ignored.
-
-| Part               | Props                                                                                     | Description                                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Toast`            | `type`, `role`, `children`, and every `nsh/base` Toast prop                               | The item: draws the surface, the icon column and the grid its parts sit in; `role` defaults to `"alert"` for `error` and `"status"` otherwise |
-| `ToastIcon`        | —                                                                                         | The mark of the toast's `type`: a glyph in its colour, a spinner while loading; no `type`, no mark                                            |
-| `ToastTitle`       | `children`                                                                                | The title line, in the toast's ink                                                                                                            |
-| `ToastDescription` | `children`                                                                                | The body line under the title                                                                                                                 |
-| `ToastProgress`    | `progress`                                                                                | The bar under the text, 0 to 1, in the type's colour                                                                                          |
-| `ToastAction`      | `label`, `onPress`, `testID`                                                              | The action button inside a `Toast` of your own, sized by the toast                                                                            |
-| `ToastClose`       | `label`                                                                                   | The close button; labelled "Close" when the toast's `closeButton` sets no `label`                                                             |
-| `toast`            | `(title, options?)` → `string`                                                            | Shows one and returns its id. `success`, `error`, `warning`, `info`, `loading` set `type`                                                     |
-| `options`          | `id`, `description`, `duration`, `type`, `action`, `closeButton`, `progress`, `onDismiss` | `duration` defaults to the toaster's. `progress` runs 0 to 1. `closeButton: {}` is labelled "Close"                                           |
-| `toast.update`     | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`                                                                 |
-| `toast.dismiss`    | `(id?)`                                                                                   | Closes one toast, or every toast of its toaster when `id` is omitted                                                                          |
-| `Toaster`          | `side`, `align`, `maxVisible`, `duration`, `class`, `style`                               | The stack at the foot of the window. Mount it once                                                                                            |
-| `createToaster`    | `(props?) → { toast, toaster }`                                                           | A toaster of its own and the `Toaster` that shows it                                                                                          |
-| `onToastEvent`     | `(listener: (event: ToastEvent) => void) => () => void`                                   | Hears every push, present, end, removal and expand; returns the unsubscribe                                                                   |
+| Part               | Props                                                                                     | Description                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Toast`            | `type`, `role`, `children`                                                                | The item; `role` defaults to `"alert"` for `error` and `"status"` otherwise                         |
+| `ToastIcon`        | —                                                                                         | The icon for the toast's `type`, or a spinner while loading                                         |
+| `ToastTitle`       | `children`                                                                                | The title line                                                                                      |
+| `ToastDescription` | `children`                                                                                | The body line under the title                                                                       |
+| `ToastProgress`    | `progress`                                                                                | The bar under the text, 0 to 1                                                                      |
+| `ToastAction`      | `label`, `onPress`, `testID`                                                              | The action button inside a `Toast`                                                                  |
+| `ToastClose`       | `label`                                                                                   | The close button; labelled "Close" when no `label` is set                                           |
+| `toast`            | `(title, options?)` → `string`                                                            | Shows one and returns its id; `success`, `error`, `warning`, `info`, `loading` set `type`           |
+| `options`          | `id`, `description`, `duration`, `type`, `action`, `closeButton`, `progress`, `onDismiss` | `duration` defaults to the toaster's. `progress` runs 0 to 1. `closeButton: {}` is labelled "Close" |
+| `toast.update`     | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`                       |
+| `toast.dismiss`    | `(id?)`                                                                                   | Closes one toast, or every toast of its toaster when `id` is omitted                                |
+| `Toaster`          | `side`, `align`, `maxVisible`, `duration`, `class`, `style`                               | The stack of toasts; mount it once                                                                  |
+| `createToaster`    | `(props?) → { toast, toaster }`                                                           | A toaster of its own and the `Toaster` that shows it                                                |
+| `onToastEvent`     | `(listener: (event: ToastEvent) => void) => () => void`                                   | Hears every push, present, end, removal and expand; returns the unsubscribe                         |
 
 ### Toast
 
@@ -184,14 +155,11 @@ Swiping follows the stack's side: a toast at the start (top) swipes up to dismis
 | `type`     | `"success" \| "error" \| "warning" \| "info" \| "loading"` |         |
 | `children` | `JSX.Element`                                              |         |
 
-Without a `type` the toast keeps no icon column and its text takes the full width; with one, the
-first column holds the `ToastIcon` of that type.
+Without a `type` the toast has no icon column.
 
 ### ToastIcon
 
-It takes no props: everything it draws comes from the surrounding `Toast` — `type` for the glyph
-and its colour, `loading` for the spinner — so a toast's mark stays the library's, in the toaster
-and in one the app composes.
+It takes no props; the toast's `type` and `loading` decide what it draws.
 
 ### ToastTitle
 
@@ -220,9 +188,7 @@ The fill turns about the bar's reading start, so it fills the same way right to 
 | `label`   | `string`     |         |
 | `onPress` | `() => void` |         |
 
-The action button of a `Toast` you draw yourself; through `toast`, `action` draws it for you. It is
-the theme's primary `Button` — the `md` step with a pointer and the small one on a touch
-screen, with 10 points at its sides rather than the button's 12, so the toast stays one compact row.
+The action button of a hand-drawn `Toast`; `toast`'s `action` draws it for you.
 
 ### ToastClose
 
@@ -231,7 +197,7 @@ screen, with 10 points at its sides rather than the button's 12, so the toast st
 | `label`   | `string`     |         |
 | `onPress` | `() => void` |         |
 
-The close button of a `Toast` you draw yourself; `toast`'s `closeButton` draws it for you.
+The close button of a hand-drawn `Toast`; `toast`'s `closeButton` draws it for you.
 
 ### Toaster
 

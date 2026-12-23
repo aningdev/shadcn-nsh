@@ -44,8 +44,7 @@ import {
 </ContextMenu>
 ```
 
-A menu at the pointer: a secondary click or a long press on any view opens it. For a menu from a
-button, use [Menu](/components/menu).
+A secondary click or a long press opens the menu. For a menu from a button, use [Menu](/components/menu).
 
 ## Composition
 
@@ -132,9 +131,6 @@ ContextMenu
 
 ### From the keyboard
 
-`nsh/base` opens the menu on Shift+F10 or the context-menu key **while the area has the focus**,
-so give the view the trigger wraps a `focusable`:
-
 ```tsx
 <ContextMenuTrigger>
   <View focusable accessibilityLabel="Messages">
@@ -143,12 +139,11 @@ so give the view the trigger wraps a `focusable`:
 </ContextMenuTrigger>
 ```
 
+`nsh/base` opens the menu on Shift+F10 or the context-menu key while the area has focus, so give the view the trigger wraps a `focusable`.
+
 ### The platform's own menu
 
-`ContextMenuContent` keeps `nsh/base`'s `items`, `title`, `preview` and `presentation`: with
-`items`, iOS and Android show the system's own menu in place of the children you wrote, and
-`onSelect(id, details)` reports the row it chose. Written as parts, the rows are the library's on
-every platform — one family, two homes for its rows, and `items` the one that follows the system.
+`ContextMenuContent` keeps `nsh/base`'s `items`, `title`, `preview` and `presentation`. With `items`, iOS and Android show the system's own menu in place of the children you wrote, and `onSelect(id, details)` reports the row it chose; written as parts, the rows are the library's on every platform.
 
 ### A sheet and its grabber
 
@@ -168,20 +163,11 @@ every platform — one family, two homes for its rows, and `items` the one that 
 <ContextMenu onOpenChange={(open, { reason }) => log(open, reason)}>…</ContextMenu>
 ```
 
-`ContextMenuShortcut` (the same `MenuShortcut`) and a row's `command` draw the shortcut from the
-app's `keymap`; `shortcut` overrides it. They only show the keys; the app binds the action itself.
-`closeOnPressOutside` defaults to `true`, so a press outside closes the content; `false` keeps it
-open and reports the press to `onCancel`.
+`ContextMenuShortcut` (the same `MenuShortcut`) and a row's `command` draw the shortcut from the app's `keymap`, and `shortcut` overrides it; they only show the keys, so the app binds the action itself. `closeOnPressOutside` defaults to `true`, so a press outside closes the content; `false` keeps it open and reports the press to `onCancel`.
 
 ## API
 
-Row and popup looks come from Menu; items, separators, labels and submenus are re-exported as
-`ContextMenu*` parts. A choice's rows are the menu's own: `ContextMenuCheckboxItem` reports
-`onCheckedChange(checked, details)`, and a `ContextMenuRadioGroup` owns the one `value` its
-`ContextMenuRadioItem`s choose from. `ContextMenuContent`'s `onSelect` reports the row a platform
-menu chose — its `id`, and `details` (`reason: "none"`: a platform menu carries no reason for a
-choice) — while `onAction(value, details)` takes the `value` of any row pressed, and a row reports
-its press alone through `onSelect(details)`.
+Items, separators, labels and submenus are re-exported as `ContextMenu*` parts from Menu; `ContextMenuCheckboxItem` reports `onCheckedChange(checked, details)`, and a `ContextMenuRadioGroup` owns the one `value` its `ContextMenuRadioItem`s choose from. `ContextMenuContent`'s `onSelect(id, details)` reports the row a platform menu chose, with `details.reason: "none"`, while `onAction(value, details)` takes the `value` of any row pressed. A row reports its press alone through `onSelect(details)`.
 
 | Part                 | Props                                                                                                                                                                                                                                                                             | Description                                                                                           |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -225,9 +211,7 @@ its press alone through `onSelect(details)`.
 
 <!-- /api -->
 
-Every row closes the menu when chosen, a checkable one too; `closeOnSelect={false}` leaves it up. A checkable row keeps its mark's
-room whether it is checked or not, so its label stays put as it is toggled; `inset` gives the plain
-rows that room too, and `ContextMenuGroupLabel` and `ContextMenuSubTrigger` take it as well.
+Every row closes the menu when chosen, a checkable one too; `closeOnSelect={false}` leaves it up. `inset` gives plain rows the checkable row's mark room, and `ContextMenuGroupLabel` and `ContextMenuSubTrigger` take it as well.
 
 ### ContextMenuTrigger
 

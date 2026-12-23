@@ -107,7 +107,7 @@ HoverCard
 
 ## API
 
-The root owns the open flag and the delays; `HoverCardContent` mounts [`nsh/base` HoverCard](https://nsh.dev/elements/hover-card) with the trigger the trigger part built, and every base prop passes through except those listed. Its panel is the shared popover surface — 14 points of padding with a pointer and 16 on a touch screen, `class` and `style` over it.
+The root owns the open flag and the delays; `HoverCardContent` mounts [`nsh/base` HoverCard](https://nsh.dev/elements/hover-card) with the trigger the trigger part built, and every base prop passes through except those listed.
 
 | Part               | Props                                                                                   | Description                                                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -128,13 +128,9 @@ The root owns the open flag and the delays; `HoverCardContent` mounts [`nsh/base
 | `onOpen`       | `() => void`                                                                 |         |
 | `onClose`      | `() => void`                                                                 |         |
 
-The pointer resting on the trigger or on the card keeps it open: `openDelay` is how long it rests
-before the card opens (600 by default), `closeDelay` how long it stays once the pointer left both
-(300 by default), time enough to cross the gap between them. `Infinity` in either delay waits for
-the app. Keyboard focus opens and holds nothing; Escape and a press outside close at once. On a
-touch screen, pressing the trigger opens and closes it. `onOpenChange` says why — `"hover"`,
-`"triggerPress"`, `"pressOutside"` or `"cancel"` — and its `cancel()` does nothing: `nsh/base` has
-shown or hidden the card before it reports.
+- The pointer resting on the trigger or on the card keeps it open: `openDelay` is how long it rests before opening (600 by default) and `closeDelay` how long it stays once the pointer left both (300 by default); `Infinity` in either delay waits for the app.
+- Keyboard focus opens and holds nothing; Escape and a press outside close at once, and on a touch screen pressing the trigger opens and closes it.
+- `onOpenChange` says why — `"hover"`, `"triggerPress"`, `"pressOutside"` or `"cancel"` — and its `cancel()` does nothing, because `nsh/base` has shown or hidden the card before it reports.
 
 ### HoverCardTrigger
 
@@ -143,13 +139,10 @@ shown or hidden the card before it reports.
 | `size`     | `"sm" \| "md" \| "lg"`  |         |
 | `children` | `string \| JSX.Element` |         |
 
-A string child is a `Button`, `variant` `secondary` by default, filled while open for `secondary`,
-`outline` and `ghost` and keeping its rest look for `default` and `destructive`, reporting
-`aria-expanded` while the card is open; an `icon` with no children draws a square one at `size`,
-named by `accessibilityLabel`. Any other single element is the trigger
-itself, no view between: its look, name and press stay, the button props do not reach it, and the
-open state lands on it for `expandedStyle` and `expanded:` classes. A `disabled` trigger keeps the
-card shut, even when the app owns `open`.
+- A string child is a `Button` (`secondary` by default) reporting `aria-expanded` while the card is open.
+- An `icon` with no children draws a square one at `size`, named by `accessibilityLabel`.
+- Any other single element is the trigger itself, with no view between: its name and press stay, button props do not reach it, and the open state lands on it for `expandedStyle` and `expanded:` classes.
+- A `disabled` trigger keeps the card shut, even when the app owns `open`.
 
 ### HoverCardContent
 
@@ -161,5 +154,3 @@ card shut, even when the app owns `open`.
 | `classList` | `Record<string, boolean \| null \| undefined>` |         |
 | `style`     | `StyleProp<ViewStyle>`                         |         |
 | `children`  | `JSX.Element`                                  |         |
-
-`compact` is a line or two: 12 points of padding and 4 between rows.

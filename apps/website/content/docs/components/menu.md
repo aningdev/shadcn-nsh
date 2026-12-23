@@ -97,9 +97,7 @@ Menu
 </MenuItem>
 ```
 
-`command` finds the action in the app's `keymap`: the first keystroke from `keymap.keystrokesFor(command)`
-is formatted for the platform with `keymap.label` and drawn at the row's trailing edge. An unbound
-command shows no shortcut; `shortcut` wins when both are given.
+`command` finds the action in the app's `keymap`: the first keystroke from `keymap.keystrokesFor(command)` is formatted for the platform with `keymap.label`. An unbound command shows no shortcut; `shortcut` wins when both are given.
 
 ### One handler for the rows
 
@@ -145,8 +143,7 @@ command shows no shortcut; `shortcut` wins when both are given.
 
 ### A sheet and its grabber
 
-`presentation="sheet"` shows the rows as a bottom sheet. `grabberContent` replaces the handle's
-glyph; `grabberClass` and `grabberStyle` dress the handle itself.
+`presentation="sheet"` shows the rows as a bottom sheet. `grabberContent` replaces the handle's content; `grabberClass` and `grabberStyle` style the handle.
 
 ```tsx
 <MenuContent
@@ -174,17 +171,12 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 ## API
 
-`MenuContent` takes every `nsh/base` Menu prop but open state and `trigger`, and adds `onAction(value, details)`: a row with a `value` reports to it, so a menu of rows has one handler. A row's own `onSelect(details)` stays for what one row alone must do. `closeOnPressOutside` defaults to `true`: pressing outside closes the menu; `false` keeps it open and lets `onCancel` hear the press.
-
-`MenuContent` and `ContextMenuContent` follow `presentation`: `auto` picks the desktop look on desktops and regular-width tablets, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet.
-
-`MenuCheckboxItem` takes `checked` or `defaultChecked` and reports `onCheckedChange(checked, details)`; a `MenuRadioItem` belongs in a `MenuRadioGroup`, which owns `value` and reports `onValueChange(value, details)`. Both keep the menu open after a pick, and a radio carries only its `value` — the group decides which one is on. A checkable row draws its own mark: `MenuItem` does not take `checked`, and neither does a row of the app's own.
-
-`MenuAnchor` is a menu's point when it has no control to hang on: a zero-size view, at `x`/`y` of a positioned parent. A trigger of the app's own is `MenuTrigger`'s element child instead.
-
-`MenuShortcut` writes a shortcut once for every platform: `shortcut="mod+n"` reads ⌘N on Apple's platforms and Ctrl+N elsewhere, and `mod`, `shift`, `alt`, `ctrl` are the keys it spells. A `command` instead resolves its binding in the app's `keymap` (`keymap.keystrokesFor(command)[0]`, formatted with `keymap.label`); an unbound command shows nothing, and `shortcut` wins when both are given. Both only show the keys: the app binds the action itself.
-
-`Menu` and `MenuSub` draw no view of their own, so they take no view props: an app gives those to the trigger or the content. `menuIsPopup()` (in `lib/popup`, shared with the list popups) answers whether a menu draws as a popup at its trigger or as a sheet — read it in a getter or a binding, since an iPad's window can be resized across it. `menuHighlight()` is the fill to spread on a row of the app's own while the pointer is over it.
+- `MenuContent` takes every `nsh/base` Menu prop but open state and `trigger`, and adds `onAction(value, details)` for rows with a `value`; a row's own `onSelect(details)` stays.
+- `closeOnPressOutside` defaults to `true`: pressing outside closes the menu; `false` keeps it open and lets `onCancel` hear the press.
+- `MenuContent` and `ContextMenuContent` follow `presentation`: `auto` opens as a popover on desktops and regular-width tablets, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet.
+- A `MenuRadioItem` belongs in a `MenuRadioGroup`, which owns `value` and reports `onValueChange(value, details)`; both checkable rows keep the menu open after a pick, and a radio carries only its `value`.
+- `Menu` and `MenuSub` draw no view of their own and take no view props; give them to the trigger or the content.
+- `menuIsPopup()` (in `lib/popup`, shared with the list popups) answers whether a menu draws as a popup or a sheet; read it in a getter or a binding, since an iPad's window can be resized across it. `menuHighlight()` is the style to spread on a row of the app's own while the pointer is over it.
 
 | Part               | Props                                                                                                                                                                                | Description                                                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -198,8 +190,8 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 | `MenuRadioGroup`   | `value`, `defaultValue`, `onValueChange(value, details)`, `label`                                                                                                                    | The rows one value is chosen from                                                                                    |
 | `MenuRadioItem`    | as `MenuItem`, plus `value`, and `checked` when it stands alone                                                                                                                      | One of that group                                                                                                    |
 | `MenuGroupLabel`   | `children`, `inset`; every `nsh` text prop                                                                                                                                           | A group's title                                                                                                      |
-| `MenuSeparator`    | every `nsh/base` MenuSeparator prop                                                                                                                                                  | A hairline                                                                                                           |
-| `MenuShortcut`     | `shortcut`, `command`, `children`; every `nsh` view prop (`style` is type, a `TextStyle`)                                                                                            | A trailing note                                                                                                      |
+| `MenuSeparator`    | every `nsh/base` MenuSeparator prop                                                                                                                                                  | A row separator                                                                                                      |
+| `MenuShortcut`     | `shortcut`, `command`, `children`; every `nsh` view prop (`style` is type, a `TextStyle`)                                                                                            | A shortcut                                                                                                           |
 | `MenuSub`          | `children`, `disabled`                                                                                                                                                               | A nested menu's root                                                                                                 |
 | `MenuSubTrigger`   | `children`, `leading`, `inset`, `disabled`, `style`, every view prop                                                                                                                 | The row that opens a submenu                                                                                         |
 | `MenuSubContent`   | every `nsh/base` Submenu prop but `trigger`; `back` on a touch screen                                                                                                                | The nested menu's popup                                                                                              |
@@ -216,7 +208,7 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 <!-- /api -->
 
-`inset` lines a group's title up with checkable rows, so their labels start in one column.
+`inset` aligns a group's title with checkable rows' labels.
 
 ### MenuGroup
 
@@ -229,7 +221,7 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 <!-- /api -->
 
-`label` draws the group's own title and names the group for a screen reader, which is what a set of rows needs when it is not the only one.
+`label` draws the title and names the group for screen readers; give it when the page has more than one set of rows.
 
 ### Menu
 
@@ -276,7 +268,7 @@ glyph; `grabberClass` and `grabberStyle` dress the handle itself.
 
 <!-- /api -->
 
-A string child is a `Button` that reports the open state; an `icon` with no children draws a square one at `size`, named by `accessibilityLabel`; an element child is the trigger itself, with no wrapper, keeping its own look and press — `variant`, `size` and `icon` do not reach it, while `class`, `style`, `testID` and the accessibility props stay.
+A string child is a `Button` that reports the open state. `icon` with no children draws a square one named by `accessibilityLabel`; an element child is the trigger itself, with no wrapper and no `variant`, `size` or `icon`, while `class`, `style`, `testID` and the accessibility props stay.
 
 ### MenuAnchor
 
@@ -289,7 +281,7 @@ A string child is a `Button` that reports the open state; an `icon` with no chil
 
 <!-- /api -->
 
-A menu with no control to hang on gets a point instead: `MenuAnchor` registers a zero-size view, at `x`/`y` of a positioned parent, and the popup opens from there. Without `y` too it is a 0×0 view where it is laid out. It draws nothing and takes nothing else: the point is all there is.
+`MenuAnchor` registers a zero-size view at `x`/`y` of a positioned parent; the popup opens from there. Without `y` it sits where it is laid out. It draws nothing and takes no other props.
 
 ### MenuItem
 
@@ -308,15 +300,10 @@ A menu with no control to hang on gets a point instead: `MenuAnchor` registers a
 
 <!-- /api -->
 
-`icon` is a leading glyph and `description` a second line under a string label; `destructive` inks the label, the note and the icon in the danger tone.
-
-A row lights up by its state classes — `focus:` while the keys have it, `hover:` under the pointer, `active:` pressed, `disabled:` dimmed — so an app's `focus:bg-…` or `hover:bg-…` wins where the row lights up, its plain `class` styles the row at rest, and `style` wins over both; the destructive ink is a class on the row too, so an app's `class` reaches it.
-
-`description` takes the row's free width, so a long one wraps under its own label instead of widening the popup; the row grows to hold both, while a one-line neighbour keeps the one-line height. `icon` and `description` are drawn for a string label or none, so children of the app's own keep their layout and get no icon.
-
-A string child is the row's label and its name for screen readers unless `accessibilityLabel` says otherwise; children drawn as given are named by the texts inside them.
-
-`onSelect(details)` reports the choice and `closeOnSelect={false}` keeps the menu open; `value` names the row for the menu's `onAction`. `command` draws the first keystroke from `keymap.keystrokesFor(command)` formatted with `keymap.label`; `shortcut` overrides it with an explicit spelling, and an unbound command shows nothing.
+- A string child is the label and screen reader name unless `accessibilityLabel` says otherwise; children drawn as given are named by the texts inside them.
+- `icon` and `description` are drawn only for a string label or none; a long `description` wraps under its label instead of widening the popup.
+- `onSelect(details)` reports the choice and `closeOnSelect={false}` keeps the menu open; `value` names the row for the menu's `onAction`.
+- `command` draws the first keystroke from `keymap.keystrokesFor(command)` formatted with `keymap.label`; `shortcut` overrides it, and an unbound command shows nothing.
 
 ### MenuCheckboxItem
 
@@ -330,7 +317,7 @@ A string child is the row's label and its name for screen readers unless `access
 
 <!-- /api -->
 
-`checked` is the app's value and `defaultChecked` its own; `onCheckedChange(checked, details)` reports the pick, which closes the menu like any other row; `closeOnSelect={false}` keeps it open. The row draws the mark, aligned with `MenuItem`'s icons.
+`checked` is the app's value and `defaultChecked` its own; `onCheckedChange(checked, details)` reports the pick, which closes the menu like any other row; `closeOnSelect={false}` keeps it open. A checkable row draws its own mark; `MenuItem` does not take `checked`.
 
 ### MenuRadioGroup
 
@@ -374,7 +361,7 @@ One value for its rows: `value` with `onValueChange(value, details)`, or `defaul
 
 <!-- /api -->
 
-`shortcut` is one spelling for every platform (`mod+shift+p`); `command` takes the first `keymap.keystrokesFor(command)` and draws it with `keymap.label`; `shortcut` wins when both are given. Children are drawn as they are, an element keeping its own layout.
+`shortcut` is one spelling for every platform (`mod+shift+p`): `mod+n` reads ⌘N on Apple's platforms and Ctrl+N elsewhere. Children are drawn as they are, an element keeping its own layout. Both `shortcut` and `command` only show the keys; the app binds the action itself.
 
 ### MenuSub
 
@@ -428,8 +415,4 @@ On a touch screen the nested menu opens as a sheet with a back row.
 
 <!-- /api -->
 
-It is the system's pull-down menu on iOS and the pointer's context menu on the desktops, not a `Button`: the platform presses its own view. Android and the web have no system menu, so draw `Menu` there.
-
-`onSelect(id, details)` reports the row the user chose.
-
-Every part that draws a view takes `nsh`'s view props and spreads them after its own look, so an app's `testID`, `accessibilityLabel`, `onLongPress` or `class` reaches the row it passes them to; `style` and the state styles (`hoverStyle`, `focusStyle`, `activeStyle`, `disabledStyle`) go over the look's.
+It is the system's pull-down menu on iOS and the pointer's context menu on the desktops, not a `Button`: the platform presses its own view. Android and the web have no system menu, so draw `Menu` there. `onSelect(id, details)` reports the row the user chose.

@@ -26,8 +26,7 @@ import { Stat } from "shadcn-nsh/stat";
 
 ## Usage
 
-A stat is a muted label above a larger value, for grids of figures. `StatGroup` wraps several onto
-one row and each stat in it shares that row.
+A stat is a label above a value, for grids of figures. `StatGroup` wraps several onto one row and each stat in it shares that row.
 
 ```tsx
 import { Stat, StatGroup } from "@/components/ui/stat";
@@ -122,12 +121,10 @@ StatGroup
 
 ## API
 
-No `nsh/base` counterpart: a gallery atom. Every view prop passes through.
-
-| Part        | Props                                                                     | Description                                                                                            |
-| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `truncate`, and every view prop | A muted label over a larger value; `tone` colors the value, `truncate` keeps a long value to one line. |
-| `StatGroup` | —                                                                         | A wrapping row of stats, 12 points apart.                                                              |
+| Part        | Props                                                                     | Description                                                                               |
+| ----------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `truncate`, and every view prop | A label over a value; `tone` colors the value, `truncate` keeps a long value to one line. |
+| `StatGroup` | —                                                                         | A wrapping row of stats.                                                                  |
 
 ### Stat
 
@@ -146,9 +143,9 @@ No `nsh/base` counterpart: a gallery atom. Every view prop passes through.
 | `selectable` | `boolean`    | `true`  |
 
 The label, value, unit and note select as one block; `selectable={false}` leaves them to the
-platform, for a figure inside a row that is itself pressable. `labelClass`, `valueClass`, `unitClass`
-and `noteClass` restyle each line's ink, over a `tone`; type, weight and truncation stay styles.
+platform, for a figure inside a row that is itself pressable.
 
 ### StatGroup
 
-The hairline above a chart's figures is the group's `class`, not the default. A figure inside takes a share of the row from a 108-point basis, so give one a `style` width when it should not.
+A figure inside takes a share of the row from a 108-point basis, so give one a `style` width when it
+should not.

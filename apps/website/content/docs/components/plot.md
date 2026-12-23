@@ -23,8 +23,8 @@ import { Plot } from "shadcn-nsh/plot";
 
 ## Usage
 
-Rows in and a chart out, colored by the theme: the marks are [`nsh/base/plot`](https://nsh.dev/elements/plot),
-and this library hands them the chart's colors, the grid, the cross line and the hover dot.
+The marks are [`nsh/base/plot`](https://nsh.dev/elements/plot), and this library hands them the
+chart's colors, the grid, the cross line and the hover dot.
 
 ```tsx
 import { Bar, Grid } from "nsh/base/plot";
@@ -192,10 +192,8 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 
 ## API
 
-`Plot` wears the library's hover parts: the cross line under the pointer — the text color at 22%,
-`"band"` a soft band the width of a bar's, `false` none — and a 10-point ringed dot. Every prop of
-[`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes through, `crossLineClass` and
-`crossLineStyle` too, which go over the look. `Legend` is a colored square and label beside a chart.
+Every prop of [`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes through,
+`crossLineClass` and `crossLineStyle` too.
 
 | Part     | Props                                                       | Description                                                 |
 | -------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
@@ -212,16 +210,7 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 
 <!-- /api -->
 
-`interactive={false}` leaves out the cross line and the hover dot, for a sparkline whose `lo` and `hi`
-pad the domain past the range — some 16% with a 0.2 floor — so the newest point's ring is not
-clipped at either end, and whose `tone` is the theme's up or down role. A `Treemap` or a `Bar` label
-whose cell's color is dark carries `data-dark`, so `labelClass` names both inks —
-`text-foreground data-dark:text-background dark:data-dark:text-foreground`, the page's own ink on a dark cell; keep a
-scale's midpoint opaque, or a fill mixed with the background reads dark and every label takes the
-light ink. A donut's hole
-figure is a view placed over the plot, not a label it writes, and a second `Plot` under the first
-shares its band scale and `colorScale` to line up with it. An app that draws marks of its own takes
-the looks — `seriesColor(i)` and `seriesColors()` (the five `chart-1`…`chart-5`, the primary's lead
-first), `categoryColors()`, `plotGrid()`, `plotBaseline()`, `plotReference(color)`,
-`plotAxisText()`, `plotHoverDot(color)`, `plotTooltip()`, `plotTooltipTitle()` and `plotWash()` —
-since `Plot` exposes neither its scales nor a canvas to paint on.
+- `interactive={false}` leaves out the cross line and the hover dot; a sparkline's `lo` and `hi` pad the domain past the range (some 16% with a 0.2 floor) so the newest point's ring is not clipped at either end.
+- A `Treemap` or `Bar` label whose cell is dark carries `data-dark` so `labelClass` can style both states; keep a scale's midpoint opaque, or a mixed fill reads dark and every label takes the light style.
+- A donut's hole figure is a view placed over the plot, not a label it writes, and a second `Plot` under the first shares its band scale and `colorScale` to line up with it.
+- An app that draws marks of its own uses these helpers, since `Plot` exposes neither its scales nor a canvas to paint on: `seriesColor(i)` and `seriesColors()`, `categoryColors()`, `plotGrid()`, `plotBaseline()`, `plotReference(color)`, `plotAxisText()`, `plotHoverDot(color)`, `plotTooltip()`, `plotTooltipTitle()` and `plotWash()`.

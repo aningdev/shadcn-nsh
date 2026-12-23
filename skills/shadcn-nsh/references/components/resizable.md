@@ -87,15 +87,11 @@ ResizablePanelGroup
 
 ## API
 
-`ResizablePanelGroup` draws its handles — the hairline across the boundary and a thumb that grows
-under the pointer and while dragged — and every prop of
-[`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) passes through; a horizontal
-group's hairline runs across the row, a `vertical` one's down the column. `size` is the size a panel
-asks for along the axis; a drag keeps the size the user chose until the app passes a new one.
-`dividerLine(thickness)` returns the class and style of the same hairline on `width`, `height` or
-`flexBasis`, for a line the app draws itself: the class carries the colour, so your own class after
-it restyles the line, and the style carries the thickness, so spread it and join the class on the
-view. `handleThumb()` returns the grip's class.
+Props of [`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) pass through. `size` is
+the size a panel asks for along the axis; a drag keeps the size the user chose until the app passes a
+new one. `dividerLine(thickness)` returns the class and style of the same hairline on `width`,
+`height` or `flexBasis`, for a line the app draws itself: its class carries the color and its style
+the thickness, so spread the style and join the class on the view.
 
 | Part                  | Props                                                                                                                                 | Description                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

@@ -34,8 +34,8 @@ import { TimeField } from "@/components/ui/time-field";
 <TimeField value={time()} onValueChange={(value) => value && time.set(value)} />
 ```
 
-A time of day in the input's well, one segment at a time. For the platform's own picker on iOS and
-Android, use [`SystemDateTimePicker`](system-date-time-picker.md) with `mode="time"`.
+A time of day, one segment at a time. For the platform's own picker on iOS and Android, use
+[`SystemDateTimePicker`](system-date-time-picker.md) with `mode="time"`.
 
 ## Examples
 
@@ -54,11 +54,11 @@ Android, use [`SystemDateTimePicker`](system-date-time-picker.md) with `mode="ti
 
 ## API
 
-Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes through; `class`, `segmentClass`, `separatorStyle` and `renderSegment` go over the look's.
+`TimeField` takes [`nsh/base` TimeField](https://nsh.dev/elements/time-field) props.
 
-| Part        | Props                                                               | Description                                                                           |
-| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `TimeField` | `id`, `value`, `onValueChange`, and every `nsh/base` TimeField prop | A time of day, one segment at a time, in the input's well and the calendar's segments |
+| Part        | Props                                                               | Description                          |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------ |
+| `TimeField` | `id`, `value`, `onValueChange`, and every `nsh/base` TimeField prop | A time of day, one segment at a time |
 
 ### TimeField
 

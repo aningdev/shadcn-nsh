@@ -35,19 +35,13 @@ import { DatePicker, DatePickerContent, DatePickerTrigger } from "@/components/u
 </DatePicker>
 ```
 
-A calendar in a popup from a field trigger. Every platform draws this control — for the system's own
-date control on iOS or Android, add
-[`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)
-(`nsh add nsh-system-controls`) and pick it by platform. An always-visible calendar is
+The trigger writes a date in the user's short date pattern and hour cycle (`localeSettings()`'s
+`shortDatePattern` and `hourCycle`), with month names in the language `t()` picks; list the
+languages the app offers in `nsh.json`'s `locales` (matching `locales/ui.yml`) so the runtime
+carries `Intl`'s data, or the names stay English. For the system's own date control on iOS or
+Android add [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)
+(`nsh add nsh-system-controls`) and pick it by platform; an always-visible calendar is
 [Calendar](/components/calendar).
-
-The trigger writes a date in the user's own short date pattern and clock (`localeSettings()`'s
-`shortDatePattern` and `hourCycle`), with month names in the language the app's text is shown in
-(the language `t()` picks), not the region format's: an
-English app on a Chinese region writes `Dec 15, 2026`, not `12月15日, 2026`. List the
-languages the app offers in `nsh.json`'s `locales` (for example
-`["en-US", "zh-CN", "zh-Hant-TW", "ja-JP", "ko-KR", "de-DE", "fr-FR", "es-ES"]`, matching
-`locales/ui.yml`) so the runtime carries `Intl`'s data; without them the names stay English.
 
 ## Composition
 
@@ -184,12 +178,11 @@ const open = signal(false);
 
 `onValueChangeStart` reports the start while the end is still to pick (`[start, null]`), and
 `onValueChange` reports only a complete range, with `details.reason` `"itemPress"` for a pick,
-`"clearPress"` for a clear, or `"rangeDiscarded"` when a half range is left at close, and
-`details.source` from the input modality; `onValueChangeStart`'s `details` carries `reason: "none"`. A start the
+`"clearPress"` for a clear, or `"rangeDiscarded"` when a half range is left at close. `details.source`
+comes from the input modality; `onValueChangeStart`'s `details` carries `reason: "none"`. A start the
 app does not set as `value` goes when the popup closes: the trigger shows the last complete range
 and the next open starts a new one. An app that shows the start as it is picked writes that half as
-`value`; when the popup closes on it, `onValueChange` reports the last complete range, so the app's
-state comes back to one.
+`value`; closing then reports the last complete range through `onValueChange`.
 
 ### DatePickerContent
 
@@ -203,13 +196,14 @@ state comes back to one.
 
 <!-- /api -->
 
-`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a bottom sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always opens as a bottom sheet. `range` draws both ends on the trigger, and after the first pick the band previews the range to the
-day under the pointer or the keyboard. A preset's `description` is a second, quieter line inside its
-button — the dates a label stands for, spelled by the app, and read by screen readers after the
-label — that the button grows by, while a preset without one keeps the row's height. `header` is content above the presets and the calendar, and
-`footer` below the time. An app whose footer closes the dialog
-controls `open` and keeps the popup open on a pick, where `onOpenChange` reports the reason
-`select`.
+`presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a bottom
+sheet on phones and compact windows, `popover` always opens at the trigger, and `sheet` always
+opens as a bottom sheet. `range` draws both ends on the trigger; after the first pick the band
+previews the range to the day under the pointer or keyboard. A preset's `description` is a second
+line inside its button, read by screen readers after the label, and the button grows to fit it.
+`header` is content above the presets and the calendar, `footer` below the time. An app whose footer
+closes the dialog controls `open` and keeps the popup open on a pick, where `onOpenChange` reports
+reason `select`.
 
 ### DatePickerTrigger
 
@@ -233,8 +227,7 @@ controls `open` and keeps the popup open on a pick, where `onOpenChange` reports
 <!-- /api -->
 
 Without a value the trigger shows `placeholder` (default `ui.datePicker.placeholder`, "Pick a date…"
-in English) muted; `id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds the
-trigger in UI tests, and `accessibilityLabel` names it when the content does not. The root owns the
-open flag and the value, `DatePickerContent` mounts [`nsh/base`
-DatePicker](https://nsh.dev/elements/date-picker) and every base prop passes through except those,
-and the date picker's look fills the popup, the scrim, the calendar and the time's row.
+in English) muted. `id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds it in
+UI tests, and `accessibilityLabel` names it when the content does not. `DatePickerContent` mounts
+[`nsh/base` DatePicker](https://nsh.dev/elements/date-picker) and passes every base prop through
+except the root's.

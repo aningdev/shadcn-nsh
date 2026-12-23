@@ -52,8 +52,7 @@ import {
 </Table>
 ```
 
-The parts give screen readers a table; the look gives it the card and its hairlines. The table is
-static: selection belongs to [`DataTable`](/components/data-table).
+The parts give screen readers a table. The table is static: selection belongs to [`DataTable`](/components/data-table).
 
 ## Composition
 
@@ -106,24 +105,18 @@ Table
 
 ## API
 
-| Part           | Props                          | Description                                                           |
-| -------------- | ------------------------------ | --------------------------------------------------------------------- |
-| `Table`        | every `nsh/base` Table prop    | The app's rows as a bordered card; screen readers hear the base roles |
-| `TableHeader`  | base props                     | The header band                                                       |
-| `TableBody`    | base props                     | The body group                                                        |
-| `TableFooter`  | base props                     | The footer band, a hairline above                                     |
-| `TableRow`     | base props                     | A row with a hairline above                                           |
-| `TableHead`    | `children` (string or element) | A column's header cell; a string is drawn in the quiet header text    |
-| `TableCell`    | `children`                     | A body or footer cell; a string is drawn in the body text             |
-| `TableCaption` | `children`                     | The caption under the rows; a string is drawn muted                   |
+| Part           | Props                          | Description                       |
+| -------------- | ------------------------------ | --------------------------------- |
+| `Table`        | every `nsh/base` Table prop    | A static table of the app's rows. |
+| `TableHeader`  | base props                     | The header band.                  |
+| `TableBody`    | base props                     | The body group.                   |
+| `TableFooter`  | base props                     | The footer band.                  |
+| `TableRow`     | base props                     | A row.                            |
+| `TableHead`    | `children` (string or element) | A column's header cell.           |
+| `TableCell`    | `children`                     | A body or footer cell.            |
+| `TableCaption` | `children`                     | The caption under the rows.       |
 
-A static table has no selected row: `selected` used to say so on `TableRow`, but a row's state belongs
-to whoever owns the set, and here that is [`DataTable`](/components/data-table) — its
-`selection` is heard as selected and painted by the look's `rowSelected` fill. A `Table` row the app
-wants to call out takes its own `class` (the example above): the look's classes come first, so the
-app's win. A cell's text selects on its own, so a drag or a double click copies just that cell, and
-the card keeps the library's selection tint behind it, the same tint an editor's selection and a
-field's use.
+A row can take its own `class`. A cell's text selects on its own, so a drag or a double click copies just that cell.
 
 ### TableHead
 

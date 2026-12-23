@@ -34,7 +34,7 @@ import { Label } from "@/components/ui/label";
 <Label>Accept terms and conditions</Label>
 ```
 
-Inside a form, [`FieldLabel`](field.md) is the same line with its field's spacing and errors.
+Inside a form, use [`FieldLabel`](field.md).
 
 ## Examples
 
@@ -71,9 +71,9 @@ Inside a form, [`FieldLabel`](field.md) is the same line with its field's spacin
 
 ## API
 
-| Part    | Props                                                                                                                                             | Description                                                |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `Label` | `disabled`: `boolean` (default `false`), `htmlFor`: `string`, `children`: `string \| JSX.Element`; every `nsh` View prop; `style` over the look's | The visible name of a control; a press activates `htmlFor` |
+| Part    | Props                                                                                             | Description                                                |
+| ------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `Label` | `disabled`: `boolean` (default `false`), `htmlFor`: `string`, `children`: `string \| JSX.Element` | The visible name of a control; a press activates `htmlFor` |
 
 ### Label
 
@@ -83,14 +83,8 @@ Inside a form, [`FieldLabel`](field.md) is the same line with its field's spacin
 | `disabled` | `boolean`               | `false` |
 | `htmlFor`  | `string`                |         |
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `role`, …); `style` goes over the look's.
+Give the control an `id` and the label an `htmlFor`; a press activates the control, and the label's text names it unless the control sets `accessibilityLabel`.
 
-The line is a row 8 points apart, its text 14 points with a pointer and 15 on a touch screen,
-medium, in the theme's text colour.
+Only a string child is a name: an icon or note says nothing to a reader, and a control with its own content keeps the app's label.
 
-Give the control an `id` and the label an `htmlFor`: a press activates that control, and the label's text names it for a screen reader unless the control sets `accessibilityLabel`.
-
-Only a string child is a name: an icon or a note says nothing to a reader, and a control with
-content of its own keeps the label the app gives it.
-
-Set `disabled` where the control's own is set — the label does not press it then, and it dims to half; a disabled [`Field`](field.md) dims it too.
+Set `disabled` where the control's own is set; the label does not press it then.

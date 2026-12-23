@@ -36,8 +36,7 @@ import { TextView, TextViewCaret } from "@/components/ui/text-view";
 <TextView markdown={streamingDoc} streamingCaret />
 ```
 
-A Markdown, HTML or block document with the library's own look: primary-colored links and bordered
-tables. `classes` merges over those defaults.
+A Markdown, HTML or block document; `classes` merges over those defaults.
 
 ## Examples
 
@@ -160,17 +159,15 @@ const viewing = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret — a primary block a line high, still under reduced motion — and an element is drawn as given.
+`TextView.parse`, `parseHtml` and `plainText` are re-exported from base. `streamingCaret` also takes `true` for the library's caret, or an element drawn as given.
 
-| Part                                       | Props                                                       | Description                                                                                                                      |
-| ------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults                                                |
-| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                                                              |
-| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a primary block a line high that pulses; `streamingCaret` draws it, or place it alone before the first word |
+| Part                                       | Props                                                       | Description                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document                                                      |
+| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                     |
+| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret; `streamingCaret` draws it, or place it alone before the first word |
 
-`selectable` is the base view's own: `true` makes the whole document one selection. A view's root
-carries the library's selection tint (`selection:bg-primary/25`), the same tint an editor's selection
-and a field's use, so a passage copied out of a document looks the same wherever it was taken.
+`selectable` is the base view's own: `true` makes the whole document one selection.
 
 ### TextView
 
@@ -178,14 +175,4 @@ and a field's use, so a passage copied out of a document looks the same wherever
 | ---------------- | ------------- | ------- |
 | `streamingCaret` | `JSX.Element` |         |
 
-An extension claims a shape by `language`, `pattern`, `tag` or `container`, and `renderCustom`
-receives the node with `node.text` its source; it runs for every custom node, so branch on
-`node.name` when the app claims more than one shape. `codeBlockActions` draws ghost buttons over
-each code block's top-right corner — shown while a pointer hovers the block on a desktop, always on
-a touch screen; `copy` copies the code and shows a check for a moment, its screen-reader name the
-action's `label`, while other ids take an icon from `renderCodeBlockAction` and arrive at
-`onCodeBlockAction`. Keep an inline chip's `verticalAlign` at `middle` and its height under the line
-height so the paragraph keeps its spacing, with `styles.root.lineHeight` giving the chip its room.
-`onImagePress` reports `{ image }` with its `src` and `alt` — the shape
-[`ImageViewer`](image-viewer.md) takes — and a press on an image inside a link reports
-the link instead.
+An extension claims a shape by `language`, `pattern`, `tag` or `container`; `renderCustom` receives the node with `node.text` as its source and runs for every custom node, so branch on `node.name`. `codeBlockActions` draws buttons on each code block, shown on pointer hover on desktop and always on touch: `copy` copies the code and briefly shows a check, its screen-reader name the action's `label`; other ids take an icon from `renderCodeBlockAction` and arrive at `onCodeBlockAction`. Keep an inline chip's `verticalAlign` at `middle` and its height under the line height. `onImagePress` reports `{ image }` with its `src` and `alt` (the shape [`ImageViewer`](image-viewer.md) takes); a press on an image inside a link reports the link instead.

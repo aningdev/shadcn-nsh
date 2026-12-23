@@ -29,7 +29,7 @@ import { Combobox, ComboboxContent, ComboboxItem, ComboboxTrigger } from "@/comp
 import { Icon } from "@/lib/ui/icons";
 ```
 
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons) for adding it and picking a size and color.
+The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons) for adding it.
 
 ```tsx
 <Combobox value={value} onValueChange={(value) => setValue(value)}>
@@ -41,12 +41,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](/docs/icons
 </Combobox>
 ```
 
-Without `multiple`, `value` is the chosen item or `null` (`string | null`); with `multiple`, the
-chosen items (`string[]`). Inside a `Field` the combobox follows the field's `invalid` — its edge and
-focus ring in the danger tone — and `disabled`, and the field's `FieldLabel` names the input for
-screen readers while a press on the label opens the list. The trigger opens and closes the list,
-typing filters it and opens it, and tabbing in does not open it: with a pointer, a press on the field
-puts the caret there, so the trigger's chevron is the way in.
+Inside a `Field` the combobox follows the field's `invalid` and `disabled`, and `FieldLabel` names the input while a press on the label opens the list. The trigger opens and closes the list, typing filters and opens it, and tabbing in does not open it; with a pointer, a press on the field puts the caret there.
 
 ## Composition
 
@@ -119,11 +114,6 @@ const assignee = signal<string | null>(null);
 
 ### Remote search
 
-`filterable={false}` leaves the filtering to the app: `onQueryChange` reports each query and
-`items` holds the rows that answer it. While the request is out, `loading` keeps `empty` off the
-list, marks it busy and draws the `ui.combobox.loading` row; `autoFocus` focuses the field once
-the list shows.
-
 ```tsx
 const query = signal("");
 const loading = signal(false);
@@ -148,6 +138,8 @@ const results = signal<ComboboxItemData[]>([]);
 </Combobox>;
 ```
 
+`filterable={false}` leaves filtering to the app: `onQueryChange` reports each query and `items` holds the rows that answer it. `loading` keeps the empty row off while a request is out, and `autoFocus` focuses the field once the list shows.
+
 ### Groups and an empty list
 
 ```tsx
@@ -170,12 +162,7 @@ const results = signal<ComboboxItemData[]>([]);
 
 ## API
 
-The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base`
-Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except open state,
-the value and its callbacks, `placeholder`, `cleanable`, `disabled`, `triggerButton`, `items`,
-`children`, `placement`, `offset` and `margin`, which `side`, `sideOffset` and `collisionPadding`
-replace. `listboxProps` fills the popup, the backdrop and the rows, while the field is the combobox
-look's alone.
+`ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox); every base prop passes through except open state, the value and its callbacks, `placeholder`, `cleanable`, `disabled`, `triggerButton`, `items`, `children`, `placement`, `offset` and `margin`, which `side`, `sideOffset` and `collisionPadding` replace. `listboxProps` fills the popup, the backdrop and the rows.
 
 | Part                  | Props                                                                                                                                                                                                                    | Description                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
@@ -243,12 +230,7 @@ look's alone.
 
 <!-- /api -->
 
-Without `multiple` a choice replaces the last one and closes the list; with `multiple` each one
-toggles and the list stays open, and the field shows the chosen titles as its prompt. `details.reason`
-is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"` for a chip, and
-`"none"` when the clear button and the last row toggle cannot be told apart; `details.source` is
-`"keyboard"` or `"pointer"` where the change was raised here. `onOpenChange` uses `nsh/base`'s
-`OpenChangeReason` names with the same source.
+Without `multiple` a choice replaces the last one and closes the list; with `multiple` each choice toggles and the list stays open. `details.reason` is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"` for a chip, or `"none"` when the clear button and the last row toggle cannot be told apart; `details.source` is `"keyboard"` or `"pointer"` where the change was raised here. `onOpenChange` uses `nsh/base`'s `OpenChangeReason` names with the same source.
 
 ### ComboboxContent
 
@@ -268,9 +250,7 @@ is `"itemPress"` for a row, `"clearPress"` for the clear button, `"removePress"`
 
 <!-- /api -->
 
-`items` replaces the `ComboboxItem` children. `presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the field, and `sheet` always opens as a bottom sheet. `footer` sits in the popup's own box above a hairline,
-with `footerClass` and `footerStyle` over it, and `ComboboxEmpty` registers itself, so it shows
-wherever it is written under the root while the query matches nothing.
+`items` replaces the `ComboboxItem` children, and `footer` sits in the popup with `footerClass` and `footerStyle` over it. `presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the field, and `sheet` always opens as a bottom sheet. `ComboboxEmpty` shows wherever it is written under the root while the query matches nothing.
 
 ### ComboboxTrigger
 
@@ -282,9 +262,7 @@ wherever it is written under the root while the query matches nothing.
 
 <!-- /api -->
 
-A string child is a `Button` and takes its props; anything else is drawn as given and takes none of
-them, `testID` landing nowhere on an element child. `accessibilityLabel` names either one, the
-default toggle being a chevron with no text of its own.
+A string child is a `Button` and takes its props; any other child is drawn as given and takes none of them, so `testID` does not land on it. `accessibilityLabel` names either one; the default toggle has no text of its own.
 
 ### ComboboxChips
 
@@ -296,8 +274,7 @@ default toggle being a chevron with no text of its own.
 
 <!-- /api -->
 
-The chips are that `prefix` and not a field of their own, so typing beside them still filters
-through the combobox's input, and the field grows down as they wrap.
+Typing beside the chips still filters through the combobox's input.
 
 ### ComboboxChip
 
@@ -312,15 +289,7 @@ through the combobox's input, and the field grows down as they wrap.
 
 <!-- /api -->
 
-`ComboboxChip` and `ComboboxChips` render only under `<Combobox>`, as its field's prefix or anywhere
-else beneath the root, and throw outside it: `Combobox parts must be used within <Combobox>`. A chip
-drawn somewhere else — a summary beside the field — is the app's own: read `value` and update it
-from the chip's press. A chip's label is its item's title and its remove button drops that value (`ui.combobox.remove`,
-translated, names it for screen readers),
-`leading` puts a mark at its start, `showRemove={false}` keeps the value against a stray press, and a
-function child draws each chip instead of the default one. A chip is a flat badge inside the field —
-20 points high with a pointer, 28 on touch, its ground, edge and corner the badge's, its label in the
-badge's size and weight — and it draws as text in the field's row in a terminal.
+`ComboboxChip` and `ComboboxChips` render only under `<Combobox>` and throw outside it: `Combobox parts must be used within <Combobox>`. A chip's label is its item's title and its remove button drops that value; `leading` puts a mark at its start, `showRemove={false}` keeps the value against a stray press, and a function child draws each chip instead of the default one. A chip drawn elsewhere, such as a summary beside the field, is the app's own: read `value` and update it on the chip's press.
 
 ### ComboboxItem
 

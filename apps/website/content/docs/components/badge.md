@@ -32,7 +32,7 @@ import { Badge } from "@/components/ui/badge";
 <Badge tone="primary">Beta</Badge>
 ```
 
-A Badge is a capsule that stands out beside what it labels. Quiet state in a row or header takes a [Status](/components/status); a line in a conversation that is not a message takes a [Marker](/components/marker).
+Quiet state in a row or header takes a [Status](/components/status); a line in a conversation that is not a message takes a [Marker](/components/marker).
 
 ## Examples
 
@@ -70,11 +70,11 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 
 ## API
 
-Gallery atom: no `nsh/base` counterpart. The children are the label.
+Gallery atom: no `nsh/base` counterpart.
 
-| Part    | Props                                                                                                                                                                                               | Description                                                  |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `Badge` | `children` (a string, required); `tone`: `Tone \| (() => Tone)` (default `"neutral"`); `variant`: `BadgeVariant` (default `"default"`); `size`: `BadgeSize` (default `"md"`); every `nsh` view prop | A small capsule label in a neutral, toned, or outline style. |
+| Part    | Props                                                                                                                                                                        | Description            |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `Badge` | `children` (a string, required); `tone`: `Tone \| (() => Tone)` (default `"neutral"`); `variant`: `BadgeVariant` (default `"default"`); `size`: `BadgeSize` (default `"md"`) | A small capsule label. |
 
 ### Badge
 
@@ -89,4 +89,4 @@ Gallery atom: no `nsh/base` counterpart. The children are the label.
 
 <!-- /api -->
 
-`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall, `md` 20 and `lg` 22 (the md-to-sm step continued); the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.
+`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `sm` is 18 points tall, `md` 20 and `lg` 22; the label follows the system text size up to the cap. The view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.
