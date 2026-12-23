@@ -1367,11 +1367,12 @@ describe("paired foregrounds", () => {
         colorSchemeSig.set(mode);
         const { secondary, outlineEdge } = control("button");
         const at = `${theme.id} ${mode}`;
-        // NSH Gallery's is the raised face: its edge and shadow tell it from the page, not its fill.
-        expect(secondary.raised, at).toBe(theme === nshGallery);
+        // NSH Gallery's and WinUI's are the raised face: its edge tells it from the page, not its
+        // fill, and the gallery's adds a shadow.
+        expect(secondary.raised, at).toBe(theme === nshGallery || theme === winui);
         if (secondary.raised) {
           expect(secondary.style, at).toEqual(controlFace("raised").style);
-          expect(secondary.style.boxShadow, at).toBeTruthy();
+          if (theme === nshGallery) expect(secondary.style.boxShadow, at).toBeTruthy();
           for (const ground of [colors.background, colors.card]) {
             const edge = over(secondary.style.borderColor as string, ground);
             expect(contrast(edge, over(ground, ground)), `${at} edge`).toBeGreaterThan(1.07);

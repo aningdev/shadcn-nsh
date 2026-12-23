@@ -158,7 +158,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "#1a1a1a12"
+    backgroundColor: "#ffffff"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"

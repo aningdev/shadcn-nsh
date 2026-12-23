@@ -145,7 +145,8 @@ export const shadcn = defineTheme({
         face: { light: { color: "foreground", alpha: 0.055 } },
         hover: { light: { color: "foreground", alpha: 0.08 } },
       },
-      shade: "inset",
+      // `shadow-xs`: the drop the raised face carries, outside the box.
+      shade: { face: "raised" },
       hover: { edge: "muted-foreground" },
       focus: { shape: "ring" },
     },

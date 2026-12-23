@@ -102,7 +102,7 @@ describe("one-way DTCG & DESIGN.md exports", () => {
     expect(secondaryBg("shadcn")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("apple")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("material")).toBe('"{colors.light.secondary}"');
-    expect(secondaryBg("winui")).toBe('"#1a1a1a12"');
+    expect(secondaryBg("winui")).toBe('"#ffffff"');
   });
 
   test("DESIGN.md names the theme radius layer, not a stray `A-layer`", () => {
