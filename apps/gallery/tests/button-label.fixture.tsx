@@ -17,7 +17,7 @@ function App() {
         <Text>★</Text>
         Upload 3 photos
       </Button>
-      {/* A pending button reports its busy accessibility state and drops presses. */}
+      {/* A pending button reads as busy and disabled, and keeps its label. */}
       <Button pending onPress={() => presses.set(presses() + 1)}>
         Saving
       </Button>

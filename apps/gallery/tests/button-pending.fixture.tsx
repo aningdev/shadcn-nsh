@@ -1,4 +1,4 @@
-// A Promise from a button's `onPress` shows `pending` until it settles: busy, no second press,
+// A Promise from a button's `onPress` shows `pending` until it settles: busy and disabled,
 // and back to normal on rejection. An explicit `pending` prop wins over the internal state.
 import { Plus } from "lucide";
 import { mount, signal, Text, View } from "nsh";

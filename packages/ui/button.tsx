@@ -81,8 +81,8 @@ export type ButtonProps = Omit<
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
-  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
-   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
+  /** Work started by it is going on: disabled, with a spinner in the icon's place. When given it
+   * wins over an `onPress` Promise still running (`false` shows the button idle again).
    * @default false
    */
   pending?: boolean;
@@ -120,21 +120,20 @@ export function Button(props: ButtonProps) {
   const tracker = usePressTracker();
   const pending = () => props.pending ?? tracker.active();
   const stretch = pressStretch();
+  const disabled = () => !!props.disabled || pending();
   const options: ButtonLookOptions = {
     size: () => props.size,
-    disabled: () => props.disabled,
-    pending,
+    disabled,
     pressed: pressing,
     expanded: () => isOpen(),
   };
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
-  const grow = growOn(() => (pending() ? "pending" : props.icon));
-  const hidden = (): ViewStyle | undefined => (pending() ? { opacity: 0 } : undefined);
+  const grow = growOn(pending);
   // Read once, here where the button is made: the icon and the label are the content the
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks. Pending,
-  // the label stays in place unseen and the spinner swaps with the leading icon through `Swap`,
-  // or sits centred over the unseen label when there is none, so its width never changes.
+  // the label stays and the spinner swaps with the leading icon through `Swap`, or grows in
+  // before the label when there is none.
   // The terminal draws no icons; its label alone carries the button.
   const hasIcon = () => !!props.icon && !terminal;
   const content = (
@@ -148,14 +147,12 @@ export function Button(props: ButtonProps) {
           }}
         />
       </If>
-      <AsText style={[buttonLabel(options), hidden()]}>{props.children}</AsText>
       <If when={pending() && !hasIcon()}>
-        <View style={BUTTON_INDICATOR}>
-          <View style={grow}>
-            <Spinner diameter={glyph.size} tint={glyph.tint} />
-          </View>
+        <View style={grow}>
+          <Spinner diameter={glyph.size} tint={glyph.tint} />
         </View>
       </If>
+      <AsText style={buttonLabel(options)}>{props.children}</AsText>
     </>
   );
   return (
@@ -166,9 +163,9 @@ export function Button(props: ButtonProps) {
         pressing: (on) => pressing.set(on),
       })}
       class={joinClass(look.class, props.class)}
+      disabled={disabled()}
       busy={pending()}
-      // Busy, it keeps its focus and its look and takes no second press.
-      onPress={() => !pending() && tracker.run(props.onPress)}
+      onPress={() => tracker.run(props.onPress)}
     >
       <PressStretchContent
         stretch={stretch}
@@ -219,8 +216,8 @@ export type IconButtonProps = Omit<
    * @note (`IconNode` or an image source)
    */
   icon?: IconSource;
-  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
-   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
+  /** Work started by it is going on: disabled, with a spinner in the icon's place. When given it
+   * wins over an `onPress` Promise still running (`false` shows the button idle again).
    * @default false
    */
   pending?: boolean;
@@ -246,8 +243,7 @@ export function IconButton(props: IconButtonProps) {
   const options: IconButtonLookOptions = {
     variant: () => props.variant,
     size: () => props.size,
-    disabled: () => props.disabled,
-    pending,
+    disabled: () => !!props.disabled || pending(),
   };
   const look = iconButtonLook(options);
   const glyph = iconButtonGlyph(options);
@@ -292,8 +288,8 @@ export type RoundButtonProps = Omit<
    * @note (required: an icon names nothing)
    */
   accessibilityLabel: string;
-  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. When
-   * given it wins over an `onPress` Promise still running (`false` shows the button idle again).
+  /** Work started by it is going on: disabled, with a spinner in the icon's place. When given it
+   * wins over an `onPress` Promise still running (`false` shows the button idle again).
    * @default false
    */
   pending?: boolean;
@@ -321,8 +317,7 @@ export function RoundButton(props: RoundButtonProps) {
   const options: RoundButtonLookOptions = {
     size: () => props.size,
     diameter: () => props.diameter,
-    disabled: () => props.disabled,
-    pending,
+    disabled: () => !!props.disabled || pending(),
   };
   const look = roundButtonLook(variant, options);
   const glyph = roundButtonGlyph(variant, options);
@@ -510,8 +505,6 @@ export interface ButtonLookOptions {
   size?: Live<ButtonSize | undefined>;
   /** No hover and no press feedback; dimmed through the shared disabled class (`disabledClass` / theme disabled face). */
   disabled?: Live<boolean | undefined>;
-  /** Work started by it is going on: no hover and no press feedback, not dimmed. */
-  pending?: Live<boolean | undefined>;
   /** Actively pressed down (managed by `Button` so pressed ink stays reactive). */
   pressed?: Live<boolean | undefined>;
   /** The anchored popup this button opens is shown: a quiet variant takes its hover fill. */
@@ -528,8 +521,8 @@ export interface ButtonDimensions {
   pad: number;
 }
 
-/** Where a pending button without a leading icon draws its spinner: over the unseen label, centred. */
-const BUTTON_INDICATOR: ViewStyle = {
+/** Where a pending icon button without an `icon` draws its spinner: over its unseen children, centred. */
+const ICON_INDICATOR: ViewStyle = {
   position: "absolute",
   top: 0,
   bottom: 0,
@@ -657,9 +650,7 @@ function buttonClasses(
  * fill adds is the rest face's already, so only the classes are taken.
  */
 function openFill(o: ButtonLookOptions | undefined, variant: ButtonVariant | undefined) {
-  if (read(o?.disabled) || read(o?.pending) || !read(o?.expanded)) {
-    return undefined;
-  }
+  if (read(o?.disabled) || !read(o?.expanded)) return undefined;
   if (variant !== "outline" && variant !== "ghost" && variant !== "secondary") return undefined;
   return lookClasses(hoverFill(variant), "aria-expanded").class || undefined;
 }
@@ -667,7 +658,7 @@ function openFill(o: ButtonLookOptions | undefined, variant: ButtonVariant | und
 /** `buttonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
 function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOptions) {
   const v = () => read(variant) ?? "default";
-  const idle = () => !!read(o?.disabled) || !!read(o?.pending);
+  const idle = () => !!read(o?.disabled);
   return {
     get style(): ViewStyle {
       const dims = dimensions(o);
@@ -761,8 +752,6 @@ export interface IconButtonLookOptions {
   size?: Live<IconButtonSize | undefined>;
   /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
-  /** Work started by it is going on: no hover and no press feedback, not dimmed. */
-  pending?: Live<boolean | undefined>;
 }
 
 /**
@@ -821,7 +810,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o.disabled) || read(o.pending)) return undefined;
+      if (read(o.disabled)) return undefined;
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle(
           destructive() ? "destructive" : secondary() ? buttonInk("secondary") : "foreground",
@@ -837,7 +826,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
           : feedback.hoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
-      if (read(o.disabled) || read(o.pending)) return undefined;
+      if (read(o.disabled)) return undefined;
       const painted = secondary()
         ? secondaryPress(true)
         : outline()
@@ -896,8 +885,6 @@ export interface RoundButtonLookOptions {
   diameter?: Live<number | undefined>;
   /** No hover and no press feedback; dimmed at the theme's disabled opacity. */
   disabled?: Live<boolean | undefined>;
-  /** Work started by it is going on: no hover and no press feedback, not dimmed. */
-  pending?: Live<boolean | undefined>;
 }
 
 /** The icon of a `roundButtonLook` of the same options: 42% of its diameter, on the fill's color. */
@@ -1106,7 +1093,7 @@ function stretchButton(
   tracker: PressTracker,
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
-  const grow = growOn(() => (pending() ? "pending" : props.icon));
+  const grow = growOn(pending);
   const kids = props.children;
   const hidden = (): ViewStyle | undefined => (pending() ? { opacity: 0 } : undefined);
   const content = (
@@ -1132,7 +1119,7 @@ function stretchButton(
         <View style={[ICON_CHILD, hidden()]}>{kids}</View>
       </If>
       <If when={pending() && !props.icon}>
-        <View style={BUTTON_INDICATOR}>
+        <View style={ICON_INDICATOR}>
           <View style={grow}>
             <Spinner diameter={glyph.size} tint={glyph.tint} />
           </View>
@@ -1147,8 +1134,9 @@ function stretchButton(
         pressable: () => !pending(),
       })}
       class={joinClass(look.class, props.class)}
+      disabled={!!props.disabled || pending()}
       busy={pending()}
-      onPress={() => !pending() && tracker.run(props.onPress)}
+      onPress={() => tracker.run(props.onPress)}
     >
       <PressStretchContent
         stretch={stretch}
@@ -1356,7 +1344,7 @@ function roundButtonStyles(
   o: RoundButtonLookOptions = {},
 ) {
   const primary = () => read(variant) === "default";
-  const idle = () => read(o.disabled) || read(o.pending);
+  const idle = () => !!read(o.disabled);
   return {
     get style(): ViewStyle {
       const diameter = roundDiameter(o);

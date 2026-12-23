@@ -171,12 +171,14 @@ test("loading reports busy", async () => {
   expect(app.accessibility("id:loading-pending")?.busy).toBe(true);
 });
 
-test("Button pending keeps its width and height", async () => {
+test("Button pending keeps its label and its height, and is disabled", async () => {
   const app = await openGallery("./state-matrix.fixture.tsx", viewport);
   const rest = app.layout("id:loading-rest");
   const pending = app.layout("id:loading-pending");
   expect(rest).toBeDefined();
   expect(pending).toBeDefined();
-  expect(pending?.width).toBe(rest?.width);
+  // The spinner stands before the label, so the button is wider by its room, never the label hidden.
+  expect(pending!.width).toBeGreaterThan(rest!.width);
   expect(pending?.height).toBe(rest?.height);
+  expect(app.accessibility("id:loading-pending")?.disabled).toBe(true);
 });
