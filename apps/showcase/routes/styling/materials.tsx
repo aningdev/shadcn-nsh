@@ -3,7 +3,7 @@
 // the app opens: a focus timer (`hud`) and a quick note (`popover`).
 
 import { Pause, Play, RotateCcw } from "lucide";
-import { cleanup, effect, platform, signal, Text, View } from "nsh";
+import { cleanup, effect, type JSX, platform, signal, Text, View } from "nsh";
 import { currentWindow, isAvailable, Window } from "nsh/desktop";
 
 import { Button, IconButton } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Surface } from "@/components/ui/surface";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TitleBar } from "@/components/ui/title-bar";
 import {
   colors,
   font,
@@ -77,9 +78,24 @@ function MaterialsCard() {
   );
 }
 
-/** A small window's content: see-through where the system draws the window's material. */
-function windowFill() {
-  return drawsWindowMaterial ? "transparent" : colors.background;
+/** A small window's frame: its title bar and its content on one material, which the system draws
+ * behind both. Where it draws none, the window is filled. */
+function SmallWindow(props: { title: string; width: number; children: JSX.Element }) {
+  return (
+    <View
+      style={{
+        width: props.width,
+        backgroundColor: drawsWindowMaterial ? "transparent" : colors.background,
+      }}
+    >
+      <TitleBar style={{ backgroundColor: "transparent", borderBottomWidth: 0 }}>
+        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
+          {props.title}
+        </Text>
+      </TitleBar>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>{props.children}</View>
+    </View>
+  );
 }
 
 const clock = (seconds: number) =>
@@ -98,7 +114,7 @@ function TimerWindow() {
     cleanup(() => clearInterval(timer));
   });
   return (
-    <View style={{ width: 240, padding: 16, gap: 12, backgroundColor: windowFill() }}>
+    <SmallWindow title="Focus" width={240}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Text
           testID="timer-left"
@@ -130,7 +146,7 @@ function TimerWindow() {
         />
       </View>
       <Progress value={(1 - left() / SESSION) * 100} accessibilityLabel="Session" />
-    </View>
+    </SmallWindow>
   );
 }
 
@@ -139,7 +155,7 @@ function NoteWindow(props: { onSave: (note: string) => void }) {
   const win = currentWindow();
   const draft = signal("");
   return (
-    <View style={{ width: 300, padding: 16, gap: 12, backgroundColor: windowFill() }}>
+    <SmallWindow title="Quick note" width={300}>
       <Input
         multiline
         autoFocus
@@ -162,7 +178,7 @@ function NoteWindow(props: { onSave: (note: string) => void }) {
           Save note
         </Button>
       </View>
-    </View>
+    </SmallWindow>
   );
 }
 
@@ -203,6 +219,7 @@ function WindowsCard() {
             resizable={false}
             level="floating"
             backdrop="hud"
+            titleBar={{ style: "hidden", height: 40 }}
           >
             <TimerWindow />
           </Window>
@@ -219,6 +236,7 @@ function WindowsCard() {
             closeOnEscape
             level="floating"
             backdrop="popover"
+            titleBar={{ style: "hidden", height: 40 }}
           >
             <NoteWindow onSave={(text) => saved.set(text)} />
           </Window>

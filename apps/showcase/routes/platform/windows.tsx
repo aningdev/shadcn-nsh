@@ -401,6 +401,7 @@ function Draft() {
         minSize={{ width: 260, height: 200 }}
         level={prefs.inspectorOnTop() ? "floating" : "normal"}
         backdrop={prefs.translucent() ? "sidebar" : "none"}
+        titleBar={{ style: "hidden", height: 40 }}
       >
         <Inspector />
       </Window>
@@ -719,55 +720,60 @@ function Inspector() {
   return (
     <View
       style={{
-        padding: 16,
-        gap: 24,
         backgroundColor: translucent() ? "transparent" : colors.background,
       }}
     >
-      <Group title="Document">
-        <Labeled label="Title">
-          <Input
-            value={doc.title()}
-            onValueChange={(value) => doc.title.set(value)}
-            accessibilityLabel="Title"
-            placeholder="Untitled"
-          />
-        </Labeled>
-        <Labeled label="Text size">
-          <Tabs value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
-            <TabsList size="sm" fill accessibilityLabel="Text size">
-              <TabsTrigger value="s">Small</TabsTrigger>
-              <TabsTrigger value="m">Medium</TabsTrigger>
-              <TabsTrigger value="l">Large</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </Labeled>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 }}>
-          <Text style={{ flex: 1, fontSize: size.body, color: colors.foreground }}>Monospace</Text>
-          <ThemedSwitch
-            checked={doc.mono()}
-            onCheckedChange={(checked) => doc.mono.set(checked)}
-            accessibilityLabel="Monospace"
-          />
-        </View>
-      </Group>
-      <View style={{ height: 1, backgroundColor: colors.line }} />
-      <Group title="Statistics">
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          <Stat label="Words" value={String(words())} style={{ width: "50%" }} />
-          <Stat label="Characters" value={String(body().length)} style={{ width: "50%" }} />
-          <Stat label="Reading time" value={`${minutes()} min`} style={{ width: "50%" }} />
-          <Stat
-            label="Status"
-            value={edited() ? "Edited" : "Saved"}
-            tone={edited() ? "warning" : undefined}
-            style={{ width: "50%" }}
-          />
-        </View>
-      </Group>
-      <Button variant="secondary" onPress={openDocument} icon={FileText}>
-        Open document
-      </Button>
+      <TitleBar style={{ backgroundColor: "transparent", borderBottomWidth: 0 }}>
+        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>Inspector</Text>
+      </TitleBar>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 24 }}>
+        <Group title="Document">
+          <Labeled label="Title">
+            <Input
+              value={doc.title()}
+              onValueChange={(value) => doc.title.set(value)}
+              accessibilityLabel="Title"
+              placeholder="Untitled"
+            />
+          </Labeled>
+          <Labeled label="Text size">
+            <Tabs value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
+              <TabsList size="sm" fill accessibilityLabel="Text size">
+                <TabsTrigger value="s">Small</TabsTrigger>
+                <TabsTrigger value="m">Medium</TabsTrigger>
+                <TabsTrigger value="l">Large</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </Labeled>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 }}>
+            <Text style={{ flex: 1, fontSize: size.body, color: colors.foreground }}>
+              Monospace
+            </Text>
+            <ThemedSwitch
+              checked={doc.mono()}
+              onCheckedChange={(checked) => doc.mono.set(checked)}
+              accessibilityLabel="Monospace"
+            />
+          </View>
+        </Group>
+        <View style={{ height: 1, backgroundColor: colors.line }} />
+        <Group title="Statistics">
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            <Stat label="Words" value={String(words())} style={{ width: "50%" }} />
+            <Stat label="Characters" value={String(body().length)} style={{ width: "50%" }} />
+            <Stat label="Reading time" value={`${minutes()} min`} style={{ width: "50%" }} />
+            <Stat
+              label="Status"
+              value={edited() ? "Edited" : "Saved"}
+              tone={edited() ? "warning" : undefined}
+              style={{ width: "50%" }}
+            />
+          </View>
+        </Group>
+        <Button variant="secondary" onPress={openDocument} icon={FileText}>
+          Open document
+        </Button>
+      </View>
     </View>
   );
 }

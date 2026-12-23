@@ -30,6 +30,8 @@ test("Materials: the focus timer runs, pauses and resets in its own window", asy
   await app.press("text:Open focus timer");
   await app.waitUntil(() => app.window("focus-timer").state() !== null);
   await app.waitFor("text:25:00");
+  // The window draws its own bar over the material, so its title shows in the content.
+  expect(app.texts()).toContain("Focus");
   await app.press("label:Start the timer");
   await app.clock!.runFor(3000);
   await app.waitFor("text:24:57");
