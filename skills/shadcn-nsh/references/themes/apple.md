@@ -4,7 +4,7 @@
 
 > Apple's system colors and system surface materials: capsule controls, 20-point cards, hairline edges, and native platform materials on the overlays that float.
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and platform glass on the chrome, reading panels and glass layer: platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, and opaque role surfaces elsewhere.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the material ladder on the chrome, reading panels and glass layer: native platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, CSS fill where the platform has no system material, and Solid last.
 
 Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of Apple Human Interface Guidelines (iOS, macOS). [Apple Human Interface Guidelines ↗](https://developer.apple.com/design/human-interface-guidelines/)
 
@@ -106,7 +106,7 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 
 ## Materials
 
-Apple names the shared material table: `chrome`, `overlay`, `hint` and `glass` use `regular`, `modal` uses `thick`; the `glass` material also requests system glass (`glass: "regular"`). Every role keeps an opaque fill. `materialMode` resolves it: system Liquid Glass via `glassEffect` on iOS 26+ and macOS 26+ for `chrome` and `glass`; platform backdrops on iOS and macOS (`chrome` → `sidebar`, `overlay` → `popover` in views / `menu` in popups, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`); an opaque role surface where the platform cannot draw the system material, inside nested material, and on Linux / Web. Material edges use the light `GLASS_EDGE` hairline. Reading panels carry no refraction shader.
+Apple names the shared material table: `chrome`, `overlay` and `hint` use `acrylic`, `modal` uses `mica`, and the `glass` role keeps `glass`. Every role keeps an opaque fill. `materialMode` resolves it: system Liquid Glass via `glassEffect` on iOS 26+ and macOS 26+ for `chrome` and `glass`; platform backdrops on iOS and macOS (`chrome` → `sidebar`, `overlay` → `popover` in views / `menu` in popups, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`); the CSS rung (blur, saturation, tint and glass highlight) on web, Windows views, Android 31+ views and Linux; and Solid — the role's own opaque fill — where the platform cannot draw material, inside nested material, and on iOS popups. Material edges use the light `GLASS_EDGE` hairline. Reading panels carry no refraction shader.
 
 ## Design notes and trade-offs
 

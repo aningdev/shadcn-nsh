@@ -29,12 +29,17 @@ const LAYERS: { name: SurfaceLayerName; role: GlassRole; use: string }[] = [
   { name: "tooltip", role: "hint", use: "Hints" },
 ];
 
-const DRAWN: Record<MaterialMode, string> = {
+const DRAWN: Record<Exclude<MaterialMode, "css">, string> = {
   window: "Window material",
   glass: "System glass",
   native: "System material",
-  opaque: "Opaque fill",
+  opaque: "Solid fill",
 };
+
+function drawn(look: ReturnType<typeof resolveSurface>): string {
+  if (look.materialMode !== "css") return DRAWN[look.materialMode];
+  return look.materialStyle.backdropFilter === undefined ? "CSS fill, no blur" : "CSS blur + tint";
+}
 
 const TILE = { padding: 14, gap: 3, flexGrow: 1, flexBasis: 170, minWidth: 0 } as const;
 
@@ -78,8 +83,8 @@ export function SurfacesPreview() {
     const layers = LAYERS.map(layerLook);
     if (layers.some(({ look }) => look.materialMode !== "opaque")) return null;
     return layers.every(({ material }) => material === null)
-      ? "This theme uses no material, so every surface is an opaque fill. Choose one under Surfaces."
-      : "This platform draws no system material, so every surface is an opaque fill.";
+      ? "This theme uses no material, so every surface is Solid. Choose one under Surfaces."
+      : "This platform draws no material, so every surface is Solid.";
   };
 
   return (
@@ -114,7 +119,7 @@ export function SurfacesPreview() {
                 <Surface layer={layer().name} material={info().material ?? undefined} style={TILE}>
                   <TileLabel
                     name={layer().name}
-                    note={`${layer().use} · ${DRAWN[info().look.materialMode]}`}
+                    note={`${layer().use} · ${drawn(info().look)}`}
                     ink={info().look.ink}
                   />
                 </Surface>

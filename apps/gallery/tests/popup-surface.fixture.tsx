@@ -34,6 +34,12 @@ function App() {
           ...resolveSurface({ layer: "popover", host: "view" }).materialStyle,
         }}
       />
+      <Text testID="probe-popup-props">
+        {JSON.stringify(resolveSurface({ layer: "popover", host: "popup" }).platformProps)}
+      </Text>
+      <Text testID="probe-view-props">
+        {JSON.stringify(resolveSurface({ layer: "popover", host: "view" }).platformProps)}
+      </Text>
       <Surface layer="popover" testID="panel-view" style={{ padding: 8 }}>
         <Text>In the window</Text>
       </Surface>

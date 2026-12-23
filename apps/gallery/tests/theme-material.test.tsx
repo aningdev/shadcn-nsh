@@ -6,7 +6,7 @@ import { findRequired } from "./kit";
 
 type Line = {
   material: string | null;
-  mode: "glass" | "native" | "opaque";
+  mode: "glass" | "native" | "css" | "opaque";
   background: string | null;
   filter: string | null;
   effect: string | null;
@@ -43,7 +43,7 @@ test("themes paint material on the platform's terms and never a shader", async (
     effect: "regular",
   });
   expect(role(app, "overlay")).toMatchObject({
-    material: "regular",
+    material: "acrylic",
     mode: "native",
     background: null,
     filter: null,
@@ -90,7 +90,7 @@ test("themes paint material on the platform's terms and never a shader", async (
   // WinUI 3 also draws material on macOS, while its opaque roles stay flat.
   await app.press("text:WinUI");
   expect(role(app, "glass")).toMatchObject({
-    material: "clear",
+    material: "acrylic",
     mode: "native",
     effect: null,
   });
@@ -108,20 +108,21 @@ test("themes paint material on the platform's terms and never a shader", async (
   expect(app.texts()).toContain("live");
 });
 
-test("on the web every surface is opaque with no material fallback", async () => {
+test("on the web materials draw the CSS rung, and a theme without materials stays Solid", async () => {
   const app = await launch({ platform: "web" });
   await app.press("text:Apple");
   for (const name of ["chrome", "glass", "overlay", "modal", "hint"]) {
-    expect(role(app, name)).toMatchObject({
-      mode: "opaque",
-      filter: null,
+    const line = role(app, name);
+    expect(line).toMatchObject({
+      mode: "css",
       effect: null,
       props: {},
     });
-    expect(parseCssColorToRgba(role(app, name).background!)[3]).toBe(1);
+    expect(line.filter).toMatch(/^blur\(\d+px\) saturate\(/);
+    expect(parseCssColorToRgba(line.background!)[3]).toBeLessThan(1);
   }
 
-  // Material has no material: its surfaces are opaque with no blur anywhere.
+  // Material has no material: its surfaces are Solid with no blur anywhere.
   await app.press("text:Material");
   expect(role(app, "glass")).toMatchObject({ material: null, mode: "opaque", filter: null });
   expect(role(app, "overlay").filter).toBeNull();

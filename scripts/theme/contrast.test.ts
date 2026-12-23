@@ -3,10 +3,12 @@
  */
 import { describe, expect, test } from "bun:test";
 
+import { materials } from "../../packages/theme/materials";
 import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
 import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/themes";
 import {
   checkContrast,
+  cssReadability,
   exception,
   listFillsOn,
   readFills,
@@ -302,13 +304,11 @@ describe("tintReadability", () => {
     }
   });
 
-  test("all built-in tinted materials are covered in each mode", () => {
+  test("all built-in tinted glass-class materials are covered in each mode", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
         const names = tintReadability(entry, mode).map((row) => row.material);
-        expect(names).toEqual(
-          expect.arrayContaining(["glass-tinted", "glass-frosted", "glass-bar"]),
-        );
+        expect(names).toEqual(expect.arrayContaining(["mist", "frosted"]));
       }
     }
   });
@@ -319,7 +319,7 @@ describe("tintReadability", () => {
       id: "test-unreadable-tint",
       label: "Test Unreadable Tint",
       materials: {
-        regular: {
+        frosted: {
           tint: {
             light: { color: "foreground", alpha: 1 },
             dark: { color: "foreground", alpha: 1 },
@@ -327,7 +327,7 @@ describe("tintReadability", () => {
         },
       },
     });
-    const row = tintReadability(unreadable, "light").find((m) => m.material === "regular")!;
+    const row = tintReadability(unreadable, "light").find((m) => m.material === "frosted")!;
     expect(row.readable).toBe(false);
     expect(row.ratio).toBeLessThan(4.5);
   });
@@ -359,6 +359,22 @@ describe("shipped themes", () => {
         ALL_THEMES.filter((t) => t.id !== waived!.theme),
       ),
     ).toBeUndefined();
+  });
+
+  test("CSS material fills clear AA over black and white for every theme, mode and material", () => {
+    for (const entry of ALL_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        const rows = cssReadability(entry, mode);
+        expect(rows).toHaveLength(Object.keys(materials).length * 6 * 2);
+        for (const row of rows) {
+          expect(
+            row.readable,
+            `${entry.id} ${mode} ${row.material} ${row.layer}${row.linux ? " linux" : ""}`,
+          ).toBe(true);
+          expect(row.foreground).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
   });
 
   test("checkContrast filters results, fills and glass to the requested themes", () => {

@@ -20,7 +20,7 @@ test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish"
   await app.press("text:Native");
   // A reading panel wears Apple's glass, with no refraction; only the decorative `glass` layer
   // asks for the system's Liquid Glass (`docs/theme.md`).
-  expect(find(app.texts(), "menu=")).toBe("regular");
+  expect(find(app.texts(), "menu=")).toBe("acrylic");
   expect(find(app.texts(), "menuMode=")).toBe("native");
   expect(find(app.texts(), "menuEffect=")).toBe("none");
   expect(find(app.texts(), "glassEffect=")).toBe("regular");

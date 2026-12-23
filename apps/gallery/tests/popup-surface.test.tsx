@@ -18,7 +18,11 @@ for (const theme of ["Apple", "WinUI"] as const) {
       await app.waitFor("text:Floating");
       expect(fill(app, "id:panel-popup")).toBe(fill(app, "id:probe-popup"));
       expect(fill(app, "id:panel-view")).toBe(fill(app, "id:probe-view"));
-      expect(fill(app, "id:probe-popup")).not.toBe(fill(app, "id:probe-view"));
+      // Both hosts paint the same raised fill; only the popup carries the Windows backdrop.
+      expect(fill(app, "id:probe-popup")).toBe(fill(app, "id:probe-view"));
+      const texts = app.texts();
+      expect(texts).toContain('{"windows":{"backdrop":{"material":"blur"}}}');
+      expect(texts).toContain("{}");
     });
   }
 }

@@ -280,8 +280,8 @@ describe("Theme Studio config", () => {
   });
 
   test("material summary names the material or none", () => {
-    expect(materialSummary("regular")).toBe("regular");
-    expect(materialSummary("glass-clear")).toBe("glass-clear");
+    expect(materialSummary("acrylic")).toBe("acrylic");
+    expect(materialSummary("clear")).toBe("clear");
     expect(materialSummary(null)).toBe("no material");
     expect(materialSummary(undefined)).toBe("no material");
   });
@@ -290,21 +290,21 @@ describe("Theme Studio config", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: "thick" },
+      materials: { overlay: "mica" },
     });
-    expect(config.materials).toEqual({ overlay: "thick" });
+    expect(config.materials).toEqual({ overlay: "mica" });
     expect(materialChanged(config, "overlay")).toBe(true);
     expect(materialChanged(config, "modal")).toBe(false);
-    expect(effectiveMaterialOf(config, "overlay")).toBe("thick");
-    expect(baseMaterialOf("apple", "overlay")).toBe("regular");
+    expect(effectiveMaterialOf(config, "overlay")).toBe("mica");
+    expect(baseMaterialOf("apple", "overlay")).toBe("acrylic");
 
     const patch = toPatch(config, baseSpecOf("apple"));
-    expect(patch.surfaces).toEqual({ overlay: { material: "thick" } });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("thick");
+    expect(patch.surfaces).toEqual({ overlay: { material: "mica" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("mica");
     const source = toSource(config);
     expect(source).toContain("surfaces: {");
     expect(source).toContain("overlay: {");
-    expect(source).toContain('material: "thick",');
+    expect(source).toContain('material: "mica",');
   });
 
   test("material equal to the base is left out of both outputs", () => {
@@ -325,12 +325,12 @@ describe("Theme Studio config", () => {
       v: 1,
       base: "nsh-gallery",
       materials: {
-        glass: { blur: "regular" },
-        overlay: "thick",
+        glass: { blur: "acrylic" },
+        overlay: "mica",
         modal: "not-a-material",
       },
     });
-    expect(config.materials).toEqual({ overlay: "thick" });
+    expect(config.materials).toEqual({ overlay: "mica" });
   });
 
   test("a null material override resolves to no material", () => {
@@ -348,11 +348,11 @@ describe("Theme Studio config", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: "thick" },
+      materials: { overlay: "mica" },
     });
     const patch = toPatch(config, baseSpecOf("apple"));
-    expect(patch.surfaces).toEqual({ overlay: { material: "thick" } });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("thick");
+    expect(patch.surfaces).toEqual({ overlay: { material: "mica" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("mica");
   });
 
   test("invalid material names are dropped and null is kept", () => {
@@ -362,14 +362,14 @@ describe("Theme Studio config", () => {
       materials: {
         bogus: "thin",
         chrome: "huge",
-        overlay: "regular",
+        overlay: "acrylic",
         modal: null,
         hint: "clear",
         glass: 1,
       },
     });
     expect(parsed.materials).toEqual({
-      overlay: "regular",
+      overlay: "acrylic",
       modal: null,
       hint: "clear",
     });
@@ -385,7 +385,7 @@ describe("Theme Studio config", () => {
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
       font: { sans: "Inter" },
-      materials: { overlay: "thick" },
+      materials: { overlay: "mica" },
     });
     const sections: ConfigSection[] = [
       "theme",

@@ -37,6 +37,13 @@ for (const platform of ["macos", "ios"] as const) {
   });
 }
 
-test("a sheet on the web keeps its opaque fill", async () => {
-  expect((await backing("web", "Themed")).view).toBeUndefined();
+test("a sheet on the web draws its CSS material behind the body", async () => {
+  const { panel, view } = await backing("web", "Themed");
+  expect(view).toBeDefined();
+  expect(view!.frame).toMatchObject({
+    x: panel.frame.x,
+    y: panel.frame.y,
+    width: panel.frame.width,
+  });
+  expect((await backing("web", "Own")).view).toBeUndefined();
 });

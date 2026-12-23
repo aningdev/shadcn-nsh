@@ -35,7 +35,7 @@ import {
 
 ## Materials
 
-WinUI 3 names the shared material table: `chrome` and `modal` use `thick`, `overlay` and `hint` use `regular`, `glass` uses `clear`; `card` and `inset` stay opaque, as do the `primary` and `raised` control faces. WinUI's top sheen stays on the material roles over opaque fills. No role requests system glass; `materialMode` resolves it: Windows popups use Acrylic (`popupWindows.backdrop`), iOS and macOS views use the platform backdrop, and slots, Android, Linux, views on the web and Windows, window-level Windows surfaces and nested material use the role's own opaque surface (no CSS fallback). The window's own Mica is the app shell's backdrop (`<Window backdrop>`), separate from the surface roles.
+WinUI 3 names the shared material table: `chrome` and `modal` use `mica`, `overlay`, `hint` and `glass` use `acrylic`; `card` and `inset` stay opaque, as do the `primary` and `raised` control faces. WinUI's top sheen stays on the material roles over opaque fills. No role requests system glass; `materialMode` resolves it: Windows popups use Acrylic (`popupWindows.backdrop`), iOS and macOS views use the platform backdrop, web and Windows views, Android 31+ views and Linux draw the CSS material (blur, saturation, tint, and the glass highlight only for glass-class materials), and iOS popups, Android popups and API ≤ 30, terminal, nested material and `material: null` draw **Solid** — the role's own opaque surface. The window's own Mica is the app shell's backdrop (`<Window backdrop>`), separate from the surface roles.
 
 ## Design notes and trade-offs
 

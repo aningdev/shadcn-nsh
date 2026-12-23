@@ -433,7 +433,7 @@ test("Apple's surfaces wear glass and the system's backdrops, and its springs", 
   });
 });
 
-test("WinUI carries native backdrops on macOS, and on the web every surface is opaque", () => {
+test("WinUI carries native backdrops on macOS, and on the web every surface draws the CSS material", () => {
   withTheme(winui, () => {
     for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
       const layer = resolveSurface({ layer: layerName });
@@ -451,8 +451,8 @@ test("WinUI carries native backdrops on macOS, and on the web every surface is o
         JSON.stringify(resolveSurface({ layer: layerName }).style.boxShadow ?? null),
       ).not.toContain("inset 0 1px 0");
     }
-    // The WinUI glass role draws no system glass: it names the clear material and wears the
-    // native backdrop on macOS, and an opaque surface on the web.
+    // The WinUI glass role draws no system glass: it names the acrylic material and wears the
+    // native backdrop on macOS, and the CSS material on the web.
     expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
     expect(resolveSurface({ layer: "dock" }).materialStyle.backgroundColor).toBeUndefined();
     expect(typeof resolveSurface({ layer: "dock" }).style.backgroundColor).toBe("string");
@@ -461,12 +461,13 @@ test("WinUI carries native backdrops on macOS, and on the web every surface is o
     selectTheme(null);
     selectTheme(winui);
     try {
-      // The web has no material path: every layer paints its opaque role surface.
+      // The web draws the CSS rung: an opaque fill on the surface, and the material's blur and
+      // tint on `materialStyle`.
       for (const layerName of ["toast", "tooltip", "modal", "chrome", "dock"] as const) {
         const layer = resolveSurface({ layer: layerName });
-        expect(layer.materialMode).toBe("opaque");
+        expect(layer.materialMode).toBe("css");
         expect(layer.style.backdropFilter).toBeUndefined();
-        expect(layer.materialStyle.backdropFilter).toBeUndefined();
+        expect(layer.materialStyle.backdropFilter).toBeDefined();
         expect(layer.style.glassEffect).toBeUndefined();
       }
     } finally {

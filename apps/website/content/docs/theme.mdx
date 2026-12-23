@@ -122,15 +122,15 @@ Two roles live in the page (in-flow, no material); five belong to layers over th
 
 Every `surfaces.<role>` entry has the same fields, for both appearances or split into `light` and `dark`; a field left out takes a neutral (no gradient, no shadow, no material).
 
-| Field                                   | Meaning                                                                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `background`                            | The fill; **always opaque** (translucency goes through `material`)                                                                                       |
-| `foreground`                            | The ink that reads on it                                                                                                                                 |
-| `gradient`                              | A gradient drawn over the fill                                                                                                                           |
-| `border` / `borderTop` / `borderBottom` | Edges, and a single side's stroke                                                                                                                        |
-| `shadow` / `sheen`                      | Outer shadow and inner highlight                                                                                                                         |
-| `elevation`                             | Android elevation                                                                                                                                        |
-| `material`                              | Only on `chrome`, `overlay`, `modal`, `hint` and `glass`: a material name (`clear`, `regular`, `thick`, `glass`, …) or `null`, see [Material](#material) |
+| Field                                   | Meaning                                                                                                                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background`                            | The fill; **always opaque** (translucency goes through `material`)                                                                                                                              |
+| `foreground`                            | The ink that reads on it                                                                                                                                                                        |
+| `gradient`                              | A gradient drawn over the fill                                                                                                                                                                  |
+| `border` / `borderTop` / `borderBottom` | Edges, and a single side's stroke                                                                                                                                                               |
+| `shadow` / `sheen`                      | Outer shadow and inner highlight                                                                                                                                                                |
+| `elevation`                             | Android elevation                                                                                                                                                                               |
+| `material`                              | Only on `chrome`, `overlay`, `modal`, `hint` and `glass`: a material name (`clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`) or `null` to draw Solid, see [Material](#material) |
 
 **Chrome's two edges.** `surfaces.chrome.border` is SplitView's sidebar edge (`null` draws none). `surfaces.chrome.borderBottom` is the line under the title bar, SplitView and NavStack page headers (`null` or `"transparent"` draws none; a colour draws it at `stroke.hairline`). Without it, scroll views under the header pass `fadingEdgeLength={{ start: 12 }}` themselves (app-owned ones omit it when the header has one).
 
@@ -141,7 +141,7 @@ Every `surfaces.<role>` entry has the same fields, for both appearances or split
 
 ### Who does what
 
-- **Theme authors** fill `surfaces.<role>`; a translucent role states a material name (`material: "regular"`, `"glass"`). Materials live in `packages/theme/materials.ts`; `ThemeSpec.materials` overrides fields of an existing material.
+- **Theme authors** fill `surfaces.<role>`; a translucent role states a material name (`material: "acrylic"`, `"glass"`). Materials live in `packages/theme/materials.ts`; `ThemeSpec.materials` overrides fields of an existing material.
 - **App developers** need nothing for built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` ([Customizing](/docs/customizing)). A self-drawn panel takes `<Surface layer="popover">` or `<Surface role="card">`, not a hand-written fill; one in an anchored `Overlay` adds `popup`.
 - **Component authors** read `resolveSurface({ role })` in the page, `resolveSurface({ layer })` for layers and `popupHost(...)` for popup hosts, inside JSX so they follow theme switches. Never `activeSpec().surfaces`, and never a material name as a prop — only [`Surface`](/docs/components/surface) takes one.
 
@@ -162,7 +162,7 @@ const popup = popupHost(resolveSurface({ layer: "popover", host: "popup" }));
 <BasePopover {...(popup.popupMacos ? { macos: popup.popupMacos } : {})} style={popup.style} />;
 ```
 
-- `style` is the standalone style (fill, gradient, shadow, edges, blur or `glassEffect`) with an opaque role background even under native / glass; `materialStyle` is the bare platform material under native / glass (tint only when the material states one) and equals `style` on opaque surfaces.
+- `style` is the standalone style (fill, gradient, shadow, edges, `glassEffect`) with an opaque role background even under native / glass / CSS, and no CSS blur; `materialStyle` is the bare platform material under native / glass (tint only when the material states one), and under CSS it is the semi-transparent tinted fill with the CSS blur and glass highlight. On Solid surfaces both are the same opaque style.
 - `boxShadow` is the shadow alone, `ink` the text that reads on it, `platformProps` the platform's glass props (`ios`, `macos`, `windows`, `android`).
 - Spread `platformProps` and use `materialStyle` in a view host, or use `<SurfaceFrame>` / `<Surface>`, which do both:
 
@@ -184,21 +184,32 @@ interface MaterialFields {
   glass?: "regular" | "clear"; // system glass where the platform has it
   ios?: BackdropMaterial; // iOS backdropMaterial name; required on a root material
   macos?: NonNullable<MacOsBackdrop["material"]>; // macOS semantic material; omitted uses the layer default
-  windows?: { opacity: { light: number; dark: number } }; // WinUI acrylic opacity; default 0.85 / 0.96
-  tint?: ColorExpr | { light: ColorExpr; dark: ColorExpr }; // native material tint
+  blur?: number; // CSS blur radius in px
+  saturate?: number; // CSS backdrop saturation
+  opacity?: { light: number; dark: number }; // CSS fill opacity per appearance
+  tint?: TintExpr | { light: TintExpr; dark: TintExpr }; // a color, or { fill: alpha } for the layer's own fill
 }
 
 type MaterialDefinition = MaterialFields &
-  ({ extends: string } | { extends?: undefined; ios: BackdropMaterial });
+  (
+    | { extends: string }
+    | {
+        extends?: undefined;
+        ios: BackdropMaterial;
+        blur: number;
+        saturate: number;
+        opacity: { light: number; dark: number };
+      }
+  );
 
 type MaterialOverride = MaterialFields;
 ```
 
-- **One table.** `defineMaterials({ … })` in `packages/theme/materials.ts` defines the eight built-in materials (`clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted`, `glass-bar`). A root states `ios`; children extend it; unknown parents and cycles are rejected.
-- **Themes name materials.** `surfaces.<role>.material` is `MaterialName | null`; `null` or omitted draws the opaque role surface. `ThemeSpec.materials` overrides fields of existing materials; `defineTheme()` rejects unknown names, fields and invalid values, and overrides replace top-level fields whole.
+- **One table.** `defineMaterials({ … })` in `packages/theme/materials.ts` defines the seven built-in materials (`clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`). A root states `ios`, `blur`, `saturate` and `opacity`; children extend it; unknown parents and cycles are rejected.
+- **Themes name materials.** `surfaces.<role>.material` is `MaterialName | null`; `null` or omitted draws **Solid**, the layer's own opaque background. A material never makes the surface disappear: what changes is how the material is drawn. `ThemeSpec.materials` overrides fields of existing materials; `defineTheme()` rejects unknown names, fields and invalid values, and overrides replace top-level fields whole.
 - **Allowed roles.** `material` only on `chrome`, `overlay`, `modal`, `hint` and `glass`; `glass: "clear"` only on `glass`; `ultraThin` / `thin` iOS materials only on `chrome` and `glass`.
 - **iOS blur is fixed.** `backdropMaterial` draws only with a `backdropFilter` blur of `blur(30px)`. NSH picks its light or dark variant from the view's background, so a material without a `tint` lays the layer's own fill at 1% alpha.
-- **Readability.** With a `tint`, the runtime and `bun run theme:contrast` lay it over `glass`'s `background` and require the role ink and `muted-foreground` to reach 4.5:1; material edges must never be darker than the material face.
+- **Readability.** The CSS fill composites the material's tint over the layer's background, then multiplies the material opacity. Reading layers (`modal`, `popover`, `toast`, `tooltip`) keep at least `0.85` in light / `0.96` in dark; Linux keeps at least `0.92` / `0.96` on every layer because no blur is drawn there. `bun run theme:contrast` checks every theme × mode × material over pure black and white, including the CSS highlight gradient, and keeps the existing native tint check. Safari and GPUI may not draw `backdropFilter`, so the fill and these floors keep the text readable without blur.
 
 ### Layers and material
 
@@ -221,26 +232,23 @@ Layers are the library's structure: the runtime derives role, host and platform 
 
 ### Where material draws: `materialMode`
 
-`materialMode` picks `"window"`, `"glass"`, `"native"` or `"opaque"` from the platform, layer, nesting and window-backdrop opt-in.
+`materialMode` picks `"window"`, `"glass"`, `"native"`, `"css"` or `"opaque"` from the platform, layer, nesting and window-backdrop opt-in. The ladder is window → glass → native → css → opaque; an `opaque` surface is **Solid**, the layer's own opaque background.
 
-| Layer     | iOS    | macOS  | Windows | Android | Linux  | Web    | Nested in material |
-| --------- | ------ | ------ | ------- | ------- | ------ | ------ | ------------------ |
-| `base`    | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `sticky`  | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `chrome`  | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `dock`    | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `modal`   | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `popover` | opaque | native | native  | opaque  | opaque | opaque | opaque             |
-| `toast`   | native | native | opaque  | opaque  | opaque | opaque | opaque             |
-| `tooltip` | opaque | native | native  | opaque  | opaque | opaque | opaque             |
+| Layer     | iOS 26+      | iOS popup | macOS 26+    | Windows | Android 31+ view        | Linux | Web |
+| --------- | ------------ | --------- | ------------ | ------- | ----------------------- | ----- | --- |
+| `chrome`  | glass/native | opaque    | glass/native | css     | css                     | css   | css |
+| `dock`    | glass/native | —         | glass/native | css     | css                     | css   | css |
+| `modal`   | native       | —         | native       | css     | css                     | css   | css |
+| `popover` | opaque       | opaque    | native       | native  | css view / opaque popup | css   | css |
+| `toast`   | native       | —         | native       | css     | css                     | css   | css |
+| `tooltip` | opaque       | opaque    | native       | native  | css view / opaque popup | css   | css |
 
-The table uses `regular`, modern platforms (iOS 26, macOS 26, Windows 11, Android 13+, Linux / Web), pointer input. On touch, `popover` and `tooltip` use a `view` host and `popover` becomes `modal`.
+Window-level `chrome` uses `window` only when the app opts in (`nsh.json` `window.backdrop` + `declareWindowBackdrop`) and the theme asks for it; otherwise it follows the same ladder. Touch sheets use `modal`; the table is the pointer modern-platform case. Nested material and terminal surfaces are always `opaque` (Solid); Android ≤ 30 and Android popups too.
 
-- **Window backdrop:** window-level `chrome` draws `window` only when the app opts in (`nsh.json` `window.backdrop` + `declareWindowBackdrop`) and the theme asks for it on macOS / Windows; chrome then draws no fill, shadow or separator. Sync `windowBackdrop()` on macOS with `currentWindow().set({ backdrop })`.
-- **System glass:** a material with `glass` writes `glassEffect` on `chrome` and `dock` on iOS 26+, macOS 26+ and Android 13+.
-- **Opaque elsewhere:** Android ≤ 12, Windows views, Linux, Web and iOS popups draw the opaque role surface with no `backdropFilter` or platform props; there is no CSS fallback.
-- **Nested material** is opaque: a material surface inside another keeps fill, gradient, edge, corner and shadow, dropping blur and platform material.
-- **Touch sheets:** Menu, Select, Combobox and DatePicker panels draw `modal`'s opaque surface; Sheet (a view) draws the platform's.
+- **CSS rung:** web views and popups, Windows views, Android 31+ views, and Linux views and popups draw CSS. `backdropFilter` is `blur(Npx) saturate(S)` on web / Windows and `blur(Npx)` on Android; Linux draws only the fill and glass highlight (no `backdropFilter`, since the backend draws none). Glass-class materials (`clear`, `glass`, `mist`, `frosted`) add a 135° highlight gradient and a top inner highlight unless the layer has its own gradient or sheen.
+- **Solid:** iOS popups, Android popups and API ≤ 30, terminal, nested, and any surface with `material: null` draw the layer's own opaque background with no material props or blur.
+- **iOS / macOS / Windows popups stay native**, exactly as before; Windows views and popups differ only in the CSS rung above.
+- **Safari and GPUI** may not draw `backdropFilter`; the CSS fill and opacity floors keep text readable without blur.
 - **Use `<Surface>` or `resolveSurface`**, spreading `platformProps` / `materialStyle`, not platform props or material names.
 
 ### Which theme uses which glass

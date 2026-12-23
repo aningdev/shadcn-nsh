@@ -1146,7 +1146,15 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
 }
 
 /** The fields a theme may override on a material (`MaterialFields`). */
-const MATERIAL_OVERRIDE_FIELDS = new Set(["glass", "ios", "macos", "windows", "tint"]);
+const MATERIAL_OVERRIDE_FIELDS = new Set([
+  "glass",
+  "ios",
+  "macos",
+  "blur",
+  "saturate",
+  "opacity",
+  "tint",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -1166,14 +1174,20 @@ function validateMaterialReferences(spec: ThemeSpec): void {
     if (override.ios !== undefined && typeof override.ios !== "string") {
       throw new Error(`theme(${spec.id}): material "${name}" ios needs a material name`);
     }
-    if (override.windows !== undefined) {
-      const opacity = override.windows?.opacity;
+    if (override.blur !== undefined && typeof override.blur !== "number") {
+      throw new Error(`theme(${spec.id}): material "${name}" blur needs a number`);
+    }
+    if (override.saturate !== undefined && typeof override.saturate !== "number") {
+      throw new Error(`theme(${spec.id}): material "${name}" saturate needs a number`);
+    }
+    if (override.opacity !== undefined) {
+      const opacity = override.opacity;
       if (
         !isRecord(opacity) ||
         typeof opacity.light !== "number" ||
         typeof opacity.dark !== "number"
       ) {
-        throw new Error(`theme(${spec.id}): material "${name}" windows needs opacity`);
+        throw new Error(`theme(${spec.id}): material "${name}" opacity needs light and dark`);
       }
     }
   }

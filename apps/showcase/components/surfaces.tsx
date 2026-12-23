@@ -13,7 +13,10 @@ export function materialLines(resolved: ResolvedSurface): readonly [string, stri
     window: "system window material",
     glass: `system glass ${material.glass ?? ""}`.trim(),
     native: nativeLabel(resolved, material.name),
-    opaque: "opaque fill",
+    css: resolved.materialStyle.backdropFilter
+      ? `CSS backdropFilter blur(${material.blur}px)${resolved.materialStyle.backdropFilter.includes("saturate") ? ` saturate(${material.saturate})` : ""}`
+      : "CSS material fill, no blur",
+    opaque: "Solid fill",
   }[resolved.materialMode];
   return [`material: ${material.name}`, `draws: ${drawn}`];
 }

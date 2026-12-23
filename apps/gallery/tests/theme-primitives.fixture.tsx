@@ -50,7 +50,7 @@ const expressive = defineTheme({
   },
   surfaces: {
     overlay: {
-      material: "regular",
+      material: "acrylic",
       light: { elevation: 6 },
       dark: { elevation: 8 },
     },

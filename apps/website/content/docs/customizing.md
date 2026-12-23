@@ -103,7 +103,7 @@ const squareTheme = defineTheme({
 });
 ```
 
-A surface's `material` is a name from the shared material table in `packages/theme/materials.ts`: `clear`, `regular`, `thick`, `glass`, `glass-clear`, `glass-tinted`, `glass-frosted` or `glass-bar`. The table maps each name to the platform's own material (system glass, iOS `backdropMaterial`, macOS material, WinUI acrylic opacity) and its optional tint. A theme overrides selected fields of an existing material:
+A surface's `material` is a name from the shared material table in `packages/theme/materials.ts`: `clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked` or `mica`, or `null` to draw Solid. The table maps each name to the platform's own material (system glass, iOS `backdropMaterial`, macOS material), its CSS blur, saturation, opacity and optional tint. A theme overrides selected fields of an existing material:
 
 ```tsx
 import { defineTheme } from "shadcn-nsh/theme";
@@ -114,21 +114,23 @@ const glassTheme = defineTheme({
   label: "Glass",
   extends: apple.spec,
   materials: {
-    regular: {
+    acrylic: {
       ios: "regular",
       macos: "popover",
-      windows: { opacity: { light: 0.82, dark: 0.94 } },
+      blur: 26,
+      saturate: 1.4,
+      opacity: { light: 0.74, dark: 0.92 },
       tint: { color: "card", alpha: 0.4 },
     },
   },
   surfaces: {
-    overlay: { material: "regular" },
-    modal: { material: "thick" },
+    overlay: { material: "acrylic" },
+    modal: { material: "mica" },
   },
 });
 ```
 
-`ThemeSpec.materials` overrides fields of existing material names (`glass`, `ios`, `macos`, `windows`, `tint`); `defineTheme()` rejects unknown names and fields. An untinted material draws the system material as-is. A tinted material requires its tint, laid over the `glass` role background, to keep the role's ink and `muted-foreground` at 4.5:1. [Theme specification](./theme#material) lists the built-in materials and platform values.
+`ThemeSpec.materials` overrides fields of existing material names (`glass`, `ios`, `macos`, `blur`, `saturate`, `opacity`, `tint`); `defineTheme()` rejects unknown names and fields. An untinted material draws the system material as-is and its CSS fill stays untinted. A tinted material requires its tint, laid over the layer background at the material opacity, to keep the role's ink at 4.5:1; the runtime and `bun run theme:contrast` enforce the reading and Linux floors. [Theme specification](./theme#material) lists the built-in materials and platform values.
 
 With the CLI, `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import it and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 

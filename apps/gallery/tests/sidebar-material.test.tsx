@@ -6,7 +6,7 @@ import { fill } from "./kit";
 const alpha = (css: string) => parseCssColorToRgba(css)[3];
 const rgb = (css: string) => parseCssColorToRgba(css).slice(0, 3).join(",");
 
-test("Windows sidebar draws an opaque fill that follows light and dark", async () => {
+test("Windows views draw the chrome role through the CSS rung in light and dark", async () => {
   const app = await open("./sidebar-material.fixture.tsx", {
     platform: "windows",
     width: 1024,
@@ -16,15 +16,15 @@ test("Windows sidebar draws an opaque fill that follows light and dark", async (
   await app.waitFor("text:Sidebar body");
   const lightSidebar = fill(app, "id:sidebar");
   const lightThemed = fill(app, "id:themed-chrome");
-  expect(alpha(lightSidebar)).toBe(1);
-  expect(alpha(lightThemed)).toBe(1);
+  expect(Math.abs(alpha(lightSidebar) - 0.88)).toBeLessThan(0.01);
+  expect(Math.abs(alpha(lightThemed) - 0.88)).toBeLessThan(0.01);
 
   await app.setColorScheme("dark");
   await app.waitUntil(() => fill(app, "id:sidebar") !== lightSidebar);
   const darkSidebar = fill(app, "id:sidebar");
   const darkThemed = fill(app, "id:themed-chrome");
-  expect(alpha(darkSidebar)).toBe(1);
-  expect(alpha(darkThemed)).toBe(1);
+  expect(Math.abs(alpha(darkSidebar) - 0.92)).toBeLessThan(0.01);
+  expect(Math.abs(alpha(darkThemed) - 0.92)).toBeLessThan(0.01);
   expect(rgb(darkSidebar)).not.toBe(rgb(lightSidebar));
   expect(rgb(darkThemed)).not.toBe(rgb(lightThemed));
 });

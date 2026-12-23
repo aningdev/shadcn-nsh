@@ -45,12 +45,14 @@ test("WinUI popups share one Acrylic face and one current-row fill", async () =>
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
-    // The inline palette uses the opaque role face; a Windows popup takes native Acrylic with no
-    // painted fill. The menu and popover reference that native popup face.
+    // Inline palettes draw the overlay role through the CSS rung; a Windows popup takes native
+    // Acrylic and shares the same raised fill. The menu and popover reference that popup face.
     const face = background(app, "id:overlay-face");
     const nativeFace = background(app, "id:overlay-popup-face");
     const commandRow = background(app, "role:option[Alpha command]");
-    expect(background(app, "id:cmd")).toBe(face);
+    expect(nativeFace.endsWith("ff")).toBe(false);
+    expect(background(app, "id:cmd")).toBe(nativeFace);
+    expect(background(app, "id:cmd")).not.toBe(face);
     expect(background(app, "role:listbox[Commands]")).toBe("");
     const search = background(app, "label:Search commands");
     expect(search === "" || search === face).toBe(true);

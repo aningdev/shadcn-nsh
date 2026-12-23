@@ -108,4 +108,4 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 
 ## Materials
 
-Only the `glass` role carries material: the shared `glass` material (system glass `regular`). Other surfaces are solid fills with hairline edges. `materialMode` resolves it; platforms without it draw the role's opaque surface (no CSS fallback).
+Only the `glass` role carries material: the shared `glass` material (system glass `regular`). Other surfaces are Solid fills with hairline edges. `materialMode` resolves it through the ladder: system glass on iOS 26+ / macOS 26+ and Android 13+, native material, the CSS rung with blur and glass highlight where the platform draws CSS, and Solid — the role's own opaque surface — elsewhere.

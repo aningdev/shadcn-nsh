@@ -26,7 +26,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor("text:material: thick");
+  await app.waitFor("text:material: mica");
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");
@@ -51,7 +51,6 @@ test("Theme Specimen labels each surface's material and what it draws", async ()
   await app.waitFor("text:draws: system glass regular");
 
   await app.press("label:Theme WinUI 3");
-  await app.waitFor("text:material: clear");
-  await app.waitFor("text:material: thick");
-  await app.waitFor("text:material: regular");
+  await app.waitFor("text:material: acrylic");
+  await app.waitFor("text:material: mica");
 });
