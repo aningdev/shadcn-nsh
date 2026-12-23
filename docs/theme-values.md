@@ -114,7 +114,7 @@
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
 | `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `card` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
-| `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `feedback.hover.surface.border` | 悬停表面的边 | `border` / `foreground/10` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
 | `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.95 | 0.9 | 0.9 | 0.9 | 0.9 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 |
@@ -126,7 +126,7 @@
 | `feedback.press.surface.foreground` | 按下表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `muted-foreground` |
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
 | `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `card` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
-| `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `feedback.press.surface.border` | 按下表面的边 | `input` / `foreground/10` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
 | `feedback.focus.width` | 焦点环线宽 | 3 | 3 | 3 | 3 | 2 |
@@ -259,7 +259,7 @@
 | `elevation.lg` | 浮层投影 | `0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)` / `0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)` | `0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)` | `0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)` | `0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)` / `0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)` |
 | `elevation.xl` | 模态框投影 | `0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)` / `0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)` | `0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)` | `0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)` | `0 0 8px oklch(0 0 0 / 0.12), 0 64px 128px oklch(0 0 0 / 0.14)` / `0 0 8px oklch(0 0 0 / 0.4), 0 64px 128px oklch(0 0 0 / 0.48)` |
 | `elevation.inset` | 凹槽内阴影 | `inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)` / `inset 0 1px 1px oklch(0 0 0 / 0.2)` | — | — | — | — |
-| `elevation.edgeSurface` | 凸起表面的高光硬边 | `inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6)` / `inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08)` | — | `0 0 0 0.5px oklch(0 0 0 / 0.08)` / `0 0 0 0.5px oklch(1 0 0 / 0.1)` | — | — |
+| `elevation.edgeSurface` | 凸起表面的高光硬边 | `inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6)` / `inset 0 1px 1px oklch(1 0 0 / 0.08)` | — | `0 0 0 0.5px oklch(0 0 0 / 0.08)` / `0 0 0 0.5px oklch(1 0 0 / 0.1)` | — | — |
 | `elevation.edgeAccent` | 强调面的高光与投影边 | `inset 0 1px 0 oklch(from {primary} calc(l * 1.094) calc(c * 0.496) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9448) calc(c * 0.96) h), 0 1px 0 oklch(from {primary} calc(l * 0.5045) calc(c * 0.625) h / 0.14)` / `inset 0 1px 0 oklch(from {primary} calc(l * 1.0644) calc(c * 0.476) h), inset 0 -1px 0 oklch(from {primary} calc(l * 0.9078) calc(c * 0.932) h), 0 1px 0 oklch(0 0 0 / 0.35)` | — | — | — | — |
 
 ## 9 controls
@@ -271,7 +271,7 @@
 | `controls.face.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `secondary` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.face.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `controls.face.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0.5px 1px oklch(0 0 0 / 0.12)` / — | `sm` | — |
-| `controls.face.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `controls.face.raised.border` | 凸起控件面的边 | `border` / `foreground/10` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.face.primary.background` | 主色控件面的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `controls.face.primary.foreground` | 主色控件面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.face.primary.shadow` | 主色控件面的投影 | `edgeAccent` | — | — | — | — |
