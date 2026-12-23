@@ -66,16 +66,16 @@ jobs:
           java-version: "17"
 
       # GitHub's image has the Android SDK (`$ANDROID_HOME`); add the platform and
-      # build-tools `nsh package --target android` compiles against
-      # (mirrors native-shell/nsh's android.yml).
+      # build-tools `nsh package --target android` compiles against: the platform is that of the
+      # app's target level, `android.targetSdk` in nsh.json, 36 unless it names another.
       - name: Android SDK packages
         if: matrix.target == 'android'
         run: |
           set -euo pipefail
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdkmanager" --licenses > /dev/null || true
-          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.1" > /dev/null
-          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          "$sdkmanager" --install "platforms;android-36" "build-tools;35.0.1" > /dev/null
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
           # nsh-system-controls is a Rust crate linked on Android, so the APK's libnsh.so is
           # built from source, for the one ABI it ships (`--abi arm64-v8a` below).
           rustup target add aarch64-linux-android
@@ -160,7 +160,7 @@ jobs:
     needs: package
     if: inputs.tag != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -179,7 +179,9 @@ jobs:
       # The manifest installed showcases read at `releases/latest/download/latest.json`, signed
       # with the key whose public half is `updater.publicKey` in release.json: an unsigned or
       # foreign manifest is refused. Its archives point at this release's own URLs, so the next
-      # release does not move them.
+      # release does not move them. From the last release's archives it also writes a patch per
+      # desktop (`<archive>.from-<version>.patch`): a showcase of that version downloads the patch,
+      # an older one the whole archive.
       - name: Write the update manifest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -196,12 +198,21 @@ jobs:
           printf '%s\n' "$UPDATE_KEY" > "$key"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body > "$RUNNER_TEMP/notes.md"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          previous=()
+          last="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --json tagName -q "map(.tagName) - [\"$TAG\"] | first // empty")"
+          if [ -n "$last" ]; then
+            gh release download "$last" --repo "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/previous" \
+              -p '*.zip' -p '*.tar.gz'
+            for archive in "$RUNNER_TEMP"/previous/*; do previous+=(--previous "$archive"); done
+          fi
           nsh update-manifest dist/*-"${TAG#v}"-*.zip dist/*-"${TAG#v}"-*.tar.gz \
             --entry apps/showcase \
             --key "$key" \
             --notes "$RUNNER_TEMP/notes.md" \
             --link "android=$base/shadcn-nsh-Showcase-${TAG#v}-android-aarch64.apk" \
             --base-url "$base" \
+            "${previous[@]}" \
             -o dist
           rm -f "$key"
           test -f dist/latest.json
