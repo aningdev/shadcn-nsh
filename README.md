@@ -80,7 +80,7 @@ Install the [shadcn-nsh agent skill](https://github.com/aningdev/shadcn-nsh/tree
 
 ## Compatibility
 
-shadcn-nsh 0.29.x requires NSH CLI v0.10.1. Older releases: read the README at its tag.
+shadcn-nsh 0.29.x requires NSH CLI v0.11.0. Older releases: read the README at its tag.
 
 ## Developing in this repo
 

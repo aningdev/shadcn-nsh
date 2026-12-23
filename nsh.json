@@ -1,7 +1,7 @@
 {
   "name": "shadcn-nsh",
   "version": "0.29.0",
-  "nsh": ">=0.10",
+  "nsh": ">=0.11",
   "exports": {
     "shadcn-nsh": "packages/ui/index.ts",
     "shadcn-nsh/theme": "packages/theme/index.ts",

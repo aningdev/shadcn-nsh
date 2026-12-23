@@ -174,6 +174,7 @@ export function Switch(props: SwitchProps) {
             checked={checked()}
             onChange={change}
             disabled={field.disabled()}
+            invalid={field.invalid()}
             accessibilityLabel={fieldControl.label()}
             accessibilityDescribedBy={fieldControl.describedBy()}
             hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}

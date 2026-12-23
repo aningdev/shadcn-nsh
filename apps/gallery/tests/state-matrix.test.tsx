@@ -136,15 +136,12 @@ test("pointer press does not show focus-visible", async () => {
   expect(dim(app.viewStyle("id:pointer-focus-probe")?.effectiveOpacity)).toBe(1);
 });
 
-// nsh/base's Radio and Switch set their own accessibility state (checked, selected) and take no
-// `accessibilityState` prop, so this layer cannot add `invalid` to them: a capability gap of
-// nsh/base, not of these components.
-test.todo(
-  "RadioGroupItem reports error as invalid: nsh/base's Radio takes no accessibilityState, so aria-invalid never reaches it",
-);
-test.todo(
-  "Switch reports error as invalid: nsh/base's Switch takes no accessibilityState, so aria-invalid never reaches it",
-);
+test("RadioGroupItem and Switch report a field's error as invalid", async () => {
+  const app = await openGallery("./state-matrix.fixture.tsx", viewport);
+  for (const probe of ["id:radio-error-probe", "id:switch-error-probe"]) {
+    expect(dim(app.viewStyle(probe)?.effectiveOpacity)).toBe(0.5);
+  }
+});
 
 test("the platform theme keeps the state board's disabled priority", async () => {
   const app = await openGallery("./state-matrix.fixture.tsx", viewport);

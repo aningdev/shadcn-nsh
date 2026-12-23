@@ -70,7 +70,7 @@ function navDestinationSvg(icon: IconSource | undefined): string | undefined {
 
 /** A tab's icon on the system bar: an SF Symbol on iOS, the SVG of `icon` on Android. */
 function systemIcon(destination: NavDestination, selected: boolean): JSX.Element | null {
-  // NSH 0.10's web build of `nsh/mobile` has no `Icon`, and a named import of it stops the whole
+  // NSH's web build of `nsh/mobile` has no `Icon`, and a named import of it stops the whole
   // page from loading there; the namespace is read here, where only iOS and Android call it.
   const TabIcon = mobile.Icon;
   // platform: SF Symbols exist on iOS alone; Android's bar takes the SVG.

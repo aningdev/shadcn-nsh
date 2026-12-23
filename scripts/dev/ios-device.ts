@@ -1,5 +1,5 @@
 import { readdir } from "node:fs/promises";
-import { homedir, networkInterfaces, tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
@@ -14,9 +14,8 @@ import { join } from "node:path";
  * - the profiles: `NSH_IOS_PROFILE` (paths joined by `:`), else every unexpired iOS development
  *   profile Xcode keeps that lists the device. NSH signs with the one covering the app's bundle id.
  *
- * The device reaches the dev server at this Mac's private IPv4 address on Wi-Fi or Ethernet (NSH
- * takes 10.x, 172.16–31.x and 192.168.x only), so a network handing out other addresses fails
- * before the build; a phone's hotspot works.
+ * NSH picks the address the device reaches the dev server at: this Mac's private IPv4 on Wi-Fi or
+ * Ethernet, else the tunnel of a device connected by USB.
  *
  * A free (personal team) profile lasts seven days; when none is left, building any project with
  * that bundle id to the device from Xcode makes a new one.
@@ -41,22 +40,6 @@ const PROFILE_DIRS = [
 /** The "Apple Development" identities `security find-identity -v -p codesigning` lists. */
 export function developmentIdentities(listing: string): string[] {
   return [...listing.matchAll(/"(Apple Development: [^"]+)"/g)].map((m) => m[1]!);
-}
-
-/** The private IPv4 addresses on Wi-Fi or Ethernet adapters, as NSH's `lan_ips` reads them. */
-export function lanAddresses(
-  interfaces: Record<string, { family: string | number; address: string }[] | undefined>,
-): string[] {
-  return Object.entries(interfaces)
-    .filter(([name]) => ["en", "eth", "wl"].some((p) => name.startsWith(p)))
-    .flatMap(([, addrs]) => addrs ?? [])
-    .filter((a) => (a.family === "IPv4" || a.family === 4) && isPrivate(a.address))
-    .map((a) => a.address);
-}
-
-function isPrivate(ip: string): boolean {
-  const [a, b] = ip.split(".").map(Number);
-  return a === 10 || (a === 172 && b! >= 16 && b! <= 31) || (a === 192 && b === 168);
 }
 
 /** The device `want` names (name or UDID), else the one connected physical device. */
@@ -164,16 +147,6 @@ async function main(argv: string[]) {
   const at = argv.indexOf("--device");
   const want = at >= 0 ? argv.splice(at, 2)[1] : undefined;
   const device = pickDevice(await devices(), want);
-  if (lanAddresses(networkInterfaces()).length === 0) {
-    const seen = Object.entries(networkInterfaces())
-      .filter(([n]) => n.startsWith("en"))
-      .flatMap(([n, a]) =>
-        (a ?? []).filter((x) => x.family === "IPv4").map((x) => `${n} ${x.address}`),
-      );
-    throw new Error(
-      `the device reaches the dev server at this Mac's private LAN address (10.x, 172.16–31.x or 192.168.x on Wi-Fi or Ethernet), and there is none (${seen.join(", ") || "no IPv4 address"}): join both to a network that hands out one, such as the phone's hotspot`,
-    );
-  }
   const sign = await identity();
   let profiles = process.env.NSH_IOS_PROFILE?.split(":").filter(Boolean);
   if (!profiles) {

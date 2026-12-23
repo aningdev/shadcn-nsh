@@ -737,9 +737,6 @@ export function ComboboxGroupHeader(props: ComboboxGroupHeaderProps) {
 export function ComboboxGroup(props: ComboboxGroupProps) {
   const group: ComboboxGroupValue = { label: signal<string | undefined>(undefined) };
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  // The children sit in a `View`: an nsh web-target bug drops a `context()` provider's value for
-  // children that reach it through a nested array (items from a `.map()` beside the
-  // `ComboboxGroupLabel`), and a real element between the provider and the array keeps the scope.
   return (
     <ComboboxGroupContext.Provider value={group}>
       <View {...rest} class={props.class} classList={props.classList} style={props.style ?? null}>
