@@ -382,9 +382,10 @@ export function demoLiterals(file: string, parts: ReadonlySet<string>): Set<stri
         if (param?.type === "Identifier") {
           const name = (param as Node).name as string;
           let lands = false;
-          walk(body, (node) => {
-            const axis = node.type === "JSXAttribute" ? ((node.name as Node).name as string) : "";
-            if (axis && AXES.has(axis) && reads(node.value as Node, name)) lands = true;
+          walk(body, (axisNode) => {
+            const axis =
+              axisNode.type === "JSXAttribute" ? ((axisNode.name as Node).name as string) : "";
+            if (axis && AXES.has(axis) && reads(axisNode.value as Node, name)) lands = true;
           });
           if (lands) literals(callee.object as Node | undefined);
         }

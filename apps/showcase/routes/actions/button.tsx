@@ -740,19 +740,19 @@ function CopyCard(props: Ctx) {
     last.set(`copied ${what}`);
     after(1600, () => copied() === what && copied.set(null));
   };
-  const line = (props: { what: string; label: string; text: string }) => (
+  const line = (entry: { what: string; label: string; text: string }) => (
     <InputGroup>
       <InputGroupInput
         readOnly
-        value={props.text}
-        accessibilityLabel={props.label}
+        value={entry.text}
+        accessibilityLabel={entry.label}
         style={{ fontFamily: font.mono }}
       />
       <InputGroupAddon align="inline-end">
         <IconButton
-          accessibilityLabel={copied() === props.what ? "Copied" : `Copy the ${props.what}`}
-          icon={copied() === props.what ? Check : Copy}
-          onPress={() => copy(props.what, props.text)}
+          accessibilityLabel={copied() === entry.what ? "Copied" : `Copy the ${entry.what}`}
+          icon={copied() === entry.what ? Check : Copy}
+          onPress={() => copy(entry.what, entry.text)}
         />
       </InputGroupAddon>
     </InputGroup>

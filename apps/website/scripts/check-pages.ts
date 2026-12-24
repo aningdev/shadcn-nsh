@@ -84,7 +84,7 @@ export function outline(source: string): Section[] {
     const current = out.at(-1);
     if (marker) {
       current!.body.push(line);
-      if (fence && fence[1]!.startsWith(marker)) marker = null;
+      if (fence?.[1]?.startsWith(marker)) marker = null;
       continue;
     }
     if (fence) {
@@ -133,7 +133,7 @@ function headings(source: string): string[] {
   for (const line of lines) {
     const fence = /^(`{3,}|~{3,})/.exec(line);
     if (marker) {
-      if (fence && fence[1]!.startsWith(marker)) marker = null;
+      if (fence?.[1]?.startsWith(marker)) marker = null;
       continue;
     }
     if (fence) {
@@ -490,11 +490,11 @@ function main(): void {
     if (description !== palette.description) {
       fail(`${where}: description does not match apps/showcase/lib/palettes.ts`);
     }
-    const outline = themeOutline(source);
-    outlines.push(outline);
+    const pageOutline = themeOutline(source);
+    outlines.push(pageOutline);
     const expected = expectedThemeOutline(palette.id);
-    if (outline.join("\n") !== expected.join("\n")) {
-      fail(`${where}: headings are not the shared outline (${outline.join(" | ")})`);
+    if (pageOutline.join("\n") !== expected.join("\n")) {
+      fail(`${where}: headings are not the shared outline (${pageOutline.join(" | ")})`);
     }
     for (const part of [
       `<ThemeIntro id="${palette.id}" />`,

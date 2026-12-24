@@ -217,7 +217,7 @@ export function overflow(picture: Picture): [number, number][] {
     }
     if (bare) continue;
     const last = runs.at(-1);
-    if (last && last[1] === y - 1) last[1] = y;
+    if (last?.[1] === y - 1) last[1] = y;
     else runs.push([y, y]);
   }
   return runs;
@@ -241,7 +241,7 @@ function main(): void {
     targets === undefined || targets.length > 0 ? screenshot(demos, shots, targets) : 0;
 
   const wide: string[] = [];
-  for (const file of fs.readdirSync(shots).sort()) {
+  for (const file of fs.readdirSync(shots).toSorted()) {
     const id = path.basename(file, ".png");
     if (id in FILLS_THE_SCREEN) continue;
     const runs = overflow(decodePng(fs.readFileSync(path.join(shots, file))));

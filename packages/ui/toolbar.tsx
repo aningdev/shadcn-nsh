@@ -339,7 +339,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
 
   const foldedSections = () => bar.foldedSections();
   const showTrigger = () => hasExtra || foldedSections().length > 0;
-  const isDisabled = () => Boolean(props.disabled || bar.disabled());
+  const isDisabled = () => props.disabled || bar.disabled();
 
   return (
     <If when={showTrigger()}>
@@ -614,8 +614,8 @@ function createToolbarState(
     return timedOut();
   });
 
-  const orderedUnits = computed(() => [...units()].sort((a, b) => a.order - b.order));
-  const orderedItems = computed(() => [...items()].sort((a, b) => a.order - b.order));
+  const orderedUnits = computed(() => units().toSorted((a, b) => a.order - b.order));
+  const orderedItems = computed(() => items().toSorted((a, b) => a.order - b.order));
 
   const folded = computed<ReadonlySet<number>>(() => {
     const set = new Set<number>();
@@ -697,8 +697,8 @@ function createToolbarState(
       }
       if (candidates.length === 0) break;
       // Lowest priority folds first; on ties, fold the trailing tool/unit first.
-      candidates.sort((a, b) => a.priority - b.priority || b.order - a.order);
-      for (const id of candidates[0]!.itemIds) set.add(id);
+      const best = candidates.toSorted((a, b) => a.priority - b.priority || b.order - a.order)[0]!;
+      for (const id of best.itemIds) set.add(id);
     }
 
     return set;

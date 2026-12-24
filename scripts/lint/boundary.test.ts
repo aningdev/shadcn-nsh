@@ -164,9 +164,9 @@ describe("the library's exports", () => {
     const docs = pages(join(root, "apps/website/content/docs"))
       .map((page) => readFileSync(page, "utf8"))
       .join("\n");
-    const components = product.filter(({ file }) => /^packages\/ui\/[^/]+$/.test(file));
+    const productComponents = product.filter(({ file }) => /^packages\/ui\/[^/]+$/.test(file));
     expect(
-      unreadExports(components, product, docs).map(({ file, name }) => `${file}: ${name}`),
+      unreadExports(productComponents, product, docs).map(({ file, name }) => `${file}: ${name}`),
     ).toEqual([]);
   });
 

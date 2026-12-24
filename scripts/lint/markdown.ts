@@ -24,7 +24,7 @@ function withoutFences(source: string): string {
     .map((line) => {
       const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
       if (fence) {
-        if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+        if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
         return "";
       }
       if (marker) {
@@ -84,7 +84,11 @@ const decode = (value: string) => {
 };
 
 /** Relative links resolve to a tracked file, and their anchors to one of its headings. */
-export function checkLinks(files: NamedSource[], exists: LinkExists, read: LinkReader): string[] {
+export function checkLinks(
+  files: NamedSource[],
+  exists: LinkExists,
+  readFile: LinkReader,
+): string[] {
   const problems: string[] = [];
   for (const doc of files) {
     for (const link of linksOf(doc.source)) {
@@ -102,7 +106,7 @@ export function checkLinks(files: NamedSource[], exists: LinkExists, read: LinkR
         continue;
       }
       if (rawAnchor && file.endsWith(".md")) {
-        const target = read(file);
+        const target = readFile(file);
         if (target !== null && !headingSlugs(target).has(decode(rawAnchor))) {
           problems.push(`${doc.file}:${link.line}: ${link.target} has no heading`);
         }
@@ -203,7 +207,7 @@ function readmeShape(source: string): ReadmeShape {
 
 const sameItems = (left: string[], right: string[]) => {
   if (left.length !== right.length) return false;
-  const sorted = (items: string[]) => [...items].sort();
+  const sorted = (items: string[]) => items.toSorted();
   return sorted(left).every((item, index) => item === sorted(right)[index]);
 };
 
@@ -336,7 +340,7 @@ export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[]
   const problems: string[] = [];
   const resolve = themeResolver(themes);
   const expected = new Set(themes.map((theme) => theme.id));
-  const describeSet = (ids: Set<string>) => [...ids].sort().join(", ") || "none";
+  const describeSet = (ids: Set<string>) => [...ids].toSorted().join(", ") || "none";
   const reportList = (file: string, line: number, items: string[]) => {
     const resolved = new Set<string>();
     for (const item of items) {

@@ -181,7 +181,8 @@ function severityColor(severity: EditorDiagnostic["severity"]) {
       return colors.info;
     case "hint":
       return colors.mutedForeground;
-    default:
+    case "error":
+    case undefined:
       return colors.destructive;
   }
 }

@@ -1,19 +1,24 @@
 // Choosing from a long list by typing.
 
-import type { InputStyle, JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   computed,
   context,
   createAnimatedValue,
   effect,
+  type InputStyle,
+  type JSX,
   platform,
   reduceMotion,
   type Signal,
   signal,
   split,
+  type StyleProp,
   Text,
+  type TextStyle,
   View,
+  type ViewProps,
+  type ViewStyle,
 } from "nsh";
 import {
   Button as BaseButton,
@@ -544,7 +549,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
   // The field's one control: its label's text is the input's name, and a press on the label opens
   // the list, whose query input takes the keys then. `nsh/base` gives no focusable ref to reach
   // the input from here.
-  const control = useFieldControl(
+  const fieldControl = useFieldControl(
     props,
     {
       press: () => {
@@ -612,8 +617,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
       {props.children}
       <BaseCombobox
         {...rest}
-        accessibilityLabel={control.label()}
-        accessibilityDescribedBy={control.describedBy()}
+        accessibilityLabel={fieldControl.label()}
+        accessibilityDescribedBy={fieldControl.describedBy()}
         accessibilityState={{
           ...(props.loading ? { busy: true } : {}),
           hasPopup: true,
@@ -939,17 +944,17 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
   // The button turns into a text field while its input has the keys: its ground and edge on every
   // side, then the focus line.
   const buttonFocusWithin = (): ViewStyle => {
-    const field = control("field");
-    const tone = fieldFocusTone(field, !!read(o?.invalid));
+    const fieldLookNow = control("field");
+    const tone = fieldFocusTone(fieldLookNow, !!read(o?.invalid));
     const edge = buttonTriggerEdge(
-      read(o?.invalid) ? colors.destructive : (field.sideColor ?? field.bottomColor),
+      read(o?.invalid) ? colors.destructive : (fieldLookNow.sideColor ?? fieldLookNow.bottomColor),
     );
     return {
-      ...fieldCorners(field),
-      ...fieldEdgeWidths(field),
-      backgroundColor: field.focusFace ?? field.face,
+      ...fieldCorners(fieldLookNow),
+      ...fieldEdgeWidths(fieldLookNow),
+      backgroundColor: fieldLookNow.focusFace ?? fieldLookNow.face,
       ...edge,
-      ...fieldFocusEdge(field, tone),
+      ...fieldFocusEdge(fieldLookNow, tone),
     };
   };
   // While the list is open: `default` lights its edge, `soft` keeps the hover fill, `ghost` stays quiet.
@@ -990,11 +995,11 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
     },
     get style(): ViewStyle {
       if (button()) {
-        const field = control("field");
+        const fieldLookNow = control("field");
         return {
           ...lookClasses(buttonFace()).rest,
           ...lookClasses(buttonFocusWithin()).rest,
-          ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
+          ...focusOutline(fieldLookNow.focusLine, fieldFocusTone(fieldLookNow, !!read(o?.invalid))),
           transitionProperty: reduceMotion()
             ? "none"
             : "border-color, background-color, outline-color, opacity",

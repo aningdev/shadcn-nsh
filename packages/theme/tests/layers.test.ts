@@ -58,8 +58,8 @@ describe("layers", () => {
         ...new Set(
           layers.flatMap(([, spec]) => [spec.role, spec.touchRole]).filter((role) => role !== null),
         ),
-      ].sort(),
-    ).toEqual([...layerRoles].sort());
+      ].toSorted(),
+    ).toEqual(layerRoles.toSorted());
   });
 
   test("in-flow roles carry no material in any theme", () => {

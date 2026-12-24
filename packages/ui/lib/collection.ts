@@ -114,7 +114,7 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
     if (!order || order.length === 0) return list;
     const rank = new Map<string, number>();
     order.forEach((key, index) => rank.set(key, index));
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       const ai = rank.get(a.value);
       const bi = rank.get(b.value);
       if (ai === undefined) return bi === undefined ? 0 : 1;

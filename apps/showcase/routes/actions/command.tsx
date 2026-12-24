@@ -456,7 +456,7 @@ function Directory() {
         PEOPLE.map((name, i) => ({ name, i }))
           .filter(({ name }) => name.toLowerCase().includes(needle))
           // The server ranks the names that start with the query first.
-          .sort(
+          .toSorted(
             (a, b) =>
               Number(!a.name.toLowerCase().startsWith(needle)) -
               Number(!b.name.toLowerCase().startsWith(needle)),

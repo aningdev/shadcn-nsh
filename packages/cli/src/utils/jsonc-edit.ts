@@ -21,7 +21,7 @@ const READ = { allowTrailingComma: true } as const;
  */
 export function setJsonValue(text: string, jsonPath: JSONPath, value: unknown): string {
   const root = parseTree(text, [], READ);
-  if (!root || root.type !== "object") throw new Error("not a JSON object at the top");
+  if (root?.type !== "object") throw new Error("not a JSON object at the top");
 
   const existing = findNodeAtLocation(root, jsonPath);
   if (existing) {
@@ -138,6 +138,11 @@ function nodeValue(node: Node): unknown {
       );
     case "array":
       return (node.children ?? []).map(nodeValue);
+    case "boolean":
+    case "null":
+    case "number":
+    case "property":
+    case "string":
     default:
       return node.value;
   }

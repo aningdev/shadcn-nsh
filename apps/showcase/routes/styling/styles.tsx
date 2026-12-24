@@ -163,12 +163,12 @@ function Corners() {
     <Card title="Corners" subtitle="borderRadius · borderCurve · per corner">
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <Each of={shapes}>
-          {(shape) => (
+          {(corner) => (
             <View style={{ alignItems: "center", gap: 10 }}>
               <View style={{ height: 64, justifyContent: "center" }}>
-                <View style={shape().style()} />
+                <View style={corner().style()} />
               </View>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{shape().label}</Text>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{corner().label}</Text>
             </View>
           )}
         </Each>

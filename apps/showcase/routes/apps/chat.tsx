@@ -139,6 +139,417 @@ class Stopped extends Error {}
 /** A pause between two beats of a scripted run. */
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The chat behind the view: the conversation, the run in flight and the engines it can run on.
+ * Everything that changes after render is a signal here, so the view only reads.
+ */
+function createChat() {
+  let ids = 0;
+  const nextId = () => `m${ids++}`;
+
+  /** A CLI is reachable on this machine (the segment still chooses the scripted assistant). */
+  const bridge = platform.desktop && platform.os !== "web";
+  const engine = signal<Engine>("scripted");
+  const cli = () => engine() !== "scripted";
+  const provider = (): Provider => (engine() === "claude" ? "Claude" : "Codex");
+  const engineLabel = () => (cli() ? provider() : model());
+
+  const messages = signal<Msg[]>([]);
+  const model = signal<Model>("Swift");
+  let cancelLocal: (() => void) | undefined;
+  const draft = signal("");
+  let composer: InputRef | undefined;
+  const holdComposer = (input: InputRef) => {
+    composer = input;
+  };
+  /** The draft's height as laid out, which the composer grows with. */
+  const textHeight = signal(0);
+  const attachment = signal<{ image: string; file: FileRef } | null>(null);
+  const menu = signal(false);
+  const banner = signal<"offline" | "online" | null>(null);
+  const bannerKind = signal<"offline" | "online">("offline");
+  /** The copied message, for a moment. */
+  const copied = signal<string | null>(null);
+
+  // The reply being written. Finished replies are plain data in `messages`.
+  const liveId = signal<string | null>(null);
+  const liveReason = signal("");
+  const liveThinking = signal<{ start: number; seconds: number | null } | null>(null);
+  const liveTools = signal<Tool[]>([]);
+  const liveMd = signal("");
+  const now = signal(0);
+
+  type Run = {
+    id: string;
+    model: Model;
+    script: string;
+    cancelled: boolean;
+    md: string;
+    reason: string;
+    thinkStart: number;
+    thinkSeconds: number | null;
+  };
+  let run: Run | null = null;
+  let ticker: number | undefined;
+
+  // Tokens collect here and reach the signals once a frame.
+  let pendingText = "";
+  let pendingReason = "";
+  let frameQueued = false;
+  const flush = () => {
+    frameQueued = false;
+    const r = run;
+    if (!r) return;
+    batch(() => {
+      if (pendingReason) {
+        r.reason += pendingReason;
+        pendingReason = "";
+        liveReason.set(r.reason);
+      }
+      if (pendingText) {
+        r.md += pendingText;
+        pendingText = "";
+        liveMd.set(r.md);
+      }
+    });
+  };
+  const queue = () => {
+    if (frameQueued) return;
+    frameQueued = true;
+    requestAnimationFrame(flush);
+  };
+
+  const wait = async (r: Run, ms: number) => {
+    await sleep(ms);
+    if (r.cancelled) throw new Stopped();
+  };
+  /** Streams `text` at about `rate` tokens a second, with jitter. */
+  const stream = async (r: Run, text: string, rate: number, into: "text" | "reason") => {
+    for (const chunk of text.match(/\s*\S{1,4}|\s+/g) ?? []) {
+      await wait(r, (1000 / rate) * (0.55 + Math.random() * 0.9));
+      if (into === "text") pendingText += chunk;
+      else pendingReason += chunk;
+      queue();
+    }
+    flush();
+  };
+  const setTool = (id: string, change: Partial<Tool>) =>
+    liveTools.set(liveTools().map((t) => (t.id === id ? ({ ...t, ...change } as Tool) : t)));
+
+  const stopTicker = () => {
+    if (ticker !== undefined) clearInterval(ticker);
+    ticker = undefined;
+  };
+
+  /** Freezes the reply into a message and ends the run. */
+  const freeze = (r: Run, status: Status, error?: string) => {
+    if (run !== r) return;
+    r.md += pendingText;
+    r.reason += pendingReason;
+    pendingText = pendingReason = "";
+    stopTicker();
+    const seconds =
+      r.thinkSeconds ?? Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
+    const final: Assistant = {
+      kind: "assistant",
+      id: r.id,
+      model: r.model,
+      script: r.script,
+      reasoning: r.reason ? { text: r.reason, seconds, open: false } : undefined,
+      tools: liveTools().map((t) =>
+        t.state === "done" ? t : ({ ...t, state: "cancelled" } as Tool),
+      ),
+      md: r.md,
+      status,
+      error,
+    };
+    run = null;
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    batch(() => {
+      messages.set(messages().map((m) => (m.id === r.id ? final : m)));
+      liveId.set(null);
+    });
+  };
+
+  /** Runs a scenario's reply; `at` replaces that message (retry, regenerate). */
+  const reply = async (s: Scenario, at?: string) => {
+    const scripted = !cli();
+    const r: Run = {
+      id: nextId(),
+      model: s.model,
+      script: scripted ? s.id : `local:${provider()}`,
+      cancelled: false,
+      md: "",
+      reason: "",
+      thinkStart: performance.now(),
+      thinkSeconds: null,
+    };
+    run = r;
+    const placeholder: Assistant = {
+      kind: "assistant",
+      id: r.id,
+      model: s.model,
+      script: r.script,
+      tools: [],
+      md: "",
+      status: "done",
+    };
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    batch(() => {
+      liveReason.set("");
+      liveThinking.set(null);
+      liveTools.set([]);
+      liveMd.set("");
+      liveId.set(r.id);
+      messages.set(
+        at ? messages().map((m) => (m.id === at ? placeholder : m)) : [...messages(), placeholder],
+      );
+    });
+    if (!scripted) {
+      const all = messages();
+      const conversation = all
+        .slice(
+          0,
+          all.findIndex((m) => m.id === r.id),
+        )
+        .filter(
+          (m) => m.kind === "user" || (m.kind === "assistant" && m.id !== r.id && m.id !== at),
+        );
+      const prompt =
+        "You are a helpful chat assistant. Answer the final user message using the conversation below. Reply directly in Markdown. Do not use tools or modify files.\n\n" +
+        conversation
+          .map((m) =>
+            m.kind === "user"
+              ? `User: ${m.text}`
+              : m.kind === "assistant"
+                ? `Assistant: ${m.md}`
+                : "",
+          )
+          .join("\n\n");
+      try {
+        cancelLocal = localReply(
+          provider(),
+          prompt,
+          (chunk) => {
+            if (run !== r || r.cancelled) return;
+            pendingText += chunk;
+            queue();
+          },
+          (error) => {
+            if (run !== r || r.cancelled) return;
+            cancelLocal = undefined;
+            freeze(r, error ? "error" : "done", error);
+          },
+        );
+      } catch (error) {
+        freeze(
+          r,
+          "error",
+          `${provider()}: ${error instanceof Error ? error.message : String(error)}. Install and sign in to the CLI, then retry.`,
+        );
+      }
+      return;
+    }
+    try {
+      await wait(r, 450);
+      for (const step of s.steps) {
+        if ("think" in step) {
+          r.thinkStart = performance.now();
+          now.set(r.thinkStart);
+          liveThinking.set({ start: r.thinkStart, seconds: null });
+          ticker = setInterval(() => now.set(performance.now()), 1000);
+          await stream(r, step.think, 75, "reason");
+          stopTicker();
+          r.thinkSeconds = Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
+          liveThinking.set({ start: r.thinkStart, seconds: r.thinkSeconds });
+          await wait(r, 350);
+        } else if ("tool" in step) {
+          liveTools.set([...liveTools(), { ...step.tool, state: "pending" }]);
+          await wait(r, 450);
+          setTool(step.tool.id, { state: "running" });
+          await wait(r, step.ms);
+          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+          setTool(step.tool.id, { state: "done" });
+          await wait(r, 400);
+        } else if ("say" in step) {
+          await stream(r, step.say, 40, "text");
+        } else if ("fail" in step) {
+          await wait(r, 900);
+          freeze(r, "error", step.fail);
+          return;
+        }
+      }
+      freeze(r, "done");
+    } catch (e) {
+      // A stopped run was frozen by `stop` already.
+      if (!(e instanceof Stopped)) throw e;
+    }
+  };
+
+  const stop = () => {
+    if (!run) return;
+    run.cancelled = true;
+    cancelLocal?.();
+    cancelLocal = undefined;
+    freeze(run, "stopped");
+  };
+
+  /** Stops the run and the timer when the view goes. */
+  const dispose = () => {
+    if (run) run.cancelled = true;
+    cancelLocal?.();
+    stopTicker();
+  };
+
+  /** Sends the user's message for a scenario, then its reply. */
+  const submit = async (s: Scenario, text: string, image?: string, file?: FileRef) => {
+    if (run) return;
+    menu.set(false);
+    const offline = !cli()
+      ? (s.steps.find((step) => "offline" in step) as { offline: number } | undefined)
+      : undefined;
+    const user: User = { kind: "user", id: nextId(), text, image, file, waiting: !!offline };
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    batch(() => {
+      const start: Msg[] = messages().length
+        ? []
+        : [{ kind: "date", id: nextId(), label: "Today" }];
+      messages.set([...messages(), ...start, user]);
+      draft.set("");
+      attachment.set(null);
+      model.set(s.model);
+    });
+    // The send button leaves an input method composing: end it, or its text stays in the field.
+    composer?.commitComposition();
+    if (offline) {
+      bannerKind.set("offline");
+      banner.set("offline");
+      await sleep(offline.offline);
+      bannerKind.set("online");
+      messages.set(messages().map((m) => (m.id === user.id ? { ...user, waiting: false } : m)));
+      await sleep(900);
+      banner.set(null);
+    }
+    void reply({ ...s, steps: s.steps.filter((step) => !("offline" in step)) });
+  };
+
+  const send = () => {
+    const text = draft().trim();
+    const a = attachment();
+    if (!text && !a) return;
+    if (a) {
+      const vision = scenarios.find((s) => s.id === "vision")!;
+      void submit(
+        { ...vision, model: model() === "Swift" ? "Vision" : model() },
+        text || vision.prompt,
+        a.image,
+        a.file,
+      );
+    } else void submit(freeform(text, model()), text);
+  };
+
+  /** Attaches a photo from the system's picker: its bytes stay native, shown through a blob URL. */
+  const choosePhoto = async () => {
+    const [picked] = await Picker.pickImages({ maxDimension: 2048, quality: 0.85 });
+    if (!picked) return;
+    const { file } = picked;
+    const size =
+      file.size < 1024 * 1024
+        ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+        : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
+    attachment.set({ image: URL.createObjectURL(file), file: { name: file.name, size } });
+  };
+
+  const play = (id: string) => {
+    if (id === "history") {
+      menu.set(false);
+      messages.set([...history(nextId), ...messages()]);
+      return;
+    }
+    const s = scenarios.find((x) => x.id === id)!;
+    void submit(s, s.prompt, s.image, s.file);
+  };
+
+  const update = (id: string, change: (m: Assistant) => Assistant) =>
+    messages.set(messages().map((m) => (m.id === id && m.kind === "assistant" ? change(m) : m)));
+
+  const promptBefore = (id: string) => {
+    const all = messages();
+    for (let i = all.findIndex((m) => m.id === id) - 1; i >= 0; i--) {
+      const m = all[i];
+      if (m.kind === "user") return m.text;
+    }
+    return "";
+  };
+  const regenerate = (m: Assistant) => {
+    if (run) return;
+    const s =
+      m.script === "retry"
+        ? retried
+        : (scenarios.find((x) => x.id === m.script) ?? freeform(promptBefore(m.id), m.model));
+    void reply(
+      {
+        ...s,
+        model: m.model,
+        steps: s.steps.filter((step) => !("offline" in step || "fail" in step)),
+      },
+      m.id,
+    );
+  };
+  const retry = (m: Assistant) => {
+    if (run) return;
+    if (cli()) regenerate(m);
+    else void reply(retried, m.id);
+  };
+  const copy = (key: string, text: string) => {
+    void Clipboard.writeText(text);
+    copied.set(key);
+    setTimeout(() => copied() === key && copied.set(null), 1600);
+  };
+
+  // Motion, sprung natively when the state changes.
+  const menuValue = follow(() => (menu() ? 1 : 0), motion.base);
+  const bannerValue = follow(() => (banner() ? 1 : 0), motion.base);
+
+  const streaming = () => liveId() !== null;
+  const canSend = () => !!draft().trim() || !!attachment();
+
+  return {
+    bridge,
+    engine,
+    engineLabel,
+    messages,
+    model,
+    draft,
+    holdComposer,
+    textHeight,
+    attachment,
+    menu,
+    banner,
+    bannerKind,
+    copied,
+    liveId,
+    liveReason,
+    liveThinking,
+    liveTools,
+    liveMd,
+    now,
+    menuValue,
+    bannerValue,
+    streaming,
+    canSend,
+    send,
+    stop,
+    choosePhoto,
+    play,
+    update,
+    regenerate,
+    retry,
+    copy,
+    dispose,
+  };
+}
+
 export function ChatDemo() {
   // The showcase's pane is 768 at a 1024 window: the 280 for the conversations leaves too little.
   const wide = computed(() => desktop() && paneWidth() >= 700);
@@ -180,419 +591,6 @@ export function ChatDemo() {
   } = createChat();
   cleanup(dispose);
 
-  /**
-   * The chat behind the view: the conversation, the run in flight and the engines it can run on.
-   * Everything that changes after render is a signal here, so the view only reads.
-   */
-  function createChat() {
-    let ids = 0;
-    const nextId = () => `m${ids++}`;
-
-    /** A CLI is reachable on this machine (the segment still chooses the scripted assistant). */
-    const bridge = platform.desktop && platform.os !== "web";
-    const engine = signal<Engine>("scripted");
-    const cli = () => engine() !== "scripted";
-    const provider = (): Provider => (engine() === "claude" ? "Claude" : "Codex");
-    const engineLabel = () => (cli() ? provider() : model());
-
-    const messages = signal<Msg[]>([]);
-    const model = signal<Model>("Swift");
-    let cancelLocal: (() => void) | undefined;
-    const draft = signal("");
-    let composer: InputRef | undefined;
-    const holdComposer = (input: InputRef) => {
-      composer = input;
-    };
-    /** The draft's height as laid out, which the composer grows with. */
-    const textHeight = signal(0);
-    const attachment = signal<{ image: string; file: FileRef } | null>(null);
-    const menu = signal(false);
-    const banner = signal<"offline" | "online" | null>(null);
-    const bannerKind = signal<"offline" | "online">("offline");
-    /** The copied message, for a moment. */
-    const copied = signal<string | null>(null);
-
-    // The reply being written. Finished replies are plain data in `messages`.
-    const liveId = signal<string | null>(null);
-    const liveReason = signal("");
-    const liveThinking = signal<{ start: number; seconds: number | null } | null>(null);
-    const liveTools = signal<Tool[]>([]);
-    const liveMd = signal("");
-    const now = signal(0);
-
-    type Run = {
-      id: string;
-      model: Model;
-      script: string;
-      cancelled: boolean;
-      md: string;
-      reason: string;
-      thinkStart: number;
-      thinkSeconds: number | null;
-    };
-    let run: Run | null = null;
-    let ticker: number | undefined;
-
-    // Tokens collect here and reach the signals once a frame.
-    let pendingText = "";
-    let pendingReason = "";
-    let frameQueued = false;
-    const flush = () => {
-      frameQueued = false;
-      const r = run;
-      if (!r) return;
-      batch(() => {
-        if (pendingReason) {
-          r.reason += pendingReason;
-          pendingReason = "";
-          liveReason.set(r.reason);
-        }
-        if (pendingText) {
-          r.md += pendingText;
-          pendingText = "";
-          liveMd.set(r.md);
-        }
-      });
-    };
-    const queue = () => {
-      if (frameQueued) return;
-      frameQueued = true;
-      requestAnimationFrame(flush);
-    };
-
-    const wait = async (r: Run, ms: number) => {
-      await sleep(ms);
-      if (r.cancelled) throw new Stopped();
-    };
-    /** Streams `text` at about `rate` tokens a second, with jitter. */
-    const stream = async (r: Run, text: string, rate: number, into: "text" | "reason") => {
-      for (const token of text.match(/\s*\S{1,4}|\s+/g) ?? []) {
-        await wait(r, (1000 / rate) * (0.55 + Math.random() * 0.9));
-        if (into === "text") pendingText += token;
-        else pendingReason += token;
-        queue();
-      }
-      flush();
-    };
-    const setTool = (id: string, change: Partial<Tool>) =>
-      liveTools.set(liveTools().map((t) => (t.id === id ? ({ ...t, ...change } as Tool) : t)));
-
-    const stopTicker = () => {
-      if (ticker !== undefined) clearInterval(ticker);
-      ticker = undefined;
-    };
-
-    /** Freezes the reply into a message and ends the run. */
-    const freeze = (r: Run, status: Status, error?: string) => {
-      if (run !== r) return;
-      r.md += pendingText;
-      r.reason += pendingReason;
-      pendingText = pendingReason = "";
-      stopTicker();
-      const seconds =
-        r.thinkSeconds ?? Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
-      const final: Assistant = {
-        kind: "assistant",
-        id: r.id,
-        model: r.model,
-        script: r.script,
-        reasoning: r.reason ? { text: r.reason, seconds, open: false } : undefined,
-        tools: liveTools().map((t) =>
-          t.state === "done" ? t : ({ ...t, state: "cancelled" } as Tool),
-        ),
-        md: r.md,
-        status,
-        error,
-      };
-      run = null;
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      batch(() => {
-        messages.set(messages().map((m) => (m.id === r.id ? final : m)));
-        liveId.set(null);
-      });
-    };
-
-    /** Runs a scenario's reply; `at` replaces that message (retry, regenerate). */
-    const reply = async (s: Scenario, at?: string) => {
-      const scripted = !cli();
-      const r: Run = {
-        id: nextId(),
-        model: s.model,
-        script: scripted ? s.id : `local:${provider()}`,
-        cancelled: false,
-        md: "",
-        reason: "",
-        thinkStart: performance.now(),
-        thinkSeconds: null,
-      };
-      run = r;
-      const placeholder: Assistant = {
-        kind: "assistant",
-        id: r.id,
-        model: s.model,
-        script: r.script,
-        tools: [],
-        md: "",
-        status: "done",
-      };
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      batch(() => {
-        liveReason.set("");
-        liveThinking.set(null);
-        liveTools.set([]);
-        liveMd.set("");
-        liveId.set(r.id);
-        messages.set(
-          at
-            ? messages().map((m) => (m.id === at ? placeholder : m))
-            : [...messages(), placeholder],
-        );
-      });
-      if (!scripted) {
-        const all = messages();
-        const conversation = all
-          .slice(
-            0,
-            all.findIndex((m) => m.id === r.id),
-          )
-          .filter(
-            (m) => m.kind === "user" || (m.kind === "assistant" && m.id !== r.id && m.id !== at),
-          );
-        const prompt =
-          "You are a helpful chat assistant. Answer the final user message using the conversation below. Reply directly in Markdown. Do not use tools or modify files.\n\n" +
-          conversation
-            .map((m) =>
-              m.kind === "user"
-                ? `User: ${m.text}`
-                : m.kind === "assistant"
-                  ? `Assistant: ${m.md}`
-                  : "",
-            )
-            .join("\n\n");
-        try {
-          cancelLocal = localReply(
-            provider(),
-            prompt,
-            (chunk) => {
-              if (run !== r || r.cancelled) return;
-              pendingText += chunk;
-              queue();
-            },
-            (error) => {
-              if (run !== r || r.cancelled) return;
-              cancelLocal = undefined;
-              freeze(r, error ? "error" : "done", error);
-            },
-          );
-        } catch (error) {
-          freeze(
-            r,
-            "error",
-            `${provider()}: ${error instanceof Error ? error.message : String(error)}. Install and sign in to the CLI, then retry.`,
-          );
-        }
-        return;
-      }
-      try {
-        await wait(r, 450);
-        for (const step of s.steps) {
-          if ("think" in step) {
-            r.thinkStart = performance.now();
-            now.set(r.thinkStart);
-            liveThinking.set({ start: r.thinkStart, seconds: null });
-            ticker = setInterval(() => now.set(performance.now()), 1000);
-            await stream(r, step.think, 75, "reason");
-            stopTicker();
-            r.thinkSeconds = Math.max(1, Math.round((performance.now() - r.thinkStart) / 1000));
-            liveThinking.set({ start: r.thinkStart, seconds: r.thinkSeconds });
-            await wait(r, 350);
-          } else if ("tool" in step) {
-            liveTools.set([...liveTools(), { ...step.tool, state: "pending" }]);
-            await wait(r, 450);
-            setTool(step.tool.id, { state: "running" });
-            await wait(r, step.ms);
-            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-            setTool(step.tool.id, { state: "done" });
-            await wait(r, 400);
-          } else if ("say" in step) {
-            await stream(r, step.say, 40, "text");
-          } else if ("fail" in step) {
-            await wait(r, 900);
-            freeze(r, "error", step.fail);
-            return;
-          }
-        }
-        freeze(r, "done");
-      } catch (e) {
-        // A stopped run was frozen by `stop` already.
-        if (!(e instanceof Stopped)) throw e;
-      }
-    };
-
-    const stop = () => {
-      if (!run) return;
-      run.cancelled = true;
-      cancelLocal?.();
-      cancelLocal = undefined;
-      freeze(run, "stopped");
-    };
-
-    /** Stops the run and the timer when the view goes. */
-    const dispose = () => {
-      if (run) run.cancelled = true;
-      cancelLocal?.();
-      stopTicker();
-    };
-
-    /** Sends the user's message for a scenario, then its reply. */
-    const submit = async (s: Scenario, text: string, image?: string, file?: FileRef) => {
-      if (run) return;
-      menu.set(false);
-      const offline = !cli()
-        ? (s.steps.find((step) => "offline" in step) as { offline: number } | undefined)
-        : undefined;
-      const user: User = { kind: "user", id: nextId(), text, image, file, waiting: !!offline };
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      batch(() => {
-        const start: Msg[] = messages().length
-          ? []
-          : [{ kind: "date", id: nextId(), label: "Today" }];
-        messages.set([...messages(), ...start, user]);
-        draft.set("");
-        attachment.set(null);
-        model.set(s.model);
-      });
-      // The send button leaves an input method composing: end it, or its text stays in the field.
-      composer?.commitComposition();
-      if (offline) {
-        bannerKind.set("offline");
-        banner.set("offline");
-        await sleep(offline.offline);
-        bannerKind.set("online");
-        messages.set(messages().map((m) => (m.id === user.id ? { ...user, waiting: false } : m)));
-        await sleep(900);
-        banner.set(null);
-      }
-      void reply({ ...s, steps: s.steps.filter((step) => !("offline" in step)) });
-    };
-
-    const send = () => {
-      const text = draft().trim();
-      const a = attachment();
-      if (!text && !a) return;
-      if (a) {
-        const vision = scenarios.find((s) => s.id === "vision")!;
-        void submit(
-          { ...vision, model: model() === "Swift" ? "Vision" : model() },
-          text || vision.prompt,
-          a.image,
-          a.file,
-        );
-      } else void submit(freeform(text, model()), text);
-    };
-
-    /** Attaches a photo from the system's picker: its bytes stay native, shown through a blob URL. */
-    const choosePhoto = async () => {
-      const [picked] = await Picker.pickImages({ maxDimension: 2048, quality: 0.85 });
-      if (!picked) return;
-      const { file } = picked;
-      const size =
-        file.size < 1024 * 1024
-          ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-          : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
-      attachment.set({ image: URL.createObjectURL(file), file: { name: file.name, size } });
-    };
-
-    const play = (id: string) => {
-      if (id === "history") {
-        menu.set(false);
-        messages.set([...history(nextId), ...messages()]);
-        return;
-      }
-      const s = scenarios.find((x) => x.id === id)!;
-      void submit(s, s.prompt, s.image, s.file);
-    };
-
-    const update = (id: string, change: (m: Assistant) => Assistant) =>
-      messages.set(messages().map((m) => (m.id === id && m.kind === "assistant" ? change(m) : m)));
-
-    const promptBefore = (id: string) => {
-      const all = messages();
-      for (let i = all.findIndex((m) => m.id === id) - 1; i >= 0; i--) {
-        const m = all[i];
-        if (m.kind === "user") return m.text;
-      }
-      return "";
-    };
-    const regenerate = (m: Assistant) => {
-      if (run) return;
-      const s =
-        m.script === "retry"
-          ? retried
-          : (scenarios.find((x) => x.id === m.script) ?? freeform(promptBefore(m.id), m.model));
-      void reply(
-        {
-          ...s,
-          model: m.model,
-          steps: s.steps.filter((step) => !("offline" in step || "fail" in step)),
-        },
-        m.id,
-      );
-    };
-    const retry = (m: Assistant) => {
-      if (run) return;
-      if (cli()) regenerate(m);
-      else void reply(retried, m.id);
-    };
-    const copy = (key: string, text: string) => {
-      void Clipboard.writeText(text);
-      copied.set(key);
-      setTimeout(() => copied() === key && copied.set(null), 1600);
-    };
-
-    // Motion, sprung natively when the state changes.
-    const menuValue = follow(() => (menu() ? 1 : 0), motion.base);
-    const bannerValue = follow(() => (banner() ? 1 : 0), motion.base);
-
-    const streaming = () => liveId() !== null;
-    const canSend = () => !!draft().trim() || !!attachment();
-
-    return {
-      bridge,
-      engine,
-      engineLabel,
-      messages,
-      model,
-      draft,
-      holdComposer,
-      textHeight,
-      attachment,
-      menu,
-      banner,
-      bannerKind,
-      copied,
-      liveId,
-      liveReason,
-      liveThinking,
-      liveTools,
-      liveMd,
-      now,
-      menuValue,
-      bannerValue,
-      streaming,
-      canSend,
-      send,
-      stop,
-      choosePhoto,
-      play,
-      update,
-      regenerate,
-      retry,
-      copy,
-      dispose,
-    };
-  }
-
   const userRow = (m: () => User) => (
     <View style={{ alignItems: "flex-end", paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
       <If when={m().image}>
@@ -628,7 +626,7 @@ export function ChatDemo() {
     const thinkingLabel = () => {
       if (live()) {
         const t = liveThinking();
-        if (t && t.seconds === null)
+        if (t?.seconds === null)
           return `Thinking… ${Math.max(0, Math.floor((now() - t.start) / 1000))} s`;
         return `Thought for ${t?.seconds ?? 1} s`;
       }
@@ -637,10 +635,7 @@ export function ChatDemo() {
     const tools = () => (live() ? liveTools() : m().tools);
     const md = () => (live() ? liveMd() : m().md);
     const waitingForWords = () =>
-      live() &&
-      !liveMd() &&
-      !liveTools().length &&
-      !(liveThinking() && liveThinking()!.seconds === null);
+      live() && !liveMd() && !liveTools().length && !(liveThinking()?.seconds === null);
     return (
       <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 12 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 26 }}>

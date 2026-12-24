@@ -222,7 +222,7 @@ async function uiItems(url: string): Promise<Item[]> {
     .map((item: unknown, at: number) => ({ item, where: `${url}/index.json items[${at}]` }))
     .filter(({ item }) => isRecord(item) && item.type === "registry:ui")
     .map(({ item, where }) => itemAt(item, where))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 /** One index entry: the name `add` takes and the file the item lands at, checked from JSON. */
@@ -297,7 +297,7 @@ export function allPage(items: Item[]): string {
   const sampled = new Map(SAMPLES.map((sample) => [sample.item, sample]));
   const imports = items
     .map((item) => sampled.get(item.name)?.import ?? `import "@/${moduleOf(item)}";`)
-    .sort();
+    .toSorted();
   const rendered = items
     .filter((item) => sampled.has(item.name))
     .map((item) => `      ${sampled.get(item.name)!.jsx}`);
@@ -941,7 +941,7 @@ async function buildFresh(dir: string) {
 function catalogIds(): string[] {
   return components(repo)
     .map((component) => component.id)
-    .sort();
+    .toSorted();
 }
 
 async function main(): Promise<number> {
@@ -1047,7 +1047,7 @@ async function main(): Promise<number> {
     const built = new Set(indexed.map((item) => item.name));
     const catalog = new Set(ids);
     const absent = ids.filter((id) => !built.has(id));
-    const extra = [...built].filter((name) => !catalog.has(name)).sort();
+    const extra = [...built].filter((name) => !catalog.has(name)).toSorted();
     if (absent.length > 0 || extra.length > 0) {
       console.error("install test: registry.json and the built index.json disagree");
       if (absent.length > 0) {

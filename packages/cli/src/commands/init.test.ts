@@ -83,11 +83,11 @@ function expectConfig(
   expect(config.theme).toBe(expected.theme);
   expect(config.aliases).toEqual(expected.aliases);
   expect(config.note).toBe(expected.note);
-  expect(Object.keys(config).sort()).toEqual(["aliases", "files", "note", "registry", "theme"]);
+  expect(Object.keys(config).toSorted()).toEqual(["aliases", "files", "note", "registry", "theme"]);
   const files = config.files ?? {};
   expect(files["theme.json"]).toBeUndefined();
   expect(files["DESIGN.md"]).toMatch(/^[0-9a-f]{16}$/);
-  expect(Object.keys(files)).toEqual(Object.keys(files).sort());
+  expect(Object.keys(files)).toEqual(Object.keys(files).toSorted());
 }
 
 describe("init --theme", () => {

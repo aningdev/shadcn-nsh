@@ -115,7 +115,7 @@ function CursorControls() {
       <Slider
         accessibilityLabel="Opacity"
         defaultValue={40}
-        onValueChange={(next) => value.set(Number(next))}
+        onValueChange={(next) => value.set(next)}
         testID="slider"
         style={{ width: 200 }}
       />
@@ -123,7 +123,7 @@ function CursorControls() {
         accessibilityLabel="Locked opacity"
         value={40}
         disabled
-        onValueChange={(next) => locked.set(Number(next))}
+        onValueChange={(next) => locked.set(next)}
         testID="disabled-slider"
         style={{ width: 200 }}
       />

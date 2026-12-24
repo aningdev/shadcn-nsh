@@ -215,8 +215,8 @@ export function stateClass(classes: string | null | undefined, state: LookVarian
  * app reads itself, not one NSH marks on it (a radio's decorative ring inside the ring's item).
  * The fill still arrives as a class, so an app's `class` on the part restyles it.
  */
-export function lookStateClass<T extends ViewStyle | TextStyle | ImageStyle>(
-  style: T | null | undefined,
+export function lookStateClass(
+  style: ViewStyle | TextStyle | ImageStyle | null | undefined,
   on: boolean,
   state?: LookState,
 ): string {

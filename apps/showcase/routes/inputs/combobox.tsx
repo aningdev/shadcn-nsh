@@ -496,11 +496,11 @@ export function ComboboxDemo() {
               </Text>
             }
           >
-            {(chosen) => (
+            {(picked) => (
               <>
                 <Icon icon={Check} size={14} tint={toneColor("success")} />
                 <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
-                  {`Ran “${chosen().title}”`}
+                  {`Ran “${picked().title}”`}
                 </Text>
               </>
             )}

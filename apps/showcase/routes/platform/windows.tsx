@@ -1016,7 +1016,7 @@ function BlockInput(props: { block: Block; first: boolean }) {
       multiline
       value={props.block.text()}
       onChange={({ value }) => props.block.text.set(value)}
-      onContentSizeChange={({ size }) => height.set(size.height)}
+      onContentSizeChange={({ size: contentSize }) => height.set(contentSize.height)}
       accessibilityLabel={props.block.kind === "item" ? "List item" : "Paragraph"}
       style={{ ...text(), flex: props.block.kind === "item" ? 1 : undefined, height: grown() }}
     />

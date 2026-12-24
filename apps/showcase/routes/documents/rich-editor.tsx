@@ -298,7 +298,7 @@ function Toolbar(props: {
         found: editor.findParentNode(WRAP_TYPES[kind]) as { depth: number } | null,
       }))
       .filter((item) => item.found)
-      .sort((a, b) => b.found!.depth - a.found!.depth);
+      .toSorted((a, b) => b.found!.depth - a.found!.depth);
     return [
       ...lists.slice(0, 1).map((item) => item.kind),
       ...(on("blockquote") ? (["quote"] as const) : []),

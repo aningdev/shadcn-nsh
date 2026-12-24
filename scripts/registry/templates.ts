@@ -118,13 +118,13 @@ export function itemForSpecifier(
   if (relative.startsWith("themes/") && names.has(themed)) return { item: themed };
   if (names.size === 0) return { problem: `imports "${spec}", which no registry item ships` };
   return {
-    problem: `imports "${spec}", which several items ship: ${[...names].sort().join(", ")}`,
+    problem: `imports "${spec}", which several items ship: ${[...names].toSorted().join(", ")}`,
   };
 }
 
 function literalSource(node: AstNode): string | null {
   const source = node.source;
-  if (!source || source.type !== "Literal" || typeof source.value !== "string") return null;
+  if (source?.type !== "Literal" || typeof source.value !== "string") return null;
   return source.value;
 }
 
@@ -171,7 +171,7 @@ export function dependenciesOf(
       else if (resolved.problem) problems.push(`${entry.file}: ${resolved.problem}`);
     }
   }
-  return { dependencies: [...dependencies].sort(), problems };
+  return { dependencies: [...dependencies].toSorted(), problems };
 }
 
 /** The files a template ships, from the paths `git ls-files` returned for its directory. */
@@ -197,7 +197,7 @@ export function packagesOf(manifest: string): string[] {
   return Object.entries(dependencies)
     .filter(([, version]) => !version.startsWith("workspace:"))
     .map(([name, version]) => `${name}@${version}`)
-    .sort();
+    .toSorted();
 }
 
 function gitList(root: string, dir: string): string[] {

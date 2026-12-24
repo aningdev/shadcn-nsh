@@ -154,7 +154,7 @@ export function FileInput(props: FileInputProps) {
 
   const remove = (file: FileInputFile) => {
     const held = files();
-    const next = held.filter((held) => held !== file);
+    const next = held.filter((item) => item !== file);
     if (next.length !== held.length)
       state.setValue(next, { reason: "remove", source: inputSource() });
   };
@@ -451,11 +451,11 @@ const acceptRules = (accept: string | undefined): AcceptRules => {
   const extensions: string[] = [];
   const types: string[] = [];
   for (const entry of (accept ?? "").split(",")) {
-    const token = entry.trim().toLowerCase();
-    if (token === "") continue;
-    if (token.startsWith(".")) extensions.push(token.slice(1));
-    else if (token.startsWith("*.")) extensions.push(token.slice(2));
-    else types.push(token);
+    const selector = entry.trim().toLowerCase();
+    if (selector === "") continue;
+    if (selector.startsWith(".")) extensions.push(selector.slice(1));
+    else if (selector.startsWith("*.")) extensions.push(selector.slice(2));
+    else types.push(selector);
   }
   return { extensions, types };
 };

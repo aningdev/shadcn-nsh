@@ -108,7 +108,7 @@ describe("update", () => {
     expect(files[BUTTON]).toBe(contentHash(current.read(BUTTON)));
     expect(files["theme.json"]).toBeUndefined();
     expect(files["DESIGN.md"]).toMatch(/^[0-9a-f]{16}$/);
-    expect(Object.keys(files)).toEqual(Object.keys(files).sort());
+    expect(Object.keys(files)).toEqual(Object.keys(files).toSorted());
 
     bumpButton(current);
     const out = await captured(() => runUpdate([], { cwd: current!.app }));

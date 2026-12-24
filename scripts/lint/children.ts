@@ -45,7 +45,7 @@ export function files(root: string): string[] {
       .readdirSync(path.join(root, dir), { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith(".tsx"))
       .map((entry) => `${dir}/${entry.name}`),
-  ).sort();
+  ).toSorted();
 }
 
 /** One file's finding: where, the component, and what is wrong with its read. */
@@ -267,10 +267,10 @@ export function violations(source: string, file: string): Violation[] {
 
   // The builds of each component, and where its first one is (the position reported).
   const reads = new Map<Node, { where: string; count: number; first: Node }>();
-  const addBuilds = (owner: Node, builds: number, first: Node) => {
-    const seen = reads.get(owner);
+  const addBuilds = (buildOwner: Node, builds: number, first: Node) => {
+    const seen = reads.get(buildOwner);
     if (seen) seen.count += builds;
-    else reads.set(owner, { where: functionName(owner), count: builds, first });
+    else reads.set(buildOwner, { where: functionName(buildOwner), count: builds, first });
   };
 
   for (const raw of rawReads) {

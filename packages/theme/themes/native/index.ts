@@ -23,6 +23,8 @@ export function nativeTheme(): AppTheme {
       return material;
     case "windows":
       return winui;
+    case "linux":
+    case "web":
     default:
       return nshGallery;
   }

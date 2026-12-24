@@ -51,7 +51,7 @@ export function changedFiles(ref: string, base = mergeBase(ref)): string[] {
   ]
     .map((file) => file.trim())
     .filter(Boolean);
-  return [...new Set(files)].sort();
+  return [...new Set(files)].toSorted();
 }
 
 function contractWhy(file: string): string | undefined {
@@ -125,7 +125,7 @@ function themeIds(base: string): string[] {
   const then = git("ls-tree", "--name-only", `${base}:${themesDir}`).stdout.split("\n");
   return [...new Set([...now, ...then])]
     .filter((n) => n && n !== "native" && !n.endsWith(".ts"))
-    .sort();
+    .toSorted();
 }
 
 function leaves(value: unknown, prefix: string, out: [string, unknown][]) {
@@ -216,7 +216,7 @@ function evaluate(ref: string): ThemeDiff {
     }
     const kinds = [
       ...new Set([...changes.light, ...changes.dark].map((c) => c.kind)),
-    ].sort() as ChangeKind[];
+    ].toSorted() as ChangeKind[];
     themes[id] = { id, kinds, modes: changes };
   }
   return { ref, base, files, contract, themes };

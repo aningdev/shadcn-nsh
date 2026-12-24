@@ -292,13 +292,13 @@ const glyphRoom = 8;
 
 /** A header: one line of words, at the start of the row. A `ghost` turn has no frame, so a note
  * over it sits on the page, flush with the text. */
-const noteRow = (align: MessageAlign, framed: boolean): ViewStyle => ({
+const noteRow = (align: MessageAlign, isFramed: boolean): ViewStyle => ({
   flexDirection: "row",
   alignItems: "center",
   alignSelf: "stretch",
   justifyContent: align === "end" ? "flex-end" : "flex-start",
   gap: noteGap,
-  paddingHorizontal: framed ? noteInset : 0,
+  paddingHorizontal: isFramed ? noteInset : 0,
   minWidth: 0,
 });
 
@@ -381,16 +381,16 @@ const messageLook: MessageLook = {
     flexShrink: 1,
     minWidth: 0,
   }),
-  header: (framed: boolean): ViewStyle => noteRow("start", framed),
+  header: (isFramed: boolean): ViewStyle => noteRow("start", isFramed),
   get headerText(): TextStyle {
     return noteType();
   },
-  footer: (align: MessageAlign, framed: boolean): ViewStyle => ({
+  footer: (align: MessageAlign, isFramed: boolean): ViewStyle => ({
     flexDirection: "column",
     alignItems: align === "end" ? "flex-end" : "flex-start",
     alignSelf: "stretch",
     gap: footerGap,
-    paddingHorizontal: framed ? noteInset : 0,
+    paddingHorizontal: isFramed ? noteInset : 0,
     minWidth: 0,
   }),
   actions: (align: MessageAlign): ViewStyle => ({

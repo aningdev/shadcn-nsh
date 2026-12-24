@@ -608,10 +608,10 @@ export function StocksDemo() {
     const change = (s: Stock) => percent(s.quote());
     if (f === "all") return stocks;
     if (f === "gainers")
-      return stocks.filter((s) => change(s) > 0).sort((a, b) => change(b) - change(a));
+      return stocks.filter((s) => change(s) > 0).toSorted((a, b) => change(b) - change(a));
     if (f === "losers")
-      return stocks.filter((s) => change(s) < 0).sort((a, b) => change(a) - change(b));
-    return [...stocks].sort((a, b) => b.quote().turnover - a.quote().turnover).slice(0, 10);
+      return stocks.filter((s) => change(s) < 0).toSorted((a, b) => change(a) - change(b));
+    return stocks.toSorted((a, b) => b.quote().turnover - a.quote().turnover).slice(0, 10);
   };
   const rows = signal<Stock[]>(stocks);
   effect(() => {

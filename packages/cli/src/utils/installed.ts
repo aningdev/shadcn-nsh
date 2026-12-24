@@ -166,7 +166,7 @@ export async function relocationReport(
   const explained = new Set(moves.map((move) => move.from));
   const shipped = currentTargets(index, config.aliases);
   const orphans: string[] = [];
-  for (const key of Object.keys(readInstalled(config)).sort()) {
+  for (const key of Object.keys(readInstalled(config)).toSorted()) {
     if (explained.has(key) || shipped.has(key) || isThemeJson(key)) continue;
     if (await exists(locate(uiRoot, key))) orphans.push(key);
   }

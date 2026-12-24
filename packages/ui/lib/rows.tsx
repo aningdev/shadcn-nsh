@@ -248,7 +248,7 @@ export function dividerShown(
   if (index <= 0) return false;
   // A lit row above hides the line between them only when it is its neighbour: an open row has its
   // panel between them, so its lit state does not reach the next row's divider.
-  return !lit[index] && (Boolean(open[index - 1]) || !lit[index - 1]);
+  return !lit[index] && (open[index - 1] || !lit[index - 1]);
 }
 
 /**

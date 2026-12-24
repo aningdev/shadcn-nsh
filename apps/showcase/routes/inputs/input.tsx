@@ -3,12 +3,13 @@
 // typed, input groups with a prefix and a suffix, a search that waits for the typing to stop, and
 // the text a field carries (uppercased, read-only, disabled, a growing message).
 import { Check, Eye, EyeOff, Lock, Mail, Search } from "lucide";
-import type { InputRef, JSX } from "nsh";
 import {
   cleanup,
   computed,
   createMotion,
   effect,
+  type InputRef,
+  type JSX,
   platform,
   reduceMotion,
   signal,
@@ -451,17 +452,17 @@ export function InputDemo() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Button onPress={submit}>Create account</Button>
             <If when={created()} else={<Caption>Submitting checks every field</Caption>}>
-              {(created) => (
+              {(summary) => (
                 <Text
                   style={{
                     flex: 1,
                     fontSize: controlSize.detail,
-                    color: created().includes("created")
+                    color: summary().includes("created")
                       ? toneColor("success")
                       : toneColor("destructive"),
                   }}
                 >
-                  {created()}
+                  {summary()}
                 </Text>
               )}
             </If>

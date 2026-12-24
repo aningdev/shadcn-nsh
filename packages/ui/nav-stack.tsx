@@ -316,7 +316,7 @@ export function NavPage(props: NavPageProps) {
   };
   const own = props.header;
   // Read once, here where the header is drawn.
-  const header =
+  const headerContent =
     own == null ? (
       <If when={hasHeader()}>
         <PageHeader
@@ -392,7 +392,7 @@ export function NavPage(props: NavPageProps) {
           : props.headerClass
       }
       contentBackground={handled() || content() !== null ? false : props.contentBackground}
-      header={header}
+      header={headerContent}
       class={joinClass(page().class, props.class)}
       style={[page().rest, props.style ?? null]}
     >

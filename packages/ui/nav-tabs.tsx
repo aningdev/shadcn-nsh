@@ -117,7 +117,7 @@ export function NavTabs(props: NavTabsProps) {
     props.children(destination);
   // The system bars have no dimmed tab: they list the destinations that can be chosen.
   const onBar = () => props.destinations.filter((destination) => !destination.disabled);
-  const labels = () => props.labelVisibility ?? "visible";
+  const labelVisibility = () => props.labelVisibility ?? "visible";
   return (
     <View {...rest} style={[{ flex: 1, backgroundColor: colors.background }, props.style ?? null]}>
       <View style={{ flex: 1 }}>
@@ -140,7 +140,7 @@ export function NavTabs(props: NavTabsProps) {
           <DrawnTabBar
             destinations={props.destinations}
             value={state.value()}
-            labelVisibility={labels()}
+            labelVisibility={labelVisibility()}
             testID={props.testID}
             onPress={press}
           />
@@ -157,7 +157,7 @@ export function NavTabs(props: NavTabsProps) {
             0,
             onBar().findIndex((destination) => destination.id === state.value()),
           )}
-          labelVisibility={labels()}
+          labelVisibility={labelVisibility()}
           onChange={({ index }) => {
             const destination = onBar()[index];
             if (destination) press(destination);

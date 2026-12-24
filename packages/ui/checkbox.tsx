@@ -268,13 +268,13 @@ export function Checkbox(props: CheckboxProps) {
   if (owner && props.value !== undefined) cleanup(owner.register(props.value, field.disabled));
   /** Checked, a dash, or off: the group's value when it is the group's, the box's own otherwise. */
   const checked = (): boolean | "indeterminate" => {
-    const owner = group();
-    if (!owner) return state.value();
-    const chosen = owner.value();
+    const groupOwner = group();
+    if (!groupOwner) return state.value();
+    const chosen = groupOwner.value();
     if (!props.parent) {
       return props.value === undefined ? state.value() : chosen.includes(props.value);
     }
-    const enabled = owner.enabledValues();
+    const enabled = groupOwner.enabledValues();
     const count = enabled.filter((v) => chosen.includes(v)).length;
     return count === 0 ? false : count === enabled.length ? true : "indeterminate";
   };
@@ -284,8 +284,8 @@ export function Checkbox(props: CheckboxProps) {
   const ask = (next: boolean, details: ChangeReport<CheckboxChangeReason>) => {
     if (field.disabled()) return;
     selectionHaptic();
-    const owner = group();
-    if (owner) owner.change(props.value ?? "", next, !!props.parent, details);
+    const groupOwner = group();
+    if (groupOwner) groupOwner.change(props.value ?? "", next, !!props.parent, details);
     else state.setValue(next, details);
   };
   const change: NonNullable<BaseCheckboxProps["onChange"]> = (event) => {
@@ -293,7 +293,7 @@ export function Checkbox(props: CheckboxProps) {
   };
   const control = useFieldControl(props, {
     press: () => {
-      ask(!(!indeterminate() && checked() === true), { reason: "itemPress" });
+      ask(indeterminate() || checked() !== true, { reason: "itemPress" });
     },
   });
   const round = () => Boolean(props.round);
@@ -412,7 +412,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
   const face = (): ViewStyle => choiceLook().checkedStyle ?? controlFace("primary").style;
   const box = (): ViewStyle => {
     const scale = read(o?.scale);
-    const { control: box, height } = choiceDims(scale);
+    const { control: boxSize, height } = choiceDims(scale);
     const look = choiceLook();
     const corner = Math.round(look.corner * (scale ?? 1));
     const glide = motion.indicatorGlide;
@@ -420,9 +420,9 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
     // A chosen box wears the chosen face's shadow; its fill covers the empty box's, as the light did.
     const shadow = read(o?.lit) ? face().boxShadow : well.boxShadow;
     return {
-      width: box,
+      width: boxSize,
       height,
-      borderRadius: read(o?.round) ? box / 2 : corner,
+      borderRadius: read(o?.round) ? boxSize / 2 : corner,
       alignItems: "center",
       justifyContent: "center",
       borderWidth: look.edge.width,

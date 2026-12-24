@@ -108,8 +108,8 @@ export function renderTable(props: readonly ApiProp[]): string {
       ...rows.map((row) => row[column]!.length),
     ),
   );
-  const row = (cells: readonly string[]) =>
-    `| ${cells.map((cell, i) => cell.padEnd(widths[i]!)).join(" | ")} |`;
+  const row = (cellTexts: readonly string[]) =>
+    `| ${cellTexts.map((cell, i) => cell.padEnd(widths[i]!)).join(" | ")} |`;
   return [
     row(["Prop", "Type", "Default"]),
     `| ${widths.map((width) => "-".repeat(width)).join(" | ")} |`,
@@ -347,7 +347,7 @@ async function readApi(repoRoot: string): Promise<ApiData> {
   const files = fs
     .readdirSync(uiDir)
     .filter((file) => file.endsWith(".tsx"))
-    .sort();
+    .toSorted();
   const tables = new Map<string, Map<string, string>>();
   const failures: ApiFailure[] = [];
   let propCount = 0;
@@ -439,7 +439,7 @@ async function checkApi(repoRoot = ROOT): Promise<{ failures: ApiFailure[]; coun
   for (const file of fs
     .readdirSync(docsDir)
     .filter((name) => name.endsWith(".md"))
-    .sort()) {
+    .toSorted()) {
     const id = file.replace(/\.md$/, "");
     const tables = data.tables.get(id);
     if (!tables) continue;
@@ -456,7 +456,7 @@ async function writeApi(repoRoot = ROOT): Promise<{ written: number; count: numb
   for (const file of fs
     .readdirSync(docsDir)
     .filter((name) => name.endsWith(".md"))
-    .sort()) {
+    .toSorted()) {
     const tables = data.tables.get(file.replace(/\.md$/, ""));
     if (!tables) continue;
     const full = path.join(docsDir, file);

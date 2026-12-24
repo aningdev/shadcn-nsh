@@ -1,16 +1,18 @@
 // A list row that slides aside to show its actions.
 
-import type { JSX, ViewProps, ViewStyle } from "nsh";
 import {
   context,
   createAnimatedValue,
   effect,
+  type JSX,
   PanResponder,
   reduceMotion,
   type Signal,
   signal,
   split,
   View,
+  type ViewProps,
+  type ViewStyle,
 } from "nsh";
 
 import {

@@ -93,7 +93,7 @@ export function dependencyProblems(items: RegistryItem[]): string[] {
 
 /** The files of `dir` and their contents, by name. */
 async function contents(dir: string): Promise<Map<string, string>> {
-  const names = (await readdir(dir)).sort();
+  const names = (await readdir(dir)).toSorted();
   return new Map(
     await Promise.all(
       names.map(async (name) => [name, await readFile(path.join(dir, name), "utf8")] as const),
@@ -110,7 +110,7 @@ export async function compareRegistry(built: string): Promise<string[]> {
     contents(built),
     contents(path.join(repo, "public/r")),
   ]);
-  return [...new Set([...fresh.keys(), ...committed.keys()])].sort().flatMap((name) => {
+  return [...new Set([...fresh.keys(), ...committed.keys()])].toSorted().flatMap((name) => {
     if (!committed.has(name)) return [`public/r/${name} is missing`];
     if (!fresh.has(name)) return [`public/r/${name} is not built from registry.json`];
     return fresh.get(name) === committed.get(name) ? [] : [`public/r/${name} is stale`];

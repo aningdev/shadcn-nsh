@@ -150,7 +150,7 @@ export function Tabs(props: TabsProps) {
           const next = remaining.slice(pending.at).find((item) => !item.disabled());
           const previous = remaining
             .slice(0, pending.at)
-            .reverse()
+            .toReversed()
             .find((item) => !item.disabled());
           const target = next ?? previous;
           if (target) state.setValue(target.value, { reason: "itemRemoved" });

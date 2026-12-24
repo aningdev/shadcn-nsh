@@ -124,7 +124,7 @@ function inheritedAt(root: unknown, path: readonly string[]): unknown {
     if (!isObject(node)) return undefined;
     if ((key === "light" || key === "dark") && isSurfaceLayerPath(path)) {
       const branch = isObject(node[key]) ? node[key] : undefined;
-      node = { ...node, ...branch };
+      node = Object.assign({}, node, branch);
       continue;
     }
     node = node[key];

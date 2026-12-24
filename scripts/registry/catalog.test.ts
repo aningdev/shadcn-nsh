@@ -268,7 +268,7 @@ describe("checkCatalog", () => {
       },
     });
 
-    expect(checkCatalog(catalog(root)).sort()).toEqual([
+    expect(checkCatalog(catalog(root)).toSorted()).toEqual([
       "apps/website/content/docs/components/orphan.md: docs page for no component",
       "apps/website/demos/orphan.tsx: demo for no component",
     ]);

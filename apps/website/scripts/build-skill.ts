@@ -125,7 +125,7 @@ function hasRawJsx(markdown: string): boolean {
   for (const current of markdown.split(/\r?\n/)) {
     const marker = isFenceMarker(current);
     if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+      if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
       continue;
     }
     if (marker) {
@@ -261,7 +261,7 @@ function replaceKnownJsx(body: string, sourcePath: string): string {
     const marker = isFenceMarker(current);
     if (fence) {
       output.push(current);
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+      if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
       continue;
     }
     if (marker) {
@@ -407,7 +407,7 @@ export function rewriteLinks(markdown: string, sourcePath: string): string {
     .map((current) => {
       const marker = isFenceMarker(current);
       if (fence) {
-        if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+        if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
         return current;
       }
       if (marker) {
@@ -589,7 +589,7 @@ export async function buildSkillReferences(): Promise<Map<string, string>> {
   const topEntries = fs
     .readdirSync(contentRoot)
     .filter((name) => /\.(md|mdx)$/.test(name))
-    .sort();
+    .toSorted();
   for (const name of topEntries) {
     const source = fs.readFileSync(path.join(contentRoot, name), "utf8");
     const { data } = parseFrontmatter(source);
@@ -641,7 +641,7 @@ export function compareGeneratedFiles(
   for (const file of actual.keys()) {
     if (!expected.has(file)) extra.push(file);
   }
-  return { missing: missing.sort(), stale: stale.sort(), extra: extra.sort() };
+  return { missing: missing.toSorted(), stale: stale.toSorted(), extra: extra.toSorted() };
 }
 
 function readGeneratedFiles(root: string): Map<string, string> {
@@ -693,7 +693,7 @@ export function checkSkillLinks(files: ReadonlyMap<string, string>): string[] {
       const marker = isFenceMarker(current);
       if (fence) {
         inFence.push(true);
-        if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+        if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
       } else if (marker) {
         fence = marker;
         inFence.push(true);

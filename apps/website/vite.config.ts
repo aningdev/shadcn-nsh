@@ -12,6 +12,7 @@ import { PALETTES } from "../showcase/lib/palettes";
 import { components } from "./src/lib/components.generated";
 import { PACKAGE_MANAGER_GROUP, PACKAGE_MANAGERS } from "./src/lib/package-managers";
 import { remarkSections } from "./src/lib/remark-sections";
+import type * as SourceModule from "./src/lib/source";
 
 /**
  * The one MDX setup: Fumadocs' plugin with the site's npm-tab options. A factory, because it is
@@ -43,7 +44,7 @@ function docsMdx() {
  * since Vite loads the config without the plugins it declares.
  */
 const { docsLlms } = (
-  await runnerImport<typeof import("./src/lib/source")>("./src/lib/source.ts", {
+  await runnerImport<typeof SourceModule>("./src/lib/source.ts", {
     plugins: [docsMdx()],
     resolve: { tsconfigPaths: true },
   })
@@ -77,7 +78,7 @@ function devGzip(): Plugin {
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const accept = String(req.headers["accept-encoding"] ?? "");
+        const accept = req.headers["accept-encoding"] ?? "";
         const encodingMethod = /\bbr\b/i.test(accept)
           ? "br"
           : /\bgzip\b/i.test(accept)

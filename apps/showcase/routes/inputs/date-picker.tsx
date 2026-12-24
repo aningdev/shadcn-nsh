@@ -157,8 +157,8 @@ export function DatePickerDemo() {
 
   // Booking card state
   const first = iso(today);
-  const soldOut = [iso(addDays(today, 8)), iso(addDays(today, 9))];
-  const bookingClosed: DateMatcher = (date) => date < first || soldOut.includes(date);
+  const soldOut = new Set([iso(addDays(today, 8)), iso(addDays(today, 9))]);
+  const bookingClosed: DateMatcher = (date) => date < first || soldOut.has(date);
   const stay = signal<DatePickerValue>(null);
   const completeStay = (): [string, string] | null => {
     const s = stay();

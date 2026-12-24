@@ -6,8 +6,14 @@ import { Plus, Sparkles } from "lucide";
 import { signal, Text, untracked, View, windowSize } from "nsh";
 
 import { Button } from "@/components/ui/button";
-import type { DockAreaLayout, DockAreaRef } from "@/components/ui/dock-area";
-import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/components/ui/dock-area";
+import {
+  DockArea,
+  type DockAreaLayout,
+  type DockAreaRef,
+  DockDragPreview,
+  DockTab,
+  type DockTabValue,
+} from "@/components/ui/dock-area";
 import { Toggle } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
 import { colors, feedback, font, rounded, shape } from "@/lib/ui/theme";

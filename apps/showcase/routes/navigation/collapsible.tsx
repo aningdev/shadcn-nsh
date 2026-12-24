@@ -140,17 +140,17 @@ function Disclosure(props: { log: (text: string) => void }) {
 /** Questions: one answer open at a time, as an accordion. */
 function Faq(props: { log: (text: string) => void }) {
   const open = signal<string | null>(FAQ[0]!.q);
-  function Item(props: { q: string; a: string; log: (text: string) => void }) {
-    const t = settleOn(() => open() === props.q);
+  function Item(question: { q: string; a: string; log: (text: string) => void }) {
+    const t = settleOn(() => open() === question.q);
     return (
       <Collapsible
-        open={open() === props.q}
+        open={open() === question.q}
         onOpenChange={(next) => {
-          open.set(next ? props.q : null);
-          props.log(next ? `${props.q}: expanded` : `${props.q}: collapsed`);
+          open.set(next ? question.q : null);
+          question.log(next ? `${question.q}: expanded` : `${question.q}: collapsed`);
         }}
       >
-        <Summary label={props.q} />
+        <Summary label={question.q} />
         <CollapsibleContent>
           <View style={{ ...settle(t), paddingEnd: 24 }}>
             <Text
@@ -160,7 +160,7 @@ function Faq(props: { log: (text: string) => void }) {
                 color: colors.mutedForeground,
               }}
             >
-              {props.a}
+              {question.a}
             </Text>
           </View>
         </CollapsibleContent>

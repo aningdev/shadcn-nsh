@@ -295,7 +295,7 @@ const fixedScaleRadius =
 const codeOf = (source: string, comments: readonly Comment[]): string => {
   let out = "";
   let at = 0;
-  for (const comment of [...comments].sort((a, b) => a.start - b.start)) {
+  for (const comment of comments.toSorted((a, b) => a.start - b.start)) {
     out += source.slice(at, comment.start);
     out += source.slice(comment.start, comment.end).replaceAll(/[^\n]/g, "");
     at = comment.end;
@@ -401,9 +401,9 @@ export function libLayersDocViolations(source: string, file = "docs/ARCHITECTURE
   }
   const listed = new Map<string, number[]>();
   for (const [layer, label] of LIB_LAYER_LABELS.entries()) {
-    const at = lines[index].indexOf(label);
-    if (at === -1) continue;
-    const rest = lines[index].slice(at + label.length);
+    const labelAt = lines[index].indexOf(label);
+    if (labelAt === -1) continue;
+    const rest = lines[index].slice(labelAt + label.length);
     const end = rest.search(/[；）]/);
     const segment = end === -1 ? rest : rest.slice(0, end);
     for (const hit of segment.matchAll(/`([^`]+)`/g)) {
@@ -485,7 +485,7 @@ const imports = (source: string, file: string, program: Program): Violation[] =>
       continue;
     }
     const specifier = "source" in statement ? statement.source : undefined;
-    if (!specifier || specifier.type !== "Literal" || typeof specifier.value !== "string") continue;
+    if (specifier?.type !== "Literal" || typeof specifier.value !== "string") continue;
     const report = () =>
       found.push({
         file,
@@ -513,8 +513,8 @@ const imports = (source: string, file: string, program: Program): Violation[] =>
 
 /** A doc comment (`/** … *\/`) with words in it, nothing but whitespace between it and `start`. */
 const documented = (comments: Comment[], start: number, source: string): boolean => {
-  const last = comments.filter((comment) => comment.end <= start).pop();
-  if (!last || last.type !== "Block" || !last.value.startsWith("*")) return false;
+  const last = comments.findLast((comment) => comment.end <= start);
+  if (last?.type !== "Block" || !last.value.startsWith("*")) return false;
   if (/\S/.test(source.slice(last.end, start))) return false;
   return /\w/.test(last.value.replaceAll("*", ""));
 };
@@ -622,7 +622,7 @@ const libReexports = (source: string, file: string, program: Program): Violation
       continue;
     }
     const specifier = "source" in statement ? statement.source : undefined;
-    if (!specifier || specifier.type !== "Literal" || typeof specifier.value !== "string") continue;
+    if (specifier?.type !== "Literal" || typeof specifier.value !== "string") continue;
     if (!specifier.value.startsWith(".")) continue;
     const target = resolve(file, specifier.value);
     if (!target.path.startsWith("packages/ui/lib/")) continue;
@@ -1412,5 +1412,5 @@ export function violations(
   );
   return found
     .filter((violation) => !excused(violation))
-    .sort((a, b) => a.line - b.line || a.column - b.column);
+    .toSorted((a, b) => a.line - b.line || a.column - b.column);
 }

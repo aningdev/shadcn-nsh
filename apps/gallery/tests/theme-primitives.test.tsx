@@ -15,10 +15,10 @@ test("double focus, timing motion, state-layer inks and platform material follow
     if (line === undefined) throw new Error(`missing key ${key}`);
     return line.slice(key.length + 1);
   };
-  const readJson = <T,>(key: string): T => JSON.parse(read(key));
+  const readJson = (key: string): unknown => JSON.parse(read(key));
 
   // Built-in theme before switching: halo focus, timing motion, overlay=0, no material.
-  const initialFocus = readJson<Record<string, unknown>>("focus");
+  const initialFocus = readJson("focus") as Record<string, unknown>;
   expect(initialFocus.borderColor).toBeDefined();
   expect(initialFocus.boxShadow).toBeUndefined();
   expect(read("motionFast")).toMatch(/^timing:180:/);
@@ -26,16 +26,16 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(app.viewStyle("id:hover-button")?.opacity).toBe(1);
   await app.hover("id:hover-button");
   expect(app.viewStyle("id:hover-button")?.opacity).toBeLessThan(1);
-  expect(readJson<unknown>("selectedHover")).toBeNull();
-  expect(readJson<Record<string, unknown>>("bareHover").backgroundColor).toBeDefined();
-  expect(readJson<Record<string, unknown>>("bareHover").backgroundImage).toBeUndefined();
+  expect(readJson("selectedHover")).toBeNull();
+  expect((readJson("bareHover") as Record<string, unknown>).backgroundColor).toBeDefined();
+  expect((readJson("bareHover") as Record<string, unknown>).backgroundImage).toBeUndefined();
   // A glass arrow takes the theme's hover fill under the pointer.
   const arrowRest = app.viewStyle("label:Glass arrow")?.backgroundColor;
   await app.hover("label:Glass arrow");
   const arrowHover = app.viewStyle("label:Glass arrow")?.backgroundColor;
   expect(arrowHover).toBeDefined();
   expect(arrowHover).not.toBe(arrowRest);
-  expect(readJson<Record<string, unknown>>("menuMaterial")).toEqual({});
+  expect(readJson("menuMaterial") as Record<string, unknown>).toEqual({});
 
   // Drive animations once under the default timing before switching.
   await app.press("text:Step");
@@ -45,7 +45,7 @@ test("double focus, timing motion, state-layer inks and platform material follow
   await app.press("text:Expressive");
 
   const [ring, card] = read("ringTokens").split("|");
-  const expressiveFocus = readJson<Record<string, unknown>>("focus");
+  const expressiveFocus = readJson("focus") as Record<string, unknown>;
   expect(expressiveFocus.borderColor).toBeUndefined();
   expect(expressiveFocus.outlineColor).toBe(ring);
   expect(expressiveFocus.outlineWidth).toBe(2);
@@ -75,15 +75,15 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(app.shows("label:Round")).toBe(true);
   expect(app.shows("label:Split")).toBe(true);
 
-  const selectedHover = readJson<Record<string, unknown>>("selectedHover");
+  const selectedHover = readJson("selectedHover") as Record<string, unknown>;
   expect(selectedHover.backgroundColor).toBeUndefined();
   expect(selectedHover.backgroundImage).toContain(expectedSelectedFgHover);
 
-  const toastHover = readJson<Record<string, unknown>>("toastHover");
+  const toastHover = readJson("toastHover") as Record<string, unknown>;
   expect(toastHover.backgroundColor).toBeUndefined();
   expect(toastHover.backgroundImage).toContain(expectedInverseFgHover);
 
-  const bareHover = readJson<Record<string, unknown>>("bareHover");
+  const bareHover = readJson("bareHover") as Record<string, unknown>;
   expect(bareHover.backgroundColor).toBeUndefined();
   expect(bareHover.backgroundImage).toBeDefined();
 

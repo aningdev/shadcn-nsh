@@ -87,7 +87,7 @@ const apps: WebPackage[] = [
 
 const entries = apps
   .filter((app) => !only || only.has(app.name))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .toSorted((a, b) => a.name.localeCompare(b.name));
 
 if (entries.length === 0) {
   console.error(`No app matched --only ${onlyArg ?? ""}`.trim());

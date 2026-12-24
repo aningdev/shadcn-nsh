@@ -214,8 +214,8 @@ function cellBlock(from: PickCell, to: PickCell): PickCell[] {
   const column0 = Math.min(from.column, to.column);
   const column1 = Math.max(from.column, to.column);
   const cells: PickCell[] = [];
-  for (let row = row0; row <= row1; row++) {
-    for (let column = column0; column <= column1; column++) cells.push({ row, column });
+  for (let rowIndex = row0; rowIndex <= row1; rowIndex++) {
+    for (let column = column0; column <= column1; column++) cells.push({ row: rowIndex, column });
   }
   return cells;
 }
@@ -239,7 +239,7 @@ function withoutCell(cells: PickCell[], cell: PickCell): PickCell[] | null {
 }
 
 function describeRun(label: string, indexes: number[], name: (index: number) => string): string {
-  const sorted = [...indexes].sort((a, b) => a - b);
+  const sorted = indexes.toSorted((a, b) => a - b);
   if (sorted.length === 1) return `${label} ${name(sorted[0])}`;
   const run = sorted.every((index, i) => i === 0 || index === sorted[i - 1] + 1);
   return run
@@ -250,7 +250,8 @@ function describeRun(label: string, indexes: number[], name: (index: number) => 
 function describePick(pick: AppPick | null): string {
   const titles = columns.map((column) => column.title ?? column.key);
   if (!pick) return "Nothing picked";
-  if (pick.kind === "rows") return describeRun("Row", pick.rows, (row) => String(row + 1));
+  if (pick.kind === "rows")
+    return describeRun("Row", pick.rows, (rowIndex) => String(rowIndex + 1));
   if (pick.kind === "columns")
     return describeRun("Column", pick.columns, (column) => titles[column]);
   const { cells } = pick;

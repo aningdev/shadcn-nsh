@@ -487,14 +487,14 @@ function toggleLook(o?: ToggleLookOptions) {
       const disabled = !!read(o?.disabled);
       // A theme that replaces the face of a disabled control paints its own: it wins over the
       // on fill, so the on states are left out.
-      const split = disabled && feedback.disabled.replaceFace;
+      const splitFace = disabled && feedback.disabled.replaceFace;
       const face: ViewStyle = {
         ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
         ...ground(),
       };
       const classes: (string | undefined)[] = [lookClasses(face).class];
-      if (!split) classes.push(lookClasses(onFill(o), "aria-pressed").class);
+      if (!splitFace) classes.push(lookClasses(onFill(o), "aria-pressed").class);
       // The off ink at rest, the on ink under `aria-pressed:`: an app's own `aria-pressed:text-…`,
       // written after it, restyles the label and the glyph's container while on (a tinted toggle
       // is not inherited, so `toggleGlyph` is told the colour too). One ink while disabled, where
@@ -512,7 +512,7 @@ function toggleLook(o?: ToggleLookOptions) {
         );
       }
       classes.push(weightClass(font.weight("label")));
-      if (split) {
+      if (splitFace) {
         // The theme's disabled face: an on toggle takes it whole, a bare one stays bare and an
         // outline or tinted keeps its ground in the disabled face's edge.
         const off = feedback.disabled.style;

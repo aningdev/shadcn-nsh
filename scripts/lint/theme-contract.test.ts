@@ -12,6 +12,6 @@ test("every theme directory is listed in ALL_THEMES", () => {
       (entry) => entry.isDirectory() && existsSync(join(THEMES_DIR, entry.name, "theme.json")),
     )
     .map((entry) => entry.name)
-    .sort();
-  expect(ALL_THEMES.map((theme) => theme.id).sort()).toEqual(ids);
+    .toSorted();
+  expect(ALL_THEMES.map((theme) => theme.id).toSorted()).toEqual(ids);
 });

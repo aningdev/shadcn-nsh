@@ -279,14 +279,8 @@ export function Command(props: CommandProps) {
           props.searchPrefix
         )
       }
-      renderItem={
-        props.renderItem === undefined ? (entry) => <CommandRow entry={entry} /> : props.renderItem
-      }
-      renderGroup={
-        props.renderGroup === undefined
-          ? (group) => <CommandGroupLabel group={group} />
-          : props.renderGroup
-      }
+      renderItem={props.renderItem ?? ((entry) => <CommandRow entry={entry} />)}
+      renderGroup={props.renderGroup ?? ((group) => <CommandGroupLabel group={group} />)}
       empty={props.empty === undefined ? <CommandEmpty label={t("ui.noResults")} /> : props.empty}
       style={over(overlay().rest ?? {}, props.style)}
     />

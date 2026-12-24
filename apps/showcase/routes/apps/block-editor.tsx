@@ -569,7 +569,7 @@ function markRuns(doc: DocNode, mark: string): { from: number; to: number }[] {
       if (node.marks?.some((m) => m.type === mark)) {
         const last = runs[runs.length - 1];
         // Text split by another mark (bold inside code) is one run.
-        if (last && last.to === pos) last.to = pos + node.text.length;
+        if (last?.to === pos) last.to = pos + node.text.length;
         else runs.push({ from: pos, to: pos + node.text.length });
       }
       return;
@@ -1228,9 +1228,9 @@ export function BlockEditorDemo() {
     else editor.run(block.apply);
   };
   const pick = (block: Block) => {
-    const range = editor.suggestion("slash")?.range;
-    if (!range) return;
-    editor.run(deleteRange({ from: range.from, to: range.to }));
+    const suggestionRange = editor.suggestion("slash")?.range;
+    if (!suggestionRange) return;
+    editor.run(deleteRange({ from: suggestionRange.from, to: suggestionRange.to }));
     convert(block);
     editor.focus();
   };
@@ -1359,7 +1359,7 @@ export function BlockEditorDemo() {
       (target.top === target.start ? rect : (editor.nodeRect(target.top) as Rect | null)) ?? rect;
     if (!rect || !top) return;
     const now = handle();
-    if (!now || now.start !== target.start || now.y !== rect.y || now.x !== top.x)
+    if (now?.start !== target.start || now.y !== rect.y || now.x !== top.x)
       handle.set({ start: target.start, x: top.x, y: rect.y, left: rect.x, width: rect.width });
   };
 
@@ -2032,8 +2032,8 @@ export function BlockEditorDemo() {
             >
               <Menu
                 open
-                onOpenChange={(open) => {
-                  if (!open) menu.set(null);
+                onOpenChange={(opened) => {
+                  if (!opened) menu.set(null);
                 }}
               >
                 <MenuAnchor />

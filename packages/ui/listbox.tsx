@@ -1,16 +1,21 @@
 // A list in the page to choose one or several rows from.
 
-import type { JSX, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
   effect,
   inputModality,
+  type JSX,
   type Signal,
   signal,
   split,
   Text,
+  type TextProps,
+  type TextStyle,
   View,
+  type ViewProps,
+  type ViewRef,
+  type ViewStyle,
 } from "nsh";
 
 import { colors, control, feedback, font, stroke } from "../theme";

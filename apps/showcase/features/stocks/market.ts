@@ -311,12 +311,12 @@ export function createMarket(): Market {
       changes[i] = ((q.last - q.prevClose) / q.prevClose) * 100;
     });
     others.forEach((c, i) => (changes[stocks.length + i] = c));
-    changes.sort((a, b) => b - a);
-    for (const c of changes) {
+    const sorted = changes.toSorted((a, b) => b - a);
+    for (const c of sorted) {
       if (c > 0.02) up++;
       else if (c < -0.02) down++;
     }
-    return { up, down, flat: ISSUES - up - down, changes };
+    return { up, down, flat: ISSUES - up - down, changes: sorted };
   };
   const breadth = signal(measureBreadth(), { equals: false });
 
@@ -395,9 +395,9 @@ export function createMarket(): Market {
           continue;
         }
         let { last, high, low, volume, turnover } = q;
-        const count = isFocused ? 1 + Math.floor(rand() * 3) : 1;
+        const tradeCount = isFocused ? 1 + Math.floor(rand() * 3) : 1;
         let side = 1;
-        for (let k = 0; k < count; k++) {
+        for (let k = 0; k < tradeCount; k++) {
           const move = gauss(rand) * stock.sigma * last - 0.003 * (last - stock.anchor);
           const next = round(last + move, stock.tick);
           side = next > last ? 1 : next < last ? -1 : rand() < 0.5 ? 1 : -1;
@@ -439,7 +439,7 @@ export function createMarket(): Market {
         const current = minutes[minutes.length - 1];
         const traded = volume - q.volume;
         const a = turnover / volume;
-        if (current && current.t === start) {
+        if (current?.t === start) {
           current.h = Math.max(current.h, last);
           current.l = Math.min(current.l, last);
           current.c = last;
@@ -477,7 +477,7 @@ export function createMarket(): Market {
       // The chart redraws five times a second, not on every tick.
       if (added || n % 4 === 0) index.set(points);
 
-      if (tape.length) trades.set([...tape.reverse(), ...trades()].slice(0, TAPE));
+      if (tape.length) trades.set([...tape.toReversed(), ...trades()].slice(0, TAPE));
 
       if (n % PER_SECOND === 0) {
         const moved = (mean - lastMean) * 100;

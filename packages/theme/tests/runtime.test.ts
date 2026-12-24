@@ -709,12 +709,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(String(dock.style.backgroundImage)).toContain("linear-gradient(135deg");
     expect(String(dock.style.boxShadow)).toContain("inset 0 1px 0 rgba(255, 255, 255, 0.5)");
 
-    for (const material of ["acrylic", "mica", "smoked"] as const) {
-      const layer = material === "mica" ? "modal" : "popover";
-      const surface = resolveSurface({ layer, material });
-      expect(surface.materialMode, material).toBe("css");
-      expect(surface.style.backgroundImage, material).toBeUndefined();
-      expect(JSON.stringify(surface.style.boxShadow ?? ""), material).not.toContain(
+    for (const materialName of ["acrylic", "mica", "smoked"] as const) {
+      const layer = materialName === "mica" ? "modal" : "popover";
+      const surface = resolveSurface({ layer, material: materialName });
+      expect(surface.materialMode, materialName).toBe("css");
+      expect(surface.style.backgroundImage, materialName).toBeUndefined();
+      expect(JSON.stringify(surface.style.boxShadow ?? ""), materialName).not.toContain(
         "inset 0 1px 0",
       );
     }
@@ -1287,14 +1287,14 @@ describe("paired foregrounds", () => {
 
   test("an app theme.json written before the pairs falls back to the text ink", () => {
     const file = nshGallery.theme;
-    const pairKeys = [
+    const pairKeys = new Set([
       "card-foreground",
       "popover-foreground",
       "secondary-foreground",
       "accent-foreground",
-    ];
+    ]);
     const strip = (vars: Record<string, string>) =>
-      Object.fromEntries(Object.entries(vars).filter(([key]) => !pairKeys.includes(key)));
+      Object.fromEntries(Object.entries(vars).filter(([key]) => !pairKeys.has(key)));
     selectTheme({
       id: "no-pairs",
       label: "No pairs",
@@ -1466,8 +1466,8 @@ describe("paired foregrounds", () => {
             over(
               face.replace(
                 /^color-mix\(in srgb, oklch\(([^)/]+)(?:\/ ([\d.]+))?\) ([\d.]+)%, transparent\)$/,
-                (_, ink: string, alpha: string | undefined, share: string) =>
-                  `oklch(${ink} / ${(Number(alpha ?? 1) * Number(share)) / 100})`,
+                (_, ink: string, alphaText: string | undefined, share: string) =>
+                  `oklch(${ink} / ${(Number(alphaText ?? 1) * Number(share)) / 100})`,
               ),
               colors.card,
             );
@@ -1523,7 +1523,7 @@ describe("paired foregrounds", () => {
       const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
     };
-    const over = (paint: string, ground: string) => {
+    const blend = (paint: string, ground: string) => {
       const [gr, gg, gb] = parseCssColorToRgba(ground, 1);
       const [r, g, b, a] = parseCssColorToRgba(paint, 1);
       return luminance([r * a + gr * (1 - a), g * a + gg * (1 - a), b * a + gb * (1 - a)]);
@@ -1549,7 +1549,7 @@ describe("paired foregrounds", () => {
               outline.style.backgroundColor as string,
               outline.hover!,
               outline.press!,
-            ].map((paint) => over(paint, ground));
+            ].map((paint) => blend(paint, ground));
             expect(contrast(hover!, rest!), `${at} outline hover`).toBeGreaterThan(1.05);
             expect(contrast(press!, rest!), `${at} outline press`).toBeGreaterThan(
               contrast(hover!, rest!),
@@ -1563,9 +1563,9 @@ describe("paired foregrounds", () => {
           expect(secondary.style, at).toEqual(controlFace("raised").style);
           if (theme === nshGallery) expect(secondary.style.boxShadow, at).toBeTruthy();
           for (const ground of [colors.background, colors.card]) {
-            const edge = over(secondary.style.borderColor as string, ground);
-            expect(contrast(edge, over(ground, ground)), `${at} edge`).toBeGreaterThan(1.07);
-            expect(contrast(over(outlineEdge, ground), over(ground, ground)), at).toBeGreaterThan(
+            const edge = blend(secondary.style.borderColor as string, ground);
+            expect(contrast(edge, blend(ground, ground)), `${at} edge`).toBeGreaterThan(1.07);
+            expect(contrast(blend(outlineEdge, ground), blend(ground, ground)), at).toBeGreaterThan(
               1.2,
             );
           }
@@ -1581,12 +1581,12 @@ describe("paired foregrounds", () => {
           shadow: "none",
         });
         for (const ground of [colors.background, colors.card]) {
-          const page = over(ground, ground);
-          const rest = over(secondary.style.backgroundColor as string, ground);
+          const page = blend(ground, ground);
+          const rest = blend(secondary.style.backgroundColor as string, ground);
           expect(contrast(rest, page), at).toBeGreaterThan(1.07);
-          expect(contrast(over(outlineEdge, ground), page), `${at} outline`).toBeGreaterThan(1.2);
+          expect(contrast(blend(outlineEdge, ground), page), `${at} outline`).toBeGreaterThan(1.2);
           if (secondary.hover === null) continue;
-          expect(contrast(over(secondary.hover, ground), rest), `${at} hover`).toBeGreaterThan(
+          expect(contrast(blend(secondary.hover, ground), rest), `${at} hover`).toBeGreaterThan(
             1.05,
           );
         }
@@ -1671,7 +1671,7 @@ describe("resolved looks stay put", () => {
     if (Array.isArray(value)) return value.map((v) => plain(v, depth + 1));
     if (value && typeof value === "object") {
       const out: Record<string, unknown> = {};
-      for (const key of Object.keys(value).sort())
+      for (const key of Object.keys(value).toSorted())
         out[key] = plain((value as Record<string, unknown>)[key], depth + 1);
       return out;
     }
@@ -1720,13 +1720,13 @@ describe("platform spinner, progress sweep and focus", () => {
       offset: 0,
       haloOpacity: 0.5,
     });
-    const { colors, alpha } = colorsMod;
+    const { colors: focusColors, alpha: withAlpha } = colorsMod;
     expect(feedbackMod.feedback.focusRing()).toMatchObject({
-      borderColor: colors.ring,
+      borderColor: focusColors.ring,
       outlineStyle: "solid",
       outlineWidth: 3,
       outlineOffset: 0,
-      outlineColor: alpha(colors.ring, 0.5),
+      outlineColor: withAlpha(focusColors.ring, 0.5),
     });
     selectTheme(null);
   });

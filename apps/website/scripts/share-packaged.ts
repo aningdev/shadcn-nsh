@@ -93,7 +93,7 @@ export function sharePackaged(apps: WebPackage[], publicRoot: string): Sharing {
   }
 
   // Longest first, so a name that is the tail of another is rewritten after it.
-  const longestFirst = shared.sort((a, b) => b.length - a.length);
+  const longestFirst = shared.toSorted((a, b) => b.length - a.length);
   for (const app of apps) rewritePage(app, sharedRoot, longestFirst);
   for (const app of apps) pruneEmptyDirs(app.outDir);
 

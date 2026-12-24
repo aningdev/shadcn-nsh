@@ -395,11 +395,7 @@ export function resolveColour(
   const weight =
     first.weight !== undefined && second.weight !== undefined
       ? first.weight / (first.weight + second.weight)
-      : first.weight !== undefined
-        ? first.weight
-        : second.weight !== undefined
-          ? 1 - second.weight
-          : 0.5;
+      : (first.weight ?? (second.weight !== undefined ? 1 - second.weight : 0.5));
   return mixSrgb(first.colour, second.colour, clamp(weight));
 }
 
@@ -422,8 +418,8 @@ export function parseOklchValue(value: string): (Oklch & { a: number }) | undefi
   if (/^oklch\(/i.test(text)) return parseOklch(text);
   try {
     const rgb = parseColor(text);
-    const oklch = rgbToOklch(rgb);
-    return { l: oklch.l, c: oklch.c, h: oklch.h, a: rgb.a ?? 1 };
+    const converted = rgbToOklch(rgb);
+    return { l: converted.l, c: converted.c, h: converted.h, a: rgb.a ?? 1 };
   } catch {
     return undefined;
   }
@@ -511,9 +507,9 @@ export function parseRelativeOklch(expression: string): RelativeOklch | undefine
   }
   const channelsText = (slash === -1 ? tail : tail.slice(0, slash)).trim();
   const alphaText = slash === -1 ? undefined : tail.slice(slash + 1).trim();
-  const channels = splitChannels(channelsText);
-  if (channels.length !== 3) return undefined;
-  const [l, c, h] = channels.map(relativeChannel);
+  const channelParts = splitChannels(channelsText);
+  if (channelParts.length !== 3) return undefined;
+  const [l, c, h] = channelParts.map(relativeChannel);
   if (!l || !c || !h) return undefined;
   const alpha = alphaText === undefined ? undefined : relativeChannel(alphaText);
   if (alphaText !== undefined && !alpha) return undefined;

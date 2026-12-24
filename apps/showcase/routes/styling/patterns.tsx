@@ -316,7 +316,7 @@ function LayoutAnimations() {
           <Button
             size="sm"
             variant="secondary"
-            onPress={() => animate(() => items.set([...items()].sort(() => Math.random() - 0.5)))}
+            onPress={() => animate(() => items.set(items().toSorted(() => Math.random() - 0.5)))}
           >
             Shuffle
           </Button>

@@ -40,7 +40,7 @@ function themeSources(): string[] {
     ...fs
       .readdirSync(path.join(repo, "packages/theme/runtime"))
       .filter((file) => file.endsWith(".ts"))
-      .sort()
+      .toSorted()
       .map((file) => `packages/theme/runtime/${file}`),
   ];
 }
@@ -67,7 +67,7 @@ export function demoSources(): string[] {
     walkUiFiles(path.join(repo, dir), false)
       .filter((file) => /\.tsx?$/.test(file))
       .map((file) => path.relative(repo, file))
-      .filter((file) => !TEMPLATE_INSTALLED.some((dir) => file.startsWith(dir))),
+      .filter((file) => !TEMPLATE_INSTALLED.some((prefix) => file.startsWith(prefix))),
   );
 }
 

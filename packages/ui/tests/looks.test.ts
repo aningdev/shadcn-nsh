@@ -387,9 +387,9 @@ test("a divided field names its side and bottom colors; a single line names its 
     expect(divided).not.toContain("focus-within:border-primary");
   });
   withTheme(material, () => {
-    const material = wellEdgeClasses({ rest: "border-input" });
-    expect(material).toContain("focus-within:border-primary-ink");
-    expect(material).not.toContain("focus-within:border-b-primary");
+    const dividedFace = wellEdgeClasses({ rest: "border-input" });
+    expect(dividedFace).toContain("focus-within:border-primary-ink");
+    expect(dividedFace).not.toContain("focus-within:border-b-primary");
   });
 });
 
@@ -529,7 +529,9 @@ test("a list's popup pads its rows, and its sheet clears the home indicator", ()
 test("a bottom sheet's top band clears the modal corners and centers one grabber pill", () => {
   withTheme(apple, () => {
     const band = sheetTopBand();
-    expect(band.paddingTop).toBeGreaterThanOrEqual(Number(shapeModal()) || 0);
+    expect(band.paddingTop).toBeGreaterThanOrEqual(
+      Number.isFinite(shapeModal()) ? shapeModal() : 0,
+    );
     expect(band.paddingTop).toBeGreaterThanOrEqual(8);
     expect(band.gap).toBe(14);
     const grabber = sheetGrabber();

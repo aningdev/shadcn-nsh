@@ -135,7 +135,7 @@ function luminance({ r, g, b }: Rgb): number {
 }
 
 function contrastRatio(a: Rgb, b: Rgb): number {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const [high, low] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
   return (high! + 0.05) / (low! + 0.05);
 }
 
