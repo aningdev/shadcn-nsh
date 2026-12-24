@@ -3564,7 +3564,7 @@
           "target": "tests/system-controls.test.tsx"
         }
       ],
-      "dependencies": ["lucide@^1.92.0"]
+      "dependencies": ["lucide@^1.96.0"]
     },
     {
       "name": "file-input",
