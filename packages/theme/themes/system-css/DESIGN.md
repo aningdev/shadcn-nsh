@@ -1,67 +1,67 @@
 ---
 version: alpha
 name: system.css
-description: "system.css theme specification."
+description: "system.css's monochrome desktop: white ground and ink black, 1.5-point solid edges, square corners and a blur-less 2-point hard shadow; pressing inverts to black ground with white ink. Dark is derived by inverting the four source colours."
 colors:
-  scrim: "#00000073"
+  scrim: "#00000080"
   light:
-    background: "#f6f6f9"
+    background: "#ffffff"
     card: "#ffffff"
-    popover: "#f8f8fb"
-    muted: "#eeeff2"
-    foreground: "#101319"
-    muted-foreground: "#5f636a"
-    primary: "#b4e04a"
-    primary-foreground: "#13160c"
-    secondary: "#f3f4f7"
-    accent: "#e8eaec"
-    border: "#cacbcd"
-    line: "#dadadd"
-    input: "#c1c2c4"
-    ring: "#a3a8b2"
-    info: "#3d63d1"
-    success: "#138a5a"
-    warning: "#b26a00"
-    destructive: "#d43a4a"
-    primary-ink: "#457f00"
-    card-foreground: "#101319"
-    popover-foreground: "#101319"
-    secondary-foreground: "#101319"
-    accent-foreground: "#101319"
-    chart-1: "#b4e04a"
-    chart-2: "#3d63d1"
-    chart-3: "#138a5a"
-    chart-4: "#b26a00"
-    chart-5: "#d43a4a"
+    popover: "#ffffff"
+    muted: "#a5a5a5"
+    foreground: "#000000"
+    muted-foreground: "#000000"
+    primary: "#000000"
+    primary-foreground: "#ffffff"
+    secondary: "#ffffff"
+    accent: "#a5a5a5"
+    border: "#000000"
+    line: "#00000026"
+    input: "#000000"
+    ring: "#000000"
+    info: "#000000"
+    success: "#000000"
+    warning: "#000000"
+    destructive: "#000000"
+    primary-ink: "#000000"
+    card-foreground: "#000000"
+    popover-foreground: "#000000"
+    secondary-foreground: "#000000"
+    accent-foreground: "#000000"
+    chart-1: "#000000"
+    chart-2: "#5a5a5a"
+    chart-3: "#a5a5a5"
+    chart-4: "#b6b7b8"
+    chart-5: "#868686"
   dark:
-    background: "#16191f"
-    card: "#1f2228"
-    popover: "#1f2228"
-    muted: "#2a2d33"
-    foreground: "#eeeff1"
-    muted-foreground: "#9a9ea5"
-    primary: "#c4ec6a"
-    primary-foreground: "#13160c"
-    secondary: "#33353b"
-    accent: "#303339"
-    border: "#31343a"
-    line: "#2d3036"
-    input: "#393c42"
-    ring: "#5d636e"
-    info: "#7ea8ff"
-    success: "#45d49a"
-    warning: "#ffb547"
-    destructive: "#ff6170"
-    primary-ink: "#c4ec6a"
-    card-foreground: "#eeeff1"
-    popover-foreground: "#eeeff1"
-    secondary-foreground: "#eeeff1"
-    accent-foreground: "#eeeff1"
-    chart-1: "#c4ec6a"
-    chart-2: "#7ea8ff"
-    chart-3: "#45d49a"
-    chart-4: "#ffb547"
-    chart-5: "#ff6170"
+    background: "#000000"
+    card: "#000000"
+    popover: "#000000"
+    muted: "#5a5a5a"
+    foreground: "#ffffff"
+    muted-foreground: "#ffffff"
+    primary: "#ffffff"
+    primary-foreground: "#000000"
+    secondary: "#000000"
+    accent: "#5a5a5a"
+    border: "#ffffff"
+    line: "#ffffff26"
+    input: "#ffffff"
+    ring: "#ffffff"
+    info: "#ffffff"
+    success: "#ffffff"
+    warning: "#ffffff"
+    destructive: "#ffffff"
+    primary-ink: "#ffffff"
+    card-foreground: "#ffffff"
+    popover-foreground: "#ffffff"
+    secondary-foreground: "#ffffff"
+    accent-foreground: "#ffffff"
+    chart-1: "#ffffff"
+    chart-2: "#b6b7b8"
+    chart-3: "#a5a5a5"
+    chart-4: "#5a5a5a"
+    chart-5: "#868686"
 typography:
   caption:
     fontSize: 11px
@@ -99,9 +99,9 @@ typography:
     lineHeight: 32px
     letterSpacing: 0px
 rounded:
-  control: 9px
-  container: 12px
-  modal: 14px
+  control: 2px
+  container: 2px
+  modal: 2px
 spacing:
   hit: 0px
   density:
@@ -112,18 +112,18 @@ spacing:
     pad: 8px
     bleed: 4px
   control:
-    padding: 8px
+    padding: 12px
     gap: 8px
   height:
     sm: 24px
     md: 28px
     lg: 32px
   stroke:
-    hairline: 1px
-    control: 1px
+    hairline: 1.5px
+    control: 1.5px
   focus:
-    width: 3px
-    offset: 0px
+    width: 2px
+    offset: 2px
   icon:
     sm: 12px
     md: 16px
@@ -158,7 +158,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.secondary}"
+    backgroundColor: "{colors.light.card}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -200,38 +200,38 @@ components:
 
 ## Overview
 
-system.css theme.
+system.css's monochrome desktop: white ground and ink black, 1.5-point solid edges, square corners and a blur-less 2-point hard shadow; pressing inverts to black ground with white ink. Dark is derived by inverting the four source colours.
 
 ## Colors
 
-- **`background`**: light `#f6f6f9`, dark `#16191f`
-- **`card`**: light `#ffffff`, dark `#1f2228`
-- **`popover`**: light `#f8f8fb`, dark `#1f2228`
-- **`muted`**: light `#eeeff2`, dark `#2a2d33`
-- **`foreground`**: light `#101319`, dark `#eeeff1`
-- **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`primary`**: light `#b4e04a`, dark `#c4ec6a`
-- **`primary-foreground`**: light `#13160c`, dark `#13160c`
-- **`secondary`**: light `#f3f4f7`, dark `#33353b`
-- **`accent`**: light `#e8eaec`, dark `#303339`
-- **`border`**: light `#cacbcd`, dark `#31343a`
-- **`line`**: light `#dadadd`, dark `#2d3036`
-- **`input`**: light `#c1c2c4`, dark `#393c42`
-- **`ring`**: light `#a3a8b2`, dark `#5d636e`
-- **`info`**: light `#3d63d1`, dark `#7ea8ff`
-- **`success`**: light `#138a5a`, dark `#45d49a`
-- **`warning`**: light `#b26a00`, dark `#ffb547`
-- **`destructive`**: light `#d43a4a`, dark `#ff6170`
-- **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
-- **`card-foreground`**: light `#101319`, dark `#eeeff1`
-- **`popover-foreground`**: light `#101319`, dark `#eeeff1`
-- **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
-- **`accent-foreground`**: light `#101319`, dark `#eeeff1`
-- **`chart-1`**: light `#b4e04a`, dark `#c4ec6a`
-- **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
-- **`chart-3`**: light `#138a5a`, dark `#45d49a`
-- **`chart-4`**: light `#b26a00`, dark `#ffb547`
-- **`chart-5`**: light `#d43a4a`, dark `#ff6170`
+- **`background`**: light `#ffffff`, dark `#000000`
+- **`card`**: light `#ffffff`, dark `#000000`
+- **`popover`**: light `#ffffff`, dark `#000000`
+- **`muted`**: light `#a5a5a5`, dark `#5a5a5a`
+- **`foreground`**: light `#000000`, dark `#ffffff`
+- **`muted-foreground`**: light `#000000`, dark `#ffffff`
+- **`primary`**: light `#000000`, dark `#ffffff`
+- **`primary-foreground`**: light `#ffffff`, dark `#000000`
+- **`secondary`**: light `#ffffff`, dark `#000000`
+- **`accent`**: light `#a5a5a5`, dark `#5a5a5a`
+- **`border`**: light `#000000`, dark `#ffffff`
+- **`line`**: light `#00000026`, dark `#ffffff26`
+- **`input`**: light `#000000`, dark `#ffffff`
+- **`ring`**: light `#000000`, dark `#ffffff`
+- **`info`**: light `#000000`, dark `#ffffff`
+- **`success`**: light `#000000`, dark `#ffffff`
+- **`warning`**: light `#000000`, dark `#ffffff`
+- **`destructive`**: light `#000000`, dark `#ffffff`
+- **`primary-ink`**: light `#000000`, dark `#ffffff`
+- **`card-foreground`**: light `#000000`, dark `#ffffff`
+- **`popover-foreground`**: light `#000000`, dark `#ffffff`
+- **`secondary-foreground`**: light `#000000`, dark `#ffffff`
+- **`accent-foreground`**: light `#000000`, dark `#ffffff`
+- **`chart-1`**: light `#000000`, dark `#ffffff`
+- **`chart-2`**: light `#5a5a5a`, dark `#b6b7b8`
+- **`chart-3`**: light `#a5a5a5`, dark `#a5a5a5`
+- **`chart-4`**: light `#b6b7b8`, dark `#5a5a5a`
+- **`chart-5`**: light `#868686`, dark `#868686`
 
 ## Typography
 
@@ -250,15 +250,15 @@ system.css theme.
 
 ## Elevation & Depth
 
-Semantic surface layers with configurable shadows and borders.
+One hard shadow at every step: 2 points right and down, no blur, in the ink colour — black in light, white in dark.
 
 ## Shapes
 
-- Radii: `radius-md` (control) 9px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 2px, `radius-lg` (container) 2px, `radius-xl` (modal) 2px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
+- Press scale: `1`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
 
 ## Voice & Content Strategy
 
@@ -271,4 +271,8 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
+- **Do:** Keep edges solid and square; the bitmap-frame look is approximated with 1.5-point lines and 2-point corners.
+- **Do:** Keep press as a plain inversion with no shrink or travel.
 - **Don't:** Branch on theme IDs inside UI components.
+- **Don't:** Do not add hover fills or motion; the source has neither.
+- **Don't:** Do not use gradients or blur on surfaces.

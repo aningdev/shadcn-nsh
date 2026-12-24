@@ -61,10 +61,6 @@ function shadowOf(style: { boxShadow?: unknown[] | null } | null): boolean {
   return (style?.boxShadow?.length ?? ZERO) > 0;
 }
 
-function hasShadows(surface: { shadow?: unknown }): boolean {
-  return surface.shadow !== null && surface.shadow !== undefined;
-}
-
 for (const scheme of ["light", "dark"] as const) {
   test(`${scheme}: every theme draws its controls, fields, cards, popover and modal surface from its spec`, async () => {
     const app = await open("./theme-contract.fixture.tsx", {
@@ -78,7 +74,16 @@ for (const scheme of ["light", "dark"] as const) {
 
       const spec = theme.spec;
       const radii = radiiOf(theme);
-      const strokeControl = spec.metrics.stroke.control;
+      // The test host's screen has one pixel to a point, so a fractional stroke lands on whole ones.
+      const strokeControl = Math.round(spec.metrics.stroke.control);
+      const strokeSurface = Math.round(spec.metrics.stroke.hairline);
+      // A step the scheme leaves empty casts nothing, though the surface still names it.
+      const hasShadows = (surface: { shadow?: unknown }) =>
+        [surface.shadow ?? []]
+          .flat()
+          .some(
+            (step) => spec.elevation[scheme][step as keyof typeof spec.elevation.light] !== null,
+          );
       const transparent = (value: unknown) => value === "transparent" || value === "none";
       const surfaceBorder = (role: keyof typeof spec.surfaces) => {
         const surface = spec.surfaces[role] as {
@@ -88,7 +93,7 @@ for (const scheme of ["light", "dark"] as const) {
           dark?: { border?: unknown };
         };
         const border = surface[scheme]?.border ?? surface.border;
-        return transparent(border) ? ZERO : strokeControl;
+        return transparent(border) ? ZERO : strokeSurface;
       };
 
       // Secondary button: md size, pointer tier; a flat fill, or the raised face with its shadow.
@@ -118,7 +123,7 @@ for (const scheme of ["light", "dark"] as const) {
       expect(shadowOf(input)).toBe(
         typeof shade === "object" && "face" in shade
           ? spec.controls.face[shade.face].shadow !== null
-          : shade === "inset" && spec.elevation.light.inset !== null,
+          : shade === "inset" && spec.elevation[scheme].inset !== null,
       );
 
       // Card: the container radius, the card surface's edge and its shadow (if any), and the

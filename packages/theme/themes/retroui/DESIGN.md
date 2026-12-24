@@ -1,67 +1,67 @@
 ---
 version: alpha
 name: RetroUI
-description: "RetroUI theme specification."
+description: "RetroUI's neo-brutalist light and dark: warm paper and ink black, a yellow `primary` with black ink, square corners, 2-point black borders and offset hard shadows in place of blur."
 colors:
-  scrim: "#00000073"
+  scrim: "#000000d9"
   light:
-    background: "#f6f6f9"
+    background: "#f5ece7"
     card: "#ffffff"
-    popover: "#f8f8fb"
-    muted: "#eeeff2"
-    foreground: "#101319"
-    muted-foreground: "#5f636a"
-    primary: "#b4e04a"
-    primary-foreground: "#13160c"
-    secondary: "#f3f4f7"
-    accent: "#e8eaec"
-    border: "#cacbcd"
-    line: "#dadadd"
-    input: "#c1c2c4"
-    ring: "#a3a8b2"
-    info: "#3d63d1"
-    success: "#138a5a"
-    warning: "#b26a00"
-    destructive: "#d43a4a"
-    primary-ink: "#457f00"
-    card-foreground: "#101319"
-    popover-foreground: "#101319"
-    secondary-foreground: "#101319"
-    accent-foreground: "#101319"
-    chart-1: "#b4e04a"
-    chart-2: "#3d63d1"
-    chart-3: "#138a5a"
-    chart-4: "#b26a00"
-    chart-5: "#d43a4a"
+    popover: "#ffffff"
+    muted: "#d5d5d5"
+    foreground: "#000000"
+    muted-foreground: "#5a5a5a"
+    primary: "#ffdb33"
+    primary-foreground: "#000000"
+    secondary: "#000000"
+    accent: "#fae583"
+    border: "#000000"
+    line: "#00000026"
+    input: "#000000"
+    ring: "#000000"
+    info: "#005fa8"
+    success: "#346d26"
+    warning: "#8e5400"
+    destructive: "#e63946"
+    primary-ink: "#866300"
+    card-foreground: "#000000"
+    popover-foreground: "#000000"
+    secondary-foreground: "#ffffff"
+    accent-foreground: "#000000"
+    chart-1: "#c4a1ff"
+    chart-2: "#01ffcc"
+    chart-3: "#e7f192"
+    chart-4: "#000000"
+    chart-5: "#ff30cd"
   dark:
-    background: "#16191f"
-    card: "#1f2228"
-    popover: "#1f2228"
-    muted: "#2a2d33"
-    foreground: "#eeeff1"
-    muted-foreground: "#9a9ea5"
-    primary: "#c4ec6a"
-    primary-foreground: "#13160c"
-    secondary: "#33353b"
-    accent: "#303339"
-    border: "#31343a"
-    line: "#2d3036"
-    input: "#393c42"
-    ring: "#5d636e"
-    info: "#7ea8ff"
-    success: "#45d49a"
-    warning: "#ffb547"
-    destructive: "#ff6170"
-    primary-ink: "#c4ec6a"
-    card-foreground: "#eeeff1"
-    popover-foreground: "#eeeff1"
-    secondary-foreground: "#eeeff1"
-    accent-foreground: "#eeeff1"
-    chart-1: "#c4ec6a"
-    chart-2: "#7ea8ff"
-    chart-3: "#45d49a"
-    chart-4: "#ffb547"
-    chart-5: "#ff6170"
+    background: "#1a1a1a"
+    card: "#242424"
+    popover: "#242424"
+    muted: "#3f3f46"
+    foreground: "#f5f5f5"
+    muted-foreground: "#b1b1b1"
+    primary: "#ffdb33"
+    primary-foreground: "#000000"
+    secondary: "#3a3a3a"
+    accent: "#fae583"
+    border: "#5c5c5c"
+    line: "#ffffff1f"
+    input: "#f5f5f5"
+    ring: "#ffdb33"
+    info: "#7abdff"
+    success: "#7acf7e"
+    warning: "#f0ba59"
+    destructive: "#e63946"
+    primary-ink: "#ffdb33"
+    card-foreground: "#f5f5f5"
+    popover-foreground: "#f5f5f5"
+    secondary-foreground: "#f5f5f5"
+    accent-foreground: "#000000"
+    chart-1: "#ffdb33"
+    chart-2: "#000000"
+    chart-3: "#a5a5a5"
+    chart-4: "#fae583"
+    chart-5: "#e63946"
 typography:
   caption:
     fontSize: 11px
@@ -85,45 +85,45 @@ typography:
     letterSpacing: 0px
   title:
     fontSize: 16px
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 24px
     letterSpacing: 0px
   headline:
     fontSize: 20px
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 28px
     letterSpacing: 0px
   display:
     fontSize: 26px
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 32px
     letterSpacing: 0px
 rounded:
-  control: 9px
-  container: 12px
-  modal: 14px
+  control: 0px
+  container: 0px
+  modal: 0px
 spacing:
   hit: 0px
   density:
-    pad: 12px
+    pad: 16px
     gap: 12px
   item:
     inset: 4px
     pad: 8px
     bleed: 4px
   control:
-    padding: 8px
+    padding: 16px
     gap: 8px
   height:
-    sm: 24px
-    md: 28px
-    lg: 32px
+    sm: 32px
+    md: 36px
+    lg: 40px
   stroke:
-    hairline: 1px
-    control: 1px
+    hairline: 2px
+    control: 2px
   focus:
-    width: 3px
-    offset: 0px
+    width: 2px
+    offset: 2px
   icon:
     sm: 12px
     md: 16px
@@ -171,7 +171,7 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.density.pad}"
   input-field:
-    backgroundColor: "{colors.light.background}"
+    backgroundColor: "{colors.light.card}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -184,13 +184,13 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "{colors.light.card}"
+    backgroundColor: "{colors.light.background}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "{colors.light.card}"
+    backgroundColor: "{colors.light.popover}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -200,38 +200,38 @@ components:
 
 ## Overview
 
-RetroUI theme.
+RetroUI's neo-brutalist light and dark: warm paper and ink black, a yellow `primary` with black ink, square corners, 2-point black borders and offset hard shadows in place of blur.
 
 ## Colors
 
-- **`background`**: light `#f6f6f9`, dark `#16191f`
-- **`card`**: light `#ffffff`, dark `#1f2228`
-- **`popover`**: light `#f8f8fb`, dark `#1f2228`
-- **`muted`**: light `#eeeff2`, dark `#2a2d33`
-- **`foreground`**: light `#101319`, dark `#eeeff1`
-- **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`primary`**: light `#b4e04a`, dark `#c4ec6a`
-- **`primary-foreground`**: light `#13160c`, dark `#13160c`
-- **`secondary`**: light `#f3f4f7`, dark `#33353b`
-- **`accent`**: light `#e8eaec`, dark `#303339`
-- **`border`**: light `#cacbcd`, dark `#31343a`
-- **`line`**: light `#dadadd`, dark `#2d3036`
-- **`input`**: light `#c1c2c4`, dark `#393c42`
-- **`ring`**: light `#a3a8b2`, dark `#5d636e`
-- **`info`**: light `#3d63d1`, dark `#7ea8ff`
-- **`success`**: light `#138a5a`, dark `#45d49a`
-- **`warning`**: light `#b26a00`, dark `#ffb547`
-- **`destructive`**: light `#d43a4a`, dark `#ff6170`
-- **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
-- **`card-foreground`**: light `#101319`, dark `#eeeff1`
-- **`popover-foreground`**: light `#101319`, dark `#eeeff1`
-- **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
-- **`accent-foreground`**: light `#101319`, dark `#eeeff1`
-- **`chart-1`**: light `#b4e04a`, dark `#c4ec6a`
-- **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
-- **`chart-3`**: light `#138a5a`, dark `#45d49a`
-- **`chart-4`**: light `#b26a00`, dark `#ffb547`
-- **`chart-5`**: light `#d43a4a`, dark `#ff6170`
+- **`background`**: light `#f5ece7`, dark `#1a1a1a`
+- **`card`**: light `#ffffff`, dark `#242424`
+- **`popover`**: light `#ffffff`, dark `#242424`
+- **`muted`**: light `#d5d5d5`, dark `#3f3f46`
+- **`foreground`**: light `#000000`, dark `#f5f5f5`
+- **`muted-foreground`**: light `#5a5a5a`, dark `#b1b1b1`
+- **`primary`**: light `#ffdb33`, dark `#ffdb33`
+- **`primary-foreground`**: light `#000000`, dark `#000000`
+- **`secondary`**: light `#000000`, dark `#3a3a3a`
+- **`accent`**: light `#fae583`, dark `#fae583`
+- **`border`**: light `#000000`, dark `#5c5c5c`
+- **`line`**: light `#00000026`, dark `#ffffff1f`
+- **`input`**: light `#000000`, dark `#f5f5f5`
+- **`ring`**: light `#000000`, dark `#ffdb33`
+- **`info`**: light `#005fa8`, dark `#7abdff`
+- **`success`**: light `#346d26`, dark `#7acf7e`
+- **`warning`**: light `#8e5400`, dark `#f0ba59`
+- **`destructive`**: light `#e63946`, dark `#e63946`
+- **`primary-ink`**: light `#866300`, dark `#ffdb33`
+- **`card-foreground`**: light `#000000`, dark `#f5f5f5`
+- **`popover-foreground`**: light `#000000`, dark `#f5f5f5`
+- **`secondary-foreground`**: light `#ffffff`, dark `#f5f5f5`
+- **`accent-foreground`**: light `#000000`, dark `#000000`
+- **`chart-1`**: light `#c4a1ff`, dark `#ffdb33`
+- **`chart-2`**: light `#01ffcc`, dark `#000000`
+- **`chart-3`**: light `#e7f192`, dark `#a5a5a5`
+- **`chart-4`**: light `#000000`, dark `#fae583`
+- **`chart-5`**: light `#ff30cd`, dark `#e63946`
 
 ## Typography
 
@@ -240,25 +240,25 @@ RetroUI theme.
 - **`detail`**: 12px / 16px, weight 400, letter-spacing 0px
 - **`body`**: 13px / 20px, weight 400, letter-spacing 0px
 - **`label`**: 14px / 20px, weight 500, letter-spacing 0px
-- **`title`**: 16px / 24px, weight 600, letter-spacing 0px
-- **`headline`**: 20px / 28px, weight 600, letter-spacing 0px
-- **`display`**: 26px / 32px, weight 600, letter-spacing 0px
+- **`title`**: 16px / 24px, weight 700, letter-spacing 0px
+- **`headline`**: 20px / 28px, weight 700, letter-spacing 0px
+- **`display`**: 26px / 32px, weight 700, letter-spacing 0px
 
 ## Layout
 
-- Control heights (pointer): 24px / 28px / 32px; touch hit target: 44px.
+- Control heights (pointer): 32px / 36px / 40px; touch hit target: 44px.
 
 ## Elevation & Depth
 
-Semantic surface layers with configurable shadows and borders.
+Every shadow is a solid offset in the border colour with no blur: 2 points on small controls and slider thumbs, 3 on the hover step, 4 on cards, buttons and popups, and 6 under dialogs.
 
 ## Shapes
 
-- Radii: `radius-md` (control) 9px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 0px, `radius-lg` (container) 0px, `radius-xl` (modal) 0px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
+- Press scale: `1`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
 
 ## Voice & Content Strategy
 
@@ -271,4 +271,8 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
+- **Do:** Keep the black edge and the hard shadow together; a flat bordered box without its offset shadow loses the look.
+- **Do:** Keep pressed controls travelling 4 points right and down while the shadow drops to none.
 - **Don't:** Branch on theme IDs inside UI components.
+- **Don't:** Do not soften shadows or round corners; the theme is square and hard-edged by design.
+- **Don't:** Do not use accent colour for surfaces other than `primary`, `accent` and status tones.
