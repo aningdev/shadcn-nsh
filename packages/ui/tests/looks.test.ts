@@ -302,8 +302,33 @@ test("a field whose edge is `none` draws no edge, keeps the shade, and shows the
       });
       expect(fieldFocusEdge(control("field"), colors.primary).outlineStyle).toBe("solid");
       expect(wellEdgeClasses({ rest: "border-input", hover: true })).not.toContain(colors.input);
+      // A frame drawn in classes shows the error the same way, and nothing clears it at rest.
+      const invalid = wellEdgeClasses({ rest: "border-destructive", invalid: true });
+      expect(invalid).toContain(lookClasses({ outlineColor: colors.destructive }).class);
+      expect(invalid).not.toContain("/0");
     });
   }
+  // A field that takes the keys by a line shows the error by that line.
+  const lined = defineTheme({
+    id: "lined",
+    label: "Lined",
+    extends: baseSpec,
+    controls: {
+      field: {
+        edge: { sides: true, color: "none", bottom: "none" },
+        focus: { line: true, width: 2 },
+      },
+    },
+  });
+  withTheme(lined, () => {
+    expect(fieldFrame({ invalid: true })).toMatchObject({
+      borderBottomWidth: 2,
+      borderBottomColor: colors.destructive,
+    });
+    expect(wellEdgeClasses({ rest: "border-destructive", invalid: true })).toContain(
+      lookClasses({ borderBottomWidth: 2 }).class,
+    );
+  });
   // One side of the box drawn: the other keeps its room and stays clear.
   withTheme(edge(true, "none", "input"), () => {
     expect(fieldFrame({})).toMatchObject({

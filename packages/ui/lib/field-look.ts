@@ -278,12 +278,13 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   const tone = fieldFocusTone(field, invalid);
   const ringInit: ViewStyle = terminal
     ? {}
-    : field.focusLine
-      ? { outlineStyle: "none", outlineWidth: 0 }
-      : focused
-        ? {}
-        : invalid && field.width === 0
-          ? fieldFocusEdge(field, tone)
+    : invalid && field.width === 0 && !focused
+      ? // No edge to turn red: the error wears the focus edge, in the danger tone.
+        fieldFocusEdge(field, tone)
+      : field.focusLine
+        ? { outlineStyle: "none", outlineWidth: 0 }
+        : focused
+          ? {}
           : fieldRing(tone);
   return {
     ...fieldCorners(field),

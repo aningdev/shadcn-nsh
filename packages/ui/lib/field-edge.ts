@@ -380,6 +380,13 @@ export function wellEdgeClasses(o: EdgeOptions): string {
           rest: true,
         });
   const hoverClass = fieldHoverEdgeClass(hover);
+  if (borderless && o.invalid) {
+    // No edge to turn red: the error wears the focus edge at rest, in the danger tone.
+    const { class: error } = lookClasses(fieldFocusEdge(drawn, colors.destructive));
+    return [error, line ? "" : focusRingClass(focus, { tone }), motionClass("colors")]
+      .filter(Boolean)
+      .join(" ");
+  }
   return [
     restClass,
     hoverEdge && hoverClass ? `${hoverClass} ${borderless ? "" : hoverFocusEdge}`.trim() : "",
