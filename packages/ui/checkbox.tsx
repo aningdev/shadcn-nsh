@@ -368,6 +368,7 @@ export function Checkbox(props: CheckboxProps) {
                   testID={partTestID(props.testID, "box")}
                   // Read here, where the mark is made, so it follows a value the app changes.
                   mark={markOf(checked())}
+                  ink={choiceLook().checkedInk}
                   scale={scale}
                   round={round}
                 />
@@ -418,7 +419,8 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
     const glide = motion.indicatorGlide;
     const well = choiceWell({ look });
     // A chosen box wears the chosen face's shadow; its fill covers the empty box's, as the light did.
-    const shadow = read(o?.lit) ? face().boxShadow : well.boxShadow;
+    // A face that states no shadow keeps the box's own.
+    const shadow = read(o?.lit) ? (face().boxShadow ?? well.boxShadow) : well.boxShadow;
     return {
       width: boxSize,
       height,

@@ -862,6 +862,18 @@ test("a tinted toggle's glyph takes the primary ink while on, and fills only whi
   expect(toggleGlyph(off, { variant: "tinted", fill: true }).fill).toBe(false);
 });
 
+test("a disabled toggle that is on keeps the ink of a solid ground, and greys where the face turns over", () => {
+  const on = makeSignal<boolean | undefined>(true);
+  const disabled = () => true;
+  withTheme(apple, () => {
+    expect(toggleGlyph(on, { disabled }).tint).toBe(colors.primaryForeground);
+    expect(toggleGlyph(on, { disabled, variant: "tinted" }).tint).toBe(feedback.disabled.ink);
+  });
+  withTheme(winui, () => {
+    expect(toggleGlyph(on, { disabled }).tint).toBe(feedback.disabled.ink);
+  });
+});
+
 test("choice boxes and marks step one even size at a time", () => {
   const box = control("choice").box;
   const dims = (["sm", "md", "lg"] as const).map((size) => choiceDims(choiceScales[size]));

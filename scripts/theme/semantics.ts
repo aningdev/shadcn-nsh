@@ -562,6 +562,14 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.chart.mark.ring": "图表标记切出线外的环宽",
   "controls.chart.legend.size": "图例色块边长",
   "controls.chart.legend.corner": "图例色块圆角策略",
+  "controls.track.corner": "轨道及其填充的圆角，至多一半高；`full` 是胶囊，0 是方形",
+  "controls.slider.range":
+    "滑杆进度段自己的平色，代替 `fill`；`transparent` 为不画，省略则与进度条同取 `fill`",
+  "controls.slider.thumb.corner": "滑杆旋钮的圆角，至多一半短边；`full` 是圆",
+  "controls.choice.checked.edge": "勾选后的边色；省略取勾选面自己的边",
+  "controls.choice.checked.ink": "勾选标记的墨色；省略取主色控件面的墨",
+  "controls.choice.radio.checked.edge": "单选框选中后的边色；省略取选中面自己的边",
+  "controls.choice.radio.checked.ink": "单选框选中点的墨色；省略沿用 `dot.color` 或主色控件面的墨",
   "controls.track.face":
     '滑杆与进度条轨道未填的底色；`resolveSurface({ role: "inset" })` 为主题凹槽',
   "controls.track.shade": "轨道借用的表面角色阴影（none 无阴影）",

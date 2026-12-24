@@ -204,6 +204,7 @@ export const arwes = defineTheme({
       },
     },
     track: {
+      corner: 0,
       face: "muted",
       shade: "none",
       edge: { color: "input" },
@@ -212,6 +213,7 @@ export const arwes = defineTheme({
     slider: {
       height: { pointer: 12, touch: 16 },
       thumb: {
+        corner: 0,
         face: "primary",
         gradient: null,
         edge: "primary",

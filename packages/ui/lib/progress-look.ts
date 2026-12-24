@@ -53,6 +53,10 @@ export function barHeight(height?: number): number {
   return height ?? control("progress").height;
 }
 
+/** The corner of a groove `height` points tall and of its fill: `track.corner`, at most half the height. */
+export const grooveRadius = (height: number): number =>
+  Math.min(control("track").corner, height / 2);
+
 /** A bar's track, `height` points tall (default the `progress` recipe's height): the groove the
  * shared `track` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
  * track instead of a per-theme table. */
@@ -61,7 +65,7 @@ function barTrack(height?: number): ViewStyle {
   const r = control("track");
   return {
     height: h,
-    borderRadius: h / 2,
+    borderRadius: grooveRadius(h),
     overflow: "hidden",
     backgroundColor: r.face,
     ...(r.shadow === undefined ? {} : { boxShadow: r.shadow }),
@@ -81,7 +85,7 @@ function barFill(height?: number, tone?: Tone): ViewStyle {
       : gradient === null
         ? {}
         : { backgroundImage: gradient };
-  return { height: h, borderRadius: h / 2, ...fill };
+  return { height: h, borderRadius: grooveRadius(h), ...fill };
 }
 
 /**
@@ -136,7 +140,7 @@ export function barLook(value: Live<number>, o?: BarLookOptions): BarLook {
           start: 0,
           end: 0,
           height: h,
-          borderRadius: h / 2,
+          borderRadius: grooveRadius(h),
           overflow: "hidden",
           pointerEvents: "none",
         },

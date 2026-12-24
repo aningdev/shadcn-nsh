@@ -178,6 +178,14 @@ test("lookClasses writes a gradient as a background-image class, and none as bg-
   expect(lookClasses({ backgroundImage: "none" }, "checked").class).toBe("checked:bg-none");
 });
 
+test("lookClasses keeps several gradients over each other as a style, which a class cannot say", () => {
+  const backgroundImage =
+    "linear-gradient(180deg, #fff 0 1px, transparent 1px), repeating-linear-gradient(90deg, #000 0 8px, #fff 8px 10px)";
+  const split = lookClasses({ backgroundImage, backgroundColor: "#fff" });
+  expect(split.class).toBe("bg-[#fff]");
+  expect(split.rest?.backgroundImage).toBe(backgroundImage);
+});
+
 test("lookStateClass emits the state's classes only while it is on", () => {
   expect(lookStateClass({ borderColor: "#fff" }, true, "checked")).toBe("checked:border-[#fff]");
   expect(lookStateClass({ borderColor: "#fff" }, false, "checked")).toBe("");

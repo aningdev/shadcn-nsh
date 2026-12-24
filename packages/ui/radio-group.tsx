@@ -329,7 +329,8 @@ export function RadioRing(props: {
   const dotClass = (): string =>
     [
       lookClasses({
-        backgroundColor: ringOnly() ? colors.primary : colors.primaryForeground,
+        backgroundColor:
+          look().radioInk ?? (ringOnly() ? colors.primary : colors.primaryForeground),
       }).class,
       lookClasses(radioDotEdge()).class,
     ]

@@ -349,11 +349,13 @@
 | `controls.track.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
 | `controls.track.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
+| `controls.track.corner` | 轨道及其填充的圆角，至多一半高；`full` 是胶囊，0 是方形 | `full` | `full` | `full` | `full` | `full` |
 | `controls.fill.gradient` | 滑杆与进度条填充的底色/渐变；null 沿用主色控件面（`controlFace(primary)`）的渐变或纯色 | `linear-gradient(180deg, oklch(from {primary} calc(l * 0.9495) calc(c * 1.008) calc(h + 1.743)) 0%, oklch(from {primary} calc(l * 0.8858) calc(c * 1.025) calc(h + 2.476)) 100%)` / `linear-gradient(180deg, oklch(from {primary} calc(l * 0.9945) calc(c * 0.976) calc(h - 0.022)) 0%, oklch(from {primary} calc(l * 0.9453) calc(c * 1.009) calc(h + 0.178)) 100%)` | — | — | — | — |
 | `controls.fill.edge` | 滑杆与进度条填充的描边色；none 不描边 | `oklch(from {primary} calc(l * 0.861) calc(c * 0.975) calc(h + 1.749))` / `oklch(from {primary} calc(l * 0.8101) calc(c * 0.969) calc(h + 1.497))` | `none` | `none` | `none` | `none` |
 | `controls.fill.highlight` | 滑杆与进度条填充的内高光阴影；none 无高光 | `inset 0 1px 0 oklch(from {primary} calc(l * 1.0138) calc(c * 0.763) h)` / `inset 0 1px 0 oklch(from {primary} calc(l * 1.0304) calc(c * 0.71) h)` | `none` | `none` | `none` | `none` |
 | `controls.slider.height` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |
+| `controls.slider.thumb.corner` | 滑杆旋钮的圆角，至多一半短边；`full` 是圆 | `full` | `full` | `full` | `full` | `full` |
 | `controls.slider.thumb.size` | 滑杆手柄尺寸 | 14 / 20 | 16 / 20 | `[20,16]` / `[37,24]` | 16 / 20 | 20 / 26 |
 | `controls.slider.thumb.dragging` | 滑杆手柄按下尺寸 | 16 / 32 | 16 / 32 | `[27,21]` / `[49,32]` | 16 / 32 | `same` |
 | `controls.slider.thumb.face` | 滑杆手柄底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `primary` | `oklch(1 0 0)` / `oklch(0.39042 0 0)` |

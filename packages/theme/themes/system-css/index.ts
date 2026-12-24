@@ -122,6 +122,15 @@ export const systemCss = defineTheme({
     },
   },
   feedback: {
+    disabled: {
+      replaceFace: true,
+      surface: {
+        background: "background",
+        shadow: null,
+        light: { foreground: "#b6b7b8", border: "#b6b7b8" },
+        dark: { foreground: "#6a6b6c", border: "#6a6b6c" },
+      },
+    },
     hover: {
       fill: "transparent",
       faceOpacity: 1,
@@ -205,6 +214,7 @@ export const systemCss = defineTheme({
       },
     },
     track: {
+      corner: 2,
       face: "background",
       shade: "none",
       edge: { width: 1.5, color: "foreground" },
@@ -213,7 +223,8 @@ export const systemCss = defineTheme({
     slider: {
       height: { pointer: 16, touch: 16 },
       thumb: {
-        face: "foreground",
+        corner: 2,
+        face: "background",
         gradient: null,
         edge: "foreground",
         shadow: null,

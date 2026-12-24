@@ -191,13 +191,20 @@ const MARK_WEIGHT = 3.84;
  * dash, drawn with the same bold pen. The glyphs cross over through `Swap`:
  * opacity with a slight scale, over `motion.fast`, at once with reduced motion.
  */
-export function CheckboxMark(props: { mark: CheckboxMarkKind; testID?: string } & ChoiceOptions) {
+export function CheckboxMark(
+  props: { mark: CheckboxMarkKind; testID?: string; ink?: string } & ChoiceOptions,
+) {
   const look = () => choiceLook();
   const d = () => choiceDims(read(props.scale));
   const innerW = () => d().control - 2 * look().edge.width;
   const innerH = () => d().height - 2 * look().edge.width;
   const glyph = (icon: IconNode) => (
-    <Icon icon={icon} size={d().check} tint={controlFace("primary").ink} weight={MARK_WEIGHT} />
+    <Icon
+      icon={icon}
+      size={d().check}
+      tint={props.ink ?? controlFace("primary").ink}
+      weight={MARK_WEIGHT}
+    />
   );
   return (
     <View testID={props.testID} style={{ width: innerW(), height: innerH() }}>

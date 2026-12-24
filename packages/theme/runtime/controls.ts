@@ -4,6 +4,7 @@
 import { platform, type ViewStyle } from "nsh";
 
 import type {
+  ChoiceCheckedSpec,
   ColorExpr,
   ControlsSpec,
   ModeOrFlat,
@@ -275,8 +276,13 @@ const RESOLVERS: ResolverMap = {
     // An edge the theme leaves out is the enabled one; `"none"` is a disabled box with no edge.
     const disabledColor =
       ch.edge.disabled === undefined ? edgeColor : resolveColor(ch.edge.disabled);
-    const checkedFace = resolveFaceExpr(ch.checked.face);
-    const radioFace = resolveFaceExpr(ch.radio.checked.face);
+    // The chosen face with the edge the slot states over the face's own.
+    const checkedStyle = (spec: ChoiceCheckedSpec): ViewStyle | null => {
+      const face = resolveFaceExpr(readMode(spec.face));
+      if (face === null) return null;
+      const edge = resolveColor(spec.edge);
+      return edge === null ? face.style : { ...face.style, borderColor: edge };
+    };
     return {
       size,
       box,
@@ -289,8 +295,10 @@ const RESOLVERS: ResolverMap = {
         color: edgeColor,
         disabledColor,
       },
-      checkedStyle: checkedFace?.style ?? null,
-      radioStyle: radioFace?.style ?? null,
+      checkedStyle: checkedStyle(ch.checked),
+      checkedInk: resolveColor(ch.checked.ink) ?? controlFace("primary").ink,
+      radioStyle: checkedStyle(ch.radio.checked),
+      radioInk: resolveColor(ch.radio.checked.ink),
     };
   },
   dot(c) {
@@ -391,6 +399,7 @@ const RESOLVERS: ResolverMap = {
         readTiered(r.edge.width),
       ),
       hasShade: r.shade !== "none",
+      corner: resolveCorner(r.corner),
     };
   },
   fill(c) {
@@ -409,6 +418,8 @@ const RESOLVERS: ResolverMap = {
     return {
       height: readTiered(sl.height),
       band: readTiered(sl.band),
+      range: resolveColor(sl.range),
+      thumbCorner: resolveCorner(sl.thumb.corner),
       thumbWidth: thumb[0],
       thumbHeight: thumb[1],
       thumbDraggingWidth: dragging[0],
@@ -627,7 +638,11 @@ export interface ResolvedControlMap {
     readonly shadow: ViewStyle["boxShadow"];
     readonly edge: ResolvedChoiceEdge;
     readonly checkedStyle: ViewStyle | null;
+    /** The check's ink on the chosen face. */
+    readonly checkedInk: string;
     readonly radioStyle: ViewStyle | null;
+    /** The chosen dot's ink; `null` follows the face (its pair, or `primary` in a bare ring). */
+    readonly radioInk: string | null;
   };
   dot: {
     /** The ring between a host's container and the dot at rest. */
@@ -686,6 +701,8 @@ export interface ResolvedControlMap {
     readonly shadow: string | undefined;
     /** Whether the groove rests in a surface (`track.shade` is not `"none"`). */
     readonly hasShade: boolean;
+    /** The groove's and its fill's corner; `"full"` resolves past half any groove. */
+    readonly corner: number;
   };
   fill: {
     /** The resolved background gradient; `null` when the theme states no fill. */
@@ -701,6 +718,10 @@ export interface ResolvedControlMap {
     /** The groove's thickness (`slider.height`). */
     readonly height: number;
     readonly band: number;
+    /** The chosen part's own flat color, or `null` to draw the shared `fill`. */
+    readonly range: string | null;
+    /** The thumb's corner; `"full"` resolves past half any thumb. */
+    readonly thumbCorner: number;
     readonly thumbWidth: number;
     readonly thumbHeight: number;
     readonly thumbDraggingWidth: number;

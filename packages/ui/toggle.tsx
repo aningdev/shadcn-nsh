@@ -500,7 +500,7 @@ function toggleLook(o?: ToggleLookOptions) {
       // is not inherited, so `toggleGlyph` is told the colour too). One ink while disabled, where
       // a `disabled:` class does not order against the press or the selected one.
       if (disabled) {
-        classes.push(inkClass(feedback.disabled.ink));
+        classes.push(inkClass(disabledInk(on, o)));
       } else if (tinted && !read(o?.tone)) {
         // One ink in both states: a text colour that changes with the state is painted as a
         // SourceIn, which turns a colour emoji in the label into a silhouette.
@@ -619,11 +619,18 @@ function onInk(o?: ToggleLookOptions): string {
   return control("button").pressed.ink || colors.foreground;
 }
 
+/** The ink of a toggle's content while disabled: the theme's disabled ink, or the chosen ground's own ink where that ground stays and only fades, since a grey does not read on a solid fill. */
+function disabledInk(on: boolean, o?: ToggleLookOptions): string {
+  const chosen = control("button").pressed.ink;
+  const ownGround = on && !read(o?.tone) && o?.variant !== "tinted";
+  return ownGround && chosen && !feedback.disabled.replaceFace ? chosen : feedback.disabled.ink;
+}
+
 const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "md"];
 
 /** The ink of a toggle's glyph: the chosen tone's ink or the chosen ink while on (a tinted toggle's `primary`), muted while off, disabled ink when disabled apart. */
 const ink = (pressed: Live<boolean | undefined>, o?: ToggleLookOptions) => {
-  if (read(o?.disabled)) return feedback.disabled.ink;
+  if (read(o?.disabled)) return disabledInk(!!read(pressed), o);
   if (!read(pressed)) return colors.mutedForeground;
   if (read(o?.tone)) return onInk(o);
   return o?.variant === "tinted" ? colors.primaryInk : onInk(o);

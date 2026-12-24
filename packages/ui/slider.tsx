@@ -316,7 +316,7 @@ function sliderLook(o: SliderLookOptions) {
       const h = slots();
       const band = o.vertical() ? `w-[${h.height}px] h-full` : `h-[${h.height}px]`;
       const r = control("track");
-      return [`${band} rounded-full`, lookClasses({ backgroundColor: r.face }).class]
+      return [`${band} ${grooveCorner()}`, lookClasses({ backgroundColor: r.face }).class]
         .filter(Boolean)
         .join(" ");
     },
@@ -326,7 +326,7 @@ function sliderLook(o: SliderLookOptions) {
     },
     /** The track's run: the primary along it, edged where the track is graved in. */
     get rangeClass(): string {
-      return ["rounded-full", lookClasses(primaryFill(o.vertical())).class]
+      return [grooveCorner(), lookClasses(primaryFill(o.vertical())).class]
         .filter(Boolean)
         .join(" ");
     },
@@ -338,6 +338,7 @@ function sliderLook(o: SliderLookOptions) {
     get thumbClass(): string {
       const h = slots();
       const ring = focusRingClass();
+      const corner = `rounded-[${Math.min(h.thumbCorner, h.thumbWidth / 2, h.thumbHeight / 2)}px]`;
       // A press swells the thumb (a touch screen's 24 points reach 32): as a transform, so the
       // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
       // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
@@ -365,7 +366,7 @@ function sliderLook(o: SliderLookOptions) {
       const dot = control("dot");
       if (dot.color !== null) {
         return [
-          `rounded-full border-solid border-[${dot.inset}px]`,
+          `${corner} border-solid border-[${dot.inset}px]`,
           fade(),
           dot.hover === dot.inset ? "" : `hover:border-[${dot.hover}px]`,
           dot.pressed === dot.inset ? "" : `data-dragging:border-[${dot.pressed}px]`,
@@ -378,7 +379,7 @@ function sliderLook(o: SliderLookOptions) {
       // A glass thumb turns clear while it is held (`draggingOpacity`), so the track shows through it.
       const lift =
         h.thumbDraggingOpacity === 1 ? "" : `data-dragging:opacity-[${h.thumbDraggingOpacity}]`;
-      return ["rounded-full", fade(), pressMod, lift, ring, lookClasses(thumbPaint()).class]
+      return [corner, fade(), pressMod, lift, ring, lookClasses(thumbPaint()).class]
         .filter(Boolean)
         .join(" ");
     },
@@ -419,10 +420,12 @@ const sliderValueClass = () =>
 const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));
 
 /**
- * The `fill` recipe's gradient and edge. A vertical track turns the theme's gradient a quarter turn;
+ * The run's paint: the flat color `slider.range` states, else the `fill` recipe's gradient and edge. A vertical track turns the theme's gradient a quarter turn;
  * an edge is drawn at the control stroke width, and no edge sets the width to zero.
  */
 function primaryFill(vertical: boolean): ViewStyle {
+  const range = control("slider").range;
+  if (range !== null) return { backgroundColor: range, borderWidth: 0 };
   const fill = control("fill");
   return {
     ...(fill.gradient === null
@@ -434,6 +437,11 @@ function primaryFill(vertical: boolean): ViewStyle {
       ? { borderWidth: 0 }
       : { borderWidth: stroke.control, borderColor: fill.edge }),
   };
+}
+
+/** The groove's corner (`track.corner`), at most half its thickness; its run takes the same. */
+function grooveCorner(): string {
+  return `rounded-[${Math.min(control("track").corner, control("slider").height / 2)}px]`;
 }
 
 function fillSpan(from: number, to: number, vertical: boolean): ViewStyle {

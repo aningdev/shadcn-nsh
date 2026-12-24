@@ -10,12 +10,26 @@ const SUNKEN =
 const FIELD_SUNKEN =
   "inset -1px -1px rgb(255 255 255), inset 1px 1px rgb(128 128 128), inset -2px -2px rgb(223 223 223), inset 2px 2px rgb(10 10 10)";
 
+/** The white of a field, a box and a switch's groove. */
+const WELL = { light: "oklch(1 0 0)", dark: "oklch(0.2393 0 89.9)" };
+
 const RAISED_DARK =
   "inset -1px -1px rgb(0 0 0), inset 1px 1px rgb(232 232 232), inset -2px -2px rgb(106 106 106), inset 2px 2px rgb(85 85 85)";
 const SUNKEN_DARK =
   "inset -1px -1px rgb(232 232 232), inset 1px 1px rgb(0 0 0), inset -2px -2px rgb(85 85 85), inset 2px 2px rgb(106 106 106)";
 const FIELD_SUNKEN_DARK =
   "inset -1px -1px rgb(232 232 232), inset 1px 1px rgb(106 106 106), inset -2px -2px rgb(85 85 85), inset 2px 2px rgb(0 0 0)";
+
+/**
+ * 98.css's progress blocks. The fill covers the groove, so it redraws the groove's top and bottom
+ * bevel over the blocks; they count from the leading edge, which so always ends on a whole one.
+ */
+const blocks = (top: string, under: string, lip: string, edge: string) =>
+  [
+    `linear-gradient(180deg, ${top} 0 1px, ${under} 1px 2px, transparent 2px)`,
+    `linear-gradient(0deg, ${edge} 0 1px, ${lip} 1px 2px, transparent 2px)`,
+    "repeating-linear-gradient(270deg, {primary} 0 10px, {secondary} 10px 12px)",
+  ].join(", ");
 
 export const win98 = defineTheme({
   id: "win98",
@@ -168,6 +182,16 @@ export const win98 = defineTheme({
       width: 1,
       offset: 2,
     },
+    // 98.css greys the text and lights it from below; the box keeps its grey.
+    disabled: {
+      replaceFace: true,
+      surface: {
+        border: "transparent",
+        shadow: "sm",
+        light: { foreground: "oklch(0.5999 0 89.9)" },
+        dark: { foreground: "oklch(0.62 0 89.9)" },
+      },
+    },
   },
   motion: {
     instant: { duration: 40, easing: "linear" },
@@ -200,7 +224,8 @@ export const win98 = defineTheme({
       },
     },
     button: {
-      pressed: { face: "secondary" },
+      // A tool button that is on stays sunken, on the page's own grey.
+      pressed: { face: { surface: "inset" } },
       outline: {
         face: "secondary",
         edge: "transparent",
@@ -212,10 +237,7 @@ export const win98 = defineTheme({
       destructive: { edge: "none" },
     },
     field: {
-      face: {
-        light: "oklch(1 0 0)",
-        dark: "oklch(0.2393 0 89.9)",
-      },
+      face: WELL,
       hover: { edge: "input" },
       shade: "inset",
       focus: { width: 1 },
@@ -224,18 +246,15 @@ export const win98 = defineTheme({
       size: { pointer: 14 },
       box: { pointer: 14 },
       corner: { pointer: 0, touch: 0 },
-      face: {
-        light: "oklch(1 0 0)",
-        dark: "oklch(0.2393 0 89.9)",
-      },
-      edge: { color: "input", disabled: "input" },
+      face: WELL,
+      edge: { color: "none", disabled: "none" },
+      // A chosen box stays a white well; only the black mark tells.
+      checked: { face: WELL, ink: "foreground" },
+      radio: { checked: { face: WELL, ink: "foreground" } },
     },
     switch: {
       corner: 0,
-      trackOffFace: {
-        light: "oklch(1 0 0)",
-        dark: "oklch(0.2393 0 89.9)",
-      },
+      trackOffFace: WELL,
       edge: { color: "input" },
       thumb: {
         corner: 0,
@@ -245,18 +264,27 @@ export const win98 = defineTheme({
         checked: { face: "secondary", edge: "border" },
       },
     },
-    track: { face: "secondary", edge: { color: "none" } },
-    fill: { gradient: null, edge: "none", highlight: "none" },
-    progress: { height: 16, thinHeight: 8 },
+    track: { face: "secondary", edge: { color: "none" }, corner: 0 },
+    fill: {
+      gradient: {
+        light: blocks("rgb(128 128 128)", "rgb(10 10 10)", "rgb(223 223 223)", "rgb(255 255 255)"),
+        dark: blocks("rgb(106 106 106)", "rgb(0 0 0)", "rgb(85 85 85)", "rgb(232 232 232)"),
+      },
+      edge: "none",
+      highlight: "none",
+    },
+    progress: { height: 20, thinHeight: 8 },
     slider: {
       height: { pointer: 4, touch: 4 },
       band: { pointer: 24 },
+      range: "transparent",
       thumb: {
+        corner: 0,
         size: { pointer: [11, 21], touch: [15, 28] },
         dragging: { pointer: [11, 21], touch: [15, 28] },
         face: "secondary",
         gradient: null,
-        edge: "border",
+        edge: "none",
       },
     },
     list: {
@@ -271,7 +299,7 @@ export const win98 = defineTheme({
       },
     },
     tabs: {
-      track: { corner: "control" },
+      track: { face: "none", corner: "control" },
       indicator: {
         light: { background: "secondary", border: "transparent" },
         dark: { background: "secondary", border: "transparent" },
