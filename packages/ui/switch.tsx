@@ -324,6 +324,9 @@ function geometry(size: SwitchSize): ResolvedSwitchGeometry {
   };
 }
 
+/** The track's corner: the theme's, at most half the track's height. */
+const trackCorner = (g: SwitchGeometry): number => Math.min(control("switch").corner, g.height / 2);
+
 /**
  * A switch's thumb: the `switch` recipe's thumb style, the theme stating an open switch's background,
  * edge and gradient in its own words (a field it leaves out keeps the unchecked thumb's).
@@ -434,7 +437,7 @@ function switchLook(
       const classes = [
         "rtl:-scale-x-100",
         lookClasses({
-          borderRadius: g.height / 2,
+          borderRadius: trackCorner(g),
           backgroundColor: look.trackOffFace,
           borderWidth: g.border,
           borderColor: invalid ? colors.destructive : (look.edge.color ?? "transparent"),
@@ -525,7 +528,7 @@ function switchLook(
         ...states.y,
         ...states.opacity,
         lookClasses({
-          borderRadius: Math.min(g.thumb, g.thumbHeight) / 2,
+          borderRadius: Math.min(control("switch").thumbCorner, g.thumb / 2, g.thumbHeight / 2),
           backgroundColor: off.backgroundColor,
           borderColor: offSurface ? "transparent" : off.borderColor,
           borderWidth: offSurface
@@ -577,9 +580,9 @@ function switchLook(
   };
 }
 
-/** Capsule focus ring matching the switch track (for a standalone switch). */
+/** Focus ring matching the switch track's corner (for a standalone switch). */
 function switchFocusStyle(size: SwitchSize = "md"): ViewStyle {
-  return { borderRadius: geometry(size).height / 2, ...feedback.focusRing() };
+  return { borderRadius: trackCorner(geometry(size)), ...feedback.focusRing() };
 }
 
 /**

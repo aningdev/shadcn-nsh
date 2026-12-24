@@ -15,6 +15,7 @@ import { mount, Text, View } from "nsh";
 
 import { faceColor, insetEdge } from "../../../packages/theme/runtime/surfaces";
 import materialTheme from "../../../packages/theme/themes/material/index";
+import retrouiTheme from "../../../packages/theme/themes/retroui/index";
 import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {
   Button,
@@ -108,6 +109,7 @@ function App() {
   return (
     <View>
       <Text>{`switch=${switchLine()}`}</Text>
+      <Text>{`corner=${control("switch").corner}/${control("switch").thumbCorner}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
       <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("dot").dot(choiceBox().box).size}`}</Text>
@@ -157,6 +159,7 @@ function App() {
       <Spinner diameter={40} tint={colors.primaryInk} />
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>
       <Button onPress={() => selectTheme(winuiTheme)}>WinUI</Button>
+      <Button onPress={() => selectTheme(retrouiTheme)}>RetroUI</Button>
       <Button onPress={() => selectTheme(null)}>NSH Gallery</Button>
     </View>
   );

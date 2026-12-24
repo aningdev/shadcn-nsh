@@ -326,6 +326,7 @@
 | `controls.choice.checked.face` | 复选框选中底面 | `{"face":"primary"}` | `{"face":"primary"}` | `{"face":"primary"}` | `primary` | `primary` |
 | `controls.choice.radio.checked.face` | 单选框选中面 | `{"face":"primary"}` | `none` | `{"face":"primary"}` | `none` | `primary` |
 | `controls.dot.inset` | 单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值 | 5 / 7 | 4 / 6 | 5 / 7 | 5 / 6 | 4 / 5 |
+| `controls.switch.corner` | 开关轨道的圆角；`full` 是胶囊，0 是方形 | `full` | `full` | `full` | `full` | `full` |
 | `controls.switch.size` | 默认开关轨道宽高 `[w, h]` | `[36,20]` / `[44,24]` | `[32,18]` / `[44,24]` | `[54,24]` / `[63,28]` | `[40,24]` / `[52,32]` | `[40,20]` / `[44,22]` |
 | `controls.switch.trackOffFace` | 开关关闭态轨道底色 | `{"surface":"inset"}` | `input` / `oklch(0.28969 0 0)` | `oklch(0.928 0.004 286.3)` / `{"surface":"inset"}` | `muted` | `{"surface":"inset"}` |
 | `controls.switch.trackOffShade` | 开关关闭态轨道取阴影的表面角色；none 为平的 | `inset` | `inset` | `inset` | `inset` | `inset` |
@@ -334,6 +335,7 @@
 | `controls.switch.edge.off` | 开关关闭态边框宽 | 1 | 0 | 0 | 2 | 1 |
 | `controls.switch.edge.on` | 开关打开态边框宽 | 1 | 0 | 0 | 0 | 0 |
 | `controls.switch.edge.color` | 开关边框色 | `border` | `none` | `none` | `input` | `input` |
+| `controls.switch.thumb.corner` | 开关旋钮的圆角；`full` 是圆 | `full` | `full` | `full` | `full` | `full` |
 | `controls.switch.thumb.size` | 开关滑块常态尺寸 | 16 / 20 | 16 / 20 | `[31,20]` / `[37,24]` | 16 / 20 | 12 / 14 |
 | `controls.switch.thumb.on` | 开关滑块打开态尺寸（`same` 表示不变，Material 为放大） | `same` | `same` | `same` | 20 / 24 | `same` |
 | `controls.switch.thumb.press` | 开关滑块按下态尺寸 | 18 / 22 | `same` | `[41,27]` / `[49,32]` | 22 / 28 | `[17,14]` / `[20,16]` |

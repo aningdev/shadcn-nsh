@@ -222,11 +222,13 @@ export const omarchy = defineTheme({
       radio: { checked: { face: "foreground" } },
     },
     switch: {
+      corner: 0,
       size: { pointer: [42, 22] },
       edge: { on: 0, color: { color: "foreground", alpha: 0.4 } },
       trackOffShade: "none",
       trackOffFace: { color: "foreground", alpha: 0.04 },
       thumb: {
+        corner: 0,
         press: "same",
         face: "muted-foreground",
         gradient: { light: null, dark: null },

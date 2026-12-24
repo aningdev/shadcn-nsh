@@ -363,6 +363,7 @@ export const baseSpec: ThemeSpec = {
     // The ring a 16 / 22 ring leaves round its 6 / 8 dot.
     dot: { inset: { pointer: 5, touch: 7 } },
     switch: {
+      corner: "full",
       size: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },
       trackOffShade: "inset",
@@ -372,6 +373,7 @@ export const baseSpec: ThemeSpec = {
       },
       edge: { off: 1, on: 1, color: "border" },
       thumb: {
+        corner: "full",
         size: { pointer: 16, touch: 20 },
         on: "same",
         press: { pointer: 18, touch: 22 },

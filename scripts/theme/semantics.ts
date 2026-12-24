@@ -521,6 +521,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.dot.edge.width": "指示点内描边线宽",
   "controls.dot.edge.color": "指示点内描边色；none 无描边",
   "controls.dot.color": "滑杆手柄内点颜色；缺省时手柄是一整盘（无内点）",
+  "controls.switch.corner": "开关轨道的圆角；`full` 是胶囊，0 是方形",
+  "controls.switch.thumb.corner": "开关旋钮的圆角；`full` 是圆",
   "controls.switch.size": "默认开关轨道宽高 `[w, h]`",
   "controls.switch.trackOffFace": "开关关闭态轨道底色",
   "controls.switch.trackOffShade": "开关关闭态轨道取阴影的表面角色；none 为平的",

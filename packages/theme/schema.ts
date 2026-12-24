@@ -670,6 +670,8 @@ export interface ControlsSpec {
   };
   readonly switch: {
     readonly size: TieredOrFlat<readonly [number, number]>;
+    /** The track's corner, at most half its height, so `"full"` is a capsule and `0` a square track. */
+    readonly corner: SlotCorner;
     /** The track's off fill; a theme whose off track is its well writes `{ surface: "inset" }`. */
     readonly trackOffFace: ModeOrFlat<FaceExpr>;
     /** The shade in the off track; the on track takes the primary face's own. */
@@ -685,6 +687,8 @@ export interface ControlsSpec {
     };
     readonly thumb: {
       readonly size: TieredOrFlat<SlotSize>;
+      /** The thumb's corner, at most half its shorter side, so `"full"` is a disc. */
+      readonly corner: SlotCorner;
       /** Retained numeric degenerate slot: Material grows thumb when checked; others use `"same"`. */
       readonly on: TieredOrFlat<SlotSize>;
       readonly press: TieredOrFlat<SlotSize>;

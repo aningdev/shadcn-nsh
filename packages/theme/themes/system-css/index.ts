@@ -191,10 +191,12 @@ export const systemCss = defineTheme({
       radio: { checked: { face: "primary" } },
     },
     switch: {
+      corner: 2,
       trackOffFace: "background",
       trackOffShade: "none",
       edge: { off: 1.5, on: 1.5, color: "foreground" },
       thumb: {
+        corner: 0,
         face: "foreground",
         gradient: null,
         edge: "foreground",

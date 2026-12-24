@@ -222,11 +222,13 @@ export const retroui = defineTheme({
       radio: { checked: { face: "primary" } },
     },
     switch: {
+      corner: 0,
       size: { pointer: [44, 24], touch: [48, 28] },
       trackOffFace: "transparent",
       trackOffShade: "none",
       edge: { off: 2, on: 2, color: "foreground" },
       thumb: {
+        corner: 0,
         press: { pointer: 16, touch: 20 },
         face: "primary",
         gradient: null,
