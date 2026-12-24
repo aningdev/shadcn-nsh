@@ -64,10 +64,11 @@ function Home() {
             Styled UI for Native Shell, owned by your app.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-balance text-[color-mix(in_oklab,var(--brand-ink-dark)_72%,transparent)] sm:text-lg">
-            Themeable components built on nsh/base, copied into your app with one command.
+            One command starts an app for desktop, mobile and the web, with themeable components
+            copied in as your own source.
           </p>
           <div className="mt-7 w-full max-w-md text-left">
-            <CommandBlock code="npx shadcn-nsh@latest init" className="hero-command" />
+            <CommandBlock code="npx shadcn-nsh@latest create my-app" className="hero-command" />
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -97,6 +98,20 @@ function Home() {
           </p>
         </div>
         <ShowcaseFrame />
+        <div className="mt-6 grid grid-cols-1 items-center gap-4 md:grid-cols-2">
+          <p className="text-fd-muted-foreground text-sm leading-6">
+            Start your own project from this app, with every scene's source to keep or delete.{" "}
+            <Link
+              to="/docs/$"
+              params={{ _splat: "templates" }}
+              hash="the-showcase-template"
+              className="text-fd-foreground underline underline-offset-2"
+            >
+              About the showcase template
+            </Link>
+          </p>
+          <CommandBlock code="npx shadcn-nsh@latest create my-showcase -t showcase" />
+        </div>
       </section>
 
       <section className="mx-auto w-full max-w-[1200px] px-4 pb-14 sm:px-6">
