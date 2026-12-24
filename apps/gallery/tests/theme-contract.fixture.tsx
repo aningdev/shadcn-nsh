@@ -20,13 +20,15 @@ import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 function App() {
   return (
     <View>
-      <Each of={ALL_THEMES} key={(theme) => theme.id}>
-        {(theme) => (
-          <Button testID={`select-${theme().id}`} onPress={() => selectTheme(theme())}>
-            {theme().id}
-          </Button>
-        )}
-      </Each>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        <Each of={ALL_THEMES} key={(theme) => theme.id}>
+          {(theme) => (
+            <Button testID={`select-${theme().id}`} onPress={() => selectTheme(theme())}>
+              {theme().id}
+            </Button>
+          )}
+        </Each>
+      </View>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Button testID="button" variant="secondary">
         Probe

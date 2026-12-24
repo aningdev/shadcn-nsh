@@ -142,6 +142,13 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
     platforms: [],
     reference: { name: "Glisse", href: "https://github.com/0kzh/glisse" },
   },
+  aqua: {
+    id: "aqua",
+    title: "Aqua",
+    material: "Gel",
+    platforms: [],
+    reference: { name: "aqua", href: "https://github.com/igorfelipeduca/aqua" },
+  },
 };
 
 /** Binding for a default theme import: `nsh-gallery` → `nshGallery`. */

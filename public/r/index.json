@@ -557,6 +557,29 @@
       ]
     },
     {
+      "name": "theme-aqua",
+      "type": "registry:theme",
+      "title": "Theme: Aqua",
+      "description": "Mac OS X Aqua look (`themes/aqua.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/aqua/theme.json",
+          "type": "registry:file",
+          "target": "themes/aqua/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/aqua/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/aqua/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/aqua/index.ts",
+          "type": "registry:lib",
+          "target": "themes/aqua.ts"
+        }
+      ]
+    },
+    {
       "name": "i18n",
       "type": "registry:file",
       "title": "Interface text",

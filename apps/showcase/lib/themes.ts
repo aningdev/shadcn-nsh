@@ -1,6 +1,7 @@
 // The theme each palette of `palettes.ts` draws in.
 import type { AppTheme } from "@/lib/ui/theme";
 import apple from "@/themes/apple";
+import aqua from "@/themes/aqua";
 import arwes from "@/themes/arwes";
 import bisel from "@/themes/bisel";
 import coss from "@/themes/coss";
@@ -38,4 +39,5 @@ export const THEMES: Record<PaletteId, AppTheme> = {
   webtui,
   omarchy,
   glisse,
+  aqua,
 };

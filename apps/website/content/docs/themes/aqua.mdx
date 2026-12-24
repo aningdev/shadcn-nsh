@@ -1,0 +1,38 @@
+---
+title: Aqua
+description: "Mac OS X Aqua: gel buttons, a pinstriped sidebar, white beads on sunken grooves, a barber-pole progress bar."
+---
+
+import {
+  ThemeInstall,
+  ThemeIntro,
+  ThemeSurfaces,
+  ThemeTokenLead,
+  ThemeTokens,
+} from "../../../src/components/fd/theme-sections";
+
+<ThemeIntro id="aqua" />
+
+## Installation
+
+<ThemeInstall id="aqua" />
+
+## Tokens
+
+<ThemeTokenLead />
+
+### The appearance roles
+
+<ThemeTokens id="aqua" group="roles" />
+
+### The shared values
+
+<ThemeTokens id="aqua" group="shared" />
+
+## Surfaces
+
+<ThemeSurfaces id="aqua" />
+
+## Materials
+
+Sidebars, toolbars, menus, dialogs and tooltips use the `glass` material. Toolbars and sidebars draw system glass on iOS 26, macOS 26 and Android 13, which bends what is behind it. Everywhere else the pane is a blurred, saturated fill with a lit rim and a faint colour split drawn at its sides; that part does not bend the backdrop.
