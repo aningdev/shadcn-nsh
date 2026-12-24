@@ -2,7 +2,7 @@
 
 Theme v7 的现行契约。**材质**是一个可选通道：表面写材质名（`clear` / `glass` / `mist` / `frosted` / `acrylic` / `smoked` / `mica`），运行时按材质表、平台与宿主沿阶梯落档：系统窗口 → 系统玻璃 → 原生材质 → **CSS** → **Solid**（角色自己的不透明底，`material: null` 总是 Solid）。表面只用 CSS 与平台 props 表达（背景、边、阴影、`backdropFilter`、`glassEffect`、弹层平台 props）；平台、宿主与嵌套由 `materialMode` 决定落点，减弱动态由编译器按确定的档位回退，组件层不分支。实现细节写在 `packages/theme` 的代码注释里。
 
-真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`；`shadcn`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
+真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`；`shadcn`、`heroui`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
 `bun run theme:build` 从解析后的 spec 单向导出三样东西。运行时只读 `theme.json` 与 TypeScript spec：
 
@@ -217,7 +217,7 @@ flowchart TB
 - 弹出选项的持久选中铺 `list.option.selected`（比高亮轻一档；触屏 sheet 不铺，只留标记），按 `list.item.selectedMark` 留标记（`check` 尾随对勾，`pill` 前置 3×16 强调竖条，WinUI 用后者）；Command 行只报语义；弹出选项（含 Combobox）最小行高取 `list.item.rowHeight` 的 `title` / `detail`。
 - 临时高亮铺 `list.option.highlight`，菜单行也读它；官方画廊是品牌着色 wash；Apple 是实心 `primary`（AppKit 菜单当前行），行内标题、备注、图标、标记与危险色一并换成 `primary-foreground`（`control("list").option.contentInk`，组件经 `currentRowInk` 取）；其余主题是前景色透明叠加。
 - 持续列表的悬停、临时高亮与选中都是前景色中性状态层，不用 `accent` 或 `primary` 着色，行内文字保持 `foreground`；要彩色选中由应用在行上设置。
-- 五套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：行不描边。
+- 六套主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：行不描边。
 
 **系统选中材质（`list.item.selectedMaterial`）。** Apple 写 `"system"`：macOS 上 Listbox 行（侧栏导航也是它）与 Tree 的默认行选中时，用系统的 `selection` 材质（`withinWindow`）代替 `list.item.selected` 填充，悬停在材质上叠 `list.item.hover`。组件读 `control("list").selectedRow` 的 `class` 与 `platformProps`；只收 class 的行（`DataTable`、应用自绘的树行）读 `selectedClass`，保持填充。其他平台与主题、弹出选项、日历格、分页都用填充。
 
@@ -324,7 +324,7 @@ interface Material extends MaterialFields {
 - **材质表**：`packages/theme/materials.ts` 的 `materials` 是 7 个内置材质（`clear`、`glass`、`mist`、`frosted`、`acrylic`、`smoked`、`mica`）的唯一来源；`defineMaterials` 用 `extends` 复用已有材质，`materialOf(theme, name)` 给出某套主题下的结果（材质表加该主题的覆盖），字段 `tint` 支持按外观分写。`clear` 与 `glass` 是不带 tint 的玻璃类，`mist` / `frosted` 也是玻璃类，用该层自己的底色着色（`tint: { fill: alpha }`，反色的 tooltip 上同样成立）；`acrylic` / `smoked` / `mica` 不是玻璃类，其中只有 `smoked` 带 tint。是否玻璃类由有没有 `glass` 键判定。
 - **表面只写材质名**：`surfaces.<role>.material: MaterialName | null`；`null` 或省略（主题继承到无材质时）表示不用材质，固定画 **Solid**，不随平台变化。`material` 的允许角色仍是 `chrome`、`overlay`、`modal`、`hint`、`glass`；`glass` 系统玻璃只在支持 Liquid Glass 且层级为 `chrome` / `dock`（角色 `chrome` / `glass`）时绘制。iOS `backdropMaterial` 始终配固定 30px 的 `backdropFilter`（`IOS_MATERIAL_BLUR_PX`）。
 - **`ThemeSpec.materials`**：主题或补丁只能覆盖材质表里已有的名字与字段，`defineTheme` 拒绝未知材质名、未知字段和非法值；覆盖按字段替换（`opacity`、`tint` 整项替换），多级 `extends` 通过 `mergeMaterial` 合并。表面不直接内联材质参数。
-- **内置主题**：Apple 的 `chrome` / `overlay` / `hint` 用 `acrylic`，`modal` 用 `mica`，`glass` 用 `glass`；WinUI 3 的 `chrome` / `modal` 用 `mica`，`overlay` / `hint` / `glass` 用 `acrylic`；NSH Gallery 仅 `glass` 用 `glass`；Material 与 shadcn/ui 不带材质。七种内置材质及其平台参数、五套主题的角色选择见 [`theme-materials.md`](theme-materials.md)。
+- **内置主题**：Apple 的 `chrome` / `overlay` / `hint` 用 `acrylic`，`modal` 用 `mica`，`glass` 用 `glass`；WinUI 3 的 `chrome` / `modal` 用 `mica`，`overlay` / `hint` / `glass` 用 `acrylic`；NSH Gallery 仅 `glass` 用 `glass`；Material、shadcn/ui 与 HeroUI 不带材质。七种内置材质及其平台参数、六套主题的角色选择见 [`theme-materials.md`](theme-materials.md)。
 - **五档阶梯**：`materialMode` 依次是 `window` → `glass` → `native` → `css` → `opaque`（Solid）。前四档都画不了（或 `material: null`、嵌套、`options.terminal`）时使用 Solid —— 角色自己的不透明底，没有平台 props、没有 `backdropFilter`。**chrome 不写死 Solid**：它按同一阶梯落档，web、Windows 视图、Android 31+ 视图与 Linux 都能画 CSS 档，系统窗口/玻璃/原生可画时照常画。web 与 Linux 的 view 和 popup 都画 CSS，Windows 与 Android 31+ 只有 view 画 CSS。
 
 **三层分工与新增材质。**
@@ -580,17 +580,17 @@ flowchart LR
 - nsh 里视图 hover 高于 focus-within，带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。
 - `field.shade` 是字段静止时取阴影的表面角色，与 `button.shade`、`choice.shade` 一样只取 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
-**加槽的门槛。** 槽是契约里最贵的键：每加一个，五套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
+**加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要有取值（可以沿用缺省），组件按值画的分支也多一路。新槽三条都满足才加：
 
 1. 差异写不成已有层角色或槽上的值（`resolveSurface({ role })`、`field`、`choice`、`list`、`popup` 等）。先复用最近的槽：分段控件读 `tabs`，标签式的小块读 `badge`。
-2. 差异在某个设计语言里有出处：一份平台规范（HIG、Material、Fluent），或一套真实主题要它，在上面这张表或该主题的 README 里点名。缺省值让不设它的主题画法不变。契约要表达的是设计语言，不只是随库分发的五套主题：第三方主题与以后扩展到别的主题上的取值都算。
+2. 差异在某个设计语言里有出处：一份平台规范（HIG、Material、Fluent），或一套真实主题要它，在上面这张表或该主题的 README 里点名。缺省值让不设它的主题画法不变。契约要表达的是设计语言，不只是随库分发的六套主题：第三方主题与以后扩展到别的主题上的取值都算。
 3. 是值，不是结构：组件按值画同一种画法，不因槽值换一套布局。
 
 新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。门槛只管新键，不回溯已有键：已有键按现行契约为准。
 
 控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。没有控件的角色组也按角色命名（`chart`）。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
-[`theme-values.md`](theme-values.md) 列出五套主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+[`theme-values.md`](theme-values.md) 列出六套主题（NSH Gallery、shadcn/ui、HeroUI、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支；HeroUI 的取值来源与取舍写在 `themes/heroui` 的 README。
 
 ## 系统控件
 

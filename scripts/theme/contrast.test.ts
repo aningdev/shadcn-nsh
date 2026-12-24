@@ -235,10 +235,12 @@ describe("themeFills", () => {
         listFillsOn(theme, "light", glass, "glass"),
       ];
       for (const fills of popups) {
-        const chosen = fills.find((r) => r.fill === "list.option.selected")!;
         const current = fills.find((r) => r.fill === "list.option.highlight")!;
-        expect(chosen.pass).toBe(true);
         expect(current.pass).toBe(true);
+        // A theme may mark its chosen row by the check alone, with no fill to compare.
+        if (theme.spec.controls.list.option.selected === "transparent") continue;
+        const chosen = fills.find((r) => r.fill === "list.option.selected")!;
+        expect(chosen.pass).toBe(true);
         // nsh-gallery's current row differs by its brand hue, not only by lightness.
         if (theme.id === nshGallery.id) continue;
         expect(Math.abs(current.deltaL)).toBeGreaterThan(Math.abs(chosen.deltaL));

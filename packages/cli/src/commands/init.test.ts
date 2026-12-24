@@ -274,7 +274,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, apple, material, winui, native.',
+      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, heroui, apple, material, winui, native.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
     expect(current.exists("theme.json")).toBe(false);
@@ -290,7 +290,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, apple, material, winui, native.',
+      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, heroui, apple, material, winui, native.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
   });

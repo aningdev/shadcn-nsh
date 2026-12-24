@@ -13,6 +13,7 @@ type ThemeModule = { default: AppTheme };
 const themes: Record<PaletteId, () => Promise<ThemeModule>> = {
   "nsh-gallery": () => import("@shadcn-nsh/theme-nsh-gallery"),
   shadcn: () => import("@shadcn-nsh/theme-shadcn"),
+  heroui: () => import("@shadcn-nsh/theme-heroui"),
   apple: () => import("@shadcn-nsh/theme-apple"),
   material: () => import("@shadcn-nsh/theme-material"),
   winui: () => import("@shadcn-nsh/theme-winui"),

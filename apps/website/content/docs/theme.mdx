@@ -78,7 +78,7 @@ MEDIA_INK; // ink on a photo
 
 ### System accent
 
-- `accent` chooses where `primary` comes from: `"theme"` keeps the palette — default for `nsh-gallery` and `shadcn`; `"system"` follows NSH's `accentColor()` for Apple, Material and WinUI 3, keeping its `primary` where the platform reports none (iOS, terminal, web).
+- `accent` chooses where `primary` comes from: `"theme"` keeps the palette — default for `nsh-gallery`, `shadcn` and `heroui`; `"system"` follows NSH's `accentColor()` for Apple, Material and WinUI 3, keeping its `primary` where the platform reports none (iOS, terminal, web).
 - A patch that states `tokens.light.primary` or `tokens.dark.primary` resolves to `"theme"` unless it also sets `accent: "system"`; `selectTheme(theme, accent)`'s second argument chooses `"theme"`, `"system"` or a color for the running app.
 - With the system color, `primary` takes it; `primary-foreground` keeps the theme's label while it reaches `3:1`, else white or near-black; `primary-ink` and `ring` keep `4.5:1` text and `3:1` non-text contrast; `tints.primary` follows; Material's `{primary}` neutrals re-tint.
 - System color changes update the active theme immediately; `system-*` controls advertise the active `primary` as `accentColor`. Theme Studio exposes Inherit / Theme / System.
@@ -253,7 +253,7 @@ Window-level `chrome` uses `window` only when the app opts in (`nsh.json` `windo
 
 ### Which theme uses which glass
 
-The matrix is generated from the five theme specs (`scripts/theme/materials-matrix.ts`); `bun run docs:materials` writes `docs/theme-materials.md`; `bun run check:theme` fails when stale.
+The matrix is generated from the six theme specs (`scripts/theme/materials-matrix.ts`); `bun run docs:materials` writes `docs/theme-materials.md`; `bun run check:theme` fails when stale.
 
 <ThemeMaterialMatrix />
 
@@ -340,6 +340,7 @@ buttonCorner("md"); // the theme's button corner: 999 for "full", a point count,
 | Theme                   | `control` | `container` | `modal` | Button corner                          |
 | ----------------------- | --------- | ----------- | ------- | -------------------------------------- |
 | `nsh-gallery`, `shadcn` | 8         | 12          | 14      | `control`                              |
+| `heroui`                | 12        | 24          | 24      | `full`                                 |
 | `apple`                 | 8         | 12          | 16      | `full` on touch, 5/6/`full` on pointer |
 | `material`              | 4         | 12          | 28      | `full`                                 |
 | `winui`                 | 4         | 8           | 8       | `control`                              |

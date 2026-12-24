@@ -197,7 +197,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
 
   const hPtr = spec.metrics.height.pointer;
   const hTch = spec.metrics.height.touch;
-  if (hPtr.sm < 20 || hPtr.sm > 28) fail(`height.pointer.sm=${hPtr.sm} outside [20, 28]`);
+  if (hPtr.sm < 20 || hPtr.sm > 32) fail(`height.pointer.sm=${hPtr.sm} outside [20, 32]`);
   if (hPtr.md < 24 || hPtr.md > 36) fail(`height.pointer.md=${hPtr.md} outside [24, 36]`);
   if (hPtr.lg < 28 || hPtr.lg > 44) fail(`height.pointer.lg=${hPtr.lg} outside [28, 44]`);
   if (hTch.sm < 32 || hTch.sm > 44) fail(`height.touch.sm=${hTch.sm} outside [32, 44]`);

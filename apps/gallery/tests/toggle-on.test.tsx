@@ -6,7 +6,7 @@ import { openGallery } from "./kit";
 // The on-state label reads on its face in every built-in theme and appearance: the face (a fill,
 // composited over white or black when it is translucent — a `tinted` toggle's wash is) and the label's ink
 // hold WCAG text contrast.
-const themes = ["build-time", "nsh-gallery", "shadcn", "apple", "material", "winui"];
+const themes = ["build-time", "nsh-gallery", "shadcn", "apple", "material", "winui", "heroui"];
 const variants = ["ghost", "outline", "tinted"];
 const TEXT = 4.5;
 /** Apple's on fill is the system blue with white, a pair the theme keeps below AA as the platform

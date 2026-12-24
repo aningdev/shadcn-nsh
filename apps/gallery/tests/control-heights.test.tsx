@@ -7,7 +7,7 @@ import { openGallery } from "./kit";
  * theme's `controlHeight`, so a row of them lines up whatever theme is selected.
  */
 const sizes = ["sm", "md", "lg"] as const;
-const themes = ["build-time", "shadcn", "apple", "material", "winui"] as const;
+const themes = ["build-time", "shadcn", "heroui", "apple", "material", "winui"] as const;
 
 function height(app: App, part: string, size: string): number {
   const box = app.layout(`id:${part}-${size}`);

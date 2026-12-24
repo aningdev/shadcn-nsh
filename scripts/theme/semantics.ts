@@ -1,5 +1,5 @@
 /**
- * The values the five themes resolve to, as a page: `docs/theme-values.md`.
+ * The values the six themes resolve to, as a page: `docs/theme-values.md`.
  *
  *   bun run docs:semantics           # write the page
  *   bun run docs:semantics --check   # exit 1 when the page is stale
@@ -29,10 +29,11 @@ export const PAGE = "docs/theme-values.md";
 /** A field no theme states, and the placeholder a table writes for it. */
 export const MISSING = "—";
 
-/** The five themes, in column order. */
+/** The six themes, in column order. */
 export const COLUMNS = [
   { id: "nsh-gallery", label: "NSH Gallery" },
   { id: "shadcn", label: "shadcn/ui" },
+  { id: "heroui", label: "HeroUI" },
   { id: "apple", label: "Apple" },
   { id: "material", label: "Material" },
   { id: "winui", label: "WinUI" },
@@ -99,7 +100,7 @@ const keysOf = (a: Json, b: Json): string[] => union(Object.keys(a), Object.keys
 
 type Cells = Map<string, string>;
 
-/** Read the five platform themes from `ALL_THEMES`. */
+/** Read the six themes from `ALL_THEMES`. */
 export function readThemes(): Theme[] {
   return COLUMNS.map(({ id, label }) => {
     const found = ALL_THEMES.find((t) => t.id === id);

@@ -3,11 +3,13 @@ import { expect, test } from "nsh/test";
 import { openGallery } from "./kit";
 
 const themes = [
-  { button: "Theme gallery", id: "nsh-gallery" },
-  { button: "Theme shadcn", id: "shadcn" },
-  { button: "Theme apple", id: "apple" },
-  { button: "Theme material", id: "material" },
-  { button: "Theme winui", id: "winui" },
+  { button: "Theme gallery", id: "nsh-gallery", edges: 4 },
+  { button: "Theme shadcn", id: "shadcn", edges: 4 },
+  // HeroUI's fields are borderless at rest: the ring in their shadow is the edge.
+  { button: "Theme heroui", id: "heroui", edges: 0 },
+  { button: "Theme apple", id: "apple", edges: 4 },
+  { button: "Theme material", id: "material", edges: 4 },
+  { button: "Theme winui", id: "winui", edges: 4 },
 ] as const;
 
 // OtpInput's cells are internal to its host and have no addressable node of their own; its
@@ -49,7 +51,7 @@ for (const scheme of ["light", "dark"] as const) {
               : app.viewStyle(`id:${id}`);
           expect(style).toBeDefined();
           if (variant === "default") {
-            expect(drawnEdges(style?.borderColors)).toHaveLength(4);
+            expect(drawnEdges(style?.borderColors)).toHaveLength(theme.edges);
           } else if (variant === "soft") {
             expect(style?.backgroundColor).toBeDefined();
             expect(drawnEdges(style?.borderColors)).toEqual([]);
@@ -65,8 +67,10 @@ for (const scheme of ["light", "dark"] as const) {
               : app.viewStyle(`id:${invalidId}`);
           expect(invalid).toBeDefined();
           const edges = drawnEdges(invalid?.borderColors);
-          expect(edges).toHaveLength(4);
-          expect(new Set(edges)).toEqual(new Set([danger]));
+          // A borderless field shows its error by outline, which `viewStyle` does not report; the
+          // look recipe tests (`looks.test.ts`) cover it.
+          expect(edges).toHaveLength(theme.edges);
+          if (theme.edges > 0) expect(new Set(edges)).toEqual(new Set([danger]));
           if (variant === "soft") expect(invalid?.backgroundColor).toBeDefined();
         }
       }

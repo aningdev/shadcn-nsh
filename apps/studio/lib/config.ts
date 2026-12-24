@@ -19,6 +19,7 @@ import { defineTheme } from "../../../packages/theme/schema";
 import { applySeeds } from "../../../packages/theme/seeds";
 import type { ThemeSeeds } from "../../../packages/theme/seeds";
 import appleTheme from "../../../packages/theme/themes/apple";
+import herouiTheme from "../../../packages/theme/themes/heroui";
 import materialTheme from "../../../packages/theme/themes/material";
 import nshGalleryTheme from "../../../packages/theme/themes/nsh-gallery";
 import shadcnTheme from "../../../packages/theme/themes/shadcn";
@@ -216,6 +217,7 @@ const PALETTE_IDS = PALETTES.map((palette) => palette.id);
 export const BASE_THEMES: Record<PaletteId, AppTheme> = {
   "nsh-gallery": nshGalleryTheme,
   shadcn: shadcnTheme,
+  heroui: herouiTheme,
   apple: appleTheme,
   material: materialTheme,
   winui: winuiTheme,

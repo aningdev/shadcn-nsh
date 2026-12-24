@@ -1,5 +1,5 @@
 /**
- * Editorial labels for the five built-in themes. Colors, radii, and surface roles come from
+ * Editorial labels for the six built-in themes. Colors, radii, and surface roles come from
  * `themePages()`; this file only names the design system, the platforms `nativeTheme()` selects,
  * and the public reference. A palette missing here fails the type check.
  */
@@ -30,6 +30,13 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
     material: "Flat",
     platforms: [],
     reference: { name: "shadcn/ui", href: "https://ui.shadcn.com/" },
+  },
+  heroui: {
+    id: "heroui",
+    title: "HeroUI",
+    material: "Flat",
+    platforms: [],
+    reference: { name: "HeroUI", href: "https://heroui.com/" },
   },
   apple: {
     id: "apple",

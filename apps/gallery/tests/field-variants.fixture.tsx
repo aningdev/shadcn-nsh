@@ -4,6 +4,7 @@ import { colors, currentTheme, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
+import heroui from "../../../packages/theme/themes/heroui/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
@@ -45,6 +46,7 @@ function App() {
         <ThemeButton name="build-time" theme={null} />
         <ThemeButton name="gallery" theme={nshGallery} />
         <ThemeButton name="shadcn" theme={shadcn} />
+        <ThemeButton name="heroui" theme={heroui} />
         <ThemeButton name="apple" theme={apple} />
         <ThemeButton name="material" theme={material} />
         <ThemeButton name="winui" theme={winui} />
