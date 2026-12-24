@@ -4,7 +4,7 @@
 
 > WebTUI's terminal look: one monospaced face, square corners, plain lines, no shadows, and a press that swaps ink and ground.
 
-WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, hover fills or motion.
+WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, control hover fills or motion.
 
 Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of WebTUI. [WebTUI ↗](https://github.com/webtui/webtui)
 

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: WebTUI
-description: "WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, hover fills or motion."
+description: "WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, control hover fills or motion."
 colors:
   scrim: "#00000099"
   light:
@@ -200,7 +200,7 @@ components:
 
 ## Overview
 
-WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, hover fills or motion.
+WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, control hover fills or motion.
 
 ## Colors
 
@@ -275,4 +275,4 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 - **Do:** Keep controls square and shadows off.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not add colour accents, rounded corners or shadows.
-- **Don't:** Do not add hover fills or motion.
+- **Don't:** Do not add hover fills to controls, or motion.

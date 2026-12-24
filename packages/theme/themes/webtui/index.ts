@@ -256,8 +256,6 @@ export const webtui = defineTheme({
     },
     list: {
       item: {
-        hover: "transparent",
-        highlight: "transparent",
         selected: { color: "foreground", alpha: 0.18 },
         selectedHover: { color: "foreground", alpha: 0.22 },
       },
@@ -266,7 +264,7 @@ export const webtui = defineTheme({
   },
   meta: {
     overview:
-      "WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, hover fills or motion.",
+      "WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, control hover fills or motion.",
     elevationNote: "No shadows or elevation; only 1px outline edges and inverted pressed fills.",
     dos: [
       "Use filled monochrome primary buttons and flat line controls.",
@@ -274,7 +272,7 @@ export const webtui = defineTheme({
     ],
     donts: [
       "Do not add colour accents, rounded corners or shadows.",
-      "Do not add hover fills or motion.",
+      "Do not add hover fills to controls, or motion.",
     ],
   },
 });
