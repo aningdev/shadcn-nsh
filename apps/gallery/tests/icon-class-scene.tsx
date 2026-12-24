@@ -6,12 +6,12 @@ import { View } from "nsh";
 import {
   Button,
   IconButton,
+  iconImage,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
   TabTitle,
-  iconImage,
 } from "../../../packages/ui";
 
 // `#000` is the template ink an image is recoloured from, never painted.

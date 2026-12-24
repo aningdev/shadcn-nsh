@@ -9,7 +9,7 @@
  * is there in its place, a key that is not on the next line at its siblings' indent (or inline
  * in an object that is on one line) — arrays of plain values on one line, objects a key a line.
  */
-import { findNodeAtLocation, parseTree, type JSONPath, type Node } from "jsonc-parser";
+import { findNodeAtLocation, type JSONPath, type Node, parseTree } from "jsonc-parser";
 
 /** The parse options the edits read with: JSONC, as tsconfig allows. */
 const READ = { allowTrailingComma: true } as const;

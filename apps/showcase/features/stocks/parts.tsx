@@ -3,13 +3,13 @@
 // gallery's `stocks/parts.tsx`, on this library's theme.
 import {
   Animated,
+  type AnimatedNode,
   createAnimatedValue,
   Easing,
   effect,
   type JSX,
   signal,
   Text,
-  type AnimatedNode,
   untracked,
   View,
 } from "nsh";
@@ -18,10 +18,10 @@ import {
   alpha,
   colors,
   isDark,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
 } from "@/lib/ui/theme";
 
 import type { Quote } from "./market";

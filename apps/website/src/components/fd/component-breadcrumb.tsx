@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { KIND_LABELS, type ComponentKindId } from "@/lib/kinds";
+import { type ComponentKindId, KIND_LABELS } from "@/lib/kinds";
 
 /** The trail above a component page's title: Components › Kind › Title. */
 export function ComponentBreadcrumb({ kind, title }: { kind: ComponentKindId; title: string }) {

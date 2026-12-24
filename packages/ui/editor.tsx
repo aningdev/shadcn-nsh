@@ -16,7 +16,7 @@ import { control, font, resolveSurface, rounded } from "../theme";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
-import { mergeClasses, joinClass, lookClasses, placeholderInkClass } from "./lib/look";
+import { joinClass, lookClasses, mergeClasses, placeholderInkClass } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { Toggle } from "./toggle";

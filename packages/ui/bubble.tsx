@@ -9,7 +9,7 @@ import {
   type LinkProps as BaseLinkProps,
 } from "nsh/base";
 
-import { CAPSULE_RADIUS, colors, feedback, rounded, tints, shape, stroke } from "../theme";
+import { CAPSULE_RADIUS, colors, feedback, rounded, shape, stroke, tints } from "../theme";
 import { disabledClass, pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { MessageContext } from "./lib/message";
@@ -24,13 +24,7 @@ import { AsText } from "./lib/utils";
  * runs the full width); `destructive`, a failed or dangerous turn.
  */
 export type BubbleVariant =
-  | "default"
-  | "secondary"
-  | "muted"
-  | "tinted"
-  | "outline"
-  | "ghost"
-  | "destructive";
+  "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive";
 
 /** Which side of the conversation a bubble sits on: `start` (what came in), `end` (what you send). */
 export type BubbleAlign = "start" | "end";

@@ -14,11 +14,11 @@ import {
   chart,
   colors,
   control,
-  rounded,
-  surfaceBorderWidth,
-  stroke,
   font,
   resolveSurface,
+  rounded,
+  stroke,
+  surfaceBorderWidth,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";

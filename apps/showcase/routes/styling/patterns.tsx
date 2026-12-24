@@ -40,14 +40,14 @@ import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
 import { controlSize } from "@/lib/ui/sizes";
 import {
   colors,
+  controlFace,
   feedback,
+  font,
+  shape,
   tints,
+  type Tone,
   toneColor,
   toneTint,
-  type Tone,
-  shape,
-  font,
-  controlFace,
 } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, DemoRow } from "../../components/kit";

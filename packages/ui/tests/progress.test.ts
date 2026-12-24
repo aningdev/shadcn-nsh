@@ -258,13 +258,15 @@ test("progressSweep rests in the middle with reduced motion", () => {
 
 test("a single indeterminate Progress runs its own sweep and stops when it settles", () => {
   let indeterminate = true;
-  let external: ReturnType<typeof progressSweep> | undefined;
+  const held: { external: ReturnType<typeof progressSweep> | undefined } = {
+    external: undefined,
+  };
   const props = {
     get indeterminate() {
       return indeterminate;
     },
     get sweep() {
-      return external;
+      return held.external;
     },
     value: 10,
   };
@@ -282,7 +284,7 @@ test("a single indeterminate Progress runs its own sweep and stops when it settl
   rerunEffects();
   expect(own.calls.length).toBe(callsAfterSettle + 1);
 
-  external = progressSweep();
+  held.external = progressSweep();
   const ownCallsBeforeShared = own.calls.length;
   rerunEffects();
   expect(own.stops).toBe(2);

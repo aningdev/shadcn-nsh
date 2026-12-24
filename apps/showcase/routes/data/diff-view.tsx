@@ -12,9 +12,9 @@ import { fontScale, platform, signal, Text, View } from "nsh";
 import { Button } from "@/components/ui/button";
 import {
   DiffHunkActions,
-  DiffView,
   diffHunkRow,
   type DiffStats,
+  DiffView,
   type DiffViewRef,
 } from "@/components/ui/diff-view";
 import { colors, terminal } from "@/lib/ui/theme";

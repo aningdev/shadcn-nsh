@@ -8,6 +8,7 @@ import {
   CAPSULE_RADIUS,
   colors,
   control,
+  type ResolvedSurface,
   resolveSurface,
   rounded,
   shape,
@@ -17,7 +18,6 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  type ResolvedSurface,
 } from "../../theme";
 import { joinClass, lookClasses } from "./look";
 import { density } from "./sizes";

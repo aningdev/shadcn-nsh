@@ -6,7 +6,7 @@ import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
-import { NavTabs, type NavDestination } from "@/packages/ui/nav-tabs";
+import { type NavDestination, NavTabs } from "@/packages/ui/nav-tabs";
 
 import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";

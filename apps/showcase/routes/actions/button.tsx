@@ -15,6 +15,7 @@ import {
   Copy,
   Download,
   GitMerge,
+  type IconNode,
   Link as LinkIcon,
   Lock,
   PanelLeft,
@@ -24,11 +25,9 @@ import {
   Share,
   Star,
   Trash,
-  type IconNode,
 } from "lucide";
 import {
   type AnimatedValue,
-  type Signal,
   Clipboard,
   createAnimatedValue,
   Easing,
@@ -38,6 +37,7 @@ import {
   openUrl,
   platform,
   reduceMotion,
+  type Signal,
   signal,
   Text,
   View,
@@ -46,9 +46,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   Button,
-  type ButtonVariant,
   buttonLabel,
   buttonLook,
+  type ButtonVariant,
   IconButton,
   type IconButtonVariant,
   RoundButton,
@@ -66,11 +66,11 @@ import {
   animate,
   colors,
   controlHeight,
+  font,
   iconSize,
   motion,
   terminal,
   tints,
-  font,
 } from "@/lib/ui/theme";
 
 import { LastEvent } from "../../components/actions";

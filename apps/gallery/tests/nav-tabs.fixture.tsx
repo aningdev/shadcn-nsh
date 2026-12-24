@@ -1,9 +1,9 @@
 // Gallery fixture for NavTabs: three destinations as data, one disabled, each with content that
 // counts its own presses and its mounts, so a test sees each kept while another tab shows.
-import { House, Inbox, Archive } from "lucide";
+import { Archive, House, Inbox } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, NavTabs, type NavDestination } from "../../../packages/ui";
+import { Button, type NavDestination, NavTabs } from "../../../packages/ui";
 
 const destinations: NavDestination[] = [
   { id: "home", title: "Home", icon: House, symbol: "house", selectedSymbol: "house.fill" },

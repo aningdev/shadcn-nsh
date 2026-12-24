@@ -1,4 +1,4 @@
-import { Text, mount, signal } from "nsh";
+import { mount, signal, Text } from "nsh";
 
 // Color picker, text, editor, diff — the shot is 390 wide: every box is 300.
 import { colors } from "../../packages/theme";

@@ -31,8 +31,8 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "commander": "^15.1.0",

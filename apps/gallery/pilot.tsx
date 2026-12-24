@@ -1,6 +1,5 @@
 import { mount } from "nsh";
 
-/* oxlint-disable react/jsx-no-undef -- <Each> is an NSH global */
 // Pilot S: the button and the switch, every kind, size and state, on the page and on a card.
 import { Button, IconButton, Switch, Toggle } from "../../packages/ui";
 import { Flow, Page, Panel, Row } from "./demo-kit";

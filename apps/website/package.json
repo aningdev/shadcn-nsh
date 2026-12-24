@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 4321",
     "build": "vite build && cp .output/public/_shell.html .output/public/404.html",
-    "preview": "vite preview --port 4321",
-    "check": "tsc --noEmit"
+    "check": "bun check --no-script",
+    "dev": "vite dev --port 4321",
+    "preview": "vite preview --port 4321"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -33,7 +33,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "nitro": "^3.0.26122300",
     "srvx": "^1.0.11",
-    "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }
 }

@@ -11,7 +11,7 @@ import { ItemMedia } from "@/components/ui/item";
 import { Stat } from "@/components/ui/stat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
-import { colors, terminal, tints, shape, font, controlFace, resolveSurface } from "@/lib/ui/theme";
+import { colors, controlFace, font, resolveSurface, shape, terminal, tints } from "@/lib/ui/theme";
 
 import { Appear, hint, StatusBadge } from "../../components/motion";
 

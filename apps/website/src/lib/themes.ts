@@ -27,7 +27,7 @@ import type {
   ThemeSpec,
 } from "../../../../packages/theme/schema";
 import { ALL_THEMES } from "../../../../packages/theme/themes/index";
-import { PALETTES, type Palette, type PaletteId } from "../../../showcase/lib/palettes";
+import { type Palette, type PaletteId, PALETTES } from "../../../showcase/lib/palettes";
 
 /** A theme file in shadcn's `cssVars` shape, as `theme.json` writes it. */
 export type ThemeFile = AppTheme["theme"];

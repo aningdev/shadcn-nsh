@@ -7,7 +7,7 @@ import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
 import type { BubbleVariant } from "./bubble";
 import { joinClass, lookClasses } from "./lib/look";
-import { MessageContext, type MessageAlign, type MessageState } from "./lib/message";
+import { type MessageAlign, MessageContext, type MessageState } from "./lib/message";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 

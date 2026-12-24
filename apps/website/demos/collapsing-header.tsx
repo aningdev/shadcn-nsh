@@ -1,7 +1,7 @@
 // A collapsing header's scenes: a week's page under a header that shrinks into a bar as it
 // scrolls, and the same header with a page action in the bar. The scroll link is `nsh`'s
 // (`scrollValue`); each scene bounds its page so the header has a window to collapse in.
-import { alpha, colors, stroke, controlFace } from "@shadcn-nsh/theme";
+import { alpha, colors, controlFace, stroke } from "@shadcn-nsh/theme";
 import { createAnimatedValue, List, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";

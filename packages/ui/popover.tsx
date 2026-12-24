@@ -3,8 +3,8 @@
 import type { JSX, StyleProp, TextProps, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {
-  Popover as BasePopover,
   type OpenChangeReason,
+  Popover as BasePopover,
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
@@ -14,12 +14,12 @@ import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
+  type ChangeDetails,
   createOpenState,
   createSlot,
-  type OpenState,
   inputSource,
+  type OpenState,
   type Slot,
-  type ChangeDetails,
 } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface-look";
 import { AsText } from "./lib/utils";

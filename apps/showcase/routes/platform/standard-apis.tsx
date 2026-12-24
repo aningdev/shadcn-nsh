@@ -11,7 +11,7 @@ import os from "os";
 import path from "path";
 import process from "process";
 import { fileURLToPath, pathToFileURL } from "url";
-import { gzipSync, gunzipSync } from "zlib";
+import { gunzipSync, gzipSync } from "zlib";
 
 import { type Accessor, cleanup, platform, signal, Text, View } from "nsh";
 import { connect } from "websocket";
@@ -19,13 +19,13 @@ import { connect } from "websocket";
 import { Button } from "@/components/ui/button";
 
 import { DemoPage } from "../../components/kit";
-import { Card, Note, monoText } from "../../components/platform";
+import { Card, monoText, Note } from "../../components/platform";
 
 /** What a card reads and the call it makes: the demo's results, its busy flags, its closers. */
 type Scene = {
   results: Accessor<Record<string, string>>;
   busy: Accessor<Record<string, boolean>>;
-  run: (name: string, action: () => Promise<string>) => Promise<void>;
+  run: (name: string, action: () => string | Promise<string>) => Promise<void>;
   disposed: Accessor<boolean>;
   release: Set<() => void>;
 };
@@ -43,7 +43,7 @@ export function StandardApisDemo() {
   const show = (key: string, text: string) => {
     if (!disposed()) results.set({ ...results(), [key]: text });
   };
-  const run = async (key: string, action: () => Promise<string>) => {
+  const run = async (key: string, action: () => string | Promise<string>) => {
     if (disposed() || busy()[key]) return;
     busy.set({ ...busy(), [key]: true });
     try {
@@ -83,7 +83,7 @@ export function StandardApisDemo() {
 function Action(props: {
   name: string;
   detail: string;
-  action: () => Promise<string>;
+  action: () => string | Promise<string>;
   scene: Scene;
 }) {
   return (
@@ -112,7 +112,7 @@ function Utilities(props: { scene: Scene }) {
       scene={props.scene}
       name="Utilities"
       detail="buffer · crypto · path · url · zlib"
-      action={async () => {
+      action={() => {
         const bytes = Buffer.from("Native Shell", "utf8");
         const packed = gzipSync(bytes);
         const filename = path.join(dataDirectory(), "showcase.txt");
@@ -270,7 +270,7 @@ function Exit(props: { scene: Scene }) {
       scene={props.scene}
       name="Request host exit"
       detail="process.exit(0) · the showcase denies exit requests, so the demo stays open"
-      action={async () => {
+      action={() => {
         try {
           process.exit(0);
         } catch (error) {

@@ -12,8 +12,8 @@ import {
   ProgressLabel,
   ProgressStep,
   ProgressSteps,
-  ProgressValue,
   type ProgressStepState,
+  ProgressValue,
 } from "@/packages/ui/progress";
 import { Switch } from "@/packages/ui/switch";
 

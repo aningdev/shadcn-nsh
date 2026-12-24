@@ -11,13 +11,13 @@ import {
   Check,
   Download,
   FileText,
+  type IconNode,
   Layers,
   Monitor,
   PanelLeft,
   Search,
   SlidersHorizontal,
   X,
-  type IconNode,
 } from "lucide";
 import {
   cleanup,
@@ -42,13 +42,13 @@ import {
   Window,
   type WindowMode,
   type WindowRef,
-  type WindowState,
   windows,
+  type WindowState,
 } from "nsh/desktop";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/components/ui/command";
+import { Command, CommandEmpty, type CommandItem, CommandRow } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { ItemMedia } from "@/components/ui/item";
 import { Pressable } from "@/components/ui/pressable";
@@ -61,7 +61,7 @@ import { toast, Toaster } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
 import { Toolbar } from "@/components/ui/toolbar";
 import { Icon } from "@/lib/ui/icons";
-import { colors, alpha, resolveSurface, terminal, font as themeFont } from "@/lib/ui/theme";
+import { alpha, colors, font as themeFont, resolveSurface, terminal } from "@/lib/ui/theme";
 
 import { Tip } from "../../components/actions";
 import { CaptionLine, DeskCard } from "../../components/desktop";

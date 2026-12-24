@@ -9,8 +9,8 @@ import {
   isSameKeys,
   keysBetween,
   rangeSelection,
-  toggledKeys,
   type SelectionValue,
+  toggledKeys,
 } from "../lib/selection";
 
 /** A selection the test holds, with the keys it is allowed to select. */
@@ -151,7 +151,7 @@ test("a selection changed by the app starts ranges over; its own change keeps th
 });
 
 test("a refused change leaves the selection and anchor as they were", () => {
-  let value: SelectionValue = ["a"];
+  const value: SelectionValue = ["a"];
   const selection = createSelection({
     value: () => value,
     multiple: () => true,

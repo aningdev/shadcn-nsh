@@ -1,5 +1,5 @@
 import { colors } from "@shadcn-nsh/theme";
-import { Text, View, type JSX } from "nsh";
+import { type JSX, Text, View } from "nsh";
 
 import { IconButton } from "@/packages/ui/button";
 import { Undo2 } from "@/packages/ui/lib/icons";

@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { preferences, type ThemeChoice } from "@/lib/preferences";
-import { APPEARANCES, type Appearance } from "@/lib/ui/preferences";
+import { type Appearance, APPEARANCES } from "@/lib/ui/preferences";
 
 /** The languages the settings list: the device's own, then each the app is written in. */
 const LANGUAGES = ["device", ...preferences.spec.locale.options] as const;

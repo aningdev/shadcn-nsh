@@ -4,9 +4,8 @@
 // slots of its own around the back button the page hands it (`NavPageSlot`), which is what an app's
 // header answers a press with. Colors come from the theme only, never a literal.
 import { ChevronLeft } from "lucide";
-import type { JSX, ViewStyle } from "nsh";
+import type { AnimatedValue, JSX, ViewStyle } from "nsh";
 import { createAnimatedValue, effect, platform, reduceMotion, Text, View } from "nsh";
-import type { AnimatedValue } from "nsh";
 
 import { Button } from "@/components/ui/button";
 import type { NavPageSlot } from "@/components/ui/nav-stack";

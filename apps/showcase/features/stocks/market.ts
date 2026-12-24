@@ -302,7 +302,7 @@ export function createMarket(): Market {
     { length: ISSUES - stocks.length },
     () => meanChange() * 100 * (0.4 + rand()) + gauss(rand) * 0.7,
   );
-  const changes = new Array<number>(ISSUES);
+  const changes = Array.from({ length: ISSUES }, () => 0);
   const measureBreadth = (): Breadth => {
     let up = 0,
       down = 0;

@@ -3,8 +3,8 @@ import { mount, signal, Text, View } from "nsh";
 import {
   Combobox,
   ComboboxContent,
-  ComboboxTrigger,
   type ComboboxItemData,
+  ComboboxTrigger,
 } from "../../../packages/ui";
 
 const ALL: ComboboxItemData[] = [

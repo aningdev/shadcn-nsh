@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { parseSync } from "oxc-parser";
 
-import { allPage, parseArgs, type Item } from "./install-test";
+import { allPage, type Item, parseArgs } from "./install-test";
 
 const item = (name: string): Item => ({
   name,

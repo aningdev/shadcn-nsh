@@ -4,12 +4,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/
 
 import { Field } from "../../components/field";
 import {
+  baseMaterialOf,
+  type GlassRole,
   MATERIAL_OPTIONS,
   MATERIAL_ROLES,
-  baseMaterialOf,
   materialChanged,
   materialSummary,
-  type GlassRole,
   type StudioConfig,
 } from "../../lib/config";
 import { config, updateConfig } from "../../lib/state";
@@ -32,7 +32,7 @@ const ROLE_HINTS: Record<GlassRole, string> = {
 
 function setMaterial(role: GlassRole, choice: string) {
   const current = config();
-  const materials = { ...(current.materials ?? {}) };
+  const materials = { ...current.materials };
   if (choice === "inherit") delete materials[role];
   else if (choice === "none") materials[role] = null;
   else materials[role] = choice as (typeof MATERIAL_OPTIONS)[number];

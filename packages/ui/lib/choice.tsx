@@ -6,6 +6,7 @@ import { reduceMotion, View } from "nsh";
 import {
   colors,
   control,
+  controlFace,
   feedback,
   metrics,
   motion,
@@ -15,11 +16,10 @@ import {
   terminal,
   TERMINAL_ROW,
   tints,
-  controlFace,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
 import { disabledClass } from "./feedback";
-import { Check, Icon, Minus, type IconNode } from "./icons";
+import { Check, Icon, type IconNode, Minus } from "./icons";
 import { lookClasses } from "./look";
 import { compactSinkClass, cssMotion, motionClass, pressSink, Swap } from "./motion";
 import { controlSize } from "./sizes";
@@ -251,7 +251,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         ? "none"
         : "transform, border-color, background-color, box-shadow",
       ...timed,
-      ...(read(o?.style) ?? {}),
+      ...read(o?.style),
     };
   };
   const ring = (): ViewStyle =>

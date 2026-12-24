@@ -101,16 +101,22 @@ export function satisfies(declared: string, wanted: string): boolean {
  * an exact `1.66.0` into `^1.66.0`. One declared older than the range is installed at the range.
  */
 export async function missingFrom(root: string, entries: string[]): Promise<string[]> {
-  let manifest: Record<string, Record<string, string> | undefined> = {};
+  let manifest: Record<string, unknown> = {};
   try {
-    manifest = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+    const parsed: unknown = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+    if (isRecord(parsed)) manifest = parsed;
   } catch {
     return entries;
   }
   const fields = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
   return entries.filter((entry) => {
     const name = declaredPackage(entry);
-    const declared = fields.map((field) => manifest[field]?.[name]).find((v) => v != null);
+    const declared = fields
+      .map((field) => {
+        const section = manifest[field];
+        return isRecord(section) && typeof section[name] === "string" ? section[name] : undefined;
+      })
+      .find((v) => v != null);
     return declared == null || !satisfies(declared, entry);
   });
 }

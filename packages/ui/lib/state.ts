@@ -1,6 +1,6 @@
 // Controlled state, part slots, item registration and copy confirmation.
 
-import { cleanup, inputModality, signal, type Signal } from "nsh";
+import { cleanup, inputModality, type Signal, signal } from "nsh";
 
 /**
  * How the user caused a change (`vercel-labs/ui`'s `ChangeSource`), for analytics and focus
@@ -8,14 +8,7 @@ import { cleanup, inputModality, signal, type Signal } from "nsh";
  * this layer only forwards without knowing how is `"programmatic"` unless the part knows better.
  */
 export type ChangeSource =
-  | "mouse"
-  | "touch"
-  | "pen"
-  | "pointer"
-  | "keyboard"
-  | "virtual"
-  | "programmatic"
-  | "agent";
+  "mouse" | "touch" | "pen" | "pointer" | "keyboard" | "virtual" | "programmatic" | "agent";
 
 /**
  * How the user just acted, from `nsh`'s input modality: the keyboard or a pointer (touch, mouse or

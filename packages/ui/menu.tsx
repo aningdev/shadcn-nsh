@@ -1,15 +1,15 @@
 // A list of actions opened from a button.
 
-import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, keymap, platform, split, Text, View } from "nsh";
 import {
   Menu as BaseMenu,
   MenuButton as BaseMenuButton,
   type MenuButtonProps as BaseMenuButtonProps,
   MenuItem as BaseMenuItem,
-  MenuSeparator as BaseMenuSeparator,
   type MenuItemProps as BaseMenuItemProps,
   type MenuProps as BaseMenuProps,
+  MenuSeparator as BaseMenuSeparator,
   type MenuSeparatorProps as BaseMenuSeparatorProps,
   type OpenChangeReason,
   Submenu as BaseSubmenu,
@@ -23,19 +23,19 @@ import {
   controlHeight,
   cornerCurve,
   feedback,
+  font,
   iconSize,
   resolveSurface,
   rounded,
-  font,
   shape,
   stroke,
   surfaceBorderWidth,
 } from "../theme";
 import {
-  type ButtonProps,
-  type ButtonSize,
   buttonLabel,
   buttonLook,
+  type ButtonProps,
+  type ButtonSize,
   type ButtonVariant,
   popupTriggerButton,
 } from "./button";
@@ -45,31 +45,31 @@ import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import {
   backdrop,
-  MenuMark,
-  menuIndicator,
-  popInStyles,
-  popupSurface,
   itemRadius,
   itemSpacing,
   listPadding,
-  menuPresentsPopup,
+  menuIndicator,
+  MenuMark,
   type MenuPresentation,
-  sheetGrabber,
-  sheetTopBand,
+  menuPresentsPopup,
+  popInStyles,
   type PopupPositioning,
   type PopupSide,
+  popupSurface,
   rowVerticalPad,
+  sheetGrabber,
+  sheetTopBand,
 } from "./lib/popup";
 import {
   baseChange,
+  type ChangeDetails,
+  type ControllableState,
   createControllable,
   createOpenState,
   createSlot,
-  type ControllableState,
-  type OpenState,
   inputSource,
+  type OpenState,
   type Slot,
-  type ChangeDetails,
 } from "./lib/state";
 import { AsText, pointer } from "./lib/utils";
 

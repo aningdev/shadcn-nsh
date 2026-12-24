@@ -6,7 +6,7 @@ import { CalendarDays, Columns3, Inbox, LayoutList, Send, Trash2 } from "lucide"
 import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger, TabTitle } from "@/packages/ui/tabs";
 
 import { runDemo } from "./demo-entry";
 import { DemoPage, DemoSection } from "./kit";

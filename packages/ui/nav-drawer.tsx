@@ -4,7 +4,7 @@ import { createAnimatedValue, platform, Scroll, signal, View, windowSize } from 
 import { t } from "nsh/i18n";
 
 import { animate, colors, motion } from "../theme";
-import { createControllable, createOpenState, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, createOpenState } from "./lib/state";
 import { partTestID } from "./lib/utils";
 import { NavDestinationList } from "./nav-columns";
 import type { NavDestination, NavDestinationReason } from "./nav-tabs";

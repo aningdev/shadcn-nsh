@@ -2,10 +2,10 @@ import { mount, Text, View } from "nsh";
 
 import {
   colors,
-  resolveSurface,
+  controlFace,
   MEDIA_GROUND,
   MEDIA_INK,
-  controlFace,
+  resolveSurface,
 } from "../../../packages/theme";
 
 /** The value as the string NSH writes: a style's colour keeps `{ animated }` in its type. */

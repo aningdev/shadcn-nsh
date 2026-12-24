@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { getComponentBySlug, type ComponentDoc } from "@/lib/components";
+import { type ComponentDoc, getComponentBySlug } from "@/lib/components";
 
 /** Cards for the related component pages named in a page's frontmatter. */
 export function RelatedComponents({ slugs }: { slugs: readonly string[] }) {

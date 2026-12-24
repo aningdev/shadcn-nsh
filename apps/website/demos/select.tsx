@@ -13,15 +13,15 @@ import {
   SelectEmpty,
   SelectGroup,
   SelectGroupHeader,
-  SelectItem,
   SelectGroupLabel,
+  SelectItem,
   SelectOption,
   SelectTrigger,
 } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
 import { runDemo } from "./demo-entry";
-import { DemoPage, RowLabel, Field } from "./kit";
+import { DemoPage, Field, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
 

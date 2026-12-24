@@ -3,7 +3,7 @@
 // with team details, creatable colored-dot tags wrapped full-width inside the field, avatar chips
 // with locked items, and a disabled chip field; the inspector holds what each field has and logs
 // every change.
-import { colors, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { colors, type Tone, toneColor } from "@shadcn-nsh/theme";
 import { Plus } from "lucide";
 import type { JSX } from "nsh";
 import { computed, signal, Text, View } from "nsh";
@@ -18,8 +18,8 @@ import {
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupHeader,
-  ComboboxItem,
   ComboboxGroupLabel,
+  ComboboxItem,
   ComboboxOption,
   ComboboxTrigger,
 } from "@/packages/ui/combobox";

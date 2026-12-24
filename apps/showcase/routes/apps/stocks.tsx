@@ -27,10 +27,10 @@ import {
   alpha,
   colors,
   stroke,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
 } from "@/lib/ui/theme";
 
 import { StockView } from "../../features/stocks/detail";
@@ -42,9 +42,9 @@ import {
   type Market,
   percent,
   price,
-  type Stock,
   sectors,
   signed,
+  type Stock,
   time,
   toneOf,
 } from "../../features/stocks/market";

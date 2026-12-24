@@ -4,7 +4,7 @@
 import { signal, Text, View } from "nsh";
 
 import { listRow, RowDivider, RowGroup } from "@/packages/ui/lib/rows";
-import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@/packages/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
 import { runDemo } from "./demo-entry";

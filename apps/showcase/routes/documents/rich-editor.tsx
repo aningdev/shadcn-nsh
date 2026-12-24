@@ -17,6 +17,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  type IconNode,
   IndentDecrease,
   IndentIncrease,
   Italic,
@@ -44,7 +45,6 @@ import {
   Undo2,
   Unlink,
   X,
-  type IconNode,
 } from "lucide";
 import { openUrl, Overlay, signal, Text, View } from "nsh";
 
@@ -56,9 +56,9 @@ import {
   createRichEditor,
   defineExtension,
   redo,
+  type RichCommand,
   RichEditor,
   RichEditorPlugin,
-  type RichCommand,
   type RichEditorSession,
   type RichNodeJSON,
   type RichNodeViewProps,
@@ -68,9 +68,9 @@ import {
 } from "@/components/ui/rich-editor";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Toggle, ToggleGroup, toggleGlyph } from "@/components/ui/toggle";
+import { Toggle, toggleGlyph, ToggleGroup } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
-import { alpha, colors, rounded, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, font, rounded, shape } from "@/lib/ui/theme";
 
 import { createLinkMenu } from "../../features/editors/editor-link";
 

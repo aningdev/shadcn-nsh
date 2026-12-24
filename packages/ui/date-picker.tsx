@@ -3,8 +3,8 @@
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { computed, context, platform, signal, split, View } from "nsh";
 import {
-  DatePicker as BaseDatePicker,
   type CalendarEntry,
+  DatePicker as BaseDatePicker,
   type DatePickerProps as BaseDatePickerProps,
   type DatePickerValue,
   type OpenChangeReason,
@@ -27,13 +27,13 @@ import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import {
   baseChange,
+  type ChangeDetails,
   changeDetails,
   createOpenState,
   createSlot,
   inputSource,
   type OpenState,
   type Slot,
-  type ChangeDetails,
 } from "./lib/state";
 import { type Live, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";

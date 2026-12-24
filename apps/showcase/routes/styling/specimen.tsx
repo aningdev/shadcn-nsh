@@ -16,15 +16,15 @@ import {
   activeTheme,
   colors,
   controlFace,
+  type ControlFaceRole,
   defineTheme,
   font,
   LAYERS,
+  type ResolvedSurface,
   resolveSurface,
   selectTheme,
   shape,
-  type ControlFaceRole,
   type SurfaceLayerName,
-  type ResolvedSurface,
   type ThemeParadigm,
   type ViewSurfaceRole,
 } from "@/lib/ui/theme";
@@ -65,9 +65,7 @@ const SURFACES = [
 ] as const;
 
 type SurfaceItem =
-  | { layer: SurfaceLayerName }
-  | { role: ViewSurfaceRole }
-  | { face: ControlFaceRole };
+  { layer: SurfaceLayerName } | { role: ViewSurfaceRole } | { face: ControlFaceRole };
 
 /** A tile's resolved surface: a layer in a view of the page, a role, or a control face. */
 function resolvedOf(item: SurfaceItem): ResolvedSurface {

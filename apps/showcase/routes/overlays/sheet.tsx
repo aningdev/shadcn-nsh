@@ -6,13 +6,13 @@ import {
   Archive,
   ArrowUp,
   FileText,
+  type IconNode,
   Inbox,
   ListFilter,
   MessageCircle,
   PanelLeft,
   Send,
   Star,
-  type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
 import { type InputRef, safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
@@ -23,11 +23,11 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  type SheetDetent,
   SheetFooter,
-  SheetTitle,
   type SheetOpenChangeReason,
   type SheetSide,
-  type SheetDetent,
+  SheetTitle,
 } from "@/components/ui/sheet";
 import { Toggle, ToggleGroup, toggleLabel } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
@@ -41,8 +41,8 @@ import {
   Field,
   pointer,
   Rule,
-  Trigger,
   type ToastContent,
+  Trigger,
 } from "../../components/overlays";
 import { SystemNote, ThemedSwitch } from "../../components/system-controls";
 import { desktop } from "../../lib/layout";

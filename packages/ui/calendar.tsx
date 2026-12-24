@@ -4,12 +4,12 @@ import { computed, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
   type CalendarEntry,
-  type CalendarValue,
   type CalendarProps as BaseCalendarProps,
+  type CalendarValue,
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { buttonCorner, colors, control, cornerCurve, rounded, font, stroke } from "../theme";
+import { buttonCorner, colors, control, cornerCurve, font, rounded, stroke } from "../theme";
 import {
   calendarCell,
   calendarDayColorsClass,

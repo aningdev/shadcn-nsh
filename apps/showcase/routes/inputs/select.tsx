@@ -2,7 +2,7 @@
 // (`Choices`, `Downloads`, `Shipping`, `Issue`) with this library's parts — a sort order, fonts in
 // sections with search, countries by region with flags, and a status whose dot follows it beside a
 // team that is required.
-import { ArrowDown, Archive, Check, File, FileText, Film, Folder } from "lucide";
+import { Archive, ArrowDown, Check, File, FileText, Film, Folder } from "lucide";
 import { computed, platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
@@ -11,17 +11,17 @@ import {
   SelectContent,
   SelectEmpty,
   SelectGroup,
-  SelectItem,
   SelectGroupLabel,
+  SelectItem,
   SelectOption,
   SelectTrigger,
   type SelectTriggerProps,
 } from "@/components/ui/select";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize, narrowWindow } from "@/lib/ui/sizes";
-import { colors, motion, toneColor, type Tone } from "@/lib/ui/theme";
+import { colors, motion, type Tone, toneColor } from "@/lib/ui/theme";
 
-import { Caption, DemoCard, DemoPage, RowLabel, LabeledRow } from "../../components/kit";
+import { Caption, DemoCard, DemoPage, LabeledRow, RowLabel } from "../../components/kit";
 
 /** The trigger's sizes, read from the select's `FieldSize`. */
 type SizeValue = "sm" | "md" | "lg";

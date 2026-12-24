@@ -4,21 +4,21 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  COLUMNS,
-  MISSING,
-  SECTIONS,
   chineseCount,
   colourCells,
+  COLUMNS,
   elevationCells,
   fold,
   format,
   meaning,
+  MISSING,
   readThemes,
   renderPage,
   rowCount,
+  SECTIONS,
   surfaceCells,
-  walkCells,
   type Theme,
+  walkCells,
 } from "./semantics";
 
 type Json = Record<string, unknown>;

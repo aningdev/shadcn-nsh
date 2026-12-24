@@ -32,8 +32,8 @@ import {
   ProgressLabel,
   ProgressStep,
   ProgressSteps,
-  ProgressValue,
   progressSweep,
+  ProgressValue,
 } from "@/components/ui/progress";
 ```
 

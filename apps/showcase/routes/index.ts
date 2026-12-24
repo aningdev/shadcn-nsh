@@ -34,8 +34,8 @@ import {
   Images,
   Inbox,
   Info,
-  KeyRound,
   Keyboard,
+  KeyRound,
   Layers,
   Link,
   Link2,
@@ -71,7 +71,7 @@ import {
   Wrench,
 } from "lucide";
 
-import { lazy, type DemoEntry } from "../components/lazy";
+import { type DemoEntry, lazy } from "../components/lazy";
 
 // The Apps group: The apps built on NSH, with this library's components.
 

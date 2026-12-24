@@ -3,7 +3,7 @@
 // a settings page whose sections open together, with switches, a radio group and a nested accordion
 // inside. `nsh/base`'s Accordion owns the expanded state screen readers hear and the panels'
 // reveal; the app owns `value` (the open items) and every look.
-import { ArrowDown, ArrowUp, Bell, Star, type IconNode } from "lucide";
+import { ArrowDown, ArrowUp, Bell, type IconNode, Star } from "lucide";
 import type { JSX } from "nsh";
 import { platform, signal, Text, View } from "nsh";
 
@@ -16,13 +16,13 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RadioGroupItem, RadioGroup, RadioRing } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem, RadioRing } from "@/components/ui/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
 import { motionClass } from "@/lib/ui/motion";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
 import { controlSize } from "@/lib/ui/sizes";
-import { colors, rounded, controlFace } from "@/lib/ui/theme";
+import { colors, controlFace, rounded } from "@/lib/ui/theme";
 
 import { DemoCard, DemoPage, insetSurface, RowLabel } from "../../components/kit";
 import { ThemedSwitchRow } from "../../components/system-controls";

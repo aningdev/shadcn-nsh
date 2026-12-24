@@ -19,7 +19,7 @@ const makeSignal = <T>(initial: T) => {
   read.set = (next: T) => {
     if (Object.is(value, next)) return;
     value = next;
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
   read.update = (fn: (current: T) => T) => read.set(fn(value));
   read.peek = () => value;

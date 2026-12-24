@@ -54,7 +54,7 @@ export async function startRegistryServer(opts: {
     throw new Error(`Invalid port "${port}": expected an integer between 0 and 65535.`);
   }
 
-  const server = http.createServer(async (req, res) => {
+  const handle = async (req: http.IncomingMessage, res: http.ServerResponse) => {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       let pathname = url.pathname;
@@ -84,6 +84,9 @@ export async function startRegistryServer(opts: {
       res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
       res.end(error instanceof Error ? error.message : String(error));
     }
+  };
+  const server = http.createServer((req, res) => {
+    void handle(req, res);
   });
 
   await new Promise<void>((resolve, reject) => {

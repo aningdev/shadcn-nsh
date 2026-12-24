@@ -12,8 +12,8 @@ import {
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
-  toneColor,
   type Tone,
+  toneColor,
 } from "@/lib/ui/theme";
 
 import { desktop, paneWidth } from "../lib/layout";

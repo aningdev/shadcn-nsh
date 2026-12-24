@@ -4,7 +4,7 @@
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
+import { Tree, type TreeItem, type TreeRef, TreeRow } from "@/packages/ui/tree";
 
 import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";

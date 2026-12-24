@@ -20,13 +20,13 @@ import {
   faceColor,
   mergeSurfaceSpec,
   optionalEdgeShadow,
+  type PlatformMaterialProps,
+  type ResolvedFace,
+  type ResolvedSurface,
   resolveFaceExpr,
   resolveFill,
   resolveShadow,
   resolveSurface,
-  type PlatformMaterialProps,
-  type ResolvedFace,
-  type ResolvedSurface,
 } from "./surfaces";
 
 /** The shadow a shade expression draws: a structural surface's, a control face's, or none. */
@@ -170,14 +170,14 @@ const RESOLVERS: ResolverMap = {
         style: {
           borderColor: "transparent",
           boxShadow: "none",
-          ...(pressFace?.style ?? {}),
+          ...pressFace?.style,
         } satisfies ViewStyle,
         ink: resolveColor(b.pressed.ink) ?? colors.primaryForeground,
         face: pressFace,
       },
       tinted: {
         style: {
-          ...(tintFace?.style ?? {}),
+          ...tintFace?.style,
           borderColor: tintEdge,
         } satisfies ViewStyle,
         face: tintFace,

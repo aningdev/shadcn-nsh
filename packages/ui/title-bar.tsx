@@ -6,8 +6,8 @@ import { TitleBar as BaseTitleBar, type TitleBarProps as BaseTitleBarProps } fro
 import {
   currentWindow,
   isAvailable,
-  titleBar,
   type ResizeEdge,
+  titleBar,
   type WindowControl,
   type WindowRef,
 } from "nsh/desktop";
@@ -17,11 +17,11 @@ import {
   colors,
   feedback,
   motion,
+  resolveSurface,
   stroke,
   surfaceBorderBottom,
   tints,
   windowChrome,
-  resolveSurface,
 } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";

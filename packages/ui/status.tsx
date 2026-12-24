@@ -3,7 +3,7 @@
 import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, Text, View } from "nsh";
 
-import { colors, font, motion, toneColor, type Tone } from "../theme";
+import { colors, font, motion, type Tone, toneColor } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { type Live, read } from "./lib/utils";

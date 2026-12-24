@@ -1,7 +1,6 @@
 // `UrlScheme` of nsh: the links of the app's scheme (`nsh.json` `schemes`) that open the app, from
 // a browser, another app or the button here.
-import { cleanup, openUrl, signal } from "nsh";
-import { UrlScheme } from "nsh";
+import { cleanup, openUrl, signal, UrlScheme } from "nsh";
 
 import { Button } from "@/components/ui/button";
 

@@ -4,10 +4,10 @@ import { withSystemAccent } from "../accent";
 import { parseOklchValue, replaceRelativeColors } from "../relative-color";
 import {
   compileNshTheme,
-  defineTheme,
-  resolvePalette,
   type CorePalette,
+  defineTheme,
   type Mode,
+  resolvePalette,
 } from "../schema";
 import { material } from "../themes";
 

@@ -10,8 +10,8 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
-  MenuItem,
   MenuGroupLabel,
+  MenuItem,
   MenuSeparator,
   MenuTrigger,
 } from "../../../packages/ui";

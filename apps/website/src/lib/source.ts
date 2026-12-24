@@ -1,5 +1,5 @@
 import type { Folder, Item, Node, Root } from "fumadocs-core/page-tree";
-import { loader, llms } from "fumadocs-core/source";
+import { llms, loader } from "fumadocs-core/source";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";

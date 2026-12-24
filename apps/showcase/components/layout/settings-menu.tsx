@@ -8,6 +8,7 @@ import {
   MenuContent,
   MenuGroupLabel,
   MenuItem,
+  menuItemLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -15,11 +16,10 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
-  menuItemLabel,
 } from "@/components/ui/menu";
 import { Icon } from "@/lib/ui/icons";
 import type { Appearance } from "@/lib/ui/preferences";
-import { activeTheme, colors, type AccentChoice, type AccentSource } from "@/lib/ui/theme";
+import { type AccentChoice, type AccentSource, activeTheme, colors } from "@/lib/ui/theme";
 
 import { ACCENT_COLORS, type AccentColor } from "../../lib/accents";
 import { updatesConfigured } from "../../lib/app";

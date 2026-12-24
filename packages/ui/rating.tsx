@@ -23,8 +23,8 @@ import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, Star as StarGlyph } from "./lib/icons";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
-import { partTestID, read, type Live } from "./lib/utils";
+import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
+import { type Live, partTestID, read } from "./lib/utils";
 
 /**
  * A star's side: `sm` (`iconSize.md`), `md` (`iconSize.lg`), or `lg` one step above the theme's

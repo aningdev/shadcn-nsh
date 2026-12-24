@@ -16,10 +16,10 @@
 import type { JSX } from "nsh";
 import { effect, platform } from "nsh";
 import {
+  type Backdrop,
   currentWindow,
   isAvailable as ownWindow,
   Menu,
-  type Backdrop,
   type MenuItem as ApplicationMenuItem,
   type TitleBarOptions,
 } from "nsh/desktop";
@@ -28,7 +28,7 @@ import { t } from "nsh/i18n";
 import { menubarItems, type MenubarMenuItem } from "@/components/ui/menubar";
 import type { NavPageActionItem, NavPageActionReason } from "@/components/ui/nav-stack";
 import type { NavDestination } from "@/components/ui/nav-tabs";
-import { changeDetails, inputSource, type ChangeDetails } from "@/lib/ui/state";
+import { type ChangeDetails, changeDetails, inputSource } from "@/lib/ui/state";
 import { windowBackdrop } from "@/lib/ui/theme";
 
 /** How the Go menu chose a destination: a row, or the row of the one already shown. */

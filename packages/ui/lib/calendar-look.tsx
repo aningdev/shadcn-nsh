@@ -16,7 +16,7 @@ import {
 } from "../../theme";
 import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
-import { joinClass, lookClasses, stateClass, type LookVariant } from "./look";
+import { joinClass, lookClasses, type LookVariant, stateClass } from "./look";
 import { motionClass } from "./motion";
 import { controlSize } from "./sizes";
 import { pointer } from "./utils";

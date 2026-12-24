@@ -1,8 +1,7 @@
 // Notifications of nsh: the permission asked for when the user wants notifications, one shown and
 // replaced under its id, its press, and the badge on the app's icon.
 
-import { cleanup, signal, Text, View } from "nsh";
-import { Notifications } from "nsh";
+import { cleanup, Notifications, signal, Text, View } from "nsh";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

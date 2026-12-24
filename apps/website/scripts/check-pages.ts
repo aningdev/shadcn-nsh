@@ -30,7 +30,7 @@ import path from "node:path";
 import { catalog } from "../../../scripts/registry/catalog";
 import { PALETTES } from "../../showcase/lib/palettes";
 import { components } from "../src/lib/components.generated";
-import { NSH_ELEMENTS, SHADCN_UI, type OfficialEntry } from "../src/lib/official";
+import { NSH_ELEMENTS, type OfficialEntry, SHADCN_UI } from "../src/lib/official";
 import { componentPlan, isCurrent, readPageMeta } from "./build-components";
 
 /** A fenced block: its language, its body, and the line its content starts on. */

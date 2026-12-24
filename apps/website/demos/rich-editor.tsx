@@ -18,7 +18,7 @@ import { openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuGroupLabel, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import {
   chain,
   command,
@@ -26,8 +26,8 @@ import {
   defineExtension,
   extendMarkRange,
   redo,
-  RichEditor,
   type RichCommand,
+  RichEditor,
   type RichNodeJSON,
   type RichNodeViewProps,
   StarterKit,

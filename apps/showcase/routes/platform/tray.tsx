@@ -4,13 +4,13 @@
 
 import { Star } from "lucide";
 import {
+  type Bounds,
   cleanup,
   createMotion,
   effect,
-  type Bounds,
   type Point,
-  type Size,
   signal,
+  type Size,
   Text,
   View,
 } from "nsh";

@@ -1,4 +1,4 @@
-import { Text, View, mount, signal } from "nsh";
+import { mount, signal, Text, View } from "nsh";
 import { ColorSwatch } from "nsh/base";
 
 import { ColorPanel, ColorPicker, DiffView, TextView } from "../../../packages/ui";

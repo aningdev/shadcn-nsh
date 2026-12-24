@@ -15,12 +15,12 @@ import {
   isGeneratedCurrent,
   isNshManifestCurrent,
   nshRange,
+  type RegistryItem,
   renderGenerated,
   renderNshManifest,
   themeIds,
   writeGenerated,
   writeNshManifest,
-  type RegistryItem,
 } from "./catalog";
 
 const roots: string[] = [];

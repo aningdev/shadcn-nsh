@@ -11,12 +11,12 @@ import { ItemContent, ItemTitle } from "@/packages/ui/item";
 import { Listbox, ListboxItem } from "@/packages/ui/listbox";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
+  type ColumnVisibility,
   SplitView,
   SplitViewContent,
   SplitViewDetail,
   SplitViewSidebar,
   SplitViewTrigger,
-  type ColumnVisibility,
 } from "@/packages/ui/split-view";
 
 import { runDemo } from "./demo-entry";

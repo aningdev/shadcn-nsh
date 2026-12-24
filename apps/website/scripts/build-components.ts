@@ -9,7 +9,7 @@
  * official rows come from `src/lib/official.ts`; the kind is derived in `src/lib/kinds.ts` from
  * those rows and the item's `nshDependencies` and `meta.platform`. The order is by kind, then title — the order the sidebar and the index
  * list them in, titles being what those lists show. `check:pages` fails when the checked-in file
- * no longer matches this plan. The module is written the way `vp fmt` leaves it, so no format step
+ * no longer matches this plan. The module is written the way `bun fmt` leaves it, so no format step
  * follows.
  */
 import fs from "node:fs";
@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { catalog } from "../../../scripts/registry/catalog";
 import type { ComponentDoc } from "../src/lib/components";
-import { KINDS, kindOf } from "../src/lib/kinds";
+import { kindOf, KINDS } from "../src/lib/kinds";
 import { nshElementOf, shadcnOf } from "../src/lib/official";
 
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -142,10 +142,10 @@ ${entries}
 `;
 }
 
-/** `vp fmt`'s print width. */
+/** `bun fmt`'s print width. */
 const PRINT_WIDTH = 100;
 
-/** The description property, wrapped onto its own line the way `vp fmt` does past the print width. */
+/** The description property, wrapped onto its own line the way `bun fmt` does past the print width. */
 function descriptionLine(description: string): string {
   const value = JSON.stringify(description);
   const inline = `description: ${value},`;

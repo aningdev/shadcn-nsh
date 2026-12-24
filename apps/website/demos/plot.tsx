@@ -14,6 +14,7 @@ import {
   Arc,
   Area,
   Bar,
+  categoryColors,
   Cell,
   Dot,
   Grid,
@@ -21,16 +22,15 @@ import {
   Pie,
   Plot,
   PlotAxis,
-  Rule,
-  Treemap,
-  categoryColors,
   plotAxisText,
   plotBaseline,
   plotGrid,
   plotHoverDot,
   plotReference,
   plotWash,
+  Rule,
   seriesColor,
+  Treemap,
 } from "@/packages/ui/plot";
 
 import { runDemo } from "./demo-entry";

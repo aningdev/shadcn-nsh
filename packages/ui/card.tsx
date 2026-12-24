@@ -1,6 +1,6 @@
 // A framed block for one subject, with a header, content and a footer.
 
-import type { TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
 import { colors, font } from "../theme";

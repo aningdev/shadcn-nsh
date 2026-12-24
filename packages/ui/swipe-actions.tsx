@@ -7,29 +7,29 @@ import {
   effect,
   PanResponder,
   reduceMotion,
+  type Signal,
   signal,
   split,
   View,
-  type Signal,
 } from "nsh";
 
 import {
   colors,
   font,
   motion,
+  resolveSurface,
   rounded,
   shape,
-  toneColor,
   type Tone,
-  resolveSurface,
+  toneColor,
 } from "../theme";
-import { disabledFadeClass, disabledFace, focusRingClass } from "./lib/feedback";
+import { disabledFace, disabledFadeClass, focusRingClass } from "./lib/feedback";
 import { impactHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass, stateProps } from "./lib/look";
-import { density, controlSize } from "./lib/sizes";
-import { createControllable, type ChangeDetails } from "./lib/state";
-import { AsText, partTestID, pointer, read, type Live } from "./lib/utils";
+import { controlSize, density } from "./lib/sizes";
+import { type ChangeDetails, createControllable } from "./lib/state";
+import { AsText, type Live, partTestID, pointer, read } from "./lib/utils";
 
 // One row open at a time among the swipe rows of a list: the shared open-row slot and the context
 // that hands it to the rows.
@@ -70,12 +70,7 @@ export type SwipeActionsSide = "leading" | "trailing";
 
 /** Why the open side changed. */
 export type SwipeActionsChangeReason =
-  | "swipe"
-  | "fullSwipe"
-  | "action"
-  | "hover"
-  | "keyboard"
-  | "group";
+  "swipe" | "fullSwipe" | "action" | "hover" | "keyboard" | "group";
 
 /** A swipe row's props. `value` is the side open now, `null` when the row is closed. */
 export type SwipeActionsProps = Omit<ViewProps, "children" | "role"> & {

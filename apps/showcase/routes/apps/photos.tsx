@@ -26,18 +26,18 @@ import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
 import {
   colors,
+  controlFace,
   feedback,
   motion,
   press,
+  resolveSurface,
   rounded,
+  shape,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
-  toneColor,
   type Tone,
-  shape,
-  controlFace,
-  resolveSurface,
+  toneColor,
 } from "@/lib/ui/theme";
 
 import { columnsFor, photoNames, photoUrl } from "../../components/graphics";

@@ -3,9 +3,10 @@
 // events, hit slop, pointer events and accessibility. Recognizers and the responder system are
 // `nsh`'s; buttons, badges, stats and press targets are this library's.
 
-import { Bell, Play, Star, type IconNode } from "lucide";
+import { Bell, type IconNode, Play, Star } from "lucide";
 import type { GestureResponderEvent, JSX, MouseButton } from "nsh";
 import {
+  Animated,
   Canvas,
   cleanup,
   createAnimatedValue,
@@ -18,7 +19,6 @@ import {
   View,
   type ViewStyle,
 } from "nsh";
-import { Animated } from "nsh";
 
 import { Button } from "@/components/ui/button";
 import { ItemMedia } from "@/components/ui/item";
@@ -29,13 +29,13 @@ import { density } from "@/lib/ui/sizes";
 import {
   alpha,
   colors,
+  controlFace,
   feedback,
   font,
   press,
   shape,
   terminal,
   tints,
-  controlFace,
 } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
@@ -43,11 +43,11 @@ import {
   Api,
   Appear,
   hint,
-  thumbDrop,
   pointer,
   Scene,
   stage,
   StatusBadge,
+  thumbDrop,
 } from "../../components/motion";
 
 /** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */

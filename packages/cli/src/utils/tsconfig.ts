@@ -11,7 +11,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { parse, printParseErrorCode, type JSONPath, type ParseError } from "jsonc-parser";
+import { type JSONPath, parse, type ParseError, printParseErrorCode } from "jsonc-parser";
 
 import { setJsonValue } from "./jsonc-edit";
 import { isNotFound, isRecord } from "./registry-schema";
@@ -51,7 +51,7 @@ export async function nshTypePaths(appDir: string): Promise<Record<string, strin
     return null;
   }
   const errors: ParseError[] = [];
-  const root = parse(text, errors, READ);
+  const root: unknown = parse(text, errors, READ);
   if (errors.length > 0 || !isRecord(root)) return null;
   const compilerOptions = root.compilerOptions;
   if (!isRecord(compilerOptions)) return null;
@@ -104,7 +104,7 @@ export async function ensureAtPaths(appDir: string): Promise<AtPaths> {
   }
 
   const errors: ParseError[] = [];
-  const root = parse(text, errors, READ);
+  const root: unknown = parse(text, errors, READ);
   const [first] = errors;
   if (first) {
     return {

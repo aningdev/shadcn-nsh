@@ -28,7 +28,7 @@ function DurationSlider() {
           const current = config();
           updateConfig({
             ...current,
-            seeds: { ...(current.seeds ?? {}), duration: value as number },
+            seeds: { ...current.seeds, duration: value as number },
           });
         }}
         accessibilityLabel="Duration"

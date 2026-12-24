@@ -3,10 +3,8 @@
 // needs `github` (an owner and a repo) or `url`, plus `publicKey`. Without it, the check has
 // nothing to ask.
 
-import { signal } from "nsh";
-import { Text } from "nsh";
-import { openUrl } from "nsh";
-import { checkForUpdate, downloadUpdate, installAndRestart, type AppUpdate } from "nsh/updater";
+import { openUrl, signal, Text } from "nsh";
+import { type AppUpdate, checkForUpdate, downloadUpdate, installAndRestart } from "nsh/updater";
 
 import { Button } from "@/components/ui/button";
 import { colors } from "@/lib/ui/theme";

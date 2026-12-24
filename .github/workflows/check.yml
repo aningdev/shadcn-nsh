@@ -68,7 +68,7 @@ jobs:
           files="$(git diff --name-only "$BASE" HEAD)"
           echo "$files"
           matches() { grep -qE "$1" <<< "$files" && echo true || echo false; }
-          all='^(\.github/workflows/|\.github/actions/|scripts/|package\.json|bun\.lock|vite\.config\.ts|tsconfig\.base\.json)'
+          all='^(\.github/workflows/|\.github/actions/|scripts/|package\.json|bun\.lock|bunfig\.toml|tsconfig\.base\.json)'
           # `nsh.json` decides what an installed app can import: the install test is the only place
           # that sees it, so a change to it is the install test's. So are the templates' sources: it
           # creates an app from each.
@@ -89,7 +89,7 @@ jobs:
           fi
 
   # Every change. The steps stay in step with `bun run check`.
-  # `vp check` has no `--fix`: CI reports what `bun run check` would change.
+  # Format and lint report what `bun run check` would change; `check:fix` rewrites files.
   # `prepare:types` runs `nsh check` on each app to generate types; `check:nsh` gates their
   # JSON reports, failing on any warning as well as any error.
   fast:
@@ -114,7 +114,7 @@ jobs:
         run: bun run check:nsh
 
       - name: Format and lint
-        run: bunx vp check --deny-warnings
+        run: bun fmt --check && bun lint --max-warnings 0
 
       - name: Catalog
         run: bun run catalog --check

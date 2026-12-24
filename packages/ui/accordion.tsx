@@ -5,13 +5,13 @@ import { computed, context, split, View } from "nsh";
 import {
   Accordion as BaseAccordion,
   AccordionHeader as BaseAccordionHeader,
-  AccordionItem as BaseAccordionItem,
-  AccordionPanel as BaseAccordionPanel,
-  AccordionTrigger as BaseAccordionTrigger,
   type AccordionHeaderProps as BaseAccordionHeaderProps,
+  AccordionItem as BaseAccordionItem,
   type AccordionItemProps as BaseAccordionItemProps,
+  AccordionPanel as BaseAccordionPanel,
   type AccordionPanelProps as BaseAccordionPanelProps,
   type AccordionProps as BaseAccordionProps,
+  AccordionTrigger as BaseAccordionTrigger,
   type AccordionTriggerProps as BaseAccordionTriggerProps,
 } from "nsh/base";
 
@@ -20,7 +20,7 @@ import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib
 import { joinClass } from "./lib/look";
 import { type ListRowOptions, RowDivider, RowGroup, RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
-import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, inputSource } from "./lib/state";
 import { partTestID } from "./lib/utils";
 
 /** Why an accordion's open items changed: a trigger was pressed or activated by a key. */

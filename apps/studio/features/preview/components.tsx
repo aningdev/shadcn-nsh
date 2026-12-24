@@ -1,7 +1,7 @@
 // The component preview: a dense grid of the library's controls and feedback on the live theme.
 // Every control works, so pressing, typing and choosing show the theme's interaction states.
 import { colors } from "@shadcn-nsh/theme";
-import { signal, Text, View, type JSX } from "nsh";
+import { type JSX, signal, Text, View } from "nsh";
 
 import {
   Accordion,
@@ -44,7 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/packages/ui/table";
-import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger, TabTitle } from "@/packages/ui/tabs";
 import { toast, Toaster } from "@/packages/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/packages/ui/tooltip";
 

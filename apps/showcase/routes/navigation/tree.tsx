@@ -8,6 +8,7 @@ import {
   Bell,
   Database,
   FileText,
+  type IconNode,
   LineChart,
   List,
   Lock,
@@ -15,12 +16,11 @@ import {
   SlidersHorizontal,
   Sun,
   X,
-  type IconNode,
 } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
-import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/components/ui/tree";
+import { Tree, type TreeItem, type TreeRef, TreeRow } from "@/components/ui/tree";
 import { controlSize } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";
 

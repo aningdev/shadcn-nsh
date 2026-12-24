@@ -10,10 +10,10 @@ import {
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
+  type PopoverOpenChangeReason,
   PopoverPanel,
   PopoverTitle,
   PopoverTrigger,
-  type PopoverOpenChangeReason,
 } from "@/packages/ui/popover";
 
 import { runDemo } from "./demo-entry";

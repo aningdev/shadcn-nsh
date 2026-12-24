@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { startRegistryServer } from "../../packages/cli/src/commands/serve";
 import { readRegistry } from "../registry/catalog";
-import { TEMPLATES, analyzeTemplate } from "../registry/templates";
+import { analyzeTemplate, TEMPLATES } from "../registry/templates";
 
 const repo = path.resolve(import.meta.dir, "../..");
 const template = path.join(repo, "templates/app");

@@ -4,7 +4,7 @@
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
-import { RadioGroupItem, RadioGroup, RadioRing } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem, RadioRing } from "@/components/ui/radio-group";
 import { listRow, RowDivider, RowGroup } from "@/lib/ui/rows";
 import { controlSize, narrowWindow } from "@/lib/ui/sizes";
 import { colors } from "@/lib/ui/theme";

@@ -3,15 +3,15 @@ import { hasMaterial, isFillTint, materialOf, tintOf } from "../../packages/them
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
-import { resolveColour, sameColour, varsOf, type Rgb } from "../../packages/theme/relative-color";
+import { resolveColour, type Rgb, sameColour, varsOf } from "../../packages/theme/relative-color";
 import {
-  SHARED_TYPE_SCALE,
-  inheritedSpec,
-  themePatch,
   type AppTheme,
+  inheritedSpec,
   type MotionSpringSpec,
+  SHARED_TYPE_SCALE,
   type SurfaceLayer,
   type SurfaceRole,
+  themePatch,
   type TieredOrFlat,
   type TypeRole,
 } from "../../packages/theme/schema";
@@ -124,7 +124,7 @@ function inheritedAt(root: unknown, path: readonly string[]): unknown {
     if (!isObject(node)) return undefined;
     if ((key === "light" || key === "dark") && isSurfaceLayerPath(path)) {
       const branch = isObject(node[key]) ? node[key] : undefined;
-      node = { ...node, ...(branch ?? {}) };
+      node = { ...node, ...branch };
       continue;
     }
     node = node[key];

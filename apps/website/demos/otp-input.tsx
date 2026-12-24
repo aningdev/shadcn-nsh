@@ -2,7 +2,7 @@
 // library's parts: six cells in two groups, a masked switch, a disabled switch, a verdict that
 // arrives a moment after the code is complete, Copy the code and Clear; the inspector says what
 // the field holds and logs every event. A second card shows the seven verdict tones.
-import { Clipboard, cleanup, signal, Text, View } from "nsh";
+import { cleanup, Clipboard, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { listRow } from "@/packages/ui/lib/rows";

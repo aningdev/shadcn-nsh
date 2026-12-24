@@ -20,7 +20,7 @@ import {
 } from "@/lib/palette";
 
 import { ACCENT_COLORS, type AccentColor } from "../../../../showcase/lib/accents";
-import { PALETTES, type PaletteId } from "../../../../showcase/lib/palettes";
+import { type PaletteId, PALETTES } from "../../../../showcase/lib/palettes";
 
 /** The accent switch's value for the palette's own primary: no entry in the demos' storage. */
 const OWN_ACCENT = "theme";

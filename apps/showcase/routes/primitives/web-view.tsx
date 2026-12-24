@@ -8,7 +8,7 @@ import { signal, Text, View, WebView, type WebViewNavigation, type WebViewRef } 
 
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
-import { colors, isDark, shape, resolveSurface } from "@/lib/ui/theme";
+import { colors, isDark, resolveSurface, shape } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choice } from "../../components/primitives";

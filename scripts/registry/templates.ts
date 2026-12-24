@@ -14,9 +14,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { parseSync } from "oxc-parser";
-import { format } from "vite-plus/fmt";
 
 import type { Registry, RegistryFile, RegistryItem } from "../../packages/cli/src/types";
+import { formatFiles } from "../format";
 
 /** One published template. `name` is what `create -t` takes; the item is `template-<name>`. */
 export type TemplateSpec = {
@@ -276,8 +276,10 @@ export async function syncRegistryTemplates(
     else delete item.dependencies;
   }
   if (problems.length > 0) return { text, problems };
-  const formatted = await format("registry.json", JSON.stringify(registry, null, 2));
-  if (formatted.errors.length > 0)
-    throw new Error(`registry.json: ${formatted.errors[0]!.message}`);
-  return { text: formatted.code, problems };
+  const formatted = await formatFiles(
+    new Map([["registry.json", JSON.stringify(registry, null, 2)]]),
+  );
+  const output = formatted.get("registry.json");
+  if (output === undefined) throw new Error("registry.json was not formatted");
+  return { text: output, problems };
 }

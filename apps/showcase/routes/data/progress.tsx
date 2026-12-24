@@ -1,7 +1,7 @@
 // Progress: NSH Gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
 // files, steps, and readings). The bar is this library's `Progress`. The step dots and the check
 // that pops in are the library's `ProgressSteps`.
-import { FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
+import { FileText, Film, type IconNode, Image as ImageIcon } from "lucide";
 import {
   cleanup,
   createAnimatedValue,
@@ -20,8 +20,8 @@ import {
   ProgressLabel,
   ProgressStep,
   ProgressSteps,
-  ProgressValue,
   type ProgressSweep,
+  ProgressValue,
 } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize } from "@/lib/ui/sizes";

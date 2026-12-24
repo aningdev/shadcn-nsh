@@ -5,6 +5,7 @@
 // `nsh/base`'s Carousel owns the scrolling, which slide shows and what screen readers hear; the
 // app owns the index where it wants to, every label and every look.
 import {
+  Archive,
   ArrowDown,
   ArrowUp,
   BellRing,
@@ -14,6 +15,7 @@ import {
   Coffee,
   FileText,
   FolderInput,
+  type IconNode,
   Inbox,
   MapPin,
   Palette,
@@ -21,8 +23,6 @@ import {
   Play,
   Share2,
   Sparkles,
-  Archive,
-  type IconNode,
 } from "lucide";
 import type { ViewStyle } from "nsh";
 import {
@@ -53,7 +53,7 @@ import {
 import { Icon } from "@/lib/ui/icons";
 import { alpha, chart, colors, feedback, MEDIA_INK, rounded, shape } from "@/lib/ui/theme";
 
-import { photoUrl, type PhotoName } from "../../components/graphics";
+import { type PhotoName, photoUrl } from "../../components/graphics";
 import { DemoCard, DemoPage } from "../../components/kit";
 import { CaptionRow, hint } from "../../components/navigation";
 

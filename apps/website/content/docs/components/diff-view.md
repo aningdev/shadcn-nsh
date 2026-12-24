@@ -24,7 +24,7 @@ import { DiffView } from "shadcn-nsh/diff-view";
 ## Usage
 
 ```tsx
-import { DiffView, DiffHunkActions, diffHunkRow } from "@/components/ui/diff-view";
+import { DiffHunkActions, diffHunkRow, DiffView } from "@/components/ui/diff-view";
 ```
 
 ```tsx

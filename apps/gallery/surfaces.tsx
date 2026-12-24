@@ -1,5 +1,5 @@
 import type { ViewStyle } from "nsh";
-import { View, mount, safeArea, windowSize } from "nsh";
+import { mount, safeArea, View, windowSize } from "nsh";
 
 // Alert dialog, hover card, toolbar — open chrome in the first screen, nothing floating over it.
 import {

@@ -50,10 +50,10 @@ const session = createRichEditor({ extensions: [StarterKit], content: doc, forma
 ```tsx
 import {
   command,
+  redo,
   type RichCommand,
   type RichEditorSession,
   undo,
-  redo,
 } from "@/components/ui/rich-editor";
 
 function bar(session: RichEditorSession, revision: () => number) {

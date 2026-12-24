@@ -16,7 +16,7 @@ import { AppWindow } from "@/components/layout/app-window";
 import { preferences } from "@/lib/preferences";
 import { ThemeTransition } from "@/lib/ui/motion";
 import { activeTheme, colors, resolveSurface } from "@/lib/ui/theme";
-import { destinations, goTo, section, stackOf, type SectionId } from "@/routes";
+import { destinations, goTo, section, type SectionId, stackOf } from "@/routes";
 
 // Awaited at the top level, so the first frame draws in the kept choices, not the defaults.
 await preferences.restore();

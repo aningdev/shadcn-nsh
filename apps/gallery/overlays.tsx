@@ -1,5 +1,5 @@
 import type { TextStyle, ViewStyle } from "nsh";
-import { Text, View, mount, safeArea, windowSize } from "nsh";
+import { mount, safeArea, Text, View, windowSize } from "nsh";
 
 // Family 6: tooltip, popover, dialog, sheet, toast — every surface, in the first screen.
 import { alpha, colors, font, resolveSurface, rounded, shape, stroke } from "../../packages/theme";

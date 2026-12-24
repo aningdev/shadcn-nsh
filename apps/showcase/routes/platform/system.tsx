@@ -4,6 +4,7 @@
 
 import { Bell, Check, ClipboardPaste, Copy, List, Mail, Share2, Sparkles, Star } from "lucide";
 import {
+  cleanup,
   createAnimatedValue,
   Easing,
   fontScale,
@@ -21,7 +22,6 @@ import {
   View,
   windowSize,
 } from "nsh";
-import { cleanup } from "nsh";
 import { AlertDialog, type AlertDialogAction, Dialog, type StatusBarForeground } from "nsh/base";
 import { Menu } from "nsh/desktop";
 
@@ -43,9 +43,9 @@ import {
   Card,
   Figure,
   Legend,
+  monoText,
   Note,
   Row,
-  monoText,
 } from "../../components/platform";
 import {
   drawnCaption,

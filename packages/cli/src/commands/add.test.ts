@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { captured, makeFixture, type Fixture } from "../testing/fixture";
+import { captured, type Fixture, makeFixture } from "../testing/fixture";
 import { runAdd } from "./add";
 
 const fixture = (): Fixture =>

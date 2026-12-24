@@ -1,4 +1,4 @@
-import { Text, View, mount } from "nsh";
+import { mount, Text, View } from "nsh";
 import type { DataTableColumn } from "nsh/base";
 
 // DataTable: selection, stripe, sort, a fixed column, and a selected cell, on one 390-wide page.

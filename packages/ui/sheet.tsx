@@ -15,17 +15,17 @@ import {
   windowSize,
 } from "nsh";
 import {
-  Sheet as BaseSheet,
   type OpenChangeReason,
+  Sheet as BaseSheet,
   type SheetProps as BaseSheetProps,
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { cornerCurve, shape, surfaceBorderWidth, resolveSurface } from "../theme";
-import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
+import { cornerCurve, resolveSurface, shape, surfaceBorderWidth } from "../theme";
+import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { hasFillClass, joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
-import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createOpenState, inputSource, type OpenState } from "./lib/state";
 import {
   BODY_BLEED,
   flattened,

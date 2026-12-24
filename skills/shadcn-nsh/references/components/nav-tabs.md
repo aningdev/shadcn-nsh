@@ -39,7 +39,7 @@ is the sidebar form; [`Tabs`](tabs.md) are tabs inside a page.
 
 ```tsx
 import { createNavStack, NavStack } from "@/components/ui/nav-stack";
-import { NavTabs, type NavDestination } from "@/components/ui/nav-tabs";
+import { type NavDestination, NavTabs } from "@/components/ui/nav-tabs";
 ```
 
 ```tsx

@@ -9,14 +9,14 @@ import {
   Code,
   FileText,
   GitPullRequest,
+  type IconNode,
   MessageCircle,
   Sparkles,
-  type IconNode,
 } from "lucide";
-import { signal, Scroll, Text, View } from "nsh";
+import { Scroll, signal, Text, View } from "nsh";
 
 import { Badge } from "@/components/ui/badge";
-import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger, TabTitle } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
 import { colors } from "@/lib/ui/theme";
 

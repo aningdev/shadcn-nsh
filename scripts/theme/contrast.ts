@@ -7,22 +7,22 @@ import {
   effectiveMaterialOpacity,
   isFillTint,
   MATERIAL_CSS_GRADIENT_HIGHLIGHT,
+  type MaterialName,
   materialOf,
   materials,
-  tintOf,
-  type MaterialName,
   type TintExpr,
+  tintOf,
 } from "../../packages/theme/materials";
 import {
   css,
   over,
   parseColor,
   resolveColour,
+  type Rgb,
   rgbToOklch,
   varsOf,
-  type Rgb,
 } from "../../packages/theme/relative-color";
-import { LAYERS, type Layer } from "../../packages/theme/runtime/layers";
+import { type Layer, LAYERS } from "../../packages/theme/runtime/layers";
 import type {
   AppTheme,
   ColorExpr,
@@ -30,8 +30,8 @@ import type {
   Mode,
   ModeOrFlat,
   SurfaceLayer,
-  SurfaceSpec,
   SurfaceRole,
+  SurfaceSpec,
 } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
 

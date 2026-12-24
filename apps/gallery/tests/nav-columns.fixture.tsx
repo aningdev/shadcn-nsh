@@ -1,15 +1,15 @@
 // Gallery fixture for NavColumns: the destinations in a sidebar, the chosen one's stack beside it.
 // Each destination keeps a stack state of its own, so a destination chosen again shows its pages.
-import { Inbox, House } from "lucide";
+import { House, Inbox } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import {
   Button,
   createNavStack,
   NavColumns,
+  type NavDestination,
   NavStack,
   SplitViewDetail,
-  type NavDestination,
 } from "../../../packages/ui";
 
 const destinations: NavDestination[] = [

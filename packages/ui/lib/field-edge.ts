@@ -8,11 +8,11 @@ import {
   control,
   cornerCurve,
   feedback,
+  type FocusRingValues,
+  type ResolvedControlMap,
   shape,
   stroke,
   terminal,
-  type FocusRingValues,
-  type ResolvedControlMap,
 } from "../../theme";
 import { focusRingClass } from "./feedback";
 import { arbitraryValue, lookClasses } from "./look";

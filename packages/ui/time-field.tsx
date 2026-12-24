@@ -5,22 +5,22 @@ import { reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
 import { colors, feedback, motion } from "../theme";
-import { TimeSegment, calendarLook } from "./lib/calendar-look";
+import { calendarLook, TimeSegment } from "./lib/calendar-look";
 import { userHourCycle } from "./lib/date-format";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
   fieldLook,
   fieldPadStep,
-  fieldSize,
   type FieldSize,
+  fieldSize,
   type FieldVariant,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, controlAccessibilityState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**

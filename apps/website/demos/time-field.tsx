@@ -6,7 +6,7 @@ import { signal, Text, View } from "nsh";
 import { TimeField } from "@/packages/ui/time-field";
 
 import { runDemo } from "./demo-entry";
-import { DemoSection, DemoPage } from "./kit";
+import { DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 

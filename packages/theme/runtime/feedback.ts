@@ -127,7 +127,7 @@ export const feedback = {
     const transitionProp = o?.also ? `${o.also}, transform` : "transform";
     const transition = motion.transition(transitionProp, "press");
 
-    let shade: ViewStyle = {};
+    let shade: ViewStyle;
     if (p.overlay > 0) {
       shade = stateLayerStyle("pressed", o?.ink ?? "foreground");
     } else if (intent === "primary") {

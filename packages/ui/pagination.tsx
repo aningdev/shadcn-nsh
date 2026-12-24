@@ -8,7 +8,7 @@ import {
   type PaginationProps as BasePaginationProps,
 } from "nsh/base";
 
-import { buttonCorner, colors, control, pairedInk, rounded, stroke, controlFace } from "../theme";
+import { buttonCorner, colors, control, controlFace, pairedInk, rounded, stroke } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { fieldSize } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
@@ -16,7 +16,7 @@ import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
 import { outlineHover, outlineStyle } from "./lib/outline-look";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
 

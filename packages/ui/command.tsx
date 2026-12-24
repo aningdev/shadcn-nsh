@@ -12,7 +12,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, resolveSurface, rounded, stroke, font } from "../theme";
+import { colors, control, font, resolveSurface, rounded, stroke } from "../theme";
 import { Kbd } from "./kbd";
 import {
   currentRowInk,
@@ -21,7 +21,7 @@ import {
   popupRowGroup,
   pressedClass,
 } from "./lib/feedback";
-import { Check, Icon, Search, type IconSource } from "./lib/icons";
+import { Check, Icon, type IconSource, Search } from "./lib/icons";
 import {
   hairlineSize,
   joinClass,

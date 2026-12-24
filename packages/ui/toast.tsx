@@ -16,10 +16,10 @@ import {
 } from "nsh";
 import {
   Toast as BaseToast,
-  ToastManager,
-  ToastStack,
   type ToastEntry,
+  ToastManager,
   type ToastProps as BaseToastProps,
+  ToastStack,
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
@@ -27,16 +27,16 @@ import {
   colors,
   control,
   feedback,
+  font,
   motion,
   resolveSurface,
   rounded,
-  surfaceBorderWidth,
-  font,
   shape,
+  surfaceBorderWidth,
 } from "../theme";
 import { Button } from "./button";
 import { notificationHaptic } from "./lib/haptics";
-import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
+import { CircleCheck, CircleX, Icon, type IconNode, Info, TriangleAlert, X } from "./lib/icons";
 import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
@@ -54,12 +54,7 @@ export type ToastType = "success" | "error" | "warning" | "info" | "loading";
  * (`imperative`).
  */
 export type ToastDismissReason =
-  | "timeout"
-  | "close-press"
-  | "swipe"
-  | "escape"
-  | "action"
-  | "imperative";
+  "timeout" | "close-press" | "swipe" | "escape" | "action" | "imperative";
 
 /** What a toast's `onDismiss` hears: why it went, and the action's words when that took it away. */
 export interface ToastDismissDetails {
@@ -678,12 +673,7 @@ function closeLabel(value: ToastCloseOptions | undefined): string | undefined {
 
 /** The stack's anchor for a side and an alignment. */
 type ToastAnchor =
-  | "topLeft"
-  | "topCenter"
-  | "topRight"
-  | "bottomLeft"
-  | "bottomCenter"
-  | "bottomRight";
+  "topLeft" | "topCenter" | "topRight" | "bottomLeft" | "bottomCenter" | "bottomRight";
 
 function toastAnchor(side: ToastSide, align: ToastAlign): ToastAnchor {
   const vertical = side === "end" ? "bottom" : "top";

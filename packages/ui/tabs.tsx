@@ -4,8 +4,8 @@ import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
-  Tabs as BaseTabs,
   type TabProps as BaseTabProps,
+  Tabs as BaseTabs,
   type TabsProps as BaseTabsProps,
 } from "nsh/base";
 
@@ -28,7 +28,7 @@ import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { BAR_TEXT_CAP, controlSize } from "./lib/sizes";
-import { createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import { type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
 import { type Live, partTestID, pointer, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */

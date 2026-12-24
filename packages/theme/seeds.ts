@@ -11,8 +11,8 @@ import type {
   ControlsSpec,
   MotionSpec,
   SlotCorner,
-  TieredOrFlat,
   ThemeSpec,
+  TieredOrFlat,
   TimingSpec,
 } from "./schema";
 

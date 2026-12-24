@@ -19,9 +19,9 @@ import {
   Rule,
 } from "@/components/ui/plot";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { alpha, colors, rounded, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, font, rounded, shape } from "@/lib/ui/theme";
 
-import { type Candle, compact, OPEN, price, type Stock, signed, time, toneOf } from "./market";
+import { type Candle, compact, OPEN, price, signed, type Stock, time, toneOf } from "./market";
 import { calm } from "./parts";
 
 export type Period = "intraday" | "1m" | "5m" | "15m" | "1D";

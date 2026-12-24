@@ -1,4 +1,4 @@
-import { mount, signal, Text, type InputRef } from "nsh";
+import { type InputRef, mount, signal, Text } from "nsh";
 
 import {
   Button,

@@ -32,11 +32,12 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
-  MenuItem,
   MenuGroupLabel,
+  MenuItem,
   MenuSeparator,
   MenuTrigger,
   Plot,
+  plotGrid,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -48,6 +49,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  seriesColor,
   Sheet,
   SheetClose,
   SheetContent,
@@ -70,8 +72,6 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  plotGrid,
-  seriesColor,
 } from "../../packages/ui";
 import { StateBoard } from "./states";
 

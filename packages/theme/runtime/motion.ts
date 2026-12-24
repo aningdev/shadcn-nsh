@@ -22,8 +22,7 @@ import { activeSpec, cache } from "./state";
 
 /** CSS easing function string for a theme timing role. */
 export type CssTimingFunction =
-  | "linear"
-  | `cubic-bezier(${number}, ${number}, ${number}, ${number})`;
+  "linear" | `cubic-bezier(${number}, ${number}, ${number}, ${number})`;
 
 /** Timing curve configuration ready for NSH `animate()` or CSS transitions. */
 export interface Timing {

@@ -12,7 +12,7 @@
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
  */
 
-import { hasMaterial, mergeMaterial, type MaterialName, type MaterialOverride } from "./materials";
+import { hasMaterial, type MaterialName, type MaterialOverride, mergeMaterial } from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 import { evaluateRelativeOklch, parseOklchValue, parseRelativeOklch } from "./relative-color";
@@ -69,10 +69,7 @@ export type ToneColorKey = "info" | "success" | "warning" | "destructive";
  * source; a theme that says nothing gets `var(--foreground)`.
  */
 export type PairedForegroundKey =
-  | "card-foreground"
-  | "popover-foreground"
-  | "secondary-foreground"
-  | "accent-foreground";
+  "card-foreground" | "popover-foreground" | "secondary-foreground" | "accent-foreground";
 
 /** The 5 chart series keys, derived from `primary`, `info`, `success`, `warning` and `destructive`. */
 export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
@@ -137,9 +134,7 @@ export type ColorExpr =
 export type ControlFaceRole = "primary" | "raised";
 
 export type FaceExpr =
-  | ColorExpr
-  | { readonly surface: SurfaceRole }
-  | { readonly face: ControlFaceRole };
+  ColorExpr | { readonly surface: SurfaceRole } | { readonly face: ControlFaceRole };
 
 /** A shade reference takes a structural surface or a control face, or draws none. */
 export type ShadeExpr = SurfaceRole | { readonly face: ControlFaceRole } | "none";
@@ -257,14 +252,7 @@ export interface Steps {
 }
 
 export type TypeRole =
-  | "micro"
-  | "caption"
-  | "detail"
-  | "body"
-  | "label"
-  | "title"
-  | "headline"
-  | "display";
+  "micro" | "caption" | "detail" | "body" | "label" | "title" | "headline" | "display";
 
 export interface TypographyMetric {
   readonly fontWeight: number;

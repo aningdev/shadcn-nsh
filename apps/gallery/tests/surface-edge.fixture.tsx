@@ -1,9 +1,9 @@
 import {
   colors,
   controlFace,
+  type ControlFaceRole,
   resolveSurface,
   selectTheme,
-  type ControlFaceRole,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";

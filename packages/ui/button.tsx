@@ -19,6 +19,7 @@ import {
   buttonCorner,
   colors,
   control,
+  controlFace,
   controlHeight,
   feedback,
   font,
@@ -26,19 +27,18 @@ import {
   motion,
   rounded,
   stroke,
-  controlFace,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFaceClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
-import { inkClass, joinClass, lookClasses, tintClass, stateProps, weightClass } from "./lib/look";
+import { inkClass, joinClass, lookClasses, stateProps, tintClass, weightClass } from "./lib/look";
 import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
 import { outlineHover, outlinePress, outlineStyle } from "./lib/outline-look";
 import {
-  type PressStretchLook,
-  PressStretchContent,
   pressStretch,
+  PressStretchContent,
   pressStretchControl,
+  type PressStretchLook,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";

@@ -12,11 +12,11 @@ import {
   colors,
   control,
   font,
+  resolveSurface,
   rounded,
   shape,
   surfaceBorderWidth,
   terminal,
-  resolveSurface,
 } from "@/lib/ui/theme";
 
 /** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a

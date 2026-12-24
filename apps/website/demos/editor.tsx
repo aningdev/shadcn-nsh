@@ -7,12 +7,12 @@ import { type Bounds, cleanup, keymap, Overlay, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import {
   Editor,
+  type EditorDiagnostic,
   EditorFindBar,
+  type EditorRange,
   type EditorRef,
   type EditorSearch,
   type EditorSearchResult,
-  type EditorDiagnostic,
-  type EditorRange,
 } from "@/packages/ui/editor";
 
 import { runDemo } from "./demo-entry";

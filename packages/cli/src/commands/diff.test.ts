@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { captured, makeFixture, type Fixture } from "../testing/fixture";
+import { captured, type Fixture, makeFixture } from "../testing/fixture";
 import { runAdd } from "./add";
 import { DIFF_SKIPPED, runDiff } from "./diff";
 

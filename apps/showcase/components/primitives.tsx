@@ -4,7 +4,7 @@
 import { Text, View } from "nsh";
 
 import { Progress } from "@/components/ui/progress";
-import { colors, type Tone, toneColor, font } from "@/lib/ui/theme";
+import { colors, font, type Tone, toneColor } from "@/lib/ui/theme";
 
 import { ThemedSegmentedControl, ThemedSwitch } from "./system-controls";
 

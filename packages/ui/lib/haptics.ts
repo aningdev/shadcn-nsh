@@ -1,6 +1,6 @@
 // Haptic feedback for selections, gestures and results.
 
-import { Haptics, isAvailable, type HapticImpact, type HapticNotification } from "nsh/mobile";
+import { type HapticImpact, type HapticNotification, Haptics, isAvailable } from "nsh/mobile";
 
 /** Plays the platform's selection-change feedback. Silent where haptics are unavailable. */
 export function selectionHaptic(): void {

@@ -5,7 +5,7 @@
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
-import { Slider, SliderValue, type SliderNumbers } from "@/packages/ui/slider";
+import { Slider, type SliderNumbers, SliderValue } from "@/packages/ui/slider";
 
 import { runDemo } from "./demo-entry";
 import { DemoPage, RowLabel } from "./kit";

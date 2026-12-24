@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { parseRegistry } from "../../packages/cli/src/utils/registry-schema";
-import { TEMPLATES, analyzeTemplate, templateItemName } from "../registry/templates";
+import { analyzeTemplate, templateItemName, TEMPLATES } from "../registry/templates";
 
 const repo = path.resolve(import.meta.dir, "../..");
 

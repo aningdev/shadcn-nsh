@@ -155,8 +155,7 @@ function addAxis(member: Node, out: { axis: string; type: Node }[]) {
   const name = key.type === "Identifier" ? (key.name as string) : (key.value as string);
   if (!AXES.has(name)) return;
   const annotation = (member.typeAnnotation as Node | undefined)?.typeAnnotation as
-    | Node
-    | undefined;
+    Node | undefined;
   if (annotation) out.push({ axis: name, type: annotation });
 }
 
@@ -244,7 +243,7 @@ const TONES = toneValues();
 function moduleAxes(module: Module): Value[] {
   const members: { axis: string; type: Node }[] = [];
   for (const [name, node] of module.types) {
-    if (!/Props$/.test(name)) continue;
+    if (!name.endsWith("Props")) continue;
     axisMembers(typeOf(node), module, members);
   }
   for (const exported of module.functions) {
@@ -252,8 +251,7 @@ function moduleAxes(module: Module): Value[] {
       const param = (fn.params as Node[])[0];
       if (param?.type !== "Identifier") continue;
       const annotation = (param.typeAnnotation as Node | undefined)?.typeAnnotation as
-        | Node
-        | undefined;
+        Node | undefined;
       if (annotation) axisMembers(annotation, module, members);
     }
   }

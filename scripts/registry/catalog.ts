@@ -348,7 +348,7 @@ export function checkCatalog(cat: Catalog): string[] {
  * Add a component to the registry and keep the generated module current: the catalog is the only
  * writer of `registry.json` under `scripts/`, so a caller (`new:component`) cannot add an item
  * another way. Refuses an id the registry has and an item that does not have the item shape. The
- * file is written as JSON (the caller formats it like the files it writes, `vp fmt`).
+ * file is written as JSON (the caller formats it like the files it writes, `bun fmt`).
  */
 export function addComponent(cat: Catalog, item: RegistryItem): void {
   let checked: RegistryItem;
@@ -376,10 +376,10 @@ export function addComponent(cat: Catalog, item: RegistryItem): void {
   writeGenerated(catalog(cat.root));
 }
 
-/** `vp fmt`'s print width: a list that fits on one line stays there. */
+/** `bun fmt`'s print width: a list that fits on one line stays there. */
 const PRINT_WIDTH = 100;
 
-/** The generated module, formatted the way `vp fmt` leaves it. */
+/** The generated module, formatted the way `bun fmt` leaves it. */
 export function renderGenerated(cat: Catalog): string {
   const values = cat.components.map((component) => JSON.stringify(component.id));
   const inline = `export const componentIds = [${values.join(", ")}] as const;`;

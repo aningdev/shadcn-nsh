@@ -6,7 +6,7 @@ import { pixelRatio, View } from "nsh";
 import type { ViewStyle } from "nsh";
 
 import { Icon } from "@/lib/ui/icons";
-import { alpha, colors, terminal, controlFace } from "@/lib/ui/theme";
+import { alpha, colors, controlFace, terminal } from "@/lib/ui/theme";
 
 /** One device pixel, in points (reading it in a binding follows the screen). */
 export const hairline = () => 1 / pixelRatio();

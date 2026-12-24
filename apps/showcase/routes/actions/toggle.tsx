@@ -11,11 +11,12 @@ import {
   Bold,
   FileText,
   FolderInput,
+  type IconNode,
   Images,
   Italic,
   LayoutGrid,
-  List,
   Link as LinkIcon,
+  List,
   MessageCircle,
   Pencil,
   ScrollText,
@@ -27,7 +28,6 @@ import {
   TextAlignJustify,
   TextAlignStart,
   Underline,
-  type IconNode,
 } from "lucide";
 import { platform, signal, Text, View, type ViewStyle } from "nsh";
 

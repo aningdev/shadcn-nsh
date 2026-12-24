@@ -11,10 +11,10 @@ import {
   ExternalLink,
   Globe,
   Hand,
+  type IconNode,
   MapPin,
   Plus,
   ScrollText,
-  type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
@@ -25,13 +25,13 @@ import { Button } from "@/components/ui/button";
 import {
   HoverCard,
   HoverCardContent,
-  HoverCardTrigger,
   type HoverCardOpenChangeReason,
+  HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
 import { motionClass } from "@/lib/ui/motion";
-import { alpha, colors, feedback, font, rounded, toneColor, controlFace } from "@/lib/ui/theme";
+import { alpha, colors, controlFace, feedback, font, rounded, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { Choices, createEvents, hint, pointer } from "../../components/overlays";

@@ -19,9 +19,9 @@ import {
   animate as animateValue,
   colors,
   motion as themeMotion,
+  type MotionSpringSpec,
   press,
   terminal,
-  type MotionSpringSpec,
   type Timing,
 } from "../../theme";
 import { inkClass, joinClass } from "./look";

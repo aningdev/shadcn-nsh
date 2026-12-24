@@ -1,6 +1,6 @@
 /**
  * `bun run registry:build`, defined once: write `public/r` from `registry.json` (and check each
- * item's imports match its registry dependencies), then format it in-process with oxfmt.
+ * item's imports match its registry dependencies), then format it with `bun fmt`.
  * `bun run test:install` calls the same function to build a fresh copy in a temporary directory,
  * so the committed artifact and what the test compares it with cannot be built two ways.
  *
@@ -14,9 +14,8 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { format } from "vite-plus/fmt";
-
 import { runBuild } from "../../packages/cli/src/commands/build";
+import { formatFiles } from "../format";
 import { readRegistry } from "./catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
@@ -37,21 +36,28 @@ export class StepFailure extends Error {
 }
 
 /**
- * Format every `.json` in `dir` with oxfmt, the formatter `vp fmt` runs: `registry:build` writes
- * items a reader opens, so they use the repository's formatting, and no external `vp` command is
- * needed to rebuild or check them.
+ * Format every `.json` in `dir` with `bun fmt`: `registry:build` writes items a reader opens, so
+ * they use the repository's formatting, and no external formatter is needed to rebuild or check
+ * them.
  */
 async function formatRegistry(dir: string): Promise<void> {
+  const sources = new Map<string, string>();
   for (const name of await readdir(dir)) {
     if (!name.endsWith(".json")) continue;
-    const file = path.join(dir, name);
-    const source = await readFile(file, "utf8");
-    const formatted = await format(file, source);
-    if (formatted.errors.length > 0) {
-      const first = formatted.errors[0]!;
-      throw new StepFailure("registry format", `${file}: ${first.message}`);
-    }
-    if (formatted.code !== source) await writeFile(file, formatted.code, "utf8");
+    sources.set(name, await readFile(path.join(dir, name), "utf8"));
+  }
+  let formatted: Map<string, string>;
+  try {
+    formatted = await formatFiles(sources);
+  } catch (error) {
+    throw new StepFailure(
+      "registry format",
+      error instanceof Error ? error.message : String(error),
+      { cause: error },
+    );
+  }
+  for (const [name, code] of formatted) {
+    if (code !== sources.get(name)) await writeFile(path.join(dir, name), code, "utf8");
   }
 }
 

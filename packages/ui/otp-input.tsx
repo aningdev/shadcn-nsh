@@ -9,7 +9,7 @@ import {
 } from "nsh/base";
 
 import { colors, control, font, type Tone, toneColor, toneTint } from "../theme";
-import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { fieldCornerClass, fieldDrawn, fieldEdgeClass, wellEdgeClasses } from "./lib/field-edge";
 import {
   fieldDisabledClass,
   fieldLook,
@@ -21,7 +21,7 @@ import { controlAccessibilityState, joinFieldState, useFieldControl } from "./li
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**

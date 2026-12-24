@@ -8,13 +8,13 @@ import { colors, feedback, rounded, shape } from "../theme";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressSink, pressTransition } from "./lib/motion";
 import {
-  PressStretchContent,
   pressStretch,
+  PressStretchContent,
   pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { AsText, read, type Live } from "./lib/utils";
+import { AsText, type Live, read } from "./lib/utils";
 
 /**
  * A pressable region in the feedback of `pressableLook`: a whole row, a picture, a paragraph —

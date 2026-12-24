@@ -5,7 +5,7 @@
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuGroupLabel, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Toggle } from "@/packages/ui/toggle";
 

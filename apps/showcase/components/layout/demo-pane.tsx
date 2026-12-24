@@ -14,7 +14,7 @@ import {
   toggleSidebar,
   wasDesktop,
 } from "../../lib/navigation";
-import { Sidebar, SidebarToggle, barHeight } from "./sidebar";
+import { barHeight, Sidebar, SidebarToggle } from "./sidebar";
 
 /** The demo header's bottom edge: the theme's chrome edge, none where the theme draws none. */
 const headerEdge = () => {

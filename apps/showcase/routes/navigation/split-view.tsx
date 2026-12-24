@@ -4,8 +4,7 @@
 // their headers and the sidebar button are this library's `SplitView`; the rows, the reply and
 // which column is in front stay this scene's.
 import { Archive, ArrowLeft, FileText, Inbox, Send, Star, Undo2 } from "lucide";
-import { effect, platform, Scroll, signal, Text, untracked, View } from "nsh";
-import { horizontalSizeClass } from "nsh";
+import { effect, horizontalSizeClass, platform, Scroll, signal, Text, untracked, View } from "nsh";
 import { BackHandler } from "nsh/mobile";
 
 import { IconButton } from "@/components/ui/button";
@@ -20,12 +19,12 @@ import {
 import { Listbox, ListboxItem, ListboxSeparator } from "@/components/ui/listbox";
 import { createNavStack, NavStack } from "@/components/ui/nav-stack";
 import {
+  type ColumnVisibility,
   SplitView,
   SplitViewContent,
   SplitViewDetail,
   SplitViewSidebar,
   SplitViewTrigger,
-  type ColumnVisibility,
 } from "@/components/ui/split-view";
 import { Icon } from "@/lib/ui/icons";
 import { density } from "@/lib/ui/sizes";

@@ -11,8 +11,8 @@ import { Button } from "@/packages/ui/button";
 import {
   HoverCard,
   HoverCardContent,
-  HoverCardTrigger,
   type HoverCardOpenChangeReason,
+  HoverCardTrigger,
 } from "@/packages/ui/hover-card";
 
 import { runDemo } from "./demo-entry";

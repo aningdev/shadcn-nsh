@@ -20,11 +20,11 @@ import {
   choiceRow,
   choiceScales,
   choiceSink,
+  type ChoiceSize,
   choiceStep,
   choiceTileLook,
-  choiceWell,
-  type ChoiceSize,
   type ChoiceVariant,
+  choiceWell,
 } from "./lib/choice";
 import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
@@ -35,12 +35,12 @@ import { RowLeadingContext } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
 import {
   baseChange,
-  createControllable,
-  inputSource,
   type ChangeDetails,
   type ChangeReport,
+  createControllable,
+  inputSource,
 } from "./lib/state";
-import { AsText, partTestID, read, type Live } from "./lib/utils";
+import { AsText, type Live, partTestID, read } from "./lib/utils";
 
 /** Why a set's value changed: a press on a radio or on its label, or an arrow key that reached it. */
 export type RadioGroupChangeReason = "itemPress";

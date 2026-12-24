@@ -3,20 +3,20 @@
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, View } from "nsh";
 import {
-  DiffView as BaseDiffView,
   type DiffChange,
+  DiffView as BaseDiffView,
   type DiffViewClasses,
   type DiffViewProps as BaseDiffViewProps,
   type DiffViewStyles,
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, isDark, toneColor, type Tone, resolveSurface } from "../theme";
+import { alpha, colors, isDark, resolveSurface, type Tone, toneColor } from "../theme";
 import { Button, buttonGlyph, type ButtonVariant } from "./button";
-import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
+import { Check, Icon, type IconNode, Undo2 } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { read, type Live } from "./lib/utils";
+import { type Live, read } from "./lib/utils";
 
 /** A diff's added and removed line counts, from `nsh/base`. */
 export type { DiffStats } from "nsh/base";

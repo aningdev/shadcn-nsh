@@ -4,11 +4,11 @@ import path from "node:path";
 
 import {
   DEFAULT_THEME,
-  TEMPLATE_TYPE,
   type NshUiConfig,
   type RegistryFile,
   type RegistryIndexItem,
   type RegistryItem,
+  TEMPLATE_TYPE,
 } from "../types";
 import { countChanges, diffLines } from "./diff";
 import { defaultTarget, placed, resolveSafeTarget } from "./paths";

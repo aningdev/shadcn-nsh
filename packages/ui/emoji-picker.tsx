@@ -3,15 +3,15 @@
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";
 import {
-  EmojiPicker,
-  Tab,
-  Tabs,
   type EmojiEntry,
   type EmojiGroup,
   type EmojiGroupId,
   type EmojiGroupLabels,
+  EmojiPicker,
   type EmojiPickerRef,
   type EmojiSkinTone,
+  Tab,
+  Tabs,
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
@@ -23,6 +23,7 @@ import {
   Flag,
   Heart,
   Icon,
+  type IconNode,
   Leaf,
   Lightbulb,
   Search,
@@ -30,7 +31,6 @@ import {
   User,
   Utensils,
   Volleyball,
-  type IconNode,
 } from "./lib/icons";
 import {
   inkClass,

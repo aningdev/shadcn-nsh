@@ -22,17 +22,17 @@ import {
   ComboboxChip,
   ComboboxChips,
   ComboboxContent,
-  ComboboxGroup,
   ComboboxEmpty,
+  ComboboxGroup,
   ComboboxGroupHeader,
-  ComboboxItem,
   ComboboxGroupLabel,
+  ComboboxItem,
   ComboboxOption,
   ComboboxTrigger,
 } from "@/components/ui/combobox";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize, narrowWindow } from "@/lib/ui/sizes";
-import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
+import { alpha, colors, type Tone, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage, RowLabel } from "../../components/kit";
 

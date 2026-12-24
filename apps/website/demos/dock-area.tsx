@@ -6,10 +6,10 @@ import { signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import {
   DockArea,
-  DockDragPreview,
-  DockTab,
   type DockAreaLayout,
   type DockAreaRef,
+  DockDragPreview,
+  DockTab,
 } from "@/packages/ui/dock-area";
 import { Toggle } from "@/packages/ui/toggle";
 

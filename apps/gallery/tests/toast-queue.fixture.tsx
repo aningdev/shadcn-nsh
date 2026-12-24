@@ -4,8 +4,8 @@ import { Button } from "../../../packages/ui/button";
 import {
   createToaster,
   toast,
-  Toaster,
   type ToastDismissDetails,
+  Toaster,
 } from "../../../packages/ui/toast";
 
 /** What each toast's `onDismiss` heard, oldest first. */

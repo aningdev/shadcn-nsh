@@ -1,6 +1,6 @@
 import { expect, test } from "nsh/test";
 
-import { openGallery, type App } from "./kit";
+import { type App, openGallery } from "./kit";
 
 type Node = ReturnType<App["layoutTree"]>[number];
 

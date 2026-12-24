@@ -2,7 +2,7 @@ import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "../../../packages/ui/button";
 import { Input } from "../../../packages/ui/input";
-import { Toaster, toast, type ToastDismissDetails } from "../../../packages/ui/toast";
+import { toast, type ToastDismissDetails, Toaster } from "../../../packages/ui/toast";
 
 const events = signal<string[]>([]);
 

@@ -10,13 +10,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { materials, type MaterialName } from "../../packages/theme/materials";
+import { type MaterialName, materials } from "../../packages/theme/materials";
 import {
+  type Layer,
   LAYERS,
   macosMaterial,
   materialMode,
   PART_MATERIALS,
-  type Layer,
 } from "../../packages/theme/runtime/layers";
 import { type MaterialMatrix, materialMatrix } from "./materials-matrix";
 
@@ -57,7 +57,7 @@ export function displayWidth(text: string): number {
 }
 
 /**
- * One table, padded the way the formatter pads it (`vp fmt` aligns every column to its widest cell),
+ * One table, padded the way the formatter pads it (`bun fmt` aligns every column to its widest cell),
  * so the checked-in page is what the formatter leaves.
  */
 function table(

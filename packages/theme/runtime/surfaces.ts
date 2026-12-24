@@ -7,13 +7,13 @@ import { platform } from "nsh";
 import { parseCssColorToRgba } from "../effects";
 import {
   effectiveMaterialOpacity,
+  isFillTint,
+  type Material,
   MATERIAL_CSS_GRADIENT,
   MATERIAL_CSS_TOP_HIGHLIGHT,
+  type MaterialName,
   materialOf,
   tintOf,
-  type Material,
-  type MaterialName,
-  isFillTint,
 } from "../materials";
 import type {
   AnyColorKey,
@@ -33,15 +33,15 @@ import type {
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import {
-  LAYERS,
-  LAYER_DEFAULT_PART,
-  type Layer,
-  type LayerPart,
   type ChromePart,
-  type PopoverPart,
-  type ModalPart,
+  type Layer,
+  LAYER_DEFAULT_PART,
   layerMaterialMode,
+  type LayerPart,
+  LAYERS,
   macosMaterial,
+  type ModalPart,
+  type PopoverPart,
 } from "./layers";
 import { resolveCorner, snapStroke, stroke } from "./metrics";
 import {

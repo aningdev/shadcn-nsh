@@ -15,7 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Icon } from "@/lib/ui/icons";
-import { colors, shape, font } from "@/lib/ui/theme";
+import { colors, font, shape } from "@/lib/ui/theme";
 
 /**
  * The gallery's card: an icon tile, a title and a subtitle, a `right` slot (a badge, a status),

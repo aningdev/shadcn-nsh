@@ -1,8 +1,8 @@
 import { colors, stroke, surfaceBorderBottom } from "@shadcn-nsh/theme";
-import { Clipboard, signal, Text, View, windowSize, type JSX } from "nsh";
+import { Clipboard, type JSX, signal, Text, View, windowSize } from "nsh";
 import { isAvailable as hasWindow } from "nsh/desktop";
 
-import { PALETTES, type PaletteId } from "@/apps/showcase/lib/palettes";
+import { type PaletteId, PALETTES } from "@/apps/showcase/lib/palettes";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Check, Copy, Undo2 } from "@/packages/ui/lib/icons";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
@@ -11,12 +11,12 @@ import { TitleBar } from "@/packages/ui/title-bar";
 
 import { toSource } from "../../lib/config";
 import {
+  type Appearance,
   appearance,
   config,
   resetConfig,
   setAppearance,
   updateConfig,
-  type Appearance,
 } from "../../lib/state";
 
 const copyState = signal(false);

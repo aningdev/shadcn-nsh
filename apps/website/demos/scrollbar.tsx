@@ -2,7 +2,7 @@
 // library's Scrollbar: a list of messages in a card whose own indicator is off, the app's bar over
 // its edge, and an inspector that switches when the bar shows and follows the list's offset.
 // The messages are a `List`: only the rows on screen mount, not all 60.
-import { List, signal, Text, View, type ListRef } from "nsh";
+import { List, type ListRef, signal, Text, View } from "nsh";
 
 import { Scrollbar, type ScrollbarMode } from "@/packages/ui/scrollbar";
 

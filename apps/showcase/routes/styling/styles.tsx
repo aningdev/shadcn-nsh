@@ -10,8 +10,8 @@ import {
   createAnimatedValue,
   Easing,
   Image,
-  List,
   type JSX,
+  List,
   platform,
   Scroll,
   signal,
@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressiveBlur } from "@/lib/ui/surface-look";
-import { alpha, colors, isDark, tints, shape, font, resolveSurface } from "@/lib/ui/theme";
+import { alpha, colors, font, isDark, resolveSurface, shape, tints } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 import { CaptionRow, hint, LabeledToggle } from "../../components/navigation";

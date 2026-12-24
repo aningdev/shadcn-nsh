@@ -50,7 +50,12 @@ export function servePackagedSite(): { origin: string; stop: () => void } {
       return new Response(Bun.file(file), { headers: { "cache-control": "no-store" } });
     },
   });
-  return { origin: `http://127.0.0.1:${server.port}`, stop: () => server.stop(true) };
+  return {
+    origin: `http://127.0.0.1:${server.port}`,
+    stop: () => {
+      void server.stop(true);
+    },
+  };
 }
 
 /** A DevTools client: one command at a time, replies matched by id, events passed on. */

@@ -8,8 +8,8 @@ import {
   createAnimatedValue,
   type InputRef,
   LayoutAnimation,
-  type ListRef,
   List,
+  type ListRef,
   Loading,
   platform,
   resource,
@@ -31,13 +31,13 @@ import { Icon } from "@/lib/ui/icons";
 import { Swap } from "@/lib/ui/motion";
 import {
   colors,
+  controlFace,
+  font,
+  resolveSurface,
+  shape,
   type Tone,
   toneColor,
   toneTint,
-  shape,
-  font,
-  controlFace,
-  resolveSurface,
 } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
@@ -218,7 +218,7 @@ type Row =
 function Contacts() {
   const rows: Row[] = [];
   const headers: number[] = [];
-  for (const letter of [...new Set(people.map((p) => p[0][0]))]) {
+  for (const letter of new Set(people.map((p) => p[0][0]))) {
     const group = people.filter((p) => p[0][0] === letter);
     headers.push(rows.length);
     rows.push({ header: letter, count: group.length });
@@ -1002,7 +1002,11 @@ function wait(ms: number, signal: AbortSignal) {
       "abort",
       () => {
         clearTimeout(timer);
-        reject(signal.reason);
+        reject(
+          signal.reason instanceof Error
+            ? signal.reason
+            : new Error(String(signal.reason ?? "aborted")),
+        );
       },
       { once: true },
     );

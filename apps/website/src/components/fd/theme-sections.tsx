@@ -3,7 +3,7 @@
 import { REPO_URL } from "@/lib/layout.shared";
 import { choosePalette } from "@/lib/palette";
 import { THEME_META, themeBinding } from "@/lib/theme-meta";
-import { surfaceSampleCss, themePages, type ThemePage, type TokenGroup } from "@/lib/themes";
+import { surfaceSampleCss, type ThemePage, themePages, type TokenGroup } from "@/lib/themes";
 
 /**
  * The pieces of one theme's docs page (`content/docs/themes/<id>.mdx`). The headings live in the

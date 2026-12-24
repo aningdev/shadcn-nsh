@@ -11,12 +11,12 @@ import {
   Clock,
   FileText,
   Globe,
+  type IconNode,
   Lock,
   MapPin,
   Plus,
   Share2,
   Sunrise,
-  type IconNode,
 } from "lucide";
 import { signal, Text, View } from "nsh";
 
@@ -26,8 +26,8 @@ import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
-  PopoverTrigger,
   type PopoverOpenChangeReason,
+  PopoverTrigger,
 } from "@/components/ui/popover";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
@@ -43,8 +43,8 @@ import {
   pointer,
   Rule,
   tap,
-  Trigger,
   type ToastContent,
+  Trigger,
 } from "../../components/overlays";
 import { SystemNote, ThemedSwitch } from "../../components/system-controls";
 

@@ -8,12 +8,12 @@ import material from "../../../packages/theme/themes/material/index";
 import {
   Button,
   Input,
+  SegmentedControl,
+  SegmentedControlItem,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SegmentedControl,
-  SegmentedControlItem,
 } from "../../../packages/ui";
 
 function App() {

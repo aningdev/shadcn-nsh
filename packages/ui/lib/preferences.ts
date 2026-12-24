@@ -1,9 +1,9 @@
 // The user's theme, accent, appearance and language, applied and kept for the next start.
 
 import { setColorScheme, signal, Storage, untracked } from "nsh";
-import { setLocale, type LocaleTag } from "nsh/i18n";
+import { type LocaleTag, setLocale } from "nsh/i18n";
 
-import { selectTheme, type AccentChoice, type AppTheme } from "../../theme";
+import { type AccentChoice, type AppTheme, selectTheme } from "../../theme";
 
 /** Light, dark, or whatever the system shows. */
 export type Appearance = "system" | "light" | "dark";

@@ -23,13 +23,13 @@ import { Icon } from "@/lib/ui/icons";
 import {
   alpha,
   colors,
+  controlFace,
+  shape,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
   tints,
-  shape,
-  controlFace,
 } from "@/lib/ui/theme";
 
 import { grouped, price, type Stock } from "./market";

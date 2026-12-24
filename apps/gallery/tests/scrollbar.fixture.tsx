@@ -1,4 +1,4 @@
-import { mount, platform, signal, Scroll, Text, View, type ScrollRef, type ViewStyle } from "nsh";
+import { mount, platform, Scroll, type ScrollRef, signal, Text, View, type ViewStyle } from "nsh";
 
 import { Scrollbar, scrollbarTheme } from "../../../packages/ui";
 

@@ -4,7 +4,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
-import { fileUnder, parsePort, startRegistryServer, type RegistryServer } from "./serve";
+import { fileUnder, parsePort, type RegistryServer, startRegistryServer } from "./serve";
 
 let server: RegistryServer | null = null;
 let root: string | null = null;

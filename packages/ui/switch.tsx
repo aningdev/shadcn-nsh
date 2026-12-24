@@ -8,12 +8,12 @@ import {
   alpha,
   colors,
   control,
+  controlFace,
   feedback,
   hitTarget,
   motion,
-  stroke,
-  controlFace,
   resolveSurface,
+  stroke,
 } from "../theme";
 import { CHOICE_LABEL, choiceInvalidFocus, choiceRow } from "./lib/choice";
 import { disabledFadeClass } from "./lib/feedback";
@@ -23,12 +23,12 @@ import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import {
   baseChange,
-  createControllable,
-  inputSource,
   type ChangeDetails,
   type ChangeReport,
+  createControllable,
+  inputSource,
 } from "./lib/state";
-import { AsText, read, type Live } from "./lib/utils";
+import { AsText, type Live, read } from "./lib/utils";
 
 /**
  * A switch's size: `sm` draws the compact thumb and track (`smallWidth`, `smallHeight`,

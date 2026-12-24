@@ -22,9 +22,9 @@ import {
   colorChanged,
   contrastIssues,
   pickerColor,
+  type PrimarySource,
   primarySource,
   resolvedColor,
-  type PrimarySource,
   type StudioConfig,
 } from "../../lib/config";
 import { config, updateConfig } from "../../lib/state";
@@ -94,8 +94,8 @@ function withoutEmptyColors(next: StudioConfig) {
 
 function setColor(key: string, mode: Mode, value: string) {
   const current = config();
-  const light: Record<string, string | undefined> = { ...(current.colors?.light ?? {}) };
-  const dark: Record<string, string | undefined> = { ...(current.colors?.dark ?? {}) };
+  const light: Record<string, string | undefined> = { ...current.colors?.light };
+  const dark: Record<string, string | undefined> = { ...current.colors?.dark };
   if (linked()) {
     light[key] = value;
     dark[key] = value;
@@ -112,8 +112,8 @@ function setColor(key: string, mode: Mode, value: string) {
 function clearColor(key: string) {
   const current = config();
   if (!current.colors) return;
-  const light: Record<string, string | undefined> = { ...(current.colors.light ?? {}) };
-  const dark: Record<string, string | undefined> = { ...(current.colors.dark ?? {}) };
+  const light: Record<string, string | undefined> = { ...current.colors.light };
+  const dark: Record<string, string | undefined> = { ...current.colors.dark };
   delete light[key];
   delete dark[key];
   const next: StudioConfig = { ...current, colors: { light, dark } };
@@ -212,8 +212,8 @@ function chooseSource(mode: PrimarySource) {
   if (mode === "system") {
     // Drop the primary override so the platform accent takes over.
     if (current.colors) {
-      const light: Record<string, string | undefined> = { ...(current.colors.light ?? {}) };
-      const dark: Record<string, string | undefined> = { ...(current.colors.dark ?? {}) };
+      const light: Record<string, string | undefined> = { ...current.colors.light };
+      const dark: Record<string, string | undefined> = { ...current.colors.dark };
       delete light.primary;
       delete dark.primary;
       next.colors = { light, dark };
@@ -222,8 +222,8 @@ function chooseSource(mode: PrimarySource) {
     setPrimaryAndAccent(next, "system");
   } else if (mode === "builtin") {
     if (next.colors) {
-      const light: Record<string, string | undefined> = { ...(next.colors.light ?? {}) };
-      const dark: Record<string, string | undefined> = { ...(next.colors.dark ?? {}) };
+      const light: Record<string, string | undefined> = { ...next.colors.light };
+      const dark: Record<string, string | undefined> = { ...next.colors.dark };
       delete light.primary;
       delete dark.primary;
       next.colors = { light, dark };
@@ -238,11 +238,11 @@ function chooseSource(mode: PrimarySource) {
     ) {
       const color = pickerColor(effectiveColor("light", "primary"));
       const light: Record<string, string | undefined> = {
-        ...(current.colors?.light ?? {}),
+        ...current.colors?.light,
         primary: color,
       };
       const dark: Record<string, string | undefined> = {
-        ...(current.colors?.dark ?? {}),
+        ...current.colors?.dark,
         primary: color,
       };
       next.colors = { light, dark };

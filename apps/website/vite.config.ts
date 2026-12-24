@@ -53,9 +53,17 @@ const { docsLlms } = (
  * The version the site documents, read once at build time so nothing is fetched at run time: the
  * CLI's version, which the library shares (CONTRIBUTING.md, Releasing).
  */
-const DOCS_VERSION: string = JSON.parse(
+const cliManifest: unknown = JSON.parse(
   readFileSync(new URL("../../packages/cli/package.json", import.meta.url), "utf8"),
-).version;
+);
+if (
+  typeof cliManifest !== "object" ||
+  cliManifest === null ||
+  !("version" in cliManifest) ||
+  typeof cliManifest.version !== "string"
+)
+  throw new Error("packages/cli/package.json has no string version");
+const DOCS_VERSION: string = cliManifest.version;
 
 const COMPRESSIBLE = /^(text\/|application\/(javascript|json|wasm|xml)|image\/svg\+xml)(\s*;|$)/i;
 
@@ -95,9 +103,7 @@ function devGzip(): Plugin {
         const rawWrite = res.write.bind(res);
         const rawEnd = res.end.bind(res);
         let compressor:
-          | ReturnType<typeof createGzip>
-          | ReturnType<typeof createBrotliCompress>
-          | null = null;
+          ReturnType<typeof createGzip> | ReturnType<typeof createBrotliCompress> | null = null;
         let decided = false;
         const chunks: Buffer[] | null = cacheKey ? [] : null;
 

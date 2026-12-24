@@ -1,6 +1,6 @@
 import { keymap, mount, signal, Text, View } from "nsh";
 
-import { Toolbar, ToolbarItem, ToolbarOverflow, Toggle } from "../../../packages/ui";
+import { Toggle, Toolbar, ToolbarItem, ToolbarOverflow } from "../../../packages/ui";
 
 function App() {
   const vertical = signal(false);

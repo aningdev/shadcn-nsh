@@ -19,12 +19,12 @@ import {
   alpha,
   chart,
   colors,
+  controlFace,
   isDark,
+  shape,
   terminal,
   type Tone,
   toneColor,
-  shape,
-  controlFace,
 } from "@/lib/ui/theme";
 
 import brandMarkDark from "../../assets/brand-mark-dark@2x.png";
@@ -387,8 +387,8 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const ridges = days.map((_, day) => {
   const random = seeded(100 + day);
   const peaks = [6 + random() * 4, 12 + random() * 3, 17 + random() * 4];
-  const weights = [0.5 + random() * 0.5, 0.4 + random() * 0.6, 0.3 + random() * 0.7].map((weight) =>
-    day >= 5 ? weight * 0.55 : weight,
+  const weights = [0.5 + random() * 0.5, 0.4 + random() * 0.6, 0.3 + random() * 0.7].map(
+    (weight) => (day >= 5 ? weight * 0.55 : weight),
   );
   return Array.from({ length: 25 }, (_, hour) =>
     peaks.reduce(

@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Contrast,
   Eye,
+  type IconNode,
   Languages,
   Palette,
   Pencil,
@@ -26,7 +27,6 @@ import {
   SlidersHorizontal,
   Sparkles,
   Waves,
-  type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
 import { Image, Scroll, signal, Text, View } from "nsh";
@@ -60,7 +60,7 @@ import { Switch } from "@/packages/ui/switch";
 
 import { runDemo } from "./demo-entry";
 import { density, sectionSurface } from "./look";
-import { photoUrl, type PhotoName } from "./photos";
+import { type PhotoName, photoUrl } from "./photos";
 
 /** A card and the page its frame zooms into, paired by one `sharedBounds` key. */
 interface Place {

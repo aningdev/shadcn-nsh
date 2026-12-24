@@ -12,7 +12,7 @@ import {
   MarkdownCopyButton,
 } from "fumadocs-ui/layouts/docs/page";
 import { ArrowUpRight, Menu } from "lucide-react";
-import { Suspense, use, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, Suspense, use } from "react";
 
 import { useMDXComponents } from "@/components/fd/mdx";
 import { SiteShell } from "@/components/fd/site-shell";

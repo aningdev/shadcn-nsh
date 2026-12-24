@@ -24,7 +24,7 @@ import { ColorPanel } from "shadcn-nsh/color-picker";
 ## Usage
 
 ```tsx
-import { ColorPicker, ColorPanel } from "@/components/ui/color-picker";
+import { ColorPanel, ColorPicker } from "@/components/ui/color-picker";
 ```
 
 ```tsx

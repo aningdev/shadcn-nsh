@@ -6,10 +6,10 @@ import type { JSX } from "nsh";
 import { platform, signal, View } from "nsh";
 
 import {
+  type DateMatcher,
   DatePicker,
   DatePickerContent,
   DatePickerTrigger,
-  type DateMatcher,
 } from "@/components/ui/date-picker";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";

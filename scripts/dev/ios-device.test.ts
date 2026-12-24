@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import {
   developmentIdentities,
-  pickDevice,
-  usableProfiles,
   type Device,
+  pickDevice,
   type Profile,
+  usableProfiles,
 } from "./ios-device";
 
 const phone: Device = { udid: "0000-PHONE", name: "My iPhone", physical: true, connected: true };

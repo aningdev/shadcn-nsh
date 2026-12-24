@@ -32,7 +32,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { columnAt, lineAt, parseSource, type Node } from "./source";
+import { columnAt, lineAt, type Node, parseSource } from "./source";
 
 /** The directories whose every component is checked: the controls, and the parts they share. */
 const DIRS = ["packages/ui", "packages/ui/lib"] as const;

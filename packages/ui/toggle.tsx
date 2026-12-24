@@ -31,13 +31,13 @@ import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { buttonStateTransition, pressSink } from "./lib/motion";
 import { outlineHover, outlineStyle } from "./lib/outline-look";
 import {
-  PressStretchContent,
   pressStretch,
+  PressStretchContent,
   pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { toolbarTrack } from "./lib/surface-look";
 import { type Live, pointer, read } from "./lib/utils";
 

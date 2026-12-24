@@ -3,9 +3,9 @@ import { mount, signal, Text, View } from "nsh";
 import {
   MessageScroller,
   MessageScrollerButton,
+  MessageScrollerItem,
   type MessageScrollerRef,
   MessageScrollerViewport,
-  MessageScrollerItem,
 } from "../../../packages/ui";
 
 /** The edges as the scroller's ref reads them, for the test to watch. */
