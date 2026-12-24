@@ -7,16 +7,16 @@ import { Badge } from "./badge";
 import { ItemActions, ItemContent, ItemMedia, ItemTitle } from "./item";
 import { Icon } from "./lib/icons";
 import {
-  createControllable,
-  inputSource,
   type ChangeDetails,
   type ChangeSource,
+  createControllable,
+  inputSource,
 } from "./lib/state";
 import { partTestID } from "./lib/utils";
 import { Listbox, ListboxItem } from "./listbox";
 import { createNavStack, NavStack } from "./nav-stack";
 import type { NavDestination, NavDestinationReason } from "./nav-tabs";
-import { SplitView, SplitViewSidebar, type SplitViewProps } from "./split-view";
+import { SplitView, type SplitViewProps, SplitViewSidebar } from "./split-view";
 
 /** `NavColumns`' props: the destinations, the one shown, its content, and the split's own. */
 export type NavColumnsProps = Omit<SplitViewProps, "sidebar" | "content" | "detail"> & {

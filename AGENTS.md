@@ -36,7 +36,7 @@ bun run catalog --check
 bun run check:demos          # variant / size / tone 与共享 Tone 在演示里都出现
 bun run check:narrow         # 320 宽首帧，右边距是空白页面
 bun run check                # 只读全量门禁，见 CONTRIBUTING.md 的拆解
-bun run check:fix            # 就地格式化与自动修复（vp check --fix）
+bun run check:fix            # 就地格式化与自动修复（bun lint --fix && bun fmt）
 bun run test:unit
 bun run test:gallery
 nsh test apps/showcase

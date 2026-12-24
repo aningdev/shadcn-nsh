@@ -5,13 +5,13 @@ import { t } from "nsh/i18n";
 
 import { IconButton } from "./button";
 import { Menu } from "./lib/icons";
-import { createControllable, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable } from "./lib/state";
 import { NavColumns } from "./nav-columns";
 import { NavDrawer } from "./nav-drawer";
-import { NavRootItemContext, type NavRootItem, type NavStackState } from "./nav-stack";
+import { type NavRootItem, NavRootItemContext, type NavStackState } from "./nav-stack";
 import type { NavDestination, NavDestinationReason } from "./nav-tabs";
 import { NavTabs } from "./nav-tabs";
-import { SplitViewTrigger, type ColumnVisibility } from "./split-view";
+import { type ColumnVisibility, SplitViewTrigger } from "./split-view";
 
 /** The frames `AdaptiveNav` shows: a sidebar beside the page, tabs along the foot, a drawer. */
 export type AdaptiveNavForm = "columns" | "tabs" | "drawer";

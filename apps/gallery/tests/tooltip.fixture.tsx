@@ -8,10 +8,10 @@ import {
   MenuItem,
   MenuTrigger,
   Tooltip,
+  tooltipBubble,
   TooltipContent,
   TooltipRow,
   TooltipTrigger,
-  tooltipBubble,
 } from "../../../packages/ui";
 
 function App() {

@@ -8,10 +8,10 @@ import type { JSX } from "nsh";
 import { Image, signal, Text, View } from "nsh";
 
 import {
+  type ColorFormat,
   ColorPanel,
   ColorPicker,
   ColorPopover,
-  type ColorFormat,
   inkOn,
 } from "@/packages/ui/color-picker";
 

@@ -4,7 +4,7 @@ import { Scroll, Text, untracked, View } from "nsh";
 import { NavPage, NavStack } from "@/components/ui/nav-stack";
 import { Pressable } from "@/components/ui/pressable";
 import { Icon } from "@/lib/ui/icons";
-import { colors, rounded, resolveSurface, shape, surfaceBorderWidth } from "@/lib/ui/theme";
+import { colors, resolveSurface, rounded, shape, surfaceBorderWidth } from "@/lib/ui/theme";
 
 import { found, nav, query, selected, wasDesktop } from "../../lib/navigation";
 import { type DemoEntry } from "../lazy";

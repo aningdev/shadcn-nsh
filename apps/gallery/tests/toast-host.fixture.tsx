@@ -2,7 +2,7 @@ import { mount, signal, Text, View } from "nsh";
 import { setLocale } from "nsh/i18n";
 
 import { Button } from "../../../packages/ui/button";
-import { toast, Toaster, type ToastDismissDetails } from "../../../packages/ui/toast";
+import { toast, type ToastDismissDetails, Toaster } from "../../../packages/ui/toast";
 
 /** Why a toast went, as the log says it. */
 function reasonOf(details: ToastDismissDetails): string {

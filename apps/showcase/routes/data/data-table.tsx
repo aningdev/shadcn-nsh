@@ -24,7 +24,7 @@ import {
   type DataTableSort,
 } from "@/components/ui/data-table";
 
-import { Choice, ToggleButton, random } from "../../components/data";
+import { Choice, random, ToggleButton } from "../../components/data";
 import { SystemNote } from "../../components/system-controls";
 
 const ROWS = 1_000_000;

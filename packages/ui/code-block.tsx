@@ -2,8 +2,8 @@
 
 import type {
   JSX,
-  ScrollProps,
   ScrollingHostProps,
+  ScrollProps,
   TextProps,
   TextStyle,
   ViewProps,
@@ -18,12 +18,12 @@ import {
   alpha,
   colors,
   font,
+  resolveSurface,
   rounded,
   shape,
   stroke,
   tints,
   type TypeRole,
-  resolveSurface,
 } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";

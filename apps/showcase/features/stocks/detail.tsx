@@ -26,10 +26,10 @@ import { Icon } from "@/lib/ui/icons";
 import {
   colors,
   resolveSurface,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
 } from "@/lib/ui/theme";
 
 import { Depth, OrderBook } from "./book";
@@ -40,8 +40,8 @@ import {
   percent,
   price,
   sectors,
-  type Stock,
   signed,
+  type Stock,
   time,
   toneOf,
 } from "./market";

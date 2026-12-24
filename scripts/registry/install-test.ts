@@ -54,7 +54,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { startRegistryServer, type RegistryServer } from "../../packages/cli/src/commands/serve";
+import { type RegistryServer, startRegistryServer } from "../../packages/cli/src/commands/serve";
 import type { RegistryItem } from "../../packages/cli/src/types";
 import {
   isRecord,
@@ -219,7 +219,7 @@ async function uiItems(url: string): Promise<Item[]> {
     throw new StepFailure("registry index", `${url}/index.json has no items array`);
   }
   return index.items
-    .map((item, at) => ({ item, where: `${url}/index.json items[${at}]` }))
+    .map((item: unknown, at: number) => ({ item, where: `${url}/index.json items[${at}]` }))
     .filter(({ item }) => isRecord(item) && item.type === "registry:ui")
     .map(({ item, where }) => itemAt(item, where))
     .sort((a, b) => a.name.localeCompare(b.name));

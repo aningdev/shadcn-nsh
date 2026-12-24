@@ -9,15 +9,15 @@ import {
   inputModality,
   platform,
   reduceMotion,
-  signal,
   type Signal,
+  signal,
   split,
   Text,
   View,
 } from "nsh";
 import {
-  Select as BaseSelect,
   type OpenChangeReason,
+  Select as BaseSelect,
   type SelectEntry,
   type SelectGroup,
   type SelectItem as SelectItemData,
@@ -25,7 +25,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, feedback, motion, stroke, resolveSurface } from "../theme";
+import { colors, control, feedback, motion, resolveSurface, stroke } from "../theme";
 import {
   fieldCorners,
   fieldDrawn,
@@ -38,9 +38,9 @@ import {
   buttonTriggerFace,
   fieldDisabledClass,
   fieldLook,
-  fieldSize,
   fieldPadStep,
   type FieldSize,
+  fieldSize,
   type FieldVariant,
   triggerIsButton,
 } from "./lib/field-look";
@@ -55,9 +55,9 @@ import {
   Chevron,
   clearButtonLook,
   clearInset,
-  listPopupProps,
   ListPopupEmpty,
   ListPopupHeader,
+  listPopupProps,
   OptionRow,
   triggerPadding,
 } from "./lib/list-popup";
@@ -66,12 +66,12 @@ import { cssMotion } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
+  type ChangeDetails,
   createControllable,
   createItemRegistry,
   createOpenState,
   createSlot,
   inputSource,
-  type ChangeDetails,
   type ItemRegistry,
   type OpenState,
   type Slot,
@@ -840,7 +840,7 @@ function pickerLook(o?: PickerLookOptions) {
     get style(): ViewStyle {
       if (button()) {
         return {
-          ...(lookClasses(buttonRest()).rest ?? {}),
+          ...lookClasses(buttonRest()).rest,
           transitionProperty: reduceMotion()
             ? "none"
             : "border-color, background-color, outline-color, opacity",
@@ -920,12 +920,16 @@ const triggerLayoutKeys: readonly string[] = [
   "marginEnd",
 ];
 
+function isStyleList(style: StyleProp<ViewStyle>): style is readonly StyleProp<ViewStyle>[] {
+  return Array.isArray(style);
+}
+
 /** A style list as the one style its entries make, each over the last: the object a split reads keys of. */
 function flatStyle(style: StyleProp<ViewStyle>): ViewStyle {
   const one: Record<string, unknown> = {};
   const merge = (part: StyleProp<ViewStyle>) => {
     if (!part) return;
-    if (Array.isArray(part)) {
+    if (isStyleList(part)) {
       for (const entry of part) merge(entry);
       return;
     }

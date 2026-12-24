@@ -15,10 +15,10 @@ import path from "node:path";
 
 import {
   addComponent,
+  type Catalog,
   catalog,
   CatalogError,
   isModuleItem,
-  type Catalog,
 } from "../registry/catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
@@ -242,7 +242,7 @@ function main() {
     paths.registry,
     paths.generated,
   ];
-  spawnSync("vp", ["fmt", ...fmt], { cwd: repo, stdio: "inherit" });
+  spawnSync("bun", ["fmt", ...fmt], { cwd: repo, stdio: "inherit" });
 
   console.log(
     `new:component: ${args.id} scaffolded. Fill the look and the gallery fixture, then bun run catalog --check, nsh check apps/website/demos, bun run check:demos and bun run registry:build.`,

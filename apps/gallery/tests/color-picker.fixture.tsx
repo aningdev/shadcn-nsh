@@ -2,11 +2,11 @@ import { mount, signal, Text, View } from "nsh";
 
 import {
   ColorArea,
+  type ColorFormat,
   ColorPanel,
   ColorPicker,
   ColorPopover,
   ColorSlider,
-  type ColorFormat,
 } from "../../../packages/ui/color-picker";
 
 /** A custom layout of the area, two sliders and the fields, reporting every change, the one it ends

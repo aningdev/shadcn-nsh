@@ -7,7 +7,7 @@
 **运行时与组件**：NSH（`nsh`、`nsh/base`）。CLI 只安装、不编译，版本见根 `package.json` 的 `engines.nsh`。
 _Avoid_: 编译 NSH、设 `NSH_RUNTIME`、自定 primitive 层
 
-**脚本与依赖**：Bun。格式化、lint、工具面类型用 Vite+（`vp fmt` / `vp lint` / `vp check`），配置只在根 `vite.config.ts`。
+**脚本与依赖**：Bun。格式化、lint、工具面类型用 Bun 内置（`bun fmt` / `bun lint` / `bun check`），配置只在根 `bunfig.toml`。
 _Avoid_: Prettier、npm / pnpm 脚本
 
 **文档站**：TanStack Start + Fumadocs（`apps/website`），静态预渲染。演示由 `nsh package --target web` 打包后嵌进 iframe。

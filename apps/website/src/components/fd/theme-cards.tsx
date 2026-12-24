@@ -1,5 +1,5 @@
 import { THEME_META } from "@/lib/theme-meta";
-import { themePages, type ThemePage } from "@/lib/themes";
+import { type ThemePage, themePages } from "@/lib/themes";
 
 /** A token's painted value for one appearance, after aliases are filled in. */
 function swatch(theme: ThemePage, name: string, scheme: "light" | "dark"): string | undefined {

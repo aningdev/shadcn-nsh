@@ -29,7 +29,7 @@ chart's colors, the grid, the cross line and the hover dot.
 ```tsx
 import { Bar, Grid } from "nsh/base/plot";
 
-import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
+import { Plot, plotGrid, seriesColor } from "@/components/ui/plot";
 ```
 
 ```tsx

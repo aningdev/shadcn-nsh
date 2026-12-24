@@ -7,11 +7,11 @@ import { Text, View } from "nsh";
 
 import {
   Button,
+  ColorPopover,
   Combobox,
   ComboboxContent,
   ComboboxItem,
   ComboboxTrigger,
-  ColorPopover,
   DatePicker,
   DatePickerContent,
   DatePickerTrigger,

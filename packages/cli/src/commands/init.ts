@@ -4,7 +4,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { parse } from "jsonc-parser";
 
-import { DEFAULT_CONFIG, DEFAULT_THEME, themeItem, type NshUiConfig } from "../types";
+import { DEFAULT_CONFIG, DEFAULT_THEME, type NshUiConfig, themeItem } from "../types";
 import { findNshJson, readConfig, writeConfig } from "../utils/config";
 import { installDependencies } from "../utils/deps";
 import { installItems } from "../utils/install";

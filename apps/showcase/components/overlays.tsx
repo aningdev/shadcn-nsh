@@ -18,7 +18,7 @@ import {
 import { Input, type InputProps } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { toast as raiseToast, Toaster as ToastHost } from "@/components/ui/toast";
-import { colors, rounded, shape, font, toneColor, resolveSurface } from "@/lib/ui/theme";
+import { colors, font, resolveSurface, rounded, shape, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard } from "./kit";
 import { ThemedSegmentedControl } from "./system-controls";

@@ -14,6 +14,7 @@ import {
   FilePlus,
   FileText,
   FolderInput,
+  type IconNode,
   Image,
   Layers,
   MapPin,
@@ -30,7 +31,6 @@ import {
   Sun,
   Trash2,
   Undo2,
-  type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
 import {
@@ -60,18 +60,18 @@ import {
   MenuButton,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroupLabel,
   MenuItem,
   menuItemGlyph,
   menuItemLabel,
-  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
-  MenuTrigger,
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
+  MenuTrigger,
 } from "@/components/ui/menu";
 import { Icon } from "@/lib/ui/icons";
 import { alpha, colors, font, isDark, terminal } from "@/lib/ui/theme";
@@ -81,8 +81,8 @@ import {
   Chip,
   Choices,
   createToastHost,
-  pointer,
   placementWords,
+  pointer,
   SceneCard,
   type ToastContent,
 } from "../../components/overlays";

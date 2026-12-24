@@ -5,10 +5,10 @@
 import { fontScale, Image, type JSX, signal, Text, View } from "nsh";
 
 import { Pressable } from "@/components/ui/pressable";
-import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, font, MEDIA_INK, rounded, shape, tints } from "@/lib/ui/theme";
 
 import pacifico from "../../assets/fonts/Pacifico-Regular.ttf";
-import { photoUrl, type PhotoName } from "../../components/graphics";
+import { type PhotoName, photoUrl } from "../../components/graphics";
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 import { BrandMark } from "../../components/layout/brand-mark";
 

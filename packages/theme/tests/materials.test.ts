@@ -3,10 +3,10 @@ import { describe, expect, test } from "bun:test";
 import {
   defineMaterials,
   hasMaterial,
+  type MaterialDefinition,
   materialOf,
   materials,
   tintOf,
-  type MaterialDefinition,
 } from "../materials";
 import { defineTheme } from "../schema";
 import { ALL_THEMES } from "../themes";

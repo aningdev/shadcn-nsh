@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { demoIds, DEFAULT_DEMOS, ownOnly, rgb, strings, themeColors } from "./check-palette";
+import { DEFAULT_DEMOS, demoIds, ownOnly, rgb, strings, themeColors } from "./check-palette";
 
 describe("rgb", () => {
   test("hex: #rgb expands each digit, #rrggbb reads pairs", () => {

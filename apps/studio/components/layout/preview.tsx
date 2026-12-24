@@ -5,7 +5,7 @@ import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-
 import { AppPreview } from "../../features/preview/app";
 import { ComponentsPreview } from "../../features/preview/components";
 import { SurfacesPreview } from "../../features/preview/surfaces";
-import { preview, setPreview, type PreviewView } from "../../lib/state";
+import { preview, type PreviewView, setPreview } from "../../lib/state";
 
 export function PreviewPane() {
   const compact = () => windowSize().width < 760;

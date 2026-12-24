@@ -29,9 +29,9 @@ import {
 import { DockArea, type DockAreaRef, type DockTabValue } from "@/components/ui/dock-area";
 import {
   Editor,
-  EditorFindBar,
   type EditorDecoration,
   type EditorDiagnostic,
+  EditorFindBar,
   type EditorPosition,
   type EditorRange,
   type EditorRef,
@@ -43,13 +43,13 @@ import {
   MenuAnchor,
   MenuCheckboxItem,
   MenuContent,
-  MenuTrigger,
-  MenuItem,
   MenuGroupLabel,
+  MenuItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
+  MenuTrigger,
 } from "@/components/ui/menu";
 import { PopoverPanel } from "@/components/ui/popover";
 import { TextView } from "@/components/ui/text-view";
@@ -58,9 +58,9 @@ import { colors, feedback, font, iconSize } from "@/lib/ui/theme";
 
 import { SAMPLE } from "../../features/editors/editor-sample";
 import {
-  LanguageServer,
   type CodeAction,
   type DocumentColor,
+  LanguageServer,
   type Problem,
 } from "../../features/editors/editor-server";
 

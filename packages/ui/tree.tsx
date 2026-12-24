@@ -4,7 +4,7 @@ import type { ViewProps } from "nsh";
 import { platform, signal, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
-import { control, colors, rounded, font } from "../theme";
+import { colors, control, font, rounded } from "../theme";
 import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";

@@ -8,13 +8,13 @@ import {
   colors,
   control,
   cornerCurve,
+  font,
   resolveSurface,
   rounded,
+  shape,
   stroke,
   surfaceBorderWidth,
   terminal,
-  font,
-  shape,
 } from "../../theme";
 import {
   currentRowInk,
@@ -23,7 +23,7 @@ import {
   popupRowGroup,
   pressedClass,
 } from "./feedback";
-import { fieldSize, type FieldSize } from "./field-look";
+import { type FieldSize, fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { popupHost } from "./layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
@@ -34,8 +34,8 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
-  menuPresentsPopup,
   type MenuPresentation,
+  menuPresentsPopup,
   popInStyles,
   popupSurface,
   rowVerticalPad,

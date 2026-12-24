@@ -17,11 +17,11 @@ import { Pressable } from "@/components/ui/pressable";
 import {
   alpha,
   colors,
+  shape,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
-  shape,
 } from "@/lib/ui/theme";
 
 import { compact, type Level, LEVELS, type Market, price, type Stock, toneOf } from "./market";

@@ -16,14 +16,7 @@ import type {
 
 /** What a name in the file is. */
 type SymbolKind =
-  | "class"
-  | "interface"
-  | "function"
-  | "method"
-  | "field"
-  | "variable"
-  | "constant"
-  | "parameter";
+  "class" | "interface" | "function" | "method" | "field" | "variable" | "constant" | "parameter";
 
 /** A name declared in the file (or a member of one of its types). */
 interface SymbolInfo {
@@ -138,7 +131,7 @@ function slices<T>(pass: Generator<void, T>, stale: () => boolean = () => false)
         if (step.done) resolve(step.value);
         return step.done === true;
       } catch (e) {
-        reject(e);
+        reject(e instanceof Error ? e : new Error(String(e)));
         return true;
       }
     });
@@ -486,7 +479,7 @@ function closing(open: string, text: string, from: number): number {
  * comment left open runs on into the next lines.
  */
 function* mask(lines: string[]): Generator<void, string[]> {
-  const out: string[] = new Array(lines.length);
+  const out: string[] = Array.from({ length: lines.length }, () => "");
   const blank = (n: number) => " ".repeat(n);
   const starts = /\/\/|\/\*|["'`]/g;
   let open: string | null = null;
@@ -706,7 +699,10 @@ function* analyze(text: string): Generator<void, Model> {
   const returns = (name: string) => returnTypes.get(name);
   // The innermost function around each line: the one starting last, as
   // they nest.
-  const scopes: ({ start: number; end: number } | undefined)[] = new Array(lines.length);
+  const scopes: ({ start: number; end: number } | undefined)[] = Array.from(
+    { length: lines.length },
+    () => undefined,
+  );
   for (const f of [...functions].sort((a, b) => a.start - b.start)) {
     for (let line = f.start; line <= f.end && line < lines.length; line++) scopes[line] = f;
   }

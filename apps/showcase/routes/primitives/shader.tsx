@@ -4,11 +4,11 @@ import {
   createAnimatedValue,
   Easing,
   Image,
+  reduceMotion,
   ScreenEffect,
   Shader,
   ShaderEffect,
   ShaderTransition,
-  reduceMotion,
   signal,
   Text,
   token,
@@ -25,12 +25,12 @@ import {
   alpha,
   colors,
   feedback,
+  font,
   MEDIA_GROUND,
   MEDIA_INK,
   motion,
   press,
   shape,
-  font,
 } from "@/lib/ui/theme";
 
 import brandMarkDark from "../../assets/brand-mark-dark.svg";

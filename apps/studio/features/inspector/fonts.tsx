@@ -3,7 +3,7 @@ import { View } from "nsh";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 
 import { Field } from "../../components/field";
-import { FONT_OPTIONS, baseSpecOf, fontChanged, type StudioConfig } from "../../lib/config";
+import { baseSpecOf, FONT_OPTIONS, fontChanged, type StudioConfig } from "../../lib/config";
 import { config, updateConfig } from "../../lib/state";
 
 type FontKind = "sans" | "mono";
@@ -19,7 +19,7 @@ function baseFont(kind: FontKind): string {
 
 function setFont(kind: FontKind, next: string | null) {
   const current = config();
-  const font = { ...(current.font ?? {}) };
+  const font = { ...current.font };
   if (next === null) delete font[kind];
   else font[kind] = next;
   const updated: StudioConfig = { ...current };

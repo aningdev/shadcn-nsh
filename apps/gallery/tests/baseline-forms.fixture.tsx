@@ -1,4 +1,4 @@
-import { keyboardFrame, mount, signal, Scroll, Text, View } from "nsh";
+import { keyboardFrame, mount, Scroll, signal, Text, View } from "nsh";
 
 import {
   Button,

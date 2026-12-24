@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { TEMPLATE_TYPE, type NshUiConfig, type RegistryItem } from "../types";
+import { type NshUiConfig, type RegistryItem, TEMPLATE_TYPE } from "../types";
 import { changeSummary } from "./diff";
 import { contentHash, recordInstalled, recordKey } from "./installed";
 import { binaryLabel, isThemeFile, planItems, type PlannedFile } from "./plan";

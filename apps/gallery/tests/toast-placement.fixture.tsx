@@ -1,7 +1,7 @@
 import { mount, View } from "nsh";
 
 import { Button } from "../../../packages/ui/button";
-import { createToaster, Toaster, toast } from "../../../packages/ui/toast";
+import { createToaster, toast, Toaster } from "../../../packages/ui/toast";
 
 const top = createToaster({ side: "start" });
 const TopToaster = top.toaster;

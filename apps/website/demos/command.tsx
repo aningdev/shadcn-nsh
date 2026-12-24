@@ -8,6 +8,7 @@ import {
   FileJson,
   FileText,
   Folder,
+  type IconNode,
   Image,
   MessageSquare,
   Moon,
@@ -18,7 +19,6 @@ import {
   Share,
   Sun,
   Terminal,
-  type IconNode,
 } from "lucide";
 import { keymap, signal, Text, View } from "nsh";
 
@@ -27,9 +27,9 @@ import {
   Command,
   CommandEmpty,
   CommandGroupLabel,
-  CommandRow,
   type CommandItem,
   type CommandRef,
+  CommandRow,
 } from "@/packages/ui/command";
 
 import { runDemo } from "./demo-entry";

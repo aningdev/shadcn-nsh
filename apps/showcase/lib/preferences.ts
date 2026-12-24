@@ -3,7 +3,7 @@
 import { createPreferences } from "@/lib/ui/preferences";
 
 import { ACCENT_COLORS } from "./accents";
-import { PALETTES, PREFERENCES_KEY, type PaletteId } from "./palettes";
+import { type PaletteId, PALETTES, PREFERENCES_KEY } from "./palettes";
 import { THEMES } from "./themes";
 
 export const preferences = createPreferences(

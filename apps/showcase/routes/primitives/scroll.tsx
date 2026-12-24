@@ -22,11 +22,11 @@ import { Input } from "@/components/ui/input";
 import {
   alpha,
   colors,
-  type Tone,
-  toneColor,
-  shape,
   controlFace,
   resolveSurface,
+  shape,
+  type Tone,
+  toneColor,
 } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";

@@ -21,8 +21,8 @@ import { Button } from "@/components/ui/button";
 import {
   FileInput,
   FileInputDropzone,
-  FileInputTrigger,
   type FileInputFile,
+  FileInputTrigger,
 } from "@/components/ui/file-input";
 import { Input, type InputProps } from "@/components/ui/input";
 import {
@@ -37,7 +37,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Progress } from "@/components/ui/progress";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize, narrowWindow } from "@/lib/ui/sizes";
-import { alpha, colors, toneColor, type Tone } from "@/lib/ui/theme";
+import { alpha, colors, type Tone, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 

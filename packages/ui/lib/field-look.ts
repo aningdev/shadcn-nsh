@@ -8,10 +8,10 @@ import {
   colors,
   control,
   controlFace,
-  isDark,
   controlHeight,
   feedback,
   font,
+  isDark,
   motion,
   rounded,
   shape,
@@ -23,7 +23,6 @@ import {
 import { disabledClass, disabledFace } from "./feedback";
 import {
   type EdgeFocus,
-  wellEdgeClasses,
   fieldCornerClass,
   fieldCorners,
   fieldDrawn,
@@ -37,6 +36,7 @@ import {
   fieldRestEdge,
   fieldRing,
   fieldShade,
+  wellEdgeClasses,
 } from "./field-edge";
 import { inkClass, lookClasses, PLACEHOLDER_ALPHA } from "./look";
 import { cssMotion } from "./motion";

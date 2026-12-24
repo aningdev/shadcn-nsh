@@ -3,8 +3,8 @@
 // Ported from the gallery's `demos/chat/parts.tsx`, in the theme's roles and this library's parts
 // (a file is an `Attachment`, a tool call a `Trace` line, a press a `Pressable`).
 
-import { File, Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
-import { type JSX, Image, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
+import { File, Globe, type IconNode, Sparkles, Sun, Terminal, X } from "lucide";
+import { Image, type JSX, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
 import {
   Attachment,
@@ -31,15 +31,15 @@ import { Icon } from "@/lib/ui/icons";
 import {
   alpha,
   colors,
+  controlFace,
   feedback,
-  rounded,
-  toneColor,
-  toneTint,
-  shape,
   font,
   motion,
   press,
-  controlFace,
+  rounded,
+  shape,
+  toneColor,
+  toneTint,
 } from "@/lib/ui/theme";
 
 /** A pressed target's sink, as deep as `scale` (default the theme's press): none under reduced motion,

@@ -18,17 +18,17 @@ import {
   Circle,
   Clapperboard,
   Component,
+  type IconNode,
   List,
   Palette,
   Plus,
+  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Star,
-  SlidersHorizontal,
   TextCursorInput,
   Trash,
   Type,
-  type IconNode,
 } from "lucide";
 import type { JSX, ViewStyle } from "nsh";
 import {
@@ -75,16 +75,16 @@ import { cardSurface } from "@/lib/ui/surface-look";
 import {
   animate,
   colors,
+  controlFace,
   header,
   motion,
-  rounded,
-  tints,
-  shape,
-  controlFace,
   resolveSurface,
+  rounded,
+  shape,
+  tints,
 } from "@/lib/ui/theme";
 
-import { Figure, photoUrl, type PhotoName } from "../../components/graphics";
+import { Figure, type PhotoName, photoUrl } from "../../components/graphics";
 import { PAGE_WIDTH } from "../../components/kit";
 import { hint, LabeledToggle, PageBar } from "../../components/navigation";
 
@@ -936,14 +936,7 @@ function Deep(props: {
 }
 
 type Modal =
-  | "fullScreen"
-  | "tallSheet"
-  | "stacked"
-  | "halfSheet"
-  | "fade"
-  | "dialog"
-  | "kept"
-  | null;
+  "fullScreen" | "tallSheet" | "stacked" | "halfSheet" | "fade" | "dialog" | "kept" | null;
 
 const modals: { key: Exclude<Modal, null>; title: string; note: string; icon: IconNode }[] = [
   { key: "fullScreen", title: "Full screen", note: "Slides up", icon: Smartphone },

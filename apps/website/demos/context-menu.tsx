@@ -14,7 +14,7 @@ import {
 } from "@/packages/ui/context-menu";
 
 import { runDemo } from "./demo-entry";
-import { DemoPage, ContextMenuTarget } from "./kit";
+import { ContextMenuTarget, DemoPage } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
 function App() {

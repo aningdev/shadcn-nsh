@@ -10,18 +10,16 @@
  * `check` gate.
  */
 import fs from "node:fs";
-import path from "node:path";
-import { posix } from "node:path";
+import path, { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { format } from "vite-plus/fmt";
-
+import { formatFiles } from "../../../scripts/format";
 import { materialMatrix } from "../../../scripts/theme/materials-matrix";
 import type { ComponentDoc } from "../src/lib/components";
 import { components } from "../src/lib/components.generated";
 import { KIND_LABELS, KINDS } from "../src/lib/kinds";
 import { THEME_META, themeBinding } from "../src/lib/theme-meta";
-import { themePages, type ThemePage } from "../src/lib/themes";
+import { type ThemePage, themePages } from "../src/lib/themes";
 
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = path.resolve(docs, "../..");
@@ -613,20 +611,7 @@ export async function buildSkillReferences(): Promise<Map<string, string>> {
 
   files.set("README.md", renderReferencesIndex(topicPages));
 
-  const formatted = new Map<string, string>();
-  for (const [file, content] of files) {
-    const result = await format(path.join(refsDir, file), content, {
-      sortImports: true,
-      sortTailwindcss: true,
-    });
-    if (result.errors.length > 0) {
-      throw new Error(
-        `${file} could not be formatted: ${result.errors.map((error) => error.message ?? "parse error").join("; ")}`,
-      );
-    }
-    formatted.set(file, result.code);
-  }
-  return formatted;
+  return formatFiles(files);
 }
 
 /** True when the checked-in reference matches the generated one. */

@@ -9,9 +9,9 @@ import {
   FieldStateProvider,
   type JoinedFieldState,
   joinFieldState,
+  pressLabelTarget,
   useFieldDescribe,
   useFieldState,
-  pressLabelTarget,
   useLabelPublish,
 } from "./lib/field-state";
 import { inkClass, joinClass } from "./lib/look";

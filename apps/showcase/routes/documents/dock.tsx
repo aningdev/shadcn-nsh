@@ -10,7 +10,7 @@ import type { DockAreaLayout, DockAreaRef } from "@/components/ui/dock-area";
 import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/components/ui/dock-area";
 import { Toggle } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
-import { colors, feedback, rounded, shape, font } from "@/lib/ui/theme";
+import { colors, feedback, font, rounded, shape } from "@/lib/ui/theme";
 
 import { hint } from "../../components/documents";
 import { desktop } from "../../lib/layout";

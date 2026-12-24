@@ -8,7 +8,7 @@ import { t } from "nsh/i18n";
 
 import { AdaptiveNav } from "@/components/ui/adaptive-nav";
 import { NavStack } from "@/components/ui/nav-stack";
-import { destinations, goTo, section, stackOf, type SectionId } from "@/routes";
+import { destinations, goTo, section, type SectionId, stackOf } from "@/routes";
 import { routePage } from "@/routes/page";
 
 /** The sections in the frame that fits the window, a stack each. */

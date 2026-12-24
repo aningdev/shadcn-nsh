@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { WebPackage } from "./package-web";
-import { sharePackaged, SHARED_ROOT } from "./share-packaged";
+import { SHARED_ROOT, sharePackaged } from "./share-packaged";
 
 /** A site with the given apps packaged under `demos/`, each from `{ <path>: <bytes> }`. */
 function site(apps: Record<string, Record<string, string>>) {

@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { ArrowUpRight } from "lucide-react";
-import { Suspense, use, type ReactNode } from "react";
+import { type ReactNode, Suspense, use } from "react";
 
 import { CommandBlock } from "@/components/fd/command-block";
 import { ComponentBreadcrumb } from "@/components/fd/component-breadcrumb";

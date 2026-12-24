@@ -15,7 +15,7 @@ import {
 } from "./input-group";
 import type { FieldSize, FieldVariant } from "./lib/field-look";
 import { Eye, EyeOff } from "./lib/icons";
-import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, inputSource } from "./lib/state";
 
 /** Why a password input's text came to be shown or hidden: a press on its `PasswordInputToggle`. */
 export type PasswordInputVisibleChangeReason = "togglePress";

@@ -11,16 +11,20 @@ import { t } from "nsh/i18n";
 
 import { feedback } from "../theme";
 import { joinClass } from "./lib/look";
-import { type PopupPositioning, sheetGrabber } from "./lib/popup";
-import { type MenuPresentation, menuPresentsPopup } from "./lib/popup";
 import {
-  createOpenState,
+  type MenuPresentation,
+  menuPresentsPopup,
+  type PopupPositioning,
+  sheetGrabber,
+} from "./lib/popup";
+import {
   baseChange,
-  createSlot,
-  type OpenState,
-  inputSource,
-  type Slot,
   type ChangeDetails,
+  createOpenState,
+  createSlot,
+  inputSource,
+  type OpenState,
+  type Slot,
 } from "./lib/state";
 import { AsText } from "./lib/utils";
 import { MenuActionContext, menuPopup } from "./menu";

@@ -7,7 +7,7 @@ import { Image, type JSX, signal, Text, View } from "nsh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
-import { alpha, colors, isDark, rounded, toneColor, type Tone, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, font, isDark, rounded, shape, type Tone, toneColor } from "@/lib/ui/theme";
 
 import bounce from "../../assets/bounce.gif";
 import brandMarkDark from "../../assets/brand-mark-dark@2x.png";
@@ -15,7 +15,7 @@ import brandMark from "../../assets/brand-mark@2x.png";
 import mark from "../../assets/mark.svg";
 import spinner from "../../assets/spinner.webp";
 import star from "../../assets/star.svg";
-import { photoUrl, type PhotoName, type PhotoSize } from "../../components/graphics";
+import { type PhotoName, type PhotoSize, photoUrl } from "../../components/graphics";
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 
 // The one picture the scenes of a single image compare themselves on.

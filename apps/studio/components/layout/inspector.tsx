@@ -2,22 +2,22 @@ import { Scroll, View, windowSize } from "nsh";
 
 import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 import { Button } from "@/packages/ui/button";
-import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger, TabTitle } from "@/packages/ui/tabs";
 
 import { ColorsPanel } from "../../features/inspector/colors";
 import { FontsPanel } from "../../features/inspector/fonts";
 import { MotionPanel } from "../../features/inspector/motion";
 import { ShapePanel } from "../../features/inspector/shape";
 import { SurfacesPanel } from "../../features/inspector/surfaces";
-import { sectionChanged, type ConfigSection } from "../../lib/config";
+import { type ConfigSection, sectionChanged } from "../../lib/config";
 import {
   CATEGORIES,
+  type Category,
   category,
   config,
   error,
   resetSection,
   setCategory,
-  type Category,
 } from "../../lib/state";
 import { ChangedDot } from "../changed-dot";
 import { BaseSelect } from "./header";

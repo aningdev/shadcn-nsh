@@ -27,7 +27,7 @@ import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { formatNumber } from "./lib/number-format";
 import { tabularNumerals } from "./lib/numerals";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 
 /** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
 export type SliderNumbers = BaseSliderValue;

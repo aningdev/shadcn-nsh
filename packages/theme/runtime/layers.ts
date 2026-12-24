@@ -12,14 +12,7 @@ import type { MaterialHost, MaterialMode, MaterialModeOptions } from "./surfaces
 
 /** The eight stacking layers, in stacking order. */
 export type Layer =
-  | "base"
-  | "sticky"
-  | "chrome"
-  | "dock"
-  | "modal"
-  | "popover"
-  | "toast"
-  | "tooltip";
+  "base" | "sticky" | "chrome" | "dock" | "modal" | "popover" | "toast" | "tooltip";
 
 /** Parts a chrome surface can name; each picks a system material for the role it draws in. */
 export type ChromePart = "sidebar" | "titlebar" | "header";

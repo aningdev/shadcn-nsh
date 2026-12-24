@@ -4,8 +4,8 @@ import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, effect, platform, signal, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
-  NavStack as BaseNavStack,
   type NavPageProps as BaseNavPageProps,
+  NavStack as BaseNavStack,
   type NavStackProps as BaseNavStackProps,
 } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -15,11 +15,11 @@ import {
   controlHeight,
   font,
   header,
+  resolveSurface,
   stroke,
   surfaceBorderBottom,
   tier,
   windowContentSurface,
-  resolveSurface,
 } from "../theme";
 import { Button, IconButton } from "./button";
 import { ChevronLeft, Ellipsis, type IconSource } from "./lib/icons";

@@ -2,10 +2,10 @@ import {
   oklchToHex6,
   parseColor,
   resolveColour,
+  type Rgb,
   rgbToOklch,
   srgbToHex6,
   varsOf,
-  type Rgb,
 } from "../../packages/theme/relative-color";
 /**
  * One-way exporters from TypeScript specs (`ThemeSpec` / `AppTheme`) to:
@@ -14,13 +14,13 @@ import {
  * 3. Google Labs `DESIGN.md` (`version: "alpha"`, passing `@google/design.md/linter`)
  */
 import {
-  EASING_BEZIERS,
-  SHARED_TYPE_SCALE,
   type AppTheme,
   type ColorExpr,
+  EASING_BEZIERS,
   type FaceExpr,
   type Mode,
   type ModeOrFlat,
+  SHARED_TYPE_SCALE,
   type SurfaceLayer,
   type TypeRole,
 } from "../../packages/theme/schema";

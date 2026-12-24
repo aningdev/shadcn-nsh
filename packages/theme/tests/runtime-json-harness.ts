@@ -17,7 +17,7 @@ function makeSignal<T>(initial: T) {
   getter.set = (next: T) => {
     if (Object.is(value, next)) return;
     value = next;
-    for (const fn of [...listeners]) fn();
+    for (const fn of Array.from(listeners)) fn();
   };
   return getter;
 }

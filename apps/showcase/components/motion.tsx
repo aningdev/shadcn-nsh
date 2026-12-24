@@ -20,13 +20,13 @@ import {
   alpha,
   colors,
   control,
+  font,
   isDark,
   motion,
+  resolveSurface,
+  shape,
   terminal,
   TERMINAL_GAP,
-  shape,
-  font,
-  resolveSurface,
 } from "@/lib/ui/theme";
 
 /** The device's input: `touch` on phones and tablets, `pointer` on desktops. */

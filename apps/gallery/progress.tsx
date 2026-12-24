@@ -1,4 +1,4 @@
-import { Text, View, mount } from "nsh";
+import { mount, Text, View } from "nsh";
 import { AvatarGroup } from "nsh/base";
 
 // Family 8: progress, slider, avatar, table — every state that fits on a 390-wide page.

@@ -1,6 +1,14 @@
 // A modal card for a short task over the page.
 
-import type { JSX, ScrollingHostProps, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
+import type {
+  JSX,
+  ScrollingHostProps,
+  Signal,
+  StyleProp,
+  TextProps,
+  ViewProps,
+  ViewStyle,
+} from "nsh";
 import {
   cleanup,
   computed,
@@ -16,23 +24,22 @@ import {
   View,
   windowSize,
 } from "nsh";
-import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
 import {
   motion,
-  rounded,
-  surfaceBorderWidth,
-  shape,
   type ResolvedSurface,
   resolveSurface,
+  rounded,
+  shape,
+  surfaceBorderWidth,
 } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { isTopModalRoot, Layers, setModalRootOpen } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
-import { createOpenState, inputSource, type OpenState, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createOpenState, inputSource, type OpenState } from "./lib/state";
 import { BODY_BLEED, dialogPage, flattened, SurfaceFrame, titleBarInset } from "./lib/surface-look";
 import { AsText, partTestID, pointer } from "./lib/utils";
 

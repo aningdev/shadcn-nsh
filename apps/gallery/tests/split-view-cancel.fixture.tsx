@@ -2,11 +2,11 @@ import { mount, signal, Text, View } from "nsh";
 
 import { createNavStack, NavStack } from "../../../packages/ui/nav-stack";
 import {
+  type ColumnVisibility,
   SplitView,
   SplitViewDetail,
   SplitViewSidebar,
   SplitViewTrigger,
-  type ColumnVisibility,
 } from "../../../packages/ui/split-view";
 
 const sidebarNav = createNavStack([{ name: "root" }]);

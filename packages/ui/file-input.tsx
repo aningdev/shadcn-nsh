@@ -1,6 +1,6 @@
 // Choosing or dropping files, and listing the chosen ones.
 
-import type { JSX, PickFilesOptions, PickedFile, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type { JSX, PickedFile, PickFilesOptions, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Picker, signal, split, Text, token, View } from "nsh";
 import { t } from "nsh/i18n";
 
@@ -11,18 +11,18 @@ import {
   AttachmentContent,
   AttachmentDescription,
   AttachmentMedia,
-  AttachmentTitle,
   type AttachmentProps,
+  AttachmentTitle,
 } from "./attachment";
-import { Button, IconButton, type ButtonProps, type IconButtonProps } from "./button";
-import { fieldSize, type FieldSize } from "./lib/field-look";
-import { File, X, type IconSource } from "./lib/icons";
+import { Button, type ButtonProps, IconButton, type IconButtonProps } from "./button";
+import { type FieldSize, fieldSize } from "./lib/field-look";
+import { File, type IconSource, X } from "./lib/icons";
 import { formatNumber } from "./lib/number-format";
 import {
-  createControllable,
-  inputSource,
   type ChangeDetails,
   type ChangeSource,
+  createControllable,
+  inputSource,
 } from "./lib/state";
 
 /** How a file got into a file input, or out of it: `pick`, from the system's picker; `drop`, from

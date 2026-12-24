@@ -19,9 +19,9 @@ import {
   MenuButton,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroupLabel,
   MenuItem,
   menuItemGlyph,
-  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -32,7 +32,7 @@ import {
 } from "@/packages/ui/menu";
 
 import { runDemo } from "./demo-entry";
-import { DemoPage, ContextMenuTarget } from "./kit";
+import { ContextMenuTarget, DemoPage } from "./kit";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
 const SORTS = ["Name", "Date modified", "Size"];

@@ -7,7 +7,7 @@ import readline from "node:readline/promises";
 import { Command } from "commander";
 import { parse } from "jsonc-parser";
 
-import { DEFAULT_CONFIG, TEMPLATE_TYPE, type RegistryIndex, type RegistryItem } from "../types";
+import { DEFAULT_CONFIG, type RegistryIndex, type RegistryItem, TEMPLATE_TYPE } from "../types";
 import { installDependencies, installNshDependencies } from "../utils/deps";
 import { installItems } from "../utils/install";
 import { setJsonValue } from "../utils/jsonc-edit";
@@ -121,11 +121,11 @@ export type CreateOptions = {
    * Makes the empty NSH app in `dir`: `nsh init <dir> --template ts --name <name>`. A test passes
    * its own, so the command runs without an `nsh` on the machine.
    */
-  scaffold?: (dir: string, name: string) => Promise<void>;
+  scaffold?: (dir: string, name: string) => void | Promise<void>;
 };
 
 /** `nsh init`: the app's `nsh.json`, `App.tsx`, `tsconfig.json` and editor declarations. */
-async function nshInit(dir: string, name: string): Promise<void> {
+function nshInit(dir: string, name: string): void {
   // Its own lines name `App.test.tsx` and `nsh run <dir>`, which the template changes: shown
   // only when it fails, and the next steps are printed at the end.
   const result = spawnSync("nsh", ["init", dir, "--template", "ts", "--name", name], {

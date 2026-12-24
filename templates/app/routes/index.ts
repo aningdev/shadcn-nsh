@@ -12,10 +12,7 @@ import type { IconNode } from "@/lib/ui/icons";
 
 /** A page of a section's stack. A value, so a pushed page knows what it shows. */
 export type Route =
-  | { name: "home" }
-  | { name: "inbox" }
-  | { name: "message"; id: number }
-  | { name: "settings" };
+  { name: "home" } | { name: "inbox" } | { name: "message"; id: number } | { name: "settings" };
 
 /** A top-level section: what the sidebar lists and the tab bar shows. */
 export type SectionId = "home" | "inbox" | "settings";

@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { catalog } from "../../../scripts/registry/catalog";
-import { PREFERENCES_KEY, type PaletteId } from "../../showcase/lib/palettes";
+import { type PaletteId, PREFERENCES_KEY } from "../../showcase/lib/palettes";
 import { ensureWebRuntime, packageOne } from "./package-web";
 import { addPlayerOptions } from "./player-options";
 

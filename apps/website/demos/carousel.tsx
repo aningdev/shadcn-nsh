@@ -24,7 +24,7 @@ import {
 
 import { runDemo } from "./demo-entry";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { photoUrl, type PhotoName } from "./photos";
+import { type PhotoName, photoUrl } from "./photos";
 import { desktop, Log, Split, ui } from "./stage";
 
 // Photos of the launch pad (the gallery's `photos.ts`), each with a caption at its foot.

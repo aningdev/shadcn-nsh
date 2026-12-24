@@ -11,7 +11,7 @@ import type {
   ViewRef,
   ViewStyle,
 } from "nsh";
-import { computed, context, cleanup, signal, split, View } from "nsh";
+import { cleanup, computed, context, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
@@ -20,8 +20,8 @@ import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from ".
 import type { InputChangeReason } from "./input";
 import {
   fieldLook,
-  fieldSize,
   type FieldSize,
+  fieldSize,
   fieldText,
   fieldTextClass,
   type FieldVariant,
@@ -32,11 +32,11 @@ import { X } from "./lib/icons";
 import { inkClass, joinClass } from "./lib/look";
 import {
   baseChange,
-  createControllable,
   type ChangeDetails,
   type ControllableState,
+  createControllable,
 } from "./lib/state";
-import { AsText, pointer, read, type Live } from "./lib/utils";
+import { AsText, type Live, pointer, read } from "./lib/utils";
 
 /**
  * Where an addon sits: on the control's line before it (`inline-start`) or after it

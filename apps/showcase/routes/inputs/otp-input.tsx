@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/otp-input";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize } from "@/lib/ui/sizes";
-import { colors, toneColor, type Tone } from "@/lib/ui/theme";
+import { colors, type Tone, toneColor } from "@/lib/ui/theme";
 
 import { Caption, DemoCard, DemoPage } from "../../components/kit";
 
@@ -94,12 +94,7 @@ export function OtpInputDemo() {
     "done",
   ] as const;
   type Phase =
-    | typeof idle
-    | typeof sent
-    | typeof signingIn
-    | typeof wrongSignIn
-    | typeof locked
-    | typeof done;
+    typeof idle | typeof sent | typeof signingIn | typeof wrongSignIn | typeof locked | typeof done;
   const phase = signal<Phase>(idle);
   const signInCode = signal("");
   const left = signal(0);

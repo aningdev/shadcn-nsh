@@ -3,23 +3,23 @@
 import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, split, View } from "nsh";
 import {
-  Tooltip as BaseTooltip,
   type OpenChangeReason,
+  Tooltip as BaseTooltip,
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { alpha, font, surfaceBorderWidth, resolveSurface } from "../theme";
+import { alpha, font, resolveSurface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { popInStyles, type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
+  type ChangeDetails,
   createOpenState,
   createSlot,
-  type OpenState,
   inputSource,
+  type OpenState,
   type Slot,
-  type ChangeDetails,
 } from "./lib/state";
 import { AsText } from "./lib/utils";
 
@@ -291,7 +291,7 @@ function tooltipLook(o: TooltipLookOptions | undefined, material: ViewStyle) {
     // Shadows, the material's backdrop and its native glass stay in style.
     style: {
       ...rest,
-      ...(face.rest ?? {}),
+      ...face.rest,
       boxShadow: material.boxShadow ?? "none",
     } as ViewStyle,
   };

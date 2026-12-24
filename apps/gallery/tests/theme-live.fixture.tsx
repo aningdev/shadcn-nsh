@@ -6,7 +6,7 @@ import { mount, signal, View } from "nsh";
 import type { TreeEntry } from "nsh/base";
 
 import materialTheme from "../../../packages/theme/themes/material/index";
-import { Button, Slider, SliderValue, ProgressStepMark, TreeRow } from "../../../packages/ui";
+import { Button, ProgressStepMark, Slider, SliderValue, TreeRow } from "../../../packages/ui";
 
 const entry: TreeEntry = {
   id: "src",

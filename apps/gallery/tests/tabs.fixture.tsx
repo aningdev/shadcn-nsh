@@ -5,8 +5,8 @@ import {
   Button,
   Tabs,
   TabsContent,
-  type TabsListVariant,
   TabsList,
+  type TabsListVariant,
   TabsTrigger,
 } from "../../../packages/ui";
 

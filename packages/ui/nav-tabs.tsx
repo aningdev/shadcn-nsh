@@ -8,7 +8,7 @@ import { colors, feedback, font, stroke } from "../theme";
 import { Badge } from "./badge";
 import { disabledClass } from "./lib/feedback";
 import { Icon, iconImage, type IconSource } from "./lib/icons";
-import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, inputSource } from "./lib/state";
 import { partTestID } from "./lib/utils";
 
 /**

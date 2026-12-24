@@ -68,7 +68,7 @@ const draw = (item: PaginationItemState) =>
 ### A jump menu
 
 ```tsx
-import { Menu, MenuContent, MenuItem, MenuGroupLabel, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuContent, MenuGroupLabel, MenuItem, MenuTrigger } from "@/components/ui/menu";
 
 const ARCHIVE = 10000;
 

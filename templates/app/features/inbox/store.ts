@@ -2,7 +2,7 @@
 // keeps its state here, beside its data and its own components, so a route stays a thin page.
 import { computed, signal } from "nsh";
 
-import { SAMPLE_MESSAGES, type Message } from "./data";
+import { type Message, SAMPLE_MESSAGES } from "./data";
 
 /** Every message, archived ones included. */
 export const messages = signal<readonly Message[]>(SAMPLE_MESSAGES);

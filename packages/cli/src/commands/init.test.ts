@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { parse } from "jsonc-parser";
 
-import { captured, makeFixture, type Fixture } from "../testing/fixture";
+import { captured, type Fixture, makeFixture } from "../testing/fixture";
 import { runAdd } from "./add";
 import { init, runInit } from "./init";
 
@@ -87,7 +87,7 @@ function expectConfig(
   const files = config.files ?? {};
   expect(files["theme.json"]).toBeUndefined();
   expect(files["DESIGN.md"]).toMatch(/^[0-9a-f]{16}$/);
-  expect(Object.keys(files)).toEqual([...Object.keys(files)].sort());
+  expect(Object.keys(files)).toEqual(Object.keys(files).sort());
 }
 
 describe("init --theme", () => {

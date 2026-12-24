@@ -3,7 +3,7 @@
 import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
-import { colors, toneColor, type Tone } from "../theme";
+import { colors, type Tone, toneColor } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { tabularNumerals } from "./lib/numerals";
 import { type Live, read } from "./lib/utils";

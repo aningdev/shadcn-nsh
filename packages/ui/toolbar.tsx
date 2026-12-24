@@ -5,9 +5,9 @@ import { cleanup, computed, context, effect, fontScale, signal, split, View } fr
 import {
   Toolbar as BaseToolbar,
   ToolbarGroup as BaseToolbarGroup,
-  ToolbarSeparator as BaseToolbarSeparator,
   type ToolbarGroupProps as BaseToolbarGroupProps,
   type ToolbarProps as BaseToolbarProps,
+  ToolbarSeparator as BaseToolbarSeparator,
   type ToolbarSeparatorProps as BaseToolbarSeparatorProps,
 } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -17,15 +17,15 @@ import { IconButton } from "./button";
 import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupSide } from "./lib/popup";
-import { createOpenState, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createOpenState, inputSource } from "./lib/state";
 import { toolbarTrack } from "./lib/surface-look";
 import {
   Menu,
   MenuContent,
   MenuGroupLabel,
+  type MenuOpenChangeReason,
   MenuSeparator,
   MenuTrigger,
-  type MenuOpenChangeReason,
 } from "./menu";
 import { toggleSizes } from "./toggle";
 
@@ -610,7 +610,7 @@ function createToolbarState(
     if (!folds()) return true;
     if (barWidth() <= 0) return false;
     const list = items();
-    if (list.length === 0 || list.every((i) => i.width !== undefined)) return true;
+    if (list.every((i) => i.width !== undefined)) return true;
     return timedOut();
   });
 

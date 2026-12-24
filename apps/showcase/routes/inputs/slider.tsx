@@ -7,7 +7,7 @@ import { signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
 import { Rating } from "@/components/ui/rating";
-import { Slider, SliderValue, sliderFill } from "@/components/ui/slider";
+import { Slider, sliderFill, SliderValue } from "@/components/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
 import { controlSize } from "@/lib/ui/sizes";

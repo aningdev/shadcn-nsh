@@ -1,4 +1,4 @@
-import { Text, View, mount } from "nsh";
+import { mount, Text, View } from "nsh";
 
 // Family 5: menu and context menu. The menu popup is an overlay, so its panel reserves
 // the height of the open rows. A context menu anchors to the pointer; with no click yet
@@ -8,8 +8,8 @@ import {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuItem,
   ContextMenuGroupLabel,
+  ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
@@ -19,8 +19,8 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
-  MenuItem,
   MenuGroupLabel,
+  MenuItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,

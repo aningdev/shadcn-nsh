@@ -9,8 +9,8 @@ import {
   type AlertDialogRole,
 } from "nsh/base";
 
-import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
-import { changeDetails, createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
+import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
+import { type ChangeDetails, changeDetails, createOpenState, type OpenState } from "./lib/state";
 
 /**
  * Why an alert's open state changed: pressed open by its trigger, closed with an action chosen

@@ -7,11 +7,11 @@ import { signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import {
   CodeBlock,
+  CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockTitle,
-  CodeBlockActions,
 } from "@/packages/ui/code-block";
 import {
   Trace,

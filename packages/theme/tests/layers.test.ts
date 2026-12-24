@@ -6,13 +6,13 @@ import { describe, expect, test } from "bun:test";
 
 import { materials } from "../materials";
 import {
-  LAYERS,
-  PART_MATERIALS,
+  type Layer,
   layerMaterialMode,
+  LAYERS,
+  type LayerSpec,
   macosMaterial,
   materialMode,
-  type Layer,
-  type LayerSpec,
+  PART_MATERIALS,
 } from "../runtime/layers";
 import type { SurfaceRole } from "../schema";
 import { ALL_THEMES } from "../themes";

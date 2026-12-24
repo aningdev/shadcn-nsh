@@ -5,7 +5,7 @@
 // which is the window's title bar where the app has a window of its own. A route gives its actions
 // as `NavPageAction` children: iOS shows them as its own bar buttons, and the other platforms draw
 // them where the header is.
-import { platform, Scroll, View, type JSX } from "nsh";
+import { type JSX, platform, Scroll, View } from "nsh";
 
 import { NavPage } from "@/components/ui/nav-stack";
 import { SplitViewHeader } from "@/components/ui/split-view";

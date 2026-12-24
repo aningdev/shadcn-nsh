@@ -11,27 +11,28 @@
 // scripted tour; a typed message goes to the engine chosen.
 
 import {
+  ArrowUp as ArrowUpIcon,
   Brain,
   FileText,
+  type IconNode,
   Image as ImageIcon,
   Plus,
   Search,
   Sparkles,
   Square,
-  ArrowUp as ArrowUpIcon,
   X,
-  type IconNode,
 } from "lucide";
 import {
   batch,
   cleanup,
-  computed,
   Clipboard,
+  computed,
   type InputRef,
   keyboardFrame,
   LayoutAnimation,
   Picker,
   platform,
+  safeAreaInsets,
   Scroll,
   signal,
   Text,
@@ -39,7 +40,6 @@ import {
   View,
   type ViewStyle,
   windowSize,
-  safeAreaInsets,
 } from "nsh";
 
 import { Badge } from "@/components/ui/badge";
@@ -74,14 +74,14 @@ import { Icon } from "@/lib/ui/icons";
 import {
   alpha,
   colors,
-  resolveSurface,
   feedback,
   follow,
   motion,
+  resolveSurface,
   rounded,
+  shape,
   terminal,
   tints,
-  shape,
 } from "@/lib/ui/theme";
 
 import { IconTile } from "../../components/apps";

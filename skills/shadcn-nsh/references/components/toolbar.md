@@ -104,7 +104,7 @@ Toolbar
 ### The look alone
 
 ```tsx
-import { Toolbar, ToolbarSeparator, toolbarRule } from "@/components/ui/toolbar";
+import { Toolbar, toolbarRule, ToolbarSeparator } from "@/components/ui/toolbar";
 import { toolbarTrack } from "@/lib/ui/surface-look";
 
 <Toolbar style={toolbarTrack()}>

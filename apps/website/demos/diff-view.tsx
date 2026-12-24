@@ -5,7 +5,7 @@
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { DiffHunkActions, DiffView, diffHunkRow, type DiffViewRef } from "@/packages/ui/diff-view";
+import { DiffHunkActions, diffHunkRow, DiffView, type DiffViewRef } from "@/packages/ui/diff-view";
 
 import { runDemo } from "./demo-entry";
 import { DemoPage } from "./kit";

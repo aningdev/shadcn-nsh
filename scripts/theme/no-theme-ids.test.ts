@@ -29,7 +29,7 @@ const SOURCES = ["scripts/theme"];
 const COMPARISON = /(===|!==|==|!=|\bcase\b|\.includes\(|\.startsWith\(|\.endsWith\(|\bswitch\b)/;
 
 /** The lines of `source` that branch on a theme's id, as `<line>: <text>`. */
-export function themeIdBranches(source: string, ids: readonly string[]): string[] {
+function themeIdBranches(source: string, ids: readonly string[]): string[] {
   const out: string[] = [];
   source.split("\n").forEach((line, index) => {
     if (!COMPARISON.test(line)) return;

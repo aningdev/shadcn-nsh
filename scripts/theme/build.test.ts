@@ -17,6 +17,18 @@ const root = path.join(import.meta.dir, "..", "..");
 const readText = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
 const readJson = (rel: string) => JSON.parse(readText(rel));
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const at = (value: unknown, ...keys: string[]): unknown => {
+  let current = value;
+  for (const key of keys) {
+    if (!isRecord(current)) return undefined;
+    current = current[key];
+  }
+  return current;
+};
+
 describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
     expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(28);
@@ -71,12 +83,12 @@ describe("schema & compilation", () => {
 describe("one-way DTCG & DESIGN.md exports", () => {
   for (const entry of ALL_THEMES) {
     test(`${entry.id}: emits valid DTCG light/dark files and DESIGN.md passing linter`, () => {
-      const lightDtcg = exportDtcgTokens(entry, "light") as Record<string, any>;
-      const darkDtcg = exportDtcgTokens(entry, "dark") as Record<string, any>;
-      expect(lightDtcg.$schema).toContain("2025.10");
-      expect(darkDtcg.$schema).toContain("2025.10");
-      expect(lightDtcg.color.$type).toBe("color");
-      expect(lightDtcg.typography.body.$value.fontSize.value).toBe(13);
+      const lightDtcg = exportDtcgTokens(entry, "light");
+      const darkDtcg = exportDtcgTokens(entry, "dark");
+      expect(at(lightDtcg, "$schema")).toContain("2025.10");
+      expect(at(darkDtcg, "$schema")).toContain("2025.10");
+      expect(at(lightDtcg, "color", "$type")).toBe("color");
+      expect(at(lightDtcg, "typography", "body", "$value", "fontSize", "value")).toBe(13);
 
       const md = exportDesignMd(entry);
       const lintResult = lint(md);

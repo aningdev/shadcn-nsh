@@ -11,9 +11,9 @@ import type {
 } from "nsh";
 import { Clipboard, context, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
-  type ColorChannel,
   ColorArea as BaseColorArea,
   type ColorAreaProps as BaseColorAreaProps,
+  type ColorChannel,
   ColorEyeDropper,
   ColorField,
   type ColorFormat,
@@ -32,10 +32,10 @@ import {
   colors,
   control as controlLook,
   feedback,
+  font,
   motion,
   resolveSurface,
   rounded,
-  font,
   shape,
   stroke,
 } from "../theme";
@@ -43,11 +43,11 @@ import { IconButton, iconButtonLook } from "./button";
 import {
   fieldLook,
   fieldPadStep,
-  fieldSize,
   type FieldSize,
-  type FieldVariant,
+  fieldSize,
   fieldText,
   fieldTextClass,
+  type FieldVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
@@ -55,8 +55,8 @@ import { popupHost } from "./lib/layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion, Swap } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { MenuMark, menuIndicator, PopIn, popInStyles, popoverSurface } from "./lib/popup";
-import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
+import { menuIndicator, MenuMark, PopIn, popInStyles, popoverSurface } from "./lib/popup";
+import { baseChange, type ChangeDetails, createControllable, useCopied } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";

@@ -8,8 +8,8 @@
  * Each panel subscribes to `onDemoThemeChange` and loads its frame again
  * (`src/components/fd/player-panel.tsx`).
  */
-import { accentColorOf, type AccentColor } from "../../../showcase/lib/accents";
-import { PALETTES, PREFERENCES_KEY, type PaletteId } from "../../../showcase/lib/palettes";
+import { type AccentColor, accentColorOf } from "../../../showcase/lib/accents";
+import { type PaletteId, PALETTES, PREFERENCES_KEY } from "../../../showcase/lib/palettes";
 import showcase from "../../../showcase/nsh.json";
 import demos from "../../demos/nsh.json";
 

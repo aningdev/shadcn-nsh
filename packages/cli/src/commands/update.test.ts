@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
 
-import { captured, makeFixture, type Fixture } from "../testing/fixture";
+import { captured, type Fixture, makeFixture } from "../testing/fixture";
 import { DEFAULT_REGISTRY } from "../types";
 import { contentHash } from "../utils/installed";
 import { runAdd } from "./add";
@@ -108,7 +108,7 @@ describe("update", () => {
     expect(files[BUTTON]).toBe(contentHash(current.read(BUTTON)));
     expect(files["theme.json"]).toBeUndefined();
     expect(files["DESIGN.md"]).toMatch(/^[0-9a-f]{16}$/);
-    expect(Object.keys(files)).toEqual([...Object.keys(files)].sort());
+    expect(Object.keys(files)).toEqual(Object.keys(files).sort());
 
     bumpButton(current);
     const out = await captured(() => runUpdate([], { cwd: current!.app }));
@@ -280,7 +280,7 @@ describe("update", () => {
     current.write("lib/ui/gone.tsx", "export const orphan = 1;\n");
     const config = configOf(current);
     config.files = {
-      ...(config.files ?? {}),
+      ...config.files,
       "lib/ui/surface.tsx": "abcdef0123456789",
       "lib/ui/gone.tsx": "0123456789abcdef",
     };

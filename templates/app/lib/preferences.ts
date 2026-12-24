@@ -3,7 +3,7 @@
 // and is kept in the app's storage for the next start. The window's material follows the theme
 // (`components/layout/app-window.tsx`).
 import { createPreferences } from "@/lib/ui/preferences";
-import { declareWindowBackdrop, type AppTheme } from "@/lib/ui/theme";
+import { type AppTheme, declareWindowBackdrop } from "@/lib/ui/theme";
 import apple from "@/themes/apple";
 import material from "@/themes/material";
 import { nativeTheme } from "@/themes/native";

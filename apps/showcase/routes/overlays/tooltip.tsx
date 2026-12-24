@@ -7,13 +7,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Hand,
+  type IconNode,
   Image as ImageIcon,
   MessageCircle,
   Pencil,
   Redo2,
   Type,
   Undo2,
-  type IconNode,
 } from "lucide";
 import { keymap, signal, Text, View } from "nsh";
 
@@ -21,7 +21,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { Toggle, toggleLabel } from "@/components/ui/toggle";
-import { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar";
+import { Toolbar, ToolbarGroup, ToolbarItem, ToolbarSeparator } from "@/components/ui/toolbar";
 import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/components/ui/tooltip";
 import { colors } from "@/lib/ui/theme";
 

@@ -10,6 +10,7 @@ import {
   font,
   metrics,
   motion as themeMotion,
+  resolveSurface,
   rounded,
   shape,
   stroke,
@@ -18,7 +19,6 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_ROW,
   type Timing,
-  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { TextStyle, ViewStyle } from "nsh";
 import { computed, windowSize } from "nsh";

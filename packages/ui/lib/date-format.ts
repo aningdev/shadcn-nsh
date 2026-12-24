@@ -22,8 +22,7 @@ export function textLocale(): string {
 
 type DateField = "year" | "month" | "day";
 type PatternToken =
-  | { kind: "literal"; text: string }
-  | { kind: "field"; field: DateField; length: number };
+  { kind: "literal"; text: string } | { kind: "field"; field: DateField; length: number };
 
 const isLetter = (char: string) => (char >= "a" && char <= "z") || (char >= "A" && char <= "Z");
 

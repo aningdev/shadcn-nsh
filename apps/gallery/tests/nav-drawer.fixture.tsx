@@ -1,9 +1,9 @@
 // Gallery fixture for NavDrawer: the destinations in a drawer over the page, opened by the app's
 // own button and closed by a row, Escape, or a drag toward the edge. The last change is printed.
-import { Inbox, House } from "lucide";
+import { House, Inbox } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, NavDrawer, type NavDestination } from "../../../packages/ui";
+import { Button, type NavDestination, NavDrawer } from "../../../packages/ui";
 
 const destinations: NavDestination[] = [
   { id: "home", title: "Home", icon: House },

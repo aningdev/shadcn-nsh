@@ -10,20 +10,20 @@ import {
 
 import { alpha, colors, control, stroke } from "../theme";
 import { disabledClass } from "./lib/feedback";
-import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { fieldCornerClass, fieldDrawn, fieldEdgeClass, wellEdgeClasses } from "./lib/field-edge";
 import {
-  type FieldSize,
-  type FieldVariant,
   fieldLook as fieldWellLook,
   fieldPadStep,
+  type FieldSize,
   fieldSize,
+  type FieldVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
+import { ChevronDown, ChevronUp, Icon, type IconNode, Minus, Plus } from "./lib/icons";
 import { inkClass, joinClass, PLACEHOLDER_ALPHA, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials, tintOf } from "../materials";
 import { contrastRatio, over, parseOklchValue } from "../relative-color";
-import { defineTheme, resolvePalette, SHARED_TYPE_SCALE, type NshThemeFile } from "../schema";
+import { defineTheme, type NshThemeFile, resolvePalette, SHARED_TYPE_SCALE } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
 
@@ -21,7 +21,7 @@ function makeSignal<T>(initial: T) {
   getter.set = (next: T) => {
     if (Object.is(value, next)) return;
     value = next;
-    for (const fn of [...listeners]) fn();
+    for (const fn of Array.from(listeners)) fn();
   };
   return getter;
 }

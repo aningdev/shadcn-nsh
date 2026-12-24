@@ -7,7 +7,7 @@ import {
 } from "nsh-system-controls";
 
 import { colors } from "../theme";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
 import {
   SegmentedControl,
   SegmentedControlItem as SegmentedControlPart,

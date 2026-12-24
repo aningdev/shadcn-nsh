@@ -16,10 +16,10 @@ import {
 import { Legend } from "@/components/ui/plot";
 import {
   colors,
+  terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
-  terminal,
   tints,
 } from "@/lib/ui/theme";
 

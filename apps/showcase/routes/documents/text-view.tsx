@@ -10,12 +10,12 @@ import { ImageViewer } from "@/components/ui/image-viewer";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   TextView,
-  type TextViewRef,
-  type TextViewImage,
   type TextViewCustomNode,
+  type TextViewImage,
+  type TextViewRef,
 } from "@/components/ui/text-view";
 import { Icon } from "@/lib/ui/icons";
-import { colors, rounded, tints, shape, font } from "@/lib/ui/theme";
+import { colors, font, rounded, shape, tints } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";
 

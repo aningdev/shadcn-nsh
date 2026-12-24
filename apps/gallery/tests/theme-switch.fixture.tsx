@@ -1,4 +1,4 @@
-import { colors, control, currentTheme, selectTheme, type AppTheme } from "@shadcn-nsh/theme";
+import { type AppTheme, colors, control, currentTheme, selectTheme } from "@shadcn-nsh/theme";
 import { colorScheme, mount, signal, Text, View } from "nsh";
 
 import { shadcn } from "../../../packages/theme/themes/shadcn/index";

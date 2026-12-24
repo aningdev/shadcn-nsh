@@ -2,7 +2,7 @@
 // inspector column sits beside the live preview on a wide window. On a narrow one a single column
 // chooses between Edit and Preview.
 import { colors } from "@shadcn-nsh/theme";
-import { signal, View, windowSize, mount } from "nsh";
+import { mount, signal, View, windowSize } from "nsh";
 
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 

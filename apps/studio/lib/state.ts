@@ -10,12 +10,12 @@ import { setColorScheme, signal, Storage } from "nsh";
 
 import {
   baseSpecOf,
+  type ConfigSection,
   defaultConfig,
   parseConfig,
   resetSection as clearSection,
-  toPatch,
-  type ConfigSection,
   type StudioConfig,
+  toPatch,
 } from "./config";
 
 /** Where the app keeps the configuration and the appearance (`nsh.json`'s id prefixes them). */

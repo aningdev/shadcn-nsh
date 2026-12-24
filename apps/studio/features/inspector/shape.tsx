@@ -7,15 +7,15 @@ import { Slider } from "@/packages/ui/slider";
 
 import { Field } from "../../components/field";
 import {
-  PARADIGM_AXES,
-  PARADIGM_OPTION_HINTS,
-  PARADIGM_OPTION_LABELS,
   baseParadigmOf,
   baseSeedsOf,
   controlHeightChanged,
+  PARADIGM_AXES,
+  PARADIGM_OPTION_HINTS,
+  PARADIGM_OPTION_LABELS,
+  type ParadigmAxis,
   paradigmChanged,
   radiusChanged,
-  type ParadigmAxis,
   type StudioConfig,
 } from "../../lib/config";
 import { config, resetSeed, updateConfig } from "../../lib/state";
@@ -35,7 +35,7 @@ export function optionLabel(option: string): string {
 
 export function setAxis(axis: ParadigmAxis, value: string) {
   const current = config();
-  const paradigm = { ...(current.paradigm ?? {}) } as Record<string, string>;
+  const paradigm = { ...current.paradigm } as Record<string, string>;
   if (value === "inherit") delete paradigm[axis];
   else paradigm[axis] = value;
   const next: StudioConfig = { ...current };
@@ -117,7 +117,7 @@ function RadiusSlider() {
           const current = config();
           updateConfig({
             ...current,
-            seeds: { ...(current.seeds ?? {}), radius: value as number },
+            seeds: { ...current.seeds, radius: value as number },
           });
         }}
         accessibilityLabel="Radius"
@@ -143,7 +143,7 @@ function ControlHeightSlider() {
           const current = config();
           updateConfig({
             ...current,
-            seeds: { ...(current.seeds ?? {}), controlHeight: value as number },
+            seeds: { ...current.seeds, controlHeight: value as number },
           });
         }}
         accessibilityLabel="Control height"

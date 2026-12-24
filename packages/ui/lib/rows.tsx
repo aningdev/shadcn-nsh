@@ -222,7 +222,7 @@ function listRowStyle(o: ListRowOptions | undefined, first: boolean): ViewStyle 
     paddingStart: ROW_BLEED + (o?.start ?? 0),
     paddingEnd: ROW_BLEED,
     ...rounded(shape.control),
-    ...(read(o?.style) ?? {}),
+    ...read(o?.style),
   };
 }
 

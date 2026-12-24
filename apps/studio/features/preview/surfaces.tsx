@@ -3,12 +3,12 @@
 import {
   chart,
   colors,
-  resolveSurface,
   type MaterialMode,
+  resolveSurface,
   type SurfaceLayerName,
   type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
-import { Text, View, type JSX } from "nsh";
+import { type JSX, Text, View } from "nsh";
 
 import { effectiveMaterialOf, type GlassRole } from "../../lib/config";
 import { config } from "../../lib/state";

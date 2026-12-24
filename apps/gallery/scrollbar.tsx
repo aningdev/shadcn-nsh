@@ -1,4 +1,4 @@
-import { Scroll, Text, View, mount, type ScrollRef } from "nsh";
+import { mount, Scroll, type ScrollRef, Text, View } from "nsh";
 
 // Scrollbar: the thumb visible (always) over a fixed list, nothing open over it.
 import { colors } from "../../packages/theme";

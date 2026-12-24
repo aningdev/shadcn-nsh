@@ -1,4 +1,4 @@
-import { resolveSurface, selectTheme, type Material, controlFace } from "@shadcn-nsh/theme";
+import { controlFace, type Material, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { nativeTheme } from "../../../packages/theme/themes/native";

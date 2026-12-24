@@ -14,7 +14,7 @@
  * Type members (`left: number` in an interface) are positions in a struct, not styles, and are
  * ignored.
  */
-import { columnAt, lineAt, parseSource, type Node } from "./source";
+import { columnAt, lineAt, type Node, parseSource } from "./source";
 
 /** A side property that keeps its physical side, and the one it balances when symmetric. */
 const OPPOSITE: Record<string, string> = {

@@ -2,9 +2,7 @@
 // keeps, all still there after a restart. The scenes follow NSH Gallery's Storage demo.
 
 import { Check } from "lucide";
-import { type Accessor, signal } from "nsh";
-import { Storage } from "nsh";
-import { Text, View } from "nsh";
+import { type Accessor, signal, Storage, Text, View } from "nsh";
 
 import {
   AlertDialog,
@@ -25,11 +23,11 @@ import { DemoPage } from "../../components/kit";
 import {
   Caption,
   Card,
+  count,
   Figure,
+  monoText,
   Note as Footnote,
   Row,
-  count,
-  monoText,
 } from "../../components/platform";
 
 const LAUNCHES = "launches";

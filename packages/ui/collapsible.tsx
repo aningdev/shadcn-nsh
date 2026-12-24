@@ -12,18 +12,18 @@ import {
   DisclosureChevron,
   type DisclosureOpenChangeReason,
   disclosurePanel,
-  disclosureTriggerLook,
   type DisclosurePanelOptions,
+  disclosureTriggerLook,
 } from "./lib/disclosure";
 import { joinClass, stateProps } from "./lib/look";
 import { type ListRowOptions, RowDivider, RowLabel } from "./lib/rows";
 import {
+  type ChangeDetails,
   createOpenState,
   createReactiveSlot,
-  type OpenState,
   inputSource,
+  type OpenState,
   type Slot,
-  type ChangeDetails,
 } from "./lib/state";
 import { partTestID } from "./lib/utils";
 

@@ -10,18 +10,18 @@ import {
   CircleX,
   Code,
   Download,
+  FileText,
   Folder,
+  type IconNode,
   Image,
   Mail,
   MessageSquare,
   Moon,
   Plus,
+  Search,
   SlidersHorizontal,
   Star,
   Sun,
-  FileText,
-  Search,
-  type IconNode,
 } from "lucide";
 import { keymap, platform, signal, Text, View } from "nsh";
 
@@ -30,9 +30,9 @@ import {
   Command,
   CommandEmpty,
   CommandGroupLabel,
-  CommandRow,
   type CommandItem,
   type CommandRef,
+  CommandRow,
 } from "@/components/ui/command";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";

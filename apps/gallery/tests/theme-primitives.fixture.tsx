@@ -1,13 +1,13 @@
 import {
   animate,
   colors,
+  controlFace,
   defineTheme,
   feedback,
   follow,
-  resolveSurface,
   motion,
+  resolveSurface,
   selectTheme,
-  controlFace,
 } from "@shadcn-nsh/theme";
 import { createAnimatedValue, mount, signal, Text, token, View } from "nsh";
 

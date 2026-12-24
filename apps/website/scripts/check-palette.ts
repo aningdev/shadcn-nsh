@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseColor } from "../../../packages/theme/relative-color";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import { PALETTES, PREFERENCES_KEY, type PaletteId } from "../../showcase/lib/palettes";
+import { type PaletteId, PALETTES, PREFERENCES_KEY } from "../../showcase/lib/palettes";
 import { openBrowser, packagedPlayer, servePackagedSite } from "./demo-frames";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

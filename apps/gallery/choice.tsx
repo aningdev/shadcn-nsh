@@ -1,6 +1,5 @@
 import { mount, Text } from "nsh";
 
-/* oxlint-disable react/jsx-no-undef -- <Each> is an NSH global */
 // Family 2: toggle, toggle group, checkbox, radio group — every kind, size and state.
 import { colors } from "../../packages/theme";
 import { Checkbox, RadioGroup, RadioGroupItem, Toggle, ToggleGroup } from "../../packages/ui";

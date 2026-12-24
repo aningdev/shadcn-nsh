@@ -1,7 +1,7 @@
 import { colors } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
-import { Slider, SliderValue, type SliderNumbers } from "../../../packages/ui/slider";
+import { Slider, type SliderNumbers, SliderValue } from "../../../packages/ui/slider";
 
 /** The value column's forms: the number, a formatter, a restyled column, and a child in its place. */
 function App() {

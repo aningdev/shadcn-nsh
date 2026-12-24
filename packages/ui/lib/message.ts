@@ -8,13 +8,7 @@ export type MessageAlign = "start" | "end";
 /** The fill of the turn in a message, as a `Bubble` wears it (`BubbleVariant`). A `ghost` turn has
  * no frame: its header and footer sit on the page, with no edge to inset from. */
 type MessageTurn =
-  | "default"
-  | "secondary"
-  | "muted"
-  | "tinted"
-  | "outline"
-  | "ghost"
-  | "destructive";
+  "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive";
 
 /** What a message's parts read, and what the bubble in it reports. */
 export interface MessageState {

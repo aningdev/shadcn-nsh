@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 
 import { materials } from "../../packages/theme/materials";
 import { renderPage } from "./materials";
-import { MATRIX_THEMES, materialLabel, materialMatrix, NONE } from "./materials-matrix";
+import { materialLabel, materialMatrix, MATRIX_THEMES, NONE } from "./materials-matrix";
 
 const column = (id: string) => MATRIX_THEMES.findIndex((t) => t.id === id);
 

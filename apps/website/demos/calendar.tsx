@@ -7,7 +7,7 @@ import { signal, Text, View } from "nsh";
 import { Calendar } from "@/packages/ui/calendar";
 
 import { runDemo } from "./demo-entry";
-import { DemoSection, DemoPage } from "./kit";
+import { DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 

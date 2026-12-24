@@ -12,6 +12,7 @@ import {
   Copy,
   File,
   Globe,
+  type IconNode,
   Paperclip,
   Plus,
   RotateCcw,
@@ -21,7 +22,6 @@ import {
   ThumbsDown,
   ThumbsUp,
   X,
-  type IconNode,
 } from "lucide";
 
 import { Icon } from "@/lib/ui/icons";

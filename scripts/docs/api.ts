@@ -69,7 +69,7 @@ type Ast = {
   name?: { text?: string };
   tagName?: { text?: string };
   comment?: unknown;
-  modifiers?: readonly { kind: number }[];
+  modifiers?: readonly { kind: SyntaxKind }[];
 };
 
 const textOf = (node: Node, file: SourceFile): string =>

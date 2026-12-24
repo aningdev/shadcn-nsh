@@ -12,7 +12,7 @@
 import { join } from "node:path";
 
 import { resolveColour, varsOf } from "../../packages/theme/relative-color";
-import { SHARED_TYPE_SCALE, type AppTheme } from "../../packages/theme/schema";
+import { type AppTheme, SHARED_TYPE_SCALE } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
 import { checkAllTokens } from "./build";
 import { checkContrast } from "./contrast";

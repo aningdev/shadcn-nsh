@@ -8,6 +8,7 @@ import {
   baseParadigmOf,
   baseSeedsOf,
   baseSpecOf,
+  type ConfigSection,
   defaultConfig,
   effectiveMaterialOf,
   materialChanged,
@@ -21,7 +22,6 @@ import {
   sectionChanged,
   toPatch,
   toSource,
-  type ConfigSection,
 } from "../lib/config";
 
 describe("Theme Studio config", () => {

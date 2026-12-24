@@ -39,9 +39,13 @@ function optionalString(value: unknown, where: string): string | undefined {
   return value === undefined ? undefined : stringAt(value, where);
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === "string");
+}
+
 function optionalStrings(value: unknown, where: string): string[] | undefined {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string")) {
+  if (!isStringArray(value)) {
     throw new RegistryShapeError(`${where}: expected a list of strings`);
   }
   return value;

@@ -11,16 +11,16 @@ import { t } from "nsh/i18n";
 import {
   fieldFrame,
   fieldLook,
-  fieldText,
-  fieldTextClass,
   type FieldLookOptions,
   type FieldSize,
+  fieldText,
+  fieldTextClass,
   type FieldVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { kbdKeyText } from "./lib/kbd-look";
 import { joinClass, lookClasses, placeholderInkClass } from "./lib/look";
-import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
+import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { read } from "./lib/utils";
 
 /**

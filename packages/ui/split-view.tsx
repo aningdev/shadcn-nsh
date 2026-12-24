@@ -3,12 +3,12 @@
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { computed, context, platform, split, Text, View } from "nsh";
 import {
+  type ColumnVisibility,
   NavPage as BaseNavPage,
   type NavPageProps as BaseNavPageProps,
   SplitView as BaseSplitView,
-  TitleBar as BaseTitleBar,
-  type ColumnVisibility,
   type SplitViewProps as BaseSplitViewProps,
+  TitleBar as BaseTitleBar,
 } from "nsh/base";
 import { titleBar } from "nsh/desktop";
 import { t } from "nsh/i18n";
@@ -18,17 +18,17 @@ import {
   contentHeaderSurface,
   font,
   header,
+  type ResolvedSurface,
+  resolveSurface,
   stroke,
   surfaceBorderBottom,
   surfaceBorderWidth,
   windowContentSurface,
-  resolveSurface,
-  type ResolvedSurface,
 } from "../theme";
 import { IconButton, type IconButtonProps } from "./button";
 import { PanelLeft } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, inputSource } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface-look";
 import { AsText } from "./lib/utils";
 import { WindowPaneContext } from "./nav-stack";

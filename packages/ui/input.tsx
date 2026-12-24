@@ -9,18 +9,18 @@ import { fieldEdgeThickness } from "./lib/field-edge";
 import {
   fieldFrame,
   fieldLook,
+  type FieldLookOptions,
+  type FieldSize,
   fieldSize,
   fieldText,
   fieldTextClass,
-  keyboardAppearance,
-  type FieldLookOptions,
-  type FieldSize,
   type FieldVariant,
+  keyboardAppearance,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
-import { createControllable, inputSource, type ChangeDetails } from "./lib/state";
+import { type ChangeDetails, createControllable, inputSource } from "./lib/state";
 import { read } from "./lib/utils";
 
 /**

@@ -1,4 +1,4 @@
-import { Text, View, mount } from "nsh";
+import { mount, Text, View } from "nsh";
 
 // Family 3: input, number input, one-time code — every state the field well has.
 import { colors } from "../../packages/theme";

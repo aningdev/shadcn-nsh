@@ -6,22 +6,22 @@ import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } fro
 
 import { colors, controlFace, feedback, motion } from "../theme";
 import {
-  CHOICE_LABEL,
   CheckboxMark,
   type CheckboxMarkKind,
-  type ChoiceOptions,
+  CHOICE_LABEL,
   choiceDims,
   choiceFaceStyle,
   choiceHitSlop,
+  choiceInvalidFocus,
   choiceLook,
+  type ChoiceOptions,
   choiceRow,
   choiceScales,
   choiceSink,
-  choiceTileLook,
-  choiceWell,
   type ChoiceSize,
+  choiceTileLook,
   type ChoiceVariant,
-  choiceInvalidFocus,
+  choiceWell,
 } from "./lib/choice";
 import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
@@ -30,7 +30,7 @@ import { inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { RowLeadingContext } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
+import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
 import { AsText, partTestID, read } from "./lib/utils";
 
 /** Why a checkbox changed: a press on the box or on its label. */

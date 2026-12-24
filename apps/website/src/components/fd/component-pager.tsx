@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { components, type ComponentDoc } from "@/lib/components";
+import { type ComponentDoc, components } from "@/lib/components";
 import { KIND_LABELS } from "@/lib/kinds";
 
 /** The previous and next component pages, in the generated list's order. */

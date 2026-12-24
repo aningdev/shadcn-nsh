@@ -1,6 +1,6 @@
 // Gallery fixture for AdaptiveNav: the same destinations and stacks in the frame the window calls
 // for, or the one `?compact=drawer` asks for. Each destination keeps a stack state of its own.
-import { Inbox, House } from "lucide";
+import { House, Inbox } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -8,9 +8,9 @@ import {
   AdaptiveNavContext,
   Button,
   createNavStack,
+  type NavDestination,
   NavPage,
   NavStack,
-  type NavDestination,
 } from "../../../packages/ui";
 
 const destinations: NavDestination[] = [

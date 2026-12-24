@@ -4,9 +4,9 @@ import {
   Button,
   MessageScroller,
   MessageScrollerButton,
+  MessageScrollerItem,
   type MessageScrollerRef,
   MessageScrollerViewport,
-  MessageScrollerItem,
 } from "../../../packages/ui";
 
 /** A control beside the transcript, as an app's would be: it holds the scroller's ref and moves it. */

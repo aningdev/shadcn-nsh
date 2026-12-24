@@ -7,12 +7,12 @@ import {
   colors,
   control,
   feedback,
+  type FocusRingValues,
   HALO_ALPHA,
   resolveColor,
   RING_SEPARATOR,
-  type FocusRingValues,
 } from "../../theme";
-import { arbitraryValue, lookClasses, stateClass, type LookState, type LookVariant } from "./look";
+import { arbitraryValue, lookClasses, type LookState, type LookVariant, stateClass } from "./look";
 
 /** The states a focus ring can hang on. */
 type FocusState = "focus" | "focus-within" | "focus-visible";

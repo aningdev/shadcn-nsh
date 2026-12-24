@@ -29,8 +29,8 @@ import { Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
 import { BAR_TEXT_CAP, controlSize } from "./lib/sizes";
-import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
-import { partTestID, pointer, read, type Live } from "./lib/utils";
+import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
+import { type Live, partTestID, pointer, read } from "./lib/utils";
 
 /**
  * How tall a segment is: `sm` (`controlHeight.sm`), `md` (the theme's tab strip,

@@ -1,6 +1,6 @@
 // A short label for a count, a status or a category.
 
-import { reduceMotion, split, View, Text, type ViewProps } from "nsh";
+import { reduceMotion, split, Text, View, type ViewProps } from "nsh";
 
 import {
   colors,
@@ -9,9 +9,9 @@ import {
   motion,
   rounded,
   stroke,
+  type Tone,
   toneColor,
   toneTint,
-  type Tone,
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";

@@ -11,12 +11,12 @@ import {
   Canvas,
   cleanup,
   effect,
+  type KeyEvent,
   keymap,
   lifecycle,
   signal,
   Text,
   View,
-  type KeyEvent,
   type ViewRef,
 } from "nsh";
 
@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Stat } from "@/components/ui/stat";
 import { Icon } from "@/lib/ui/icons";
-import { alpha, colors, TERMINAL_ROW, terminal, shape, font } from "@/lib/ui/theme";
+import { alpha, colors, font, shape, terminal, TERMINAL_ROW } from "@/lib/ui/theme";
 
 import { CaptionLine, DeskCard } from "../../components/desktop";
 import { DemoPage, insetSurface } from "../../components/kit";

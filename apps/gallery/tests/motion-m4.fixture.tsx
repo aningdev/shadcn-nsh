@@ -19,9 +19,9 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Toggle,
   toast,
   Toaster,
+  Toggle,
 } from "../../../packages/ui";
 
 function App() {

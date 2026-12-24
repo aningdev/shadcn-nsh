@@ -5,17 +5,21 @@ import {
   alpha as tint,
   colors,
   control,
+  controlFace,
   MEDIA_INK,
+  resolveSurface,
   rounded,
   shape,
   surfaceBorderWidth,
   terminal,
-  controlFace,
-  resolveSurface,
 } from "@shadcn-nsh/theme";
 import type { JSX as __JSX, ViewStyle } from "nsh";
-import { Text as __Text, View as __View } from "nsh";
-import { platform as __platform, windowSize as __windowSize } from "nsh";
+import {
+  platform as __platform,
+  Text as __Text,
+  View as __View,
+  windowSize as __windowSize,
+} from "nsh";
 
 import "./language";
 

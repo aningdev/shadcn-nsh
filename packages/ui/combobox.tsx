@@ -9,8 +9,8 @@ import {
   effect,
   platform,
   reduceMotion,
-  signal,
   type Signal,
+  signal,
   split,
   Text,
   View,
@@ -45,24 +45,24 @@ import {
   buttonTriggerFace,
   fieldLook,
   fieldPadStep,
-  fieldSize,
   type FieldSize,
+  fieldSize,
   type FieldVariant,
   triggerIsButton,
 } from "./lib/field-look";
 import {
   controlAccessibilityState,
-  joinFieldState,
   type JoinedFieldState,
+  joinFieldState,
   useFieldControl,
 } from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
 import {
   Chevron,
   clearButtonLook,
-  listPopupProps,
   ListPopupEmpty,
   ListPopupHeader,
+  listPopupProps,
   OptionRow,
   triggerPadding,
 } from "./lib/list-popup";
@@ -77,13 +77,13 @@ import { cssMotion, motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
+  type ChangeDetails,
+  type ChangeReport,
   createControllable,
   createItemRegistry,
   createOpenState,
   createSlot,
   inputSource,
-  type ChangeDetails,
-  type ChangeReport,
   type ItemRegistry,
   type OpenState,
   type Slot,

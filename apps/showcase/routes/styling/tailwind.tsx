@@ -5,6 +5,7 @@ import {
   Box,
   Circle,
   Component,
+  type IconNode,
   Image as ImageGlyph,
   Layers,
   LayoutGrid,
@@ -14,7 +15,6 @@ import {
   Type,
   Wand2,
   Wind,
-  type IconNode,
 } from "lucide";
 import { Image, type JSX, platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 import { Input } from "nsh/base";

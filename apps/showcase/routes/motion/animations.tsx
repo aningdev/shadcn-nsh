@@ -37,15 +37,15 @@ import { Pressable } from "@/components/ui/pressable";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Icon } from "@/lib/ui/icons";
 import {
-  feedback,
   alpha,
   colors,
-  isDark,
-  tints,
-  shape,
-  font,
   controlFace,
+  feedback,
+  font,
+  isDark,
   resolveSurface,
+  shape,
+  tints,
 } from "@/lib/ui/theme";
 
 import { DemoPage } from "../../components/kit";

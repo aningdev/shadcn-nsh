@@ -19,7 +19,9 @@ export function diffLines(before: string, after: string): DiffLine[] {
   const m = b.length;
 
   // `length[i][j]`: lines `a[i…]` and `b[j…]` have in common.
-  const length: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  const length: number[][] = Array.from({ length: n + 1 }, () =>
+    Array.from({ length: m + 1 }, () => 0),
+  );
   for (let i = n - 1; i >= 0; i -= 1) {
     for (let j = m - 1; j >= 0; j -= 1) {
       length[i][j] =

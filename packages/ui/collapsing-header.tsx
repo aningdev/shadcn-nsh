@@ -11,7 +11,7 @@ import type {
 } from "nsh";
 import { computed, context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
-import { alpha, colors, font, stroke, controlFace } from "../theme";
+import { alpha, colors, controlFace, font, stroke } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { BAR_TEXT_CAP, density } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";

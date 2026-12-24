@@ -3,7 +3,7 @@
 // pointer, and an inspector holding the last press and the last six hint lines. A phone keeps the
 // official's frame: the tools fill what the page leaves, centered, with the pin under them and
 // the state below that; a wide window puts the state beside them.
-import { Share, Star, Trash, type IconNode } from "lucide";
+import { type IconNode, Share, Star, Trash } from "lucide";
 import type { JSX } from "nsh";
 import { signal, Text, View } from "nsh";
 
