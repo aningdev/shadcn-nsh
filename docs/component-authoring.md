@@ -80,7 +80,7 @@ bun run new:component <id> --view [--family]
   - 组件体里的 `const h = controlHeight.md` 只读一次，换主题后留在旧值；确需在顶层读一次标 `// theme: <原因>`（`check:ui` 的 `theme-read`）。
 - **字段变体统一走 `FieldVariant`。** 输入框与选择器触发器共用 `variant="default" | "soft" | "ghost"`（默认 `"default"`），外观从 `lib/field-look` 的 `fieldLook` / `fieldFrame` 读，不在组件里按变体分支；各变体读的槽见 [`theme.md`](theme.md) 的 `field` 槽。
 - **几何走刻度。**
-  - 行高 `controlHeight.*`，图标 `iconSize.*`，边宽 `stroke.*`，圆角 `rounded()`，字号与字重走字体角色（`font.size(role)` / `typeClass(role)`；固定的一处标 `// font: <原因>`，`check:ui` 拦字面量）。
+  - 行高 `controlHeight.*`，图标 `iconSize.*`，边宽 `stroke.*`，圆角 `rounded()`，字号与字重走字体角色（`font.size(role)` / `typeClass(role)`；固定的一处标 `// font: <原因>`，`check:ui` 拦字面量）。刻度值先读 `theme.json` 里同名变量，缺失或不是有限数字时回落 `ThemeSpec`；应用可在 `theme.json` 改 `height-md` / `height-md-touch` 等键，类名可写 `h-(--height-md)`，组件不要绕过 `metrics` / `font` / `stroke` / `feedback` / `motion` 直接读这些数值 token。
   - 同一行的按钮、图标按钮与字段取同一档高度，字段不另读 `metrics.hit`（见 [`theme.md`](theme.md) 的「控件槽位」）。
   - 控件外观从主题槽经 `lib` 解开（`fieldLook()`、`choiceLook()`、`switchLook()` 等）。
   - 不按主题名分支。

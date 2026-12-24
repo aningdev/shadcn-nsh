@@ -17,6 +17,7 @@ import {
   type ThemeSwitchKind,
   type TimingSpec,
 } from "../schema";
+import { readNumberToken } from "./colors";
 import { activeSpec, cache } from "./state";
 
 /** CSS easing function string for a theme timing role. */
@@ -46,19 +47,29 @@ const EASINGS: Record<keyof typeof EASING_BEZIERS, EasingCurve> = {
   "point-to-point": Easing.bezier(0.55, 0.55, 0, 1),
 };
 
-function resolveTiming(spec: TimingSpec): Timing {
+function resolveTiming(spec: TimingSpec, duration = spec.duration): Timing {
   const [x1, y1, x2, y2] = EASING_BEZIERS[spec.easing];
   const cssTimingFunction: CssTimingFunction =
     spec.easing === "linear" ? "linear" : `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
   return {
-    duration: spec.duration,
+    duration,
     timingFunction: EASINGS[spec.easing],
     cssTimingFunction,
   };
 }
 
-const motionRole = (read: () => TimingSpec): Timing => {
-  const current = computed(() => resolveTiming(read()));
+const motionRole = (
+  read: () => TimingSpec,
+  durationRole?: MotionTimingRole | (() => MotionTimingRole | undefined),
+): Timing => {
+  const current = computed(() => {
+    const spec = read();
+    const role = typeof durationRole === "function" ? durationRole() : durationRole;
+    return resolveTiming(
+      spec,
+      role ? readNumberToken(`duration-${role}`, spec.duration) : spec.duration,
+    );
+  });
   return {
     get duration() {
       return current().duration;
@@ -170,14 +181,15 @@ function presetSpec(
 
 /** Motion timing channels, optional spring, CSS transition helper, and enter/indicator presets. */
 export const motion = {
-  instant: motionRole(() => activeSpec().motion.instant),
-  fast: motionRole(() => activeSpec().motion.fast),
-  base: motionRole(() => activeSpec().motion.base),
-  slow: motionRole(() => activeSpec().motion.slow),
-  slower: motionRole(() => activeSpec().motion.slower),
+  instant: motionRole(() => activeSpec().motion.instant, "instant"),
+  fast: motionRole(() => activeSpec().motion.fast, "fast"),
+  base: motionRole(() => activeSpec().motion.base, "base"),
+  slow: motionRole(() => activeSpec().motion.slow, "slow"),
+  slower: motionRole(() => activeSpec().motion.slower, "slower"),
   /** Press sink timing (`presets.press.timing`), falling back to `motion.instant`. */
   pressTiming: motionRole(
     () => activeSpec().motion.presets.press?.timing ?? activeSpec().motion.instant,
+    () => (activeSpec().motion.presets.press?.timing ? undefined : "instant"),
   ),
   /** Looping spinner rotation. */
   spin: motionRole(() => activeSpec().motion.presets.spin),
@@ -283,7 +295,7 @@ export const motion = {
       const [x1, y1, x2, y2] = EASING_BEZIERS[EXIT_EASING[timing.easing]];
       return {
         transitionProperty: properties,
-        transitionDuration: timing.duration,
+        transitionDuration: readNumberToken(`duration-${preset.exitRole}`, timing.duration),
         transitionTimingFunction: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
       };
     }
@@ -308,14 +320,16 @@ export const motion = {
         transitionTimingFunction: motion.springCss(spring),
       };
     } else {
+      const pressTiming = role === "press" ? activeSpec().motion.presets.press?.timing : undefined;
       const spec =
-        role === "press"
-          ? (activeSpec().motion.presets.press?.timing ?? activeSpec().motion.instant)
-          : activeSpec().motion[role];
+        role === "press" ? (pressTiming ?? activeSpec().motion.instant) : activeSpec().motion[role];
+      const durationRole = role === "press" ? (pressTiming ? undefined : "instant") : role;
       const [x1, y1, x2, y2] = EASING_BEZIERS[spec.easing];
       out = {
         transitionProperty: properties,
-        transitionDuration: spec.duration,
+        transitionDuration: durationRole
+          ? readNumberToken(`duration-${durationRole}`, spec.duration)
+          : spec.duration,
         transitionTimingFunction: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
       };
     }

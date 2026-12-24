@@ -35,8 +35,7 @@ interface FocusRingClassOptions {
 }
 
 /** The ring the theme states, or the one a control passed. */
-const activeRing = (values?: FocusRingValues): FocusRingValues =>
-  values ?? activeSpec().feedback.focus;
+const activeRing = (values?: FocusRingValues): FocusRingValues => values ?? feedback.focus;
 
 /** The ring's offset: inside by its width, or the theme's / the caller's own. */
 const ringOffset = (ring: FocusRingValues, o?: { offset?: number; inset?: boolean }): number =>

@@ -52,7 +52,7 @@ flowchart TB
 
 | 层级                | 模块路径                                          | 职责边界                                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                      | 7 个共享变量与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                                                                        |
+| **L0 基线输出层**   | `theme.json`                                      | 92 个共享变量（7 个字体 / 圆角 / scrim，加 85 个数值、字号、焦点与时长）与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                            |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`          | 8 个正交的创作轴：`corner`（圆角）、`size`（尺寸档位）、`border`（边宽）、`borderContrast`（边显隐）、`shadow`（阴影深度）、`interaction`（交互反馈）、`speed`（时长与切换）、`bounce`（弹簧与按压形变）；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
 | **L2 语义规范层**   | `packages/theme/schema.ts`                        | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `glass`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                                                                             |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                        | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                                                                        |
@@ -62,7 +62,7 @@ flowchart TB
 
 **`theme.json`。** `compileNshTheme()` 只写出以下键：
 
-`cssVars.theme`（7 个，明暗共用）：
+`cssVars.theme`（92 个，明暗共用）：
 
 | 键                                      | 来源                                              |
 | --------------------------------------- | ------------------------------------------------- |
@@ -70,6 +70,26 @@ flowchart TB
 | `radius`                                | 与 `radius-md` 相同，等于 `tokens.radius.control` |
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim`                                 | `tokens.fixed`                                    |
+| 数值、字号、焦点与时长（85 个）         | 见下表                                            |
+
+**数值、字号、焦点与时长（85 个）。** 分档的值始终写两份，即使两档相等：裸名是指针档，`-touch` 是触屏档。
+
+| 分组       | 键                                                                                               | 来源与单位                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 高度       | `height-{sm,md,lg}`、`height-{sm,md,lg}-touch`                                                   | `metrics.height` 两档，px                                                                                          |
+| 图标       | `icon-{sm,md,lg}`、`icon-{sm,md,lg}-touch`                                                       | `metrics.icon` 两档，px                                                                                            |
+| 密度       | `density-{pad,gap}`、`density-{pad,gap}-touch`                                                   | `metrics.density` 两档，px                                                                                         |
+| 控件间距   | `control-{padding,gap}`、`control-{padding,gap}-touch`                                           | `metrics.control` 两档，px                                                                                         |
+| 列表项     | `item-{inset,pad,bleed}`、`item-{inset,pad,bleed}-touch`                                         | `metrics.item` 两档，px                                                                                            |
+| 命中区     | `hit`、`hit-touch`                                                                               | `metrics.hit` 两档，px                                                                                             |
+| 字号与行高 | `text-<role>`、`text-<role>--line-height`、`text-<role>-touch`、`text-<role>-touch--line-height` | `micro` / `caption` / `detail` / `body` / `label` / `title` / `headline` / `display`，`SHARED_TYPE_SCALE` 两档，px |
+| 字重与字距 | `text-<role>--font-weight`、`text-<role>--letter-spacing`                                        | `metrics.typography[role]`，字重无单位、字距 px；不分档                                                            |
+| 描边与焦点 | `stroke-hairline`、`stroke-control`、`focus-width`、`focus-offset`                               | `metrics.stroke` 与 `feedback.focus`，px                                                                           |
+| 时长       | `duration-{instant,fast,base,slow,slower}`                                                       | `motion` 各角色时长，无单位毫秒字符串（如 `"180"`）                                                                |
+
+字号变量绝不叫 `font-size-*`：NSH 把 `font-*` 读成字体族。
+
+`theme.json` 里的数值可以直接在类名里读，例如在 `cssVars.theme` 把 `height-md` 改成 `40px`、`height-md-touch` 改成 `48px` 后使用 `h-(--height-md)`；组件经 `metrics.height.md` 读到同一个值。**编辑 `theme.json` 只改构建时主题**：`selectTheme(theme)` 换掉整套主题，不会与编辑后的 `theme.json` 合并；它也绕过了 `defineTheme()` 的检查（4pt 网格、触屏不小于指针等），这些检查只发生在 TypeScript spec 经 `defineTheme()` 编译时。反过来，应用改构建时主题复制来的 spec 里这些数值时，要同时改 `theme.json` 的同名键（与颜色、圆角一样），否则仍以旧 token 为准。
 
 `cssVars.light` 与 `cssVars.dark` 各 28 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`primary-ink`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 是主操作的填充；`primary-ink` 是强调色当墨用的角色（链接、图标、指示条、选中标记、焦点边与 caret），调色板里可选，缺省 `var(--primary)`。其余是编译出的派生键，每个面都有配对的墨色：
 
@@ -78,7 +98,7 @@ flowchart TB
 
 `scrim` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。照片与媒体的底、以及盖在上面的浅色字，是 `packages/theme/media.ts` 的 `MEDIA_GROUND` / `MEDIA_INK` 常量，不进 `theme.json`，也没有对应的 Tailwind 类。`Plot` 在深色格上用页面自己的墨色：亮色下 `data-dark:text-background`，暗色下 `dark:data-dark:text-foreground`。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
 
-**`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
+**`ThemeSpec`。** 颜色以外的外观源在 `ThemeSpec`；其中 `metrics`、字号、焦点与 `motion` 时长也编译进 `theme.json`（运行时 token 优先、spec 兜底），其余字段仍只在 spec：
 
 | 字段        | 内容                                                                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,7 +136,7 @@ flowchart TB
 
 `tokens` 有一条例外：patch 带了 `light` 或 `dark` 时，被扩展主题的 `tints` 不再继承，`primary-ink` 回到 `var(--primary)`；该侧的调色板里未写出的派生墨色（`card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`）也不再继承、按新调色板回到 `var(--foreground)`，写出的仍保留；另一侧没换调色板就照常继承。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
-**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。所有面统一由 `resolveSurface(request)` 解析，`resolveSurface` 按主题、外观、系统色与输入档位缓存，同一请求返回同一对象；取面写法见 [`component-authoring.md`](component-authoring.md#层级)。
+**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，槽用 `control(name)`，都在 JSX 或 getter 里读。尺寸、字号、字重 / 字距、描边、焦点与时长经 `readNumberToken()`：先读 `theme.json` 的 token，值是有限数字就用它，否则用 spec 的值（没有 `theme.json` 或只写了部分键也能工作）。先取 token 再做终端行高 / 列宽换算与 `snapStroke`；分组 `metrics.*` 按 epoch 缓存，同一 epoch 内返回同一对象。所有面统一由 `resolveSurface(request)` 解析，`resolveSurface` 按主题、外观、系统色与输入档位缓存，同一请求返回同一对象；取面写法见 [`component-authoring.md`](component-authoring.md#层级)。
 
 ## 颜色、对比度、圆角、线宽与刻度
 

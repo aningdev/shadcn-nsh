@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import fs from "node:fs";
-import path from "node:path";
 
 import { controlHeights, controlSpacing } from "../terminal-metrics";
-
-const repo = path.join(import.meta.dir, "../../..");
 
 describe("terminal control metrics", () => {
   const heights = { sm: 24, md: 32, lg: 40 };
@@ -27,15 +23,5 @@ describe("terminal control metrics", () => {
     expect(s1).toEqual({ padding: 8, gap: 8 });
     expect(s1).toBe(s2);
     expect(Object.isFrozen(s1)).toBe(true);
-  });
-
-  test("controlHeight and metrics read those helpers", () => {
-    const source = fs.readFileSync(path.join(repo, "packages/theme/runtime/metrics.ts"), "utf8");
-    expect(source).toContain(
-      "controlHeights(terminal, activeSpec().metrics.height[tier], TERMINAL_ROW)",
-    );
-    expect(source).toContain(
-      "controlSpacing(terminal, activeSpec().metrics.control[tier], TERMINAL_COLUMN)",
-    );
   });
 });

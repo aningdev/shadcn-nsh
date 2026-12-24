@@ -8,13 +8,13 @@ A theme is **one TypeScript module** — the spec `defineTheme()` compiles — p
 
 ## Files
 
-| File                                    | What it holds                                                                                                                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `themes/<id>/index.ts`                  | The spec: `tokens`, `metrics`, `elevation`, the seven `surfaces`, `feedback`, `motion`, `controls` — full `ThemeSpec` for `nsh-gallery`, a `defineTheme()` delta for the others            |
-| `theme.json`                            | shadcn `cssVars`: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`), `cssVars.light` / `.dark` (19 core roles, paired inks, chart ramp) |
-| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) spec for coding agents                                                                                                                           |
-| `light.tokens.json`, `dark.tokens.json` | W3C DTCG 2025.10 files per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables, Tokens Studio and Style Dictionary v4                                                |
-| `lib/ui/theme.ts`                       | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively                                                        |
+| File                                    | What it holds                                                                                                                                                                                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themes/<id>/index.ts`                  | The spec: `tokens`, `metrics`, `elevation`, the seven `surfaces`, `feedback`, `motion`, `controls` — full `ThemeSpec` for `nsh-gallery`, a `defineTheme()` delta for the others                                                               |
+| `theme.json`                            | shadcn `cssVars`: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim` and 85 metrics, type, focus and duration variables), `cssVars.light` / `.dark` (19 core roles, paired inks, chart ramp) |
+| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) spec for coding agents                                                                                                                                                                              |
+| `light.tokens.json`, `dark.tokens.json` | W3C DTCG 2025.10 files per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables, Tokens Studio and Style Dictionary v4                                                                                                   |
+| `lib/ui/theme.ts`                       | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively                                                                                                           |
 
 `bun run theme:build` writes these exports from `themes/<id>/index.ts`; edit the spec, not them.
 
@@ -360,6 +360,44 @@ const card = { ...rounded(shape.container) };
 const thumb = { ...rounded(shape.control, 2) }; // inside a 2-point track
 ```
 
+## Metrics, type and motion
+
+`cssVars.theme` also carries 85 numeric variables compiled from the spec (92 shared variables in all), so an app can edit them in `theme.json`, name them in classes, or receive them from a host theme override. Tiered values are always written twice — the bare name is pointer, `-touch` is touch — even when the two are equal:
+
+| Group            | Keys                                                                                             | Source and unit                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Heights          | `height-{sm,md,lg}`, `height-{sm,md,lg}-touch`                                                   | `metrics.height` tiers, px                                                                                   |
+| Icons            | `icon-{sm,md,lg}`, `icon-{sm,md,lg}-touch`                                                       | `metrics.icon` tiers, px                                                                                     |
+| Density          | `density-{pad,gap}`, `density-{pad,gap}-touch`                                                   | `metrics.density` tiers, px                                                                                  |
+| Control spacing  | `control-{padding,gap}`, `control-{padding,gap}-touch`                                           | `metrics.control` tiers, px                                                                                  |
+| Item             | `item-{inset,pad,bleed}`, `item-{inset,pad,bleed}-touch`                                         | `metrics.item` tiers, px                                                                                     |
+| Hit area         | `hit`, `hit-touch`                                                                               | `metrics.hit` tiers, px                                                                                      |
+| Size and leading | `text-<role>`, `text-<role>--line-height`, `text-<role>-touch`, `text-<role>-touch--line-height` | `micro`, `caption`, `detail`, `body`, `label`, `title`, `headline`, `display`, `SHARED_TYPE_SCALE` tiers, px |
+| Weight and track | `text-<role>--font-weight`, `text-<role>--letter-spacing`                                        | `metrics.typography[role]`, unitless / px, not tiered                                                        |
+| Stroke and focus | `stroke-hairline`, `stroke-control`, `focus-width`, `focus-offset`                               | `metrics.stroke` and `feedback.focus`, px                                                                    |
+| Durations        | `duration-{instant,fast,base,slow,slower}`                                                       | `motion` role durations, unitless millisecond strings such as `"180"`                                        |
+
+A font-size variable is never named `font-size-*`: NSH reads `font-*` as font families.
+
+To change a control height at build time, edit both tiers in `cssVars.theme` and read the variable in a class:
+
+```json
+{
+  "cssVars": {
+    "theme": {
+      "height-md": "40px",
+      "height-md-touch": "48px"
+    }
+  }
+}
+```
+
+```tsx
+<Button class="h-(--height-md)">Save</Button>
+```
+
+`metrics.height.md` reads the same value. **Editing `theme.json` changes the build-time theme only**: `selectTheme(theme)` replaces the whole theme instead of merging with that file, and the edit skips `defineTheme()`'s checks (4pt grid, touch no smaller than pointer), which run when a TypeScript spec is compiled. At runtime each read tries the token first and falls back to the spec value when the token is missing or not a finite number, so an app with no `theme.json`, or one with only some keys, still works.
+
 ## Reading the theme
 
 ```tsx
@@ -385,7 +423,7 @@ const dim = alpha(colors.foreground, 0.4); // a color at 40%
 
 - A surface's `shadow` names parts of the theme's scale (`["edgeSurface", "sm"]`); `resolveSurface({ role }).style.boxShadow` gives that shadow alone for a control resting on a role's shade.
 - `alpha(color, a)` is a `color-mix` of that color with transparency.
-- `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec; `activeSpec()` is the whole `ThemeSpec`.
+- `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read `theme.json` numbers first and fall back to the spec; terminal row/column conversion and pixel snapping run after the token read. Grouped `metrics.*` objects keep the same identity within an epoch. `activeSpec()` is the whole `ThemeSpec`.
 - All are reactive: read them where they are used.
 - A theme states strokes in points; `stroke.hairline` and `stroke.control` resolve to whole device pixels — under one point is one pixel (`1 / pixelRatio()`), wider rounds to the nearest — so a 0.5-point hairline is crisp on Retina and still a line on 1x.
 
@@ -393,12 +431,12 @@ const dim = alpha(colors.foreground, 0.4); // a color at 40%
 
 An app's `nsh.json` sets the look in two places, which do not merge:
 
-| Key in `nsh.json` | What it sets                                                                | When it is read                                                                 |
-| ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `"theme"`         | the path to `theme.json`: every base token — colours, the `radius-*` tokens | on each read, at runtime — so `setTheme`, `setThemeOverrides`, `shape` reach it |
-| `"tailwind"`      | the app's own class strings: `colors`, `fontFamily`, `spacing`, `radius`, … | when the app is built, into the class strings — no component here reads it      |
+| Key in `nsh.json` | What it sets                                                                                                                     | When it is read                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `"theme"`         | the path to `theme.json`: every base token — colours, the `radius-*` tokens, and the metrics, type, focus and duration variables | on each read, at runtime — so `setTheme`, `setThemeOverrides`, `shape`, `metrics` and `font` reach it |
+| `"tailwind"`      | the app's own class strings: `colors`, `fontFamily`, `spacing`, `radius`, …                                                      | when the app is built, into the class strings — no component here reads it                            |
 
-- Components take their look from `"theme"`: `colors`, `resolveSurface`, `control`, `shape` and `font` read tokens where used.
+- Components take their look from `"theme"`: `colors`, `resolveSurface`, `control`, `shape`, `font` and `metrics` read tokens where used.
 - `"tailwind"` shapes class names this library writes too (`bg-muted`, `text-sm`, `h-8`), fixed at build time, so nothing in it follows `setTheme`; see NSH's [theme tokens](https://nsh.dev/docs/tailwind#theme-tokens).
 - **A colour named in `"tailwind"` wins over the token of the same name.** With `"colors": { "primary": "#3366ff" }`, every `bg-primary` draws blue while `colors.primary` in JSX stays the theme's own; set the role in `"theme"` instead.
 - The theme file stays complete: copy it, then edit. A colour the app adds must be named in both appearances:
@@ -413,11 +451,11 @@ An app's `nsh.json` sets the look in two places, which do not merge:
 ```
 
 - Change a role in `cssVars.light` and `cssVars.dark`; change a radius via `radius-md`, `radius-lg` or `radius-xl` in `cssVars.theme` (keep `radius` equal to `radius-md`) — `shape.*`, `rounded()` and `rounded-(--radius…)` follow.
-- A surface's shape, depth and a control's geometry are the spec's: edit `themes/<id>.ts` (installed by `add theme-<id>`) and copy it into your reader. Fonts: see [Fonts](#fonts).
+- Change heights, icons, density, control spacing, item spacing, hit area, type, strokes, focus or durations via their `cssVars.theme` keys — `metrics`, `font`, `feedback.focusRing()`, `motion` and classes such as `h-(--height-md)` follow. Surfaces, materials, elevation and control slots stay the spec's: edit `themes/<id>.ts` (installed by `add theme-<id>`) and copy it into your reader. Fonts: see [Fonts](#fonts).
 
 ## Fonts
 
-- Every `theme.json` writes `font-sans` and `font-mono`; built-in themes leave `tokens.font` unset, so they are `system-ui` and `monospace`, and one type scale serves them all, so switching themes never reflows text. Each theme states its weight and letter spacing per role. `font.sans` / `font.mono` read the keys; the `font-sans` / `font-mono` classes read the same CSS variables. The system font size scales every size.
+- Every `theme.json` writes `font-sans` and `font-mono`; built-in themes leave `tokens.font` unset, so they are `system-ui` and `monospace`, and one type scale serves them all, so switching themes never reflows text. Each theme states its weight and letter spacing per role; the eight roles' size, line height, weight and letter spacing also live in `text-<role>*` variables (see [Metrics, type and motion](#metrics-type-and-motion)). `font.sans` / `font.mono` read the keys; the `font-sans` / `font-mono` classes read the same CSS variables. The system font size scales every size.
 - Set the app's families in `cssVars.theme` of its own `theme.json`:
 
 ```json
