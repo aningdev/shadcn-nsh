@@ -21,6 +21,6 @@ bun run docs:share       # docs:apps 与 docs:player 的共同运行时收到 pu
 bun run build:docs
 ```
 
-`docs:apps` 只打包站点独立框架的 showcase 与 studio（`public/showcase`、`public/studio-app`）；`docs:player` 把 `demos/App.tsx` 打成一个 player 到 `public/player/`，所有组件页和 themes 页都用 `?demo=<id>` 选演示（`?idiom=`、`?theme=` 同前），各演示按需加载。`docs:share` 把三者共用的运行时收进 `public/_nsh/`。
+`docs:apps` 只打包站点独立框架的 showcase 与 studio（`public/showcase`、`public/studio-app`）；`docs:player` 把 `demos/App.tsx` 打成一个 player 到 `public/player/`，所有组件页和 themes 页都用 `?demo=<id>` 选演示（`?idiom=`、`?theme=` 同前），各演示按需加载。组件页之间切换不重载 frame：文档页把新 id 发给运行中的 player（`scripts/player-options.ts`），旧演示留到新的就绪。`docs:share` 把三者共用的运行时收进 `public/_nsh/`。
 
 站点部署在 Pages 根（`/`）：`v*` tag 推送时由 `.github/workflows/deploy-docs.yml` 构建并部署，`main` 推送不部署。
