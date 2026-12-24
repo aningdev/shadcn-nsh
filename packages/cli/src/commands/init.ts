@@ -4,7 +4,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { parse } from "jsonc-parser";
 
-import { DEFAULT_CONFIG, DEFAULT_THEME, type NshUiConfig, themeItem } from "../types";
+import { DEFAULT_CONFIG, DEFAULT_THEME, type NshUiConfig, themeItem, THEMES } from "../types";
 import { findNshJson, readConfig, writeConfig } from "../utils/config";
 import { installDependencies } from "../utils/deps";
 import { installItems } from "../utils/install";
@@ -19,7 +19,7 @@ export async function runInit(opts: {
   cwd: string;
   overwrite?: boolean;
   registry?: string;
-  /** The theme to install: `nsh-gallery` (the official look), `shadcn`, `heroui`, `apple`, `material`, `winui` or `native`; an unknown name throws. */
+  /** The theme to install, a name in `THEMES`; an unknown name throws. */
   theme?: string;
 }): Promise<NshUiConfig> {
   const cwd = path.resolve(opts.cwd);
@@ -130,7 +130,7 @@ export const init = new Command()
   .option("--overwrite", "overwrite existing files", false)
   .option(
     "--theme <name>",
-    "theme to install: nsh-gallery (the official look), shadcn, heroui, apple, material, winui, or native (Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, NSH Gallery elsewhere)",
+    `theme to install: ${Object.keys(THEMES).join(", ")} (nsh-gallery is the official look; native is Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, NSH Gallery elsewhere)`,
   )
   .option("--registry <url>", "registry URL template containing {name}")
   .action(async (opts: { cwd: string; overwrite: boolean; theme?: string; registry?: string }) => {

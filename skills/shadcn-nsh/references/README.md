@@ -19,10 +19,23 @@ Local Markdown references for the shadcn-nsh skill. Start with [components.md](c
 - [Themes overview](themes.md) — The palettes the demos can draw in: what a theme is, the radius layers, and a page for each palette.
 - [NSH Gallery](themes/nsh-gallery.md) — The library's own: graphite surfaces, one citrus accent, 8-point controls and 14-point cards.
 - [shadcn/ui](themes/shadcn.md) — shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards.
-- [HeroUI](themes/heroui.md) — HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.
 - [Apple · Liquid Glass](themes/apple.md) — Apple's system colors and system surface materials: capsule controls, 20-point cards, hairline edges, and native platform materials on the overlays that float.
 - [Material · Material 3 Expressive](themes/material.md) — Material 3 Expressive: tonal surfaces, capsule controls, circular corners, 8/10/10% state layers, and expressive shapes.
 - [WinUI 3 · Fluent 2 Acrylic](themes/winui.md) — WinUI 3 (Windows 11): WinUI fill and stroke tokens, 4/8-point circular corners, Segoe UI Variable, Consolas, double focus rings, and timing motion.
+
+### Style presets
+
+- [HeroUI](themes/heroui.md) — HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.
+- [coss ui](themes/coss.md) — coss ui's default look: white and near-black neutrals, 10-point controls, 16-point cards and a one-line bevel inside every panel and field.
+- [Solid Glass](themes/solid-glass.md) — Solid Glass's look: near-solid panes told apart by a lit top rim, a thin edge and their thickness, over a cool grey page with monochrome controls.
+- [Bisel](themes/bisel.md) — Bisel's look: capsule buttons with a machined edge that catches the light, flat outlined fields, and cards that lie on the page.
+- [98.css](themes/win98.md) — 98.css's Windows 98 look: grey faces with raised and sunken bevels, square corners, navy selection and no transitions.
+- [XP.css](themes/winxp.md) — XP.css's Windows XP look: warm grey faces, 3-point corners, soft white-to-grey buttons, an orange hover glow and Luna blue.
+- [Arwes](themes/arwes.md) — Arwes's science-fiction look: cyan light on a near-black page, square corners, thin luminous edges and a soft glow.
+- [system.css](themes/system-css.md) — system.css's System 6 look: black on white, one solid line around everything, hard two-point shadows, and a press that inverts.
+- [RetroUI](themes/retroui.md) — RetroUI's neobrutalist look: a loud yellow primary, thick black edges, square corners and hard shadows that a press pushes flat.
+- [WebTUI](themes/webtui.md) — WebTUI's terminal look: one monospaced face, square corners, plain lines, no shadows, and a press that swaps ink and ground.
+- [Omarchy](themes/omarchy.md) — Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.
 
 ## Components
 

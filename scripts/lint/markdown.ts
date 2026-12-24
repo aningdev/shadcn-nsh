@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CORE_THEMES } from "../../packages/theme/themes";
 import { readRegistry } from "../registry/catalog";
 import { themeIds } from "../theme/theme-ids";
 
@@ -283,7 +284,7 @@ const CHINESE_DIGITS: Record<string, number> = {
 const EN_WORD = Object.keys(ENGLISH_COUNTS).join("|");
 const ZH_NUM = "[零一二两三四五六七八九十]+";
 const THEME_COUNT = new RegExp(
-  `\\b(${EN_WORD}|\\d+)\\s+(?:(?:built-in|shipped|platform|in-house)\\s+)?themes?\\b|(${ZH_NUM}|\\d+)\\s*套\\s*主题`,
+  `\\b(${EN_WORD}|\\d+)\\s+(?:(?:built-in|core|shipped|platform|in-house)\\s+)?themes?\\b|(${ZH_NUM}|\\d+)\\s*套\\s*(?:核心)?\\s*主题`,
   "gi",
 );
 
@@ -333,13 +334,19 @@ function readmeThemes(source: string): string[] {
 }
 
 /**
- * The theme set prose claims matches `packages/theme/themes`: counts ("N themes", "N 套主题"),
- * parenthesized theme lists (including one naming a deleted theme), and README theme tables.
+ * The theme set the docs claim matches `packages/theme/themes`. Prose counts ("N themes",
+ * "N 套核心主题") and parenthesized theme lists speak of the `core` themes; the README tables name
+ * every theme, style presets included.
  */
-export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[] {
+export function checkThemes(
+  files: NamedSource[],
+  themes: ThemeFact[],
+  core: readonly string[] = themes.map((theme) => theme.id),
+): string[] {
   const problems: string[] = [];
   const resolve = themeResolver(themes);
   const expected = new Set(themes.map((theme) => theme.id));
+  const coreIds = new Set(core);
   const describeSet = (ids: Set<string>) => [...ids].toSorted().join(", ") || "none";
   const reportList = (file: string, line: number, items: string[]) => {
     const resolved = new Set<string>();
@@ -351,9 +358,9 @@ export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[]
         resolved.add(id);
       }
     }
-    if (resolved.size !== expected.size || [...expected].some((id) => !resolved.has(id))) {
+    if (resolved.size !== coreIds.size || [...coreIds].some((id) => !resolved.has(id))) {
       problems.push(
-        `${file}:${line}: theme list is ${describeSet(resolved)}, built-in themes are ${describeSet(expected)}`,
+        `${file}:${line}: theme list is ${describeSet(resolved)}, core themes are ${describeSet(coreIds)}`,
       );
     }
   };
@@ -367,9 +374,9 @@ export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[]
         const count = parseCount((match[1] ?? match[2])!);
         // "one theme" and "一套主题" ordinarily mean any single theme, not the shipped count.
         if (count === null || count === 1) continue;
-        if (count !== themes.length) {
+        if (count !== coreIds.size) {
           problems.push(
-            `${fileLine(doc.file, number)}: ${count} themes claimed, built-in themes are ${themes.length}`,
+            `${fileLine(doc.file, number)}: ${count} themes claimed, core themes are ${coreIds.size}`,
           );
         }
       }
@@ -581,7 +588,11 @@ function main(): void {
     ),
     ...checkCitations(citing, present),
     ...checkNotice(read(root, "NOTICE"), present),
-    ...checkThemes(themeDocs, readThemeFacts(posix.join(root, "packages/theme/themes"))),
+    ...checkThemes(
+      themeDocs,
+      readThemeFacts(posix.join(root, "packages/theme/themes")),
+      CORE_THEMES.map((theme) => theme.id),
+    ),
   ];
 
   if (problems.length > 0) {

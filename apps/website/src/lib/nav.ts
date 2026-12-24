@@ -1,3 +1,5 @@
+import { PALETTES } from "../../../showcase/lib/palettes";
+
 /** The sidebar sections, in the order they appear and the pager walks them. */
 export const SIDEBAR_GROUPS = [
   { id: "start", title: "Get started" },
@@ -43,42 +45,12 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
     title: "Themes",
     group: "theming",
   },
-  {
-    route: "/docs/themes/nsh-gallery",
-    title: "NSH Gallery",
-    group: "theming",
+  ...PALETTES.map((palette) => ({
+    route: `/docs/themes/${palette.id}`,
+    title: palette.label,
+    group: "theming" as const,
     parent: "/docs/themes",
-  },
-  {
-    route: "/docs/themes/shadcn",
-    title: "shadcn/ui",
-    group: "theming",
-    parent: "/docs/themes",
-  },
-  {
-    route: "/docs/themes/heroui",
-    title: "HeroUI",
-    group: "theming",
-    parent: "/docs/themes",
-  },
-  {
-    route: "/docs/themes/apple",
-    title: "Apple",
-    group: "theming",
-    parent: "/docs/themes",
-  },
-  {
-    route: "/docs/themes/material",
-    title: "Material",
-    group: "theming",
-    parent: "/docs/themes",
-  },
-  {
-    route: "/docs/themes/winui",
-    title: "WinUI 3",
-    group: "theming",
-    parent: "/docs/themes",
-  },
+  })),
   {
     route: "/docs/customizing",
     title: "Customizing",

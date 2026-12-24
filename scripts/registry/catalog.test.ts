@@ -473,12 +473,12 @@ function themeTree(root: string, ids: string[], listed: string[]): void {
   const variables = listed.map((id) => pascal(id).replace(/^./, (first) => first.toLowerCase()));
   fs.writeFileSync(
     path.join(themes, "index.ts"),
-    `${bindings}\nexport const ALL_THEMES = [${variables.join(", ")}] as const;\n`,
+    `${bindings}\nexport const CORE_THEMES = [${variables.join(", ")}] as const;\n`,
   );
 }
 
 describe("theme exports", () => {
-  test("reads the theme directories, in ALL_THEMES order then the rest by name", () => {
+  test("reads the theme directories, in the listed order then the rest by name", () => {
     const root = fixture({ items: [ui("alpha")] });
     themeTree(root, ["nsh-gallery", "shadcn", "native", "extra"], ["nsh-gallery", "shadcn"]);
 

@@ -426,8 +426,8 @@ const NSH_NAME = "shadcn-nsh";
 
 /**
  * The theme ids the manifest publishes: the directories under `packages/theme/themes` that hold
- * an `index.ts`, in the display order `themes/index.ts` names in `ALL_THEMES`, then any other
- * directory by name (the platform selector `native` is not in `ALL_THEMES`).
+ * an `index.ts`, in the display order of `themes/index.ts` (`CORE_THEMES`, `STYLE_PRESETS`), then any other
+ * directory by name (the platform selector `native` is in neither list).
  */
 export function themeIds(theme: string): string[] {
   const root = path.join(theme, "themes");
@@ -438,7 +438,7 @@ export function themeIds(theme: string): string[] {
   if (!isFile(indexFile)) return [...ids].toSorted();
   const index = fs.readFileSync(indexFile, "utf8");
   // `themes/index.ts` binds each theme's directory in an import (`nshGallery` from "./nsh-gallery")
-  // and lists those bindings in the order the manifest publishes.
+  // and lists those bindings, tier by tier, in the order the manifest publishes.
   const binding = new Map<string, string>();
   for (const match of index.matchAll(
     /^import\s+([A-Za-z_$][\w$]*)\s+from\s+["']\.\/([\w-]+)["']/gm,
@@ -446,7 +446,11 @@ export function themeIds(theme: string): string[] {
     binding.set(match[1]!, match[2]!);
   }
   const ordered: string[] = [];
-  const listed = /export const ALL_THEMES\s*=\s*\[([^\]]*)\]/.exec(index)?.[1] ?? "";
+  const listed = ["CORE_THEMES", "STYLE_PRESETS"]
+    .map(
+      (tier) => new RegExp(`export const ${tier}\\s*=\\s*\\[([^\\]]*)\\]`).exec(index)?.[1] ?? "",
+    )
+    .join(",");
   for (const match of listed.matchAll(/[A-Za-z_$][\w$]*/g)) {
     const id = binding.get(match[0]);
     if (id && ids.has(id) && !ordered.includes(id)) ordered.push(id);

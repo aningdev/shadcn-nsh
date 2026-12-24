@@ -127,15 +127,28 @@ export const DEFAULT_THEME = "theme";
  */
 export const NATIVE_THEME = "theme-native";
 
-/** The themes `init --theme` takes, by the name on the command line: the item each one installs. */
+/**
+ * The themes `init --theme` takes, by the name on the command line: the item each one installs.
+ * The core themes and `native` first, then the style presets.
+ */
 export const THEMES = {
   "nsh-gallery": DEFAULT_THEME,
   shadcn: "theme-shadcn",
-  heroui: "theme-heroui",
   apple: "theme-apple",
   material: "theme-material",
   winui: "theme-winui",
   native: NATIVE_THEME,
+  heroui: "theme-heroui",
+  coss: "theme-coss",
+  "solid-glass": "theme-solid-glass",
+  bisel: "theme-bisel",
+  win98: "theme-win98",
+  winxp: "theme-winxp",
+  arwes: "theme-arwes",
+  "system-css": "theme-system-css",
+  retroui: "theme-retroui",
+  webtui: "theme-webtui",
+  omarchy: "theme-omarchy",
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

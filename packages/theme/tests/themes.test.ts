@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { SurfaceRole, TypeRole } from "../schema";
-import { ALL_THEMES, BUILD_ROOT_THEME, nshGallery } from "../themes";
+import { ALL_THEMES, BUILD_ROOT_THEME, CORE_THEMES, nshGallery, STYLE_PRESETS } from "../themes";
 
 const root = path.join(import.meta.dir, "../../..");
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
@@ -38,15 +38,15 @@ const APPEARANCE_KEY_COUNT = 28;
 const REMOVED_COLOR_PREFIXES = ["sidebar-"];
 
 describe("theme definitions & exported theme.json", () => {
-  test("ships 6 themes with nsh-gallery as build root", () => {
-    expect(ALL_THEMES.map((t) => t.id)).toEqual([
+  test("ships the five core themes, then the style presets, with nsh-gallery as build root", () => {
+    expect(CORE_THEMES.map((t) => t.id)).toEqual([
       "nsh-gallery",
       "shadcn",
-      "heroui",
       "apple",
       "material",
       "winui",
     ]);
+    expect(ALL_THEMES).toEqual([...CORE_THEMES, ...STYLE_PRESETS]);
     expect(BUILD_ROOT_THEME).toBe("nsh-gallery");
     expect(readJson("packages/theme/theme.json")).toEqual(nshGallery.theme);
   });

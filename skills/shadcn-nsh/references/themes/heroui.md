@@ -6,7 +6,7 @@
 
 HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless fields and 24-point cards on a one-point ring shadow.
 
-Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of HeroUI. [HeroUI ↗](https://heroui.com/)
+Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of HeroUI. [HeroUI ↗](https://github.com/heroui-inc/heroui)
 
 A theme is one TypeScript module — `index.ts` for its spec, the tokens, metrics, elevation, surfaces, feedback, motion and controls `defineTheme()` compiles — and two files that same build exports from it: `theme.json` for NSH's variables and `DESIGN.md` for the language in words. Which tokens there are, and what each surface draws, is [the Theme v7 spec on GitHub](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md); this page reads the specs themselves.
 

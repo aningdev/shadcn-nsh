@@ -1,6 +1,10 @@
 import { THEME_META } from "@/lib/theme-meta";
 import { type ThemePage, themePages } from "@/lib/themes";
 
+import { CORE_PALETTES, PRESET_PALETTES } from "../../../../showcase/lib/palettes";
+
+const TIERS = { core: CORE_PALETTES, preset: PRESET_PALETTES } as const;
+
 /** A token's painted value for one appearance, after aliases are filled in. */
 function swatch(theme: ThemePage, name: string, scheme: "light" | "dark"): string | undefined {
   for (const group of theme.tokens) {
@@ -127,9 +131,17 @@ function ThemeCard({ theme }: { theme: ThemePage }) {
   );
 }
 
-/** The six built-in themes, in palette order. `columns` is the wide-layout count. */
-export function ThemeCardGrid({ columns = "two" }: { columns?: "two" | "three" }) {
-  const themes = themePages();
+/** One tier of themes, in palette order. `columns` is the wide-layout count. */
+export function ThemeCardGrid({
+  tier,
+  columns = "two",
+}: {
+  tier: keyof typeof TIERS;
+  columns?: "two" | "three";
+}) {
+  const themes = themePages().filter((theme) =>
+    TIERS[tier].some((palette) => palette.id === theme.palette.id),
+  );
   const wide = columns === "three" ? "xl:grid-cols-3" : "";
   return (
     <ul className={`not-prose grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 ${wide}`}>

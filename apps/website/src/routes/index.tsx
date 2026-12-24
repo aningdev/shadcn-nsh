@@ -7,6 +7,8 @@ import { SiteShell } from "@/components/fd/site-shell";
 import { ThemeCardGrid } from "@/components/fd/theme-cards";
 import { REPO_URL, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/layout.shared";
 
+import { PRESET_PALETTES } from "../../../showcase/lib/palettes";
+
 export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
@@ -141,7 +143,16 @@ function Home() {
             radius, surfaces and motion.
           </p>
           <div className="mt-5">
-            <ThemeCardGrid columns="three" />
+            <ThemeCardGrid tier="core" columns="three" />
+            <p className="text-fd-muted-foreground mt-4 text-sm">
+              <a
+                href="/docs/themes#style-presets"
+                className="text-fd-foreground underline underline-offset-2"
+              >
+                {PRESET_PALETTES.length} style presets
+              </a>{" "}
+              carry looks from other component libraries.
+            </p>
           </div>
         </div>
       </section>

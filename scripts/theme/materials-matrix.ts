@@ -5,13 +5,12 @@
  * `scripts/theme/materials.ts` writes it as `docs/theme-materials.md` (`bun run docs:materials`);
  * `check:theme` fails when that page is stale. The site's `ThemeMaterialMatrix` reads this module.
  */
-import { ALL_THEMES } from "../../packages/theme/themes";
+import { CORE_THEMES } from "../../packages/theme/themes";
 
-/** The columns, in the order the docs list the themes. */
+/** The columns: the core themes, in the order the docs list them. */
 export const MATRIX_THEMES = [
   { id: "nsh-gallery", label: "NSH Gallery" },
   { id: "shadcn", label: "shadcn/ui" },
-  { id: "heroui", label: "HeroUI" },
   { id: "apple", label: "Apple" },
   { id: "material", label: "Material" },
   { id: "winui", label: "WinUI 3" },
@@ -69,8 +68,8 @@ function layersOf(surface: unknown): { light: Json; dark: Json } {
   return { light: surface, dark: surface };
 }
 
-/** Build the matrix from the compiled theme specs in `ALL_THEMES`. */
-export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): MaterialMatrix {
+/** Build the matrix from the compiled theme specs in `CORE_THEMES`. */
+export function materialMatrix(themes: typeof CORE_THEMES = CORE_THEMES): MaterialMatrix {
   const byId = new Map(themes.map((theme) => [theme.id, theme.spec]));
   const specs = MATRIX_THEMES.map(({ id }) => {
     const spec = byId.get(id);

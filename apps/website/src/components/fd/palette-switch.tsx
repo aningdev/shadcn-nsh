@@ -20,16 +20,26 @@ import {
 } from "@/lib/palette";
 
 import { ACCENT_COLORS, type AccentColor } from "../../../../showcase/lib/accents";
-import { type PaletteId, PALETTES } from "../../../../showcase/lib/palettes";
+import { CORE_PALETTES, type PaletteId, PRESET_PALETTES } from "../../../../showcase/lib/palettes";
 
 /** The accent switch's value for the palette's own primary: no entry in the demos' storage. */
 const OWN_ACCENT = "theme";
+
+type ToolbarOption = { id: string; label: string };
+
+const optionOf = (option: ToolbarOption) => (
+  <option key={option.id} value={option.id}>
+    {option.label}
+  </option>
+);
 
 /** A toolbar dropdown: the browser's own list under a control drawn like the others. */
 function ToolbarSelect(props: {
   label: string;
   value: string;
-  options: readonly { id: string; label: string }[];
+  options: readonly ToolbarOption[];
+  /** Named sections listed after `options`. */
+  groups?: readonly { label: string; options: readonly ToolbarOption[] }[];
   onChange: (id: string) => void;
   /** Drawn before the label. */
   leading?: ReactNode;
@@ -60,10 +70,11 @@ function ToolbarSelect(props: {
         }}
         className={`bg-fd-muted text-fd-foreground h-8 w-full appearance-none rounded-lg border pr-8 text-sm ${props.leading ? "pl-8" : "pl-2.5"} ${CONTROL_FOCUS}`}
       >
-        {props.options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
+        {props.options.map(optionOf)}
+        {props.groups?.map((group) => (
+          <optgroup key={group.label} label={group.label}>
+            {group.options.map(optionOf)}
+          </optgroup>
         ))}
       </select>
       <ChevronDown
@@ -86,7 +97,8 @@ export function PaletteSwitch() {
     <ToolbarSelect
       label="Demo theme"
       value={current}
-      options={PALETTES}
+      options={CORE_PALETTES}
+      groups={[{ label: "Style presets", options: PRESET_PALETTES }]}
       onChange={(id) => choosePalette(id as PaletteId)}
     />
   );

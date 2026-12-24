@@ -17,18 +17,35 @@
 
 ## 内置主题
 
-内置六套主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`，取 `apple`、`material` 或 `winui`）：
+内置五套核心主题，另带按 `platform.os` 运行时自动匹配的 `native`（`nativeTheme()`，取 `apple`、`material` 或 `winui`）：
 
 | 主题          | 风格特点                                                                     | 参考规范                                                                                           | 实现说明                                                                     |
 | ------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `nsh-gallery` | 默认主题：石墨表面、柑橘强调色、8pt 控件圆角                                 | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
 | `shadcn`      | shadcn 中性黑白灰调色板与克制扁平表面                                        | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
-| `heroui`      | HeroUI v3 中性底色、蓝色强调、胶囊按钮、无边框输入框与 24pt 卡片             | [HeroUI](https://heroui.com/)                                                                      | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)     |
 | `apple`       | Liquid Glass 玻璃层、系统色、连续曲率圆角（`ios` / `macos`）                 | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
 | `material`    | Tonal 层次表面、胶囊按钮、圆形圆角、8/10/10% 状态层（`android`）             | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 Acrylic 亚克力层、4/8pt 圆形圆角、双焦点环与无过冲动效（`windows`） | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
 
 > **风格取材，而非 1:1 像素级还原。** 每套内置主题提炼对应设计语言的色彩、圆角、表面材质与动效节奏，落在同一套共享 `nsh/base` 控件契约上；具体的映射与取舍记录在各主题目录的 README 中。
+
+### 风格预设
+
+取自其他组件库的外观，只是主题配置。优先还原并保证的是上面五套核心主题；预设在主题契约能表达的范围内覆盖核心控件，没还原的部分列在各自的 README。用 `init --theme <id>` 或 `add theme-<id>` 安装。
+
+| 预设          | 风格特点                                                                     | 原组件库                                                   | 实现说明                                                                           |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `heroui`      | HeroUI v3 中性底色、蓝色强调、胶囊按钮、无边框输入框与 24pt 卡片             | [HeroUI](https://github.com/heroui-inc/heroui)             | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)           |
+| `coss`        | 黑白中性色、10pt 控件与 16pt 卡片，面板和输入框带一线斜面                    | [coss ui](https://github.com/cosscom/ui)                   | [`packages/theme/themes/coss`](packages/theme/themes/coss/README.md)               |
+| `solid-glass` | 近乎不透明的面板，靠顶部高光、细边与厚度区分，冷灰页面配黑白控件             | [Solid Glass](https://github.com/deeplethe/solid-glass)    | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass/README.md) |
+| `bisel`       | 带切削斜边的胶囊按钮、平直描边的输入框，卡片平放在页面上                     | [Bisel](https://github.com/InfinityZ25/bisel)              | [`packages/theme/themes/bisel`](packages/theme/themes/bisel/README.md)             |
+| `win98`       | Windows 98：灰色面、凸起与凹陷斜面、直角、藏青选中色，无过渡                 | [98.css](https://github.com/jdan/98.css)                   | [`packages/theme/themes/win98`](packages/theme/themes/win98/README.md)             |
+| `winxp`       | Windows XP：暖灰底、3pt 圆角、白到灰的渐变按钮、橙色悬停光与 Luna 蓝         | [XP.css](https://github.com/botoxparty/XP.css)             | [`packages/theme/themes/winxp`](packages/theme/themes/winxp/README.md)             |
+| `arwes`       | 科幻界面：近黑页面上的青色光、直角、细亮边与柔和辉光                         | [Arwes](https://github.com/arwes/arwes)                    | [`packages/theme/themes/arwes`](packages/theme/themes/arwes/README.md)             |
+| `system-css`  | System 6：纯黑白、统一实线边、2pt 硬阴影，按下时反色                         | [system.css](https://github.com/sakofchit/system.css)      | [`packages/theme/themes/system-css`](packages/theme/themes/system-css/README.md)   |
+| `retroui`     | 新粗野主义：亮黄主色、粗黑边、直角，硬阴影随按下被压平                       | [RetroUI](https://github.com/neobrutalism/neobrutalism)    | [`packages/theme/themes/retroui`](packages/theme/themes/retroui/README.md)         |
+| `webtui`      | 终端风格：等宽字体、直角、纯线条、无阴影，按下时墨色与底色互换               | [WebTUI](https://github.com/webtui/webtui)                 | [`packages/theme/themes/webtui`](packages/theme/themes/webtui/README.md)           |
+| `omarchy`     | Omarchy 桌面：深色 Tokyo Night、浅色 Flexoki，直角、单一强调色、前景色状态层 | [nsh-omarchy](https://github.com/native-shell/nsh-omarchy) | [`packages/theme/themes/omarchy`](packages/theme/themes/omarchy/README.md)         |
 
 ### 定制主题
 

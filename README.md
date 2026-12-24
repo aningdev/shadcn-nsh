@@ -17,18 +17,35 @@ Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 ## Built-in themes
 
-Six themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
+Five core themes ship, plus `native` (`nativeTheme()`), which selects `apple`, `material`, or `winui` from `platform.os` at runtime:
 
 | Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `nsh-gallery` | Default palette: graphite surfaces, citrus accent, 8pt controls                                | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
 | `shadcn`      | Neutral black-and-white palette and flat surfaces                                              | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
-| `heroui`      | HeroUI v3 neutrals, blue accent, capsule buttons, borderless fields, 24pt cards                | [HeroUI](https://heroui.com/)                                                                      | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)     |
 | `apple`       | Liquid Glass surfaces, system colors, continuous corners (`ios` / `macos`)                     | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
 | `material`    | Tonal surfaces, capsule controls, circular corners, 8/10/10% state layers (`android`)          | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings, damped motion (`windows`) | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
 
 > **Style-inspired, not 1:1 native clones.** Each theme distills its design language's colors, corners, surface materials, and motion onto shared `nsh/base` controls. Its README records the mapping and the trade-offs.
+
+### Style presets
+
+Looks from other component libraries, as theme configuration. The core themes above are the ones restored and guaranteed first; a preset covers the core controls as far as the theme contract can state them, and its README lists what it leaves out. Install one with `init --theme <id>` or `add theme-<id>`.
+
+| Preset        | Character                                                                                            | Original library                                           | Details                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `heroui`      | HeroUI v3 neutrals, blue accent, capsule buttons, borderless fields, 24pt cards                      | [HeroUI](https://github.com/heroui-inc/heroui)             | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)           |
+| `coss`        | White and near-black neutrals, 10pt controls, 16pt cards, one-line bevels                            | [coss ui](https://github.com/cosscom/ui)                   | [`packages/theme/themes/coss`](packages/theme/themes/coss/README.md)               |
+| `solid-glass` | Near-solid panes with a lit top rim and visible thickness, monochrome controls                       | [Solid Glass](https://github.com/deeplethe/solid-glass)    | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass/README.md) |
+| `bisel`       | Capsule buttons with a machined, light-catching edge; flat outlined fields                           | [Bisel](https://github.com/InfinityZ25/bisel)              | [`packages/theme/themes/bisel`](packages/theme/themes/bisel/README.md)             |
+| `win98`       | Windows 98: grey faces, raised and sunken bevels, square corners, no transitions                     | [98.css](https://github.com/jdan/98.css)                   | [`packages/theme/themes/win98`](packages/theme/themes/win98/README.md)             |
+| `winxp`       | Windows XP: warm greys, 3pt corners, gradient buttons, orange hover glow, Luna blue                  | [XP.css](https://github.com/botoxparty/XP.css)             | [`packages/theme/themes/winxp`](packages/theme/themes/winxp/README.md)             |
+| `arwes`       | Science fiction: cyan light on near-black, square corners, luminous edges                            | [Arwes](https://github.com/arwes/arwes)                    | [`packages/theme/themes/arwes`](packages/theme/themes/arwes/README.md)             |
+| `system-css`  | System 6: black on white, solid lines, hard 2pt shadows, inverted press                              | [system.css](https://github.com/sakofchit/system.css)      | [`packages/theme/themes/system-css`](packages/theme/themes/system-css/README.md)   |
+| `retroui`     | Neobrutalism: loud yellow, thick black edges, hard shadows a press pushes flat                       | [RetroUI](https://github.com/neobrutalism/neobrutalism)    | [`packages/theme/themes/retroui`](packages/theme/themes/retroui/README.md)         |
+| `webtui`      | Terminal: monospaced type, square corners, plain lines, ink–ground swap on press                     | [WebTUI](https://github.com/webtui/webtui)                 | [`packages/theme/themes/webtui`](packages/theme/themes/webtui/README.md)           |
+| `omarchy`     | Omarchy: Tokyo Night in dark, Flexoki in light, square corners, one accent, foreground-tinted states | [nsh-omarchy](https://github.com/native-shell/nsh-omarchy) | [`packages/theme/themes/omarchy`](packages/theme/themes/omarchy/README.md)         |
 
 ### Custom themes
 

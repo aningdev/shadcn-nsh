@@ -345,7 +345,7 @@ describe("tintReadability", () => {
 });
 
 describe("shipped themes", () => {
-  test("all non-waived pairs and all fill checks pass across all 5 shipped themes", () => {
+  test("all non-waived pairs and all fill checks pass across every shipped theme", () => {
     const unwaivedFails = readResults().filter((r) => !r.pass && !exception(r));
     expect(unwaivedFails).toEqual([]);
     const fillFails = readFills().filter((r) => !r.pass);

@@ -8,8 +8,8 @@
  * `appearance`). In a browser it is prefixed with the app's id: `nsh:<nsh.json's id>:preferences`. */
 export const PREFERENCES_KEY = "preferences";
 
-/** The palettes, in the switch's order. `nsh-gallery` is the theme the app is built with, so that choice loads no theme file. */
-export const PALETTES = [
+/** The core themes, in the switch's order. `nsh-gallery` is the theme the app is built with, so that choice loads no theme file. */
+export const CORE_PALETTES = [
   {
     id: "nsh-gallery",
     label: "NSH Gallery",
@@ -21,12 +21,6 @@ export const PALETTES = [
     label: "shadcn/ui",
     description:
       "shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards.",
-  },
-  {
-    id: "heroui",
-    label: "HeroUI",
-    description:
-      "HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.",
   },
   {
     id: "apple",
@@ -47,6 +41,78 @@ export const PALETTES = [
       "WinUI 3 (Windows 11): WinUI fill and stroke tokens, 4/8-point circular corners, Segoe UI Variable, Consolas, double focus rings, and timing motion.",
   },
 ] as const;
+
+/** The style presets: looks taken from other component libraries. */
+export const PRESET_PALETTES = [
+  {
+    id: "heroui",
+    label: "HeroUI",
+    description:
+      "HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.",
+  },
+  {
+    id: "coss",
+    label: "coss ui",
+    description:
+      "coss ui's default look: white and near-black neutrals, 10-point controls, 16-point cards and a one-line bevel inside every panel and field.",
+  },
+  {
+    id: "solid-glass",
+    label: "Solid Glass",
+    description:
+      "Solid Glass's look: near-solid panes told apart by a lit top rim, a thin edge and their thickness, over a cool grey page with monochrome controls.",
+  },
+  {
+    id: "bisel",
+    label: "Bisel",
+    description:
+      "Bisel's look: capsule buttons with a machined edge that catches the light, flat outlined fields, and cards that lie on the page.",
+  },
+  {
+    id: "win98",
+    label: "98.css",
+    description:
+      "98.css's Windows 98 look: grey faces with raised and sunken bevels, square corners, navy selection and no transitions.",
+  },
+  {
+    id: "winxp",
+    label: "XP.css",
+    description:
+      "XP.css's Windows XP look: warm grey faces, 3-point corners, soft white-to-grey buttons, an orange hover glow and Luna blue.",
+  },
+  {
+    id: "arwes",
+    label: "Arwes",
+    description:
+      "Arwes's science-fiction look: cyan light on a near-black page, square corners, thin luminous edges and a soft glow.",
+  },
+  {
+    id: "system-css",
+    label: "system.css",
+    description:
+      "system.css's System 6 look: black on white, one solid line around everything, hard two-point shadows, and a press that inverts.",
+  },
+  {
+    id: "retroui",
+    label: "RetroUI",
+    description:
+      "RetroUI's neobrutalist look: a loud yellow primary, thick black edges, square corners and hard shadows that a press pushes flat.",
+  },
+  {
+    id: "webtui",
+    label: "WebTUI",
+    description:
+      "WebTUI's terminal look: one monospaced face, square corners, plain lines, no shadows, and a press that swaps ink and ground.",
+  },
+  {
+    id: "omarchy",
+    label: "Omarchy",
+    description:
+      "Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.",
+  },
+] as const;
+
+export const PALETTES = [...CORE_PALETTES, ...PRESET_PALETTES] as const;
 
 export type Palette = (typeof PALETTES)[number];
 export type PaletteId = Palette["id"];

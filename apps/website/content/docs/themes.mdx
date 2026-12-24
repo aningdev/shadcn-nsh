@@ -20,4 +20,14 @@ Every demo on this site can be drawn in any of these palettes: pick one with the
 
 `theme.json` states one corner radius per layer in `cssVars.theme` — `radius-md` (in-page elements), `radius-lg` (cards, menus, popovers, toasts) and `radius-xl` (dialogs, sheets) — and `control("button").corner.*` makes buttons capsules (`material`, and Apple on the touch tier) or points / `control` (the rest). A surface nested in another takes the concentric corner, `rounded(outer, inset)`. Every corner that reads a theme radius uses `shape.curve` (`"continuous"` or `"circular"`), which `rounded()` applies in one place.
 
-<ThemeIndex />
+## Core themes
+
+These five are held to their design systems: colors, metrics, surfaces, states and motion are restored first, and the contract and components are checked against them.
+
+<ThemeIndex tier="core" />
+
+## Style presets
+
+A style preset carries the look of another component library, as configuration only. It restores the core controls — buttons, fields, choices, switches, sliders, tabs, cards, menus and dialogs — as far as the theme contract can state them, and lists what it leaves out in its README.
+
+<ThemeIndex tier="preset" />
