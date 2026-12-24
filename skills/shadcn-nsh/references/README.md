@@ -19,6 +19,7 @@ Local Markdown references for the shadcn-nsh skill. Start with [components.md](c
 - [Themes overview](themes.md) — The palettes the demos can draw in: what a theme is, the radius layers, and a page for each palette.
 - [NSH Gallery](themes/nsh-gallery.md) — The library's own: graphite surfaces, one citrus accent, 8-point controls and 14-point cards.
 - [shadcn/ui](themes/shadcn.md) — shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards.
+- [HeroUI](themes/heroui.md) — HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.
 - [Apple · Liquid Glass](themes/apple.md) — Apple's system colors and system surface materials: capsule controls, 20-point cards, hairline edges, and native platform materials on the overlays that float.
 - [Material · Material 3 Expressive](themes/material.md) — Material 3 Expressive: tonal surfaces, capsule controls, circular corners, 8/10/10% state layers, and expressive shapes.
 - [WinUI 3 · Fluent 2 Acrylic](themes/winui.md) — WinUI 3 (Windows 11): WinUI fill and stroke tokens, 4/8-point circular corners, Segoe UI Variable, Consolas, double focus rings, and timing motion.

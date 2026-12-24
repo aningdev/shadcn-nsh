@@ -56,6 +56,12 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
     parent: "/docs/themes",
   },
   {
+    route: "/docs/themes/heroui",
+    title: "HeroUI",
+    group: "theming",
+    parent: "/docs/themes",
+  },
+  {
     route: "/docs/themes/apple",
     title: "Apple",
     group: "theming",

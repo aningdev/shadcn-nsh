@@ -176,6 +176,29 @@
       ]
     },
     {
+      "name": "theme-heroui",
+      "type": "registry:theme",
+      "title": "Theme: HeroUI",
+      "description": "HeroUI v3 palette, capsule buttons, and borderless fields (`themes/heroui.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/heroui/theme.json",
+          "type": "registry:file",
+          "target": "themes/heroui/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/heroui/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/heroui/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/heroui/index.ts",
+          "type": "registry:lib",
+          "target": "themes/heroui.ts"
+        }
+      ]
+    },
+    {
       "name": "theme-nsh-gallery",
       "type": "registry:theme",
       "title": "Theme: NSH Gallery",

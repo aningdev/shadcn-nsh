@@ -4,6 +4,7 @@ import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
+import heroui from "../../../packages/theme/themes/heroui/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
@@ -44,6 +45,7 @@ function App() {
       <Row name="apple" index={3} theme={apple} />
       <Row name="material" index={4} theme={material} />
       <Row name="winui" index={5} theme={winui} />
+      <Row name="heroui" index={6} theme={heroui} />
     </View>
   );
 }

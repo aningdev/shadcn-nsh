@@ -17,12 +17,13 @@ Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 ## Built-in themes
 
-Five themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
+Six themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
 
 | Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `nsh-gallery` | Default palette: graphite surfaces, citrus accent, 8pt controls                                | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
 | `shadcn`      | Neutral black-and-white palette and flat surfaces                                              | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
+| `heroui`      | HeroUI v3 neutrals, blue accent, capsule buttons, borderless fields, 24pt cards                | [HeroUI](https://heroui.com/)                                                                      | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)     |
 | `apple`       | Liquid Glass surfaces, system colors, continuous corners (`ios` / `macos`)                     | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
 | `material`    | Tonal surfaces, capsule controls, circular corners, 8/10/10% state layers (`android`)          | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings, damped motion (`windows`) | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |

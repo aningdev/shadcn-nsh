@@ -19,6 +19,7 @@
       "@shadcn-nsh/theme": "../../packages/theme/index.ts",
       "@shadcn-nsh/ui": "../../packages/ui/index.ts",
       "@shadcn-nsh/theme-nsh-gallery": "../../packages/theme/themes/nsh-gallery/index.ts",
+      "@shadcn-nsh/theme-heroui": "../../packages/theme/themes/heroui/index.ts",
       "@shadcn-nsh/theme-shadcn": "../../packages/theme/themes/shadcn/index.ts",
       "@shadcn-nsh/theme-apple": "../../packages/theme/themes/apple/index.ts",
       "@shadcn-nsh/theme-material": "../../packages/theme/themes/material/index.ts",

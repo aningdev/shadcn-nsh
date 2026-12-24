@@ -10,6 +10,7 @@ const themes = [
   { button: null, name: "build-time", id: "build-time" },
   { button: "Theme gallery", name: "Gallery", id: "nsh-gallery" },
   { button: "Theme shadcn", name: "shadcn", id: "shadcn" },
+  { button: "Theme heroui", name: "HeroUI", id: "heroui" },
   { button: "Theme apple", name: "apple", id: "apple" },
   { button: "Theme material", name: "material", id: "material" },
   { button: "Theme winui", name: "winui", id: "winui" },

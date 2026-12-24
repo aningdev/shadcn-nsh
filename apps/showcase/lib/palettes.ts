@@ -23,6 +23,12 @@ export const PALETTES = [
       "shadcn/ui's neutral palette: near-black and near-white fills, flat surfaces, 8-point controls and 14-point cards.",
   },
   {
+    id: "heroui",
+    label: "HeroUI",
+    description:
+      "HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, borderless 12-point fields and 24-point cards.",
+  },
+  {
     id: "apple",
     label: "Apple",
     description:

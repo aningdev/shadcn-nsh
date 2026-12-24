@@ -38,10 +38,11 @@ const APPEARANCE_KEY_COUNT = 28;
 const REMOVED_COLOR_PREFIXES = ["sidebar-"];
 
 describe("theme definitions & exported theme.json", () => {
-  test("ships 5 themes with nsh-gallery as build root", () => {
+  test("ships 6 themes with nsh-gallery as build root", () => {
     expect(ALL_THEMES.map((t) => t.id)).toEqual([
       "nsh-gallery",
       "shadcn",
+      "heroui",
       "apple",
       "material",
       "winui",

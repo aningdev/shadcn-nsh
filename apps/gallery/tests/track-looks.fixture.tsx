@@ -4,6 +4,7 @@ import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
+import heroui from "../../../packages/theme/themes/heroui/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
@@ -30,6 +31,7 @@ function App() {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
         <Button onPress={() => selectTheme(nshGallery)}>Theme nsh-gallery</Button>
         <Button onPress={() => selectTheme(shadcn)}>Theme shadcn</Button>
+        <Button onPress={() => selectTheme(heroui)}>Theme heroui</Button>
         <Button onPress={() => selectTheme(apple)}>Theme apple</Button>
         <Button onPress={() => selectTheme(material)}>Theme material</Button>
         <Button onPress={() => selectTheme(winui)}>Theme winui</Button>

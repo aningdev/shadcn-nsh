@@ -4,7 +4,7 @@ import { openGallery } from "./kit";
 
 // Every variant at one size draws the same height, in every built-in theme: the size, not the
 // variant, sets a button's height.
-const themes = ["build-time", "nsh gallery", "shadcn", "apple", "material", "winui"];
+const themes = ["build-time", "nsh gallery", "shadcn", "heroui", "apple", "material", "winui"];
 const variants = ["default", "secondary", "outline", "ghost", "destructive"];
 const sizes = ["sm", "md", "lg"];
 

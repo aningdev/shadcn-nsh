@@ -97,14 +97,15 @@ for (const scheme of ["light", "dark"] as const) {
       );
 
       // Input: a field's sides are either all drawn (a boxed field) or its bottom edge alone (an
-      // underline field, whose bottom corners are square).
+      // underline field, whose bottom corners are square), or absent where both read `"none"`.
       const input = app.viewStyle("id:input");
-      const sides = spec.controls.field.edge.sides;
+      const { sides, color: sideEdge, bottom: bottomEdge } = spec.controls.field.edge;
+      const edgeless = bottomEdge === "none" && (!sides || sideEdge === "none");
       expect(input?.cornerRadii ?? []).toEqual(
         sides ? four(radii.control) : [radii.control, radii.control, ZERO, ZERO],
       );
       expect(borderWidthsOf(input)).toEqual(
-        sides ? four(strokeControl) : [ZERO, ZERO, strokeControl, ZERO],
+        edgeless ? EMPTY_WIDTHS : sides ? four(strokeControl) : [ZERO, ZERO, strokeControl, ZERO],
       );
       const shade = spec.controls.field.shade;
       expect(shadowOf(input)).toBe(

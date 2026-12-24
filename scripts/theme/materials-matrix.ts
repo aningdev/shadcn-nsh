@@ -11,6 +11,7 @@ import { ALL_THEMES } from "../../packages/theme/themes";
 export const MATRIX_THEMES = [
   { id: "nsh-gallery", label: "NSH Gallery" },
   { id: "shadcn", label: "shadcn/ui" },
+  { id: "heroui", label: "HeroUI" },
   { id: "apple", label: "Apple" },
   { id: "material", label: "Material" },
   { id: "winui", label: "WinUI 3" },

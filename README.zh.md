@@ -17,12 +17,13 @@
 
 ## 内置主题
 
-内置五套主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`，取 `apple`、`material` 或 `winui`）：
+内置六套主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`，取 `apple`、`material` 或 `winui`）：
 
 | 主题          | 风格特点                                                                     | 参考规范                                                                                           | 实现说明                                                                     |
 | ------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `nsh-gallery` | 默认主题：石墨表面、柑橘强调色、8pt 控件圆角                                 | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
 | `shadcn`      | shadcn 中性黑白灰调色板与克制扁平表面                                        | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
+| `heroui`      | HeroUI v3 中性底色、蓝色强调、胶囊按钮、无边框输入框与 24pt 卡片             | [HeroUI](https://heroui.com/)                                                                      | [`packages/theme/themes/heroui`](packages/theme/themes/heroui/README.md)     |
 | `apple`       | Liquid Glass 玻璃层、系统色、连续曲率圆角（`ios` / `macos`）                 | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
 | `material`    | Tonal 层次表面、胶囊按钮、圆形圆角、8/10/10% 状态层（`android`）             | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 Acrylic 亚克力层、4/8pt 圆形圆角、双焦点环与无过冲动效（`windows`） | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |

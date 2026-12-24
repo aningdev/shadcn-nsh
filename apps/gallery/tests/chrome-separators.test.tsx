@@ -5,12 +5,13 @@ import { openGallery } from "./kit";
 
 // The title bar and split header draw the chrome surface's `borderBottom`; the sidebar draws its
 // `border`. Apple keeps a faint sidebar edge and no header line, WinUI and Material draw neither,
-// shadcn and NSH Gallery keep both.
+// shadcn, HeroUI and NSH Gallery keep both.
 const headerThemes = [
   { name: "apple", line: false },
   { name: "winui", line: false },
   { name: "material", line: false },
   { name: "shadcn", line: true },
+  { name: "heroui", line: true },
   { name: "nsh-gallery", line: true },
 ] as const;
 
@@ -19,6 +20,7 @@ const sidebarThemes = [
   { name: "winui", edge: false },
   { name: "material", edge: false },
   { name: "shadcn", edge: true },
+  { name: "heroui", edge: true },
   { name: "nsh-gallery", edge: true },
 ] as const;
 

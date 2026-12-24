@@ -110,6 +110,16 @@ notice's license: Apache-2.0. Paths are this repository's; in an app the CLI cop
   packages/ui/tooltip.tsx
   packages/ui/tree.tsx
 
+The values of the HeroUI theme in `packages/theme/themes/heroui/index.ts` (colours, radii,
+sizes, shadows and motion) are adapted from HeroUI v3, re-expressed in this library's theme
+format:
+
+  Source:   https://github.com/heroui-inc/heroui
+  Path:     packages/styles/
+  Copyright 2025 NextUI Inc.
+  License:  Apache License, Version 2.0
+            https://www.apache.org/licenses/LICENSE-2.0
+
 The built-in UI icons in `packages/ui/lib/icons.tsx` are path data from lucide:
 
   Source:   https://github.com/lucide-icons/lucide

@@ -48,12 +48,12 @@ Writes `nsh-ui.json`, installs the theme, points every `nsh.json` at it, and set
 shadcn-nsh@latest init [options]
 ```
 
-| Flag               | What it does                                                                         | Default               |
-| ------------------ | ------------------------------------------------------------------------------------ | --------------------- |
-| `-c, --cwd <cwd>`  | App or monorepo directory.                                                           | The current directory |
-| `--overwrite`      | Overwrite files that already exist.                                                  | `false`               |
-| `--theme <name>`   | Theme to install: `nsh-gallery`, `shadcn`, `apple`, `material`, `winui` or `native`. | `nsh-gallery`         |
-| `--registry <url>` | Registry URL template containing `{name}`.                                           | The public registry   |
+| Flag               | What it does                                                                                   | Default               |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------- |
+| `-c, --cwd <cwd>`  | App or monorepo directory.                                                                     | The current directory |
+| `--overwrite`      | Overwrite files that already exist.                                                            | `false`               |
+| `--theme <name>`   | Theme to install: `nsh-gallery`, `shadcn`, `heroui`, `apple`, `material`, `winui` or `native`. | `nsh-gallery`         |
+| `--registry <url>` | Registry URL template containing `{name}`.                                                     | The public registry   |
 
 ```npm
 npx shadcn-nsh@latest init -c apps/web

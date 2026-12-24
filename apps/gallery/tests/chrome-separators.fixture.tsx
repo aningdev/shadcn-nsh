@@ -4,6 +4,7 @@ import { currentTheme, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
+import heroui from "../../../packages/theme/themes/heroui/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
@@ -34,6 +35,7 @@ function App() {
         <ThemeButton name="winui" theme={winui} />
         <ThemeButton name="material" theme={material} />
         <ThemeButton name="shadcn" theme={shadcn} />
+        <ThemeButton name="heroui" theme={heroui} />
         <ThemeButton name="nsh-gallery" theme={nshGallery} />
       </View>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
