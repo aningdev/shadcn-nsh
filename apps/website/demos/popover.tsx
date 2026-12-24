@@ -2,7 +2,7 @@
 // parts: one panel over a trigger, its side and offset chosen in the inspector, a button below
 // that counts the presses a press outside costs it, and the last lifecycle lines.
 import { Ellipsis } from "lucide";
-import { signal, Text, View } from "nsh";
+import { Overlay, signal, Text, View, type ViewRef } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
+  PopoverPanel,
   PopoverTitle,
   PopoverTrigger,
   type PopoverOpenChangeReason,
@@ -25,6 +26,8 @@ function App() {
   const placement = signal<Placement>("bottom");
   const offset = signal(8);
   const presses = signal(0);
+  const anchor = signal<ViewRef | null>(null);
+  const ownOpen = signal(false);
   const events = signal<string[]>([]);
   const log =
     (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
@@ -122,6 +125,33 @@ function App() {
         >
           {`Count · pressed ${presses()}×`}
         </Button>
+        <View style={{ flexDirection: "row", justifyContent: "center" }}>
+          <View ref={(view) => anchor.set(view)}>
+            <Button
+              variant="outline"
+              onPress={() => ownOpen.update((open) => !open)}
+              expanded={ownOpen()}
+            >
+              Panel of its own
+            </Button>
+          </View>
+        </View>
+        <If when={ownOpen()}>
+          <Overlay
+            anchor={anchor()}
+            placement="bottom"
+            align="start"
+            offset={8}
+            margin={8}
+            onCancel={() => ownOpen.set(false)}
+          >
+            <PopoverPanel style={{ width: 240 }}>
+              <PopoverDescription style={{ fontSize: desktop ? 12 : 13, color: ui().muted }}>
+                PopoverPanel draws the same surface inside your own Overlay.
+              </PopoverDescription>
+            </PopoverPanel>
+          </Overlay>
+        </If>
       </Split>
     </DemoPage>
   );

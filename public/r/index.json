@@ -6,6 +6,9 @@
       "from": "lib/ui/material-resolve.ts"
     },
     {
+      "from": "components/ui/surface.tsx"
+    },
+    {
       "from": "lib/ui/surface.tsx",
       "to": "lib/ui/surface-look.tsx"
     }
@@ -2828,19 +2831,6 @@
           "path": "packages/ui/password-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/password-input.tsx"
-        }
-      ]
-    },
-    {
-      "name": "surface",
-      "type": "registry:ui",
-      "title": "Surface",
-      "description": "A view painted as one of the theme's surfaces: a card or an inset in the page, or a layer over it with its material.",
-      "files": [
-        {
-          "path": "packages/ui/surface.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/surface.tsx"
         }
       ]
     },

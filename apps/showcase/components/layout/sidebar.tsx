@@ -28,7 +28,6 @@ import {
 import { ItemContent, ItemTitle } from "@/components/ui/item";
 import { Link } from "@/components/ui/link";
 import { Listbox, ListboxGroup, ListboxGroupLabel, ListboxItem } from "@/components/ui/listbox";
-import { Surface } from "@/components/ui/surface";
 import { tooltipBubble } from "@/components/ui/tooltip";
 import { Icon } from "@/lib/ui/icons";
 import { colors, resolveSurface, stroke, surfaceBorderWidth } from "@/lib/ui/theme";
@@ -253,19 +252,22 @@ export function Sidebar() {
   };
   return (
     <View style={{ width: sidebarOpen() ? SIDEBAR : 0, flexShrink: 0, zIndex: 1 }}>
-      <Surface
-        layer="chrome"
-        style={{
-          position: "absolute",
-          top: 0,
-          bottom: 0,
-          start: 0,
-          width: SIDEBAR,
-          translate: [slide, 0],
-          display: panelShown() ? undefined : "none",
-          borderEndWidth: surfaceBorderWidth(frameEdge()),
-          borderEndColor: frameEdge() ?? colors.line,
-        }}
+      <View
+        {...chrome().platformProps}
+        style={[
+          chrome().materialStyle,
+          {
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            start: 0,
+            width: SIDEBAR,
+            translate: [slide, 0],
+            display: panelShown() ? undefined : "none",
+            borderEndWidth: surfaceBorderWidth(frameEdge()),
+            borderEndColor: frameEdge() ?? colors.line,
+          },
+        ]}
       >
         {/* The sidebar's part of the window's title bar: it steps aside of the window's controls
  only where it meets them. */}
@@ -320,7 +322,7 @@ export function Sidebar() {
           </View>
           <SettingsMenu />
         </View>
-      </Surface>
+      </View>
     </View>
   );
 }

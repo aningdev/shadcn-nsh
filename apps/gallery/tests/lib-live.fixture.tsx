@@ -21,12 +21,12 @@ import {
   ProgressLabel,
   ProgressValue,
   ProgressiveBlur,
-  Surface,
   Toast,
   ToastClose,
   ToastTitle,
 } from "../../../packages/ui";
 import { Listbox, ListboxItem, ListboxSeparator } from "../../../packages/ui/listbox";
+import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
 function Counter(props: { label: string }) {
@@ -86,9 +86,9 @@ function App() {
         </ListboxItem>
       </Listbox>
 
-      <Surface layer="toast" testID="surface">
+      <SurfaceFrame {...surfaceFrameProps({ layer: "toast" })} testID="surface">
         <Counter label="surface" />
-      </Surface>
+      </SurfaceFrame>
 
       <Progress testID="live-progress" value={40} indeterminate style={{ width: 200 }}>
         <ProgressLabel>Live label</ProgressLabel>

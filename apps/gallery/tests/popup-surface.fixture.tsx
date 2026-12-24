@@ -1,53 +1,42 @@
-import { resolveSurface, selectTheme } from "@shadcn-nsh/theme";
-import { mount, Overlay, Text, View } from "nsh";
+import { selectTheme } from "@shadcn-nsh/theme";
+import { mount, Text, View } from "nsh";
 
-import apple from "../../../packages/theme/themes/apple/index";
-import winui from "../../../packages/theme/themes/winui/index";
-import { Button, Surface } from "../../../packages/ui";
+import { ALL_THEMES } from "../../../packages/theme/themes/index";
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverPanel,
+  PopoverTrigger,
+} from "../../../packages/ui";
 
-// A panel an app floats in an anchored overlay (`Surface layer popup`) beside one laid in
-// the window's view, and probes of the popover layer's two hosts to compare their fills with.
+// The panel an app draws itself beside the panel `PopoverContent` draws: they are the same look
+// (fill, edge, corners, shadow and spacing).
 function App() {
   return (
     <View style={{ padding: 8, gap: 8, width: 420, height: 360 }}>
-      <View style={{ flexDirection: "row", gap: 4 }}>
-        <Button variant="ghost" onPress={() => selectTheme(apple)}>
-          Apple
-        </Button>
-        <Button variant="ghost" onPress={() => selectTheme(winui)}>
-          WinUI
-        </Button>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+        <Each of={ALL_THEMES} key={(theme) => theme.id}>
+          {(theme) => (
+            <Button
+              testID={`select-${theme().id}`}
+              variant="ghost"
+              onPress={() => selectTheme(theme())}
+            >
+              {theme().id}
+            </Button>
+          )}
+        </Each>
       </View>
-      <View
-        testID="probe-popup"
-        style={{
-          width: 2,
-          height: 2,
-          ...resolveSurface({ layer: "popover", host: "popup" }).materialStyle,
-        }}
-      />
-      <View
-        testID="probe-view"
-        style={{
-          width: 2,
-          height: 2,
-          ...resolveSurface({ layer: "popover", host: "view" }).materialStyle,
-        }}
-      />
-      <Text testID="probe-popup-props">
-        {JSON.stringify(resolveSurface({ layer: "popover", host: "popup" }).platformProps)}
-      </Text>
-      <Text testID="probe-view-props">
-        {JSON.stringify(resolveSurface({ layer: "popover", host: "view" }).platformProps)}
-      </Text>
-      <Surface layer="popover" testID="panel-view" style={{ padding: 8 }}>
-        <Text>In the window</Text>
-      </Surface>
-      <Overlay anchor={{ x: 40, y: 200 }} placement="bottom" align="start">
-        <Surface layer="popover" popup testID="panel-popup" style={{ padding: 8 }}>
-          <Text>Floating</Text>
-        </Surface>
-      </Overlay>
+      <Popover open={true}>
+        <PopoverTrigger testID="trigger">Open</PopoverTrigger>
+        <PopoverContent testID="content-panel">
+          <Text>Popover content</Text>
+        </PopoverContent>
+      </Popover>
+      <PopoverPanel testID="own-panel">
+        <Text>Own panel</Text>
+      </PopoverPanel>
     </View>
   );
 }

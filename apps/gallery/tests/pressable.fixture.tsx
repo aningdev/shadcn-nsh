@@ -1,6 +1,7 @@
 import { mount, signal, Text, View } from "nsh";
 
-import { Pressable, Surface } from "../../../packages/ui";
+import { Pressable } from "../../../packages/ui";
+import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 
 function App() {
   const presses = signal(0);
@@ -15,9 +16,9 @@ function App() {
       </Pressable>
       {/* A frame under a pressable lets the press through to the pressable. */}
       <Pressable accessibilityLabel="Well" onPress={() => presses.set(presses() + 1)}>
-        <Surface role="inset" testID="well-face">
+        <SurfaceFrame {...surfaceFrameProps({ role: "inset" })} testID="well-face">
           <Text>Drawer</Text>
-        </Surface>
+        </SurfaceFrame>
       </Pressable>
       <Text>{`pressed ${presses()}`}</Text>
       <Text>after</Text>

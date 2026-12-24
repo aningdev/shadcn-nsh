@@ -10,8 +10,6 @@ import {
 } from "@shadcn-nsh/theme";
 import { Text, View, type JSX } from "nsh";
 
-import { Surface } from "@/packages/ui/surface";
-
 import { effectiveMaterialOf, type GlassRole } from "../../lib/config";
 import { config } from "../../lib/state";
 
@@ -74,7 +72,11 @@ function TileLabel(props: { name: string; note: string; ink?: string }) {
 export function SurfacesPreview() {
   const layerLook = (layer: (typeof LAYERS)[number]) => {
     const material = effectiveMaterialOf(config(), layer.role);
-    const look = resolveSurface({ layer: layer.name, material: material ?? undefined });
+    const look = resolveSurface({
+      layer: layer.name,
+      material: material ?? undefined,
+      host: "view",
+    });
     return { material, look };
   };
   // Why every layer is an opaque fill, when it is: the theme asks for no material, or it does and
@@ -96,11 +98,11 @@ export function SurfacesPreview() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           <Each of={ROLES}>
             {(role) => {
-              const ink = () => resolveSurface({ role: role().name }).ink;
+              const look = () => resolveSurface({ role: role().name });
               return (
-                <Surface role={role().name} style={TILE}>
-                  <TileLabel name={role().name} note={role().use} ink={ink()} />
-                </Surface>
+                <View {...look().platformProps} style={[look().materialStyle, TILE]}>
+                  <TileLabel name={role().name} note={role().use} ink={look().ink} />
+                </View>
               );
             }}
           </Each>
@@ -116,13 +118,13 @@ export function SurfacesPreview() {
             {(layer) => {
               const info = () => layerLook(layer());
               return (
-                <Surface layer={layer().name} material={info().material ?? undefined} style={TILE}>
+                <View {...info().look.platformProps} style={[info().look.materialStyle, TILE]}>
                   <TileLabel
                     name={layer().name}
                     note={`${layer().use} · ${drawn(info().look)}`}
                     ink={info().look.ink}
                   />
-                </Surface>
+                </View>
               );
             }}
           </Each>

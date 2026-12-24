@@ -54,7 +54,6 @@ import {
   signal,
   Text,
   View,
-  type ViewStyle,
 } from "nsh";
 import { openUrl } from "nsh";
 import {
@@ -90,22 +89,11 @@ import {
   MenuGroupLabel,
   MenuSeparator,
 } from "@/components/ui/menu";
+import { PopoverPanel } from "@/components/ui/popover";
 import { RichEditor } from "@/components/ui/rich-editor";
-import { Surface } from "@/components/ui/surface";
 import { Toggle } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
-import {
-  alpha,
-  colors,
-  control,
-  feedback,
-  resolveSurface,
-  motion,
-  rounded,
-  stroke,
-  surfaceBorderWidth,
-  terminal,
-} from "@/lib/ui/theme";
+import { alpha, colors, feedback, motion } from "@/lib/ui/theme";
 
 import { createLinkMenu } from "../../features/editors/editor-link";
 
@@ -636,37 +624,11 @@ const rowFeedback = () => ({
   focusVisibleStyle: feedback.focusRing({ offset: 1 }),
 });
 
-/** A panel's room around its rows, as every popup of the library keeps. */
-const PANEL_PAD = 4;
-
 /** Where a panel grows from: the edge that faces its trigger. */
 const ORIGINS = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
 
 /** The side of its trigger a panel opens on. */
 type PopupSide = keyof typeof ORIGINS;
-
-/**
- * The floating panels' shared frame on their overlay surface: the popup corner, its edge and the
- * room around its rows. A terminal draws its line alone.
- */
-function panelFrame(): ViewStyle {
-  const overlay = resolveSurface({ layer: "popover" });
-  return terminal
-    ? {
-        ...rounded(control("popup").corner),
-        borderWidth: stroke.hairline,
-        padding: PANEL_PAD,
-        borderColor: colors.line,
-        backgroundColor: "transparent",
-        backgroundImage: "none",
-        boxShadow: "none",
-      }
-    : {
-        ...rounded(control("popup").corner),
-        borderWidth: surfaceBorderWidth(overlay.materialStyle.borderColor as string | undefined),
-        padding: PANEL_PAD,
-      };
-}
 
 /**
  * A floating panel of the editor, in from `side` over the theme's `popoverEnter` (at once under
@@ -980,13 +942,11 @@ function SlashMenu(props: {
           marginStart: 2 * props.shift,
         }}
       >
-        <Surface
-          layer="popover"
-          popup
-          accessibilityRole="listbox"
+        <PopoverPanel
+          role="listbox"
           testID="slash-menu"
           accessibilityLabel="Blocks"
-          style={[panelFrame(), { width: MENU_WIDTH, padding: 6 }]}
+          style={{ width: MENU_WIDTH, padding: 6, gap: 0 }}
         >
           <If
             when={props.items.length > 0}
@@ -1054,13 +1014,11 @@ function SlashMenu(props: {
               </Each>
             </Scroll>
           </If>
-        </Surface>
+        </PopoverPanel>
         <If when={pointer && lit()}>
-          <Surface
-            layer="popover"
-            popup
+          <PopoverPanel
             testID="slash-preview"
-            style={[panelFrame(), { width: PREVIEW_WIDTH, padding: 14, gap: 12 }]}
+            style={{ width: PREVIEW_WIDTH, padding: 14, gap: 12 }}
           >
             <View style={{ height: 84, justifyContent: "center" }}>
               {/* Made again for each block: a sample is a picture of one. */}
@@ -1069,7 +1027,7 @@ function SlashMenu(props: {
             <Text style={{ fontSize: 12, lineHeight: 17, color: colors.mutedForeground }}>
               {lit().hint}
             </Text>
-          </Surface>
+          </PopoverPanel>
         </If>
       </View>
     </PopIn>
@@ -1124,11 +1082,9 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <Surface
-      layer="popover"
-      popup
+    <PopoverPanel
       testID="link-menu"
-      style={[panelFrame(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
+      style={{ flexDirection: "row", alignItems: "center", gap: 2, padding: 4 }}
     >
       <If
         when={menu.mode() === "edit"}
@@ -1169,7 +1125,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <IconButton accessibilityLabel="Apply link" onPress={menu.apply} icon={Check} />
         <IconButton accessibilityLabel="Cancel" onPress={menu.close} icon={X} />
       </If>
-    </Surface>
+    </PopoverPanel>
   );
 }
 
@@ -1831,21 +1787,16 @@ export function BlockEditorDemo() {
     revision();
     return (
       <PopIn side="top">
-        <Surface
-          layer="popover"
-          popup
-          accessibilityRole="toolbar"
+        <PopoverPanel
+          role="toolbar"
           testID="format-bar"
           accessibilityLabel="Format"
-          style={[
-            panelFrame(),
-            {
-              flexDirection: "row",
-              alignItems: "center",
-              padding: 3,
-              gap: 1,
-            },
-          ]}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            padding: 3,
+            gap: 1,
+          }}
         >
           <If
             when={coloring()}
@@ -1926,7 +1877,7 @@ export function BlockEditorDemo() {
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Default</Text>
             </Button>
           </If>
-        </Surface>
+        </PopoverPanel>
       </PopIn>
     );
   };
@@ -2037,19 +1988,15 @@ export function BlockEditorDemo() {
               style={{ pointerEvents: "none" }}
             >
               <Room>
-                <Surface
-                  layer="popover"
-                  popup
+                <PopoverPanel
                   testID="block-ghost"
-                  style={[
-                    panelFrame(),
-                    {
-                      maxWidth: 360,
-                      paddingHorizontal: 12,
-                      paddingVertical: 8,
-                      opacity: 0.92,
-                    },
-                  ]}
+                  style={{
+                    maxWidth: 360,
+                    padding: 8,
+                    paddingHorizontal: 12,
+                    gap: 0,
+                    opacity: 0.92,
+                  }}
                 >
                   <Text style={{ fontSize: 14, color: colors.foreground }}>
                     {g().text || "Block"}
@@ -2069,7 +2016,7 @@ export function BlockEditorDemo() {
                       </Text>
                     </View>
                   </If>
-                </Surface>
+                </PopoverPanel>
               </Room>
             </Overlay>
           )}

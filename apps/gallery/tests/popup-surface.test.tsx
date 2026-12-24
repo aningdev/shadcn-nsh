@@ -1,28 +1,40 @@
 import { expect, open, test } from "nsh/test";
 
-import { fill } from "./kit";
+import { ALL_THEMES } from "../../../packages/theme/themes/index";
 
-// An anchored overlay is a popup window of its own on the desktops: a panel floated in one
-// (`popup`) wears the popover layer's popup material, not the in-window blend that has nothing
-// of the window behind it to read there.
-for (const theme of ["Apple", "WinUI"] as const) {
+const look = (style: {
+  backgroundColor?: string | null;
+  cornerRadii?: unknown;
+  borderWidths?: unknown;
+  borderColors?: unknown;
+  boxShadow?: unknown;
+}) => ({
+  backgroundColor: style.backgroundColor ?? null,
+  cornerRadii: style.cornerRadii ?? null,
+  borderWidths: style.borderWidths ?? null,
+  borderColors: style.borderColors ?? null,
+  boxShadow: style.boxShadow ?? null,
+});
+
+for (const platform of ["macos", "windows"] as const) {
   for (const scheme of ["light", "dark"] as const) {
-    test(`${theme} on Windows, ${scheme}: a floated panel wears the popup material`, async () => {
+    test(`${platform} ${scheme}: PopoverPanel draws the PopoverContent panel look in every theme`, async () => {
       const app = await open("./popup-surface.fixture.tsx", {
-        platform: "windows",
+        platform,
         colorScheme: scheme,
         width: 480,
         height: 400,
       });
-      await app.press(`text:${theme}`);
-      await app.waitFor("text:Floating");
-      expect(fill(app, "id:panel-popup")).toBe(fill(app, "id:probe-popup"));
-      expect(fill(app, "id:panel-view")).toBe(fill(app, "id:probe-view"));
-      // Both hosts paint the same raised fill; only the popup carries the Windows backdrop.
-      expect(fill(app, "id:probe-popup")).toBe(fill(app, "id:probe-view"));
-      const texts = app.texts();
-      expect(texts).toContain('{"windows":{"backdrop":{"material":"blur"}}}');
-      expect(texts).toContain("{}");
+      await app.waitFor("text:Own panel");
+      for (const theme of ALL_THEMES) {
+        await app.press(`id:select-${theme.id}`);
+        await app.waitFor("text:Popover content");
+        const content = app.viewStyle("id:content-panel");
+        const own = app.viewStyle("id:own-panel");
+        expect(content).not.toBeNull();
+        expect(own).not.toBeNull();
+        expect(look(own!)).toEqual(look(content!));
+      }
     });
   }
 }

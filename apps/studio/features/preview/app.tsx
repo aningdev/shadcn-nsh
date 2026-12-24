@@ -1,18 +1,18 @@
 // The app preview: a working mail window that shows the theme on real, dense application surfaces.
 // The mailbox sidebar sits on the chrome layer, the message list and reader on the card in the
 // page, and the reader follows the selected row.
-import { colors } from "@shadcn-nsh/theme";
+import { colors, resolveSurface } from "@shadcn-nsh/theme";
 import { signal, Text, View, windowSize } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
+import { Card } from "@/packages/ui/card";
 import { Input } from "@/packages/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { ItemContent, ItemTitle } from "@/packages/ui/item";
 import { File, Icon, Search, Star, Undo2 } from "@/packages/ui/lib/icons";
 import { Listbox, ListboxItem } from "@/packages/ui/listbox";
-import { Surface } from "@/packages/ui/surface";
 import { Switch } from "@/packages/ui/switch";
 
 const MAILBOXES = [
@@ -95,15 +95,19 @@ function MailboxSidebar(props: {
   setMailbox: (next: string) => void;
   compact: boolean;
 }) {
+  const chrome = () => resolveSurface({ layer: "chrome" });
   return (
-    <Surface
-      layer="chrome"
-      style={{
-        width: props.compact ? "100%" : 188,
-        flexShrink: 0,
-        padding: 12,
-        gap: 12,
-      }}
+    <View
+      {...chrome().platformProps}
+      style={[
+        chrome().materialStyle,
+        {
+          width: props.compact ? "100%" : 188,
+          flexShrink: 0,
+          padding: 12,
+          gap: 12,
+        },
+      ]}
     >
       <View
         style={{
@@ -144,7 +148,7 @@ function MailboxSidebar(props: {
           Ada Lovelace
         </Text>
       </View>
-    </Surface>
+    </View>
   );
 }
 
@@ -348,7 +352,7 @@ export function AppPreview() {
     >
       {compact() ? (
         <View style={{ gap: 12 }}>
-          <Surface role="card" style={{ overflow: "hidden", gap: 0 }}>
+          <Card style={{ overflow: "hidden", gap: 0 }}>
             <MessageList
               selected={selected}
               setSelected={(next) => selected.set(next)}
@@ -357,7 +361,7 @@ export function AppPreview() {
             />
             <View style={{ height: 1, backgroundColor: colors.line }} />
             <Reader message={message()} narrow />
-          </Surface>
+          </Card>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Mailboxes</Text>
             <View style={{ flex: 1 }}>
@@ -383,7 +387,7 @@ export function AppPreview() {
           </View>
         </View>
       ) : (
-        <Surface role="card" style={{ overflow: "hidden" }}>
+        <Card style={{ overflow: "hidden" }}>
           <View style={{ flexDirection: "row", minHeight: 580 }}>
             {wide() ? (
               <MailboxSidebar
@@ -400,7 +404,7 @@ export function AppPreview() {
             />
             <Reader message={message()} narrow={!wide()} />
           </View>
-        </Surface>
+        </Card>
       )}
     </View>
   );

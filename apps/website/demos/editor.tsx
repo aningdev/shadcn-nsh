@@ -1,8 +1,7 @@
 // The official editor scene (`references/nsh/website/demos/el-editor.tsx`) with this library's
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
-import { control, rounded } from "@shadcn-nsh/theme";
-import { Surface } from "@shadcn-nsh/ui";
+import { PopoverPanel } from "@shadcn-nsh/ui";
 import { type Bounds, cleanup, keymap, Overlay, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -264,9 +263,7 @@ function App() {
       <If when={card()}>
         {(c) => (
           <Overlay anchor={c().anchor} placement="top" align="start" offset={4} margin={8}>
-            <Surface
-              layer="popover"
-              popup
+            <PopoverPanel
               onMouseEnter={() => {
                 overCard = true;
                 clearTimeout(closeTimer);
@@ -276,7 +273,6 @@ function App() {
                 closeSoon();
               }}
               style={{
-                ...rounded(control("popup").corner),
                 padding: 12,
                 maxWidth: 300,
                 gap: 10,
@@ -309,7 +305,7 @@ function App() {
                   </View>
                 )}
               </Each>
-            </Surface>
+            </PopoverPanel>
           </Overlay>
         )}
       </If>

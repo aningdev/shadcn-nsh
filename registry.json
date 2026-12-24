@@ -6,6 +6,9 @@
       "from": "lib/ui/material-resolve.ts"
     },
     {
+      "from": "components/ui/surface.tsx"
+    },
+    {
       "from": "lib/ui/surface.tsx",
       "to": "lib/ui/surface-look.tsx"
     }
@@ -1147,7 +1150,16 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A popup panel that grows from its trigger, on the shared menu surface.",
-      "registryDependencies": ["button", "popup", "state", "utils", "theme", "look", "layer"],
+      "registryDependencies": [
+        "button",
+        "popup",
+        "state",
+        "utils",
+        "theme",
+        "look",
+        "layer",
+        "surface-look"
+      ],
       "files": [
         {
           "path": "packages/ui/popover.tsx",
@@ -1858,7 +1870,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A flat surface that groups related content: a header with its action, a body and a footer.",
-      "registryDependencies": ["sizes", "surface", "theme", "look"],
+      "registryDependencies": ["sizes", "surface-look", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/card.tsx",
@@ -2768,7 +2780,6 @@
         "split-view",
         "stat",
         "status",
-        "surface",
         "surface-look",
         "switch",
         "system-date-time-picker",
@@ -3676,20 +3687,6 @@
           "path": "packages/ui/password-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/password-input.tsx"
-        }
-      ]
-    },
-    {
-      "name": "surface",
-      "type": "registry:ui",
-      "title": "Surface",
-      "description": "A view painted as one of the theme's surfaces: a card or an inset in the page, or a layer over it with its material.",
-      "registryDependencies": ["surface-look", "theme"],
-      "files": [
-        {
-          "path": "packages/ui/surface.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/surface.tsx"
         }
       ]
     },

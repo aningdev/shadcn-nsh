@@ -40,6 +40,21 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 </Popover>
 ```
 
+When the panel is anchored to a caret, a selection or a rect inside your own `Overlay` or editor
+bubble, draw it with `PopoverPanel`. It takes the popover layer's material, edge, corner, shadow and
+terminal line — the same panel `PopoverContent` draws — without owning a trigger or placement:
+
+```tsx
+<Overlay anchor={anchor()} placement="bottom" align="start" offset={8} margin={8}>
+  <PopoverPanel style={{ width: 240 }}>
+    <PopoverHeader style={{ gap: 2 }}>
+      <PopoverTitle>Anchored to your view</PopoverTitle>
+      <PopoverDescription>Same surface as PopoverContent.</PopoverDescription>
+    </PopoverHeader>
+  </PopoverPanel>
+</Overlay>
+```
+
 ## Composition
 
 Use the following composition to build a `Popover`:
@@ -47,7 +62,11 @@ Use the following composition to build a `Popover`:
 ```text
 Popover
 ├── PopoverTrigger
-└── PopoverContent
+├── PopoverContent
+│   └── PopoverHeader
+│       ├── PopoverTitle
+│       └── PopoverDescription
+└── PopoverPanel
     └── PopoverHeader
         ├── PopoverTitle
         └── PopoverDescription
@@ -138,6 +157,7 @@ const anchor = signal<ViewRef | null>(null);
 | `Popover`            | `open`, `defaultOpen`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                                                          | The root owns the open flag                                                                                          |
 | `PopoverTrigger`     | every `Button` prop but `children`                                                                                              | Registers the trigger; a string child is a `Button`, `icon` with no children a square one, an element is the trigger |
 | `PopoverContent`     | `compact`, `width`, `class`, `style`, `side`, `align`, `sideOffset`, `collisionPadding`, `closeOnEscape`, `closeOnPressOutside` | The panel; `side` through `closeOnPressOutside` are base's                                                           |
+| `PopoverPanel`       | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | The panel for your own `Overlay` or editor bubble; no trigger or placement                                           |
 | `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A `View` around a title and its description                                                                          |
 | `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A string is `Text`                                                                                                   |
 | `PopoverDescription` | As `PopoverTitle`                                                                                                               | As `PopoverTitle`                                                                                                    |
@@ -180,6 +200,12 @@ const anchor = signal<ViewRef | null>(null);
 - A string child is a `Button` (`secondary` by default) reporting `aria-expanded` while the popover is open.
 - An `icon` with no children draws a square one at `size`, named by `accessibilityLabel`.
 - Any other single element is the trigger itself, with no view between: its name and press stay, button props do not reach it, and the open state lands on it for `expandedStyle` and `expanded:` classes.
+
+### PopoverPanel
+
+Every view prop passes through; `class` and `style` go over the panel's look. It has no layer or
+material prop: the theme decides both, and the panel uses the popup host on desktops and a view on
+touch.
 
 ### PopoverHeader
 

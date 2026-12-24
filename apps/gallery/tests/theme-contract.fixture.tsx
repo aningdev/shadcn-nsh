@@ -1,4 +1,4 @@
-import { currentTheme, selectTheme } from "@shadcn-nsh/theme";
+import { currentTheme, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
@@ -14,8 +14,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  Surface,
 } from "../../../packages/ui";
+import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 
 function App() {
   return (
@@ -32,14 +32,17 @@ function App() {
         Probe
       </Button>
       <Input testID="input" placeholder="Field" />
+      <View testID="card-surface" style={resolveSurface({ role: "card" }).style}>
+        <Text>Card surface</Text>
+      </View>
       <Card testID="card">
         <CardContent>
           <Text>Card body</Text>
         </CardContent>
       </Card>
-      <Surface layer="modal" testID="modal-surface">
+      <SurfaceFrame {...surfaceFrameProps({ layer: "modal" })} testID="modal-surface">
         <Text>Modal surface</Text>
-      </Surface>
+      </SurfaceFrame>
       <Popover>
         <PopoverTrigger testID="popover-trigger">Open popover</PopoverTrigger>
         <PopoverContent testID="popover">

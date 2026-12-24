@@ -9,6 +9,7 @@ import {
   font,
   metrics,
   motion,
+  type MaterialHost,
   resolveSurface,
   rounded,
   shape,
@@ -126,6 +127,8 @@ interface PopupSurfaceOptions {
   readonly elevation?: boolean;
   /** The named part of the popover layer; defaults to `"menu"`. */
   readonly part?: "menu" | "popover";
+  /** Which material host the popup is drawn in; a base popup box defaults to `"popup"`. */
+  readonly host?: MaterialHost;
 }
 
 /**
@@ -143,7 +146,7 @@ export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
   const overlay = popupHost(
     resolveSurface({
       layer: "popover",
-      host: "popup",
+      host: o?.host ?? "popup",
       ...(o?.part === undefined ? {} : { part: o.part }),
       ...(o?.elevation === false ? { elevation: false } : {}),
     }),
@@ -171,6 +174,8 @@ interface PopoverSurfaceOptions {
   width?: number;
   /** A small note (a line or two): 12 points of padding, its rows 4 apart. */
   compact?: boolean;
+  /** Which material host the popup is drawn in; defaults to `"popup"`. */
+  host?: MaterialHost;
 }
 
 /**
@@ -187,7 +192,7 @@ export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
       ? { padding: 12, gap: 4 }
       : // density: a popover's 14-point padding with a pointer, 16 on touch, over NSH Gallery's 12-point rows.
         { padding: platform.desktop ? 14 : 16, gap: 12 };
-  return { ...popupSurface({ part: "popover" }), ...room, width: o?.width };
+  return { ...popupSurface({ part: "popover", host: o?.host }), ...room, width: o?.width };
 }
 
 /**

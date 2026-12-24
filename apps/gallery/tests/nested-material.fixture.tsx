@@ -9,7 +9,7 @@ import { defineTheme, resolveSurface, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
-import { Surface } from "../../../packages/ui";
+import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 
 /** A theme whose `chrome` and `overlay` name built-in materials here. */
 const lab = defineTheme({
@@ -41,26 +41,32 @@ function App() {
       <Text>{`overlay-filter=${blur(resolveSurface({ layer: "toast" }))}`}</Text>
       <Text>{`nested-overlay-filter=${blur(resolveSurface({ layer: "toast", nested: true }))}`}</Text>
       {/* On the page: each frame draws its glass whole. */}
-      <Surface role="card" testID="page-card">
+      <SurfaceFrame {...surfaceFrameProps({ role: "card" })} testID="page-card">
         <Text>card</Text>
-      </Surface>
-      <Surface layer="toast" material="glass" testID="page-highlight">
+      </SurfaceFrame>
+      <SurfaceFrame
+        {...surfaceFrameProps({ layer: "toast", material: "glass" })}
+        testID="page-highlight"
+      >
         <Text>highlight</Text>
-      </Surface>
-      <Surface layer="chrome" testID="page-glass">
+      </SurfaceFrame>
+      <SurfaceFrame {...surfaceFrameProps({ layer: "chrome" })} testID="page-glass">
         {/* Inside glass: the frame keeps its fill and paints nothing of its own. */}
-        <Surface role="card" testID="nested-card">
+        <SurfaceFrame {...surfaceFrameProps({ role: "card" })} testID="nested-card">
           <Text>card in glass</Text>
-        </Surface>
+        </SurfaceFrame>
         {/* Nested glass is opaque too. */}
-        <Surface layer="toast" testID="nested-overlay">
+        <SurfaceFrame {...surfaceFrameProps({ layer: "toast" })} testID="nested-overlay">
           <Text>overlay in glass</Text>
-        </Surface>
+        </SurfaceFrame>
         {/* The CSS highlight of a glass-class material goes with the material. */}
-        <Surface layer="toast" material="glass" testID="nested-highlight">
+        <SurfaceFrame
+          {...surfaceFrameProps({ layer: "toast", material: "glass" })}
+          testID="nested-highlight"
+        >
           <Text>highlight in glass</Text>
-        </Surface>
-      </Surface>
+        </SurfaceFrame>
+      </SurfaceFrame>
     </View>
   );
 }
