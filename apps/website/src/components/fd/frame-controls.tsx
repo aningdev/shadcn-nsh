@@ -10,6 +10,9 @@ import { CONTROL_FOCUS, CONTROL_WIDTH } from "@/components/fd/toolbar";
 export const siteTheme = (): "light" | "dark" =>
   document.documentElement.classList.contains("light") ? "light" : "dark";
 
+/** The packaged showcase app, under the site's own origin (`build-apps.ts`). */
+export const SHOWCASE_HREF = "/showcase/index.html";
+
 /** `href` with one query parameter set. */
 export const withParam = (href: string, name: string, value: string) => {
   const parsed = new URL(href, document.baseURI);

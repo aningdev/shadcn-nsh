@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { SHOWCASE_HREF, siteTheme, withParam } from "@/components/fd/frame-controls";
 import { SiteSearch } from "@/components/fd/site-search";
 import { SiteThemeToggle } from "@/components/fd/site-theme-toggle";
 import { NPM_URL, NSH_SITE_URL, REPO_URL, SITE_TITLE, VERSION_LABEL } from "@/lib/layout.shared";
@@ -15,6 +16,23 @@ function navArea(pathname: string): NavArea | undefined {
   if (path === "/docs" || path.startsWith("/docs/")) return "docs";
   if (path === "/studio") return "studio";
   return undefined;
+}
+
+/** The showcase app filling a tab of its own, in the site's appearance. */
+function ShowcaseLink({ className }: { className?: string }) {
+  return (
+    <a
+      href={SHOWCASE_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={(event) => {
+        event.currentTarget.href = withParam(SHOWCASE_HREF, "theme", siteTheme());
+      }}
+    >
+      Showcase
+    </a>
+  );
 }
 
 function NavLinks({ mobile = false }: { mobile?: boolean }) {
@@ -47,6 +65,7 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
       <Link to="/studio" {...activeProps("studio")}>
         Studio
       </Link>
+      <ShowcaseLink className={className(false)} />
       <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={className(false)}>
         GitHub
       </a>
@@ -86,12 +105,12 @@ export function SiteShell({ children, main = true }: { children: ReactNode; main
           <span className="text-fd-muted-foreground inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-xs">
             {VERSION_LABEL}
           </span>
-          <nav className="ml-auto hidden items-center gap-0.5 md:flex">
+          <nav className="ml-auto hidden items-center gap-0.5 lg:flex">
             <NavLinks />
           </nav>
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <SiteSearch />
-            <details className="relative md:hidden">
+            <details className="relative lg:hidden">
               <summary
                 aria-label="Navigation"
                 className="border-fd-border text-fd-foreground hover:bg-fd-accent inline-flex size-8 cursor-pointer list-none items-center justify-center rounded-lg border [&::-webkit-details-marker]:hidden"
@@ -122,6 +141,7 @@ export function SiteShell({ children, main = true }: { children: ReactNode; main
             Docs
           </Link>
           <Link to="/studio">Studio</Link>
+          <ShowcaseLink />
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>

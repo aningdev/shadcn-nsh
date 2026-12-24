@@ -9,10 +9,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-import { siteTheme, ToggleGroup, withParam } from "@/components/fd/frame-controls";
+import { SHOWCASE_HREF, siteTheme, ToggleGroup, withParam } from "@/components/fd/frame-controls";
 import { CONTROL_FOCUS } from "@/components/fd/toolbar";
-
-const APP_HREF = "/showcase/index.html";
 
 const LAYOUTS = {
   desktop: { width: undefined, idiom: "desktop" },
@@ -47,7 +45,7 @@ export function ShowcaseFrame() {
   useEffect(() => {
     if (!started) return;
     loaded.current = false;
-    const href = withParam(APP_HREF, "idiom", LAYOUTS[layout].idiom);
+    const href = withParam(SHOWCASE_HREF, "idiom", LAYOUTS[layout].idiom);
     setSrc(withParam(href, "theme", siteTheme()));
   }, [layout, started]);
 
@@ -94,7 +92,7 @@ export function ShowcaseFrame() {
             onChange={setLayout}
           />
           <a
-            href={src ?? APP_HREF}
+            href={src ?? SHOWCASE_HREF}
             target="_blank"
             rel="noopener noreferrer"
             className={`bg-fd-primary text-fd-primary-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-opacity hover:opacity-90 ${CONTROL_FOCUS}`}
