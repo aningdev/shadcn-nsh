@@ -76,7 +76,7 @@ function headScript(theme: PlayerTheme): string {
       const params = new URLSearchParams(location.search);
       const theme = params.get("theme");
       const forced = theme === "dark" || theme === "light" ? theme : undefined;
-      window.nshDemo = { idiom: params.get("idiom") || undefined, theme: forced };
+      window.nshDemo = { idiom: params.get("idiom") || undefined, theme: forced, demoKey: DATA.demo };
       // The player reads its demo through NSH Storage (nsh:<app id>:<key> in the browser's
       // localStorage). A page with no demo forgets the last one, so it lists the demos.
       if (DATA.demo) {
@@ -170,6 +170,22 @@ const LISTENER = `  addEventListener("message", (event) => {
     player.setDark(theme === "dark");
   });`;
 
+/**
+ * The panel's next demo for a running player: kept where the app reads its first one, in case the
+ * app has yet to start, and sent as the `demo` event it listens to. The page around the player is
+ * told once these messages are taken.
+ */
+const DEMO_LISTENER = `  if (window.nshDemo.demoKey) {
+    addEventListener("message", (event) => {
+      if (event.origin !== location.origin || typeof event.data?.demo !== "string") return;
+      try {
+        localStorage.setItem(window.nshDemo.demoKey, event.data.demo);
+      } catch {}
+      player.hostEvent("demo", event.data.demo);
+    });
+    if (parent !== window) parent.postMessage({ player: "ready" }, location.origin);
+  }`;
+
 /** The theme the page loaded with, once the app runs (its engine's environment is what reads it). */
 const START_THEME = '  if (window.nshDemo.theme) player.setDark(window.nshDemo.theme === "dark");';
 
@@ -231,7 +247,7 @@ export function addPlayerOptions(outDir: string, name: string, theme: PlayerThem
     startPath,
     script
       .replace(options, `${options}\n${OPTIONS}`)
-      .replace(ready, `${ready}\n${LISTENER}`)
+      .replace(ready, `${ready}\n${LISTENER}\n${DEMO_LISTENER}`)
       // Once the app runs: its engine's environment is the one `setDark` writes.
       .replace(ran, `${START_THEME}\n${ran}`),
   );

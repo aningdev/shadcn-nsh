@@ -3,8 +3,9 @@
 /**
  * A component page's demo panel, running the shared player (`/player/?demo=<id>`) in a frame:
  * Preview | Source, Phone | Desktop, Light | Dark (the site's theme), the demo palette and accent
- * color, and an "Open alone" link. The theme message logic follows the former per-demo panel: the first load carries
- * `?theme=`, later switches are posted to the running frame, and a palette or accent switch remounts it.
+ * color, and an "Open alone" link. The first load carries `?demo=` and `?theme=`; another component or
+ * appearance is posted to the running frame, so moving between components keeps the player running.
+ * A layout, palette or accent switch loads it again.
  */
 import { useTheme } from "fumadocs-ui/provider/base";
 import type { ComponentProps, ComponentType } from "react";
@@ -51,6 +52,9 @@ export function PlayerPanel({ name }: { name: string }) {
   const [reloads, setReloads] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const loaded = useRef(false);
+  // The frame's window once its page takes `{ demo }` messages (`player-options.ts`).
+  const listening = useRef<Window>(null);
+  const demo = useRef(name);
   const { resolvedTheme, setTheme } = useTheme();
   const themeValue = resolvedTheme === "light" ? "light" : "dark";
 
@@ -78,7 +82,7 @@ export function PlayerPanel({ name }: { name: string }) {
   }, [view, CodeBlock]);
 
   useEffect(() => {
-    if (view !== "source" || source !== undefined) return;
+    if (view !== "source") return;
     const load = SOURCES[`../../../demos/${name}.tsx`];
     if (!load) return;
     let live = true;
@@ -88,27 +92,46 @@ export function PlayerPanel({ name }: { name: string }) {
     return () => {
       live = false;
     };
-  }, [view, source, name]);
+  }, [view, name]);
 
   useEffect(() => setLayout(savedLayout()), []);
 
   useEffect(() => {
     loaded.current = false;
-    const href = playerHref(name, LAYOUTS[layout].idiom, siteTheme());
-    setSrc(href);
-    setOpenHref(href);
+    setSrc(playerHref(demo.current, LAYOUTS[layout].idiom, siteTheme()));
+  }, [layout]);
+
+  // Another component: the running player changes demo. One still starting is told when it listens.
+  useEffect(() => {
+    demo.current = name;
+    setOpenHref(playerHref(name, LAYOUTS[layout].idiom, siteTheme()));
+    const running = frame.current?.contentWindow;
+    if (running && running === listening.current) {
+      running.postMessage({ demo: name }, window.location.origin);
+    }
   }, [name, layout]);
+
+  useEffect(() => {
+    const listen = (event: MessageEvent) => {
+      const running = frame.current?.contentWindow;
+      if (!running || event.source !== running || event.data?.player !== "ready") return;
+      listening.current = running;
+      running.postMessage({ demo: demo.current }, window.location.origin);
+    };
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, []);
 
   useEffect(
     () =>
       onDemoThemeChange(() => {
         loaded.current = false;
         setSrc((current) =>
-          current ? playerHref(name, LAYOUTS[layout].idiom, siteTheme()) : current,
+          current ? playerHref(demo.current, LAYOUTS[layout].idiom, siteTheme()) : current,
         );
         setReloads((count) => count + 1);
       }),
-    [name, layout],
+    [layout],
   );
 
   // The page's theme: in the URL while the frame has not loaded, a message once it has.
@@ -117,7 +140,7 @@ export function PlayerPanel({ name }: { name: string }) {
       const theme = siteTheme();
       const running = frame.current;
       if (running?.dataset.theme === theme) return;
-      const next = playerHref(name, LAYOUTS[layout].idiom, theme);
+      const next = playerHref(demo.current, LAYOUTS[layout].idiom, theme);
       if (running && loaded.current) {
         running.contentWindow?.postMessage({ theme }, window.location.origin);
         setOpenHref(next);
@@ -131,7 +154,7 @@ export function PlayerPanel({ name }: { name: string }) {
     const observer = new MutationObserver(apply);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
-  }, [name, layout]);
+  }, [layout]);
 
   const size = LAYOUTS[layout];
   const id = `demo-${name.replace(/[^a-z0-9_-]/gi, "-")}`;

@@ -4,7 +4,8 @@
  * own fetched when the page names it, so the runtime is downloaded once and cached across demos
  * (instead of packaging each demo as a page of its own).
  *
- * The page takes the panel's `?demo=<id>` (written to NSH Storage for the player to read),
+ * The page takes the panel's `?demo=<id>` (written to NSH Storage for the player to read; a running
+ * player takes the next as a message),
  * `?idiom=phone|desktop` and `?theme=light|dark` through `player-options.ts`. The shared steps (the runtime, the flattening) are `package-web.ts`'s.
  *
  *   bun apps/website/scripts/build-player.ts
