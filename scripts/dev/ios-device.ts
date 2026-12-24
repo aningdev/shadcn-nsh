@@ -43,16 +43,16 @@ export function developmentIdentities(listing: string): string[] {
 }
 
 /** The device `want` names (name or UDID), else the one connected physical device. */
-export function pickDevice(devices: Device[], want?: string): Device {
+export function pickDevice(deviceList: Device[], want?: string): Device {
   if (want) {
-    const named = devices.find((d) => d.udid === want || d.name === want);
+    const named = deviceList.find((d) => d.udid === want || d.name === want);
     if (!named)
       throw new Error(
-        `no device named ${want}: xcrun devicectl list devices lists ${names(devices)}`,
+        `no device named ${want}: xcrun devicectl list devices lists ${names(deviceList)}`,
       );
     return named;
   }
-  const physical = devices.filter((d) => d.physical && d.connected);
+  const physical = deviceList.filter((d) => d.physical && d.connected);
   if (physical.length === 1) return physical[0]!;
   if (physical.length === 0)
     throw new Error(
@@ -68,8 +68,8 @@ export function usableProfiles(profiles: Profile[], udid: string, now = new Date
   );
 }
 
-function names(devices: Device[]): string {
-  return devices.map((d) => `${d.name} (${d.udid})`).join(", ") || "none";
+function names(deviceList: Device[]): string {
+  return deviceList.map((d) => `${d.name} (${d.udid})`).join(", ") || "none";
 }
 
 async function devices(): Promise<Device[]> {
@@ -99,7 +99,7 @@ async function readProfile(path: string): Promise<Profile | undefined> {
     const r = await $`plutil -extract ${key} ${format} -o - - < ${plist.stdout}`.quiet().nothrow();
     return r.exitCode === 0 ? r.stdout.toString().trim() : undefined;
   };
-  const [name, expires, platform, devices, all] = await Promise.all([
+  const [name, expires, platform, provisioned, all] = await Promise.all([
     field("Name", "raw"),
     field("ExpirationDate", "raw"),
     field("Platform", "json"),
@@ -111,7 +111,7 @@ async function readProfile(path: string): Promise<Profile | undefined> {
     name: name ?? path,
     expires: new Date(expires ?? 0),
     ios: (platform ?? "").includes("iOS"),
-    devices: devices ? (JSON.parse(devices) as string[]) : [],
+    devices: provisioned ? (JSON.parse(provisioned) as string[]) : [],
     allDevices: all === "true",
   };
 }

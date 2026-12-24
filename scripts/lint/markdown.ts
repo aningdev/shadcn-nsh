@@ -24,7 +24,7 @@ function withoutFences(source: string): string {
     .map((line) => {
       const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
       if (fence) {
-        if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+        if (marker?.[0] === fence[0] && marker.length >= fence.length) fence = null;
         return "";
       }
       if (marker) {
@@ -42,9 +42,9 @@ type Link = { line: number; target: string };
 function linksOf(source: string): Link[] {
   const links: Link[] = [];
   for (const [index, line] of withoutFences(source).split("\n").entries()) {
-    const plain = line.replace(/`[^`\n]*`/g, "");
+    const plain = line.replaceAll(/`[^`\n]*`/g, "");
     for (const match of plain.matchAll(/\[[^\]]*\]\(([^)]*)\)/g)) {
-      const target = match[1]!.trim().replace(/^<|>$/g, "").split(/\s+/)[0]!;
+      const target = match[1]!.trim().replaceAll(/^<|>$/g, "").split(/\s+/)[0]!;
       if (target) links.push({ line: index + 1, target });
     }
   }
@@ -56,8 +56,8 @@ export function headingSlug(text: string): string {
   return text
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s+/g, "-");
+    .replaceAll(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replaceAll(/\s+/g, "-");
 }
 
 /** Every heading anchor a document defines, duplicates numbered as GitHub numbers them. */
@@ -84,7 +84,11 @@ const decode = (value: string) => {
 };
 
 /** Relative links resolve to a tracked file, and their anchors to one of its headings. */
-export function checkLinks(files: NamedSource[], exists: LinkExists, read: LinkReader): string[] {
+export function checkLinks(
+  files: NamedSource[],
+  exists: LinkExists,
+  readFile: LinkReader,
+): string[] {
   const problems: string[] = [];
   for (const doc of files) {
     for (const link of linksOf(doc.source)) {
@@ -102,7 +106,7 @@ export function checkLinks(files: NamedSource[], exists: LinkExists, read: LinkR
         continue;
       }
       if (rawAnchor && file.endsWith(".md")) {
-        const target = read(file);
+        const target = readFile(file);
         if (target !== null && !headingSlugs(target).has(decode(rawAnchor))) {
           problems.push(`${doc.file}:${link.line}: ${link.target} has no heading`);
         }
@@ -203,7 +207,7 @@ function readmeShape(source: string): ReadmeShape {
 
 const sameItems = (left: string[], right: string[]) => {
   if (left.length !== right.length) return false;
-  const sorted = (items: string[]) => [...items].sort();
+  const sorted = (items: string[]) => items.toSorted();
   return sorted(left).every((item, index) => item === sorted(right)[index]);
 };
 
@@ -296,7 +300,7 @@ function parseCount(token: string): number | null {
   return CHINESE_DIGITS[token] ?? null;
 }
 
-const canonical = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+const canonical = (text: string) => text.toLowerCase().replaceAll(/[^a-z0-9]/g, "");
 
 function themeResolver(themes: ThemeFact[]) {
   const byAlias = new Map<string, string>();
@@ -304,20 +308,20 @@ function themeResolver(themes: ThemeFact[]) {
     for (const alias of [theme.id, theme.name]) byAlias.set(canonical(alias), theme.id);
   }
   return (item: string): string | null => {
-    const clean = item.replace(/[`*]/g, "").trim();
+    const clean = item.replaceAll(/[`*]/g, "").trim();
     const first = canonical(clean.split("/")[0] ?? clean);
     return byAlias.get(canonical(clean)) ?? byAlias.get(first) ?? null;
   };
 }
 
 const looksLikeThemeName = (item: string) =>
-  /^[A-Za-z][A-Za-z0-9 ./-]*$/.test(item.replace(/[`*]/g, "").trim());
+  /^[A-Za-z][A-Za-z0-9 ./-]*$/.test(item.replaceAll(/[`*]/g, "").trim());
 
 /** Split a parenthesized list into its items (commas, Chinese commas, `or`/`and`). */
 const listItems = (inner: string) =>
   inner
     .split(/[、，,]|\s+(?:or|and)\s+|和|与/)
-    .map((item) => item.replace(/[`*]/g, "").trim())
+    .map((item) => item.replaceAll(/[`*]/g, "").trim())
     .filter(Boolean);
 
 /** README theme table ids, read the same way `readmeShape` reads the section. */
@@ -336,7 +340,7 @@ export function checkThemes(files: NamedSource[], themes: ThemeFact[]): string[]
   const problems: string[] = [];
   const resolve = themeResolver(themes);
   const expected = new Set(themes.map((theme) => theme.id));
-  const describeSet = (ids: Set<string>) => [...ids].sort().join(", ") || "none";
+  const describeSet = (ids: Set<string>) => [...ids].toSorted().join(", ") || "none";
   const reportList = (file: string, line: number, items: string[]) => {
     const resolved = new Set<string>();
     for (const item of items) {

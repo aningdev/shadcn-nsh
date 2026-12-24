@@ -41,6 +41,6 @@ await packageOne({
   entry: "App.tsx",
   cwd: cat.paths.demos,
   outDir,
-  after: (outDir: string, name: string) => addPlayerOptions(outDir, name, playerTheme),
+  after: (buildDir: string, name: string) => addPlayerOptions(buildDir, name, playerTheme),
 });
 console.log(`player → ${path.relative(process.cwd(), outDir)}`);

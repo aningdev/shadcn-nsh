@@ -4,14 +4,16 @@
 // `nsh`'s; buttons, badges, stats and press targets are this library's.
 
 import { Bell, type IconNode, Play, Star } from "lucide";
-import type { GestureResponderEvent, JSX, MouseButton } from "nsh";
 import {
   Animated,
   Canvas,
   cleanup,
   createAnimatedValue,
   Easing,
+  type GestureResponderEvent,
   Image,
+  type JSX,
+  type MouseButton,
   PanResponder,
   reduceMotion,
   signal,

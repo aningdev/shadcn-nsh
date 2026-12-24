@@ -58,7 +58,7 @@ const BACKGROUNDS: Record<string, { light: string; dark: string }> = Object.from
 
 /** JSON safe to place in an inline script. */
 function scriptData(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
+  return JSON.stringify(value).replaceAll("<", "\\u003c");
 }
 
 /**

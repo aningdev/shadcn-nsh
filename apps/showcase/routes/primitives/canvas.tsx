@@ -384,13 +384,13 @@ function AreaChart() {
 }
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const ridges = days.map((_, day) => {
+const ridges = days.map((daySlot, day) => {
   const random = seeded(100 + day);
   const peaks = [6 + random() * 4, 12 + random() * 3, 17 + random() * 4];
   const weights = [0.5 + random() * 0.5, 0.4 + random() * 0.6, 0.3 + random() * 0.7].map(
     (weight) => (day >= 5 ? weight * 0.55 : weight),
   );
-  return Array.from({ length: 25 }, (_, hour) =>
+  return Array.from({ length: 25 }, (hourSlot, hour) =>
     peaks.reduce(
       (sum, peak, index) => sum + weights[index] * Math.exp(-((hour - peak) ** 2) / 6),
       0.04,
@@ -1093,7 +1093,7 @@ function SvgImage() {
           );
         }}
       />
-      <Caption label="drawImage" note={`SVG 120 × 60${terminal ? ` · ${"monospace"}` : ""}`} />
+      <Caption label="drawImage" note={`SVG 120 × 60${terminal ? ` · monospace` : ""}`} />
     </SceneCard>
   );
 }

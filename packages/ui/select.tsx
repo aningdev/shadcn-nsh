@@ -1,19 +1,24 @@
 // Choosing from a short list opened from a field.
 
-import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {
+  type AccessibilityState,
   cleanup,
   computed,
   context,
   effect,
   inputModality,
+  type InputStyle,
+  type JSX,
   platform,
   reduceMotion,
   type Signal,
   signal,
   split,
+  type StyleProp,
   Text,
   View,
+  type ViewRef,
+  type ViewStyle,
 } from "nsh";
 import {
   type OpenChangeReason,
@@ -289,7 +294,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   });
   const pickerRef = signal<ViewRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names the trigger; the app's own name wins.
-  const control = useFieldControl(props, {
+  const fieldControl = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) pickerRef()?.focus();
     },
@@ -320,8 +325,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
         pickerRef.set(picker);
       }}
       testID={props.testID}
-      accessibilityLabel={control.label()}
-      accessibilityDescribedBy={control.describedBy()}
+      accessibilityLabel={fieldControl.label()}
+      accessibilityDescribedBy={fieldControl.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}
     />,
   );
@@ -901,7 +906,7 @@ function pickerInk(o?: PickerLookOptions): string {
  * view, the select's box in the app's layout, which `nsh/base`'s Select fills: the trigger alone
  * could take neither the room a row leaves nor less room than its look asks for.
  */
-const triggerLayoutKeys: readonly string[] = [
+const triggerLayoutKeys: ReadonlySet<string> = new Set([
   "flex",
   "flexGrow",
   "flexShrink",
@@ -918,7 +923,7 @@ const triggerLayoutKeys: readonly string[] = [
   "marginLeft",
   "marginStart",
   "marginEnd",
-];
+]);
 
 function isStyleList(style: StyleProp<ViewStyle>): style is readonly StyleProp<ViewStyle>[] {
   return Array.isArray(style);
@@ -950,7 +955,7 @@ function splitTriggerStyle(style: StyleProp<ViewStyle>): { layout: ViewStyle; lo
   const layout: Record<string, unknown> = {};
   const look: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(flat)) {
-    (triggerLayoutKeys.includes(key) ? layout : look)[key] = value;
+    (triggerLayoutKeys.has(key) ? layout : look)[key] = value;
   }
   if (flat.minWidth !== undefined) {
     layout.minWidth = flat.minWidth;

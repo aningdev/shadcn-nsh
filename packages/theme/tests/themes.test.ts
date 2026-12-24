@@ -50,13 +50,13 @@ describe("theme definitions & exported theme.json", () => {
     expect(readJson("packages/theme/theme.json")).toEqual(nshGallery.theme);
   });
 
-  const expectedLightKeys = Object.keys(nshGallery.theme.cssVars.light).sort();
-  const expectedDarkKeys = Object.keys(nshGallery.theme.cssVars.dark).sort();
+  const expectedLightKeys = Object.keys(nshGallery.theme.cssVars.light).toSorted();
+  const expectedDarkKeys = Object.keys(nshGallery.theme.cssVars.dark).toSorted();
 
   for (const entry of ALL_THEMES) {
     test(`${entry.id}: has identical ${APPEARANCE_KEY_COUNT} light/dark keys, no removed keys, and all ${SURFACE_ROLES.length} surfaces`, () => {
-      const lightKeys = Object.keys(entry.theme.cssVars.light).sort();
-      const darkKeys = Object.keys(entry.theme.cssVars.dark).sort();
+      const lightKeys = Object.keys(entry.theme.cssVars.light).toSorted();
+      const darkKeys = Object.keys(entry.theme.cssVars.dark).toSorted();
       expect(lightKeys).toEqual(expectedLightKeys);
       expect(darkKeys).toEqual(expectedDarkKeys);
       expect(lightKeys).toHaveLength(APPEARANCE_KEY_COUNT);

@@ -49,8 +49,8 @@ const chromeNav = createNavStack([{ name: "root" }]);
 /** The platform material a layer receives on the current platform and theme. */
 const probe = (layer: SurfaceLayerName) =>
   JSON.stringify({
-    mode: resolveSurface({ layer: layer }).materialMode,
-    platformProps: resolveSurface({ layer: layer }).platformProps,
+    mode: resolveSurface({ layer }).materialMode,
+    platformProps: resolveSurface({ layer }).platformProps,
   });
 
 function App() {

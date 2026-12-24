@@ -136,7 +136,7 @@ function validateTheme(entry: AppTheme, fail: (message: string) => void) {
     if (!REQUIRED_THEME_KEY_SET.has(k)) {
       fail(`${tag}: unexpected cssVars.theme key \`${k}\``);
     }
-    if (FONT_THEME_KEYS.has(k) && (!theme.cssVars.theme[k] || !theme.cssVars.theme[k]!.trim())) {
+    if (FONT_THEME_KEYS.has(k) && !theme.cssVars.theme[k]?.trim()) {
       fail(`${tag}: \`${k}\` must be a non-empty string`);
     }
   }
@@ -144,7 +144,7 @@ function validateTheme(entry: AppTheme, fail: (message: string) => void) {
     if (!(req in theme.cssVars.theme)) fail(`${tag}: missing cssVars.theme.\`${req}\``);
   }
   for (const mode of ["light", "dark"] as const) {
-    const keys = Object.keys(theme.cssVars[mode]).sort();
+    const keys = Object.keys(theme.cssVars[mode]).toSorted();
     if (JSON.stringify(keys) !== JSON.stringify([...EXPECTED_LIGHT_KEYS])) {
       fail(`${tag}: cssVars.${mode} keyset mismatch`);
     }

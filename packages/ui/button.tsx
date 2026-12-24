@@ -669,7 +669,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOp
   return {
     get style(): ViewStyle {
       const dims = dimensions(o);
-      const variant = v();
+      const tone = v();
       return {
         // The least height is the size's: a label the user's text size grows takes the button past it.
         minHeight: dims.height,
@@ -677,7 +677,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOp
         ...rounded(buttonCorner(read(o?.size) ?? "md")),
         borderWidth: stroke.control,
         ...BUTTON_CONTENT,
-        ...restFace(variant),
+        ...restFace(tone),
         ...buttonStateTransition(),
       };
     },
@@ -687,19 +687,19 @@ function buttonStyles(variant: Live<ButtonVariant> = "default", o?: ButtonLookOp
     },
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
-      const variant = v();
+      const tone = v();
       const pressed =
-        variant === "outline"
+        tone === "outline"
           ? outlinePress()
-          : variant === "secondary"
+          : tone === "secondary"
             ? secondaryPress()
             : (() => {
-                const intent = filled(variant)
+                const intent = filled(tone)
                   ? "primary"
-                  : variant === "destructive"
+                  : tone === "destructive"
                     ? "destructive"
                     : "surface";
-                return feedback.press(intent, { ink: buttonInk(variant) }).activeStyle;
+                return feedback.press(intent, { ink: buttonInk(tone) }).activeStyle;
               })();
       return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
     },

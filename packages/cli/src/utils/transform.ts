@@ -30,7 +30,7 @@ export function transformContent(
   aliases: NshUiConfig["aliases"],
 ): string {
   const file = placed(target, aliases);
-  return content.replace(
+  return content.replaceAll(
     /\b(from\s+|import\s+|import\()(["'])([^"'\n]+)\2/g,
     (match, keyword: string, quote: string, spec: string) => {
       const lib = /^\.\/lib\/([\w-]+)$/.exec(spec);

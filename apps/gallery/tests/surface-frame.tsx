@@ -70,7 +70,8 @@ function cornerOf(layer: Exclude<SurfaceLayerName, "chrome"> | undefined): numbe
       return control("popup").corner;
     case "dock":
       return shape.container;
-    default:
+    case "tooltip":
+    case undefined:
       return shape.control;
   }
 }

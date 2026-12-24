@@ -75,14 +75,14 @@ export async function runInit(opts: {
     if (ws.kind === "app") {
       // The bundler's half of the alias: `nsh run`/`build`/`test` read `nsh.json`, never
       // tsconfig. A monorepo imports from `@workspace/ui` instead, so it is left alone.
-      const existing =
+      const aliasTarget =
         isRecord(nsh.resolve) && isRecord(nsh.resolve.alias) ? nsh.resolve.alias["@"] : undefined;
-      if (existing === undefined) {
+      if (aliasTarget === undefined) {
         text = setJsonValue(text, ["resolve", "alias", "@"], "./");
         console.log(`update ${path.relative(cwd, nshJsonPath) || "nsh.json"} alias @ → ./`);
-      } else if (existing !== "./") {
+      } else if (aliasTarget !== "./") {
         console.error(
-          `shadcn-nsh: nsh.json maps @ to ${JSON.stringify(existing)}, not ./ — kept. ` +
+          `shadcn-nsh: nsh.json maps @ to ${JSON.stringify(aliasTarget)}, not ./ — kept. ` +
             `The docs' snippets import @/components/ui/… and @/lib/…, which need "@": "./".`,
         );
       }

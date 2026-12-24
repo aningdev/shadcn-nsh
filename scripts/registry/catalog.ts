@@ -91,11 +91,11 @@ export function catalog(root = DEFAULT_ROOT): Catalog {
   };
   const paths: CatalogPaths = shared;
   const registry = readRegistry(paths.registry);
-  const components: Component[] = [];
+  const collected: Component[] = [];
   for (const item of registry.items) {
     if (item.type !== "registry:ui") continue;
     const declared = item.files.find((file) => file.type === "registry:ui");
-    components.push({
+    collected.push({
       id: item.name,
       item,
       uiFile: path.join(root, declared?.path ?? `packages/ui/${item.name}.tsx`),
@@ -103,7 +103,7 @@ export function catalog(root = DEFAULT_ROOT): Catalog {
       page: path.join(paths.pages, `${item.name}.md`),
     });
   }
-  return { root, paths, components };
+  return { root, paths, components: collected };
 }
 
 /** The set alone, for callers that need no directory. */
@@ -155,7 +155,7 @@ function filesIn(dir: string): string[] {
     .readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => entry.name)
-    .sort();
+    .toSorted();
 }
 
 /** The directory names in a directory, sorted; empty when it does not exist. */
@@ -165,12 +165,12 @@ function directoriesIn(dir: string): string[] {
     .readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .sort();
+    .toSorted();
 }
 
 /** True when `packages/ui/index.ts` re-exports `./<id>`, as `export *`, `export * as ns` or with names. */
 function exportsModule(index: string, id: string): boolean {
-  const module = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const module = id.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const star = new RegExp(`^export\\s*\\*\\s*from\\s*["']\\./${module}["']`, "m");
   const namespace = new RegExp(
     `^export\\s*\\*\\s*as\\s+[A-Za-z_$][\\w$]*\\s*from\\s*["']\\./${module}["']`,
@@ -435,7 +435,7 @@ export function themeIds(theme: string): string[] {
     directoriesIn(root).filter((dir) => isFile(path.join(root, dir, "index.ts"))),
   );
   const indexFile = path.join(root, "index.ts");
-  if (!isFile(indexFile)) return [...ids].sort();
+  if (!isFile(indexFile)) return [...ids].toSorted();
   const index = fs.readFileSync(indexFile, "utf8");
   // `themes/index.ts` binds each theme's directory in an import (`nshGallery` from "./nsh-gallery")
   // and lists those bindings in the order the manifest publishes.
@@ -451,7 +451,7 @@ export function themeIds(theme: string): string[] {
     const id = binding.get(match[0]);
     if (id && ids.has(id) && !ordered.includes(id)) ordered.push(id);
   }
-  return [...ordered, ...[...ids].filter((id) => !ordered.includes(id)).sort()];
+  return [...ordered, ...[...ids].filter((id) => !ordered.includes(id)).toSorted()];
 }
 
 /** Theme exports: the entry, the theme list, then each theme, in `themeIds` order. */
@@ -503,7 +503,7 @@ export function renderNshManifest(
   for (const [key, target] of themeExports(cat.paths.theme)) exports[key] = target;
   for (const id of moduleComponents(cat)
     .map((component) => component.id)
-    .sort()) {
+    .toSorted()) {
     exports[`${NSH_NAME}/${id}`] = `packages/ui/${id}.tsx`;
   }
   return `${JSON.stringify({ name: NSH_NAME, version, nsh: range, exports }, null, 2)}\n`;
@@ -559,10 +559,10 @@ export function checkNshManifest(cat: Catalog): string[] {
       : {};
   const expected = new Set(moduleComponents(cat).map((component) => component.id));
   const found = new Set(componentExportIds(exports));
-  for (const id of [...expected].filter((name) => !found.has(name)).sort()) {
+  for (const id of [...expected].filter((name) => !found.has(name)).toSorted()) {
     problems.push(`nsh.json: exports missing "${id}"`);
   }
-  for (const id of [...found].filter((name) => !expected.has(name)).sort()) {
+  for (const id of [...found].filter((name) => !expected.has(name)).toSorted()) {
     problems.push(`nsh.json: exports include "${id}", which is not a registry:ui item`);
   }
   return problems;

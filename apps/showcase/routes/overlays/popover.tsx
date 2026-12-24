@@ -116,8 +116,8 @@ function Share(props: {
     const email = invite().trim();
     const name = email
       .split("@")[0]!
-      .replace(/[._-]+/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+      .replaceAll(/[._-]+/g, " ")
+      .replaceAll(/\b\w/g, (c) => c.toUpperCase());
     people.set([...people(), { name, email, role: "Can view" }]);
     invite.set("");
     log(`invited ${email}`);

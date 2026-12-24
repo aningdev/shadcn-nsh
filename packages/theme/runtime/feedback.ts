@@ -87,7 +87,7 @@ export const feedback = {
   get hoverClass(): string {
     const fb = activeSpec().feedback.hover;
     const fill = fb.overlay > 0 ? stateLayerColor("hover") : resolveColor(fb.fill);
-    return fill ? `hover:bg-[color:${fill.replace(/\s+/g, "_")}]` : "";
+    return fill ? `hover:bg-[color:${fill.replaceAll(/\s+/g, "_")}]` : "";
   },
   /** Raised control hover surface (`backgroundColor`, `border*`, `boxShadow`). */
   hoverSurface(ink: AnyColorKey = "foreground"): ViewStyle {

@@ -214,11 +214,11 @@ describe("theme primary-derived literals", () => {
           expect(actual, `${themeId} ${path} still has a relative expression`).toContain(
             "oklch(from {primary}",
           );
-          const resolved = replaceRelativeColors(actual, read).replace(
-            /\{primary\}/g,
+          const resolved = replaceRelativeColors(actual, read).replaceAll(
+            "{primary}",
             tokens.primary!,
           );
-          const expectedResolved = expected.replace(/\{primary\}/g, tokens.primary!);
+          const expectedResolved = expected.replaceAll("{primary}", tokens.primary!);
           const got = literals(resolved);
           const want = literals(expectedResolved);
           expect(got.length, `${themeId} ${path} literal count`).toBe(want.length);
@@ -231,8 +231,8 @@ describe("theme primary-derived literals", () => {
             near(a.a, b.a, 0.001);
           }
           // Non-colour text (gradient geometry, inset keywords) is unchanged.
-          expect(resolved.replace(/oklch\([^()]*(?:\([^()]*\)[^()]*)*\)/gi, "oklch()")).toBe(
-            expectedResolved.replace(/oklch\([^()]*(?:\([^()]*\)[^()]*)*\)/gi, "oklch()"),
+          expect(resolved.replaceAll(/oklch\([^()]*(?:\([^()]*\)[^()]*)*\)/gi, "oklch()")).toBe(
+            expectedResolved.replaceAll(/oklch\([^()]*(?:\([^()]*\)[^()]*)*\)/gi, "oklch()"),
           );
         }
       });

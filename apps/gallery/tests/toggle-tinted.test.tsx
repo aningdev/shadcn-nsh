@@ -25,7 +25,7 @@ test("a tinted toggle takes the theme's wash while on, and the text's ink in bot
   const style = (id: string) => app.viewStyle(`id:${id}`);
   const ink = (text: string) => app.spanStyle(`text:${text}`)?.color;
   // The wash is `primary` at 12%: the same channels, and translucent.
-  const wash = String(style("tinted-on")?.backgroundColor ?? "");
+  const wash = style("tinted-on")?.backgroundColor ?? "";
   expect(wash.slice(0, 7)).toBe(colors.primary.slice(0, 7));
   expect(Number.parseInt(wash.slice(7, 9), 16)).toBe(Math.round(0.12 * 255));
   // Off it is transparent: a chip waits on the page itself.

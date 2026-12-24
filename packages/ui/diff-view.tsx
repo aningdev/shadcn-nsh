@@ -255,10 +255,10 @@ function HunkAction(props: {
  * One look's parts merged with the app's, each read where the view reads it, never here: spreading
  * the look's getters would capture the colors of the appearance the page first drew in.
  */
-function mergeParts<T extends object>(base: T, read: (part: keyof T) => unknown): T {
+function mergeParts<T extends object>(base: T, readPart: (part: keyof T) => unknown): T {
   const merged = {} as T;
   for (const part of Object.keys(base) as (keyof T)[]) {
-    Object.defineProperty(merged, part, { enumerable: true, get: () => read(part) });
+    Object.defineProperty(merged, part, { enumerable: true, get: () => readPart(part) });
   }
   return merged;
 }

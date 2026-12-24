@@ -126,7 +126,7 @@ const PROJECT = [
   { name: "lib.rs", days: 0, kb: 12.8 },
 ];
 const sorted = (by: SortBy) =>
-  [...PROJECT].sort((a, b) =>
+  PROJECT.toSorted((a, b) =>
     by === "Name"
       ? a.name.localeCompare(b.name)
       : by === "Date modified"
@@ -592,7 +592,7 @@ function Rows(props: {
       <MarkItem
         label="Starred"
         checked={file().starred}
-        onCheckedChange={(next) => update(file().id, (row) => ({ ...row, starred: next }))}
+        onCheckedChange={(starred) => update(file().id, (row) => ({ ...row, starred }))}
       />
       <Item
         label="Duplicate"

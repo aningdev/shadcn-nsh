@@ -150,7 +150,7 @@ function HeaderButton(props: {
       }}
     >
       <Icon icon={props.icon} size={18} tint={colors.foreground} />
-      {(props.title || platform.desktop === false) && (
+      {(props.title || !platform.desktop) && (
         <Text style={{ fontSize: 13, fontWeight: "500", color: colors.foreground }}>
           {props.title ?? props.label}
         </Text>

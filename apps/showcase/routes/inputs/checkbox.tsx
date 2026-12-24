@@ -67,7 +67,7 @@ function Tile(props: {
       variant="tile"
       checked={props.on}
       disabled={props.disabled}
-      onCheckedChange={(checked) => props.onChange(checked === true)}
+      onCheckedChange={(checked) => props.onChange(checked)}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         {props.icon}
@@ -178,7 +178,7 @@ function Inline(props: {
       checked={props.indeterminate ? "indeterminate" : props.checked}
       disabled={props.disabled}
       size={props.size}
-      onCheckedChange={(checked) => props.onChange?.(checked === true)}
+      onCheckedChange={(checked) => props.onChange?.(checked)}
       style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}
       hoverStyle={{ opacity: 0.85 }}
     >

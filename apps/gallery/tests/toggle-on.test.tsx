@@ -19,7 +19,7 @@ function luminance([r, g, b]: number[]): number {
 }
 
 function contrast(a: number[], b: number[]): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const [hi, lo] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -41,7 +41,7 @@ test("the on-state label contrasts with its face in every theme and appearance",
       await app.press(`text:Theme ${name}`);
       for (const variant of variants) {
         const face = String(app.viewStyle(`id:on-${i}-${variant}`)?.backgroundColor);
-        const ink = String(app.spanStyle(`text:on ${i} ${variant}`)?.color);
+        const ink = app.spanStyle(`text:on ${i} ${variant}`)?.color;
         const ratio = contrast(parseCssColorToRgba(ink).slice(0, 3), over(face, ground));
         const floor = FLOOR[name] ?? TEXT;
         if (ratio < floor)

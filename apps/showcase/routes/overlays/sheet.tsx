@@ -14,8 +14,17 @@ import {
   Send,
   Star,
 } from "lucide";
-import type { JSX } from "nsh";
-import { type InputRef, safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
+import {
+  type InputRef,
+  type JSX,
+  safeArea,
+  Scroll,
+  signal,
+  Text,
+  token,
+  View,
+  windowSize,
+} from "nsh";
 
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

@@ -572,8 +572,8 @@ export function parseConfig(input: unknown): StudioConfig {
   if (colors) config.colors = colors;
   const font = parseFont(input.font);
   if (font) config.font = font;
-  const materials = parseMaterials(input.materials);
-  if (materials) config.materials = materials;
+  const parsedMaterials = parseMaterials(input.materials);
+  if (parsedMaterials) config.materials = parsedMaterials;
 
   return config;
 }
@@ -723,7 +723,7 @@ export function toPatch(config: StudioConfig, base: ThemeSpec): ThemePatch {
 }
 
 function camelBase(id: PaletteId): string {
-  return `${id.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}Theme`;
+  return `${id.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}Theme`;
 }
 
 function keyText(key: string): string {

@@ -158,7 +158,7 @@ export function MarkerContent(props: MarkerContentProps) {
         props.style ?? null,
       ]}
     >
-      {props.announce !== undefined ? props.announce : props.children}
+      {props.announce ?? props.children}
     </Text>
   );
 }

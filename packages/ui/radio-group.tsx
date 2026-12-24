@@ -139,15 +139,15 @@ export function RadioGroup(props: RadioGroupProps) {
   });
   // The set is a field's one control: its label's text is the set's name, and the radios inside
   // keep their own. A label press has nothing to do here, so the registration only names it.
-  const control = useFieldControl(props, {}, () => undefined);
+  const fieldControl = useFieldControl(props, {}, () => undefined);
   const change: RadioGroupValue["change"] = (value, details) => state.setValue(value, details);
   return (
     <RadioGroupContext.Provider value={{ value: state.value, change, invalid: field.invalid }}>
       <BaseRadioGroup
         {...rest}
         invalid={field.invalid()}
-        accessibilityLabel={control.label()}
-        accessibilityDescribedBy={control.describedBy()}
+        accessibilityLabel={fieldControl.label()}
+        accessibilityDescribedBy={fieldControl.describedBy()}
       >
         {props.children}
       </BaseRadioGroup>

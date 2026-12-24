@@ -276,8 +276,8 @@ export function SelectDemo() {
           : s === "size"
             ? a.mb - b.mb
             : b.days - a.days;
-    const out = DOWNLOADS.slice().sort(by);
-    return down() ? out.reverse() : out;
+    const out = DOWNLOADS.toSorted(by);
+    return down() ? out.toReversed() : out;
   });
   const trailing = (f: (typeof DOWNLOADS)[number]) =>
     order() === "size" ? fileSize(f.mb) : order() === "kind" ? f.kind : ago(f.days);

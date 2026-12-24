@@ -179,7 +179,7 @@ describe("exportsOf", () => {
           "export async function load() {}",
         ].join("\n"),
       );
-      expect([...exportsOf(file)].sort()).toEqual(["Button", "SIZE", "Thing", "load"]);
+      expect([...exportsOf(file)].toSorted()).toEqual(["Button", "SIZE", "Thing", "load"]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -191,7 +191,7 @@ describe("exportsOf", () => {
         "\n",
       ),
     );
-    expect([...names].sort()).toEqual(["A", "C", "Icon"]);
+    expect([...names].toSorted()).toEqual(["A", "C", "Icon"]);
   });
 
   test("counts a type export, since a snippet may import the type", () => {

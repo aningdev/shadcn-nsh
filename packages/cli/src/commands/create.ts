@@ -71,8 +71,8 @@ export function templateChoices(index: RegistryIndex): TemplateChoice[] {
 export function schemeFromDirectory(dirName: string): string {
   const cleaned = dirName
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
   if (cleaned === "") return "app";
   return /^[a-z]/.test(cleaned) ? cleaned : `a${cleaned}`;
 }

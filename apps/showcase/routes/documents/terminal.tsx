@@ -79,7 +79,7 @@ export function TerminalDemo() {
     }
     const running = child();
     if (!running) return;
-    const out = (text: string) => write(text.replace(/\r?\n/g, "\r\n"));
+    const out = (text: string) => write(text.replaceAll(/\r?\n/g, "\r\n"));
     running.on("stdout", out);
     running.on("stderr", (text) => out(`\x1b[31m${text}\x1b[0m`));
     running.on("exit", () => {

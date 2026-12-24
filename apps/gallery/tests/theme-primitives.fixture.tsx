@@ -140,7 +140,7 @@ function App() {
         <CarouselPrevious glass accessibilityLabel="Glass arrow" />
       </Carousel>
       <Text>{`focus=${JSON.stringify(feedback.focusRing())}`}</Text>
-      <Text>{`ringTokens=${String(token("ring"))}|${String(token("card"))}`}</Text>
+      <Text>{`ringTokens=${token("ring")}|${token("card")}`}</Text>
       <Text>{`motionFast=${showMotion(motion.fast)}`}</Text>
       <Text>{`motionDefault=${showMotion(motion.base)}`}</Text>
       <Text>{`motionSlow=${showMotion(motion.slow)}`}</Text>

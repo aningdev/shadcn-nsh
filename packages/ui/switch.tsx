@@ -546,14 +546,14 @@ function switchLook(
         }).class,
       ];
       if (!offSurface) {
-        const on = thumbLook(true);
+        const thumbOn = thumbLook(true);
         classes.push(
           lookClasses(
             {
-              backgroundColor: on.backgroundColor,
-              borderColor: on.borderColor,
+              backgroundColor: thumbOn.backgroundColor,
+              borderColor: thumbOn.borderColor,
               borderWidth:
-                on.borderColor !== undefined && on.borderColor !== "transparent"
+                thumbOn.borderColor !== undefined && thumbOn.borderColor !== "transparent"
                   ? stroke.control
                   : 0,
             },

@@ -111,7 +111,7 @@ export function componentPlan(): ComponentDoc[] {
     });
   }
   const rank = (kind: ComponentDoc["kind"]) => KINDS.indexOf(kind);
-  return plan.sort(
+  return plan.toSorted(
     (a, b) =>
       rank(a.kind) - rank(b.kind) || a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug),
   );

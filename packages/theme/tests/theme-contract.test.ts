@@ -75,8 +75,8 @@ describe("theme.json (Theme v7)", () => {
     expect(ours.cssVars.theme["font-sans"]).toBe("system-ui");
     expect(ours.cssVars.theme["font-mono"]).toBe("monospace");
     expect(ours.cssVars.theme.radius).toBe(ours.cssVars.theme["radius-md"]);
-    expect(Object.keys(ours.cssVars.light).sort()).toEqual([...REQUIRED_MODE].sort());
-    expect(Object.keys(ours.cssVars.dark).sort()).toEqual([...REQUIRED_MODE].sort());
+    expect(Object.keys(ours.cssVars.light).toSorted()).toEqual(REQUIRED_MODE.toSorted());
+    expect(Object.keys(ours.cssVars.dark).toSorted()).toEqual(REQUIRED_MODE.toSorted());
   });
 
   test("pairs every surface fill with its ink and emits the chart ramp", () => {

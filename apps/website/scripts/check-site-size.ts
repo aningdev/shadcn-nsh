@@ -36,7 +36,7 @@ for (const entry of fs.readdirSync(siteRoot, { withFileTypes: true })) {
   );
 }
 
-const rows = [...sizes].sort((a, b) => b[1] - a[1]);
+const rows = [...sizes].toSorted((a, b) => b[1] - a[1]);
 const total = rows.reduce((sum, [, bytes]) => sum + bytes, 0);
 const widest = Math.max(...rows.map(([name]) => name.length));
 

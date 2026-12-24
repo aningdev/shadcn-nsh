@@ -106,7 +106,7 @@ test("keys are bound only while the collection is focused and enabled", () => {
   collection.items.register(row("b"));
   expect(active.size).toBe(0);
   collection.focusIn();
-  expect([...active].sort()).toEqual([
+  expect([...active].toSorted()).toEqual([
     "end",
     "enter",
     "home",

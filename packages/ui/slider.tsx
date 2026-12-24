@@ -93,7 +93,7 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
   const field = joinFieldState({ disabled: () => !!props.disabled });
   const fieldRef = signal<SliderRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const control = useFieldControl(props, {
+  const fieldControl = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
@@ -169,8 +169,8 @@ export function Slider<Value extends SliderNumbers = SliderNumbers>(props: Slide
           }}
           axis={props.axis}
           disabled={field.disabled()}
-          accessibilityLabel={control.label()}
-          accessibilityDescribedBy={control.describedBy()}
+          accessibilityLabel={fieldControl.label()}
+          accessibilityDescribedBy={fieldControl.describedBy()}
           class={vertical() ? undefined : "flex-1"}
           trackClass={joinClass(look.trackClass, props.trackClass)}
           indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}

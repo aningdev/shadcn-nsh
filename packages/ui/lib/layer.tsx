@@ -81,7 +81,7 @@ export function Layers() {
   // Read in the JSX expression, not into a local: the body runs once, and a toaster registered
   // after the dialog opened must still draw.
   const ordered = () =>
-    [...registeredLayers()].sort((a, b) => LAYERS[a.layer].order - LAYERS[b.layer].order);
+    registeredLayers().toSorted((a, b) => LAYERS[a.layer].order - LAYERS[b.layer].order);
   return (
     <Each of={ordered()} key={(entry: LayerEntry) => entry.id}>
       {(entry) => entry().draw()}

@@ -72,7 +72,7 @@ describe("seeds.radius", () => {
     const theme = seeded("radius", { radius: 12 });
     const base = numericCorners(baseSpec.controls);
     const corners = numericCorners(theme.spec.controls);
-    expect([...numericCorners(baseSpec.controls).keys()].sort()).toEqual([
+    expect([...numericCorners(baseSpec.controls).keys()].toSorted()).toEqual([
       "chart.legend.corner",
       "choice.corner.pointer",
       "choice.corner.touch",
@@ -90,7 +90,7 @@ describe("seeds.radius", () => {
   });
 
   test("finds every corner field, with none left for a future rename to skip", () => {
-    expect(cornerSites(baseSpec.controls).sort()).toEqual([...CORNER_SITES].sort());
+    expect(cornerSites(baseSpec.controls).toSorted()).toEqual(CORNER_SITES.toSorted());
   });
 
   test("keeps role references and `full`", () => {

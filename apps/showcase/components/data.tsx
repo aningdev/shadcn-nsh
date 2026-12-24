@@ -5,8 +5,7 @@
 // from the same `cardSurface` and `density`.
 
 import { Circle } from "lucide";
-import { Text, View, type ViewStyle } from "nsh";
-import type { JSX } from "nsh";
+import { type JSX, Text, View, type ViewStyle } from "nsh";
 
 import { plotAxisText } from "@/components/ui/plot";
 import { Toggle } from "@/components/ui/toggle";

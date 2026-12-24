@@ -427,19 +427,19 @@ const DEPTH_RANGES = [
 /** A book of `levels` a side, each level's size growing away from the spread. */
 function book(levels: number): DepthRow[] {
   const r = random(83);
-  const size = (k: number) => {
+  const levelSize = (k: number) => {
     const wall = r() < 0.1 ? 3.2 : 1;
     return (30 + k * 11) * (0.6 + r() * 0.8) * wall;
   };
   const rows: DepthRow[] = [];
   let bid = 0;
   for (let k = 0; k < levels; k++) {
-    bid += size(k);
+    bid += levelSize(k);
     rows.unshift({ price: Math.round((MID - TICK * (k + 1)) * 100) / 100, bid: Math.round(bid) });
   }
   let ask = 0;
   for (let k = 0; k < levels; k++) {
-    ask += size(k + levels);
+    ask += levelSize(k + levels);
     rows.push({ price: Math.round((MID + TICK * (k + 1)) * 100) / 100, ask: Math.round(ask) });
   }
   return rows;
@@ -456,14 +456,8 @@ function Depth() {
   const rows = () => book(Number(range()));
   const lo = () => rows()[0].price - TICK;
   const hi = () => rows()[rows().length - 1].price + TICK;
-  const bids = () =>
-    rows()
-      .filter((row) => row.bid != null)
-      .pop()?.bid ?? 0;
-  const asks = () =>
-    rows()
-      .filter((row) => row.ask != null)
-      .pop()?.ask ?? 0;
+  const bids = () => rows().findLast((row) => row.bid != null)?.bid ?? 0;
+  const asks = () => rows().findLast((row) => row.ask != null)?.ask ?? 0;
   const top = () => Math.max(bids(), asks()) * 1.18;
   const shown = () => rows()[tip()] ?? rows()[0];
   const side = (): "bid" | "ask" => (shown().bid != null ? "bid" : "ask");
@@ -1207,7 +1201,7 @@ function Revenue() {
             exit: { duration: 180 },
             pointer: { stiffness: 420, damping: 40 },
           }}
-          onHoverChange={({ index }) => hover.set(index)}
+          onHoverChange={({ index: pointIndex }) => hover.set(pointIndex)}
           focusVisibleStyle={{ ...feedback.focusRing({ offset: 4 }), borderRadius: RING / 2 }}
           style={{ width: RING, height: RING }}
           colorScale={{ type: "ordinal", range: palette() }}
@@ -1454,7 +1448,7 @@ function Sales() {
           }}
           // The band of the month under the pointer: a soft tint over it.
           crossLine="band"
-          onHoverChange={({ index }) => hover.set(index)}
+          onHoverChange={({ index: pointIndex }) => hover.set(pointIndex)}
           focusVisibleStyle={feedback.focusRing({ offset: 4 })}
           style={{ height: SALES_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
         >
@@ -1996,10 +1990,10 @@ function Funnel() {
                   const a = halfFor(rows()[k].count, width) * width;
                   const b = halfFor(rows()[k + 1].count, width) * width;
                   const [aR, aL, bR, bL] = [a + mid, mid - a, b + mid, mid - b];
-                  const wash = cx.createLinearGradient(0, y0, 0, y1);
-                  wash.addColorStop(0, alpha(color, 0.22 * TIERS[k]));
-                  wash.addColorStop(1, alpha(color, 0.22 * TIERS[k + 1]));
-                  cx.fillStyle = wash;
+                  const washGradient = cx.createLinearGradient(0, y0, 0, y1);
+                  washGradient.addColorStop(0, alpha(color, 0.22 * TIERS[k]));
+                  washGradient.addColorStop(1, alpha(color, 0.22 * TIERS[k + 1]));
+                  cx.fillStyle = washGradient;
                   // The neck runs into the hovered stage, or fades with the others.
                   cx.globalAlpha = hover() == null || hover() === k + 1 || hover() === k ? 1 : 0.35;
                   cx.beginPath();
@@ -2267,7 +2261,7 @@ function Candles() {
       <Text style={{ color: colors.foreground }}>{fixed(v)}</Text>
     </Text>
   );
-  const motion = {
+  const chartMotion = {
     appear: { duration: 800, easing: "easeOut" },
     enter: { duration: 120 },
     exit: { duration: 160 },
@@ -2330,7 +2324,7 @@ function Candles() {
           }}
           appearGeneration={span()}
           // No pointer spring: the other plot marks the same day at once, so both move together.
-          motion={motion}
+          motion={chartMotion}
           accessibilityLabel={`NSHL daily candles, ${span()}: ${fixed(rows()[0].open)} to ${fixed(last().close)}, ${signed(total())}%`}
           accessibilityValue={{
             text:
@@ -2398,7 +2392,7 @@ function Candles() {
           xScale={{ type: "band", paddingInner: CANDLE_PAD.inner, paddingOuter: CANDLE_PAD.outer }}
           yScale={{ type: "linear", domain: [0, topVolume()] }}
           appearGeneration={span()}
-          motion={motion}
+          motion={chartMotion}
           accessibilityLabel={`NSHL volume, ${span()}: ${fixed(rows().reduce((s, c) => s + c.volume, 0) / rows().length, 1)} million a day`}
           accessibilityValue={{
             text:
@@ -2656,7 +2650,7 @@ const RISK_ORDER = [
   ...HOLDINGS.map((h) => ({ ticker: h.ticker, vol: h.p["3Y"][0] })),
   { ticker: "SPX", vol: SPX["3Y"][0] },
 ]
-  .sort((a, b) => a.vol - b.vol)
+  .toSorted((a, b) => a.vol - b.vol)
   .map((r) => r.ticker);
 const riskRows = (period: RiskPeriod): RiskRow[] =>
   RISK_ORDER.map((ticker) => {
@@ -2814,7 +2808,7 @@ function RiskReturn() {
               shown() &&
               `${shown()!.name}: ${pct(shown()!.ret)} return, ${fixed(shown()!.vol, 1)}% volatility, Sharpe ${fixed(sharpe(shown()!))}`,
           }}
-          onHoverChange={({ index }) => hover.set(index)}
+          onHoverChange={({ index: pointIndex }) => hover.set(pointIndex)}
           focusVisibleStyle={feedback.focusRing({ offset: 4 })}
           style={{ height: RISK_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
         >
@@ -2993,7 +2987,7 @@ const targets = (c: Coverage): Target[] =>
       revised: (mean / prior - 1) * 100,
       dir: (mean >= price ? "success" : "destructive") as Target["dir"],
     }))
-    .sort((a, b) => b.meanUp - a.meanUp);
+    .toSorted((a, b) => b.meanUp - a.meanUp);
 const UPSIDE_DOMAIN: [number, number] = [-55, 85];
 const UPSIDE_TICKS = pointer ? [-50, -25, 0, 25, 50, 75] : [-50, 0, 50];
 const TARGET_ROW = pointer ? 30 : 34;
@@ -3001,7 +2995,7 @@ const TARGET_ROW = pointer ? 30 : 34;
 const tickersOf = (rows: Target[]) => (v: number) => rows[v].ticker;
 const dollars = (v: number) => `$${v >= 1000 ? count(v) : fixed(v, v < 100 ? 2 : 0)}`;
 const median = (values: number[]) => {
-  const s = [...values].sort((a, b) => a - b);
+  const s = values.toSorted((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
@@ -3233,13 +3227,17 @@ type Session = {
 };
 /** `n` rows of `size` days each, the latest last: the last day's close, the
  * days' volume summed, up or down from the row before. */
-function sessions(n: number, size: number, name: (d: Date) => [string, string]): Session[] {
+function sessions(
+  n: number,
+  daysPerSession: number,
+  name: (d: Date) => [string, string],
+): Session[] {
   const out: Session[] = [];
   for (let k = n; k >= 1; k--) {
-    const end = TAPE.length - (k - 1) * size;
-    const days = TAPE.slice(end - size, end);
+    const end = TAPE.length - (k - 1) * daysPerSession;
+    const days = TAPE.slice(end - daysPerSession, end);
     const lastDay = days[days.length - 1];
-    const prior = TAPE[end - size - 1]?.close ?? days[0].close;
+    const prior = TAPE[end - daysPerSession - 1]?.close ?? days[0].close;
     const [label, title] = name(lastDay.date);
     out.push({
       label,

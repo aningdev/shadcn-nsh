@@ -67,7 +67,7 @@ test("spinner shapes and indeterminate progress sweeps follow the active theme",
   await app.waitFor("text:theme:winui");
   expect(spinner().frame).toMatchObject({ width: 40, height: 40 });
   expect(hasCanvas()).toBe(true);
-  const winuiBars = movingBars(app).sort((a, b) => a - b);
+  const winuiBars = movingBars(app).toSorted((a, b) => a - b);
   expect(winuiBars).toHaveLength(2);
   expect(Math.abs(winuiBars[0]! - 0.4) < 0.005).toBe(true);
   expect(Math.abs(winuiBars[1]! - 0.6) < 0.005).toBe(true);

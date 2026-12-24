@@ -142,7 +142,7 @@ export function createReorder(options: ReorderOptions = {}): ReorderController {
     if (!order || order.length === 0) return list;
     const rank = new Map<string, number>();
     order.forEach((key, index) => rank.set(key, index));
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       const ai = rank.get(a.key);
       const bi = rank.get(b.key);
       if (ai === undefined) return bi === undefined ? 0 : 1;
@@ -185,8 +185,7 @@ export function createReorder(options: ReorderOptions = {}): ReorderController {
         }
         if (placed.some((entry) => entry.at === null)) continue;
         const keys = placed
-          .slice()
-          .sort((a, b) => {
+          .toSorted((a, b) => {
             const av = horizontal ? a.at!.x : a.at!.y;
             const bv = horizontal ? b.at!.x : b.at!.y;
             if (av !== bv) return av - bv;
@@ -194,11 +193,7 @@ export function createReorder(options: ReorderOptions = {}): ReorderController {
           })
           .map((entry) => entry.row.key);
         const previous = visualOrder();
-        if (
-          !previous ||
-          previous.length !== keys.length ||
-          previous.some((key, i) => key !== keys[i])
-        ) {
+        if (previous?.length !== keys.length || previous.some((key, i) => key !== keys[i])) {
           setOrder(keys);
         }
       } while (rerun && active() && !disposed);
@@ -309,7 +304,7 @@ export function createReorder(options: ReorderOptions = {}): ReorderController {
     layout,
     indicator: (row) => {
       const at = mark();
-      return at && at.row === row.key ? at.side : null;
+      return at?.row === row.key ? at.side : null;
     },
     orderKeys: () => (active() ? ordered().map((row) => row.key) : undefined),
     register: (row) => {

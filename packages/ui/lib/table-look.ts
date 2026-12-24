@@ -55,7 +55,7 @@ export const dataTableClasses: DataTableClasses = {
   get root() {
     return tableFrame().class;
   },
-  header: `${band}`,
+  header: band,
   // On touch the resize handle at a column's trailing edge takes a finger 10 points into the cell
   // (its hit slop), so the sort button ends before it.
   headerCell: pointer ? "ps-2 pe-1" : "ps-2 pe-4",

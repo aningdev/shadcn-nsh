@@ -98,7 +98,7 @@ test("ShortcutInput Label and Field name the field, and an invalid Field marks i
   expect(invalid?.borderColors?.[0]).not.toBe(rest?.borderColors?.[0]);
 
   await app.press("id:off-toggle");
-  await app.waitUntil(() => app.enabled("id:tab") === false);
+  await app.waitUntil(() => !app.enabled("id:tab"));
   expect(app.viewStyle("id:tab")?.effectiveOpacity).toBe(0.5);
 });
 

@@ -167,9 +167,8 @@ export function Tree(props: TreeProps) {
       listClass={joinClass("p-1.5", props.listClass)}
       itemClass={joinClass(treeItemClass(props.renderItem === undefined), props.itemClass)}
       renderItem={
-        props.renderItem === undefined
-          ? (entry) => <TreeRow entry={entry} {...chosenRowLook(() => chosen(entry.id))} />
-          : props.renderItem
+        props.renderItem ??
+        ((entry) => <TreeRow entry={entry} {...chosenRowLook(() => chosen(entry.id))} />)
       }
       style={[treeFrame().style, props.style ?? null]}
     />

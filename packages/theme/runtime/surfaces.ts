@@ -399,6 +399,10 @@ function compileSurfaceLayerAt(
       case "windows":
         platformProps.windows = { backdrop: { material: "blur" } };
         break;
+      case "android":
+      case "linux":
+      case "web":
+        break;
     }
   }
 
@@ -416,12 +420,7 @@ function compileSurfaceLayerAt(
     } else {
       style.boxShadow = highlight;
     }
-  } else if (
-    mode === "css" &&
-    material !== null &&
-    material.glass !== undefined &&
-    (layer.sheen ?? []).length === 0
-  ) {
+  } else if (mode === "css" && material?.glass !== undefined && (layer.sheen ?? []).length === 0) {
     const highlight = `inset 0 1px 0 ${MATERIAL_CSS_TOP_HIGHLIGHT[scheme]}`;
     const existing = style.boxShadow;
     if (typeof existing === "string" && existing !== "none") {
@@ -529,12 +528,10 @@ function requestKey(request: SurfaceRequest): string {
     return `role:${request.role}|n:${nested}|e:${elevation}|i:${interactive}`;
   }
   const host = request.host ?? "own";
-  const material =
-    request.material === undefined
-      ? "default"
-      : request.material === null
-        ? "null"
-        : request.material;
+  let material: string;
+  if (request.material === undefined) material = "default";
+  else if (request.material === null) material = "null";
+  else material = request.material;
   const part =
     request.layer === "chrome" || request.layer === "popover" || request.layer === "modal"
       ? (request.part ?? LAYER_DEFAULT_PART[request.layer])

@@ -84,7 +84,7 @@ export function outline(source: string): Section[] {
     const current = out.at(-1);
     if (marker) {
       current!.body.push(line);
-      if (fence && fence[1]!.startsWith(marker)) marker = null;
+      if (fence?.[1]?.startsWith(marker)) marker = null;
       continue;
     }
     if (fence) {
@@ -117,7 +117,7 @@ export function outline(source: string): Section[] {
  * everything else, then controlled. A title is placed by its first word.
  */
 function exampleRank(title: string): number {
-  const first = title.split(/\s+/)[0]!.replace(/`/g, "");
+  const first = title.split(/\s+/)[0]!.replaceAll("`", "");
   if (["Variant", "Tone"].includes(first)) return 1;
   if (first === "Size") return 2;
   if (["Disabled", "Invalid", "Read-only", "Loading"].includes(first)) return 3;
@@ -133,7 +133,7 @@ function headings(source: string): string[] {
   for (const line of lines) {
     const fence = /^(`{3,}|~{3,})/.exec(line);
     if (marker) {
-      if (fence && fence[1]!.startsWith(marker)) marker = null;
+      if (fence?.[1]?.startsWith(marker)) marker = null;
       continue;
     }
     if (fence) {
@@ -412,8 +412,8 @@ function main(): void {
         if (!modules.has(id)) modules.set(id, exportsOf(moduleFile));
         const exported = modules.get(id)!;
         const names = match[1]!
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .replace(/\/\/.*$/gm, "")
+          .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+          .replaceAll(/\/\/.*$/gm, "")
           .split(",")
           .map((raw) => raw.trim().replace(/^type\s+/, ""))
           .filter(Boolean);
@@ -490,11 +490,11 @@ function main(): void {
     if (description !== palette.description) {
       fail(`${where}: description does not match apps/showcase/lib/palettes.ts`);
     }
-    const outline = themeOutline(source);
-    outlines.push(outline);
+    const pageOutline = themeOutline(source);
+    outlines.push(pageOutline);
     const expected = expectedThemeOutline(palette.id);
-    if (outline.join("\n") !== expected.join("\n")) {
-      fail(`${where}: headings are not the shared outline (${outline.join(" | ")})`);
+    if (pageOutline.join("\n") !== expected.join("\n")) {
+      fail(`${where}: headings are not the shared outline (${pageOutline.join(" | ")})`);
     }
     for (const part of [
       `<ThemeIntro id="${palette.id}" />`,

@@ -261,7 +261,7 @@ export function sheetGrabber(): ViewStyle {
  * (`shape.modal`) so nothing enters the rounded corners, and the gap under the grabber before
  * the first row. */
 export function sheetTopBand(): { paddingTop: number; gap: number } {
-  const corner = Number(shape.modal);
+  const corner = shape.modal;
   return { paddingTop: Math.max(Number.isFinite(corner) ? corner : 0, 8), gap: 14 };
 }
 

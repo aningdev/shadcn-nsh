@@ -215,14 +215,14 @@ export function OtpInputDemo() {
                   last.set("Signed in");
                   return;
                 }
-                const left = tries() - 1;
-                tries.set(left);
-                if (left === 0) {
+                const triesLeft = tries() - 1;
+                tries.set(triesLeft);
+                if (triesLeft === 0) {
                   phase.set(locked);
                   last.set("Locked: too many tries");
                 } else {
                   phase.set(wrongSignIn);
-                  last.set(`Wrong code: ${left} left`);
+                  last.set(`Wrong code: ${triesLeft} left`);
                 }
                 signInCode.set("");
               }, 500);

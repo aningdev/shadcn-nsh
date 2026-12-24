@@ -5,15 +5,15 @@
  */
 import path from "node:path";
 
-import {
-  type NshDependency,
-  type Registry,
-  type RegistryFile,
-  type RegistryIndex,
-  type RegistryIndexItem,
-  type RegistryItem,
-  type RegistryMeta,
-  type RegistryMove,
+import type {
+  NshDependency,
+  Registry,
+  RegistryFile,
+  RegistryIndex,
+  RegistryIndexItem,
+  RegistryItem,
+  RegistryMeta,
+  RegistryMove,
 } from "../types";
 import { defaultTarget } from "./paths";
 

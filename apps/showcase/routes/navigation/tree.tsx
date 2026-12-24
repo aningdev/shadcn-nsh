@@ -153,10 +153,10 @@ const sidebar: TreeItem[] = [
 ];
 
 /** 100 folders of 100 files: 10 100 items. */
-const large: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
+const large: TreeItem[] = Array.from({ length: 100 }, (folderSlot, f) => ({
   id: `f${f}`,
   label: `Folder ${String(f + 1).padStart(3, "0")}`,
-  children: Array.from({ length: 100 }, (_, i) => ({
+  children: Array.from({ length: 100 }, (fileSlot, i) => ({
     id: `f${f}/${i}`,
     label: `file-${f + 1}-${i + 1}.log`,
   })),

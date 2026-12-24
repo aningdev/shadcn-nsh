@@ -53,7 +53,7 @@ type Frame = {
 
 const demos = [...catalog().components.map((component) => component.id), ...PAGE_DEMOS]
   .filter((name) => !only || only.includes(name))
-  .sort();
+  .toSorted();
 if (demos.length === 0) {
   console.error(`check:first-frame: no demo to run${only ? ` (--only ${only.join(",")})` : ""}`);
   process.exit(1);

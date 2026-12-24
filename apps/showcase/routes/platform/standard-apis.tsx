@@ -337,7 +337,7 @@ function WebSockets() {
         const finish = (error?: Error, bytes?: string) => {
           if (settled) return;
           settled = true;
-          clearTimeout(timer);
+          clearTimeout(timeout);
           drop(stop);
           ws.onopen = null;
           ws.onmessage = null;
@@ -347,7 +347,7 @@ function WebSockets() {
           if (error) reject(error);
           else resolve({ text: text ?? "", bytes: bytes ?? "" });
         };
-        const timer = setTimeout(() => finish(new Error("WebSocket echo timed out")), 5000);
+        const timeout = setTimeout(() => finish(new Error("WebSocket echo timed out")), 5000);
         ws.onopen = () => ws.send("Hello global");
         ws.onmessage = (event) => {
           if (text === undefined) {

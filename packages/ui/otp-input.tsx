@@ -103,7 +103,7 @@ export function OtpInput(props: OtpInputProps) {
   });
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const control = useFieldControl(props, {
+  const fieldControl = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
@@ -134,8 +134,8 @@ export function OtpInput(props: OtpInputProps) {
       length={props.maxLength}
       value={code.value()}
       onChange={(event) => code.setValue(event.value, baseChange())}
-      accessibilityLabel={control.label()}
-      accessibilityDescribedBy={control.describedBy()}
+      accessibilityLabel={fieldControl.label()}
+      accessibilityDescribedBy={fieldControl.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}
       style={fieldStyle()}
       class={joinClass(look.fit, props.class)}

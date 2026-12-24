@@ -161,8 +161,7 @@ function presetSpec(
           : distance
         : -distance;
   const axis = side === "top" || side === "bottom" ? "translateY" : "translateX";
-  const frames = <T extends number>(from: T, to: number): [number, number] =>
-    exit ? [to, from] : [from, to];
+  const frames = (from: number, to: number): [number, number] => (exit ? [to, from] : [from, to]);
   const timing = exit ? motion[p.exitRole] : p.timing;
   return {
     duration: timing.duration,

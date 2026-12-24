@@ -224,7 +224,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
   /** The card's face: the chosen one while `on`, the rejected edge where `invalid`. The chosen face
    * is chosen in JS, so an app's `checked:` / `selected:` class comes after it and wins in that state. */
   const card = (): ViewStyle => {
-    const on = lit();
+    const isOn = lit();
     const glide = motion.indicatorGlide;
     const timed =
       glide.spring && !reduceMotion()
@@ -240,11 +240,11 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       borderColor:
         !read(o?.disabled) && read(o?.invalid)
           ? colors.destructive
-          : on
+          : isOn
             ? colors.primaryInk
             : colors.border,
-      backgroundColor: on ? tints.primary : colors.secondary,
-      boxShadow: on ? "none" : controlFace("raised").style.boxShadow,
+      backgroundColor: isOn ? tints.primary : colors.secondary,
+      boxShadow: isOn ? "none" : controlFace("raised").style.boxShadow,
       // motion: box-shadow is elevation, and the platform's indicator glide is a spring;
       // reduced motion falls back to an instant change.
       transitionProperty: reduceMotion()

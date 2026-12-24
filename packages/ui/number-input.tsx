@@ -112,7 +112,7 @@ export function NumberInput(props: NumberInputProps) {
   });
   const fieldRef = signal<NumberInputRef | undefined>(undefined);
   // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const control = useFieldControl(props, {
+  const fieldControl = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
@@ -152,8 +152,8 @@ export function NumberInput(props: NumberInputProps) {
           if (pointer && !focused() && !field.disabled()) fieldRef()?.focus();
           number.setValue(event.value, baseChange());
         }}
-        accessibilityLabel={control.label()}
-        accessibilityDescribedBy={control.describedBy()}
+        accessibilityLabel={fieldControl.label()}
+        accessibilityDescribedBy={fieldControl.describedBy()}
         accessibilityState={controlAccessibilityState(field, props)}
         onFocus={() => {
           focused.set(true);

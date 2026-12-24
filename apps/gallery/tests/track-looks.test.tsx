@@ -70,7 +70,7 @@ test("each theme's tracks keep their fill", async () => {
       await app.press(`text:Theme ${name}`);
       const row: Record<string, string> = {};
       for (const id of ["tabs", "group", "toolbar"])
-        row[id] = String(app.viewStyle(`id:${id}`)?.backgroundColor ?? "none");
+        row[id] = app.viewStyle(`id:${id}`)?.backgroundColor ?? "none";
       actual[`${name} ${mode}`] = row;
     }
   }

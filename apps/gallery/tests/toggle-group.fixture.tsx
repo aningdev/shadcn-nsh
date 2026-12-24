@@ -36,7 +36,7 @@ function App() {
           B
         </Toggle>
       </ToggleGroup>
-      <Text>{() => `many=${[...many()].sort().join(",")}`}</Text>
+      <Text>{() => `many=${many().toSorted().join(",")}`}</Text>
       <ToggleGroup
         accessibilityLabel="Many"
         multiple
@@ -58,7 +58,7 @@ function App() {
         accessibilityLabel="Uncontrolled"
         multiple
         defaultValue={["a"]}
-        onValueChange={(next) => changed.set([...next].sort().join(",") || "none")}
+        onValueChange={(next) => changed.set(next.toSorted().join(",") || "none")}
       >
         <Toggle value="a" accessibilityLabel="Default A">
           A

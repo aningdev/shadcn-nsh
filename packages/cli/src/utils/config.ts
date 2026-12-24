@@ -20,7 +20,7 @@ function filesFrom(value: unknown): Record<string, string> | undefined {
 /** Keys in code-unit order, the order `nsh-ui.json` writes `files` in. */
 export function sortedFiles(files: Record<string, string>): Record<string, string> {
   const sorted: Record<string, string> = {};
-  for (const key of Object.keys(files).sort()) sorted[key] = files[key]!;
+  for (const key of Object.keys(files).toSorted()) sorted[key] = files[key]!;
   return sorted;
 }
 

@@ -29,7 +29,7 @@ const NOT_APPLICABLE: Record<string, string> = {
 
 /** A source with its comments removed, so prose about a type is not an assertion. */
 const code = (source: string) =>
-  source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ""));
+  source.replaceAll(/\/\*[\s\S]*?\*\//g, (comment) => comment.replaceAll(/[^\n]/g, ""));
 
 /** The component's own exported type aliases and interfaces, from its module. */
 function exportedTypes(source: string, file: string): string[] {

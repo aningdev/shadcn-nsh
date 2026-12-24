@@ -160,7 +160,7 @@ async function main(argv: string[]): Promise<number> {
     );
     if (left.length === 0) return 0;
     if (failed || Date.now() + POLL_MS > deadline) {
-      for (const { c, s } of results.filter(({ s }) => !s.ok))
+      for (const { c, s } of results.filter(({ s: check }) => !check.ok))
         console.error(`FAIL  ${c.name}: ${s.detail}`);
       return 1;
     }

@@ -102,7 +102,7 @@ function axesLine(): string {
   const axes = CHOICES.find((choice) => choice.theme.id === activeTheme().id)?.axes;
   if (!axes) return "L1 axes: none, written in L2";
   return `L1 axes: ${Object.entries(axes)
-    .map(([axis, value]) => `${axis} ${String(value)}`)
+    .map(([axis, value]) => `${axis} ${value}`)
     .join(", ")}`;
 }
 
@@ -252,10 +252,7 @@ export function SpecimenDemo() {
             <Switch checked={alerts()} onCheckedChange={(checked) => alerts.set(checked)}>
               Alerts
             </Switch>
-            <Checkbox
-              checked={publish()}
-              onCheckedChange={(checked) => publish.set(checked === true)}
-            >
+            <Checkbox checked={publish()} onCheckedChange={(checked) => publish.set(checked)}>
               Publish
             </Checkbox>
           </DemoRow>

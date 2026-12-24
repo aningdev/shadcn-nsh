@@ -96,7 +96,7 @@ function candles(stock: Stock, period: Period): Candle[] {
   for (const m of minutes) {
     const t = m.t - ((m.t - OPEN) % span);
     const last = out[out.length - 1];
-    if (last && last.t === t) {
+    if (last?.t === t) {
       last.h = Math.max(last.h, m.h);
       last.l = Math.min(last.l, m.l);
       last.c = m.c;

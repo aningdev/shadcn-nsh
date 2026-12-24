@@ -113,7 +113,7 @@ const pixels = (
   sample: (x: number, y: number, c: number) => number,
 ): number[][] =>
   Array.from({ length: height }, (_, y) =>
-    Array.from({ length: width * channels }, (_, i) =>
+    [...Array(width * channels).keys()].map((i) =>
       sample(Math.floor(i / channels), y, i % channels),
     ),
   );

@@ -36,8 +36,8 @@ const ROLES = [
 ] as const satisfies readonly (SurfaceRole | ControlFaceRole | "indicator")[];
 
 /** One surface as it reaches the view: its material, style, platform props and blur. */
-const materialLabel = (material: Material | null | undefined): string | null =>
-  material ? material.name : null;
+const materialLabel = (surfaceMaterial: Material | null | undefined): string | null =>
+  surfaceMaterial ? surfaceMaterial.name : null;
 
 const LAYER_NAMES = {
   chrome: "chrome",
@@ -48,16 +48,20 @@ const LAYER_NAMES = {
 } as const;
 
 const roleLine = (role: SurfaceRole | ControlFaceRole | "indicator") => {
-  const { material, materialMode, materialStyle, platformProps } =
-    role === "indicator"
-      ? control("tabs").indicator
-      : role === "raised" || role === "primary"
-        ? controlFace(role)
-        : role in LAYER_NAMES
-          ? resolveSurface({ layer: LAYER_NAMES[role as keyof typeof LAYER_NAMES] })
-          : resolveSurface({ role: role as ViewSurfaceRole });
+  const {
+    material: resolvedMaterial,
+    materialMode,
+    materialStyle,
+    platformProps,
+  } = role === "indicator"
+    ? control("tabs").indicator
+    : role === "raised" || role === "primary"
+      ? controlFace(role)
+      : role in LAYER_NAMES
+        ? resolveSurface({ layer: LAYER_NAMES[role as keyof typeof LAYER_NAMES] })
+        : resolveSurface({ role: role as ViewSurfaceRole });
   return JSON.stringify({
-    material: materialLabel(material),
+    material: materialLabel(resolvedMaterial),
     mode: materialMode,
     background: materialStyle.backgroundColor ?? null,
     filter: materialStyle.backdropFilter ?? null,

@@ -31,7 +31,7 @@ describe("demo axis coverage", () => {
       'const TONES = ["info", "success"];\nfunction Row() { return <Badge tone="neutral" />; }\nconst view = <>{TONES.map((tone) => <Badge tone={tone} />)}<Row /></>;\n',
     );
 
-    expect([...demoLiterals(file, new Set(["Badge"]))].sort()).toEqual([
+    expect([...demoLiterals(file, new Set(["Badge"]))].toSorted()).toEqual([
       "info",
       "neutral",
       "success",

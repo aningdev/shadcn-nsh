@@ -995,17 +995,17 @@ function More() {
 
 const loadingRows = ["Design review", "Write release notes", "Ship the next build"];
 
-function wait(ms: number, signal: AbortSignal) {
+function wait(ms: number, abortSignal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
+    abortSignal.addEventListener(
       "abort",
       () => {
         clearTimeout(timer);
         reject(
-          signal.reason instanceof Error
-            ? signal.reason
-            : new Error(String(signal.reason ?? "aborted")),
+          abortSignal.reason instanceof Error
+            ? abortSignal.reason
+            : new Error(String(abortSignal.reason ?? "aborted")),
         );
       },
       { once: true },
@@ -1024,8 +1024,8 @@ function SkeletonRows() {
 }
 
 function LoadedRows(props: { attempt: () => number }) {
-  const rows = resource(async ({ signal }) => {
-    await wait(900, signal);
+  const rows = resource(async ({ signal: abort }) => {
+    await wait(900, abort);
     return loadingRows;
   });
   return (

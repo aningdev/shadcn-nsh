@@ -272,7 +272,7 @@ export function BubbleReactions(props: BubbleReactionsProps) {
   const bubble = BubbleContext();
   effect(() => bubble?.hang(side()));
   const look = () => lookClasses(bubbleLook.reactions(side(), align()));
-  const ink = () => lookClasses(bubbleLook.reactionText);
+  const reactionInk = () => lookClasses(bubbleLook.reactionText);
   return (
     <View
       {...rest}
@@ -283,7 +283,7 @@ export function BubbleReactions(props: BubbleReactionsProps) {
       // Chrome, not words: a reaction stays out of the turn's selection.
       style={[look().rest, { userSelect: "none" }, props.style ?? null]}
     >
-      <AsText class={ink().class} style={ink().rest}>
+      <AsText class={reactionInk().class} style={reactionInk().rest}>
         {props.children}
       </AsText>
     </View>

@@ -165,15 +165,15 @@ function aliases(value: string): string {
     keep,
   );
   const resolved = replaced
-    .replace(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) => {
+    .replaceAll(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) => {
       const c = readToken(name);
       return typeof c === "string" ? c : whole;
     })
-    .replace(/\{([a-z0-9-]+)\}/g, (whole, name: string) => {
+    .replaceAll(/\{([a-z0-9-]+)\}/g, (whole, name: string) => {
       const c = readToken(name);
       return typeof c === "string" ? c : whole;
     });
-  return resolved.replace(
+  return resolved.replaceAll(
     new RegExp(`${UNRESOLVED_OPEN}(\\d+)${UNRESOLVED_CLOSE}`, "g"),
     (_, i: string) => kept[Number(i)]!,
   );

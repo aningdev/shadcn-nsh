@@ -310,7 +310,8 @@ function macosMaterialName(
       return "popover";
     case "tooltip":
       return "toolTip";
-    default:
+    case "base":
+    case "sticky":
       return undefined;
   }
 }

@@ -49,7 +49,7 @@ export function files(root: string): string[] {
       if (!CODE.test(entry.name) || SKIP_FILES.test(entry.name)) return [];
       return [path.relative(root, full)];
     });
-  return ROOTS.flatMap((dir) => walk(path.join(root, dir))).sort();
+  return ROOTS.flatMap((dir) => walk(path.join(root, dir))).toSorted();
 }
 
 /** Every `sidebar-*` mention under `root`'s `packages/` and `apps/`. */

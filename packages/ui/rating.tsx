@@ -324,8 +324,10 @@ function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undef
     },
     /** A filled star's ink: the page's for `neutral`, else the tone's. */
     get ink(): string {
-      const t = tone();
-      return t === undefined || t === "neutral" ? colors.foreground : toneColor(t);
+      const activeTone = tone();
+      return activeTone === undefined || activeTone === "neutral"
+        ? colors.foreground
+        : toneColor(activeTone);
     },
     /** A star's side, in points. */
     get starSize(): number {

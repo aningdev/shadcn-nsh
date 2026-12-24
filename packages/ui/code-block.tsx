@@ -422,14 +422,12 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
   const variant = () => props.variant ?? "default";
   const marked = () => variant() === "added" || variant() === "removed";
   const look = () => lookClasses(codeBlockLook.line(variant(), block.size));
-  const gutter = () =>
-    lookClasses(
-      codeBlockLook.gutter(
-        block.variant,
-        block.size,
-        lines?.digits || Math.max(2, String(props.lineNumber ?? number).length),
-      ),
-    );
+  const gutter = () => {
+    const digits = lines?.digits;
+    const fallback = Math.max(2, String(props.lineNumber ?? number).length);
+    if (digits) return lookClasses(codeBlockLook.gutter(block.variant, block.size, digits));
+    return lookClasses(codeBlockLook.gutter(block.variant, block.size, fallback));
+  };
   const marker = () => lookClasses(codeBlockLook.marker(variant(), block.size));
   const code = () => lookClasses(codeBlockLook.code(block.variant, block.size));
   return (

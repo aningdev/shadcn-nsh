@@ -730,11 +730,7 @@ function ToasterView(props: { store: ToasterStore; overrides: ToasterProps }) {
   // The props this view is drawn with are what its stack counts by: a toast raised before it
   // mounts took the store's defaults, one raised after it takes these.
   applyLimits(props.store, limit(), stay());
-  const newest = () =>
-    props.store
-      .shown()
-      .filter((entry) => entry.status !== "ending")
-      .at(-1);
+  const newest = () => props.store.shown().findLast((entry) => entry.status !== "ending");
   const draw = () => {
     return (
       <Overlay

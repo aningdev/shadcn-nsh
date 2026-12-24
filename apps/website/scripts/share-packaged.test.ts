@@ -53,7 +53,7 @@ describe("sharePackaged", () => {
     const sharing = sharePackaged(packages, root);
 
     expect(sharing.files).toBe(2);
-    expect(fs.readdirSync(path.join(root, SHARED_ROOT)).sort()).toEqual([
+    expect(fs.readdirSync(path.join(root, SHARED_ROOT)).toSorted()).toEqual([
       "nsh.f7172ac639.wasm",
       "nsh.f7bcf3ed35.js",
     ]);
@@ -125,7 +125,7 @@ describe("sharePackaged", () => {
     const sharing = sharePackaged(packages, root);
 
     expect(sharing.dropped).toBe(20);
-    expect(fs.readdirSync(path.join(root, "demos/button")).sort()).toEqual([
+    expect(fs.readdirSync(path.join(root, "demos/button")).toSorted()).toEqual([
       "index.html",
       "nsh.f7bcf3ed35.js",
     ]);

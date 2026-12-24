@@ -77,9 +77,9 @@ describe("materialMatrix", () => {
       "mica",
     ]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
-    expect(page.replace(/ {2,}/g, " ")).toContain("| `frosted` |");
-    expect(page.replace(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
-    expect(page.replace(/ {2,}/g, " ")).toContain(
+    expect(page.replaceAll(/ {2,}/g, " ")).toContain("| `frosted` |");
+    expect(page.replaceAll(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
+    expect(page.replaceAll(/ {2,}/g, " ")).toContain(
       "| `popover` | opaque | native | native | opaque | css | css | menu，behindWindow，state active |",
     );
   });

@@ -703,7 +703,7 @@ function* analyze(text: string): Generator<void, Model> {
     { length: lines.length },
     () => undefined,
   );
-  for (const f of [...functions].sort((a, b) => a.start - b.start)) {
+  for (const f of functions.toSorted((a, b) => a.start - b.start)) {
     for (let line = f.start; line <= f.end && line < lines.length; line++) scopes[line] = f;
   }
   for (let line = 0; line < lines.length; line++) {
@@ -749,7 +749,7 @@ function* analyze(text: string): Generator<void, Model> {
   }
   for (const named of byName.values()) {
     // Stable: of scopes starting on one line, the last declared wins.
-    named.scoped.sort((a, b) => a.scope!.start - b.scope!.start);
+    named.scoped = named.scoped.toSorted((a, b) => a.scope!.start - b.scope!.start);
     let reach = -1;
     named.reach = named.scoped.map((s) => (reach = Math.max(reach, s.scope!.end)));
   }
@@ -847,14 +847,14 @@ function* lint(model: Model): Generator<void, Problem[]> {
     severity: EditorDiagnostic["severity"],
     message: string,
     source: string,
-    code: string | undefined,
+    ruleCode: string | undefined,
     fixes: CodeAction[] = [],
     tags?: EditorDiagnostic["tags"],
   ) => {
-    const diagnostic: EditorDiagnostic = { range, severity, message, source, code };
+    const diagnostic: EditorDiagnostic = { range, severity, message, source, code: ruleCode };
     // ESLint's rules each have a page.
-    if (source === "eslint" && code)
-      diagnostic.codeDescription = { href: `https://eslint.org/docs/latest/rules/${code}` };
+    if (source === "eslint" && ruleCode)
+      diagnostic.codeDescription = { href: `https://eslint.org/docs/latest/rules/${ruleCode}` };
     if (tags) diagnostic.tags = tags;
     (byLine[range.start.line] ??= []).push({ diagnostic, fixes });
   };
@@ -1022,9 +1022,11 @@ function* lint(model: Model): Generator<void, Problem[]> {
     if (line % SLICE === 0) yield;
     const here = byLine[line];
     if (!here) continue;
-    if (here.length > 1)
-      here.sort((a, b) => a.diagnostic.range.start.column - b.diagnostic.range.start.column);
-    for (const p of here) problems.push(p);
+    const ordered =
+      here.length > 1
+        ? here.toSorted((a, b) => a.diagnostic.range.start.column - b.diagnostic.range.start.column)
+        : here;
+    for (const p of ordered) problems.push(p);
   }
   return problems;
 }
@@ -1244,7 +1246,7 @@ export class LanguageServer {
         s.body !== undefined && s.body.start <= position.line && position.line <= s.body.end;
       const enclosing = [...model.symbols, ...[...model.types.values()].flatMap((t) => t.members)]
         .filter(inside)
-        .sort((a, b) => b.body!.start - a.body!.start)[0];
+        .toSorted((a, b) => b.body!.start - a.body!.start)[0];
       const rules: [RegExp, () => string | null][] = [
         [/^\s*function\s+[A-Za-z_$][\w$]*$/, () => "(order: Order): number {\n  return 0;\n}"],
         [/^\s*for\s?$/, () => `${before.endsWith(" ") ? "" : " "}(const item of order.items) {`],

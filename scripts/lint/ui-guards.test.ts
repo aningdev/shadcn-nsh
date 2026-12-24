@@ -17,8 +17,8 @@ const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 /** A source with its comments removed, so prose about a colour is not a colour (its lines kept, so a line number is the file's). */
 const code = (path: string) =>
   read(path)
-    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ""))
-    .replace(/(^|\s)\/\/[^\n]*/g, "$1");
+    .replaceAll(/\/\*[\s\S]*?\*\//g, (comment) => comment.replaceAll(/[^\n]/g, ""))
+    .replaceAll(/(^|\s)\/\/[^\n]*/g, "$1");
 
 const components = readdirSync(new URL("packages/ui/", root))
   .filter((file) => file.endsWith(".tsx"))

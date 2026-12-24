@@ -79,8 +79,8 @@ export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): Material
 
   const surfaces = MATRIX_ROLES.map((role) => ({
     name: role,
-    cells: specs.map(({ surfaces }) => {
-      const layers = layersOf(surfaces[role]);
+    cells: specs.map(({ surfaces: themeSurfaces }) => {
+      const layers = layersOf(themeSurfaces[role]);
       return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
     }),
   }));

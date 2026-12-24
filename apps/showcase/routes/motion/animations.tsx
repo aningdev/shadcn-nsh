@@ -1218,21 +1218,21 @@ const springs = [
 
 /** The response of a unit spring from 0 to 1 (mass 1), sampled. */
 function response(stiffness: number, damping: number, n: number) {
-  const out: number[] = [];
+  const samples: number[] = [];
   let x = -1;
   let v = 0;
   const dt = 1 / 600;
   const per = SPRING_MS / 1000 / n;
   let next = 0;
-  for (let t = 0; out.length <= n; t += dt) {
+  for (let t = 0; samples.length <= n; t += dt) {
     if (t >= next) {
-      out.push(1 + x);
+      samples.push(1 + x);
       next += per;
     }
     v += (-stiffness * x - damping * v) * dt;
     x += v * dt;
   }
-  return out;
+  return samples;
 }
 
 /** Springs with different settings, released together; the plot's dots are the springs themselves. */
@@ -1743,7 +1743,7 @@ function Layout() {
         <Button
           style={{ flex: 1 }}
           variant="secondary"
-          onPress={() => change(() => items.set([...items()].sort(() => Math.random() - 0.5)))}
+          onPress={() => change(() => items.set(items().toSorted(() => Math.random() - 0.5)))}
         >
           Shuffle
         </Button>

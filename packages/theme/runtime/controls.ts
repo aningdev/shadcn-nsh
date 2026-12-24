@@ -103,7 +103,7 @@ function paintClass(
   state?: "focus" | "hover" | "selected" | "selected:hover",
 ): string {
   const resolved = resolveColor(color) ?? colors.primaryInk;
-  return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
+  return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replaceAll(/\s+/g, "_")}]`;
 }
 
 /**
@@ -114,7 +114,7 @@ function paintClass(
 function edgeClass(color: string | null, side: "all" | "bottom"): string {
   if (color === null) return side === "bottom" ? "border-b-transparent" : "border-transparent";
   const utility = side === "bottom" ? "border-b" : "border";
-  return `${utility}-[color:${color.replace(/\s+/g, "_")}]`;
+  return `${utility}-[color:${color.replaceAll(/\s+/g, "_")}]`;
 }
 
 /** Resolved edge width and stroke color; `color: null` draws no edge. */
