@@ -4,6 +4,8 @@
 
 > XP.css's Windows XP look: warm grey faces, 3-point corners, soft white-to-grey buttons, an orange hover glow and Luna blue.
 
+Windows XP Luna: a warm grey page, white wells, 3 pt corners, pale three-stop button gradients, an orange inner glow under the pointer, a blue inset focus and glossy green progress.
+
 Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of XP.css. [XP.css ↗](https://github.com/botoxparty/XP.css)
 
 A theme is one TypeScript module — `index.ts` for its spec, the tokens, metrics, elevation, surfaces, feedback, motion and controls `defineTheme()` compiles — and two files that same build exports from it: `theme.json` for NSH's variables and `DESIGN.md` for the language in words. Which tokens there are, and what each surface draws, is [the Theme v7 spec on GitHub](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md); this page reads the specs themselves.
@@ -43,36 +45,36 @@ Every token the theme sets, in `theme.json`'s order, for light and dark. A `var(
 
 shadcn's slots and this library's own, 28 of them, turning with the appearance.
 
-| Token                  | Light                            | Dark                             |
-| ---------------------- | -------------------------------- | -------------------------------- |
-| `background`           | `oklch(0.97399 0.00397 286.326)` | `oklch(0.21297 0.01273 264.257)` |
-| `foreground`           | `oklch(0.18636 0.01318 264.182)` | `oklch(0.95193 0.00289 264.542)` |
-| `card`                 | `oklch(1 0 0)`                   | `oklch(0.25145 0.01219 264.328)` |
-| `card-foreground`      | `→ foreground`                   | `→ foreground`                   |
-| `popover`              | `oklch(0.97997 0.00397 286.326)` | `oklch(0.25145 0.01219 264.328)` |
-| `popover-foreground`   | `→ foreground`                   | `→ foreground`                   |
-| `primary`              | `oklch(0.84755 0.18012 124.318)` | `oklch(0.88837 0.16324 123.959)` |
-| `primary-foreground`   | `oklch(0.19339 0.0197 121.819)`  | `oklch(0.19339 0.0197 121.819)`  |
-| `secondary`            | `oklch(0.96724 0.00414 271.369)` | `oklch(0.32935 0.01092 271.072)` |
-| `secondary-foreground` | `→ foreground`                   | `→ foreground`                   |
-| `muted`                | `oklch(0.95222 0.00415 271.369)` | `oklch(0.29661 0.01168 264.381)` |
-| `muted-foreground`     | `oklch(0.49859 0.01219 261.766)` | `oklch(0.69819 0.01118 261.782)` |
-| `accent`               | `oklch(0.93609 0.00346 247.86)`  | `oklch(0.32053 0.01145 264.401)` |
-| `accent-foreground`    | `→ foreground`                   | `→ foreground`                   |
-| `destructive`          | `oklch(0.58301 0.18974 19.874)`  | `oklch(0.70034 0.19197 18.007)`  |
-| `border`               | `oklch(0.84192 0.00298 264.54)`  | `oklch(0.32447 0.01141 264.404)` |
-| `line`                 | `oklch(0.89 0.00403 286.32)`     | `oklch(0.31 0.01156 264.391)`    |
-| `input`                | `oklch(0.81386 0.003 264.54)`    | `oklch(0.3556 0.01115 264.424)`  |
-| `ring`                 | `oklch(0.7307 0.01549 264.473)`  | `oklch(0.49837 0.01905 262.684)` |
-| `chart-1`              | `→ primary`                      | `→ primary`                      |
-| `chart-2`              | `→ info`                         | `→ info`                         |
-| `chart-3`              | `→ success`                      | `→ success`                      |
-| `chart-4`              | `→ warning`                      | `→ warning`                      |
-| `chart-5`              | `→ destructive`                  | `→ destructive`                  |
-| `info`                 | `oklch(0.53418 0.17531 266.181)` | `oklch(0.7377 0.13479 263.817)`  |
-| `success`              | `oklch(0.56078 0.1232 159.355)`  | `oklch(0.77932 0.14805 162.141)` |
-| `warning`              | `oklch(0.5909 0.13245 65.117)`   | `oklch(0.82449 0.14865 73.346)`  |
-| `primary-ink`          | `oklch(0.536 0.15368 133.676)`   | `var(--primary)`                 |
+| Token                  | Light                        | Dark                         |
+| ---------------------- | ---------------------------- | ---------------------------- |
+| `background`           | `oklch(0.9318 0.0228 98.7)`  | `oklch(0.2582 0.0255 258.3)` |
+| `foreground`           | `oklch(0 0 0)`               | `oklch(0.955 0.01 250)`      |
+| `card`                 | `oklch(1 0 0)`               | `oklch(0.2942 0.0292 256.8)` |
+| `card-foreground`      | `→ foreground`               | `→ foreground`               |
+| `popover`              | `oklch(1 0 0)`               | `oklch(0.3216 0.0308 256.3)` |
+| `popover-foreground`   | `→ foreground`               | `→ foreground`               |
+| `primary`              | `oklch(0.5285 0.1698 258.5)` | `oklch(0.557 0.1604 261.3)`  |
+| `primary-foreground`   | `oklch(1 0 0)`               | `oklch(1 0 0)`               |
+| `secondary`            | `oklch(0.9392 0.0081 98.9)`  | `oklch(0.3915 0.036 259.5)`  |
+| `secondary-foreground` | `→ foreground`               | `→ foreground`               |
+| `muted`                | `oklch(0.9116 0.0136 97.5)`  | `oklch(0.3642 0.0335 257.1)` |
+| `muted-foreground`     | `oklch(0.4091 0 89.9)`       | `oklch(0.79 0.025 255)`      |
+| `accent`               | `oklch(0.8966 0.1061 85.3)`  | `oklch(0.4084 0.0424 256.4)` |
+| `accent-foreground`    | `→ foreground`               | `→ foreground`               |
+| `destructive`          | `oklch(0.5013 0.1783 28.7)`  | `oklch(0.7582 0.1448 29)`    |
+| `border`               | `oklch(0.6817 0.0116 204.1)` | `oklch(0.576 0.0412 259.8)`  |
+| `line`                 | `oklch(0 0 0 / 0.18)`        | `oklch(1 0 0 / 0.14)`        |
+| `input`                | `oklch(0.6833 0.0533 246.8)` | `oklch(0.7089 0.0443 255.1)` |
+| `ring`                 | `oklch(0.5285 0.1698 258.5)` | `oklch(0.7297 0.1407 258.6)` |
+| `chart-1`              | `oklch(0.5285 0.1698 258.5)` | `oklch(0.7297 0.1407 258.6)` |
+| `chart-2`              | `oklch(0.5234 0.1347 144.2)` | `oklch(0.7826 0.1377 151)`   |
+| `chart-3`              | `oklch(0.5927 0.1321 65.8)`  | `oklch(0.818 0.127 78.5)`    |
+| `chart-4`              | `oklch(0.5013 0.1783 28.7)`  | `oklch(0.7582 0.1448 29)`    |
+| `chart-5`              | `oklch(0.4808 0.1142 301.8)` | `oklch(0.7571 0.1414 296.3)` |
+| `info`                 | `oklch(0.5285 0.1698 258.5)` | `oklch(0.7297 0.1407 258.6)` |
+| `success`              | `oklch(0.5234 0.1347 144.2)` | `oklch(0.7826 0.1377 151)`   |
+| `warning`              | `oklch(0.48 0.11 70)`        | `oklch(0.818 0.127 78.5)`    |
+| `primary-ink`          | `oklch(0.3571 0.1109 253.2)` | `oklch(0.7723 0.1154 263.8)` |
 
 ### The shared values
 
@@ -82,17 +84,17 @@ The same in both appearances: the radii, the colours that do not turn, and the f
 | ---------------------------------- | --------------------- | --------------------- |
 | `font-sans`                        | `system-ui`           | `system-ui`           |
 | `font-mono`                        | `monospace`           | `monospace`           |
-| `radius`                           | `9px`                 | `9px`                 |
-| `radius-md`                        | `9px`                 | `9px`                 |
-| `radius-lg`                        | `12px`                | `12px`                |
-| `radius-xl`                        | `14px`                | `14px`                |
+| `radius`                           | `0px`                 | `0px`                 |
+| `radius-md`                        | `0px`                 | `0px`                 |
+| `radius-lg`                        | `3px`                 | `3px`                 |
+| `radius-xl`                        | `8px`                 | `8px`                 |
 | `scrim`                            | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.45)` |
 | `height-sm`                        | `24px`                | `24px`                |
-| `height-sm-touch`                  | `32px`                | `32px`                |
+| `height-sm-touch`                  | `36px`                | `36px`                |
 | `icon-sm`                          | `12px`                | `12px`                |
 | `icon-sm-touch`                    | `16px`                | `16px`                |
 | `height-md`                        | `28px`                | `28px`                |
-| `height-md-touch`                  | `40px`                | `40px`                |
+| `height-md-touch`                  | `44px`                | `44px`                |
 | `icon-md`                          | `16px`                | `16px`                |
 | `icon-md-touch`                    | `20px`                | `20px`                |
 | `height-lg`                        | `32px`                | `32px`                |
@@ -103,8 +105,8 @@ The same in both appearances: the radii, the colours that do not turn, and the f
 | `density-pad-touch`                | `12px`                | `12px`                |
 | `density-gap`                      | `12px`                | `12px`                |
 | `density-gap-touch`                | `12px`                | `12px`                |
-| `control-padding`                  | `8px`                 | `8px`                 |
-| `control-padding-touch`            | `8px`                 | `8px`                 |
+| `control-padding`                  | `12px`                | `12px`                |
+| `control-padding-touch`            | `12px`                | `12px`                |
 | `control-gap`                      | `8px`                 | `8px`                 |
 | `control-gap-touch`                | `8px`                 | `8px`                 |
 | `item-inset`                       | `4px`                 | `4px`                 |
@@ -165,13 +167,13 @@ The same in both appearances: the radii, the colours that do not turn, and the f
 | `text-display--letter-spacing`     | `0px`                 | `0px`                 |
 | `stroke-hairline`                  | `1px`                 | `1px`                 |
 | `stroke-control`                   | `1px`                 | `1px`                 |
-| `focus-width`                      | `3px`                 | `3px`                 |
+| `focus-width`                      | `2px`                 | `2px`                 |
 | `focus-offset`                     | `0px`                 | `0px`                 |
-| `duration-instant`                 | `120`                 | `120`                 |
-| `duration-fast`                    | `180`                 | `180`                 |
-| `duration-base`                    | `240`                 | `240`                 |
-| `duration-slow`                    | `360`                 | `360`                 |
-| `duration-slower`                  | `500`                 | `500`                 |
+| `duration-instant`                 | `60`                  | `60`                  |
+| `duration-fast`                    | `80`                  | `80`                  |
+| `duration-base`                    | `120`                 | `120`                 |
+| `duration-slow`                    | `160`                 | `160`                 |
+| `duration-slower`                  | `220`                 | `220`                 |
 
 ## Surfaces
 
@@ -180,10 +182,10 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | Surface   | What it draws                                                                                        | Read by                                      | Tokens                                    |
 | --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
 | `card`    | A section's ground: the theme's base surface, with its hairline and contact shadow.                  | `Card`, `Panel`, `Table`                     | `card`, `foreground`, `border`            |
-| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page. | `SplitView`'s sidebar                        | `foreground`, `line`                      |
-| `inset`   | A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.                | `Input`, `Textarea`, a code block            | `foreground`, `border`                    |
+| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page. | `SplitView`'s sidebar                        | `foreground`, `line`, `card`              |
+| `inset`   | A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.                | `Input`, `Textarea`, a code block            | `card`, `foreground`, `border`            |
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border`         |
-| `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`, `border`            |
+| `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `background`, `foreground`, `border`      |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`            |
 | `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`, `card` |
 

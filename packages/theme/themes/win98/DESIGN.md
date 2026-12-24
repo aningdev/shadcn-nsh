@@ -1,67 +1,67 @@
 ---
 version: alpha
 name: 98.css
-description: "98.css theme specification."
+description: "Windows 98's grey control panel: square corners, raised and sunken multi-line bevels, silver grey faces, white sunken fields and navy (rgb(0 0 128)) primary actions and menu highlights."
 colors:
   scrim: "#00000073"
   light:
-    background: "#f6f6f9"
-    card: "#ffffff"
-    popover: "#f8f8fb"
-    muted: "#eeeff2"
-    foreground: "#101319"
-    muted-foreground: "#5f636a"
-    primary: "#b4e04a"
-    primary-foreground: "#13160c"
-    secondary: "#f3f4f7"
-    accent: "#e8eaec"
-    border: "#cacbcd"
-    line: "#dadadd"
-    input: "#c1c2c4"
-    ring: "#a3a8b2"
-    info: "#3d63d1"
-    success: "#138a5a"
-    warning: "#b26a00"
-    destructive: "#d43a4a"
-    primary-ink: "#457f00"
-    card-foreground: "#101319"
-    popover-foreground: "#101319"
-    secondary-foreground: "#101319"
-    accent-foreground: "#101319"
-    chart-1: "#b4e04a"
-    chart-2: "#3d63d1"
-    chart-3: "#138a5a"
-    chart-4: "#b26a00"
-    chart-5: "#d43a4a"
+    background: "#c0c0c0"
+    card: "#c0c0c0"
+    popover: "#c0c0c0"
+    muted: "#b8b8b8"
+    foreground: "#222222"
+    muted-foreground: "#404040"
+    primary: "#000080"
+    primary-foreground: "#ffffff"
+    secondary: "#c0c0c0"
+    accent: "#d0d0d0"
+    border: "#808080"
+    line: "#00000033"
+    input: "#808080"
+    ring: "#222222"
+    info: "#000080"
+    success: "#008000"
+    warning: "#808000"
+    destructive: "#800000"
+    primary-ink: "#000080"
+    card-foreground: "#222222"
+    popover-foreground: "#222222"
+    secondary-foreground: "#222222"
+    accent-foreground: "#222222"
+    chart-1: "#000080"
+    chart-2: "#008080"
+    chart-3: "#008000"
+    chart-4: "#808000"
+    chart-5: "#800000"
   dark:
-    background: "#16191f"
-    card: "#1f2228"
-    popover: "#1f2228"
-    muted: "#2a2d33"
-    foreground: "#eeeff1"
-    muted-foreground: "#9a9ea5"
-    primary: "#c4ec6a"
-    primary-foreground: "#13160c"
-    secondary: "#33353b"
-    accent: "#303339"
-    border: "#31343a"
-    line: "#2d3036"
-    input: "#393c42"
-    ring: "#5d636e"
-    info: "#7ea8ff"
-    success: "#45d49a"
-    warning: "#ffb547"
-    destructive: "#ff6170"
-    primary-ink: "#c4ec6a"
-    card-foreground: "#eeeff1"
-    popover-foreground: "#eeeff1"
-    secondary-foreground: "#eeeff1"
-    accent-foreground: "#eeeff1"
-    chart-1: "#c4ec6a"
-    chart-2: "#7ea8ff"
-    chart-3: "#45d49a"
-    chart-4: "#ffb547"
-    chart-5: "#ff6170"
+    background: "#2f2f2f"
+    card: "#383838"
+    popover: "#383838"
+    muted: "#444444"
+    foreground: "#f0f0f0"
+    muted-foreground: "#c8c8c8"
+    primary: "#3b5fd9"
+    primary-foreground: "#ffffff"
+    secondary: "#383838"
+    accent: "#4a4a4a"
+    border: "#5b5b5b"
+    line: "#ffffff24"
+    input: "#b0b0b0"
+    ring: "#f0f0f0"
+    info: "#6ea8ff"
+    success: "#6cc79a"
+    warning: "#e6b85c"
+    destructive: "#ff8a80"
+    primary-ink: "#9ab6ff"
+    card-foreground: "#f0f0f0"
+    popover-foreground: "#f0f0f0"
+    secondary-foreground: "#f0f0f0"
+    accent-foreground: "#f0f0f0"
+    chart-1: "#6b95ee"
+    chart-2: "#2ba1a7"
+    chart-3: "#6cc79a"
+    chart-4: "#e6b85c"
+    chart-5: "#ff8a80"
 typography:
   caption:
     fontSize: 11px
@@ -99,9 +99,9 @@ typography:
     lineHeight: 32px
     letterSpacing: 0px
 rounded:
-  control: 9px
-  container: 12px
-  modal: 14px
+  control: 0px
+  container: 0px
+  modal: 0px
 spacing:
   hit: 0px
   density:
@@ -115,40 +115,40 @@ spacing:
     padding: 8px
     gap: 8px
   height:
-    sm: 24px
-    md: 28px
-    lg: 32px
+    sm: 20px
+    md: 24px
+    lg: 28px
   stroke:
     hairline: 1px
     control: 1px
   focus:
-    width: 3px
-    offset: 0px
+    width: 1px
+    offset: 2px
   icon:
     sm: 12px
     md: 16px
     lg: 20px
 motion:
   instant:
-    duration: 120ms
+    duration: 40ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+    timingFunction: "cubic-bezier(0, 0, 1, 1)"
   fast:
-    duration: 180ms
+    duration: 60ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+    timingFunction: "cubic-bezier(0, 0, 1, 1)"
   base:
-    duration: 240ms
+    duration: 100ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+    timingFunction: "cubic-bezier(0, 0, 1, 1)"
   slow:
-    duration: 360ms
+    duration: 150ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+    timingFunction: "cubic-bezier(0, 0, 1, 1)"
   slower:
-    duration: 500ms
+    duration: 200ms
     delay: 0ms
-    timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
+    timingFunction: "cubic-bezier(0, 0, 1, 1)"
 components:
   button-primary:
     backgroundColor: "{colors.light.primary}"
@@ -171,7 +171,7 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.density.pad}"
   input-field:
-    backgroundColor: "{colors.light.background}"
+    backgroundColor: "#ffffff"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -200,38 +200,38 @@ components:
 
 ## Overview
 
-98.css theme.
+Windows 98's grey control panel: square corners, raised and sunken multi-line bevels, silver grey faces, white sunken fields and navy (rgb(0 0 128)) primary actions and menu highlights.
 
 ## Colors
 
-- **`background`**: light `#f6f6f9`, dark `#16191f`
-- **`card`**: light `#ffffff`, dark `#1f2228`
-- **`popover`**: light `#f8f8fb`, dark `#1f2228`
-- **`muted`**: light `#eeeff2`, dark `#2a2d33`
-- **`foreground`**: light `#101319`, dark `#eeeff1`
-- **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`primary`**: light `#b4e04a`, dark `#c4ec6a`
-- **`primary-foreground`**: light `#13160c`, dark `#13160c`
-- **`secondary`**: light `#f3f4f7`, dark `#33353b`
-- **`accent`**: light `#e8eaec`, dark `#303339`
-- **`border`**: light `#cacbcd`, dark `#31343a`
-- **`line`**: light `#dadadd`, dark `#2d3036`
-- **`input`**: light `#c1c2c4`, dark `#393c42`
-- **`ring`**: light `#a3a8b2`, dark `#5d636e`
-- **`info`**: light `#3d63d1`, dark `#7ea8ff`
-- **`success`**: light `#138a5a`, dark `#45d49a`
-- **`warning`**: light `#b26a00`, dark `#ffb547`
-- **`destructive`**: light `#d43a4a`, dark `#ff6170`
-- **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
-- **`card-foreground`**: light `#101319`, dark `#eeeff1`
-- **`popover-foreground`**: light `#101319`, dark `#eeeff1`
-- **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
-- **`accent-foreground`**: light `#101319`, dark `#eeeff1`
-- **`chart-1`**: light `#b4e04a`, dark `#c4ec6a`
-- **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
-- **`chart-3`**: light `#138a5a`, dark `#45d49a`
-- **`chart-4`**: light `#b26a00`, dark `#ffb547`
-- **`chart-5`**: light `#d43a4a`, dark `#ff6170`
+- **`background`**: light `#c0c0c0`, dark `#2f2f2f`
+- **`card`**: light `#c0c0c0`, dark `#383838`
+- **`popover`**: light `#c0c0c0`, dark `#383838`
+- **`muted`**: light `#b8b8b8`, dark `#444444`
+- **`foreground`**: light `#222222`, dark `#f0f0f0`
+- **`muted-foreground`**: light `#404040`, dark `#c8c8c8`
+- **`primary`**: light `#000080`, dark `#3b5fd9`
+- **`primary-foreground`**: light `#ffffff`, dark `#ffffff`
+- **`secondary`**: light `#c0c0c0`, dark `#383838`
+- **`accent`**: light `#d0d0d0`, dark `#4a4a4a`
+- **`border`**: light `#808080`, dark `#5b5b5b`
+- **`line`**: light `#00000033`, dark `#ffffff24`
+- **`input`**: light `#808080`, dark `#b0b0b0`
+- **`ring`**: light `#222222`, dark `#f0f0f0`
+- **`info`**: light `#000080`, dark `#6ea8ff`
+- **`success`**: light `#008000`, dark `#6cc79a`
+- **`warning`**: light `#808000`, dark `#e6b85c`
+- **`destructive`**: light `#800000`, dark `#ff8a80`
+- **`primary-ink`**: light `#000080`, dark `#9ab6ff`
+- **`card-foreground`**: light `#222222`, dark `#f0f0f0`
+- **`popover-foreground`**: light `#222222`, dark `#f0f0f0`
+- **`secondary-foreground`**: light `#222222`, dark `#f0f0f0`
+- **`accent-foreground`**: light `#222222`, dark `#f0f0f0`
+- **`chart-1`**: light `#000080`, dark `#6b95ee`
+- **`chart-2`**: light `#008080`, dark `#2ba1a7`
+- **`chart-3`**: light `#008000`, dark `#6cc79a`
+- **`chart-4`**: light `#808000`, dark `#e6b85c`
+- **`chart-5`**: light `#800000`, dark `#ff8a80`
 
 ## Typography
 
@@ -246,19 +246,19 @@ components:
 
 ## Layout
 
-- Control heights (pointer): 24px / 28px / 32px; touch hit target: 44px.
+- Control heights (pointer): 20px / 24px / 28px; touch hit target: 44px.
 
 ## Elevation & Depth
 
-Semantic surface layers with configurable shadows and borders.
+Depth is drawn entirely with 1–2 point inset bevels: raised faces carry a white top-left and black bottom-right lip, sunken fields reverse it. There are no soft drop shadows.
 
 ## Shapes
 
-- Radii: `radius-md` (control) 9px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 0px, `radius-lg` (container) 0px, `radius-xl` (modal) 0px; theme.json `radius` equals `radius-md` (`curve: "circular"`).
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
+- Press scale: `1`, instant transition: 40ms `linear`, theme switch: `none` (0ms).
 
 ## Voice & Content Strategy
 
@@ -271,4 +271,9 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
+- **Do:** Keep controls square and put the raised bevel on anything pressable: buttons, cards, popovers, slider and switch knobs.
+- **Do:** Use the sunken bevel for fields, checkboxes, progress tracks and switches.
+- **Do:** Use the navy primary for filled actions and the current menu row; white ink sits on it.
 - **Don't:** Branch on theme IDs inside UI components.
+- **Don't:** Do not round corners or add soft blurred shadows.
+- **Don't:** Do not animate control changes; durations are at the legibility floor so state swaps are immediate.
