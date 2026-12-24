@@ -5,21 +5,25 @@
  *
  *   bun scripts/brand/outline.ts <GeistMono-SemiBold.otf> <Geist-Medium.otf>
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import opentype from "opentype.js";
+import { type Font, parse } from "opentype.js";
 
 const [monoPath, sansPath] = process.argv.slice(2);
 if (!monoPath || !sansPath) {
   console.error("usage: bun scripts/brand/outline.ts <GeistMono-SemiBold.otf> <Geist-Medium.otf>");
   process.exit(1);
 }
-const mono = opentype.loadSync(monoPath);
-const sans = opentype.loadSync(sansPath);
+const load = async (file: string): Promise<Font> => {
+  const bytes = await readFile(file);
+  return parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+};
+const mono = await load(monoPath);
+const sans = await load(sansPath);
 
 /** One run of text at size 100, its baseline at y = 0. */
-function run(font: opentype.Font, text: string, x = 0) {
+function run(font: Font, text: string, x = 0) {
   return { d: font.getPath(text, x, 0, 100).toPathData(2), width: font.getAdvanceWidth(text, 100) };
 }
 

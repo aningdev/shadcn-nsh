@@ -16,7 +16,7 @@ import type {
   SourceFile,
   TypeAliasDeclaration,
   TypeNode,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import {
   getTextOfJSDocComment,
   isIdentifier,
@@ -30,8 +30,8 @@ import {
   isTypeReferenceNode,
   isUnionTypeNode,
   SyntaxKind,
-} from "typescript/unstable/ast";
-import { API } from "typescript/unstable/async";
+} from "typescript/ast";
+import { API } from "typescript/async";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
 const TABLE_HEADER = "| Prop | Type | Default |";
@@ -354,7 +354,7 @@ async function readApi(repoRoot: string): Promise<ApiData> {
 
   const api = new API();
   try {
-    const snapshot = await api.updateSnapshot({
+    const snapshot = await api.createSnapshot({
       openProjects: [path.join(uiDir, "tsconfig.json")],
     });
     const project = snapshot.getProjects()[0];
