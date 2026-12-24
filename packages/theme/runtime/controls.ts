@@ -235,12 +235,16 @@ const RESOLVERS: ResolverMap = {
   field(c) {
     const f = c.field;
     const edges = f.edge.sides ? ("all" as const) : ("bottom" as const);
-    const sideColor = edges === "all" ? (resolveColor(f.edge.color) ?? colors.input) : null;
-    const bottomColor = resolveColor(f.edge.bottom) ?? colors.input;
+    // `"none"` resolves to `null`: a field with no edge at all has no width, and a side without one
+    // beside a drawn edge keeps its room, clear.
+    const side = f.edge.sides ? resolveColor(f.edge.color) : null;
+    const bottom = resolveColor(f.edge.bottom);
+    const sideColor = f.edge.sides ? (side ?? "transparent") : null;
+    const bottomColor = bottom ?? "transparent";
     return {
       trigger: f.trigger,
       edges,
-      width: stroke.control,
+      width: side === null && bottom === null ? 0 : stroke.control,
       radius: shape.control,
       // Structural rule: underline fields always have flat bottom corners (0).
       bottomRadius: edges === "bottom" ? 0 : shape.control,

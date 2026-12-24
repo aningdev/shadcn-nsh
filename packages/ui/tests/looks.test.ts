@@ -281,6 +281,38 @@ test("a soft field draws no edge while disabled, and still draws the danger edge
   }
 });
 
+test("a field whose edge is `none` draws no edge, keeps the shade, and shows the keys and an error by outline", () => {
+  const edge = (sides: boolean, color: "none" | "input", bottom: "none" | "input") =>
+    defineTheme({
+      id: "edge",
+      label: "Edge",
+      extends: baseSpec,
+      controls: { field: { edge: { sides, color, bottom }, shade: { face: "raised" } } },
+    });
+  for (const sides of [true, false]) {
+    withTheme(edge(sides, "none", "none"), () => {
+      const rest = fieldFrame({});
+      expect(rest.borderWidth).toBe(0);
+      expect(rest.borderColor).toBeUndefined();
+      expect(rest.boxShadow).toBe(control("field").shadow);
+      const error = fieldFrame({ invalid: true });
+      expect({ style: error.outlineStyle, color: error.outlineColor }).toEqual({
+        style: "solid",
+        color: colors.destructive,
+      });
+      expect(fieldFocusEdge(control("field"), colors.primary).outlineStyle).toBe("solid");
+      expect(wellEdgeClasses({ rest: "border-input", hover: true })).not.toContain(colors.input);
+    });
+  }
+  // One side of the box drawn: the other keeps its room and stays clear.
+  withTheme(edge(true, "none", "input"), () => {
+    expect(fieldFrame({})).toMatchObject({
+      borderColor: "transparent",
+      borderBottomColor: colors.input,
+    });
+  });
+});
+
 test("a field has no black outline flash, and focuses through its theme's shape", () => {
   withTheme(winui, () => {
     const input = fieldLook();
