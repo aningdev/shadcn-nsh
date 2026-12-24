@@ -30,16 +30,13 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "bun build src/index.ts --outdir dist --target node --packages external --banner '#!/usr/bin/env node'",
     "prepublishOnly": "bun run build",
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "commander": "^15.1.0",
     "jsonc-parser": "^3.3.1"
-  },
-  "devDependencies": {
-    "tsup": "^9.0.0"
   },
   "engines": {
     "node": ">=20"
