@@ -181,7 +181,7 @@ async function main(): Promise<void> {
             shots,
             palettes,
           });
-          failed += failures;
+          if (failures > 0) failed += 1;
         }),
       ),
     );
