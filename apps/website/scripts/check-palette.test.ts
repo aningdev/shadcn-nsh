@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { DEFAULT_DEMOS, demoIds, ownOnly, rgb, strings, themeColors } from "./check-palette";
+import {
+  DEFAULT_DEMOS,
+  demoIds,
+  expectedColors,
+  ownOnly,
+  rgb,
+  strings,
+  themeColors,
+} from "./check-palette";
 
 describe("rgb", () => {
   test("hex: #rgb expands each digit, #rrggbb reads pairs", () => {
@@ -56,6 +64,19 @@ describe("ownOnly", () => {
   test("a set against itself owns nothing", () => {
     const a = new Set(["1,2,3"]);
     expect(ownOnly(a, a).size).toBe(0);
+  });
+});
+
+describe("expectedColors", () => {
+  const control = { id: "nsh-gallery" as const, colors: new Set(["1,2,3", "0,0,0"]) };
+  const plain = { id: "system-css" as const, colors: new Set(["0,0,0"]) };
+
+  test("the build-time theme must show a color no other theme has", () => {
+    expect(expectedColors(control, [control, plain])).toEqual(new Set(["1,2,3"]));
+  });
+
+  test("another theme only has to show its own colors, shared ones included", () => {
+    expect(expectedColors(plain, [control, plain])).toEqual(new Set(["0,0,0"]));
   });
 });
 

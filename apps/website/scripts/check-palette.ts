@@ -9,15 +9,17 @@
  * the DevTools protocol (`demo-frames.ts`), with the palette seeded in localStorage before any page
  * script runs — what the site's switch does before it loads a panel again — and records what each
  * display frame paints: the colors the app writes into the page (its views' inline styles) and into
- * its canvases (icons and the like), frame by frame. The first frame with content must already carry
- * the chosen theme's own colors, and no frame may paint a color only another theme has.
+ * its canvases (icons and the like), frame by frame. The first frame with content must already be
+ * drawn in the chosen theme's colors, and no frame may paint a color that theme does not have.
  *
  * The default demos are one of each shape a theme can break in: a basic action (`button`), a surface
  * (`card`), a floating overlay (`dialog`), a text field (`input`), a list popover (`select`) and a
  * segmented switch (`tabs`). `--only` takes one id or a comma-separated list.
  *
- * Each palette in `apps/showcase/lib/palettes.ts` is a run, so `nsh-gallery` is the control: its run has to show
- * the NSH Gallery theme's colors, and a check that stopped seeing a theme fails instead of passing.
+ * Each palette in `apps/showcase/lib/palettes.ts` is a run. `nsh-gallery`, the build-time theme, is the control: its
+ * run has to show colors no other theme has, in every demo. Those are what a flash of it would paint
+ * in another palette's run, so that run only has to stay inside its own theme's colors. It need not
+ * show unique ones: a black-and-white theme has none.
  * Runs share one Chrome (`openBrowser`), each in an incognito browser context of its own — the
  * palettes seed the same storage key and would otherwise read one another's. The runs share the
  * cores (`CONCURRENCY`); that is what the check's time is spent on now that a browser is not
@@ -46,6 +48,9 @@ const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 
 /** The demos the check covers: one of each shape a theme can break in. */
 export const DEFAULT_DEMOS = ["button", "card", "dialog", "input", "select", "tabs"] as const;
+
+/** The theme the player is built with: the one a visitor would see flash. */
+const CONTROL: PaletteId = "nsh-gallery";
 
 /**
  * How many runs share the browser at once: one per core, at most 8, the way `nsh package` shares
@@ -162,7 +167,9 @@ async function main(): Promise<void> {
       palettes.flatMap((palette) =>
         schemes.map((scheme) => async () => {
           runs += 1;
-          failed += await check({
+          // Awaited on its own line: `failed += await …` reads `failed` before the wait, and the
+          // runs beside it would lose their counts.
+          const failures = await check({
             browser,
             origin,
             demo,
@@ -174,6 +181,7 @@ async function main(): Promise<void> {
             shots,
             palettes,
           });
+          failed += failures;
         }),
       ),
     );
@@ -234,7 +242,7 @@ async function check({
     deadline,
     shots,
   });
-  const own = ownOnly(palette.colors, union(palettes, palette.id));
+  const expected = expectedColors(palette, palettes);
   const foreignColors = new Set(
     palettes
       .filter((other) => other.id !== palette.id)
@@ -252,9 +260,9 @@ async function check({
   const early = colorsOf(first).filter((color) => foreignColors.has(color));
   const all = [...new Set(painted.flatMap(colorsOf))];
   const late = all.filter((color) => foreignColors.has(color));
-  const themed = colorsOf(first).filter((color) => own.has(color));
+  const themed = colorsOf(first).filter((color) => expected.has(color));
   console.log(
-    `palette: ${name}: first frame at ${Math.round(first.t)} ms, ${first.views} views, ${first.colors.length} colors (${themed.length} of its own)`,
+    `palette: ${name}: first frame at ${Math.round(first.t)} ms, ${first.views} views, ${first.colors.length} colors (${themed.length} of the theme's)`,
   );
   let failed = 0;
   if (themed.length === 0) {
@@ -271,6 +279,17 @@ async function check({
     failed += 1;
   }
   return failed;
+}
+
+/**
+ * The colors of which a palette's first frame must paint one: its theme's, and for the control only
+ * those no other theme has (see the head of this file).
+ */
+export function expectedColors(
+  palette: { id: PaletteId; colors: Set<string> },
+  all: { id: PaletteId; colors: Set<string> }[],
+): Set<string> {
+  return palette.id === CONTROL ? ownOnly(palette.colors, union(all, palette.id)) : palette.colors;
 }
 
 /** All the other palettes' colors, as one set. */
