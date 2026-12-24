@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build && cp .output/public/_shell.html .output/public/404.html",
+    "build": "bun --bun vite build && cp .output/public/_shell.html .output/public/404.html",
     "check": "bun check --no-script",
-    "dev": "vite dev --port 4321",
-    "preview": "vite preview --port 4321"
+    "dev": "bun --bun vite dev --port 4321",
+    "preview": "bun --bun vite preview --port 4321"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

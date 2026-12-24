@@ -4,5 +4,5 @@
     "types": ["node", "bun"],
     "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts", "package.json", "tsup.config.ts"]
+  "include": ["src/**/*.ts", "package.json"]
 }
