@@ -9,7 +9,6 @@ import { currentWindow, isAvailable, Window } from "nsh/desktop";
 import { Button, IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Surface } from "@/components/ui/surface";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TitleBar } from "@/components/ui/title-bar";
 import {
@@ -46,14 +45,16 @@ const SESSION = 25 * 60;
 function MaterialTile(props: { name: MaterialName; layer: SurfaceLayerName }) {
   const look = () => resolveSurface({ layer: props.layer, material: props.name, host: "view" });
   return (
-    <Surface
-      layer={props.layer}
-      material={props.name}
-      style={{ flexGrow: 1, flexBasis: 170, minHeight: 84, padding: 14, gap: 4 }}
+    <View
+      {...look().platformProps}
+      style={[
+        look().materialStyle,
+        { flexGrow: 1, flexBasis: 170, minHeight: 84, padding: 14, gap: 4 },
+      ]}
     >
       <Text style={{ fontSize: 14, fontWeight: "600", color: look().ink }}>{props.name}</Text>
       <Text style={{ fontSize: 12, color: look().ink }}>{materialLines(look())[1]}</Text>
-    </Surface>
+    </View>
   );
 }
 

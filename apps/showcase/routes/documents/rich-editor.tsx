@@ -46,10 +46,11 @@ import {
   X,
   type IconNode,
 } from "lucide";
-import { openUrl, Overlay, signal, Text, View, type ViewStyle } from "nsh";
+import { openUrl, Overlay, signal, Text, View } from "nsh";
 
 import { IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PopoverPanel } from "@/components/ui/popover";
 import {
   command,
   createRichEditor,
@@ -66,22 +67,10 @@ import {
   undo,
 } from "@/components/ui/rich-editor";
 import { Separator } from "@/components/ui/separator";
-import { Surface } from "@/components/ui/surface";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle, ToggleGroup, toggleGlyph } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
-import {
-  alpha,
-  colors,
-  control,
-  rounded,
-  shape,
-  font,
-  stroke,
-  resolveSurface,
-  surfaceBorderWidth,
-  terminal,
-} from "@/lib/ui/theme";
+import { alpha, colors, rounded, shape, font } from "@/lib/ui/theme";
 
 import { createLinkMenu } from "../../features/editors/editor-link";
 
@@ -222,39 +211,13 @@ function ToolbarSeparator() {
 
 type LinkMenu = ReturnType<typeof createLinkMenu>;
 
-/**
- * The bubble's frame on its popup surface (`Surface layer="popover" popup`): its corners,
- * its edge and a little padding around what it holds; a terminal draws the line alone, with no fill
- * of its own.
- */
-const bubble = (): ViewStyle => {
-  const edge = resolveSurface({ layer: "popover" }).materialStyle.borderColor as string | undefined;
-  return terminal
-    ? {
-        ...rounded(control("popup").corner),
-        borderWidth: stroke.hairline,
-        borderColor: edge,
-        padding: 4,
-        backgroundColor: "transparent",
-        backgroundImage: "none",
-        boxShadow: "none",
-      }
-    : {
-        ...rounded(control("popup").corner),
-        borderWidth: surfaceBorderWidth(edge),
-        padding: 4,
-      };
-};
-
 /** The bubble menu: a link's address and actions, or the address field. */
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <Surface
-      layer="popover"
-      popup
+    <PopoverPanel
       testID="link-menu"
-      style={[bubble(), { flexDirection: "row", alignItems: "center", gap: 2 }]}
+      style={{ flexDirection: "row", alignItems: "center", gap: 2, padding: 4 }}
     >
       <If
         when={menu.mode() === "edit"}
@@ -297,7 +260,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <ToolIcon icon={Check} label="Apply link" onPress={menu.apply} />
         <ToolIcon icon={X} label="Cancel" onPress={menu.close} />
       </If>
-    </Surface>
+    </PopoverPanel>
   );
 }
 

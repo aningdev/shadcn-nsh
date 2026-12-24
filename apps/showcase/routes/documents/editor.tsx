@@ -4,7 +4,7 @@
 // the screen a flex view, so the editor fills it as upstream's does.
 
 import { Code, Search, SlidersHorizontal } from "lucide";
-import type { Bounds, Point, ViewRef, ViewStyle } from "nsh";
+import type { Bounds, Point, ViewRef } from "nsh";
 import {
   cleanup,
   computed,
@@ -51,21 +51,10 @@ import {
   MenuSeparator,
   MenuShortcut,
 } from "@/components/ui/menu";
-import { Surface } from "@/components/ui/surface";
+import { PopoverPanel } from "@/components/ui/popover";
 import { TextView } from "@/components/ui/text-view";
 import { Toggle } from "@/components/ui/toggle";
-import {
-  colors,
-  control,
-  feedback,
-  font,
-  iconSize,
-  rounded,
-  resolveSurface,
-  stroke,
-  surfaceBorderWidth,
-  terminal,
-} from "@/lib/ui/theme";
+import { colors, feedback, font, iconSize } from "@/lib/ui/theme";
 
 import { SAMPLE } from "../../features/editors/editor-sample";
 import {
@@ -74,33 +63,6 @@ import {
   type DocumentColor,
   type Problem,
 } from "../../features/editors/editor-server";
-
-/** A panel's room around its rows, as every popup of the library keeps. */
-const PANEL_PAD = 4;
-
-/**
- * The frame the editor's own panels share on their overlay surface (`Surface layer="popover"
- * popup`): the popup's corners, its edge and room. A terminal draws a panel as its line alone, over
- * no fill of its own.
- */
-function panelFrame(): ViewStyle {
-  const overlay = resolveSurface({ layer: "popover" });
-  return terminal
-    ? {
-        ...rounded(control("popup").corner),
-        borderWidth: stroke.hairline,
-        padding: PANEL_PAD,
-        borderColor: colors.line,
-        backgroundColor: "transparent",
-        backgroundImage: "none",
-        boxShadow: "none",
-      }
-    : {
-        ...rounded(control("popup").corner),
-        borderWidth: surfaceBorderWidth(overlay.materialStyle.borderColor as string | undefined),
-        padding: PANEL_PAD,
-      };
-}
 
 type Language = "rust" | "typescript" | "python" | "json";
 
@@ -508,15 +470,13 @@ function HoverCardView() {
     <If when={m.hover()}>
       {(card) => (
         <Overlay anchor={card().anchor} placement="top" align="start" offset={4} margin={8}>
-          <Surface
-            layer="popover"
-            popup
+          <PopoverPanel
             testID="hover-card"
             onMouseEnter={() => m.overCard(true)}
             onMouseLeave={() => m.overCard(false)}
             style={{
-              ...panelFrame(),
               padding: 0,
+              gap: 0,
               overflow: "hidden",
               maxWidth: Math.min(440, windowSize().width - 16),
             }}
@@ -578,7 +538,7 @@ function HoverCardView() {
                 />
               )}
             </If>
-          </Surface>
+          </PopoverPanel>
         </Overlay>
       )}
     </If>

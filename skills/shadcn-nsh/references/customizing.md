@@ -80,7 +80,7 @@ State one or more of the eight `paradigm` axes. An omitted axis keeps the base t
 |                  | `lift`      | A pressed control shrinks and rises a point                        |
 |                  | `ring`      | Focus is a ring, two points off the control                        |
 
-`speed` changes timing only and `bounce` changes springs and press deformation only. `interaction` wins the press over `bounce`. `corner` does not change `tokens.radius.curve`. No axis sets a material; give one per role in `surfaces`.
+`speed` changes timing only and `bounce` changes springs and press deformation only. `interaction` wins the press over `bounce`. `corner` does not change `tokens.radius.curve`. No axis sets a material; give one per role in `surfaces`. Apps do not choose materials or layers: put blocks in `Card`, panels inside your own `Overlay` or editor bubble in `PopoverPanel`, and let the theme own each role's material. A surface you draw yourself resolves through the theme's public `resolveSurface` (`platformProps` and `materialStyle` on a `View`).
 
 ```tsx
 const paperTheme = defineTheme({

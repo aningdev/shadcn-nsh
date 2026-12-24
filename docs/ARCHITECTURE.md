@@ -63,7 +63,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `list-popup`：弹层选项列表（`Select` / `Combobox` / `DatePicker`）
   - `preferences`：主题、强调色、明暗、语言；存 app `Storage`，启动读回；给应用
   - `layer`：`resolveSurface`、`popupHost`、根层登记，按叠放顺序画（toast 在对话框之上）
-  - `surface-look`：断面、着色器渲染器、模糊带、工具条轨道；`SurfaceFrame` 是共用表面渲染器
+  - `surface-look`：断面、着色器渲染器、模糊带、工具条轨道；`SurfaceFrame` 是库内共用表面渲染器
 
   公开给应用的原语见 Layers。演示排版（井、无按压的行、列表搜索与页脚）留在 `apps/website/demos/look.ts`，不进 `lib`。showcase 用安装的 `@/lib/ui/*`。
 
@@ -172,6 +172,7 @@ flowchart TD
 | 规则                     | 判定                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **颜色只来自主题**       | 组件、`lib`、两处演示（`apps/website/demos`、`apps/showcase`）与主题读取层不写颜色字面量。例外在该行或上一行标 `// color: <原因>`。`check:ui`（`scripts/lint/ui-rules.ts`）                                                                                                                                                              |
+| **应用只拼组件**         | 应用不传材质名、不 import `SurfaceFrame`；区块用 `Card`，挂在自有 `Overlay` / 编辑器气泡里的面板用 `PopoverPanel`，确有自绘表面时用 `resolveSurface` 的 `platformProps` 与 `materialStyle` 铺在 `View` 上。见 [`component-authoring.md`](component-authoring.md#层级)                                                                    |
 | **不用 `sidebar-*`**     | 主题不导出 NSH shadcn 默认的 `sidebar-*`，产品与两处应用里也不写这类类名与变量（窗口框用 `resolveSurface({ layer: "chrome" })`，配对墨色用 `card-foreground` / `secondary-foreground` 等）。`check:sidebar`（`scripts/lint/sidebar.ts`）                                                                                                 |
 | **外壳透传 props**       | props 是对应 `nsh/base` props 加自己的轴。`props.test-d.ts`，由 `nsh check apps/website/demos` 跑；每个 import `nsh/base` 的组件都要在那里有 `KeepsBase` 断言，或在 `scripts/lint/props-coverage.test.ts` 登记为不适用                                                                                                                   |
 | **registry 依赖如实**    | `registryDependencies` 等于实际 import，相对 import 必须有条目分发。`registry:build`                                                                                                                                                                                                                                                     |

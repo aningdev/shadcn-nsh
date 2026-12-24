@@ -2,13 +2,13 @@ import { expect, open, test } from "nsh/test";
 
 import { CAPSULE_RADIUS } from "../../../packages/theme/index";
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
-import { Surface } from "../../../packages/ui";
+import { PopoverPanel } from "../../../packages/ui";
 
-function invalidSurfaceRole() {
-  // @ts-expect-error — a stacking layer's role is not an in-flow role.
-  return <Surface role="modal" />;
+function invalidPanelMaterial() {
+  // @ts-expect-error — a panel takes no material name; its material comes from the theme.
+  return <PopoverPanel material="glass" />;
 }
-if (typeof invalidSurfaceRole !== "function") throw new Error("type check");
+if (typeof invalidPanelMaterial !== "function") throw new Error("type check");
 
 type RawCorner = string | number | { pointer: string | number; touch: string | number };
 
@@ -59,89 +59,93 @@ function hasShadows(surface: { shadow?: unknown }): boolean {
   return surface.shadow !== null && surface.shadow !== undefined;
 }
 
-test("every theme draws its controls, fields, cards, popover and modal surface from its spec", async () => {
-  const app = await open("./theme-contract.fixture.tsx", {
-    platform: "macos",
-    colorScheme: "light",
-  });
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: every theme draws its controls, fields, cards, popover and modal surface from its spec`, async () => {
+    const app = await open("./theme-contract.fixture.tsx", {
+      platform: "macos",
+      colorScheme: scheme,
+    });
 
-  for (const theme of ALL_THEMES) {
-    await app.press(`id:select-${theme.id}`);
-    expect(app.texts()).toContain(`theme:${theme.id}`);
+    for (const theme of ALL_THEMES) {
+      await app.press(`id:select-${theme.id}`);
+      expect(app.texts()).toContain(`theme:${theme.id}`);
 
-    const spec = theme.spec;
-    const radii = radiiOf(theme);
-    const strokeControl = spec.metrics.stroke.control;
-    const transparent = (value: unknown) => value === "transparent" || value === "none";
-    const surfaceBorder = (role: keyof typeof spec.surfaces) => {
-      const surface = spec.surfaces[role] as {
-        border?: unknown;
-        shadow?: unknown;
-        light?: { border?: unknown };
+      const spec = theme.spec;
+      const radii = radiiOf(theme);
+      const strokeControl = spec.metrics.stroke.control;
+      const transparent = (value: unknown) => value === "transparent" || value === "none";
+      const surfaceBorder = (role: keyof typeof spec.surfaces) => {
+        const surface = spec.surfaces[role] as {
+          border?: unknown;
+          shadow?: unknown;
+          light?: { border?: unknown };
+        };
+        const border = surface.light?.border ?? surface.border;
+        return transparent(border) ? ZERO : strokeControl;
       };
-      const border = surface.light?.border ?? surface.border;
-      return transparent(border) ? ZERO : strokeControl;
-    };
 
-    // Secondary button: md size, pointer tier; a flat fill, or the raised face with its shadow.
-    const button = app.viewStyle("id:button");
-    const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);
-    expect(button?.cornerRadii ?? []).toEqual(four(buttonCorner));
-    expect(borderWidthsOf(button)).toEqual(four(strokeControl));
-    expect(button?.backgroundColor).toBeDefined();
-    expect(shadowOf(button)).toBe(
-      typeof spec.controls.button.secondary.face === "object" &&
-        "face" in spec.controls.button.secondary.face &&
-        spec.controls.face.raised.shadow !== null,
-    );
+      // Secondary button: md size, pointer tier; a flat fill, or the raised face with its shadow.
+      const button = app.viewStyle("id:button");
+      const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);
+      expect(button?.cornerRadii ?? []).toEqual(four(buttonCorner));
+      expect(borderWidthsOf(button)).toEqual(four(strokeControl));
+      expect(button?.backgroundColor).toBeDefined();
+      expect(shadowOf(button)).toBe(
+        typeof spec.controls.button.secondary.face === "object" &&
+          "face" in spec.controls.button.secondary.face &&
+          spec.controls.face.raised.shadow !== null,
+      );
 
-    // Input: a field's sides are either all drawn (a boxed field) or its bottom edge alone (an
-    // underline field, whose bottom corners are square).
-    const input = app.viewStyle("id:input");
-    const sides = spec.controls.field.edge.sides;
-    expect(input?.cornerRadii ?? []).toEqual(
-      sides ? four(radii.control) : [radii.control, radii.control, ZERO, ZERO],
-    );
-    expect(borderWidthsOf(input)).toEqual(
-      sides ? four(strokeControl) : [ZERO, ZERO, strokeControl, ZERO],
-    );
-    const shade = spec.controls.field.shade;
-    expect(shadowOf(input)).toBe(
-      typeof shade === "object" && "face" in shade
-        ? spec.controls.face[shade.face].shadow !== null
-        : shade === "inset" && spec.elevation.light.inset !== null,
-    );
+      // Input: a field's sides are either all drawn (a boxed field) or its bottom edge alone (an
+      // underline field, whose bottom corners are square).
+      const input = app.viewStyle("id:input");
+      const sides = spec.controls.field.edge.sides;
+      expect(input?.cornerRadii ?? []).toEqual(
+        sides ? four(radii.control) : [radii.control, radii.control, ZERO, ZERO],
+      );
+      expect(borderWidthsOf(input)).toEqual(
+        sides ? four(strokeControl) : [ZERO, ZERO, strokeControl, ZERO],
+      );
+      const shade = spec.controls.field.shade;
+      expect(shadowOf(input)).toBe(
+        typeof shade === "object" && "face" in shade
+          ? spec.controls.face[shade.face].shadow !== null
+          : shade === "inset" && spec.elevation.light.inset !== null,
+      );
 
-    // Card: the container radius, the card surface's edge and its shadow (if any).
-    const card = app.viewStyle("id:card");
-    expect(card?.cornerRadii ?? []).toEqual(four(radii.container));
-    expect(borderWidthsOf(card)).toEqual(four(surfaceBorder("card")));
-    expect(shadowOf(card)).toBe(hasShadows(spec.surfaces.card));
+      // Card: the container radius, the card surface's edge and its shadow (if any), and the
+      // theme's card palette.
+      const card = app.viewStyle("id:card");
+      expect(card?.cornerRadii ?? []).toEqual(four(radii.container));
+      expect(borderWidthsOf(card)).toEqual(four(surfaceBorder("card")));
+      expect(shadowOf(card)).toBe(hasShadows(spec.surfaces.card));
+      expect(card?.backgroundColor).toBe(app.viewStyle("id:card-surface")?.backgroundColor);
 
-    // Popover: the theme's popup corner over the overlay surface's edge and shadow.
-    await app.press("text:Open popover");
-    const popover = app.viewStyle("id:popover");
-    const popupCorner = resolveCorner(spec.controls.popup.corner, radii);
-    expect(popover?.cornerRadii ?? []).toEqual(four(popupCorner));
-    expect(borderWidthsOf(popover)).toEqual(four(surfaceBorder("overlay")));
-    expect(shadowOf(popover)).toBe(hasShadows(spec.surfaces.overlay));
-    await app.keyboard.press("escape");
-    await app.waitUntil(() => !app.shows("id:popover"));
+      // Popover: the theme's popup corner over the overlay surface's edge and shadow.
+      await app.press("text:Open popover");
+      const popover = app.viewStyle("id:popover");
+      const popupCorner = resolveCorner(spec.controls.popup.corner, radii);
+      expect(popover?.cornerRadii ?? []).toEqual(four(popupCorner));
+      expect(borderWidthsOf(popover)).toEqual(four(surfaceBorder("overlay")));
+      expect(shadowOf(popover)).toBe(hasShadows(spec.surfaces.overlay));
+      await app.keyboard.press("escape");
+      await app.waitUntil(() => !app.shows("id:popover"));
 
-    // Modal surface: DialogContent draws its card with the modal surface (`resolveSurface({ layer: "modal", host: "view" })`).
-    // NSH gives the card's SurfaceFrame no testID of its own, and `DialogContent`'s `testID`
-    // lands on the dialog box; the box's frame is read from `layoutTree()` and the modal
-    // surface's shadow through `Surface`, which paints the same surface.
-    const modal = app.viewStyle("id:modal-surface");
-    expect(shadowOf(modal)).toBe(hasShadows(spec.surfaces.modal));
+      // Modal surface: DialogContent draws its card with the modal surface (`resolveSurface({ layer: "modal", host: "view" })`).
+      // NSH gives the card's SurfaceFrame no testID of its own, and `DialogContent`'s `testID`
+      // lands on the dialog box; the box's frame is read from `layoutTree()` and the modal
+      // surface's shadow through the fixture's probe, which paints the same surface.
+      const modal = app.viewStyle("id:modal-surface");
+      expect(shadowOf(modal)).toBe(hasShadows(spec.surfaces.modal));
 
-    await app.press("text:Open dialog");
-    await app.waitFor("text:Probe dialog");
-    const dialog = app.layout("id:dialog");
-    expect(dialog?.hidden).toBe(false);
-    expect(dialog?.width).toBeGreaterThan(ZERO);
-    expect(dialog?.height).toBeGreaterThan(ZERO);
-    await app.keyboard.press("escape");
-    await app.waitUntil(() => !app.shows("id:dialog"));
-  }
-});
+      await app.press("text:Open dialog");
+      await app.waitFor("text:Probe dialog");
+      const dialog = app.layout("id:dialog");
+      expect(dialog?.hidden).toBe(false);
+      expect(dialog?.width).toBeGreaterThan(ZERO);
+      expect(dialog?.height).toBeGreaterThan(ZERO);
+      await app.keyboard.press("escape");
+      await app.waitUntil(() => !app.shows("id:dialog"));
+    }
+  });
+}

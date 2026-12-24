@@ -286,12 +286,17 @@ describe("the apps", () => {
     const apps = ["apps/website/demos", "apps/showcase", "apps/gallery"].map((dir) =>
       join(root, dir),
     );
-    const reaching = apps.flatMap(sources).flatMap((path) =>
-      [...readFileSync(path, "utf8").matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)]
+    const reaching = apps.flatMap(sources).flatMap((path) => {
+      const file = relative(root, path).split(sep).join("/");
+      // Gallery tests exercise `SurfaceFrame` itself (nesting, a stable outer node); the app's
+      // client code still reaches it only through the public components.
+      const surfaceFrameTest = file.startsWith("apps/gallery/tests/");
+      const surfaceFrame = /(?:^|\/)packages\/ui\/lib\/surface-look$/;
+      return [...readFileSync(path, "utf8").matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)]
         .map((match) => match[1])
-        .filter((spec) => !publicLib.test(spec))
-        .map((spec) => `${relative(root, path)}: ${spec}`),
-    );
+        .filter((spec) => !publicLib.test(spec) && !(surfaceFrameTest && surfaceFrame.test(spec)))
+        .map((spec) => `${file}: ${spec}`);
+    });
     expect(reaching).toEqual([]);
   });
 

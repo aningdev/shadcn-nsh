@@ -8,7 +8,7 @@ import {
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
-import { control, resolveSurface, rounded } from "../theme";
+import { control, layerHost, resolveSurface, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
@@ -21,6 +21,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
+import { SurfaceFrame } from "./lib/surface-look";
 import { AsText } from "./lib/utils";
 
 /** Why a popover closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -96,6 +97,31 @@ export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {
    * names it); any other single element is the trigger itself. */
   children?: string | JSX.Element;
 };
+
+/** Every view prop of a panel: its style, classes, layout and accessibility reach the view. */
+export type PopoverPanelProps = ViewProps;
+
+/**
+ * The panel an app floats itself (in an `Overlay` anchored to a caret, a selection or a rect, or
+ * in an editor's bubble): the popover layer's material, edge, corner, shadow and terminal line,
+ * without a trigger or placement. It is the same panel `PopoverContent` draws; `class` and `style`
+ * go over its look (`padding`, `gap`, `width`), and all other view props pass through.
+ */
+export function PopoverPanel(props: PopoverPanelProps) {
+  const [, rest] = split(props, ["class", "style", "children"]);
+  const host = () => layerHost("popover");
+  return (
+    <SurfaceFrame
+      {...rest}
+      look={resolveSurface({ layer: "popover", part: "popover", host: host() })}
+      skin={popoverSurface({ host: host() })}
+      class={props.class}
+      style={props.style}
+    >
+      {props.children}
+    </SurfaceFrame>
+  );
+}
 
 /** The header block of a panel (not an `nsh/base` part): the app's layout and type. */
 export type PopoverHeaderProps = Omit<ViewProps, "children"> & {

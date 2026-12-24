@@ -8,7 +8,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
-import { Surface } from "@/components/ui/surface";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressiveBlur } from "@/lib/ui/surface-look";
@@ -163,18 +162,17 @@ export function SpecimenDemo() {
                       }}
                     >
                       <PatternBackdrop caption="Backdrop · Blur · Tint · Surface" />
-                      {"layer" in item ? (
-                        <Surface layer={item.layer} style={style}>
-                          <SurfaceLabel name={item.name} item={item} />
-                        </Surface>
-                      ) : "face" in item ? (
+                      {"face" in item ? (
                         <View style={[controlFace(item.face).style, style]}>
                           <SurfaceLabel name={item.name} item={item} />
                         </View>
                       ) : (
-                        <Surface role={item.role} style={style}>
+                        <View
+                          {...resolvedOf(item).platformProps}
+                          style={[resolvedOf(item).materialStyle, style]}
+                        >
                           <SurfaceLabel name={item.name} item={item} />
-                        </Surface>
+                        </View>
                       )}
                     </View>
                   </View>
@@ -205,18 +203,24 @@ export function SpecimenDemo() {
             >
               <PatternBackdrop caption="Backdrop · Blur · Tint · Surface" />
               <View style={{ flexDirection: "row", gap: 12 }}>
-                <Surface
-                  layer="dock"
-                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
+                <View
+                  {...resolveSurface({ layer: "dock", host: "view" }).platformProps}
+                  style={[
+                    resolveSurface({ layer: "dock", host: "view" }).materialStyle,
+                    { flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control },
+                  ]}
                 >
                   <SurfaceLabel name="glass" item={{ layer: "dock" }} />
-                </Surface>
-                <Surface
-                  layer="popover"
-                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
+                </View>
+                <View
+                  {...resolveSurface({ layer: "popover", host: "view" }).platformProps}
+                  style={[
+                    resolveSurface({ layer: "popover", host: "view" }).materialStyle,
+                    { flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control },
+                  ]}
                 >
                   <SurfaceLabel name="overlay" item={{ layer: "popover" }} />
-                </Surface>
+                </View>
                 <View
                   style={[
                     controlFace("raised").style,

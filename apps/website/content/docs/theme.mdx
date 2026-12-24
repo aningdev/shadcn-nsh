@@ -142,8 +142,8 @@ Every `surfaces.<role>` entry has the same fields, for both appearances or split
 ### Who does what
 
 - **Theme authors** fill `surfaces.<role>`; a translucent role states a material name (`material: "acrylic"`, `"glass"`). Materials live in `packages/theme/materials.ts`; `ThemeSpec.materials` overrides fields of an existing material.
-- **App developers** need nothing for built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` ([Customizing](/docs/customizing)). A self-drawn panel takes `<Surface layer="popover">` or `<Surface role="card">`, not a hand-written fill; one in an anchored `Overlay` adds `popup`.
-- **Component authors** read `resolveSurface({ role })` in the page, `resolveSurface({ layer })` for layers and `popupHost(...)` for popup hosts, inside JSX so they follow theme switches. Never `activeSpec().surfaces`, and never a material name as a prop — only [`Surface`](/docs/components/surface) takes one.
+- **App developers** need nothing for built-in components. To change a kind of surface, write a sparse patch with `defineTheme({ extends, surfaces: { … } })` ([Customizing](/docs/customizing)). Compose blocks from `Card` and panels inside your own `Overlay` or editor bubble from `PopoverPanel`; do not choose a layer or material name, and do not import `SurfaceFrame`.
+- **Component authors** read `resolveSurface({ role })` in the page, `resolveSurface({ layer })` for layers and `popupHost(...)` for popup hosts, inside JSX so they follow theme switches. Never `activeSpec().surfaces`, and never a material name as a prop.
 
 ### Reading a surface in code
 
@@ -164,7 +164,7 @@ const popup = popupHost(resolveSurface({ layer: "popover", host: "popup" }));
 
 - `style` is the standalone style (fill, gradient, shadow, edges, `glassEffect`) with an opaque role background even under native / glass / CSS, and no CSS blur; `materialStyle` is the bare platform material under native / glass (tint only when the material states one), and under CSS it is the semi-transparent tinted fill with the CSS blur and glass highlight. On Solid surfaces both are the same opaque style.
 - `boxShadow` is the shadow alone, `ink` the text that reads on it, `platformProps` the platform's glass props (`ios`, `macos`, `windows`, `android`).
-- Spread `platformProps` and use `materialStyle` in a view host, or use `<SurfaceFrame>` / `<Surface>`, which do both:
+- Spread `platformProps` and use `materialStyle` in a view host (a library component does this through `SurfaceFrame`):
 
 ```tsx
 import { resolveSurface } from "@shadcn-nsh/theme";
@@ -249,7 +249,7 @@ Window-level `chrome` uses `window` only when the app opts in (`nsh.json` `windo
 - **Solid:** iOS popups, Android popups and API ≤ 30, terminal, nested, and any surface with `material: null` draw the layer's own opaque background with no material props or blur.
 - **iOS / macOS / Windows popups stay native**, exactly as before; Windows views and popups differ only in the CSS rung above.
 - **Safari and GPUI** may not draw `backdropFilter`; the CSS fill and opacity floors keep text readable without blur.
-- **Use `<Surface>` or `resolveSurface`**, spreading `platformProps` / `materialStyle`, not platform props or material names.
+- **Use `Card` / `PopoverPanel`, or `resolveSurface` with `platformProps` / `materialStyle`**, not platform props or material names.
 
 ### Which theme uses which glass
 

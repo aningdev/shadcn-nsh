@@ -14,6 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
+import { Card } from "@/packages/ui/card";
 import { Checkbox } from "@/packages/ui/checkbox";
 import {
   Dialog,
@@ -41,7 +42,6 @@ import { RadioGroup, RadioGroupItem } from "@/packages/ui/radio-group";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 import { Slider } from "@/packages/ui/slider";
-import { Surface } from "@/packages/ui/surface";
 import { Switch } from "@/packages/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/packages/ui/table";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -50,12 +50,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/packages/ui/tooltip";
 
 function Section(props: { title: string; children: JSX.Element | (JSX.Element | null)[] }) {
   return (
-    <Surface role="card" style={{ flexGrow: 1, flexBasis: 300, minWidth: 0, padding: 14, gap: 10 }}>
+    <Card style={{ flexGrow: 1, flexBasis: 300, minWidth: 0, padding: 14, gap: 10 }}>
       <Text style={{ fontSize: 12, fontWeight: "600", color: colors.mutedForeground }}>
         {props.title}
       </Text>
       {props.children}
-    </Surface>
+    </Card>
   );
 }
 

@@ -15,7 +15,7 @@ import { insetSurface, Log, Panel, Segmented, Split, ui } from "./stage";
 const SIZES = ["sm", "md", "lg"] as const;
 
 /** A surface the ring sits on, its size fixed so the three read as one row. */
-function Surface(props: { style?: ViewStyle; children: JSX.Element }) {
+function SurfaceBox(props: { style?: ViewStyle; children: JSX.Element }) {
   return (
     <View
       style={{
@@ -98,15 +98,15 @@ function App() {
           <DemoSection title="Surface">
             {/* Three fixed 88-point surfaces: they wrap in a card narrower than the row. */}
             <View style={{ flexDirection: "row", flexWrap: "wrap", maxWidth: "100%", gap: 12 }}>
-              <Surface style={{ backgroundColor: ui().raised.backgroundColor }}>
+              <SurfaceBox style={{ backgroundColor: ui().raised.backgroundColor }}>
                 <Spinner size="md" tint={ui().text} />
-              </Surface>
-              <Surface style={insetSurface()}>
+              </SurfaceBox>
+              <SurfaceBox style={insetSurface()}>
                 <Spinner size="md" tint={ui().accent} />
-              </Surface>
-              <Surface style={{ backgroundColor: ui().accentFill.backgroundColor }}>
+              </SurfaceBox>
+              <SurfaceBox style={{ backgroundColor: ui().accentFill.backgroundColor }}>
                 <Spinner size="md" tint={ui().onAccent} />
-              </Surface>
+              </SurfaceBox>
             </View>
           </DemoSection>
         </View>

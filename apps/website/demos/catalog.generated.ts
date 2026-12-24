@@ -94,7 +94,6 @@ export const componentIds = [
   "swipe-actions",
   "rating",
   "password-input",
-  "surface",
   "shortcut-input",
 ] as const;
 
@@ -195,7 +194,6 @@ export const demoLoaders: Record<string, () => Promise<unknown>> = {
   "swipe-actions": () => import("./swipe-actions"),
   rating: () => import("./rating"),
   "password-input": () => import("./password-input"),
-  surface: () => import("./surface"),
   "shortcut-input": () => import("./shortcut-input"),
   themes: () => import("./themes"),
 };

@@ -34,7 +34,6 @@ import {
   SheetDescription,
   SheetTitle,
   SheetTrigger,
-  Surface,
   Toast,
   ToastDescription,
   ToastTitle,
@@ -42,6 +41,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "../../../packages/ui";
+import { SurfaceFrame, surfaceFrameProps } from "./surface-frame";
 
 selectTheme(apple);
 
@@ -237,12 +237,16 @@ function App() {
           offset={8}
           onPressOutside={() => active.set(null)}
         >
-          <Surface layer="toast" popup testID="overlay-material" style={overlayStyle}>
+          <SurfaceFrame
+            {...surfaceFrameProps({ layer: "toast", popup: true })}
+            testID="overlay-material"
+            style={overlayStyle}
+          >
             <View style={{ gap: 4 }}>
               <Text>overlay material</Text>
-              <Text>Overlay + Surface over the saturated backdrop.</Text>
+              <Text>Overlay + panel over the saturated backdrop.</Text>
             </View>
-          </Surface>
+          </SurfaceFrame>
         </Overlay>
       </If>
     </View>
