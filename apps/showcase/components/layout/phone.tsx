@@ -7,7 +7,7 @@ import { Icon } from "@/lib/ui/icons";
 import { colors, resolveSurface, rounded, shape, surfaceBorderWidth } from "@/lib/ui/theme";
 
 import { found, nav, query, selected, wasDesktop } from "../../lib/navigation";
-import { type DemoEntry } from "../lazy";
+import type { DemoEntry } from "../lazy";
 import { SettingsMenu } from "./settings-menu";
 
 /** A demo row of the phone's index: its icon, its name, one line of what it shows. */

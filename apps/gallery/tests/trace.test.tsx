@@ -51,7 +51,7 @@ test("a disabled TraceCollapsibleTrigger blocks presses, applies disabledStyle, 
   expect(app.shows("text:Unlocked details.")).toBe(false);
 
   await app.press("text:Toggle lock");
-  await app.waitUntil(() => app.enabled("label:Locked trigger") === true);
+  await app.waitUntil(() => app.enabled("label:Locked trigger"));
   expect(app.enabled("label:Locked trigger")).toBe(true);
   expect(app.accessibility("label:Locked trigger")?.disabled).toBe(false);
   expect(app.viewStyle("label:Locked trigger")?.effectiveOpacity).toBe(1);

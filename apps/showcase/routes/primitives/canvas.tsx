@@ -1093,7 +1093,7 @@ function SvgImage() {
           );
         }}
       />
-      <Caption label="drawImage" note={`SVG 120 × 60${terminal ? ` · ${"monospace"}` : ""}`} />
+      <Caption label="drawImage" note={`SVG 120 × 60${terminal ? ` · monospace` : ""}`} />
     </SceneCard>
   );
 }

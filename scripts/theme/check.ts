@@ -136,7 +136,7 @@ function validateTheme(entry: AppTheme, fail: (message: string) => void) {
     if (!REQUIRED_THEME_KEY_SET.has(k)) {
       fail(`${tag}: unexpected cssVars.theme key \`${k}\``);
     }
-    if (FONT_THEME_KEYS.has(k) && (!theme.cssVars.theme[k] || !theme.cssVars.theme[k]!.trim())) {
+    if (FONT_THEME_KEYS.has(k) && !theme.cssVars.theme[k]?.trim()) {
       fail(`${tag}: \`${k}\` must be a non-empty string`);
     }
   }

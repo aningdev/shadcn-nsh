@@ -145,14 +145,14 @@ export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
   if (s.startsWith("#")) {
     const hex = s.slice(1);
     if (!/^[0-9a-f]+$/.test(hex) || ![3, 4, 6, 8].includes(hex.length)) return black;
-    const full = hex.length <= 4 ? hex.replace(/./g, (c) => c + c) : hex;
+    const full = hex.length <= 4 ? hex.replaceAll(/./g, (c) => c + c) : hex;
     const n = (i: number) => Number.parseInt(full.slice(i, i + 2), 16) / 255;
     return [n(0), n(2), n(4), full.length === 8 ? n(6) : fallbackAlpha];
   }
   const m = /^([a-z]+)\(([^)]*)\)$/.exec(s);
   if (!m) return black;
   const parts = m[2]!
-    .replace(/\//g, " / ")
+    .replaceAll("/", " / ")
     .split(/[\s,]+/)
     .filter(Boolean);
   const slash = parts.indexOf("/");

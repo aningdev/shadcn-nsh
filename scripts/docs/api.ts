@@ -75,12 +75,12 @@ type Ast = {
 const textOf = (node: Node, file: SourceFile): string =>
   node
     .getText(file)
-    .replace(/\s+/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim()
     // A signature the source wrapped reads as one line: the break prettier put after `(` and its
     // trailing comma would otherwise leave `( visible: … , ) => void` in the table.
-    .replace(/\( /g, "(")
-    .replace(/, \)/g, ")");
+    .replaceAll("( ", "(")
+    .replaceAll(", )", ")");
 
 const nameOf = (node: Node | undefined): string => {
   const value = node as Ast | undefined;
@@ -90,7 +90,7 @@ const nameOf = (node: Node | undefined): string => {
 const commentOf = (value: unknown): string =>
   getTextOfJSDocComment(value as Parameters<typeof getTextOfJSDocComment>[0])?.trim() ?? "";
 
-const escapeCell = (value: string): string => value.replace(/\|/g, "\\|");
+const escapeCell = (value: string): string => value.replaceAll("|", "\\|");
 
 const code = (value: string): string =>
   value.startsWith("`") && value.endsWith("`") ? value : `\`${value}\``;

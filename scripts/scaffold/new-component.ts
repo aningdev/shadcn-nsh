@@ -77,7 +77,7 @@ function toCamel(id: string): string {
 }
 
 function render(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+  return template.replaceAll(/\{\{(\w+)\}\}/g, (_, key: string) => {
     if (!(key in vars)) throw new Error(`template missing {{${key}}}`);
     return vars[key];
   });
@@ -172,7 +172,7 @@ export function renderComponentFiles(args: Args): RenderedComponentFiles {
   const Id = toPascal(args.id);
   const camel = toCamel(args.id);
   const uiRel = `packages/ui/${args.id}.tsx`;
-  const element = args.base.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+  const element = args.base.replaceAll(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
   const vars = {
     id: args.id,
     Id,

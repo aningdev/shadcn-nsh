@@ -202,7 +202,7 @@ const PEOPLE = [
   "Tim Berners-Lee",
 ];
 /** 5000 as "5 000". */
-const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const grouped = (n: number) => String(n).replaceAll(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 const roleOf = (i: number) => ["Engineering", "Research", "Design", "Operations"][i % 4];
 

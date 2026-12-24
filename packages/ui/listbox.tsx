@@ -167,47 +167,46 @@ export function Listbox(props: ListboxProps) {
   const multiple = () => !!own.multiple;
   const deselectable = () => !!own.deselectable;
   const readOnly = () => !!own.readOnly;
-  const collection: ReturnType<typeof createCollection<ListboxEntry>> =
-    createCollection<ListboxEntry>({
-      disabled,
-      multiple,
-      loop: () => own.loop ?? true,
-      orientation: orientation,
-      activation: () => own.activation ?? "manual",
-      order: () => (reorder.active() ? reorder.orderKeys() : undefined),
-      selected: () => selection.keys(),
-      onActivate: (value, { extend }) => {
-        if (readOnly()) return;
-        if (!multiple()) {
-          if (deselectable() && selection.keys().includes(value)) {
-            selection.toggle(value, { reason: "itemPress", source: "keyboard" });
-          } else {
-            selection.choose(value, { reason: "itemPress", source: "keyboard" });
-          }
-          return;
+  const collection: ReturnType<typeof createCollection<ListboxEntry>> = createCollection({
+    disabled,
+    multiple,
+    loop: () => own.loop ?? true,
+    orientation,
+    activation: () => own.activation ?? "manual",
+    order: () => (reorder.active() ? reorder.orderKeys() : undefined),
+    selected: () => selection.keys(),
+    onActivate: (value, { extend }) => {
+      if (readOnly()) return;
+      if (!multiple()) {
+        if (deselectable() && selection.keys().includes(value)) {
+          selection.toggle(value, { reason: "itemPress", source: "keyboard" });
+        } else {
+          selection.choose(value, { reason: "itemPress", source: "keyboard" });
         }
-        if (extend)
-          selection.extend(value, { additive: true, reason: "itemPress", source: "keyboard" });
-        else selection.toggle(value, { reason: "itemPress", source: "keyboard" });
-      },
-      onNavigate: (value) => {
-        if (readOnly()) return;
-        selection.choose(value, { reason: "listNavigation", source: "keyboard" });
-      },
-      onExtend: (value, { from }: CollectionKeyDetails) => {
-        if (readOnly()) return;
-        selection.extend(value, {
-          from,
-          additive: true,
-          reason: "listNavigation",
-          source: "keyboard",
-        });
-      },
-      onSelectAll: () => {
-        if (readOnly()) return;
-        selection.toggleAll({ reason: "listNavigation", source: "keyboard" });
-      },
-    });
+        return;
+      }
+      if (extend)
+        selection.extend(value, { additive: true, reason: "itemPress", source: "keyboard" });
+      else selection.toggle(value, { reason: "itemPress", source: "keyboard" });
+    },
+    onNavigate: (value) => {
+      if (readOnly()) return;
+      selection.choose(value, { reason: "listNavigation", source: "keyboard" });
+    },
+    onExtend: (value, { from }: CollectionKeyDetails) => {
+      if (readOnly()) return;
+      selection.extend(value, {
+        from,
+        additive: true,
+        reason: "listNavigation",
+        source: "keyboard",
+      });
+    },
+    onSelectAll: () => {
+      if (readOnly()) return;
+      selection.toggleAll({ reason: "listNavigation", source: "keyboard" });
+    },
+  });
   const selection: SelectionModel<ListboxChangeReason> = createSelection<ListboxChangeReason>({
     value: () => state.value(),
     multiple,

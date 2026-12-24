@@ -381,7 +381,7 @@ export function ColorFields(props: ColorFieldsProps) {
                 class={joinClass(note.class, tabularNumerals)}
                 style={{ ...note.style, flexShrink: 0 }}
               >
-                {formatColor(picker.value(), f.value).replace(/^\w+\(|\)$/g, "")}
+                {formatColor(picker.value(), f.value).replaceAll(/^\w+\(|\)$/g, "")}
               </Text>
             </MenuItem>
           );

@@ -19,7 +19,7 @@ const pointer = platform.desktop;
 const SIZES = ["sm", "md", "lg"] as const;
 
 /** `n` with thousands separators, the same on every platform. */
-const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const grouped = (n: number) => String(n).replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 /**
  * Pagination: search results with a count, a table's footer with its page size, a compact pager

@@ -23,7 +23,7 @@ import { config, resetSeed, updateConfig } from "../../lib/state";
 export function labelOf(value: string): string {
   if (value === "borderContrast") return "Border contrast";
   const words = value
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
     .split(/[- ]/)
     .join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);

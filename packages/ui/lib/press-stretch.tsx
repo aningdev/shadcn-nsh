@@ -56,7 +56,7 @@ export function pressStretchOwnsPress(): boolean {
 
 /** A look's press style with `transform` left out: the animated stretch drives it instead. */
 export function withoutPressTransform(style: ViewStyle | undefined): ViewStyle | undefined {
-  if (!style || style.transform === undefined) return style;
+  if (style?.transform === undefined) return style;
   const next = { ...style };
   delete next.transform;
   return next;

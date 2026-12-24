@@ -111,7 +111,7 @@ function App() {
       <Text>{`active=${active()}`}</Text>
       <Text>{`start=${start()}`}</Text>
       <Text>{`loop=${loop()}`}</Text>
-      <Text>{`secret=${false}`}</Text>
+      <Text>{`secret=false`}</Text>
     </View>
   );
 }

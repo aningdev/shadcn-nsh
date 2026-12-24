@@ -6,7 +6,7 @@ const LIGHT = "oklch(0.50123 0.1 200)";
 const DARK = "oklch(0.60123 0.1 100)";
 
 /** The resolved colour as the arbitrary class names it: underscores for the spaces. */
-const asClass = (color: string) => color.replace(/\s+/g, "_");
+const asClass = (color: string) => color.replaceAll(/\s+/g, "_");
 
 // A per-appearance `oklch()` edge, not a palette-token name, still reaches a border class: the
 // class names the resolved colour, so both sides and the bottom draw what the appearance resolves.

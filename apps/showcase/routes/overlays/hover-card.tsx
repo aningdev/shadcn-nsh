@@ -178,7 +178,7 @@ const quotes: Record<string, Quote> = {
   },
 };
 
-const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const grouped = (n: number) => String(n).replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
 const steps = [0.6, -0.3, 0.9, -0.5, 0.2, -0.8, 0.4, 0.7, -0.2, -0.6];
 
 function words(sentence: string) {

@@ -88,7 +88,7 @@ function makePhotos(from: number, count: number): Photo[] {
 }
 
 /** 1234 → "1,234" (no Intl in the runtime). */
-const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const grouped = (value: number) => String(value).replaceAll(/\B(?=(\d{3})+(?!\d))/g, ",");
 const compact = (value: number) =>
   value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value);
 

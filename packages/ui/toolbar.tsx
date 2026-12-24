@@ -16,7 +16,7 @@ import { stroke } from "../theme";
 import { IconButton } from "./button";
 import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { type PopupAlign, type PopupSide } from "./lib/popup";
+import type { PopupAlign, PopupSide } from "./lib/popup";
 import { type ChangeDetails, createOpenState, inputSource } from "./lib/state";
 import { toolbarTrack } from "./lib/surface-look";
 import {

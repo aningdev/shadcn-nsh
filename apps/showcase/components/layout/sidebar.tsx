@@ -35,7 +35,7 @@ import { colors, resolveSurface, stroke, surfaceBorderWidth } from "@/lib/ui/the
 import { SIDEBAR } from "../../lib/layout";
 import { found, query, select, selected, sidebarOpen, toggleSidebar } from "../../lib/navigation";
 import { groups } from "../../routes/index";
-import { type DemoEntry } from "../lazy";
+import type { DemoEntry } from "../lazy";
 import { BrandMark } from "./brand-mark";
 import { SettingsMenu } from "./settings-menu";
 

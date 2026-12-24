@@ -143,10 +143,10 @@ export function flatten(theme: Json | undefined, semantics: Json | undefined, mo
     depth > 8
       ? value
       : value
-          .replace(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) =>
+          .replaceAll(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) =>
             name in vars ? resolve(vars[name]!, depth + 1) : whole,
           )
-          .replace(/\{([a-z0-9-]+)\}/g, (whole, name: string) =>
+          .replaceAll(/\{([a-z0-9-]+)\}/g, (whole, name: string) =>
             name in vars ? resolve(vars[name]!, depth + 1) : whole,
           );
   for (const [name, value] of Object.entries(vars)) flat.set(`color.${name}`, resolve(value));

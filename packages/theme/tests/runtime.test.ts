@@ -994,7 +994,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   test("feedback.hoverClass names the theme's hover fill for class-only nodes", () => {
     selectTheme(shadcn);
     const accent = resolveColor("accent")!;
-    expect(feedback.hoverClass).toBe(`hover:bg-[color:${accent.replace(/\s+/g, "_")}]`);
+    expect(feedback.hoverClass).toBe(`hover:bg-[color:${accent.replaceAll(/\s+/g, "_")}]`);
 
     selectTheme(material);
     expect(feedback.hoverClass).toContain("hover:bg-[color:color-mix(");

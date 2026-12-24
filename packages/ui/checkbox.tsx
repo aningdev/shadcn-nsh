@@ -293,7 +293,7 @@ export function Checkbox(props: CheckboxProps) {
   };
   const control = useFieldControl(props, {
     press: () => {
-      ask(!indeterminate() && checked() === true ? false : true, { reason: "itemPress" });
+      ask(!(!indeterminate() && checked() === true), { reason: "itemPress" });
     },
   });
   const round = () => Boolean(props.round);

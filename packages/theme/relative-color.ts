@@ -337,7 +337,7 @@ function substitute(
   onMissing: (name: string) => void,
   seen = new Set<string>(),
 ): string {
-  return value.replace(/var\((--[a-z0-9-]+)\)/g, (_, name: string) => {
+  return value.replaceAll(/var\((--[a-z0-9-]+)\)/g, (_, name: string) => {
     const next = vars[name];
     if (next === undefined || seen.has(name)) {
       onMissing(name);
@@ -366,11 +366,11 @@ export function resolveColour(
     kept.push(expression);
     return `\uE000${kept.length - 1}\uE001`;
   });
-  const substituted = substitute(relative, vars, onMissing).replace(
+  const substituted = substitute(relative, vars, onMissing).replaceAll(
     /\{([a-z0-9-]+)\}/g,
     (whole, name: string) => tokenValue(name) ?? whole,
   );
-  const text = substituted.replace(
+  const text = substituted.replaceAll(
     /\uE000(\d+)\uE001/g,
     (_, index: string) => kept[Number(index)]!,
   );

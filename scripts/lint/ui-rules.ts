@@ -167,7 +167,7 @@ const themeName = (ids: readonly string[]): RegExp | null =>
   ids.length === 0
     ? null
     : new RegExp(
-        `["'](${ids.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})["']`,
+        `["'](${ids.map((id) => id.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})["']`,
       );
 
 /** A Tailwind state variant whose value is a raw colour, or one built at run time. */
@@ -297,7 +297,7 @@ const codeOf = (source: string, comments: readonly Comment[]): string => {
   let at = 0;
   for (const comment of [...comments].sort((a, b) => a.start - b.start)) {
     out += source.slice(at, comment.start);
-    out += source.slice(comment.start, comment.end).replace(/[^\n]/g, "");
+    out += source.slice(comment.start, comment.end).replaceAll(/[^\n]/g, "");
     at = comment.end;
   }
   return out + source.slice(at);
@@ -516,7 +516,7 @@ const documented = (comments: Comment[], start: number, source: string): boolean
   const last = comments.filter((comment) => comment.end <= start).pop();
   if (!last || last.type !== "Block" || !last.value.startsWith("*")) return false;
   if (/\S/.test(source.slice(last.end, start))) return false;
-  return /\w/.test(last.value.replace(/\*/g, ""));
+  return /\w/.test(last.value.replaceAll("*", ""));
 };
 
 /** An identifier's name: a declaration's `id` is one, a destructuring pattern or a literal otherwise. */

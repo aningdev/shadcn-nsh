@@ -723,7 +723,7 @@ export function toPatch(config: StudioConfig, base: ThemeSpec): ThemePatch {
 }
 
 function camelBase(id: PaletteId): string {
-  return `${id.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}Theme`;
+  return `${id.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}Theme`;
 }
 
 function keyText(key: string): string {

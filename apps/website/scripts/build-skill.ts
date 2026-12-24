@@ -31,11 +31,11 @@ const themeDocUrl = "https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme
 
 /** Keeps generated lines single-line and readable. */
 function line(value: string): string {
-  return value.replace(/\r?\n/g, " ").trim();
+  return value.replaceAll(/\r?\n/g, " ").trim();
 }
 
 function escapeCell(value: string): string {
-  return line(value).replace(/\|/g, "\\|");
+  return line(value).replaceAll("|", "\\|");
 }
 
 function codeCell(value: string): string {
@@ -114,7 +114,7 @@ function isFenceMarker(lineValue: string): string | null {
 
 /** True when a line is a whole-line JSX tag once inline code is removed. */
 function jsxTag(lineValue: string): { name: string; line: string } | null {
-  const plain = lineValue.replace(/`[^`]*`/g, "").trim();
+  const plain = lineValue.replaceAll(/`[^`]*`/g, "").trim();
   const match = plain.match(/^<([A-Z][A-Za-z0-9]*)\b[^>]*\/>$/);
   return match ? { name: match[1]!, line: lineValue } : null;
 }
@@ -132,7 +132,7 @@ function hasRawJsx(markdown: string): boolean {
       fence = marker;
       continue;
     }
-    if (/^\s*<[A-Z][A-Za-z0-9]*\b/.test(current.replace(/`[^`]*`/g, ""))) return true;
+    if (/^\s*<[A-Z][A-Za-z0-9]*\b/.test(current.replaceAll(/`[^`]*`/g, ""))) return true;
   }
   return false;
 }
@@ -323,8 +323,8 @@ function stripApiMarkers(body: string): string {
 
 function compactBlankLines(body: string): string {
   return body
-    .replace(/[ \t]+$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
+    .replaceAll(/[ \t]+$/gm, "")
+    .replaceAll(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -414,7 +414,7 @@ export function rewriteLinks(markdown: string, sourcePath: string): string {
         fence = marker;
         return current;
       }
-      return current.replace(
+      return current.replaceAll(
         /(`[^`]*`)|\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g,
         (whole, code: string | undefined, text: string, target: string, suffix: string) => {
           if (code !== undefined) return code;
@@ -703,9 +703,9 @@ export function checkSkillLinks(files: ReadonlyMap<string, string>): string[] {
     }
     for (const [index, current] of lines.entries()) {
       if (inFence[index]) continue;
-      const plain = current.replace(/`[^`\n]*`/g, "");
+      const plain = current.replaceAll(/`[^`\n]*`/g, "");
       for (const match of plain.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)/g)) {
-        const target = match[1]!.trim().replace(/^<|>$/g, "");
+        const target = match[1]!.trim().replaceAll(/^<|>$/g, "");
         if (!target || target.startsWith("#")) continue;
         if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("//")) continue;
         if (target.startsWith("/")) {

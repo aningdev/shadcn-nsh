@@ -126,7 +126,7 @@ function packageName(dir: string): string {
   const name = path
     .basename(dir)
     .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, "-")
+    .replaceAll(/[^a-z0-9._-]+/g, "-")
     .replace(/^[^a-z0-9]+/, "");
   return name === "" ? "app" : name;
 }
@@ -391,7 +391,7 @@ async function configureNshManifest(
           : undefined;
       if (existingAlias === undefined) {
         const targetAbs = path.resolve(uiRoot, wantedAlias);
-        let rel = path.relative(appRoot, targetAbs).replace(/\\/g, "/");
+        let rel = path.relative(appRoot, targetAbs).replaceAll("\\", "/");
         if (!rel.startsWith(".")) rel = `./${rel}`;
         text = setJsonValue(text, ["resolve", "alias", pkg], rel);
         changes.push(`alias ${pkg} → ${rel}`);

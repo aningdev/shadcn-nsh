@@ -261,7 +261,7 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
     if (typeof value === "number") {
       names.push(`${prefix}-[${value}${UNITLESS.has(key as ClassKey) ? "" : "px"}]`);
     } else if (typeof value === "string") {
-      const arbitrary = value.trim().replace(/\s+/g, "_");
+      const arbitrary = value.trim().replaceAll(/\s+/g, "_");
       names.push(
         key === "backgroundImage" && arbitrary === "none"
           ? `${prefix}-none`
@@ -318,7 +318,7 @@ export function hairlineSize(width: number, axis: "height" | "width" = "height")
 
 /** A resolved colour as a Tailwind arbitrary value (its spaces become underscores). */
 export function arbitraryValue(value: string): string {
-  return value.replace(/\s+/g, "_");
+  return value.replaceAll(/\s+/g, "_");
 }
 
 /** A value, or a function read where it is used (so a spread keeps following a signal). */

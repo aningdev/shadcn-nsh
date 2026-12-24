@@ -119,5 +119,5 @@ export function themePathForApp(appDir: string, uiRoot: string) {
   const abs = path.join(uiRoot, "theme.json");
   let rel = path.relative(appDir, abs);
   if (!rel.startsWith(".")) rel = `./${rel}`;
-  return rel.replace(/\\/g, "/");
+  return rel.replaceAll("\\", "/");
 }

@@ -25,7 +25,7 @@ import { Button, IconButton } from "./button";
 import { ChevronLeft, Ellipsis, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { baseChange, type ChangeDetails, changeDetails, inputSource } from "./lib/state";
-import { type Live } from "./lib/utils";
+import type { Live } from "./lib/utils";
 import {
   Menu,
   MenuCheckboxItem,

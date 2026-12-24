@@ -46,11 +46,52 @@ ignorePatterns = [
 
 [lint.categories]
 correctness = "error"
+suspicious = "error"
+perf = "error"
 
 [lint.rules]
 # Sources are copied into apps, whose tsconfig may turn on `noUncheckedIndexedAccess`, where
 # `x[0]!` is needed. Never auto-remove `!`.
 "@typescript-eslint/no-unnecessary-type-assertion" = "off"
+# Modern forms that no category above turns on. `== null` is the one loose comparison: it asks for
+# null or undefined.
+"eqeqeq" = ["error", "always", { null = "ignore" }]
+"object-shorthand" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"
+"@typescript-eslint/no-deprecated" = "error"
+"@typescript-eslint/no-import-type-side-effects" = "error"
+# `||` stays where an empty string or `false` should fall through as well.
+"@typescript-eslint/prefer-nullish-coalescing" = [
+  "error",
+  { ignorePrimitives = { boolean = true, string = true } },
+]
+"@typescript-eslint/prefer-optional-chain" = "error"
+"@typescript-eslint/return-await" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+"import/no-cycle" = "error"
+"import/no-duplicates" = "error"
+"unicorn/prefer-string-replace-all" = "error"
+# Off, from the categories above:
+# Tests, the CLI and the scripts wait for one step before the next on purpose.
+"no-await-in-loop" = "off"
+# A theme's `index.ts` exports its theme by name and as the default.
+"import/no-named-as-default" = "off"
+# Copying each row is how a signal's list is updated.
+"oxc/no-map-spread" = "off"
+# `l_`, `m_`, `s_` are the names the OKLab formulas use.
+"no-underscore-dangle" = "off"
+# Loop conditions read signals and flags that callbacks change.
+"no-unmodified-loop-condition" = "off"
+# NSH's sockets and other objects take `onmessage` and the like.
+"unicorn/prefer-add-event-listener" = "off"
+# Casts mark where parsed JSON gets its type, and small helpers stay next to their only use.
+"@typescript-eslint/no-unsafe-type-assertion" = "off"
+"unicorn/consistent-function-scoping" = "off"
+# The type checker already reports a function that misses a return.
+"@typescript-eslint/consistent-return" = "off"
+"promise/always-return" = "off"
+# An NSH body runs once, so a new object there is made once.
+"react-perf/*" = "off"
 # A category turns React rules on only where the closest `package.json` lists `react`, which the
 # library and the NSH apps do not. These are the ones that hold for NSH's JSX, so they are named;
 # rules about class components, ReactDOM and hooks have nothing to check here. `react/jsx-no-undef`
@@ -65,6 +106,12 @@ correctness = "error"
 "react/refs" = "error"
 "react/static-components" = "error"
 
+# These run on Bun and Node. NSH declares its own built-in modules without the `node:` prefix.
+[[lint.overrides]]
+files = ["scripts/**", "packages/cli/**", "apps/website/scripts/**"]
+[lint.overrides.rules]
+"unicorn/prefer-node-protocol" = "error"
+
 # Test runners await an async body even where its type is `() => void`, as NSH's is.
 # Tests also read parsed JSON and snapshots, so the unsafe-* rules report values from `JSON.parse`
 # and helper returns there.
@@ -78,6 +125,9 @@ files = ["**/*.test.{ts,tsx}"]
 "@typescript-eslint/no-unsafe-call" = "off"
 "@typescript-eslint/no-unsafe-member-access" = "off"
 "@typescript-eslint/no-unsafe-return" = "off"
+# Stubs stand in for classes such as `Path2D`.
+"@typescript-eslint/no-extraneous-class" = "off"
+"@typescript-eslint/no-useless-constructor" = "off"
 
 # A few looks keep a pattern the rule would reject. Each entry names the file, so a change is made
 # in that look, not by turning the rule off everywhere (`docs/ARCHITECTURE.md`).

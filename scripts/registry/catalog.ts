@@ -170,7 +170,7 @@ function directoriesIn(dir: string): string[] {
 
 /** True when `packages/ui/index.ts` re-exports `./<id>`, as `export *`, `export * as ns` or with names. */
 function exportsModule(index: string, id: string): boolean {
-  const module = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const module = id.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const star = new RegExp(`^export\\s*\\*\\s*from\\s*["']\\./${module}["']`, "m");
   const namespace = new RegExp(
     `^export\\s*\\*\\s*as\\s+[A-Za-z_$][\\w$]*\\s*from\\s*["']\\./${module}["']`,

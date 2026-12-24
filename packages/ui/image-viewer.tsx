@@ -136,7 +136,7 @@ export function ImageViewer(props: ImageViewerProps) {
   const box = () => {
     const v = viewport();
     const n = natural();
-    if (!n || !n.width || !n.height || !v.width) return v;
+    if (!n?.width || !n.height || !v.width) return v;
     const k = Math.min(v.width / n.width, v.height / n.height);
     return { width: n.width * k, height: n.height * k };
   };

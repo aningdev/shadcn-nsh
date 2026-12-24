@@ -416,12 +416,7 @@ function compileSurfaceLayerAt(
     } else {
       style.boxShadow = highlight;
     }
-  } else if (
-    mode === "css" &&
-    material !== null &&
-    material.glass !== undefined &&
-    (layer.sheen ?? []).length === 0
-  ) {
+  } else if (mode === "css" && material?.glass !== undefined && (layer.sheen ?? []).length === 0) {
     const highlight = `inset 0 1px 0 ${MATERIAL_CSS_TOP_HIGHLIGHT[scheme]}`;
     const existing = style.boxShadow;
     if (typeof existing === "string" && existing !== "none") {

@@ -76,7 +76,7 @@ const valueText = (source: string, node: Node) => source.slice(node.start, node.
  * `undefined` when the value names no side (`[0, 0.5]`, `"50% 0"`).
  */
 function originClasses(value: string): string | undefined {
-  const words = value.replace(/["'`]/g, "").split(/\s+/);
+  const words = value.replaceAll(/["'`]/g, "").split(/\s+/);
   const side = words.find((word) => word === "left" || word === "right");
   if (!side) return undefined;
   const vertical = words.find((word) => word === "top" || word === "bottom");

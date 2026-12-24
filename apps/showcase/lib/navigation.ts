@@ -5,7 +5,7 @@ import { Application, isAvailable } from "nsh/desktop";
 
 import { createNavStack } from "@/components/ui/nav-stack";
 
-import { type DemoEntry } from "../components/lazy";
+import type { DemoEntry } from "../components/lazy";
 import { groups } from "../routes/index";
 
 /** A route of the phone's stack: the index, or a demo pushed over it. */

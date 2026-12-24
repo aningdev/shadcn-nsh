@@ -211,7 +211,7 @@ function parse(spec: PreferencesSpec, stored: string | null): Choices {
   } catch {
     // Not JSON: an entry written by something else under this key. The defaults stand.
   }
-  if (spec.theme && spec.theme.options.includes(kept.theme as string)) value.theme = kept.theme;
+  if (spec.theme?.options.includes(kept.theme as string)) value.theme = kept.theme;
   if (spec.accent) {
     if (kept.accent === null) value.accent = null;
     else if (spec.accent.options.includes(kept.accent as AccentChoice)) value.accent = kept.accent;

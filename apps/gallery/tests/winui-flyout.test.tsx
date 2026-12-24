@@ -1,4 +1,5 @@
-import { expect, open, test } from "nsh/test";
+import type { open } from "nsh/test";
+import { expect, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 

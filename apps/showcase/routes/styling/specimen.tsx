@@ -252,10 +252,7 @@ export function SpecimenDemo() {
             <Switch checked={alerts()} onCheckedChange={(checked) => alerts.set(checked)}>
               Alerts
             </Switch>
-            <Checkbox
-              checked={publish()}
-              onCheckedChange={(checked) => publish.set(checked === true)}
-            >
+            <Checkbox checked={publish()} onCheckedChange={(checked) => publish.set(checked)}>
               Publish
             </Checkbox>
           </DemoRow>

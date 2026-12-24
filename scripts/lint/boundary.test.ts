@@ -38,7 +38,7 @@ function localeDirs(dir: string): string[] {
   return found;
 }
 
-const camel = (id: string) => id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+const camel = (id: string) => id.replaceAll(/-(\w)/g, (_, c: string) => c.toUpperCase());
 const components = new Set(
   readdirSync(ui)
     .filter((file) => file.endsWith(".tsx"))

@@ -117,7 +117,7 @@ export function outline(source: string): Section[] {
  * everything else, then controlled. A title is placed by its first word.
  */
 function exampleRank(title: string): number {
-  const first = title.split(/\s+/)[0]!.replace(/`/g, "");
+  const first = title.split(/\s+/)[0]!.replaceAll("`", "");
   if (["Variant", "Tone"].includes(first)) return 1;
   if (first === "Size") return 2;
   if (["Disabled", "Invalid", "Read-only", "Loading"].includes(first)) return 3;
@@ -412,8 +412,8 @@ function main(): void {
         if (!modules.has(id)) modules.set(id, exportsOf(moduleFile));
         const exported = modules.get(id)!;
         const names = match[1]!
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .replace(/\/\/.*$/gm, "")
+          .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+          .replaceAll(/\/\/.*$/gm, "")
           .split(",")
           .map((raw) => raw.trim().replace(/^type\s+/, ""))
           .filter(Boolean);
