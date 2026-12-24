@@ -1002,6 +1002,15 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(feedback.hoverClass).toContain("8%");
   });
 
+  test("a control face always states a border color, so a borderless one fills its whole height", () => {
+    for (const theme of ALL_THEMES) {
+      selectTheme(theme);
+      for (const face of ["primary", "raised"] as const) {
+        expect(controlFace(face).style.borderColor, `${theme.id} ${face}`).toBeString();
+      }
+    }
+  });
+
   test("resolveSurface, controlFace, surfaceHasEdgeLine and surfaceBorderBottom hit cache and invalidate on theme/mode/motion change", () => {
     const c1 = resolveSurface({ role: "card" });
     const c2 = resolveSurface({ role: "card" });

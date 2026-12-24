@@ -668,12 +668,16 @@ export function controlFace(
   const key = controlFaceKey(face, nested);
   const cached = m.surfaces.get(key);
   if (cached !== undefined) return cached as ResolvedControlFace;
+  const layer = compileSurfaceLayerAt(
+    mergeSurfaceSpec(activeSpec().controls.face[face]),
+    { nested },
+    { layer: "base", host: VIEW_HOST },
+  );
   const out: ResolvedControlFace = {
-    ...compileSurfaceLayerAt(
-      mergeSurfaceSpec(activeSpec().controls.face[face]),
-      { nested },
-      { layer: "base", host: VIEW_HOST },
-    ),
+    ...layer,
+    // A control always keeps its border width, so a face with no border states a transparent one:
+    // left out, the engine's own border colour would show and the face would look a point smaller.
+    style: { borderColor: "transparent", ...layer.style },
     face,
   };
   m.surfaces.set(key, out);
