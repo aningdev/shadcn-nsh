@@ -5,7 +5,7 @@ import type { ViewStyle } from "nsh";
 import { reduceMotion } from "nsh";
 
 import type { AnyColorKey } from "../schema";
-import { alpha, colors, resolveColor } from "./colors";
+import { alpha, colors, readNumberToken, resolveColor } from "./colors";
 import { hitTarget } from "./metrics";
 import { motion } from "./motion";
 import { activeSpec, cache, terminal } from "./state";
@@ -167,6 +167,15 @@ export const feedback = {
     }
     return compileSurfaceLayer(mergeSurfaceSpec(p.surface)).ink;
   },
+  /** The theme's focus ring: its width and offset from `theme.json`, the rest from the spec. */
+  get focus(): FocusRingValues {
+    const stated = activeSpec().feedback.focus;
+    return {
+      ...stated,
+      width: readNumberToken("focus-width", stated.width),
+      offset: readNumberToken("focus-offset", stated.offset),
+    };
+  },
   /**
    * Keyboard focus ring (`halo`, `outline`, or `double`) as a style: the theme's `feedback.focus`,
    * or another ring a control states (`values`: a field's primary outline). The ring draws in `ring`
@@ -175,7 +184,7 @@ export const feedback = {
    */
   focusRing(o?: FocusRingOptions): ViewStyle {
     const stated = activeSpec().feedback.focus;
-    const f = o?.values ?? stated;
+    const f = o?.values ?? feedback.focus;
     const ring = o?.ink ?? colors.ring;
     // Inside the node the ring is its own width away from the edge, negated; otherwise the
     // caller's offset, then the theme's.

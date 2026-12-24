@@ -12,7 +12,7 @@
 import { join } from "node:path";
 
 import { resolveColour, varsOf } from "../../packages/theme/relative-color";
-import type { AppTheme } from "../../packages/theme/schema";
+import { SHARED_TYPE_SCALE, type AppTheme } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
 import { checkAllTokens } from "./build";
 import { checkContrast } from "./contrast";
@@ -57,6 +57,32 @@ const EXPECTED_LIGHT_KEYS = [
   "warning",
 ] as const;
 
+const TIERED_METRIC_KEYS = [
+  "height-sm",
+  "height-md",
+  "height-lg",
+  "icon-sm",
+  "icon-md",
+  "icon-lg",
+  "density-pad",
+  "density-gap",
+  "control-padding",
+  "control-gap",
+  "item-inset",
+  "item-pad",
+  "item-bleed",
+  "hit",
+] as const;
+
+const TYPE_KEYS = Object.keys(SHARED_TYPE_SCALE).flatMap((role) => [
+  `text-${role}`,
+  `text-${role}--line-height`,
+  `text-${role}-touch`,
+  `text-${role}-touch--line-height`,
+  `text-${role}--font-weight`,
+  `text-${role}--letter-spacing`,
+]);
+
 const REQUIRED_THEME_KEYS = [
   "font-mono",
   "font-sans",
@@ -65,8 +91,20 @@ const REQUIRED_THEME_KEYS = [
   "radius-md",
   "radius-xl",
   "scrim",
-] as const;
+  ...TIERED_METRIC_KEYS.flatMap((key) => [key, `${key}-touch`]),
+  ...TYPE_KEYS,
+  "stroke-hairline",
+  "stroke-control",
+  "focus-width",
+  "focus-offset",
+  "duration-instant",
+  "duration-fast",
+  "duration-base",
+  "duration-slow",
+  "duration-slower",
+];
 
+const REQUIRED_THEME_KEY_SET = new Set(REQUIRED_THEME_KEYS);
 const FONT_THEME_KEYS = new Set(["font-sans", "font-mono"]);
 
 function parseOnly(argv: string[]): CheckKind[] {
@@ -95,7 +133,7 @@ function validateTheme(entry: AppTheme, fail: (message: string) => void) {
   const tag = `theme(${id})`;
 
   for (const k of Object.keys(theme.cssVars.theme)) {
-    if (!REQUIRED_THEME_KEYS.includes(k as never)) {
+    if (!REQUIRED_THEME_KEY_SET.has(k)) {
       fail(`${tag}: unexpected cssVars.theme key \`${k}\``);
     }
     if (FONT_THEME_KEYS.has(k) && (!theme.cssVars.theme[k] || !theme.cssVars.theme[k]!.trim())) {

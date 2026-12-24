@@ -115,6 +115,16 @@ export function readToken(name: string): unknown {
   return m.tokens.get(name);
 }
 
+/**
+ * Read a numeric token (`theme.json` px or unitless ms), falling back to the active
+ * `ThemeSpec` when the token is missing or not a finite number. The fallback is the contract,
+ * not a legacy layer: an app may have no `theme.json`, or one that only carries some keys.
+ */
+export function readNumberToken(name: string, fallback: number): number {
+  const value = readToken(name);
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 /** Mix `color` with transparency (`0`–`1`) using CSS `color-mix`. */
 export function alpha(color: string, a: number): string {
   return `color-mix(in srgb, ${color} ${Math.min(Math.max(a, 0), 1) * 100}%, transparent)`;

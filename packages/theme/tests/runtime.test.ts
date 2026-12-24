@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials, tintOf } from "../materials";
 import { contrastRatio, over, parseOklchValue } from "../relative-color";
-import { defineTheme, resolvePalette, type NshThemeFile } from "../schema";
+import { defineTheme, resolvePalette, SHARED_TYPE_SCALE, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
 
@@ -93,6 +93,10 @@ await mock.module("nsh", () => ({
     if (name in activeThemeFile.cssVars.theme) {
       const raw = activeThemeFile.cssVars.theme[name];
       if (name.startsWith("radius")) return Number.parseFloat(raw ?? "0");
+      // NSH reads px dimensions and unitless numbers as numbers; keep the mock faithful.
+      if (typeof raw === "string" && /^-?(?:\d+\.?\d*|\.\d+)(?:px)?$/.test(raw)) {
+        return Number.parseFloat(raw);
+      }
       return raw;
     }
     return activeThemeFile.cssVars[mode][name];
@@ -157,9 +161,9 @@ const {
   windowContentSurface,
 } = surfacesMod;
 const { control } = controlsMod;
-const { snapStroke, stroke } = metricsMod;
-const { follow, motion } = motionMod;
-const { feedback } = feedbackMod;
+const { controlHeight, font, hitTarget, iconSize, metrics, snapStroke, stroke } = metricsMod;
+const { exitRole, follow, motion } = motionMod;
+const { feedback, RING_SEPARATOR } = feedbackMod;
 
 /** The backdrop blur a surface draws: `materialStyle.backdropFilter`. */
 const blurOf = (look: ReturnType<typeof resolveSurface>): string | undefined =>
@@ -1859,5 +1863,196 @@ describe("platform spinner, progress sweep and focus", () => {
       platformMock.version = originalVersion;
       selectTheme(null);
     }
+  });
+});
+
+describe("theme.json metrics, type, focus and durations", () => {
+  const themeWithVars = (vars: Record<string, string | undefined>, theme = nshGallery) => {
+    const base = theme.theme;
+    const themeVars = { ...base.cssVars.theme } as Record<string, string>;
+    for (const [key, value] of Object.entries(vars)) {
+      if (value === undefined) delete themeVars[key];
+      else themeVars[key] = value;
+    }
+    return {
+      ...theme,
+      theme: { ...base, cssVars: { ...base.cssVars, theme: themeVars } },
+    };
+  };
+
+  test("runtime values match every theme spec (pointer tier)", () => {
+    for (const theme of ALL_THEMES) {
+      selectTheme(theme);
+      const spec = theme.spec;
+      expect(metrics.height, theme.id).toEqual(spec.metrics.height.pointer);
+      expect(metrics.icon, theme.id).toEqual(spec.metrics.icon.pointer);
+      expect(metrics.density, theme.id).toEqual(spec.metrics.density.pointer);
+      expect(metrics.control, theme.id).toEqual(spec.metrics.control.pointer);
+      expect(metrics.item, theme.id).toEqual(spec.metrics.item.pointer);
+      expect(metrics.hit, theme.id).toBe(spec.metrics.hit.pointer);
+      expect(hitTarget(), theme.id).toBe(spec.metrics.hit.pointer);
+      expect(controlHeight.sm, theme.id).toBe(spec.metrics.height.pointer.sm);
+      expect(iconSize.lg, theme.id).toBe(spec.metrics.icon.pointer.lg);
+      expect(stroke.hairline, theme.id).toBe(snapStroke(spec.metrics.stroke.hairline));
+      expect(stroke.control, theme.id).toBe(snapStroke(spec.metrics.stroke.control));
+      for (const role of Object.keys(
+        spec.metrics.typography,
+      ) as (keyof typeof spec.metrics.typography)[]) {
+        expect(font.size(role), `${theme.id} ${role}`).toBe(
+          SHARED_TYPE_SCALE[role].fontSize.pointer,
+        );
+        expect(font.lineHeight(role), `${theme.id} ${role}`).toBe(
+          SHARED_TYPE_SCALE[role].lineHeight.pointer,
+        );
+        expect(font.weight(role), `${theme.id} ${role}`).toBe(
+          spec.metrics.typography[role].fontWeight,
+        );
+        expect(font.letterSpacing(role), `${theme.id} ${role}`).toBe(
+          spec.metrics.typography[role].letterSpacing,
+        );
+      }
+      const ring = feedback.focusRing();
+      expect(ring.outlineWidth, theme.id).toBe(spec.feedback.focus.width);
+      expect(ring.outlineOffset, theme.id).toBe(
+        spec.feedback.focus.offset + (spec.feedback.focus.style === "double" ? RING_SEPARATOR : 0),
+      );
+      for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
+        expect(motion[role].duration, `${theme.id} ${role}`).toBe(spec.motion[role].duration);
+      }
+      expect(motion.exitSpec("popoverEnter").duration, theme.id).toBe(
+        spec.motion[exitRole(spec.motion.presets.popoverEnter.timing)].duration,
+      );
+      expect(motion.transition("opacity", "base").transitionDuration, theme.id).toBe(
+        spec.motion.base.duration,
+      );
+    }
+    selectTheme(null);
+  });
+
+  test("token overrides win over the spec for metrics, type, stroke, focus and motion", () => {
+    selectTheme(
+      themeWithVars({
+        "height-md": "40px",
+        "height-lg": "52px",
+        "icon-md": "24px",
+        "density-pad": "20px",
+        "control-gap": "14px",
+        "item-inset": "10px",
+        hit: "48px",
+        "stroke-hairline": "2px",
+        "stroke-control": "3px",
+        "text-body": "18px",
+        "text-body--line-height": "26px",
+        "text-body--font-weight": "700",
+        "text-body--letter-spacing": "1.5px",
+        "focus-width": "5px",
+        "focus-offset": "4px",
+        "duration-fast": "777",
+        "duration-instant": "333",
+      }),
+    );
+    expect(controlHeight.md).toBe(40);
+    expect(controlHeight.lg).toBe(52);
+    expect(iconSize.md).toBe(24);
+    expect(metrics.density.pad).toBe(20);
+    expect(metrics.control.gap).toBe(14);
+    expect(metrics.item.inset).toBe(10);
+    expect(metrics.hit).toBe(48);
+    expect(hitTarget()).toBe(48);
+    expect(stroke.hairline).toBe(snapStroke(2));
+    expect(stroke.control).toBe(snapStroke(3));
+    expect(font.size("body")).toBe(18);
+    expect(font.lineHeight("body")).toBe(26);
+    expect(font.weight("body")).toBe(700);
+    expect(font.letterSpacing("body")).toBe(1.5);
+    const ring = feedback.focusRing();
+    expect(ring.outlineWidth).toBe(5);
+    expect(ring.outlineOffset).toBe(4);
+    expect(motion.fast.duration).toBe(777);
+    expect(motion.base.duration).toBe(nshGallery.spec.motion.base.duration);
+    expect(motion.transition("opacity", "fast").transitionDuration).toBe(777);
+    expect(motion.preset("popoverEnter").timing.duration).toBe(777);
+    expect(motion.preset("popoverEnter").exitRole).toBe("instant");
+    expect(motion.exitSpec("popoverEnter").duration).toBe(333);
+
+    // A press timing stated by the preset stays spec-authored; a theme without one
+    // falls back to motion.instant, which is token-backed.
+    const pressTiming = nshGallery.spec.motion.presets.press?.timing?.duration ?? -1;
+    expect(pressTiming).toBe(180);
+    expect(motion.pressTiming.duration).toBe(pressTiming);
+    expect(motion.transition("opacity", "press").transitionDuration).toBe(pressTiming);
+    selectTheme(
+      themeWithVars(
+        {
+          "duration-instant": "333",
+          "height-md": "40px",
+        },
+        shadcn,
+      ),
+    );
+    expect(controlHeight.md).toBe(40);
+    expect(motion.pressTiming.duration).toBe(333);
+    expect(motion.transition("opacity", "press").transitionDuration).toBe(333);
+    selectTheme(null);
+  });
+
+  test("missing tokens fall back to the spec", () => {
+    selectTheme(
+      themeWithVars({
+        "height-md": undefined,
+        "height-lg": undefined,
+        "icon-md": undefined,
+        "density-pad": undefined,
+        "control-gap": undefined,
+        "item-inset": undefined,
+        hit: undefined,
+        "stroke-hairline": undefined,
+        "text-body": undefined,
+        "text-body--line-height": undefined,
+        "text-body--font-weight": undefined,
+        "text-body--letter-spacing": undefined,
+        "focus-width": undefined,
+        "focus-offset": undefined,
+        "duration-fast": undefined,
+      }),
+    );
+    const spec = nshGallery.spec;
+    expect(controlHeight.md).toBe(spec.metrics.height.pointer.md);
+    expect(controlHeight.lg).toBe(spec.metrics.height.pointer.lg);
+    expect(iconSize.md).toBe(spec.metrics.icon.pointer.md);
+    expect(metrics.density.pad).toBe(spec.metrics.density.pointer.pad);
+    expect(metrics.control.gap).toBe(spec.metrics.control.pointer.gap);
+    expect(metrics.item.inset).toBe(spec.metrics.item.pointer.inset);
+    expect(metrics.hit).toBe(spec.metrics.hit.pointer);
+    expect(stroke.hairline).toBe(snapStroke(spec.metrics.stroke.hairline));
+    expect(font.size("body")).toBe(SHARED_TYPE_SCALE.body.fontSize.pointer);
+    expect(font.lineHeight("body")).toBe(SHARED_TYPE_SCALE.body.lineHeight.pointer);
+    expect(font.weight("body")).toBe(spec.metrics.typography.body.fontWeight);
+    expect(font.letterSpacing("body")).toBe(spec.metrics.typography.body.letterSpacing);
+    expect(feedback.focusRing().outlineWidth).toBe(spec.feedback.focus.width);
+    expect(motion.fast.duration).toBe(spec.motion.fast.duration);
+    selectTheme(null);
+  });
+
+  test("grouped metrics keep identity per epoch and refresh on theme change", () => {
+    selectTheme(nshGallery);
+    const height = metrics.height;
+    const icon = metrics.icon;
+    const density = metrics.density;
+    const controlMetrics = metrics.control;
+    const item = metrics.item;
+    expect(metrics.height).toBe(height);
+    expect(metrics.icon).toBe(icon);
+    expect(metrics.density).toBe(density);
+    expect(metrics.control).toBe(controlMetrics);
+    expect(metrics.item).toBe(item);
+    expect(metrics.font).toBe(font);
+    selectTheme(shadcn);
+    expect(metrics.height).not.toBe(height);
+    expect(metrics.icon).not.toBe(icon);
+    expect(metrics.density).not.toBe(density);
+    expect(metrics.control).not.toBe(controlMetrics);
+    expect(metrics.item).not.toBe(item);
+    selectTheme(null);
   });
 });

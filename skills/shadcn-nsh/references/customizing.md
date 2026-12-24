@@ -177,11 +177,11 @@ await preferences.restore();
 
 ### What the build writes
 
-`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/media.ts`, not theme keys. Keep the key set; both appearances need the same keys. Components refer to roles by name.
+`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, plus 85 height, icon, density, control, item, hit, type, stroke, focus and duration variables) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/media.ts`, not theme keys. Keep the key set; both appearances need the same keys. Components refer to roles by name.
 
 In this repository, `bun run theme:build` generates `theme.json`, `DESIGN.md` and the two `.tokens.json` files from the resolved spec. Change the TypeScript spec, then run the build. [Theme specification](theme.md#files) lists every export.
 
-An app that only needs different colors can edit the copied `theme.json`. A later `add` merges missing keys and keeps the values you changed, unless you pass `--overwrite`.
+An app that only needs different colors, radii or metrics can edit the copied `theme.json`. A later `add` merges missing keys and keeps the values you changed, unless you pass `--overwrite`.
 
 ```json
 {
@@ -192,7 +192,9 @@ An app that only needs different colors can edit the copied `theme.json`. A late
       "radius": "8px",
       "radius-md": "8px",
       "radius-lg": "12px",
-      "radius-xl": "14px"
+      "radius-xl": "14px",
+      "height-md": "40px",
+      "height-md-touch": "48px"
     },
     "light": { "background": "#f6f6f9", "primary": "#c6ef6a" },
     "dark": { "background": "#16191f", "primary": "#c4ec6a" }
@@ -200,15 +202,17 @@ An app that only needs different colors can edit the copied `theme.json`. A late
 }
 ```
 
+`height-md` is the pointer tier and `height-md-touch` the touch tier; both are always present. Components read the edited value through `metrics.height.md`, and a class can name it directly (`<Button class="h-(--height-md)">`). **Editing `theme.json` changes the build-time theme only**: `selectTheme(theme)` replaces the whole theme rather than merging with the file, and the edit skips `defineTheme()`'s checks (4pt grid, touch no smaller than pointer). At runtime the token wins when it is a finite number; otherwise the spec value is used, so a missing or partial `theme.json` still works. The reverse holds too: if you edit one of these values in the build-time theme's copied spec, edit its `theme.json` key as well, as with colors and radii, or the old token still wins. See [Metrics, type and motion](theme.md#metrics-type-and-motion) for every key.
+
 ## Customizing copied components
 
 The copied files are the app's own.
 
-| Change                  | Where                                                      | Reaches                                    |
-| ----------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| Colors, radii, surfaces | `theme.json`, and `themes/<id>.ts` for the spec            | every component                            |
-| One control's look      | the private look at the bottom of `components/ui/<id>.tsx` | that control's variants, sizes, and states |
-| Structure or API        | the public shell at the top of the same file               | that component's props and parts           |
+| Change                           | Where                                                      | Reaches                                    |
+| -------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| Colors, radii, metrics, surfaces | `theme.json`, and `themes/<id>.ts` for the spec            | every component                            |
+| One control's look               | the private look at the bottom of `components/ui/<id>.tsx` | that control's variants, sizes, and states |
+| Structure or API                 | the public shell at the top of the same file               | that component's props and parts           |
 
 In a monorepo, component files live under `packages/ui/` instead of the app root. The theme readers are still `lib/ui/`.
 
@@ -222,7 +226,7 @@ import { colors, control, shape } from "@/lib/ui/theme";
 
 With `nshm` the same values are `import { colors, control, shape } from "shadcn-nsh/theme"`.
 
-Surfaces, `feedback`, `controls` and `metrics` are in the spec, not in `theme.json`. `add theme-<id>` installs it as `themes/<id>.ts`; [Theme specification](theme.md) lists the fields. State each device-dependent size under both `pointer` and `touch`, with the same keys.
+Surfaces, materials, elevation, `controls`, and the rest of `feedback` and `motion` stay in the spec. Metrics, type, focus width/offset and motion durations also compile to `theme.json` variables: the token wins when it is a finite number, otherwise the spec value is used. `add theme-<id>` installs the spec as `themes/<id>.ts`; [Theme specification](theme.md) lists the fields. State each device-dependent size under both `pointer` and `touch`, with the same keys.
 
 ### One control's look
 

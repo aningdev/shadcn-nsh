@@ -3,7 +3,6 @@
 import type { ViewStyle } from "nsh";
 
 import {
-  activeSpec,
   alpha,
   colors,
   control,
@@ -129,7 +128,7 @@ export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
  * ring (`feedback.focus`).
  */
 export function fieldRing(tone: string): ViewStyle {
-  const { width, offset } = activeSpec().feedback.focus;
+  const { width, offset } = feedback.focus;
   return {
     // No ring drawn at rest: a solid one would show the 100% `currentcolor` it starts from while the
     // frame's colour transition runs on mount. The width, offset and a near-zero tone stay, so focus

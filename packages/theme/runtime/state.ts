@@ -159,6 +159,7 @@ interface Memo {
   readonly controls: CachedControls;
   readonly washes: Map<string, ViewStyle>;
   readonly transitions: Map<string, ViewStyle>;
+  readonly metrics: Map<string, unknown>;
   scale?: ElevationScale;
 }
 
@@ -173,6 +174,7 @@ const newMemo = (): Memo => ({
   controls: {},
   washes: new Map(),
   transitions: new Map(),
+  metrics: new Map(),
 });
 
 let memo: Memo = newMemo();

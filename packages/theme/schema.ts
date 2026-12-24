@@ -1064,6 +1064,47 @@ export function compileNshTheme(spec: ThemeSpec): NshThemeFile {
     "radius-xl": `${radius.modal}px`,
     scrim: fixed.scrim,
   };
+
+  const px = (value: number) => `${value}px`;
+  const tieredPx = (name: string, pointer: number, touch: number) => {
+    themeVars[name] = px(pointer);
+    themeVars[`${name}-touch`] = px(touch);
+  };
+  const { height, icon, density, control, item, hit, stroke, typography } = spec.metrics;
+
+  for (const step of ["sm", "md", "lg"] as const) {
+    tieredPx(`height-${step}`, height.pointer[step], height.touch[step]);
+    tieredPx(`icon-${step}`, icon.pointer[step], icon.touch[step]);
+  }
+  for (const part of ["pad", "gap"] as const) {
+    tieredPx(`density-${part}`, density.pointer[part], density.touch[part]);
+  }
+  for (const part of ["padding", "gap"] as const) {
+    tieredPx(`control-${part}`, control.pointer[part], control.touch[part]);
+  }
+  for (const part of ["inset", "pad", "bleed"] as const) {
+    tieredPx(`item-${part}`, item.pointer[part], item.touch[part]);
+  }
+  tieredPx("hit", hit.pointer, hit.touch);
+
+  for (const role of Object.keys(SHARED_TYPE_SCALE) as TypeRole[]) {
+    const scale = SHARED_TYPE_SCALE[role];
+    themeVars[`text-${role}`] = px(scale.fontSize.pointer);
+    themeVars[`text-${role}--line-height`] = px(scale.lineHeight.pointer);
+    themeVars[`text-${role}-touch`] = px(scale.fontSize.touch);
+    themeVars[`text-${role}-touch--line-height`] = px(scale.lineHeight.touch);
+    themeVars[`text-${role}--font-weight`] = String(typography[role].fontWeight);
+    themeVars[`text-${role}--letter-spacing`] = px(typography[role].letterSpacing);
+  }
+
+  themeVars["stroke-hairline"] = px(stroke.hairline);
+  themeVars["stroke-control"] = px(stroke.control);
+  themeVars["focus-width"] = px(spec.feedback.focus.width);
+  themeVars["focus-offset"] = px(spec.feedback.focus.offset);
+  for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
+    themeVars[`duration-${role}`] = String(spec.motion[role].duration);
+  }
+
   return {
     name: spec.label,
     cssVars: {
