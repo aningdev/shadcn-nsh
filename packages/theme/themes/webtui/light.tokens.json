@@ -8,11 +8,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.97399,
-          0.00397,
-          286.326
+          1,
+          0,
+          0
         ],
-        "hex": "#f6f6f9"
+        "hex": "#ffffff"
       }
     },
     "card": {
@@ -30,286 +30,286 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.97997,
-          0.00397,
-          286.326
+          1,
+          0,
+          0
         ],
-        "hex": "#f8f8fb"
+        "hex": "#ffffff"
       }
     },
     "muted": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.95222,
-          0.00415,
-          271.369
+          0.89755,
+          0,
+          0
         ],
-        "hex": "#eeeff2"
+        "hex": "#dddddd"
       }
     },
     "foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.18636,
-          0.01318,
-          264.182
+          0,
+          0,
+          0
         ],
-        "hex": "#101319"
+        "hex": "#000000"
       }
     },
     "muted-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.49859,
-          0.01219,
-          261.766
+          0.38665,
+          0,
+          0
         ],
-        "hex": "#5f636a"
+        "hex": "#444444"
       }
     },
     "primary": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.84755,
-          0.18012,
-          124.318
+          0,
+          0,
+          0
         ],
-        "hex": "#b4e04a"
+        "hex": "#000000"
       }
     },
     "primary-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.19339,
-          0.0197,
-          121.819
+          1,
+          0,
+          0
         ],
-        "hex": "#13160c"
+        "hex": "#ffffff"
       }
     },
     "secondary": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.96724,
-          0.00414,
-          271.369
+          0.89755,
+          0,
+          0
         ],
-        "hex": "#f3f4f7"
+        "hex": "#dddddd"
       }
     },
     "accent": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.93609,
-          0.00346,
-          247.86
+          0.89755,
+          0,
+          0
         ],
-        "hex": "#e8eaec"
+        "hex": "#dddddd"
       }
     },
     "border": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.84192,
-          0.00298,
-          264.54
+          0.79207,
+          0,
+          0
         ],
-        "hex": "#cacbcd"
+        "hex": "#bbbbbb"
       }
     },
     "line": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.88924,
-          0.00407,
-          286.317
+          0.84522,
+          0,
+          0
         ],
-        "hex": "#dadadd"
+        "hex": "#cccccc"
       }
     },
     "input": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.81386,
-          0.003,
-          264.54
+          0.62675,
+          0,
+          0
         ],
-        "hex": "#c1c2c4"
+        "hex": "#888888"
       }
     },
     "ring": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.7307,
-          0.01549,
-          264.473
+          0,
+          0,
+          0
         ],
-        "hex": "#a3a8b2"
+        "hex": "#000000"
       }
     },
     "info": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.53418,
-          0.17531,
-          266.181
+          0.38665,
+          0,
+          0
         ],
-        "hex": "#3d63d1"
+        "hex": "#444444"
       }
     },
     "success": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.56078,
-          0.1232,
-          159.355
+          0,
+          0,
+          0
         ],
-        "hex": "#138a5a"
+        "hex": "#000000"
       }
     },
     "warning": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5909,
-          0.13245,
-          65.117
+          0.62675,
+          0,
+          0
         ],
-        "hex": "#b26a00"
+        "hex": "#888888"
       }
     },
     "destructive": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.58301,
-          0.18974,
-          19.874
+          0.38665,
+          0,
+          0
         ],
-        "hex": "#d43a4a"
+        "hex": "#444444"
       }
     },
     "primary-ink": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.53541,
-          0.15321,
-          133.831
+          0,
+          0,
+          0
         ],
-        "hex": "#457f00"
+        "hex": "#000000"
       }
     },
     "card-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.18636,
-          0.01318,
-          264.182
+          0,
+          0,
+          0
         ],
-        "hex": "#101319"
+        "hex": "#000000"
       }
     },
     "popover-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.18636,
-          0.01318,
-          264.182
+          0,
+          0,
+          0
         ],
-        "hex": "#101319"
+        "hex": "#000000"
       }
     },
     "secondary-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.18636,
-          0.01318,
-          264.182
+          0,
+          0,
+          0
         ],
-        "hex": "#101319"
+        "hex": "#000000"
       }
     },
     "accent-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.18636,
-          0.01318,
-          264.182
+          0,
+          0,
+          0
         ],
-        "hex": "#101319"
+        "hex": "#000000"
       }
     },
     "chart-1": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.84755,
-          0.18012,
-          124.318
+          0,
+          0,
+          0
         ],
-        "hex": "#b4e04a"
+        "hex": "#000000"
       }
     },
     "chart-2": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.53418,
-          0.17531,
-          266.181
+          0.38665,
+          0,
+          0
         ],
-        "hex": "#3d63d1"
+        "hex": "#444444"
       }
     },
     "chart-3": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.56078,
-          0.1232,
-          159.355
+          0.62675,
+          0,
+          0
         ],
-        "hex": "#138a5a"
+        "hex": "#888888"
       }
     },
     "chart-4": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.5909,
-          0.13245,
-          65.117
+          0.68295,
+          0,
+          0
         ],
-        "hex": "#b26a00"
+        "hex": "#999999"
       }
     },
     "chart-5": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.58301,
-          0.18974,
-          19.874
+          0.79207,
+          0,
+          0
         ],
-        "hex": "#d43a4a"
+        "hex": "#bbbbbb"
       }
     },
     "scrim": {
@@ -320,7 +320,7 @@
           0,
           0
         ],
-        "alpha": 0.45,
+        "alpha": 0.6,
         "hex": "#000000"
       }
     }
@@ -330,7 +330,7 @@
     "$description": "Pointer-tier typography roles.",
     "caption": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 11,
           "unit": "px"
@@ -345,7 +345,7 @@
     },
     "detail": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 12,
           "unit": "px"
@@ -360,7 +360,7 @@
     },
     "body": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 13,
           "unit": "px"
@@ -375,12 +375,12 @@
     },
     "label": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 14,
           "unit": "px"
         },
-        "fontWeight": 500,
+        "fontWeight": 700,
         "lineHeight": 1.4286,
         "letterSpacing": {
           "value": 0,
@@ -390,12 +390,12 @@
     },
     "title": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 16,
           "unit": "px"
         },
-        "fontWeight": 600,
+        "fontWeight": 700,
         "lineHeight": 1.5,
         "letterSpacing": {
           "value": 0,
@@ -405,12 +405,12 @@
     },
     "headline": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 20,
           "unit": "px"
         },
-        "fontWeight": 600,
+        "fontWeight": 700,
         "lineHeight": 1.4,
         "letterSpacing": {
           "value": 0,
@@ -420,12 +420,12 @@
     },
     "display": {
       "$value": {
-        "fontFamily": "system-ui",
+        "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         "fontSize": {
           "value": 26,
           "unit": "px"
         },
-        "fontWeight": 600,
+        "fontWeight": 700,
         "lineHeight": 1.2308,
         "letterSpacing": {
           "value": 0,
@@ -439,19 +439,19 @@
     "radius": {
       "control": {
         "$value": {
-          "value": 9,
+          "value": 0,
           "unit": "px"
         }
       },
       "container": {
         "$value": {
-          "value": 12,
+          "value": 0,
           "unit": "px"
         }
       },
       "modal": {
         "$value": {
-          "value": 14,
+          "value": 0,
           "unit": "px"
         }
       }
@@ -514,7 +514,7 @@
       "height": {
         "sm": {
           "$value": {
-            "value": 24,
+            "value": 20,
             "unit": "px"
           }
         },
@@ -569,7 +569,7 @@
     "focus": {
       "width": {
         "$value": {
-          "value": 3,
+          "value": 1,
           "unit": "px"
         }
       },
@@ -586,7 +586,7 @@
     "instant": {
       "$value": {
         "duration": {
-          "value": 120,
+          "value": 40,
           "unit": "ms"
         },
         "delay": {
@@ -594,9 +594,9 @@
           "unit": "ms"
         },
         "timingFunction": [
-          0.333333,
+          0,
+          0,
           1,
-          0.666667,
           1
         ]
       }
@@ -604,7 +604,7 @@
     "fast": {
       "$value": {
         "duration": {
-          "value": 180,
+          "value": 60,
           "unit": "ms"
         },
         "delay": {
@@ -612,9 +612,9 @@
           "unit": "ms"
         },
         "timingFunction": [
-          0.333333,
+          0,
+          0,
           1,
-          0.666667,
           1
         ]
       }
@@ -622,7 +622,7 @@
     "base": {
       "$value": {
         "duration": {
-          "value": 240,
+          "value": 100,
           "unit": "ms"
         },
         "delay": {
@@ -630,9 +630,9 @@
           "unit": "ms"
         },
         "timingFunction": [
-          0.333333,
+          0,
+          0,
           1,
-          0.666667,
           1
         ]
       }
@@ -640,7 +640,7 @@
     "slow": {
       "$value": {
         "duration": {
-          "value": 360,
+          "value": 150,
           "unit": "ms"
         },
         "delay": {
@@ -648,9 +648,9 @@
           "unit": "ms"
         },
         "timingFunction": [
-          0.333333,
+          0,
+          0,
           1,
-          0.666667,
           1
         ]
       }
@@ -658,7 +658,7 @@
     "slower": {
       "$value": {
         "duration": {
-          "value": 500,
+          "value": 200,
           "unit": "ms"
         },
         "delay": {
@@ -666,9 +666,9 @@
           "unit": "ms"
         },
         "timingFunction": [
-          0.333333,
+          0,
+          0,
           1,
-          0.666667,
           1
         ]
       }

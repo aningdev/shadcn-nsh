@@ -4,6 +4,8 @@
 
 > Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.
 
+Omarchy's square, single-accent system: Flexoki light and Tokyo Night dark palettes, 1pt foreground outlines, flat surfaces and foreground-wash states.
+
 Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of nsh-omarchy. [nsh-omarchy ↗](https://github.com/native-shell/nsh-omarchy)
 
 A theme is one TypeScript module — `index.ts` for its spec, the tokens, metrics, elevation, surfaces, feedback, motion and controls `defineTheme()` compiles — and two files that same build exports from it: `theme.json` for NSH's variables and `DESIGN.md` for the language in words. Which tokens there are, and what each surface draws, is [the Theme v7 spec on GitHub](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md); this page reads the specs themselves.
@@ -45,147 +47,147 @@ shadcn's slots and this library's own, 28 of them, turning with the appearance.
 
 | Token                  | Light                            | Dark                             |
 | ---------------------- | -------------------------------- | -------------------------------- |
-| `background`           | `oklch(0.97399 0.00397 286.326)` | `oklch(0.21297 0.01273 264.257)` |
-| `foreground`           | `oklch(0.18636 0.01318 264.182)` | `oklch(0.95193 0.00289 264.542)` |
-| `card`                 | `oklch(1 0 0)`                   | `oklch(0.25145 0.01219 264.328)` |
+| `background`           | `oklch(0.99012 0.01608 95.219)`  | `oklch(0.22629 0.02137 280.487)` |
+| `foreground`           | `oklch(0.16962 0.00166 17.321)`  | `oklch(0.76659 0.05370 275.492)` |
+| `card`                 | `oklch(0.95368 0.01473 98.288)`  | `oklch(0.28194 0.03551 274.748)` |
 | `card-foreground`      | `→ foreground`                   | `→ foreground`                   |
-| `popover`              | `oklch(0.97997 0.00397 286.326)` | `oklch(0.25145 0.01219 264.328)` |
+| `popover`              | `oklch(0.99012 0.01608 95.219)`  | `oklch(0.22629 0.02137 280.487)` |
 | `popover-foreground`   | `→ foreground`                   | `→ foreground`                   |
-| `primary`              | `oklch(0.84755 0.18012 124.318)` | `oklch(0.88837 0.16324 123.959)` |
-| `primary-foreground`   | `oklch(0.19339 0.0197 121.819)`  | `oklch(0.19339 0.0197 121.819)`  |
-| `secondary`            | `oklch(0.96724 0.00414 271.369)` | `oklch(0.32935 0.01092 271.072)` |
+| `primary`              | `oklch(0.48178 0.13150 254.789)` | `oklch(0.71898 0.13216 264.202)` |
+| `primary-foreground`   | `oklch(0.99012 0.01608 95.219)`  | `oklch(0.19402 0.01620 279.200)` |
+| `secondary`            | `oklch(0.95368 0.01473 98.288)`  | `oklch(0.28194 0.03551 274.748)` |
 | `secondary-foreground` | `→ foreground`                   | `→ foreground`                   |
-| `muted`                | `oklch(0.95222 0.00415 271.369)` | `oklch(0.29661 0.01168 264.381)` |
-| `muted-foreground`     | `oklch(0.49859 0.01219 261.766)` | `oklch(0.69819 0.01118 261.782)` |
-| `accent`               | `oklch(0.93609 0.00346 247.86)`  | `oklch(0.32053 0.01145 264.401)` |
+| `muted`                | `oklch(0.91740 0.01487 98.298)`  | `oklch(0.19402 0.01620 279.200)` |
+| `muted-foreground`     | `oklch(0.45309 0.00497 91.503)`  | `oklch(0.66 0.04688 276.415)`    |
+| `accent`               | `oklch(0.88103 0.01369 97.463)`  | `oklch(0.30562 0.03687 273.227)` |
 | `accent-foreground`    | `→ foreground`                   | `→ foreground`                   |
-| `destructive`          | `oklch(0.58301 0.18974 19.874)`  | `oklch(0.70034 0.19197 18.007)`  |
-| `border`               | `oklch(0.84192 0.00298 264.54)`  | `oklch(0.32447 0.01141 264.404)` |
-| `line`                 | `oklch(0.89 0.00403 286.32)`     | `oklch(0.31 0.01156 264.391)`    |
-| `input`                | `oklch(0.81386 0.003 264.54)`    | `oklch(0.3556 0.01115 264.424)`  |
-| `ring`                 | `oklch(0.7307 0.01549 264.473)`  | `oklch(0.49837 0.01905 262.684)` |
-| `chart-1`              | `→ primary`                      | `→ primary`                      |
-| `chart-2`              | `→ info`                         | `→ info`                         |
-| `chart-3`              | `→ success`                      | `→ success`                      |
-| `chart-4`              | `→ warning`                      | `→ warning`                      |
-| `chart-5`              | `→ destructive`                  | `→ destructive`                  |
-| `info`                 | `oklch(0.53418 0.17531 266.181)` | `oklch(0.7377 0.13479 263.817)`  |
-| `success`              | `oklch(0.56078 0.1232 159.355)`  | `oklch(0.77932 0.14805 162.141)` |
-| `warning`              | `oklch(0.5909 0.13245 65.117)`   | `oklch(0.82449 0.14865 73.346)`  |
-| `primary-ink`          | `oklch(0.536 0.15368 133.676)`   | `var(--primary)`                 |
+| `destructive`          | `oklch(0.50424 0.16480 27.839)`  | `oklch(0.72269 0.15891 10.276)`  |
+| `border`               | `oklch(0.77215 0.01277 96.470)`  | `oklch(0.40944 0.05456 274.273)` |
+| `line`                 | `oklch(0.86 0.01492 98.301)`     | `oklch(0.355 0.045 275)`         |
+| `input`                | `oklch(0.69561 0.01031 93.618)`  | `oklch(0.46131 0.03449 276.515)` |
+| `ring`                 | `oklch(0.48178 0.13150 254.789)` | `oklch(0.71898 0.13216 264.202)` |
+| `chart-1`              | `oklch(0.48178 0.13150 254.789)` | `oklch(0.71898 0.13216 264.202)` |
+| `chart-2`              | `oklch(0.49540 0.16139 349.757)` | `oklch(0.75146 0.13443 299.499)` |
+| `chart-3`              | `oklch(0.55441 0.08632 186.744)` | `oklch(0.82004 0.10507 235.715)` |
+| `chart-4`              | `oklch(0.50345 0.10513 77.507)`  | `oklch(0.78387 0.10572 75.428)`  |
+| `chart-5`              | `oklch(0.47648 0.11562 122.033)` | `oklch(0.79526 0.13948 130.136)` |
+| `info`                 | `oklch(0.48178 0.13150 254.789)` | `oklch(0.71898 0.13216 264.202)` |
+| `success`              | `oklch(0.47648 0.11562 122.033)` | `oklch(0.79526 0.13948 130.136)` |
+| `warning`              | `oklch(0.50345 0.10513 77.507)`  | `oklch(0.78387 0.10572 75.428)`  |
+| `primary-ink`          | `oklch(0.48178 0.13150 254.789)` | `oklch(0.71898 0.13216 264.202)` |
 
 ### The shared values
 
 The same in both appearances: the radii, the colours that do not turn, and the fonts when the theme sets them.
 
-| Token                              | Light                 | Dark                  |
-| ---------------------------------- | --------------------- | --------------------- |
-| `font-sans`                        | `system-ui`           | `system-ui`           |
-| `font-mono`                        | `monospace`           | `monospace`           |
-| `radius`                           | `9px`                 | `9px`                 |
-| `radius-md`                        | `9px`                 | `9px`                 |
-| `radius-lg`                        | `12px`                | `12px`                |
-| `radius-xl`                        | `14px`                | `14px`                |
-| `scrim`                            | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.45)` |
-| `height-sm`                        | `24px`                | `24px`                |
-| `height-sm-touch`                  | `32px`                | `32px`                |
-| `icon-sm`                          | `12px`                | `12px`                |
-| `icon-sm-touch`                    | `16px`                | `16px`                |
-| `height-md`                        | `28px`                | `28px`                |
-| `height-md-touch`                  | `40px`                | `40px`                |
-| `icon-md`                          | `16px`                | `16px`                |
-| `icon-md-touch`                    | `20px`                | `20px`                |
-| `height-lg`                        | `32px`                | `32px`                |
-| `height-lg-touch`                  | `48px`                | `48px`                |
-| `icon-lg`                          | `20px`                | `20px`                |
-| `icon-lg-touch`                    | `24px`                | `24px`                |
-| `density-pad`                      | `12px`                | `12px`                |
-| `density-pad-touch`                | `12px`                | `12px`                |
-| `density-gap`                      | `12px`                | `12px`                |
-| `density-gap-touch`                | `12px`                | `12px`                |
-| `control-padding`                  | `8px`                 | `8px`                 |
-| `control-padding-touch`            | `8px`                 | `8px`                 |
-| `control-gap`                      | `8px`                 | `8px`                 |
-| `control-gap-touch`                | `8px`                 | `8px`                 |
-| `item-inset`                       | `4px`                 | `4px`                 |
-| `item-inset-touch`                 | `8px`                 | `8px`                 |
-| `item-pad`                         | `8px`                 | `8px`                 |
-| `item-pad-touch`                   | `8px`                 | `8px`                 |
-| `item-bleed`                       | `4px`                 | `4px`                 |
-| `item-bleed-touch`                 | `8px`                 | `8px`                 |
-| `hit`                              | `0px`                 | `0px`                 |
-| `hit-touch`                        | `44px`                | `44px`                |
-| `text-micro`                       | `10px`                | `10px`                |
-| `text-micro--line-height`          | `14px`                | `14px`                |
-| `text-micro-touch`                 | `10.5px`              | `10.5px`              |
-| `text-micro-touch--line-height`    | `14px`                | `14px`                |
-| `text-micro--font-weight`          | `400`                 | `400`                 |
-| `text-micro--letter-spacing`       | `0px`                 | `0px`                 |
-| `text-caption`                     | `11px`                | `11px`                |
-| `text-caption--line-height`        | `16px`                | `16px`                |
-| `text-caption-touch`               | `12px`                | `12px`                |
-| `text-caption-touch--line-height`  | `16px`                | `16px`                |
-| `text-caption--font-weight`        | `400`                 | `400`                 |
-| `text-caption--letter-spacing`     | `0px`                 | `0px`                 |
-| `text-detail`                      | `12px`                | `12px`                |
-| `text-detail--line-height`         | `16px`                | `16px`                |
-| `text-detail-touch`                | `13px`                | `13px`                |
-| `text-detail-touch--line-height`   | `20px`                | `20px`                |
-| `text-detail--font-weight`         | `400`                 | `400`                 |
-| `text-detail--letter-spacing`      | `0px`                 | `0px`                 |
-| `text-body`                        | `13px`                | `13px`                |
-| `text-body--line-height`           | `20px`                | `20px`                |
-| `text-body-touch`                  | `15px`                | `15px`                |
-| `text-body-touch--line-height`     | `20px`                | `20px`                |
-| `text-body--font-weight`           | `400`                 | `400`                 |
-| `text-body--letter-spacing`        | `0px`                 | `0px`                 |
-| `text-label`                       | `14px`                | `14px`                |
-| `text-label--line-height`          | `20px`                | `20px`                |
-| `text-label-touch`                 | `15px`                | `15px`                |
-| `text-label-touch--line-height`    | `20px`                | `20px`                |
-| `text-label--font-weight`          | `500`                 | `500`                 |
-| `text-label--letter-spacing`       | `0px`                 | `0px`                 |
-| `text-title`                       | `16px`                | `16px`                |
-| `text-title--line-height`          | `24px`                | `24px`                |
-| `text-title-touch`                 | `16px`                | `16px`                |
-| `text-title-touch--line-height`    | `24px`                | `24px`                |
-| `text-title--font-weight`          | `600`                 | `600`                 |
-| `text-title--letter-spacing`       | `0px`                 | `0px`                 |
-| `text-headline`                    | `20px`                | `20px`                |
-| `text-headline--line-height`       | `28px`                | `28px`                |
-| `text-headline-touch`              | `22px`                | `22px`                |
-| `text-headline-touch--line-height` | `28px`                | `28px`                |
-| `text-headline--font-weight`       | `600`                 | `600`                 |
-| `text-headline--letter-spacing`    | `0px`                 | `0px`                 |
-| `text-display`                     | `26px`                | `26px`                |
-| `text-display--line-height`        | `32px`                | `32px`                |
-| `text-display-touch`               | `28px`                | `28px`                |
-| `text-display-touch--line-height`  | `36px`                | `36px`                |
-| `text-display--font-weight`        | `600`                 | `600`                 |
-| `text-display--letter-spacing`     | `0px`                 | `0px`                 |
-| `stroke-hairline`                  | `1px`                 | `1px`                 |
-| `stroke-control`                   | `1px`                 | `1px`                 |
-| `focus-width`                      | `3px`                 | `3px`                 |
-| `focus-offset`                     | `0px`                 | `0px`                 |
-| `duration-instant`                 | `120`                 | `120`                 |
-| `duration-fast`                    | `180`                 | `180`                 |
-| `duration-base`                    | `240`                 | `240`                 |
-| `duration-slow`                    | `360`                 | `360`                 |
-| `duration-slower`                  | `500`                 | `500`                 |
+| Token                              | Light                                   | Dark                                    |
+| ---------------------------------- | --------------------------------------- | --------------------------------------- |
+| `font-sans`                        | `system-ui`                             | `system-ui`                             |
+| `font-mono`                        | `monospace`                             | `monospace`                             |
+| `radius`                           | `0px`                                   | `0px`                                   |
+| `radius-md`                        | `0px`                                   | `0px`                                   |
+| `radius-lg`                        | `0px`                                   | `0px`                                   |
+| `radius-xl`                        | `0px`                                   | `0px`                                   |
+| `scrim`                            | `oklch(0.22629 0.02137 280.487 / 0.72)` | `oklch(0.22629 0.02137 280.487 / 0.72)` |
+| `height-sm`                        | `24px`                                  | `24px`                                  |
+| `height-sm-touch`                  | `32px`                                  | `32px`                                  |
+| `icon-sm`                          | `12px`                                  | `12px`                                  |
+| `icon-sm-touch`                    | `16px`                                  | `16px`                                  |
+| `height-md`                        | `28px`                                  | `28px`                                  |
+| `height-md-touch`                  | `40px`                                  | `40px`                                  |
+| `icon-md`                          | `16px`                                  | `16px`                                  |
+| `icon-md-touch`                    | `20px`                                  | `20px`                                  |
+| `height-lg`                        | `32px`                                  | `32px`                                  |
+| `height-lg-touch`                  | `48px`                                  | `48px`                                  |
+| `icon-lg`                          | `20px`                                  | `20px`                                  |
+| `icon-lg-touch`                    | `24px`                                  | `24px`                                  |
+| `density-pad`                      | `12px`                                  | `12px`                                  |
+| `density-pad-touch`                | `12px`                                  | `12px`                                  |
+| `density-gap`                      | `12px`                                  | `12px`                                  |
+| `density-gap-touch`                | `12px`                                  | `12px`                                  |
+| `control-padding`                  | `8px`                                   | `8px`                                   |
+| `control-padding-touch`            | `8px`                                   | `8px`                                   |
+| `control-gap`                      | `8px`                                   | `8px`                                   |
+| `control-gap-touch`                | `8px`                                   | `8px`                                   |
+| `item-inset`                       | `4px`                                   | `4px`                                   |
+| `item-inset-touch`                 | `8px`                                   | `8px`                                   |
+| `item-pad`                         | `8px`                                   | `8px`                                   |
+| `item-pad-touch`                   | `8px`                                   | `8px`                                   |
+| `item-bleed`                       | `4px`                                   | `4px`                                   |
+| `item-bleed-touch`                 | `8px`                                   | `8px`                                   |
+| `hit`                              | `0px`                                   | `0px`                                   |
+| `hit-touch`                        | `44px`                                  | `44px`                                  |
+| `text-micro`                       | `10px`                                  | `10px`                                  |
+| `text-micro--line-height`          | `14px`                                  | `14px`                                  |
+| `text-micro-touch`                 | `10.5px`                                | `10.5px`                                |
+| `text-micro-touch--line-height`    | `14px`                                  | `14px`                                  |
+| `text-micro--font-weight`          | `400`                                   | `400`                                   |
+| `text-micro--letter-spacing`       | `0px`                                   | `0px`                                   |
+| `text-caption`                     | `11px`                                  | `11px`                                  |
+| `text-caption--line-height`        | `16px`                                  | `16px`                                  |
+| `text-caption-touch`               | `12px`                                  | `12px`                                  |
+| `text-caption-touch--line-height`  | `16px`                                  | `16px`                                  |
+| `text-caption--font-weight`        | `400`                                   | `400`                                   |
+| `text-caption--letter-spacing`     | `0px`                                   | `0px`                                   |
+| `text-detail`                      | `12px`                                  | `12px`                                  |
+| `text-detail--line-height`         | `16px`                                  | `16px`                                  |
+| `text-detail-touch`                | `13px`                                  | `13px`                                  |
+| `text-detail-touch--line-height`   | `20px`                                  | `20px`                                  |
+| `text-detail--font-weight`         | `400`                                   | `400`                                   |
+| `text-detail--letter-spacing`      | `0px`                                   | `0px`                                   |
+| `text-body`                        | `13px`                                  | `13px`                                  |
+| `text-body--line-height`           | `20px`                                  | `20px`                                  |
+| `text-body-touch`                  | `15px`                                  | `15px`                                  |
+| `text-body-touch--line-height`     | `20px`                                  | `20px`                                  |
+| `text-body--font-weight`           | `400`                                   | `400`                                   |
+| `text-body--letter-spacing`        | `0px`                                   | `0px`                                   |
+| `text-label`                       | `14px`                                  | `14px`                                  |
+| `text-label--line-height`          | `20px`                                  | `20px`                                  |
+| `text-label-touch`                 | `15px`                                  | `15px`                                  |
+| `text-label-touch--line-height`    | `20px`                                  | `20px`                                  |
+| `text-label--font-weight`          | `500`                                   | `500`                                   |
+| `text-label--letter-spacing`       | `0px`                                   | `0px`                                   |
+| `text-title`                       | `16px`                                  | `16px`                                  |
+| `text-title--line-height`          | `24px`                                  | `24px`                                  |
+| `text-title-touch`                 | `16px`                                  | `16px`                                  |
+| `text-title-touch--line-height`    | `24px`                                  | `24px`                                  |
+| `text-title--font-weight`          | `600`                                   | `600`                                   |
+| `text-title--letter-spacing`       | `0px`                                   | `0px`                                   |
+| `text-headline`                    | `20px`                                  | `20px`                                  |
+| `text-headline--line-height`       | `28px`                                  | `28px`                                  |
+| `text-headline-touch`              | `22px`                                  | `22px`                                  |
+| `text-headline-touch--line-height` | `28px`                                  | `28px`                                  |
+| `text-headline--font-weight`       | `600`                                   | `600`                                   |
+| `text-headline--letter-spacing`    | `0px`                                   | `0px`                                   |
+| `text-display`                     | `26px`                                  | `26px`                                  |
+| `text-display--line-height`        | `32px`                                  | `32px`                                  |
+| `text-display-touch`               | `28px`                                  | `28px`                                  |
+| `text-display-touch--line-height`  | `36px`                                  | `36px`                                  |
+| `text-display--font-weight`        | `600`                                   | `600`                                   |
+| `text-display--letter-spacing`     | `0px`                                   | `0px`                                   |
+| `stroke-hairline`                  | `1px`                                   | `1px`                                   |
+| `stroke-control`                   | `1px`                                   | `1px`                                   |
+| `focus-width`                      | `1px`                                   | `1px`                                   |
+| `focus-offset`                     | `0px`                                   | `0px`                                   |
+| `duration-instant`                 | `90`                                    | `90`                                    |
+| `duration-fast`                    | `90`                                    | `90`                                    |
+| `duration-base`                    | `140`                                   | `140`                                   |
+| `duration-slow`                    | `220`                                   | `220`                                   |
+| `duration-slower`                  | `220`                                   | `220`                                   |
 
 ## Surfaces
 
 The surfaces this theme draws, in the schema's order: the tokens are the ones its values name.
 
-| Surface   | What it draws                                                                                        | Read by                                      | Tokens                                    |
-| --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- |
-| `card`    | A section's ground: the theme's base surface, with its hairline and contact shadow.                  | `Card`, `Panel`, `Table`                     | `card`, `foreground`, `border`            |
-| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page. | `SplitView`'s sidebar                        | `foreground`, `line`                      |
-| `inset`   | A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.                | `Input`, `Textarea`, a code block            | `foreground`, `border`                    |
-| `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border`         |
-| `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`, `border`            |
-| `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`            |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`, `card` |
+| Surface   | What it draws                                                                                        | Read by                                      | Tokens                                  |
+| --------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| `card`    | A section's ground: the theme's base surface, with its hairline and contact shadow.                  | `Card`, `Panel`, `Table`                     | `card`, `foreground`, `border`          |
+| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page. | `SplitView`'s sidebar                        | `foreground`, `muted`, `border`, `line` |
+| `inset`   | A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.                | `Input`, `Textarea`, a code block            | `muted`, `foreground`, `border`         |
+| `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border`       |
+| `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`, `border`          |
+| `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`          |
+| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`       |
 
 ## Materials
 

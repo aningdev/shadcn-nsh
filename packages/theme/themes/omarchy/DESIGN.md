@@ -1,67 +1,67 @@
 ---
 version: alpha
 name: Omarchy
-description: "Omarchy theme specification."
+description: "Omarchy's square, single-accent system: Flexoki light and Tokyo Night dark palettes, 1pt foreground outlines, flat surfaces and foreground-wash states."
 colors:
-  scrim: "#00000073"
+  scrim: "#1a1b26b8"
   light:
-    background: "#f6f6f9"
-    card: "#ffffff"
-    popover: "#f8f8fb"
-    muted: "#eeeff2"
-    foreground: "#101319"
-    muted-foreground: "#5f636a"
-    primary: "#b4e04a"
-    primary-foreground: "#13160c"
-    secondary: "#f3f4f7"
-    accent: "#e8eaec"
-    border: "#cacbcd"
-    line: "#dadadd"
-    input: "#c1c2c4"
-    ring: "#a3a8b2"
-    info: "#3d63d1"
-    success: "#138a5a"
-    warning: "#b26a00"
-    destructive: "#d43a4a"
-    primary-ink: "#457f00"
-    card-foreground: "#101319"
-    popover-foreground: "#101319"
-    secondary-foreground: "#101319"
-    accent-foreground: "#101319"
-    chart-1: "#b4e04a"
-    chart-2: "#3d63d1"
-    chart-3: "#138a5a"
-    chart-4: "#b26a00"
-    chart-5: "#d43a4a"
+    background: "#fffcf0"
+    card: "#f2f0e5"
+    popover: "#fffcf0"
+    muted: "#e6e4d9"
+    foreground: "#100f0f"
+    muted-foreground: "#575653"
+    primary: "#205ea6"
+    primary-foreground: "#fffcf0"
+    secondary: "#f2f0e5"
+    accent: "#dad8ce"
+    border: "#b7b5ac"
+    line: "#d3d1c6"
+    input: "#9f9d96"
+    ring: "#205ea6"
+    info: "#205ea6"
+    success: "#526600"
+    warning: "#855b00"
+    destructive: "#af3029"
+    primary-ink: "#205ea6"
+    card-foreground: "#100f0f"
+    popover-foreground: "#100f0f"
+    secondary-foreground: "#100f0f"
+    accent-foreground: "#100f0f"
+    chart-1: "#205ea6"
+    chart-2: "#a02f6f"
+    chart-3: "#24837b"
+    chart-4: "#855b00"
+    chart-5: "#526600"
   dark:
-    background: "#16191f"
-    card: "#1f2228"
-    popover: "#1f2228"
-    muted: "#2a2d33"
-    foreground: "#eeeff1"
-    muted-foreground: "#9a9ea5"
-    primary: "#c4ec6a"
-    primary-foreground: "#13160c"
-    secondary: "#33353b"
-    accent: "#303339"
-    border: "#31343a"
-    line: "#2d3036"
-    input: "#393c42"
-    ring: "#5d636e"
-    info: "#7ea8ff"
-    success: "#45d49a"
-    warning: "#ffb547"
-    destructive: "#ff6170"
-    primary-ink: "#c4ec6a"
-    card-foreground: "#eeeff1"
-    popover-foreground: "#eeeff1"
-    secondary-foreground: "#eeeff1"
-    accent-foreground: "#eeeff1"
-    chart-1: "#c4ec6a"
-    chart-2: "#7ea8ff"
-    chart-3: "#45d49a"
-    chart-4: "#ffb547"
-    chart-5: "#ff6170"
+    background: "#1a1b26"
+    card: "#24283b"
+    popover: "#1a1b26"
+    muted: "#13141c"
+    foreground: "#a9b1d6"
+    muted-foreground: "#8a90af"
+    primary: "#7aa2f7"
+    primary-foreground: "#13141c"
+    secondary: "#24283b"
+    accent: "#292e42"
+    border: "#414868"
+    line: "#353a54"
+    input: "#53576c"
+    ring: "#7aa2f7"
+    info: "#7aa2f7"
+    success: "#9ece6a"
+    warning: "#e0af68"
+    destructive: "#f7768e"
+    primary-ink: "#7aa2f7"
+    card-foreground: "#a9b1d6"
+    popover-foreground: "#a9b1d6"
+    secondary-foreground: "#a9b1d6"
+    accent-foreground: "#a9b1d6"
+    chart-1: "#7aa2f7"
+    chart-2: "#bb9af7"
+    chart-3: "#7dcfff"
+    chart-4: "#e0af68"
+    chart-5: "#9ece6a"
 typography:
   caption:
     fontSize: 11px
@@ -99,9 +99,9 @@ typography:
     lineHeight: 32px
     letterSpacing: 0px
 rounded:
-  control: 9px
-  container: 12px
-  modal: 14px
+  control: 0px
+  container: 0px
+  modal: 0px
 spacing:
   hit: 0px
   density:
@@ -122,7 +122,7 @@ spacing:
     hairline: 1px
     control: 1px
   focus:
-    width: 3px
+    width: 1px
     offset: 0px
   icon:
     sm: 12px
@@ -130,23 +130,23 @@ spacing:
     lg: 20px
 motion:
   instant:
-    duration: 120ms
+    duration: 90ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   fast:
-    duration: 180ms
+    duration: 90ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   base:
-    duration: 240ms
+    duration: 140ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   slow:
-    duration: 360ms
+    duration: 220ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
   slower:
-    duration: 500ms
+    duration: 220ms
     delay: 0ms
     timingFunction: "cubic-bezier(0.333333, 1, 0.666667, 1)"
 components:
@@ -158,7 +158,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.secondary}"
+    backgroundColor: "{colors.light.background}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -171,7 +171,7 @@ components:
     rounded: "{rounded.container}"
     padding: "{spacing.density.pad}"
   input-field:
-    backgroundColor: "{colors.light.background}"
+    backgroundColor: "#100f0f0a"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -200,38 +200,38 @@ components:
 
 ## Overview
 
-Omarchy theme.
+Omarchy's square, single-accent system: Flexoki light and Tokyo Night dark palettes, 1pt foreground outlines, flat surfaces and foreground-wash states.
 
 ## Colors
 
-- **`background`**: light `#f6f6f9`, dark `#16191f`
-- **`card`**: light `#ffffff`, dark `#1f2228`
-- **`popover`**: light `#f8f8fb`, dark `#1f2228`
-- **`muted`**: light `#eeeff2`, dark `#2a2d33`
-- **`foreground`**: light `#101319`, dark `#eeeff1`
-- **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`primary`**: light `#b4e04a`, dark `#c4ec6a`
-- **`primary-foreground`**: light `#13160c`, dark `#13160c`
-- **`secondary`**: light `#f3f4f7`, dark `#33353b`
-- **`accent`**: light `#e8eaec`, dark `#303339`
-- **`border`**: light `#cacbcd`, dark `#31343a`
-- **`line`**: light `#dadadd`, dark `#2d3036`
-- **`input`**: light `#c1c2c4`, dark `#393c42`
-- **`ring`**: light `#a3a8b2`, dark `#5d636e`
-- **`info`**: light `#3d63d1`, dark `#7ea8ff`
-- **`success`**: light `#138a5a`, dark `#45d49a`
-- **`warning`**: light `#b26a00`, dark `#ffb547`
-- **`destructive`**: light `#d43a4a`, dark `#ff6170`
-- **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
-- **`card-foreground`**: light `#101319`, dark `#eeeff1`
-- **`popover-foreground`**: light `#101319`, dark `#eeeff1`
-- **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
-- **`accent-foreground`**: light `#101319`, dark `#eeeff1`
-- **`chart-1`**: light `#b4e04a`, dark `#c4ec6a`
-- **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
-- **`chart-3`**: light `#138a5a`, dark `#45d49a`
-- **`chart-4`**: light `#b26a00`, dark `#ffb547`
-- **`chart-5`**: light `#d43a4a`, dark `#ff6170`
+- **`background`**: light `#fffcf0`, dark `#1a1b26`
+- **`card`**: light `#f2f0e5`, dark `#24283b`
+- **`popover`**: light `#fffcf0`, dark `#1a1b26`
+- **`muted`**: light `#e6e4d9`, dark `#13141c`
+- **`foreground`**: light `#100f0f`, dark `#a9b1d6`
+- **`muted-foreground`**: light `#575653`, dark `#8a90af`
+- **`primary`**: light `#205ea6`, dark `#7aa2f7`
+- **`primary-foreground`**: light `#fffcf0`, dark `#13141c`
+- **`secondary`**: light `#f2f0e5`, dark `#24283b`
+- **`accent`**: light `#dad8ce`, dark `#292e42`
+- **`border`**: light `#b7b5ac`, dark `#414868`
+- **`line`**: light `#d3d1c6`, dark `#353a54`
+- **`input`**: light `#9f9d96`, dark `#53576c`
+- **`ring`**: light `#205ea6`, dark `#7aa2f7`
+- **`info`**: light `#205ea6`, dark `#7aa2f7`
+- **`success`**: light `#526600`, dark `#9ece6a`
+- **`warning`**: light `#855b00`, dark `#e0af68`
+- **`destructive`**: light `#af3029`, dark `#f7768e`
+- **`primary-ink`**: light `#205ea6`, dark `#7aa2f7`
+- **`card-foreground`**: light `#100f0f`, dark `#a9b1d6`
+- **`popover-foreground`**: light `#100f0f`, dark `#a9b1d6`
+- **`secondary-foreground`**: light `#100f0f`, dark `#a9b1d6`
+- **`accent-foreground`**: light `#100f0f`, dark `#a9b1d6`
+- **`chart-1`**: light `#205ea6`, dark `#7aa2f7`
+- **`chart-2`**: light `#a02f6f`, dark `#bb9af7`
+- **`chart-3`**: light `#24837b`, dark `#7dcfff`
+- **`chart-4`**: light `#855b00`, dark `#e0af68`
+- **`chart-5`**: light `#526600`, dark `#9ece6a`
 
 ## Typography
 
@@ -250,15 +250,15 @@ Omarchy theme.
 
 ## Elevation & Depth
 
-Semantic surface layers with configurable shadows and borders.
+No shadows or elevation; overlays are grounded only by a 1px outline edge, and controls draw with 1pt strokes.
 
 ## Shapes
 
-- Radii: `radius-md` (control) 9px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 0px, `radius-lg` (container) 0px, `radius-xl` (modal) 0px; theme.json `radius` equals `radius-md` (`curve: "circular"`).
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, instant transition: 120ms `out-cubic`, theme switch: `fade` (200ms).
+- Press scale: `0.97`, instant transition: 90ms `out-cubic`, theme switch: `fade` (200ms).
 
 ## Voice & Content Strategy
 
@@ -271,4 +271,10 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
+- **Do:** Use the single accent for primary actions and focus rings.
+- **Do:** Express hover, selected and pressed states as foreground washes (8%, 18%, 22%).
+- **Do:** Keep corners square and surfaces flat.
 - **Don't:** Branch on theme IDs inside UI components.
+- **Don't:** Do not add shadows, rounded corners or raised fills.
+- **Don't:** Do not introduce a second accent colour.
+- **Don't:** Do not outline selected items.
