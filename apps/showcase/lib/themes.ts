@@ -4,6 +4,7 @@ import apple from "@/themes/apple";
 import arwes from "@/themes/arwes";
 import bisel from "@/themes/bisel";
 import coss from "@/themes/coss";
+import glisse from "@/themes/glisse";
 import heroui from "@/themes/heroui";
 import material from "@/themes/material";
 import nshGallery from "@/themes/nsh-gallery";
@@ -36,4 +37,5 @@ export const THEMES: Record<PaletteId, AppTheme> = {
   retroui,
   webtui,
   omarchy,
+  glisse,
 };

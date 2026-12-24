@@ -22,6 +22,7 @@
     "shadcn-nsh/themes/retroui": "packages/theme/themes/retroui/index.ts",
     "shadcn-nsh/themes/webtui": "packages/theme/themes/webtui/index.ts",
     "shadcn-nsh/themes/omarchy": "packages/theme/themes/omarchy/index.ts",
+    "shadcn-nsh/themes/glisse": "packages/theme/themes/glisse/index.ts",
     "shadcn-nsh/themes/native": "packages/theme/themes/native/index.ts",
     "shadcn-nsh/accordion": "packages/ui/accordion.tsx",
     "shadcn-nsh/adaptive-nav": "packages/ui/adaptive-nav.tsx",

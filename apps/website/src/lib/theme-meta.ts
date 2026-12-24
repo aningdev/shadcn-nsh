@@ -135,6 +135,13 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
     platforms: [],
     reference: { name: "nsh-omarchy", href: "https://github.com/native-shell/nsh-omarchy" },
   },
+  glisse: {
+    id: "glisse",
+    title: "Glisse",
+    material: "Liquid Glass",
+    platforms: [],
+    reference: { name: "Glisse", href: "https://github.com/0kzh/glisse" },
+  },
 };
 
 /** Binding for a default theme import: `nsh-gallery` → `nshGallery`. */

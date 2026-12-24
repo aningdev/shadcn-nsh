@@ -27,6 +27,7 @@ const themes: Record<PaletteId, () => Promise<ThemeModule>> = {
   retroui: () => import("../../../packages/theme/themes/retroui"),
   webtui: () => import("../../../packages/theme/themes/webtui"),
   omarchy: () => import("../../../packages/theme/themes/omarchy"),
+  glisse: () => import("../../../packages/theme/themes/glisse"),
 };
 
 /**

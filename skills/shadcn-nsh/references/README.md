@@ -36,6 +36,7 @@ Local Markdown references for the shadcn-nsh skill. Start with [components.md](c
 - [RetroUI](themes/retroui.md) — RetroUI's neobrutalist look: a loud yellow primary, thick black edges, square corners and hard shadows that a press pushes flat.
 - [WebTUI](themes/webtui.md) — WebTUI's terminal look: one monospaced face, square corners, plain lines, no shadows, and a press that swaps ink and ground.
 - [Omarchy](themes/omarchy.md) — Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.
+- [Glisse](themes/glisse.md) — Glisse's web Liquid Glass: capsule controls, a lit rim, a faint colour split at the edges, and system blue.
 
 ## Components
 

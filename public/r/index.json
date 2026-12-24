@@ -534,6 +534,29 @@
       ]
     },
     {
+      "name": "theme-glisse",
+      "type": "registry:theme",
+      "title": "Theme: Glisse",
+      "description": "Glisse web Liquid Glass look (`themes/glisse.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/glisse/theme.json",
+          "type": "registry:file",
+          "target": "themes/glisse/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/glisse/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/glisse/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/glisse/index.ts",
+          "type": "registry:lib",
+          "target": "themes/glisse.ts"
+        }
+      ]
+    },
+    {
       "name": "i18n",
       "type": "registry:file",
       "title": "Interface text",

@@ -110,6 +110,12 @@ export const PRESET_PALETTES = [
     description:
       "Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.",
   },
+  {
+    id: "glisse",
+    label: "Glisse",
+    description:
+      "Glisse's web Liquid Glass: capsule controls, a lit rim, a faint colour split at the edges, and system blue.",
+  },
 ] as const;
 
 export const PALETTES = [...CORE_PALETTES, ...PRESET_PALETTES] as const;

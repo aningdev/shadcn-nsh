@@ -2,6 +2,7 @@ import apple from "./apple";
 import arwes from "./arwes";
 import bisel from "./bisel";
 import coss from "./coss";
+import glisse from "./glisse";
 import heroui from "./heroui";
 import material from "./material";
 import nshGallery from "./nsh-gallery";
@@ -20,6 +21,7 @@ export {
   arwes,
   bisel,
   coss,
+  glisse,
   heroui,
   material,
   nshGallery,
@@ -56,6 +58,7 @@ export const STYLE_PRESETS = [
   retroui,
   webtui,
   omarchy,
+  glisse,
 ] as const;
 
 /** Every authored theme in display order. */
