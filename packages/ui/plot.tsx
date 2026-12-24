@@ -140,10 +140,9 @@ export function Legend(props: {
 
 // Shared plot primitives: the series colors and the chart marks' own look, for marks an app draws.
 
-/** The series' colors, in order (`theme.json`'s `chart-1` to `chart-5`, the same under every
- * theme): the primary leads, then `info`, `success`, `warning` and `destructive`, so an app's
- * first series carries the main action's color and the rest stay as quiet as the interface. A
- * theme cannot state its own five. Rises and falls take `colors.success` / `colors.destructive`. */
+/** The series' colors, in order (`theme.json`'s `chart-1` to `chart-5`): the theme's own five
+ * where its palette states them, else the primary, `info`, `success`, `warning` and
+ * `destructive`, so an app's first series carries the main action's color. Rises and falls take `colors.success` / `colors.destructive`. */
 export const seriesColors = (): string[] => [
   chart.chart1,
   chart.chart2,

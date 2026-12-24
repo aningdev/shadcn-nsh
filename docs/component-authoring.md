@@ -71,7 +71,7 @@ bun run new:component <id> --view [--family]
 - 样式类 props 写成数组，调用方在后：`style={[look.style, props.style ?? null]}`。`hoverStyle`、`activeStyle`、`focusVisibleStyle`、`disabledStyle` 同理。
 - 状态的静态外观进对应 state 样式，不在 `style` 里按 `disabled`、`open`、`selected` 再算一遍。用平台 class 表达状态时该行写 `// state:`。
 - 焦点环、禁用态与按下读 `feedback`：`feedback.focusRing()`（取自 `../theme`）与 `focusRingClass()`、`disabledFace()` / `disabledClass()` / `disabledFadeClass()` / `disabledFaceClass()`、`pressedClass()` / `enabledStateClass()`（`lib/feedback`）。禁用外观一律是 class（应用的 `disabled:opacity-…` 写在后面就能覆盖），按下与悬停经 `enabled:` 门控，禁用压过它们。不写 `focus-visible:outline-N`、`outline-ring/N`、`disabled:opacity-N` 或 `active:opacity-N`；`replaceFace` 的控件换用主题禁用面，其余按 `contentOpacity` 淡出。
-- **按下深度与状态蒙色由主题给。** 按下走 `feedback.press(...)`（样式）或 `pressSink(...)`（只沉不换面）；不传数值 `scale`，小控件传 `compact: true` 读 `press.compactScale`，主题 `press.scale` 为 1 时两者都不缩。填充面的悬停淡化读 `feedback.hoverFaceOpacity`，裸控件蒙色读 `hoverDestructiveTint` / `press.tint` / `press.destructiveTint`。
+- **按下深度与状态蒙色由主题给。** 按下走 `feedback.press(...)`（样式）或 `pressSink(...)`（只沉不换面）；不传数值 `scale`，小控件传 `compact: true` 读 `press.compactScale`，主题 `press.scale` 为 1 时两者都不缩，`press.translateX` / `translateY` 的位移照做。主色填充面的悬停走 `feedback.hoverPrimary()`，裸控件蒙色读 `hoverDestructiveTint` / `press.tint` / `press.destructiveTint`。
 - 字符串 children 渲染成带 look 字体的 `Text`，其余原样。函数 child（`<View>{() => …}</View>`）是一次响应式插入，只重跑它读到的值；需要自己的状态或 cleanup 的部分写成组件。读 `props.children` 的函数 child 只有两种，并带 `children-lint: <原因>`：门户的内容构建函数；交给存在变量里的宿主标签的正文（`const Body = … : Scroll` 会读两遍 children，写死的 `<Scroll>` 只读一遍）。多处需要 children 时写 `const kids = computed(() => props.children)`，之后读 `kids()`；把 `props.children` 放进普通函数并调用两次及以上算违规，`children-lint:` 不豁免。
 - **主题在绘制时读。**
   - 模块顶层不读主题。

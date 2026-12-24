@@ -36,11 +36,11 @@
 | `popover-foreground` | 浮层与菜单底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
 | `secondary-foreground` | 次操作填充上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `oklch(0.4974 0.138 254.22)` / `oklch(0.7215 0.1418 253.83)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
 | `accent-foreground` | 悬停与选中浅底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
-| `chart-1` | 图表第 1 系列（缺省 `primary`） | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
-| `chart-2` | 图表第 2 系列（缺省 `info`） | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` |
-| `chart-3` | 图表第 3 系列（缺省 `success`） | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` |
-| `chart-4` | 图表第 4 系列（缺省 `warning`） | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` |
-| `chart-5` | 图表第 5 系列（缺省 `destructive`） | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` |
+| `chart-1` | 图表第 1 系列（缺省 `primary`） | `var(--primary)` | `oklch(0.87 0 0)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
+| `chart-2` | 图表第 2 系列（缺省 `info`） | `var(--info)` | `oklch(0.556 0 0)` | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` |
+| `chart-3` | 图表第 3 系列（缺省 `success`） | `var(--success)` | `oklch(0.439 0 0)` | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` |
+| `chart-4` | 图表第 4 系列（缺省 `warning`） | `var(--warning)` | `oklch(0.371 0 0)` | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` |
+| `chart-5` | 图表第 5 系列（缺省 `destructive`） | `var(--destructive)` | `oklch(0.269 0 0)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` |
 | `scrim` | 模态与抽屉背后的遮罩 | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.5)` | `oklch(0 0 0 / 0.5)` | `oklch(0 0 0 / 0.4)` | `oklch(0 0 0 / 0.32)` | `oklch(0 0 0 / 0.302)` |
 
 ## 2 shape
@@ -108,7 +108,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `feedback.hover.overlay` | 悬停状态的墨色叠层透明度（0 不叠层） | 0 | 0 | 0 | 0 | 0.08 | 0 |
 | `feedback.hover.fill` | 通用悬停底色 | `foreground/5` | `accent` | `accent` | `foreground/6` | `foreground/8` | `oklch(0.97315 0 0)` / `oklch(0.31714 0 0)` |
-| `feedback.hover.faceOpacity` | 填充控件在指针下时自身面的不透明度 | 0.94 | 0.94 | 0.9 | 0.94 | 0.94 | 0.94 |
+| `feedback.hover.faceOpacity` | 填充控件在指针下时的不透明度；写了 `primary.face` 时不读 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 |
+| `feedback.hover.primary.face` | 主色面悬停时换的底色；none 沿用自身底色，按 `faceOpacity` 淡化 | `none` | `none` | `oklch(from {primary} calc(l + 0.0371) calc(c * 0.9) h)` | `none` | `none` | `none` |
 | `feedback.hover.destructiveTint` | 破坏性裸控件在指针下的蒙色浓度 | 0.16 | 0.16 | 0.16 | 0.16 | 0.16 | 0.16 |
 | `feedback.hover.grow` | 指针下的放大倍数（1 不放大） | 1.1 | 1.1 | 1 | 1.1 | 1.1 | 1.1 |
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
@@ -117,6 +118,7 @@
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `foreground/10` | `transparent` | `border` / `foreground/10` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 0.97 | 1 | 1 |
 | `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.95 | 0.9 | 0.97 | 0.9 | 0.9 | 0.9 |
+| `feedback.press.translateX` | 按下水平位移（pt） | 0 | 0 | 0 | 0 | 0 | 0 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 | 0 |
 | `feedback.press.stretch` | 鼠标按下拖动时沿方向的最大拉伸比例（0 不拉伸；触摸与键盘只取按下深度） | 0 | 0 | 0 | 0.12 | 0 | 0 |
 | `feedback.press.follow` | 鼠标按下时可朝指针移动的距离（pt，0 不动） | 0 | 0 | 0 | 6 | 0 | 0 |
@@ -127,7 +129,7 @@
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | `inset` | — | `sm` | — |
 | `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `muted` / `line` | `foreground/16` / `foreground/20` | `card` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `foreground/10` | `transparent` | `input` / `foreground/10` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 0.9 | 0.72 | 1 | 1 |
+| `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 1 | 0.72 | 1 | 1 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `outline` | `halo` | `outline` | `double` |
 | `feedback.focus.width` | 焦点环线宽 | 3 | 3 | 2 | 3 | 3 | 2 |
 | `feedback.focus.offset` | 焦点环外扩偏移 | 0 | 0 | 2 | 0 | 2 | 0 |
@@ -142,12 +144,12 @@
 | `feedback.passive.restOpacity` | 非交互指示器（如滚动条滑块）静止透明度 | 0.5 | 0.5 | 0.5 | 0.5 | 0.38 | 0.5 |
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 0.7 | 1 | 1 |
 | `feedback.passive.valueOpacity` | 只读数值文字的透明度 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 |
+| `feedback.press.primary.face` | 主色面按下时换的底色 | — | — | `oklch(from {primary} calc(l + 0.0371) calc(c * 0.9) h)` | — | — | `oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))` / `oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))` |
 | `feedback.focus.haloOpacity` | halo 焦点环的透明度（0..1） | — | — | — | 0.5 | — | — |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `feedback.hover.surface.borderTop` | 悬停表面的上边 | — | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `feedback.press.primary.face` | 主色面按下时换的底色 | — | — | — | — | — | `oklch(from {primary} calc(l + 0.08583) calc(c - 0.02736) calc(h - 4.588))` / `oklch(from {primary} calc(l - 0.10374) calc(c - 0.02007) calc(h - 0.3))` |
 | `feedback.press.primary.ink` | 主色面按下时换的前景色 | — | — | — | — | — | `oklch(from {primary} calc(l + 0.38098) calc(c - 0.12205) calc(h - 7.591))` / `oklch(from {primary} calc(l - 0.37697) calc(c - 0.06321) calc(h - 0.988))` |
 
 ## 6 motion
@@ -326,6 +328,7 @@
 | `controls.dot.inset` | 单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值 | 5 / 7 | 4 / 6 | 4.5 / 6 | 5 / 7 | 5 / 6 | 4 / 5 |
 | `controls.switch.size` | 默认开关轨道宽高 `[w, h]` | `[36,20]` / `[44,24]` | `[32,18]` / `[44,24]` | `[40,20]` / `[48,24]` | `[54,24]` / `[63,28]` | `[40,24]` / `[52,32]` | `[40,20]` / `[44,22]` |
 | `controls.switch.trackOffFace` | 开关关闭态轨道底色 | `{"surface":"inset"}` | `input` / `oklch(0.28969 0 0)` | `secondary` | `oklch(0.928 0.004 286.3)` / `{"surface":"inset"}` | `muted` | `{"surface":"inset"}` |
+| `controls.switch.trackOffShade` | 开关关闭态轨道取阴影的表面角色；none 为平的 | `inset` | `inset` | `inset` | `inset` | `inset` | `inset` |
 | `controls.switch.small.size` | 小号开关轨道宽高 `[w, h]` | `[28,16]` / `[36,20]` | `[24,14]` / `[36,20]` | `[32,16]` / `[40,20]` | `[44,20]` / `[48,22]` | `[32,20]` / `[40,24]` | `[32,16]` / `[36,18]` |
 | `controls.switch.small.thumb` | 小号开关滑块尺寸 | 12 / 16 | 12 / 16 | `[16.5,12]` / `[22,16]` | `[26,16]` / `[28,18]` | 12 / 16 | 10 / 12 |
 | `controls.switch.edge.off` | 开关关闭态边框宽 | 1 | 0 | 0 | 0 | 2 | 1 |

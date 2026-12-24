@@ -261,55 +261,55 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.20463,
+          0.86994,
           0,
           0
         ],
-        "hex": "#171717"
+        "hex": "#d4d4d4"
       }
     },
     "chart-2": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.54652,
-          0.24554,
-          262.866
+          0.55553,
+          0,
+          0
         ],
-        "hex": "#155dfc"
+        "hex": "#737373"
       }
     },
     "chart-3": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.51285,
-          0.10995,
-          163.565
+          0.4386,
+          0,
+          0
         ],
-        "hex": "#007a55"
+        "hex": "#525252"
       }
     },
     "chart-4": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.55705,
-          0.15829,
-          45.359
+          0.37149,
+          0,
+          0
         ],
-        "hex": "#bb4d00"
+        "hex": "#404040"
       }
     },
     "chart-5": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.58304,
-          0.23867,
-          28.476
+          0.26862,
+          0,
+          0
         ],
-        "hex": "#e7000b"
+        "hex": "#262626"
       }
     },
     "scrim": {

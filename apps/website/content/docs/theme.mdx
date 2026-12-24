@@ -52,7 +52,7 @@ npx shadcn-nsh@latest init
 
 - A palette entry in `tokens.light` / `tokens.dark` may be `oklch(from {primary} <L> <C> <H>)`; only `{primary}` may be referenced, and `theme.json` resolves it per appearance.
 - `theme()` exposes the shadcn/ui fields — the table's tokens plus `chart-1`…`chart-5`, `sidebar-*`, `radius`, `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink` and `scrim` are read with `theme().color("line")` in Rust and `token("line")` in TSX.
-- `sidebar-*` are not emitted; a window frame is `resolveSurface({ layer: "chrome" })`. `Plot` reads the five role colors directly. `scrim` is the one fixed color; `MEDIA_GROUND` and `MEDIA_INK` are constants, not tokens.
+- `sidebar-*` are not emitted; a window frame is `resolveSurface({ layer: "chrome" })`. `chart-1`…`chart-5` take the theme's own series, or its five role colors where it states none; `Plot` reads them. `scrim` is the one fixed color; `MEDIA_GROUND` and `MEDIA_INK` are constants, not tokens.
 - `tints.*` are low fills behind text; `toneColor(tone)` / `toneTint(tone)` map a `Tone` to a color or tint (`toneColor("primary")` is `primary-ink`; `toneTint("neutral")` washes `muted-foreground`).
 
 `colors` maps the roles a component names onto those keys:

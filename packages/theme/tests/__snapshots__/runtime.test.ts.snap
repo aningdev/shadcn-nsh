@@ -71,6 +71,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "edge": "oklch(0.84192 0.00298 264.54)",
         "hover": "oklch(0.95222 0.00415 271.369)",
         "press": "oklch(0.93609 0.00346 247.86)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "oklch(1 0 0)",
           "borderColor": "oklch(0.84192 0.00298 264.54)",
@@ -441,6 +442,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.96124 0.00414 271.369)",
+      "trackOffShadow": "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
       "width": 36,
     },
     "tabs": {
@@ -726,6 +728,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "edge": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 18%, transparent)",
         "hover": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 50%, transparent)",
         "press": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 70%, transparent)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 30%, transparent)",
           "borderColor": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 18%, transparent)",
@@ -1096,6 +1099,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.23027 0.01247 264.293)",
+      "trackOffShadow": "inset 0 1px 1px oklch(0 0 0 / 0.2)",
       "width": 36,
     },
     "tabs": {
@@ -1381,6 +1385,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "edge": "oklch(0.922 0 0)",
         "hover": "oklch(0.97 0 0)",
         "press": "oklch(0.943 0 0)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "oklch(1 0 0)",
           "borderColor": "oklch(0.922 0 0)",
@@ -1744,6 +1749,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.922 0 0)",
+      "trackOffShadow": "none",
       "width": 32,
     },
     "tabs": {
@@ -2016,6 +2022,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "edge": "oklch(1 0 0 / 0.15)",
         "hover": "color-mix(in srgb, oklch(1 0 0 / 0.15) 50%, transparent)",
         "press": "color-mix(in srgb, oklch(1 0 0 / 0.15) 70%, transparent)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
           "borderColor": "oklch(1 0 0 / 0.15)",
@@ -2379,6 +2386,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.28969 0 0)",
+      "trackOffShadow": "none",
       "width": 32,
     },
     "tabs": {
@@ -2650,6 +2658,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "edge": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
         "hover": "oklch(0.962 0.0013 286.4)",
         "press": "oklch(0.925 0.0018 286.3)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "oklch(1 0 0)",
           "borderColor": "color-mix(in srgb, oklch(0 0 0) 14.000000000000002%, transparent)",
@@ -3024,6 +3033,7 @@ exports[`resolved looks stay put apple light 1`] = `
       },
       "thumbWidth": 31,
       "trackOffFace": "oklch(0.928 0.004 286.3)",
+      "trackOffShadow": "none",
       "width": 54,
     },
     "tabs": {
@@ -3367,6 +3377,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "edge": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
         "hover": "oklch(0.4 0.005 286.1)",
         "press": "oklch(0.45 0.006 286.1)",
+        "pressShadow": null,
         "style": {
           "backgroundColor": "oklch(0.36 0.004 286.1)",
           "borderColor": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
@@ -3741,6 +3752,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
       "thumbWidth": 31,
       "trackOffFace": "oklch(0.29471 0.00718 285.951)",
+      "trackOffShadow": "none",
       "width": 54,
     },
     "tabs": {
@@ -4089,6 +4101,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "edge": "oklch(0.89 0 0)",
         "hover": null,
         "press": null,
+        "pressShadow": null,
         "style": {
           "backgroundColor": "transparent",
           "borderColor": "oklch(0.89 0 0)",
@@ -4456,6 +4469,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "thumbWidth": 12,
       "trackOffFace": "oklch(0.94611 0 0)",
+      "trackOffShadow": "none",
       "width": 40,
     },
     "tabs": {
@@ -4809,6 +4823,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "edge": "color-mix(in srgb, oklch(1 0 0) 18%, transparent)",
         "hover": null,
         "press": null,
+        "pressShadow": null,
         "style": {
           "backgroundColor": "transparent",
           "borderColor": "color-mix(in srgb, oklch(1 0 0) 18%, transparent)",
@@ -5176,6 +5191,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "thumbWidth": 12,
       "trackOffFace": "oklch(0.23075 0 0)",
+      "trackOffShadow": "none",
       "width": 40,
     },
     "tabs": {
@@ -5528,6 +5544,7 @@ exports[`resolved looks stay put material light 1`] = `
         "edge": "oklch(0.56675 0.01627 308.142)",
         "hover": null,
         "press": null,
+        "pressShadow": null,
         "style": {
           "backgroundColor": "transparent",
           "borderColor": "oklch(0.56675 0.01627 308.142)",
@@ -5889,6 +5906,7 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.91401 0.01366 314.754)",
+      "trackOffShadow": "none",
       "width": 40,
     },
     "tabs": {
@@ -6187,6 +6205,7 @@ exports[`resolved looks stay put material dark 1`] = `
         "edge": "oklch(0.65664 0.01531 304.011)",
         "hover": null,
         "press": null,
+        "pressShadow": null,
         "style": {
           "backgroundColor": "transparent",
           "borderColor": "oklch(0.65664 0.01531 304.011)",
@@ -6548,6 +6567,7 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "thumbWidth": 16,
       "trackOffFace": "oklch(0.32979 0.01247 298.761)",
+      "trackOffShadow": "none",
       "width": 40,
     },
     "tabs": {

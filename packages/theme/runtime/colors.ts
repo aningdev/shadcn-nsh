@@ -310,7 +310,7 @@ function resolveColor0(expr: ModeOrFlat<ColorExpr | "none" | null> | undefined):
   return null;
 }
 
-/** Reactive 5-series chart colors: `primary`, then the four status inks. */
+/** Reactive 5-series chart colors: the theme's own, else `primary`, then the four status inks. */
 function chartAt(index: 0 | 1 | 2 | 3 | 4): string {
   const m = cache();
   const cached = m.charts.get(index);
@@ -321,6 +321,8 @@ function chartAt(index: 0 | 1 | 2 | 3 | 4): string {
 }
 
 function chartAt0(index: 0 | 1 | 2 | 3 | 4): string {
+  const own = readToken(`chart-${index + 1}`);
+  if (typeof own === "string") return own;
   return [colors.primary, colors.info, colors.success, colors.warning, colors.destructive][index]!;
 }
 

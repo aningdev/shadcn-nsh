@@ -198,6 +198,7 @@ export const baseSpec: ThemeSpec = {
       overlay: 0,
       fill: { color: "foreground", alpha: 0.05 },
       faceOpacity: 0.94,
+      primary: { face: "none" },
       destructiveTint: 0.16,
       grow: 1.1,
       surface: {
@@ -210,6 +211,7 @@ export const baseSpec: ThemeSpec = {
     press: {
       scale: 0.97,
       compactScale: 0.9,
+      translateX: 0,
       translateY: 0,
       stretch: 0,
       follow: 0,
@@ -363,6 +365,7 @@ export const baseSpec: ThemeSpec = {
     switch: {
       size: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },
+      trackOffShade: "inset",
       small: {
         size: { pointer: [28, 16], touch: [36, 20] },
         thumb: { pointer: 12, touch: 16 },

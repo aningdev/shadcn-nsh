@@ -3,6 +3,8 @@ import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
 const ACCENT = "oklch(0.6204 0.195 253.83)";
+/** `--accent-hover`: the accent mixed with 10% of its foreground (snow). */
+const ACCENT_HOVER = "oklch(from {primary} calc(l + 0.0371) calc(c * 0.9) h)";
 const SNOW = "oklch(0.9911 0 0)";
 const ECLIPSE = "oklch(0.2103 0.0059 285.89)";
 
@@ -112,8 +114,8 @@ export const heroui = defineTheme({
     glass: { material: null, shadow: "sm" },
   },
   feedback: {
-    hover: { fill: "accent", faceOpacity: 0.9, grow: 1 },
-    press: { compactScale: 0.97, tint: 0, primary: { opacity: 0.9 } },
+    hover: { fill: "accent", primary: { face: ACCENT_HOVER }, grow: 1 },
+    press: { compactScale: 0.97, tint: 0, primary: { opacity: 1, face: ACCENT_HOVER } },
     focus: { style: "outline", width: 2, offset: 2 },
   },
   motion: {
@@ -250,6 +252,16 @@ export const heroui = defineTheme({
         fg: "primary-foreground",
         bg: "controls.face.primary",
         source: "HeroUI v3 default theme as shipped upstream: snow on the accent (3.59:1)",
+      },
+      {
+        fg: "primary-foreground",
+        bg: "feedback.hover.primary.face",
+        source: "HeroUI v3 `--accent-hover` as shipped upstream: the accent with 10% snow",
+      },
+      {
+        fg: "primary-foreground",
+        bg: "feedback.press.primary.face",
+        source: "HeroUI v3 `--accent-hover` as shipped upstream: the accent with 10% snow",
       },
       {
         fg: "muted-foreground",

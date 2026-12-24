@@ -4,17 +4,7 @@ import type { JSX, ViewStyle } from "nsh";
 import { reduceMotion, split, View } from "nsh";
 import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 
-import {
-  alpha,
-  colors,
-  control,
-  controlFace,
-  feedback,
-  hitTarget,
-  motion,
-  resolveSurface,
-  stroke,
-} from "../theme";
+import { alpha, colors, control, controlFace, feedback, hitTarget, motion, stroke } from "../theme";
 import { CHOICE_LABEL, choiceInvalidFocus, choiceRow } from "./lib/choice";
 import { disabledFadeClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
@@ -488,7 +478,7 @@ function switchLook(
           ? "none"
           : checked
             ? controlFace("primary").style.boxShadow
-            : resolveSurface({ role: "inset" }).style.boxShadow,
+            : control("switch").trackOffShadow,
         // motion: box-shadow is elevation and eases with the track's fill and edge.
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),

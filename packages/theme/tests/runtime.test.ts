@@ -141,6 +141,7 @@ const feedbackMod = await import("../runtime/feedback");
 const { selectTheme } = stateMod;
 const {
   alpha,
+  chart,
   colors,
   identityColor,
   pairedInk,
@@ -2053,6 +2054,89 @@ describe("theme.json metrics, type, focus and durations", () => {
     expect(metrics.density).not.toBe(density);
     expect(metrics.control).not.toBe(controlMetrics);
     expect(metrics.item).not.toBe(item);
+    selectTheme(null);
+  });
+});
+
+describe("state slots", () => {
+  /** `shadcn` with the hard-shadow press of a theme that pushes its controls down. */
+  const pushed = defineTheme({
+    id: "pushed",
+    label: "Pushed",
+    extends: shadcn.spec,
+    tokens: {
+      light: { "chart-2": "oklch(0.6 0.118 184.704)" },
+      dark: { "chart-2": "oklch(0.6 0.118 184.704)" },
+    },
+    feedback: {
+      hover: { primary: { face: "oklch(0.3 0 0)" } },
+      press: { translateX: 1, translateY: 2, primary: { shadow: null } },
+    },
+    controls: {
+      button: { outline: { shade: { face: "raised" }, pressShade: "none" } },
+      switch: { trackOffShade: { face: "raised" } },
+    },
+  });
+
+  test("a press travels at a scale of 1, and stays still when motion is reduced", () => {
+    selectTheme(nshGallery);
+    expect(feedback.press("ghost").activeStyle.transform).toEqual([{ scale: 0.97 }]);
+    selectTheme(pushed);
+    const travel = [{ translateX: 1 }, { translateY: 2 }];
+    expect(pushed.spec.feedback.press.scale).toBe(1);
+    expect(feedback.press("primary").activeStyle.transform).toEqual(travel);
+    expect(feedback.press("ghost", { compact: true }).activeStyle.transform).toEqual(travel);
+    reduceMotionSig.set(true);
+    expect(feedback.press("primary").activeStyle.transform).toBeUndefined();
+    reduceMotionSig.set(false);
+    selectTheme(null);
+  });
+
+  test("the primary takes the theme's hover fill, or fades its own", () => {
+    selectTheme(nshGallery);
+    expect(feedback.hoverPrimary()).toEqual({
+      opacity: nshGallery.spec.feedback.hover.faceOpacity,
+    });
+    selectTheme(pushed);
+    expect(feedback.hoverPrimary()).toEqual({
+      backgroundColor: "oklch(0.3 0 0)",
+      backgroundImage: "none",
+    });
+    selectTheme(material);
+    expect(feedback.hoverPrimary().backgroundImage).toContain("linear-gradient");
+    selectTheme(null);
+  });
+
+  test("a press keeps the resting shadow unless the theme states its own", () => {
+    selectTheme(nshGallery);
+    expect(feedback.press("primary").activeStyle.boxShadow).toBe(
+      controlFace("primary").style.boxShadow,
+    );
+    expect(control("button").outline.pressShadow).toBeNull();
+    selectTheme(pushed);
+    expect(feedback.press("primary").activeStyle.boxShadow).toBe("none");
+    expect(control("button").outline.style.boxShadow).not.toBe("none");
+    expect(control("button").outline.pressShadow).toBe("none");
+    selectTheme(null);
+  });
+
+  test("the off track takes the shade the theme names", () => {
+    selectTheme(nshGallery);
+    expect(control("switch").trackOffShadow).toBe(
+      resolveSurface({ role: "inset" }).style.boxShadow!,
+    );
+    selectTheme(pushed);
+    expect(control("switch").trackOffShadow).toBe(controlFace("raised").style.boxShadow!);
+    selectTheme(null);
+  });
+
+  test("a palette may state its chart series; the rest follow the ramp", () => {
+    const ours = nshGallery.theme.cssVars.light;
+    expect(ours["chart-2"]).toBe("var(--info)");
+    expect(shadcn.theme.cssVars.light["chart-1"]).toBe("oklch(0.87 0 0)");
+    expect(pushed.theme.cssVars.light["chart-2"]).toBe("oklch(0.6 0.118 184.704)");
+    selectTheme(pushed);
+    expect(chart.chart2).toBe("oklch(0.6 0.118 184.704)");
     selectTheme(null);
   });
 });
