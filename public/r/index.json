@@ -176,29 +176,6 @@
       ]
     },
     {
-      "name": "theme-heroui",
-      "type": "registry:theme",
-      "title": "Theme: HeroUI",
-      "description": "HeroUI v3 palette, capsule buttons, and borderless fields (`themes/heroui.ts`) for runtime switching (`selectTheme`).",
-      "files": [
-        {
-          "path": "packages/theme/themes/heroui/theme.json",
-          "type": "registry:file",
-          "target": "themes/heroui/theme.json"
-        },
-        {
-          "path": "packages/theme/themes/heroui/DESIGN.md",
-          "type": "registry:file",
-          "target": "themes/heroui/DESIGN.md"
-        },
-        {
-          "path": "packages/theme/themes/heroui/index.ts",
-          "type": "registry:lib",
-          "target": "themes/heroui.ts"
-        }
-      ]
-    },
-    {
       "name": "theme-nsh-gallery",
       "type": "registry:theme",
       "title": "Theme: NSH Gallery",
@@ -300,6 +277,282 @@
           "path": "packages/theme/themes/native/index.ts",
           "type": "registry:lib",
           "target": "themes/native/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-heroui",
+      "type": "registry:theme",
+      "title": "Theme: HeroUI",
+      "description": "HeroUI v3 palette, capsule buttons, and borderless fields (`themes/heroui.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/heroui/theme.json",
+          "type": "registry:file",
+          "target": "themes/heroui/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/heroui/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/heroui/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/heroui/index.ts",
+          "type": "registry:lib",
+          "target": "themes/heroui.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-coss",
+      "type": "registry:theme",
+      "title": "Theme: coss ui",
+      "description": "coss ui neutrals, 10-point controls, and one-line bevels (`themes/coss.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/coss/theme.json",
+          "type": "registry:file",
+          "target": "themes/coss/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/coss/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/coss/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/coss/index.ts",
+          "type": "registry:lib",
+          "target": "themes/coss.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-solid-glass",
+      "type": "registry:theme",
+      "title": "Theme: Solid Glass",
+      "description": "Solid Glass panes with a lit rim and monochrome controls (`themes/solid-glass.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/solid-glass/theme.json",
+          "type": "registry:file",
+          "target": "themes/solid-glass/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/solid-glass/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/solid-glass/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/solid-glass/index.ts",
+          "type": "registry:lib",
+          "target": "themes/solid-glass.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-bisel",
+      "type": "registry:theme",
+      "title": "Theme: Bisel",
+      "description": "Bisel palette and machined-edge capsule buttons (`themes/bisel.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/bisel/theme.json",
+          "type": "registry:file",
+          "target": "themes/bisel/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/bisel/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/bisel/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/bisel/index.ts",
+          "type": "registry:lib",
+          "target": "themes/bisel.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-win98",
+      "type": "registry:theme",
+      "title": "Theme: 98.css",
+      "description": "Windows 98 greys and raised and sunken bevels, after 98.css (`themes/win98.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/win98/theme.json",
+          "type": "registry:file",
+          "target": "themes/win98/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/win98/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/win98/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/win98/index.ts",
+          "type": "registry:lib",
+          "target": "themes/win98.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-winxp",
+      "type": "registry:theme",
+      "title": "Theme: XP.css",
+      "description": "Windows XP Luna palette and gradient buttons, after XP.css (`themes/winxp.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/winxp/theme.json",
+          "type": "registry:file",
+          "target": "themes/winxp/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/winxp/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/winxp/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/winxp/index.ts",
+          "type": "registry:lib",
+          "target": "themes/winxp.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-arwes",
+      "type": "registry:theme",
+      "title": "Theme: Arwes",
+      "description": "Arwes cyan-on-black palette, luminous edges, and glow (`themes/arwes.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/arwes/theme.json",
+          "type": "registry:file",
+          "target": "themes/arwes/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/arwes/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/arwes/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/arwes/index.ts",
+          "type": "registry:lib",
+          "target": "themes/arwes.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-system-css",
+      "type": "registry:theme",
+      "title": "Theme: system.css",
+      "description": "System 6 black and white, hard shadows, and inverted press, after system.css (`themes/system-css.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/system-css/theme.json",
+          "type": "registry:file",
+          "target": "themes/system-css/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/system-css/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/system-css/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/system-css/index.ts",
+          "type": "registry:lib",
+          "target": "themes/system-css.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-retroui",
+      "type": "registry:theme",
+      "title": "Theme: RetroUI",
+      "description": "RetroUI yellow, thick black edges, and hard offset shadows (`themes/retroui.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/retroui/theme.json",
+          "type": "registry:file",
+          "target": "themes/retroui/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/retroui/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/retroui/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/retroui/index.ts",
+          "type": "registry:lib",
+          "target": "themes/retroui.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-webtui",
+      "type": "registry:theme",
+      "title": "Theme: WebTUI",
+      "description": "WebTUI monospaced, square, line-drawn terminal look (`themes/webtui.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/webtui/theme.json",
+          "type": "registry:file",
+          "target": "themes/webtui/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/webtui/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/webtui/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/webtui/index.ts",
+          "type": "registry:lib",
+          "target": "themes/webtui.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-omarchy",
+      "type": "registry:theme",
+      "title": "Theme: Omarchy",
+      "description": "Omarchy monospaced, square, line-drawn terminal look (`themes/omarchy.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/omarchy/theme.json",
+          "type": "registry:file",
+          "target": "themes/omarchy/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/omarchy/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/omarchy/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/omarchy/index.ts",
+          "type": "registry:lib",
+          "target": "themes/omarchy.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-glisse",
+      "type": "registry:theme",
+      "title": "Theme: Glisse",
+      "description": "Glisse web Liquid Glass look (`themes/glisse.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/glisse/theme.json",
+          "type": "registry:file",
+          "target": "themes/glisse/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/glisse/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/glisse/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/glisse/index.ts",
+          "type": "registry:lib",
+          "target": "themes/glisse.ts"
         }
       ]
     },

@@ -29,7 +29,7 @@ const INTRO = `# 每套主题的材质
 
 > 本页由 \`bun run docs:materials\` 生成，请勿手改：修改 \`packages/theme/themes/\` 源码或生成器 \`scripts/theme/materials.ts\` 后重新生成。\`bun run check:theme\` 会校验一致性。
 
-本页列出内置材质、它们的平台参数，以及六套主题的每个表面角色（\`surfaces\`）选了哪个材质。材质表的约定、主题覆盖、降级阶梯与平台落点见 [\`theme.md\`](theme.md#材质)。
+本页列出内置材质、它们的平台参数，以及五套核心主题的每个表面角色（\`surfaces\`）选了哪个材质。材质表的约定、主题覆盖、降级阶梯与平台落点见 [\`theme.md\`](theme.md#材质)。
 
 - **材质表**：\`packages/theme/materials.ts\` 的 \`materials\` 是唯一来源；主题与角色只写材质名，主题可在 \`materials\` 里按名字覆盖少量字段。
 - **两值折叠**：\`a / b\` 表示浅色与深色取值不同；一致时仅写一项。

@@ -30,6 +30,7 @@ import path from "node:path";
 import { catalog } from "../../../scripts/registry/catalog";
 import { PALETTES } from "../../showcase/lib/palettes";
 import { components } from "../src/lib/components.generated";
+import { SIDEBAR_PAGES } from "../src/lib/nav";
 import { NSH_ELEMENTS, type OfficialEntry, SHADCN_UI } from "../src/lib/official";
 import { componentPlan, isCurrent, readPageMeta } from "./build-components";
 
@@ -521,8 +522,10 @@ function main(): void {
     path.join(repo, "apps/website/content/docs/themes.mdx"),
     "utf8",
   );
-  if (!/<ThemeIndex \/>/.test(themesSource)) {
-    fail("apps/website/content/docs/themes.mdx: does not list the theme pages");
+  for (const tier of ["core", "preset"]) {
+    if (!themesSource.includes(`<ThemeIndex tier="${tier}" />`)) {
+      fail(`apps/website/content/docs/themes.mdx: does not list the ${tier} theme pages`);
+    }
   }
   if (/<ThemesPage/.test(themesSource)) {
     fail("apps/website/content/docs/themes.mdx: still draws every theme on one page");
@@ -535,8 +538,8 @@ function main(): void {
     fail("apps/website/src/components/fd/theme-index.tsx: not drawn from the palette list");
   }
 
-  const navSource = fs.readFileSync(path.join(repo, "apps/website/src/lib/nav.ts"), "utf8");
-  const navRoutes = [...navSource.matchAll(/route:\s*"([^"]+)"/g)].map((match) => match[1]!);
+  const navParent = (route: string) => SIDEBAR_PAGES.find((page) => page.route === route)?.parent;
+  const navRoutes = SIDEBAR_PAGES.map((page) => page.route);
   const themesAt = navRoutes.indexOf("/docs/themes");
   const themeRoutes = PALETTES.map((palette) => `/docs/themes/${palette.id}`);
   const following = navRoutes.slice(themesAt + 1, themesAt + 1 + themeRoutes.length);
@@ -545,7 +548,7 @@ function main(): void {
       `apps/website/src/lib/nav.ts: theme pages must follow /docs/themes in palette order (${themeRoutes.join(", ")})`,
     );
   }
-  if (!/parent:\s*"\/docs\/themes"/.test(navSource)) {
+  if (themeRoutes.some((route) => navParent(route) !== "/docs/themes")) {
     fail("apps/website/src/lib/nav.ts: theme pages are not nested under /docs/themes");
   }
   const treeSource = fs.readFileSync(path.join(repo, "apps/website/src/lib/source.ts"), "utf8");

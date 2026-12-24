@@ -1,0 +1,280 @@
+/** WebTUI (`webtui.css`: terminal-first pure-line controls) as a sparse override over `base`. */
+import { defineTheme } from "../../schema";
+import { base } from "../nsh-gallery";
+
+// WebTUI's two palettes are flat greys with a single ink; every surface and control draws
+// with those tokens, not with shadows or elevation.
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+export const webtui = defineTheme({
+  id: "webtui",
+  label: "WebTUI",
+  extends: base,
+  tokens: {
+    font: { sans: MONO, mono: MONO },
+    radius: { control: 0, container: 0, modal: 0, curve: "circular" },
+    fixed: { scrim: "oklch(0 0 0 / 0.6)" },
+    light: {
+      background: "oklch(1 0 0)",
+      card: "oklch(1 0 0)",
+      popover: "oklch(1 0 0)",
+      muted: "oklch(0.89755 0 0)",
+      foreground: "oklch(0 0 0)",
+      "muted-foreground": "oklch(0.38665 0 0)",
+      primary: "oklch(0 0 0)",
+      "primary-foreground": "oklch(1 0 0)",
+      secondary: "oklch(0.89755 0 0)",
+      accent: "oklch(0.89755 0 0)",
+      border: "oklch(0.79207 0 0)",
+      line: "oklch(0.84522 0 0)",
+      input: "oklch(0.62675 0 0)",
+      ring: "oklch(0 0 0)",
+      info: "oklch(0.38665 0 0)",
+      success: "oklch(0 0 0)",
+      warning: "oklch(0.62675 0 0)",
+      destructive: "oklch(0.38665 0 0)",
+      "chart-1": "oklch(0 0 0)",
+      "chart-2": "oklch(0.38665 0 0)",
+      "chart-3": "oklch(0.62675 0 0)",
+      "chart-4": "oklch(0.68295 0 0)",
+      "chart-5": "oklch(0.79207 0 0)",
+    },
+    dark: {
+      background: "oklch(0 0 0)",
+      card: "oklch(0 0 0)",
+      popover: "oklch(0 0 0)",
+      muted: "oklch(0.25196 0 0)",
+      foreground: "oklch(1 0 0)",
+      "muted-foreground": "oklch(0.68295 0 0)",
+      primary: "oklch(1 0 0)",
+      "primary-foreground": "oklch(0 0 0)",
+      secondary: "oklch(0.25196 0 0)",
+      accent: "oklch(0.25196 0 0)",
+      border: "oklch(0.38665 0 0)",
+      line: "oklch(0.30919 0 0)",
+      input: "oklch(0.51028 0 0)",
+      ring: "oklch(1 0 0)",
+      info: "oklch(0.84522 0 0)",
+      success: "oklch(1 0 0)",
+      warning: "oklch(0.68295 0 0)",
+      destructive: "oklch(0.84522 0 0)",
+      "chart-1": "oklch(1 0 0)",
+      "chart-2": "oklch(0.84522 0 0)",
+      "chart-3": "oklch(0.68295 0 0)",
+      "chart-4": "oklch(0.51028 0 0)",
+      "chart-5": "oklch(0.38665 0 0)",
+    },
+  },
+  metrics: {
+    height: {
+      pointer: { sm: 20 },
+    },
+    typography: {
+      label: { fontWeight: 700 },
+      title: { fontWeight: 700 },
+      headline: { fontWeight: 700 },
+      display: { fontWeight: 700 },
+    },
+  },
+  elevation: {
+    light: {
+      sm: null,
+      md: null,
+      lg: null,
+      xl: null,
+      inset: null,
+      edgeSurface: null,
+      edgeAccent: null,
+    },
+    dark: {
+      sm: null,
+      md: null,
+      lg: null,
+      xl: null,
+      inset: null,
+      edgeSurface: null,
+      edgeAccent: null,
+    },
+  },
+  surfaces: {
+    card: { shadow: null },
+    inset: {
+      shadow: null,
+      light: { background: "muted" },
+      dark: { background: "muted" },
+    },
+    chrome: {
+      light: { background: "muted", border: "border" },
+      dark: { background: "muted", border: "border" },
+    },
+    overlay: { shadow: null },
+    modal: { shadow: null },
+    hint: { shadow: null },
+    glass: {
+      material: null,
+      shadow: null,
+      light: { border: "border" },
+      dark: { border: "border" },
+    },
+  },
+  feedback: {
+    hover: {
+      fill: "transparent",
+      faceOpacity: 1,
+      destructiveTint: 0,
+      grow: 1,
+      surface: {
+        shadow: null,
+        light: { background: "transparent", border: "foreground" },
+        dark: { background: "transparent", border: "foreground" },
+      },
+    },
+    press: {
+      scale: 1,
+      compactScale: 1,
+      overlay: 0.22,
+      tint: 0.22,
+      surface: {
+        shadow: null,
+        light: { background: { color: "foreground", alpha: 0.22 }, border: "foreground" },
+        dark: { background: { color: "foreground", alpha: 0.22 }, border: "foreground" },
+      },
+      primary: { opacity: 1, face: "background", ink: "foreground" },
+    },
+    focus: { style: "outline", width: 1 },
+    disabled: { contentOpacity: 0.75, triggerOpacity: 0.75 },
+    passive: { restOpacity: 1 },
+  },
+  motion: {
+    instant: { duration: 40, easing: "linear" },
+    fast: { duration: 60, easing: "linear" },
+    base: { duration: 100, easing: "linear" },
+    slow: { duration: 150, easing: "linear" },
+    slower: { duration: 200, easing: "linear" },
+    presets: {
+      popoverEnter: { fromScale: 1, spring: false },
+      dialogEnter: { fromScale: 1, spring: false },
+      indicatorGlide: { spring: false },
+      spin: { duration: 400, easing: "linear" },
+      pulse: { duration: 800, easing: "in-out-cubic" },
+      sweep: { duration: 400, easing: "in-out-cubic" },
+      shake: { duration: 150, easing: "out-cubic" },
+      themeSwitch: { kind: "none", duration: 0 },
+    },
+  },
+  controls: {
+    face: {
+      primary: {
+        shadow: null,
+        light: { border: null },
+        dark: { border: null },
+      },
+      raised: {
+        background: "background",
+        shadow: null,
+        light: { border: "foreground" },
+        dark: { border: "foreground" },
+      },
+    },
+    button: {
+      pressed: { face: "primary", ink: "primary-foreground" },
+      tinted: { face: "none", edge: "transparent" },
+      outline: {
+        face: "none",
+        edge: "foreground",
+        hover: "none",
+        press: "none",
+      },
+      shade: "none",
+    },
+    field: {
+      face: "muted",
+      soft: { face: "muted", hover: "none" },
+      hover: { edge: "none" },
+      edge: { sides: false, color: "none", bottom: "none" },
+      focus: { width: 1 },
+    },
+    choice: {
+      size: { pointer: 20, touch: 24 },
+      box: { pointer: 20, touch: 24 },
+      corner: { pointer: 0, touch: 0 },
+      face: "muted",
+      shade: "none",
+      edge: { color: "none", disabled: "none" },
+      checked: { face: "foreground" },
+      radio: { checked: { face: "foreground" } },
+    },
+    dot: { inset: { pointer: 6, touch: 8 } },
+    switch: {
+      size: { pointer: [40, 20] },
+      edge: { off: 0, on: 0, color: "none" },
+      trackOffShade: "none",
+      thumb: {
+        size: { pointer: 20, touch: 24 },
+        on: { pointer: 20, touch: 24 },
+        press: { pointer: 20, touch: 24 },
+        face: { light: "oklch(0.62675 0 0)", dark: "oklch(0.68295 0 0)" },
+        gradient: { light: null, dark: null },
+        edge: "transparent",
+        shadow: null,
+        checked: { face: { dark: "oklch(0 0 0)" }, edge: "transparent" },
+      },
+    },
+    track: {
+      face: "muted",
+      shade: "none",
+      edge: { color: "none" },
+    },
+    fill: {
+      gradient: { light: null, dark: null },
+      edge: "none",
+      highlight: { light: null, dark: null },
+    },
+    slider: {
+      height: { pointer: 2, touch: 2 },
+      thumb: {
+        size: { pointer: 12 },
+        dragging: { pointer: 12, touch: 20 },
+        face: "transparent",
+        gradient: { light: null, dark: null },
+        edge: { light: "oklch(0.62675 0 0)", dark: "oklch(0.68295 0 0)" },
+        shadow: null,
+        draggingFace: "foreground",
+      },
+    },
+    progress: { height: 20 },
+    tabs: {
+      track: {
+        face: "none",
+        corner: 0,
+      },
+      indicator: {
+        shadow: null,
+        light: { background: "muted", border: "foreground" },
+        dark: { background: "muted", border: "foreground" },
+      },
+    },
+    list: {
+      item: {
+        selected: { color: "foreground", alpha: 0.18 },
+        selectedHover: { color: "foreground", alpha: 0.22 },
+      },
+      option: { highlight: "primary", selected: "transparent" },
+    },
+  },
+  meta: {
+    overview:
+      "WebTUI's terminal look: monospace type, square corners, flat grey surfaces and pure line controls with no shadows, control hover fills or motion.",
+    elevationNote: "No shadows or elevation; only 1px outline edges and inverted pressed fills.",
+    dos: [
+      "Use filled monochrome primary buttons and flat line controls.",
+      "Keep controls square and shadows off.",
+    ],
+    donts: [
+      "Do not add colour accents, rounded corners or shadows.",
+      "Do not add hover fills to controls, or motion.",
+    ],
+  },
+});
+
+export default webtui;

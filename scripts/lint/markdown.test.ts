@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
+import { CORE_THEMES } from "../../packages/theme/themes";
 import {
   checkAdapterNames,
   checkCitations,
@@ -149,10 +150,10 @@ describe("theme sets", () => {
       "\n",
     );
     expect(checkThemes([{ file: "docs/theme.md", source }], themes)).toEqual([
-      "docs/theme.md:1: 4 themes claimed, built-in themes are 3",
-      "docs/theme.md:2: 5 themes claimed, built-in themes are 3",
+      "docs/theme.md:1: 4 themes claimed, core themes are 3",
+      "docs/theme.md:2: 5 themes claimed, core themes are 3",
       'docs/theme.md:2: theme list names "Solid Glass", which is not a built-in theme',
-      "docs/theme.md:2: theme list is nsh-gallery, shadcn, built-in themes are apple, nsh-gallery, shadcn",
+      "docs/theme.md:2: theme list is nsh-gallery, shadcn, core themes are apple, nsh-gallery, shadcn",
     ]);
   });
 
@@ -166,9 +167,24 @@ describe("theme sets", () => {
       "| `shadcn` | shadcn |",
     ].join("\n");
     expect(checkThemes([{ file: "README.zh.md", source }], themes)).toEqual([
-      "README.zh.md:1: theme list is apple, nsh-gallery, built-in themes are apple, nsh-gallery, shadcn",
+      "README.zh.md:1: theme list is apple, nsh-gallery, core themes are apple, nsh-gallery, shadcn",
       "README.zh.md: built-in theme table is nsh-gallery, shadcn, built-in themes are apple, nsh-gallery, shadcn",
     ]);
+  });
+
+  test("prose speaks of the core themes, the README tables of every theme", () => {
+    const source = [
+      "两套核心主题（NSH Gallery、Apple）。",
+      "## Built-in themes",
+      "| `nsh-gallery` | Gallery |",
+      "| `apple` | Apple |",
+      "### Style presets",
+      "| `shadcn` | shadcn |",
+    ].join("\n");
+    const core = ["nsh-gallery", "apple"];
+    expect(checkThemes([{ file: "README.md", source }], themes, core)).toEqual([]);
+    const short = source.replace("| `shadcn` | shadcn |", "");
+    expect(checkThemes([{ file: "README.md", source: short }], themes, core)).toHaveLength(1);
   });
 
   test("the repository's docs agree with packages/theme/themes", () => {
@@ -189,7 +205,13 @@ describe("theme sets", () => {
       source,
     }));
     const facts = readThemeFacts(new URL("../../packages/theme/themes", import.meta.url).pathname);
-    expect(checkThemes(files, facts)).toEqual([]);
+    expect(
+      checkThemes(
+        files,
+        facts,
+        CORE_THEMES.map((theme) => theme.id),
+      ),
+    ).toEqual([]);
   });
 });
 

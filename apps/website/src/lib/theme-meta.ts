@@ -1,5 +1,5 @@
 /**
- * Editorial labels for the six built-in themes. Colors, radii, and surface roles come from
+ * Editorial labels for the built-in themes and the style presets. Colors, radii, and surface roles come from
  * `themePages()`; this file only names the design system, the platforms `nativeTheme()` selects,
  * and the public reference. A palette missing here fails the type check.
  */
@@ -31,13 +31,6 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
     platforms: [],
     reference: { name: "shadcn/ui", href: "https://ui.shadcn.com/" },
   },
-  heroui: {
-    id: "heroui",
-    title: "HeroUI",
-    material: "Flat",
-    platforms: [],
-    reference: { name: "HeroUI", href: "https://heroui.com/" },
-  },
   apple: {
     id: "apple",
     title: "Apple · Liquid Glass",
@@ -64,6 +57,90 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
       name: "Windows App Design",
       href: "https://learn.microsoft.com/windows/apps/design/",
     },
+  },
+  heroui: {
+    id: "heroui",
+    title: "HeroUI",
+    material: "Flat",
+    platforms: [],
+    reference: { name: "HeroUI", href: "https://github.com/heroui-inc/heroui" },
+  },
+  coss: {
+    id: "coss",
+    title: "coss ui",
+    material: "Flat",
+    platforms: [],
+    reference: { name: "coss ui", href: "https://github.com/cosscom/ui" },
+  },
+  "solid-glass": {
+    id: "solid-glass",
+    title: "Solid Glass",
+    material: "Lit panes",
+    platforms: [],
+    reference: { name: "Solid Glass", href: "https://github.com/deeplethe/solid-glass" },
+  },
+  bisel: {
+    id: "bisel",
+    title: "Bisel",
+    material: "Bevel",
+    platforms: [],
+    reference: { name: "Bisel", href: "https://github.com/InfinityZ25/bisel" },
+  },
+  win98: {
+    id: "win98",
+    title: "98.css",
+    material: "Classic bevel",
+    platforms: [],
+    reference: { name: "98.css", href: "https://github.com/jdan/98.css" },
+  },
+  winxp: {
+    id: "winxp",
+    title: "XP.css",
+    material: "Luna",
+    platforms: [],
+    reference: { name: "XP.css", href: "https://github.com/botoxparty/XP.css" },
+  },
+  arwes: {
+    id: "arwes",
+    title: "Arwes",
+    material: "Glow",
+    platforms: [],
+    reference: { name: "Arwes", href: "https://github.com/arwes/arwes" },
+  },
+  "system-css": {
+    id: "system-css",
+    title: "system.css",
+    material: "1-bit",
+    platforms: [],
+    reference: { name: "system.css", href: "https://github.com/sakofchit/system.css" },
+  },
+  retroui: {
+    id: "retroui",
+    title: "RetroUI",
+    material: "Hard shadow",
+    platforms: [],
+    reference: { name: "RetroUI", href: "https://github.com/neobrutalism/neobrutalism" },
+  },
+  webtui: {
+    id: "webtui",
+    title: "WebTUI",
+    material: "Terminal",
+    platforms: [],
+    reference: { name: "WebTUI", href: "https://github.com/webtui/webtui" },
+  },
+  omarchy: {
+    id: "omarchy",
+    title: "Omarchy",
+    material: "Terminal",
+    platforms: [],
+    reference: { name: "nsh-omarchy", href: "https://github.com/native-shell/nsh-omarchy" },
+  },
+  glisse: {
+    id: "glisse",
+    title: "Glisse",
+    material: "Liquid Glass",
+    platforms: [],
+    reference: { name: "Glisse", href: "https://github.com/0kzh/glisse" },
   },
 };
 

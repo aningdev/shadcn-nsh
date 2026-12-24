@@ -47,16 +47,18 @@ function four(value: number): number[] {
   return [value, value, value, value];
 }
 
+/** A square box reports no radii at all, which reads as four zeros. */
+function cornerRadiiOf(style: { cornerRadii?: number[] | null } | null): number[] {
+  const radii = style?.cornerRadii ?? [];
+  return radii.length === 0 ? four(ZERO) : radii;
+}
+
 function borderWidthsOf(style: { borderWidths?: number[] | null } | null): number[] {
   return style?.borderWidths ?? EMPTY_WIDTHS;
 }
 
 function shadowOf(style: { boxShadow?: unknown[] | null } | null): boolean {
   return (style?.boxShadow?.length ?? ZERO) > 0;
-}
-
-function hasShadows(surface: { shadow?: unknown }): boolean {
-  return surface.shadow !== null && surface.shadow !== undefined;
 }
 
 for (const scheme of ["light", "dark"] as const) {
@@ -72,22 +74,32 @@ for (const scheme of ["light", "dark"] as const) {
 
       const spec = theme.spec;
       const radii = radiiOf(theme);
-      const strokeControl = spec.metrics.stroke.control;
+      // The test host's screen has one pixel to a point, so a fractional stroke lands on whole ones.
+      const strokeControl = Math.round(spec.metrics.stroke.control);
+      const strokeSurface = Math.round(spec.metrics.stroke.hairline);
+      // A step the scheme leaves empty casts nothing, though the surface still names it.
+      const hasShadows = (surface: { shadow?: unknown }) =>
+        [surface.shadow ?? []]
+          .flat()
+          .some(
+            (step) => spec.elevation[scheme][step as keyof typeof spec.elevation.light] !== null,
+          );
       const transparent = (value: unknown) => value === "transparent" || value === "none";
       const surfaceBorder = (role: keyof typeof spec.surfaces) => {
         const surface = spec.surfaces[role] as {
           border?: unknown;
           shadow?: unknown;
           light?: { border?: unknown };
+          dark?: { border?: unknown };
         };
-        const border = surface.light?.border ?? surface.border;
-        return transparent(border) ? ZERO : strokeControl;
+        const border = surface[scheme]?.border ?? surface.border;
+        return transparent(border) ? ZERO : strokeSurface;
       };
 
       // Secondary button: md size, pointer tier; a flat fill, or the raised face with its shadow.
       const button = app.viewStyle("id:button");
       const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);
-      expect(button?.cornerRadii ?? []).toEqual(four(buttonCorner));
+      expect(cornerRadiiOf(button)).toEqual(four(buttonCorner));
       expect(borderWidthsOf(button)).toEqual(four(strokeControl));
       expect(button?.backgroundColor).toBeDefined();
       expect(shadowOf(button)).toBe(
@@ -101,7 +113,7 @@ for (const scheme of ["light", "dark"] as const) {
       const input = app.viewStyle("id:input");
       const { sides, color: sideEdge, bottom: bottomEdge } = spec.controls.field.edge;
       const edgeless = bottomEdge === "none" && (!sides || sideEdge === "none");
-      expect(input?.cornerRadii ?? []).toEqual(
+      expect(cornerRadiiOf(input)).toEqual(
         sides ? four(radii.control) : [radii.control, radii.control, ZERO, ZERO],
       );
       expect(borderWidthsOf(input)).toEqual(
@@ -111,13 +123,13 @@ for (const scheme of ["light", "dark"] as const) {
       expect(shadowOf(input)).toBe(
         typeof shade === "object" && "face" in shade
           ? spec.controls.face[shade.face].shadow !== null
-          : shade === "inset" && spec.elevation.light.inset !== null,
+          : shade === "inset" && spec.elevation[scheme].inset !== null,
       );
 
       // Card: the container radius, the card surface's edge and its shadow (if any), and the
       // theme's card palette.
       const card = app.viewStyle("id:card");
-      expect(card?.cornerRadii ?? []).toEqual(four(radii.container));
+      expect(cornerRadiiOf(card)).toEqual(four(radii.container));
       expect(borderWidthsOf(card)).toEqual(four(surfaceBorder("card")));
       expect(shadowOf(card)).toBe(hasShadows(spec.surfaces.card));
       expect(card?.backgroundColor).toBe(app.viewStyle("id:card-surface")?.backgroundColor);
@@ -126,7 +138,7 @@ for (const scheme of ["light", "dark"] as const) {
       await app.press("text:Open popover");
       const popover = app.viewStyle("id:popover");
       const popupCorner = resolveCorner(spec.controls.popup.corner, radii);
-      expect(popover?.cornerRadii ?? []).toEqual(four(popupCorner));
+      expect(cornerRadiiOf(popover)).toEqual(four(popupCorner));
       expect(borderWidthsOf(popover)).toEqual(four(surfaceBorder("overlay")));
       expect(shadowOf(popover)).toBe(hasShadows(spec.surfaces.overlay));
       await app.keyboard.press("escape");

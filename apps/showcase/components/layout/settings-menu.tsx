@@ -23,7 +23,7 @@ import { type AccentChoice, type AccentSource, activeTheme, colors } from "@/lib
 
 import { ACCENT_COLORS, type AccentColor } from "../../lib/accents";
 import { updatesConfigured } from "../../lib/app";
-import { PALETTES } from "../../lib/palettes";
+import { CORE_PALETTES, type PaletteId, PRESET_PALETTES } from "../../lib/palettes";
 import { preferences } from "../../lib/preferences";
 
 /** Whether the system accent can show anything: the web, iOS and the terminal report none. */
@@ -48,9 +48,26 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
+/** One tier of palettes, as a radio group over the one chosen theme. */
+function PaletteChoices(props: { of: readonly { id: PaletteId; label: string }[] }) {
+  return (
+    <MenuRadioGroup
+      value={preferences.value().theme}
+      onValueChange={(next) => {
+        const chosen = props.of.find((entry) => entry.id === next);
+        if (chosen) preferences.set({ theme: chosen.id });
+      }}
+    >
+      <Each of={props.of}>
+        {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
+      </Each>
+    </MenuRadioGroup>
+  );
+}
+
 /**
- * The app's settings, after NSH Gallery's: one gear opening the palettes, the
- * accents (a submenu) and the appearances, each a radio group. At the foot of the sidebar it opens
+ * The app's settings, after NSH Gallery's: one gear opening the palettes (the
+ * style presets in a submenu), the accents (a submenu) and the appearances, each a radio group. At the foot of the sidebar it opens
  * upward; in a phone's system header (`bar`) the trigger draws no fill of its own, the header's item
  * does.
  */
@@ -80,17 +97,13 @@ export function SettingsMenu(props: { bar?: boolean }) {
       >
         <>
           <MenuGroupLabel>Palette</MenuGroupLabel>
-          <MenuRadioGroup
-            value={preferences.value().theme}
-            onValueChange={(next) => {
-              const chosen = PALETTES.find((entry) => entry.id === next);
-              if (chosen) preferences.set({ theme: chosen.id });
-            }}
-          >
-            <Each of={PALETTES}>
-              {(entry) => <MenuRadioItem value={entry().id}>{entry().label}</MenuRadioItem>}
-            </Each>
-          </MenuRadioGroup>
+          <PaletteChoices of={CORE_PALETTES} />
+          <MenuSub>
+            <MenuSubTrigger>Style presets</MenuSubTrigger>
+            <MenuSubContent sideOffset={4}>
+              <PaletteChoices of={PRESET_PALETTES} />
+            </MenuSubContent>
+          </MenuSub>
           <MenuSeparator />
           <MenuSub>
             <MenuSubTrigger>Accent color</MenuSubTrigger>

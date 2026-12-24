@@ -6,6 +6,8 @@
 
 **产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
 
+**核心主题优先。** 优先还原并保证的是五套核心主题：NSH Gallery、shadcn/ui、Apple、Material、WinUI。其余（HeroUI、coss、98.css 等）是风格预设，只是主题配置：重点做好核心控件，不为预设改核心主题、组件画法或基线。见 [`docs/theme.md`](docs/theme.md#核心主题与风格预设)。
+
 **不做**：
 
 - 改 `nsh` / `nsh/base`

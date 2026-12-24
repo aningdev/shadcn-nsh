@@ -11,12 +11,23 @@ type ThemeModule = { default: AppTheme };
 
 /** The theme of each palette, fetched only when that palette is the one chosen. */
 const themes: Record<PaletteId, () => Promise<ThemeModule>> = {
-  "nsh-gallery": () => import("@shadcn-nsh/theme-nsh-gallery"),
-  shadcn: () => import("@shadcn-nsh/theme-shadcn"),
-  heroui: () => import("@shadcn-nsh/theme-heroui"),
-  apple: () => import("@shadcn-nsh/theme-apple"),
-  material: () => import("@shadcn-nsh/theme-material"),
-  winui: () => import("@shadcn-nsh/theme-winui"),
+  "nsh-gallery": () => import("../../../packages/theme/themes/nsh-gallery"),
+  shadcn: () => import("../../../packages/theme/themes/shadcn"),
+  apple: () => import("../../../packages/theme/themes/apple"),
+  material: () => import("../../../packages/theme/themes/material"),
+  winui: () => import("../../../packages/theme/themes/winui"),
+  heroui: () => import("../../../packages/theme/themes/heroui"),
+  coss: () => import("../../../packages/theme/themes/coss"),
+  "solid-glass": () => import("../../../packages/theme/themes/solid-glass"),
+  bisel: () => import("../../../packages/theme/themes/bisel"),
+  win98: () => import("../../../packages/theme/themes/win98"),
+  winxp: () => import("../../../packages/theme/themes/winxp"),
+  arwes: () => import("../../../packages/theme/themes/arwes"),
+  "system-css": () => import("../../../packages/theme/themes/system-css"),
+  retroui: () => import("../../../packages/theme/themes/retroui"),
+  webtui: () => import("../../../packages/theme/themes/webtui"),
+  omarchy: () => import("../../../packages/theme/themes/omarchy"),
+  glisse: () => import("../../../packages/theme/themes/glisse"),
 };
 
 /**

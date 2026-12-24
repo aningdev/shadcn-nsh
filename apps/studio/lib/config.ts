@@ -18,12 +18,7 @@ import type {
 import { defineTheme } from "../../../packages/theme/schema";
 import { applySeeds } from "../../../packages/theme/seeds";
 import type { ThemeSeeds } from "../../../packages/theme/seeds";
-import appleTheme from "../../../packages/theme/themes/apple";
-import herouiTheme from "../../../packages/theme/themes/heroui";
-import materialTheme from "../../../packages/theme/themes/material";
-import nshGalleryTheme from "../../../packages/theme/themes/nsh-gallery";
-import shadcnTheme from "../../../packages/theme/themes/shadcn";
-import winuiTheme from "../../../packages/theme/themes/winui";
+import { ALL_THEMES } from "../../../packages/theme/themes";
 // The Theme Studio's configuration: the state the inspector edits and the two forms it takes —
 // a sparse `ThemePatch` to apply live, and the TypeScript source of the theme it describes.
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
@@ -214,14 +209,9 @@ export const DEFAULT_BASE: PaletteId = "nsh-gallery";
 const PALETTE_IDS = PALETTES.map((palette) => palette.id);
 
 /** The base theme of `id`, resolved (used for live inheritance and sparse comparisons). */
-export const BASE_THEMES: Record<PaletteId, AppTheme> = {
-  "nsh-gallery": nshGalleryTheme,
-  shadcn: shadcnTheme,
-  heroui: herouiTheme,
-  apple: appleTheme,
-  material: materialTheme,
-  winui: winuiTheme,
-};
+export const BASE_THEMES = Object.fromEntries(
+  ALL_THEMES.map((theme) => [theme.id, theme]),
+) as Record<PaletteId, AppTheme>;
 
 export function baseSpecOf(id: PaletteId): ThemeSpec {
   return BASE_THEMES[id].spec;

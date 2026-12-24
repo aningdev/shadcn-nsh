@@ -39,7 +39,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 ## Layout
 
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
-- `packages/theme/`：六套主题（`nsh-gallery`、`shadcn`、`heroui`、`apple`、`material`、`winui`）与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。
+- `packages/theme/`：五套核心主题（`nsh-gallery`、`shadcn`、`apple`、`material`、`winui`）、风格预设，与 `themes/native`（`nativeTheme()` 按 `platform.os` 选平台主题）。两级的承诺不同，见 [`theme.md`](theme.md#核心主题与风格预设)。
   - 真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。
   - 运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 是唯一出口（应用装到的 `lib/ui/theme.ts`；包入口 `index.ts` 只从它转出），各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。`theme.json` 的 `cssVars.theme` 含颜色、字体、圆角，以及 `metrics` / 字号 / `stroke` / `focus` / `motion` 时长的 85 个数值变量；运行时先读 token、缺省回落 spec。

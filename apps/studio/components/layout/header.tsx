@@ -2,11 +2,18 @@ import { colors, stroke, surfaceBorderBottom } from "@shadcn-nsh/theme";
 import { Clipboard, type JSX, signal, Text, View, windowSize } from "nsh";
 import { isAvailable as hasWindow } from "nsh/desktop";
 
-import { type PaletteId, PALETTES } from "@/apps/showcase/lib/palettes";
+import { CORE_PALETTES, type PaletteId, PRESET_PALETTES } from "@/apps/showcase/lib/palettes";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Check, Copy, Undo2 } from "@/packages/ui/lib/icons";
 import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectTrigger,
+} from "@/packages/ui/select";
 import { TitleBar } from "@/packages/ui/title-bar";
 
 import { toSource } from "../../lib/config";
@@ -39,9 +46,18 @@ export function BaseSelect(props: { width?: number | "100%" }) {
           style={{ width: "100%" }}
         />
         <SelectContent listAccessibilityLabel="Base theme">
-          <Each of={PALETTES}>
-            {(palette) => <SelectItem value={palette().id}>{palette().label}</SelectItem>}
-          </Each>
+          <SelectGroup>
+            <SelectGroupLabel>Built-in</SelectGroupLabel>
+            <Each of={CORE_PALETTES}>
+              {(palette) => <SelectItem value={palette().id}>{palette().label}</SelectItem>}
+            </Each>
+          </SelectGroup>
+          <SelectGroup>
+            <SelectGroupLabel>Style presets</SelectGroupLabel>
+            <Each of={PRESET_PALETTES}>
+              {(palette) => <SelectItem value={palette().id}>{palette().label}</SelectItem>}
+            </Each>
+          </SelectGroup>
         </SelectContent>
       </Select>
     </View>

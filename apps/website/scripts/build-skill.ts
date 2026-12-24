@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import { formatFiles } from "../../../scripts/format";
 import { materialMatrix } from "../../../scripts/theme/materials-matrix";
+import { CORE_PALETTES, PRESET_PALETTES } from "../../showcase/lib/palettes";
 import type { ComponentDoc } from "../src/lib/components";
 import { components } from "../src/lib/components.generated";
 import { KIND_LABELS, KINDS } from "../src/lib/kinds";
@@ -229,8 +230,15 @@ function renderMaterialMatrix(): string {
     .join("\n");
 }
 
-function renderThemeIndex(): string {
-  const rows = themePages().map((theme) => {
+type ThemeTier = "core" | "preset";
+
+function tierPages(tier: ThemeTier): ThemePage[] {
+  const palettes = tier === "core" ? CORE_PALETTES : PRESET_PALETTES;
+  return themePages().filter((theme) => palettes.some(({ id }) => id === theme.palette.id));
+}
+
+function renderThemeIndex(tier: ThemeTier): string {
+  const rows = tierPages(tier).map((theme) => {
     const meta = THEME_META[theme.palette.id];
     const radiusMd = sharedValue(theme, "radius-md") ?? sharedValue(theme, "radius");
     const radiusLg = sharedValue(theme, "radius-lg") ?? radiusMd;
@@ -278,9 +286,14 @@ function replaceKnownJsx(body: string, sourcePath: string): string {
       case "PlayerPanel":
         output.push("");
         break;
-      case "ThemeIndex":
-        output.push(renderThemeIndex());
+      case "ThemeIndex": {
+        const tier = current.match(/tier="(core|preset)"/)?.[1];
+        if (tier !== "core" && tier !== "preset") {
+          throw new Error(`${sourcePath}: <ThemeIndex> without a tier`);
+        }
+        output.push(renderThemeIndex(tier));
         break;
+      }
       case "ThemeMaterialMatrix":
         output.push(renderMaterialMatrix());
         break;
@@ -541,10 +554,11 @@ export function renderSkillDocPage(sourcePath: string, source: string): string {
 function renderReferencesIndex(
   topicPages: readonly { path: string; title: string; description: string }[],
 ): string {
-  const themes = themePages().map((theme) => {
-    const meta = THEME_META[theme.palette.id];
-    return `- [${meta.title}](themes/${theme.palette.id}.md) — ${line(theme.palette.description)}`;
-  });
+  const themeLinks = (tier: ThemeTier) =>
+    tierPages(tier).map((theme) => {
+      const meta = THEME_META[theme.palette.id];
+      return `- [${meta.title}](themes/${theme.palette.id}.md) — ${line(theme.palette.description)}`;
+    });
   const guides = topicPages
     .filter((page) => page.path !== "themes.md")
     .map((page) => `- [${page.title}](${page.path}) — ${line(page.description)}`);
@@ -565,7 +579,11 @@ function renderReferencesIndex(
     ...(themesOverview
       ? [`- [Themes overview](${themesOverview.path}) — ${line(themesOverview.description)}`]
       : []),
-    ...themes,
+    ...themeLinks("core"),
+    "",
+    "### Style presets",
+    "",
+    ...themeLinks("preset"),
     "",
     "## Components",
     "",
