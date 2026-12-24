@@ -71,10 +71,13 @@ export type ToneColorKey = "info" | "success" | "warning" | "destructive";
 export type PairedForegroundKey =
   "card-foreground" | "popover-foreground" | "secondary-foreground" | "accent-foreground";
 
-/** The 5 chart series keys, derived from `primary`, `info`, `success`, `warning` and `destructive`. */
+/**
+ * The 5 chart series keys. Optional in source; a theme that says nothing gets `primary`, `info`,
+ * `success`, `warning` and `destructive`, in that order.
+ */
 export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 
-/** Keys `theme.json` derives instead of reading them from a palette. */
+/** Keys `theme.json` always carries and a palette may leave out: each has a derived default. */
 export type DerivedColorKey = PairedForegroundKey | ChartColorKey;
 
 /** The 28 per-appearance color keys in `theme.json`: 19 core, 4 paired inks, 5 chart. */
@@ -113,6 +116,12 @@ export interface CorePalette {
   readonly "popover-foreground"?: string;
   readonly "secondary-foreground"?: string;
   readonly "accent-foreground"?: string;
+  /** Optional chart series; each one omitted follows the ramp `primary`, `info`, `success`, `warning`, `destructive`. */
+  readonly "chart-1"?: string;
+  readonly "chart-2"?: string;
+  readonly "chart-3"?: string;
+  readonly "chart-4"?: string;
+  readonly "chart-5"?: string;
 }
 
 /**
@@ -336,8 +345,13 @@ export interface FeedbackSpec {
     readonly fill: ModeOrFlat<ColorExpr>;
     /** Raised control hover surface overrides. */
     readonly surface: SurfaceSpec;
-    /** A filled control's face opacity under the pointer (`1` keeps it). */
+    /** A filled control's opacity under the pointer (`1` keeps it), where `primary.face` states no fill. */
     readonly faceOpacity: number;
+    /** Filled primary button/control under the pointer. */
+    readonly primary: {
+      /** The fill it takes, at full opacity; `"none"` keeps its own and fades it by `faceOpacity`. */
+      readonly face: ModeOrFlat<ColorExpr | "none">;
+    };
     /** The wash a bare destructive control takes under the pointer, in `destructive`. */
     readonly destructiveTint: number;
     /** How far a control grows under the pointer (`1` keeps it still). */
@@ -348,7 +362,8 @@ export interface FeedbackSpec {
     readonly scale: number;
     /** The scale a compact control (an icon button, a choice box) sinks to; `scale` of `1` keeps it still too. */
     readonly compactScale: number;
-    /** Vertical press travel in points (`0` by default; extensible). */
+    /** Press travel in points, toward the end and down (`0` keeps it in place): a control pushed onto its own hard shadow. */
+    readonly translateX: number;
     readonly translateY: number;
     /**
      * Extra scale along a mouse drag at full reach, as a fraction (`0` keeps the shape; `0.12` is
@@ -372,6 +387,8 @@ export interface FeedbackSpec {
       readonly face?: ModeOrFlat<ColorExpr> | null;
       /** The ink on that fill; omitted, the primary face's own. */
       readonly ink?: ModeOrFlat<ColorExpr> | null;
+      /** The shadow it takes while pressed (`null`, none); omitted, the primary face's own stays. */
+      readonly shadow?: ModeOrFlat<ShadowExpr>;
     };
   };
   readonly focus: {
@@ -551,6 +568,8 @@ export interface ControlsSpec {
       readonly hover: ModeOrFlat<ColorExpr | "none">;
       readonly press: ModeOrFlat<ColorExpr | "none">;
       readonly shade: ShadeExpr;
+      /** The shade while pressed; omitted, the resting one stays. */
+      readonly pressShade?: ShadeExpr;
     };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: ShadeExpr;
@@ -653,6 +672,8 @@ export interface ControlsSpec {
     readonly size: TieredOrFlat<readonly [number, number]>;
     /** The track's off fill; a theme whose off track is its well writes `{ surface: "inset" }`. */
     readonly trackOffFace: ModeOrFlat<FaceExpr>;
+    /** The shade in the off track; the on track takes the primary face's own. */
+    readonly trackOffShade: ShadeExpr;
     readonly small: {
       readonly size: TieredOrFlat<readonly [number, number]>;
       readonly thumb: TieredOrFlat<SlotSize>;
@@ -958,7 +979,7 @@ const CHART_KEYS: readonly ChartColorKey[] = [
   "chart-5",
 ];
 
-/** The chart ramp: `primary` leads, then the four status inks. */
+/** The default chart ramp: `primary` leads, then the four status inks. */
 const CHART_RAMP: readonly CoreColorKey[] = [
   "primary",
   "info",
@@ -1035,7 +1056,7 @@ function compilePalette(palette: CorePalette): Record<string, string> {
     out[key] = resolved[key] ?? "var(--foreground)";
   }
   CHART_KEYS.forEach((key, index) => {
-    out[key] = `var(--${CHART_RAMP[index]})`;
+    out[key] = resolved[key] ?? `var(--${CHART_RAMP[index]})`;
   });
   return out;
 }

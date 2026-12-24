@@ -357,8 +357,9 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       fail(`feedback.press.${key}=${value} must be in [0.85, 1.10]`);
     }
   }
-  if (Math.abs(spec.feedback.press.translateY) > 4) {
-    fail(`feedback.press.translateY=${spec.feedback.press.translateY} magnitude exceeds 4px`);
+  for (const axis of ["translateX", "translateY"] as const) {
+    const travel = spec.feedback.press[axis];
+    if (Math.abs(travel) > 4) fail(`feedback.press.${axis}=${travel} magnitude exceeds 4px`);
   }
   if (spec.feedback.press.stretch < 0 || spec.feedback.press.stretch > 0.5) {
     fail(`feedback.press.stretch=${spec.feedback.press.stretch} must be in [0, 0.5]`);

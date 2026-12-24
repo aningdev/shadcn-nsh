@@ -8,8 +8,8 @@ import type { AnyColorKey } from "../schema";
 import { alpha, colors, readNumberToken, resolveColor } from "./colors";
 import { hitTarget } from "./metrics";
 import { motion } from "./motion";
-import { activeSpec, cache, terminal } from "./state";
-import { compileSurfaceLayer, controlFace, mergeSurfaceSpec } from "./surfaces";
+import { activeSpec, cache, readMode, terminal } from "./state";
+import { compileSurfaceLayer, controlFace, mergeSurfaceSpec, resolveShadow } from "./surfaces";
 
 function stateLayerColor(
   kind: "hover" | "pressed",
@@ -95,9 +95,13 @@ export const feedback = {
     if (fb.overlay > 0) return stateLayerStyle("hover", ink);
     return compileSurfaceLayer(mergeSurfaceSpec(fb.surface)).style;
   },
-  /** A filled control's face opacity under the pointer (`1` keeps it). */
-  get hoverFaceOpacity(): number {
-    return activeSpec().feedback.hover.faceOpacity;
+  /** A filled primary control under the pointer: the fill the theme states, else its own, faded. */
+  hoverPrimary(): ViewStyle {
+    const fb = activeSpec().feedback.hover;
+    if (fb.overlay > 0) return stateLayerStyle("hover", "primary-foreground");
+    const face = readMode(fb.primary.face);
+    if (face === "none") return { opacity: fb.faceOpacity };
+    return { backgroundColor: resolveColor(face) ?? undefined, backgroundImage: "none" };
   },
   /** The wash a bare destructive control takes under the pointer, in `destructive`. */
   get hoverDestructiveTint(): number {
@@ -109,7 +113,7 @@ export const feedback = {
   },
   /**
    * Press interaction style (`activeStyle` + `transition`).
-   * Unifies press scale/translateY, Material state layer, secondary press surface swap, and primary press.
+   * Unifies press scale/travel, Material state layer, secondary press surface swap, and primary press.
    */
   press(
     intent: "surface" | "primary" | "ghost" | "destructive" = "surface",
@@ -118,11 +122,12 @@ export const feedback = {
     const p = activeSpec().feedback.press;
     const sink = o?.compact ? p.compactScale : p.scale;
     const transform = (() => {
-      if (reduceMotion() || p.scale >= 1) return undefined;
+      if (reduceMotion()) return undefined;
       const list: NonNullable<ViewStyle["transform"]> = [];
-      list.push({ scale: sink });
+      if (p.scale !== 1) list.push({ scale: sink });
+      if (p.translateX !== 0) list.push({ translateX: p.translateX });
       if (p.translateY !== 0) list.push({ translateY: p.translateY });
-      return list;
+      return list.length > 0 ? list : undefined;
     })();
     const transitionProp = o?.also ? `${o.also}, transform` : "transform";
     const transition = motion.transition(transitionProp, "press");
@@ -143,6 +148,9 @@ export const feedback = {
         };
       } else {
         shade = { ...controlFace("primary").style, opacity: p.primary.opacity };
+      }
+      if (p.primary.shadow !== undefined) {
+        shade = { ...shade, boxShadow: resolveShadow(readMode(p.primary.shadow)) };
       }
     } else if (intent === "destructive") {
       shade = { backgroundColor: alpha(colors.destructive, p.destructiveTint), boxShadow: "none" };
@@ -247,7 +255,10 @@ export const press = {
   get compactScale() {
     return activeSpec().feedback.press.compactScale;
   },
-  /** Vertical press travel in points (`0` keeps the control in place). */
+  /** Press travel in points (`0` keeps the control in place). */
+  get translateX() {
+    return activeSpec().feedback.press.translateX;
+  },
   get translateY() {
     return activeSpec().feedback.press.translateY;
   },

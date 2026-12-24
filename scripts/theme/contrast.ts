@@ -294,33 +294,41 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
-  // Also check pressed primary text contrast when a theme overrides press.primary fill/ink.
-  const pressedPrimary = entry.spec.feedback.press.primary;
-  if (pressedPrimary.face && pressedPrimary.ink) {
-    const pBgExpr =
-      typeof pressedPrimary.face === "object" && "light" in pressedPrimary.face
-        ? pressedPrimary.face[mode]
-        : (pressedPrimary.face as ColorExpr);
-    const pFgExpr =
-      typeof pressedPrimary.ink === "object" && "light" in pressedPrimary.ink
-        ? pressedPrimary.ink[mode]
-        : (pressedPrimary.ink as ColorExpr);
-    const fillRgb = resolveExprColor(pBgExpr, entry, mode, vars);
-    const inkRgb = resolveExprColor(pFgExpr, entry, mode, vars);
-    if (fillRgb && inkRgb) {
-      const back = parseColor(over(css(fillRgb), css(page)));
-      const ratio = ratioOn(inkRgb, back);
-      results.push({
-        fg: "feedback.press.primary.ink",
-        bg: "feedback.press.primary.face",
-        required: TEXT,
-        why: "text on primary, pressed",
-        theme: entry.id,
-        mode,
-        ratio,
-        pass: ratio >= TEXT,
-      });
-    }
+  // The primary's label also reads on the fill a theme gives it under the pointer and while pressed.
+  const { hover, press } = entry.spec.feedback;
+  const hoverFace = pickMode(hover.primary.face, mode);
+  const states = [
+    {
+      state: "hover",
+      fg: "primary-foreground",
+      why: "text on primary, under the pointer",
+      face: hoverFace === "none" ? null : hoverFace,
+      ink: "primary-foreground" as ColorExpr,
+    },
+    {
+      state: "press",
+      fg: press.primary.ink ? "feedback.press.primary.ink" : "primary-foreground",
+      why: "text on primary, pressed",
+      face: press.primary.face ? pickMode(press.primary.face, mode) : null,
+      ink: press.primary.ink ? pickMode(press.primary.ink, mode) : "primary-foreground",
+    },
+  ];
+  for (const { state, fg, why, face, ink } of states) {
+    if (face === null) continue;
+    const fillRgb = resolveExprColor(face, entry, mode, vars);
+    const inkRgb = resolveExprColor(ink, entry, mode, vars);
+    if (!fillRgb || !inkRgb) continue;
+    const ratio = ratioOn(inkRgb, parseColor(over(css(fillRgb), css(page))));
+    results.push({
+      fg,
+      bg: `feedback.${state}.primary.face`,
+      required: TEXT,
+      why,
+      theme: entry.id,
+      mode,
+      ratio,
+      pass: ratio >= TEXT,
+    });
   }
 
   return results;

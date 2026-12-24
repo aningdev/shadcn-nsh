@@ -66,11 +66,11 @@ shadcn's slots and this library's own, 28 of them, turning with the appearance.
 | `line`                 | `oklch(0.922 0 0)`           | `oklch(1 0 0 / 0.1)`         |
 | `input`                | `oklch(0.922 0 0)`           | `oklch(1 0 0 / 0.15)`        |
 | `ring`                 | `oklch(0.708 0 0)`           | `oklch(0.556 0 0)`           |
-| `chart-1`              | `→ primary`                  | `→ primary`                  |
-| `chart-2`              | `→ info`                     | `→ info`                     |
-| `chart-3`              | `→ success`                  | `→ success`                  |
-| `chart-4`              | `→ warning`                  | `→ warning`                  |
-| `chart-5`              | `→ destructive`              | `→ destructive`              |
+| `chart-1`              | `oklch(0.87 0 0)`            | `oklch(0.87 0 0)`            |
+| `chart-2`              | `oklch(0.556 0 0)`           | `oklch(0.556 0 0)`           |
+| `chart-3`              | `oklch(0.439 0 0)`           | `oklch(0.439 0 0)`           |
+| `chart-4`              | `oklch(0.371 0 0)`           | `oklch(0.371 0 0)`           |
+| `chart-5`              | `oklch(0.269 0 0)`           | `oklch(0.269 0 0)`           |
 | `info`                 | `oklch(0.546 0.245 262.881)` | `oklch(0.707 0.165 254.624)` |
 | `success`              | `oklch(0.508 0.118 165.612)` | `oklch(0.765 0.177 163.223)` |
 | `warning`              | `oklch(0.555 0.163 48.998)`  | `oklch(0.828 0.189 84.429)`  |

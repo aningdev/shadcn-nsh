@@ -1027,3 +1027,19 @@ test("a type role writes size, line, tracking and weight as one class string", (
   expect(typeClass("label", "title")).toBe("text-[14px] leading-[20px] tracking-[0px] font-[600]");
   expect(typeClass("display")).toBe("text-[26px] leading-[32px] tracking-[0px] font-[600]");
 });
+
+test("a sinking control travels with the theme at a scale of 1, and adds the travel to a scale", () => {
+  const pushed = (scale: number) =>
+    defineTheme({
+      id: "pushed",
+      label: "Pushed",
+      extends: shadcn.spec,
+      feedback: { press: { scale, translateX: 1, translateY: 2 } },
+    });
+  const travel = [{ translateX: 1 }, { translateY: 2 }];
+  selectTheme(pushed(1));
+  expect(pressSink({ compact: true }).activeStyle.transform).toEqual(travel);
+  selectTheme(pushed(0.95));
+  expect(pressSink().activeStyle.transform).toEqual([{ scale: 0.95 }, ...travel]);
+  selectTheme(null);
+});

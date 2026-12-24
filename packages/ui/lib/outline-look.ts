@@ -18,12 +18,13 @@ export function outlineHover(): ViewStyle {
   };
 }
 
-/** A press on an outline control: its own pressed fill, or the theme's state layer; the edge stays. */
+/** A press on an outline control: its own pressed fill and shade, or the theme's state layer over the resting ones; the edge stays. */
 export function outlinePress(compact = false): ViewStyle {
-  const { edge, press } = control("button").outline;
+  const { edge, press, pressShadow } = control("button").outline;
   return {
     ...feedback.press("ghost", { compact }).activeStyle,
     ...(press === null ? {} : { backgroundColor: press }),
+    ...(pressShadow === null ? {} : { boxShadow: pressShadow }),
     borderColor: edge,
   };
 }

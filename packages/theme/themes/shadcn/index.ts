@@ -16,6 +16,15 @@ const elevation = {
   edgeAccent: null,
 } as const;
 
+/** shadcn's neutral chart ramp: one set of greys for both appearances. */
+const chart = {
+  "chart-1": "oklch(0.87 0 0)",
+  "chart-2": "oklch(0.556 0 0)",
+  "chart-3": "oklch(0.439 0 0)",
+  "chart-4": "oklch(0.371 0 0)",
+  "chart-5": "oklch(0.269 0 0)",
+} as const;
+
 export const shadcn = defineTheme({
   id: "shadcn",
   label: "shadcn neutral",
@@ -41,6 +50,7 @@ export const shadcn = defineTheme({
       success: "oklch(0.508 0.118 165.612)",
       warning: "oklch(0.555 0.163 48.998)",
       destructive: "oklch(0.577 0.245 27.325)",
+      ...chart,
     },
     dark: {
       background: "oklch(0.145 0 0)",
@@ -61,6 +71,7 @@ export const shadcn = defineTheme({
       success: "oklch(0.765 0.177 163.223)",
       warning: "oklch(0.828 0.189 84.429)",
       destructive: "oklch(0.704 0.191 22.216)",
+      ...chart,
     },
     tintAlpha: { dark: 0.1 },
   },

@@ -57,6 +57,15 @@ describe("themePairs", () => {
     expect(hit!.ratio).toBeLessThan(4.5);
   });
 
+  test("the primary's label is checked on the fill a theme gives it under the pointer", () => {
+    const hoverOf = (theme: typeof nshGallery) =>
+      themePairs(theme, "light").find((r) => r.bg === "feedback.hover.primary.face");
+    expect(hoverOf(nshGallery)).toBeUndefined();
+    const ink = nshGallery.spec.tokens.light["primary-foreground"];
+    const unreadable = patchTheme({ feedback: { hover: { primary: { face: ink } } } });
+    expect(hoverOf(unreadable)?.pass).toBe(false);
+  });
+
   test("surface pairs check surface foreground and composite translucent backgrounds over page", () => {
     const overlayOf = (alpha: number) =>
       patchTheme({

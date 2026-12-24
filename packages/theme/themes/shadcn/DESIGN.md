@@ -28,11 +28,11 @@ colors:
     popover-foreground: "#0a0a0a"
     secondary-foreground: "#0a0a0a"
     accent-foreground: "#0a0a0a"
-    chart-1: "#171717"
-    chart-2: "#155dfc"
-    chart-3: "#007a55"
-    chart-4: "#bb4d00"
-    chart-5: "#e7000b"
+    chart-1: "#d4d4d4"
+    chart-2: "#737373"
+    chart-3: "#525252"
+    chart-4: "#404040"
+    chart-5: "#262626"
   dark:
     background: "#0a0a0a"
     card: "#171717"
@@ -57,11 +57,11 @@ colors:
     popover-foreground: "#fafafa"
     secondary-foreground: "#fafafa"
     accent-foreground: "#fafafa"
-    chart-1: "#e5e5e5"
-    chart-2: "#51a2ff"
-    chart-3: "#00d492"
-    chart-4: "#ffb900"
-    chart-5: "#ff6467"
+    chart-1: "#d4d4d4"
+    chart-2: "#737373"
+    chart-3: "#525252"
+    chart-4: "#404040"
+    chart-5: "#262626"
 typography:
   caption:
     fontSize: 11px
@@ -227,11 +227,11 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`popover-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`secondary-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`accent-foreground`**: light `#0a0a0a`, dark `#fafafa`
-- **`chart-1`**: light `#171717`, dark `#e5e5e5`
-- **`chart-2`**: light `#155dfc`, dark `#51a2ff`
-- **`chart-3`**: light `#007a55`, dark `#00d492`
-- **`chart-4`**: light `#bb4d00`, dark `#ffb900`
-- **`chart-5`**: light `#e7000b`, dark `#ff6467`
+- **`chart-1`**: light `#d4d4d4`, dark `#d4d4d4`
+- **`chart-2`**: light `#737373`, dark `#737373`
+- **`chart-3`**: light `#525252`, dark `#525252`
+- **`chart-4`**: light `#404040`, dark `#404040`
+- **`chart-5`**: light `#262626`, dark `#262626`
 
 ## Typography
 

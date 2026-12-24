@@ -209,6 +209,8 @@ const RESOLVERS: ResolverMap = {
         edge: outlineEdge,
         hover: resolveColor(readMode(b.outline.hover)),
         press: resolveColor(readMode(b.outline.press)),
+        pressShadow:
+          b.outline.pressShade === undefined ? null : (shadeShadow(b.outline.pressShade) ?? "none"),
       },
       destructive: {
         edge: desEdge,
@@ -353,6 +355,7 @@ const RESOLVERS: ResolverMap = {
       smallWidth: smallSize[0],
       smallHeight: smallSize[1],
       trackOffFace: faceColor(sw.trackOffFace) ?? colors.muted,
+      trackOffShadow: shadeShadow(sw.trackOffShade) ?? "none",
       edge: {
         off: snapStroke(readTiered(sw.edge.off)),
         on: snapStroke(readTiered(sw.edge.on)),
@@ -566,6 +569,8 @@ export interface ResolvedControlMap {
       readonly hover: string | null;
       /** Its fill while pressed; `null` where `feedback`'s state layer lies over it instead. */
       readonly press: string | null;
+      /** Its shadow while pressed; `null` where the resting one stays. */
+      readonly pressShadow: NonNullable<ViewStyle["boxShadow"]> | null;
     };
     readonly destructive: {
       readonly edge: string | null;
@@ -649,6 +654,7 @@ export interface ResolvedControlMap {
     readonly smallWidth: number;
     readonly smallHeight: number;
     readonly trackOffFace: string;
+    readonly trackOffShadow: NonNullable<ViewStyle["boxShadow"]>;
     readonly edge: ResolvedSwitchEdge;
     readonly thumbWidth: number;
     readonly thumbHeight: number;

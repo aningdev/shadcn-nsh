@@ -119,11 +119,11 @@
       "popover-foreground": "var(--foreground)",
       "secondary-foreground": "var(--foreground)",
       "accent-foreground": "var(--foreground)",
-      "chart-1": "var(--primary)",
-      "chart-2": "var(--info)",
-      "chart-3": "var(--success)",
-      "chart-4": "var(--warning)",
-      "chart-5": "var(--destructive)"
+      "chart-1": "oklch(0.87 0 0)",
+      "chart-2": "oklch(0.556 0 0)",
+      "chart-3": "oklch(0.439 0 0)",
+      "chart-4": "oklch(0.371 0 0)",
+      "chart-5": "oklch(0.269 0 0)"
     },
     "dark": {
       "background": "oklch(0.145 0 0)",
@@ -149,11 +149,11 @@
       "popover-foreground": "var(--foreground)",
       "secondary-foreground": "var(--foreground)",
       "accent-foreground": "var(--foreground)",
-      "chart-1": "var(--primary)",
-      "chart-2": "var(--info)",
-      "chart-3": "var(--success)",
-      "chart-4": "var(--warning)",
-      "chart-5": "var(--destructive)"
+      "chart-1": "oklch(0.87 0 0)",
+      "chart-2": "oklch(0.556 0 0)",
+      "chart-3": "oklch(0.439 0 0)",
+      "chart-4": "oklch(0.371 0 0)",
+      "chart-5": "oklch(0.269 0 0)"
     }
   }
 }

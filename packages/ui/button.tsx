@@ -1183,7 +1183,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
   if (feedback.hoverOverlay > 0) {
     return feedback.hoverStyle(buttonInk(variant));
   }
-  if (filled(variant)) return { opacity: feedback.hoverFaceOpacity };
+  if (filled(variant)) return feedback.hoverPrimary();
   if (variant === "destructive") {
     // The theme states this wash as a share of the danger tone: `feedback.hoverDestructiveTint`.
     return { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
@@ -1359,7 +1359,7 @@ function roundButtonStyles(
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle(primary() ? "primary-foreground" : buttonInk("secondary"));
       }
-      return primary() ? { opacity: feedback.hoverFaceOpacity } : secondaryHoverStyle();
+      return primary() ? feedback.hoverPrimary() : secondaryHoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
