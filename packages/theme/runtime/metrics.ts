@@ -3,9 +3,8 @@
  */
 import { pixelRatio, type TextStyle, type ViewStyle } from "nsh";
 
-import { CAPSULE_RADIUS } from "../corners";
-import { SHARED_TYPE_SCALE, type SlotCorner, type TypeRole } from "../schema";
-import { controlHeights, controlSpacing } from "../terminal-metrics";
+import { SHARED_TYPE_SCALE } from "../schema";
+import type { SlotCorner, TypeRole } from "../spec";
 import { colors, readNumberToken, readToken } from "./colors";
 import {
   activeSpec,
@@ -16,6 +15,12 @@ import {
   TERMINAL_ROW,
   tier,
 } from "./state";
+
+/**
+ * The library's capsule marker: a radius this large draws a full capsule (`"full"` in a control
+ * slot). Styles state their corners in points; nothing here reads them back.
+ */
+export const CAPSULE_RADIUS = 999;
 
 /** Corner radii by layer, read reactively from `theme.json` + active `ThemeSpec`. */
 export const shape = {
@@ -91,15 +96,20 @@ export const stroke = {
   },
 };
 
+/** Every height a control draws in the terminal: one character row. */
+const TERMINAL_HEIGHTS = Object.freeze({ sm: TERMINAL_ROW, md: TERMINAL_ROW, lg: TERMINAL_ROW });
+/** A control's padding and gap in the terminal: one character column. */
+const TERMINAL_SPACING = Object.freeze({ padding: TERMINAL_COLUMN, gap: TERMINAL_COLUMN });
+
 const heightMetrics = () =>
   memoMetric("height", () => {
+    if (terminal) return TERMINAL_HEIGHTS;
     const spec = activeSpec().metrics.height[tier];
-    const heights = {
+    return {
       sm: readNumberToken(tierName("height-sm"), spec.sm),
       md: readNumberToken(tierName("height-md"), spec.md),
       lg: readNumberToken(tierName("height-lg"), spec.lg),
     };
-    return controlHeights(terminal, heights, TERMINAL_ROW);
   });
 
 const iconMetrics = () =>
@@ -123,12 +133,12 @@ const densityMetrics = () =>
 
 const controlMetrics = () =>
   memoMetric("control", () => {
+    if (terminal) return TERMINAL_SPACING;
     const spec = activeSpec().metrics.control[tier];
-    const spacing = {
+    return {
       padding: readNumberToken(tierName("control-padding"), spec.padding),
       gap: readNumberToken(tierName("control-gap"), spec.gap),
     };
-    return controlSpacing(terminal, spacing, TERMINAL_COLUMN);
   });
 
 const itemMetrics = () =>

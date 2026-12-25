@@ -1,5 +1,5 @@
 /**
- * Tests for compilation, one-way DTCG 2025.10 export, DESIGN.md export, and build parity.
+ * Tests for compilation, DESIGN.md export, and build parity.
  */
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
@@ -11,23 +11,11 @@ import { lint } from "@google/design.md/linter";
 import { compileNshTheme, defineTheme } from "../../packages/theme/schema";
 import { ALL_THEMES, nshGallery, shadcn } from "../../packages/theme/themes";
 import { buildAllTokens, buildThemeTargets, checkAllTokens } from "./build";
-import { exportDesignMd, exportDtcgTokens } from "./export";
+import { exportDesignMd } from "./export";
 
 const root = path.join(import.meta.dir, "..", "..");
 const readText = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
 const readJson = (rel: string) => JSON.parse(readText(rel));
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const at = (value: unknown, ...keys: string[]): unknown => {
-  let current = value;
-  for (const key of keys) {
-    if (!isRecord(current)) return undefined;
-    current = current[key];
-  }
-  return current;
-};
 
 describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
@@ -80,16 +68,9 @@ describe("schema & compilation", () => {
   });
 });
 
-describe("one-way DTCG & DESIGN.md exports", () => {
+describe("DESIGN.md export", () => {
   for (const entry of ALL_THEMES) {
-    test(`${entry.id}: emits valid DTCG light/dark files and DESIGN.md passing linter`, () => {
-      const lightDtcg = exportDtcgTokens(entry, "light");
-      const darkDtcg = exportDtcgTokens(entry, "dark");
-      expect(at(lightDtcg, "$schema")).toContain("2025.10");
-      expect(at(darkDtcg, "$schema")).toContain("2025.10");
-      expect(at(lightDtcg, "color", "$type")).toBe("color");
-      expect(at(lightDtcg, "typography", "body", "$value", "fontSize", "value")).toBe(13);
-
+    test(`${entry.id}: emits a DESIGN.md that passes the linter`, () => {
       const md = exportDesignMd(entry);
       const lintResult = lint(md);
       expect(lintResult.summary.errors, `${entry.id} DESIGN.md linter errors`).toBe(0);
@@ -132,7 +113,7 @@ describe("buildAllTokens & checkAllTokens", () => {
   });
 
   test("buildAllTokens writes clean targets into a fresh directory and passes checkAllTokens", () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "theme-v7-build-"));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "theme-build-"));
     try {
       const res = buildAllTokens(tmp);
       expect(res.themes).toHaveLength(ALL_THEMES.length);

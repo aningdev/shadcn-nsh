@@ -1,31 +1,26 @@
 import {
-  oklchToHex6,
+  css,
   parseColor,
   resolveColour,
   type Rgb,
-  rgbToOklch,
-  srgbToHex6,
   varsOf,
 } from "../../packages/theme/relative-color";
 /**
  * One-way exporters from TypeScript specs (`ThemeSpec` / `AppTheme`) to:
  * 1. `theme.json` (`AppTheme.theme`: NSH CSS variables, always including `font-sans` / `font-mono`)
- * 2. Standalone W3C DTCG 2025.10 `{light,dark}.tokens.json` (for Figma / Tokens Studio)
- * 3. Google Labs `DESIGN.md` (`version: "alpha"`, passing `@google/design.md/linter`)
+ * 2. Google Labs `DESIGN.md` (`version: "alpha"`, passing `@google/design.md/linter`)
  */
-import {
-  type AppTheme,
-  type ColorExpr,
-  EASING_BEZIERS,
-  type FaceExpr,
-  type Mode,
-  type ModeOrFlat,
-  SHARED_TYPE_SCALE,
-  type SurfaceLayer,
-  type TypeRole,
-} from "../../packages/theme/schema";
+import { EASING_BEZIERS, SHARED_TYPE_SCALE } from "../../packages/theme/schema";
+import type {
+  AppTheme,
+  ColorExpr,
+  FaceExpr,
+  Mode,
+  ModeOrFlat,
+  SurfaceLayer,
+  TypeRole,
+} from "../../packages/theme/spec";
 
-const FORMAT_SCHEMA = "https://www.designtokens.org/schemas/2025.10/format.json";
 const TYPE_ROLES: readonly TypeRole[] = [
   "caption",
   "detail",
@@ -37,7 +32,7 @@ const TYPE_ROLES: readonly TypeRole[] = [
 ];
 
 const rgbToHex = (rgb: Rgb): string => {
-  const hex6 = srgbToHex6(rgb.r / 255, rgb.g / 255, rgb.b / 255);
+  const hex6 = css({ r: rgb.r, g: rgb.g, b: rgb.b });
   if (rgb.a !== undefined && rgb.a < 1) {
     const aHex = Math.round(Math.max(0, Math.min(1, rgb.a)) * 255)
       .toString(16)
@@ -45,21 +40,6 @@ const rgbToHex = (rgb: Rgb): string => {
     return `${hex6}${aHex}`;
   }
   return hex6;
-};
-
-const toDtcgColor = (rgb: Rgb) => {
-  const { l, c, h } = rgbToOklch(rgb);
-  const r5 = (n: number) => Number(n.toFixed(5));
-  const r3 = (n: number) => Number(n.toFixed(3));
-  const l5 = r5(l);
-  const c5 = r5(c);
-  const h3 = r3(h);
-  return {
-    colorSpace: "oklch" as const,
-    components: [l5, c5, h3] as [number, number, number],
-    ...(rgb.a !== undefined && rgb.a < 1 ? { alpha: Number(rgb.a.toFixed(4)) } : {}),
-    hex: oklchToHex6(l5, c5, h3),
-  };
 };
 
 function resolvedCssVars(entry: AppTheme, mode: Mode): Record<string, string> {
@@ -105,108 +85,6 @@ function mergedControlFace(
 ): SurfaceLayer {
   const s = entry.spec.controls.face[face];
   return { ...s, ...s[mode] };
-}
-
-/** Export a standalone W3C DTCG 2025.10 `{light,dark}.tokens.json` document at pointer tier. */
-export function exportDtcgTokens(entry: AppTheme, mode: Mode): Record<string, unknown> {
-  const cssVars = resolvedCssVars(entry, mode);
-  const vars = varsOf(cssVars);
-  const { spec } = entry;
-
-  const colorEntries: Record<string, unknown> = {
-    $type: "color",
-    $description: `${entry.label} (${mode}) palette colors.`,
-  };
-  const allColorKeys = [...Object.keys(entry.theme.cssVars[mode]), "scrim"];
-  for (const key of allColorKeys) {
-    const raw = cssVars[key];
-    if (!raw) continue;
-    const rgb = resolveColour(raw, vars);
-    colorEntries[key] = { $value: toDtcgColor(rgb) };
-  }
-
-  const typographyEntries: Record<string, unknown> = {
-    $type: "typography",
-    $description: "Pointer-tier typography roles.",
-  };
-  for (const role of TYPE_ROLES) {
-    const scale = SHARED_TYPE_SCALE[role];
-    const m = spec.metrics.typography[role];
-    typographyEntries[role] = {
-      $value: {
-        fontFamily: spec.tokens.font?.sans ?? "system-ui",
-        fontSize: { value: scale.fontSize.pointer, unit: "px" },
-        fontWeight: m.fontWeight,
-        lineHeight: Number((scale.lineHeight.pointer / scale.fontSize.pointer).toFixed(4)),
-        letterSpacing: { value: m.letterSpacing, unit: "px" },
-      },
-    };
-  }
-
-  const dim = (value: number) => ({ $value: { value, unit: "px" } });
-  const dimension = {
-    $type: "dimension",
-    radius: {
-      control: dim(spec.tokens.radius.control),
-      container: dim(spec.tokens.radius.container),
-      modal: dim(spec.tokens.radius.modal),
-    },
-    size: {
-      hit: dim(spec.metrics.hit.pointer),
-      density: {
-        pad: dim(spec.metrics.density.pointer.pad),
-        gap: dim(spec.metrics.density.pointer.gap),
-      },
-      item: {
-        inset: dim(spec.metrics.item.pointer.inset),
-        pad: dim(spec.metrics.item.pointer.pad),
-        bleed: dim(spec.metrics.item.pointer.bleed),
-      },
-      control: {
-        padding: dim(spec.metrics.control.pointer.padding),
-        gap: dim(spec.metrics.control.pointer.gap),
-      },
-      height: {
-        sm: dim(spec.metrics.height.pointer.sm),
-        md: dim(spec.metrics.height.pointer.md),
-        lg: dim(spec.metrics.height.pointer.lg),
-      },
-    },
-    icon: {
-      sm: dim(spec.metrics.icon.pointer.sm),
-      md: dim(spec.metrics.icon.pointer.md),
-      lg: dim(spec.metrics.icon.pointer.lg),
-    },
-    stroke: {
-      hairline: dim(spec.metrics.stroke.hairline),
-      control: dim(spec.metrics.stroke.control),
-    },
-    focus: {
-      width: dim(spec.feedback.focus.width),
-      offset: dim(spec.feedback.focus.offset),
-    },
-  };
-
-  const motionEntries: Record<string, unknown> = { $type: "transition" };
-  for (const role of ["instant", "fast", "base", "slow", "slower"] as const) {
-    const t = spec.motion[role];
-    motionEntries[role] = {
-      $value: {
-        duration: { value: t.duration, unit: "ms" },
-        delay: { value: 0, unit: "ms" },
-        timingFunction: [...EASING_BEZIERS[t.easing]],
-      },
-    };
-  }
-
-  return {
-    $schema: FORMAT_SCHEMA,
-    $description: `${entry.label} (${mode}, pointer tier) W3C DTCG 2025.10 export.`,
-    color: colorEntries,
-    typography: typographyEntries,
-    dimension,
-    motion: motionEntries,
-  };
 }
 
 function formatYamlScalar(value: unknown): string {

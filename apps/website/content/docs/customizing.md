@@ -189,9 +189,9 @@ await preferences.restore();
 
 ### What the build writes
 
-`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, plus 85 height, icon, density, control, item, hit, type, stroke, focus and duration variables) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/media.ts`, not theme keys. Keep the key set; both appearances need the same keys. Components refer to roles by name.
+`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, plus 85 height, icon, density, control, item, hit, type, stroke, focus and duration variables) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/runtime/fixed-colors.ts`, not theme keys. Keep the key set; both appearances need the same keys. Components refer to roles by name.
 
-In this repository, `bun run theme:build` generates `theme.json`, `DESIGN.md` and the two `.tokens.json` files from the resolved spec. Change the TypeScript spec, then run the build. [Theme specification](./theme#files) lists every export.
+In this repository, `bun run theme:build` generates `theme.json` and `DESIGN.md` from the resolved spec. Change the TypeScript spec, then run the build. [Theme specification](./theme#files) lists every export.
 
 An app that only needs different colors, radii or metrics can edit the copied `theme.json`. A later `add` merges missing keys and keeps the values you changed, unless you pass `--overwrite`.
 

@@ -29,7 +29,7 @@ import type {
   SurfaceSpec,
   WindowBackdrop,
   WindowContentSpec,
-} from "../schema";
+} from "../spec";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import {
   type ChromePart,
@@ -199,7 +199,7 @@ export function compileSurfaceLayer(
 }
 
 /** The sides whose stroke differs from `border`, as the border colors that draw them. */
-export type EdgeSides = {
+type EdgeSides = {
   readonly borderTopColor?: string;
   readonly borderBottomColor?: string;
 };
@@ -208,7 +208,7 @@ export type EdgeSides = {
  * The sides a layer states apart from `border`, as border colors. A side equal to `border` (or
  * transparent, which draws nothing) is left out.
  */
-export function edgeSides(layer: SurfaceLayer): EdgeSides {
+function edgeSides(layer: SurfaceLayer): EdgeSides {
   const border = resolveColor(layer.border);
   const out: { borderTopColor?: string; borderBottomColor?: string } = {};
   const side = (expr: SurfaceLayer["borderTop"], key: "borderTopColor" | "borderBottomColor") => {
@@ -660,7 +660,7 @@ export function surfaceBorderWidth(borderColor: string | undefined): number {
 }
 
 /** A resolved slider/progress fill: its gradient, edge and inner highlight, and the style that paints them. */
-export interface ResolvedFill {
+interface ResolvedFill {
   /** The resolved background gradient; `null` when the surface states no fill. */
   readonly gradient: string | null;
   /** The resolved edge colour; `null` when the theme draws no edge. */

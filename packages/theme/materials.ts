@@ -5,7 +5,7 @@
 
 import type { BackdropMaterial } from "nsh";
 
-import type { AppTheme, GlassEffectName, Mode } from "./schema";
+import type { AppTheme, GlassEffectName, Mode } from "./spec";
 
 /** The hairline glass edge, per appearance: light hairline on light, faint white on dark. */
 export const GLASS_EDGE = {

@@ -4,17 +4,15 @@ import { hasMaterial, materialOf } from "../../packages/theme/materials";
  */
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
 import { resolveColour, type Rgb, sameColour, varsOf } from "../../packages/theme/relative-color";
-import {
-  type AppTheme,
-  inheritedSpec,
-  type MotionSpringSpec,
-  SHARED_TYPE_SCALE,
-  type SurfaceLayer,
-  type SurfaceRole,
-  themePatch,
-  type TieredOrFlat,
-  type TypeRole,
-} from "../../packages/theme/schema";
+import { inheritedSpec, SHARED_TYPE_SCALE, themePatch } from "../../packages/theme/schema";
+import type {
+  AppTheme,
+  MotionSpringSpec,
+  SurfaceLayer,
+  SurfaceRole,
+  TieredOrFlat,
+  TypeRole,
+} from "../../packages/theme/spec";
 import { DIVIDER_BAND, dividerContrasts, glassEdges } from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);

@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
 
-import type { SurfaceRole, TypeRole } from "../schema";
+import type { SurfaceRole, TypeRole } from "../spec";
 import { ALL_THEMES, BUILD_ROOT_THEME, CORE_THEMES, nshGallery, STYLE_PRESETS } from "../themes";
 
 const root = path.join(import.meta.dir, "../../..");

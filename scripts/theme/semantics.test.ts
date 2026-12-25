@@ -177,7 +177,7 @@ describe("rendered page", () => {
     const two = readThemes().slice(0, 2);
     const custom = renderPage(two);
     expect(custom).toContain(
-      `本页列出 Theme v7 下两套主题（${two.map((theme) => theme.label).join("、")}）解析后的语义字段。`,
+      `本页列出两套主题（${two.map((theme) => theme.label).join("、")}）解析后的语义字段。`,
     );
     expect(chineseCount(10)).toBe("十");
     expect(chineseCount(12)).toBe("十二");

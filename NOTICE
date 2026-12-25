@@ -33,12 +33,11 @@ notice's license: Apache-2.0. Paths are this repository's; in an app the CLI cop
   apps/website/demos/avatar-data.ts
   apps/website/demos/photos.ts
   apps/website/demos/stage.tsx
-  packages/theme/index.ts
   packages/theme/materials.ts
-  packages/theme/media.ts
   packages/theme/runtime/colors.ts
   packages/theme/runtime/controls.ts
   packages/theme/runtime/feedback.ts
+  packages/theme/runtime/fixed-colors.ts
   packages/theme/runtime/layers.ts
   packages/theme/runtime/metrics.ts
   packages/theme/runtime/motion.ts

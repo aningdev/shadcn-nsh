@@ -51,7 +51,7 @@ Looks from other component libraries, as theme configuration. The core themes ab
 
 ### Custom themes
 
-Derive a theme with `defineTheme({ extends: base, ... })` — colors, layer radii, surfaces, control slots — and apply it at runtime with `selectTheme()`. Or override tokens in `theme.json`, which also exports W3C DTCG 2025.10 files and `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing) and [`docs/theme.md`](docs/theme.md).
+Derive a theme with `defineTheme({ extends: base, ... })` — colors, layer radii, surfaces, control slots — and apply it at runtime with `selectTheme()`. Or override tokens in `theme.json`, which is generated alongside `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing) and [`docs/theme.md`](docs/theme.md).
 
 ## Usage
 

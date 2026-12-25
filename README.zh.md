@@ -51,7 +51,7 @@
 
 ### 定制主题
 
-基于 `defineTheme({ extends: base, ... })` 衍生品牌主题（颜色、各层圆角、表面、控件槽），用 `selectTheme()` 在运行时应用；也可直接编辑 `theme.json` 覆写构建期 token，并导出 W3C DTCG 2025.10 文件与 `DESIGN.md`。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)与 [`docs/theme.md`](docs/theme.md)。
+基于 `defineTheme({ extends: base, ... })` 衍生品牌主题（颜色、各层圆角、表面、控件槽），用 `selectTheme()` 在运行时应用；也可直接编辑 `theme.json` 覆写构建期 token，它与 `DESIGN.md` 一起生成。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)与 [`docs/theme.md`](docs/theme.md)。
 
 ## 使用方式
 

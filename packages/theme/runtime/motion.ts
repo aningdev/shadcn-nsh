@@ -10,19 +10,13 @@ import type {
 import { computed, createAnimatedValue, Easing, effect, reduceMotion } from "nsh";
 
 import { resolveTransitionShader } from "../effects";
-import {
-  EASING_BEZIERS,
-  type MotionSpringSpec,
-  type SpringRole,
-  type ThemeSwitchKind,
-  type TimingSpec,
-} from "../schema";
+import { EASING_BEZIERS } from "../schema";
+import type { MotionSpringSpec, SpringRole, ThemeSwitchKind, TimingSpec } from "../spec";
 import { readNumberToken } from "./colors";
 import { activeSpec, cache } from "./state";
 
 /** CSS easing function string for a theme timing role. */
-export type CssTimingFunction =
-  "linear" | `cubic-bezier(${number}, ${number}, ${number}, ${number})`;
+type CssTimingFunction = "linear" | `cubic-bezier(${number}, ${number}, ${number}, ${number})`;
 
 /** Timing curve configuration ready for NSH `animate()` or CSS transitions. */
 export interface Timing {
@@ -82,8 +76,8 @@ const motionRole = (
   };
 };
 
-export type MotionTimingRole = "instant" | "fast" | "base" | "slow" | "slower";
-export type MotionPresetName = "popoverEnter" | "dialogEnter";
+type MotionTimingRole = "instant" | "fast" | "base" | "slow" | "slower";
+type MotionPresetName = "popoverEnter" | "dialogEnter";
 
 /** A leaving element plays one step faster than its entrance. */
 const EXIT_ROLE: Record<MotionTimingRole, MotionTimingRole> = {
@@ -118,7 +112,7 @@ const EXIT_EASING: Record<EasingName, EasingName> = {
 export function exitRole(role: MotionTimingRole): MotionTimingRole {
   return EXIT_ROLE[role];
 }
-export type EnterSide = "top" | "bottom" | "left" | "right";
+type EnterSide = "top" | "bottom" | "left" | "right";
 
 /**
  * The spring a preset asks for. `true` is `motion.spring`; a role is that named spring,

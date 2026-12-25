@@ -1,7 +1,7 @@
 /**
  * No script decides a rule by a theme's id.
  *
- * A theme differs from another by what it states (its tokens, its `$extensions`, its DTCG source),
+ * A theme differs from another by what it states (the values in its spec),
  * never by a list of names in code: a rule that holds for `apple` and not for `winui` is a value the
  * theme writes, and a branch on the id would make a new theme need a code change. Stating an id
  * is fine — a generator names the theme it emits (`id: "apple",`), and paths are built from it — but

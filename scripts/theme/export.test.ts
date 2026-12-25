@@ -1,14 +1,12 @@
 /**
- * Tests for the one-way exporters: the DTCG tree's shape (W3C 2025.10) and DESIGN.md's
- * frontmatter and sections. `build.test.ts` checks the compiled artifacts; this file pins the
- * contract of `exportDtcgTokens` / `exportDesignMd` on a real theme and on a fixture whose label
- * needs quoting.
+ * Tests for the DESIGN.md exporter: its frontmatter and sections, on a real theme and on a fixture
+ * whose label needs quoting. `build.test.ts` checks the compiled artifacts.
  */
 import { describe, expect, test } from "bun:test";
 
 import { defineTheme } from "../../packages/theme/schema";
 import { apple, shadcn } from "../../packages/theme/themes";
-import { exportDesignMd, exportDtcgTokens } from "./export";
+import { exportDesignMd } from "./export";
 
 type Node = Record<string, unknown>;
 
@@ -19,135 +17,6 @@ const frontmatterOf = (markdown: string): string => {
 };
 
 const bodyOf = (markdown: string): string => markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
-
-/** Every leaf under `group`, as `path → node`. */
-const leaves = (node: Node, prefix = ""): Map<string, Node> => {
-  const out = new Map<string, Node>();
-  for (const [key, value] of Object.entries(node)) {
-    if (key.startsWith("$")) continue;
-    const path = prefix ? `${prefix}.${key}` : key;
-    const record = value as Node;
-    if (record && typeof record === "object" && "$value" in record) out.set(path, record);
-    else if (record && typeof record === "object") {
-      for (const [child, leaf] of leaves(record, path)) out.set(child, leaf);
-    }
-  }
-  return out;
-};
-
-describe("exportDtcgTokens", () => {
-  for (const entry of [shadcn, apple]) {
-    test(`${entry.id}: writes a DTCG 2025.10 document with its schema and description`, () => {
-      for (const mode of ["light", "dark"] as const) {
-        const tokens = exportDtcgTokens(entry, mode);
-        expect(tokens.$schema).toBe("https://www.designtokens.org/schemas/2025.10/format.json");
-        expect(String(tokens.$description)).toContain(entry.label);
-        expect(String(tokens.$description)).toContain(mode);
-      }
-    });
-
-    test(`${entry.id}: every colour is an oklch $value with a hex fallback`, () => {
-      const light = exportDtcgTokens(entry, "light") as Node;
-      const color = light.color as Node;
-      expect(color.$type).toBe("color");
-      const palette = leaves(color);
-      expect(palette.size).toBeGreaterThanOrEqual(21);
-      for (const [name, token] of palette) {
-        const value = token.$value as Node;
-        expect({ name, colorSpace: value.colorSpace }).toEqual({ name, colorSpace: "oklch" });
-        expect({ name, components: (value.components as number[]).length }).toEqual({
-          name,
-          components: 3,
-        });
-        expect({ name, hex: /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(String(value.hex)) }).toEqual({
-          name,
-          hex: true,
-        });
-        if ("alpha" in value) expect(Number(value.alpha)).toBeGreaterThanOrEqual(0);
-      }
-      expect(palette.has("primary")).toBe(true);
-      expect(palette.has("scrim")).toBe(true);
-      expect(palette.has("media")).toBe(false);
-      expect(palette.has("on-media")).toBe(false);
-    });
-
-    test(`${entry.id}: light and dark differ in the palette but not the geometry`, () => {
-      const light = exportDtcgTokens(entry, "light") as Node;
-      const dark = exportDtcgTokens(entry, "dark") as Node;
-      const hexOf = (tokens: Node, key: string) =>
-        ((tokens.color as Node)[key] as Node).$value as Node;
-      expect(hexOf(light, "background").hex).not.toBe(hexOf(dark, "background").hex);
-      expect(light.dimension).toEqual(dark.dimension);
-      expect(light.motion).toEqual(dark.motion);
-      expect(light.typography).toEqual(dark.typography);
-    });
-
-    test(`${entry.id}: typography roles carry family, size, weight, line height and tracking`, () => {
-      const typography = (exportDtcgTokens(entry, "light") as Node).typography as Node;
-      expect(typography.$type).toBe("typography");
-      const roles = leaves(typography);
-      expect([...roles.keys()]).toEqual([
-        "caption",
-        "detail",
-        "body",
-        "label",
-        "title",
-        "headline",
-        "display",
-      ]);
-      for (const [role, token] of roles) {
-        const value = token.$value as Node;
-        expect({ role, family: typeof value.fontFamily }).toEqual({ role, family: "string" });
-        expect({ role, size: value.fontSize }).toEqual({
-          role,
-          size: { value: expect.any(Number), unit: "px" },
-        });
-        expect(typeof value.fontWeight).toBe("number");
-        expect(typeof value.lineHeight).toBe("number");
-        expect(value.letterSpacing).toEqual({ value: expect.any(Number), unit: "px" });
-      }
-    });
-
-    test(`${entry.id}: dimensions are px and motion is a cubic bezier`, () => {
-      const tokens = exportDtcgTokens(entry, "light") as Node;
-      const dimension = tokens.dimension as Node;
-      expect(dimension.$type).toBe("dimension");
-      const sizes = leaves(dimension);
-      expect(sizes.has("radius.control")).toBe(true);
-      expect(sizes.has("radius.container")).toBe(true);
-      expect(sizes.has("radius.modal")).toBe(true);
-      expect(sizes.has("size.height.md")).toBe(true);
-      expect(sizes.has("focus.width")).toBe(true);
-      for (const [name, token] of sizes) {
-        expect({ name, value: token.$value }).toEqual({
-          name,
-          value: { value: expect.any(Number), unit: "px" },
-        });
-      }
-
-      const motion = tokens.motion as Node;
-      expect(motion.$type).toBe("transition");
-      const transitions = leaves(motion);
-      expect([...transitions.keys()]).toEqual(["instant", "fast", "base", "slow", "slower"]);
-      for (const [role, token] of transitions) {
-        const value = token.$value as Node;
-        expect({ role, duration: value.duration }).toEqual({
-          role,
-          duration: { value: expect.any(Number), unit: "ms" },
-        });
-        expect((value.timingFunction as number[]).length).toBe(4);
-      }
-    });
-
-    test(`${entry.id}: the exported tree is plain JSON (no undefined, no functions)`, () => {
-      for (const mode of ["light", "dark"] as const) {
-        expect(JSON.parse(JSON.stringify(exportDtcgTokens(entry, mode)))).toEqual(
-          exportDtcgTokens(entry, mode),
-        );
-      }
-    });
-  }
-});
 
 describe("exportDesignMd", () => {
   for (const entry of [shadcn, apple]) {

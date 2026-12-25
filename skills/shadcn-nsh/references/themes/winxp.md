@@ -8,7 +8,7 @@ Windows XP Luna: a warm grey page, white wells, 3 pt corners, pale three-stop bu
 
 Style inspiration rather than a 1:1 native clone. This theme distills the colors, radii, surfaces, and motion of XP.css. [XP.css ↗](https://github.com/botoxparty/XP.css)
 
-A theme is one TypeScript module — `index.ts` for its spec, the tokens, metrics, elevation, surfaces, feedback, motion and controls `defineTheme()` compiles — and two files that same build exports from it: `theme.json` for NSH's variables and `DESIGN.md` for the language in words. Which tokens there are, and what each surface draws, is [the Theme v7 spec on GitHub](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md); this page reads the specs themselves.
+A theme is one TypeScript module — `index.ts` for its spec, the tokens, metrics, elevation, surfaces, feedback, motion and controls `defineTheme()` compiles — and two files that same build exports from it: `theme.json` for NSH's variables and `DESIGN.md` for the language in words. Which tokens there are, and what each surface draws, is [the theme spec on GitHub](https://github.com/aningdev/shadcn-nsh/blob/main/docs/theme.md); this page reads the specs themselves.
 
 A token is a colour, length or font family under a name, a surface is a layer a component draws itself in, and an alias is a token written as another (`line` is `var(--border)`): the tables below show an alias as the token it points at, with the light and dark values for every token.
 

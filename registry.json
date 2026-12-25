@@ -18,7 +18,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Theme",
-      "description": "Theme tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,seeds,relative-color,media,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers the shared built-in material table, platform material modes and the eight L1 paradigm axes.",
+      "description": "Theme tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{spec,schema,merge-spec,seeds,paradigm,relative-color,materials,effects,accent,base,preset,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers the shared built-in material table, platform material modes and the eight L1 paradigm axes.",
       "files": [
         {
           "path": "packages/theme/theme.json",
@@ -36,14 +36,14 @@
           "target": "lib/ui/NOTICE"
         },
         {
+          "path": "packages/theme/spec.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/spec.ts"
+        },
+        {
           "path": "packages/theme/schema.ts",
           "type": "registry:lib",
           "target": "lib/ui/schema.ts"
-        },
-        {
-          "path": "packages/theme/media.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/media.ts"
         },
         {
           "path": "packages/theme/merge-spec.ts",
@@ -54,11 +54,6 @@
           "path": "packages/theme/materials.ts",
           "type": "registry:lib",
           "target": "lib/ui/materials.ts"
-        },
-        {
-          "path": "packages/theme/corners.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/corners.ts"
         },
         {
           "path": "packages/theme/effects.ts",
@@ -96,11 +91,6 @@
           "target": "lib/ui/preset.ts"
         },
         {
-          "path": "packages/theme/terminal-metrics.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/terminal-metrics.ts"
-        },
-        {
           "path": "packages/theme/theme.ts",
           "type": "registry:lib",
           "target": "lib/ui/theme.ts"
@@ -116,9 +106,9 @@
           "target": "lib/ui/runtime/colors.ts"
         },
         {
-          "path": "packages/theme/runtime/platform-chrome.ts",
+          "path": "packages/theme/runtime/fixed-colors.ts",
           "type": "registry:lib",
-          "target": "lib/ui/runtime/platform-chrome.ts"
+          "target": "lib/ui/runtime/fixed-colors.ts"
         },
         {
           "path": "packages/theme/runtime/metrics.ts",

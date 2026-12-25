@@ -14,7 +14,7 @@ import {
   materialMode,
   PART_MATERIALS,
 } from "../runtime/layers";
-import type { SurfaceRole } from "../schema";
+import type { SurfaceRole } from "../spec";
 import { ALL_THEMES } from "../themes";
 
 const layers = Object.entries(LAYERS) as Array<[Layer, LayerSpec]>;

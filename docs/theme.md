@@ -1,16 +1,15 @@
 # 主题
 
-Theme v7 的现行契约。**材质**是一个可选通道：表面写材质名（`glass-regular` / `glass-clear` / `acrylic`），运行时按材质表、平台与宿主沿阶梯落档：系统窗口 → 系统玻璃 → 原生材质 → **CSS** → **Solid**（角色自己的不透明底，`material: null` 总是 Solid）。表面只用 CSS 与平台 props 表达（背景、边、阴影、`backdropFilter`、`glassEffect`、弹层平台 props）；平台、宿主与嵌套由 `materialMode` 决定落点，减弱动态由编译器按确定的档位回退，组件层不分支。实现细节写在 `packages/theme` 的代码注释里。
+主题的现行契约。**材质**是一个可选通道：表面写材质名（`glass-regular` / `glass-clear` / `acrylic`），运行时按材质表、平台与宿主沿阶梯落档：系统窗口 → 系统玻璃 → 原生材质 → **CSS** → **Solid**（角色自己的不透明底，`material: null` 总是 Solid）。表面只用 CSS 与平台 props 表达（背景、边、阴影、`backdropFilter`、`glassEffect`、弹层平台 props）；平台、宿主与嵌套由 `materialMode` 决定落点，减弱动态由编译器按确定的档位回退，组件层不分支。实现细节写在 `packages/theme` 的代码注释里。
 
 真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`，其余主题用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
-`bun run theme:build` 从解析后的 spec 单向导出三样东西。运行时只读 `theme.json` 与 TypeScript spec：
+`bun run theme:build` 从解析后的 spec 单向导出两样东西。运行时只读 `theme.json` 与 TypeScript spec：
 
-| 产物                       | 用途                                     |
-| -------------------------- | ---------------------------------------- |
-| `theme.json`               | NSH `setTheme` 与 Tailwind 读的 CSS 变量 |
-| `{light,dark}.tokens.json` | W3C DTCG 2025.10 交换文件，运行时不读    |
-| `DESIGN.md`                | 随 registry 分发的设计说明，生成，不手改 |
+| 产物         | 用途                                     |
+| ------------ | ---------------------------------------- |
+| `theme.json` | NSH `setTheme` 与 Tailwind 读的 CSS 变量 |
+| `DESIGN.md`  | 随 registry 分发的设计说明，生成，不手改 |
 
 解析后的全表是 [`theme-values.md`](theme-values.md)（`bun run docs:semantics` 生成，不手改）。写一套新主题的步骤见 [`skills/shadcn-nsh/SKILL.md`](../skills/shadcn-nsh/SKILL.md)，八个轴各取值的效果见 [`customizing.md`](../apps/website/content/docs/customizing.md)。
 
@@ -71,7 +70,7 @@ flowchart TB
 | ------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **L0 基线输出层**   | `theme.json`                                      | 92 个共享变量（7 个字体 / 圆角 / scrim，加 85 个数值、字号、焦点与时长）与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                            |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`          | 8 个正交的创作轴：`corner`（圆角）、`size`（尺寸档位）、`border`（边宽）、`borderContrast`（边显隐）、`shadow`（阴影深度）、`interaction`（交互反馈）、`speed`（时长与切换）、`bounce`（弹簧与按压形变）；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
-| **L2 语义规范层**   | `packages/theme/schema.ts`                        | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `material` 与 `intensity`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                                                           |
+| **L2 语义规范层**   | `packages/theme/spec.ts`                          | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `material` 与 `intensity`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                                                           |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                        | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                                                                        |
 | **L4 渲染原语层**   | `packages/ui/lib/surface-look.tsx` / `motion.tsx` | 表面统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写主题 ID 分支                                                                                                                                                                                                                            |
 
@@ -113,7 +112,7 @@ flowchart TB
 - `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
 - `chart-1` … `chart-5`：调色板里可选，缺省依次为 `var(--primary)`、`var(--info)`、`var(--success)`、`var(--warning)`、`var(--destructive)`；设计语言有自己图表色的主题写上（shadcn/ui）。
 
-`scrim` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。照片与媒体的底、以及盖在上面的浅色字，是 `packages/theme/media.ts` 的 `MEDIA_GROUND` / `MEDIA_INK` 常量，不进 `theme.json`，也没有对应的 Tailwind 类。`Plot` 在深色格上用页面自己的墨色：亮色下 `data-dark:text-background`，暗色下 `dark:data-dark:text-foreground`。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
+`scrim` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。照片与媒体的底、以及盖在上面的浅色字，是 `packages/theme/runtime/fixed-colors.ts` 的 `MEDIA_GROUND` / `MEDIA_INK` 常量，不进 `theme.json`，也没有对应的 Tailwind 类。`Plot` 在深色格上用页面自己的墨色：亮色下 `data-dark:text-background`，暗色下 `dark:data-dark:text-foreground`。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
 
 **`ThemeSpec`。** 颜色以外的外观源在 `ThemeSpec`；其中 `metrics`、字号、焦点与 `motion` 时长也编译进 `theme.json`（运行时 token 优先、spec 兜底），其余字段仍只在 spec：
 
@@ -612,11 +611,11 @@ flowchart LR
 改 `themes/<id>/index.ts`，然后：
 
 ```sh
-bun run theme:build           # 导出 theme.json、DTCG、DESIGN.md
+bun run theme:build           # 导出 theme.json、DESIGN.md
 bun run check:theme           # build --check + lint + contrast + semantics --check + materials --check
 bun run theme:contrast        # 单独跑 WCAG 2 AA 与填充分离
 bun run docs:semantics        # 重写 docs/theme-values.md
 bun run theme:diff            # 与 origin/main 比解析后的值；--same 不许已有键变
 ```
 
-只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`schema.ts`、`seeds.ts`、`theme.ts`、`paradigm.ts`、`materials.ts`、`effects.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。
+只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`spec.ts`、`schema.ts`、`seeds.ts`、`theme.ts`、`paradigm.ts`、`materials.ts`、`effects.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。

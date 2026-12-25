@@ -174,7 +174,7 @@ const apple = (await import("../../../packages/theme/themes/apple/index")).defau
 const material = (await import("../../../packages/theme/themes/material/index")).default;
 const shadcn = (await import("../../../packages/theme/themes/shadcn/index")).default;
 const winui = (await import("../../../packages/theme/themes/winui/index")).default;
-const { baseSpec } = await import("../../../packages/theme/themes/nsh-gallery/index");
+const { base } = await import("../../../packages/theme/themes/nsh-gallery/index");
 
 const withTheme = <T>(theme: typeof apple | null, fn: () => T): T => {
   selectTheme(theme);
@@ -284,7 +284,7 @@ test("a field whose edge is `none` draws no edge, keeps the shade, and shows the
     defineTheme({
       id: "edge",
       label: "Edge",
-      extends: baseSpec,
+      extends: base,
       controls: { field: { edge: { sides, color, bottom }, shade: { face: "raised" } } },
     });
   for (const sides of [true, false]) {
@@ -310,7 +310,7 @@ test("a field whose edge is `none` draws no edge, keeps the shade, and shows the
   const lined = defineTheme({
     id: "lined",
     label: "Lined",
-    extends: baseSpec,
+    extends: base,
     controls: {
       field: {
         edge: { sides: true, color: "none", bottom: "none" },
@@ -551,7 +551,7 @@ test("a resize handle's thumb is a quiet pill that grows under the pointer and h
   const thumb = handleThumb();
   expect(thumb).toContain("h-11 rounded-full");
   expect(thumb).not.toContain("w-[3px]");
-  expect(handleThumbStyle().width).toBe(baseSpec.controls.splitter.handleWidth);
+  expect(handleThumbStyle().width).toBe(base.controls.splitter.handleWidth);
   expect(thumb).toContain("opacity-0");
   expect(thumb).toContain("scale-y-0");
   expect(thumb).toContain(`group-hover:opacity-[${feedback.passive.restOpacity}]`);
@@ -644,7 +644,7 @@ test("a press timing moves the sink without retuning shared state motion", () =>
   const plain = defineTheme({
     id: "plain-press",
     label: "Plain Press",
-    extends: baseSpec,
+    extends: base,
     feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0 } },
     motion: { presets: { press: { timing: { duration: 180, easing: "soft-settle" } } } },
   });
@@ -795,10 +795,10 @@ test("a scrollbar's thumb is thin on a touch screen and paced by the theme", () 
   expect(scrollbarTheme.vertical?.thumbClass).not.toContain("w-");
   expect(scrollbarTheme.horizontal?.thumbClass).not.toContain("h-");
   expect((scrollbarTheme.vertical?.thumbStyle as ViewStyle | undefined)?.width).toBe(
-    (baseSpec.controls.scrollbar.thickness as { pointer: number }).pointer,
+    (base.controls.scrollbar.thickness as { pointer: number }).pointer,
   );
   expect((scrollbarTheme.horizontal?.thumbStyle as ViewStyle | undefined)?.height).toBe(
-    (baseSpec.controls.scrollbar.thickness as { pointer: number }).pointer,
+    (base.controls.scrollbar.thickness as { pointer: number }).pointer,
   );
   expect((scrollbarTheme.vertical?.thumbStyle as ViewStyle | undefined)?.transitionProperty).toBe(
     "transform, background-color",
@@ -898,7 +898,7 @@ test("a mouse press stretches along the drag and keeps the volume", async () => 
     defineTheme({
       id: "glass",
       label: "Glass",
-      extends: baseSpec,
+      extends: base,
       paradigm: { bounce: "high" },
     }),
   );
@@ -922,10 +922,10 @@ test("a mouse press stretches along the drag and keeps the volume", async () => 
   const transform = stretch.surfaceStyle.transform as unknown as Axis[];
   const x = transform[2]!.scaleX!.get();
   const y = transform[3]!.scaleY!.get();
-  const base = press.scale;
+  const rest = press.scale;
   const along = 1 + press.stretch * (100 / 120);
-  expect(x).toBeCloseTo(base * along);
-  expect(y).toBeCloseTo(base / Math.sqrt(along));
+  expect(x).toBeCloseTo(rest * along);
+  expect(y).toBeCloseTo(rest / Math.sqrt(along));
   stretch.up();
   selectTheme(null);
 });

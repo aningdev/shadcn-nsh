@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { ALL_THEMES, nshGallery } from "../themes";
-import { installNshMock, themeWithVars } from "./runtime-json-harness";
+import { installNshMock, themeWithVars } from "./nsh-mock";
 
 await installNshMock({ desktop: true, idiom: "terminal" });
 

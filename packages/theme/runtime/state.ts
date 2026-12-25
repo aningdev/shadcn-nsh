@@ -28,7 +28,7 @@ import type {
   ThemeSpec,
   TieredOrFlat,
   WindowBackdrop,
-} from "../schema";
+} from "../spec";
 import type { ResolvedControlMap } from "./controls";
 import type { ResolvedSurface } from "./surfaces";
 

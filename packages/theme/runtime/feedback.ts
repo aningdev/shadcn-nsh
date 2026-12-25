@@ -4,7 +4,7 @@
 import type { ViewStyle } from "nsh";
 import { reduceMotion } from "nsh";
 
-import type { AnyColorKey } from "../schema";
+import type { AnyColorKey } from "../spec";
 import { alpha, colors, readNumberToken, resolveColor } from "./colors";
 import { hitTarget } from "./metrics";
 import { motion } from "./motion";

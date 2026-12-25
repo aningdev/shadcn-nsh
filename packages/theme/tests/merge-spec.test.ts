@@ -2,11 +2,11 @@ import { describe, expect, test } from "bun:test";
 
 import { mergeSpec } from "../merge-spec";
 import { compileNshTheme, defineTheme } from "../schema";
-import { baseSpec } from "../themes/nsh-gallery";
+import { base } from "../themes/nsh-gallery";
 
 describe("mergeSpec", () => {
   test("a surface patch with sheen merges sparsely and replaces the sheen array whole", () => {
-    const base = {
+    const surface = {
       background: "card",
       border: "border",
       shadow: "md",
@@ -15,7 +15,7 @@ describe("mergeSpec", () => {
     const patch = {
       sheen: [{ y: 0, blur: 1, color: "primary" }],
     };
-    expect(mergeSpec(base, patch)).toEqual({
+    expect(mergeSpec(surface, patch)).toEqual({
       background: "card",
       border: "border",
       shadow: "md",
@@ -24,14 +24,14 @@ describe("mergeSpec", () => {
   });
 
   test("defineTheme keeps inherited surface fields when a patch adds sheen", () => {
-    const base = defineTheme({
-      ...baseSpec,
+    const parent = defineTheme({
+      ...base,
       id: "sheen-base",
       label: "Sheen Base",
       surfaces: {
-        ...baseSpec.surfaces,
+        ...base.surfaces,
         card: {
-          ...baseSpec.surfaces.card,
+          ...base.surfaces.card,
           sheen: [{ y: 1, blur: 0.5, spread: 0, color: "foreground" }],
         },
       },
@@ -39,16 +39,16 @@ describe("mergeSpec", () => {
     const extended = defineTheme({
       id: "sheen-ext",
       label: "Sheen Ext",
-      extends: base.spec,
+      extends: parent.spec,
       surfaces: {
         card: { sheen: [{ y: 0, blur: 2, color: "primary" }] },
       },
     });
     expect(extended.spec.surfaces.card).toMatchObject({
-      background: base.spec.surfaces.card.background,
-      foreground: base.spec.surfaces.card.foreground,
-      border: base.spec.surfaces.card.border,
-      shadow: base.spec.surfaces.card.shadow,
+      background: parent.spec.surfaces.card.background,
+      foreground: parent.spec.surfaces.card.foreground,
+      border: parent.spec.surfaces.card.border,
+      shadow: parent.spec.surfaces.card.shadow,
       sheen: [{ y: 0, blur: 2, color: "primary" }],
     });
   });
@@ -63,16 +63,16 @@ describe("mergeTokens derived foregrounds", () => {
     "accent-foreground": "oklch(0.4 0.1 204)",
   } as const;
   const baseWithDerived = defineTheme({
-    ...baseSpec,
+    ...base,
     id: "derived-base",
     label: "Derived Base",
     tokens: {
-      ...baseSpec.tokens,
-      light: { ...baseSpec.tokens.light, ...derived },
-      dark: { ...baseSpec.tokens.dark, ...derived },
+      ...base.tokens,
+      light: { ...base.tokens.light, ...derived },
+      dark: { ...base.tokens.dark, ...derived },
     },
   });
-  const { "primary-ink": _ink, ...coreLight } = baseSpec.tokens.light;
+  const { "primary-ink": _ink, ...coreLight } = base.tokens.light;
   const lightPalette = { ...coreLight, primary: "oklch(0.52 0.19 252)" };
 
   test("a one-side palette clears only undeclared derived foregrounds on that side", () => {
@@ -116,10 +116,10 @@ describe("mergeTokens derived foregrounds", () => {
   });
 
   test("a material patch replaces the inherited material name whole", () => {
-    const base = { material: "glass-regular" };
-    expect(mergeSpec<unknown>(base, { material: "glass-clear" })).toEqual({
+    const inherited = { material: "glass-regular" };
+    expect(mergeSpec<unknown>(inherited, { material: "glass-clear" })).toEqual({
       material: "glass-clear",
     });
-    expect(mergeSpec<unknown>(base, { material: null })).toEqual({ material: null });
+    expect(mergeSpec<unknown>(inherited, { material: null })).toEqual({ material: null });
   });
 });

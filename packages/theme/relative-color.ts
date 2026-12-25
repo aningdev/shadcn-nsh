@@ -1,7 +1,7 @@
 /**
  * The pure color codec shared by the theme runtime and the theme scripts:
  * - sRGB <-> OKLCH conversions (`oklchToRgb`, `rgbToOklch`, `oklchColor`, `oklchText`, `parseColor`,
- *   `toOklchText`, `oklch`, `css`, `over`, `mix`, `withAlpha`, `oklchToHex6`, `srgbToHex6`)
+ *   `toOklchText`, `oklch`, `css`, `over`, `mix`, `withAlpha`)
  * - CSS `var(--name)` and `color-mix(in srgb, ...)` resolution (`varsOf`, `resolveColour`, `sameColour`)
  * - CSS Color 5 relative `oklch(from {token} …)` parsing and evaluation (`parseRelativeOklch`,
  *   `evaluateRelativeOklch`, `replaceRelativeColors`)
@@ -17,7 +17,7 @@ export interface Rgb {
 }
 
 /** A color in OKLCH: `l` 0–1, `c` ≥ 0, `h` in degrees. */
-export interface Oklch {
+interface Oklch {
   l: number;
   c: number;
   h: number;
@@ -33,7 +33,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const hex2 = (value: number) => Math.round(value).toString(16).padStart(2, "0");
 
 /** OKLCH (`l` 0–1, `c` ≥ 0, `h` degrees, `a` 0–1) to 8-bit sRGB channels. */
-export function oklchToRgb(l: number, c: number, h: number, a = 1): Rgb {
+function oklchToRgb(l: number, c: number, h: number, a = 1): Rgb {
   const hue = (h * Math.PI) / 180;
   const A = c * Math.cos(hue);
   const B = c * Math.sin(hue);
@@ -89,18 +89,6 @@ export function oklchText(rgb: Rgb): string {
   return oklchColor(l, c, h, rgb.a ?? 1);
 }
 
-/** 6-digit CSS hex fallback as required by DTCG Color Module 2025.10 §4.1. */
-export function oklchToHex6(l: number, c: number, h: number): string {
-  const { r, g, b } = oklchToRgb(l, c, h, 1);
-  return `#${hex2(r)}${hex2(g)}${hex2(b)}`;
-}
-
-/** 6-digit hex for sRGB components in 0–1, clamped: a gradient stop can drift past 1. */
-export function srgbToHex6(r: number, g: number, b: number): string {
-  const channel = (n: number) => hex2(clamp(n) * 255);
-  return `#${channel(r)}${channel(g)}${channel(b)}`;
-}
-
 /** `#rrggbb`, or `rgba(r,g,b,a)` when translucent: the sRGB form, for a report or a test. */
 export function css({ r, g, b, a }: Rgb): string {
   if (a === undefined) return `#${hex2(r)}${hex2(g)}${hex2(b)}`;
@@ -145,7 +133,7 @@ function channels(args: string): { parts: string[]; a: number } | undefined {
 }
 
 /** An `oklch()` color's coordinates, before they are packed to 8 bits. */
-export function parseOklch(value: string): (Oklch & { a: number }) | undefined {
+function parseOklch(value: string): (Oklch & { a: number }) | undefined {
   const match = /^oklch\(([^()]*)\)$/i.exec(value.trim());
   if (!match) return undefined;
   const read = channels(match[1]!);
@@ -204,10 +192,10 @@ export function parseColor(value: string): Rgb {
 }
 
 /** White ink for a dark fill (`readableForeground`). */
-export const FG_LIGHT = "oklch(1 0 0)";
+const FG_LIGHT = "oklch(1 0 0)";
 
 /** Near-black ink for a light fill (`readableForeground`). */
-export const FG_DARK = "oklch(0.205 0 0)";
+const FG_DARK = "oklch(0.205 0 0)";
 
 /** WCAG relative luminance of an opaque sRGB color. */
 export function luminance(color: string): number {
@@ -426,7 +414,7 @@ export function parseOklchValue(value: string): (Oklch & { a: number }) | undefi
 }
 
 /** A keyword, a number, or `calc(<keyword> <op> <number>)` in a relative color's channel. */
-export type RelativeChannel =
+type RelativeChannel =
   | { readonly kind: "keyword"; readonly name: "l" | "c" | "h" | "alpha" }
   | { readonly kind: "number"; readonly value: number }
   | {
@@ -437,7 +425,7 @@ export type RelativeChannel =
     };
 
 /** A parsed `oklch(from {token} <L> <C> <H> [/ <A>])` relative color expression. */
-export interface RelativeOklch {
+interface RelativeOklch {
   readonly token: string;
   readonly l: RelativeChannel;
   readonly c: RelativeChannel;

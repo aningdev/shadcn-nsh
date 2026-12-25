@@ -1,13 +1,13 @@
-/** Minimal reactive NSH mock for the theme runtime tests in separate tiers/idioms. */
+/** The reactive NSH mock the theme's runtime tests share. */
 import { mock } from "bun:test";
 
-import type { AppTheme, NshThemeFile } from "../schema";
+import type { AppTheme, NshThemeFile } from "../spec";
 import { nshGallery } from "../themes";
 
 type Listener = () => void;
 let currentFlush: Listener | null = null;
 
-function makeSignal<T>(initial: T) {
+export function makeSignal<T>(initial: T) {
   let value = initial;
   const listeners = new Set<Listener>();
   const getter = (() => {
@@ -74,6 +74,10 @@ export const platformMock = {
 };
 
 let activeThemeFile: NshThemeFile = nshGallery.theme;
+/** The theme file the runtime reads its tokens from (NSH's setTheme). */
+export const themeFile = () => activeThemeFile;
+/** How many times each token was read. */
+export const tokenCalls = new Map<string, number>();
 
 const parseNumeric = (name: string, raw: unknown) => {
   if (typeof raw !== "string") return raw;
@@ -110,6 +114,7 @@ export async function installNshMock(options: { desktop: boolean; idiom: string 
       activeThemeFile = theme ?? nshGallery.theme;
     },
     token: (name: string) => {
+      tokenCalls.set(name, (tokenCalls.get(name) ?? 0) + 1);
       if (name in activeThemeFile.cssVars.theme) {
         return parseNumeric(name, activeThemeFile.cssVars.theme[name]);
       }

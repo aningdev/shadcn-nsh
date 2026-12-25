@@ -4,7 +4,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { materials } from "../../packages/theme/materials";
-import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
+import { defineTheme } from "../../packages/theme/schema";
+import type { ThemePatch } from "../../packages/theme/spec";
 import { ALL_THEMES, apple, nshGallery, shadcn, winui } from "../../packages/theme/themes";
 import {
   checkContrast,

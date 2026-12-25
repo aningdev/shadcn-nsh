@@ -12,7 +12,8 @@
 import { join } from "node:path";
 
 import { resolveColour, varsOf } from "../../packages/theme/relative-color";
-import { type AppTheme, SHARED_TYPE_SCALE } from "../../packages/theme/schema";
+import { SHARED_TYPE_SCALE } from "../../packages/theme/schema";
+import type { AppTheme } from "../../packages/theme/spec";
 import { ALL_THEMES } from "../../packages/theme/themes";
 import { checkAllTokens } from "./build";
 import { checkContrast } from "./contrast";
