@@ -343,7 +343,7 @@ export const base = defineTheme({
       },
       shade: "none",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, shape: "edge", face: "none" },
+      focus: { line: false, width: 3, color: "primary-line", shape: "edge", face: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },

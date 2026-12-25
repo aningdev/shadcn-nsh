@@ -41,6 +41,7 @@ import {
   fieldEdgeWidths,
   fieldFocusEdge,
   fieldFocusTone,
+  type FieldLook,
   fieldRing,
 } from "./lib/field-edge";
 import {
@@ -979,7 +980,7 @@ function comboboxLook(o?: ComboboxLookOptions) {
         return {
           ...lookClasses(buttonFace()).rest,
           ...lookClasses(buttonFocusWithin()).rest,
-          ...focusOutline(fieldLookNow.focusLine, fieldFocusTone(fieldLookNow, !!read(o?.invalid))),
+          ...focusOutline(fieldLookNow, fieldFocusTone(fieldLookNow, !!read(o?.invalid))),
           transitionProperty: reduceMotion()
             ? "none"
             : "border-color, background-color, outline-color, opacity",
@@ -1238,8 +1239,8 @@ function queryStart(hasChips: boolean | undefined, step = 0): number {
 }
 
 /** The field's resting focus line: the theme's own line clears the outline, else the ring. */
-function focusOutline(focusLine: boolean | undefined, tone: string): ViewStyle {
-  return focusLine ? { outlineStyle: "none", outlineWidth: 0 } : fieldRing(tone);
+function focusOutline(field: FieldLook, tone: string): ViewStyle {
+  return field.focusLine ? { outlineStyle: "none", outlineWidth: 0 } : fieldRing(field, tone);
 }
 
 /** The input's own outline, taken off where the field draws its edge. */

@@ -119,6 +119,7 @@ export const shadcn = defineTheme({
         dark: { background: "oklch(0.34846 0 0)", border: "transparent" },
       },
     },
+    focus: { haloOpacity: 0.5 },
   },
   motion: {
     presets: {
@@ -166,7 +167,8 @@ export const shadcn = defineTheme({
       // `shadow-xs`: the drop the raised face carries, outside the box.
       shade: { face: "raised" },
       hover: { edge: "muted-foreground" },
-      focus: { shape: "ring" },
+      // `border-ring` and `ring-ring/50`: the same ring as every other control.
+      focus: { color: "ring", shape: "ring" },
     },
     choice: {
       corner: { pointer: 4, touch: 6 },

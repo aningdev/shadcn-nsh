@@ -255,13 +255,9 @@ export function ComponentsPreview() {
                 Open popover
               </PopoverTrigger>
               <PopoverContent width={240} sideOffset={6}>
-                <PopoverHeader style={{ gap: 2 }}>
-                  <PopoverTitle
-                    style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}
-                  >
-                    Order shipped
-                  </PopoverTitle>
-                  <PopoverDescription style={{ fontSize: 12, color: colors.mutedForeground }}>
+                <PopoverHeader>
+                  <PopoverTitle>Order shipped</PopoverTitle>
+                  <PopoverDescription>
                     Arriving Friday. A press outside closes this.
                   </PopoverDescription>
                 </PopoverHeader>

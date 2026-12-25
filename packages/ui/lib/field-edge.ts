@@ -14,7 +14,7 @@ import {
   stroke,
   terminal,
 } from "../../theme";
-import { focusRingClass } from "./feedback";
+import { focusRingClass, type FocusTone } from "./feedback";
 import { arbitraryValue, lookClasses } from "./look";
 import { motionClass } from "./motion";
 
@@ -117,11 +117,10 @@ export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
 }
 
 /**
- * A field's ring, invisible until a state lights it (`fieldFocusEdge`), sized to the theme's focus
- * ring (`feedback.focus`).
+ * A field's ring, invisible until a state lights it (`fieldFocusEdge`), at the size it lights up in.
  */
-export function fieldRing(tone: string): ViewStyle {
-  const { width, offset } = feedback.focus;
+export function fieldRing(field: FieldLook, tone: string): ViewStyle {
+  const { width, offset } = fieldRingValues(field);
   return {
     // No ring drawn at rest: a solid one would show the 100% `currentcolor` it starts from while the
     // frame's colour transition runs on mount. The width, offset and a near-zero tone stay, so focus
@@ -172,22 +171,29 @@ function fieldFocusLine(state: EdgeFocus): string {
 }
 
 /**
- * The focus colour for a field: `destructive` when invalid, else `primary-line` in every theme — the
- * caret's colour, the field taking the keys. A control's keyboard focus is `ring`; a field's never is.
+ * The role a field's focus draws in: `destructive` when invalid, else the theme's
+ * `field.focus.color` — the caret's `primary-line`, or the controls' `ring`.
  */
-export function fieldFocusTone(_field: FieldLook, invalid = false): string {
-  return invalid ? colors.destructive : colors.primaryLine;
+function fieldFocusRole(field: FieldLook, invalid = false): FocusTone {
+  return invalid ? "destructive" : field.focusColor;
+}
+
+/** `fieldFocusRole` as a colour. */
+export function fieldFocusTone(field: FieldLook, invalid = false): string {
+  const role = fieldFocusRole(field, invalid);
+  return role === "primary-line" ? colors.primaryLine : colors[role];
 }
 
 /**
- * A field whose focus is its accent outline (`field.focus.shape: edge`): two control strokes wide,
- * one stroke inside the edge, both read from `stroke.control` rather than written as a number.
+ * The ring a field draws with the keys (`field.focus.shape`): the theme's own; a halo `focus.width`
+ * wide against the edge; or an outline two control strokes wide, one stroke inside the edge, both
+ * read from `stroke.control` rather than written as a number.
  */
-const accentFocus = (): FocusRingValues => ({
-  style: "outline",
-  width: 2 * stroke.control,
-  offset: -stroke.control,
-});
+function fieldRingValues(field: FieldLook): FocusRingValues {
+  if (field.focusShape === "ring") return feedback.focus;
+  if (field.focusShape === "halo") return { style: "halo", width: field.focusWidth, offset: 0 };
+  return { style: "outline", width: 2 * stroke.control, offset: -stroke.control };
+}
 
 /**
  * A field's edge with the keys, in `style`, in `tone`: the border and the ring together, or for a
@@ -203,17 +209,17 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
       borderBottomWidth: look.focusWidth,
     };
   }
-  if (!look.focusRing) {
-    const ring = accentFocus();
+  const values = fieldRingValues(look);
+  if (look.focusShape === "edge") {
     return {
       outlineStyle: "solid",
-      outlineWidth: ring.width,
-      outlineOffset: ring.offset,
+      outlineWidth: values.width,
+      outlineOffset: values.offset,
       outlineColor: tone,
       ...(look.width > 0 ? { borderColor: tone } : {}),
     };
   }
-  const ring = feedback.focusRing({ ink: tone });
+  const ring = feedback.focusRing({ ink: tone, values });
   return look.width > 0 ? ring : { ...ring, borderColor: undefined };
 }
 
@@ -225,7 +231,7 @@ interface EdgeOptions {
   hover?: boolean;
   /** The variant the hover takes (`hover`, `enabled:hover`). */
   hoverVariant?: string;
-  /** The focus tone: the accent, or the danger tone while invalid. */
+  /** The danger tone on the edge and the focus, instead of the theme's. */
   invalid?: boolean;
   /**
    * `focus:` for a well that has the keys itself, `focus-within:` (the default) for one around what has them.
@@ -237,29 +243,35 @@ const FOCUS_CLASSES = {
   focus: {
     border: {
       "primary-line": "focus:border-primary-line",
+      ring: "focus:border-ring",
       destructive: "focus:border-destructive",
     },
     bottom: {
       "primary-line": "focus:border-b-primary-line",
+      ring: "focus:border-b-ring",
       destructive: "focus:border-b-destructive",
     },
     hoverBorder: {
       hover: {
         "primary-line": "hover:focus:border-primary-line",
+        ring: "hover:focus:border-ring",
         destructive: "hover:focus:border-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus:border-primary-line",
+        ring: "enabled:hover:focus:border-ring",
         destructive: "enabled:hover:focus:border-destructive",
       },
     },
     hoverBottom: {
       hover: {
         "primary-line": "hover:focus:border-b-primary-line",
+        ring: "hover:focus:border-b-ring",
         destructive: "hover:focus:border-b-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus:border-b-primary-line",
+        ring: "enabled:hover:focus:border-b-ring",
         destructive: "enabled:hover:focus:border-b-destructive",
       },
     },
@@ -267,29 +279,35 @@ const FOCUS_CLASSES = {
   "focus-within": {
     border: {
       "primary-line": "focus-within:border-primary-line",
+      ring: "focus-within:border-ring",
       destructive: "focus-within:border-destructive",
     },
     bottom: {
       "primary-line": "focus-within:border-b-primary-line",
+      ring: "focus-within:border-b-ring",
       destructive: "focus-within:border-b-destructive",
     },
     hoverBorder: {
       hover: {
         "primary-line": "hover:focus-within:border-primary-line",
+        ring: "hover:focus-within:border-ring",
         destructive: "hover:focus-within:border-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus-within:border-primary-line",
+        ring: "enabled:hover:focus-within:border-ring",
         destructive: "enabled:hover:focus-within:border-destructive",
       },
     },
     hoverBottom: {
       hover: {
         "primary-line": "hover:focus-within:border-b-primary-line",
+        ring: "hover:focus-within:border-b-ring",
         destructive: "hover:focus-within:border-b-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus-within:border-b-primary-line",
+        ring: "enabled:hover:focus-within:border-b-ring",
         destructive: "enabled:hover:focus-within:border-b-destructive",
       },
     },
@@ -297,29 +315,35 @@ const FOCUS_CLASSES = {
   "focus-visible": {
     border: {
       "primary-line": "focus-visible:border-primary-line",
+      ring: "focus-visible:border-ring",
       destructive: "focus-visible:border-destructive",
     },
     bottom: {
       "primary-line": "focus-visible:border-b-primary-line",
+      ring: "focus-visible:border-b-ring",
       destructive: "focus-visible:border-b-destructive",
     },
     hoverBorder: {
       hover: {
         "primary-line": "hover:focus-visible:border-primary-line",
+        ring: "hover:focus-visible:border-ring",
         destructive: "hover:focus-visible:border-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus-visible:border-primary-line",
+        ring: "enabled:hover:focus-visible:border-ring",
         destructive: "enabled:hover:focus-visible:border-destructive",
       },
     },
     hoverBottom: {
       hover: {
         "primary-line": "hover:focus-visible:border-b-primary-line",
+        ring: "hover:focus-visible:border-b-ring",
         destructive: "hover:focus-visible:border-b-destructive",
       },
       "enabled:hover": {
         "primary-line": "enabled:hover:focus-visible:border-b-primary-line",
+        ring: "enabled:hover:focus-visible:border-b-ring",
         destructive: "enabled:hover:focus-visible:border-b-destructive",
       },
     },
@@ -349,9 +373,7 @@ export function wellEdgeClasses(o: EdgeOptions): string {
   const own = o.rest === "border-input";
   const line = drawn.focusLine;
   const borderless = drawn.width === 0;
-  const usesRing = !line && drawn.focusRing;
-  // A field's focus is always the caret's colour, or the danger tone while invalid.
-  const tone = o.invalid ? "destructive" : "primary-line";
+  const tone = fieldFocusRole(drawn, o.invalid);
   const hoverEdge = own && (split || borderless) ? false : o.hover === true;
   // A field whose sides and bottom differ keeps both: the side color all round, the bottom's over it.
   const restClass =
@@ -363,14 +385,18 @@ export function wellEdgeClasses(o: EdgeOptions): string {
       ? ""
       : focusRingClass(focus, {
           tone,
-          values: usesRing ? undefined : accentFocus(),
+          values: fieldRingValues(drawn),
           rest: true,
         });
   const hoverClass = fieldHoverEdgeClass(hover);
   if (borderless && o.invalid) {
     // No edge to turn red: the error wears the focus edge at rest, in the danger tone.
     const { class: error } = lookClasses(fieldFocusEdge(drawn, colors.destructive));
-    return [error, line ? "" : focusRingClass(focus, { tone }), motionClass("colors")]
+    return [
+      error,
+      line ? "" : focusRingClass(focus, { tone, values: fieldRingValues(drawn) }),
+      motionClass("colors"),
+    ]
       .filter(Boolean)
       .join(" ");
   }

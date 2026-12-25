@@ -1431,7 +1431,8 @@
         "theme",
         "look",
         "layer",
-        "surface-look"
+        "surface-look",
+        "typography"
       ],
       "files": [
         {

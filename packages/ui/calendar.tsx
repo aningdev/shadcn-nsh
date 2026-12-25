@@ -220,16 +220,18 @@ function Arrow(props: { at: "start" | "end" }) {
 
 /**
  * The month view's months (rows of 3) and the year view's years (rows of 5), as
- * wide as a month: ghost buttons a week's gap apart, the shown one on
- * `primary`.
+ * wide as a month, or as their column where the calendar is given a width:
+ * ghost buttons a week's gap apart, the shown one on `primary`.
  */
 function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
   const corner = lookClasses(rounded(cellRadius()));
   return (
     <View
       style={{
+        // Its share of a month where the calendar takes its content's width, else its column.
         width: (7 * calendarCell()) / (props.kind === "month" ? 3 : 5),
-        minWidth: 0,
+        minWidth: "100%",
+        maxWidth: "100%",
         paddingTop: weekGap,
         paddingHorizontal: 2,
       }}

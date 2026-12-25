@@ -311,7 +311,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
         ? { outlineStyle: "none", outlineWidth: 0 }
         : focused
           ? {}
-          : fieldRing(tone);
+          : fieldRing(field, tone);
   return {
     ...fieldCorners(field),
     ...fieldEdgeWidths(field),

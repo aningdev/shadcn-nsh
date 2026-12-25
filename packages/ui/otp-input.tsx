@@ -9,7 +9,13 @@ import {
 } from "nsh/base";
 
 import { colors, control, font, type Tone, toneColor, toneTint } from "../theme";
-import { fieldCornerClass, fieldDrawn, fieldEdgeClass, wellEdgeClasses } from "./lib/field-edge";
+import {
+  fieldCornerClass,
+  fieldDrawn,
+  fieldEdgeClass,
+  type FieldLook,
+  wellEdgeClasses,
+} from "./lib/field-edge";
 import { fieldDisabledClass, fieldLook, type FieldSize, type FieldVariant } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
@@ -184,9 +190,25 @@ interface OtpCellOptions {
 }
 
 const FILLED_FOCUS_CLASS = {
-  line: "data-filled:focus:border-b-primary-line",
-  edge: "data-filled:focus:border-primary-line",
+  line: {
+    "primary-line": "data-filled:focus:border-b-primary-line",
+    ring: "data-filled:focus:border-b-ring",
+  },
+  edge: {
+    "primary-line": "data-filled:focus:border-primary-line",
+    ring: "data-filled:focus:border-ring",
+  },
 } as const;
+
+/**
+ * A filled cell's edge with the keys, in the fields' focus colour. A line under a cell whose sides
+ * are drawn would meet them in another color, which breaks the corners open: there the focus tints
+ * the whole edge, as `wellEdgeClasses` does.
+ */
+function filledFocusClass(field: FieldLook): string {
+  const place = field.focusLine && field.edges === "bottom" ? "line" : "edge";
+  return FILLED_FOCUS_CLASS[place][field.focusColor];
+}
 
 /**
  * A one-time code's cells (spread on `OtpInput`): fields on the field's ground
@@ -222,12 +244,7 @@ function otpCellLook(o?: OtpCellOptions) {
         );
       }
       if (variant() !== "default") {
-        const filledFocus = (() => {
-          const field = fieldDrawn(control("field"));
-          return field.focusLine && field.edges === "bottom"
-            ? FILLED_FOCUS_CLASS.line
-            : FILLED_FOCUS_CLASS.edge;
-        })();
+        const filledFocus = filledFocusClass(fieldDrawn(control("field")));
         const tinted = tone
           ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
           : "";
@@ -244,12 +261,7 @@ function otpCellLook(o?: OtpCellOptions) {
       }
       const face = lookClasses({ backgroundColor: control("field").face }).class;
       const field = fieldDrawn(control("field"));
-      // A line under a cell whose sides are drawn would meet them in another color, which breaks
-      // the corners open: there the focus tints the whole edge, as `wellEdgeClasses` does.
-      const filledFocus =
-        field.focusLine && field.edges === "bottom"
-          ? FILLED_FOCUS_CLASS.line
-          : FILLED_FOCUS_CLASS.edge;
+      const filledFocus = filledFocusClass(field);
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
         : "";

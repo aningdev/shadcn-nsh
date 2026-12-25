@@ -17,8 +17,8 @@ import { arbitraryValue, lookClasses, type LookState, type LookVariant, stateCla
 /** The states a focus ring can hang on. */
 type FocusState = "focus" | "focus-within" | "focus-visible";
 
-/** The theme role a ring draws in: the accent `ring`, a field's `primary-line`, or the danger tone. */
-type FocusTone = "ring" | "primary-line" | "destructive";
+/** The theme role a ring draws in: `ring`, a field's accent `primary-line`, or the danger tone. */
+export type FocusTone = "ring" | "primary-line" | "destructive";
 
 /** Options of `focusRingClass`. */
 interface FocusRingClassOptions {

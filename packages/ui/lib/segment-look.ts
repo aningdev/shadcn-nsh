@@ -148,7 +148,8 @@ export function segmentTrack(o: SegmentTrackOptions) {
         // its labels.
         ...(vertical() ? {} : { minHeight: height() }),
         flexDirection: vertical() ? "column" : "row",
-        alignSelf: spread() ? "stretch" : "flex-start",
+        // As wide and as tall as its segments, and no `alignSelf`: the row it stands in lines it up.
+        ...(spread() ? { alignSelf: "stretch" } : { width: "fit-content", height: "fit-content" }),
         gap: 2,
         padding: inset(),
         ...lookClasses(trackFace()).rest,

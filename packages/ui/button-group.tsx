@@ -191,7 +191,9 @@ const buttonGroupLook: ButtonGroupLook = {
   root: (orientation: ButtonGroupOrientation): ViewStyle => ({
     flexDirection: orientation === "vertical" ? "column" : "row",
     alignItems: "stretch",
-    alignSelf: "flex-start",
+    // As wide and as tall as its buttons, and no `alignSelf`: the row it stands in lines it up.
+    width: "fit-content",
+    height: "fit-content",
     flexShrink: 0,
     gap: 0,
   }),

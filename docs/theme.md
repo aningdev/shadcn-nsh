@@ -578,7 +578,7 @@ flowchart LR
 - 解析后的边在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时无边。
 - 字段边按解析后的颜色拼类名，调色板 token、`oklch()` 字面量、按明暗写的值都得到有效边框类。
 
-`field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-line`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
+`field.focus` 管字段获焦的形与颜色：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）、`"ring"`（主题的 `feedback.focus` 环）或 `"halo"`（边加 `width` 宽的光晕，透明度取 `feedback.focus.haloOpacity`；用于控件环是实线、字段是光晕的主题，如 coss ui）。`color` 只有两个值：`"primary-line"`（默认，与 caret 同色）或 `"ring"`（与控件焦点环同色；shadcn/ui 与 coss ui 的字段获焦是中性灰，不是近黑的主色）。报错时恒为 `destructive`，控件的键盘焦点恒为 `ring`。
 
 `field.face` 是字段静止底色，`field.hover.face` / `field.focus.face` 是悬停与焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段与选择器触发器悬停/打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。
 

@@ -140,7 +140,15 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     const parts = Array.isArray(value) ? value : [value];
     return (
       <View
-        style={{ flexDirection: "row", alignItems: "center", flexGrow: 1, gap: controlSize.gap }}
+        // It shrinks to the trigger: a long title wraps, and the chevron stays inside.
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          flexGrow: 1,
+          flexShrink: 1,
+          minWidth: 0,
+          gap: controlSize.gap,
+        }}
       >
         <Each of={parts} key="index">
           {(part) => {

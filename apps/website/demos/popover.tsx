@@ -80,17 +80,9 @@ function App() {
               collisionPadding={12}
               width={260}
             >
-              <PopoverHeader style={{ gap: 2 }}>
-                <PopoverTitle
-                  style={{
-                    fontSize: desktop ? 14 : 16,
-                    fontWeight: "600",
-                    color: ui().text,
-                  }}
-                >
-                  Shipped yesterday
-                </PopoverTitle>
-                <PopoverDescription style={{ fontSize: desktop ? 12 : 13, color: ui().muted }}>
+              <PopoverHeader>
+                <PopoverTitle>Shipped yesterday</PopoverTitle>
+                <PopoverDescription>
                   Arriving Friday. The trigger, a press outside and Escape close this.
                 </PopoverDescription>
               </PopoverHeader>
@@ -112,9 +104,7 @@ function App() {
               collisionPadding={12}
               width={220}
             >
-              <PopoverDescription style={{ fontSize: 12, color: ui().muted }}>
-                Same-day dispatch on orders before noon.
-              </PopoverDescription>
+              <PopoverDescription>Same-day dispatch on orders before noon.</PopoverDescription>
             </PopoverContent>
           </Popover>
         </View>
@@ -146,7 +136,7 @@ function App() {
             onCancel={() => ownOpen.set(false)}
           >
             <PopoverPanel style={{ width: 240 }}>
-              <PopoverDescription style={{ fontSize: desktop ? 12 : 13, color: ui().muted }}>
+              <PopoverDescription>
                 PopoverPanel draws the same surface inside your own Overlay.
               </PopoverDescription>
             </PopoverPanel>

@@ -313,7 +313,8 @@ function ratingLook(size: () => RatingSize | undefined, tone: () => Tone | undef
         flexDirection: "row",
         alignItems: "center",
         gap: small() ? RATING_GAP_SMALL : large() ? RATING_GAP_LARGE : RATING_GAP,
-        alignSelf: "flex-start",
+        width: "fit-content",
+        height: "fit-content",
       };
     },
     /** One star's box: the star itself, in the theme's corner. */

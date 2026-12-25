@@ -174,6 +174,7 @@ const { buttonLook } = await import("../button");
 const { ALL_THEMES } = await import("../../../packages/theme/themes");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
 const material = (await import("../../../packages/theme/themes/material/index")).default;
+const coss = (await import("../../../packages/theme/themes/coss/index")).default;
 const shadcn = (await import("../../../packages/theme/themes/shadcn/index")).default;
 const winui = (await import("../../../packages/theme/themes/winui/index")).default;
 const { base } = await import("../../../packages/theme/themes/nsh-gallery/index");
@@ -423,15 +424,32 @@ test("a field's size comes from the control it dresses", () => {
   expect(fieldSize().pad).toBe(10);
 });
 
-test("a field's focus is primary-line in every theme, never the controls' ring", () => {
+test("a field's focus draws in the theme's field.focus.color, the danger tone while invalid", () => {
   for (const theme of [null, apple, material, shadcn, winui] as const) {
     withTheme(theme, () => {
       const edge = wellEdgeClasses({ rest: "border-input" });
-      expect(edge).toContain("primary-line");
-      expect(edge).not.toMatch(/(?:focus|focus-within):(?:border|outline)-ring\b/);
+      const ring = /(?:focus|focus-within):(?:border|outline)-ring\b/;
+      if (theme === shadcn) {
+        expect(edge).toMatch(ring);
+        expect(edge).not.toContain("primary-line");
+      } else {
+        expect(edge).toContain("primary-line");
+        expect(edge).not.toMatch(ring);
+      }
       expect(wellEdgeClasses({ rest: "border-input", invalid: true })).toContain("destructive");
     });
   }
+});
+
+test("a halo field rings its own edge, whatever ring the theme's controls draw", () => {
+  withTheme(coss, () => {
+    expect(fieldFocusEdge(control("field"), colors.ring)).toMatchObject({
+      borderColor: colors.ring,
+      outlineOffset: 0,
+      outlineWidth: 3,
+    });
+    expect(wellEdgeClasses({ rest: "border-input" })).toContain("outline-ring/[0.24]");
+  });
 });
 
 test("a divided field names its side and bottom colors; a single line names its bottom", () => {
