@@ -37,6 +37,7 @@ Local Markdown references for the shadcn-nsh skill. Start with [components.md](c
 - [WebTUI](themes/webtui.md) — WebTUI's terminal look: one monospaced face, square corners, plain lines, no shadows, and a press that swaps ink and ground.
 - [Omarchy](themes/omarchy.md) — Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.
 - [Glisse](themes/glisse.md) — Glisse's web Liquid Glass: capsule controls, a lit rim, a faint colour split at the edges, and system blue.
+- [Aqua](themes/aqua.md) — Mac OS X Aqua: gel buttons, a pinstriped sidebar, white beads on sunken grooves, a barber-pole progress bar.
 
 ## Components
 

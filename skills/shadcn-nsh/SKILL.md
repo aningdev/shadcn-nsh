@@ -82,7 +82,7 @@ Five core themes ship, plus `native`, which selects one from `platform.os`:
 | Material    | `material`    | Tonal surfaces, capsule controls, circular corners (`android`)                  |
 | WinUI 3     | `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings (`windows`) |
 
-Style presets carry the look of other component libraries as theme configuration: `heroui`, `coss`, `solid-glass`, `bisel`, `win98`, `winxp`, `arwes`, `system-css`, `retroui`, `webtui`, `omarchy`, `glisse`. They cover the core controls; prefer a core theme unless the user asks for that look. See [references/themes.md](references/themes.md).
+Style presets carry the look of other component libraries as theme configuration: `heroui`, `coss`, `solid-glass`, `bisel`, `win98`, `winxp`, `arwes`, `system-css`, `retroui`, `webtui`, `omarchy`, `glisse`, `aqua`. They cover the core controls; prefer a core theme unless the user asks for that look. See [references/themes.md](references/themes.md).
 
 Themes distill each design language's palette, radii, surfaces, and motion onto shared `nsh/base` controls; they are not 1:1 native clones.
 

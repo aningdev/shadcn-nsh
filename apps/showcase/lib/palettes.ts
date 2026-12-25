@@ -116,6 +116,12 @@ export const PRESET_PALETTES = [
     description:
       "Glisse's web Liquid Glass: capsule controls, a lit rim, a faint colour split at the edges, and system blue.",
   },
+  {
+    id: "aqua",
+    label: "Aqua",
+    description:
+      "Mac OS X Aqua: gel buttons, a pinstriped sidebar, white beads on sunken grooves, a barber-pole progress bar.",
+  },
 ] as const;
 
 export const PALETTES = [...CORE_PALETTES, ...PRESET_PALETTES] as const;

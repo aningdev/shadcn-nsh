@@ -1,4 +1,5 @@
 import apple from "./apple";
+import aqua from "./aqua";
 import arwes from "./arwes";
 import bisel from "./bisel";
 import coss from "./coss";
@@ -18,6 +19,7 @@ import winxp from "./winxp";
 
 export {
   apple,
+  aqua,
   arwes,
   bisel,
   coss,
@@ -59,6 +61,7 @@ export const STYLE_PRESETS = [
   webtui,
   omarchy,
   glisse,
+  aqua,
 ] as const;
 
 /** Every authored theme in display order. */
