@@ -95,13 +95,6 @@ export function fieldEdgeThickness(field: FieldLook): number {
   return look.width * (look.edges === "bottom" ? 1 : 2);
 }
 
-/** Whether a field draws a uniform non-zero edge across all four sides (not split-edge or borderless). */
-export function fieldHasUniformEdge(field: FieldLook): boolean {
-  const look = fieldDrawn(field);
-  if (look.width === 0) return false;
-  return (look.sideColor ?? look.bottomColor) === look.bottomColor;
-}
-
 type Shadow = ViewStyle["boxShadow"];
 
 /** The shadow a field rests in, as a style: nothing for none. */

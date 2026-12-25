@@ -4,11 +4,10 @@ import type { ViewRef, ViewStyle } from "nsh";
 import { reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
-import { colors, feedback, motion } from "../theme";
+import { feedback, motion } from "../theme";
 import { calendarLook, TimeSegment } from "./lib/calendar-look";
 import { userHourCycle } from "./lib/date-format";
 import {
-  buttonTriggerEdge,
   buttonTriggerFace,
   fieldLook,
   fieldPadStep,
@@ -160,9 +159,7 @@ function timeFieldLook(o?: {
       ...read(o?.style),
     };
   };
-  const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
-  // Only `default` follows a theme that rests its fields as standard buttons.
-  const button = () => triggerIsButton() && (read(o?.variant) ?? "default") === "default";
+  const button = () => triggerIsButton(read(o?.variant));
   const well = fieldLook({
     variant: o?.variant,
     invalid: o?.invalid,
@@ -174,8 +171,7 @@ function timeFieldLook(o?: {
   const face = (): ViewStyle => ({
     flexDirection: "row",
     alignItems: "center",
-    ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
-    ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+    ...buttonTriggerFace(o),
     transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
     ...cssMotion(motion.instant),
     ...box(),

@@ -31,15 +31,8 @@ import {
 import { t } from "nsh/i18n";
 
 import { colors, control, feedback, motion, resolveSurface, stroke } from "../theme";
+import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import {
-  fieldCorners,
-  fieldDrawn,
-  fieldEdgeWidths,
-  fieldHasUniformEdge,
-  fieldRestEdge,
-} from "./lib/field-edge";
-import {
-  buttonTriggerEdge,
   buttonTriggerFace,
   fieldDisabledClass,
   fieldLook,
@@ -48,6 +41,7 @@ import {
   fieldSize,
   type FieldVariant,
   triggerIsButton,
+  triggerOpenStyle,
 } from "./lib/field-look";
 import {
   controlAccessibilityState,
@@ -741,9 +735,7 @@ function selectSearchLook() {
  */
 function pickerLook(o?: PickerLookOptions) {
   const variant = (): FieldVariant => read(o?.variant) ?? "default";
-  // Only `default` follows a theme that rests its pickers as standard buttons; `soft` and `ghost`
-  // draw as `Input`'s in every theme.
-  const button = () => triggerIsButton() && variant() === "default";
+  const button = () => triggerIsButton(variant());
   const box = (): ViewStyle => ({
     flexDirection: "row",
     alignItems: "center",
@@ -774,14 +766,10 @@ function pickerLook(o?: PickerLookOptions) {
       style: box,
     });
 
-  const buttonFace = (disabled: boolean, invalid: boolean): ViewStyle => {
-    const off = disabled && feedback.disabled.replaceFace ? feedback.disabled.style : null;
-    return {
-      ...box(),
-      ...buttonTriggerFace(off),
-      ...(invalid ? buttonTriggerEdge(colors.destructive) : {}),
-    };
-  };
+  const buttonFace = (disabled: boolean, invalid: boolean): ViewStyle => ({
+    ...box(),
+    ...buttonTriggerFace({ disabled, invalid }),
+  });
   const buttonRest = () => buttonFace(false, !read(o?.disabled) && !!read(o?.invalid));
   const buttonHover = (): ViewStyle | undefined =>
     read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
@@ -800,18 +788,7 @@ function pickerLook(o?: PickerLookOptions) {
       : read(o?.disabled)
         ? undefined
         : { opacity: feedback.passive.pressedOpacity };
-  // While the list is open: `default` lights its edge, `soft` keeps the hover fill, `ghost` stays quiet.
-  const expanded = (): ViewStyle | undefined => {
-    if (button() || read(o?.disabled) || read(o?.invalid)) return undefined;
-    if (variant() === "ghost") return undefined;
-    const drawn = fieldDrawn(control("field"));
-    if (variant() === "soft") {
-      return drawn.softHoverFace ? { backgroundColor: drawn.softHoverFace } : undefined;
-    }
-    return fieldHasUniformEdge(drawn) && drawn.hoverEdge !== null
-      ? { borderColor: drawn.hoverEdge }
-      : undefined;
-  };
+  const expanded = () => triggerOpenStyle(variant(), o);
 
   return {
     get class(): string {

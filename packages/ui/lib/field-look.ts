@@ -31,7 +31,6 @@ import {
   fieldEdgeWidths,
   fieldFocusEdge,
   fieldFocusTone,
-  fieldHasUniformEdge,
   type FieldLook,
   fieldRestEdge,
   fieldRing,
@@ -50,22 +49,59 @@ export function fieldDisabledClass(): string {
   return feedback.disabled.replaceFace ? "" : disabledClass();
 }
 
-/** Whether a picker's trigger rests as a standard button (`field.trigger`); a terminal keeps its box. */
-export function triggerIsButton(): boolean {
-  return !terminal && control("field").trigger === "button";
+/**
+ * Whether a picker's trigger rests as a standard button (`field.trigger`); a terminal keeps its box.
+ * Only `default` follows the theme there: `soft` and `ghost` draw as `Input`'s in every theme.
+ */
+export function triggerIsButton(variant: FieldVariant = "default"): boolean {
+  return !terminal && variant === "default" && control("field").trigger === "button";
+}
+
+/** The states a picker's trigger is drawn in. */
+interface TriggerState {
+  disabled?: Live<boolean | undefined>;
+  invalid?: Live<boolean | undefined>;
 }
 
 /**
  * The standard button's resting box, for a trigger that rests as one: the raised control face
- * with its edge (`face.raised`) and the control's corners. `off` is the theme's disabled box, where
- * it states one: it takes the face's and the edge's place.
+ * with its edge (`face.raised`) and the control's corners. Disabled, the theme's own disabled box
+ * takes the face's and the edge's place where it states one; invalid, the edge is the danger tone.
  */
-export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
+export function buttonTriggerFace(state: TriggerState = {}): ViewStyle {
+  const replaced = read(state.disabled) && feedback.disabled.replaceFace;
   return {
     borderWidth: stroke.control,
     ...rounded(shape.control),
-    ...(off ?? controlFace("raised").style),
+    ...(replaced ? feedback.disabled.style : controlFace("raised").style),
+    ...(read(state.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
   };
+}
+
+/** Whether a field draws a uniform non-zero edge across all four sides (not split-edge or borderless). */
+function fieldHasUniformEdge(field: FieldLook): boolean {
+  const look = fieldDrawn(field);
+  if (look.width === 0) return false;
+  return (look.sideColor ?? look.bottomColor) === look.bottomColor;
+}
+
+/**
+ * What a picker's trigger adds while its list is open: `default` lights its edge, `soft` keeps the
+ * hover fill, `ghost` stays quiet, and so does one that rests as a button, is disabled or invalid.
+ */
+export function triggerOpenStyle(
+  variant: FieldVariant,
+  state: TriggerState = {},
+): ViewStyle | undefined {
+  if (triggerIsButton(variant) || read(state.disabled) || read(state.invalid)) return undefined;
+  if (variant === "ghost") return undefined;
+  const drawn = fieldDrawn(control("field"));
+  if (variant === "soft") {
+    return drawn.softHoverFace ? { backgroundColor: drawn.softHoverFace } : undefined;
+  }
+  return fieldHasUniformEdge(drawn) && drawn.hoverEdge !== null
+    ? { borderColor: drawn.hoverEdge }
+    : undefined;
 }
 
 /** One color on every side of a button trigger, over an edge that carries a bevel line: the line goes. */
